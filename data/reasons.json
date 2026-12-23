@@ -29643,15 +29643,15 @@
   "measure": "saom_sim_mean",
   "tool": "rsiena",
   "state": "checked-convention",
-  "reason": "RSiena 1.6.6 was run and its value differs from the reference value by convention (ties) on the fixtures complete5_dir. From a complete starting network RSiena returns a mean tie count of about 5.0 (the stationary value of the model, 5.4), where the reference value and the exact definition oracle relax from 20 ties to 9.3 within the period. The same network with one tie removed gives 8.9 under RSiena (tools/probe_rsiena.R), in line with the reference, so RSiena treats an all-ones first wave differently; the cause is not identified. Relation to the reference value: Complete first wave: from a complete network the mean tie count is the stationary value (5.0) instead of relaxing to 9.3; one tie removed agrees with the reference; cause not identified. No mapping that reproduces the tool's value is recorded, so the entry was not compared after mapping. Tolerance before mapping: abs 0.5, rel 0.02 (0 means exact equality). 2 comparisons differ and 12 agree. Finding F085 (defect): From a complete first wave the simulated tie count falls far below the model's expectation.",
-  "short": "Differs by convention (ties): From a complete starting network RSiena returns a mean tie count of about 5.0 (the stationary value of the model, 5.4), where the reference value...",
-  "reason_incomplete": true,
-  "missing": "the cause of the difference is stated in the sources as not identified.",
+  "reason": "RSiena 1.6.6 was run and its value differs from the reference value by convention (ties) on the fixtures complete5_dir. When every observed wave is symmetric, as on the complete network, RSiena reads the network as undirected and simulates its undirected model: a mean of about 5.0 arcs against 9.3 for the directed model. With one arc of the second wave flipped, which does not enter the simulation, RSiena gives 9.29. Relation to the reference value: Symmetric waves: the undirected model is simulated; with one asymmetric wave the values agree. No mapping that reproduces the tool's value is recorded, so the entry was not compared after mapping. Tolerance before mapping: abs 0.5, rel 0.02 (0 means exact equality). 2 comparisons differ and 12 agree. Finding F085 (convention): When every wave is symmetric the undirected model is simulated without a word.",
+  "short": "Differs by convention (ties): when every observed wave is symmetric RSiena simulates its undirected model.",
+  "reason_incomplete": false,
+  "missing": "",
   "tool_version": "1.6.6",
   "convention": [
    "ties"
   ],
-  "relation": "Complete first wave: from a complete network the mean tie count is the stationary value (5.0) instead of relaxing to 9.3; one tie removed agrees with the reference; cause not identified.",
+  "relation": "Symmetric waves: the undirected model is simulated; with one asymmetric wave the values agree.",
   "inputs": {
    "differs": {
     "tags": [],
@@ -29686,7 +29686,7 @@
     "convention": [
      "ties"
     ],
-    "reason": "From a complete starting network RSiena returns a mean tie count of about 5.0 (the stationary value of the model, 5.4), where the reference value and the exact definition oracle relax from 20 ties to 9.3 within the period. The same network with one tie removed gives 8.9 under RSiena (tools/probe_rsiena.R), in line with the reference, so RSiena treats an all-ones first wave differently; the cause is not identified.",
+    "reason": "When every observed wave is symmetric, as on the complete network, RSiena reads the network as undirected and simulates its undirected model: a mean of about 5.0 arcs against 9.3 for the directed model. With one arc of the second wave flipped, which does not enter the simulation, RSiena gives 9.29.",
     "differs_inputs": {
      "tags": [],
      "named": [
@@ -29702,7 +29702,7 @@
      ]
     },
     "no_value_reason": "RSiena needs at least three actors.",
-    "relation": "Complete first wave: from a complete network the mean tie count is the stationary value (5.0) instead of relaxing to 9.3; one tie removed agrees with the reference; cause not identified."
+    "relation": "Symmetric waves: the undirected model is simulated; with one asymmetric wave the values agree."
    },
    {
     "variant": "saom_sim_reciprocity",
@@ -29714,7 +29714,7 @@
     "convention": [
      "ties"
     ],
-    "reason": "From a complete starting network RSiena returns a mean tie count of about 5.0 (the stationary value of the model, 5.4), where the reference value and the exact definition oracle relax from 20 ties to 9.3 within the period. The same network with one tie removed gives 8.9 under RSiena (tools/probe_rsiena.R), in line with the reference, so RSiena treats an all-ones first wave differently; the cause is not identified.",
+    "reason": "When every observed wave is symmetric, as on the complete network, RSiena reads the network as undirected and simulates its undirected model: a mean of about 5.0 arcs against 9.3 for the directed model. With one arc of the second wave flipped, which does not enter the simulation, RSiena gives 9.29.",
     "differs_inputs": {
      "tags": [],
      "named": [
@@ -29730,7 +29730,7 @@
      ]
     },
     "no_value_reason": "RSiena needs at least three actors.",
-    "relation": "Complete first wave: from a complete network the mean tie count is the stationary value (5.0) instead of relaxing to 9.3; one tie removed agrees with the reference; cause not identified."
+    "relation": "Symmetric waves: the undirected model is simulated; with one asymmetric wave the values agree."
    }
   ]
  },

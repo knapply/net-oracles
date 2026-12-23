@@ -884,17 +884,9 @@ saom_sim_density:
     definition:
       call: "exact expectation: per actor, exp(Q) of the chain on (initial ties kept, ties added) (ergm_definition_oracle.py)"
     rsiena:
-      call: "RSiena siena07(simOnly = TRUE, returnDeps = TRUE, cond = FALSE, n3 = 8000) with density = -1 and basic rate 3, both fixed; the statistics are computed from the simulated networks (r_siena.R)"
+      call: "RSiena siena07(simOnly = TRUE, returnDeps = TRUE, cond = FALSE, n3 = 8000) with density = -1 and basic rate 3, both fixed; on a symmetric first wave the second wave has one arc flipped, so that RSiena simulates the directed model (finding F085); the statistics are computed from the simulated networks (r_siena.R)"
       undefined_on: [pair, single_node]
       undefined_reason: RSiena needs at least three actors.
-      differs_on: [complete5_dir, empty, real_small_state_migration]
-      reason: >-
-        From a complete starting network RSiena returns a mean tie count of about 5.0 (the
-        stationary value of the model, 5.4), where the exact definition oracle relaxes from
-        20 ties to 9.3 within the period. The same network with one tie removed gives 8.9
-        under RSiena (finding F085), in line with the definition, so RSiena treats an
-        all-ones first wave differently; the cause is not identified. state_migration also
-        starts complete (all 2,652 arcs): RSiena's mean is 2348 against the exact 2498.
       tolerance: {rel: 0.02, abs: 0.5}
       note: >-
         Both sides are Monte Carlo estimates (4000 and 8000 runs); the standard
@@ -921,21 +913,9 @@ saom_sim_reciprocity:
         reciprocity. Its standard errors are under 0.1 (tie count and
         changed ties) on every fixture, well inside the tolerance.
     rsiena:
-      call: "RSiena siena07(simOnly = TRUE, returnDeps = TRUE, cond = FALSE, n3 = 8000) with density = -1, reciprocity = 1 and basic rate 3, all fixed; the statistics are computed from the simulated networks (r_siena.R)"
+      call: "RSiena siena07(simOnly = TRUE, returnDeps = TRUE, cond = FALSE, n3 = 8000) with density = -1, reciprocity = 1 and basic rate 3, all fixed; on a symmetric first wave the second wave has one arc flipped, so that RSiena simulates the directed model (finding F085); the statistics are computed from the simulated networks (r_siena.R)"
       undefined_on: [pair, single_node]
       undefined_reason: RSiena needs at least three actors.
-      differs_on: [complete5_dir, empty, real_small_state_migration]
-      reason: >-
-        From a complete starting network RSiena returns a mean tie count of about 5.0, where
-        the definition's simulation relaxes from 20 ties to 11.8 within the period (as for
-        saom_sim_density, where the exact expectation is 9.3 and RSiena gives about 5.0).
-        The same network with one tie removed gives 8.9 under RSiena (finding F085), in line
-        with the definition, so RSiena treats an all-ones first wave differently; the cause
-        is not identified. real_small_state_migration is complete too (all 2652 ordered
-        pairs of its 52 states, loops left out): RSiena gives 2347.99 ties, every one
-        reciprocated (2347.99), and 304.01 changed ties, the definition 2506.60 ties,
-        2380.40 reciprocated and 145.40 changed (measured); the other six directed real
-        networks, none complete, agree.
       note: >-
         With reciprocity the actors' choices interact, so no exact expectation
         is available: the definition oracle simulates the model. The statistics are

@@ -200,7 +200,12 @@ simulate_stats <- function(spec, fx) {
   n <- fx$n
   if (n < 3) stop("RSiena needs at least three actors")
   a0 <- adjacency(fx, simple = TRUE, loops = FALSE)
-  arr <- array(c(a0, a0), dim = c(n, n, 2))
+  # When every wave is symmetric RSiena reads the network as undirected and simulates the undirected
+  # model (finding F085). The second wave does not enter a simulation with fixed parameters, so one
+  # arc of it is flipped there to ask for the directed model the entries describe.
+  a1 <- a0
+  if (isSymmetric(a0)) a1[1, 2] <- 1 - a1[1, 2]
+  arr <- array(c(a0, a1), dim = c(n, n, 2))
   net <- sienaNet(arr, allowOnly = FALSE)
   data <- sienaDataCreate(net)
   eff <- getEffects(data)
