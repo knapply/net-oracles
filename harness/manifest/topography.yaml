@@ -1368,7 +1368,7 @@ centralization_closeness:
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   oracles:
     definition:
-      call: "Freeman centralization of normalized reachable-only closeness over igraph's maximum; undefined if a node reaches no other"
+      call: "sum of differences from the largest normalized reachable-only closeness, over igraph's divisor: undirected (n-1)(n-2)/(2n-3), Freeman's maximum (the star gives 1); directed (n-1)^2/n, igraph's own, not a maximum of this index (at most 0.622 over the digraphs on 4 nodes); undefined if a node reaches no other"
     igraph:
       call: "igraph::centr_clo(g, mode = 'out', normalized = TRUE)$centralization"
     published:
@@ -1384,7 +1384,7 @@ centralization_closeness_sna:
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   oracles:
     definition:
-      call: "Freeman centralization of sna closeness (0 when any node is unreachable) over sna's maximum"
+      call: "sum of differences from the largest sna closeness (0 when any node is unreachable), over sna's divisor: undirected (n-1)(n-2)/(2n-3), Freeman's maximum (the star gives 1); directed (n-1)^2/n, sna's own, not a maximum (the out-star on 4 nodes gives 4/3)"
     sna:
       call: "sna::centralization(m, sna::closeness, mode = gmode)"
 
@@ -1395,7 +1395,7 @@ centralization_closeness_ucinet:
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   oracles:
     definition:
-      call: "Freeman centralization of closeness over (n-1)(n-2)/(2n-3); undefined unless every node reaches every other"
+      call: "sum of differences from the largest closeness over (n-1)(n-2)/(2n-3), Freeman's maximum for undirected graphs (the star gives 1), kept for directed ones, where it is not a maximum (7/6 on a strongly connected digraph of 4 nodes); undefined unless every node reaches every other"
     sna:
       call: "sna::centralization(m, sna::closeness, mode = gmode, cmode = 'directed' | 'undirected', normalize = FALSE) / sna::closeness(m, gmode = 'graph', tmaxdev = TRUE): Freeman's sum over the undirected maximum (n-1)(n-2)/(2n-3)"
       undefined_when: [not_strongly_connected, disconnected, two_nodes, one_node]

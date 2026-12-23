@@ -311,8 +311,16 @@ def betweenness(fx, simple):
 
 
 def freeman_max(n, directed, measure, mode, loops, convention):
-    """Largest possible sum of differences from the maximum, from each
-    tool's documentation (see the candidate's documentation)."""
+    """The divisor of the centralization index. Undirected, it is Freeman's (1979) largest
+    possible sum of differences, attained by the star: (n - 1)(n - 2) for degree,
+    (n - 1)^2 (n - 2) / 2 for betweenness, (n - 1)(n - 2) / (2n - 3) for closeness (the index
+    is 1 at the star and never above it over every graph on 4 and 5 nodes:
+    scripts/tests/test_centralization_maxima.py). Directed, the degree and betweenness
+    divisors are the directed star's sums. The directed closeness divisors are each tool's own
+    and are not maxima of the index they divide: over every digraph on 4 nodes the index
+    reaches 4/3 with sna's (n - 1)^2 / n (the out-star), 7/6 with the undirected divisor
+    UCINET's convention keeps, and at most 0.622 with igraph's (n - 1)^2 / n. Those rows are
+    the tools' indices, stated as such in the manifest, not Freeman's."""
     mode = mode if directed else "all"
     loops = loops and convention == "igraph"
     if measure == "degree":
