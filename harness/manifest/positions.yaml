@@ -107,10 +107,12 @@ effective_size:
       call: "manynet::node_effsize(g) (node_by_effsize in newer versions)"
       differs_when: [directed, loops, multi_edges, edge_case]
       reason: >-
-        manynet (netrics) returns a different value from the definition on directed
-        networks, on multigraphs with loops, and on the two-node network (about half the
-        definition's on a directed cycle and on directed random graphs); the cause was not
-        traced. Simple undirected networks agree.
+        manynet (netrics) counts a node's contacts by its outgoing ties: the value is k - t
+        / k for k out-neighbors with t directed ties among them, where the definition takes
+        every contact, in or out, with both directions of a tie added. That formula
+        reproduces the recorded values on every network without parallel edges, self-loops
+        included; with parallel edges the rule is not traced. Simple undirected networks
+        agree.
 
 effective_size_weighted:
   params: {fn: effective_size, weighted: true}
@@ -155,10 +157,12 @@ efficiency:
       call: "manynet::node_efficiency(g) (node_by_efficiency in newer versions)"
       differs_when: [directed, loops, multi_edges, edge_case]
       reason: >-
-        manynet (netrics) returns a different value from the definition on directed
-        networks, on multigraphs with loops, and on the two-node network (about half the
-        definition's on a directed cycle and on directed random graphs); the cause was not
-        traced. Simple undirected networks agree.
+        manynet (netrics) counts a node's contacts by its outgoing ties: the value is k - t
+        / k for k out-neighbors with t directed ties among them, where the definition takes
+        every contact, in or out, with both directions of a tie added. That formula
+        reproduces the recorded values on every network without parallel edges, self-loops
+        included; with parallel edges the rule is not traced. Simple undirected networks
+        agree. Its efficiency divides that by the node's total degree, in and out.
 
 brokerage:
   params: {fn: brokerage, groups: mod3}

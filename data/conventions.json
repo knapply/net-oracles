@@ -12054,7 +12054,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "manynet (netrics) returns a different value from the reference on directed networks, on multigraphs with loops, and on the two-node network (about half the reference value's on a directed cycle and on directed random graphs); the cause was not traced. Simple undirected networks agree.",
+  "note": "manynet (netrics) counts a node's contacts by its outgoing ties: the value is k - t / k for k out-neighbors with t directed ties among them, where the reference takes every contact, in or out, with both directions of a tie added. That formula reproduces the recorded values on every network without parallel edges, self-loops included; with parallel edges the rule is not traced. Simple undirected networks agree.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -12133,7 +12133,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "manynet (netrics) returns a different value from the reference on directed networks, on multigraphs with loops, and on the two-node network (about half the reference value's on a directed cycle and on directed random graphs); the cause was not traced. Simple undirected networks agree.",
+  "note": "manynet (netrics) counts a node's contacts by its outgoing ties: the value is k - t / k for k out-neighbors with t directed ties among them, where the reference takes every contact, in or out, with both directions of a tie added. That formula reproduces the recorded values on every network without parallel edges, self-loops included; with parallel edges the rule is not traced. Simple undirected networks agree.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -17724,7 +17724,7 @@
    "direction",
    "weights"
   ],
-  "note": "keyplayer's weighted distances are not the Dijkstra shortest-path lengths: on a probe graph its closeness-based reach lies 2 to 5 percent below the value from igraph Dijkstra distances with edge values as lengths, and its weighted fragmentation 3 to 14 percent above. the reference equals the definition oracle (exact shortest paths).",
+  "note": "keyplayer multiplies every reciprocal shortest-path distance by the smallest tie value of the network, which keeps its weighted scores in [0, 1]; dividing by that value gives the reference value (595 of 595 random networks, and every fixture to 2e-15).",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -17798,7 +17798,7 @@
    "defaults",
    "weights"
   ],
-  "note": "keyplayer's weighted distances are not the Dijkstra shortest-path lengths: on a probe graph its closeness-based reach lies 2 to 5 percent below the value from igraph Dijkstra distances with edge values as lengths, and its weighted fragmentation 3 to 14 percent above. the reference equals the definition oracle (exact shortest paths).",
+  "note": "keyplayer multiplies every reciprocal shortest-path distance by the smallest tie value of the network, which keeps its weighted scores in [0, 1]; dividing by that value gives the reference value (595 of 595 random networks, and every fixture to 2e-15).",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14

@@ -40,6 +40,7 @@ class Reproductions(unittest.TestCase):
                 ("does not parse", dict(reproduction="power_law_fit gives xmin = 3 where 5 has the smaller distance")),
                 ("prints nothing", dict(reproduction="import networkx as nx\nnx.path_graph(2)")),
                 ("is empty", dict(reproduction_output=" ")),
+                ("is empty", dict(reproduction_output="?")),
                 ("unknown reproduction_env", dict(reproduction_env="elsewhere")),
                 ("the lock installs", dict(version="0.1")),
                 ("the lock installs", dict(version=GOOD["version"] + ".1")),

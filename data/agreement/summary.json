@@ -33,6 +33,27 @@
  "stale_waivers": [],
  "canaries": [
   {
+   "canary": "bound_far",
+   "row": "complete5_dir/ap_large_clique_size/definition~networkx",
+   "expect": "bound",
+   "outcome": "bound",
+   "ok": true
+  },
+  {
+   "canary": "constant_far",
+   "row": "complete5_dir/ap_nx_ramsey_valid/definition~networkx",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "canary": "documented_far",
+   "row": "complete5_dir/coreness_all/bctpy~rustworkx",
+   "expect": "documented",
+   "outcome": "documented",
+   "ok": true
+  },
+  {
    "canary": "drop",
    "row": "complete5_dir/automorphic_equivalence/definition~nauty",
    "expect": "differs",
@@ -44,6 +65,20 @@
    "row": "complete5_dir/assort_attribute/definition~networkx",
    "expect": "differs",
    "outcome": "differs",
+   "ok": true
+  },
+  {
+   "canary": "known_far",
+   "row": "complete5_dir/assort_degree/definition~networkx",
+   "expect": "known",
+   "outcome": "known",
+   "ok": true
+  },
+  {
+   "canary": "known_same",
+   "row": "empty/kpp_distance_reach_optimum_k2/definition~keyplayer",
+   "expect": "agree",
+   "outcome": "agree",
    "ok": true
   },
   {

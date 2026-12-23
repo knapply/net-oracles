@@ -171,9 +171,9 @@ color_smallest_last,matching,N11c,partial,21,7,14,0,0,answers:greedy_colour_orde
 color_smallest_last_valid,matching,N11c,constant,0,0,0,0,21,-,-,-,-
 compactness,groups,N11d,corroborated,37,37,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 compactness_weighted,groups,N11d,corroborated,9,9,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
-compare_adjusted_rand,communities,N11b,partial,37,36,0,1,0,cdlib;definition;igraph,cdlib;definition;igraph,-,-
-compare_ami,communities,N11b,partial,37,28,9,0,0,cdlib;definition,cdlib;definition,-,-
-compare_nmi,communities,N11b,corroborated,37,37,0,0,0,cdlib;definition;igraph,cdlib;definition;igraph,-,-
+compare_adjusted_rand,communities,N11b,partial,37,36,0,1,0,definition;igraph;scikit-learn,definition;igraph;scikit-learn,-,-
+compare_ami,communities,N11b,partial,37,28,9,0,0,definition;scikit-learn,definition;scikit-learn,-,-
+compare_nmi,communities,N11b,corroborated,37,37,0,0,0,definition;igraph;scikit-learn,definition;igraph;scikit-learn,-,-
 compare_rand,communities,N11b,corroborated,37,37,0,0,0,cdlib;definition;igraph,cdlib;definition;igraph,-,-
 compare_split_join,communities,N11b,partial,37,28,9,0,0,definition;igraph,definition;igraph,-,-
 compare_vi,communities,N11b,corroborated,37,37,0,0,0,cdlib;definition;igraph,cdlib;definition;igraph,-,-

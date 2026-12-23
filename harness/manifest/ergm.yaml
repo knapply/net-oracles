@@ -885,9 +885,9 @@ saom_sim_density:
       call: "exact expectation: per actor, exp(Q) of the chain on (initial ties kept, ties added) (ergm_definition_oracle.py)"
     rsiena:
       call: "RSiena siena07(simOnly = TRUE, returnDeps = TRUE, cond = FALSE, n3 = 8000) with density = -1 and basic rate 3, both fixed; the statistics are computed from the simulated networks (r_siena.R)"
-      undefined_on: [empty, pair, single_node]
+      undefined_on: [pair, single_node]
       undefined_reason: RSiena needs at least three actors.
-      differs_on: [complete5_dir, real_small_state_migration]
+      differs_on: [complete5_dir, empty, real_small_state_migration]
       reason: >-
         From a complete starting network RSiena returns a mean tie count of about 5.0 (the
         stationary value of the model, 5.4), where the exact definition oracle relaxes from
@@ -922,9 +922,9 @@ saom_sim_reciprocity:
         changed ties) on every fixture, well inside the tolerance.
     rsiena:
       call: "RSiena siena07(simOnly = TRUE, returnDeps = TRUE, cond = FALSE, n3 = 8000) with density = -1, reciprocity = 1 and basic rate 3, all fixed; the statistics are computed from the simulated networks (r_siena.R)"
-      undefined_on: [empty, pair, single_node]
+      undefined_on: [pair, single_node]
       undefined_reason: RSiena needs at least three actors.
-      differs_on: [complete5_dir, real_small_state_migration]
+      differs_on: [complete5_dir, empty, real_small_state_migration]
       reason: >-
         From a complete starting network RSiena returns a mean tie count of about 5.0, where
         the definition's simulation relaxes from 20 ties to 11.8 within the period (as for

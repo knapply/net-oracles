@@ -107,6 +107,11 @@ sna_values <- function(variant, m, mw, meta) {
 # from keyplayer's M-reach closeness, which divides the sum by n - |S|.
 reach_from_keyplayer <- function(score, size, n) (size + (n - size) * score) / n
 
+# On valued ties (binary = FALSE) keyplayer multiplies every reciprocal distance by the smallest tie
+# value of the network, which puts its scores in [0, 1] (finding F012: its reach is that multiple of
+# the shortest-path value on 595 of 595 random networks). The two measures here undo that factor.
+smallest_tie <- function(m) if (any(m > 0)) min(m[m > 0]) else NaN
+
 # The best score over every set of k nodes (the tool's measure of each set). When no
 # set has a finite score, the tool's own value of the first set is returned (NaN where
 # nothing is left to score, written nan), not the -Inf this search starts from.
@@ -132,7 +137,7 @@ keyplayer_values <- function(variant, spec, m, mw) {
     kpp_distance_fragmentation_single =
       each(function(v) keyplayer::fragment(m, v, binary = TRUE)),
     kpp_distance_fragmentation_single_weighted =
-      each(function(v) keyplayer::fragment(mw, v, binary = FALSE)),
+      each(function(v) 1 - (1 - keyplayer::fragment(mw, v, binary = FALSE)) / smallest_tie(mw)),
     kpp_distance_reach_single =
       each(function(v) reach_from_keyplayer(
         keyplayer::mreach.closeness(m, v, M = Inf, binary = TRUE, cmode = "outdegree"), 1, n)),
@@ -141,7 +146,7 @@ keyplayer_values <- function(variant, spec, m, mw) {
         keyplayer::mreach.closeness(m, v, M = Inf, binary = TRUE, cmode = "indegree"), 1, n)),
     kpp_distance_reach_single_weighted =
       each(function(v) reach_from_keyplayer(
-        keyplayer::mreach.closeness(mw, v, M = Inf, binary = FALSE, cmode = "outdegree"), 1, n)),
+        keyplayer::mreach.closeness(mw, v, M = Inf, binary = FALSE, cmode = "outdegree") / smallest_tie(mw), 1, n)),
     kpp_m_reach_single =
       each(function(v) keyplayer::mreach.degree(m, v, M = e$m, binary = TRUE,
                                                 cmode = "outdegree")),

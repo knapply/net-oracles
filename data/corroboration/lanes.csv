@@ -30,8 +30,8 @@ N11a,temporal,temporal_shortest,temporal_paths,partial,37,35,answers:temporal_co
 N11a,temporal,temporal_shortest_in,temporal_paths,partial,37,35,answers:temporal_contacts;answers:temporal_path;answers:temporal_star;answers:temporal_triangles;answers:temporal_trivial;definition;reticula,run: tsna (already an oracle of this measure on other entries)
 N11a,temporal,temporal_shortest_max_wait,temporal_paths,partial,37,35,answers:temporal_contacts;answers:temporal_path;answers:temporal_star;answers:temporal_triangles;answers:temporal_trivial;definition;reticula,run: tsna (already an oracle of this measure on other entries)
 N11a,temporal,temporal_shortest_window,temporal_paths,partial,37,35,answers:temporal_contacts;answers:temporal_path;answers:temporal_star;answers:temporal_triangles;answers:temporal_trivial;definition;reticula,run: tsna (already an oracle of this measure on other entries)
-N11b,communities,compare_adjusted_rand,compare_partitions,partial,37,36,cdlib;definition;igraph,documented: networkit
-N11b,communities,compare_ami,compare_partitions,partial,37,28,cdlib;definition,run: igraph (already an oracle of this measure on other entries); documented: networkit pyigraph
+N11b,communities,compare_adjusted_rand,compare_partitions,partial,37,36,definition;igraph;scikit-learn,run: cdlib (already an oracle of this measure on other entries); documented: networkit
+N11b,communities,compare_ami,compare_partitions,partial,37,28,definition;scikit-learn,run: cdlib igraph (already an oracle of this measure on other entries); documented: networkit pyigraph
 N11b,communities,compare_split_join,compare_partitions,partial,37,28,definition;igraph,run: cdlib (already an oracle of this measure on other entries); documented: networkit
 N11b,communities,fluid_groups,fluid_communities,partial,21,19,definition;networkx,run: pyigraph (already an oracle of this measure on other entries)
 N11b,communities,infomap_codelength,infomap,partial,34,22,definition;infomap,run: igraph (already an oracle of this measure on other entries); documented: pyigraph

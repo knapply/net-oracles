@@ -82,15 +82,7 @@ kpp_distance_fragmentation_single_weighted:
         denominators); it did not finish within 300 s in a measured run, so it is not
         computed here.
     keyplayer:
-      call: "keyplayer::fragment(weighted adjacency, v, binary = FALSE) for each node v (edge values read as distances)"
-      differs_on: [real_small_activsg200, real_weights_und, uniform_weights]
-      reason: >-
-        keyplayer's weighted distances are not the Dijkstra shortest-path lengths: on a
-        probe graph its closeness-based reach lies 2 to 5 percent below the value from
-        igraph Dijkstra distances with edge values as lengths, and its weighted
-        fragmentation 3 to 14 percent above. The definition oracle gives the latter (exact
-        shortest paths). The cause is not identified: the tool is a black box (finding
-        F012).
+      call: "1 - (1 - keyplayer::fragment(weighted adjacency, v, binary = FALSE)) / w for each node v (edge values read as distances), w the smallest edge value: keyplayer multiplies every 1/d by w (finding F012)"
       undefined_when: [directed, edgeless]
       undefined_reason: >-
         keyplayer's fragmentation is not directional, so it is compared on
@@ -153,15 +145,7 @@ kpp_distance_reach_single_weighted:
         undefined, and a length of 0 puts two nodes at distance 0, whose
         reciprocal is not finite.
     keyplayer:
-      call: "as kpp_distance_reach_single on the weighted adjacency matrix with binary = FALSE (edge values read as distances)"
-      differs_on: [real_small_activsg200, real_weights_dir, real_weights_und, uniform_weights]
-      reason: >-
-        keyplayer's weighted distances are not the Dijkstra shortest-path lengths: on a
-        probe graph its closeness-based reach lies 2 to 5 percent below the value from
-        igraph Dijkstra distances with edge values as lengths, and its weighted
-        fragmentation 3 to 14 percent above. The definition oracle gives the latter (exact
-        shortest paths). The cause is not identified: the tool is a black box (finding
-        F012).
+      call: "as kpp_distance_reach_single on the weighted adjacency matrix with binary = FALSE (edge values read as distances), the score divided by the smallest edge value, by which keyplayer multiplies every 1/d (finding F012)"
       undefined_when: [edgeless]
       undefined_reason: >-
         keyplayer returns -1 for a network without edges (and for one node),

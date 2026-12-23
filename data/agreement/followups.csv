@@ -44,7 +44,7 @@ generalized_degree,graphblas,generalized_degree,not-judged,multi_loops_und
 girvan_newman,igraph,girvan_newman,not-judged,complete6;davis_twomode;gnp_und_sparse;karate;kite;les_miserables;path10;southern_women;star8;two_triangles_isolate;twomode_random
 girvan_newman_membership,networkx,girvan_newman,not-judged,single_node
 gm_normalized_laplacian,graspologic,gm_laplacian,checked-convention,complete5_dir;cycle7_dir;empty
-group_betweenness_weighted,networkx,group:betweenness,checked-convention,uniform_weights
+group_betweenness_weighted,networkx,group:betweenness,checked-defect,uniform_weights
 harmonic_normalized,sna,harmonic,checked-convention,empty;pair;two_triangles_isolate
 hits_authorities,gephi,hits,checked-convention,pair
 hits_authorities,igraph,hits,checked-convention,complete5_dir;complete6;gnp_und_sparse;karate;kite;les_miserables;multi_loops_und;pair

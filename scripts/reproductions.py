@@ -90,7 +90,7 @@ def problems_of(f: dict) -> list[str]:
         out.append(f"a defect with a reproduction has status reproduced, not {f['status']}")
     if env is None or output is None:
         return out + ["a reproduction needs reproduction_env and reproduction_output"]
-    if not output.strip():
+    if not any(c.isalnum() for c in output):
         out.append("reproduction_output is empty: the program must print what it shows")
     if env not in ("main", "r", "gephi") and not (ENVS / f"{env}.txt").exists():
         return out + [f"unknown reproduction_env {env!r}"]
