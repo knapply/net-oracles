@@ -32,6 +32,7 @@ netrankr 2.0.0
 netrics 1.2.0
 network 1.20.0
 networkDynamic 0.12.0
+psych -
 remify 4.1.0
 remotes 2.5.0
 remstats 4.1.0

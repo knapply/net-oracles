@@ -160,6 +160,8 @@ lambda_sets:
         senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost
         grows exponentially or with a high power of the size), and it did not finish within
         90 s in a measured run on this network, so it is not computed here.
+    igraph:
+      call: "the classes of igraph::edge_connectivity(g, source = u, target = v) >= k on simplify(as_undirected(g)), for every k >= 1, those with at least two members (r_groups.R)"
 
 factions_errors_k2:
   params: {fn: factions_errors, k: 2}
@@ -712,6 +714,42 @@ core_periphery_minres:
         the measure is an exhaustive search (its cost grows exponentially or with a high
         power of the size), and it did not finish within 90 s in a measured run on these
         networks, so it is not computed here.
+    psych:
+      call: "psych::fa(s / k, nfactors = 1, fm = 'minres', rotate = 'none', smooth = FALSE, SMC = FALSE) for k = 1, 2, 4, ..., 64, s the symmetric 0/1 ties ((a + t(a)) / 2 for a digraph) with a unit diagonal; c = |loadings| sqrt(k); the smallest sum (a_ij - c_i c_j)^2 of the seven (r_groups.R)"
+      note: >-
+        A second source of another lineage: minimum residual factor analysis (Comrey 1962)
+        with one factor minimizes the same off-diagonal residuals, and psych's optimizer and
+        code are its own (a black box here). The seven scalings are one problem posed seven
+        ways (dividing the ties by k divides the minimizing c by sqrt(k)); psych, written for
+        correlation matrices, stops short of the minimum when a coreness is near or above 1
+        (karate: 53.5099 at k = 1, 53.5052 at k = 2). On the fixtures below, the two
+        declared differences apart, psych's smallest residual is within 2e-11 (relative) of
+        the definition's.
+      only_on: [cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse,
+        gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
+        multi_loops_und, pair, path10, real_small_bea_use71, real_small_borders_africa,
+        real_small_borders_europe, real_small_go_slim, real_small_osm_village,
+        real_small_senate_month, real_weights_dir, real_weights_und, southern_women,
+        two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights, weighted_dir,
+        weighted_und]
+      undefined_reason: >-
+        psych is run on the fixtures where the definition has a residual to meet. Left out:
+        the networks whose ties are constant (no fit: complete5_dir, complete6, empty,
+        single_node, state_migration), star8 (no minimizer, as declared for the definition),
+        and activsg200 and glottolog_chibchan, where the definition has no value and psych's
+        own answer is not settled (over the seven scalings it stops between 235.126 and
+        236.683 on activsg200 and between 55.5003 and 55.5649 on glottolog_chibchan). On
+        generated graphs psych is not run: its stops short of the minimum are not triaged
+        there yet.
+      differs_on: [path10, real_small_go_slim]
+      reason: >-
+        psych stops above the minimum. path10: 6.784424 at every scaling against the
+        definition's 6.783637, whose minimizer is not symmetric under reversing the path
+        (see core_periphery_minres_coreness). go_slim (61 nodes with ties, 53 edges, mostly
+        stars around a few hubs): 43.49506 at best (k = 64; 43.514 to 45.107 at the other
+        scalings) against the definition's 43.49469. In both cases the definition's coreness
+        vector has the smaller residual, which anyone can recompute from the vector, so
+        psych's value is an upper bound there, not the minimum.
 
 core_periphery_minres_coreness:
   non_numbers: [nan]
@@ -746,6 +784,26 @@ core_periphery_minres_coreness:
         search (its cost grows exponentially or with a high power of the size), and it did
         not finish within 90 s in a measured run on these networks, so it is not computed
         here.
+    psych:
+      call: "the loadings of the scaling with the smallest residual (see core_periphery_minres), c = |loadings| sqrt(k), at unit length (r_groups.R)"
+      tolerance: {rel: 0, abs: 5.0e-5}
+      note: >-
+        psych's optimizer stops at its own default tolerance, so its coreness agrees with
+        the definition's to four or five digits, not to rounding: the largest difference
+        seen on the fixtures is 1.5e-5 (osm_village; a unit-length vector, entries up to
+        0.6), and the tolerance of this side is about three times that. A wrong objective
+        moves the vector far more (the correlation fit's coreness differs from this one in
+        the first digit).
+      only_on: [cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse,
+        gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
+        multi_loops_und, real_small_bea_use71, real_small_borders_africa,
+        real_small_borders_europe, real_small_osm_village, real_small_senate_month,
+        real_weights_dir, real_weights_und, southern_women, two_triangles_isolate,
+        twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: >-
+        As for core_periphery_minres, less the fixtures where the coreness is not unique or
+        psych stops above the minimum: pair (only the product c_1 c_2 is determined), path10
+        and go_slim (psych's residual is not the minimum there, see core_periphery_minres).
 
 core_periphery_correlation:
   non_numbers: [nan]

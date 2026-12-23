@@ -65,6 +65,11 @@ id = "reticula"
 lineage = "reticula"
 why = "reticula (Badie-Modiri and Kivela), its own C++ temporal clusters and event graphs"
 
+[[source]]
+id = "psych"
+lineage = "psych"
+why = "the R psych package (Revelle), a black box: its minimum residual factor analysis (fa, fm = 'minres') with one factor, as the MINRES core-periphery fit; its own optimizer and code, shared with no network library (oracles/r_groups.R)"
+
 [[wrapper]]
 tool = "manynet"
 lineage = "igraph"

@@ -188,3 +188,77 @@ value = "nan"
 [[case.plant]]
 why = "the pair read as undirected, a single pair"
 value = 0
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "k_plexes_2"
+derivation = """Five nodes and no tie. A 2-plex of 3 nodes needs every member to have at least 3 - 2 = 1
+neighbour inside the set, and no node has a neighbour: no set qualifies."""
+value = []
+[[case.plant]]
+why = "any three nodes taken as a set, the neighbour condition left out"
+value = [[0, 1, 2]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "k_plexes_2"
+derivation = """Two nodes: no set has the 3 members the entry asks for."""
+value = []
+[[case.plant]]
+why = "the tied pair listed, the minimum size left out"
+value = [[0, 1]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "k_plexes_2"
+derivation = """One node: no set has the 3 members the entry asks for."""
+value = []
+[[case.plant]]
+why = "the node listed as a set of one"
+value = [[0]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "k_plexes_3_min5"
+derivation = """Five nodes and no tie. The only set of 5 members is all of them, and a 3-plex of 5 needs
+every member to have at least 5 - 3 = 2 neighbours inside; no node has one: no set qualifies."""
+value = []
+[[case.plant]]
+why = "the five nodes taken as a set, the neighbour condition left out"
+value = [[0, 1, 2, 3, 4]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "k_plexes_3_min5"
+derivation = """Two nodes: no set has the 5 members the entry asks for."""
+value = []
+[[case.plant]]
+why = "the tied pair listed, the minimum size left out"
+value = [[0, 1]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "k_plexes_3_min5"
+derivation = """One node: no set has the 5 members the entry asks for."""
+value = []
+[[case.plant]]
+why = "the node listed as a set of one"
+value = [[0]]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "k_plexes_3_min5"
+derivation = """The simple undirected graph is the 7-cycle. A 3-plex of 5 nodes needs 2 neighbours inside
+for each member, of 6 nodes 3, of all 7 nodes 4. Five or six nodes of the cycle form paths, whose end
+nodes have one neighbour inside; in the whole cycle every node has 2, short of 4. No set qualifies."""
+value = []
+[[case.plant]]
+why = "the whole cycle listed, two neighbours each taken as enough"
+value = [[0, 1, 2, 3, 4, 5, 6]]

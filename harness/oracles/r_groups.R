@@ -2,11 +2,12 @@
 # Golden values from igraph (Csardi and Nepusz 2006) for bicomponents, edge
 # connectivity, Girvan-Newman, leading eigenvector, and greedy modularity
 # partitions, compactness, and the small-world inputs
-# (manifest/groups.yaml).
+# (manifest/groups.yaml); the continuous core-periphery correlation from R's
+# stats package; the MINRES core-periphery fit from psych (Revelle), a black box.
 #
 #   Rscript oracles/r_groups.R
 #
-# Requires the igraph and yaml packages. Run from the repository root.
+# Requires the igraph, psych and yaml packages. Run from the repository root.
 # Undefined values (NaN or NA) are written as -1, as the candidate adapter does.
 # Undefined values (NaN or NA) are written as nan (reference format 2).
 
@@ -105,6 +106,31 @@ igraph_values <- function(spec, g, meta) {
     lambda_connectivity = {
       m <- connectivity(su)
       m[upper.tri(m)][order(row(m)[upper.tri(m)], col(m)[upper.tri(m)])]
+    },
+    lambda_sets = {
+      # The classes of "edge connectivity at least k" for every k >= 1 (an equivalence:
+      # lambda(u, w) >= min(lambda(u, v), lambda(v, w))), those of two or more nodes, each
+      # once, from igraph's pairwise edge connectivities; sorted as the other oracles write them.
+      m <- connectivity(su)
+      n <- igraph::vcount(su)
+      top <- if (n > 1) max(m[upper.tri(m)]) else 0
+      keys <- character()
+      for (k in seq_len(top)) {
+        seen <- rep(FALSE, n)
+        for (v in seq_len(n)) {
+          if (seen[v]) next
+          cls <- which(seq_len(n) == v | m[v, ] >= k)
+          seen[cls] <- TRUE
+          if (length(cls) > 1) keys <- union(keys, paste(cls - 1L, collapse = " "))
+        }
+      }
+      sets <- lapply(keys, function(x) as.integer(strsplit(x, " ")[[1]]))
+      if (length(sets) > 1) {
+        len <- max(lengths(sets))
+        pad <- do.call(rbind, lapply(sets, function(x) c(x, rep(-1L, len - length(x)))))
+        sets <- sets[do.call(order, as.data.frame(pad))]
+      }
+      sets
     },
     girvan_newman = {
       if (igraph::ecount(su) == 0) return(NaN)
@@ -343,6 +369,68 @@ stats_values <- function(spec, g, meta) {
     NULL)
 }
 
+# psych (Revelle), a black box: minimum residual factor analysis with one
+# factor as the MINRES core-periphery fit (fit: minres). Comrey's (1962)
+# minimum residual method chooses loadings c to minimize the squared
+# off-diagonal residuals sum over i != j of (s_ij - c_i c_j)^2 of a symmetric
+# matrix s, the diagonal left out: with s the 0/1 ties (loops dropped), that
+# is Borgatti and Everett's (2000) and Boyd and others' (2010) MINRES
+# objective. For a digraph the sum over ordered pairs of (a_ij - c_i c_j)^2
+# is twice the sum over unordered pairs of (s_ij - c_i c_j)^2 with
+# s = (a + t(a)) / 2, plus a constant, so the minimizer is that of s. A
+# minimizer of a nonnegative matrix may be taken nonnegative (|c| fits no
+# worse), so psych's unconstrained loadings are read as |c|.
+#
+# psych::fa is written for correlation matrices, whose loadings do not
+# exceed 1, and it stops short of the minimum when a coreness is near or
+# above 1 (measured on karate: residual 53.5099 on the ties as they are,
+# 53.5052 once halved). Dividing the matrix by k divides the minimizing c by
+# sqrt(k) and leaves the problem otherwise the same, so fa() is called on
+# s / k for k = 1, 2, 4, ..., 64, each time with a unit diagonal (which
+# minres does not fit), and each answer scaled back (c sqrt(k)) is a
+# coreness vector of the network. The residual written is the smallest of
+# the seven, computed by this script from psych's loadings and the ties as
+# sum (a_ij - c_i c_j)^2 over the pairs the entry counts (each pair once in
+# a graph, each ordered pair in a digraph); the coreness is that vector at
+# unit length.
+psych_minres <- function(spec, g, meta) {
+  e <- spec$params
+  if (!identical(e$fit, "minres") || isTRUE(e$weighted)) return(NULL)
+  n <- meta$n
+  if (n < 2) return(NULL)
+  a <- as.matrix(igraph::as_adjacency_matrix(igraph::simplify(g), sparse = FALSE))
+  a[a > 0] <- 1
+  if (!meta$directed) a <- pmax(a, t(a))
+  keep <- if (meta$directed) row(a) != col(a) else row(a) < col(a)
+  if (stats::var(a[keep]) == 0) return(NULL)
+  s0 <- (a + t(a)) / 2
+  best <- Inf
+  coreness <- NULL
+  for (k in 2^(0:6)) {
+    s <- s0 / k
+    diag(s) <- 1
+    fit <- tryCatch(suppressWarnings(suppressMessages(psych::fa(
+      s, nfactors = 1, fm = "minres", rotate = "none", smooth = FALSE, SMC = FALSE,
+      warnings = FALSE, max.iter = 10000, n.obs = 1000))), error = function(err) NULL)
+    if (is.null(fit)) next
+    c <- abs(as.numeric(fit$loadings)) * sqrt(k)
+    if (length(c) != n || !all(is.finite(c))) next
+    r <- sum((a - outer(c, c))[keep]^2)
+    if (r < best) {
+      best <- r
+      coreness <- c
+    }
+  }
+  if (is.null(coreness)) stop("psych::fa gave no loadings at any scaling")
+  if (identical(e$output, "coreness")) coreness / sqrt(sum(coreness^2)) else best
+}
+
+psych_values <- function(spec, g, meta) {
+  switch(spec$params$fn,
+    core_periphery_continuous = psych_minres(spec, g, meta),
+    NULL)
+}
+
 load_fixture <- function(name) {
   d <- file.path(fixtures_dir, name)
   meta <- read_meta(file.path(d, "meta.json"))
@@ -368,4 +456,11 @@ run_oracle("stats", sprintf("R %s stats::cmdscale stats::glm.fit stats::cor", ge
   ora <- spec$oracles$stats
   if (fx$name %in% ora$undefined_on || any(fx$meta$tags %in% ora$undefined_when)) return(NULL)
   stats_values(spec, fx$g, fx$meta)
+})
+# psych is run on the fixtures its manifest block names (only_on): see the block.
+run_oracle("psych", sprintf("psych %s", utils::packageVersion("psych")), function(variant, spec, fx) {
+  ora <- spec$oracles$psych
+  if (fx$name %in% ora$undefined_on || any(fx$meta$tags %in% ora$undefined_when)) return(NULL)
+  if (!is.null(ora$only_on) && !(fx$name %in% ora$only_on)) return(NULL)
+  psych_values(spec, fx$g, fx$meta)
 })

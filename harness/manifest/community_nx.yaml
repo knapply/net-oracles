@@ -42,14 +42,7 @@ nx_k_clique_communities:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "unions of maximal cliques of at least 3 nodes chained by sharing 2 nodes, cliques enumerated by growth"
-      undefined_on: [real_small_bea_use71, real_small_state_migration]
-      undefined_reason: >-
-        bea_use71 (71 nodes; 94% of all pairs are tied) and state_migration (52 nodes, every pair
-        tied: a complete graph): the definition enumerates every clique, not only the maximal
-        ones, and compares the maximal cliques of size k or more in pairs. A complete graph
-        on 52 nodes has 2^52 cliques, and bea_use71 is nearly as dense: the enumeration used
-        up 3 GB of memory without finishing in a measured run.
+      call: "clique percolation (Palla et al. 2005): the unions of the triangles of each class of triangles chained by sharing 2 nodes, every triangle enumerated"
     networkx:
       call: "nx.community.k_clique_communities(G, 3) on the simple undirected graph"
 
@@ -178,29 +171,54 @@ nx_edge_current_flow_partition:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "see nx_edge_betweenness_partition; current-flow ties have no exact rational reference here"
-      undefined_when: [directed, undirected]
-      undefined_reason: the definition oracle has no exact current-flow betweenness; NetworkX is the reference
+      call: "the divisive scheme on the simple undirected graph followed through every choice among exactly tied edges: from the components, an edge of largest current-flow betweenness (half the sum over pairs s < t of the current through the edge, each component on its own) removed while there are fewer than 3 components; the partition when every choice ends at the same one (-1 when n < 3); ties decided in exact integer arithmetic (community_nx_definition_oracle.py, NetworkX not called)"
+      undefined_on: [complete5_dir, complete6, cycle7_dir, path10, star8, real_small_glottolog_chibchan,
+        real_small_bea_use71, real_small_state_migration]
+      undefined_reason: >-
+        Not uniquely defined, or not decided. On complete5_dir, complete6, cycle7_dir, path10, star8
+        and glottolog_chibchan edges tie exactly for the largest current-flow betweenness
+        (compared as integers) and the choices end at different partitions: the search stops at
+        the second partition it reaches, so no partition is the answer of the scheme there
+        (path10: the two middle edges of a path left by the first removal; glottolog_chibchan,
+        a tree: one exact tie, two partitions). On bea_use71 and state_migration the search over
+        tied choices is cut short by its limits (5000 edge sets, or the allowance of its exact
+        comparisons, counted in operations): bea_use71 (71 nodes, 94% of all pairs tied) meets
+        near-equal scores that need an exact comparison at step after step, and
+        state_migration is a complete graph, where every edge ties (not unique by symmetry:
+        any relabelling of the nodes maps one answer to another).
+      size_limit: {nodes: 200}
+      size_reason: >-
+        Every removal inverts the Laplacian of a component and sorts one row per edge, and an
+        exact tie inverts it again in integers; the limits of the search are set for graphs up
+        to the largest fixture (activsg200, 200 nodes), and the script writes no value above
+        200 nodes.
     networkx:
       call: "nx.community.edge_current_flow_betweenness_partition(G, 3) on the simple undirected graph (-1 when n < 3)"
-      reason: >-
-        Edges whose current-flow betweenness ties in exact arithmetic (symmetric positions) differ in the last digits; NetworkX removes the one its rounding and dict order rank first, the candidate the first in edge order.
-        Declared on the fixtures tagged symmetric_nodes but empty, pair and two_triangles_isolate, where
-        the components already give the three sets, so no edge is removed by a tie and NetworkX's partition
-        is the only one (known answers: current_flow_partition_forced).
-      differs_on: [complete5_dir, complete6, davis_twomode, gnp_und_sparse, karate, kite, les_miserables,
-        path10, southern_women, star8, twomode_random]
-      undefined_on: [cycle7_dir, real_small_state_migration]
+      undefined_on: [complete5_dir, complete6, cycle7_dir, path10, star8, real_small_glottolog_chibchan,
+        real_small_state_migration]
       undefined_reason: >-
-        The partition is not unique where current-flow betweenness ties exactly. On cycle7_dir: as a
-        simple undirected graph it is the 7-cycle, whose 7 edges tie exactly in current-flow
-        betweenness, and the path left after the first removal has two middle edges that tie exactly
-        again; the computed values differ only in the last bits (a spread of 1.1e-16 on Linux), so
-        which edge is removed follows the platform's linear algebra rounding (macOS removes another
-        edge than Linux with the same NetworkX). On state_migration: read as a simple undirected
-        graph it is complete (52 nodes), so every edge has the same current-flow betweenness and the
-        edges removed first are picked by rounding and dict order: the committed golden splits off
-        nodes 28 and 42, verify run 48779367813 nodes 34 and 36 (measured).
+        The partition is not unique where edges tie exactly for the largest current-flow
+        betweenness and the choices end at different partitions; NetworkX then removes the edge
+        its floating-point rounding and dict order rank first, and its partition is one of
+        several that fit the scheme. Shown exactly by the definition oracle, which follows every
+        tied choice, on complete5_dir, complete6, cycle7_dir, path10, star8 and
+        glottolog_chibchan (NetworkX's partition is one of those it reaches). On cycle7_dir: as
+        a simple undirected graph it is the 7-cycle, whose 7 edges tie exactly, and the path
+        left after the first removal has two middle edges that tie exactly again; the computed
+        values differ only in the last bits (a spread of 1.1e-16 on Linux), so which edge is
+        removed follows the platform's linear algebra rounding (macOS removes another edge than
+        Linux with the same NetworkX). On state_migration: read as a simple undirected graph it
+        is complete (52 nodes), so every edge has the same current-flow betweenness and the
+        edges removed first are picked by rounding and dict order: the committed golden splits
+        off nodes 28 and 42, verify run 48779367813 nodes 34 and 36 (measured).
+      note: >-
+        On davis_twomode, karate, kite, les_miserables, southern_women and twomode_random edges
+        tie exactly too, but every choice ends at the same partition (the definition oracle
+        follows them all), so the partition is unique there and NetworkX's is it; so too on
+        senate_month, where 58 steps need an exact comparison and the scheme ends by
+        splitting off nodes 73 and 90. On bea_use71 NetworkX's partition is the only
+        reference: the definition's search over the tied choices is cut short there, so
+        whether another choice ends elsewhere is not decided.
 
 nx_seeded_labels:
   params: {fn: cnx_seeded_labels}
