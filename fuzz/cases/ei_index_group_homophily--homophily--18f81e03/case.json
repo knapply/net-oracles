@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "ei_index_group_homophily",
+ "group": "O31",
+ "tool": "homophily"
+}
