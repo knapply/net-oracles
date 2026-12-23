@@ -214,7 +214,11 @@ def compare_small(path: str, ref: bytes, new: bytes, t: Tally):
 
 # --------------------------------------------------------------- sized tier
 
-SUMMARY_EXACT = ("n", "kind", "nan", "pinf", "ninf", "members", "idx", "len", "sha", "nonfin")
+SUMMARY_EXACT = ("n", "kind", "nan", "pinf", "ninf", "members", "idx", "len", "sha", "nonfin", "lens")
+# What a summary of groups (kind "tuple") gained when it began to hold every row (sized.py: the hash
+# of the group sizes, the counts of NaN and infinite members, the hash where a group holds an
+# infinity, the projections of the members): a summary from before has none of them.
+GROUP_BINDING = ("lens", "nan", "pinf", "ninf", "sha", "nonfin")
 
 
 def compare_record(ra: dict, rb: dict, t: Tally, where: str):
@@ -236,6 +240,8 @@ def compare_record(ra: dict, rb: dict, t: Tally, where: str):
             continue
         if k == "nonfin" and (k not in sa or k not in sb) and "proj" not in sa:
             continue
+        if sa.get("kind") == "tuple" and "lens" not in sa and k in GROUP_BINDING and k not in sa:
+            continue    # the regeneration adds it; nothing committed to compare it with
         if k in SUMMARY_EXACT:
             if not t.text(sa.get(k), sb.get(k)):
                 out.append((f"{where} {k}", sa.get(k), sb.get(k)))
