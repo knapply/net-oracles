@@ -1,6 +1,7 @@
 import copy
 import glob
 import os
+import platform
 import shutil
 import signal
 import subprocess
@@ -150,6 +151,8 @@ class RunTests(unittest.TestCase):
         n = ex.blob_getter()(r["value"]["blob"])[0]
         expect = {"PATH", "PYTHONPATH", "LC_ALL", "PYTHONHASHSEED", "PYTHONDONTWRITEBYTECODE", "PYTHONUNBUFFERED"}
         expect |= set(self.cfg["children"]["thread_vars"]["names"])
+        if platform.machine().lower() in ("x86_64", "amd64"):
+            expect |= set(self.cfg["children"]["env_x86_64"])    # the one BLAS kernel
         if os.name == "nt":
             expect.add("SYSTEMROOT")                 # config.child_env: Windows processes need it
         if sys.platform == "darwin":
