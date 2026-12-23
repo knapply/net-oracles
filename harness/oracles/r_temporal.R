@@ -37,6 +37,12 @@
 # (temporal_windows) are decided by networkDynamic::is.active() on one edge
 # per contact with its spell [start, end) (see nd_slices).
 #
+# Aggregation (temporal_aggregate) reads networkDynamic's spell table, censored to
+# the window, with tsna::edgeDuration() as a check (see nd_aggregate). The events of
+# a node (temporal_inter_event, temporal_burstiness) are the contacts tsna::tDegree()
+# counts for it at each time on the point spells; Goh and Barabasi's B and M of the
+# gaps come from R's stats::sd and stats::cor (see nd_node_events, goh_barabasi).
+#
 # Infinities are written as inf and NaN as nan (reference format 2,
 # runner/cells.py).
 
@@ -291,6 +297,150 @@ nd_slices <- function(e, meta, params) {
   vapply(a, function(x) active(onset = x, terminus = x + params$width, rule = "any"), "")
 }
 
+EVENTS <- c("temporal_aggregate", "temporal_burstiness", "temporal_inter_event")
+
+# One edge per contact (multiple = TRUE, edge e + 1 for contact e) with the spell [onset, terminus].
+contact_net <- function(e, meta, onset, terminus) {
+  m <- nrow(e)
+  net <- network::network.initialize(meta$n, directed = meta$directed, loops = TRUE,
+                                     multiple = TRUE)
+  if (m > 0L) {
+    net <- network::add.edges(net, tail = as.list(e$from + 1L), head = as.list(e$to + 1L))
+    net <- networkDynamic::activate.edges(net, onset = onset, terminus = terminus, e = seq_len(m))
+  }
+  net
+}
+
+# The node pair of each contact (an undirected pair is one pair whichever way it is written),
+# numbered in order of first contact, with the endpoints as that first contact gives them.
+contact_pairs <- function(e, meta) {
+  a <- e$from
+  b <- e$to
+  key <- if (meta$directed) paste(a, b) else paste(pmin(a, b), pmax(a, b))
+  first <- !duplicated(key)
+  list(id = match(key, key[first]), from = a[first], to = b[first])
+}
+
+# temporal_aggregate: per node pair, in order of first contact: (from, to, number of contacts,
+# total duration, first start, last end), over every contact or over the contacts active in the
+# window [a, b) with their durations clipped to it. Which contacts are active in the window and
+# how long each lasts inside it are networkDynamic's: as.data.frame(net, start = a, end = b)
+# lists the spells that meet the window, censored to it, with their durations (the same
+# contacts is.active(onset = a, terminus = b, rule = "any") names: checked). The first start and
+# last end are the uncensored spells' (as.data.frame(net)). The sums per pair are base R's. On a
+# directed network tsna::edgeDuration(subject = "dyads") gives the counts and the total
+# durations per dyad as well, in an order of its own: the two multisets must equal these.
+nd_aggregate <- function(e, meta, params) {
+  m <- nrow(e)
+  if (m == 0L) return(character())
+  net <- contact_net(e, meta, contact_starts(m), contact_ends(m))
+  full <- as.data.frame(net)
+  if (nrow(full) != m || !identical(sort(as.integer(full$edge.id)), seq_len(m)))
+    stop("networkDynamic lists other spells than the contacts")
+  full <- full[order(full$edge.id), ]
+  w <- params$window
+  if (is.null(w)) {
+    seen <- full
+  } else {
+    seen <- as.data.frame(net, start = w[[1]], end = w[[2]])
+    act <- which(networkDynamic::is.active(net, onset = w[[1]], terminus = w[[2]], rule = "any",
+                                           e = seq_len(m)))
+    if (!identical(sort(as.integer(seen$edge.id)), act))
+      stop("as.data.frame and is.active name other contacts in the window")
+  }
+  if (nrow(seen) == 0L) return(character())
+  seen <- seen[order(seen$edge.id), ]
+  pr <- contact_pairs(e, meta)
+  g <- pr$id[seen$edge.id]
+  count <- tapply(seen$duration, g, length)
+  total <- tapply(seen$duration, g, sum)
+  first <- tapply(full$onset[seen$edge.id], g, min)
+  last <- tapply(full$terminus[seen$edge.id], g, max)
+  if (meta$directed) {
+    args <- if (is.null(w)) list() else list(start = w[[1]], end = w[[2]])
+    for (mode in c("counts", "duration")) {
+      theirs <- do.call(tsna::edgeDuration, c(list(net, mode = mode, subject = "dyads"), args))
+      ours <- if (mode == "counts") count else total
+      if (!isTRUE(all.equal(sort(as.numeric(theirs)), sort(as.numeric(ours)))))
+        stop("tsna::edgeDuration by dyad gives other ", mode)
+    }
+  }
+  k <- as.integer(names(count))
+  vapply(seq_along(k), function(i) paste(format_cells(c(pr$from[k[i]], pr$to[k[i]], count[[i]],
+                                                        total[[i]], first[[i]], last[[i]])),
+                                         collapse = " "), "")
+}
+
+# The events of every node (the start times of its contacts, sorted, a simultaneous contact
+# once each): tsna::tDegree() on the contacts as point spells at their start times counts, per
+# node and time, the contacts it takes part in at that time (cmode freeman: every contact of
+# the node, a loop once; outdegree: the contacts it sends), so a node's events are the times
+# repeated by that count. Contact times are integers: the series is read at every integer from
+# the first start to the last.
+nd_node_events <- function(e, meta, mode) {
+  m <- nrow(e)
+  if (m == 0L) return(rep(list(numeric()), meta$n))
+  t0 <- contact_starts(m)
+  net <- contact_net(e, meta, t0, t0)
+  cmode <- if (!meta$directed || mode == "all") "freeman" else if (mode == "out") "outdegree" else "indegree"
+  deg <- tsna::tDegree(net, start = min(t0), end = max(t0), time.interval = 1, cmode = cmode)
+  deg <- matrix(as.numeric(deg), ncol = meta$n)
+  times <- seq(min(t0), max(t0), by = 1)
+  if (nrow(deg) != length(times)) stop("tDegree: one row per time expected")
+  lapply(seq_len(meta$n), function(v) rep(times, deg[, v]))
+}
+
+# Goh and Barabasi (2008): the burstiness B = (sigma - mu) / (sigma + mu) of the inter-event
+# times (their Eq. 1, sigma the standard deviation over the sample itself, so stats::sd times
+# sqrt((k - 1) / k)) and the memory coefficient M, the Pearson correlation of consecutive
+# inter-event times (their Eq. 4: stats::cor). B needs two inter-event times and sigma + mu > 0,
+# M three and both variances positive; NaN otherwise.
+goh_barabasi <- function(times) {
+  gaps <- diff(times)
+  k <- length(gaps)
+  b <- NaN
+  m <- NaN
+  if (k >= 2L) {
+    mu <- mean(gaps)
+    sigma <- stats::sd(gaps) * sqrt((k - 1) / k)
+    if (sigma + mu > 0) b <- (sigma - mu) / (sigma + mu)
+  }
+  if (k >= 3L) {
+    x <- gaps[-k]
+    y <- gaps[-1L]
+    if (stats::var(x) > 0 && stats::var(y) > 0) m <- stats::cor(x, y)
+  }
+  c(b, m)
+}
+
+row_line <- function(v) paste(format_cells(v), collapse = " ")
+
+nd_events <- function(e, meta, params) {
+  mode <- if (is.null(params$mode)) "all" else params$mode
+  if (params$fn == "temporal_inter_event") {
+    ev <- nd_node_events(e, meta, mode)
+    return(unlist(lapply(seq_along(ev), function(v) {
+      vapply(diff(ev[[v]]), function(g) row_line(c(v - 1L, g)), "")
+    })))
+  }
+  if (identical(params$scope, "node")) {
+    ev <- nd_node_events(e, meta, mode)
+    return(vapply(ev, function(times) row_line(c(length(times), goh_barabasi(times))), ""))
+  }
+  # per pair, in order of first contact: the start times of its contacts, read from
+  # networkDynamic's spell table
+  m <- nrow(e)
+  if (m == 0L) return(character())
+  net <- contact_net(e, meta, contact_starts(m), contact_ends(m))
+  sp <- as.data.frame(net)
+  sp <- sp[order(sp$edge.id), ]
+  pr <- contact_pairs(e, meta)
+  vapply(seq_along(pr$from), function(i) {
+    times <- sort(sp$onset[pr$id == i])
+    row_line(c(pr$from[i], pr$to[i], length(times), goh_barabasi(times)))
+  }, "")
+}
+
 write_lines <- function(oracle, fixture, variant, lines) {
   d <- file.path(golden_dir, oracle, fixture)
   dir.create(d, recursive = TRUE, showWarnings = FALSE)
@@ -366,6 +516,8 @@ run_oracle("tsna", sprintf("tsna %s; networkDynamic %s", utils::packageVersion("
              if (fx$n == 0L) return(NULL)
              params <- spec$params
              if (params$fn %in% SLICES) return(nd_slices(fx$e, fx$meta, params))
+             if (params$fn == "temporal_aggregate") return(nd_aggregate(fx$e, fx$meta, params))
+             if (params$fn %in% EVENTS) return(nd_events(fx$e, fx$meta, params))
              step <- tsna_step(params)
              if (is.null(step)) return(NULL)
              tsna_value(paths_of(fx, step), params, fx$n)

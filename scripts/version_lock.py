@@ -104,6 +104,7 @@ CLAIMS: dict[str, list[tuple[str, str, str]]] = {
     "sknetwork": [("scikit-network", "env:sknetwork", "scikit-network")],
     "sna": [("sna", "r", "sna")],
     "stats": [("R", "r", "R")],
+    "survival": [("R", "r", "R"), ("remstats", "r", "remstats"), ("remify", "r", "remify")],
     "tnet": [("tnet", "r", "tnet")],
     "tsna": [("tsna", "r", "tsna"), ("networkDynamic", "r", "networkDynamic")],
 }
@@ -112,6 +113,8 @@ CLAIMS: dict[str, list[tuple[str, str, str]]] = {
 UNLOCKED = {
     ("nauty", "nauty"): "the nauty release bundled in the pinned pynauty wheel (held through pynauty)",
     ("definition", "definition"): "direct evaluation in the repository's own code: no tool",
+    ("survival", "survival"): "the recommended package installed with the R release the lock names (R's own "
+                              "binaries carry it), not a line of the lock's snapshot",
     ("published", "published"): "published tables: no tool",
 }
 

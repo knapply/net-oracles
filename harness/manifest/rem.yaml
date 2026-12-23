@@ -52,12 +52,15 @@
 # every linear or minimum-of-counts statistic, so the oracle script scales
 # remstats' values by c (see rem_inertia_decay); the binary variants count
 # partners with any past event, which no decay weight changes, so they take no
-# scale, and the product decay variant has no such relation and no remstats
-# oracle. Event types (consider_type = TRUE, one column per type), weighted
+# scale. A product of two decayed counts is scaled by c^2 (below). Event types (consider_type = TRUE, one column per type), weighted
 # events (remify's weight column) and simultaneous events are run through
-# remstats too. Product closure and the recency of the reciprocal dyad have
-# no remstats counterpart: their second source is the known-answer family
-# answers/families/rem_two_triangles.toml.
+# remstats too. remstats has no product rule
+# for the closure statistics; its inertia statistic is the count of past events
+# of every dyad, so the product statistics are read from it by a matrix product
+# (r_rem.R, product_stats: the history, the window and the decay are
+# remstats', the product is the entry's definition), beside the known-answer
+# family answers/families/rem_two_triangles.toml. The recency of the reciprocal
+# dyad is remstats' recencyContinue read at the reversed dyad.
 
 rem_inertia:
   params: {fn: rem_statistic, stat: inertia}
@@ -270,6 +273,15 @@ rem_transitive_product:
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
+    remstats:
+      call: "M %*% M at each time point, M the matrix of remstats::remstats(reh, tie_effects = ~ inertia(), memory = 'full')"
+      note: >-
+        remstats has no product rule; its inertia statistic is the count of past events of every
+        dyad under the same memory, and the product rule is the matrix product of those counts
+        (oracles/r_rem.R, product_stats): the history and its weights are remstats', the rule that
+        combines the two counts is the entry's definition.
+      undefined_on: [pair]
+      undefined_reason: remify rejects a stream this short (one edge).
 
 rem_cyclic_binary:
   params: {fn: rem_statistic, stat: cyclic, triad: binary}
@@ -290,6 +302,15 @@ rem_cyclic_product:
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
+    remstats:
+      call: "t(M %*% M) at each time point, M the matrix of remstats::remstats(reh, tie_effects = ~ inertia(), memory = 'full')"
+      note: >-
+        remstats has no product rule; its inertia statistic is the count of past events of every
+        dyad under the same memory, and the product rule is the matrix product of those counts
+        (oracles/r_rem.R, product_stats): the history and its weights are remstats', the rule that
+        combines the two counts is the entry's definition.
+      undefined_on: [pair]
+      undefined_reason: remify rejects a stream this short (one edge).
 
 rem_shared_out_binary:
   params: {fn: rem_statistic, stat: shared_out, triad: binary}
@@ -310,6 +331,15 @@ rem_shared_out_product:
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
+    remstats:
+      call: "M %*% t(M) at each time point, M the matrix of remstats::remstats(reh, tie_effects = ~ inertia(), memory = 'full')"
+      note: >-
+        remstats has no product rule; its inertia statistic is the count of past events of every
+        dyad under the same memory, and the product rule is the matrix product of those counts
+        (oracles/r_rem.R, product_stats): the history and its weights are remstats', the rule that
+        combines the two counts is the entry's definition.
+      undefined_on: [pair]
+      undefined_reason: remify rejects a stream this short (one edge).
 
 rem_shared_in_binary:
   params: {fn: rem_statistic, stat: shared_in, triad: binary}
@@ -330,6 +360,15 @@ rem_shared_in_product:
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
+    remstats:
+      call: "t(M) %*% M at each time point, M the matrix of remstats::remstats(reh, tie_effects = ~ inertia(), memory = 'full')"
+      note: >-
+        remstats has no product rule; its inertia statistic is the count of past events of every
+        dyad under the same memory, and the product rule is the matrix product of those counts
+        (oracles/r_rem.R, product_stats): the history and its weights are remstats', the rule that
+        combines the two counts is the entry's definition.
+      undefined_on: [pair]
+      undefined_reason: remify rejects a stream this short (one edge).
 
 rem_inertia_window:
   params: {fn: rem_statistic, stat: inertia, memory: window, param: 6}
@@ -470,6 +509,15 @@ rem_transitive_product_decay:
   oracles:
     definition:
       call: "recount from the whole history at every event (rem_definition_oracle.py)"
+    remstats:
+      call: "M %*% M at each time point, M the matrix of c * remstats::remstats(reh, tie_effects = ~ inertia(), memory = 'decay', memory_value = 5), c = (ln 2 / 5) 2^(-1/5)"
+      note: >-
+        remstats has no product rule; its inertia statistic is the count of past events of every
+        dyad under the same memory, and the product rule is the matrix product of those counts
+        (oracles/r_rem.R, product_stats): the history and its weights are remstats', the rule that
+        combines the two counts is the entry's definition.
+      undefined_on: [pair]
+      undefined_reason: remify rejects a stream this short (one edge).
 
 rem_shared_in_binary_decay:
   params: {fn: rem_statistic, stat: shared_in, memory: decay, param: 5, triad: binary}
@@ -668,6 +716,25 @@ rem_fit_basic:
   oracles:
     definition:
       call: "Newton iteration on the dense design built from the definitions"
+    survival:
+      call: "survival::coxph(Surv(time, status) ~ statistics + strata(event), ties = 'breslow') on remstats' statistics: coefficients, then sqrt(diag(fit$var))"
+      note: >-
+        The ordinal model's partial likelihood as a Cox model with one stratum per event
+        (oracles/r_rem.R, run_fit_cox): coefficients and standard errors (the inverse
+        information) are survival's, the statistics remstats'. NA where coxph reports that
+        a coefficient may be infinite, runs out of iterations or drops a constant statistic.
+      undefined_on: [pair, real_small_bea_use71, real_small_senate_month,
+                     real_small_state_migration]
+      undefined_reason: >-
+        On pair, remify rejects a stream this short (one edge). Size limit on the others:
+        the Cox model's data hold one row per event and pair at risk before equal rows are
+        merged, and on these dense streams few rows are equal. On bea_use71 (7 632 events
+        over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident
+        memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1
+        million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events
+        over 16 770 pairs, 93.6 million rows) is larger than both and was not run. On
+        activsg200 (489 events over 39 800 pairs, 19.5 million rows, most of them equal) the
+        seven fits peaked at 3 694 MB and are computed.
     remstats:
       call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ inertia() + reciprocity()
         + indegreeReceiver() + otp(), memory = "full"), method = "MLE")
@@ -706,6 +773,25 @@ rem_fit_closure:
   oracles:
     definition:
       call: "Newton iteration on the dense design built from the definitions"
+    survival:
+      call: "survival::coxph(Surv(time, status) ~ statistics + strata(event), ties = 'breslow') on remstats' statistics: coefficients, then sqrt(diag(fit$var))"
+      note: >-
+        The ordinal model's partial likelihood as a Cox model with one stratum per event
+        (oracles/r_rem.R, run_fit_cox): coefficients and standard errors (the inverse
+        information) are survival's, the statistics remstats'. NA where coxph reports that
+        a coefficient may be infinite, runs out of iterations or drops a constant statistic.
+      undefined_on: [pair, real_small_bea_use71, real_small_senate_month,
+                     real_small_state_migration]
+      undefined_reason: >-
+        On pair, remify rejects a stream this short (one edge). Size limit on the others:
+        the Cox model's data hold one row per event and pair at risk before equal rows are
+        merged, and on these dense streams few rows are equal. On bea_use71 (7 632 events
+        over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident
+        memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1
+        million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events
+        over 16 770 pairs, 93.6 million rows) is larger than both and was not run. On
+        activsg200 (489 events over 39 800 pairs, 19.5 million rows, most of them equal) the
+        seven fits peaked at 3 694 MB and are computed.
     remstats:
       call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ reciprocity()
         + otp() + itp() + isp(), memory = "full"), method = "MLE")
@@ -743,6 +829,25 @@ rem_fit_activity:
   oracles:
     definition:
       call: "Newton iteration on the dense design built from the definitions"
+    survival:
+      call: "survival::coxph(Surv(time, status) ~ statistics + strata(event), ties = 'breslow') on remstats' statistics: coefficients, then sqrt(diag(fit$var))"
+      note: >-
+        The ordinal model's partial likelihood as a Cox model with one stratum per event
+        (oracles/r_rem.R, run_fit_cox): coefficients and standard errors (the inverse
+        information) are survival's, the statistics remstats'. NA where coxph reports that
+        a coefficient may be infinite, runs out of iterations or drops a constant statistic.
+      undefined_on: [pair, real_small_bea_use71, real_small_senate_month,
+                     real_small_state_migration]
+      undefined_reason: >-
+        On pair, remify rejects a stream this short (one edge). Size limit on the others:
+        the Cox model's data hold one row per event and pair at risk before equal rows are
+        merged, and on these dense streams few rows are equal. On bea_use71 (7 632 events
+        over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident
+        memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1
+        million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events
+        over 16 770 pairs, 93.6 million rows) is larger than both and was not run. On
+        activsg200 (489 events over 39 800 pairs, 19.5 million rows, most of them equal) the
+        seven fits peaked at 3 694 MB and are computed.
     remstats:
       call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ inertia() + outdegreeSender()
         + outdegreeReceiver() + osp(), memory = "full"), method = "MLE")
@@ -781,6 +886,25 @@ rem_fit_recency:
   oracles:
     definition:
       call: "Newton iteration on the dense design built from the definitions"
+    survival:
+      call: "survival::coxph(Surv(time, status) ~ statistics + strata(event), ties = 'breslow') on remstats' statistics: coefficients, then sqrt(diag(fit$var))"
+      note: >-
+        The ordinal model's partial likelihood as a Cox model with one stratum per event
+        (oracles/r_rem.R, run_fit_cox): coefficients and standard errors (the inverse
+        information) are survival's, the statistics remstats'. NA where coxph reports that
+        a coefficient may be infinite, runs out of iterations or drops a constant statistic.
+      undefined_on: [pair, real_small_bea_use71, real_small_senate_month,
+                     real_small_state_migration]
+      undefined_reason: >-
+        On pair, remify rejects a stream this short (one edge). Size limit on the others:
+        the Cox model's data hold one row per event and pair at risk before equal rows are
+        merged, and on these dense streams few rows are equal. On bea_use71 (7 632 events
+        over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident
+        memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1
+        million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events
+        over 16 770 pairs, 93.6 million rows) is larger than both and was not run. On
+        activsg200 (489 events over 39 800 pairs, 19.5 million rows, most of them equal) the
+        seven fits peaked at 3 694 MB and are computed.
     remstats:
       call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ recencyContinue()
         + reciprocity() + recencyReceiveReceiver(), memory = "full"), method = "MLE")
@@ -803,6 +927,25 @@ rem_fit_decay:
   oracles:
     definition:
       call: "Newton iteration on the dense design built from the definitions"
+    survival:
+      call: "survival::coxph(Surv(time, status) ~ statistics + strata(event), ties = 'breslow') on remstats' statistics: coefficients, then sqrt(diag(fit$var))"
+      note: >-
+        The ordinal model's partial likelihood as a Cox model with one stratum per event
+        (oracles/r_rem.R, run_fit_cox): coefficients and standard errors (the inverse
+        information) are survival's, the statistics remstats'. NA where coxph reports that
+        a coefficient may be infinite, runs out of iterations or drops a constant statistic.
+      undefined_on: [pair, real_small_bea_use71, real_small_senate_month,
+                     real_small_state_migration]
+      undefined_reason: >-
+        On pair, remify rejects a stream this short (one edge). Size limit on the others:
+        the Cox model's data hold one row per event and pair at risk before equal rows are
+        merged, and on these dense streams few rows are equal. On bea_use71 (7 632 events
+        over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident
+        memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1
+        million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events
+        over 16 770 pairs, 93.6 million rows) is larger than both and was not run. On
+        activsg200 (489 events over 39 800 pairs, 19.5 million rows, most of them equal) the
+        seven fits peaked at 3 694 MB and are computed.
     remstats:
       call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ inertia() + reciprocity() + otp(), memory = "decay", memory_value = 5), method = "MLE"), coefficients divided by c = (ln 2 / 5) 2^(-1/5)
       partial: true
@@ -831,6 +974,25 @@ rem_fit_window:
   oracles:
     definition:
       call: "Newton iteration on the dense design built from the definitions"
+    survival:
+      call: "survival::coxph(Surv(time, status) ~ statistics + strata(event), ties = 'breslow') on remstats' statistics: coefficients, then sqrt(diag(fit$var))"
+      note: >-
+        The ordinal model's partial likelihood as a Cox model with one stratum per event
+        (oracles/r_rem.R, run_fit_cox): coefficients and standard errors (the inverse
+        information) are survival's, the statistics remstats'. NA where coxph reports that
+        a coefficient may be infinite, runs out of iterations or drops a constant statistic.
+      undefined_on: [pair, real_small_bea_use71, real_small_senate_month,
+                     real_small_state_migration]
+      undefined_reason: >-
+        On pair, remify rejects a stream this short (one edge). Size limit on the others:
+        the Cox model's data hold one row per event and pair at risk before equal rows are
+        merged, and on these dense streams few rows are equal. On bea_use71 (7 632 events
+        over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident
+        memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1
+        million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events
+        over 16 770 pairs, 93.6 million rows) is larger than both and was not run. On
+        activsg200 (489 events over 39 800 pairs, 19.5 million rows, most of them equal) the
+        seven fits peaked at 3 694 MB and are computed.
     remstats:
       call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ inertia() + reciprocity()
         + indegreeReceiver(), memory = "window", memory_value = 6), method = "MLE")
@@ -861,6 +1023,25 @@ rem_fit_ties:
   oracles:
     definition:
       call: "Newton iteration on the dense design built from the definitions"
+    survival:
+      call: "survival::coxph(Surv(time, status) ~ statistics + strata(event), ties = 'breslow') on remstats' statistics: coefficients, then sqrt(diag(fit$var))"
+      note: >-
+        The ordinal model's partial likelihood as a Cox model with one stratum per event
+        (oracles/r_rem.R, run_fit_cox): coefficients and standard errors (the inverse
+        information) are survival's, the statistics remstats'. NA where coxph reports that
+        a coefficient may be infinite, runs out of iterations or drops a constant statistic.
+      undefined_on: [pair, real_small_bea_use71, real_small_senate_month,
+                     real_small_state_migration]
+      undefined_reason: >-
+        On pair, remify rejects a stream this short (one edge). Size limit on the others:
+        the Cox model's data hold one row per event and pair at risk before equal rows are
+        merged, and on these dense streams few rows are equal. On bea_use71 (7 632 events
+        over 4 970 ordered pairs, 37.9 million rows) the fit passed 9 993 MB of resident
+        memory in a measured run and on state_migration (5 304 events over 2 652 pairs, 14.1
+        million rows) 8 075 MB, where the machine stopped each; senate_month (5 581 events
+        over 16 770 pairs, 93.6 million rows) is larger than both and was not run. On
+        activsg200 (489 events over 39 800 pairs, 19.5 million rows, most of them equal) the
+        seven fits peaked at 3 694 MB and are computed.
     remstats:
       call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ inertia() + reciprocity()
         + otp(), memory = "full"), method = "MLE"), simultaneous events

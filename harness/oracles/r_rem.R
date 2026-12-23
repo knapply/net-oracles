@@ -26,7 +26,7 @@
 # and its sum and sum of squares over the risk set; fits write the
 # coefficients, then NaN in place of the standard errors.
 
-needed <- c("remify", "remstats", "remstimate", "yaml")
+needed <- c("remify", "remstats", "remstimate", "survival", "yaml")
 if (!all(vapply(needed, requireNamespace, logical(1), quietly = TRUE))) {
   cat("remstats/remstimate are not installed; no remstats golden files written (rem).\n")
   quit(status = 3)   # the tool is not installed: run_oracles.py reports the script as skipped
@@ -172,8 +172,47 @@ decay_scale <- function(spec) {
   log(2) / spec$param * 2^(-1 / spec$param)
 }
 
+# The product rule of a closure statistic (Butts 2008, section 2.3, counts the two legs of a
+# two-path or shared partner; the product rule multiplies them): with m(a, b) the (weighted,
+# windowed or decayed) number of past events a -> b,
+#   transitive(s, r) = sum_h m(s, h) m(h, r)        cyclic(s, r)    = sum_h m(r, h) m(h, s)
+#   shared_out(s, r) = sum_h m(s, h) m(r, h)        shared_in(s, r) = sum_h m(h, s) m(h, r)
+# remstats has no product rule (its otp, itp, osp and isp take the smaller count, or count
+# partners with unique = TRUE), but its inertia statistic is m(a, b) itself for every dyad of
+# the risk set at every time point, under the same memory. The product statistics are therefore
+# read from remstats' inertia: its values at one time point fill the matrix M (zero diagonal:
+# no self-events), and the four statistics are the entries of M M, t(M M), M t(M) and t(M) M
+# (base R's matrix product). What is in the history, how a window or a decay weighs it and
+# which time the decay is evaluated at are remstats'; only the rule that combines two counts
+# is applied here, and it is the definition of the entry. Returns the time points x dyads
+# matrix in the order of the risk set, already on the definition's scale (a decayed count is
+# remstats' times c, decay_scale; a product of two is scaled by c^2).
+PRODUCT <- list(transitive = function(m) m %*% m, cyclic = function(m) t(m %*% m),
+                shared_out = function(m) m %*% t(m), shared_in = function(m) t(m) %*% m)
+
+product_stats <- function(ev, n, spec) {
+  plain <- spec
+  plain$triad <- NULL
+  r <- compute_stats(ev, n, plain, "inertia")
+  a <- matrix(r$arr[, , 1], ncol = dim(r$arr)[2]) * decay_scale(plain)
+  i <- match(r$snd, r$actors)
+  j <- match(r$rcv, r$actors)
+  if (anyNA(i) || anyNA(j) || length(i) != n * (n - 1L) || anyDuplicated(cbind(i, j)))
+    stop("the risk set is not every ordered pair of distinct actors")
+  combine <- PRODUCT[[spec$stat]]
+  for (k in seq_len(nrow(a))) {
+    m <- matrix(0, n, n)
+    m[cbind(i, j)] <- a[k, ]
+    a[k, ] <- combine(m)[cbind(i, j)]
+  }
+  r$arr <- array(a, dim = c(dim(a), 1L))
+  r
+}
+
 run_statistic <- function(ev, n, spec) {
-  r <- compute_stats(ev, n, spec, spec$stat)
+  product <- identical(spec$triad, "product")
+  if (product && !(spec$stat %in% names(PRODUCT))) stop("no product rule for ", spec$stat)
+  r <- if (product) product_stats(ev, n, spec) else compute_stats(ev, n, spec, spec$stat)
   a <- matrix(r$arr[, , 1], ncol = dim(r$arr)[2])
   # One row per time point (per event without ties; with ties both events of
   # a time point share its history and risk set). remstats leaves out the
@@ -189,7 +228,7 @@ run_statistic <- function(ev, n, spec) {
   # risk set (every ordered pair) are the same either way.
   if (identical(spec$stat, "recency_reciprocal"))
     obs <- match(paste(r$actors[ev$receiver + 1L], r$actors[ev$sender + 1L]), key)
-  cs <- decay_scale(spec)
+  cs <- if (product) 1 else decay_scale(spec)   # product_stats has scaled its counts
   lapply(seq_len(nrow(ev)), function(k) {
     r <- tp[k]
     c(a[r, obs[k]] * cs, sum(a[r, ]) * cs, sum(a[r, ]^2) * cs^2)
@@ -212,6 +251,88 @@ run_fit <- function(ev, n, spec) {
   # approximation and differ from the inverse information by up to a few
   # percent; the definition oracle checks the candidate's.
   as.list(c(cf[idx] / decay_scale(spec), rep(NaN, length(idx))))
+}
+
+# The ordinal model's partial likelihood is a Cox partial likelihood with one stratum per event
+# (Butts 2008, section 2.2; Perry and Wolfe 2013): the risk set of the stratum is every ordered
+# pair of distinct actors, the event's dyad is its one failure, and the covariates are the
+# statistics at that event. survival::coxph() maximizes it by its own Newton-Raphson iteration
+# and returns the coefficients with the inverse information (fit$var), whose diagonal gives the
+# standard errors that remstimate does not give to this precision. The statistics are remstats'
+# (compute_stats, on the definition's scale: decayed statistics times c, decay_scale), so this
+# side is counted in remstats' lineage (agreement/lineage.toml). Two simultaneous events are
+# two strata with the same statistics and risk set, which is the definition's likelihood for
+# ties. Dyads of a stratum with equal statistics are one row with their number as the case
+# weight (the event's own row apart, weight 1): the weighted Breslow denominator is the sum over
+# the whole risk set. A stratum whose statistics are all zero (the first time point, which
+# remstats leaves out) is a constant factor of the likelihood and is left out.
+# No estimate (every value NA): coxph reports that a coefficient may be infinite or that it ran
+# out of iterations, or gives no coefficient for a statistic (a constant column), or there is no
+# event to fit.
+cox_design <- function(ev, n, spec) {
+  stats <- unlist(spec$stats)
+  r <- compute_stats(ev, n, spec, stats)
+  p <- length(stats)
+  arr <- r$arr * decay_scale(spec)
+  times <- sort(unique(ev$time))
+  tp <- match(ev$time, times)
+  skipped <- length(times) - dim(arr)[1]
+  if (!(skipped %in% c(0L, 1L))) stop("statistics for ", dim(arr)[1], " of ", length(times), " time points")
+  key <- paste(r$snd, r$rcv)
+  obs <- match(paste(r$actors[ev$sender + 1L], r$actors[ev$receiver + 1L]), key)
+  if (anyNA(obs)) stop("an event's dyad is not in the risk set")
+  parts <- vector("list", nrow(ev))
+  for (k in seq_len(nrow(ev))) {
+    row <- tp[k] - skipped
+    if (row < 1L) next
+    x <- matrix(arr[row, , ], ncol = p)
+    if (!any(x != 0)) next
+    rest <- x[-obs[k], , drop = FALSE]
+    id <- do.call(paste, as.data.frame(rest))
+    first <- !duplicated(id)
+    w <- tabulate(match(id, id[first]))
+    parts[[k]] <- cbind(k, c(1, rep(0, sum(first))), c(1, w),
+                        rbind(x[obs[k], , drop = FALSE], rest[first, , drop = FALSE]))
+  }
+  d <- do.call(rbind, parts)
+  if (is.null(d)) return(NULL)
+  d <- as.data.frame(d)
+  names(d) <- c("stratum", "status", "w", paste0("x", seq_len(p)))
+  d
+}
+
+run_fit_cox <- function(ev, n, spec) {
+  p <- length(unlist(spec$stats))
+  none <- as.list(rep(UNDEFINED, 2 * p))
+  d <- cox_design(ev, n, spec)
+  if (is.null(d)) return(none)
+  d$time <- 1
+  form <- as.formula(paste("survival::Surv(time, status) ~",
+                           paste(paste0("x", seq_len(p)), collapse = " + "), "+ survival::strata(stratum)"))
+  said <- character()
+  cox <- function(init) withCallingHandlers(
+    survival::coxph(form, data = d, weights = d$w, ties = "breslow", init = init,
+                    control = survival::coxph.control(eps = 1e-12, toler.chol = 1e-13, iter.max = 100)),
+    warning = function(w) {
+      said <<- c(said, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    })
+  # coxph's two warnings of a likelihood without a finite maximum; any other warning is not
+  # expected here and stops the cell
+  finite <- function(fit) {
+    no_maximum <- grepl("may be infinite|did not converge", said)
+    if (!all(no_maximum)) stop("coxph: ", paste(said[!no_maximum], collapse = "; "))
+    !(anyNA(coef(fit)) || length(said) > 0L || fit$iter >= 100L)
+  }
+  fit <- cox(rep(0, p))
+  if (!finite(fit)) return(none)
+  # coxph stops when the log likelihood moves by less than eps relative, which leaves the
+  # coefficients about the square root of that from the maximum (5e-10 relative seen); started
+  # again from its own estimate it takes the Newton steps that remain.
+  fit <- cox(as.numeric(coef(fit)))
+  if (!finite(fit)) return(none)
+  cf <- as.numeric(coef(fit))
+  as.list(c(cf, sqrt(diag(fit$var))))
 }
 
 # The fixture with its event stream (NULL when the fixture has no usable events).
@@ -242,4 +363,17 @@ run_oracle("remstats", sprintf("remstats %s, remstimate %s, remify %s",
              } else {
                run_fit(ev, fx$n, eng)
              }
+           })
+
+run_oracle("survival", sprintf("R %s survival::coxph (survival %s); remstats %s, remify %s",
+                               paste(R.version$major, R.version$minor, sep = "."),
+                               as.character(packageVersion("survival")),
+                               as.character(packageVersion("remstats")),
+                               as.character(packageVersion("remify"))),
+           function(variant, spec, fx) {
+             eng <- spec$params
+             if (eng$fn != "rem_fit") return(NULL)
+             ev <- fx$streams[[if (isTRUE(eng$ties)) "ties" else "plain"]]
+             if (is.null(ev)) return(as.list(rep(UNDEFINED, 2 * length(eng$stats))))
+             run_fit_cox(ev, fx$n, eng)
            })

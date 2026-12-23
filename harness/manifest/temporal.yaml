@@ -18,7 +18,12 @@
 # distance and closeness; tsna lets a path join an interval
 # contact part-way through, so interval contacts are not given to it as
 # such. Activity at a time and in windows is checked against networkDynamic's
-# is.active() on the contacts' spells. The entries whose waiting rule asks
+# is.active() on the contacts' spells. The aggregated network (contact counts
+# and total active time per pair, whole range and one window) is checked against
+# networkDynamic's own table of the edge spells clipped to the window, and the
+# inter-event times and burstiness of nodes and pairs against the event times
+# that tsna's tDegree() series gives on the same spells, with R's stats for
+# the moments (oracles/r_temporal.R). The entries whose waiting rule asks
 # for a strictly positive wait (strict, or min_wait 1 on these integer times)
 # are also checked against reticula's temporal clusters and event graphs
 # (oracles/temporal_reticula_oracle.py), and so are the entries that allow a
@@ -587,6 +592,10 @@ temporal_aggregate:
   oracles:
     definition:
       call: "(from, to, count, total duration, first start, last end) per node pair, counted directly"
+    tsna:
+      call: "as.data.frame(net) on one edge per contact with its spell: count, sum of durations, earliest onset and latest terminus per node pair"
+      note: >-
+        networkDynamic lists the spells and their durations; the sums per pair are base R (oracles/r_temporal.R, nd_aggregate). On directed networks tsna::edgeDuration(net, subject = "dyads") must give the same counts and total durations.
 
 temporal_aggregate_window:
   params: {fn: temporal_aggregate, window: [1, 4]}
@@ -596,6 +605,10 @@ temporal_aggregate_window:
   oracles:
     definition:
       call: "as temporal_aggregate, for contacts active in [1, 4) with durations clipped to it"
+    tsna:
+      call: "as.data.frame(net, start = 1, end = 4): the spells that meet [1, 4), censored to it; count and sum of durations per node pair, earliest onset and latest terminus of those contacts"
+      note: >-
+        Which contacts meet the window and how long each lasts inside it are networkDynamic's (the same contacts as is.active(onset = 1, terminus = 4, rule = "any"), checked); the sums per pair are base R (oracles/r_temporal.R, nd_aggregate). On directed networks tsna::edgeDuration(net, subject = "dyads", start = 1, end = 4) must give the same counts and total durations.
 
 temporal_burstiness_nodes:
   non_numbers: [nan]
@@ -605,6 +618,10 @@ temporal_burstiness_nodes:
   oracles:
     definition:
       call: "(events, B, M) per node from Goh and Barabasi's (2008) Eqs. 1 and 4, in exact arithmetic"
+    tsna:
+      call: "(events, B, M) per node: events from tsna::tDegree(net, cmode = 'freeman') on point spells at the start times; B from stats::sd and mean, M = stats::cor of consecutive gaps"
+      note: >-
+        tsna counts the contacts of each node at each time (a loop once); the gaps are their differences, B and M come from R's stats (oracles/r_temporal.R, nd_node_events, goh_barabasi).
 
 temporal_burstiness_nodes_out:
   non_numbers: [nan]
@@ -614,6 +631,10 @@ temporal_burstiness_nodes_out:
   oracles:
     definition:
       call: "(events, B, M) per node, events the contacts it sends"
+    tsna:
+      call: "as temporal_burstiness_nodes with tsna::tDegree(net, cmode = 'outdegree')"
+      note: >-
+        tsna counts the contacts each node sends at each time; B and M come from R's stats (oracles/r_temporal.R).
 
 temporal_burstiness_pairs:
   non_numbers: [nan]
@@ -623,6 +644,10 @@ temporal_burstiness_pairs:
   oracles:
     definition:
       call: "(from, to, events, B, M) per node pair, in order of first contact"
+    tsna:
+      call: "(from, to, events, B, M) per node pair: the onsets of its contacts in as.data.frame(net); B from stats::sd and mean, M = stats::cor of consecutive gaps"
+      note: >-
+        networkDynamic lists the contacts' onsets; B and M come from R's stats (oracles/r_temporal.R, nd_events, goh_barabasi).
 
 temporal_inter_event_nodes:
   params: {fn: temporal_inter_event, scope: node, mode: all}
@@ -631,3 +656,8 @@ temporal_inter_event_nodes:
   oracles:
     definition:
       call: "(node, inter-event time) for consecutive events of each node, by node and then time"
+    tsna:
+      call: "(node, gap) from diff() of each node's event times, the times repeated by tsna::tDegree(net, cmode = 'freeman') on point spells at the start times"
+      note: >-
+        tsna counts the contacts of each node at each time (a loop once); a node's events are the times repeated by that count (oracles/r_temporal.R, nd_node_events).
+

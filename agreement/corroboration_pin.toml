@@ -182,6 +182,33 @@ no_reference_entries = 37
 # single rows; the third is now split), katz_alpha_010 and triad_census 1 each. One of them,
 # eigenvector_networkx on glottolog_chibchan, is a row of the raise and leaves
 # corroboration_raise.tsv.
-uncorroborated_rows = 2350
+# 2404 to 2080 (corroborate-6): the same declaration for the remaining NetworkX procedures whose
+# definition block says that no closed form exists, where renaming the nodes changes NetworkX's
+# own answer (scripts/order_dependence.py; answers compared as partitions, sets and undirected
+# tours, so a witness is another answer and not the same one written in another order):
+# nx_label_propagation, nx_greedy_modularity, nx_greedy_modularity_res, nx_naive_greedy_exact,
+# nx_seeded_labels,
+# nx_louvain_seeded, nx_leiden_seeded, label_prop_semisync, st_coloring, st_kfactor_edges, st_tsp,
+# st_embedding, pl_embedding, pl_embedding_smallest, ap_nx_random, ap_nx_anneal, nx_cliques_order,
+# max_weight_clique_nodes and gt_tsp_christofides_tour on 328 fixtures in all (differs_on); their
+# rows on the fixtures where no renaming changes the answer stay.
+# 2080 to 2064 (corroborate-6): the same for nx_kernighan_lin (renamed within each half of its
+# starting bisection), nx_hk_mates and nx_eppstein (renamed within each side) on 16 fixtures.
+# 2064 to 2006 (corroborate-6): 58 known answers forced where there is no edge to count, list or
+# merge, or where a ratio's denominator vanishes (answers/families/no_edge_forced.toml: empty,
+# single_node, and the k-plexes of pair).
+# 2006 to 2003 (corroborate-6): three more forced cases (pl_embedding_smallest on path10 and pair,
+# k_plexes_3_min5 on cycle7_dir).
+# 2003 to 1585 (corroborate-6): three second tools from hosted run 51021850394. remstats computes
+# the five product-rule closure statistics; tsna the aggregates, burstiness and inter-event times;
+# survival::coxph refits the seven relational event models from the definition's design matrix
+# (same lineage as remstats, independent of the definition's own Newton iteration). The fits on
+# the three largest streams stay single: the stratified design does not fit the hosted memory.
+# 1585 to 1568: the two changes above together (2404 less 17 of leiden-second-source and 819 of
+# corroborate-6), recounted on the merge of the two branches.
+# 1568 to 1539: recounted on the merge with real-data-13c (its 3 and 26 rows above).
+# 1539 to 1531 (batch-1): recounted on the merge with graphtool-core; its 8 rows above are none of
+# corroborate-6's 819, so both falls hold in full (2358 less 8 less 819).
+uncorroborated_rows = 1531
 unexplained_entries = 0
 constant_entries = 52
