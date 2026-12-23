@@ -234,7 +234,9 @@ def compare_partitions(method, n):
 
 def fixed_map_equation(fx, weighted):
     """The two-level map equation (map_equation.py) of the partition floor(3 v / n); -1 where no
-    random walk exists (an undirected network without edges)."""
+    random walk exists (a network without nodes, or an undirected one without edges)."""
+    if fx.n == 0:
+        return -1.0
     value = map_equation.map_equation(fx, [3 * v // fx.n for v in range(fx.n)], weighted)
     return -1.0 if value is None else value
 
