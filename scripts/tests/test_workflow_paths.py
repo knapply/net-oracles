@@ -19,10 +19,15 @@ SCRIPTS = {
 }
 # {(workflow, module): why a change to it does not start the workflow}: imported by scripts/oracle_jobs.py for
 # commands the workflow does not call, or run in full by a workflow of its own
+NIGHTLY = "shared by every oracle script: the scheduled run fuzzes them, and a push would start the whole fuzz for each"
 NOT_READ = {
     ("fuzz.yml", "harness/sizes/sized.py"): "the fuzz asks oracle_jobs.py only for its groups",
     ("fuzz.yml", "scripts/refpack.py"): "the fuzz asks oracle_jobs.py only for its groups",
     ("fuzz.yml", "scripts/reproduce.py"): "the fuzz asks oracle_jobs.py only for its groups",
+    ("fuzz.yml", "harness/common.py"): NIGHTLY,
+    ("fuzz.yml", "harness/run_oracles.py"): NIGHTLY,
+    ("fuzz.yml", "harness/unit.py"): NIGHTLY,
+    ("fuzz.yml", "harness/oracles/system_run.py"): NIGHTLY,
     ("oracles.yml", "scripts/refpack.py"): "read by the mode reproduce alone, which is dispatched by hand",
 }
 

@@ -16,6 +16,7 @@ on:
     paths:
       - "runner/**"
       - "scripts/**"
+      - "fuzz/*.py"
       - "harness/*.py"
       - "harness/oracles/system_run.py"
       - "harness/sizes/sized.py"

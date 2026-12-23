@@ -35,6 +35,8 @@ scheduled night, else the commit's date):
                      on (with its last output lines), graphs timed out
     known/ cases/    the known keys and the case.json of each known-key case
                      at the commit (fuzz/known, fuzz/cases)
+    silences.tsv     every graph and entry on which a tool wrote nothing and the manifest declares
+                     nothing: graph, entry, tool, how (stopped, silent, never, too large), status
     triage.json      the tool-against-tool triage (fuzz/triage.py) of the pack
     disagreements.tsv  every pair outcome other than agree or bound
 
@@ -84,7 +86,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "fuzz"))
 sys.path.insert(0, str(ROOT / "harness"))
 
-PACK_SCHEMA = 1
+PACK_SCHEMA = 2         # 2: silences.tsv, and a `within` on every known key
 # Level 19 took 20 minutes per build on a 2 GB pack (one thread, so the output does not depend on
 # the runner); level 10 takes under a minute for a pack a third larger.
 ZSTD_LEVEL = 10
@@ -238,7 +240,7 @@ def read_rows_tsv(b: bytes) -> list[dict]:
     return [dict(r, rel=float(r["rel"]), abs=float(r["abs"])) for r in rd]
 
 
-def triage_of(files: dict[str, bytes]) -> dict:
+def triage_of(files: dict[str, bytes], too_large: list[str]) -> dict:
     import triage
     with tempfile.TemporaryDirectory() as tmp:
         root = write_dir({k: v for k, v in files.items()
@@ -246,9 +248,21 @@ def triage_of(files: dict[str, bytes]) -> dict:
         saved = triage.CASES
         try:
             triage.CASES = root / "cases"
-            return triage.triage(root, manifest_of(files), triage.load_known(root / "known"))
+            return triage.triage(root, manifest_of(files), triage.load_known(root / "known"),
+                                 triage.load_silences(root / "known"), json.loads(files["scripts.json"]), too_large,
+                                 triage.areas_of(root / "manifest"))
         finally:
             triage.CASES = saved
+
+
+ROW_LISTS = ("rows", "silent_rows")     # kept out of triage.json: a table of their own
+SIL_COLS = ("graph", "entry", "tool", "how", "status")
+
+
+def silences_tsv(res: dict) -> bytes:
+    """Every (graph, entry, tool) without a value and without a declaration (fuzz/triage.py, Silence)."""
+    rs = sorted(res["silent_rows"], key=lambda r: [r[c] for c in SIL_COLS])
+    return ("\n".join(["\t".join(SIL_COLS), *("\t".join(r[c] for c in SIL_COLS) for r in rs)]) + "\n").encode()
 
 
 DIS_COLS = ("graph", "entry", "a", "b", "outcome", "status", "class", "group", "detail")
@@ -350,9 +364,10 @@ def build(stage: Path, commit: str, out: Path) -> dict:
     files["scripts.json"] = json_bytes(scripts)
     rs = rows(files)
     files["rows.tsv"] = rows_tsv(rs)
-    res = triage_of(files)
+    res = triage_of(files, sorted(too_large))
     files["disagreements.tsv"] = disagreements_tsv(res)
-    tri = {k: v for k, v in res.items() if k != "rows"}
+    files["silences.tsv"] = silences_tsv(res)
+    tri = {k: v for k, v in res.items() if k not in ROW_LISTS}
     files["triage.json"] = json_bytes(tri)
     name = pack_name(idx["seed"], commit)
     gen = [r for r in idx["graphs"] if r["kind"] == "generated"]
@@ -363,9 +378,10 @@ def build(stage: Path, commit: str, out: Path) -> dict:
     for k in tri["keys"]:
         keys_by[k["key_status"]] += 1
     import generators
+    import triage
     meta = {"schema": PACK_SCHEMA, "kind": "fuzzpack", "name": name, "seed": idx["seed"],
             "plan": {k: idx[k] for k in ("small", "medium", "large", "cases")},
-            "harness_commit": commit, "generator_salt": generators.SALT,
+            "harness_commit": commit, "generator_salt": generators.IDENTITY,
             "tool_versions": {o: sorted(v.decode(errors="replace").strip() for v in vs)
                               for o, vs in sorted(versions.items())},
             "value_conflicts": sorted(conflicts), "too_large": sorted(too_large),
@@ -376,8 +392,7 @@ def build(stage: Path, commit: str, out: Path) -> dict:
                        "rows": len(rs), "rows_by_class": {c: sum(1 for r in rs if r["class"] == c) for c in CLASSES},
                        "pairs": tri["pairs"], "keys": dict(sorted(keys_by.items())),
                        "cases_reproduced": sum(1 for c in tri["cases"] if c["result"] == "reproduced"),
-                       "cases_passed": sum(1 for c in tri["cases"] if c["result"] == "reproduced"
-                                           or c["result"].startswith(("not runnable:", "unstable:"))),
+                       "cases_passed": sum(1 for c in tri["cases"] if triage.passed(c)),
                        "scripts": dict(sorted(_count(s["status"] for s in scripts.values()).items()))}}
     files["PACK.json"] = json_bytes(meta)
     files["FILES.sha256"] = files_sha256(files)
@@ -439,16 +454,16 @@ def verify(path: Path, commit: str | None) -> int:
         errs.append(f"not a fuzz pack of schema {PACK_SCHEMA}")
     errs += check_listing(files)
     import generators
-    if meta.get("generator_salt") != generators.SALT:
+    if meta.get("generator_salt") != generators.IDENTITY:
         errs.append(f"generator salt {meta.get('generator_salt')!r} is not this checkout's; graphs not regenerated")
     else:
         errs += regenerate(files)
     if rows_tsv(rows(files)) != files["rows.tsv"]:
         errs.append("rows.tsv does not follow from the manifest, graphs and values of the pack")
-    res = triage_of(files)
-    if json_bytes({k: v for k, v in res.items() if k != "rows"}) != files["triage.json"] \
-            or disagreements_tsv(res) != files["disagreements.tsv"]:
-        errs.append("triage.json or disagreements.tsv does not follow from the pack's files")
+    res = triage_of(files, meta["too_large"])
+    if json_bytes({k: v for k, v in res.items() if k not in ROW_LISTS}) != files["triage.json"] \
+            or disagreements_tsv(res) != files["disagreements.tsv"] or silences_tsv(res) != files.get("silences.tsv"):
+        errs.append("triage.json, disagreements.tsv or silences.tsv does not follow from the pack's files")
     if commit and commit != meta["harness_commit"]:
         errs.append(f"pack is of {meta['harness_commit']}, expected {commit}")
     gen = sum(1 for k in files if k.startswith("graphs/") and k.endswith("/meta.json"))
@@ -480,7 +495,7 @@ def replay(files: dict[str, bytes], cand: Path) -> dict:
     import triage
     with tempfile.TemporaryDirectory() as tmp:
         write_dir({k: v for k, v in files.items() if k.startswith("known/")}, Path(tmp))
-        known = triage.load_known(Path(tmp) / "known")
+        known = triage.load_known(Path(tmp) / "known", bounded=False)
     man = manifest_of(files)
     out, counts = [], defaultdict(int)
     blocks: dict = {}

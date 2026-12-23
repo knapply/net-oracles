@@ -1,0 +1,214 @@
+# Where an oracle script of the fuzz ends in an error or at a limit, and loses the graph (fuzz/triage.py, Silence).
+# output: a pattern of the last lines of its output, or `time limit`; when: tags the graph has, all of them;
+# min_n: its least number of nodes. A stop on no line fails the night.
+script	output	when	min_n	reason
+*	MemoryError|Unable to allocate|cannot fit .int. into an index-sized integer|error return without exception set		12	the memory limit of one graph (fuzz/run.py MEM_LIMIT_MB): the output or the search grows past it with the graph
+approximation_definition_oracle.py	ValueError: min\(\) iterable argument is empty	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+approximation_networkx_oracle.py	NetworkXPointlessConcept: Connectivity is undefined for the null graph\.	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+approximation_networkx_oracle.py	RecursionError	symmetric_nodes	0	the recursion of the script or the tool is deeper than Python's limit on a long path
+automorphisms_definition_oracle.py	RecursionError	symmetric_nodes	0	the recursion of the script or the tool is deeper than Python's limit on a long path
+backbone_definition_oracle.py	ValueError: n must be a non\-negative integer	negative_weights	0	the script stops at the first call that has no answer with negative weights, and its later entries on that graph are lost
+backbone_definition_oracle.py	ZeroDivisionError: Fraction\(.*, .*\)	weighted	0	open: not traced to a property of the graph
+bipartite_nx_definition_oracle.py	ValueError: zero\-size array to reduction operation maximum which has no identity	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+bipartite_nx_networkx_oracle.py	NetworkXPointlessConcept: Connectivity is undefined for the null graph\.	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+bipartite_nx_networkx_oracle.py	ValueError: not enough values to unpack \(expected .*, got .*\)	no_two_paths	0	the script stops at the first call that has no answer without a connected triple, and its later entries on that graph are lost
+centrality_extra_definition_oracle.py	ValueError: zero\-size array to reduction operation maximum which has no identity	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+centrality_extra_definition_oracle.py	ZeroDivisionError: Fraction\(.*, .*\)	zero_weights	0	the script stops at a division by zero with weights of 0, and its later entries on that graph are lost
+centrality_extra_definition_oracle.py	ZeroDivisionError: float division by zero	zero_weights	0	the script stops at a division by zero with weights of 0, and its later entries on that graph are lost
+centrality_extra_networkx_oracle.py	IndexError: index .* is out of bounds for axis .* with size .*	zero_weights	0	the script stops at the first call that has no answer with weights of 0, and its later entries on that graph are lost
+centrality_extra_networkx_oracle.py	LinAlgError: Singular matrix	zero_weights	0	the script stops at the first call that has no answer with weights of 0, and its later entries on that graph are lost
+centrality_extra_networkx_oracle.py	NetworkXPointlessConcept: Connectivity is undefined for the null graph\.	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+centrality_extra_networkx_oracle.py	ZeroDivisionError: float division by zero	undirected	0	open: not traced to a property of the graph
+communities_networkx_oracle.py	NetworkXError: k cannot be bigger than the number of nodes\.	two_nodes	0	the script stops at the first call that has no answer on two nodes, and its later entries on that graph are lost
+communities_networkx_oracle.py	is not a valid partition of the graph	undirected	0	open: not traced to a property of the graph
+connectivity_networkx_oracle.py	NetworkXError: source and sink are the same node	one_node	0	the script stops at the first call that has no answer on one node, and its later entries on that graph are lost
+connectivity_networkx_oracle.py	NetworkXPointlessConcept: Connectivity is undefined for the null graph\.	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+core_definition_oracle.py	ZeroDivisionError: Fraction\(.*, .*\)	negative_weights	0	the script stops at a division by zero with negative weights, and its later entries on that graph are lost
+cycles_definition_oracle.py	MemoryError|Unable to allocate|cannot fit .int. into an index-sized integer|error return without exception set	negative_weights	0	the walk back along the predecessors never ends on a cycle of negative weight, so its list grows to the memory limit
+cycles_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
+descriptive_definition_oracle.py	ZeroDivisionError: Fraction\(.*, .*\)	negative_weights	0	the script stops at a division by zero with negative weights, and its later entries on that graph are lost
+descriptive_more_definition_oracle.py	ValueError: max\(\) iterable argument is empty	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+descriptive_more_networkx_oracle.py	ValueError: zero\-size array to reduction operation minimum which has no identity	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+descriptive_more_networkx_oracle.py	ZeroDivisionError: division by zero	no_two_paths	0	the script stops at a division by zero without a connected triple, and its later entries on that graph are lost
+descriptive_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
+descriptive_networkx_oracle.py	ValueError: weighted clustering fixtures must not have parallel edges	multi_edges	0	the script stops at the first call that has no answer with parallel edges, and its later entries on that graph are lost
+descriptive_networkx_oracle.py	ZeroDivisionError: division by zero	null_graph	0	the script stops at a division by zero on the graph without nodes, and its later entries on that graph are lost
+descriptive_networkx_oracle.py	ZeroDivisionError: float division by zero	zero_weights	0	the script stops at a division by zero with weights of 0, and its later entries on that graph are lost
+distance_measures_definition_oracle.py	ValueError: min\(\) iterable argument is empty	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+distance_measures_definition_oracle.py	ZeroDivisionError: Fraction\(.*, .*\)	weighted	0	open: not traced to a property of the graph
+distance_measures_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
+distance_measures_networkx_oracle.py	ZeroDivisionError: float division by zero	zero_weights	0	the script stops at a division by zero with weights of 0, and its later entries on that graph are lost
+flow_definition_oracle.py	TypeError: bad operand type for unary \-: 'NoneType'	negative_weights	0	the script stops at the first call that has no answer with negative weights, and its later entries on that graph are lost
+flow_networkx_oracle.py	NetworkXError: Empty Graph does not have a Gomory\-Hu tree representation	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+flow_networkx_oracle.py	NetworkXUnfeasible: edge \(.*, .*, .*\) has negative capacity	negative_weights	0	the script stops at the first call that has no answer with negative weights, and its later entries on that graph are lost
+flow_networkx_oracle.py	NetworkXUnfeasible: no flow satisfies all node demands	isolates	0	the script stops at the first call that has no answer with isolated nodes, and its later entries on that graph are lost
+graph_matrices_definition_oracle.py	ValueError: math domain error	negative_weights	0	the script stops at the first call that has no answer with negative weights, and its later entries on that graph are lost
+graph_matrices_networkx_oracle.py	NetworkXError: Graph has no nodes or edges	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+graph_theory_networkx_oracle.py	IndexError: list index out of range	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+graph_theory_networkx_oracle.py	KeyError: .*	negative_weights	0	the script stops at the first call that has no answer with negative weights, and its later entries on that graph are lost
+graph_theory_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
+graph_theory_networkx_oracle.py	ValueError: voronoi_cells put .* in a farther cell	negative_weights	0	the script stops at the first call that has no answer with negative weights, and its later entries on that graph are lost
+groups_definition_oracle.py	AxisError: axis .* is out of bounds for array of dimension .*	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+groups_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
+groups_networkx_oracle.py	ZeroDivisionError: float division by zero	weighted	0	open: not traced to a property of the graph
+inference_definition_oracle.py	LinAlgError: Singular matrix		0	open: not traced to a property of the graph
+inference_definition_oracle.py	LinAlgError: Singular matrix	negative_weights	0	the script stops at the first call that has no answer with negative weights, and its later entries on that graph are lost
+inference_definition_oracle.py	LinAlgError: Singular matrix	zero_weights	0	the script stops at the first call that has no answer with weights of 0, and its later entries on that graph are lost
+inference_definition_oracle.py	ZeroDivisionError: float division by zero	null_graph	0	the script stops at a division by zero on the graph without nodes, and its later entries on that graph are lost
+inference_definition_oracle.py	ZeroDivisionError: float division by zero	one_node	0	the script stops at a division by zero on one node, and its later entries on that graph are lost
+inference_definition_oracle.py	ZeroDivisionError: float division by zero	weighted	0	open: not traced to a property of the graph
+layout_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
+layout_networkx_oracle.py	ValueError: max\(\) iterable argument is empty	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+matching_definition_oracle.py	ValueError: max\(\) iterable argument is empty	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+matching_networkx_oracle.py	IndexError: Cannot choose from an empty sequence	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+matching_networkx_oracle.py	NetworkXUnfeasible: \{.*\} is not an independent set of G	one_node	0	the script stops at the first call that has no answer on one node, and its later entries on that graph are lost
+networkit_oracle.py	Extension modules|(?:networkit|igraph)[.]|_yaml	negative_weights	0	the tool ends the process with negative weights instead of refusing the graph
+networkit_oracle.py	Extension modules|(?:networkit|igraph)[.]|_yaml	null_graph	0	the tool ends the process on the graph without nodes instead of refusing the graph
+nx_order_definition_oracle.py	ValueError: math domain error	negative_weights	0	the script stops at the first call that has no answer with negative weights, and its later entries on that graph are lost
+nx_order_definition_oracle.py	ZeroDivisionError: Fraction\(.*, .*\)	not_strongly_connected	0	open: not traced to a property of the graph
+nx_order_networkx_oracle.py	ZeroDivisionError: float division by zero	not_strongly_connected	0	open: not traced to a property of the graph
+nx_power_definition_oracle.py	ZeroDivisionError: division by zero	one_node	0	the script stops at a division by zero on one node, and its later entries on that graph are lost
+nx_power_definition_oracle.py	ZeroDivisionError: float division by zero	negative_weights	0	the script stops at a division by zero with negative weights, and its later entries on that graph are lost
+nx_shims_definition_oracle.py	IndexError: list index out of range	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+paths_definition_oracle.py	IndexError: list assignment index out of range	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+paths_definition_oracle.py	TypeError: 'NoneType' object is not iterable	negative_weights	0	the script stops at the first call that has no answer with negative weights, and its later entries on that graph are lost
+paths_networkx_oracle.py	NodeNotFound: Node .* not found in graph	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+paths_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
+positions_definition_oracle.py	ZeroDivisionError: Fraction\(.*, .*\)	negative_weights	0	the script stops at a division by zero with negative weights, and its later entries on that graph are lost
+positions_networkx_oracle.py	NetworkXError: Graph has no nodes or edges	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+pyigraph_oracle.py	Extension modules|(?:networkit|igraph)[.]|_yaml	null_graph	0	the tool ends the process on the graph without nodes instead of refusing the graph
+r_descriptive.R	No\ edge\ attribute	edgeless	0	the script stops at the first call that has no answer without edges, and its later entries on that graph are lost
+r_descriptive_more.R	No\ edge\ attribute	edgeless	0	the script stops at the first call that has no answer without edges, and its later entries on that graph are lost
+r_resilience.R	An irrecoverable exception occurred. R is aborting	null_graph	0	the tool ends the process on the graph without nodes instead of refusing the graph
+resilience_networkx_oracle.py	NetworkXError: The node .* is not in the digraph\.	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+resilience_networkx_oracle.py	NetworkXError: The node .* is not in the graph\.	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+resilience_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
+resilience_networkx_oracle.py	ZeroDivisionError: division by zero	one_node	0	the script stops at a division by zero on one node, and its later entries on that graph are lost
+resilience_networkx_oracle.py	ZeroDivisionError: float division by zero	two_nodes	0	the script stops at a division by zero on two nodes, and its later entries on that graph are lost
+roles_definition_oracle.py	IndexError: index .* is out of bounds for axis .* with size .*	one_node	0	the script stops at the first call that has no answer on one node, and its later entries on that graph are lost
+roles_definition_oracle.py	ValueError: math domain error	negative_weights	0	the script stops at the first call that has no answer with negative weights, and its later entries on that graph are lost
+roles_definition_oracle.py	ZeroDivisionError: Fraction\(.*, .*\)	negative_weights	0	the script stops at a division by zero with negative weights, and its later entries on that graph are lost
+roles_networkx_oracle.py	RuntimeError: Factor is exactly singular	weighted	0	open: not traced to a property of the graph
+roles_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
+roles_networkx_oracle.py	ValueError: math domain error	zero_weights	0	the script stops at the first call that has no answer with weights of 0, and its later entries on that graph are lost
+similarity_definition_oracle.py	ValueError: max\(\) iterable argument is empty	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+similarity_definition_oracle.py	ZeroDivisionError: float division by zero	zero_weights	0	the script stops at a division by zero with weights of 0, and its later entries on that graph are lost
+similarity_networkx_oracle.py	ExceededMaxIterations: simrank did not converge after .* iterations\.	negative_weights	0	the script stops at the first call that has no answer with negative weights, and its later entries on that graph are lost
+similarity_networkx_oracle.py	NetworkXUnfeasible: Panther similarity is not defined for the isolated source node .*\.	no_two_paths	0	the script stops at the first call that has no answer without a connected triple, and its later entries on that graph are lost
+similarity_networkx_oracle.py	ValueError: max\(\) iterable argument is empty	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+spectral_matrices_definition_oracle.py	ValueError: math domain error	negative_weights	0	the script stops at the first call that has no answer with negative weights, and its later entries on that graph are lost
+spectral_networkx_oracle.py	PowerIterationFailedConvergence: \(PowerIterationFailedConvergence\(\.\.\.\), 'power iteration f	negative_weights	0	the script stops at the first call that has no answer with negative weights, and its later entries on that graph are lost
+steiner_definition_oracle.py	RuntimeError: more than .* shortest paths from .* to .*	zero_weights	0	the script stops at the first call that has no answer with weights of 0, and its later entries on that graph are lost
+structure_nx_definition_oracle.py	TypeError: 'NoneType' object is not subscriptable	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+structure_nx_networkx_oracle.py	NetworkXPointlessConcept: Connectivity is undefined for the null graph\.	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+structure_nx_networkx_oracle.py	NetworkXPointlessConcept: Graph has no nodes\.	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+structure_nx_networkx_oracle.py	RecursionError	not_strongly_connected	0	the recursion of the script or the tool is deeper than Python's limit on a long path
+structure_nx_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
+topography_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
+traversal_b_definition_oracle.py	RecursionError	isolates	0	the recursion of the script or the tool is deeper than Python's limit on a long path
+traversal_b_networkx_oracle.py	NetworkXPointlessConcept: Connectivity is undefined for the null graph\.	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+traversal_b_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
+trees_definition_oracle.py	RecursionError	isolates	0	the recursion of the script or the tool is deeper than Python's limit on a long path
+trees_networkx_oracle.py	NetworkXError: start is not in G	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+trees_networkx_oracle.py	NetworkXPointlessConcept: LCA meaningless on null graphs\.	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+trees_random_definition_oracle.py	LinAlgError: Singular matrix	zero_weights	0	the script stops at the first call that has no answer with weights of 0, and its later entries on that graph are lost
+trees_random_networkx_oracle.py	ZeroDivisionError: float division by zero	zero_weights	0	the script stops at a division by zero with weights of 0, and its later entries on that graph are lost
+twomode_definition_oracle.py	LinAlgError: .*\-dimensional array given\. Array must be at least two\-dimensional	null_graph	0	the script stops at the first call that has no answer on the graph without nodes, and its later entries on that graph are lost
+twomode_definition_oracle.py	ZeroDivisionError: Fraction\(.*, .*\)	one_node	0	the script stops at a division by zero on one node, and its later entries on that graph are lost
+twomode_networkx_oracle.py	ZeroDivisionError: float division by zero	undirected	0	open: not traced to a property of the graph
+walks_networkx_oracle.py	PowerIterationFailedConvergence: \(PowerIterationFailedConvergence\(\.\.\.\), 'power iteration f	negative_weights	0	the script stops at the first call that has no answer with negative weights, and its later entries on that graph are lost
+*	time limit		1000	the time limit of one graph or the budget of the script, on a graph of the large tier
+approx_centrality_definition_oracle.py	time limit		409	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+approximation_definition_oracle.py	time limit		13	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+approximation_networkx_oracle.py	time limit		213	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+assortativity_definition_oracle.py	time limit		1472	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+automorphisms_definition_oracle.py	time limit		34	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+automorphisms_networkx_oracle.py	time limit		13	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+backbone_definition_oracle.py	time limit		38	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+bipartite_nx_definition_oracle.py	time limit		1472	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+bipartite_nx_networkx_oracle.py	time limit		41	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+bmatching_definition_oracle.py	time limit		41	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+bmatching_networkx_oracle.py	time limit		38	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+centrality_extra_definition_oracle.py	time limit		38	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+centrality_extra_networkx_oracle.py	time limit		63	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+combinatorial_definition_oracle.py	time limit		102	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+communities_networkx_oracle.py	time limit		95	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+community_nx_definition_oracle.py	time limit		35	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+community_nx_networkx_oracle.py	time limit		35	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+connectivity_networkx_oracle.py	time limit		41	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+construct_definition_oracle.py	time limit		63	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+construct_networkx_oracle.py	time limit		63	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+core_networkx_oracle.py	time limit		1472	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+cores_definition_oracle.py	time limit		1472	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+cores_networkx_oracle.py	time limit		1472	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+cycle_ratio_definition_oracle.py	time limit		1297	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+cycles_definition_oracle.py	time limit		41	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+cycles_networkx_oracle.py	time limit		41	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+descriptive_definition_oracle.py	time limit		79	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+descriptive_more_definition_oracle.py	time limit		102	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+descriptive_more_networkx_oracle.py	time limit		1297	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+distance_measures_definition_oracle.py	time limit		58	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+distance_measures_networkx_oracle.py	time limit		63	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+epidemics_definition_oracle.py	time limit		63	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+flow_networkx_oracle.py	time limit		65	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+graph_matrices_definition_oracle.py	time limit		1472	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+graph_theory_definition_oracle.py	time limit		12	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+groups_definition_oracle.py	time limit		0	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget); the budget ran out before the small graphs were done
+groups_networkx_oracle.py	time limit		41	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+isomorphism_definition_oracle.py	time limit		832	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+isomorphism_networkx_oracle.py	time limit		21	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+layout_definition_oracle.py	time limit		579	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+linkpred_definition_oracle.py	time limit		258	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+linkpred_networkx_oracle.py	time limit		1297	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+motifs_directed4_definition_oracle.py	time limit		92	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+networkit_oracle.py	time limit		0	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget); the budget ran out before the small graphs were done
+nx_order_definition_oracle.py	time limit		58	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+nx_order_networkx_oracle.py	time limit		30	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+nx_power_definition_oracle.py	time limit		1472	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+nx_shims_definition_oracle.py	time limit		409	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+nx_shims_networkx_oracle.py	time limit		409	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+paths_definition_oracle.py	time limit		79	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+paths_networkx_oracle.py	time limit		12	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+planarity_definition_oracle.py	time limit		1464	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+planarity_networkx_oracle.py	time limit		63	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+positions_definition_oracle.py	time limit		77	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+positions_networkx_oracle.py	time limit		38	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+pyigraph_oracle.py	time limit		0	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget); the budget ran out before the small graphs were done
+r_automorphisms.R	time limit		63	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+r_backbone.R	time limit		1472	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+r_blockmodeling.R	time limit		72	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+r_centiserve.R	time limit		409	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+r_communities.R	time limit		12	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+r_core.R	time limit		1297	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+r_css.R	time limit		70	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+r_descriptive_more.R	time limit		1297	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+r_groups.R	time limit		11	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+r_inference.R	time limit		93	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+r_motifs_directed4.R	time limit		1472	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+r_positions.R	time limit		1297	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+r_resilience.R	time limit		0	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget); the budget ran out before the small graphs were done
+r_roles.R	time limit		579	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+r_subgroups.R	time limit		41	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+resilience_definition_oracle.py	time limit		55	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+roles_definition_oracle.py	time limit		38	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+roles_networkx_oracle.py	time limit		38	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+signed_definition_oracle.py	time limit		94	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+similarity_definition_oracle.py	time limit		38	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+similarity_networkx_oracle.py	time limit		0	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget); the budget ran out before the small graphs were done
+spectral_matrices_definition_oracle.py	time limit		1297	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+spectral_matrices_networkx_oracle.py	time limit		65	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+steiner_definition_oracle.py	time limit		409	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+structure_nx_definition_oracle.py	time limit		13	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+structure_nx_networkx_oracle.py	time limit		38	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+subgroups_definition_oracle.py	time limit		94	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+topography_definition_oracle.py	time limit		93	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+topography_networkx_oracle.py	time limit		1472	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+traversal_b_definition_oracle.py	time limit		409	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+traversal_b_networkx_oracle.py	time limit		0	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget); the budget ran out before the small graphs were done
+traversal_definition_oracle.py	time limit		0	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget); the budget ran out before the small graphs were done
+trees_definition_oracle.py	time limit		79	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+trees_random_networkx_oracle.py	time limit		41	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+twomode_definition_oracle.py	time limit		63	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+twomode_networkx_oracle.py	time limit		63	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+worlds_definition_oracle.py	time limit		63	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+worlds_networkx_oracle.py	time limit		63	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)

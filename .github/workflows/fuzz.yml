@@ -33,9 +33,6 @@ on:
       - "runner/cells.py"
       - "runner/hits_spectrum.py"
       - "runner/layers.py"
-      - "harness/oracles/**"
-      - "harness/manifest/**"
-      - "harness/*.py"
       - ".github/workflows/fuzz.yml"
       - ".github/actions/r-lock/**"
       - "harness/tools/locks/**"
@@ -324,6 +321,7 @@ jobs:
           python fuzz/triage.py pack --out triage-full.json --summary "$GITHUB_STEP_SUMMARY" --fail-on changed,cases,unknown > triage.txt || st=$?
           cat triage.txt
           grep -E '^UNKNOWN ' triage.txt | head -50 | while read -r l; do echo "::warning title=untriaged key::${l#UNKNOWN }"; done
+          grep -E '^(STOPPED|SILENT) ' triage.txt | head -50 | while read -r l; do echo "::warning title=untriaged silence::$l"; done
           exit $st
 
   # A green run of the schedule or of a push to main (the default plan, every job passed) publishes

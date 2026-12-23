@@ -3,5 +3,8 @@
  "entry": "cx_resistance",
  "group": "O13",
  "tool": "networkx",
- "unstable": "NetworkX's error appears only when numpy's eigh returns the Laplacian's zero eigenvalue above pinv's cutoff (-1.4e-14 against 1.2e-14 on this graph, numpy 2.5 with OpenBLAS 0.3.34 locally and on the hosted runner of run 48888001837); the rounding follows the BLAS kernel, so on another CPU NetworkX may agree"
+ "unstable": "NetworkX's error appears only when numpy's eigh returns the Laplacian's zero eigenvalue above pinv's cutoff (-1.4e-14 against 1.2e-14 on this graph, numpy 2.5 with OpenBLAS 0.3.34 locally and on the hosted runner of run 48888001837); the rounding follows the BLAS kernel, so on another CPU NetworkX may agree",
+ "versions": {
+  "networkx": "networkx 3.7"
+ }
 }

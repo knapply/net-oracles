@@ -1,0 +1,1526 @@
+# Where a tool writes nothing for an entry of its manifest, no script having stopped (fuzz/triage.py, Silence).
+# when: tags the graph has, all of them (`never`: the tool answers the entry on no generated graph);
+# min_n: its least number of nodes. A silence on no line fails the night; a reason that starts with `open:`
+# is an observation nobody has traced yet, and their number may only fall (pins.toml).
+tool	entry	when	min_n	reason
+backbone	bb_disparity	undirected	0	open: not traced to a property of the graph
+backbone	bb_disparity_directed	no_two_paths	0	the script or the tool gives no value without a connected triple
+backbone	bb_disparity_kept	undirected	0	open: not traced to a property of the graph
+backbone	bb_lans	undirected	0	open: not traced to a property of the graph
+backbone	bb_lans_directed	no_two_paths	0	the script or the tool gives no value without a connected triple
+backbone	bb_mlf	undirected	0	open: not traced to a property of the graph
+backbone	bb_mlf_directed	directed	0	open: not traced to a property of the graph
+blockmodeling	block_density	negative_weights	0	the script or the tool gives no value with negative weights
+blockmodeling	block_density	null_graph	0	the script or the tool gives no value on the graph without nodes
+blockmodeling	block_density	one_node	0	the script or the tool gives no value on one node
+blockmodeling	block_density	symmetric_nodes	0	open: not traced to a property of the graph
+blockmodeling	block_density	zero_weights	0	the script or the tool gives no value with weights of 0
+blockmodeling	block_density_loops	negative_weights	0	the script or the tool gives no value with negative weights
+blockmodeling	block_density_loops	null_graph	0	the script or the tool gives no value on the graph without nodes
+blockmodeling	block_density_loops	one_node	0	the script or the tool gives no value on one node
+blockmodeling	block_density_loops	symmetric_nodes	0	open: not traced to a property of the graph
+blockmodeling	block_density_loops	zero_weights	0	the script or the tool gives no value with weights of 0
+blockmodeling	block_density_mod2	negative_weights	0	the script or the tool gives no value with negative weights
+blockmodeling	block_density_mod2	null_graph	0	the script or the tool gives no value on the graph without nodes
+blockmodeling	block_density_mod2	one_node	0	the script or the tool gives no value on one node
+blockmodeling	block_density_mod2	symmetric_nodes	0	open: not traced to a property of the graph
+blockmodeling	block_density_mod2	zero_weights	0	the script or the tool gives no value with weights of 0
+blockmodeling	block_density_weighted	weighted	0	open: not traced to a property of the graph
+blockmodeling	structural_equivalence_euclidean	negative_weights	0	the script or the tool gives no value with negative weights
+blockmodeling	structural_equivalence_euclidean	null_graph	0	the script or the tool gives no value on the graph without nodes
+blockmodeling	structural_equivalence_euclidean	one_node	0	the script or the tool gives no value on one node
+blockmodeling	structural_equivalence_euclidean	symmetric_nodes	0	open: not traced to a property of the graph
+blockmodeling	structural_equivalence_euclidean	zero_weights	0	the script or the tool gives no value with weights of 0
+blockmodeling	structural_equivalence_euclidean_weighted	weighted	0	open: not traced to a property of the graph
+cdlib	compare_adjusted_rand	null_graph	0	the script or the tool gives no value on the graph without nodes
+cdlib	compare_ami	null_graph	0	the script or the tool gives no value on the graph without nodes
+cdlib	compare_nmi	null_graph	0	the script or the tool gives no value on the graph without nodes
+cdlib	compare_rand	null_graph	0	the script or the tool gives no value on the graph without nodes
+cdlib	compare_vi	null_graph	0	the script or the tool gives no value on the graph without nodes
+cdlib	modularity	edgeless	0	the script or the tool gives no value without edges
+centiserve	cx_cbc	undirected	0	open: not traced to a property of the graph
+centiserve	harmonic	null_graph	0	the script or the tool gives no value on the graph without nodes
+centiserve	harmonic	one_node	0	the script or the tool gives no value on one node
+centiserve	harmonic	undirected	0	open: not traced to a property of the graph
+centiserve	harmonic_in	no_two_paths	0	the script or the tool gives no value without a connected triple
+centiserve	harmonic_weighted	weighted	0	open: not traced to a property of the graph
+centiserve	katz_igraph		0	open: not traced to a property of the graph
+centiserve	katz_igraph	negative_weights	0	the script or the tool gives no value with negative weights
+centiserve	katz_igraph	null_graph	0	the script or the tool gives no value on the graph without nodes
+centiserve	katz_igraph	one_node	0	the script or the tool gives no value on one node
+centiserve	katz_igraph	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	assortativity_covariance		41	the script answers small graphs only: a cap on its size
+definition	assortativity_covariance	negative_weights	0	the script or the tool gives no value with negative weights
+definition	assortativity_covariance	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	assortativity_covariance	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	assortativity_degree		41	the script answers small graphs only: a cap on its size
+definition	assortativity_degree	negative_weights	0	the script or the tool gives no value with negative weights
+definition	assortativity_degree	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	assortativity_degree	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	assortativity_degree_networkx		41	the script answers small graphs only: a cap on its size
+definition	assortativity_degree_networkx	negative_weights	0	the script or the tool gives no value with negative weights
+definition	assortativity_degree_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	assortativity_degree_networkx	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	assortativity_degree_undirected	directed	0	open: not traced to a property of the graph
+definition	assortativity_degree_weighted	weighted	0	open: not traced to a property of the graph
+definition	assortativity_modularity		41	the script answers small graphs only: a cap on its size
+definition	assortativity_modularity	negative_weights	0	the script or the tool gives no value with negative weights
+definition	assortativity_modularity	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	assortativity_modularity	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	assortativity_nominal		41	the script answers small graphs only: a cap on its size
+definition	assortativity_nominal	negative_weights	0	the script or the tool gives no value with negative weights
+definition	assortativity_nominal	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	assortativity_nominal	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	assortativity_nominal_networkx		41	the script answers small graphs only: a cap on its size
+definition	assortativity_nominal_networkx	negative_weights	0	the script or the tool gives no value with negative weights
+definition	assortativity_nominal_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	assortativity_nominal_networkx	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	assortativity_nominal_undirected		41	the script answers small graphs only: a cap on its size
+definition	assortativity_nominal_undirected	negative_weights	0	the script or the tool gives no value with negative weights
+definition	assortativity_nominal_undirected	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	assortativity_nominal_undirected	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	assortativity_values		41	the script answers small graphs only: a cap on its size
+definition	assortativity_values	negative_weights	0	the script or the tool gives no value with negative weights
+definition	assortativity_values	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	assortativity_values	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	assortativity_values_in	directed	0	open: not traced to a property of the graph
+definition	assortativity_values_networkx		41	the script answers small graphs only: a cap on its size
+definition	assortativity_values_networkx	negative_weights	0	the script or the tool gives no value with negative weights
+definition	assortativity_values_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	assortativity_values_networkx	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	automorphic_equivalence		0	open: not traced to a property of the graph
+definition	automorphic_equivalence	negative_weights	0	the script or the tool gives no value with negative weights
+definition	automorphic_equivalence	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	automorphism_count	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	automorphism_count_colored	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	automorphism_count_multi	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	automorphism_generators	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	automorphism_orbits	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	automorphism_orbits_colored	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	automorphism_orbits_multi	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	automorphism_order	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	automorphism_order_colored	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	automorphism_order_multi	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	average_clustering		41	the script answers small graphs only: a cap on its size
+definition	average_clustering_onnela	undirected	0	open: not traced to a property of the graph
+definition	average_clustering_zero		41	the script answers small graphs only: a cap on its size
+definition	balanced_triads		40	the script answers small graphs only: a cap on its size
+definition	betweenness		41	the script answers small graphs only: a cap on its size
+definition	betweenness_networkx		41	the script answers small graphs only: a cap on its size
+definition	betweenness_normalized		41	the script answers small graphs only: a cap on its size
+definition	betweenness_weighted	weighted	0	open: not traced to a property of the graph
+definition	betweenness_weighted_strength	weighted	0	open: not traced to a property of the graph
+definition	birank	one_node	0	the script or the tool gives no value on one node
+definition	block_density		41	the script answers small graphs only: a cap on its size
+definition	block_density_loops		41	the script answers small graphs only: a cap on its size
+definition	block_density_mod2		41	the script answers small graphs only: a cap on its size
+definition	block_density_weighted	weighted	0	open: not traced to a property of the graph
+definition	block_fit		41	the script answers small graphs only: a cap on its size
+definition	blockmodel_criterion_generalized	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	blockmodel_criterion_regular	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	blockmodel_criterion_structural	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	bonacich		41	the script answers small graphs only: a cap on its size
+definition	bonacich	negative_weights	0	the script or the tool gives no value with negative weights
+definition	bonacich	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	bonacich	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	bonacich_negative		41	the script answers small graphs only: a cap on its size
+definition	bonacich_negative	negative_weights	0	the script or the tool gives no value with negative weights
+definition	bonacich_negative	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	bonacich_negative	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	bonacich_rescale		41	the script answers small graphs only: a cap on its size
+definition	bonacich_rescale	negative_weights	0	the script or the tool gives no value with negative weights
+definition	bonacich_rescale	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	bonacich_rescale	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	bonacich_sna		0	open: not traced to a property of the graph
+definition	bonacich_sna	negative_weights	0	the script or the tool gives no value with negative weights
+definition	bonacich_sna	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	bonacich_sna	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	bonacich_unit		0	open: not traced to a property of the graph
+definition	bonacich_unit	negative_weights	0	the script or the tool gives no value with negative weights
+definition	bonacich_unit	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	bonacich_unit	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	bonacich_weighted	weighted	0	open: not traced to a property of the graph
+definition	bonacich_weighted_negative	weighted	0	open: not traced to a property of the graph
+definition	bonacich_weighted_rescale	weighted	0	open: not traced to a property of the graph
+definition	bridges		41	the script answers small graphs only: a cap on its size
+definition	bridging_centrality		41	the script answers small graphs only: a cap on its size
+definition	bridging_coefficient		41	the script answers small graphs only: a cap on its size
+definition	brokerage		41	the script answers small graphs only: a cap on its size
+definition	canonical_pairs	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	canonical_pairs_colored	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	canonical_pairs_multi	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	canonical_relabelings	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	canonical_relabelings_colored	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	canonical_relabelings_multi	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	centralization_betweenness		41	the script answers small graphs only: a cap on its size
+definition	centralization_closeness		41	the script answers small graphs only: a cap on its size
+definition	centralization_closeness_sna		41	the script answers small graphs only: a cap on its size
+definition	centralization_closeness_ucinet		41	the script answers small graphs only: a cap on its size
+definition	centralization_degree		41	the script answers small graphs only: a cap on its size
+definition	centralization_degree_in	directed	0	open: not traced to a property of the graph
+definition	centralization_degree_sna		41	the script answers small graphs only: a cap on its size
+definition	centralization_degree_ucinet		41	the script answers small graphs only: a cap on its size
+definition	centralization_eigenvector		41	the script answers small graphs only: a cap on its size
+definition	centralization_eigenvector	negative_weights	0	the script or the tool gives no value with negative weights
+definition	centralization_eigenvector	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	classical_mds_eigenvalues		41	the script answers small graphs only: a cap on its size
+definition	classical_mds_gof		41	the script answers small graphs only: a cap on its size
+definition	classical_mds_points		0	open: not traced to a property of the graph
+definition	classical_mds_points	negative_weights	0	the script or the tool gives no value with negative weights
+definition	classical_mds_points	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	classical_mds_stress		0	open: not traced to a property of the graph
+definition	classical_mds_stress	negative_weights	0	the script or the tool gives no value with negative weights
+definition	classical_mds_stress	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	closeness		41	the script answers small graphs only: a cap on its size
+definition	closeness_all	directed	0	open: not traced to a property of the graph
+definition	closeness_in	directed	0	open: not traced to a property of the graph
+definition	closeness_normalized		41	the script answers small graphs only: a cap on its size
+definition	closeness_sna		41	the script answers small graphs only: a cap on its size
+definition	closeness_ucinet		41	the script answers small graphs only: a cap on its size
+definition	closeness_ucinet_in	directed	0	open: not traced to a property of the graph
+definition	closeness_weighted	weighted	0	open: not traced to a property of the graph
+definition	closeness_weighted_strength	weighted	0	open: not traced to a property of the graph
+definition	closeness_wf		41	the script answers small graphs only: a cap on its size
+definition	closeness_wf_weighted	weighted	0	open: not traced to a property of the graph
+definition	clustering		41	the script answers small graphs only: a cap on its size
+definition	clustering_barrat	undirected	0	open: not traced to a property of the graph
+definition	clustering_onnela	undirected	0	open: not traced to a property of the graph
+definition	clustering_zero		41	the script answers small graphs only: a cap on its size
+definition	compare_adjusted_rand	never	0	open: answers no generated graph
+definition	compare_ami	never	0	open: answers no generated graph
+definition	compare_nmi	never	0	open: answers no generated graph
+definition	compare_rand	never	0	open: answers no generated graph
+definition	compare_split_join	never	0	open: answers no generated graph
+definition	compare_vi	never	0	open: answers no generated graph
+definition	components_strong		41	the script answers small graphs only: a cap on its size
+definition	components_weak		41	the script answers small graphs only: a cap on its size
+definition	concor		0	open: not traced to a property of the graph
+definition	concor	negative_weights	0	the script or the tool gives no value with negative weights
+definition	concor	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	concor_depth2		0	open: not traced to a property of the graph
+definition	concor_depth2	negative_weights	0	the script or the tool gives no value with negative weights
+definition	concor_depth2	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	conn_all_pairs_node		0	open: not traced to a property of the graph
+definition	conn_all_pairs_node	negative_weights	0	the script or the tool gives no value with negative weights
+definition	conn_all_pairs_node	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	conn_average_node		0	open: not traced to a property of the graph
+definition	conn_average_node	negative_weights	0	the script or the tool gives no value with negative weights
+definition	conn_average_node	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	conn_edge		11	the script answers small graphs only: a cap on its size
+definition	conn_edge_cut		11	the script answers small graphs only: a cap on its size
+definition	conn_edge_disjoint_paths		11	the script answers small graphs only: a cap on its size
+definition	conn_k_components	undirected	0	open: not traced to a property of the graph
+definition	conn_k_edge_components_2		11	the script answers small graphs only: a cap on its size
+definition	conn_k_edge_components_3		11	the script answers small graphs only: a cap on its size
+definition	conn_local_edge		11	the script answers small graphs only: a cap on its size
+definition	conn_local_node		11	the script answers small graphs only: a cap on its size
+definition	conn_node		11	the script answers small graphs only: a cap on its size
+definition	conn_node_cut		11	the script answers small graphs only: a cap on its size
+definition	conn_node_disjoint_paths		11	the script answers small graphs only: a cap on its size
+definition	conn_semiconnected	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	conn_st_node_cut		11	the script answers small graphs only: a cap on its size
+definition	constraint		41	the script answers small graphs only: a cap on its size
+definition	constraint_weighted	weighted	0	open: not traced to a property of the graph
+definition	core_periphery		12	the script answers small graphs only: a cap on its size
+definition	core_periphery_ones		12	the script answers small graphs only: a cap on its size
+definition	core_periphery_weighted	weighted	0	open: not traced to a property of the graph
+definition	core_periphery_zeros		12	the script answers small graphs only: a cap on its size
+definition	css_accuracy_central		41	the script answers small graphs only: a cap on its size
+definition	css_accuracy_central	negative_weights	0	the script or the tool gives no value with negative weights
+definition	css_accuracy_central	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	css_accuracy_central	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	css_accuracy_las_intersection		41	the script answers small graphs only: a cap on its size
+definition	css_accuracy_las_intersection	negative_weights	0	the script or the tool gives no value with negative weights
+definition	css_accuracy_las_intersection	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	css_accuracy_las_intersection	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	css_consensus_central		41	the script answers small graphs only: a cap on its size
+definition	css_consensus_central	negative_weights	0	the script or the tool gives no value with negative weights
+definition	css_consensus_central	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	css_consensus_central	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	css_consensus_las_intersection		41	the script answers small graphs only: a cap on its size
+definition	css_consensus_las_intersection	negative_weights	0	the script or the tool gives no value with negative weights
+definition	css_consensus_las_intersection	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	css_consensus_las_intersection	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	css_consensus_las_union		41	the script answers small graphs only: a cap on its size
+definition	css_consensus_las_union	negative_weights	0	the script or the tool gives no value with negative weights
+definition	css_consensus_las_union	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	css_consensus_las_union	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	css_consensus_or_col		41	the script answers small graphs only: a cap on its size
+definition	css_consensus_or_col	negative_weights	0	the script or the tool gives no value with negative weights
+definition	css_consensus_or_col	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	css_consensus_or_col	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	css_consensus_or_row		41	the script answers small graphs only: a cap on its size
+definition	css_consensus_or_row	negative_weights	0	the script or the tool gives no value with negative weights
+definition	css_consensus_or_row	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	css_consensus_or_row	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	css_consensus_romney_batchelder	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	cut_points		41	the script answers small graphs only: a cap on its size
+definition	cx_bc_all_distinct		41	the script answers small graphs only: a cap on its size
+definition	cx_bc_all_distinct_weighted	weighted	0	open: not traced to a property of the graph
+definition	cx_bc_sampled		41	the script answers small graphs only: a cap on its size
+definition	cx_bc_sampled_endpoints		41	the script answers small graphs only: a cap on its size
+definition	cx_bc_sampled_raw		41	the script answers small graphs only: a cap on its size
+definition	cx_bc_sampled_weighted	weighted	0	open: not traced to a property of the graph
+definition	cx_bc_subset_nx		41	the script answers small graphs only: a cap on its size
+definition	cx_bc_subset_nx_normalized		41	the script answers small graphs only: a cap on its size
+definition	cx_bc_subset_nx_weighted	weighted	0	open: not traced to a property of the graph
+definition	cx_cbc	undirected	0	open: not traced to a property of the graph
+definition	cx_cfb	undirected	0	open: not traced to a property of the graph
+definition	cx_cfb_approx	undirected	0	open: not traced to a property of the graph
+definition	cx_cfb_raw	undirected	0	open: not traced to a property of the graph
+definition	cx_cfb_subset	undirected	0	open: not traced to a property of the graph
+definition	cx_cfb_subset_nx	undirected	0	open: not traced to a property of the graph
+definition	cx_cfb_weighted	undirected	0	open: not traced to a property of the graph
+definition	cx_cfc	undirected	0	open: not traced to a property of the graph
+definition	cx_cfc_weighted	undirected	0	open: not traced to a property of the graph
+definition	cx_communicability	undirected	0	open: not traced to a property of the graph
+definition	cx_dispersion	undirected	0	open: not traced to a property of the graph
+definition	cx_dispersion_params	undirected	0	open: not traced to a property of the graph
+definition	cx_dispersion_raw	undirected	0	open: not traced to a property of the graph
+definition	cx_ebc_all_distinct		41	the script answers small graphs only: a cap on its size
+definition	cx_ebc_sampled		41	the script answers small graphs only: a cap on its size
+definition	cx_ebc_subset_nx		41	the script answers small graphs only: a cap on its size
+definition	cx_ebc_subset_nx_weighted	weighted	0	open: not traced to a property of the graph
+definition	cx_ebc_subset_proportional		41	the script answers small graphs only: a cap on its size
+definition	cx_ecfb	undirected	0	open: not traced to a property of the graph
+definition	cx_ecfb_raw	undirected	0	open: not traced to a property of the graph
+definition	cx_ecfb_subset	undirected	0	open: not traced to a property of the graph
+definition	cx_ecfb_subset_nx	undirected	0	open: not traced to a property of the graph
+definition	cx_effective_resistance	undirected	0	open: not traced to a property of the graph
+definition	cx_effective_resistance_weighted	undirected	0	open: not traced to a property of the graph
+definition	cx_kemeny	undirected	0	open: not traced to a property of the graph
+definition	cx_kemeny_weighted	undirected	0	open: not traced to a property of the graph
+definition	cx_laplacian	undirected	0	open: not traced to a property of the graph
+definition	cx_laplacian_raw	undirected	0	open: not traced to a property of the graph
+definition	cx_laplacian_weighted	undirected	0	open: not traced to a property of the graph
+definition	cx_load		41	the script answers small graphs only: a cap on its size
+definition	cx_load_cutoff		41	the script answers small graphs only: a cap on its size
+definition	cx_load_normalized		41	the script answers small graphs only: a cap on its size
+definition	cx_load_weighted_definition	weighted	0	open: not traced to a property of the graph
+definition	cx_percolation		41	the script answers small graphs only: a cap on its size
+definition	cx_percolation_weighted	weighted	0	open: not traced to a property of the graph
+definition	cx_reaching_global		41	the script answers small graphs only: a cap on its size
+definition	cx_reaching_local		41	the script answers small graphs only: a cap on its size
+definition	cx_resistance	undirected	0	open: not traced to a property of the graph
+definition	cx_resistance_weighted	undirected	0	open: not traced to a property of the graph
+definition	cx_second_order	undirected	0	open: not traced to a property of the graph
+definition	cx_second_order_weighted	undirected	0	open: not traced to a property of the graph
+definition	cx_trophic_differences	directed	0	open: not traced to a property of the graph
+definition	cx_trophic_incoherence	directed	0	open: not traced to a property of the graph
+definition	cx_trophic_incoherence_cannibalism	directed	0	open: not traced to a property of the graph
+definition	cx_trophic_levels	directed	0	open: not traced to a property of the graph
+definition	cx_trophic_levels_weighted	directed	0	open: not traced to a property of the graph
+definition	cx_voterank		41	the script answers small graphs only: a cap on its size
+definition	cyc_simple		11	the script answers small graphs only: a cap on its size
+definition	dag_lca		0	open: not traced to a property of the graph
+definition	dag_lca	negative_weights	0	the script or the tool gives no value with negative weights
+definition	dag_lca	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	dag_longest_length		11	the script answers small graphs only: a cap on its size
+definition	dag_longest_length_weighted	weighted	0	open: not traced to a property of the graph
+definition	degree_all		41	the script answers small graphs only: a cap on its size
+definition	degree_all_noloops		41	the script answers small graphs only: a cap on its size
+definition	degree_in	directed	0	open: not traced to a property of the graph
+definition	degree_out	directed	0	open: not traced to a property of the graph
+definition	degree_sna		41	the script answers small graphs only: a cap on its size
+definition	density		41	the script answers small graphs only: a cap on its size
+definition	density_loops		41	the script answers small graphs only: a cap on its size
+definition	density_simple		41	the script answers small graphs only: a cap on its size
+definition	diameter		41	the script answers small graphs only: a cap on its size
+definition	diameter_all	directed	0	open: not traced to a property of the graph
+definition	diameter_connected		41	the script answers small graphs only: a cap on its size
+definition	diameter_in	directed	0	open: not traced to a property of the graph
+definition	diameter_weighted	weighted	0	open: not traced to a property of the graph
+definition	diameter_weighted_strength	weighted	0	open: not traced to a property of the graph
+definition	distances		41	the script answers small graphs only: a cap on its size
+definition	distances_all	directed	0	open: not traced to a property of the graph
+definition	distances_in	directed	0	open: not traced to a property of the graph
+definition	distances_weighted	weighted	0	open: not traced to a property of the graph
+definition	distances_weighted_strength	weighted	0	open: not traced to a property of the graph
+definition	dm_barycenter		41	the script answers small graphs only: a cap on its size
+definition	dm_barycenter_weighted	weighted	0	open: not traced to a property of the graph
+definition	dm_center		41	the script answers small graphs only: a cap on its size
+definition	dm_center_reachable		41	the script answers small graphs only: a cap on its size
+definition	dm_center_weighted	weighted	0	open: not traced to a property of the graph
+definition	dm_closeness_vitality		41	the script answers small graphs only: a cap on its size
+definition	dm_closeness_vitality_weighted	weighted	0	open: not traced to a property of the graph
+definition	dm_global_efficiency		41	the script answers small graphs only: a cap on its size
+definition	dm_global_efficiency_weighted	weighted	0	open: not traced to a property of the graph
+definition	dm_gutman	undirected	0	open: not traced to a property of the graph
+definition	dm_gutman_weighted	undirected	0	open: not traced to a property of the graph
+definition	dm_harmonic_diameter		41	the script answers small graphs only: a cap on its size
+definition	dm_harmonic_diameter_weighted	weighted	0	open: not traced to a property of the graph
+definition	dm_hyper_wiener	undirected	0	open: not traced to a property of the graph
+definition	dm_hyper_wiener_networkx	undirected	0	open: not traced to a property of the graph
+definition	dm_local_efficiency	undirected	0	open: not traced to a property of the graph
+definition	dm_local_efficiency_definition	undirected	0	open: not traced to a property of the graph
+definition	dm_periphery		41	the script answers small graphs only: a cap on its size
+definition	dm_periphery_reachable		41	the script answers small graphs only: a cap on its size
+definition	dm_periphery_weighted	weighted	0	open: not traced to a property of the graph
+definition	dm_schultz	undirected	0	open: not traced to a property of the graph
+definition	dm_schultz_weighted	undirected	0	open: not traced to a property of the graph
+definition	dm_wiener		41	the script answers small graphs only: a cap on its size
+definition	dm_wiener_strength	weighted	0	open: not traced to a property of the graph
+definition	dm_wiener_weighted	weighted	0	open: not traced to a property of the graph
+definition	eccentricity		41	the script answers small graphs only: a cap on its size
+definition	eccentricity_in	directed	0	open: not traced to a property of the graph
+definition	eccentricity_out	directed	0	open: not traced to a property of the graph
+definition	eccentricity_weighted	weighted	0	open: not traced to a property of the graph
+definition	eccentricity_weighted_strength	weighted	0	open: not traced to a property of the graph
+definition	edge_betweenness		41	the script answers small graphs only: a cap on its size
+definition	edge_betweenness_normalized		41	the script answers small graphs only: a cap on its size
+definition	edge_betweenness_weighted	weighted	0	open: not traced to a property of the graph
+definition	edge_betweenness_weighted_strength	weighted	0	open: not traced to a property of the graph
+definition	edge_lengths_lonlat		41	the script answers small graphs only: a cap on its size
+definition	edge_lengths_planar		41	the script answers small graphs only: a cap on its size
+definition	effective_size		41	the script answers small graphs only: a cap on its size
+definition	effective_size_weighted	weighted	0	open: not traced to a property of the graph
+definition	efficiency		41	the script answers small graphs only: a cap on its size
+definition	ego_alters		41	the script answers small graphs only: a cap on its size
+definition	ego_alters_order2_out	directed	0	open: not traced to a property of the graph
+definition	ego_betweenness		41	the script answers small graphs only: a cap on its size
+definition	ego_betweenness_order2		41	the script answers small graphs only: a cap on its size
+definition	ego_betweenness_out	directed	0	open: not traced to a property of the graph
+definition	ego_components		41	the script answers small graphs only: a cap on its size
+definition	ego_components_in	directed	0	open: not traced to a property of the graph
+definition	ego_density		41	the script answers small graphs only: a cap on its size
+definition	ego_density_out	directed	0	open: not traced to a property of the graph
+definition	ego_size		41	the script answers small graphs only: a cap on its size
+definition	ego_size_in	directed	0	open: not traced to a property of the graph
+definition	ego_size_order2		41	the script answers small graphs only: a cap on its size
+definition	ego_size_out	directed	0	open: not traced to a property of the graph
+definition	ego_ties		41	the script answers small graphs only: a cap on its size
+definition	ego_ties_order2		41	the script answers small graphs only: a cap on its size
+definition	ego_ties_out	directed	0	open: not traced to a property of the graph
+definition	ei_index	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	ei_index_group	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	ei_index_group_homophily	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	ei_index_group_out	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	ei_index_node	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	ei_index_node_homophily	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	eig_adjacency_largest	undirected	0	open: not traced to a property of the graph
+definition	eig_adjacency_largest_lanczos	undirected	0	open: not traced to a property of the graph
+definition	eig_adjacency_smallest	undirected	0	open: not traced to a property of the graph
+definition	eig_laplacian_smallest	undirected	0	open: not traced to a property of the graph
+definition	eig_laplacian_smallest_lanczos	undirected	0	open: not traced to a property of the graph
+definition	eig_laplacian_weighted	undirected	0	open: not traced to a property of the graph
+definition	eig_modularity_largest	undirected	0	open: not traced to a property of the graph
+definition	eig_modularity_largest_lanczos	undirected	0	open: not traced to a property of the graph
+definition	eig_normalized_embedding	undirected	0	open: not traced to a property of the graph
+definition	eig_normalized_laplacian	undirected	0	open: not traced to a property of the graph
+definition	eig_normalized_laplacian_lanczos	undirected	0	open: not traced to a property of the graph
+definition	eig_signless_largest	undirected	0	open: not traced to a property of the graph
+definition	eigenvector		0	open: not traced to a property of the graph
+definition	eigenvector	negative_weights	0	the script or the tool gives no value with negative weights
+definition	eigenvector	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	eigenvector_networkx		0	open: not traced to a property of the graph
+definition	eigenvector_networkx	negative_weights	0	the script or the tool gives no value with negative weights
+definition	eigenvector_networkx	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	eigenvector_sna		41	the script answers small graphs only: a cap on its size
+definition	eigenvector_sna	negative_weights	0	the script or the tool gives no value with negative weights
+definition	eigenvector_sna	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	eigenvector_ucinet		0	open: not traced to a property of the graph
+definition	eigenvector_ucinet	negative_weights	0	the script or the tool gives no value with negative weights
+definition	eigenvector_ucinet	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	eigenvector_undirected	directed	0	open: not traced to a property of the graph
+definition	eigenvector_weighted	weighted	0	open: not traced to a property of the graph
+definition	eigenvector_weighted_networkx	weighted	0	open: not traced to a property of the graph
+definition	factions_correlation_k2		13	the script answers small graphs only: a cap on its size
+definition	factions_correlation_k2	negative_weights	0	the script or the tool gives no value with negative weights
+definition	factions_correlation_k2	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	factions_correlation_k2	one_node	0	the script or the tool gives no value on one node
+definition	factions_correlation_k2	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	factions_errors_k2		13	the script answers small graphs only: a cap on its size
+definition	factions_errors_k2	negative_weights	0	the script or the tool gives no value with negative weights
+definition	factions_errors_k2	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	factions_errors_k2	one_node	0	the script or the tool gives no value on one node
+definition	factions_errors_k2	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	factions_errors_k3		0	open: not traced to a property of the graph
+definition	factions_errors_k3	negative_weights	0	the script or the tool gives no value with negative weights
+definition	factions_errors_k3	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	factions_errors_k3	one_node	0	the script or the tool gives no value on one node
+definition	factions_errors_k3	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	flow_betweenness		13	the script answers small graphs only: a cap on its size
+definition	flow_betweenness_all_pairs		13	the script answers small graphs only: a cap on its size
+definition	flow_betweenness_capacity	weighted	0	open: not traced to a property of the graph
+definition	flow_betweenness_fractional		13	the script answers small graphs only: a cap on its size
+definition	flow_betweenness_max		13	the script answers small graphs only: a cap on its size
+definition	flow_betweenness_normalized		13	the script answers small graphs only: a cap on its size
+definition	flow_gomory_hu_values	undirected	0	open: not traced to a property of the graph
+definition	flow_max_value		11	the script answers small graphs only: a cap on its size
+definition	flow_max_value_multi		11	the script answers small graphs only: a cap on its size
+definition	flow_min_cut_largest		11	the script answers small graphs only: a cap on its size
+definition	flow_min_cut_largest_multi		11	the script answers small graphs only: a cap on its size
+definition	flow_min_cut_smallest		11	the script answers small graphs only: a cap on its size
+definition	flow_min_node_cut		11	the script answers small graphs only: a cap on its size
+definition	flow_min_node_cut_weighted		11	the script answers small graphs only: a cap on its size
+definition	fluid_groups	never	0	open: answers no generated graph
+definition	fragmentation		41	the script answers small graphs only: a cap on its size
+definition	fragmentation_strong	directed	0	open: not traced to a property of the graph
+definition	gb_antichain_width	directed	0	open: not traced to a property of the graph
+definition	gb_aperiodic	directed	0	open: not traced to a property of the graph
+definition	gb_cycle_count	undirected	0	open: not traced to a property of the graph
+definition	gb_edge_disjoint		0	open: not traced to a property of the graph
+definition	gb_edge_disjoint	negative_weights	0	the script or the tool gives no value with negative weights
+definition	gb_edge_disjoint	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	gb_k_edge_subgraphs	undirected	0	open: not traced to a property of the graph
+definition	gb_maxflow		0	open: not traced to a property of the graph
+definition	gb_maxflow	negative_weights	0	the script or the tool gives no value with negative weights
+definition	gb_maxflow	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	gb_mcb_weight	undirected	0	open: not traced to a property of the graph
+definition	gb_node_disjoint		0	open: not traced to a property of the graph
+definition	gb_node_disjoint	negative_weights	0	the script or the tool gives no value with negative weights
+definition	gb_node_disjoint	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	gb_stoer_wagner	undirected	0	open: not traced to a property of the graph
+definition	ged		0	open: not traced to a property of the graph
+definition	ged	negative_weights	0	the script or the tool gives no value with negative weights
+definition	ged	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	ged_labels		0	open: not traced to a property of the graph
+definition	ged_labels	negative_weights	0	the script or the tool gives no value with negative weights
+definition	ged_labels	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	ged_node_labels		0	open: not traced to a property of the graph
+definition	ged_node_labels	negative_weights	0	the script or the tool gives no value with negative weights
+definition	ged_node_labels	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	girvan_newman	undirected	0	open: not traced to a property of the graph
+definition	girvan_newman_membership	undirected	0	open: not traced to a property of the graph
+definition	group_geometry_lonlat		41	the script answers small graphs only: a cap on its size
+definition	group_geometry_planar		41	the script answers small graphs only: a cap on its size
+definition	group_shares	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	gt_voronoi_cells	negative_weights	0	the script or the tool gives no value with negative weights
+definition	harmonic		41	the script answers small graphs only: a cap on its size
+definition	harmonic_all_undirected	undirected	0	open: not traced to a property of the graph
+definition	harmonic_in	directed	0	open: not traced to a property of the graph
+definition	harmonic_normalized		41	the script answers small graphs only: a cap on its size
+definition	harmonic_weighted	weighted	0	open: not traced to a property of the graph
+definition	harmonic_weighted_strength	weighted	0	open: not traced to a property of the graph
+definition	hierarchy		41	the script answers small graphs only: a cap on its size
+definition	hierarchy_weighted	weighted	0	open: not traced to a property of the graph
+definition	hits_authorities		0	open: not traced to a property of the graph
+definition	hits_authorities	negative_weights	0	the script or the tool gives no value with negative weights
+definition	hits_authorities	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	hits_authorities	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	hits_authorities_networkx		0	open: not traced to a property of the graph
+definition	hits_authorities_networkx	negative_weights	0	the script or the tool gives no value with negative weights
+definition	hits_authorities_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	hits_authorities_networkx	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	hits_hubs		0	open: not traced to a property of the graph
+definition	hits_hubs	negative_weights	0	the script or the tool gives no value with negative weights
+definition	hits_hubs	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	hits_hubs	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	hits_hubs_networkx		0	open: not traced to a property of the graph
+definition	hits_hubs_networkx	negative_weights	0	the script or the tool gives no value with negative weights
+definition	hits_hubs_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	hits_hubs_networkx	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	infomap_codelength	never	0	open: answers no generated graph
+definition	information_centrality		41	the script answers small graphs only: a cap on its size
+definition	information_centrality_weighted	weighted	0	open: not traced to a property of the graph
+definition	k_plexes_2	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	k_plexes_3_min5		12	the script answers small graphs only: a cap on its size
+definition	katz		41	the script answers small graphs only: a cap on its size
+definition	katz	negative_weights	0	the script or the tool gives no value with negative weights
+definition	katz	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	katz	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	katz_alpha_010		41	the script answers small graphs only: a cap on its size
+definition	katz_alpha_010	negative_weights	0	the script or the tool gives no value with negative weights
+definition	katz_alpha_010	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	katz_alpha_010	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	katz_alpha_080_weighted	weighted	0	open: not traced to a property of the graph
+definition	katz_exogenous		41	the script answers small graphs only: a cap on its size
+definition	katz_exogenous	negative_weights	0	the script or the tool gives no value with negative weights
+definition	katz_exogenous	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	katz_exogenous	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	katz_igraph		41	the script answers small graphs only: a cap on its size
+definition	katz_igraph	negative_weights	0	the script or the tool gives no value with negative weights
+definition	katz_igraph	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	katz_igraph	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	katz_weighted	weighted	0	open: not traced to a property of the graph
+definition	kpp_distance_fragmentation_optimum_k2		20	the script answers small graphs only: a cap on its size
+definition	kpp_fragmentation_optimum_k2		20	the script answers small graphs only: a cap on its size
+definition	label_prop_fixed_point	never	0	open: answers no generated graph
+definition	label_prop_fixed_point_fast	never	0	open: answers no generated graph
+definition	label_prop_fixed_point_retention	never	0	open: answers no generated graph
+definition	label_prop_fixed_point_semisync	never	0	open: answers no generated graph
+definition	label_prop_fixed_point_weighted	never	0	open: answers no generated graph
+definition	leading_eigen	undirected	0	open: not traced to a property of the graph
+definition	leading_eigen_membership	undirected	0	open: not traced to a property of the graph
+definition	leading_eigen_weighted	undirected	0	open: not traced to a property of the graph
+definition	leiden_connected	never	0	open: answers no generated graph
+definition	leiden_connected_cpm	never	0	open: answers no generated graph
+definition	leiden_cpm	never	0	open: answers no generated graph
+definition	leiden_modularity	never	0	open: answers no generated graph
+definition	leiden_modularity_weighted	never	0	open: answers no generated graph
+definition	louvain_modularity_weighted	never	0	open: answers no generated graph
+definition	lp_adamic_adar_all		41	the script answers small graphs only: a cap on its size
+definition	lp_adamic_adar_non_edges		41	the script answers small graphs only: a cap on its size
+definition	lp_cn_sh_all		41	the script answers small graphs only: a cap on its size
+definition	lp_cn_sh_non_edges		41	the script answers small graphs only: a cap on its size
+definition	lp_cnc_all		41	the script answers small graphs only: a cap on its size
+definition	lp_cnc_all_alpha_095		41	the script answers small graphs only: a cap on its size
+definition	lp_cnc_non_edges		41	the script answers small graphs only: a cap on its size
+definition	lp_cnc_non_edges_alpha_030		41	the script answers small graphs only: a cap on its size
+definition	lp_common_neighbors_all		41	the script answers small graphs only: a cap on its size
+definition	lp_common_neighbors_non_edges		41	the script answers small graphs only: a cap on its size
+definition	lp_jaccard_all		41	the script answers small graphs only: a cap on its size
+definition	lp_jaccard_non_edges		41	the script answers small graphs only: a cap on its size
+definition	lp_preferential_attachment_all		41	the script answers small graphs only: a cap on its size
+definition	lp_preferential_attachment_non_edges		41	the script answers small graphs only: a cap on its size
+definition	lp_ra_sh_all		41	the script answers small graphs only: a cap on its size
+definition	lp_ra_sh_non_edges		41	the script answers small graphs only: a cap on its size
+definition	lp_resource_allocation_all		41	the script answers small graphs only: a cap on its size
+definition	lp_resource_allocation_non_edges		41	the script answers small graphs only: a cap on its size
+definition	lp_wic_all		41	the script answers small graphs only: a cap on its size
+definition	lp_wic_all_delta_002		41	the script answers small graphs only: a cap on its size
+definition	lp_wic_non_edges		41	the script answers small graphs only: a cap on its size
+definition	lp_wic_non_edges_delta_05		41	the script answers small graphs only: a cap on its size
+definition	lr_qap		0	open: not traced to a property of the graph
+definition	lr_qap	negative_weights	0	the script or the tool gives no value with negative weights
+definition	lr_qap	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	lr_qap_null		0	open: not traced to a property of the graph
+definition	lr_qap_null	negative_weights	0	the script or the tool gives no value with negative weights
+definition	lr_qap_null	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	lr_qap_p		0	open: not traced to a property of the graph
+definition	lr_qap_p	negative_weights	0	the script or the tool gives no value with negative weights
+definition	lr_qap_p	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	lr_qap_y_p		0	open: not traced to a property of the graph
+definition	lr_qap_y_p	negative_weights	0	the script or the tool gives no value with negative weights
+definition	lr_qap_y_p	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	map_equation	never	0	open: answers no generated graph
+definition	map_equation_weighted	never	0	open: answers no generated graph
+definition	matching_max	undirected	0	open: not traced to a property of the graph
+definition	matching_max_weight	undirected	0	open: not traced to a property of the graph
+definition	matching_max_weight_card	undirected	0	open: not traced to a property of the graph
+definition	matching_min_weight	undirected	0	open: not traced to a property of the graph
+definition	maximal_extendability	undirected	0	open: not traced to a property of the graph
+definition	mean_distance		41	the script answers small graphs only: a cap on its size
+definition	mean_distance_all	directed	0	open: not traced to a property of the graph
+definition	mean_distance_connected		41	the script answers small graphs only: a cap on its size
+definition	mean_distance_in	directed	0	open: not traced to a property of the graph
+definition	mean_distance_weighted	weighted	0	open: not traced to a property of the graph
+definition	mean_distance_weighted_strength	weighted	0	open: not traced to a property of the graph
+definition	mixing_matrix	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	mixing_matrix_in	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	mixing_matrix_nodes	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	mixing_matrix_nodes_in	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	mixing_matrix_nodes_out	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	n_clans_2	undirected	0	open: not traced to a property of the graph
+definition	n_cliques_2	undirected	0	open: not traced to a property of the graph
+definition	n_cliques_3_min4		12	the script answers small graphs only: a cap on its size
+definition	network_autocorrelation_correlation		41	the script answers small graphs only: a cap on its size
+definition	network_autocorrelation_covariance		41	the script answers small graphs only: a cap on its size
+definition	network_autocorrelation_geary		41	the script answers small graphs only: a cap on its size
+definition	network_autocorrelation_geary_total	directed	0	open: not traced to a property of the graph
+definition	network_autocorrelation_moran		41	the script answers small graphs only: a cap on its size
+definition	network_autocorrelation_moran_in	directed	0	open: not traced to a property of the graph
+definition	network_error_model		41	the script answers small graphs only: a cap on its size
+definition	network_lag_model		41	the script answers small graphs only: a cap on its size
+definition	network_lag_model_weighted	weighted	0	open: not traced to a property of the graph
+definition	nx_lukes_partitioning		15	the script answers small graphs only: a cap on its size
+definition	nxo_prominent_greedy		0	open: not traced to a property of the graph
+definition	nxo_prominent_greedy	negative_weights	0	the script or the tool gives no value with negative weights
+definition	nxo_prominent_greedy	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	nxp_eigenvector	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	nxp_eigenvector_weighted_capped	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	nxp_google	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	nxp_hits	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	nxp_hits_raw_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	nxp_katz	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	nxp_katz_weighted_raw	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	nxp_pagerank	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	nxp_pagerank_personalized_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	nxs_euler_valid	disconnected	0	open: not traced to a property of the graph
+definition	nxs_fw_tree_pred	negative_weights	0	the script or the tool gives no value with negative weights
+definition	nxs_topological_sorts_set		0	open: not traced to a property of the graph
+definition	nxs_topological_sorts_set	negative_weights	0	the script or the tool gives no value with negative weights
+definition	nxs_topological_sorts_set	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	optimal_modularity	never	0	open: answers no generated graph
+definition	optimal_modularity_resolution	never	0	open: answers no generated graph
+definition	optimal_modularity_weighted	never	0	open: answers no generated graph
+definition	pagerank		41	the script answers small graphs only: a cap on its size
+definition	pagerank	negative_weights	0	the script or the tool gives no value with negative weights
+definition	pagerank	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	pagerank	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	pagerank_networkx		41	the script answers small graphs only: a cap on its size
+definition	pagerank_networkx	negative_weights	0	the script or the tool gives no value with negative weights
+definition	pagerank_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	pagerank_networkx	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	pagerank_networkx_damping_050		41	the script answers small graphs only: a cap on its size
+definition	pagerank_networkx_damping_050	negative_weights	0	the script or the tool gives no value with negative weights
+definition	pagerank_networkx_damping_050	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	pagerank_networkx_damping_050	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	pagerank_networkx_damping_095		41	the script answers small graphs only: a cap on its size
+definition	pagerank_networkx_damping_095	negative_weights	0	the script or the tool gives no value with negative weights
+definition	pagerank_networkx_damping_095	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	pagerank_networkx_damping_095	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	pagerank_personalized		41	the script answers small graphs only: a cap on its size
+definition	pagerank_personalized	negative_weights	0	the script or the tool gives no value with negative weights
+definition	pagerank_personalized	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	pagerank_personalized	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	pagerank_personalized_networkx		41	the script answers small graphs only: a cap on its size
+definition	pagerank_personalized_networkx	negative_weights	0	the script or the tool gives no value with negative weights
+definition	pagerank_personalized_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	pagerank_personalized_networkx	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	pagerank_personalized_networkx_damping_030		41	the script answers small graphs only: a cap on its size
+definition	pagerank_personalized_networkx_damping_030	negative_weights	0	the script or the tool gives no value with negative weights
+definition	pagerank_personalized_networkx_damping_030	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	pagerank_personalized_networkx_damping_030	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	pagerank_undirected	directed	0	open: not traced to a property of the graph
+definition	pagerank_uniform_dangling		41	the script answers small graphs only: a cap on its size
+definition	pagerank_uniform_dangling	negative_weights	0	the script or the tool gives no value with negative weights
+definition	pagerank_uniform_dangling	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	pagerank_uniform_dangling	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	pagerank_weighted	weighted	0	open: not traced to a property of the graph
+definition	pagerank_weighted_networkx_damping_060	weighted	0	open: not traced to a property of the graph
+definition	paths_all_pairs_unweighted		41	the script answers small graphs only: a cap on its size
+definition	paths_all_pairs_weighted	weighted	0	open: not traced to a property of the graph
+definition	paths_all_shortest_unweighted		41	the script answers small graphs only: a cap on its size
+definition	paths_all_shortest_weighted	weighted	0	open: not traced to a property of the graph
+definition	paths_astar_exact		41	the script answers small graphs only: a cap on its size
+definition	paths_astar_half	weighted	0	open: not traced to a property of the graph
+definition	paths_bellman_ford_potential	directed	0	open: not traced to a property of the graph
+definition	paths_bellman_ford_shift		41	the script answers small graphs only: a cap on its size
+definition	paths_bidirectional_unweighted		41	the script answers small graphs only: a cap on its size
+definition	paths_bidirectional_weighted	weighted	0	open: not traced to a property of the graph
+definition	paths_count_unweighted		41	the script answers small graphs only: a cap on its size
+definition	paths_count_weighted	weighted	0	open: not traced to a property of the graph
+definition	paths_floyd_warshall_potential	directed	0	open: not traced to a property of the graph
+definition	paths_floyd_warshall_shift		41	the script answers small graphs only: a cap on its size
+definition	paths_floyd_warshall_weighted	weighted	0	open: not traced to a property of the graph
+definition	paths_goldberg_radzik_potential	directed	0	open: not traced to a property of the graph
+definition	paths_goldberg_radzik_shift		41	the script answers small graphs only: a cap on its size
+definition	paths_johnson_potential	directed	0	open: not traced to a property of the graph
+definition	paths_johnson_shift		41	the script answers small graphs only: a cap on its size
+definition	paths_k_shortest_unweighted		0	open: not traced to a property of the graph
+definition	paths_k_shortest_unweighted	negative_weights	0	the script or the tool gives no value with negative weights
+definition	paths_k_shortest_unweighted	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	paths_k_shortest_weighted	weighted	0	open: not traced to a property of the graph
+definition	paths_multi_source_unweighted		41	the script answers small graphs only: a cap on its size
+definition	paths_multi_source_weighted	weighted	0	open: not traced to a property of the graph
+definition	paths_negative_cycle_potential	directed	0	open: not traced to a property of the graph
+definition	paths_negative_cycle_shift		41	the script answers small graphs only: a cap on its size
+definition	paths_predecessors_unweighted		41	the script answers small graphs only: a cap on its size
+definition	paths_predecessors_weighted	weighted	0	open: not traced to a property of the graph
+definition	paths_sssp_cutoff_unweighted		41	the script answers small graphs only: a cap on its size
+definition	paths_sssp_cutoff_weighted	weighted	0	open: not traced to a property of the graph
+definition	paths_sssp_strength	weighted	0	open: not traced to a property of the graph
+definition	paths_sssp_unweighted		41	the script answers small graphs only: a cap on its size
+definition	paths_sssp_unweighted_all	directed	0	open: not traced to a property of the graph
+definition	paths_sssp_unweighted_in	directed	0	open: not traced to a property of the graph
+definition	paths_sssp_weighted	weighted	0	open: not traced to a property of the graph
+definition	pn_centrality		41	the script answers small graphs only: a cap on its size
+definition	pn_centrality	negative_weights	0	the script or the tool gives no value with negative weights
+definition	pn_centrality	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	pn_centrality	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	pn_centrality_signed		41	the script answers small graphs only: a cap on its size
+definition	pn_centrality_signed	negative_weights	0	the script or the tool gives no value with negative weights
+definition	pn_centrality_signed	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	pn_centrality_signed	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	pn_centrality_signed_in	directed	0	open: not traced to a property of the graph
+definition	project_first		0	open: not traced to a property of the graph
+definition	project_first	negative_weights	0	the script or the tool gives no value with negative weights
+definition	project_first	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	project_first	one_node	0	the script or the tool gives no value on one node
+definition	project_first	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	project_first_correlation		0	open: not traced to a property of the graph
+definition	project_first_correlation	negative_weights	0	the script or the tool gives no value with negative weights
+definition	project_first_correlation	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	project_first_correlation	one_node	0	the script or the tool gives no value on one node
+definition	project_first_correlation	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	project_first_cosine		0	open: not traced to a property of the graph
+definition	project_first_cosine	negative_weights	0	the script or the tool gives no value with negative weights
+definition	project_first_cosine	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	project_first_cosine	one_node	0	the script or the tool gives no value on one node
+definition	project_first_cosine	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	project_first_covariance		0	open: not traced to a property of the graph
+definition	project_first_covariance	negative_weights	0	the script or the tool gives no value with negative weights
+definition	project_first_covariance	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	project_first_covariance	one_node	0	the script or the tool gives no value on one node
+definition	project_first_covariance	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	project_first_jaccard		0	open: not traced to a property of the graph
+definition	project_first_jaccard	negative_weights	0	the script or the tool gives no value with negative weights
+definition	project_first_jaccard	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	project_first_jaccard	one_node	0	the script or the tool gives no value on one node
+definition	project_first_jaccard	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	project_first_loops		0	open: not traced to a property of the graph
+definition	project_first_loops	negative_weights	0	the script or the tool gives no value with negative weights
+definition	project_first_loops	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	project_first_loops	one_node	0	the script or the tool gives no value on one node
+definition	project_first_loops	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	project_first_newman		0	open: not traced to a property of the graph
+definition	project_first_newman	negative_weights	0	the script or the tool gives no value with negative weights
+definition	project_first_newman	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	project_first_newman	one_node	0	the script or the tool gives no value on one node
+definition	project_first_newman	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	project_first_overlap		0	open: not traced to a property of the graph
+definition	project_first_overlap	negative_weights	0	the script or the tool gives no value with negative weights
+definition	project_first_overlap	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	project_first_overlap	one_node	0	the script or the tool gives no value on one node
+definition	project_first_overlap	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	project_first_product	weighted	0	open: not traced to a property of the graph
+definition	project_second		0	open: not traced to a property of the graph
+definition	project_second	negative_weights	0	the script or the tool gives no value with negative weights
+definition	project_second	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	project_second	one_node	0	the script or the tool gives no value on one node
+definition	project_second	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	project_second_correlation		0	open: not traced to a property of the graph
+definition	project_second_correlation	negative_weights	0	the script or the tool gives no value with negative weights
+definition	project_second_correlation	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	project_second_correlation	one_node	0	the script or the tool gives no value on one node
+definition	project_second_correlation	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	project_second_cosine		0	open: not traced to a property of the graph
+definition	project_second_cosine	negative_weights	0	the script or the tool gives no value with negative weights
+definition	project_second_cosine	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	project_second_cosine	one_node	0	the script or the tool gives no value on one node
+definition	project_second_cosine	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	project_second_covariance_loops		0	open: not traced to a property of the graph
+definition	project_second_covariance_loops	negative_weights	0	the script or the tool gives no value with negative weights
+definition	project_second_covariance_loops	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	project_second_covariance_loops	one_node	0	the script or the tool gives no value on one node
+definition	project_second_covariance_loops	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	project_second_newman		0	open: not traced to a property of the graph
+definition	project_second_newman	negative_weights	0	the script or the tool gives no value with negative weights
+definition	project_second_newman	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	project_second_newman	one_node	0	the script or the tool gives no value on one node
+definition	project_second_newman	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	project_second_product	weighted	0	open: not traced to a property of the graph
+definition	proximity_knn_lonlat		41	the script answers small graphs only: a cap on its size
+definition	proximity_knn_planar		41	the script answers small graphs only: a cap on its size
+definition	proximity_prestige		41	the script answers small graphs only: a cap on its size
+definition	proximity_prestige_weighted	weighted	0	open: not traced to a property of the graph
+definition	proximity_within_lonlat		41	the script answers small graphs only: a cap on its size
+definition	proximity_within_planar		41	the script answers small graphs only: a cap on its size
+definition	radius		41	the script answers small graphs only: a cap on its size
+definition	reach_2		41	the script answers small graphs only: a cap on its size
+definition	reach_2_all	directed	0	open: not traced to a property of the graph
+definition	reach_2_in	directed	0	open: not traced to a property of the graph
+definition	reach_2_normalized		41	the script answers small graphs only: a cap on its size
+definition	reach_inf		41	the script answers small graphs only: a cap on its size
+definition	reach_weighted	weighted	0	open: not traced to a property of the graph
+definition	reach_weighted_strength	weighted	0	open: not traced to a property of the graph
+definition	reachability		41	the script answers small graphs only: a cap on its size
+definition	reachability_all	directed	0	open: not traced to a property of the graph
+definition	reachability_in	directed	0	open: not traced to a property of the graph
+definition	reciprocity	directed	0	open: not traced to a property of the graph
+definition	reciprocity_correlation	directed	0	open: not traced to a property of the graph
+definition	reciprocity_dyadic	directed	0	open: not traced to a property of the graph
+definition	reciprocity_ratio	directed	0	open: not traced to a property of the graph
+definition	regular_equivalence		41	the script answers small graphs only: a cap on its size
+definition	regular_equivalence_seed		41	the script answers small graphs only: a cap on its size
+definition	regular_equivalence_weighted	weighted	0	open: not traced to a property of the graph
+definition	spatial_edge_lengths_c1		41	the script answers small graphs only: a cap on its size
+definition	spatial_edge_lengths_c2_p1		41	the script answers small graphs only: a cap on its size
+definition	spatial_edge_lengths_c2_p1_5		41	the script answers small graphs only: a cap on its size
+definition	spatial_edge_lengths_c3_manhattan		41	the script answers small graphs only: a cap on its size
+definition	spatial_edge_lengths_c4_p3		41	the script answers small graphs only: a cap on its size
+definition	spatial_edge_lengths_c5_chebyshev		41	the script answers small graphs only: a cap on its size
+definition	spatial_edge_lengths_ll2_chord		41	the script answers small graphs only: a cap on its size
+definition	spatial_edge_lengths_ll3_chord		41	the script answers small graphs only: a cap on its size
+definition	spatial_edge_lengths_ll3_surface		41	the script answers small graphs only: a cap on its size
+definition	spatial_edge_lengths_pl3		41	the script answers small graphs only: a cap on its size
+definition	spatial_group_geometry_c1		41	the script answers small graphs only: a cap on its size
+definition	spatial_group_geometry_c2_p1		41	the script answers small graphs only: a cap on its size
+definition	spatial_group_geometry_c2_p1_5		41	the script answers small graphs only: a cap on its size
+definition	spatial_group_geometry_c3_manhattan		41	the script answers small graphs only: a cap on its size
+definition	spatial_group_geometry_c4_p3		41	the script answers small graphs only: a cap on its size
+definition	spatial_group_geometry_c5_chebyshev		41	the script answers small graphs only: a cap on its size
+definition	spatial_group_geometry_ll2_chord		41	the script answers small graphs only: a cap on its size
+definition	spatial_group_geometry_ll3_chord		41	the script answers small graphs only: a cap on its size
+definition	spatial_group_geometry_ll3_surface		41	the script answers small graphs only: a cap on its size
+definition	spatial_group_geometry_pl3		41	the script answers small graphs only: a cap on its size
+definition	spatial_knn_c1		41	the script answers small graphs only: a cap on its size
+definition	spatial_knn_c2_p1		41	the script answers small graphs only: a cap on its size
+definition	spatial_knn_c2_p1_5		41	the script answers small graphs only: a cap on its size
+definition	spatial_knn_c3_manhattan		41	the script answers small graphs only: a cap on its size
+definition	spatial_knn_c4_p3		41	the script answers small graphs only: a cap on its size
+definition	spatial_knn_c5_chebyshev		41	the script answers small graphs only: a cap on its size
+definition	spatial_knn_ll2_chord		41	the script answers small graphs only: a cap on its size
+definition	spatial_knn_ll3_chord		41	the script answers small graphs only: a cap on its size
+definition	spatial_knn_ll3_surface		41	the script answers small graphs only: a cap on its size
+definition	spatial_knn_pl3		41	the script answers small graphs only: a cap on its size
+definition	spatial_within_c1		41	the script answers small graphs only: a cap on its size
+definition	spatial_within_c2_p1		41	the script answers small graphs only: a cap on its size
+definition	spatial_within_c2_p1_5		41	the script answers small graphs only: a cap on its size
+definition	spatial_within_c3_manhattan		41	the script answers small graphs only: a cap on its size
+definition	spatial_within_c4_p3		41	the script answers small graphs only: a cap on its size
+definition	spatial_within_c5_chebyshev		41	the script answers small graphs only: a cap on its size
+definition	spatial_within_ll2_chord		41	the script answers small graphs only: a cap on its size
+definition	spatial_within_ll3_chord		41	the script answers small graphs only: a cap on its size
+definition	spatial_within_ll3_surface		41	the script answers small graphs only: a cap on its size
+definition	spatial_within_ll3_surface_tie		41	the script answers small graphs only: a cap on its size
+definition	spatial_within_pl3		41	the script answers small graphs only: a cap on its size
+definition	spinglass_energy	never	0	open: answers no generated graph
+definition	spinglass_energy_simple	never	0	open: answers no generated graph
+definition	st_perfect	undirected	0	open: not traced to a property of the graph
+definition	steiner_kou	undirected	0	open: not traced to a property of the graph
+definition	steiner_kou_weighted	undirected	0	open: not traced to a property of the graph
+definition	structural_equivalence_correlation		41	the script answers small graphs only: a cap on its size
+definition	structural_equivalence_euclidean		41	the script answers small graphs only: a cap on its size
+definition	structural_equivalence_euclidean_weighted	weighted	0	open: not traced to a property of the graph
+definition	structural_equivalence_hamming		41	the script answers small graphs only: a cap on its size
+definition	transitivity		41	the script answers small graphs only: a cap on its size
+definition	transitivity_networkx		41	the script answers small graphs only: a cap on its size
+definition	triad_census		41	the script answers small graphs only: a cap on its size
+definition	twomode_betweenness		0	open: not traced to a property of the graph
+definition	twomode_betweenness	negative_weights	0	the script or the tool gives no value with negative weights
+definition	twomode_betweenness	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	twomode_betweenness	one_node	0	the script or the tool gives no value on one node
+definition	twomode_betweenness	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	twomode_betweenness_raw		0	open: not traced to a property of the graph
+definition	twomode_betweenness_raw	negative_weights	0	the script or the tool gives no value with negative weights
+definition	twomode_betweenness_raw	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	twomode_betweenness_raw	one_node	0	the script or the tool gives no value on one node
+definition	twomode_betweenness_raw	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	twomode_closeness		0	open: not traced to a property of the graph
+definition	twomode_closeness	negative_weights	0	the script or the tool gives no value with negative weights
+definition	twomode_closeness	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	twomode_closeness	one_node	0	the script or the tool gives no value on one node
+definition	twomode_closeness	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	twomode_closeness_ignore		0	open: not traced to a property of the graph
+definition	twomode_closeness_ignore	negative_weights	0	the script or the tool gives no value with negative weights
+definition	twomode_closeness_ignore	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	twomode_closeness_ignore	one_node	0	the script or the tool gives no value on one node
+definition	twomode_closeness_ignore	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	twomode_closeness_raw		0	open: not traced to a property of the graph
+definition	twomode_closeness_raw	negative_weights	0	the script or the tool gives no value with negative weights
+definition	twomode_closeness_raw	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	twomode_closeness_raw	one_node	0	the script or the tool gives no value on one node
+definition	twomode_closeness_raw	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	twomode_degree		0	open: not traced to a property of the graph
+definition	twomode_degree	negative_weights	0	the script or the tool gives no value with negative weights
+definition	twomode_degree	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	twomode_degree	one_node	0	the script or the tool gives no value on one node
+definition	twomode_degree	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	twomode_degree_raw		0	open: not traced to a property of the graph
+definition	twomode_degree_raw	negative_weights	0	the script or the tool gives no value with negative weights
+definition	twomode_degree_raw	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	twomode_degree_raw	one_node	0	the script or the tool gives no value on one node
+definition	twomode_degree_raw	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	twomode_density		0	open: not traced to a property of the graph
+definition	twomode_density	negative_weights	0	the script or the tool gives no value with negative weights
+definition	twomode_density	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	twomode_density	one_node	0	the script or the tool gives no value on one node
+definition	twomode_density	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	twomode_eigenvector	isolates	0	the script or the tool gives no value with isolated nodes
+definition	vf2pp_iso		0	open: not traced to a property of the graph
+definition	vf2pp_iso	negative_weights	0	the script or the tool gives no value with negative weights
+definition	vf2pp_iso	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	vf2pp_iso_labels		0	open: not traced to a property of the graph
+definition	vf2pp_iso_labels	negative_weights	0	the script or the tool gives no value with negative weights
+definition	vf2pp_iso_labels	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	voronoi_all_radius1	never	0	open: answers no generated graph
+definition	voronoi_membership	never	0	open: answers no generated graph
+definition	voronoi_membership_all	never	0	open: answers no generated graph
+definition	voronoi_modularity	never	0	open: answers no generated graph
+definition	voronoi_radius1	never	0	open: answers no generated graph
+definition	voronoi_weighted	never	0	open: answers no generated graph
+definition	walktrap	never	0	open: answers no generated graph
+definition	walktrap_cut2	never	0	open: answers no generated graph
+definition	walktrap_membership	never	0	open: answers no generated graph
+definition	walktrap_merges	never	0	open: answers no generated graph
+definition	walktrap_steps2	never	0	open: answers no generated graph
+definition	walktrap_weighted	never	0	open: answers no generated graph
+egor	ego_density	null_graph	0	the script or the tool gives no value on the graph without nodes
+egor	ego_density_out	null_graph	0	the script or the tool gives no value on the graph without nodes
+egor	ei_index_node	null_graph	0	the script or the tool gives no value on the graph without nodes
+homophily	assortativity_degree	null_graph	0	the script or the tool gives no value on the graph without nodes
+homophily	assortativity_nominal_undirected	edgeless	0	the script or the tool gives no value without edges
+homophily	assortativity_values	null_graph	0	the script or the tool gives no value on the graph without nodes
+homophily	assortativity_values_in	null_graph	0	the script or the tool gives no value on the graph without nodes
+homophily	ei_index	edgeless	0	the script or the tool gives no value without edges
+homophily	ei_index_group	edgeless	0	the script or the tool gives no value without edges
+homophily	ei_index_group_homophily	edgeless	0	the script or the tool gives no value without edges
+homophily	ei_index_group_out	null_graph	0	the script or the tool gives no value on the graph without nodes
+homophily	ei_index_node_homophily	one_node	0	the script or the tool gives no value on one node
+homophily	group_shares	edgeless	0	the script or the tool gives no value without edges
+homophily	mixing_matrix	edgeless	0	the script or the tool gives no value without edges
+homophily	mixing_matrix_in	null_graph	0	the script or the tool gives no value on the graph without nodes
+homophily	mixing_matrix_nodes_in	edgeless	0	the script or the tool gives no value without edges
+homophily	mixing_matrix_nodes_out	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	assortativity_covariance	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	assortativity_degree	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	assortativity_degree_undirected	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	assortativity_modularity	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	assortativity_nominal	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	assortativity_nominal_undirected	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	assortativity_values	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	assortativity_values_in	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	automorphism_count	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	automorphism_count_colored	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	automorphism_count_multi	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	automorphism_generators	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	automorphism_orbits	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	automorphism_orbits_colored	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	automorphism_orbits_multi	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	automorphism_order	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	automorphism_order_colored	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	automorphism_order_multi	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	betweenness_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
+igraph	bonacich	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	bonacich_negative	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	bonacich_rescale	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	bonacich_unit		0	open: not traced to a property of the graph
+igraph	bonacich_unit	negative_weights	0	the script or the tool gives no value with negative weights
+igraph	bonacich_unit	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	bonacich_unit	zero_weights	0	the script or the tool gives no value with weights of 0
+igraph	bonacich_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	bonacich_weighted_negative	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	bonacich_weighted_rescale	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	bridges		0	open: not traced to a property of the graph
+igraph	bridges	negative_weights	0	the script or the tool gives no value with negative weights
+igraph	bridges	zero_weights	0	the script or the tool gives no value with weights of 0
+igraph	canonical_pairs	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	canonical_pairs_colored	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	canonical_pairs_multi	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	canonical_relabelings	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	canonical_relabelings_colored	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	canonical_relabelings_multi	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	clique_number	directed	0	open: not traced to a property of the graph
+igraph	closeness_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
+igraph	clustering_barrat	multi_edges	0	the script or the tool gives no value with parallel edges
+igraph	compactness_weighted	negative_weights	0	the script or the tool gives no value with negative weights
+igraph	compare_rand	no_two_paths	0	the script or the tool gives no value without a connected triple
+igraph	degree_distribution	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	degree_distribution_noloops	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	diameter_weighted	negative_weights	0	the script or the tool gives no value with negative weights
+igraph	distances_weighted	negative_weights	0	the script or the tool gives no value with negative weights
+igraph	distances_weighted_strength	negative_weights	0	the script or the tool gives no value with negative weights
+igraph	edge_betweenness_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
+igraph	fast_greedy_weighted	edgeless	0	the script or the tool gives no value without edges
+igraph	harmonic_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
+igraph	hits_authorities	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	hits_hubs	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	katz_exogenous	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	katz_igraph	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	leading_eigen_weighted	negative_weights	0	the script or the tool gives no value with negative weights
+igraph	leiden_quality	edgeless	0	the script or the tool gives no value without edges
+igraph	max_cliques	directed	0	open: not traced to a property of the graph
+igraph	max_cliques_min3	directed	0	open: not traced to a property of the graph
+igraph	mean_distance_weighted	negative_weights	0	the script or the tool gives no value with negative weights
+igraph	modularity	multi_edges	0	the script or the tool gives no value with parallel edges
+igraph	modularity_resolution	multi_edges	0	the script or the tool gives no value with parallel edges
+igraph	optimal_modularity	symmetric_nodes	0	open: not traced to a property of the graph
+igraph	optimal_modularity_weighted	weighted	0	open: not traced to a property of the graph
+igraph	pagerank	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	pagerank_personalized	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	pagerank_undirected	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	pagerank_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+igraph	project_first	onemode	0	the measure needs two node sets, and the graph has no node types
+igraph	project_second	onemode	0	the measure needs two node sets, and the graph has no node types
+igraph	reciprocity	no_two_paths	0	the script or the tool gives no value without a connected triple
+igraph	reciprocity_ratio	no_two_paths	0	the script or the tool gives no value without a connected triple
+igraph	transitivity	no_two_paths	0	the script or the tool gives no value without a connected triple
+igraph	twomode_betweenness_raw	onemode	0	the measure needs two node sets, and the graph has no node types
+igraph	twomode_closeness_raw	onemode	0	the measure needs two node sets, and the graph has no node types
+igraph	twomode_degree_raw	onemode	0	the measure needs two node sets, and the graph has no node types
+igraph	voronoi_modularity		0	open: not traced to a property of the graph
+igraph	voronoi_modularity	zero_weights	0	the script or the tool gives no value with weights of 0
+igraph	walktrap_cut2	edgeless	0	the script or the tool gives no value without edges
+igraph	walktrap_weighted	undirected	0	open: not traced to a property of the graph
+keyplayer	kpp_distance_fragmentation_optimum_k2	undirected	0	open: not traced to a property of the graph
+keyplayer	kpp_distance_fragmentation_single	no_two_paths	0	the script or the tool gives no value without a connected triple
+keyplayer	kpp_distance_fragmentation_single_weighted	undirected	0	open: not traced to a property of the graph
+keyplayer	kpp_distance_reach_optimum_k2	no_two_paths	0	the script or the tool gives no value without a connected triple
+keyplayer	kpp_distance_reach_single_weighted	negative_weights	0	the script or the tool gives no value with negative weights
+keyplayer	kpp_m_reach_optimum_k3		0	open: not traced to a property of the graph
+keyplayer	kpp_m_reach_optimum_k3	negative_weights	0	the script or the tool gives no value with negative weights
+keyplayer	kpp_m_reach_optimum_k3	one_node	0	the script or the tool gives no value on one node
+keyplayer	kpp_m_reach_optimum_k3	zero_weights	0	the script or the tool gives no value with weights of 0
+manynet	constraint	null_graph	0	the script or the tool gives no value on the graph without nodes
+manynet	effective_size	null_graph	0	the script or the tool gives no value on the graph without nodes
+manynet	efficiency	null_graph	0	the script or the tool gives no value on the graph without nodes
+netrankr	betweenness	no_two_paths	0	the script or the tool gives no value without a connected triple
+netrankr	closeness	no_two_paths	0	the script or the tool gives no value without a connected triple
+netrankr	cx_cfb_raw	no_two_paths	0	the script or the tool gives no value without a connected triple
+netrankr	cx_cfc	no_two_paths	0	the script or the tool gives no value without a connected triple
+netrankr	cx_communicability	no_two_paths	0	the script or the tool gives no value without a connected triple
+netrankr	cx_resistance	no_two_paths	0	the script or the tool gives no value without a connected triple
+netrankr	harmonic	no_two_paths	0	the script or the tool gives no value without a connected triple
+netrankr	information_centrality	no_two_paths	0	the script or the tool gives no value without a connected triple
+networkit	betweenness		0	open: not traced to a property of the graph
+networkit	betweenness	negative_weights	0	the script or the tool gives no value with negative weights
+networkit	betweenness	one_node	0	the script or the tool gives no value on one node
+networkit	betweenness	zero_weights	0	the script or the tool gives no value with weights of 0
+networkit	betweenness_normalized		0	open: not traced to a property of the graph
+networkit	betweenness_normalized	negative_weights	0	the script or the tool gives no value with negative weights
+networkit	betweenness_normalized	one_node	0	the script or the tool gives no value on one node
+networkit	betweenness_normalized	zero_weights	0	the script or the tool gives no value with weights of 0
+networkit	betweenness_weighted	weighted	0	open: not traced to a property of the graph
+networkit	bicomponents	directed	0	open: not traced to a property of the graph
+networkit	bmatching_greedy_bsuitor	never	0	open: answers no generated graph
+networkit	clique_number	directed	0	open: not traced to a property of the graph
+networkit	closeness		0	open: not traced to a property of the graph
+networkit	closeness	negative_weights	0	the script or the tool gives no value with negative weights
+networkit	closeness	one_node	0	the script or the tool gives no value on one node
+networkit	closeness	zero_weights	0	the script or the tool gives no value with weights of 0
+networkit	closeness_all	directed	0	open: not traced to a property of the graph
+networkit	closeness_in	directed	0	open: not traced to a property of the graph
+networkit	closeness_normalized		0	open: not traced to a property of the graph
+networkit	closeness_normalized	negative_weights	0	the script or the tool gives no value with negative weights
+networkit	closeness_normalized	one_node	0	the script or the tool gives no value on one node
+networkit	closeness_normalized	zero_weights	0	the script or the tool gives no value with weights of 0
+networkit	closeness_weighted	weighted	0	open: not traced to a property of the graph
+networkit	closeness_wf	one_node	0	the script or the tool gives no value on one node
+networkit	closeness_wf_weighted	one_node	0	the script or the tool gives no value on one node
+networkit	coreness_all		0	open: not traced to a property of the graph
+networkit	coreness_all	negative_weights	0	the script or the tool gives no value with negative weights
+networkit	coreness_all	one_node	0	the script or the tool gives no value on one node
+networkit	coreness_all	zero_weights	0	the script or the tool gives no value with weights of 0
+networkit	cx_laplacian	undirected	0	open: not traced to a property of the graph
+networkit	cx_laplacian_raw	undirected	0	open: not traced to a property of the graph
+networkit	cx_laplacian_weighted	never	0	open: answers no generated graph
+networkit	degree_all	undirected	0	open: not traced to a property of the graph
+networkit	degree_all_noloops	undirected	0	open: not traced to a property of the graph
+networkit	density_simple	one_node	0	the script or the tool gives no value on one node
+networkit	diameter	directed	0	open: not traced to a property of the graph
+networkit	diameter_weighted	never	0	open: answers no generated graph
+networkit	eccentricity	directed	0	open: not traced to a property of the graph
+networkit	eig_adjacency_largest	undirected	0	open: not traced to a property of the graph
+networkit	eig_adjacency_largest_lanczos	undirected	0	open: not traced to a property of the graph
+networkit	eig_adjacency_smallest	edgeless	0	the script or the tool gives no value without edges
+networkit	eig_laplacian_smallest	undirected	0	open: not traced to a property of the graph
+networkit	eig_laplacian_smallest_lanczos	undirected	0	open: not traced to a property of the graph
+networkit	eig_laplacian_weighted	undirected	0	open: not traced to a property of the graph
+networkit	group_degree	loops	0	the script or the tool gives no value with self-loops
+networkit	group_degree	negative_weights	0	the script or the tool gives no value with negative weights
+networkit	group_degree	one_node	0	the script or the tool gives no value on one node
+networkit	group_degree	zero_weights	0	the script or the tool gives no value with weights of 0
+networkit	group_degree_in	directed	0	open: not traced to a property of the graph
+networkit	harmonic	one_node	0	the script or the tool gives no value on one node
+networkit	harmonic_in	one_node	0	the script or the tool gives no value on one node
+networkit	harmonic_normalized	one_node	0	the script or the tool gives no value on one node
+networkit	harmonic_weighted	one_node	0	the script or the tool gives no value on one node
+networkit	max_cliques		0	open: not traced to a property of the graph
+networkit	max_cliques	negative_weights	0	the script or the tool gives no value with negative weights
+networkit	max_cliques	one_node	0	the script or the tool gives no value on one node
+networkit	max_cliques	zero_weights	0	the script or the tool gives no value with weights of 0
+networkit	max_cliques_min3		0	open: not traced to a property of the graph
+networkit	max_cliques_min3	negative_weights	0	the script or the tool gives no value with negative weights
+networkit	max_cliques_min3	one_node	0	the script or the tool gives no value on one node
+networkit	max_cliques_min3	zero_weights	0	the script or the tool gives no value with weights of 0
+networkit	modularity		0	open: not traced to a property of the graph
+networkit	modularity	negative_weights	0	the script or the tool gives no value with negative weights
+networkit	modularity	one_node	0	the script or the tool gives no value on one node
+networkit	modularity	zero_weights	0	the script or the tool gives no value with weights of 0
+networkit	modularity_weighted	weighted	0	open: not traced to a property of the graph
+networkit	pagerank	isolates	0	the script or the tool gives no value with isolated nodes
+networkit	pagerank_networkx	isolates	0	the script or the tool gives no value with isolated nodes
+networkit	pagerank_weighted	isolates	0	the script or the tool gives no value with isolated nodes
+networkit	proximity_prestige	one_node	0	the script or the tool gives no value on one node
+networkit	proximity_prestige_weighted	one_node	0	the script or the tool gives no value on one node
+networkit	strength_all	directed	0	open: not traced to a property of the graph
+networkit	transitivity_networkx	no_two_paths	0	the script or the tool gives no value without a connected triple
+networkx	automorphism_count	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	automorphism_count_colored	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	automorphism_count_multi	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	automorphism_generators	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	automorphism_orbits	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	automorphism_orbits_colored	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	automorphism_orbits_multi	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	automorphism_order	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	automorphism_order_colored	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	automorphism_order_multi	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	birank	isolates	0	the script or the tool gives no value with isolated nodes
+networkx	canonical_pairs	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	canonical_pairs_colored	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	canonical_pairs_multi	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	canonical_relabelings	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	canonical_relabelings_colored	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	canonical_relabelings_multi	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	eigenvector_networkx		0	open: not traced to a property of the graph
+networkx	eigenvector_networkx	negative_weights	0	the script or the tool gives no value with negative weights
+networkx	eigenvector_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	eigenvector_networkx	one_node	0	the script or the tool gives no value on one node
+networkx	eigenvector_networkx	zero_weights	0	the script or the tool gives no value with weights of 0
+networkx	eigenvector_weighted_networkx	weighted	0	open: not traced to a property of the graph
+networkx	fast_greedy	undirected	0	open: not traced to a property of the graph
+networkx	fast_greedy_resolution	undirected	0	open: not traced to a property of the graph
+networkx	fast_greedy_weighted	undirected	0	open: not traced to a property of the graph
+networkx	ged		0	open: not traced to a property of the graph
+networkx	ged	negative_weights	0	the script or the tool gives no value with negative weights
+networkx	ged	zero_weights	0	the script or the tool gives no value with weights of 0
+networkx	ged_labels		0	open: not traced to a property of the graph
+networkx	ged_labels	negative_weights	0	the script or the tool gives no value with negative weights
+networkx	ged_labels	zero_weights	0	the script or the tool gives no value with weights of 0
+networkx	ged_node_labels		0	open: not traced to a property of the graph
+networkx	ged_node_labels	negative_weights	0	the script or the tool gives no value with negative weights
+networkx	ged_node_labels	zero_weights	0	the script or the tool gives no value with weights of 0
+networkx	gmx_adjacency	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	gmx_adjacency_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	gmx_laplacian	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	gmx_laplacian_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	gmx_modularity	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	gmx_modularity_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	gmx_non_backtracking	directed	0	open: not traced to a property of the graph
+networkx	gmx_normalized_laplacian	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	gmx_normalized_laplacian_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	hits_authorities_networkx	edgeless	0	the script or the tool gives no value without edges
+networkx	hits_hubs_networkx	edgeless	0	the script or the tool gives no value without edges
+networkx	information_centrality	no_two_paths	0	the script or the tool gives no value without a connected triple
+networkx	information_centrality_weighted	no_two_paths	0	the script or the tool gives no value without a connected triple
+networkx	katz	no_two_paths	0	the script or the tool gives no value without a connected triple
+networkx	katz_alpha_010	no_two_paths	0	the script or the tool gives no value without a connected triple
+networkx	katz_alpha_080_weighted	no_two_paths	0	the script or the tool gives no value without a connected triple
+networkx	katz_weighted	no_two_paths	0	the script or the tool gives no value without a connected triple
+networkx	label_prop_fixed_point	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	label_prop_fixed_point_fast	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	label_prop_fixed_point_retention	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	label_prop_fixed_point_semisync	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	label_prop_fixed_point_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	mean_distance	no_two_paths	0	the script or the tool gives no value without a connected triple
+networkx	mean_distance_in	no_two_paths	0	the script or the tool gives no value without a connected triple
+networkx	mean_distance_weighted	no_two_paths	0	the script or the tool gives no value without a connected triple
+networkx	mean_distance_weighted_strength	no_two_paths	0	the script or the tool gives no value without a connected triple
+networkx	motif_census_4	undirected	0	open: not traced to a property of the graph
+networkx	nx_lukes_partitioning	one_node	0	the script or the tool gives no value on one node
+networkx	nxo_biconnected	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_directed_clustering	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_directed_clustering_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_flow_hierarchy	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_flow_hierarchy_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_harmonic_function	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_kosaraju	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_local_global_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_node_reciprocity	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_prominent_greedy	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_prominent_group	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_prominent_group_options	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_prominent_value	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_prominent_value_options	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_successor_transitivity	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_triangles	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_triangles_sorted	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxp_eigenvector	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxp_eigenvector_weighted_capped	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxp_google	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxp_hits	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxp_hits_raw_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxp_katz	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxp_katz_weighted_raw	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxp_pagerank	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxp_pagerank_personalized_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxs_euler_circuit	disconnected	0	open: not traced to a property of the graph
+networkx	nxs_euler_circuit	negative_weights	0	the script or the tool gives no value with negative weights
+networkx	nxs_euler_circuit	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxs_euler_circuit	zero_weights	0	the script or the tool gives no value with weights of 0
+networkx	nxs_euler_valid	disconnected	0	open: not traced to a property of the graph
+networkx	nxs_find_cycle_check_ignore_source	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxs_find_cycle_check_none_source	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxs_find_cycle_check_reverse_source	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxs_find_cycle_ignore_source	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxs_find_cycle_none_source	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxs_find_cycle_reverse_source	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxs_forest_flags	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxs_from_prufer	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxs_from_prufer_edges	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxs_fw_tree_dist	negative_weights	0	the script or the tool gives no value with negative weights
+networkx	nxs_fw_tree_pred	negative_weights	0	the script or the tool gives no value with negative weights
+networkx	nxs_is_simple_path	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxs_prufer	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxs_pseudographical	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxs_topological_sorts_set		0	open: not traced to a property of the graph
+networkx	nxs_topological_sorts_set	negative_weights	0	the script or the tool gives no value with negative weights
+networkx	nxs_topological_sorts_set	zero_weights	0	the script or the tool gives no value with weights of 0
+networkx	nxs_tree_centroid	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxs_tree_lca	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxs_tree_lca_set	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	pagerank_weighted	loops	0	the script or the tool gives no value with self-loops
+networkx	project_first	onemode	0	the measure needs two node sets, and the graph has no node types
+networkx	project_first_correlation	onemode	0	the measure needs two node sets, and the graph has no node types
+networkx	project_first_cosine	onemode	0	the measure needs two node sets, and the graph has no node types
+networkx	project_first_covariance	onemode	0	the measure needs two node sets, and the graph has no node types
+networkx	project_first_jaccard	onemode	0	the measure needs two node sets, and the graph has no node types
+networkx	project_first_loops	onemode	0	the measure needs two node sets, and the graph has no node types
+networkx	project_first_newman	onemode	0	the measure needs two node sets, and the graph has no node types
+networkx	project_first_overlap	onemode	0	the measure needs two node sets, and the graph has no node types
+networkx	project_first_product	onemode	0	the measure needs two node sets, and the graph has no node types
+networkx	project_second	onemode	0	the measure needs two node sets, and the graph has no node types
+networkx	project_second_correlation	onemode	0	the measure needs two node sets, and the graph has no node types
+networkx	project_second_cosine	onemode	0	the measure needs two node sets, and the graph has no node types
+networkx	project_second_covariance_loops	onemode	0	the measure needs two node sets, and the graph has no node types
+networkx	project_second_newman	onemode	0	the measure needs two node sets, and the graph has no node types
+networkx	project_second_product	onemode	0	the measure needs two node sets, and the graph has no node types
+networkx	projection_count	no_two_paths	0	the script or the tool gives no value without a connected triple
+networkx	reciprocity	no_two_paths	0	the script or the tool gives no value without a connected triple
+networkx	rst_edge_freq	no_two_paths	0	the script or the tool gives no value without a connected triple
+networkx	rst_edge_freq_weighted	no_two_paths	0	the script or the tool gives no value without a connected triple
+networkx	rst_pair_freq	no_two_paths	0	the script or the tool gives no value without a connected triple
+networkx	rst_pair_freq_weighted	no_two_paths	0	the script or the tool gives no value without a connected triple
+networkx	rst_valid	no_two_paths	0	the script or the tool gives no value without a connected triple
+networkx	rst_valid_weighted	no_two_paths	0	the script or the tool gives no value without a connected triple
+networkx	rw_valid_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
+networkx	rws_nodes_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
+networkx	st_kl		13	the script answers small graphs only: a cap on its size
+networkx	twomode_betweenness	onemode	0	the measure needs two node sets, and the graph has no node types
+networkx	twomode_betweenness_raw	onemode	0	the measure needs two node sets, and the graph has no node types
+networkx	twomode_closeness	onemode	0	the measure needs two node sets, and the graph has no node types
+networkx	twomode_degree	onemode	0	the measure needs two node sets, and the graph has no node types
+networkx	twomode_density	onemode	0	the measure needs two node sets, and the graph has no node types
+networkx	walks_ppr_exact	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	walks_ppr_push	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	walks_ppr_push_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+pyigraph	betweenness_networkx_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
+pyigraph	betweenness_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
+pyigraph	betweenness_weighted_strength	zero_weights	0	the script or the tool gives no value with weights of 0
+pyigraph	closeness_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
+pyigraph	closeness_weighted_strength	zero_weights	0	the script or the tool gives no value with weights of 0
+pyigraph	clustering_barrat	multi_edges	0	the script or the tool gives no value with parallel edges
+pyigraph	conn_all_pairs_node	never	0	open: answers no generated graph
+pyigraph	conn_average_node	never	0	open: answers no generated graph
+pyigraph	conn_edge	never	0	open: answers no generated graph
+pyigraph	conn_edge_cut	never	0	open: answers no generated graph
+pyigraph	conn_edge_disjoint_paths	never	0	open: answers no generated graph
+pyigraph	conn_k_components	never	0	open: answers no generated graph
+pyigraph	conn_k_edge_components_2	never	0	open: answers no generated graph
+pyigraph	conn_k_edge_components_3	never	0	open: answers no generated graph
+pyigraph	conn_local_edge	never	0	open: answers no generated graph
+pyigraph	conn_local_node	never	0	open: answers no generated graph
+pyigraph	conn_node	never	0	open: answers no generated graph
+pyigraph	conn_node_cut	never	0	open: answers no generated graph
+pyigraph	conn_node_cut_networkx	never	0	open: answers no generated graph
+pyigraph	conn_node_disjoint_paths	never	0	open: answers no generated graph
+pyigraph	conn_st_edge_cut	never	0	open: answers no generated graph
+pyigraph	conn_st_node_cut	never	0	open: answers no generated graph
+pyigraph	conn_st_node_cut_networkx	never	0	open: answers no generated graph
+pyigraph	cyc_girth	never	0	open: answers no generated graph
+pyigraph	cyc_simple	never	0	open: answers no generated graph
+pyigraph	cyc_simple_bound4	never	0	open: answers no generated graph
+pyigraph	distances_weighted	negative_weights	0	the script or the tool gives no value with negative weights
+pyigraph	distances_weighted_strength	weighted	0	open: not traced to a property of the graph
+pyigraph	eigenvector_weighted	negative_weights	0	the script or the tool gives no value with negative weights
+pyigraph	flow_gomory_hu_tree	never	0	open: answers no generated graph
+pyigraph	flow_gomory_hu_values	never	0	open: answers no generated graph
+pyigraph	flow_max_flow_valid	never	0	open: answers no generated graph
+pyigraph	flow_max_flow_valid_multi	never	0	open: answers no generated graph
+pyigraph	flow_max_value	never	0	open: answers no generated graph
+pyigraph	flow_max_value_multi	never	0	open: answers no generated graph
+pyigraph	flow_min_cut_largest	never	0	open: answers no generated graph
+pyigraph	flow_min_cut_largest_multi	never	0	open: answers no generated graph
+pyigraph	flow_min_cut_smallest	never	0	open: answers no generated graph
+pyigraph	flow_min_node_cut	never	0	open: answers no generated graph
+pyigraph	flow_min_node_cut_weighted	never	0	open: answers no generated graph
+pyigraph	fluid_seeds	never	0	open: answers no generated graph
+pyigraph	gb_antichain_width	never	0	open: answers no generated graph
+pyigraph	gb_edge_disjoint	never	0	open: answers no generated graph
+pyigraph	gb_k_edge_subgraphs	never	0	open: answers no generated graph
+pyigraph	gb_maxflow	never	0	open: answers no generated graph
+pyigraph	gb_mcb_weight	never	0	open: answers no generated graph
+pyigraph	gb_node_disjoint	never	0	open: answers no generated graph
+pyigraph	gb_stoer_wagner	never	0	open: answers no generated graph
+pyigraph	gt_diversity	never	0	open: answers no generated graph
+pyigraph	gt_diversity_weighted	never	0	open: answers no generated graph
+pyigraph	gt_fas_eades_bound	never	0	open: answers no generated graph
+pyigraph	gt_fas_eades_valid	never	0	open: answers no generated graph
+pyigraph	gt_fas_size	never	0	open: answers no generated graph
+pyigraph	gt_fas_valid	never	0	open: answers no generated graph
+pyigraph	gt_fvs_size	never	0	open: answers no generated graph
+pyigraph	gt_fvs_valid	never	0	open: answers no generated graph
+pyigraph	gt_is_clique_all	never	0	open: answers no generated graph
+pyigraph	gt_is_clique_even	never	0	open: answers no generated graph
+pyigraph	gt_is_clique_even_mutual	never	0	open: answers no generated graph
+pyigraph	gt_is_clique_first3	never	0	open: answers no generated graph
+pyigraph	gt_is_complete	never	0	open: answers no generated graph
+pyigraph	gt_plfit_alpha_continuous_small	never	0	open: answers no generated graph
+pyigraph	gt_plfit_alpha_small	never	0	open: answers no generated graph
+pyigraph	gt_plfit_distance	never	0	open: answers no generated graph
+pyigraph	gt_plfit_loglik_small	never	0	open: answers no generated graph
+pyigraph	gt_plfit_xmin	never	0	open: answers no generated graph
+pyigraph	harmonic_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
+pyigraph	kpp_distance_fragmentation_single_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
+pyigraph	kpp_distance_reach_single_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
+pyigraph	label_prop_fast_seeds	never	0	open: answers no generated graph
+pyigraph	label_prop_retention_seeds	never	0	open: answers no generated graph
+pyigraph	label_prop_seeds	never	0	open: answers no generated graph
+pyigraph	leiden_cpm	never	0	open: answers no generated graph
+pyigraph	leiden_modularity	never	0	open: answers no generated graph
+pyigraph	leiden_modularity_weighted	never	0	open: answers no generated graph
+pyigraph	leiden_seeds	never	0	open: answers no generated graph
+pyigraph	leiden_seeds_cpm	never	0	open: answers no generated graph
+pyigraph	leiden_seeds_weighted	never	0	open: answers no generated graph
+pyigraph	louvain_seeds	never	0	open: answers no generated graph
+pyigraph	louvain_seeds_resolution	never	0	open: answers no generated graph
+pyigraph	louvain_seeds_weighted	never	0	open: answers no generated graph
+pyigraph	motif_census_4_directed	never	0	open: answers no generated graph
+pyigraph	optimal_modularity_resolution	never	0	open: answers no generated graph
+pyigraph	paths_k_shortest_unweighted	never	0	open: answers no generated graph
+pyigraph	paths_k_shortest_weighted	never	0	open: answers no generated graph
+pyigraph	reciprocity	no_two_paths	0	the script or the tool gives no value without a connected triple
+pyigraph	reciprocity_ratio	no_two_paths	0	the script or the tool gives no value without a connected triple
+pyigraph	small_world_sigma	undirected	0	open: not traced to a property of the graph
+pyigraph	spinglass_energy	never	0	open: answers no generated graph
+pyigraph	spinglass_energy_simple	never	0	open: answers no generated graph
+pyigraph	transitivity	no_two_paths	0	the script or the tool gives no value without a connected triple
+pyigraph	voronoi_all_radius1	never	0	open: answers no generated graph
+pyigraph	voronoi_membership	never	0	open: answers no generated graph
+pyigraph	voronoi_membership_all	never	0	open: answers no generated graph
+pyigraph	voronoi_radius1	never	0	open: answers no generated graph
+pyigraph	voronoi_weighted	never	0	open: answers no generated graph
+rustworkx	dag_lexicographic	never	0	open: answers no generated graph
+rustworkx	dag_longest_length	never	0	open: answers no generated graph
+rustworkx	dag_longest_length_weighted	never	0	open: answers no generated graph
+rustworkx	eigenvector_networkx		0	open: not traced to a property of the graph
+rustworkx	eigenvector_networkx	negative_weights	0	the script or the tool gives no value with negative weights
+rustworkx	eigenvector_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
+rustworkx	eigenvector_networkx	zero_weights	0	the script or the tool gives no value with weights of 0
+rustworkx	eigenvector_weighted_networkx	weighted	0	open: not traced to a property of the graph
+rustworkx	katz	null_graph	0	the script or the tool gives no value on the graph without nodes
+rustworkx	katz_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+rustworkx	layout_random_properties	never	0	open: answers no generated graph
+rustworkx	pagerank_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
+s2	edge_lengths_lonlat	null_graph	0	the script or the tool gives no value on the graph without nodes
+s2	group_geometry_lonlat	null_graph	0	the script or the tool gives no value on the graph without nodes
+s2	proximity_knn_lonlat	null_graph	0	the script or the tool gives no value on the graph without nodes
+s2	proximity_within_lonlat	null_graph	0	the script or the tool gives no value on the graph without nodes
+sf	edge_lengths_planar	null_graph	0	the script or the tool gives no value on the graph without nodes
+sf	group_geometry_planar	null_graph	0	the script or the tool gives no value on the graph without nodes
+sf	proximity_knn_planar	null_graph	0	the script or the tool gives no value on the graph without nodes
+sf	proximity_within_planar	null_graph	0	the script or the tool gives no value on the graph without nodes
+signnet	pn_centrality	no_two_paths	0	the script or the tool gives no value without a connected triple
+signnet	pn_centrality_signed	null_graph	0	the script or the tool gives no value on the graph without nodes
+signnet	pn_centrality_signed_in	no_two_paths	0	the script or the tool gives no value without a connected triple
+sna	betweenness	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	betweenness_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	block_density	no_two_paths	0	the script or the tool gives no value without a connected triple
+sna	block_density_mod2	no_two_paths	0	the script or the tool gives no value without a connected triple
+sna	block_density_weighted	no_two_paths	0	the script or the tool gives no value without a connected triple
+sna	block_fit	no_two_paths	0	the script or the tool gives no value without a connected triple
+sna	bonacich_sna		0	open: not traced to a property of the graph
+sna	bonacich_sna	negative_weights	0	the script or the tool gives no value with negative weights
+sna	bonacich_sna	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	bonacich_sna	zero_weights	0	the script or the tool gives no value with weights of 0
+sna	bonacich_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	bonacich_weighted_negative	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	bonacich_weighted_rescale	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	brokerage	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	centralization_betweenness	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	centralization_closeness_sna	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	centralization_closeness_ucinet	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	centralization_degree_sna	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	centralization_degree_ucinet	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	closeness_sna	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	closeness_ucinet	no_two_paths	0	the script or the tool gives no value without a connected triple
+sna	closeness_ucinet_in	no_two_paths	0	the script or the tool gives no value without a connected triple
+sna	css_accuracy_central	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	css_accuracy_central	symmetric_nodes	0	open: not traced to a property of the graph
+sna	css_accuracy_central	zero_weights	0	the script or the tool gives no value with weights of 0
+sna	css_accuracy_las_intersection	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	css_accuracy_las_intersection	symmetric_nodes	0	open: not traced to a property of the graph
+sna	css_accuracy_las_intersection	zero_weights	0	the script or the tool gives no value with weights of 0
+sna	css_consensus_central	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	css_consensus_central	symmetric_nodes	0	open: not traced to a property of the graph
+sna	css_consensus_central	zero_weights	0	the script or the tool gives no value with weights of 0
+sna	css_consensus_las_intersection	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	css_consensus_las_intersection	symmetric_nodes	0	open: not traced to a property of the graph
+sna	css_consensus_las_intersection	zero_weights	0	the script or the tool gives no value with weights of 0
+sna	css_consensus_las_union	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	css_consensus_las_union	symmetric_nodes	0	open: not traced to a property of the graph
+sna	css_consensus_las_union	zero_weights	0	the script or the tool gives no value with weights of 0
+sna	css_consensus_or_col	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	css_consensus_or_col	symmetric_nodes	0	open: not traced to a property of the graph
+sna	css_consensus_or_col	zero_weights	0	the script or the tool gives no value with weights of 0
+sna	css_consensus_or_row	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	css_consensus_or_row	symmetric_nodes	0	open: not traced to a property of the graph
+sna	css_consensus_or_row	zero_weights	0	the script or the tool gives no value with weights of 0
+sna	css_consensus_romney_batchelder	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	css_consensus_romney_batchelder	symmetric_nodes	0	open: not traced to a property of the graph
+sna	css_consensus_romney_batchelder	zero_weights	0	the script or the tool gives no value with weights of 0
+sna	cut_points	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	degree_all	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	degree_all_noloops	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	degree_in	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	degree_out	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	degree_sna	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	density	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	density_simple	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	dichotomize_density	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	dichotomize_ge	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	dichotomize_lt	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	dichotomize_ne	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	distances	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	dyad_census	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	eigenvector_sna	negative_weights	0	the script or the tool gives no value with negative weights
+sna	eigenvector_sna	not_strongly_connected	0	open: not traced to a property of the graph
+sna	eigenvector_sna	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	eigenvector_sna	one_node	0	the script or the tool gives no value on one node
+sna	eigenvector_sna	zero_weights	0	the script or the tool gives no value with weights of 0
+sna	harmonic_normalized	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	information_centrality	disconnected	0	open: not traced to a property of the graph
+sna	information_centrality	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	information_centrality	one_node	0	the script or the tool gives no value on one node
+sna	information_centrality_weighted	weighted	0	open: not traced to a property of the graph
+sna	krackhardt_dimensions	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	krackhardt_lubness	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	lr_qap		0	open: not traced to a property of the graph
+sna	lr_qap	negative_weights	0	the script or the tool gives no value with negative weights
+sna	lr_qap	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	lr_qap	one_node	0	the script or the tool gives no value on one node
+sna	lr_qap	zero_weights	0	the script or the tool gives no value with weights of 0
+sna	lr_qap_p		0	open: not traced to a property of the graph
+sna	lr_qap_p	negative_weights	0	the script or the tool gives no value with negative weights
+sna	lr_qap_p	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	lr_qap_p	one_node	0	the script or the tool gives no value on one node
+sna	lr_qap_p	zero_weights	0	the script or the tool gives no value with weights of 0
+sna	lr_qap_y_p		0	open: not traced to a property of the graph
+sna	lr_qap_y_p	negative_weights	0	the script or the tool gives no value with negative weights
+sna	lr_qap_y_p	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	lr_qap_y_p	one_node	0	the script or the tool gives no value on one node
+sna	lr_qap_y_p	zero_weights	0	the script or the tool gives no value with weights of 0
+sna	motif_census_3	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	network_autocorrelation_correlation		0	open: not traced to a property of the graph
+sna	network_autocorrelation_correlation	negative_weights	0	the script or the tool gives no value with negative weights
+sna	network_autocorrelation_correlation	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	network_autocorrelation_correlation	zero_weights	0	the script or the tool gives no value with weights of 0
+sna	network_autocorrelation_covariance		0	open: not traced to a property of the graph
+sna	network_autocorrelation_covariance	negative_weights	0	the script or the tool gives no value with negative weights
+sna	network_autocorrelation_covariance	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	network_autocorrelation_covariance	zero_weights	0	the script or the tool gives no value with weights of 0
+sna	network_autocorrelation_geary		0	open: not traced to a property of the graph
+sna	network_autocorrelation_geary	negative_weights	0	the script or the tool gives no value with negative weights
+sna	network_autocorrelation_geary	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	network_autocorrelation_geary	zero_weights	0	the script or the tool gives no value with weights of 0
+sna	network_autocorrelation_geary_total	directed	0	open: not traced to a property of the graph
+sna	network_autocorrelation_moran		0	open: not traced to a property of the graph
+sna	network_autocorrelation_moran	negative_weights	0	the script or the tool gives no value with negative weights
+sna	network_autocorrelation_moran	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	network_autocorrelation_moran	zero_weights	0	the script or the tool gives no value with weights of 0
+sna	network_autocorrelation_moran_in	directed	0	open: not traced to a property of the graph
+sna	network_error_model		0	open: not traced to a property of the graph
+sna	network_error_model	negative_weights	0	the script or the tool gives no value with negative weights
+sna	network_error_model	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	network_error_model	one_node	0	the script or the tool gives no value on one node
+sna	network_error_model	zero_weights	0	the script or the tool gives no value with weights of 0
+sna	network_lag_model		0	open: not traced to a property of the graph
+sna	network_lag_model	negative_weights	0	the script or the tool gives no value with negative weights
+sna	network_lag_model	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	network_lag_model	one_node	0	the script or the tool gives no value on one node
+sna	network_lag_model	zero_weights	0	the script or the tool gives no value with weights of 0
+sna	network_lag_model_weighted	weighted	0	open: not traced to a property of the graph
+sna	reciprocity	no_two_paths	0	the script or the tool gives no value without a connected triple
+sna	reciprocity_correlation	directed	0	open: not traced to a property of the graph
+sna	reciprocity_ratio	no_two_paths	0	the script or the tool gives no value without a connected triple
+sna	regular_equivalence	no_two_paths	0	the script or the tool gives no value without a connected triple
+sna	regular_equivalence_seed	no_two_paths	0	the script or the tool gives no value without a connected triple
+sna	structural_equivalence_correlation	no_two_paths	0	the script or the tool gives no value without a connected triple
+sna	structural_equivalence_euclidean	no_two_paths	0	the script or the tool gives no value without a connected triple
+sna	structural_equivalence_euclidean_weighted	no_two_paths	0	the script or the tool gives no value without a connected triple
+sna	structural_equivalence_hamming	no_two_paths	0	the script or the tool gives no value without a connected triple
+sna	symmetrize_lower	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	symmetrize_strong	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	symmetrize_upper	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	symmetrize_weak	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	triad_census	null_graph	0	the script or the tool gives no value on the graph without nodes
+stats	core_periphery		27	the script answers small graphs only: a cap on its size
+stats	core_periphery_correlation		66	the script answers small graphs only: a cap on its size
+stats	core_periphery_ones		27	the script answers small graphs only: a cap on its size
+stats	core_periphery_weighted	weighted	0	open: not traced to a property of the graph
+stats	core_periphery_zeros		27	the script answers small graphs only: a cap on its size
+stats	factions_correlation_k2		0	open: not traced to a property of the graph
+stats	factions_correlation_k2	negative_weights	0	the script or the tool gives no value with negative weights
+stats	factions_correlation_k2	zero_weights	0	the script or the tool gives no value with weights of 0
+stats	factions_errors_k2		27	the script answers small graphs only: a cap on its size
+stats	factions_errors_k3		27	the script answers small graphs only: a cap on its size
+stats	lr_qap_null		0	open: not traced to a property of the graph
+stats	lr_qap_null	negative_weights	0	the script or the tool gives no value with negative weights
+stats	lr_qap_null	null_graph	0	the script or the tool gives no value on the graph without nodes
+stats	lr_qap_null	one_node	0	the script or the tool gives no value on one node
+stats	lr_qap_null	zero_weights	0	the script or the tool gives no value with weights of 0
+tnet	betweenness_weighted_strength	no_two_paths	0	the script or the tool gives no value without a connected triple
+tnet	clustering_barrat	undirected	0	open: not traced to a property of the graph
+tnet	strength_all	weighted	0	open: not traced to a property of the graph

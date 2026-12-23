@@ -1,0 +1,7 @@
+# How many keys, cases and silences excuse a disagreement or a missing value without a comparison that
+# could refute them (fuzz/triage.py excuses, checked by fuzz/tests/test_triage.py). A count above its pin
+# fails; when one falls, its pin is lowered with it, never raised.
+unstable_cases = 8
+not_runnable_cases = 12
+alone_keys = 22
+open_silences = 476

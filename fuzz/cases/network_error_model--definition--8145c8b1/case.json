@@ -3,5 +3,21 @@
  "entry": "network_error_model",
  "group": "C20",
  "not_runnable": "sna rejects the input: lnam() on a weight matrix without ties (an edgeless graph of two nodes) raises an error, so only the definition oracle answers",
- "tool": "definition"
+ "tool": "definition",
+ "value": {
+  "network_error_model": [
+   [
+    1.0502257894904253e-15,
+    2.333333333333333
+   ],
+   [
+    -0.9980000164084074,
+    7.426217775256753e-16,
+    66.8348125466478
+   ]
+  ]
+ },
+ "versions": {
+  "sna": "sna 2.8"
+ }
 }

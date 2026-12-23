@@ -9,6 +9,7 @@ tool = "backbone"
 class = "convention"
 group = "C1"
 when = ["zero_weights"]
+within = {abs = 2.0, nonfinite = "tool"}
 what = "backbone and zero weights"
 
 [[key]]
@@ -17,6 +18,7 @@ tool = "backbone"
 class = "convention"
 group = "C1"
 when = ["zero_weights"]
+within = {abs = 2.0}
 what = "backbone and zero weights"
 
 [[key]]
@@ -25,6 +27,7 @@ tool = "backbone"
 class = "convention"
 group = "C1"
 when = ["zero_weights"]
+within = {abs = 0.67, nonfinite = "tool"}
 what = "backbone and zero weights"
 
 [[key]]
@@ -33,6 +36,7 @@ tool = "backbone"
 class = "convention"
 group = "C1"
 when = ["zero_weights"]
+within = {abs = 3.3e-15, nonfinite = "tool"}
 what = "backbone and zero weights"
 
 [[key]]
@@ -41,6 +45,7 @@ tool = "backbone"
 class = "convention"
 group = "C1"
 when = ["zero_weights"]
+within = {abs = 2.2e-15, nonfinite = "tool"}
 what = "backbone and zero weights"
 
 [[key]]
@@ -49,6 +54,7 @@ tool = "backbone"
 class = "convention"
 group = "C1"
 when = ["zero_weights"]
+within = {abs = 2.0, nonfinite = "tool"}
 what = "backbone and zero weights"
 
 [[key]]
@@ -57,6 +63,7 @@ tool = "backbone"
 class = "convention"
 group = "C1"
 when = ["zero_weights"]
+within = {abs = 1.0, nonfinite = "tool"}
 what = "backbone and zero weights"
 
 [[key]]
@@ -64,6 +71,7 @@ entry = "blockmodel_criterion_generalized"
 tool = "blockmodeling"
 class = "convention"
 group = "C4"
+within = {pairs = 0.16}
 what = "blockmodeling reads a negative tie as present"
 
 [[key]]
@@ -71,6 +79,7 @@ entry = "blockmodel_criterion_regular"
 tool = "blockmodeling"
 class = "convention"
 group = "C4"
+within = {pairs = 0.32}
 what = "blockmodeling reads a negative tie as present"
 
 [[key]]
@@ -78,6 +87,7 @@ entry = "blockmodel_criterion_structural"
 tool = "blockmodeling"
 class = "convention"
 group = "C4"
+within = {pairs = 0.44}
 what = "blockmodeling reads a negative tie as present"
 
 [[key]]
@@ -85,6 +95,8 @@ entry = "compare_adjusted_rand"
 tool = "igraph"
 class = "convention"
 group = "C5"
+alone = ["cdlib"]
+within = {nonfinite = "tool"}
 what = "igraph's adjusted Rand index is NaN for two trivial partitions"
 
 [[key]]
@@ -92,6 +104,7 @@ entry = "cx_cfb"
 tool = "networkx"
 class = "convention"
 group = "C6"
+within = {abs = 8.0}
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
@@ -99,6 +112,7 @@ entry = "cx_cfb_approx"
 tool = "networkx"
 class = "convention"
 group = "C6"
+within = {abs = 0.068}
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
@@ -106,6 +120,8 @@ entry = "cx_cfb_raw"
 tool = "networkx"
 class = "convention"
 group = "C6"
+alone = ["netrankr"]
+within = {pairs = 2.0}
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
@@ -113,6 +129,7 @@ entry = "cx_cfb_weighted"
 tool = "networkx"
 class = "convention"
 group = "C6"
+within = {abs = 8.5}
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
@@ -120,6 +137,7 @@ entry = "cx_ecfb"
 tool = "networkx"
 class = "convention"
 group = "C6"
+within = {abs = 4.0}
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
@@ -127,6 +145,7 @@ entry = "cx_ecfb_raw"
 tool = "networkx"
 class = "convention"
 group = "C6"
+within = {peak = 7.8}
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
@@ -134,6 +153,7 @@ entry = "cx_cfb_raw"
 tool = "netrankr"
 class = "convention"
 group = "C7"
+within = {peak = 2.0}
 what = "Parallel edges: collapsed or merged by the tool"
 
 [[key]]
@@ -141,6 +161,7 @@ entry = "betweenness_weighted_strength"
 tool = "networkx"
 class = "convention"
 group = "C9"
+within = {peak = 0.058}
 what = "Ties broken by the tool's own order"
 
 [[key]]
@@ -148,6 +169,8 @@ entry = "edge_betweenness_weighted_strength"
 tool = "networkx"
 class = "convention"
 group = "C9"
+alone = ["igraph"]
+within = {peak = 0.08}
 what = "Ties broken by the tool's own order"
 
 [[key]]
@@ -155,6 +178,7 @@ entry = "girvan_newman_membership"
 tool = "networkx"
 class = "convention"
 group = "C9"
+within = {shape = true}
 what = "Ties broken by the tool's own order"
 
 [[key]]
@@ -162,6 +186,7 @@ entry = "dichotomize_density"
 tool = "sna"
 class = "convention"
 group = "C10"
+within = {abs = 6.0, shape = true}
 what = "sna dichotomizes by a quantile of all matrix cells"
 
 [[key]]
@@ -169,6 +194,7 @@ entry = "eigenvector_sna"
 tool = "sna"
 class = "convention"
 group = "C11"
+within = {abs = 0.52}
 what = "Eigenvector centrality of a digraph that is not strongly connected"
 
 [[key]]
@@ -176,6 +202,7 @@ entry = "ged_labels"
 tool = "networkx"
 class = "convention"
 group = "C12"
+within = {peak = 1.2}
 what = "A self-loop in graph edit distance with labels"
 
 [[key]]
@@ -183,6 +210,7 @@ entry = "twomode_eigenvector"
 tool = "igraph"
 class = "convention"
 group = "C13"
+within = {abs = 1.5}
 what = "The leading eigenvalue is repeated (two components of equal spectral radius), so the eigenvector is not unique"
 
 [[key]]
@@ -190,6 +218,7 @@ entry = "kpp_distance_fragmentation_single_weighted"
 tool = "keyplayer"
 class = "convention"
 group = "C14"
+within = {abs = 2.7, nonfinite = "tool"}
 what = "keyplayer on degenerate inputs (one node, isolates)"
 
 [[key]]
@@ -197,6 +226,7 @@ entry = "kpp_distance_reach_single"
 tool = "keyplayer"
 class = "convention"
 group = "C14"
+within = {nonfinite = "tool"}
 what = "keyplayer on degenerate inputs (one node, isolates)"
 
 [[key]]
@@ -204,6 +234,7 @@ entry = "kpp_distance_reach_single_in"
 tool = "keyplayer"
 class = "convention"
 group = "C14"
+within = {nonfinite = "tool"}
 what = "keyplayer on degenerate inputs (one node, isolates)"
 
 [[key]]
@@ -211,6 +242,8 @@ entry = "kpp_distance_reach_single_weighted"
 tool = "keyplayer"
 class = "convention"
 group = "C14"
+alone = ["pyigraph"]
+within = {abs = 4.1, nonfinite = "tool"}
 what = "keyplayer on degenerate inputs (one node, isolates)"
 
 [[key]]
@@ -218,6 +251,7 @@ entry = "lr_qap"
 tool = "sna"
 class = "convention"
 group = "C16"
+within = {nonfinite = "any"}
 what = "sna on edgeless or one-node networks"
 
 [[key]]
@@ -225,6 +259,7 @@ entry = "motif_census_3"
 tool = "sna"
 class = "convention"
 group = "C16"
+within = {nonfinite = "tool"}
 what = "sna on edgeless or one-node networks"
 
 [[key]]
@@ -232,6 +267,7 @@ entry = "motif_census_3_directed"
 tool = "sna"
 class = "convention"
 group = "C16"
+within = {nonfinite = "tool"}
 what = "sna on edgeless or one-node networks"
 
 [[key]]
@@ -239,6 +275,7 @@ entry = "network_error_model"
 tool = "sna"
 class = "convention"
 group = "C17"
+within = {peak = 8.5}
 what = "sna's lnam optimizer leaves the parameter space"
 
 [[key]]
@@ -246,6 +283,7 @@ entry = "network_lag_model"
 tool = "sna"
 class = "convention"
 group = "C17"
+within = {peak = 0.89}
 what = "sna's lnam optimizer leaves the parameter space"
 
 [[key]]
@@ -253,6 +291,7 @@ entry = "network_lag_model_weighted"
 tool = "sna"
 class = "convention"
 group = "C17"
+within = {peak = 0.81}
 what = "sna's lnam optimizer leaves the parameter space"
 
 [[key]]
@@ -260,6 +299,8 @@ entry = "network_error_model"
 tool = "definition"
 class = "convention"
 group = "C20"
+alone = ["sna"]
+within = {peak = 2.3}
 what = "Network autocorrelation models are not identified on two nodes or without ties"
 
 [[key]]
@@ -267,6 +308,8 @@ entry = "network_lag_model"
 tool = "definition"
 class = "convention"
 group = "C20"
+alone = ["sna"]
+within = {peak = 1.3}
 what = "Network autocorrelation models are not identified on two nodes or without ties"
 
 [[key]]
@@ -274,6 +317,8 @@ entry = "network_lag_model_weighted"
 tool = "definition"
 class = "convention"
 group = "C20"
+alone = ["sna"]
+within = {peak = 0.59}
 what = "Network autocorrelation models are not identified on two nodes or without ties"
 
 [[key]]
@@ -282,6 +327,7 @@ tool = "*"
 class = "convention"
 group = "C21"
 when = ["negative_weights"]
+within = {peak = 4.5, nonfinite = "any"}
 what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
 
 [[key]]
@@ -290,6 +336,7 @@ tool = "*"
 class = "convention"
 group = "C21"
 when = ["negative_weights"]
+within = {nonfinite = "any"}
 what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
 
 [[key]]
@@ -298,6 +345,7 @@ tool = "*"
 class = "convention"
 group = "C21"
 when = ["negative_weights"]
+within = {abs = 4.8}
 what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
 
 [[key]]
@@ -306,6 +354,7 @@ tool = "*"
 class = "convention"
 group = "C21"
 when = ["negative_weights"]
+within = {abs = 2.0, nonfinite = "any"}
 what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
 
 [[key]]
@@ -314,6 +363,7 @@ tool = "*"
 class = "convention"
 group = "C21"
 when = ["negative_weights"]
+within = {abs = 8.0, nonfinite = "any"}
 what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
 
 [[key]]
@@ -322,6 +372,7 @@ tool = "*"
 class = "convention"
 group = "C22"
 when = ["zero_weights"]
+within = {abs = 0.32}
 what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
 
 [[key]]
@@ -330,6 +381,7 @@ tool = "*"
 class = "convention"
 group = "C22"
 when = ["zero_weights"]
+within = {peak = 8.0, nonfinite = "any"}
 what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
 
 [[key]]
@@ -338,6 +390,7 @@ tool = "networkx"
 class = "convention"
 group = "C23"
 when = ["multi_edges"]
+within = {shape = true}
 what = "NetworkX's multigraph rule: an edge with a parallel copy is neither a cycle edge nor a chord"
 
 [[key]]
@@ -346,6 +399,7 @@ tool = "networkx"
 class = "convention"
 group = "C23"
 when = ["multi_edges"]
+within = {shape = true}
 what = "NetworkX's multigraph rule: an edge with a parallel copy is neither a cycle edge nor a chord"
 
 [[key]]
@@ -354,6 +408,7 @@ tool = "networkx"
 class = "convention"
 group = "C23"
 when = ["multi_edges"]
+within = {peak = 1.7}
 what = "NetworkX's multigraph rule: an edge with a parallel copy is neither a cycle edge nor a chord (the digest of the same collections: 41 cycles against 38 on the case)"
 
 [[key]]
@@ -362,6 +417,7 @@ tool = "networkx"
 class = "convention"
 group = "C23"
 when = ["multi_edges"]
+within = {peak = 1.7}
 what = "NetworkX's multigraph rule: an edge with a parallel copy is neither a cycle edge nor a chord (the digest of the same collections: 41 cycles against 38 on the case)"
 
 [[key]]
@@ -369,6 +425,7 @@ entry = "girvan_newman"
 tool = "networkx"
 class = "convention"
 group = "C24"
+within = {abs = 0.012}
 what = "Edges of equal betweenness are removed in NetworkX's order, so the dendrogram and its best level can differ"
 
 [[key]]
@@ -377,6 +434,7 @@ tool = "*"
 class = "convention"
 group = "C21"
 when = ["negative_weights"]
+within = {nonfinite = "any"}
 what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
 
 [[key]]
@@ -385,6 +443,7 @@ tool = "*"
 class = "convention"
 group = "C21"
 when = ["negative_weights"]
+within = {nonfinite = "any"}
 what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
 
 # Triaged from fuzz run 48888001837 (seed 20261211000; fuzz.md, groups below).
@@ -394,6 +453,7 @@ tool = "networkx"
 class = "convention"
 group = "C6"
 when = ["loops"]
+within = {abs = 1.5}
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
@@ -402,6 +462,7 @@ tool = "networkx"
 class = "convention"
 group = "C6"
 when = ["loops"]
+within = {abs = 1.5}
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
@@ -410,6 +471,7 @@ tool = "networkx"
 class = "convention"
 group = "C6"
 when = ["loops"]
+within = {abs = 0.75}
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
@@ -418,6 +480,7 @@ tool = "networkx"
 class = "convention"
 group = "C6"
 when = ["loops"]
+within = {abs = 0.75}
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
@@ -425,6 +488,7 @@ entry = "cx_voterank"
 tool = "networkx"
 class = "convention"
 group = "C9"
+within = {peak = 1.2, shape = true}
 what = "Ties broken by the tool's own order: an exact tie of VoteRank scores (34/19 for nodes 2 and 5 in round 7 of a 12-node graph) that NetworkX's floating-point sums break the other way"
 
 [[key]]
@@ -432,6 +496,8 @@ entry = "steiner_mehlhorn_weighted"
 tool = "rustworkx"
 class = "convention"
 group = "C9"
+alone = ["networkx"]
+within = {peak = 0.37, shape = true}
 what = "Ties broken by the tool's own order: Mehlhorn's tree is fixed only up to ties in the Voronoi regions, shortest paths and spanning trees, which rustworkx breaks its own way"
 
 [[key]]
@@ -440,6 +506,7 @@ tool = "*"
 class = "convention"
 group = "C21"
 when = ["negative_weights"]
+within = {pairs = 1.7}
 what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
 
 [[key]]
@@ -448,6 +515,7 @@ tool = "*"
 class = "convention"
 group = "C22"
 when = ["zero_weights"]
+within = {pairs = 2.8, nonfinite = "any"}
 what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
 
 [[key]]
@@ -457,6 +525,7 @@ class = "convention"
 group = "C25"
 against = ["definition"]
 when = ["symmetric_nodes"]
+within = {abs = 0.63}
 what = "Ties in a permutation distribution: on a network of four nodes with symmetries whole groups of the 24 relabelings give the same statistic as the observed one (a coefficient that is exactly 0 among them); the definition counts these ties in both one-sided p-values, sna's floating-point statistics split them"
 
 [[key]]
@@ -466,6 +535,7 @@ class = "convention"
 group = "C25"
 against = ["definition"]
 when = ["symmetric_nodes"]
+within = {abs = 1.4}
 what = "Ties in a permutation distribution: on a network of four nodes with symmetries whole groups of the 24 relabelings give the same statistic as the observed one (a coefficient that is exactly 0 among them); the definition counts these ties in both one-sided p-values, sna's floating-point statistics split them"
 
 [[key]]
@@ -473,6 +543,8 @@ entry = "girvan_newman_cut3"
 tool = "networkx"
 class = "convention"
 group = "C24"
+alone = ["igraph"]
+within = {shape = true}
 what = "Edges of equal betweenness are removed in NetworkX's order, so the dendrogram and its best level can differ"
 
 [[key]]
@@ -480,6 +552,8 @@ entry = "steiner_mehlhorn"
 tool = "rustworkx"
 class = "convention"
 group = "C9"
+alone = ["networkx"]
+within = {peak = 1.3}
 what = "Ties broken by the tool's own order: Mehlhorn's tree is fixed only up to ties in the Voronoi regions, shortest paths and spanning trees, which rustworkx breaks its own way"
 
 [[key]]
@@ -487,6 +561,7 @@ entry = "grpcl_greedy"
 tool = "networkit"
 class = "convention"
 group = "C9"
+within = {pairs = 0.45}
 what = "Ties broken by the tool's own order: where two or more nodes give the same least distance sum at a step of the greedy, NetworKit's GroupCloseness takes another of them than the smallest id (fuzz run 49853846697: 110 graphs; on all 104 connected case graphs each of NetworKit's picks is a least-sum choice at its step)"
 
 [[key]]
@@ -495,6 +570,7 @@ tool = "networkx"
 class = "convention"
 group = "C26"
 when = ["one_node"]
+within = {shape = true}
 what = "NetworkX's Bellman-Ford returns at once on a graph of one node, so a loop of weight 0 does not make the source its own predecessor, as it does on any larger graph"
 
 # Triaged from fuzz run 49260102437 (seed 20261214000; fuzz.md).
@@ -504,6 +580,7 @@ tool = "networkx"
 class = "convention"
 group = "C27"
 when = ["zero_weights"]
+within = {peak = 6.3}
 what = "Zero lengths are outside NetworkX's documented domain for betweenness ('the edge weights must be greater than zero'): its count follows an edge of length 0 both ways, 1.75 and 7 on the path 1-0-2 with lengths 2 and 0, where an edge of three nodes is on at most 3 shortest paths; the definition counts paths (no node twice): 2 and 2"
 
 [[key]]
@@ -512,6 +589,7 @@ tool = "igraph"
 class = "convention"
 group = "C28"
 when = ["zero_weights"]
+within = {abs = 6.0, nonfinite = "other"}
 what = "A tie of strength 0 has length 1/0 = Inf: igraph's closeness counts a node reached only through it as reached at infinite distance (closeness 0, the limit of the length growing without bound), while igraph's own distances() report it unreachable; the definition takes it as no tie, so the node is unreached and left out (2 against 0 at node 0 of edges 0-1 strength 2, 0-2 strength 0)"
 
 # Triaged from a deep fuzz of seed 20261221808 (main 3203436cf, s078_power_law); fuzz.md, C22.
@@ -522,6 +600,8 @@ class = "convention"
 group = "C22"
 against = ["definition", "sna"]
 when = ["zero_weights"]
+alone = ["sna"]
+within = {abs = 8.1, nonfinite = "other"}
 what = "A tie of weight 0 is a tie for NetworkX's connectivity check and no conductance in its Laplacian: where weight-0 ties alone join two parts, the weighted network is disconnected, L + J is singular in exact arithmetic (no conditioned bound exists) and NetworkX returns its rounding, 1.3e-15 to 2.7e-15 at every node (n times NetworkX's value) on edges 5-1 (3), 8-5 (3), 2-5 (3), 7-1 (0), 6-5 (2), 0-7 (1), 4-5 (1), 3-7 (2), where the definition, leaving the weight-0 tie out, finds two parts and declares the value undefined (NaN), as NetworkX itself does on a network disconnected in its edges; against sna (hosted fuzz seed 122201, m009_sbm, 166 nodes, two parts joined by weight-0 ties alone) NetworkX gives 1.03e-12 at every node and sna, which reads a weight of 0 as no tie, the values of its singular matrix (0.72 at node 0), sna's documented behaviour on disconnected networks"
 
 [[key]]
@@ -531,6 +611,7 @@ class = "convention"
 group = "C29"
 against = ["definition"]
 when = ["zero_weights"]
+within = {abs = 1.2, nonfinite = "other"}
 what = "A node held only by ties of weight 0 is an isolate of the weighted network: the definition gives it 0 and computes the rest without it, sna keeps it in its singular matrix, as on networks that are disconnected in their edges (the manifest's differs_when: disconnected): 2.25, 1.636, 0, 1.286 against 2, 1.5, 0, 1.2 on the star 0-1 (2), 0-2 (0), 0-3 (1), sna giving the same on the star with 0-2 removed"
 
 [[key]]
@@ -539,6 +620,7 @@ tool = "backbone"
 class = "convention"
 group = "C7"
 when = ["multi_edges"]
+within = {abs = 1.4, nonfinite = "tool"}
 what = "Parallel edges: backbone reads the weight matrix, so parallel arcs are one arc of their summed weight, which changes the LANS share of every arc at both of its nodes (s023_clique of seed 20261214000: 1->2 of weights 1 and 2 summed, and 1->4, 3->2, 0->2 change with it)"
 
 [[key]]
@@ -547,6 +629,7 @@ tool = "networkx"
 class = "convention"
 group = "C30"
 when = ["null_graph", "one_node"]
+within = {nonfinite = "other"}
 what = "NetworkX's bipartite density is 0.0 on any graph without edges, the null graph and one node included (its code: if m == 0: d = 0.0  # includes cases n==0 and n==1), where ties / (n1 n2) = 0/0 is undefined for the definition (a mode without nodes)"
 
 [[key]]
@@ -555,6 +638,7 @@ tool = "sna"
 class = "convention"
 group = "C31"
 against = ["definition"]
+within = {abs = 1.4}
 what = "Relabelings without a finite estimate (perfect separation): the definition leaves them out of the permutation distribution, sna keeps the statistic glm stops at (an estimate of -62 with standard error 1.2e5, z = -5e-4), so its one-sided p-values count those draws against a z near 0"
 
 [[key]]
@@ -562,6 +646,7 @@ entry = "tree_minimal_branching"
 tool = "*"
 class = "convention"
 group = "C32"
+within = {abs = 8.0}
 what = "NetworkX's minimal branching is the heaviest branching under the weights 2 max - min + 1 - w, and branchings of different arc counts can tie there with different weights in the network's own weights, so the weight reported is not unique: on a 12-node digraph (seed 20261216101, s065_mutual) an 11-arc branching of weight 15 and a 10-arc one of weight 11 both score 29 (enumeration over all 201 170 branchings); the definition oracle reports the first in its order of enumeration, NetworkX the one its Edmonds pass ends on"
 
 [[key]]
@@ -570,6 +655,7 @@ tool = "sna"
 class = "convention"
 group = "C31"
 against = ["definition"]
+within = {abs = 0.63}
 what = "Relabelings without a finite estimate (perfect separation) under double semi-partialling: the definition leaves them out of the permutation distribution, sna keeps the z glm stops at (|z| < 0.01), so its p-values count those draws as z near 0; on the 4-node path of the case 7, 4 and 7 of the 24 relabelings separate for the three coefficients, and the exact |z| tails are 0.765, 0.900, 0.824 without them and 0.542, 0.750, 0.583 with them at 0 (sna 0.542, 0.777, 0.556; the definition 0.774, 0.902, 0.820)"
 
 # Triaged from the fuzz of seed 20261216303 (fuzz.md).
@@ -579,6 +665,8 @@ tool = "networkx"
 class = "convention"
 group = "C27"
 when = ["zero_weights"]
+alone = ["pyigraph"]
+within = {abs = 5.0}
 what = "Zero lengths are outside NetworkX's documented domain for betweenness ('the edge weights must be greater than zero'): a loop of length 0 makes its node its own predecessor in the Brandes count, so on the 6-node path 4-3-2-1-0-5 (lengths 2, 1, 2, 1, 1) with loops of weight 0 at 4 and 5 NetworkX gives 2.75, 4.75, 4.75, 2.75, 2.5, 2.5 where every pair has one path and the betweenness is 4, 6, 6, 4, 0, 0 (python-igraph, which merges the loops away, and NetworkX itself with the loops removed or of weight 1)"
 
 # Triaged from the push fuzz of real-data-13c (run 51148934472), when NetworkX became an oracle of
@@ -589,4 +677,5 @@ tool = "networkx"
 class = "convention"
 group = "C33"
 when = ["zero_weights", "negative_weights"]
+within = {nonfinite = "other"}
 what = "NetworkX's modularity returns 0 where the total weight is 0 (its code: if m == 0: return 0), where modularity is 0/0: the definition oracle and igraph give NaN; with edges a total of 0 needs ties of weight 0 or weights that cancel, so the key is scoped to zero_weights and negative_weights (no tag marks a total weight of 0)"
