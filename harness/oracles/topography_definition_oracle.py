@@ -414,17 +414,19 @@ def eigenvector(fx, e):
     order = np.argsort(-vals.real)
     lead = vals[order[0]].real
     if lead <= 1e-12:
-        # Every eigenvalue is 0 (no cycles): following igraph, nodes with no
-        # outgoing ties in the direction of the mode score 1, others 0.
-        has_out = (np.abs(m) > 0).any(axis=0)
-        x = np.where(has_out, 0.0, 1.0)
-    else:
-        if n > 1 and abs(vals[order[1]].real - lead) <= 1e-8 * max(1.0, lead):
-            return None
-        x = vecs[:, order[0]].real
-        if x.sum() < 0:
-            x = -x
-        x[np.abs(x) < 1e-13] = 0.0
+        # No positive eigenvalue (an acyclic digraph or a network without ties: the matrix is
+        # nilpotent, its only eigenvalue 0 with multiplicity n). Bonacich's centrality is the
+        # eigenvector of the largest eigenvalue with x = A x / lambda, which needs lambda > 0:
+        # there is no principal eigenvector and no value. (One tool gives 1 to the nodes
+        # without an outgoing tie in the mode's direction and 0 to the rest; the manifest
+        # records it as that tool's rule.)
+        return None
+    if n > 1 and abs(vals[order[1]].real - lead) <= 1e-8 * max(1.0, lead):
+        return None
+    x = vecs[:, order[0]].real
+    if x.sum() < 0:
+        x = -x
+    x[np.abs(x) < 1e-13] = 0.0
     if e.get("scale", "max") == "max":
         x = x / x.max()
     else:

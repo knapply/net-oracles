@@ -6,7 +6,9 @@ Matrices are built entry by entry from the edge list with exact fractions:
 A[u][v] adds w for every edge (and A[v][u] for undirected edges between
 distinct nodes; an undirected self-loop is one diagonal entry w), the
 Laplacian D - A with D the row sums, the normalized Laplacian
-D^-1/2 (D - A) D^-1/2 (0 for zero degrees), the incidence matrix with a
+D^-1/2 (D - A) D^-1/2 (0 for zero degrees; no value with a negative weight:
+Chung 1997 defines it for weights w(u, v) >= 0, and a negative weighted
+degree has no real square root), the incidence matrix with a
 column per edge (w at both ends, or -w at the source when oriented;
 self-loops empty), the Bethe Hessian (r^2 - 1) I - r A + D with
 r = sum d^2 / sum d - 1 (degrees counting a self-loop twice), and the
@@ -62,6 +64,11 @@ def laplacian(fx, weighted, normalized):
     L = [[(d[i] if i == j else 0) - A[i][j] for j in range(n)] for i in range(n)]
     if not normalized:
         return flat(L)
+    if weighted and fx.weighted and any(w < 0 for w in fx.weights):
+        # outside the domain (Chung 1997, section 1.4: w(u, v) >= 0): a weighted degree can be
+        # negative, and D^-1/2 is then not real. No value, by the rule the manifest declares
+        # (undefined_when: [negative_weights]).
+        return None
     h = [0.0 if d[i] == 0 else 1.0 / math.sqrt(d[i]) for i in range(n)]
     return [h[i] * float(L[i][j]) * h[j] for i in range(n) for j in range(n)]
 

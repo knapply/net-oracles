@@ -303,9 +303,6 @@ def ei(fx, e):
         i = sum(1 for s, t in edges if groups[s] == groups[t])
         return [idx(i, len(edges) - i)]
     labels = sorted(set(groups))
-    if scope == "group" and counting == "homophily":
-        rows = mixing(fx, {"dim1": e["groups"], "direction": direction})
-        return [idx(rows[c][c], sum(rows[c][c + 1:])) for c in range(len(rows))]
     if scope == "group":
         out = []
         for c in labels:

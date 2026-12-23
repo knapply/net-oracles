@@ -77,12 +77,15 @@ gm_normalized_laplacian_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "D^-1/2 (D - A) D^-1/2 with weights"
-      undefined_on: [real_small_senate_month]
+      call: "D^-1/2 (D - A) D^-1/2 with weights (Chung 1997), 0 for zero degrees; no value with a negative weight"
+      undefined_when: [negative_weights]
       undefined_reason: >-
-        senate_month: negative weights. The normalized Laplacian takes D^(-1/2) of the
-        weighted degrees, and the weighted degree of some node is not positive, so the
-        matrix has no real value.
+        Chung (1997, section 1.4) defines the weighted normalized Laplacian for weights
+        w(u, v) >= 0. With a negative weight a weighted degree can be negative (one edge
+        of weight -1: both degrees -1; senate_month: 33 of its 130 nodes), D^(-1/2) is
+        then not real and the matrix has no real value. The rule covers every input with
+        a negative weight, bea_use71 included, whose weighted degrees happen to be all
+        non-negative.
     networkx:
       call: "nx.normalized_laplacian_matrix(G, weight = 'weight').toarray()"
       undefined_on: [real_small_senate_month]

@@ -62,6 +62,9 @@ def any_double_swap(fx, pairs):
 
 
 def any_directed_swap(fx, pairs):
+    """Whether some path a -> b -> c -> d (b != c; a may equal d) can be rewired to
+    a -> c -> b -> d without a loop or a repeated arc: a -> c, c -> b and b -> d are absent.
+    Every in- and out-degree is kept."""
     nb = neighbours(fx, pairs)
     for a in range(fx.n):
         for b in nb[a]:
@@ -105,12 +108,15 @@ def compute(fx, e):
     p = e["procedure"]
     pairs = pairs_of(fx)
     m = len(pairs)
-    if fx.n < 4:
-        return [-1]
     if p == "directed":
-        if m < 3 or not any_directed_swap(fx, pairs):
+        # the three-arc swap of Erdos, Miklos and Toroczkai (2010): a -> b -> c -> d becomes
+        # a -> c -> b -> d. Whether one exists is found by trying every such path; the reversal
+        # of a directed triangle (d = a) is one, on three nodes too.
+        if not any_directed_swap(fx, pairs):
             return [-1]
         return [(1, 1, 1, m)]
+    if fx.n < 4:
+        return [-1]
     if p == "double":
         if m < 2 or not any_double_swap(fx, pairs):
             return [-1]
