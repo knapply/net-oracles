@@ -171,6 +171,12 @@ no_reference_entries = 37
 # within 0.004 of R igraph's on every undirected fixture with an edge (the entry's tolerance is
 # 0.03); its 17 uncorroborated rows, real_small_activsg200 and real_small_senate_month among them,
 # leave the list.
-uncorroborated_rows = 2387
+# 2387 to 2379 (leiden-more): leidenalg and NetworKit's ParallelLeiden are a second and a third
+# library for the outcome most of 200 seeds reach in the seed-1 Leiden entries, held only where
+# that outcome is settled for the library (harness/tools/leiden_modes.py): leiden_cpm gains
+# davis_twomode, southern_women, florentine, path10 and real_small_senate_month (leidenalg's
+# outcome is python-igraph's), leiden_modularity real_small_senate_month, leiden_modularity_weighted
+# real_small_activsg200 (NetworKit) and weighted_und (both).
+uncorroborated_rows = 2379
 unexplained_entries = 0
 constant_entries = 52

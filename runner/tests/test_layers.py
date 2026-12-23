@@ -9,6 +9,7 @@ import os
 import random
 import sys
 import unittest
+import unittest.mock
 from fractions import Fraction
 
 from runner import config, layers, objects, randomized, references as refs
@@ -363,12 +364,158 @@ class LeidenDense(unittest.TestCase):
         # group 0 is {0, 1, 2, 4, 5}: the triangle and the two nodes cut off with node 3
         self.assertFalse(self.dense(6, BARBELL, [0.0, 0.0, 0.0, 1.0, 0.0, 0.0], "cpm", 0.01))
 
-    def test_large_groups_are_reported_not_decided(self):
+    def test_a_search_out_of_budget_is_reported_not_decided(self):
+        # a ring of 13 is dense at CPM 0.02 (the search finds a tree) and not at 0.1 (an arc of two
+        # nodes has 2 edges out against 0.1 * 2 * 11, so no two arcs make the ring): both decided.
+        # With no budget for the search a group above DENSE_MAX nodes is not decided, and said so,
+        # while one within it is decided by the subsets, either way
         n = layers.DENSE_MAX + 1
         ring = [(v, (v + 1) % n) for v in range(n)]
-        ok, detail = layers.prop_dense(layers.SimpleGraph(n, ring), [0.0] * n, {"objective": "cpm", "resolution": 0.1})
+        low, high = {"objective": "cpm", "resolution": 0.02}, {"objective": "cpm", "resolution": 0.1}
+        self.assertEqual(layers.prop_dense(layers.SimpleGraph(n, ring), [0.0] * n, low), (True, ""))
+        self.assertFalse(layers.prop_dense(layers.SimpleGraph(n, ring), [0.0] * n, high)[0])
+        with unittest.mock.patch.object(layers, "DENSE_WORK", 3):
+            for spec in (low, high):
+                ok, detail = layers.prop_dense(layers.SimpleGraph(n, ring), [0.0] * n, spec)
+                self.assertTrue(ok)
+                self.assertIn("not decided on 1 group(s) of 13 to 13 nodes", detail)
+            small = [(v, (v + 1) % 12) for v in range(12)]
+            self.assertEqual(layers.prop_dense(layers.SimpleGraph(12, small), [0.0] * 12, low), (True, ""))
+            # 12 nodes at 0.1: arcs of one and two nodes only (three: 2 < 0.1 * 3 * 9)
+            self.assertFalse(layers.prop_dense(layers.SimpleGraph(12, small), [0.0] * 12, high)[0])
+
+    def test_a_group_the_search_cannot_finish_stays_not_decided(self):
+        # two cliques of 15 joined by one edge, one group, CPM 0.3: every subset of a clique of up
+        # to 8 nodes is a dense, well-connected part (tens of thousands), and the search ends on
+        # its budget with neither a tree nor the proof that there is none. 30 nodes are far past the
+        # subsets: the group is reported as not decided, and `dense` neither fails nor claims it.
+        K = [(a, b) for a in range(15) for b in range(a + 1, 15)]
+        g = layers.SimpleGraph(30, K + [(a + 15, b + 15) for a, b in K] + [(0, 15)])
+        self.assertEqual(layers.dense_tree(g, list(range(30)), "cpm", 0.3, 0.0), (None, None))
+        self.assertEqual(layers.prop_dense(g, [0.0] * 30, {"objective": "cpm", "resolution": 0.3}),
+                         (True, "not decided on 1 group(s) of 30 to 30 nodes"))
+        # beside a second group that is decided and not dense (a path of five: an end node has 1 edge
+        # out against 0.3 * 1 * 4), the property fails
+        g2 = layers.SimpleGraph(35, K + [(a + 15, b + 15) for a, b in K] + [(0, 15)]
+                                + [(30, 31), (31, 32), (32, 33), (33, 34)])
+        ok, detail = layers.prop_dense(g2, [0.0] * 30 + [1.0] * 5, {"objective": "cpm", "resolution": 0.3})
+        self.assertFalse(ok)
+        self.assertIn("group 1 (5 nodes)", detail)
+
+    def test_where_the_search_does_not_apply(self):
+        # a slack above gamma ||X|| ||T|| lets two parts without an edge merge, so the search (which
+        # tries only pairs joined by an edge) steps aside: the subsets decide up to DENSE_MAX nodes,
+        # a larger group is not decided
+        path = [(v, v + 1) for v in range(13)]
+        g = layers.SimpleGraph(14, path)
+        size, gamma, eps, wt = layers._dense_setup(g, list(range(14)), "cpm", 0.01, 1.0)
+        self.assertEqual(layers._dense_search(size, gamma, eps, wt, 10 ** 6), (None, None))
+        ok, detail = layers.prop_dense(g, [0.0] * 14, {"objective": "cpm", "resolution": 0.01, "slack": 1.0})
         self.assertTrue(ok)
         self.assertIn("not decided", detail)
+        g5 = layers.SimpleGraph(5, path[:4])
+        self.assertEqual(layers.prop_dense(g5, [0.0] * 5, {"objective": "cpm", "resolution": 0.01, "slack": 1.0}),
+                         (True, ""))
+
+    def test_the_search_against_the_subsets(self):
+        # every answer of the search is the subsets' answer (2 to 11 nodes, weighted and not, both
+        # objectives, both answers), under any budget: a search cut short says None, never the wrong
+        # answer; and every tree it returns passes the separate checker
+        rng = random.Random(20261223)
+        seen = {True: 0, False: 0, None: 0}
+        cut_short = 0
+        for _ in range(1500):
+            n = rng.randint(2, 11)
+            p = rng.choice([0.25, 0.4, 0.55, 0.8])
+            edges = [(a, b, rng.choice([1.0, 2.0, 0.5, 3.0])) for a in range(n) for b in range(a + 1, n)
+                     if rng.random() < p]
+            if not edges:
+                continue
+            g = layers.SimpleGraph(n, edges, weighted=rng.random() < 0.5)
+            nodes = rng.sample(range(n), rng.randint(2, n))
+            for objective, r in (("cpm", rng.choice([0.05, 0.1, 0.2, 0.3, 0.5, 0.8, 1.0])),
+                                 ("modularity", rng.choice([0.25, 0.5, 1.0, 2.0, 3.0]))):
+                slack = rng.choice([0.0, 0.0, 1e-10])
+                size, gamma, eps, wt = layers._dense_setup(g, nodes, objective, r, slack)
+                want = layers._dense_subsets(size, gamma, eps, wt)
+                got, _tree = layers._dense_search(size, gamma, eps, wt, 10 ** 9)
+                seen[got] += 1
+                self.assertIn(got, (want, None), (n, edges, nodes, objective, r, slack))
+                for work in (0, 1, 3, 10, 30):
+                    part, _ = layers._dense_search(size, gamma, eps, wt, work)
+                    self.assertIn(part, (want, None), (work, n, edges, nodes, objective, r, slack))
+                    cut_short += part is None and got is not None
+                ans, tree = layers.dense_tree(g, nodes, objective, r, slack)
+                self.assertEqual(ans, want)
+                if got:
+                    self.assertEqual(layers.dense_tree_problem(g, nodes, tree, objective, r, slack), "")
+        self.assertGreater(min(seen[True], seen[False]), 500, seen)
+        self.assertGreater(seen[None], 20, seen)           # a node of strength 0: the subsets decide
+        self.assertGreater(cut_short, 500)
+
+    def test_the_search_against_the_subsets_past_twelve_nodes(self):
+        # 13 and 14 nodes, where the lane's subsets stop: the subsets run here all the same (3^14
+        # pairs) and give the search's answer, both answers among them
+        rng = random.Random(1213)
+        seen = {True: 0, False: 0}
+        for i in range(8):
+            n = 13 + i % 2
+            p = [0.2, 0.3, 0.45, 0.6][i % 4]
+            edges = [(a, b) for a in range(n) for b in range(a + 1, n) if rng.random() < p]
+            edges += [(v, v + 1) for v in range(n - 1)]              # connected
+            g = layers.SimpleGraph(n, edges)
+            for r in (0.15, 0.3, 0.45):
+                size, gamma, eps, wt = layers._dense_setup(g, list(range(n)), "cpm", r, 0.0)
+                got, _tree = layers._dense_search(size, gamma, eps, wt, 10 ** 9)
+                self.assertIsNotNone(got)
+                self.assertEqual(got, layers._dense_subsets(size, gamma, eps, wt), (n, edges, r))
+                seen[got] += 1
+        self.assertGreater(min(seen.values()), 3, seen)
+
+    @staticmethod
+    def cycle_dense(n, gamma):
+        """Whether the n-cycle in one group is dense under CPM, by hand: a part is an arc (two parts
+        without an edge do not merge), an arc of j < n nodes has two edges out, so it is well connected
+        when 2 >= gamma j (n - j), two neighbouring arcs of a and b nodes share one edge, and the
+        last two share two."""
+        gamma = Fraction(gamma)
+        well = [None] + [2 >= gamma * j * (n - j) for j in range(1, n)]
+        arc = [False] * n
+        for j in range(1, n):
+            arc[j] = well[j] and (j == 1 or any(arc[a] and arc[j - a] and 1 >= gamma * a * (j - a) for a in range(1, j)))
+        return any(arc[a] and arc[n - a] and 2 >= gamma * a * (n - a) for a in range(1, n))
+
+    def test_cycles_of_any_length_by_hand(self):
+        # cycles of 3 to 40 nodes, far past the subsets' 12: the answer worked out on arcs (above)
+        # against the search, with both answers past 12 nodes and no cycle left undecided
+        seen = {True: 0, False: 0}
+        for n in range(3, 41):
+            ring = [(v, (v + 1) % n) for v in range(n)]
+            g = layers.SimpleGraph(n, ring)
+            for num in (2, 5, 10, 20, 30, 50, 80, 120, 200, 300, 450, 600):
+                gamma = float(Fraction(num, 1000))
+                ans, tree = layers.dense_tree(g, list(range(n)), "cpm", gamma, 0.0)
+                self.assertEqual(ans, self.cycle_dense(n, Fraction(gamma)), (n, num))
+                if ans:
+                    self.assertEqual(layers.dense_tree_problem(g, list(range(n)), tree, "cpm", gamma, 0.0), "")
+                if n > layers.DENSE_MAX:
+                    seen[ans] += 1
+        self.assertGreater(min(seen.values()), 40, seen)
+
+    def test_the_tree_checker_has_teeth(self):
+        # the 4-cycle at CPM 0.5 with the tree of the hand-worked case, then three faulty trees
+        g = layers.SimpleGraph(4, self.CYCLE4)
+        nodes = [0, 1, 2, 3]
+        self.assertEqual(layers.dense_tree_problem(g, nodes, (0, (1, (2, 3))), "cpm", 0.5, 0.0), "")
+        self.assertIn("holds 3 of", layers.dense_tree_problem(g, nodes, (1, (2, 3)), "cpm", 0.5, 0.0))
+        self.assertIn("lowers the quality", layers.dense_tree_problem(g, nodes, ((0, 2), (1, 3)), "cpm", 0.5, 0.0))
+        self.assertIn("share node", layers.dense_tree_problem(g, nodes, ((0, 1), (1, (2, 3))), "cpm", 0.5, 0.0))
+        # two triangles joined by an edge at CPM 0.4: a triangle has 1 edge out against 0.4 * 3 * 3
+        tri = [(0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3), (2, 3)]
+        g6 = layers.SimpleGraph(6, tri)
+        self.assertIn("not well connected",
+                      layers.dense_tree_problem(g6, list(range(6)), (((0, 1), 2), ((3, 4), 5)), "cpm", 0.4, 0.0))
+        self.assertIn("not in the community", layers.dense_tree_problem(g6, [0, 1, 2], ((0, 1), 5), "cpm", 0.1, 0.0))
 
     def test_against_the_second_implementation(self):
         rng = random.Random(20261222)

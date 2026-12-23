@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Seed-sample laws of candidate second sources, side by side (the evidence of harness/randomized.md,
-"Entries and their sources" and "Leiden: two sources, judged on the guarantees and the objective").
+"Entries and their sources" and "Leiden: three sources, judged on the guarantees and the objective").
 
     python3 harness/tools/seed_laws.py REF CAND[,CAND...] OBJECTIVE RESOLUTION u|w PROPERTIES SLACK
     e.g. python3 harness/tools/seed_laws.py ig_leiden leidenalg,nk_leiden modularity 1.0 u \

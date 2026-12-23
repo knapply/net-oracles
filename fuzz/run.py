@@ -86,7 +86,8 @@ SKIP_AREAS = {"temporal", "rem", "ergm", "latent", "latent_space", "sbm", "siena
               "models"}
 # Tool scripts (not named after an area) run on generated graphs; cdlib is the
 # second side of the partition comparisons (igraph the first).
-TOOL_SCRIPTS = ["pyigraph_oracle.py", "networkit_oracle.py", "rustworkx_oracle.py", "cdlib_oracle.py"]
+TOOL_SCRIPTS = ["pyigraph_oracle.py", "networkit_oracle.py", "rustworkx_oracle.py", "cdlib_oracle.py",
+                "communities_leidenalg_oracle.py", "communities_networkit_oracle.py"]
 R_SKIP = {"r_rem.R", "r_temporal.R", "r_ergm.R", "r_latentnet.R", "r_siena.R"}
 MEM_LIMIT_MB = int(os.environ.get("NETORACLES_FUZZ_MEM_MB", "4096"))
 MAX_VALUE_BYTES = 40_000_000

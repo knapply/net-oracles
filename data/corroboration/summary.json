@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2387,
+  "uncorroborated_rows": 2379,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2387,
+  "uncorroborated_rows": 2379,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 724,
+  "rows": 721,
   "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -33,18 +33,18 @@
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 33986,
-  "single": 1951,
-  "split": 436,
-  "unchecked": 6341
+  "corroborated": 33990,
+  "single": 1948,
+  "split": 431,
+  "unchecked": 6345
  },
  "vectors": {
-  "value": 82480,
-  "uncorroborated": 2403,
+  "value": 82526,
+  "uncorroborated": 2400,
   "uncorroborated_by_oracle": {
    "definition": 1593,
    "networkx": 627,
-   "pyigraph": 78,
+   "pyigraph": 75,
    "ergm": 34,
    "igraph": 24,
    "infomap": 18,
@@ -2457,6 +2457,15 @@
    "family": "community_quality_forced",
    "fixture": "complete6",
    "entry": "leiden_cpm",
+   "against": "leidenalg",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "leiden_cpm",
    "against": "pyigraph",
    "outcome": "agree",
    "positions": 1,
@@ -2467,6 +2476,24 @@
    "fixture": "complete6",
    "entry": "leiden_modularity",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "leiden_modularity",
+   "against": "leidenalg",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "leiden_modularity",
+   "against": "networkit",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -10287,6 +10314,15 @@
    "family": "community_quality_forced",
    "fixture": "star8",
    "entry": "leiden_cpm",
+   "against": "leidenalg",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "leiden_cpm",
    "against": "pyigraph",
    "outcome": "agree",
    "positions": 1,
@@ -10297,6 +10333,24 @@
    "fixture": "star8",
    "entry": "leiden_modularity",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "leiden_modularity",
+   "against": "leidenalg",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "leiden_modularity",
+   "against": "networkit",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -11340,6 +11394,15 @@
    "family": "community_quality_forced",
    "fixture": "two_triangles_isolate",
    "entry": "leiden_cpm",
+   "against": "leidenalg",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "leiden_cpm",
    "against": "pyigraph",
    "outcome": "agree",
    "positions": 1,
@@ -11350,6 +11413,24 @@
    "fixture": "two_triangles_isolate",
    "entry": "leiden_modularity",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "leiden_modularity",
+   "against": "leidenalg",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "leiden_modularity",
+   "against": "networkit",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -33199,7 +33280,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "480525638596a844f3d26e92e1172e981543104717986de11e68f3f0c4b3bd73",
+   "sha256": "f04833abd186c872348cb557f9ee7eedd3e9b8023ba6dc7241bbf29651b27688",
    "lines": 44142
   }
  }
