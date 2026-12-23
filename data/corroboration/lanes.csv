@@ -345,7 +345,7 @@ N11d,roles,block_density_mod2,block_density,partial,37,36,blockmodeling;definiti
 N11d,roles,block_fit,,partial,37,36,definition;sna,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,roles,bridging_centrality,bridging_centrality,partial,37,35,definition;networkx,documented: ucinet
 N11d,roles,edge_betweenness_normalized,edge_betweenness,partial,36,34,definition;networkx,run: igraph networkit rustworkx (already an oracle of this measure on other entries); documented: bct jgrapht pyigraph ucinet
-N11d,roles,hierarchy_weighted,hierarchy,partial,11,9,definition;networkx,documented: igraph sna ucinet
+N11d,roles,hierarchy_weighted,hierarchy,partial,10,9,definition;networkx,documented: igraph sna ucinet
 N11d,roles,information_centrality,information_centrality,partial,37,32,answers:no_ties_trivial;definition;netrankr;networkx;sna,documented: ucinet
 N11d,roles,reach_weighted,reach,partial,11,10,definition;networkx,run: igraph (already an oracle of this measure on other entries); documented: rustworkx sna ucinet
 N11d,roles,reach_weighted_strength,reach,partial,11,10,definition;networkx,run: igraph (already an oracle of this measure on other entries); documented: rustworkx sna ucinet

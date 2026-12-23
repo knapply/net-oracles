@@ -715,7 +715,7 @@ harmonic_normalized,topography,N11d,corroborated,37,37,0,0,0,definition;gephi;ig
 harmonic_weighted,topography,N11d,corroborated,9,9,0,0,0,centiserve;definition;igraph;networkit;networkx,centiserve;definition;igraph;networkit;networkx,-,-
 harmonic_weighted_strength,topography,N11d,corroborated,10,10,0,0,0,definition;networkx,definition;networkx,-,-
 hierarchy,roles,N11d,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
-hierarchy_weighted,roles,N11d,partial,11,9,0,2,0,definition;networkx,definition;networkx,-,-
+hierarchy_weighted,roles,N11d,partial,10,9,0,1,0,definition;networkx,definition;networkx,-,-
 hits_authorities,spectral,N11d,partial,27,25,0,2,0,definition;gephi;igraph,definition;gephi;igraph,-,-
 hits_authorities_networkx,spectral,N11d,partial,27,25,0,2,0,definition;graphblas;networkx;rustworkx;sknetwork,definition;graphblas;networkx;rustworkx;sknetwork,-,-
 hits_hubs,spectral,N11d,partial,27,25,0,2,0,definition;gephi;igraph,definition;gephi;igraph,-,-
