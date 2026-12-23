@@ -96,11 +96,14 @@ reciprocity_correlation:
       call: "Pearson correlation of x_ij and x_ji over ordered pairs i != j, by numpy (Garlaschelli and Loffredo 2004 show it equals (r - p) / (1 - p))"
     sna:
       call: "sna::grecip(m with its diagonal set to 0, measure = 'correlation')"
-      undefined_on: [empty, complete5_dir]
+      undefined_on: [empty, complete5_dir, real_small_state_migration]
       undefined_reason: >-
         Every tie between distinct nodes is absent (or present), so the
         correlation is 0 / 0. This candidate reports NaN; sna defines it as 1.
         Not compared.
+        state_migration: every ordered pair of distinct states has an arc (2,652 of 2,652; the zero
+        flows are arcs of weight 0 and the binary matrix the script hands sna counts them), so the
+        correlation is 0 / 0 as on complete5_dir.
       differs_when: [edge_case]
       reason: >-
         On a two-node network with one arc the two ordered pairs give the
@@ -125,10 +128,14 @@ transitivity:
       undefined_reason: Without connected triples the ratio is 0 / 0; not compared.
     ergm:
       call: "3 * summary(nw ~ triangle) / summary(nw ~ kstar(2))"
-      undefined_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_weights_dir, single_node, weighted_dir]
+      undefined_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_weights_dir, single_node, weighted_dir,
+        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+        real_small_state_migration]
       undefined_reason: >-
         The statistic is computed for undirected networks with at least three
         nodes only.
+        The seven directed real small networks likewise.
     networkit:
       call: "nk.globals.ClusteringCoefficient.exactGlobal(G simple)"
       undefined_reason: >-
@@ -189,10 +196,14 @@ transitivity_networkx:
       call: "nx.transitivity(nx.Graph of the network, self-loops removed)"
     ergm:
       call: "3 * summary(nw ~ triangle) / summary(nw ~ kstar(2)), 0 without 2-stars"
-      undefined_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_weights_dir, weighted_dir]
+      undefined_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_weights_dir, weighted_dir,
+        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+        real_small_state_migration]
       undefined_reason: >-
         The statistic is computed for undirected networks with at least three
         nodes only.
+        The seven directed real small networks likewise.
     networkit:
       call: "nk.globals.ClusteringCoefficient.exactGlobal(G simple)"
       undefined_on: [empty, pair, single_node]
@@ -457,6 +468,10 @@ clustering_barrat:
       reason: >-
         O5: r_tnet.R hands tnet only the ties whose summed weight is not 0, so a tie
         of weight 0 disappears (fuzz.md).
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        tnet refuses an edge list with a negative weight ('There are negative weights in the
+        edgelist', senate_month).
 
 clustering_onnela:
   params: {fn: clustering, weighting: onnela, undefined: zero}
@@ -628,6 +643,12 @@ distances_weighted:
         networks that have one are listed), so the real networks of the sized tier are covered too.
     igraph:
       call: "igraph::distances(g, mode = 'out', weights = E(g)$weight)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
+        network is a negative cycle (walk along it and back), so shortest paths are not defined (as
+        for the definition); igraph refuses ('Undirected graph with negative weight. Negative loop
+        detected while calculating shortest paths').
     pyigraph:
       call: "python-igraph: flat(g.distances(mode=\"out\", weights=w))"
       undefined_on: [real_small_senate_month]
@@ -702,6 +723,12 @@ distances_weighted_strength:
         and back), so shortest paths are not defined: relaxation never settles on a minimum.
     igraph:
       call: "igraph::distances(g, mode = 'out', weights = 1 / E(g)$weight)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight, so 836 lengths 1/w are negative.
+        A negative edge of an undirected network is a negative cycle (walk along it and back), so
+        shortest paths are not defined (as for the definition); igraph refuses ('Undirected graph
+        with negative weight. Negative loop detected while calculating shortest paths').
     pyigraph:
       call: "python-igraph: flat(g.distances( mode=\"out\", weights=[1 / x for x in g.es[\"weight\"]]))"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
@@ -787,11 +814,15 @@ mean_distance_weighted:
         networks that have one are listed), so the real networks of the sized tier are covered too.
     igraph:
       call: "igraph::mean_distance(g, directed = TRUE, unconnected = TRUE, weights = E(g)$weight)"
-      undefined_on: [real_small_senate_month]
+      undefined_on: [real_small_senate_month, real_small_bea_use71]
       undefined_reason: >-
         senate_month: every negative edge of an undirected network is a negative cycle, so
         shortest distances are not defined (as for the definition); igraph refuses ('Weight
         vector must be non-negative, got -1').
+        bea_use71 has one arc of weight -156: igraph's weighted diameter and mean distance run
+        Dijkstra's algorithm and refuse it ('Weight vector must be non-negative, got -156'); the
+        definition, which relaxes every arc until no distance falls, has the value (no negative
+        cycle).
     pyigraph:
       call: "python-igraph: [g.average_path_length(directed=True, unconn=True, weights=w)]"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
@@ -834,12 +865,17 @@ diameter:
       call: "python-igraph: [gu.diameter(directed=True, unconn=True)]"
     networkit:
       call: "nk.distance.Diameter(G simple, algo = DiameterAlgo.EXACT)"
-      undefined_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_weights_dir, weighted_dir]
+      undefined_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_weights_dir, weighted_dir,
+        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+        real_small_state_migration]
       undefined_reason: >-
         NetworKit 11 returns a different value or none on these inputs (loops
         and parallel edges, directed input, isolated nodes, fewer than three
         nodes, or a disconnected graph for the standard closeness), so no
         value is compared; see docs/drafts/convention_atlas.md.
+        Real small networks: these seven are directed; the script runs NetworKit's Diameter on
+        undirected input only.
     bctpy:
       call: "bct.charpath(D, include_infinite = False)[4]"
       undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair,
@@ -963,11 +999,15 @@ diameter_weighted:
         networks that have one are listed), so the real networks of the sized tier are covered too.
     igraph:
       call: "igraph::diameter(g, directed = TRUE, unconnected = TRUE, weights = E(g)$weight)"
-      undefined_on: [real_small_senate_month]
+      undefined_on: [real_small_senate_month, real_small_bea_use71]
       undefined_reason: >-
         senate_month: every negative edge of an undirected network is a negative cycle, so
         shortest distances are not defined (as for the definition); igraph refuses ('Weight
         vector must be non-negative, got -1').
+        bea_use71 has one arc of weight -156: igraph's weighted diameter and mean distance run
+        Dijkstra's algorithm and refuse it ('Weight vector must be non-negative, got -156'); the
+        definition, which relaxes every arc until no distance falls, has the value (no negative
+        cycle).
     pyigraph:
       call: "python-igraph: [g.diameter(directed=True, unconn=True, weights=w)]"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
@@ -982,7 +1022,9 @@ diameter_weighted:
     networkit:
       call: "nk.distance.Diameter(G_weighted simple (shortest parallel edge), algo = DiameterAlgo.EXACT)"
       undefined_on: [les_miserables, real_small_senate_month, real_weights_dir, real_weights_und,
-                     twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+                     twomode_weighted, uniform_weights, weighted_dir, weighted_und,
+                     real_small_activsg200, real_small_bea_use71, real_small_osm_village,
+                     real_small_state_migration]
       undefined_reason: >-
         NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
         directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
@@ -990,6 +1032,8 @@ diameter_weighted:
         senate_month: every negative edge of an undirected network is a negative cycle, so the
         diameter of shortest distances is not defined (as for the definition); the oracle writes no
         value.
+        Real small networks: the script runs NetworKit's Diameter unweighted only, as on the other
+        weighted fixtures listed.
     bctpy:
       call: "bct.charpath(distance_wei(L), include_infinite = False)[4]"
       differs_on: [real_small_state_migration]
@@ -1026,12 +1070,17 @@ eccentricity:
       call: "python-igraph: gu.eccentricity(mode=\"all\")"
     networkit:
       call: "nk.distance.Eccentricity.getValue(G simple, v)"
-      undefined_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_weights_dir, weighted_dir]
+      undefined_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_weights_dir, weighted_dir,
+        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+        real_small_state_migration]
       undefined_reason: >-
         NetworKit 11 returns a different value or none on these inputs (loops
         and parallel edges, directed input, isolated nodes, fewer than three
         nodes, or a disconnected graph for the standard closeness), so no
         value is compared; see docs/drafts/convention_atlas.md.
+        Real small networks: these seven are directed; the script runs NetworKit's Eccentricity on
+        undirected input only.
     bctpy:
       call: "bct.charpath(D, include_infinite = False)[2]"
       undefined_on: [gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate]
@@ -1370,11 +1419,16 @@ bridges:
     igraph:
       call: "igraph::ends(u, igraph::bridges(u)) with u = as_undirected(g, mode = 'each')"
       undefined_on: [complete5_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir,
-                     multi_loops_und, real_weights_dir, weighted_dir]
+                     multi_loops_und, real_weights_dir, weighted_dir,
+                     real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+                     real_small_go_slim, real_small_osm_village, real_small_state_migration]
       undefined_reason: >-
         The undirected reading of these networks has parallel edges (or arcs
         in both directions), and igraph's documentation does not say how
         bridges() treats them, so it is compared only where there are none.
+        Real small networks: in the undirected reading of these six directed networks the
+        reciprocated arcs are parallel edges (1,471, 118, 91, 2, 97 and 1,326 of them), so igraph is
+        not compared there.
     rustworkx:
       call: "rx.bridges(G)"
       undefined_when: [directed]

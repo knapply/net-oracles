@@ -24,6 +24,12 @@ partition at resolution 1 (Newman and Girvan 2004), sum over groups of W_c / m -
 exact rational arithmetic, and the number of groups. Written only on simple graphs with positive
 weights and an edge (the lane's inputs, as the manifest declares).
 
+The deterministic measures of the area (Walktrap, Voronoi communities, the map equation of a fixed
+partition, exact maximum modularity, the number of fluid communities, partition comparison) are
+computed from their definitions in partitions_exact.py. The label propagation fixed-point entries
+get the value every stopped label propagation has, 1 (the runner computes the fraction from the
+candidate's own labels).
+
     python3 oracles/communities_definition_oracle.py
 """
 
@@ -39,7 +45,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION, applies  # noqa: E402
 import unit  # noqa: E402
-import map_equation  # noqa: E402
+import partitions_exact  # noqa: E402  (Walktrap, Voronoi, exact modularity, comparison)
 
 ORACLE = "definition"
 AREA = "communities"
@@ -146,118 +152,6 @@ def seed_sample(e, fx):
     return out
 
 
-# ---- Partition comparison -----------------------------------------------------------------
-
-def contingency(a, b):
-    """Row sums, column sums and the cells n_ij of the two labelings' contingency table."""
-    rows, cols, cells = {}, {}, {}
-    for x, y in zip(a, b):
-        rows[x] = rows.get(x, 0) + 1
-        cols[y] = cols.get(y, 0) + 1
-        cells[(x, y)] = cells.get((x, y), 0) + 1
-    return rows, cols, cells
-
-
-def entropy(sizes, n):
-    return -sum(c / n * math.log(c / n) for c in sizes.values())
-
-
-def mutual_information(rows, cols, cells, n):
-    return sum(c / n * math.log(c * n / (rows[x] * cols[y])) for (x, y), c in cells.items())
-
-
-def expected_mutual_information(rows, cols, n):
-    """Vinh, Epps and Bailey (2010), equation 24a: the mean of the mutual information over every
-    pair of labelings with these row and column sums (the hypergeometric model), the factorials
-    through log-gamma."""
-    lg = math.lgamma
-    total = 0.0
-    for a in rows.values():
-        for b in cols.values():
-            for nij in range(max(1, a + b - n), min(a, b) + 1):
-                logp = (lg(a + 1) + lg(b + 1) + lg(n - a + 1) + lg(n - b + 1) - lg(n + 1) - lg(nij + 1)
-                        - lg(a - nij + 1) - lg(b - nij + 1) - lg(n - a - b + nij + 1))
-                total += nij / n * math.log(n * nij / (a * b)) * math.exp(logp)
-    return total
-
-
-def compare_partitions(method, n):
-    """The fixed partitions blocks, floor(3 v / n), and stripes, (7 v) mod 4, of nodes 0..n-1
-    compared; the network is not read. None without nodes."""
-    if n == 0:
-        return None
-    a = [3 * v // n for v in range(n)]
-    b = [(7 * v) % 4 for v in range(n)]
-    rows, cols, cells = contingency(a, b)
-    if method == "split_join":
-        # van Dongen (2000): 2n - sum_i max_j n_ij - sum_j max_i n_ij.
-        return float(2 * n - sum(max(c for (x, _), c in cells.items() if x == r) for r in rows)
-                     - sum(max(c for (_, y), c in cells.items() if y == k) for k in cols))
-    pairs = n * (n - 1) // 2
-    same_both = sum(c * (c - 1) // 2 for c in cells.values())
-    same_a = sum(c * (c - 1) // 2 for c in rows.values())
-    same_b = sum(c * (c - 1) // 2 for c in cols.values())
-    if method == "rand":
-        # Rand (1971): the share of pairs together in both or apart in both; 0 / 0 below two nodes.
-        if pairs == 0:
-            return math.nan
-        return float(Fraction(pairs - same_a - same_b + 2 * same_both, pairs))
-    if method == "adjusted_rand":
-        # Hubert and Arabie (1985), exactly. Below two nodes there is no pair (the marker -1);
-        # where the expected and the largest index coincide (0 / 0) the partitions are both all
-        # singletons or both one group, hence identical: 1.
-        if pairs == 0:
-            return -1.0
-        expected = Fraction(same_a * same_b, pairs)
-        largest = Fraction(same_a + same_b, 2)
-        if largest == expected:
-            return 1.0
-        return float((same_both - expected) / (largest - expected))
-    ha, hb = entropy(rows, n), entropy(cols, n)
-    mi = mutual_information(rows, cols, cells, n)
-    if method == "vi":
-        # Meila (2007): H(A) + H(B) - 2 I(A, B), natural logarithms.
-        return ha + hb - 2 * mi
-    if method == "nmi":
-        # Danon et al. (2005): 2 I / (H(A) + H(B)); two one-group partitions are identical: 1.
-        return 2 * mi / (ha + hb) if ha + hb > 0 else 1.0
-    if method == "ami":
-        # Vinh, Epps and Bailey (2010): (I - E[I]) / (mean(H(A), H(B)) - E[I]); 1 where the
-        # denominator vanishes with identical partitions.
-        emi = expected_mutual_information(rows, cols, n)
-        denom = (ha + hb) / 2 - emi
-        if len(rows) == len(cols) == len(cells) and denom <= 0 or (ha == 0 and hb == 0):
-            return 1.0
-        return (mi - emi) / denom
-    return None
-
-
-def fixed_map_equation(fx, weighted):
-    """The two-level map equation (map_equation.py) of the partition floor(3 v / n); -1 where no
-    random walk exists (a network without nodes, or an undirected one without edges)."""
-    if fx.n == 0:
-        return -1.0
-    value = map_equation.map_equation(fx, [3 * v // fx.n for v in range(fx.n)], weighted)
-    return -1.0 if value is None else value
-
-
-def fluid_groups(fx, k):
-    """The number of groups fluid communities return (Pares et al. 2018): each of the k
-    communities keeps at least one node throughout, so a connected network of at least k nodes
-    ends with exactly k groups whatever the seed; -1 where the method does not apply (a
-    disconnected network, or fewer than k nodes)."""
-    if fx.n < k:
-        return -1.0
-    adj = adjacency(fx, False)
-    seen, stack = {0}, [0]
-    while stack:
-        for u in adj[stack.pop()]:
-            if u not in seen:
-                seen.add(u)
-                stack.append(u)
-    return float(k) if len(seen) == fx.n else -1.0
-
-
 def version() -> str:
     return DEFINITION_VERSION
 
@@ -273,14 +167,20 @@ def cell(variant, v, fx):
         return None
     if e.get("fn") == "label_propagation" and e.get("output") == "seed_sample":
         return seed_sample(e, fx)
-    if e.get("fn") == "compare_partitions":
-        value = compare_partitions(e["method"], fx.n)
-        return None if value is None else [value]
-    if e.get("fn") == "fluid_communities" and e.get("output") == "groups":
-        return [fluid_groups(fx, int(e["k"]))]
-    if e.get("fn") == "map_equation":
-        return [fixed_map_equation(fx, bool(e.get("weighted")))]
-    return None
+    if e.get("fn") == "label_propagation" and e.get("output") == "fixed_point":
+        # The fixed-point property, not a value of any partition: label propagation stops only
+        # when every node's label is of largest weight among its neighbours' (Raghavan et al. 2007;
+        # the fast variant's empty queue, Traag and Subelj 2023, and the semi-synchronous rule's
+        # stable labelling likewise), so the fraction of such nodes in an answer is 1. The runner
+        # computes that fraction from the candidate's own labels (the entry's `object`); this is
+        # the value it must equal (harness/constant_references.tsv), on a graph with a node.
+        return [1.0] if fx.n else None
+    values = partitions_exact.compute(e, fx)
+    if values is None:
+        return None
+    # a value that is not defined: the entry's non-number where it declares one, else -1
+    undefined = math.nan if "nan" in v.get("non_numbers", []) else -1.0
+    return [undefined if x is None else x for x in values]
 
 
 if __name__ == "__main__":

@@ -23,12 +23,17 @@ bicomponents:
       call: "igraph::biconnected_components(simplify(as_undirected(g)))$components"
     networkit:
       call: "nk.components.BiconnectedComponents(G simple).getComponents()"
-      undefined_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_weights_dir, weighted_dir]
+      undefined_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_weights_dir, weighted_dir,
+        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+        real_small_state_migration]
       undefined_reason: >-
         NetworKit 11 returns a different value or none on these inputs (loops
         and parallel edges, directed input, isolated nodes, fewer than three
         nodes, or a disconnected graph for the standard closeness), so no
         value is compared; see docs/drafts/convention_atlas.md.
+        Real small networks: these seven are directed; the script runs NetworKit's
+        BiconnectedComponents, an undirected algorithm, on undirected input only.
 
 n_cliques_2:
   params: {fn: n_cliques, n: 2, min_size: 0}
@@ -38,10 +43,16 @@ n_cliques_2:
   oracles:
     definition:
       call: "every set with pairwise distances <= 2, grown in increasing node order, kept when maximal"
-      undefined_on: [gnp_dir_dense, gnp_und_dense, karate, les_miserables, real_weights_dir, weighted_dir]
+      undefined_on: [gnp_dir_dense, gnp_und_dense, karate, les_miserables, real_weights_dir, weighted_dir,
+        real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
         growing every candidate set exceeds the 300,000-set budget on these
         dense or large networks
+        Real small networks: the definition grows every n-clique candidate set in increasing node
+        order, which is exponential in the size of the groups, and stops beyond 300,000 sets
+        (MAX_SETS in groups_definition_oracle.py); on these networks it reaches that limit
+        (measured, time to reach it: bea_use71 21 s, senate_month 183 s, state_migration 12 s), so
+        no exact answer is written.
 
     networkx:
       call: "nx.find_cliques on the graph joining nodes at distance <= 2 (single_source_shortest_path_length, cutoff 2)"
@@ -59,13 +70,20 @@ n_cliques_3_min4:
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
                      karate, les_miserables, multi_loops_dir, multi_loops_und,
                      real_small_senate_month, real_weights_dir, real_weights_und, southern_women,
-                     uniform_weights, weighted_dir, weighted_und]
+                     uniform_weights, weighted_dir, weighted_und,
+                     real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+                     real_small_go_slim, real_small_state_migration]
       undefined_reason: >-
         growing every candidate set exceeds the 300,000-set budget (distance 3 joins most
         pairs in these networks). senate_month (130 nodes, 2791 edges): the measure is an
         exhaustive search (its cost grows exponentially or with a high power of the size),
         and it did not finish within 90 s in a measured run on this network, so it is not
         computed here.
+        Real small networks: the definition grows every n-clique candidate set in increasing node
+        order, which is exponential in the size of the groups, and stops beyond 300,000 sets
+        (MAX_SETS in groups_definition_oracle.py); on these networks it reaches that limit
+        (measured, time to reach it: bea_use71 20 s, borders_africa 6 s, borders_europe 5 s, go_slim
+        26 s, state_migration 13 s), so no exact answer is written.
 
     networkx:
       call: "nx.find_cliques on the distance-3 power graph, keeping cliques of at least 4"
@@ -81,12 +99,18 @@ n_clans_2:
     definition:
       call: "2-cliques whose members are within distance 2 of each other inside the set"
       undefined_on: [gnp_dir_dense, gnp_und_dense, karate, les_miserables,
-                     real_small_senate_month, real_weights_dir, weighted_dir]
+                     real_small_senate_month, real_weights_dir, weighted_dir,
+                     real_small_bea_use71, real_small_state_migration]
       undefined_reason: >-
         growing every candidate set exceeds the 300,000-set budget on these dense or large
         networks. senate_month (130 nodes, 2791 edges): the measure is an exhaustive search
         (its cost grows exponentially or with a high power of the size), and it did not
         finish within 90 s in a measured run on this network, so it is not computed here.
+        Real small networks: the definition grows every n-clique candidate set in increasing node
+        order, which is exponential in the size of the groups, and stops beyond 300,000 sets
+        (MAX_SETS in groups_definition_oracle.py); on these networks it reaches that limit
+        (measured, time to reach it: bea_use71 23 s, state_migration 16 s), so no exact answer is
+        written.
 
     networkx:
       call: "2-cliques whose induced subgraph is connected with nx.diameter <= 2"
@@ -101,13 +125,18 @@ k_plexes_2:
   oracles:
     definition:
       call: "every 2-plex grown in increasing node order, kept when maximal with at least 3 members"
-      undefined_on: [gnp_dir_dense, real_small_bea_use71, real_small_state_migration]
+      undefined_on: [gnp_dir_dense, real_small_bea_use71, real_small_state_migration,
+        real_small_senate_month]
       undefined_reason: >-
         growing every 2-plex exceeds the 300,000-set budget on this dense network. bea_use71
         (71 nodes, 3881 edges), state_migration (52 nodes, 2704 edges): the measure is an
         exhaustive search (its cost grows exponentially or with a high power of the size),
         and it did not finish within 90 s in a measured run on these networks, so it is not
         computed here.
+        Real small networks: the definition grows every k-plex candidate set in increasing node
+        order, which is exponential in the size of the groups, and stops beyond 300,000 sets
+        (MAX_SETS in groups_definition_oracle.py); on these networks it reaches that limit
+        (measured, time to reach it: senate_month 118 s), so no exact answer is written.
 
 
 k_plexes_3_min5:
@@ -119,13 +148,19 @@ k_plexes_3_min5:
     definition:
       call: "every 3-plex grown in increasing node order, kept when maximal with at least 5 members"
       undefined_on: [gnp_dir_dense, gnp_und_dense, real_small_bea_use71,
-                     real_small_state_migration]
+                     real_small_state_migration,
+                     real_small_activsg200, real_small_go_slim, real_small_senate_month]
       undefined_reason: >-
         growing every 3-plex exceeds the 300,000-set budget on these dense networks.
         bea_use71 (71 nodes, 3881 edges), state_migration (52 nodes, 2704 edges): the
         measure is an exhaustive search (its cost grows exponentially or with a high power
         of the size), and it did not finish within 90 s in a measured run on these networks,
         so it is not computed here.
+        Real small networks: the definition grows every k-plex candidate set in increasing node
+        order, which is exponential in the size of the groups, and stops beyond 300,000 sets
+        (MAX_SETS in groups_definition_oracle.py); on these networks it reaches that limit
+        (measured, time to reach it: activsg200 38 s, go_slim 24 s, senate_month 145 s), so no exact
+        answer is written.
 
 
 lambda_connectivity:
@@ -268,10 +303,14 @@ girvan_newman:
   oracles:
     definition:
       call: "edge betweenness from distance tables, the candidate's tie rule, exact modularity of each component partition"
-      undefined_on: [gnp_und_dense, gnp_und_sparse, les_miserables, weighted_und]
+      undefined_on: [gnp_und_dense, gnp_und_sparse, les_miserables, weighted_und,
+        real_small_activsg200, real_small_senate_month]
       undefined_reason: >-
         edge betweenness from the definition costs about m^2 n^2 steps per
         network, over the oracle's budget of 3e7 on these networks
+        Real small networks: the definition recomputes exact edge betweenness after every removal,
+        about m^2 n^2 steps, and stops above 30,000,000 (GN_MAX_WORK in
+        groups_definition_oracle.py): activsg200 needs 2.4e9 and senate_month 1.3e11.
 
     networkx:
       call: "max of nx.community.modularity over nx.community.girvan_newman(simple graph)"
@@ -297,10 +336,13 @@ girvan_newman_membership:
   oracles:
     definition:
       call: "the component partition of highest modularity, with the candidate's tie rule"
-      undefined_on: [gnp_und_dense, gnp_und_sparse, les_miserables, weighted_und]
+      undefined_on: [gnp_und_dense, gnp_und_sparse, les_miserables, weighted_und,
+        real_small_activsg200, real_small_senate_month]
       undefined_reason: >-
         edge betweenness from the definition costs about m^2 n^2 steps per
         network, over the oracle's budget of 3e7 on these networks
+        Real small networks: as girvan_newman (about m^2 n^2 steps; 2.4e9 on activsg200 and 1.3e11
+        on senate_month, above the script's 30,000,000).
 
     networkx:
       call: "the first partition of highest modularity among the components and the partitions of nx.community.girvan_newman(simple graph)"
@@ -422,6 +464,11 @@ leading_eigen_weighted:
         igraph's modularity() scores that split 1/6 too; cluster_leading_eigen keeps one group
         (modularity 0), as a diagonal of w would, under which the modularity matrix is zero and no
         split gains.
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        igraph's leading eigenvector method refuses a negative weight ('Negative weight in weight
+        vector', senate_month, whose votes against are -1): the null model of modularity needs
+        non-negative strengths.
 
 fast_greedy:
   non_numbers: [nan]

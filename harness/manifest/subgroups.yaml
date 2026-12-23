@@ -22,12 +22,18 @@ coreness_all:
       call: "python-igraph: g.coreness(mode=\"all\")"
     networkit:
       call: "nk.centrality.CoreDecomposition(G simple undirected)"
-      undefined_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, pair, real_weights_dir, weighted_dir]
+      undefined_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, pair, real_weights_dir, weighted_dir,
+        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+        real_small_state_migration]
       undefined_reason: >-
         NetworKit 11 returns a different value or none on these inputs (loops
         and parallel edges, directed input, isolated nodes, fewer than three
         nodes, or a disconnected graph for the standard closeness), so no
         value is compared; see docs/drafts/convention_atlas.md.
+        Real small networks: these seven are directed; the script runs NetworKit's CoreDecomposition
+        on undirected input only (it crashes on a directed graph in NetworKit 11), and the entry's
+        mode all counts in- plus out-degree with every edge.
     rustworkx:
       call: "rx.core_number(G simple undirected)"
       differs_when: [directed, multi_edges, loops]
@@ -113,12 +119,6 @@ max_cliques:
       call: "python-igraph: [tuple(sorted(c)) for c in g.maximal_cliques(min=0)]"
     networkit:
       call: "nk.clique.MaximalCliques(G simple undirected).getCliques()"
-      undefined_on: [empty, gnp_und_sparse, multi_loops_dir, multi_loops_und, single_node, two_triangles_isolate]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
     jgrapht:
       call: 'JGraphT 1.5.2: new BronKerboschCliqueFinder<>(g) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
       undefined_reason: BronKerboschCliqueFinder throws 'Graph must be simple' on loops or parallel
@@ -146,12 +146,6 @@ max_cliques_min3:
       call: "python-igraph: [tuple(sorted(c)) for c in g.maximal_cliques(min=3)]"
     networkit:
       call: "nk.clique.MaximalCliques(G simple undirected).getCliques(), size >= 3"
-      undefined_on: [empty, gnp_und_sparse, multi_loops_dir, multi_loops_und, single_node, two_triangles_isolate]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
 
 clique_number:
   params: {fn: clique_number}
@@ -207,12 +201,17 @@ modularity:
       call: "python-igraph: [g.modularity(blocks, weights=None, resolution=1.0, directed=True)]"
     networkit:
       call: "nk.community.Modularity().getQuality(blocks3 partition, G)"
-      undefined_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, pair, real_weights_dir, single_node, weighted_dir]
+      undefined_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, pair, real_weights_dir, single_node, weighted_dir,
+        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+        real_small_state_migration]
       undefined_reason: >-
         NetworKit 11 returns a different value or none on these inputs (loops
         and parallel edges, directed input, isolated nodes, fewer than three
         nodes, or a disconnected graph for the standard closeness), so no
         value is compared; see docs/drafts/convention_atlas.md.
+        Real small networks: these seven are directed; NetworKit's Modularity is the undirected
+        formula, so the script runs it on undirected input only.
     sknetwork:
       call: "sknetwork.clustering.get_modularity(A, blocks3 labels)"
       differs_when: [loops]
@@ -301,7 +300,10 @@ modularity_weighted:
       call: "nx.community.modularity(G, blocks, weight = 'weight')"
       differs_when: [edgeless]
       reason: >-
-        Without edges modularity is 0 / 0; NetworkX returns 0, the candidate NaN.
+        Without edges modularity is 0 / 0; NetworkX returns 0, the candidate NaN. The same holds
+        for any total weight of 0 (ties of weight 0 only, or weights that cancel), where NetworkX's
+        modularity returns 0 by its own code (`if m == 0: return 0`); no fixture has one and no tag
+        marks it, so the fuzz lane carries it as a known convention (fuzz.md C33).
     igraph:
       call: "igraph::modularity(g, blocks, weights = E(g)$weight)"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
@@ -325,12 +327,15 @@ modularity_weighted:
         covered too.
     networkit:
       call: "nk.community.Modularity().getQuality(blocks3 partition, G_weighted)"
-      undefined_on: [real_weights_dir, weighted_dir]
+      undefined_on: [real_weights_dir, weighted_dir,
+        real_small_bea_use71, real_small_osm_village, real_small_state_migration]
       undefined_reason: >-
         NetworKit 11 returns a different value or none on these inputs (loops
         and parallel edges, directed input, isolated nodes, fewer than three
         nodes, or a disconnected graph for the standard closeness), so no
         value is compared; see docs/drafts/convention_atlas.md.
+        Real small networks: these three are directed; NetworKit's Modularity is the undirected
+        formula, so the script runs it on undirected input only.
     sknetwork:
       call: "sknetwork.clustering.get_modularity(W, blocks3 labels)"
       differs_when: [loops]

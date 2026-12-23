@@ -158,7 +158,7 @@ nx_lukes_partitioning:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "(largest number of tree edges kept with every component of at most 3 nodes, 1): by enumeration over edge subsets on a tree of at most 20 edges, where a recursion over subtrees (the most edges kept for each size of the root's component) is checked against it, and by that recursion on a larger tree; -1 if not a tree"
+      call: "(largest number of tree edges kept with every component of at most 3 nodes, 1): by enumeration over edge subsets on a tree of at most 20 edges, and on a larger tree by a recursion over subtrees (the most edges kept for each size of the root's component; checked against the enumeration on random trees by scripts/tests/test_lukes_sizes.py); -1 if not a tree"
     networkx:
       call: "nx.community.lukes_partitioning(G, 3): (edges inside clusters, 1 if every cluster has at most 3 nodes); -1 if not a tree"
       undefined_on: [single_node]
