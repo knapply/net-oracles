@@ -125,9 +125,6 @@ row	real_small_activsg200	temporal_aggregate_window
 row	real_small_activsg200	temporal_burstiness_nodes
 row	real_small_activsg200	temporal_burstiness_pairs
 row	real_small_activsg200	temporal_inter_event_nodes
-row	real_small_activsg200	voronoi_membership
-row	real_small_activsg200	voronoi_modularity
-row	real_small_activsg200	voronoi_radius1
 row	real_small_activsg200	walktrap_merges
 row	real_small_bea_use71	balanced_triads
 row	real_small_bea_use71	blockmodel_criterion_regular
@@ -141,8 +138,6 @@ row	real_small_bea_use71	diameter_weighted_strength
 row	real_small_bea_use71	dichotomize_density
 row	real_small_bea_use71	dm_barycenter_weighted
 row	real_small_bea_use71	dm_center_weighted
-row	real_small_bea_use71	dm_global_efficiency_weighted
-row	real_small_bea_use71	dm_harmonic_diameter_weighted
 row	real_small_bea_use71	dm_periphery_weighted
 row	real_small_bea_use71	dm_wiener_strength
 row	real_small_bea_use71	eccentricity_weighted
@@ -251,9 +246,6 @@ row	real_small_bea_use71	temporal_shortest_window
 row	real_small_bea_use71	vf2pp_iso
 row	real_small_bea_use71	vf2pp_iso_labels
 row	real_small_bea_use71	voronoi_all_radius1
-row	real_small_bea_use71	voronoi_membership
-row	real_small_bea_use71	voronoi_membership_all
-row	real_small_bea_use71	voronoi_modularity
 row	real_small_bea_use71	voronoi_radius1
 row	real_small_bea_use71	walks_ppr_exact
 row	real_small_bea_use71	walks_ppr_push
@@ -306,11 +298,6 @@ row	real_small_borders_africa	temporal_burstiness_nodes
 row	real_small_borders_africa	temporal_burstiness_nodes_out
 row	real_small_borders_africa	temporal_burstiness_pairs
 row	real_small_borders_africa	temporal_inter_event_nodes
-row	real_small_borders_africa	voronoi_all_radius1
-row	real_small_borders_africa	voronoi_membership
-row	real_small_borders_africa	voronoi_membership_all
-row	real_small_borders_africa	voronoi_modularity
-row	real_small_borders_africa	voronoi_radius1
 row	real_small_borders_europe	balanced_triads
 row	real_small_borders_europe	concor
 row	real_small_borders_europe	concor_depth2
@@ -355,11 +342,6 @@ row	real_small_borders_europe	temporal_burstiness_nodes
 row	real_small_borders_europe	temporal_burstiness_nodes_out
 row	real_small_borders_europe	temporal_burstiness_pairs
 row	real_small_borders_europe	temporal_inter_event_nodes
-row	real_small_borders_europe	voronoi_all_radius1
-row	real_small_borders_europe	voronoi_membership
-row	real_small_borders_europe	voronoi_membership_all
-row	real_small_borders_europe	voronoi_modularity
-row	real_small_borders_europe	voronoi_radius1
 row	real_small_glottolog_chibchan	ap_tw_min_degree
 row	real_small_glottolog_chibchan	automorphic_equivalence
 row	real_small_glottolog_chibchan	balanced_triads
@@ -418,10 +400,6 @@ row	real_small_glottolog_chibchan	temporal_burstiness_nodes_out
 row	real_small_glottolog_chibchan	temporal_burstiness_pairs
 row	real_small_glottolog_chibchan	temporal_inter_event_nodes
 row	real_small_glottolog_chibchan	vf2pp_iso
-row	real_small_glottolog_chibchan	voronoi_membership
-row	real_small_glottolog_chibchan	voronoi_membership_all
-row	real_small_glottolog_chibchan	voronoi_modularity
-row	real_small_glottolog_chibchan	voronoi_radius1
 row	real_small_go_slim	automorphic_equivalence
 row	real_small_go_slim	avg_deg_conn
 row	real_small_go_slim	avg_nbr_deg_out_in
@@ -496,11 +474,6 @@ row	real_small_go_slim	temporal_burstiness_pairs
 row	real_small_go_slim	temporal_inter_event_nodes
 row	real_small_go_slim	vf2pp_iso
 row	real_small_go_slim	vf2pp_iso_labels
-row	real_small_go_slim	voronoi_all_radius1
-row	real_small_go_slim	voronoi_membership
-row	real_small_go_slim	voronoi_membership_all
-row	real_small_go_slim	voronoi_modularity
-row	real_small_go_slim	voronoi_radius1
 row	real_small_osm_village	balanced_triads
 row	real_small_osm_village	concor
 row	real_small_osm_village	concor_depth2
@@ -563,11 +536,7 @@ row	real_small_osm_village	temporal_burstiness_nodes_out
 row	real_small_osm_village	temporal_burstiness_pairs
 row	real_small_osm_village	temporal_inter_event_nodes
 row	real_small_osm_village	voronoi_all_radius1
-row	real_small_osm_village	voronoi_membership
-row	real_small_osm_village	voronoi_membership_all
-row	real_small_osm_village	voronoi_modularity
 row	real_small_osm_village	voronoi_radius1
-row	real_small_osm_village	voronoi_weighted
 row	real_small_senate_month	ap_nx_anneal
 row	real_small_senate_month	ap_nx_random
 row	real_small_senate_month	balanced_triads
@@ -672,8 +641,6 @@ row	real_small_senate_month	temporal_shortest_in
 row	real_small_senate_month	temporal_shortest_max_wait
 row	real_small_senate_month	temporal_shortest_window
 row	real_small_senate_month	vf2pp_iso_labels
-row	real_small_senate_month	voronoi_membership
-row	real_small_senate_month	voronoi_modularity
 row	real_small_senate_month	walktrap_cut2
 row	real_small_senate_month	walktrap_merges
 row	real_small_state_migration	ap_node_connectivity_any
@@ -688,7 +655,6 @@ row	real_small_state_migration	concor_depth2
 row	real_small_state_migration	constraint_weighted
 row	real_small_state_migration	css_consensus_romney_batchelder
 row	real_small_state_migration	dichotomize_density
-row	real_small_state_migration	dm_global_efficiency_weighted
 row	real_small_state_migration	dm_wiener_strength
 row	real_small_state_migration	effective_size_weighted
 row	real_small_state_migration	efficiency
@@ -750,9 +716,6 @@ row	real_small_state_migration	temporal_burstiness_nodes_out
 row	real_small_state_migration	temporal_burstiness_pairs
 row	real_small_state_migration	temporal_inter_event_nodes
 row	real_small_state_migration	voronoi_all_radius1
-row	real_small_state_migration	voronoi_membership
-row	real_small_state_migration	voronoi_membership_all
-row	real_small_state_migration	voronoi_modularity
 row	real_small_state_migration	voronoi_radius1
 row	real_small_state_migration	walks_ppr_exact
 row	real_small_state_migration	walks_ppr_push
@@ -761,3 +724,90 @@ scope	entry	nxo_prominent_value_options
 row	real_weights_dir	nxo_prominent_value_options
 row	real_weights_und	nxo_prominent_value_options
 scope	entry	gmx_non_backtracking_ones
+# Added by def-fix-2 (definitions from the literature): core_corona_k1, core_corona_k2 and cut_measures_overlap now
+# follow the literature on directed networks, where NetworkX reads them its own way (declared with the values
+# named), so on the directed real small networks the definition's value stands alone until a second source
+# is written: rows split, not new doubt. The same change removed the rows of the Voronoi entries where a tie
+# the method leaves open is met (no reference is written there) and of the zero-distance efficiency rows.
+row	real_small_bea_use71	cut_measures_overlap
+row	real_small_borders_africa	core_corona_k2
+row	real_small_borders_africa	cut_measures_overlap
+row	real_small_borders_europe	core_corona_k1
+row	real_small_borders_europe	core_corona_k2
+row	real_small_borders_europe	cut_measures_overlap
+row	real_small_glottolog_chibchan	core_corona_k1
+row	real_small_glottolog_chibchan	cut_measures_overlap
+row	real_small_go_slim	core_corona_k2
+row	real_small_go_slim	cut_measures_overlap
+row	real_small_osm_village	core_corona_k2
+row	real_small_osm_village	cut_measures_overlap
+row	real_small_state_migration	cut_measures_overlap
+# A third scope (def-fix-2): four entries whose value is that of the partition where one tool's seeded heuristic
+# run stops (Infomap's codelength, igraph's weighted Leiden modularity, the two spinglass energies). Their
+# "definition" side held one tool's partition scored exactly and was counted as an agreeing source; it is now the
+# exact optimum compared as a bound, so the tool's value stands alone, with its reason in no_second_source.toml
+# (seeded). The count of uncorroborated entries rises 8 to 12 by these four: a false second source removed.
+scope	entry	infomap_codelength
+entry	-	infomap_codelength
+scope	entry	leiden_modularity_weighted
+entry	-	leiden_modularity_weighted
+scope	entry	spinglass_energy
+entry	-	spinglass_energy
+scope	entry	spinglass_energy_simple
+entry	-	spinglass_energy_simple
+row	complete5_dir	infomap_codelength
+row	complete6	infomap_codelength
+row	complete6	spinglass_energy
+row	complete6	spinglass_energy_simple
+row	cycle7_dir	infomap_codelength
+row	davis_twomode	infomap_codelength
+row	davis_twomode	spinglass_energy
+row	davis_twomode	spinglass_energy_simple
+row	empty	infomap_codelength
+row	florentine	infomap_codelength
+row	florentine	spinglass_energy
+row	florentine	spinglass_energy_simple
+row	gnp_dir_dense	infomap_codelength
+row	gnp_und_dense	infomap_codelength
+row	gnp_und_dense	spinglass_energy_simple
+row	gnp_und_sparse	spinglass_energy
+row	gnp_und_sparse	spinglass_energy_simple
+row	karate	infomap_codelength
+row	karate	spinglass_energy
+row	karate	spinglass_energy_simple
+row	kite	infomap_codelength
+row	kite	spinglass_energy
+row	kite	spinglass_energy_simple
+row	les_miserables	infomap_codelength
+row	les_miserables	leiden_modularity_weighted
+row	les_miserables	spinglass_energy
+row	multi_loops_dir	infomap_codelength
+row	multi_loops_und	spinglass_energy
+row	multi_loops_und	spinglass_energy_simple
+row	pair	infomap_codelength
+row	path10	infomap_codelength
+row	path10	spinglass_energy
+row	path10	spinglass_energy_simple
+row	real_weights_dir	infomap_codelength
+row	real_weights_und	leiden_modularity_weighted
+row	single_node	infomap_codelength
+row	single_node	spinglass_energy
+row	single_node	spinglass_energy_simple
+row	southern_women	infomap_codelength
+row	southern_women	spinglass_energy
+row	southern_women	spinglass_energy_simple
+row	star8	infomap_codelength
+row	star8	spinglass_energy
+row	star8	spinglass_energy_simple
+row	two_triangles_isolate	infomap_codelength
+row	two_triangles_isolate	spinglass_energy
+row	two_triangles_isolate	spinglass_energy_simple
+row	twomode_random	infomap_codelength
+row	twomode_random	spinglass_energy
+row	twomode_random	spinglass_energy_simple
+row	twomode_weighted	infomap_codelength
+row	twomode_weighted	leiden_modularity_weighted
+row	twomode_weighted	spinglass_energy
+row	twomode_weighted	spinglass_energy_simple
+row	uniform_weights	spinglass_energy_simple
+row	weighted_dir	infomap_codelength

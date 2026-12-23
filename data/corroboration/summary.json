@@ -2,55 +2,58 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 8,
+  "uncorroborated_entries": 12,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2358,
+  "uncorroborated_rows": 2308,
   "unexplained_entries": 0,
-  "constant_entries": 52
+  "constant_entries": 54
  },
  "pin": {
-  "uncorroborated_entries": 8,
+  "uncorroborated_entries": 12,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2358,
+  "uncorroborated_rows": 2308,
   "unexplained_entries": 0,
-  "constant_entries": 52
+  "constant_entries": 54
  },
  "raise": {
-  "rows": 721,
-  "entries": 0,
+  "rows": 753,
+  "entries": 4,
   "scope": [
    "gmx_non_backtracking_ones",
+   "infomap_codelength",
+   "leiden_modularity_weighted",
    "nxo_prominent_value_options",
-   "real_small_"
+   "real_small_",
+   "spinglass_energy",
+   "spinglass_energy_simple"
   ]
  },
  "entries": {
-  "constant": 52,
-  "corroborated": 1052,
+  "constant": 54,
+  "corroborated": 1053,
   "no-reference": 37,
-  "partial": 357,
-  "uncorroborated": 8
+  "partial": 350,
+  "uncorroborated": 12
  },
  "rows": {
-  "constant": 1428,
-  "corroborated": 34032,
-  "single": 1905,
-  "split": 453,
-  "unchecked": 6324
+  "constant": 1470,
+  "corroborated": 33910,
+  "single": 1902,
+  "split": 406,
+  "unchecked": 6454
  },
  "vectors": {
-  "value": 82666,
-  "uncorroborated": 2374,
+  "value": 82347,
+  "uncorroborated": 2324,
   "uncorroborated_by_oracle": {
-   "definition": 1614,
+   "definition": 1492,
    "networkx": 624,
-   "pyigraph": 64,
+   "pyigraph": 116,
    "ergm": 34,
+   "infomap": 28,
    "igraph": 15,
    "sna": 7,
-   "infomap": 6,
    "nauty": 3,
-   "bctpy": 2,
    "graphblas": 2,
    "backbone": 1,
    "gephi": 1,
@@ -106,10 +109,11 @@
    "partial": 2
   },
   "communities": {
-   "constant": 5,
-   "corroborated": 24,
+   "constant": 7,
+   "corroborated": 26,
    "no-reference": 5,
-   "partial": 23
+   "partial": 15,
+   "uncorroborated": 4
   },
   "community_nx": {
    "corroborated": 9,
@@ -128,14 +132,15 @@
    "partial": 1
   },
   "cores": {
-   "corroborated": 7,
-   "partial": 6
+   "corroborated": 6,
+   "partial": 7
   },
   "css": {
    "partial": 8
   },
   "cut_measures": {
-   "corroborated": 3
+   "corroborated": 2,
+   "partial": 1
   },
   "cycle_ratio": {
    "constant": 2,
@@ -150,12 +155,12 @@
    "partial": 7
   },
   "descriptive_more": {
-   "corroborated": 26,
-   "partial": 4
+   "corroborated": 25,
+   "partial": 5
   },
   "distance_measures": {
-   "corroborated": 15,
-   "partial": 10
+   "corroborated": 17,
+   "partial": 8
   },
   "eigenvectors": {
    "corroborated": 4,
@@ -359,8 +364,8 @@
  },
  "lanes": {
   "N11a": 31,
-  "N11b": 66,
-  "N11c": 92,
+  "N11b": 62,
+  "N11c": 93,
   "N11d": 213
  },
  "no_second_source": {
@@ -480,6 +485,10 @@
     "kind": "refusal",
     "reason": "One line per parameter set the candidate's implicit (lazily generated) graphs must refuse: inputs outside the documented domain and the candidate's own size limit. Other tools offer no implicit graphs with these parameters and caps, so no tool or hand answer gives the row."
    },
+   "infomap_codelength": {
+    "kind": "seeded",
+    "reason": "The value is the codelength of the partition where one seeded run of a heuristic search stops (Infomap, 10 trials, seed 1): it belongs to that run, and no other tool and no derivation gives it. The definition side is the exact optimum of the objective on the small simple graphs, a bound on any answer (no partition is shorter), not a second value; until it was made one, that side held one tool's partition scored exactly and was counted as an agreeing source."
+   },
    "infomap_native": {
     "kind": "bound",
     "reason": "Every side is a bound on the candidate's value, not an answer: infomap (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
@@ -520,6 +529,10 @@
     "kind": "bound",
     "reason": "Every side is a bound on the candidate's value, not an answer: networkx (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
+   "leiden_modularity_weighted": {
+    "kind": "seeded",
+    "reason": "The value is the weighted modularity of the partition where one seeded run of a heuristic search stops (igraph's Leiden, seed 1): it belongs to that run, and no other tool and no derivation gives it. The definition side is the exact optimum of the objective on the small simple graphs, a bound on any answer (no partition has more), not a second value; until it was made one, that side held one tool's partition scored exactly and was counted as an agreeing source."
+   },
    "nx_naive_greedy_modularity": {
     "kind": "heuristic",
     "reason": "Naive greedy modularity merges whole communities one pair at a time; NetworkX compares whole-partition modularities summed in set order, so rounding decides exactly tied merges, while the candidate compares gains and takes the first pair. The definition has no value for a heuristic; nx_naive_greedy_exact, the candidate run with NetworkX's sums, is checked against NetworkX and on forced graphs (nx_communities_forced)."
@@ -540,6 +553,14 @@
    "sbm_fit_vs_graphtool": {
     "kind": "bound",
     "reason": "Every side is a bound on the candidate's value, not an answer: graphtool (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+   },
+   "spinglass_energy": {
+    "kind": "seeded",
+    "reason": "The value is the energy of the partition where one seeded run of a heuristic search stops (igraph's spinglass, seed 1): it belongs to that run, and no other tool and no derivation gives it. The definition side is the exact optimum of the objective on the small simple graphs, a bound on any answer (no partition has less), not a second value; until it was made one, that side held one tool's partition scored exactly and was counted as an agreeing source."
+   },
+   "spinglass_energy_simple": {
+    "kind": "seeded",
+    "reason": "The value is the energy of the partition where one seeded run of a heuristic search stops (igraph's spinglass with the simple null model, seed 1): it belongs to that run, and no other tool and no derivation gives it. The definition side is the exact optimum of the objective on the small simple graphs, a bound on any answer (no partition has less), not a second value; until it was made one, that side held one tool's partition scored exactly and was counted as an agreeing source."
    },
    "steiner_bounds_kou": {
     "kind": "bound",
@@ -650,7 +671,7 @@
   },
   {
    "id": "community_quality_forced",
-   "measure": "leiden_quality (mean modularity over seeds), label_prop_semisync (partition), leiden_modularity, leiden_cpm (resolution 0.1), leiden_connected, leiden_connected_cpm (resolution 0.05; connected pieces of the groups) (communities.yaml)",
+   "measure": "leiden_quality (mean modularity over seeds), label_prop_semisync (partition), leiden_modularity, leiden_cpm (resolution 0.1), leiden_connected, leiden_connected_cpm (resolution 0.05; the share of connected groups of the answered partition) (communities.yaml)",
    "cases": 18,
    "path": "answers/families/community_quality_forced.toml",
    "graphs": [
@@ -2446,25 +2467,7 @@
    "family": "community_quality_forced",
    "fixture": "complete6",
    "entry": "leiden_cpm",
-   "against": "definition",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "complete6",
-   "entry": "leiden_cpm",
    "against": "pyigraph",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "complete6",
-   "entry": "leiden_modularity",
-   "against": "definition",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -10276,25 +10279,7 @@
    "family": "community_quality_forced",
    "fixture": "star8",
    "entry": "leiden_cpm",
-   "against": "definition",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "star8",
-   "entry": "leiden_cpm",
    "against": "pyigraph",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "star8",
-   "entry": "leiden_modularity",
-   "against": "definition",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -11329,25 +11314,7 @@
    "family": "community_quality_forced",
    "fixture": "two_triangles_isolate",
    "entry": "leiden_cpm",
-   "against": "definition",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "two_triangles_isolate",
-   "entry": "leiden_cpm",
    "against": "pyigraph",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "community_quality_forced",
-   "fixture": "two_triangles_isolate",
-   "entry": "leiden_modularity",
-   "against": "definition",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -13550,7 +13517,7 @@
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "one piece per node"
+   "why": "no group connected"
   },
   {
    "family": "community_quality_forced",
@@ -13571,13 +13538,13 @@
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "one piece per node"
+   "why": "no group connected"
   },
   {
    "family": "community_quality_forced",
    "fixture": "complete6",
    "entry": "leiden_cpm",
-   "against": "definition",
+   "against": "pyigraph",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -13587,7 +13554,7 @@
    "family": "community_quality_forced",
    "fixture": "complete6",
    "entry": "leiden_cpm",
-   "against": "definition",
+   "against": "pyigraph",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -13597,7 +13564,7 @@
    "family": "community_quality_forced",
    "fixture": "complete6",
    "entry": "leiden_cpm",
-   "against": "definition",
+   "against": "pyigraph",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -13608,7 +13575,7 @@
    "family": "community_quality_forced",
    "fixture": "complete6",
    "entry": "leiden_modularity",
-   "against": "definition",
+   "against": "pyigraph",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -13618,7 +13585,7 @@
    "family": "community_quality_forced",
    "fixture": "complete6",
    "entry": "leiden_modularity",
-   "against": "definition",
+   "against": "pyigraph",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -13628,7 +13595,7 @@
    "family": "community_quality_forced",
    "fixture": "complete6",
    "entry": "leiden_modularity",
-   "against": "definition",
+   "against": "pyigraph",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -26943,7 +26910,7 @@
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "pieces counted as edges of the groups (0)"
+   "why": "connected groups counted by their edges (0)"
   },
   {
    "family": "one_node_forced",
@@ -26964,7 +26931,7 @@
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "pieces counted as edges of the groups (0)"
+   "why": "connected groups counted by their edges (0)"
   },
   {
    "family": "one_node_forced",
@@ -29222,7 +29189,7 @@
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "one piece per node"
+   "why": "no group connected"
   },
   {
    "family": "community_quality_forced",
@@ -29243,13 +29210,13 @@
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "one piece per node"
+   "why": "no group connected"
   },
   {
    "family": "community_quality_forced",
    "fixture": "star8",
    "entry": "leiden_cpm",
-   "against": "definition",
+   "against": "pyigraph",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -29259,7 +29226,7 @@
    "family": "community_quality_forced",
    "fixture": "star8",
    "entry": "leiden_cpm",
-   "against": "definition",
+   "against": "pyigraph",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -29269,7 +29236,7 @@
    "family": "community_quality_forced",
    "fixture": "star8",
    "entry": "leiden_cpm",
-   "against": "definition",
+   "against": "pyigraph",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -29280,7 +29247,7 @@
    "family": "community_quality_forced",
    "fixture": "star8",
    "entry": "leiden_modularity",
-   "against": "definition",
+   "against": "pyigraph",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -29290,7 +29257,7 @@
    "family": "community_quality_forced",
    "fixture": "star8",
    "entry": "leiden_modularity",
-   "against": "definition",
+   "against": "pyigraph",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -29300,7 +29267,7 @@
    "family": "community_quality_forced",
    "fixture": "star8",
    "entry": "leiden_modularity",
-   "against": "definition",
+   "against": "pyigraph",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -31085,7 +31052,7 @@
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "one piece per node"
+   "why": "no group connected"
   },
   {
    "family": "community_quality_forced",
@@ -31106,13 +31073,13 @@
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "one piece per node"
+   "why": "no group connected"
   },
   {
    "family": "community_quality_forced",
    "fixture": "two_triangles_isolate",
    "entry": "leiden_cpm",
-   "against": "definition",
+   "against": "pyigraph",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -31122,7 +31089,7 @@
    "family": "community_quality_forced",
    "fixture": "two_triangles_isolate",
    "entry": "leiden_cpm",
-   "against": "definition",
+   "against": "pyigraph",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -31132,7 +31099,7 @@
    "family": "community_quality_forced",
    "fixture": "two_triangles_isolate",
    "entry": "leiden_cpm",
-   "against": "definition",
+   "against": "pyigraph",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -31143,7 +31110,7 @@
    "family": "community_quality_forced",
    "fixture": "two_triangles_isolate",
    "entry": "leiden_modularity",
-   "against": "definition",
+   "against": "pyigraph",
    "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -31153,7 +31120,7 @@
    "family": "community_quality_forced",
    "fixture": "two_triangles_isolate",
    "entry": "leiden_modularity",
-   "against": "definition",
+   "against": "pyigraph",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -31163,7 +31130,7 @@
    "family": "community_quality_forced",
    "fixture": "two_triangles_isolate",
    "entry": "leiden_modularity",
-   "against": "definition",
+   "against": "pyigraph",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -33197,7 +33164,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "99d1d011928918efedd5d7f45b7f68374799d1fbe774db394892c382e80360c7",
+   "sha256": "9af8e4245996862346d0d54bbc929b0b86c8fe55cb9fdd42ded0d158a6fc02a9",
    "lines": 44142
   }
  }

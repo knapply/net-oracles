@@ -8,7 +8,11 @@
 # corroborate-2's (ergm_mcmle_gwesp, ergm_fit_mcmle_gwesp, ergm_fit_mcmle_gwesp_directed).
 # 11 to 8 (merge of corroborate-2 into main): its ergm Monte Carlo MLE corroborates the three
 # reverted entries again.
-uncorroborated_entries = 8
+# 8 to 12 (def-fix-2, a raise audited in corroboration_raise.tsv): infomap_codelength,
+# leiden_modularity_weighted, spinglass_energy and spinglass_energy_simple lost a second source that was
+# never one (their "definition" side held one tool's own partition, scored exactly); each names its
+# reason (seeded) in no_second_source.toml.
+uncorroborated_entries = 12
 no_reference_entries = 37
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
@@ -176,6 +180,16 @@ no_reference_entries = 37
 # 2384 to 2358 (real-data-13c): optimal_modularity, _weighted and _resolution are declared
 # undefined for the definition on the fixtures of the entry's skip list, where its -1 was the
 # parameter's answer and no value; those 26 single-source rows are gone.
-uncorroborated_rows = 2358
+# 2358 to 2308 (def-fix-2, definitions from the literature): the Voronoi rows where a tie the method
+# leaves open is met hold no reference any more (definition and igraph alike), the zero-distance rows of
+# dm_global_efficiency_weighted and dm_harmonic_diameter_weighted are declared undefined, and the Leiden
+# connectedness rows are object checks; against these, the Leiden, spinglass and Infomap value rows lose
+# the false "definition" source, and core_corona_k1, core_corona_k2 and cut_measures_overlap stand on the
+# definition alone on directed networks, where NetworkX reads them its own way (13 rows of the real
+# small networks added to corroboration_raise.tsv, 37 removed).
+uncorroborated_rows = 2308
 unexplained_entries = 0
-constant_entries = 52
+# 52 to 54 (def-fix-2): leiden_connected and leiden_connected_cpm, which held one tool's count of pieces
+# as the definition's value, are object checks now (the share of connected groups of the answered
+# partition, 1, computed by the runner: harness/constant_references.tsv outcome b).
+constant_entries = 54
