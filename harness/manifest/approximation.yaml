@@ -130,9 +130,15 @@ ap_clique_removal:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (a heuristic)"
+      call: "no value: the procedure takes an arbitrary node at every step, and the sizes follow the choice"
       undefined_when: [directed, undirected]
-      undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
+      undefined_reason: >-
+        Boppana and Halldórsson's clique removal (1992) calls the Ramsey recursion on "any" node of
+        the remaining graph at each step; the sizes of the independent set and the number of cliques
+        it ends with follow those choices, which the method leaves open. NetworkX takes the node its
+        Python set iteration gives first, so the row is NetworkX's own trace and no definition gives
+        it. What the method does fix is judged by ap_clique_removal_valid (the set is independent,
+        the cliques are disjoint cliques covering the nodes).
     networkx:
       call: "nx.approximation.clique_removal(G_sorted): (size of the independent set, number of cliques)"
       reason: >-
@@ -154,7 +160,7 @@ ap_clique_removal_valid:
     lines: "the candidate's clique_removal independent set as the first line, then one line per clique"
   oracles:
     definition:
-      call: "the runner's checks of the candidate's sets (runner/objects.py clique_removal_valid): the set is independent; the cliques are disjoint cliques covering the nodes, on the simple graph; the oracle writes 1, 1 (Boppana and Halldórsson 1992: true by construction)"
+      call: "the runner's checks of the answered sets (runner/objects.py clique_removal_valid): the set is independent; the cliques are disjoint cliques covering the nodes, on the simple graph; the oracle writes 1, 1 (Boppana and Halldórsson 1992: true by construction)"
 
 ap_large_clique_size:
   params: {fn: ap_large_clique_size}
@@ -228,7 +234,7 @@ ap_nx_ramsey_valid:
     lines: "ap_nx_ramsey's answer (the candidate's sets in its own order)"
   oracles:
     definition:
-      call: "the runner's checks of the candidate's sets (runner/objects.py nx_ramsey_valid): ramsey clique is a clique, its independent set independent, clique_removal's cliques are disjoint cliques covering the nodes and its set independent, max_clique a clique, maximum_independent_set independent; the oracle writes six ones"
+      call: "the runner's checks of the answered sets (runner/objects.py nx_ramsey_valid): ramsey clique is a clique, its independent set independent, clique_removal's cliques are disjoint cliques covering the nodes and its set independent, max_clique a clique, maximum_independent_set independent; the oracle writes six ones"
     networkx:
       call: "the same checks on NetworkX's results"
 

@@ -15,16 +15,22 @@
 # entries are exact procedures and compare nodes and values exactly.
 #
 # Distribution. A sample of sources cannot be compared draw for draw with
-# another tool's sampler. The `mean` entries average 400 seeded estimates
-# from n/2 sources and bound the deviation from the exact value; the bound
-# is the measured value at the 400 seeds 0..399 on the fixtures of 20 nodes
-# or more (at most 0.0043 and 0.0137 for betweenness, 0.0095 for closeness)
-# with a factor of three or more to spare, enough to catch a missing scale
-# factor or a biased sampler (Brandes-Pich is unbiased: the sample is without
-# replacement and each source enters with probability k/n; the closeness
-# estimator is a ratio of two sample sums with a bias of order 1/k). The
-# runners' own all-sources run supplies the exact value there, validated by
-# the `all` entries.
+# another tool's sampler. The `mean` entries average 400 seeded estimates,
+# each from max(1, n // 2) sources drawn without replacement, and bound the
+# deviation of that average from the exact value. The bound is derived for
+# each network from the sampling design and the network's exact
+# dependencies and distances (approx_centrality_definition_oracle.py
+# betweenness_mean_bounds, closeness_mean_bound: Hoeffding's comparison of
+# sampling without and with replacement, Bernstein's inequality with the
+# exact variances, the Jensen gap of the closeness ratio): a correct sampler
+# passes each statistic with probability at least 1 - 1e-6, whatever its
+# seeds, and a missing scale factor (n / k = 2) or a sampler that favours
+# some sources does not. Brandes-Pich is unbiased (each source enters with
+# probability k/n); the closeness estimator is a ratio of two sample sums
+# with a bias of order 1/k, bounded in the derivation. The values the bound
+# replaces, 0.02, 0.05 and 0.03 on every network, were set by hand from one
+# implementation's measured values and had no derivation. The runner's own
+# all-sources run supplies the exact value, validated by the `all` entries.
 #
 # Conventions. The candidate counts the paths through each parallel edge of a
 # network (betweenness), and so does the definition oracle. NetworkX reads the fixture as a simple graph: parallel edges
@@ -38,7 +44,8 @@
 # Candidate options:
 #   fn        betweenness_approx | closeness_approx | closeness_top_k |
 #             group_closeness
-#   stat      see the candidate's adapter
+#   stat      all: every node a source (the exact values); mean, threads: see the
+#             entries' calls and the Distribution note above
 #   weighted  betweenness_approx: use edge weights as lengths
 
 bcapprox_all:
@@ -88,7 +95,7 @@ bcapprox_mean:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "bounds [0.02, 0.05] for [|ratio of sums - 1|, relative L1 deviation] of the mean of 400 estimates from n/2 sources"
+      call: "bounds for [|sum of the mean estimate / sum of the exact values - 1|, sum |mean estimate - exact| / sum of exact] of the mean of 400 Brandes-Pich estimates, each n / k times the dependencies of k = max(1, n // 2) sources drawn without replacement: Bernstein's inequality on the exact dependencies of the network, each statistic passed by a correct sampler with probability at least 1 - 1e-6 (betweenness_mean_bounds); no row where the exact values sum to 0"
       # open side: both statistics are absolute values (|ratio - 1|, a relative L1
       # deviation), never negative
       other_side: {abs: 0, rel: 1}
@@ -118,7 +125,7 @@ clapprox_mean:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "bound [0.03] for |mean over nodes of (mean of 400 estimates from n/2 sources) / exact - 1|"
+      call: "bound for |mean over the nodes of closeness > 0 of (mean of 400 estimates / exact) - 1|, an estimate being the sampled sources that reach the node over the sum of their distances (0 when none does) for k = max(1, n // 2) sources drawn without replacement: the bias interval of the ratio plus Bernstein's deviation, passed by a correct sampler with probability at least 1 - 1e-6 (closeness_mean_bound); networks of at least 20 nodes"
       # open side: the statistic is an absolute value, never negative
       other_side: {abs: 0, rel: 1}
 
