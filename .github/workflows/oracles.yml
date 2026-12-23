@@ -435,7 +435,7 @@ jobs:
           cat artifacts/oracles-*/written-*.txt | sort -u > written.txt
           python scripts/golden_audit.py unwritten --groups "$GROUPS_JSON" written.txt
   reproduce:
-    needs: run
+    needs: [plan, run]
     if: ${{ always() && github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'reproduce' && needs.run.result != 'cancelled' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -464,18 +464,21 @@ jobs:
           [ "$got" = "$REF_SHA" ] || { echo "::error::sha256 $got, expected $REF_SHA"; exit 1; }
       - name: Pack of this commit as it is
         run: python scripts/refpack.py build here --commit HEAD --out packs-here
+      # The regenerated outputs enter the tree by the update job's rules (scripts/oracle_outputs.py):
+      # every group of the run or nothing, each archive exactly its manifest, every deletion applied
+      # and every applied path staged. An archive unpacked by hand took whatever groups had uploaded,
+      # kept a file the run deleted, and compared a part of the run as if it were all of it.
       - name: Pack cut with every regenerated output in place
+        env:
+          GROUPS_JSON: ${{ needs.plan.outputs.groups }}
         run: |
           set -euo pipefail
-          for d in artifacts/oracles-*; do
-            g=${d#artifacts/oracles-}
-            [ -f "$d/outputs-$g.tar.gz" ] && tar -xzf "$d/outputs-$g.tar.gz"
-          done
-          cat artifacts/oracles-*/written-*.txt 2>/dev/null | sort -u > written.txt || true
+          python scripts/oracle_outputs.py apply --artifacts artifacts --groups "$GROUPS_JSON" --summary "$GITHUB_STEP_SUMMARY" --applied "$RUNNER_TEMP/outputs-applied.json"
+          cat artifacts/oracles-*/written-*.txt | sort -u > written.txt
           echo "regenerated files: $(wc -l < written.txt)"
           git config user.name "knapply"
           git config user.email "knapply@users.noreply.github.com"
-          git add -A harness/golden harness/golden-sized
+          python scripts/oracle_outputs.py stage --applied "$RUNNER_TEMP/outputs-applied.json"
           git commit -q -m "Regenerated reference outputs (not pushed)" || true
           python scripts/refpack.py build regenerated --commit HEAD --out packs-new
       - name: Sized fixtures (their tags decide documented inputs)
