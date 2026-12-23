@@ -300,7 +300,10 @@ modularity_weighted:
       call: "nx.community.modularity(G, blocks, weight = 'weight')"
       differs_when: [edgeless]
       reason: >-
-        Without edges modularity is 0 / 0; NetworkX returns 0, the candidate NaN.
+        Without edges modularity is 0 / 0; NetworkX returns 0, the candidate NaN. The same holds
+        for any total weight of 0 (ties of weight 0 only, or weights that cancel), where NetworkX's
+        modularity returns 0 by its own code (`if m == 0: return 0`); no fixture has one and no tag
+        marks it, so the fuzz lane carries it as a known convention (fuzz.md C33).
     igraph:
       call: "igraph::modularity(g, blocks, weights = E(g)$weight)"
       undefined_on: [real_small_bea_use71, real_small_senate_month]

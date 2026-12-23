@@ -4,14 +4,14 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2384,
+  "uncorroborated_rows": 2358,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2384,
+  "uncorroborated_rows": 2358,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
@@ -26,23 +26,23 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 1049,
+  "corroborated": 1052,
   "no-reference": 37,
-  "partial": 360,
+  "partial": 357,
   "uncorroborated": 8
  },
  "rows": {
   "constant": 1428,
   "corroborated": 34032,
-  "single": 1931,
+  "single": 1905,
   "split": 453,
-  "unchecked": 6298
+  "unchecked": 6324
  },
  "vectors": {
-  "value": 82692,
-  "uncorroborated": 2400,
+  "value": 82666,
+  "uncorroborated": 2374,
   "uncorroborated_by_oracle": {
-   "definition": 1640,
+   "definition": 1614,
    "networkx": 624,
    "pyigraph": 64,
    "ergm": 34,
@@ -107,9 +107,9 @@
   },
   "communities": {
    "constant": 5,
-   "corroborated": 21,
+   "corroborated": 24,
    "no-reference": 5,
-   "partial": 26
+   "partial": 23
   },
   "community_nx": {
    "corroborated": 9,
@@ -359,7 +359,7 @@
  },
  "lanes": {
   "N11a": 31,
-  "N11b": 69,
+  "N11b": 66,
   "N11c": 92,
   "N11d": 213
  },
@@ -33197,7 +33197,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "7cf9ed03956ca86b356bbd23f9a6ea90592e785cdeae675b80c5aa7d2887793e",
+   "sha256": "99d1d011928918efedd5d7f45b7f68374799d1fbe774db394892c382e80360c7",
    "lines": 44142
   }
  }

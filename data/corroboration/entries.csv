@@ -1051,9 +1051,9 @@ op_product_cartesian,generators_ext,N11d,corroborated,1,1,0,0,0,definition;netwo
 op_product_lexicographic,generators_ext,N11d,corroborated,1,1,0,0,0,definition;networkx,definition;networkx,-,-
 op_product_strong,generators_ext,N11d,corroborated,1,1,0,0,0,definition;networkx,definition;networkx,-,-
 op_product_tensor,generators_ext,N11d,corroborated,1,1,0,0,0,definition;networkx,definition;networkx,-,-
-optimal_modularity,communities,N11b,partial,28,18,10,0,0,definition;igraph,definition;igraph,-,-
-optimal_modularity_resolution,communities,N11b,partial,28,18,10,0,0,definition;igraph,definition;igraph,-,-
-optimal_modularity_weighted,communities,N11b,partial,7,1,6,0,0,definition;igraph,definition;igraph,-,-
+optimal_modularity,communities,N11b,corroborated,18,18,0,0,0,definition;igraph,definition;igraph,-,-
+optimal_modularity_resolution,communities,N11b,corroborated,18,18,0,0,0,definition;igraph,definition;igraph,-,-
+optimal_modularity_weighted,communities,N11b,corroborated,1,1,0,0,0,definition;igraph,definition;igraph,-,-
 ord_astar,traversal,N11c,partial,36,35,1,0,0,definition;networkx,definition;networkx,-,-
 ord_bellman_ford,traversal,N11c,partial,36,35,1,0,0,definition;networkx,definition;networkx,-,-
 ord_bfs_preds,traversal,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-

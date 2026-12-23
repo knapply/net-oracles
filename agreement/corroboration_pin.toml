@@ -173,6 +173,9 @@ no_reference_entries = 37
 # leave the list.
 # 2387 to 2384 (real-data-13c): the definition's community rows on the real small networks give 39
 # listed rows their second source and add 36 audited in corroboration_raise.tsv.
-uncorroborated_rows = 2384
+# 2384 to 2358 (real-data-13c): optimal_modularity, _weighted and _resolution are declared
+# undefined for the definition on the fixtures of the entry's skip list, where its -1 was the
+# parameter's answer and no value; those 26 single-source rows are gone.
+uncorroborated_rows = 2358
 unexplained_entries = 0
 constant_entries = 52
