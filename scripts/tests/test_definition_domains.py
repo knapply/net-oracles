@@ -217,6 +217,16 @@ class Domains(unittest.TestCase):
         fractional = Graph(3, [(0, 1), (1, 2), (0, 2)], True, [0.25, 0.5, 1.0])
         self.assertEqual(value("gb_mincost", fractional), [0.75])
 
+    def test_dedensify_counts_the_compressors_that_save_edges(self):
+        # K3,4: every node has more than 2 neighbours; the three nodes of one side share the
+        # four of the other (12 edges against 7 through a compressor) and the other way round
+        k34 = Graph(7, [(a, b) for a in range(3) for b in range(3, 7)], False)
+        spec = {"params": {"fn": "gb_dedensify", "threshold": 2}}
+        self.assertEqual(traversal_b.compute(spec, k34), [2.0])
+        # a path: no node has more than 2 neighbours, nothing to compress
+        path = Graph(4, [(0, 1), (1, 2), (2, 3)], False)
+        self.assertEqual(traversal_b.compute(spec, path), [0.0])
+
 
 if __name__ == "__main__":
     unittest.main()
