@@ -171,6 +171,6 @@ no_reference_entries = 37
 # within 0.004 of R igraph's on every undirected fixture with an edge (the entry's tolerance is
 # 0.03); its 17 uncorroborated rows, real_small_activsg200 and real_small_senate_month among them,
 # leave the list.
-uncorroborated_rows = 2387
+uncorroborated_rows = 2381
 unexplained_entries = 0
 constant_entries = 52

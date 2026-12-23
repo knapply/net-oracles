@@ -4,7 +4,7 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2387,
+  "uncorroborated_rows": 2381,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
@@ -26,23 +26,1142 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 1043,
+  "corroborated": 1045,
   "no-reference": 37,
-  "partial": 366,
+  "partial": 364,
   "uncorroborated": 8
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 33986,
-  "single": 1951,
-  "split": 436,
-  "unchecked": 6341
+  "corroborated": 33991,
+  "single": 1881,
+  "split": 500,
+  "unchecked": 6342
  },
+ "corroborated_by": {
+  "value_checked_rows": 36372,
+  "corroborated_rows": 33991,
+  "two_tools": 7289,
+  "definition_tool": 26151,
+  "tool_answer": 211,
+  "definition_answer": 340,
+  "definition_tool_in_tool_area": 3766,
+  "tool_areas": {
+   "approximation": {
+    "lineage": "networkx",
+    "rows": 313
+   },
+   "bipartite_nx": {
+    "lineage": "networkx",
+    "rows": 508
+   },
+   "community_nx": {
+    "lineage": "networkx",
+    "rows": 366
+   },
+   "nx_order": {
+    "lineage": "networkx",
+    "rows": 168
+   },
+   "nx_power": {
+    "lineage": "networkx",
+    "rows": 227
+   },
+   "nx_shims": {
+    "lineage": "networkx",
+    "rows": 1603
+   },
+   "structure_nx": {
+    "lineage": "networkx",
+    "rows": 581
+   }
+  },
+  "meaning": {
+   "two_tools": "two or more sources outside this repository agree (tools of different lineages, or a tool and values printed in the literature)",
+   "definition_tool": "the definition oracle (this repository's own code) and exactly one such source agree",
+   "tool_answer": "one such source and a known-answer case agree",
+   "definition_answer": "the definition oracle and a known-answer case agree; no tool",
+   "definition_tool_in_tool_area": "definition_tool rows in an area that holds one tool's functions, the definition following that tool's documented procedure ([[tool_area]] in agreement/lineage.toml) and the agreeing source being that tool"
+  }
+ },
+ "disagreements": [],
+ "pair_plants": [
+  {
+   "fixture": "complete5_dir",
+   "entry": "ap_densest",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "ap_densest",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "assort_attribute",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "assort_attribute",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "assortativity_covariance",
+   "a": "definition",
+   "b": "igraph",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "assortativity_covariance",
+   "a": "definition",
+   "b": "igraph",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "automorphism_count",
+   "a": "definition",
+   "b": "igraph",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "average_clustering",
+   "a": "definition",
+   "b": "gephi",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "average_clustering",
+   "a": "definition",
+   "b": "gephi",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "balanced_triads",
+   "a": "definition",
+   "b": "ergm/ergm_terms_stats_directed",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "bcapprox_all",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "bcapprox_all",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "betweenness",
+   "a": "bct",
+   "b": "boost",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "betweenness",
+   "a": "bct",
+   "b": "boost",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "betweenness_networkx",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "betweenness_networkx",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "bipartite_color",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "block_density",
+   "a": "blockmodeling",
+   "b": "definition",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "block_density",
+   "a": "blockmodeling",
+   "b": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "blockmodel_criterion_generalized",
+   "a": "blockmodeling",
+   "b": "definition",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "bmatching_cardinality",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "brokerage",
+   "a": "definition",
+   "b": "sna",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "clique_number",
+   "a": "definition",
+   "b": "igraph",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "cocitation",
+   "a": "definition",
+   "b": "igraph",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "color_largest_first",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "compactness",
+   "a": "definition",
+   "b": "igraph",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "compactness",
+   "a": "definition",
+   "b": "igraph",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "compare_adjusted_rand",
+   "a": "cdlib",
+   "b": "definition",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "compare_adjusted_rand",
+   "a": "cdlib",
+   "b": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "conn_all_pairs_node",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "construct_complete",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "core_k2",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "could_be_iso_d_perturbed",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "cr_mean_max",
+   "a": "boost",
+   "b": "definition",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "cr_mean_max",
+   "a": "boost",
+   "b": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "css_accuracy_central",
+   "a": "definition",
+   "b": "sna",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "css_accuracy_central",
+   "a": "definition",
+   "b": "sna",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "cut_measures",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "cut_measures",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "cx_bc_all_distinct",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "cx_bc_all_distinct",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "cyc_chordless_bound5_digest",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "dag_all_topological",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "dm_barycenter",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "dm_barycenter",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "ego_alters",
+   "a": "definition",
+   "b": "igraph",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "epi_seir_discrete",
+   "a": "definition",
+   "b": "graphtool",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "epi_seir_discrete",
+   "a": "definition",
+   "b": "graphtool",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "ergm_change_sums_directed",
+   "a": "definition",
+   "b": "ergm",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "ergm_change_sums_directed",
+   "a": "definition",
+   "b": "ergm",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "flow_betweenness",
+   "a": "definition",
+   "b": "pyigraph",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "flow_betweenness",
+   "a": "definition",
+   "b": "pyigraph",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "flow_max_flow_min_cost",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "flow_max_flow_min_cost",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "gb_aperiodic",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "ged",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "gm_adjacency",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "gm_adjacency",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "gmx_adjacency",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "gmx_adjacency",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "gt_fas_eades_bound",
+   "a": "definition",
+   "b": "pyigraph",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "layout_random_properties",
+   "a": "boost",
+   "b": "definition",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "lp_adamic_adar_all",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "lp_adamic_adar_all",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "motif_census_4_directed",
+   "a": "definition",
+   "b": "igraph",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "network_autocorrelation_correlation",
+   "a": "definition",
+   "b": "sna",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "network_autocorrelation_correlation",
+   "a": "definition",
+   "b": "sna",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "nx_edge_betweenness_partition",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "nxo_directed_clustering",
+   "a": "bctpy",
+   "b": "definition",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "nxo_directed_clustering",
+   "a": "bctpy",
+   "b": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "nxp_eigenvector",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "nxp_eigenvector",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "nxs_cd_index_delta1",
+   "a": "cdindex",
+   "b": "definition",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "nxs_cd_index_delta1",
+   "a": "cdindex",
+   "b": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "ord_astar",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "ord_astar",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "differs",
+   "ok": false
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "ord_degeneracy_width",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "paths_all_pairs_unweighted",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "pl_embedding_darts",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "rem_cyclic",
+   "a": "definition",
+   "b": "remstats",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "rem_cyclic",
+   "a": "definition",
+   "b": "remstats",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "rw_end",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "rw_end",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "sbm_dl_b1",
+   "a": "definition",
+   "b": "graphtool",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "sbm_dl_b1",
+   "a": "definition",
+   "b": "graphtool",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "sbm_fit_dc_optimum",
+   "a": "definition",
+   "b": "graphtool",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "sbm_fit_dc_optimum",
+   "a": "definition",
+   "b": "graphtool",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "spatial_edge_lengths_c1",
+   "a": "definition",
+   "b": "scipy",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "spatial_edge_lengths_c1",
+   "a": "definition",
+   "b": "scipy",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "st_coloring_valid",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "swap_directed",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "temporal_active",
+   "a": "definition",
+   "b": "tsna",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "walks_ppr_exact",
+   "a": "networkx",
+   "b": "pyigraph",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "walks_ppr_exact",
+   "a": "networkx",
+   "b": "pyigraph",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "worlds_closeness",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "worlds_closeness",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete6",
+   "entry": "all_cliques",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete6",
+   "entry": "eig_adjacency_largest",
+   "a": "definition",
+   "b": "networkit",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete6",
+   "entry": "eig_adjacency_largest",
+   "a": "definition",
+   "b": "networkit",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete6",
+   "entry": "rst_edge_freq",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete6",
+   "entry": "rst_edge_freq",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete6",
+   "entry": "steiner_kou",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "les_miserables",
+   "entry": "bb_disparity",
+   "a": "backbone",
+   "b": "definition",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "les_miserables",
+   "entry": "bb_disparity",
+   "a": "backbone",
+   "b": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "pair",
+   "entry": "cat_binomial_tree",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "pair",
+   "entry": "implicit_circulant",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "pair",
+   "entry": "io_adjacency",
+   "a": "definition",
+   "b": "pyigraph",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  }
+ ],
  "vectors": {
-  "value": 82480,
-  "uncorroborated": 2403,
+  "value": 82488,
+  "uncorroborated": 2397,
   "uncorroborated_by_oracle": {
-   "definition": 1593,
+   "definition": 1588,
    "networkx": 627,
    "pyigraph": 78,
    "ergm": 34,
@@ -52,11 +1171,11 @@
    "sna": 7,
    "nauty": 3,
    "bctpy": 2,
-   "gephi": 2,
    "graphblas": 2,
    "keyplayer": 2,
    "backbone": 1,
-   "centiserve": 1
+   "centiserve": 1,
+   "gephi": 1
   }
  },
  "areas": {
@@ -329,16 +1448,16 @@
    "partial": 15
   },
   "topography": {
-   "corroborated": 38,
-   "partial": 4
+   "corroborated": 39,
+   "partial": 3
   },
   "traversal": {
    "corroborated": 14,
    "partial": 5
   },
   "traversal_b": {
-   "corroborated": 25,
-   "partial": 3
+   "corroborated": 26,
+   "partial": 2
   },
   "trees": {
    "corroborated": 30
@@ -362,8 +1481,8 @@
  "lanes": {
   "N11a": 31,
   "N11b": 74,
-  "N11c": 92,
-  "N11d": 214
+  "N11c": 91,
+  "N11d": 213
  },
  "no_second_source": {
   "kinds": {
@@ -8731,6 +9850,15 @@
    "fixture": "single_node",
    "entry": "eigenvector_ucinet",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "one_node_forced",
+   "fixture": "single_node",
+   "entry": "eigenvector_ucinet",
+   "against": "sna",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -33199,7 +34327,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "480525638596a844f3d26e92e1172e981543104717986de11e68f3f0c4b3bd73",
+   "sha256": "74394992e2440c96660fce5e8db5f445e25fb63d03c7968b1618d99ec4f052ae",
    "lines": 44142
   }
  }

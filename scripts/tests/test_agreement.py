@@ -24,9 +24,15 @@ def pair(a, b, outcome, known=""):
 
 
 class Pairs(unittest.TestCase):
-    def test_tolerance_is_twice_the_looser(self):
+    def test_tolerance_is_the_sum_of_the_two_sides(self):
         t = ag.pair_tol({"abs": 1e-12, "rel": 0.0}, {"abs": 0.0, "rel": 1e-9})
-        self.assertEqual(t, {"abs": 2e-12, "rel": 2e-9})
+        self.assertEqual(t, {"abs": 1e-12, "rel": 1e-9})
+        # equal tolerances: twice one, the bound of two references on either side of the value
+        self.assertEqual(ag.pair_tol({"abs": 0.005, "rel": 0.0}, {"abs": 0.005, "rel": 0.0}), {"abs": 0.01, "rel": 0.0})
+        # unequal: the looser side is not doubled (Gephi's 0.02 against a side exact to 2e-11)
+        t = ag.pair_tol({"abs": 0.02, "rel": 0.0}, {"abs": 2e-11, "rel": 2e-10})
+        self.assertEqual(ag.compare_values([0.0], [0.026], False, False, t)[0], "differs")
+        self.assertEqual(ag.compare_values([0.0], [0.019], False, False, t)[0], "agree")
 
     def test_compare(self):
         tol = {"abs": 0.0, "rel": 1e-9}
