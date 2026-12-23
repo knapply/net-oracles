@@ -162,7 +162,7 @@ example from the extracted runner asset and publishes the release.
 
 ```sh
 pip install -r packs/requirements.txt
-python3 scripts/refpack.py build 2026.12.1 --out dist
+python3 scripts/refpack.py build 2026.12.6 --out dist
 python3 scripts/refpack.py verify dist/refpack-2026.12.6.tar.zst
 ```
 
