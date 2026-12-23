@@ -100,46 +100,50 @@ def fit_length(fx, dc):
     return best
 
 
-def partitions(n):
-    """Every partition of 0..n-1, once each, as a restricted growth string."""
-    out = []
-
-    def rec(cur, top):
-        if len(cur) == n:
-            out.append(list(cur))
-            return
-        for label in range(top + 2):
-            rec(cur + [label], max(top, label))
-    rec([0], 0)
-    return out
+POSTERIOR_SEED = 20261223
+POSTERIOR_BURN = 2000      # sweeps before the first draw
+POSTERIOR_THIN = 10        # sweeps between two draws
+POSTERIOR_DRAWS = 20000
 
 
-def posterior(fx, dc, beta):
-    """The exact posterior P(b) proportional to exp(-beta Sigma(b)) over every partition of the
-    nodes, Sigma graph-tool's description length of b (uniform degree prior, as fit_length): the
-    probability that nodes i and j share a block (i < j, row-major), then the probability of
-    b blocks, b = 1..n. graph-tool gives every Sigma; the sum over partitions is the posterior's
-    definition."""
-    import math
+def posterior(fx, dc, beta, sweep="multiflip_mcmc_sweep", report=None):
+    """graph-tool's own sampler: one chain of BlockState.multiflip_mcmc_sweep(beta, entropy_args =
+    dict(degree_dl_kind = "uniform")) from the partition into singletons, POSTERIOR_BURN sweeps
+    discarded, then POSTERIOR_DRAWS partitions POSTERIOR_THIN sweeps apart. The share of the draws
+    in which nodes i and j share a block (i < j, row-major), then the share with b blocks, b =
+    1..n. Nothing here enumerates or weighs a partition: which partitions the chain visits, and
+    how often, is the tool's."""
+    import numpy as np
     g = gt.Graph(directed=fx.directed)
     g.add_vertex(fx.n)
     g.add_edge_list(list(zip(fx.src, fx.tgt)))
-    parts = partitions(fx.n)
-    sigma = [gt.BlockState(g, b=g.new_vp("int", vals=p), deg_corr=dc).entropy(degree_dl_kind="uniform")
-             for p in parts]
-    low = min(sigma)
-    w = [math.exp(-beta * (x - low)) for x in sigma]
-    z = math.fsum(w)
+    gt.seed_rng(POSTERIOR_SEED)
+    np.random.seed(POSTERIOR_SEED)
+    gt.openmp_set_num_threads(1)
+    st = gt.BlockState(g, b=g.new_vp("int", vals=list(range(fx.n))), deg_corr=dc)
+    ea = dict(degree_dl_kind="uniform")
+    step = getattr(st, sweep)
+    step(beta=beta, niter=POSTERIOR_BURN, entropy_args=ea)
     n = fx.n
-    co = [[0.0] * n for _ in range(n)]
-    nblocks = [0.0] * (n + 1)
-    for p, wi in zip(parts, w):
-        for i in range(n):
-            for j in range(i + 1, n):
-                if p[i] == p[j]:
-                    co[i][j] += wi / z
-        nblocks[max(p) + 1] += wi / z
-    return [co[i][j] for i in range(n) for j in range(i + 1, n)] + nblocks[1:]
+    co = np.zeros((n, n))
+    nblocks = np.zeros(n + 1)
+    trace = []
+    for _ in range(POSTERIOR_DRAWS):
+        step(beta=beta, niter=POSTERIOR_THIN, entropy_args=ea)
+        b = np.array(st.b.a[:n])
+        co += b[:, None] == b[None, :]
+        k = len(np.unique(b))
+        nblocks[k] += 1
+        trace.append((float(b[0] == b[1]), k))
+    if report is not None:
+        t = np.array(trace)
+        batches = t[: len(t) // 50 * 50].reshape(50, -1, 2)
+        se = (batches[:, :, 0].mean(axis=1)).std(ddof=1) / 50 ** 0.5
+        report(f"sampler {fx.name} dc={dc} beta={beta} {sweep}: P(0,1 share) {t[:, 0].mean():.4f} "
+               f"(batch se {se:.4f}); P(B = 1..4) "
+               + " ".join(f"{x:.4f}" for x in (nblocks[1:5] / POSTERIOR_DRAWS)))
+    iu = np.triu_indices(n, 1)
+    return [float(x) for x in co[iu] / POSTERIOR_DRAWS] + [float(x) for x in nblocks[1:] / POSTERIOR_DRAWS]
 
 
 EPIDEMIC_RUNS = 10000
@@ -197,7 +201,12 @@ def compute(variant, spec, fx):
     if e["fn"] == "sbm_fit":
         return [fit_length(fx, e.get("degree_corrected", False))]
     if e["fn"] == "sbm_sample_posterior":
-        return posterior(fx, e.get("degree_corrected", False), float(e.get("beta", 1.0)))
+        dc, beta = e.get("degree_corrected", False), float(e.get("beta", 1.0))
+
+        def say(line):
+            print(line, file=sys.stderr, flush=True)
+        posterior(fx, dc, beta, "mcmc_sweep", say)      # exploratory: the single-node sampler beside it
+        return posterior(fx, dc, beta, report=say)
     k, dc = e["blocks"], e.get("degree_corrected", False)
     labels = blocks(fx.n, k)
     if e["fn"] == "sbm_description_length":
