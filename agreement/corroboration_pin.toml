@@ -166,6 +166,11 @@ no_reference_entries = 37
 # on which its strict rule is exactly the rule with waits of zero (the proof is in
 # temporal_reticula_oracle.py); it agrees on every row it answers (all but bea_use71 and
 # senate_month, over its size limit).
+# 2404 to 2387 (leiden-second-source): leidenalg (the Leiden method's authors' own library, GPL,
+# run as a black box) is the second source of leiden_quality, the mean modularity of 20 seeds,
+# within 0.004 of R igraph's on every undirected fixture with an edge (the entry's tolerance is
+# 0.03); its 17 uncorroborated rows, real_small_activsg200 and real_small_senate_month among them,
+# leave the list.
 # 2404 to 2080 (corroborate-6): the same declaration for the remaining NetworkX procedures whose
 # definition block says that no closed form exists, where renaming the nodes changes NetworkX's
 # own answer (scripts/order_dependence.py; answers compared as partitions, sets and undirected
@@ -188,6 +193,8 @@ no_reference_entries = 37
 # survival::coxph refits the seven relational event models from the definition's design matrix
 # (same lineage as remstats, independent of the definition's own Newton iteration). The fits on
 # the three largest streams stay single: the stratified design does not fit the hosted memory.
-uncorroborated_rows = 1585
+# 1585 to 1568: the two changes above together (2404 less 17 of leiden-second-source and 819 of
+# corroborate-6), recounted on the merge of the two branches.
+uncorroborated_rows = 1568
 unexplained_entries = 0
 constant_entries = 52

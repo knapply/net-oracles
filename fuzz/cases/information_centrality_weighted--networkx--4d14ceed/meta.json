@@ -1,0 +1,12 @@
+{
+  "n": 166,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "onemode",
+    "weighted",
+    "zero_weights"
+  ],
+  "source": "hosted fuzz seed 122201 (run 51022803087), m009_sbm"
+}

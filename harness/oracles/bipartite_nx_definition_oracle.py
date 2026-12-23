@@ -228,7 +228,7 @@ def _sb(fx, e):
 def _br(fx, e):
     t = top(fx)
     if len(t) in (0, fx.n):
-        return [-1] * fx.n
+        raise unit.Refused("one side of the split is empty: no biadjacency to rank")
     tset = set(t)
     b = [v for v in range(fx.n) if v not in tset]
     succ, _ = sets(fx)

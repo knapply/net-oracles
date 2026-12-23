@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 1585,
+  "uncorroborated_rows": 1568,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 1585,
+  "uncorroborated_rows": 1568,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 540,
+  "rows": 538,
   "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -26,27 +26,27 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 1072,
+  "corroborated": 1076,
   "no-reference": 37,
-  "partial": 334,
+  "partial": 333,
   "uncorroborated": 8
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 34411,
-  "single": 1176,
+  "corroborated": 34462,
+  "single": 1159,
   "split": 409,
-  "unchecked": 6669
+  "unchecked": 6684
  },
  "vectors": {
-  "value": 82660,
-  "uncorroborated": 1601,
+  "value": 82749,
+  "uncorroborated": 1584,
   "uncorroborated_by_oracle": {
    "definition": 1132,
    "networkx": 269,
    "pyigraph": 78,
-   "igraph": 41,
    "ergm": 34,
+   "igraph": 24,
    "infomap": 18,
    "cdlib": 9,
    "sna": 7,
@@ -109,9 +109,9 @@
   },
   "communities": {
    "constant": 5,
-   "corroborated": 13,
+   "corroborated": 17,
    "no-reference": 5,
-   "partial": 31
+   "partial": 30
   },
   "community_nx": {
    "corroborated": 8,
@@ -361,7 +361,7 @@
  },
  "lanes": {
   "N11a": 20,
-  "N11b": 75,
+  "N11b": 74,
   "N11c": 86,
   "N11d": 198
  },
@@ -2500,6 +2500,15 @@
    "fixture": "complete6",
    "entry": "leiden_quality",
    "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "complete6",
+   "entry": "leiden_quality",
+   "against": "leidenalg",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -11217,6 +11226,15 @@
    "of": 1
   },
   {
+   "family": "community_quality_forced",
+   "fixture": "star8",
+   "entry": "leiden_quality",
+   "against": "leidenalg",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "map_equation_partitions",
    "fixture": "star8",
    "entry": "map_equation",
@@ -12301,6 +12319,15 @@
    "fixture": "two_triangles_isolate",
    "entry": "leiden_quality",
    "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "community_quality_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "leiden_quality",
+   "against": "leidenalg",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -35174,8 +35201,8 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "8b2dc09f510cdec4189fcf114ffab2e96bd3ce0fdf6654da8aa7c796ceda2fb4",
-   "lines": 44093
+   "sha256": "82a4615499f05e08762daefb37344cd30d37a9dec69f685ad022050930541c1d",
+   "lines": 44142
   }
  }
 }

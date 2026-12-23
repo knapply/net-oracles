@@ -8,7 +8,7 @@ parent: Tools
 
 # GraphBLAS algorithms
 
-<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Identifier</td><td><code>graphblas</code></td></tr><tr><td>Language</td><td>Python / C</td></tr><tr><td>Version tested</td><td>graphblas-algorithms 2023.10.0 (python-graphblas 2025.2.0, SuiteSparse:GraphBLAS 9.4.5.0)</td></tr><tr><td>License</td><td>Apache-2.0</td></tr><tr><td>Homepage</td><td><https://github.com/python-graphblas/graphblas-algorithms></td></tr><tr><td>Role</td><td>checked</td></tr><tr><td>Citation</td><td><a href="../references.html#davis2019algorithm">davis2019algorithm</a></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Identifier</td><td><code>graphblas</code></td></tr><tr><td>Language</td><td>Python / C</td></tr><tr><td>Version tested</td><td>graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0)</td></tr><tr><td>License</td><td>Apache-2.0</td></tr><tr><td>Homepage</td><td><https://github.com/python-graphblas/graphblas-algorithms></td></tr><tr><td>Role</td><td>checked</td></tr><tr><td>Citation</td><td><a href="../references.html#davis2019algorithm">davis2019algorithm</a></td></tr></tbody></table></div>
 
 ## How it was run
 

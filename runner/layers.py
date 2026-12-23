@@ -502,8 +502,119 @@ def prop_groups_k(g, lab, spec):
     return have == k, "" if have == k else f"{have} groups, {k} asked"
 
 
+# ------------------------------------------------------------------ (b) the Leiden refinement
+#
+# The Leiden method (Traag, Waltman and van Eck 2019, "From Louvain to Leiden: guaranteeing well-
+# connected communities", Sci Rep 9:5233) builds every community of its last iteration by its
+# refinement phase: starting from single (aggregate) nodes, a part X is merged into a refined part
+# T of the same community C only when X and T are each well connected to C, ||X|| (||C|| - ||X||)
+# gamma <= E(X, C - X) and likewise for T, and the merge does not lower the quality,
+# E(X, T) >= gamma ||X|| ||T||; the merged parts are the nodes of the next level, and an iteration
+# ends when every community is one aggregate node. So at a stable iteration every community has a
+# binary merge tree whose every merge passed those three tests: the community is `dense` in the
+# sense below, which the paper calls subpartition gamma-density (the guarantee of a stable
+# iteration, with node optimality; gamma-separation, every pair of communities E(C, D) <= gamma
+# ||C|| ||D||, is merge_optimal). With the constant Potts model ||S|| is the number of nodes of S
+# and E counts weight; with modularity at resolution r, ||S|| is the strength K_S and gamma is
+# r / 2m (the merge gain of modularity is (E(X, T) - r K_X K_T / 2m) / m).
+#
+#   S subset of C is dense when |S| = 1, or S splits into dense X and T with
+#       E(X, T) >= gamma ||X|| ||T||,
+#       E(X, C - X) >= gamma ||X|| (||C|| - ||X||),   E(T, C - T) >= gamma ||T|| (||C|| - ||T||).
+#
+# Whether a split exists is decided exactly (rational arithmetic) by dynamic programming over the
+# subsets of C (3^|C| pairs), so only communities of at most DENSE_MAX nodes are decided; larger
+# ones are counted as not decided and reported, never passed silently as decided. `slack` (the
+# entry's) is allowed on each inequality, scaled as a quality gain (divided by m), for a tool's
+# floating-point comparison of a gain of zero.
+
+DENSE_MAX = 12
+
+
+def _dense_parts(g, nodes, objective_name, resolution, slack):
+    """Whether community `nodes` (a list) is dense (above); None when it is larger than DENSE_MAX."""
+    k = len(nodes)
+    if k == 1:
+        return True
+    if k > DENSE_MAX:
+        return None
+    r = Fraction(float(resolution))
+    if objective_name == "modularity":
+        size = [g.k[v] for v in nodes]
+        gamma = r / (2 * g.m)
+    elif objective_name == "cpm":
+        size = [Fraction(1)] * k
+        gamma = r
+    else:
+        raise LayerError(f"the Leiden refinement is not defined for {objective_name!r}")
+    eps = Fraction(float(slack)) * g.m                 # a quality gain of `slack`, in weight units
+    idx = {v: i for i, v in enumerate(nodes)}
+    nbr = [0] * k
+    wt = [dict() for _ in range(k)]
+    for i, v in enumerate(nodes):
+        for u, w in g.adj[v].items():
+            j = idx.get(u)
+            if j is not None:
+                nbr[i] |= 1 << j
+                wt[i][j] = w
+    full = (1 << k) - 1
+    inner = [Fraction(0)] * (1 << k)                   # weight inside each subset
+    norm = [Fraction(0)] * (1 << k)
+    for S in range(1, 1 << k):
+        low = (S & -S).bit_length() - 1
+        rest = S & ~(1 << low)
+        inner[S] = inner[rest] + sum((w for j, w in wt[low].items() if rest >> j & 1), Fraction(0))
+        norm[S] = norm[rest] + size[low]
+    # the same inequalities in integers: every weight and norm times D, gamma = p / q:
+    # (a + eps) >= gamma x y  <=>  (a D + eps D) q D >= p (x D) (y D)
+    D = 1
+    for x in (*inner, *norm, eps):
+        D = D * x.denominator // math.gcd(D, x.denominator)
+    inner = [int(x * D) for x in inner]
+    norm = [int(x * D) for x in norm]
+    e, p, q = int(eps * D), gamma.numerator, gamma.denominator
+    qD = q * D
+    NC, EC = norm[full], inner[full]
+
+    def well(S):                                       # E(S, C - S) >= gamma ||S|| (||C|| - ||S||)
+        cut = EC - inner[S] - inner[full & ~S]
+        return (cut + e) * qD >= p * norm[S] * (NC - norm[S])
+    ok = [False] * (1 << k)
+    for S in sorted(range(1, 1 << k), key=lambda S: bin(S).count("1")):
+        if S & (S - 1) == 0:
+            ok[S] = well(S)
+            continue
+        low = S & -S
+        found = False
+        X = (S - 1) & S
+        while X:                                       # X holds the lowest node: each split once
+            if X & low and ok[X]:
+                T = S ^ X
+                if ok[T] and (inner[S] - inner[X] - inner[T] + e) * qD >= p * norm[X] * norm[T]:
+                    found = True
+                    break
+            X = (X - 1) & S
+        ok[S] = found and (S == full or well(S))
+    return ok[full]
+
+
+def prop_dense(g, lab, spec):
+    """Every community of at most DENSE_MAX nodes is dense (the Leiden refinement, above)."""
+    if g.m == 0:
+        return True, ""
+    big = []
+    for c, nodes in groups_of(lab).items():
+        r = _dense_parts(g, nodes, spec["objective"], spec.get("resolution", 1.0), spec.get("slack", 0.0))
+        if r is None:
+            big.append(len(nodes))
+        elif not r:
+            return False, f"group {c:g} ({len(nodes)} nodes) has no merge tree of well-connected parts"
+    return True, (f"not decided on {len(big)} group(s) of more than {DENSE_MAX} nodes" if big else "")
+
+
 PROPERTIES = {"connected": prop_connected, "node_optimal": prop_node_optimal,
-              "merge_optimal": prop_merge_optimal, "dominant": prop_dominant, "groups_k": prop_groups_k}
+              "merge_optimal": prop_merge_optimal, "dominant": prop_dominant, "groups_k": prop_groups_k,
+              "dense": prop_dense}
 
 
 def partition_problem(lab, n):

@@ -8,7 +8,7 @@ parent: Tools
 
 # nauty
 
-<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Identifier</td><td><code>nauty</code></td></tr><tr><td>Language</td><td>C (via pynauty)</td></tr><tr><td>Version tested</td><td>2.8.8 (pynauty 2.8.8.1)</td></tr><tr><td>License</td><td>permissive (see the distribution COPYRIGHT file)</td></tr><tr><td>Homepage</td><td><https://pallini.di.uniroma1.it/></td></tr><tr><td>Role</td><td>checked</td></tr><tr><td>Citation</td><td><a href="../references.html#mckay2014practical">mckay2014practical</a></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Identifier</td><td><code>nauty</code></td></tr><tr><td>Language</td><td>C (via pynauty)</td></tr><tr><td>Version tested</td><td>pynauty 2.8.8.1 (nauty 2.8.8)</td></tr><tr><td>License</td><td>permissive (see the distribution COPYRIGHT file)</td></tr><tr><td>Homepage</td><td><https://pallini.di.uniroma1.it/></td></tr><tr><td>Role</td><td>checked</td></tr><tr><td>Citation</td><td><a href="../references.html#mckay2014practical">mckay2014practical</a></td></tr></tbody></table></div>
 
 ## How it was run
 

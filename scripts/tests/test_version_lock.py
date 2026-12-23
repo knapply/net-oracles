@@ -164,5 +164,85 @@ class Tree(unittest.TestCase):
         self.assertIn("remove it from the list", errs[0])
 
 
+class Tools(unittest.TestCase):
+    """data/tools.json's version_tested follows the lock that produced the reference outputs, and
+    pack_version records the version the pinned reference pack was built from where it differs. On
+    main before this check, version_tested said graph-tool 3.9 (lock 4.1), NetworKit 11.2.2 (lock
+    11.3) and scikit-network 0.33.0 (lock 0.33.5), checked against nothing."""
+
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root, True)
+        h = self.root / "harness"
+        (h / "tools" / "locks").mkdir(parents=True)
+        (h / "oracles" / "envs").mkdir(parents=True)
+        (h / "tools" / "locks" / "r.txt").write_text("snapshot 2026-11-30\nnetrics 1.2.0\nmanynet 2.5.0\n")
+        (h / "oracles" / "envs" / "networkit.txt").write_text("networkit==11.3\n")
+        (h / "oracles" / "envs" / "sknetwork.txt").write_text("scikit-network==0.33.5\n")
+        self.claims = {"networkit": [("networkit", "env:networkit", "networkit")],
+                       "sknetwork": [("scikit-network", "env:sknetwork", "scikit-network")],
+                       "manynet": [("netrics", "r", "netrics"), ("manynet", "r", "manynet")],
+                       "definition": []}
+        self.pack = {"networkit": "networkit 11.3", "sknetwork": "scikit-network 0.33.0",
+                     "manynet": "manynet 2.4.0"}
+        self.tools = [
+            {"id": "networkit", "role": "checked", "version_tested": "11.3"},
+            {"id": "sknetwork", "role": "checked", "version_tested": "0.33.5", "pack_version": "0.33.0"},
+            {"id": "manynet", "role": "checked", "version_tested": "manynet 2.5.0 (netrics 1.2.0)",
+             "pack_version": "manynet 2.4.0"},
+            {"id": "definition", "role": "reference", "version_tested": ""},
+            {"id": "ucinet", "role": "documented-only", "version_tested": "6.x"}]
+
+    def check(self):
+        return vl.check_tools(self.root, self.claims, self.tools, self.pack)
+
+    def tool(self, tid):
+        return next(t for t in self.tools if t["id"] == tid)
+
+    def test_agreeing_records_pass(self):
+        self.assertEqual(self.check(), [])
+
+    def test_the_repository_agrees(self):
+        self.assertEqual(vl.check_tools(), [])
+
+    # ---- plants
+    def test_plant_a_stale_version_tested(self):
+        """The networkit case: 11.2.2 recorded, the lock installs 11.3."""
+        self.tool("networkit")["version_tested"] = "11.2.2"
+        errs = self.check()
+        self.assertEqual(len(errs), 1, errs)
+        self.assertIn("networkit 11.2.2, where it should be 11.3", errs[0])
+
+    def test_plant_a_missing_pack_version(self):
+        """The sknetwork case: the lock installs 0.33.5, the pinned pack holds 0.33.0's outputs."""
+        del self.tool("sknetwork")["pack_version"]
+        errs = self.check()
+        self.assertEqual(len(errs), 1, errs)
+        self.assertIn("built from scikit-network 0.33.0", errs[0])
+
+    def test_plant_a_wrong_pack_version(self):
+        self.tool("sknetwork")["pack_version"] = "0.32.0"
+        self.assertIn("pack_version states scikit-network 0.32.0, where it should be 0.33.0", self.check()[0])
+
+    def test_plant_a_pack_version_where_the_pack_is_current(self):
+        self.tool("networkit")["pack_version"] = "11.2.2"
+        self.assertIn("remove it", self.check()[0])
+
+    def test_plant_a_secondary_component_out_of_date(self):
+        self.tool("manynet")["version_tested"] = "manynet 2.4.0 (netrics 1.2.0)"
+        self.assertIn("manynet 2.4.0, where it should be 2.5.0", self.check()[0])
+
+    def test_plant_a_checked_tool_without_reference_outputs(self):
+        self.tools.append({"id": "newtool", "role": "checked", "version_tested": "1.0"})
+        self.assertIn("no harness/golden/newtool", self.check()[0])
+
+    def test_a_sparse_checkout_without_tools_json_is_not_checked_here(self):
+        self.assertEqual(vl.check_tools(self.root, self.claims, None, self.pack), [])
+
+    def test_plant_a_pin_without_pack_versions(self):
+        self.pack = {}
+        self.assertTrue(any("no [tool_versions]" in e for e in self.check()))
+
+
 if __name__ == "__main__":
     unittest.main()

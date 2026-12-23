@@ -150,6 +150,11 @@ birank:
   oracles:
     definition:
       call: "the uniform start projected onto the leading eigenspace of S^T S (S the degree-normalized biadjacency), u = S p, both L1-normalized"
+      undefined_on: [single_node]
+      undefined_reason: >-
+        Every node lies in `top`, so the other side is empty and there is no
+        biadjacency to rank (both scripts wrote -1 here as a value until 22 December
+        2026; they now report no answer).
       differs_when: [isolates]
       reason: >-
         A node without ties to other nodes has degree 0, by which the
@@ -157,6 +162,10 @@ birank:
         oracle the query vector's limit (1).
     networkx:
       call: "nx.bipartite.birank(G, top, max_iter = 1000, tol = 1e-10)"
+      undefined_on: [single_node]
+      undefined_reason: >-
+        Every node lies in `top`, so the other side is empty and there is no
+        biadjacency to rank.
       tolerance: {rel: 5.0e-6, abs: 1.0e-6}
       note: >-
         NetworkX stops its power iteration when a step changes the scores of a side by less
@@ -172,6 +181,14 @@ birank:
         NetworkX's largest error is 1.6e-7, never more than 0.62 of its graph's bound, and the
         largest bound is 7.8e-7, hence abs 1e-6 for this tool: its stopping rule, not a
         difference (the rel 1e-12 it had held only where the gap is wide).
+        Where NetworkX raises PowerIterationFailedConvergence the script reports no answer
+        (unit.Refused), not a value: undamped (alpha = beta = 1, NetworkX's default without
+        personalization) each step shrinks the change by lambda2, so a graph with lambda2 near 1
+        needs more than max_iter steps. On m009_sbm of seed 20261224606 (138 nodes, even nodes
+        as top; lambda2 = 0.99213) NetworkX does not converge in 1000 steps and does in 1500,
+        giving 0.0082876146 at node 0 against the definition's 0.0082876279 (within its
+        tolerance); until 22 December 2026 the script wrote -1 for every node there, which the
+        triage compared as a value.
 
 bipartite_modularity:
   params: {fn: bipartite_modularity}

@@ -392,6 +392,7 @@ information_centrality_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  conditioned: closeness  # fuzz.md, Conditioned tolerances: L + J's conditioning (as cx_cfc_weighted)
   oracles:
     definition:
       call: "as information_centrality with a_ij the total weight between i and j (larger direction if directed)"

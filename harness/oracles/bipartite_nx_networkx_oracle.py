@@ -117,11 +117,13 @@ def _br(fx, e):
     g = simple(fx)
     t = top(fx)
     if len(t) in (0, fx.n):
-        return [-1] * fx.n
+        raise unit.Refused("one side of the split is empty: no biadjacency to rank")
     try:
         r = nx.bipartite.birank(g, t, max_iter=1000, tol=1e-10)
     except nx.PowerIterationFailedConvergence:
-        return [-1] * fx.n
+        # Undamped (alpha = beta = 1) the step shrinks by lambda2 of S^T S per iteration, so a
+        # graph with lambda2 near 1 needs more than max_iter steps: no answer, not a value.
+        raise unit.Refused("PowerIterationFailedConvergence: not converged within max_iter = 1000") from None
     return [r[v] for v in range(fx.n)]
 
 
