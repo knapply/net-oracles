@@ -67,7 +67,8 @@ manifest block (a key the manifest declares as well). A case
 may instead carry a reason it cannot be compared between tools:
 `not_runnable` passes when the tool is the only side with a value (the
 others decline the input), `unstable` when every side has a value (the
-value is not unique, so the tools may or may not differ from run to run),
+value is not unique, or the tool's answer is not reproducible from run to run,
+so the tools may or may not differ),
 `not_unique` when the entry declares `uniqueness` and every pair of sides on the
 graph is `subspace` (below).
 
