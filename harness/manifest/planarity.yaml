@@ -35,9 +35,9 @@ pl_embedding:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (NetworkX's construction picks one of the embeddings)"
+      call: "no value: a planar graph has several embeddings and NetworkX's construction picks one; what every embedding must satisfy is checked without NetworkX in pl_embedding_valid and pl_embedding_darts"
       undefined_when: [directed, undirected]
-      undefined_reason: which planar embedding is returned is defined by NetworkX's left-right construction, which is the candidate's default convention
+      undefined_reason: which planar embedding is returned is defined by NetworkX's left-right construction; the row is NetworkX's object and has one source
     networkx:
       call: "check_planarity(G)[1].get_data(): each node's neighbours clockwise from the leftmost, flat with a count first; [-1] if not planar"
 
@@ -47,9 +47,9 @@ pl_embedding_smallest:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (the rotation is NetworkX's, started at each node's smallest neighbour)"
+      call: "no value: the rotation is NetworkX's, started at each node's smallest neighbour; what every embedding must satisfy is checked without NetworkX in pl_embedding_valid and pl_embedding_darts"
       undefined_when: [directed, undirected]
-      undefined_reason: which planar embedding is returned is defined by NetworkX's left-right construction
+      undefined_reason: which planar embedding is returned is defined by NetworkX's left-right construction; the row is NetworkX's object and has one source
     networkx:
       call: "check_planarity(G)[1].get_data() with every node's cyclic list rotated to start at its smallest neighbour; [-1] if not planar"
 
