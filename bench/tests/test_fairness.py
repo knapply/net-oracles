@@ -526,6 +526,105 @@ class Published(unittest.TestCase):
         self.assertEqual(open(a, "rb").read(), open(b, "rb").read())
 
 
+class ProtocolEvidence(unittest.TestCase):
+    """published.protocol_problems: records without the protocol's evidence are refused."""
+
+    MEM = {"above_preload_mb": 5.0, "call_mb": 1.0}
+
+    def recs(self):
+        out = []
+        for mode, offered in (("one", 1), ("all", 4)):
+            out.append({"schema": "bench-cell/1", "kind": "job", "job": "g12/r1", "mode": mode, "run": "7", "subjects": ["pyigraph"],
+                        "environment": {"cores_offered": 4}, "threads_offered": offered,
+                        "pinned_cpus": [3] if mode == "one" else None})
+            for name, sec, th in (("pyigraph", 0.3, 1), ("networkx", 0.9, 1), ("networkit", 0.1, offered), ("graphtool", 0.2, offered)):
+                out.append(cell(name, inner=sec, job="g12/r1", mode=mode, threads=th, memory=dict(self.MEM),
+                                load={"before_cores": 0.01}, cpus_allowed=1 if mode == "one" else 4))
+        return out
+
+    def first(self, recs, name=None):
+        return next(r for r in recs if r["kind"] == "cell" and (name is None or r["subject"]["name"] == name))
+
+    def refused(self, recs, words):
+        got = published.protocol_problems(recs)
+        self.assertTrue(any(words in w for w in got), got)
+
+    def test_honest_records_pass(self):
+        self.assertEqual(published.protocol_problems(self.recs()), [])
+
+    def test_a_missing_mode_is_refused(self):
+        self.refused([r for r in self.recs() if r["mode"] == "all"], "no job record in mode one")
+        self.refused([r for r in self.recs() if r["kind"] == "job" or r["mode"] == "one"], "no timed cell in mode all")
+
+    def test_a_cell_without_a_mode_is_refused(self):
+        recs = self.recs()
+        del self.first(recs)["mode"]
+        self.refused(recs, "name no thread mode")
+
+    def test_a_cell_without_load_is_refused(self):
+        recs = self.recs()
+        self.first(recs)["foreign"] = None
+        self.refused(recs, "no load during")
+        recs = self.recs()
+        self.first(recs)["foreign"][3] = None
+        self.refused(recs, "no load during")
+        recs = self.recs()
+        del self.first(recs)["load"]
+        self.refused(recs, "no load before")
+
+    def test_a_cell_without_memory_is_refused(self):
+        recs = self.recs()
+        self.first(recs)["memory"] = None
+        self.refused(recs, "no memory")
+
+    def test_threads_offered_and_the_hold_are_checked(self):
+        for key, value, words in (("threads_offered", 4, "mode one offered 4"), ("pinned_cpus", None, "not held to one CPU")):
+            recs = self.recs()
+            recs[0][key] = value
+            self.refused(recs, words)
+
+    def test_a_verdict_sets_equal_thread_counts_against_each_other(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "r.jsonl")
+            with open(path, "w") as f:
+                f.writelines(json.dumps(r) + "\n" for r in self.recs())
+            rows = V.outputs([path])["_"][4]
+        got = {(r["mode"], r["subject"]): (r["reference"], r["verdict"]) for r in rows}
+        self.assertEqual(got[("one", "networkit")], ("pyigraph", "faster"))
+        self.assertEqual(got[("all", "networkx")], ("pyigraph", "slower"))
+        self.assertEqual(got[("all", "networkit")], ("networkit", "reference"))    # four threads: not against pyigraph's one
+        self.assertEqual(got[("all", "graphtool")], ("networkit", "slower"))
+        # planted: a row that sets four threads against one
+        bad = [dict(r, reference="pyigraph", reference_threads=1) if (r["mode"], r["subject"]) == ("all", "graphtool") else r for r in rows]
+        why = published.protocol_problems(self.recs(), bad)
+        self.assertTrue(any("unmatched thread counts" in w and "graphtool 4 against pyigraph 1" in w for w in why), why)
+
+    def test_check_and_write_refuse_records_without_the_evidence(self):
+        import contextlib
+        import io
+        with tempfile.TemporaryDirectory() as root:
+            records = os.path.join(root, "bench", "results", "hosted-cells.jsonl.gz")
+            os.makedirs(os.path.dirname(records))
+            tools = self.recs()
+            for r in tools:
+                if r["kind"] == "cell":
+                    r["foreign"] = None
+            published.dump(tools, records)
+            argv, sys.argv = sys.argv, ["published.py", "write", "--records", records, "--root", root]
+            try:
+                with self.assertRaises(SystemExit) as e:
+                    published.main()
+                self.assertIn("records refused", str(e.exception))
+                self.assertFalse(os.path.exists(os.path.join(root, "bench/results/hosted.md")))
+                sys.argv = ["published.py", "check", "--records", records, "--root", root]
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    self.assertEqual(published.main(), 1)
+                self.assertIn("RECORDS REFUSED", out.getvalue())
+            finally:
+                sys.argv = argv
+
+
 class OneShot(unittest.TestCase):
     @unittest.skipUnless(LINUX, "needs /proc")
     def test_spawn_measures_the_foreign_load(self):

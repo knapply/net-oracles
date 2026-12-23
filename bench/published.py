@@ -19,6 +19,17 @@ them come, and from nothing else:
 records do not give cannot be committed unnoticed (the `checks` workflow runs it). `write --merge`
 replaces the records of every graph group the new files hold (a group is the part of the job label
 before the slash) and keeps those of the other groups.
+
+The records must also hold the evidence the protocol promises (`protocol_problems`); `check` and `write`
+refuse records that do not, so numbers measured without it cannot be published:
+
+- both modes: every job has its record and its cells in mode `one` and in mode `all`, with one thread
+  offered (held to one CPU) in the first and every core in the second;
+- load: every timed cell has the load before its graph, and the CPU time everything else used during
+  each of its timed requests;
+- memory: every timed cell has the memory of its call;
+- matched threads: a cell of mode `one` that gets a verdict ran one thread, and every faster, slower or
+  within-band verdict is between two tools that ran the same number of threads.
 """
 from __future__ import annotations
 
@@ -29,6 +40,7 @@ import io
 import json
 import os
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -129,6 +141,57 @@ def derive(records=RECORDS, data_only=False):
             "bench/results/hosted-aa.csv": out["aa"]} | derive_data(records)
 
 
+def protocol_problems(recs, rows=None):
+    """Why the records may not be published (see the module text), [] when they may. `rows`: the ratio
+    rows of bench/verdict.py for them (derived here when not given)."""
+    if rows is None:
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "records.jsonl")
+            with open(path, "w") as f:
+                f.writelines(json.dumps(r) + "\n" for r in recs)
+            rows = V.outputs([path])["_"][4]
+    out = []
+    jobs = {(r["job"], r.get("mode")): r for r in recs if r.get("kind") == "job"}
+    cells = [r for r in recs if r.get("kind") == "cell"]
+    timed = [c for c in cells if c["status"] == "ok" and c["entry"] != "load"]
+    have = collections.Counter((c["job"], c.get("mode")) for c in timed)
+    refused = {(r["job"], r.get("mode")) for r in recs if r.get("kind") == "refused"}
+    for job in sorted({r["job"] for r in recs}):
+        for mode in MODE_ORDER:
+            j = jobs.get((job, mode))
+            if j is None:
+                out.append(f"{job}: no job record in mode {mode}")
+                continue
+            if not have[(job, mode)] and (job, mode) not in refused:
+                out.append(f"{job}: no timed cell in mode {mode}")
+            cores = (j.get("environment") or {}).get("cores_offered")
+            want = 1 if mode == "one" else cores
+            if not want or j.get("threads_offered") != want:
+                out.append(f"{job}: mode {mode} offered {j.get('threads_offered')} threads, not {want}")
+            if mode == "one" and len(j.get("pinned_cpus") or []) != 1:
+                out.append(f"{job}: mode one was not held to one CPU")
+
+    def many(what, bad):
+        if bad:
+            c = bad[0]
+            out.append(f"{len(bad)} timed cells {what} (the first: {c['job']} mode {c.get('mode')} "
+                       f"{c['graph']['name']} {c['entry']} {c['subject']['name']})")
+    many("name no thread mode", [c for c in timed if c.get("mode") not in MODE_ORDER])
+    many("have no load before their graph", [c for c in timed if (c.get("load") or {}).get("before_cores") is None])
+    many("have no load during their timed requests",
+         [c for c in timed if not c.get("foreign") or len(c["foreign"]) != len(c.get("samples") or [])
+          or any(x is None for x in c["foreign"])])
+    many("have no memory of their call", [c for c in timed if (c.get("memory") or {}).get("above_preload_mb") is None])
+    verdicts = [r for r in rows if r["verdict"].startswith(("faster", "slower", "within band"))]
+    odd = [r for r in verdicts if r.get("threads") is None or r.get("threads") != r.get("reference_threads")
+           or (r["mode"] == "one" and r["threads"] != 1)]
+    if odd:
+        r = odd[0]
+        out.append(f"{len(odd)} verdicts between unmatched thread counts (the first: {r['job']} mode {r['mode']} {r['graph']} "
+                   f"{r['entry']}: {r['subject']} {r['threads']} against {r['reference']} {r.get('reference_threads')})")
+    return out
+
+
 def check(records=RECORDS, root=ROOT, data_only=False):
     """The published files that differ from what the records give (their paths), [] when none does.
     `data_only`: the files under data/ alone (scripts/build.py --check does that on every build)."""
@@ -144,6 +207,12 @@ def check(records=RECORDS, root=ROOT, data_only=False):
     return bad
 
 
+def refuse(recs):
+    why = protocol_problems(recs)
+    if why:
+        sys.exit("records refused, nothing written: " + "; ".join(why))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("action", choices=["check", "write"])
@@ -156,8 +225,11 @@ def main():
         bad = check(a.records, a.root)
         for rel in bad:
             print(f"PUBLISHED FILE DIFFERS from what {os.path.relpath(a.records, a.root)} gives: {rel}")
+        why = protocol_problems(load(a.records))
+        for w in why:
+            print("RECORDS REFUSED:", w)
         print("published:", "ok" if not bad else f"{len(bad)} files differ (python3 bench/published.py write)")
-        return 1 if bad else 0
+        return 1 if bad or why else 0
     if a.merge:
         new = tools_only([r for p in a.merge for r in load(p)])
         if not [r for r in new if r.get("kind") == "cell"]:
@@ -166,7 +238,11 @@ def main():
             if r.get("kind") == "job" and not r.get("event"):
                 r["event"] = a.event
         old = load(a.records) if os.path.exists(a.records) else []
-        dump(merge(old, new), a.records)
+        new = merge(old, new)
+        refuse(new)
+        dump(new, a.records)
+    else:
+        refuse(load(a.records))
     for rel, text in derive(a.records).items():
         os.makedirs(os.path.dirname(os.path.join(a.root, rel)), exist_ok=True)
         with open(os.path.join(a.root, rel), "w", newline="") as f:

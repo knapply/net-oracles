@@ -88,4 +88,5 @@ clock, thread and load checks have something to measure), the warm-up, the diges
 note. A job line (`kind: job`) carries the environment, the mode, the CPU the subjects were held to
 and the load limit; a `refused` line a graph that was not timed, and why. Records never carry
 verdicts: `verdict.py` derives them, and `published.py` derives every published file from the
-committed records.
+committed records and refuses records that lack a thread mode, load or memory, or give a verdict
+between unequal thread counts.
