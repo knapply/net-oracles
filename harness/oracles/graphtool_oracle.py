@@ -101,49 +101,63 @@ def fit_length(fx, dc):
 
 
 POSTERIOR_SEED = 20261223
-POSTERIOR_BURN = 2000      # sweeps before the first draw
-POSTERIOR_THIN = 10        # sweeps between two draws
-POSTERIOR_DRAWS = 20000
+POSTERIOR_CHAINS = 10000   # independent chains, one draw each
+POSTERIOR_SWEEPS = 200     # sweeps of a chain before its draw
 
 
-def posterior(fx, dc, beta, sweep="multiflip_mcmc_sweep", report=None):
-    """graph-tool's own sampler: one chain of BlockState.multiflip_mcmc_sweep(beta, entropy_args =
-    dict(degree_dl_kind = "uniform")) from the partition into singletons, POSTERIOR_BURN sweeps
-    discarded, then POSTERIOR_DRAWS partitions POSTERIOR_THIN sweeps apart. The share of the draws
-    in which nodes i and j share a block (i < j, row-major), then the share with b blocks, b =
-    1..n. Nothing here enumerates or weighs a partition: which partitions the chain visits, and
-    how often, is the tool's."""
+def posterior(fx, dc, beta):
+    """graph-tool's own sampler, nothing enumerated or weighed here: POSTERIOR_CHAINS independent
+    chains, chain c seeded with gt.seed_rng(POSTERIOR_SEED + c) and started from the partition into
+    singletons, each run for POSTERIOR_SWEEPS sweeps of BlockState.multiflip_mcmc_sweep(beta,
+    entropy_args = dict(degree_dl_kind = "uniform")); the partition it then holds is one draw. The
+    share of the draws in which nodes i and j share a block (i < j, row-major), then the share
+    with b blocks, b = 1..n: each a count of independent draws over POSTERIOR_CHAINS, so each is
+    binomial around the probability the tool's sampler realizes."""
+    import numpy as np
+    g = gt.Graph(directed=fx.directed)
+    g.add_vertex(fx.n)
+    g.add_edge_list(list(zip(fx.src, fx.tgt)))
+    gt.openmp_set_num_threads(1)
+    ea = dict(degree_dl_kind="uniform")
+    n = fx.n
+    co = np.zeros((n, n))
+    nblocks = np.zeros(n + 1)
+    for c in range(POSTERIOR_CHAINS):
+        gt.seed_rng(POSTERIOR_SEED + c)
+        st = gt.BlockState(g, b=g.new_vp("int", vals=list(range(n))), deg_corr=dc)
+        st.multiflip_mcmc_sweep(beta=beta, niter=POSTERIOR_SWEEPS, entropy_args=ea)
+        b = np.array(st.b.a[:n])
+        co += b[:, None] == b[None, :]
+        nblocks[len(np.unique(b))] += 1
+    iu = np.triu_indices(n, 1)
+    return [float(x) for x in co[iu] / POSTERIOR_CHAINS] + [float(x) for x in nblocks[1:] / POSTERIOR_CHAINS]
+
+
+def long_chain(fx, dc, beta, sweep):
+    """Exploratory (removed with the run): one long chain of either sampler, printed."""
     import numpy as np
     g = gt.Graph(directed=fx.directed)
     g.add_vertex(fx.n)
     g.add_edge_list(list(zip(fx.src, fx.tgt)))
     gt.seed_rng(POSTERIOR_SEED)
-    np.random.seed(POSTERIOR_SEED)
     gt.openmp_set_num_threads(1)
     st = gt.BlockState(g, b=g.new_vp("int", vals=list(range(fx.n))), deg_corr=dc)
     ea = dict(degree_dl_kind="uniform")
     step = getattr(st, sweep)
-    step(beta=beta, niter=POSTERIOR_BURN, entropy_args=ea)
-    n = fx.n
-    co = np.zeros((n, n))
+    step(beta=beta, niter=2000, entropy_args=ea)
+    n, draws = fx.n, 20000
     nblocks = np.zeros(n + 1)
     trace = []
-    for _ in range(POSTERIOR_DRAWS):
-        step(beta=beta, niter=POSTERIOR_THIN, entropy_args=ea)
+    for _ in range(draws):
+        step(beta=beta, niter=10, entropy_args=ea)
         b = np.array(st.b.a[:n])
-        co += b[:, None] == b[None, :]
         k = len(np.unique(b))
         nblocks[k] += 1
-        trace.append((float(b[0] == b[1]), k))
-    if report is not None:
-        t = np.array(trace)
-        batches = t[: len(t) // 50 * 50].reshape(50, -1, 2)
-        se = (batches[:, :, 0].mean(axis=1)).std(ddof=1) / 50 ** 0.5
-        report(f"sampler {fx.name} dc={dc} beta={beta} {sweep}: P(0,1 share) {t[:, 0].mean():.4f} "
-               f"(batch se {se:.4f}); P(B = 1..4) "
-               + " ".join(f"{x:.4f}" for x in (nblocks[1:5] / POSTERIOR_DRAWS)))
-    iu = np.triu_indices(n, 1)
-    return [float(x) for x in co[iu] / POSTERIOR_DRAWS] + [float(x) for x in nblocks[1:] / POSTERIOR_DRAWS]
+        trace.append(float(b[0] == b[1]))
+    t = np.array(trace)
+    se = t.reshape(50, -1).mean(axis=1).std(ddof=1) / 50 ** 0.5
+    print(f"sampler {fx.name} dc={dc} beta={beta} {sweep}: P(0,1 share) {t.mean():.4f} (batch se {se:.4f}); "
+          "P(B = 1..4) " + " ".join(f"{x:.4f}" for x in (nblocks[1:5] / draws)), file=sys.stderr, flush=True)
 
 
 EPIDEMIC_RUNS = 10000
@@ -202,11 +216,12 @@ def compute(variant, spec, fx):
         return [fit_length(fx, e.get("degree_corrected", False))]
     if e["fn"] == "sbm_sample_posterior":
         dc, beta = e.get("degree_corrected", False), float(e.get("beta", 1.0))
-
-        def say(line):
-            print(line, file=sys.stderr, flush=True)
-        posterior(fx, dc, beta, "mcmc_sweep", say)      # exploratory: the single-node sampler beside it
-        return posterior(fx, dc, beta, report=say)
+        for sweep in ("mcmc_sweep", "multiflip_mcmc_sweep"):       # exploratory, removed with the run
+            long_chain(fx, dc, beta, sweep)
+        out = posterior(fx, dc, beta)
+        print(f"chains {fx.name} dc={dc} beta={beta}: P(0,1 share) {out[0]:.4f}; P(B = 1..4) "
+              + " ".join(f"{x:.4f}" for x in out[-fx.n:][:4]), file=sys.stderr, flush=True)
+        return out
     k, dc = e["blocks"], e.get("degree_corrected", False)
     labels = blocks(fx.n, k)
     if e["fn"] == "sbm_description_length":
