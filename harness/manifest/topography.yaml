@@ -199,6 +199,8 @@ components_weak:
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input
         matrix is empty').
+    graphtool:
+      call: "gt.label_components(g, directed = False)[0] (graphtool_core_oracle.py)"
 
 components_strong:
   params: {fn: components, kind: strong}
@@ -226,6 +228,10 @@ components_strong:
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input
         matrix is empty').
+    graphtool:
+      call: >-
+        gt.label_components(g, directed = True)[0] (weak = strong on an undirected graph)
+        (graphtool_core_oracle.py)
 
 fragmentation:
   non_numbers: [nan]
@@ -345,6 +351,16 @@ closeness:
         reachable nodes only (unreachable: ignore) and marks a node reaching no other as undefined.
         Listed fixtures contain such nodes. The real networks listed were checked by re-running that
         reading over breadth-first distances: it gives the tool's values exactly (within 1e-12).
+    graphtool:
+      call: "gt.closeness(g, norm = False) (graphtool_core_oracle.py)"
+      differs_when: [isolates, not_strongly_connected]
+      reason: >-
+        At a node that reaches no other node the entry's closeness is undefined (nan; 1 over an
+        empty sum); graph-tool's documented convention takes the distance to an unreachable node as
+        0, so it writes 1/0 = inf there. Such a node is an isolate, or a node without out-arcs of a
+        network that is not strongly connected. Checked on the 13 fixtures where it differs: inf
+        exactly at the nodes whose reachability is 0, and equal to the definition (1e-9) at every
+        other node.
 
 closeness_normalized:
   non_numbers: [nan, NA]
@@ -429,6 +445,8 @@ closeness_normalized:
         reaching no other as undefined. Fixtures listed are those with such nodes. The real networks
         listed were checked by re-running that reading over breadth-first distances: it gives the
         tool's values exactly (within 1e-12).
+    graphtool:
+      call: "gt.closeness(g, norm = True) (graphtool_core_oracle.py)"
 
 closeness_in:
   non_numbers: [nan]
@@ -473,6 +491,8 @@ closeness_in:
         reaching no other as undefined. Fixtures listed are those with such nodes. The real networks
         listed were checked by re-running that reading over breadth-first distances: it gives the
         tool's values exactly (within 1e-12).
+    graphtool:
+      call: "gt.closeness(g with arcs reversed, norm = True) (graphtool_core_oracle.py)"
 
 closeness_all:
   non_numbers: [nan]
@@ -502,6 +522,8 @@ closeness_all:
         standard closeness), so no value is compared; see docs/drafts/convention_atlas.md. On the
         real small networks named here NetworKit refuses the graph as disconnected ('the standard
         definition of closeness is not defined on disconnected graphs'): borders_africa and go_slim (directed) have several weak components, and bea_use71, borders_europe and glottolog_chibchan are weakly but not strongly connected.
+    graphtool:
+      call: "gt.closeness(g read undirected, norm = True) (graphtool_core_oracle.py)"
 
 closeness_wf:
   params: {fn: closeness, mode: in, normalized: true, unreachable: wasserman_faust}
@@ -647,6 +669,19 @@ closeness_weighted:
         and Infinity for the lone node of a one-node network (checked on all 1534 node values
         of the corpus); the candidate uses the reachable nodes only (unreachable: ignore) and marks
         a node reaching no other as undefined. Fixtures listed are those with such nodes.'
+    graphtool:
+      call: "gt.closeness(g, weight = g.ep.weight, norm = True) (graphtool_core_oracle.py)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_weights, zero_weights]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths (graph-tool
+        refuses negative lengths ('edge weights must be non-negative'), and with zero weights as
+        lengths the number of shortest paths is not defined, as the definition oracle declares here;
+        the tag negative_weights covers every input with a negative weight.) A zero weight is a zero
+        length, which the definition declares outside the measure's domain on its real networks
+        (zero-length arcs make the number of shortest paths, and the distance between two distinct
+        nodes, undefined); the tag zero_weights declares the same for graph-tool on every input (on
+        the fuzz run's graphs with zero weights it differs, by 1387.75 against 1388.5 on one edge).
 
 closeness_wf_weighted:
   params: {fn: closeness, mode: in, weighted: true, normalized: true, unreachable: wasserman_faust}
@@ -735,6 +770,16 @@ closeness_weighted_strength:
         are lengths 1/0, where the script divides by zero. The tag negative_weights declares the
         same on every input with a negative weight (both small networks that have one are listed),
         so the real networks of the sized tier are covered too.
+    graphtool:
+      call: >-
+        gt.closeness(g without weight-0 edges, weight = 1 / w, norm = True)
+        (graphtool_core_oracle.py)
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        bea_use71, senate_month: negative weights read as strengths give negative lengths 1 / w,
+        which graph-tool refuses ('edge weights must be non-negative'), as the definition oracle
+        declares here; the tag negative_weights covers every input with a negative weight.
 harmonic:
   params: {fn: harmonic, mode: out, normalized: false}
   applies_to: any
@@ -771,6 +816,8 @@ harmonic:
         value is compared; see docs/drafts/convention_atlas.md.
     jgrapht:
       call: 'JGraphT 1.5.2: new HarmonicCentrality<>(g, false, false) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
+    graphtool:
+      call: "gt.closeness(g, harmonic = True, norm = False) (graphtool_core_oracle.py)"
 
 harmonic_normalized:
   non_numbers: [nan]
@@ -810,6 +857,12 @@ harmonic_normalized:
         and parallel edges, directed input, isolated nodes, fewer than three
         nodes, or a disconnected graph for the standard closeness), so no
         value is compared; see docs/drafts/convention_atlas.md.
+    graphtool:
+      call: "gt.closeness(g, harmonic = True, norm = True) (graphtool_core_oracle.py)"
+      differs_when: [one_node]
+      reason: >-
+        graph-tool divides the harmonic sum by V - 1, which is 0 on one node (0 / 0 = nan); the
+        entry writes 0.
 
 harmonic_in:
   params: {fn: harmonic, mode: in, normalized: false}
@@ -830,6 +883,9 @@ harmonic_in:
       call: "nk.centrality.HarmonicCloseness(reversed G, normalized = False)"
     jgrapht:
       call: 'JGraphT 1.5.2: new HarmonicCentrality<>(g, true, false) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
+    graphtool:
+      call: >-
+        gt.closeness(g with arcs reversed, harmonic = True, norm = False) (graphtool_core_oracle.py)
 
 harmonic_weighted:
   params: {fn: harmonic, mode: out, weighted: true, normalized: false}
@@ -921,6 +977,21 @@ harmonic_weighted:
         state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
         every input with a negative weight (both small networks that have one are listed), so the
         real networks of the sized tier are covered too.
+    graphtool:
+      call: >-
+        gt.closeness(g, weight = g.ep.weight, harmonic = True, norm = False)
+        (graphtool_core_oracle.py)
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_weights, zero_weights]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths (graph-tool
+        refuses negative lengths ('edge weights must be non-negative'), and with zero weights as
+        lengths the number of shortest paths is not defined, as the definition oracle declares here;
+        the tag negative_weights covers every input with a negative weight.) A zero weight is a zero
+        length, which the definition declares outside the measure's domain on its real networks
+        (zero-length arcs make the number of shortest paths, and the distance between two distinct
+        nodes, undefined); the tag zero_weights declares the same for graph-tool on every input (on
+        the fuzz run's graphs with zero weights it differs, by 1387.75 against 1388.5 on one edge).
 
 eigenvector:
   params: {fn: eigenvector, mode: in, scale: max, loops: twice}
@@ -987,6 +1058,25 @@ eigenvector:
         split between them depends on the starting vector (all ones here,
         degree-based in igraph's ARPACK call), or the candidate declines. Graphs
         where the leading eigenvalue is simple must match.
+    graphtool:
+      call: "gt.eigenvector(g, epsilon = 1e-15)[1], scaled to largest 1 (graphtool_core_oracle.py)"
+      undefined_on: [two_triangles_isolate]
+      undefined_reason: >-
+        Two components share the largest eigenvalue, so there is no unique leading eigenvector (as
+        the definition declares).
+      differs_when: [edgeless, not_strongly_connected]
+      reason: >-
+        graph-tool's eigenvector of a graph without edges is the zero vector (its documentation says
+        so), where every vector is an eigenvector of the zero matrix and the entry takes all ones
+        (as igraph). On a directed network that is not strongly connected the leading eigenvector
+        need not be singled out or well conditioned: when every eigenvalue is 0 (an acyclic network,
+        such as go_slim) the entry (as igraph) gives 1 to the nodes without a tie in the mode's
+        direction, while graph-tool's shifted power iteration ends concentrated on a few of them;
+        and when two strong components linked by arcs share the leading eigenvalue (a Jordan block)
+        the eigenvector is unique but the power iteration approaches it only as 1 / k in k steps
+        (5.5e-6 from it after 10^6 steps on a 10-node graph of the fuzz run, where a dense solver is
+        6e-9 from it). The tag not_strongly_connected holds wherever either applies; on the other
+        such fixtures graph-tool agrees.
 eigenvector_networkx:
   params: {fn: eigenvector, mode: in, scale: unit, loops: once}
   # each side within its conditioned bound of the exact eigenvector (fuzz.md, conditioned tolerances):
@@ -1036,6 +1126,31 @@ eigenvector_networkx:
         PowerIterationFailedConvergence at tol 1e-14. On glottolog_chibchan and go_slim
         graphblas-algorithms' power iteration does not converge within 100000 iterations
         (PowerIterationFailedConvergence).
+    graphtool:
+      call: >-
+        gt.eigenvector(g, epsilon = 1e-15)[1], scaled to unit length (graphtool_core_oracle.py)
+      undefined_on: [two_triangles_isolate]
+      undefined_reason: >-
+        Two components share the largest eigenvalue, so there is no unique leading eigenvector (as
+        the definition declares).
+      differs_when: [edgeless, loops, not_strongly_connected]
+      reason: >-
+        graph-tool's eigenvector of a graph without edges is the zero vector (its documentation says
+        so), where every vector is an eigenvector of the zero matrix and the entry takes all ones
+        (as igraph). On a directed network that is not strongly connected the leading eigenvector
+        need not be singled out or well conditioned: when every eigenvalue is 0 (an acyclic network,
+        such as go_slim) the entry (as igraph) gives 1 to the nodes without a tie in the mode's
+        direction, while graph-tool's shifted power iteration ends concentrated on a few of them;
+        and when two strong components linked by arcs share the leading eigenvalue (a Jordan block)
+        the eigenvector is unique but the power iteration approaches it only as 1 / k in k steps
+        (5.5e-6 from it after 10^6 steps on a 10-node graph of the fuzz run, where a dense solver is
+        6e-9 from it). The tag not_strongly_connected holds wherever either applies; on the other
+        such fixtures graph-tool agrees. The entry counts an undirected self-loop once (loops:
+        once); graph-tool's adjacency counts it twice (gt.adjacency documents A_ii = 2 for an
+        undirected loop). On multi_loops_und its value is the entry's with loops counted twice: it
+        agrees there with the definition of the twice-counting entry (or, for Katz, which has none,
+        with the definition oracle run with loops: twice, to 2e-16); a directed loop counts once
+        either way.
 
 eigenvector_weighted:
   params: {fn: eigenvector, mode: in, weighted: true, scale: max, loops: twice}
@@ -1079,6 +1194,30 @@ eigenvector_weighted:
         positive weight form no cycle but an arc of weight 0 closes one,
         python-igraph returns 0 at every node, which is no eigenvector (F113);
         no fixture has such a graph.
+    graphtool:
+      call: >-
+        gt.eigenvector(g, weight = g.ep.weight, epsilon = 1e-15)[1], scaled to largest 1
+        (graphtool_core_oracle.py)
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Negative weights are outside the measure's domain: the Perron-Frobenius theorem no longer
+        singles out a leading eigenvector with entries of one sign (fuzz group C21 declares the same
+        for every side).
+      differs_when: [edgeless, zero_weights, not_strongly_connected]
+      reason: >-
+        graph-tool's eigenvector of a graph without edges is the zero vector (its documentation says
+        so), where every vector is an eigenvector of the zero matrix and the entry takes all ones
+        (as igraph). With every weight 0 the weighted matrix is the zero matrix as well (the fuzz
+        run's graphs with only zero-weight ties), and graph-tool gives zeros there too. On a
+        directed network that is not strongly connected the leading eigenvector need not be singled
+        out or well conditioned: when every eigenvalue is 0 (an acyclic network, such as go_slim)
+        the entry (as igraph) gives 1 to the nodes without a tie in the mode's direction, while
+        graph-tool's shifted power iteration ends concentrated on a few of them; and when two strong
+        components linked by arcs share the leading eigenvalue (a Jordan block) the eigenvector is
+        unique but the power iteration approaches it only as 1 / k in k steps (5.5e-6 from it after
+        10^6 steps on a 10-node graph of the fuzz run, where a dense solver is 6e-9 from it). The
+        tag not_strongly_connected holds wherever either applies; on the other such fixtures
+        graph-tool agrees.
 eigenvector_weighted_networkx:
   params: {fn: eigenvector, mode: in, weighted: true, scale: unit, loops: once}
   # each side within its conditioned bound of the exact eigenvector (fuzz.md, conditioned tolerances):
@@ -1137,6 +1276,34 @@ eigenvector_weighted_networkx:
         iterations of rustworkx and graphblas-algorithms (to tol 1e-14 on the change per step,
         the second eigenvalue 2.35440 against 2.36399) stop with 2.77e-10 and 2.58e-10 there,
         above the pair tolerance.
+    graphtool:
+      call: >-
+        gt.eigenvector(g, weight = g.ep.weight, epsilon = 1e-15)[1], scaled to unit length
+        (graphtool_core_oracle.py)
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Negative weights are outside the measure's domain: the Perron-Frobenius theorem no longer
+        singles out a leading eigenvector with entries of one sign (fuzz group C21 declares the same
+        for every side).
+      differs_when: [edgeless, zero_weights, loops, not_strongly_connected]
+      reason: >-
+        graph-tool's eigenvector of a graph without edges is the zero vector (its documentation says
+        so), where every vector is an eigenvector of the zero matrix and the entry takes all ones
+        (as igraph). With every weight 0 the weighted matrix is the zero matrix as well (the fuzz
+        run's graphs with only zero-weight ties), and graph-tool gives zeros there too. On a
+        directed network that is not strongly connected the leading eigenvector need not be singled
+        out or well conditioned: when every eigenvalue is 0 (an acyclic network, such as go_slim)
+        the entry (as igraph) gives 1 to the nodes without a tie in the mode's direction, while
+        graph-tool's shifted power iteration ends concentrated on a few of them; and when two strong
+        components linked by arcs share the leading eigenvalue (a Jordan block) the eigenvector is
+        unique but the power iteration approaches it only as 1 / k in k steps (5.5e-6 from it after
+        10^6 steps on a 10-node graph of the fuzz run, where a dense solver is 6e-9 from it). The
+        tag not_strongly_connected holds wherever either applies; on the other such fixtures
+        graph-tool agrees. The entry counts an undirected self-loop once (loops: once); graph-tool's
+        adjacency counts it twice (gt.adjacency documents A_ii = 2 for an undirected loop). On
+        multi_loops_und its value is the entry's with loops counted twice: it agrees there with the
+        definition of the twice-counting entry (or, for Katz, which has none, with the definition
+        oracle run with loops: twice, to 2e-16); a directed loop counts once either way.
 
 eigenvector_undirected:
   params: {fn: eigenvector, mode: all, scale: max, loops: twice}
@@ -1180,6 +1347,15 @@ eigenvector_undirected:
         on another run of the same graph within it (fuzz runs 50104389370 and 50045902738).
         The absolute tolerance of 1e-12 for this tool covers gaps down to about 0.1% of the
         leading eigenvalue; a closer pair is still reported.
+    graphtool:
+      call: >-
+        gt.eigenvector(g read undirected, epsilon = 1e-15)[1], scaled to largest 1
+        (graphtool_core_oracle.py)
+      differs_when: [edgeless]
+      reason: >-
+        graph-tool's eigenvector of a graph without edges is the zero vector (its documentation says
+        so), where every vector is an eigenvector of the zero matrix and the entry takes all ones
+        (as igraph).
 eigenvector_sna:
   params: {fn: eigenvector, mode: out, scale: unit, loops: ignore, simple: true}
   applies_to: any
@@ -1374,6 +1550,16 @@ harmonic_weighted_strength:
         (igraph refuses them: 'Weight vector must be positive'). The tag negative_weights declares
         the same on every input with a negative weight (both small networks that have one are
         listed), so the real networks of the sized tier are covered too.
+    graphtool:
+      call: >-
+        gt.closeness(g without weight-0 edges, weight = 1 / w, harmonic = True, norm = False)
+        (graphtool_core_oracle.py)
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        bea_use71, senate_month: negative weights read as strengths give negative lengths 1 / w,
+        which graph-tool refuses ('edge weights must be non-negative'), as the definition oracle
+        declares here; the tag negative_weights covers every input with a negative weight.
 
 harmonic_all_undirected:
   params: {fn: harmonic, mode: all, normalized: false}
@@ -1384,3 +1570,5 @@ harmonic_all_undirected:
       call: "sum of 1 / exact distance over other nodes (closeness_definition_oracle.py)"
     networkx:
       call: "nx.harmonic_centrality(G)"
+    graphtool:
+      call: "gt.closeness(g, harmonic = True, norm = False) (graphtool_core_oracle.py)"

@@ -3,6 +3,7 @@ skips it and keeps its committed outputs). A helper module the script imports an
 installs its tools are inputs; they were not, so a change to either left every record "unchanged"."""
 import sys
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -65,6 +66,26 @@ class InputHash(unittest.TestCase):
         self.assertNotEqual(self.digest("gephi_oracle.py"), self.digest("gephi_oracle.py", system))
         self.assertEqual(self.digest("infomap_oracle.py"), self.digest("infomap_oracle.py", system))
 
+    def test_entries_in_areas_limit_the_manifests_hashed(self):
+        """'# oracle-entries: NAME in AREA ...': a script that computes only some areas of an oracle's
+        entries reruns only when an entry of those areas changes (the two graph-tool scripts). The
+        plant: an entry listing graphtool appended to one manifest."""
+        man = ROOT / "harness" / "manifest"
+        real = Path.read_text
+        plant = "\nzz_plant:\n  params: {fn: plant}\n  oracles:\n    graphtool: {call: plant}\n"
+
+        def planted(touched):
+            def read_text(path, *a, **k):
+                return real(path, *a, **k) + (plant if path == touched else "")
+            with mock.patch.object(Path, "read_text", read_text):
+                return {s: self.digest(s) for s in ("graphtool_core_oracle.py", "graphtool_oracle.py")}
+
+        base, core, sbm = planted(None), planted(man / "core.yaml"), planted(man / "sbm.yaml")
+        self.assertNotEqual(base["graphtool_core_oracle.py"], core["graphtool_core_oracle.py"])
+        self.assertEqual(base["graphtool_core_oracle.py"], sbm["graphtool_core_oracle.py"])
+        self.assertNotEqual(base["graphtool_oracle.py"], sbm["graphtool_oracle.py"])
+        self.assertEqual(base["graphtool_oracle.py"], core["graphtool_oracle.py"])
+        self.assertEqual(ro.ENTRIES_RE.match("# oracle-entries: graphtool in sbm epidemics").group(1), "graphtool")
 
 if __name__ == "__main__":
     unittest.main()

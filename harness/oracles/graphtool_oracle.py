@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # oracle-env: graph-tool
-# oracle-entries: graphtool
+# oracle-entries: graphtool in sbm models_fit epidemics
 """Golden values from graph-tool (Peixoto 2014, `peixoto2014graphtool`), the
 reference implementation of the nonparametric stochastic block model
 (`peixoto2017nonparametric`), run as a black box for the description length
@@ -48,7 +48,7 @@ import unit  # noqa: E402
 from derived.models import blocks, move_target  # noqa: E402
 
 ORACLE = "graphtool"
-AREA = None
+AREA = ("sbm", "models_fit", "epidemics")   # the core measures: graphtool_core_oracle.py
 
 
 def compact(labels):

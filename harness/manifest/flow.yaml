@@ -52,6 +52,16 @@ flow_max_value:
       call: "g.maxflow_value(0, n - 1, capacity) on the network without self-loops (parallel capacities add)"
       undefined_when: [negative_weights]
       undefined_reason: *negcap
+    graphtool:
+      call: >-
+        value of gt.push_relabel_max_flow(g, 0, n - 1, cap) (capacity - residual out of the source)
+        on the arcs without self-loops, an undirected edge as an arc each way
+        (graphtool_core_oracle.py)
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        A capacity cannot be negative: with an edge of capacity -1 (senate_month's votes against;
+        bea_use71's arc of -156) not even the zero flow satisfies 0 <= f <= c, so no maximum flow or
+        minimum cut exists (as declared for the other tools); the script declines there.
 
 flow_max_value_multi:
   params: {fn: max_flow, multi: true}
@@ -70,6 +80,15 @@ flow_max_value_multi:
       call: "g.maxflow_value(S, T, capacity) with arcs S -> 0, S -> 1, n - 2 -> T, n - 1 -> T of the total capacity plus one (no cut reaches it)"
       undefined_when: [negative_weights]
       undefined_reason: *negcap
+    graphtool:
+      call: >-
+        value of gt.push_relabel_max_flow(H, S, T, cap), H with arcs S -> 0, S -> 1, n - 2 -> T, n -
+        1 -> T of the total capacity plus one (graphtool_core_oracle.py)
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        A capacity cannot be negative: with an edge of capacity -1 (senate_month's votes against;
+        bea_use71's arc of -156) not even the zero flow satisfies 0 <= f <= c, so no maximum flow or
+        minimum cut exists (as declared for the other tools); the script declines there.
 
 flow_max_flow_valid:
   params: {fn: max_flow_check}
@@ -116,6 +135,15 @@ flow_min_cut_largest:
       call: "nodes that cannot reach n - 1 in the residual network of g.maxflow(0, n - 1, capacity) (undirected edges as an arc each way), as 1/0 flags"
       undefined_when: [negative_weights]
       undefined_reason: *negcap
+    graphtool:
+      call: >-
+        1 - gt.minimum_st_cut(GraphView(g, reversed = True), n - 1, cap, residual of
+        gt.push_relabel_max_flow) as 1/0 flags (graphtool_core_oracle.py)
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        A capacity cannot be negative: with an edge of capacity -1 (senate_month's votes against;
+        bea_use71's arc of -156) not even the zero flow satisfies 0 <= f <= c, so no maximum flow or
+        minimum cut exists (as declared for the other tools); the script declines there.
 
 flow_min_cut_smallest:
   params: {fn: min_cut, side: smallest}
@@ -134,6 +162,15 @@ flow_min_cut_smallest:
       call: "nodes reachable from 0 in the residual network of g.maxflow(0, n - 1, capacity) (undirected edges as an arc each way), as 1/0 flags"
       undefined_when: [negative_weights]
       undefined_reason: *negcap
+    graphtool:
+      call: >-
+        gt.minimum_st_cut(g, 0, cap, residual of gt.push_relabel_max_flow) as 1/0 flags
+        (graphtool_core_oracle.py)
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        A capacity cannot be negative: with an edge of capacity -1 (senate_month's votes against;
+        bea_use71's arc of -156) not even the zero flow satisfies 0 <= f <= c, so no maximum flow or
+        minimum cut exists (as declared for the other tools); the script declines there.
 
 flow_min_cut_largest_multi:
   params: {fn: min_cut, side: largest, multi: true}
@@ -152,6 +189,15 @@ flow_min_cut_largest_multi:
       call: "as flow_min_cut_largest from the super-source S to the super-sink T (arcs of the total capacity plus one), S left out"
       undefined_when: [negative_weights]
       undefined_reason: *negcap
+    graphtool:
+      call: >-
+        1 - gt.minimum_st_cut(GraphView(H, reversed = True), T, cap, residual), H as for
+        flow_max_value_multi (graphtool_core_oracle.py)
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        A capacity cannot be negative: with an edge of capacity -1 (senate_month's votes against;
+        bea_use71's arc of -156) not even the zero flow satisfies 0 <= f <= c, so no maximum flow or
+        minimum cut exists (as declared for the other tools); the script declines there.
 
 flow_min_node_cut:
   params: {fn: min_node_cut}

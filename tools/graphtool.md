@@ -28,5 +28,5 @@ Every state other than checked, agrees has a reason, shown in the last column an
 
 ## Findings
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f090">F090</a></td><td>convention</td><td>Betweenness normalization can differ by a factor 2 from the Freeman convention</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f090">F090</a></td><td>convention</td><td>Betweenness normalization can differ by a factor 2 from the Freeman convention</td></tr><tr><td><a href="../findings.html#f123">F123</a></td><td>defect</td><td>Average shortest path length does not return on an undirected graph with a negative edge length</td></tr><tr><td><a href="../findings.html#f124">F124</a></td><td>defect</td><td>All-pairs weighted shortest distance writes the largest double, not inf, for an unreachable pair</td></tr></tbody></table></div>
 {% endraw %}

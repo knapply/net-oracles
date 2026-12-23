@@ -42,6 +42,10 @@ degree_all:
       partial: true
       tolerance: {rel: 0, abs: 0}
       undefined_reason: the literature tables cover only the classic networks
+    graphtool:
+      call: >-
+        g.get_total_degrees(vs) on the multigraph (an undirected loop adds 2)
+        (graphtool_core_oracle.py)
 
 degree_all_noloops:
   params: {fn: degree, mode: all, loops: false}
@@ -78,6 +82,8 @@ degree_all_noloops:
         driver keeps one arc per ordered pair and drops loops, while the candidate counts every
         edge. Measured on go_slim (parallel arcs): one arc per ordered pair gives BCT's values
         exactly.
+    graphtool:
+      call: "g.get_total_degrees(vs) on GraphView(g, efilt = not a loop) (graphtool_core_oracle.py)"
 
 degree_out:
   params: {fn: degree, mode: out, loops: true}
@@ -113,6 +119,8 @@ degree_out:
         driver keeps one arc per ordered pair and drops loops, while the candidate counts every
         edge. Measured on the real networks listed (loops of bea_use71 and state_migration, parallel
         arcs of go_slim): one arc per ordered pair without loops gives BCT's values exactly.
+    graphtool:
+      call: "g.get_out_degrees(vs) (graphtool_core_oracle.py)"
 
 degree_in:
   params: {fn: degree, mode: in, loops: true}
@@ -148,6 +156,8 @@ degree_in:
         driver keeps one arc per ordered pair and drops loops, while the candidate counts every
         edge. Measured on the real networks listed (loops of bea_use71 and state_migration, parallel
         arcs of go_slim): one arc per ordered pair without loops gives BCT's values exactly.
+    graphtool:
+      call: "g.get_in_degrees(vs) (graphtool_core_oracle.py)"
 
 strength_all:
   params: {fn: strength, mode: all, loops: true}
@@ -178,6 +188,8 @@ strength_all:
         edgelist', bea_use71 and senate_month).
     networkit:
       call: "G.weightedDegree(v, countSelfLoopsTwice = True); directed: G.weightedDegree(v) + G.weightedDegreeIn(v)"
+    graphtool:
+      call: "g.get_total_degrees(vs, eweight = g.ep.weight) (graphtool_core_oracle.py)"
 
 betweenness:
   params: {fn: betweenness, weighted: false, normalized: false}
@@ -243,6 +255,8 @@ betweenness:
         a BCT call takes a binary adjacency matrix, which cannot carry loops or parallel edges:
         the driver keeps one arc per ordered pair and drops loops, while the candidate counts every
         edge (multi_loops_dir).'
+    graphtool:
+      call: "gt.betweenness(g, norm = False)[0] (graphtool_core_oracle.py)"
 
 betweenness_normalized:
   non_numbers: [nan, NA]
@@ -314,6 +328,8 @@ betweenness_normalized:
         every directed network (checked on all six directed networks with at least three nodes), and
         0/0 = NaN where n < 3 (pair, single_node); undirected networks agree. Measured on the real
         networks listed: exactly twice Gephi's value, which is the candidate's, on every node.
+    graphtool:
+      call: "gt.betweenness(g, norm = True)[0] (graphtool_core_oracle.py)"
 
 betweenness_weighted:
   params: {fn: betweenness, weighted: true, normalized: false}
@@ -473,6 +489,19 @@ betweenness_weighted:
       - undirected
       reason: BCT's betweenness_wei counts ordered pairs, so an undirected network's value is
         exactly twice the candidate's (all five weighted undirected networks with a nonzero value).
+    graphtool:
+      call: "gt.betweenness(g, weight = g.ep.weight, norm = False)[0] (graphtool_core_oracle.py)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_when: [negative_weights, zero_weights]
+      undefined_reason: >-
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths (graph-tool
+        refuses negative lengths ('edge weights must be non-negative'), and with zero weights as
+        lengths the number of shortest paths is not defined, as the definition oracle declares here;
+        the tag negative_weights covers every input with a negative weight.) A zero weight is a zero
+        length, which the definition declares outside the measure's domain on its real networks
+        (zero-length arcs make the number of shortest paths, and the distance between two distinct
+        nodes, undefined); the tag zero_weights declares the same for graph-tool on every input (on
+        the fuzz run's graphs with zero weights it differs, by 1387.75 against 1388.5 on one edge).
 
 betweenness_weighted_strength:
   params: {fn: betweenness, weighted: true, normalized: false, weights_as: strength}
@@ -546,6 +575,23 @@ betweenness_weighted_strength:
         repeated pairs, so the oracle script sums them), which shortens its
         paths; the candidate keeps the parallel edges apart, as the definition
         oracle, NetworkX and igraph do, and the four agree on the multigraph.
+    graphtool:
+      call: >-
+        gt.betweenness(g without weight-0 edges, weight = 1 / w, norm = False)[0]
+        (graphtool_core_oracle.py)
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        bea_use71, senate_month: negative weights read as strengths give negative lengths 1 / w,
+        which graph-tool refuses ('edge weights must be non-negative'), as the definition oracle
+        declares here; the tag negative_weights covers every input with a negative weight.
+      differs_on: [real_small_osm_village, weighted_dir, weighted_und]
+      reason: >-
+        Lengths 1 / w of whole-number weights tie exactly in exact arithmetic (1/3 + 1/6 = 1/2) but
+        not always in floating point; graph-tool, like NetworkX (which it matches on these three),
+        compares path lengths exactly and drops one of the tied paths. Checked: given the integer
+        lengths L / w (L the least common multiple of the weights; betweenness does not change under
+        scaling), graph-tool reproduces the definition oracle on all three (to 6e-14).
 
 triad_census:
   non_numbers: [nan]
@@ -597,3 +643,5 @@ triad_census:
         The census is computed for directed networks with at least three nodes
         only.
         The two undirected real small networks likewise.
+    graphtool:
+      call: "gt.triad_census(g), the 16 types in Holland-Leinhardt order (graphtool_core_oracle.py)"

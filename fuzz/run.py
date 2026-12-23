@@ -30,7 +30,8 @@ reimplemented. The scripts are those of the scheduled oracle job groups
 definition and NetworkX scripts of each area (except the areas listed in
 SKIP_AREAS, whose oracles are stochastic, need derived inputs a generated
 graph does not have, or are too slow per graph), the igraph (Python),
-NetworKit and rustworkx tool scripts, and the R scripts but R_SKIP.
+NetworKit, rustworkx, cdlib and graph-tool (core) tool scripts, and the R
+scripts but R_SKIP.
 
 A script is written for the curated corpus and may stop on a generated
 graph (the null graph, negative weights, a division by zero), or take far
@@ -85,8 +86,11 @@ from generators import FAMILIES, SMALL_ONLY, TIERS, FuzzGraph, draw  # noqa: E40
 SKIP_AREAS = {"temporal", "rem", "ergm", "latent", "latent_space", "sbm", "siena", "rewiring",
               "models"}
 # Tool scripts (not named after an area) run on generated graphs; cdlib is the
-# second side of the partition comparisons (igraph the first).
-TOOL_SCRIPTS = ["pyigraph_oracle.py", "networkit_oracle.py", "rustworkx_oracle.py", "cdlib_oracle.py"]
+# second side of the partition comparisons (igraph the first). graph-tool's core
+# measures (graphtool_core_oracle.py, not its block-model and epidemic script)
+# take about 10 minutes for a night's 225 graphs on one machine.
+TOOL_SCRIPTS = ["pyigraph_oracle.py", "networkit_oracle.py", "rustworkx_oracle.py", "cdlib_oracle.py",
+                "graphtool_core_oracle.py"]
 R_SKIP = {"r_rem.R", "r_temporal.R", "r_ergm.R", "r_latentnet.R", "r_siena.R"}
 MEM_LIMIT_MB = int(os.environ.get("NETORACLES_FUZZ_MEM_MB", "4096"))
 MAX_VALUE_BYTES = 40_000_000

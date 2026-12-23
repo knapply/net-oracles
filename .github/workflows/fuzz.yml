@@ -140,10 +140,22 @@ jobs:
         run: python -m pip install -q -r harness/tools/locks/main.txt
 
       - name: Install (isolated Python environment)
-        if: ${{ startsWith(matrix.group, 'env-') }}
+        if: ${{ startsWith(matrix.group, 'env-') && matrix.group != 'env-graph-tool' }}
         run: bash harness/tools/oracle_envs.sh "${GROUP#env-}"
         env:
           GROUP: ${{ matrix.group }}
+
+      # graph-tool from its explicit conda lock, as in the oracles workflow.
+      - name: Install (graph-tool, explicit conda lock)
+        if: ${{ matrix.group == 'env-graph-tool' }}
+        run: |
+          set -euo pipefail
+          mm="$RUNNER_TEMP/micromamba"
+          bash harness/tools/micromamba.sh "$mm"     # the pinned conda-forge package and binary; other bytes are refused
+          "$mm" create -y -q -r "$RUNNER_TEMP/mamba" -p "$RUNNER_TEMP/gt" -f harness/tools/locks/graph-tool.conda.lock
+          mkdir -p "$NETORACLES_ORACLE_ENVS/graph-tool/bin"
+          ln -sf "$RUNNER_TEMP/gt/bin/python" "$NETORACLES_ORACLE_ENVS/graph-tool/bin/python"
+          "$NETORACLES_ORACLE_ENVS/graph-tool/bin/python" -c 'import graph_tool; print("graph-tool", graph_tool.__version__)'
 
       # R and its packages from the lock (shared with the oracles workflow).
       - name: Install (R from the lock)
