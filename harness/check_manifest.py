@@ -65,13 +65,17 @@ BETWEEN_COMPONENTS = {"exp"}
 CONDITIONED = {"bonacich": ("bonacich",), "resistance": ("cx_resistance",), "kirchhoff": ("cx_effective_resistance",),
                "closeness": ("cx_current_flow_closeness", "information_centrality"),
                "eigenvector": ("eigenvector",), "eigenpairs": ("graph_eigenvectors",), "pagerank": ("walks_ppr",),
-               "hits": ("hits",), "group_endpoints": ("group",), "assortativity": ("assortativity_degree",)}
+               "hits": ("hits",), "group_endpoints": ("group",), "assortativity": ("assortativity_degree",),
+               "nx_power": ("nxp_pagerank", "nxp_katz", "nxp_eigenvector", "nxp_hits")}
 # An oracle's `power_tol: t` (on an entry of a sided kind of `conditioned`): the side runs a power
 # iteration that stops when ||x_k - x_{k-1}||_1 < n t (eigenvector: x <- (A + I) x / ||(A + I) x||_2,
 # NetworkX's and rustworkx's eigenvector_centrality; pagerank: NetworkX's pagerank, tol = t), and
 # its conditioned bound is what that rule leaves instead of a dense solver's rounding.
 # On kind hits (with `uniqueness: hits`): `power_tol: t` stops when the step's 1-norm falls below
 # n t (graphblas-algorithms), `power_step: t` when it falls below t (NetworkX's and rustworkx's hits).
+# On kind nx_power (the exact fixed points of NetworkX's power iterations): `power_tol: t` on the
+# PageRank, Katz and eigenvector entries, `power_step: t` on the HITS entries, for the side that
+# iterates at NetworkX's stopping rule.
 # The non-numbers a reference of the entry may hold (reference format 2, runner/cells.py); none
 # without the key. scripts/golden_audit.py nonnumbers holds every reference to its entry's list.
 NON_NUMBERS = ("nan", "inf", "-inf", "NA")
@@ -352,15 +356,22 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                                     "unweighted and normalized)")
             for oracle, ospec in (spec.get("oracles") or {}).items():
                 t = (ospec or {}).get("power_tol")
-                if t is not None and (spec.get("conditioned") not in ("eigenvector", "eigenpairs", "pagerank", "hits")
+                if t is not None and (spec.get("conditioned") not in ("eigenvector", "eigenpairs", "pagerank", "hits",
+                                                                      "nx_power")
+                                      or (spec.get("conditioned") == "nx_power"
+                                          and (spec.get("params") or {}).get("fn") == "nxp_hits")
                                       or isinstance(t, bool) or not isinstance(t, (int, float)) or not 0 < t < 1):
                     problems.append(f"{p}: oracle {oracle}: power_tol must be a number in (0, 1) on an entry "
-                                    "whose conditioned kind is eigenvector, eigenpairs, pagerank or hits")
+                                    "whose conditioned kind is eigenvector, eigenpairs, pagerank, hits or "
+                                    "nx_power (there not on HITS, which takes power_step)")
                 t = (ospec or {}).get("power_step")
-                if t is not None and (spec.get("conditioned") != "hits" or "power_tol" in (ospec or {})
+                if t is not None and (not (spec.get("conditioned") == "hits"
+                                           or (spec.get("conditioned") == "nx_power"
+                                               and (spec.get("params") or {}).get("fn") == "nxp_hits"))
+                                      or "power_tol" in (ospec or {})
                                       or isinstance(t, bool) or not isinstance(t, (int, float)) or not 0 < t < 1):
                     problems.append(f"{p}: oracle {oracle}: power_step must be a number in (0, 1), without "
-                                    "power_tol, on an entry whose conditioned kind is hits")
+                                    "power_tol, on an entry whose conditioned kind is hits (or nx_power, on HITS)")
             if spec.get("compare", "values") not in COMPARE_MODES:
                 problems.append(f"{p}: compare must be one of {sorted(COMPARE_MODES)}")
             if "other_side" in spec:

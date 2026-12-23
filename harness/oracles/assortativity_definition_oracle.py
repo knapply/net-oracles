@@ -5,7 +5,12 @@ the definitions (Newman 2002, 2003; Barrat et al. 2004; Pastor-Satorras et
 al. 2001) over the fixture's edge list: every edge is an arc (both
 directions when undirected, a loop once), degrees count edge ends (a loop
 twice when undirected), and pair sums are exact fractions before the
-final square root. Shares no code with the candidate.
+final square root.
+
+A subset entry restricts the pairs in one way throughout: the pairs of the arcs
+that leave a node of the set (every edge end of a set node when undirected),
+whatever the other end; the degrees are those of the whole graph. Node-level
+entries list the set's nodes.
 
     python3 oracles/assortativity_definition_oracle.py
 """
@@ -90,7 +95,7 @@ def compute(fx, e):
     if fn in ("mixing", "assort") and (e.get("kind") == "degree" or e.get("coefficient") == "degree"):
         dx = degrees(fx, e.get("x", "out"), weighted)
         dy = degrees(fx, e.get("y", "in"), weighted)
-        pairs = [(dx[a], dy[b]) for a, b, _ in A if inside[a] and inside[b]]
+        pairs = [(dx[a], dy[b]) for a, b, _ in A if inside[a]]
         if fn == "mixing":
             return sorted((float(x), float(y), c) for (x, y), c in Counter(pairs).items())
         r = correlation(pairs)
@@ -102,9 +107,7 @@ def compute(fx, e):
         if e["coefficient"] == "attribute":
             r = nominal([(label[a], label[b]) for a, b, _ in A if inside[a]])
         else:
-            known = {value[v] for v in range(n) if inside[v]}
-            pairs = [(value[a], value[b]) for a, b, _ in A
-                     if inside[a] and value[a] in known and value[b] in known]
+            pairs = [(value[a], value[b]) for a, b, _ in A if inside[a]]
             r = correlation(pairs)
         return [UNDEFINED if math.isnan(r) else r]
     if fn == "avg_nbr_deg":
@@ -152,12 +155,13 @@ def compute(fx, e):
                         s += w * tdeg[b]
                     if b == v and a != b:
                         s += w * tdeg[a]
-                elif src == "in":
-                    if b == v:
+                else:
+                    # the neighbours of the source kind: successors for "out", predecessors
+                    # for "in", both for "in+out" (the degree that divides the sum counts both)
+                    if a == v and "out" in src:
+                        s += w * tdeg[b]
+                    if b == v and "in" in src:
                         s += w * tdeg[a]
-                elif a == v:
-                    # "out", and "in+out" (successors, as NetworkX).
-                    s += w * tdeg[b]
             dsum[k[v]] = dsum.get(k[v], 0) + s
             dnorm[k[v]] = dnorm.get(k[v], 0) + kw[v]
         return sorted((float(x), float(dsum[x] if dnorm[x] == 0 else dsum[x] / dnorm[x]))

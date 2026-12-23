@@ -2,19 +2,17 @@
 """Golden values for key players, group centrality, and flow betweenness,
 computed directly from their definitions.
 
-This oracle shares no code or algorithmic strategy with the candidate:
+How each is computed:
 - key player criteria are evaluated set by set from distance matrices
   (breadth-first search per node, or Floyd-Warshall in exact arithmetic for
-  weighted networks), and optima by enumerating every set; the candidate uses
-  union-find, masked searches, and a parallel enumeration;
+  weighted networks), and optima by enumerating every set;
 - group betweenness counts shortest paths pair by pair from the distance
   matrix, with exact integers or fractions;
 - flow betweenness runs Edmonds-Karp (Edmonds and Karp 1972,
   `edmonds1972theoretical`) in exact arithmetic for every pair, and again for every pair with every other node deleted, with no
-  shortcuts (the candidate uses Dinic's algorithm and skips nodes that carry
-  no flow).
+  shortcuts (no node is skipped for carrying no flow).
 
-Undefined values (NaN) are written as -1, as the candidate adapter does.
+Undefined values (NaN) are written as -1.
 
     python3 oracles/resilience_definition_oracle.py
 """

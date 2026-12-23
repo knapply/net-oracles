@@ -56,5 +56,9 @@ Measure id: `nxo_label_spreading`. Original family: Communities.
 
 **Harness files:** [harness/manifest/nx_order.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/nx_order.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
+**Findings**
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f127">F127</a></td><td>NetworkX</td><td>defect</td><td>harmonic_function and local_and_global_consistency return the scores after a fixed number of steps (30 by default), and give the first class to a node no seed has reached</td></tr></tbody></table></div>
+
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

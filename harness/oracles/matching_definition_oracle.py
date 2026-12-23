@@ -2,8 +2,7 @@
 """Definition oracle for matchings (exhaustive search over vertex subsets
 on networks of at most 16 nodes), the matching tests, the documented
 colouring orders, maximal independent sets, square clustering (the
-published pairwise formula), and generalized degree. Shares no code with
-the candidate.
+published pairwise formula), and generalized degree.
 
     python3 oracles/matching_definition_oracle.py
 """

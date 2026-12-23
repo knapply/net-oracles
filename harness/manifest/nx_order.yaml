@@ -105,9 +105,21 @@ nxo_harmonic_function:
   tolerance: {rel: 0, abs: 0}
   oracles:
     networkx:
-      call: "nx.node_classification.harmonic_function(G), labels (v // 4) % 3 on nodes v % 4 == 0 (graph without weights)"
+      call: "nx.node_classification.harmonic_function(G), labels (v // 4) % 3 on nodes v % 4 == 0 (graph without weights; its default of 30 iterations)"
+      differs_when: [undirected]
+      reason: >-
+        NetworkX runs 30 steps of F <- P F + B from F = 0 and takes the largest score of each
+        node; a node that no seed has reached by then has every score 0 and is given the first
+        class (finding F127). The harmonic function (the definition) has no value on a component
+        without a seed, and the node has no class there (-1): node 6 of two_triangles_isolate,
+        node 1 of multi_loops_und, nodes 22, 46 and 51 of gnp_und_sparse. Where every node is
+        within reach of a seed the 30 steps differ from the limit by ||P_uu^30|| times the limit
+        itself, which no number bounds over all graphs (P_uu the walk among the unlabelled
+        nodes: on a path of 41 nodes behind one seed the scores of the last eleven are still
+        0), so the difference is declared on every graph; on the other 18 fixtures the class
+        after 30 steps is the class of the limit at every node.
     definition:
-      call: "the published harmonic iteration F <- P F + B, 30 times from F = 0, in exact rational arithmetic: P = D^-1 A with seed rows zeroed, B = 1 at each seed's class (seeds v % 4 == 0, class (v // 4) % 3); the class of each node's largest score, -1 where another class ties within 1e-9 (nx_order_definition_oracle.py, NetworkX not called)"
+      call: "the harmonic function of Zhu, Ghahramani and Lafferty (2003): (D_uu - W_uu) f_u = W_ul f_l solved in exact integer arithmetic (seeds v % 4 == 0, class (v // 4) % 3, W the unweighted adjacency); the class of each node's largest score, -1 where another class is within 1e-9 of it or no seed reaches the node; no iteration count enters (nx_order_definition_oracle.py)"
 
 nxo_local_global_weighted:
   params: {fn: nxo_label_spreading, method: consistency, alpha: 0.9, max_iter: 12, weighted: true}
@@ -117,18 +129,28 @@ nxo_local_global_weighted:
   oracles:
     networkx:
       call: "nx.node_classification.local_and_global_consistency(G, alpha = 0.9, max_iter = 12)"
+      differs_when: [undirected]
+      reason: >-
+        max_iter = 12 is NetworkX's cap on its own iteration F <- alpha S F + (1 - alpha) Y from
+        F = 0, and no part of the value of Zhou et al. (2004), F* = (I - alpha S)^-1 Y up to the
+        factor 1 - alpha. After k steps the scores of a class are within alpha^k sqrt(s) of
+        their limit in the 2-norm (||S||_2 <= 1; s the number of seeds of the class): 0.28
+        sqrt(s) at k = 12 and alpha = 0.9, against scores of 1 - alpha = 0.1 at a seed, so the
+        class that leads after 12 steps need not be the class of the limit (finding F127). It
+        is not on 11 of the 77 nodes of les_miserables, 6 of 200 of activsg200, 4 of 50 of
+        weighted_und and 1 of 40 of uniform_weights; real_weights_und and twomode_weighted
+        agree at every node.
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: 33 of its 130 nodes have a negative strength (836 of its edges have negative
-        weight), so D^-1/2 is not real: the definition's square root fails (measured: math domain
-        error) and NetworkX's normalisation yields values that are not the published iteration.
+        weight), so D^-1/2 is not real and the measure is not defined; NetworkX's normalisation
+        yields values that are no label spreading.
     definition:
-      call: "the published iteration F <- P F + B, 12 times from F = 0: P = 0.9 D^-1/2 W D^-1/2 (W summed edge weights), B = 0.1 at each seed's class; the class of each node's largest score, -1 where another class ties within 1e-9 (nx_order_definition_oracle.py, NetworkX not called)"
+      call: "local and global consistency of Zhou et al. (2004): F* = (I - 0.9 S)^-1 Y, S = D^-1/2 W D^-1/2 (W the summed edge weights, W_ii = 0), Y the seeds' indicator rows, by a dense solve with a residual bound; the class of each node's largest score, -1 where another class is within 1e-9 of it (or closer than the solve resolves) or no seed reaches the node; max_iter is not read (nx_order_definition_oracle.py)"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: 33 of its 130 nodes have a negative strength (836 of its edges have negative
-        weight), so D^-1/2 is not real: the definition's square root fails (measured: math domain
-        error) and NetworkX's normalisation yields values that are not the published iteration.
+        weight), so D^-1/2 is not real and the measure is not defined.
 
 nxo_directed_clustering:
   params: {fn: nxo_directed_clustering}

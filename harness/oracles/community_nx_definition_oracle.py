@@ -6,8 +6,7 @@ edge order on exact ties), clique percolation from every clique enumerated
 by growth, and modularity, overlapping modularity, and the partition counts
 from their formulas. Kernighan-Lin, label propagation, and greedy
 modularity are heuristics without a closed form and have no definition
-oracle. Shares no code with the candidate. Inputs and encodings:
-the candidate's adapter.
+oracle. Inputs and encodings: manifest/community_nx.yaml.
 
     python3 oracles/community_nx_definition_oracle.py
 """
@@ -37,8 +36,7 @@ def measure(name):
 
 
 def copy_rows(fx):
-    """Undirected rows as NetworkX's to_undirected orders them (see
-    community_nx.rs), from the edges in G.edges() order of the simple graph
+    """Undirected rows as NetworkX's to_undirected orders them, from the edges in G.edges() order of the simple graph
     (directed fixtures: arcs in successor order)."""
     adj = {v: {} for v in range(fx.n)}
     for a, b in zip(fx.src, fx.tgt):

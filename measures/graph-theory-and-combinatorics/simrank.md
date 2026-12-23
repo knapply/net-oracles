@@ -54,6 +54,10 @@ Measure id: `simrank`. Original family: Graph theory and combinatorics.
 
 **Harness files:** [harness/manifest/similarity.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/similarity.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
+**Findings**
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f126">F126</a></td><td>NetworkX</td><td>convention</td><td>simrank_similarity at its default tolerance of 1e-4 is up to 8.5e-4 from the SimRank fixed point</td></tr></tbody></table></div>
+
 **References:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [jeh2002simrank](../../references.html#jeh2002simrank), [zhang2015panther](../../references.html#zhang2015panther)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)

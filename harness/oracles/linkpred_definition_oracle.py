@@ -2,7 +2,7 @@
 """Definition oracle for link prediction scores: each formula evaluated
 directly on the symmetric 0/1 adjacency matrix of the fixture's
 undirected simple graph (loops on the diagonal), in exact rational
-arithmetic where the score is rational. Shares no code with the candidate.
+arithmetic where the score is rational.
 
     python3 oracles/linkpred_definition_oracle.py
 """

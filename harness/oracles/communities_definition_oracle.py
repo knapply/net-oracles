@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Definition oracle for the communities area: seed samples of label propagation (the randomized
 lane, harness/randomized.md), each rule run as its paper states it, in exact arithmetic, with
-Python's own generator (random.Random(seed)) for every draw. Shares no code with the candidate or
-the other oracles; no network library is imported.
+Python's own generator (random.Random(seed)) for every draw. Shares no code with the
+other oracles; no network library is imported.
 
 - Dominance rule (Raghavan, Albert and Kumara 2007, section III): every node starts with a label
   of its own; each sweep visits the nodes in a fresh random order (random.shuffle), and a visited
@@ -28,7 +28,7 @@ The deterministic measures of the area (Walktrap, Voronoi communities, the map e
 partition, exact maximum modularity, the number of fluid communities, partition comparison) are
 computed from their definitions in partitions_exact.py. The label propagation fixed-point entries
 get the value every stopped label propagation has, 1 (the runner computes the fraction from the
-candidate's own labels).
+labels of the tool judged).
 
     python3 oracles/communities_definition_oracle.py
 """
@@ -172,7 +172,7 @@ def cell(variant, v, fx):
         # when every node's label is of largest weight among its neighbours' (Raghavan et al. 2007;
         # the fast variant's empty queue, Traag and Subelj 2023, and the semi-synchronous rule's
         # stable labelling likewise), so the fraction of such nodes in an answer is 1. The runner
-        # computes that fraction from the candidate's own labels (the entry's `object`); this is
+        # computes that fraction from the labels of the tool judged (the entry's `object`); this is
         # the value it must equal (harness/constant_references.tsv), on a graph with a node.
         return [1.0] if fx.n else None
     values = partitions_exact.compute(e, fx)

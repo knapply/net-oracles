@@ -1,125 +1,244 @@
-# NetworkX's power iterations (eigenvector_centrality, katz_centrality,
-# pagerank, hits) reproduced step for step, and NetworkX's Google matrix.
-# Format: see ../README.md; runners and encodings in the candidate's adapter.
-# A single NA (no value) means the iteration did not converge within max_iter
-# (NetworkX raises PowerIterationFailedConvergence).
+# The fixed points that NetworkX's power iterations converge to (eigenvector
+# centrality, Katz centrality, PageRank, HITS), and NetworkX's Google matrix.
+# Format: see ../README.md; runners and encodings in the adapter of the tool
+# judged.
 #
-# Oracles: `definition` is nx_power_definition_oracle.py (each iteration
-# written out in plain Python from its definition); `networkx` is
-# nx_power_networkx_oracle.py.
+# Oracles: `definition` is nx_power_definition_oracle.py: the fixed point
+# itself, from a linear solve or an eigenproblem with a certified error below
+# 1e-13 of the vector's scale (its docstrings give the certificates), and no
+# value where the fixed point does not exist or is not unique. `networkx` is
+# nx_power_networkx_oracle.py: the iteration NetworkX runs, stopped by its own
+# rule (the 1-norm of the last step below n tol; below tol for HITS) at its
+# default tolerance, so it stops short of the fixed point by an amount the rule
+# bounds. `conditioned: nx_power` (fuzz/compare.py _nx_power_bound) derives
+# that bound for each graph from the rule and the graph alone; the tool's
+# `tolerance` below is the largest value of the bound over the fixtures, since
+# the fixture comparison takes one number, and scripts/tests/
+# test_definition_fixed_points.py holds every fixture to its own bound. The
+# distances measured are in data/findings.json (F123).
+#
+# An iteration that has not met its rule within max_iter steps raises
+# PowerIterationFailedConvergence: NetworkX reports no value there
+# (undefined_on), whether or not the fixed point exists. max_iter is the
+# tool's cap on its own procedure and no part of any value. A single NA (no
+# value) from the definition means the Katz series diverges (alpha rho >= 1)
+# or the graph has no edge (HITS).
 
 nxp_eigenvector:
   non_numbers: [NA]
   params: {fn: nxp_eigenvector}
+  conditioned: nx_power
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   oracles:
     definition:
-      call: "x <- (x + A'x) / ||x + A'x||, from uniform, until sum |change| < n tol"
+      call: "the left Perron vector of A (A'x = rho x, x >= 0), unit length: one bordered linear solve with a certified error; no value unless exactly one strongly connected class reaches rho > 0"
+      undefined_on: [empty, single_node, pair, real_small_glottolog_chibchan, real_small_go_slim, two_triangles_isolate]
+      undefined_reason: >-
+        The leading eigenvector is not unique, so eigenvector centrality is
+        not defined: rho(A) = 0 on empty, single_node, pair,
+        glottolog_chibchan and go_slim (no cycle: A is nilpotent), and both
+        triangles of two_triangles_isolate reach rho = 2. NetworkX returns
+        the limit of its iteration from the uniform start on empty,
+        single_node and two_triangles_isolate, one vector among many.
     networkx:
-      call: "nx.eigenvector_centrality(G)"
+      call: "nx.eigenvector_centrality(G) (x <- (x + A'x) / ||x + A'x||_2 from uniform until sum |change| < n tol, tol = 1e-6, at most 100 steps)"
+      power_tol: 1.0e-6
+      tolerance: {rel: 0, abs: 8.4e-4}  # the largest stopping-rule bound over the fixtures (gnp_dir_sparse); measured at most 2.3e-5 (gnp_und_sparse)
       undefined_when: [multi_edges]
-      undefined_reason: NetworkX does not implement eigenvector_centrality for multigraphs.
+      undefined_on: [pair, real_small_activsg200, real_small_glottolog_chibchan, real_small_osm_village, real_small_senate_month]
+      undefined_reason: >-
+        NetworkX does not implement eigenvector_centrality for multigraphs.
+        On the fixtures listed its iteration has not met the stopping rule
+        after 100 steps and it raises PowerIterationFailedConvergence: no
+        value from the tool. The vector exists on activsg200, osm_village and
+        senate_month (the definition gives it); pair and glottolog_chibchan
+        have none.
 
 nxp_eigenvector_weighted_capped:
   non_numbers: [NA]
   params: {fn: nxp_eigenvector, weighted: true, max_iter: 21}
+  conditioned: nx_power
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   note: >-
-    The cap of 21 steps lies between the steps the weighted fixtures need
-    (13 on weighted_dir, 18 on real_weights_dir, 19 on les_miserables; 24 on
-    weighted_und, 26 on real_weights_und, 31 on uniform_weights, 59 on
-    twomode_weighted, by the definition's iteration), at least two steps
-    from each: three fixtures converge within it and four fail with the
-    no value (NA), so the row tells a candidate that honours the cap from
-    one that ignores it, and from one that always reports failure. At the
-    former cap of 8 every fixture failed and the reference had no value
-    anywhere (harness/constant_references.tsv).
+    max_iter = 21 is NetworkX's cap on its own iteration and no part of the
+    value: the weighted Perron vector is the same whatever the cap, and the
+    definition gives it on every fixture where it is unique. NetworkX meets
+    its stopping rule within 21 steps on three fixtures (weighted_dir,
+    real_weights_dir, les_miserables) and raises on the others, where the
+    tool has no value; a tool that reports no value at a cap is judged there
+    as differing from a value that exists.
   oracles:
     definition:
-      call: "as nxp_eigenvector with weights and at most 21 steps; NA (no value) when it has not converged by then"
+      call: "as nxp_eigenvector on the weighted adjacency; max_iter is not read"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        With a negative weight A is not nonnegative and has no Perron vector
+        (bea_use71, senate_month).
     networkx:
-      call: "nx.eigenvector_centrality(G, max_iter = 21, weight = 'weight'); NA (no value) on PowerIterationFailedConvergence"
-      undefined_when: [multi_edges]
-      undefined_reason: NetworkX does not implement eigenvector_centrality for multigraphs.
+      call: "nx.eigenvector_centrality(G, max_iter = 21, weight = 'weight')"
+      power_tol: 1.0e-6
+      tolerance: {rel: 0, abs: 5.5e-4}  # the largest stopping-rule bound over the fixtures (les_miserables); measured at most 1.3e-5 (les_miserables)
+      undefined_when: [multi_edges, negative_weights]
+      undefined_on: [real_small_activsg200, real_small_osm_village, real_small_state_migration, real_weights_und, twomode_weighted, uniform_weights, weighted_und]
+      undefined_reason: >-
+        NetworkX does not implement eigenvector_centrality for multigraphs,
+        and a negative weight leaves no Perron vector. On the fixtures listed
+        its iteration has not met the stopping rule after 21 steps and it
+        raises PowerIterationFailedConvergence: no value from the tool, though
+        the vector exists (the definition gives it).
 
 nxp_katz:
   non_numbers: [NA]
   params: {fn: nxp_katz, alpha: 0.05}
+  conditioned: nx_power
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   oracles:
     definition:
-      call: "x <- alpha A'x + 1 from zeros until sum |change| < n tol, unit norm"
+      call: "(I - alpha A')^-1 1 = sum_k alpha^k A'^k 1, unit length: a linear solve with a certified error; NA (no value) where alpha rho(A) >= 1 and the series diverges"
     networkx:
-      call: "nx.katz_centrality(G, alpha = 0.05)"
+      call: "nx.katz_centrality(G, alpha = 0.05) (x <- alpha A'x + 1 from zeros until sum |change| < n tol, tol = 1e-6, at most 1000 steps)"
+      power_tol: 1.0e-6
+      tolerance: {rel: 0, abs: 1.3e-6}  # the largest stopping-rule bound over the fixtures (les_miserables); measured at most 1.2e-7 (les_miserables)
       undefined_when: [multi_edges]
-      undefined_reason: NetworkX does not implement katz_centrality for multigraphs.
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        NetworkX does not implement katz_centrality for multigraphs. On the
+        fixtures listed alpha rho(A) >= 1, the series diverges (the definition
+        reports no value, NA), and NetworkX's iteration runs out of its 1000
+        steps and raises PowerIterationFailedConvergence: no value from the
+        tool, and no statement from it that none exists.
 
 nxp_katz_weighted_raw:
   non_numbers: [NA]
   params: {fn: nxp_katz, alpha: 0.02, weighted: true, normalized: false}
+  conditioned: nx_power
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   oracles:
     definition:
-      call: "as nxp_katz with weights, alpha 0.02, not normalized"
+      call: "as nxp_katz on the weighted adjacency, alpha 0.02, not normalized"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        With a negative weight the series is not the count of weighted walks
+        Katz defines, and whether it converges is not decided by rho of a
+        nonnegative matrix (bea_use71, senate_month).
     networkx:
       call: "nx.katz_centrality(G, alpha = 0.02, normalized = False, weight = 'weight')"
-      undefined_when: [multi_edges]
-      undefined_reason: NetworkX does not implement katz_centrality for multigraphs.
+      power_tol: 1.0e-6
+      tolerance: {rel: 0, abs: 9.2e-6}  # the largest stopping-rule bound over the fixtures (activsg200); measured at most 1.6e-6 (weighted_und)
+      undefined_when: [multi_edges, negative_weights]
+      undefined_on: [les_miserables, real_small_osm_village, real_small_state_migration]
+      undefined_reason: >-
+        NetworkX does not implement katz_centrality for multigraphs, and a
+        negative weight leaves no Katz centrality (NetworkX returns numbers
+        on senate_month all the same). On the fixtures listed alpha rho(A) >=
+        1, the series diverges (the definition reports NA), and NetworkX's
+        iteration runs out of its 1000 steps and raises
+        PowerIterationFailedConvergence: no value from the tool.
 
 nxp_pagerank:
   params: {fn: nxp_pagerank}
+  conditioned: nx_power
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-13}
   oracles:
     definition:
-      call: "x <- alpha (x P + dangling mass p) + (1 - alpha) p until sum |change| < n tol"
+      call: "the solution of x = alpha (x P + dangling mass p) + (1 - alpha) p, alpha = 0.85, p uniform: a linear solve with a certified error"
     networkx:
-      call: "nx.pagerank(G, weight = None)"
+      call: "nx.pagerank(G, weight = None) (the same map iterated from uniform until sum |change| < n tol, tol = 1e-6)"
+      power_tol: 1.0e-6
+      tolerance: {rel: 0, abs: 1.14e-3}  # alpha n tol / (1 - alpha) at the fixtures' largest n = 200: the map contracts the 1-norm by alpha; measured at most 1.6e-4 (bea_use71, n = 71, bound 4.1e-4)
 
 nxp_pagerank_personalized_weighted:
   non_numbers: [NA]
   params: {fn: nxp_pagerank, weighted: true, personalization: mod3, alpha: 0.7}
+  conditioned: nx_power
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-10, abs: 1.0e-13}
   oracles:
     definition:
-      call: "as nxp_pagerank with weights, alpha 0.7, personalization v % 3"
+      call: "as nxp_pagerank with weighted transitions, alpha 0.7 and the restart distribution p proportional to v % 3"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        A negative weight is no transition probability (bea_use71,
+        senate_month): there is no PageRank.
     networkx:
       call: "nx.pagerank(G, alpha = 0.7, personalization = {v: v % 3}, weight = 'weight')"
-      undefined_when: [one_node]
+      power_tol: 1.0e-6
+      tolerance: {rel: 0, abs: 4.7e-4}  # alpha n tol / (1 - alpha) at the fixtures' largest n = 200; measured at most 1.1e-5 (les_miserables)
+      undefined_when: [one_node, negative_weights]
       undefined_reason: >-
         The personalization v % 3 gives node 0 weight 0, so on one node it
-        sums to zero; the candidate rejects it.
+        sums to zero and there is no restart distribution. A negative weight
+        is no transition probability: NetworkX returns numbers on bea_use71
+        and fails to converge on senate_month; neither is a PageRank.
 
 nxp_hits:
   non_numbers: [NA]
   params: {fn: nxp_hits}
+  conditioned: nx_power
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-13}
   oracles:
     definition:
-      call: "a = hA, h <- Aa / max(Aa) until sum |change| < tol, then sum-normalized"
+      call: "hubs then authorities: the leading left and right singular vectors of A (weights not read), each summing to 1, where the leading singular value is simple (runner/hits_spectrum.py); NA (no value) without an edge"
+      undefined_on: [cycle7_dir, davis_twomode, path10, real_small_glottolog_chibchan, real_small_senate_month, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted]
+      undefined_reason: >-
+        The leading singular value of A is repeated on these fixtures (every
+        undirected bipartite graph has it twice; the directed cycle seven
+        times), so hubs and authorities are not unique and no vector is the
+        answer. NetworkX returns the limit of its iteration from the uniform
+        start, one valid vector among many.
     networkx:
-      call: "nx.hits(G) (power iteration; graph read without weights)"
+      call: "nx.hits(G) (h <- A A'h / max from uniform until sum |change| < tol, tol = 1e-8, at most 100 steps; graph read without weights)"
+      power_step: 1.0e-8
+      tolerance: {rel: 0, abs: 1.3e-6}  # the largest stopping-rule bound over the fixtures (go_slim); measured at most 1.6e-9 (go_slim)
+      undefined_on: [empty, single_node, real_small_activsg200, real_small_osm_village]
+      undefined_reason: >-
+        NetworkX's iteration has not met its stopping rule after 100 steps
+        and it raises PowerIterationFailedConvergence: no value from the
+        tool. Without an edge (empty, single_node) it divides by a largest
+        element of 0 and never meets the rule; on activsg200 and osm_village
+        the vectors exist (the definition gives them).
 
 nxp_hits_raw_weighted:
   non_numbers: [NA]
   params: {fn: nxp_hits, weighted: true, normalized: false}
+  conditioned: nx_power
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-10, abs: 1.0e-13}
   oracles:
     definition:
-      call: "as nxp_hits with weights, authorities scaled to largest 1"
+      call: "as nxp_hits on the weighted adjacency, each vector scaled to largest element 1"
+      undefined_when: [negative_weights]
+      undefined_on: [real_small_activsg200, real_small_osm_village, twomode_weighted]
+      undefined_reason: >-
+        With a negative weight A A' has no Perron vector (bea_use71,
+        senate_month). On twomode_weighted the leading singular value is
+        repeated (an undirected bipartite graph), and on activsg200 and
+        osm_village the two leading singular values are too close for the
+        vector to be determined in double precision (runner/hits_spectrum.py:
+        unresolved): no vector is the answer.
     networkx:
       call: "nx.hits(G, normalized = False)"
+      power_step: 1.0e-8
+      tolerance: {rel: 0, abs: 1.0e-7}  # the largest stopping-rule bound over the fixtures (real_weights_und); measured at most 2.0e-9 (real_weights_dir)
+      undefined_when: [negative_weights]
+      undefined_on: [real_small_activsg200, real_small_state_migration]
+      undefined_reason: >-
+        With a negative weight there are no hubs and authorities (NetworkX
+        returns numbers, some negative, on bea_use71 and senate_month). On
+        activsg200 and state_migration its iteration has not met the stopping
+        rule after 100 steps and it raises PowerIterationFailedConvergence:
+        no value from the tool (on state_migration the vectors exist and the
+        definition gives them).
 
 nxp_google:
   params: {fn: nxp_google}

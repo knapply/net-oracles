@@ -251,7 +251,7 @@ gsp_laplacian:
   tolerance: {rel: 1.0e-09, abs: 1.0e-09}
   oracles:
     definition:
-      call: "numpy.linalg.eigvalsh of D - A"
+      call: "numpy.linalg.eigvalsh of D - A; written only once every eigenvalue is certified by the residual and orthogonality of the computed vectors, a bound that does not rely on the solver (harness/eigen_check.py)"
     networkx:
       call: "nx.laplacian_spectrum(G, weight = None)"
 
@@ -262,7 +262,7 @@ gsp_laplacian_weighted:
   tolerance: {rel: 1.0e-09, abs: 1.0e-09}
   oracles:
     definition:
-      call: "numpy.linalg.eigvalsh of the weighted D - A"
+      call: "numpy.linalg.eigvalsh of the weighted D - A; written only once every eigenvalue is certified by the residual and orthogonality of the computed vectors, a bound that does not rely on the solver (harness/eigen_check.py)"
     networkx:
       call: "nx.laplacian_spectrum(G, weight = 'weight')"
 
@@ -272,7 +272,7 @@ gsp_normalized_laplacian:
   tolerance: {rel: 1.0e-09, abs: 1.0e-09}
   oracles:
     definition:
-      call: "numpy.linalg.eigvalsh of D^-1/2 (D - A) D^-1/2"
+      call: "numpy.linalg.eigvalsh of D^-1/2 (D - A) D^-1/2; written only once every eigenvalue is certified by the residual and orthogonality of the computed vectors, a bound that does not rely on the solver (harness/eigen_check.py)"
     networkx:
       call: "nx.normalized_laplacian_spectrum(G, weight = None)"
 

@@ -2,8 +2,10 @@
 """Golden values for `graph_eigenvectors` from the definitions: the dense
 matrix written down entry by entry from the fixture's edges, every
 eigenpair from numpy's LAPACK solver (`eigh`), the requested end kept, each
-eigenvector scaled to length 1 and signed by its largest entry. Shares no
-code with the candidate. Encoding: see manifest/eigenvectors.yaml.
+eigenvector scaled to length 1 and signed by its largest entry. The pairs
+are used only once their residuals and orthonormality bound every
+eigenvalue's error (eigen_check.py: matrix products alone, so the check does
+not rely on the solver). Encoding: see manifest/eigenvectors.yaml.
 
     python3 oracles/eigenvectors_definition_oracle.py
 """
@@ -18,6 +20,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import NA  # noqa: E402  (no value: written NA)
 from common import DEFINITION_VERSION  # noqa: E402
+from eigen_check import certified_eigh  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -73,7 +76,7 @@ def eigenpairs(fx, e) -> list[float] | None:
     if n == 0:
         return []
     count = min(int(e.get("count", 2)), n)
-    vals, vecs = np.linalg.eigh(m)
+    vals, vecs, _bound = certified_eigh(m)
     order = list(range(n)) if e.get("end", "smallest") == "smallest" else list(range(n - 1, -1, -1))
     # Gershgorin bound of the matrix, the scale of the gap test.
     scale = max(1.0, float(np.abs(m).sum(axis=1).max()))

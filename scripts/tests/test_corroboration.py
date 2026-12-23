@@ -344,6 +344,102 @@ class NamedReasons(unittest.TestCase):
         self.assertTrue(any("nowhere is not a manifest entry" in p for p in probs), probs)
 
 
+WHY = "the definition is the tool's procedure written out again step by step, in its own order of output"
+BY = "the same result compared as a set, which a second tool can give, or an exact known answer on a forced case"
+
+
+def restated(entries=("m_two",), lineage="networkx", area="area", **extra):
+    return dict({"area": area, "lineage": lineage, "entries": list(entries), "why": WHY, "corroborated_by": BY}, **extra)
+
+
+class Restated(unittest.TestCase):
+    """agreement/lineage.toml [[restated]]: a definition that restates a tool's procedure is that
+    tool's lineage, so the pair is one source; the tables are reviewed, and the entry names what
+    would corroborate it."""
+
+    def setUp(self):
+        self.h = Harness()
+        self.real = co.load_lineage
+
+    def tearDown(self):
+        co.load_lineage = self.real
+        self.h.close()
+
+    def plant(self, *tables):
+        lin = dict(self.real(), restated=list(tables))
+        co.load_lineage = lambda *a, **k: lin
+        return lin
+
+    def test_lineage_rule(self):
+        lin = self.plant(restated())
+        self.assertEqual(co.lineage_of(lin, "definition", "m_two", "area"), "networkx")
+        self.assertEqual(co.lineage_of(lin, "definition", "m_split", "area"), "definition")
+        self.assertEqual(co.lineage_of(lin, "definition", "m_two", "elsewhere"), "definition")
+
+    def test_agreeing_pair_becomes_one_source(self):
+        before = self.h.build()
+        self.assertEqual(status(before, "m_two"), "corroborated")
+        self.plant(restated())
+        res = self.h.build()
+        self.assertEqual(res["problems"], [])
+        self.assertEqual(status(res, "m_two"), "single")
+        self.assertEqual(res["entries"]["m_two"]["status"], "uncorroborated")
+        pin, reasons = self.h.dir / "pin.toml", self.h.dir / "reasons.toml"
+        reasons.write_text(reasons_text("m_lone", "m_split", "m_one_lineage", "m_none"))
+        pin.write_text("uncorroborated_entries = 4\nno_reference_entries = 1\nuncorroborated_rows = 4\n"
+                       "constant_entries = 0\nunexplained_entries = 0\n")
+        _t, _e, summary, problems = co.outputs(res, pin, reasons)[:4]
+        self.assertEqual(problems, [])
+        self.assertEqual(summary["restated"], {"entries": 1, "by_status": {"uncorroborated": 1}, "rows_one_source": 1})
+        named = summary["no_second_source"]["named"]["m_two"]
+        self.assertEqual(named["kind"], "restated")
+        self.assertIn("What would corroborate it: " + BY, named["reason"])
+        self.assertEqual(summary["no_second_source"]["unexplained"], [])
+        # the pin that held before the table was written is exceeded: the rise is not silent
+        pin.write_text("uncorroborated_entries = 3\nno_reference_entries = 1\nuncorroborated_rows = 3\n"
+                       "constant_entries = 0\nunexplained_entries = 0\n")
+        problems = co.outputs(res, pin, reasons)[3]
+        self.assertTrue(any(p.startswith("uncorroborated_entries rose to 4") for p in problems), problems)
+
+    def test_a_reason_elsewhere_for_a_restated_entry_fails(self):
+        self.plant(restated())
+        res = self.h.build()
+        pin, reasons = self.h.dir / "pin.toml", self.h.dir / "reasons.toml"
+        reasons.write_text(reasons_text("m_two", "m_lone", "m_split", "m_one_lineage", "m_none"))
+        pin.write_text("uncorroborated_entries = 4\nno_reference_entries = 1\nuncorroborated_rows = 4\n"
+                       "constant_entries = 0\nunexplained_entries = 0\n")
+        problems = co.outputs(res, pin, reasons)[3]
+        self.assertTrue(any("m_two is [[restated]]" in p for p in problems), problems)
+        reasons.write_text(reasons_text("m_lone", kind="restated"))
+        self.assertTrue(any("a restated entry is named in agreement/lineage.toml" in p
+                            for p in co.load_reasons(reasons)[1]))
+
+    def review(self, *tables):
+        self.plant(*tables)
+        return self.h.build()["problems"]
+
+    def test_review_of_the_tables(self):
+        self.assertEqual(self.review(restated()), [])
+        self.assertTrue(any("takes exactly" in p for p in self.review(restated(note="x"))))
+        self.assertTrue(any("why must say it" in p for p in self.review(dict(restated(), why="it copies"))))
+        self.assertTrue(any("corroborated_by must say it" in p
+                            for p in self.review(dict(restated(), corroborated_by="a second tool"))))
+        self.assertTrue(any("m_lone has no oracle of lineage networkx" in p for p in self.review(restated(["m_lone"]))))
+        self.assertTrue(any("m_one_lineage has no definition oracle" in p
+                            for p in self.review(restated(["m_one_lineage"], lineage="igraph"))))
+        self.assertTrue(any("m_missing is not a manifest entry of area area" in p
+                            for p in self.review(restated(["m_missing"]))))
+        self.assertTrue(any("m_two is also listed" in p for p in self.review(restated(), restated())))
+        self.assertTrue(any("entries must be a list" in p for p in self.review(dict(restated(), entries="*"))))
+
+    def test_the_repository_tables_hold(self):
+        lin = self.real()
+        self.assertGreater(len(lin["restated"]), 0)
+        for r in lin["restated"]:
+            self.assertEqual(set(r), {"area", "lineage", "entries", "why", "corroborated_by"})
+            self.assertGreaterEqual(len(r["corroborated_by"].split()), co.MIN_RESTATED_WORDS)
+
+
 class ClosedForm(unittest.TestCase):
     def test_values(self):
         self.assertEqual(co.closed_form("2/3 + log2(3)"), 2 / 3 + 1.584962500721156)

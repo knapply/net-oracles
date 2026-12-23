@@ -151,12 +151,17 @@ def components_and_scale(n: int, edges, iterations: int = 300) -> tuple[list[int
 # own rounding) gets no bound, nor does one whose bound exceeds CONDITIONED_MAX of the values'
 # scale: no digits are left to judge.
 CONDITIONED = ("bonacich", "resistance", "kirchhoff", "closeness", "eigenvector", "eigenpairs", "pagerank", "hits",
-               "group_endpoints", "assortativity")
+               "group_endpoints", "assortativity", "nx_power")
 # The kinds whose bound depends on how each side computes it: an oracle that declares
 # `power_tol: t` stops a power iteration when the 1-norm of its step falls below n t, one that
 # declares `power_step: t` when it falls below t (see _eigen_bound, _hits_bound); every other side
-# is a dense (or Krylov to machine precision) eigensolver or SVD.
-SIDED = ("eigenvector", "eigenpairs", "pagerank", "hits")
+# is a dense (or Krylov to machine precision) eigensolver or SVD. On kind nx_power (the fixed
+# points NetworkX iterates to at its default tolerances; _nx_power_bound) a side with either key
+# is held to what its stopping rule leaves of the exact fixed point, and the definition, which
+# solves for the fixed point, to nothing beyond the flat tolerance.
+SIDED = ("eigenvector", "eigenpairs", "pagerank", "hits", "nx_power")
+NX_POWER_MAX_NODES = 400
+NX_POWER_TOL = {"nxp_pagerank": 1e-6, "nxp_katz": 1e-6, "nxp_eigenvector": 1e-6, "nxp_hits": 1e-8}
 CONDITIONED_MAX = 1e-6
 # The eigen kinds' cap. The definition oracles call an eigenvalue simple once its gap exceeds 1e-8
 # of the matrix's scale, and at that gap the rotation r / delta a dense solver may leave (r = n u
@@ -199,14 +204,17 @@ def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | N
     value; None where the graph leaves no such bound. edges: (from, to, weight) triples.
     power_tol: for the eigen kinds, the stopping tolerance of a side that runs a power iteration
     (None: a dense eigensolver). candidate: the side is the candidate of a replay, held to the
-    method the entry's parameters name (kind pagerank). power_step: for kind hits, the threshold
-    on the 1-norm of the step itself (NetworkX's and rustworkx's rule; power_tol is n t)."""
+    method the entry's parameters name (kind pagerank; kind nx_power: the iteration at the entry's
+    `tol`, or the function's default). power_step: for kinds hits and nx_power (HITS), the
+    threshold on the 1-norm of the step itself (NetworkX's and rustworkx's rule; power_tol is n t)."""
     if kind not in CONDITIONED:
         raise ValueError(f"unknown conditioned kind {kind!r}")
     params = params or {}
     try:
         if kind == "pagerank":
             return _pagerank_bound(n, edges, directed, params, power_tol, candidate)
+        if kind == "nx_power":
+            return _nx_power_bound(n, edges, directed, params, power_tol, power_step, candidate)
         if kind == "hits":
             step = power_step if power_step is not None else (
                 None if power_tol is None else n * float(power_tol))
@@ -324,6 +332,134 @@ def _pagerank_bound(n, edges, directed, params, power_tol, candidate):
         if not directed:
             out[b] += x
     return [float(params["eps"]) * sum(max(v, 1.0) for v in out) + rounding] * n
+
+
+def _nx_power_bound(n, edges, directed, params, power_tol, power_step, candidate):
+    """The fixed points NetworkX's power iterations converge to (PageRank, Katz centrality,
+    eigenvector centrality, HITS; the nx_power entries), an absolute bound on every element of
+    what a side that iterates and stops by NetworkX's rule returns, measured from the exact fixed
+    point. A is the adjacency matrix (parallel edges summed, an undirected loop once), T the
+    threshold on the 1-norm of the last step d = x_k - x_(k-1): n t for PageRank, Katz and
+    eigenvector centrality (t = `power_tol`), t itself for HITS (`power_step`). A side with
+    neither key that is not the candidate solves for the fixed point (the definition) and is
+    allowed nothing here; the candidate is held to the rule at the entry's `tol` (default: the
+    function's own). Every bound follows from the rule and the graph alone, never from the values.
+
+    PageRank (x <- alpha (x P + dangling mass p) + (1 - alpha) p). The map contracts the 1-norm
+    by alpha, so ||x_k - x*||_1 <= alpha ||x_(k-1) - x*||_1 <= alpha (T + ||x_k - x*||_1): every
+    element of the returned x_k is within alpha T / (1 - alpha), as in _pagerank_bound.
+
+    Katz centrality (x <- alpha A'x + 1 from zeros, where alpha rho(A) < 1). x* - x_k = sum_(j >=
+    1) (alpha A')^j d = G d, G = (I - alpha A')^-1 alpha A', exactly: |x* - x_k|_i <= T max_j
+    |G_ij|, and ||x* - x_k||_2 <= T max_j ||column j of G||_2 = E. Normalized to unit length, z =
+    x* / ||x*||: (e_i + z_i E) / (||x*|| - E).
+
+    Eigenvector centrality (x <- (I + A') x / ||(I + A') x||_2, where the left Perron vector v of
+    A is unique: one class reaches rho > 0). M = I + A', lambda = 1 + rho, u the right Perron
+    vector (A u = rho u), Q = I - v u' / u'v the projector onto the invariant complement of v, S
+    the inverse of M - lambda I on that complement (the reduced resolvent). Write the last iterate
+    but one as w = c v + g, Q g = g, and mu = ||M w||_2 <= ||M||_2. The step d = M w / mu - w has
+    Q d = (M - mu I) g / mu, and the returned x_k = M w / mu has complement part g' = (M - mu I)^-1
+    M Q d on the complement, = S (I - (mu - lambda) S)^-1 M Q d. u'M w = lambda u'w and u'w = c u'v
+    give |mu - lambda| <= mu |u'd| / (c u'v). Under the guard 4 ||M||_2 ||S||_2 ||Q||_2 T <= 1
+    (||Q||_2 = ||u||_2 / u'v with v of unit length), and c >= 1/2 (which the guard gives through
+    ||g||_2 <= 1/2, to first order: this step is a continuity argument, not a proof, for a matrix
+    that is not symmetric), ||(I - (mu - lambda) S)^-1||_2 <= 2 and |g'_i| <= ||row i of S||_2 2
+    ||M||_2 ||Q||_2 T, ||g'||_2 <= ||S||_2 2 ||M||_2 ||Q||_2 T = E. x_k and v have unit length, so
+    x_k = c'v + g' with |c' - 1| <= E: the bound is |g'_i| + E v_i. No bound where the guard fails
+    (the rule does not determine the vector on that graph at that tolerance), where the Perron
+    vector is not unique, or with a negative weight.
+
+    HITS (h <- A A'h / max, stopped when ||d||_1 < T; hubs then authorities, each summing to 1 or
+    with largest element 1): _hits_bound for each vector, a dense SVD's for a side that does not
+    iterate.
+
+    The rounding of the iterations themselves (n u per product) is added as TAU times the same
+    sensitivities. Graphs above NX_POWER_MAX_NODES have no bound (the definition answers up to
+    there)."""
+    import numpy as np
+    fn = params.get("fn")
+    if n < 1 or n > NX_POWER_MAX_NODES or fn not in NX_POWER_TOL:
+        return None
+    weighted = bool(params.get("weighted"))
+    if weighted and any(w < 0 for _a, _b, w in edges):
+        return None
+    iterates = candidate or power_tol is not None or power_step is not None
+    if fn == "nxp_hits":
+        step = None
+        if iterates:
+            step = float(power_step) if power_step is not None else (
+                n * float(power_tol) if power_tol is not None else float(params.get("tol", NX_POWER_TOL[fn])))
+        scale = "sum" if params.get("normalized", True) else "max"
+        out = []
+        for which in ("hubs", "authorities"):
+            b = _hits_bound(n, edges, directed, {"fn": "hits", "which": which, "scale": scale, "loops": "once",
+                                                 "weighted": weighted}, step)
+            if b is None:
+                return None
+            out += b
+        return out
+    if not iterates:
+        return [0.0] * n
+    t = float(power_tol) if power_tol is not None else float(params.get("tol", NX_POWER_TOL[fn]))
+    big = n * t
+    if fn == "nxp_pagerank":
+        alpha = float(params.get("alpha", 0.85))
+        if not 0 <= alpha < 1:
+            return None
+        return [alpha * big / (1 - alpha) + tau(n) * (1 + alpha) / (1 - alpha)] * n
+    a = np.zeros((n, n))
+    for f, g, w in edges:
+        x = float(w) if weighted else 1.0
+        a[f, g] += x
+        if not directed and f != g:
+            a[g, f] += x
+    eye = np.eye(n)
+    if fn == "nxp_katz":
+        alpha = float(params.get("alpha", 0.1))
+        if not alpha * float(np.abs(np.linalg.eigvals(a)).max(initial=0.0)) < 1 - 1e-8:
+            return None
+        inv = np.linalg.inv(eye - alpha * a.T)
+        gain = inv @ (alpha * a.T)
+        exact = inv @ np.ones(n)
+        rounding = tau(n) * np.abs(inv).sum(axis=1) * float(np.abs(exact).max())
+        e = big * np.abs(gain).max(axis=1) + rounding
+        if not params.get("normalized", True):
+            return [float(v) for v in e]
+        size = float(np.linalg.norm(exact))
+        total = big * float(np.sqrt((gain ** 2).sum(axis=0)).max()) + float(np.linalg.norm(rounding))
+        if not size > 2 * total:
+            return None
+        z = np.abs(exact) / size
+        return [float(v) for v in (e + z * total) / (size - total) + (n + 2) * U * z]
+    vals, vecs = np.linalg.eig(a.T)
+    k = int(np.argmax(vals.real))
+    rho = float(vals[k].real)
+    others = np.delete(vals, k)
+    if not rho > 0 or abs(vals[k].imag) > 1e-9 * rho or (len(others) and float(np.abs(others - rho).min()) <= 1e-8 * rho):
+        return None
+    v = np.abs(vecs[:, k].real)
+    v = v / np.linalg.norm(v)
+    rvals, rvecs = np.linalg.eig(a)
+    u = np.abs(rvecs[:, int(np.argmax(rvals.real))].real)
+    uv = float(u @ v)
+    if not uv > 0:
+        return None
+    m = eye + a.T
+    proj = eye - np.outer(v, u) / uv
+    try:
+        s = np.linalg.inv(m - (1 + rho) * eye + np.outer(v, u) / uv) @ proj
+    except np.linalg.LinAlgError:
+        return None
+    m2 = float(np.linalg.norm(m, 2))
+    q = float(np.linalg.norm(u)) / uv
+    s2 = float(np.linalg.norm(s, 2))
+    step = big + tau(n)
+    if not np.isfinite(s2) or not 4 * m2 * s2 * q * step <= 1:
+        return None
+    rows = np.sqrt((s ** 2).sum(axis=1))
+    total = 2 * m2 * q * step * s2
+    return [float(x) for x in 2 * m2 * q * step * rows + total * v + (n + 2) * U * v]
 
 
 def _eigen_matrix(kind, n, edges, directed, params):

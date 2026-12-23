@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Definition oracle for vertex orderings (manifest/
-orderings.yaml; statistics as in the candidate's adapter): the textbook
+orderings.yaml, which names the statistics): the textbook
 procedures by repeated selection over all nodes, O(n^2), on the simple
 undirected network underlying the fixture.
 

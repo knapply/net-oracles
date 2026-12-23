@@ -1802,5 +1802,82 @@
   "expected": "hubs (0, 1) and authorities (1, 0): A = [[0, 0], [1, 0]] has the single nonzero singular value 1, left vector e_1 (the hub, node 1) and right vector e_0 (the authority, node 0); the value is unique (runner/hits_spectrum.py: unique, gap 1)",
   "evidence": "Run as black boxes (GPL: igraph's code was not read). The fuzz triage of run 50747857120 met it on the two-node case effective_size_weighted--any--0c6c6dc7 (the arc 1 -> 0 of weight 0, read unweighted by HITS) once the igraph and python-igraph blocks of the HITS entries stopped waiving bipartite, symmetric_nodes and not_strongly_connected graphs, which had hidden it. Known keys O27 (fuzz.md), case hits_hubs--pyigraph--bf63f8ee",
   "references": []
+ },
+ {
+  "id": "F123",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "nxp_pagerank",
+  "kind": "convention",
+  "status": "reproduced",
+  "title": "pagerank, eigenvector_centrality, katz_centrality and hits stop on the size of the last step, so the result is off the fixed point by more than tol",
+  "reproduction": "import math, networkx as nx, numpy as np\nG = nx.barbell_graph(20, 20)\nn = len(G); A = nx.to_numpy_array(G); P = A / A.sum(1)[:, None]\nexact = np.linalg.solve(np.eye(n) - 0.85 * P.T, np.full(n, 0.15 / n))\nx = nx.pagerank(G); d = np.array([x[v] for v in G]) - exact\nprint(abs(d).max(), abs(d).sum())     # 9.3e-06 2.8e-04 (n * tol = 6e-05)\nn = 16; G = nx.path_graph(n); x = nx.eigenvector_centrality(G)\nv = np.array([math.sin(math.pi * (i + 1) / (n + 1)) for i in range(n)]); v /= np.linalg.norm(v)\nprint(max(abs(x[i] - v[i]) for i in range(n)))     # 1.4e-05 (tol = 1e-06)",
+  "observed": "On the 37 fixtures, against the exact fixed points (linear solves and eigenvectors with a certified error below 1e-13): pagerank at tol = 1e-6 is up to 1.6e-4 off on one element (bea_use71, 71 nodes); eigenvector_centrality at tol = 1e-6 up to 2.3e-5 (gnp_und_sparse); katz_centrality at tol = 1e-6 up to 1.2e-7 normalized and 1.6e-6 not normalized (weighted_und); hits at tol = 1e-8 up to 1.6e-9 (go_slim). On the barbell graph of two 20-cliques and a 20-node path the PageRank vector is 2.8e-4 from the exact one in the 1-norm, where n tol = 6e-5",
+  "expected": "the fixed point; the stopping rule (the 1-norm of the last step below n tol, below tol for hits) bounds the distance from it only through the graph: alpha n tol / (1 - alpha) for PageRank, and for the others a factor that grows without limit as alpha rho approaches 1 or the gap at the leading eigenvalue closes",
+  "evidence": "NetworkX's source was read (BSD): each function compares the 1-norm of x_k - x_(k-1) with n tol (tol for hits) and returns x_k; its documentation calls tol the error tolerance used to check convergence. The harness derives the bound the rule leaves on each graph (fuzz/compare.py _nx_power_bound, manifest conditioned: nx_power) and holds NetworkX to it; every fixture is inside its bound (the measured distance is at most 0.49 of it). This widens F005, which recorded the PageRank rule alone. The same rule leaves no value at all where the iteration has not met it within max_iter steps (PowerIterationFailedConvergence): 20 of the nx_power fixture rows on which the fixed point exists and the definition gives it",
+  "references": []
+ },
+ {
+  "id": "F124",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "avg_deg_conn",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "average_degree_connectivity on a directed graph, with the default source and target in+out, sums over successors only and divides by the total degree",
+  "reproduction": "import networkx as nx\nG = nx.DiGraph([(0, 1), (2, 0)])\nprint(nx.average_degree_connectivity(G))   # {2: 0.5, 1: 1.0}",
+  "observed": "k_nn(1) = 1.0 and k_nn(2) = 0.5 on the arcs 0 -> 1, 2 -> 0. Node 0 (total degree 2) is credited with its successor 1 alone, of degree 1: 1 / 2. Nodes 1 and 2 (total degree 1): node 1 has no successor, 0 / 1, and node 2 has the successor 0, 2 / 1; their mean is 1.0. The same on the weighted and nodes= variants. On every directed fixture with an arc the value differs from the definition (15 fixtures, complete5_dir included: 4 against 8)",
+  "expected": "k_nn(1) = 2 and k_nn(2) = 1: the average degree of the nearest neighbours of the nodes of degree k (Pastor-Satorras, Vazquez and Vespignani 2001; Barrat et al. 2004 for the weighted form). With total degrees a node's neighbours are its predecessors and its successors: nodes 1 and 2 each have the one neighbour 0, of degree 2, and node 0 has the neighbours 1 and 2, each of degree 1. A sum over successors alone divided by the out-degree is the out variant, which NetworkX computes correctly when source = 'out' is asked for",
+  "evidence": "NetworkX's source was read (BSD): for a directed graph the neighbours are taken from G.neighbors (successors) whatever source says, while the degree that divides the sum follows source ('in+out': the total degree), so numerator and denominator count different sets. The entries avg_deg_conn_out_out and avg_deg_conn_in_in, where the two match, agree with the definition. Manifest entries avg_deg_conn, avg_deg_conn_weighted, avg_deg_conn_subset (differs_when directed); test scripts/tests/test_definition_fixed_points.py works the two-arc example by hand",
+  "references": [
+   "pastorsatorras2001dynamical"
+  ]
+ },
+ {
+  "id": "F125",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "mixing",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "With nodes= the degree mixing functions keep an edge only when both ends are in the set, and numeric assortativity drops edges to values the set does not hold; the attribute functions keep every edge that leaves the set",
+  "reproduction": "import networkx as nx\nG = nx.path_graph(4)\nprint(list(nx.node_degree_xy(G, nodes=[0, 2])))            # []\nprint(len(list(nx.node_attribute_xy(G, 'x', nodes=[0, 2]))))   # 3\nH = nx.complete_graph(6)\nnx.set_node_attributes(H, {v: float((7 * v) % 5) for v in H}, 'value')\nprint(nx.numeric_assortativity_coefficient(H, 'value', nodes=[0, 2, 4]))   # -0.3199...",
+  "observed": "On the path 0 - 1 - 2 - 3 with nodes = [0, 2], node_degree_xy yields no pair (every edge joins a node of the set to one outside it) and degree_mixing_dict is empty, while node_attribute_xy yields the three pairs of the edges that leave nodes 0 and 2. On complete6 with the values (7 v) % 5 and nodes = [0, 2, 4], numeric_assortativity_coefficient gives -0.320: the set holds the values 0, 4 and 3, and the 12 pairs towards the nodes holding 2 and 1 are absent from the mixing matrix, with no message",
+  "expected": "one rule: the pairs of every edge incident to a node of the set, seen from that node, which is what the documentation of both generators states (\"for each edge in G incident to a node in nodes\") and what the attribute functions do. Under it the path gives the degree pairs (1, 2), (2, 2), (2, 1) and complete6 gives -0.241",
+  "evidence": "NetworkX's source was read (BSD): node_degree_xy filters the neighbours with `if nbr in nodes`; numeric_assortativity_coefficient builds its value-to-index mapping from the nodes of the set alone and passes it to attribute_mixing_matrix, where a pair with a value outside the mapping has no cell. The definition follows the one rule in every subset entry (mixing_degree_subset, assort_degree_subset, assort_numeric_subset, mixing_attribute_subset, assort_attribute_subset, avg_nbr_deg_subset); NetworkX then differs on 35, 27 and 5 fixtures of the first three. No paper defines assortativity on a node subset: the rule is the documented one, not an established answer",
+  "references": []
+ },
+ {
+  "id": "F126",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "simrank",
+  "kind": "convention",
+  "status": "reproduced",
+  "title": "simrank_similarity at its default tolerance of 1e-4 is up to 8.5e-4 from the SimRank fixed point",
+  "reproduction": "import networkx as nx\nG = nx.path_graph(10)\na = nx.simrank_similarity(G)\nb = nx.simrank_similarity(G, tolerance=1e-14, max_iterations=10000)\nprint(a[9][1], b[9][1])   # 0.18475... 0.18522...: 4.7e-04 apart",
+  "observed": "against the fixed point of Jeh and Widom's equations (iterated until no entry moves by 1e-15), the default call is up to 8.5e-4 off on the fixtures (gnp_und_sparse; 7.6e-4 on the weighted form, 8.5e-4 through the pairwise code path), and 4.7e-4 off at the pair (9, 1) of a ten-node path",
+  "expected": "the fixed point; the iteration contracts the largest entry by the importance factor c = 0.9, so an iterate whose last step was at most t is within c t / (1 - c) = 9 t of it. NetworkX's rule (numpy.allclose with atol = tolerance, or |new - old| <= tolerance (1 + |old|) in the pairwise path) allows a last step of up to 1.09e-4 and 1.9e-4, hence 9.81e-4 and 1.71e-3",
+  "evidence": "NetworkX's source was read (BSD). Its documentation describes tolerance as the error tolerance used to check convergence and states the rule (no similarity value changes by more than it), so the behaviour is as documented; the distance from the value SimRank defines is nine times larger than the parameter suggests. The harness holds NetworkX to the derived bound (manifest similarity.yaml: simrank, simrank_weighted, simrank_pairwise) and to 1e-11 where it is asked for tolerance 1e-13 (simrank_converged)",
+  "references": [
+   "jeh2002simrank"
+  ]
+ },
+ {
+  "id": "F127",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "nxo_label_spreading",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "harmonic_function and local_and_global_consistency return the scores after a fixed number of steps (30 by default), and give the first class to a node no seed has reached",
+  "reproduction": "import networkx as nx\nG = nx.Graph(); G.add_node(0, label='a'); nx.add_path(G, range(1, 42)); G.nodes[1]['label'] = 'b'\nprint(''.join(nx.node_classification.harmonic_function(G)))\n# abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaa\nprint(''.join(nx.node_classification.harmonic_function(G, max_iter=1000)))\n# abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\nH = nx.Graph([(0, 1), (1, 2)]); H.add_node(3); H.nodes[0]['label'] = 1\nprint(nx.node_classification.harmonic_function(H))   # [1, 1, 1, 1]",
+  "observed": "On a path of 41 nodes whose first node is the only seed of class b, beside an isolated seed of class a, the default call labels the last eleven nodes of the path a: after 30 steps their scores are all 0 and the largest of equal scores is the first class. With max_iter = 1000 every node of the path is b. An isolated node without a label is given the first class as well (node 3 above). On the fixtures: harmonic_function differs from the harmonic function at node 6 of two_triangles_isolate, node 1 of multi_loops_und and nodes 22, 46 and 51 of gnp_und_sparse (all out of reach of a seed); local_and_global_consistency(alpha = 0.9, max_iter = 12) differs from the closed form at 11 of 77 nodes of les_miserables, 6 of 200 of activsg200, 4 of 50 of weighted_und and 1 of 40 of uniform_weights",
+  "expected": "the closed forms of the papers the functions cite: the harmonic function f_u = (D_uu - W_uu)^-1 W_ul f_l (Zhu, Ghahramani and Lafferty 2003), which is b on the whole path and has no value on a component without a seed; and F* = (I - alpha S)^-1 Y (Zhou et al. 2004), the limit of the iteration and not its twelfth step",
+  "evidence": "NetworkX's source was read (BSD): both functions run `for _ in range(max_iter)` with no convergence test and take the argmax of the scores, which is index 0 where all are 0. The iteration count is documented as a parameter, so a call with a small max_iter does what it says; the defect is that the result is presented as the method's classification with no sign that it has not converged, and that an unreached node gets a class at all. The definition oracle solves the harmonic system in exact integer arithmetic and the consistency system densely with a residual bound; manifest entries nxo_harmonic_function and nxo_local_global_weighted declare the difference",
+  "references": [
+   "zhu2003semi",
+   "zhou2004learning"
+  ]
  }
 ]

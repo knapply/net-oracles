@@ -6,7 +6,7 @@ informant's agreement, hit rate and false alarm rate with exact fractions;
 the Romney-Batchelder consensus by maximum likelihood (EM) of the informant
 model with response bias.
 
-This oracle shares no code or algorithmic idea with the candidate. Each fixture
+Each fixture
 has a hard time limit of 300 seconds (cell_limit.py, on every platform).
 
     python3 oracles/css_definition_oracle.py

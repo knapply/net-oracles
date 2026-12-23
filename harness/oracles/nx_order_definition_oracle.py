@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Definition oracle for group C's NetworkX-ordered results (see
-the candidate's adapter): triangles by enumerating node triples of the
+"""Definition oracle for group C's NetworkX-ordered results (encodings:
+manifest/nx_order.yaml): triangles by enumerating node triples of the
 simple undirected graph, and flow hierarchy from strongly connected
 components found by mutual reachability; the prominent group's value
 by exhaustive search over the groups (unweighted: breadth-first path counts;
@@ -409,50 +409,111 @@ def biconnected_order(fx):
 
 
 def label_spreading(fx, e, rel=1e-9):
-    """The published label propagation F <- P F + B from F = 0, run max_iter
-    times; seeds are the nodes v % 4 == 0 with class (v // 4) % 3. Harmonic:
-    P = D^-1 A with the seed rows zeroed and B = 1 at each seed's class, in
-    exact rational arithmetic. Local and global consistency: P = alpha
-    D^-1/2 A D^-1/2 and B = 1 - alpha at each seed's class. A is the summed
-    adjacency (a self-loop once on the diagonal), degrees are its column sums
-    (0 read as 1). Each node takes the class of its largest score, the first
-    class if all are zero, and -1 where another class is within rel of it."""
+    """Semi-supervised node classes from the closed forms of the two papers; seeds are the
+    nodes v % 4 == 0 with class (v // 4) % 3, and W is the summed adjacency.
+
+    Harmonic function (Zhu, Ghahramani and Lafferty 2003): the scores f are harmonic on the
+    unlabelled nodes, (D_uu - W_uu) f_u = W_ul f_l, with f_l the seeds' indicator rows; solved
+    in exact integer arithmetic (fraction-free elimination of the grounded Laplacian, which is
+    positive definite on the nodes joined to a seed, so no pivot is zero). A self-loop cancels
+    in D - W. A node that no path joins to a seed has no harmonic value.
+
+    Local and global consistency (Zhou, Bousquet, Lal, Weston and Scholkopf 2004): F* = (I -
+    alpha S)^-1 Y, S = D^-1/2 W D^-1/2 with W_ii = 0 as the paper sets it and Y the seeds'
+    indicator rows; a dense solve, checked by its residual (the eigenvalues of S lie in [-1,
+    1], so every score is within err = the residual over 1 - alpha of the exact one). No value
+    with a negative weight (D^-1/2 is not real).
+
+    Each node takes the class of its largest score, and -1 where no class is singled out:
+    another class within rel of the largest (and, for the dense solve, within 2 err: closer
+    than the solve can tell apart), or every score 0 (no seed reaches the node). An
+    iteration count (`max_iter`) is a tool's own cap and no part of the value."""
     from fractions import Fraction
     n = fx.n
-    exact = e.get("method") != "consistency"
-    zero = Fraction(0) if exact else 0.0
-    A = [[zero] * n for _ in range(n)]
-    for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
-        w = fx.weights[i] if e.get("weighted") and fx.weights else 1
-        w = Fraction(w) if exact else float(w)
-        A[a][b] += w
-        if a != b:
-            A[b][a] += w
-    deg = [sum(A[i][j] for i in range(n)) or (Fraction(1) if exact else 1.0) for j in range(n)]
     seeds = {v: (v // 4) % 3 for v in range(0, n, 4)}
     classes = sorted(set(seeds.values()))
     k = len(classes)
-    B = [[zero] * k for _ in range(n)]
-    if exact:
-        P = [[A[i][j] / deg[i] for j in range(n)] for i in range(n)]
+    err = 0
+    if e.get("method") != "consistency":
+        A = [[0] * n for _ in range(n)]
+        for a, b in zip(fx.src, fx.tgt):
+            if a != b:
+                A[a][b] += 1
+                A[b][a] += 1
+        # the unlabelled nodes joined to a seed
+        seen = set(seeds)
+        frontier = list(seeds)
+        while frontier:
+            v = frontier.pop()
+            for w in range(n):
+                if A[v][w] and w not in seen:
+                    seen.add(w)
+                    frontier.append(w)
+        unknown = [v for v in range(n) if v in seen and v not in seeds]
+        pos = {v: i for i, v in enumerate(unknown)}
+        m = len(unknown)
+        M = [[0] * (m + k) for _ in range(m)]
+        for v in unknown:
+            row = M[pos[v]]
+            row[pos[v]] = sum(A[v])
+            for w in range(n):
+                if not A[v][w]:
+                    continue
+                if w in pos:
+                    row[pos[w]] -= A[v][w]
+                else:
+                    row[m + classes.index(seeds[w])] += A[v][w]
+        prev = 1
+        for c in range(m):                       # Bareiss: every division is exact
+            piv = M[c][c]
+            if piv == 0:
+                raise RuntimeError("zero pivot in a grounded Laplacian")
+            for r in range(c + 1, m):
+                f = M[r][c]
+                if f or prev != 1 or piv != 1:
+                    Mr, Mc = M[r], M[c]
+                    M[r] = [0] * (c + 1) + [(Mr[j] * piv - f * Mc[j]) // prev for j in range(c + 1, m + k)]
+            prev = piv
+        F = [[Fraction(0)] * k for _ in range(n)]
         for v, c in seeds.items():
-            P[v] = [zero] * n
-            B[v][classes.index(c)] = Fraction(1)
+            F[v][classes.index(c)] = Fraction(1)
+        sol = [[Fraction(0)] * k for _ in range(m)]
+        for r in range(m - 1, -1, -1):
+            for c in range(k):
+                acc = Fraction(M[r][m + c]) - sum(M[r][j] * sol[j][c] for j in range(r + 1, m) if M[r][j])
+                sol[r][c] = acc / M[r][r]
+        for v in unknown:
+            F[v] = sol[pos[v]]
     else:
+        import numpy as np
+        if e.get("weighted") and fx.weights and any(w < 0 for w in fx.weights):
+            return None
         alpha = e.get("alpha", 0.99)
-        P = [[alpha * A[i][j] / math.sqrt(deg[i]) / math.sqrt(deg[j]) for j in range(n)] for i in range(n)]
+        W = np.zeros((n, n))
+        for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+            if a != b:
+                w = float(fx.weights[i]) if e.get("weighted") and fx.weights else 1.0
+                W[a, b] += w
+                W[b, a] += w
+        deg = W.sum(axis=1)
+        scale = np.where(deg > 0, 1.0 / np.sqrt(np.where(deg > 0, deg, 1.0)), 0.0)
+        system = np.eye(n) - alpha * (W * scale[:, None] * scale[None, :])
+        Y = np.zeros((n, k))
         for v, c in seeds.items():
-            B[v][classes.index(c)] = 1 - alpha
-    F = [[zero] * k for _ in range(n)]
-    for _ in range(e.get("max_iter", 30)):
-        F = [[sum(P[i][j] * F[j][c] for j in range(n) if P[i][j]) + B[i][c] for c in range(k)]
-             for i in range(n)]
+            Y[v, classes.index(c)] = 1.0
+        X = np.linalg.solve(system, Y)
+        X = X + np.linalg.solve(system, Y - system @ X)
+        resid = float(np.linalg.norm(Y - system @ X)) + 4 * n * 2.0 ** -52 * (
+            float(np.linalg.norm(X)) * float(np.linalg.norm(system)) + float(np.linalg.norm(Y)))
+        err = resid / (1 - alpha)
+        if not err <= 1e-9:
+            raise RuntimeError("the consistency system is not solved to 1e-9")
+        F = [[float(x) for x in row] for row in X]
     out = []
     for v in range(n):
         top = max(F[v])
-        best = F[v].index(top)
-        tied = top > 0 and sum(1 for x in F[v] if abs(x - top) <= rel * top) > 1
-        out.append(-1.0 if tied else float(classes[best]))
+        shared = top <= err or sum(1 for x in F[v] if abs(x - top) <= rel * top + 2 * err) > 1
+        out.append(-1.0 if shared else float(classes[F[v].index(top)]))
     return out
 
 

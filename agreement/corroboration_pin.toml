@@ -8,7 +8,13 @@
 # corroborate-2's (ergm_mcmle_gwesp, ergm_fit_mcmle_gwesp, ergm_fit_mcmle_gwesp_directed).
 # 11 to 8 (merge of corroborate-2 into main): its ergm Monte Carlo MLE corroborates the three
 # reverted entries again.
-uncorroborated_entries = 8
+# 8 to 107 (def-fix): the one raise of this count, with the row count below. A definition that
+# restates NetworkX's procedure (its output order, tie rule, default or numerical routine) had been
+# counted as a source of its own because it does not import NetworkX; agreement/lineage.toml now
+# gives it NetworkX's lineage ([[restated]], 113 entries), so the pair is one source and the
+# entries whose only two sources they were are uncorroborated. Nothing lost a source: the count
+# was too low before. Each table says what would corroborate its entries (corroborated_by).
+uncorroborated_entries = 107
 no_reference_entries = 37
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
@@ -176,6 +182,15 @@ no_reference_entries = 37
 # 2384 to 2358 (real-data-13c): optimal_modularity, _weighted and _resolution are declared
 # undefined for the definition on the fixtures of the entry's skip list, where its -1 was the
 # parameter's answer and no value; those 26 single-source rows are gone.
-uncorroborated_rows = 2358
+# 2358 to 5640 (def-fix): the one raise, 3282 rows. 3142 are rows of the 113 [[restated]]
+# entries (agreement/lineage.toml), whose definition and NetworkX are one source. 140 follow from
+# definitions corrected to the literature's value, which NetworkX's value no longer equals or
+# cannot be compared with: subset mixing (mixing_degree_subset 35, assort_degree_subset 27,
+# assort_numeric_subset 5; F125), average degree connectivity on directed graphs (avg_deg_conn 13,
+# _subset 13, _weighted 5; F124), label spreading (nxo_local_global_weighted 4,
+# nxo_harmonic_function 3; F127), and the rows where a fixed point is not unique or NetworkX's
+# iteration returns no value, each declared in the manifest (nxp_hits 14, nxp_eigenvector 6 less 1,
+# nxp_eigenvector_weighted_capped 7, nxp_katz 3, nxp_katz_weighted_raw 3, nxp_hits_raw_weighted 3).
+uncorroborated_rows = 5640
 unexplained_entries = 0
 constant_entries = 52

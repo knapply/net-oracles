@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Definition oracle for sampled and pruned centralities (
-manifest/approx_centrality.yaml; statistics as in
-the candidate's adapter), from the definitions, in exact arithmetic
+manifest/approx_centrality.yaml, which names the statistics), from the definitions, in exact arithmetic
 where sums of reciprocals are ranked.
 
   betweenness   sum over ordered pairs (s, t), s != v != t, of the share of

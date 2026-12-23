@@ -3,7 +3,7 @@
 a plain parser of each format written from its description (edge list;
 DIMACS challenge formats; McKay's graph6; LEDA; Matrix Market; METIS; SNAP;
 KONECT; graph-tool binary; NCOL; LGL; adjacency matrices; CSV; TSPLIB;
-partition and cover files), sharing no code with the candidate. Cases and the packed encoding are in
+partition and cover files). Cases and the packed encoding are in
 derived/io_formats.py.
 
     python3 oracles/io_formats_definition_oracle.py

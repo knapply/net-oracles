@@ -10,12 +10,12 @@ a when b leaves the node where a arrives and the waiting time
 dep(b) - arr(a) satisfies the waiting rule. Optimal walks are found by
 breadth-first search in that graph from every possible first arc, in
 exact rational arithmetic, so walks that revisit nodes are included and
-nothing depends on the order in which contacts are processed. The candidate
-instead makes one pass over contacts sorted by time (Wu et al. 2014).
+nothing depends on the order in which contacts are processed (it is not
+the one pass over contacts sorted by time of Wu et al. 2014).
 
 Temporal closeness (Pan and Saramaki 2011) integrates the latency over
 starting times piece by piece between consecutive departures, rather than
-through the candidate's fastest-path profile and Eq. 1. Burstiness and memory
+through a fastest-path profile and Eq. 1. Burstiness and memory
 (Goh and Barabasi 2008) use exact rational moments.
 
 Infinities are written as inf and NaN as nan (reference format 2).

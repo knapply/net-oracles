@@ -1219,7 +1219,7 @@ cx_trophic_levels_weighted:
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
   oracles:
     definition:
-      call: "as cx_trophic_levels with weights"
+      call: "as cx_trophic_levels with weights; nan at every node where a node with prey has in-strength 0 (its diet shares are 0 / 0)"
       undefined_when: [negative_weights]
       undefined_reason: >-
         Levine's (1980) trophic level is 1 plus the mean level of a node's prey weighted by
@@ -1228,7 +1228,7 @@ cx_trophic_levels_weighted:
         such mean: arcs 0 -> 1 (1), 2 -> 1 (-2), 0 -> 2 (1) put node 1 at 1 + (1 - 4) / (-1) =
         4 (both the definition and NetworkX 3.7), above each prey's level plus 1 (2 and 3);
         an in-strength of 0 leaves no level at all (arcs 0 -> 1 (1), 2 -> 1 (-1), 0 -> 2 (1):
-        the definition divided by 0 and NetworkX raises IndexError). Weights are diet shares
+        the equations have no solution and NetworkX raises IndexError). Weights are diet shares
         or flows, which are not negative: no value on negative weights (bea_use71 has one
         arc of weight -156).
     networkx:
@@ -1241,7 +1241,7 @@ cx_trophic_levels_weighted:
         such mean: arcs 0 -> 1 (1), 2 -> 1 (-2), 0 -> 2 (1) put node 1 at 1 + (1 - 4) / (-1) =
         4 (both the definition and NetworkX 3.7), above each prey's level plus 1 (2 and 3);
         an in-strength of 0 leaves no level at all (arcs 0 -> 1 (1), 2 -> 1 (-1), 0 -> 2 (1):
-        the definition divided by 0 and NetworkX raises IndexError). Weights are diet shares
+        the equations have no solution and NetworkX raises IndexError). Weights are diet shares
         or flows, which are not negative: no value on negative weights (bea_use71 has one
         arc of weight -156).
 
@@ -1267,7 +1267,7 @@ cx_trophic_incoherence:
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
   oracles:
     definition:
-      call: "population standard deviation of the exact differences without self-loops"
+      call: "Johnson et al. (2014): q = sqrt(<x^2> - 1) over the arcs without self-loops, x the difference of the exact levels along an arc and every parallel arc counted as the levels count it (the mean difference is exactly 1, so q is the population standard deviation)"
     networkx:
       call: "nx.trophic_incoherence_parameter(G)"
       undefined_when: [multi_edges]

@@ -2,8 +2,7 @@
 """Definition oracle for spanning trees, branchings and arborescences, and
 directed acyclic graphs.
 
-Independent evaluations of the definitions, sharing no code with the
-candidate: spanning-forest weights by Jarnik's (Prim's) algorithm on a dense
+Independent evaluations of the definitions: spanning-forest weights by Jarnik's (Prim's) algorithm on a dense
 matrix of the lightest (or heaviest) edge between each pair; optimum
 branchings and arborescences by trying every choice of at most one
 incoming arc per node on small networks and by Chu-Liu/Edmonds (checked
@@ -14,7 +13,7 @@ reachability; longest paths by enumerating every path; dominators from
 the definition (d dominates v when v is unreachable from the start once d
 is removed) and dominance frontiers from theirs (Cytron et al. 1991);
 lowest common ancestors from ancestor sets. Derived networks and
-encodings follow the candidate's adapter.
+encodings: manifest/trees.yaml.
 
     python3 oracles/trees_definition_oracle.py
 """

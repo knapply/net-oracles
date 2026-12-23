@@ -2,11 +2,9 @@
 # nothing about where they apply (scripts/known_bugs.py check). The list may only shrink: declare the
 # difference in the tool's manifest block, or scope the key with when / against, and remove the line.
 entry	tool	gap	why
-assort_degree_subset	networkx	undeclared	not yet carried by the manifest: NetworkX returns a coefficient where it is 0/0: when every target degree is the same the variance is 0 and the coefficient is undefined, but NetworkX's floating-point sums leave a value near 0 (2.8e-8)
 assort_degree_subset	networkx	unscoped	not yet carried by the manifest: NetworkX returns a coefficient where it is 0/0: when every target degree is the same the variance is 0 and the coefficient is undefined, but NetworkX's floating-point sums leave a value near 0 (2.8e-8)
 assort_numeric	networkx	undeclared	not yet carried by the manifest: NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)
 assort_numeric	networkx	unscoped	not yet carried by the manifest: NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)
-assort_numeric_subset	networkx	undeclared	not yet carried by the manifest: NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)
 assort_numeric_subset	networkx	unscoped	not yet carried by the manifest: NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)
 assortativity_degree_networkx	networkx	undeclared	not yet carried by the manifest: NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)
 assortativity_degree_networkx	networkx	unscoped	not yet carried by the manifest: NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)
