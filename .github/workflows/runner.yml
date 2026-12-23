@@ -24,15 +24,24 @@ name: runner
 #   and scripts/oracle_jobs.py compare, the rule the oracles workflow holds a rerun to, must
 #   find no output that differs.
 #
+# - campaign: the mutation campaign of the alarms (scripts/mutation_campaign.py): each check of the
+#   judge, the load proof, the layers, the sized summaries and the verify lane's rules removed or
+#   weakened in a copy of runner/, one at a time; the selftest plants named for it must then miss.
+#   It runs every week (the schedule below) and on every change of the runner; the core job holds
+#   the list to the code on every run (--check: each mutation's text occurs exactly once).
+#
 # The protected copy is the candidate's pin.toml, entries.toml, overlay.yaml and expect/ at the merge base
 # with main. A branch that changes them runs with --accept-expect-change, which prints the
 # diff into the job summary for the review of the change; a merge gate never adds that flag
 # by itself. The anchor's refusal of an unreviewed change is checked on a planted change.
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "37 7 * * 0"
   push:
     paths:
       - "runner/**"
+      - "scripts/mutation_campaign.py"
       - "harness/**"
       - "examples/**"
       - "scripts/refpack.py"
@@ -73,6 +82,8 @@ jobs:
       - name: Unit tests
         run: python -m unittest discover -s runner/tests -t . -v 2>&1 | tail -n 40
         shell: bash -eo pipefail {0}
+      - name: Every mutation of the campaign still applies
+        run: python scripts/mutation_campaign.py --check
       - name: Known-answer catalog equals its generator
         run: python -m runner.known check
       - name: Known answers (NetworkX and the example candidate)
@@ -105,6 +116,36 @@ jobs:
           for m in all one; do
             python -m runner randomized --candidate examples/candidate-networkx --mutate "$m" -q | tee -a "$GITHUB_STEP_SUMMARY"
           done
+
+  campaign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q -r runner/requirements.txt
+      - name: Mutation campaign of the alarms
+        run: |
+          set -o pipefail
+          python scripts/mutation_campaign.py --jobs 4 --report campaign.tsv | tee campaign.txt
+          {
+            echo "### Mutation campaign"
+            echo
+            tail -n 1 campaign.txt
+            echo
+            echo '```'
+            cat campaign.tsv
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        if: always()
+        with:
+          name: mutation-campaign
+          path: |
+            campaign.tsv
+            campaign.txt
 
   gate:
     runs-on: ubuntu-latest
