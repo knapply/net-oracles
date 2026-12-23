@@ -9,9 +9,12 @@ judged rows.
     python3 scripts/agreement.py trace                               # fail if a checked row has no judged row
 
 The pack is the one agreement/pin.toml names (tag, commit, sha256 of
-refpack-TAG.tar.zst): it is refused unless its sha256, PACK.json's tag and
-harness commit are the pinned ones, and every file is checked against
-FILES.sha256 (runner.references.open_pack). Nothing in the pack is run: the
+refpack-TAG.tar.zst, the networks it holds): it is refused unless its sha256,
+PACK.json's tag and harness commit and its networks are the pinned ones, and
+every file is checked against FILES.sha256 (runner.references.open_pack).
+scripts/pins.py fails when the tree has a network the pinned pack does not hold
+and no list names; summary.json counts the networks judged and names those of
+the tree that are not (fixtures_not_judged). Nothing in the pack is run: the
 goldens are parsed as numbers.
 
 Sides. A row of the pack's rows.tsv is one (fixture, entry, oracle): a side.
@@ -120,7 +123,8 @@ reason. It is regenerated and checked with the rest.
 
 Defects. agreement/defects.toml lists a tool's value judged wrong under the
 definition on named fixtures, with its finding: that unit is `defect` (a
-judged difference, not an undocumented one) and the row checked-defect, with
+judged difference, not an undocumented one; also where the tool gives no number, the manifest
+declares it undefined and the definition has a value) and the row checked-defect, with
 the reason written there (also where a known key of class oracle_bug meets the fixture:
 both say the tool is wrong there). A listed fixture whose unit is anything
 else fails.
@@ -163,6 +167,8 @@ sys.path.insert(0, str(ROOT))
 from runner import judge as judgemod  # noqa: E402
 from runner import references as refs  # noqa: E402
 from runner.schema import Outcome  # noqa: E402
+sys.path.insert(0, str(ROOT / "scripts"))
+import pins  # noqa: E402
 
 PIN = ROOT / "agreement" / "pin.toml"
 MAP = ROOT / "agreement" / "map.toml"
@@ -203,7 +209,8 @@ def load_pin(path: Path = PIN) -> dict:
 def open_pinned(pack: Path, pin: dict, dest: str) -> str:
     sha = refs._sha_file(pack)
     refs.open_pack(str(pack), pin["refpack_sha256"], dest)
-    bad = refs.pin_problems(dest, pin, sha) + pack_versions_problems(refs.pack_meta(dest) or {}, pin)
+    bad = refs.pin_problems(dest, pin, sha) + pack_versions_problems(refs.pack_meta(dest) or {}, pin) + \
+        pack_fixtures_problems(dest, pin)
     if bad:
         raise SystemExit("pack refused: " + "; ".join(bad))
     return dest
@@ -219,6 +226,16 @@ def pack_versions_problems(meta: dict, pin: dict) -> list[str]:
         diff = sorted(k for k in set(want) | set(got or {}) if want.get(k) != (got or {}).get(k))
         return ["pin.toml [tool_versions] differs from the pack's PACK.json tool_versions on " + ", ".join(diff)]
     return []
+
+
+def pack_fixtures_problems(refs_dir: str, pin: dict) -> list[str]:
+    """The pin's [fixtures] must be the pack's networks (scripts/pins.py holds them to the tree's)."""
+    want = pin.get("fixtures")
+    got = {p.parent.name: pins.digest(p.read_bytes()) for p in Path(refs_dir, "fixtures").glob("*/edges.csv")}
+    if want is None:
+        return ["pin.toml: no [fixtures]"]
+    diff = sorted(k for k in set(want) | set(got) if want.get(k) != got.get(k))
+    return ["pin.toml [fixtures] differs from the pack's on " + ", ".join(diff)] if diff else []
 
 
 def load_known(kdir: Path) -> tuple[dict, str]:
@@ -530,10 +547,26 @@ def units_of(pairs: list[dict], sides: dict, library: dict, defects: dict | None
             oc, against = settle_unit(s, sd, mine.get((g, e, s), []))
             d = (defects or {}).get((e, t))
             # a fuzz key of class oracle_bug that meets the fixture says the same as the listing
-            if oc in ("differs", "known_bug") and d and g in d["fixtures"]:
+            if d and g in d["fixtures"] and (oc in ("differs", "known_bug") or (oc == "undefined" and any(
+                    p["outcome"] == "value_vs_undefined" for p in mine.get((g, e, s), [])))):
                 oc = "defect"
             out.append({"fixture": g, "entry": e, "oracle": s, "tool": t, "outcome": oc, "against": against,
                         "waiver": sd[s]["waiver"]})
+    return out
+
+
+def defect_pairs(sides: dict, defects: dict) -> list[dict]:
+    """A listed defect (agreement/defects.toml) on a fixture where the tool gives no number although the
+    definition has a value: there are no two vectors to compare, so the pair is written as
+    `value_vs_undefined`, and the unit is the defect (units_of)."""
+    out = []
+    for (e, t), d in sorted(defects.items()):
+        for g in d["fixtures"]:
+            sd = sides.get((g, e), {})
+            if t in sd and sd[t]["state"] == "undefined" and sd.get(DEFINITION, {}).get("state") == "values":
+                a, b = sorted((t, DEFINITION))
+                out.append({"fixture": g, "entry": e, "a": a, "b": b, "abs": 0.0, "rel": 0.0, "known": "",
+                            "detail": f"{t} gives no number where the definition has a value", "outcome": "value_vs_undefined"})
     return out
 
 
@@ -977,6 +1010,8 @@ def build(pack: Path, kdir: Path, scratch: str) -> tuple[dict, list[str], list[s
     pairs, sides = judge_pairs(refs_dir, rows, known, library)
     canaries = run_canaries(refs_dir, rows, known, library, pairs)
     defects = load_defects()
+    pairs += defect_pairs(sides, defects)
+    pairs.sort(key=lambda p: (p["fixture"], p["entry"], p["a"], p["b"]))
     units = units_of(pairs, sides, library, defects)
     manifest = {k: s for _f, k, s in refs.load_manifest(refs_dir)}
     units += outside_units(manifest, {r["fixture"] for r in rows}, library)
@@ -1006,6 +1041,8 @@ def build(pack: Path, kdir: Path, scratch: str) -> tuple[dict, list[str], list[s
     pcount = collections.Counter(p["outcome"] for p in pairs)
     ucount = collections.Counter(u["outcome"] for u in units)
     summary = {"schema": 1, "pack": {"tag": pin["tag"], "commit": pin["commit"], "refpack_sha256": pin["refpack_sha256"]},
+               "fixtures": len(pin["fixtures"]),
+               "fixtures_not_judged": sorted(set(pins.tree_fixtures(ROOT)) - set(pin["fixtures"])),
                "known_keys_sha256": kdigest, "pairs": dict(sorted(pcount.items())), "units": dict(sorted(ucount.items())),
                "required": len(pairs), "judged": sum(1 for p in pairs if p.get("outcome")),
                "stale_waivers": [f"{u['fixture']}/{u['entry']}/{u['oracle']}" for u in stale],

@@ -1,68 +1,90 @@
 {
  "schema": 1,
  "pack": {
-  "tag": "2026.12.4",
-  "commit": "86e9e1b97cda5f7022b6a31b0c57c36786b3c92c",
-  "refpack_sha256": "b8cb405c574c82fee22eac05936d454499fcd043a97a13b92d7774e831a3745a"
+  "tag": "2026.12.6",
+  "commit": "ecd07a7783112cb24f7e1a4b4a15b60e7fe4f52d",
+  "refpack_sha256": "1137e544c5786da8b978973652c470dd27cd8894cddf9b8ab6a181e3ca40abbb"
  },
+ "fixtures": 37,
+ "fixtures_not_judged": [],
  "known_keys_sha256": "608d2922ff5013cbe97a2278af937aac7eeec69337760b8ac38c3cc572acebfc",
  "pairs": {
-  "agree": 49979,
-  "bound": 85,
-  "constant": 944,
-  "documented": 2612,
-  "known": 1,
-  "vacuous": 1071,
-  "value_vs_undefined": 11
+  "agree": 74116,
+  "bound": 223,
+  "constant": 1441,
+  "differs": 2,
+  "documented": 4163,
+  "vacuous": 1521,
+  "value_vs_undefined": 182
  },
  "units": {
-  "agree": 26933,
-  "alone": 3825,
-  "bound": 103,
-  "constant": 623,
-  "convention": 851,
+  "agree": 43903,
+  "alone": 1859,
+  "bound": 277,
+  "constant": 1032,
+  "convention": 1501,
   "defect": 1,
-  "outside": 42,
-  "unconfirmed": 1,
-  "undefined": 3869,
-  "undefined_valued": 125,
-  "vacuous": 725
+  "differs": 1,
+  "notrun": 182,
+  "outside": 43,
+  "unconfirmed": 45,
+  "undefined": 6648,
+  "undefined_valued": 162,
+  "vacuous": 1162
  },
- "required": 54703,
- "judged": 54703,
- "stale_waivers": [],
+ "required": 81648,
+ "judged": 81648,
+ "stale_waivers": [
+  "complete5_dir/assortativity_degree/bct",
+  "complete6/assortativity_degree/bct",
+  "cycle7_dir/assortativity_degree/bct",
+  "empty/assortativity_degree/bct",
+  "gnp_und_sparse/voronoi_radius1/pyigraph",
+  "pair/assortativity_degree/bct",
+  "real_small_borders_africa/eigenvector/gephi",
+  "real_small_senate_month/cx_cfb_approx/networkx",
+  "real_small_senate_month/cx_cfb_raw/networkx",
+  "real_small_senate_month/cx_cfb_subset/networkx",
+  "real_small_senate_month/cx_cfb_subset_nx/networkx",
+  "real_small_senate_month/cx_ecfb_raw/networkx",
+  "real_small_state_migration/assortativity_degree/bct",
+  "real_small_state_migration/blockmodel_criterion_regular/blockmodeling",
+  "single_node/assortativity_degree/bct",
+  "single_node/density_simple/bct",
+  "two_triangles_isolate/assortativity_degree/bct"
+ ],
  "canaries": [
   {
    "canary": "drop",
-   "row": "complete5_dir/automorphic_equivalence/definition~nauty",
+   "row": "complete5_dir/ap_dominating_set/definition~networkx",
    "expect": "differs",
    "outcome": "differs",
    "ok": true
   },
   {
    "canary": "far",
-   "row": "complete5_dir/assort_attribute/definition~networkx",
+   "row": "complete5_dir/ap_densest/definition~networkx",
    "expect": "differs",
    "outcome": "differs",
    "ok": true
   },
   {
    "canary": "nan",
-   "row": "complete5_dir/automorphic_equivalence/definition~nauty",
+   "row": "complete5_dir/ap_dominating_set/definition~networkx",
    "expect": "differs",
    "outcome": "differs",
    "ok": true
   },
   {
    "canary": "near",
-   "row": "complete5_dir/assort_attribute/definition~networkx",
+   "row": "complete5_dir/ap_densest/definition~networkx",
    "expect": "agree",
    "outcome": "agree",
    "ok": true
   },
   {
    "canary": "ulp",
-   "row": "complete5_dir/automorphic_equivalence/definition~nauty",
+   "row": "complete5_dir/ap_dominating_set/definition~networkx",
    "expect": "differs",
    "outcome": "differs",
    "ok": true
@@ -70,12 +92,12 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "51f684c112f232cd9f892820202c619f20e139638a9f7c4b1c1eecf1ddde4d8d",
-   "lines": 54703
+   "sha256": "73fec1fbada3294ee764c1007733e30f98bfe7ec829bff81801169cc091df51d",
+   "lines": 81648
   },
   "units.csv": {
-   "sha256": "a416cf9023b0d70f149e01b300cb07c954029ccb31029bf8007e68d9697ab171",
-   "lines": 37098
+   "sha256": "6107b32865f62b89a9d27a533d15cb81436d901b82ae36948cb465d12b96b27a",
+   "lines": 56816
   }
  }
 }

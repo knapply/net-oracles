@@ -1,0 +1,75 @@
+# Cutting a reference pack, and the pack of the lock
+
+The agreement states of `data/capabilities.csv` are judged on a released reference pack, not on the
+working tree. This is the whole procedure for replacing that pack. The pack of the lock is cut the same
+way, at the lock commit, with the two steps marked **lock**.
+
+A pack is cut from a commit that is already on `main`, and the pins that name it come in the next commit.
+So the lock is two commits: C, whose `harness/` is final, and P, right after it, which moves the pins and
+regenerates what is judged from them. P changes nothing under `harness/`, and
+`scripts/pins.py check --lock` proves that.
+
+1. Choose C on `main`. **lock**: `agreement/unpacked_fixtures.toml` is empty or absent, no branch that
+   changes `harness/` is waiting, and the version of the tag is YYYY.MM.N with N one above the last release.
+2. Verify C. The release gate wants a run of the `oracles` workflow on C itself in which every group of the
+   small corpus and the `unwritten` audit succeeded. A push to `main` that touches `harness/` starts one;
+   otherwise dispatch it with mode `verify` on a ref that points at C. The gate says whether C has one:
+
+       python3 scripts/release_gate.py C
+
+   **lock**: include the sized tiers (a dispatch with no `groups` runs them; a push does not), and never
+   use the `unverified` input.
+3. Publish. Dispatch `packs` on a ref that points at C:
+
+       gh api -X POST repos/knapply/net-oracles/actions/workflows/packs.yml/dispatches \
+         -f ref=REF -f 'inputs[tag]=TAG'
+
+   It builds every archive twice, compares the builds byte for byte, checks every file against C, runs the
+   runner asset on its own, asks the gate, and publishes the release TAG on C. A release is never replaced:
+   a mistake costs the next N.
+4. Fetch the release's `refpack`, `harness`, `sized-mid` and `sized-large` archives with their `.sha256` files into an
+   empty directory DIR. The build depends on C alone, so building there instead gives the same bytes
+   (`scripts/refpack.py build TAG --commit C --out DIR`, `scripts/refpack.py sized TAG --tier TIER --commit C
+   --out DIR --sources SOURCES` for mid and large, SOURCES holding the files of the release `sized-sources`).
+5. Move every pin in one change, on a branch cut from `main`:
+
+       python3 scripts/pins.py move DIR
+       python3 scripts/version_lock.py check     # names each `pack_version` of data/tools.json to add or drop
+
+   Drop from `agreement/unpacked_fixtures.toml` every network the pack now holds, and from
+   `agreement/stale_waivers.toml` every cell its manifest no longer lists.
+6. Judge, and explain everything new:
+
+       python3 scripts/agreement.py judge --pack DIR/refpack-TAG.tar.zst --tables TABLES -v
+       python3 scripts/sized_agreement.py judge --assets DIR --tables TABLES
+
+   Nothing is written while a problem stands. A pair that comes out `differs` is a convention (declared in
+   the manifest), a tool's defect (a finding, and `agreement/defects.toml` or a known key), or a value that
+   is not uniquely defined; on the sized tiers the reason goes in `agreement/sized_explained.toml`. A tolerance is never widened for it. **lock**: no pair and no unit is
+   `differs`.
+7. Regenerate the example candidate's expectations and read the difference before committing it:
+
+       python3 -m runner verify --candidate examples/candidate-networkx --pack DIR/refpack-TAG.tar.zst \
+         --pack-sha256 SHA --sized DIR/sized-mid-TAG.tar.zst --write-expect
+       python3 -m runner verify --candidate examples/candidate-networkx --build example-1 \
+         --pack DIR/refpack-TAG.tar.zst --pack-sha256 SHA --sized DIR/sized-mid-TAG.tar.zst --pin
+
+8. `python3 scripts/build.py`, then the checks:
+
+       python3 scripts/pins.py check             # lock: check --lock
+       python3 scripts/agreement.py check --pack DIR/refpack-TAG.tar.zst
+       python3 scripts/sized_agreement.py check --assets DIR
+       python3 scripts/build.py --check
+
+9. Merge. **lock**: `main` is now P. Run `scripts/pins.py check --lock` on it, then rerun the `bench`
+   workflow on P and publish its records, so the timings name the locked commit too.
+
+Between packs a branch may add a network to `harness/fixtures`. `scripts/pins.py check` (workflow
+`checks`) fails until `agreement/unpacked_fixtures.toml` lists it:
+
+    [[fixture]]
+    name = "real_small_example"
+    why = "added after pack 2026.12.6 was cut; no agreement state covers it"
+    added = "2026-12-23"
+
+`data/agreement/summary.json` names every such network under `fixtures_not_judged`.

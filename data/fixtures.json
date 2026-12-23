@@ -450,6 +450,166 @@
   "references": []
  },
  {
+  "name": "real_small_activsg200",
+  "tier": "small",
+  "nodes": 200,
+  "edges": 245,
+  "directed": false,
+  "weights": "real",
+  "tags": [
+   "fractional_weights",
+   "onemode",
+   "symmetric_nodes",
+   "weighted"
+  ],
+  "description": "Real network: ACTIVSg200 synthetic power grid (Illinois footprint). Source: MATPOWER, https://github.com/MATPOWER/matpower. Licence: CC BY 4.0 (stated in the header of the MATPOWER case file).",
+  "references": []
+ },
+ {
+  "name": "real_small_bea_use71",
+  "tier": "small",
+  "nodes": 71,
+  "edges": 3881,
+  "directed": true,
+  "weights": "integer",
+  "tags": [
+   "integer_weights",
+   "loops",
+   "negative_weights",
+   "not_strongly_connected",
+   "onemode",
+   "symmetric_nodes",
+   "weighted",
+   "zero_weights"
+  ],
+  "description": "Real network: US input-output use table, summary level (71 industries), 2023. Source: US Bureau of Economic Analysis, https://www.bea.gov/industry/input-output-accounts-data. Licence: public domain in the United States (work of the US Government, 17 U.S.C. 105).",
+  "references": []
+ },
+ {
+  "name": "real_small_borders_africa",
+  "tier": "small",
+  "nodes": 54,
+  "edges": 239,
+  "directed": true,
+  "weights": "none",
+  "tags": [
+   "disconnected",
+   "isolates",
+   "not_strongly_connected",
+   "onemode",
+   "unsorted_edges"
+  ],
+  "description": "Real network: Land borders between sovereign states of Africa (Wikidata P47). Source: Wikidata, https://query.wikidata.org. Licence: CC0 1.0 (Wikidata structured data).",
+  "references": []
+ },
+ {
+  "name": "real_small_borders_europe",
+  "tier": "small",
+  "nodes": 49,
+  "edges": 195,
+  "directed": true,
+  "weights": "none",
+  "tags": [
+   "not_strongly_connected",
+   "onemode",
+   "symmetric_nodes",
+   "unsorted_edges"
+  ],
+  "description": "Real network: Land borders between sovereign states of Europe (Wikidata P47). Source: Wikidata, https://query.wikidata.org. Licence: CC0 1.0 (Wikidata structured data).",
+  "references": []
+ },
+ {
+  "name": "real_small_glottolog_chibchan",
+  "tier": "small",
+  "nodes": 59,
+  "edges": 58,
+  "directed": true,
+  "weights": "none",
+  "tags": [
+   "bipartite",
+   "not_strongly_connected",
+   "onemode",
+   "symmetric_nodes"
+  ],
+  "description": "Real network: Glottolog classification of the Chibchan family. Source: Glottolog, https://glottolog.org. Licence: CC BY 4.0 (Glottolog CLDF metadata, dc:license).",
+  "references": []
+ },
+ {
+  "name": "real_small_go_slim",
+  "tier": "small",
+  "nodes": 140,
+  "edges": 53,
+  "directed": true,
+  "weights": "none",
+  "tags": [
+   "disconnected",
+   "isolates",
+   "multi_edges",
+   "not_strongly_connected",
+   "onemode",
+   "symmetric_nodes",
+   "unsorted_edges"
+  ],
+  "description": "Real network: Gene Ontology slim (generic). Source: Gene Ontology Consortium, https://geneontology.org/docs/download-ontology/. Licence: CC BY 4.0 (Gene Ontology Consortium).",
+  "references": []
+ },
+ {
+  "name": "real_small_osm_village",
+  "tier": "small",
+  "nodes": 106,
+  "edges": 220,
+  "directed": true,
+  "weights": "integer",
+  "tags": [
+   "integer_weights",
+   "onemode",
+   "symmetric_nodes",
+   "unsorted_edges",
+   "weighted"
+  ],
+  "description": "Real network: Street network of Vík í Mýrdal, Iceland (OpenStreetMap). Source: OpenStreetMap contributors, https://www.openstreetmap.org. Licence: Open Database License 1.0 (OpenStreetMap contributors).",
+  "references": []
+ },
+ {
+  "name": "real_small_senate_month",
+  "tier": "small",
+  "nodes": 130,
+  "edges": 2791,
+  "directed": false,
+  "weights": "integer",
+  "tags": [
+   "bipartite",
+   "integer_weights",
+   "negative_weights",
+   "symmetric_nodes",
+   "twomode",
+   "unsorted_edges",
+   "weighted",
+   "zero_weights"
+  ],
+  "description": "Real network: US Senate roll-call votes, January 2025, as a signed two-mode network. Source: United States Senate, https://www.senate.gov/legislative/votes_new.htm. Licence: public domain in the United States (work of the US Government, 17 U.S.C. 105).",
+  "references": []
+ },
+ {
+  "name": "real_small_state_migration",
+  "tier": "small",
+  "nodes": 52,
+  "edges": 2704,
+  "directed": true,
+  "weights": "integer",
+  "tags": [
+   "integer_weights",
+   "loops",
+   "onemode",
+   "symmetric_nodes",
+   "unsorted_edges",
+   "weighted",
+   "zero_weights"
+  ],
+  "description": "Real network: US state-to-state migration flows, ACS 1-year 2023. Source: US Census Bureau, https://www.census.gov/data/tables/time-series/demo/geographic-mobility/state-to-state-migration.html. Licence: public domain in the United States (work of the US Government, 17 U.S.C. 105).",
+  "references": []
+ },
+ {
   "name": "mid_gnm_und_2000",
   "tier": "mid",
   "nodes": 2000,
@@ -983,6 +1143,19 @@
    "size_mid"
   ],
   "description": "Real network: STRING v12.0 protein network of E. coli K-12 MG1655, combined score >= 400. Source: STRING, https://string-db.org. Licence: CC BY 4.0 (STRING).",
+  "references": []
+ },
+ {
+  "name": "real_mid_osm_town",
+  "tier": "mid",
+  "nodes": null,
+  "edges": null,
+  "directed": true,
+  "weights": "integer",
+  "tags": [
+   "size_mid"
+  ],
+  "description": "Real network: Street network of Tórshavn, Faroe Islands (OpenStreetMap). Source: OpenStreetMap contributors, https://www.openstreetmap.org. Licence: Open Database License 1.0 (OpenStreetMap contributors).",
   "references": []
  }
 ]

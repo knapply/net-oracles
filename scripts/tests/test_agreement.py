@@ -101,6 +101,23 @@ class Units(unittest.TestCase):
         self.assertIsNone(ag.state_of(C(agree=3, defect=1, differs=1), ""))
 
 
+class DefectWithoutANumber(unittest.TestCase):
+    """A listed defect whose tool gives no number where the definition has a value."""
+    def pairs(self, tool_state="undefined", def_state="values", fixtures=("g",)):
+        sides = {("g", "e"): {"definition": dict(side("definition"), state=def_state), "x": dict(side("x"), state=tool_state)}}
+        return ag.defect_pairs(sides, {("e", "x"): {"fixtures": list(fixtures)}})
+
+    def test_the_pair_is_written(self):
+        got = self.pairs()
+        self.assertEqual([(p["fixture"], p["a"], p["b"], p["outcome"]) for p in got],
+                         [("g", "definition", "x", "value_vs_undefined")])
+
+    def test_only_there(self):
+        self.assertEqual(self.pairs(tool_state="values"), [])        # compared as any pair
+        self.assertEqual(self.pairs(def_state="undefined"), [])      # no number on either side is no defect
+        self.assertEqual(self.pairs(fixtures=("h",)), [])
+
+
 class Trace(unittest.TestCase):
     def test_committed_rows_trace(self):
         self.assertEqual(ag.trace(), [])

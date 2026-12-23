@@ -1802,5 +1802,19 @@
   "expected": "hubs (0, 1) and authorities (1, 0): A = [[0, 0], [1, 0]] has the single nonzero singular value 1, left vector e_1 (the hub, node 1) and right vector e_0 (the authority, node 0); the value is unique (runner/hits_spectrum.py: unique, gap 1)",
   "evidence": "Run as black boxes (GPL: igraph's code was not read). The fuzz triage of run 50747857120 met it on the two-node case effective_size_weighted--any--0c6c6dc7 (the arc 1 -> 0 of weight 0, read unweighted by HITS) once the igraph and python-igraph blocks of the HITS entries stopped waiving bipartite, symmetric_nodes and not_strongly_connected graphs, which had hidden it. Known keys O27 (fuzz.md), case hits_hubs--pyigraph--bf63f8ee",
   "references": []
+ },
+ {
+  "id": "F127",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "betweenness",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "Weighted betweenness_centrality compares float path lengths exactly and counts a pair differently from its two ends",
+  "reproduction": "import networkx as nx\nfor s in (1, 10):\n    G = nx.Graph()\n    for u, v, w in [(0, 1, 1), (1, 2, 2), (2, 4, 3), (0, 3, 3), (3, 4, 3)]:\n        G.add_edge(u, v, weight=w / s)\n    print(sorted(nx.betweenness_centrality(G, weight='weight', normalized=False).items()))",
+  "observed": "With the lengths 1, 2, 3, 3, 3 divided by 10: 1.0, 1.25, 1.25, 0.75, 1.0 at nodes 0 to 4 of the 5-cycle. On the power network real_mid_activsg2000 (2,000 nodes, line lengths of at most five decimals) 548153 at node 743",
+  "expected": "1.5, 2.0, 1.5, 0.5, 0.5, NetworkX's own values with the lengths 1, 2, 3, 3, 3: dividing every length by 10 changes no shortest path. 548175.5 at node 743 with the lengths as whole numbers of 1e-5",
+  "evidence": "The search counts another shortest path when a path length equals (==) the one seen. 0.1 + 0.2 + 0.3 rounds to 0.6000000000000001 in one direction and to 0.6 in the other, so one pair of nodes counts two shortest paths from one end and one from the other: the quarters at nodes 1, 2 and 3 cannot arise from any consistent reading of an undirected network this small. python-igraph gives the whole-number values with either set of lengths, on the 5-cycle and at every sampled node of the power network. Reading the floating-point lengths as exact binary fractions, where the decimal ties do not exist, gives a third value (547783 at node 743). The same cause as F001. Found by the cross-tool comparison of the mid-size networks (scripts/sized_agreement.py).",
+  "references": []
  }
 ]
