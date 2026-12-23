@@ -387,6 +387,7 @@ group_betweenness:
   params: {fn: group, measure: betweenness, normalized: true}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  conditioned: group_endpoints  # fuzz.md, Conditioned tolerances: NetworkX subtracts the endpoint count
   oracles:
     definition:
       call: "sum over pairs of non-members of the share of shortest paths through a member, over the number of such pairs, with exact path counts"
@@ -403,6 +404,7 @@ group_betweenness_raw:
   params: {fn: group, measure: betweenness, normalized: false}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  conditioned: group_endpoints  # fuzz.md, Conditioned tolerances: NetworkX subtracts the endpoint count
   oracles:
     definition:
       call: "sum over pairs of non-members of the share of shortest paths through a member"

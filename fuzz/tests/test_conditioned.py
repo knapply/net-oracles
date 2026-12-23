@@ -564,3 +564,400 @@ class PageRankPower(NeedsNumpy):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ---- HITS (conditioned: hits) -------------------------------------------------------------------
+
+# A path of 24 nodes with the edges 4-5 and 18-19 doubled and a loop at 11 (undirected, loops once):
+# each doubled edge holds a localized state of A near 2.5, so A^T A = A^2 has its two largest
+# eigenvalues 1.96e-3 apart at 6.2493 (relative gap 3.1e-4): unique and determined, but slow for a
+# power iteration. Its hubs (= authorities: A is symmetric), sum 1, by inverse iteration at 50 digits
+# (mpmath):
+HITS_PATH = (24, [(i, i + 1) for i in range(23)] + [(4, 5), (18, 19), (11, 11)])
+HITS_EXACT = [0.0072802896600331008106, 0.018199648723497512912, 0.038216143741106968987,
+              0.077335065433970864412, 0.15511009609707073638, 0.15520863116230965827,
+              0.077778458672187135114, 0.039226026274443855714, 0.020280812641245217984,
+              0.011473009496620859804, 0.0084000163354003782334, 0.0095257905120085595768,
+              0.0058872623061325531954, 0.005191495601331770311, 0.0070907098221620132238,
+              0.012534231531758072274, 0.024243017481202713648, 0.048069731051990665256,
+              0.0959242094056534663, 0.095863311386252124292, 0.047795698960391131163,
+              0.023618875750955668888, 0.01124800149443010003, 0.0044994664578448732155]
+HITS_PARAMS = {"fn": "hits", "which": "hubs", "loops": "once", "scale": "sum"}
+
+
+class HitsPower(NeedsNumpy):
+    """hits_hubs_networkx and hits_authorities_networkx (manifest `conditioned: hits`): the dense SVD
+    of the definition oracle against the power iterations of NetworkX and rustworkx (tol 1e-13),
+    which stop when the 1-norm of their step falls below tol (both sources read; `power_step`)."""
+
+    graph = property(lambda self: (HITS_PATH[0], [(a, b, 1.0) for a, b in HITS_PATH[1]], False))
+
+    def matrix(self):
+        from runner import hits_spectrum
+        n, edges, directed = self.graph
+        return hits_spectrum.hits_matrix(n, directed, [(a, b) for a, b, _w in edges], "once")
+
+    def networkx(self):
+        """NetworkX's _hits_power_iteration: h from 1/n, a = A^T h, h = A a, h /= max(h), until the
+        1-norm of the step of h is below tol; hubs h, authorities A^T h_{k-1}, each to sum 1."""
+        a = self.matrix()
+        h = np.full(len(a), 1.0 / len(a))
+        for _ in range(200000):
+            last = h
+            au = last @ a
+            h = a @ au
+            h = h / h.max()
+            if np.abs(h - last).sum() < 1e-13:
+                return h / h.sum(), au / au.sum()
+        raise AssertionError("no convergence")
+
+    def rustworkx(self):
+        """rustworkx's hits (src/link_analysis.rs): a from 1/n, new = A^T (A a), new /= max(new), until
+        the 1-norm of the step is below tol, returning the last a (not new) and hubs A a."""
+        m = self.matrix()
+        a = np.full(len(m), 1.0 / len(m))
+        for _ in range(1000000):
+            new = m.T @ (m @ a)
+            new = new / new.max()
+            if np.abs(new - a).sum() < 1e-13:
+                h = m @ a
+                return h / h.sum(), a / a.sum()
+            a = new
+        raise AssertionError("no convergence")
+
+    def dense(self):
+        from runner import hits_spectrum
+        sp = hits_spectrum.classify(self.matrix())
+        self.assertEqual(sp.cls, "unique")
+        x = np.abs(hits_spectrum.basis(sp, "hubs")[:, 0])
+        return x / x.sum()
+
+    def test_the_bounds_hold_every_side(self):
+        n, edges, directed = self.graph
+        exact = np.array(HITS_EXACT)
+        dense = compare.conditioned_bound("hits", n, edges, directed, HITS_PARAMS)
+        power = compare.conditioned_bound("hits", n, edges, directed, HITS_PARAMS, power_step=1e-13)
+        graphblas = compare.conditioned_bound("hits", n, edges, directed, HITS_PARAMS, power_tol=1e-13)
+        self.assertTrue(all(b <= c for b, c in zip(power, graphblas)))     # n tol is looser than tol
+        worst = 0.0
+        for x, b in [(self.dense(), dense)] + [(v, power) for v in self.networkx() + self.rustworkx()]:
+            err = np.abs(x - exact)
+            self.assertTrue((err <= np.array(b)).all())
+            worst = max(worst, float((err / np.array(b)).max()))
+        self.assertGreater(worst, 0.01)                    # not vacuous: the power sides use 5% of theirs
+        # the power iterations leave 6.8e-12 at node 19 (relative 7.1e-11), past the pair tolerance
+        hubs, _ = self.networkx()
+        self.assertGreater(abs(hubs[19] - exact[19]) / exact[19], 4e-11)
+
+    def test_the_tools_agree_under_the_bound_only_and_a_planted_fault(self):
+        try:
+            import networkx as nx
+            import rustworkx as rx
+        except ImportError:                                 # pragma: no cover
+            nx = rx = None
+        n, edges, directed = self.graph
+        nxh, nxa = self.networkx()
+        rxh, rxa = self.rustworkx()
+        if nx is not None:
+            # the replays are the tools' own iterations (the sparse products round alike to 1e-15)
+            g = nx.Graph()
+            g.add_nodes_from(range(n))
+            for a, b, _w in edges:
+                if g.has_edge(a, b):
+                    g[a][b]["weight"] += 1.0
+                else:
+                    g.add_edge(a, b, weight=1.0)
+            h, au = nx.hits(g, max_iter=200000, tol=1e-13, normalized=True)
+            self.assertLess(max(abs(h[i] - nxh[i]) for i in range(n)), 1e-15)
+            self.assertLess(max(abs(au[i] - nxa[i]) for i in range(n)), 1e-15)
+            d = rx.PyDiGraph()
+            d.add_nodes_from(range(n))
+            d.add_edges_from([(a, b, 1.0) for a, b, _w in edges] + [(b, a, 1.0) for a, b, _w in edges if a != b])
+            h, au = rx.hits(d, weight_fn=float, max_iter=1000000, tol=1e-13)
+            self.assertLess(max(abs(h[i] - rxh[i]) for i in range(n)), 1e-15)
+            self.assertLess(max(abs(au[i] - rxa[i]) for i in range(n)), 1e-15)
+        dense = [float(v) for v in self.dense()]
+        for e, nxv, rxv in (("hits_hubs_networkx", nxh, rxh), ("hits_authorities_networkx", nxa, rxa)):
+            spec = manifest()[e]
+            self.assertEqual(spec["conditioned"], "hits")
+            nxv, rxv = [float(v) for v in nxv], [float(v) for v in rxv]
+            self.assertEqual(outcome(e, dense, nxv, self.graph, b="networkx"), ("agree", "conditioned"))
+            self.assertEqual(outcome(e, dense, rxv, self.graph, b="rustworkx"), ("agree", "conditioned"))
+            o = spec["oracles"]
+            k = compare.conditioned_of(spec, n, edges_text(edges), directed, (o["definition"], o["networkx"]))
+            planted = list(dense)
+            planted[19] = nxv[19] + 1.05 * k[19]
+            self.assertEqual(outcome(e, planted, nxv, self.graph, b="networkx")[0], "differs")
+            planted[19] = nxv[19] + 0.95 * k[19]
+            self.assertEqual(outcome(e, planted, nxv, self.graph, b="networkx")[0], "agree")
+            # the allowance is the stopping rule's: two dense sides get far less
+            two_dense = compare.conditioned_of(spec, n, edges_text(edges), directed, (o["definition"], o["sknetwork"]))
+            self.assertGreater(k[19], 5 * two_dense[19])
+
+    def test_the_residue_of_h9_on_exact_zeros(self):
+        """The two graphs of H9's retired cases, with the values of the hosted fuzz run 50747259911
+        (seed 20261221): rustworkx's and NetworkX's residue on exact zeros is what their stopping
+        rule leaves on the graph's gap, so rustworkx agrees under the bound (NetworkX within its own
+        1e-12), and a fault 1.05 times the bound on the exact zero where rustworkx's residue is largest does not."""
+        hubs = (8, [(6, 5), (5, 3), (2, 1), (0, 6), (1, 3), (6, 2), (1, 5), (3, 0), (7, 1), (7, 4), (0, 4),
+                    (5, 7), (4, 7)], [0, 0.34729635533386072, 0, 0, 0.12061475842818321, 0.30540728933227862,
+                                      0.22668159690567749, 0],
+                {"networkx": [1.3166833434249977e-13, 0.34729635533373254, 7.3070412881769118e-14,
+                              5.7573507905569706e-186, 0.12061475842813872, 0.30540728933216593,
+                              0.22668159690559384, 1.6418772738054932e-13],
+                 "rustworkx": [1.3732745556555389e-13, 0.34729635533372705, 7.621098822497125e-14,
+                               1.0820280106324431e-185, 0.12061475842813681, 0.3054072893321611,
+                               0.22668159690559023, 1.7124453612066247e-13]})
+        auth = (5, [(2, 3), (2, 3), (4, 4), (1, 2), (3, 4), (0, 1)], [0, 0, 0, 1, 0],
+                {"networkx": [0, 1.6155871338925403e-27, 1.6155871338925403e-27, 0.99999999999994316,
+                              5.6843418860804784e-14],
+                 "rustworkx": [0, 1.2924697071139588e-26, 1.2924697071139588e-26, 0.99999999999988631,
+                               1.1368683772160311e-13]})
+        for e, (n, arcs, exact, tools) in (("hits_hubs_networkx", hubs), ("hits_authorities_networkx", auth)):
+            graph = (n, [(a, b, 1.0) for a, b in arcs], True)
+            for tool, got in tools.items():
+                want = ("agree", "conditioned") if tool == "rustworkx" else ("agree", "")   # NetworkX: its 1e-12
+                self.assertEqual(outcome(e, exact, got, graph, b=tool), want, (e, tool))
+            spec = manifest()[e]
+            o = spec["oracles"]
+            k = compare.conditioned_of(spec, n, edges_text(graph[1]), True, (o["definition"], o["rustworkx"]))
+            i = max((j for j in range(n) if exact[j] == 0), key=lambda j: abs(tools["rustworkx"][j]))
+            planted = list(exact)
+            planted[i] = exact[i] + 1.05 * k[i]
+            self.assertEqual(outcome(e, exact, planted, graph, b="rustworkx")[0], "differs")
+            self.assertLess(abs(tools["rustworkx"][i] - exact[i]), k[i])
+
+    def test_igraph_arpack_on_a_slowly_separating_path(self):
+        """hits_hubs and hits_authorities (scale max, loops twice): m001_path of seed 20261220808
+        (graph seed 20261220809; 112 nodes, doubled edges and loops), fuzz run 51004412274: R igraph
+        and python-igraph (ARPACK) came out 4.3e-8 from the definition, past the pair tolerance, and
+        within 0.02 of the bound of two exact vectors of perturbed matrices."""
+        from runner import hits_spectrum
+        n, edges, directed = drawn(20261220809, "path")
+        self.assertEqual((n, len(edges)), (112, 113))
+        params = {"fn": "hits", "which": "hubs", "loops": "twice", "scale": "max"}
+        a = hits_spectrum.hits_matrix(n, directed, [(f, t) for f, t, _w in edges], "twice")
+        sp = hits_spectrum.classify(a)
+        self.assertEqual(sp.cls, "unique")
+        x = np.abs(hits_spectrum.basis(sp, "hubs")[:, 0])
+        x = [float(v) for v in x / x.max()]
+        graph = (n, edges, directed)
+        side = compare.conditioned_bound("hits", n, edges, directed, params)
+        # this machine's SVD and the hosted definition's differ by 1.1e-8 at node 2: each is
+        # within its own bound of the exact vector, which is all a dense SVD promises here
+        hosted = {2: 0.4142135821995072, 0: 0.1715728698902915}
+        for i, v in hosted.items():
+            self.assertLess(abs(x[i] - v), 2 * side[i])
+        for e in ("hits_hubs", "hits_authorities"):
+            spec = manifest()[e]
+            self.assertEqual(spec["conditioned"], "hits")
+            o = spec["oracles"]
+            k = compare.conditioned_of(spec, n, edges_text(edges), directed, (o["definition"], o["igraph"]))
+            for tool, i, got in (("igraph", 2, 0.4142135997313704), ("pyigraph", 0, 0.1715728695798968)):
+                d = list(x)
+                d[i] = hosted[i]
+                y = list(d)
+                y[i] = got
+                self.assertEqual(outcome(e, d, y, graph, b=tool)[0], "agree", (e, tool))
+                self.assertLess(abs(got - hosted[i]), 0.05 * k[i])
+                y[i] = d[i] + 1.05 * k[i]
+                self.assertEqual(outcome(e, d, y, graph, b=tool)[0], "differs", (e, tool))
+        # the undirected graph's hubs are its authorities: one bound serves both
+        self.assertEqual(compare.conditioned_bound("hits", n, edges, directed, params),
+                         compare.conditioned_bound("hits", n, edges, directed, dict(params, which="authorities")))
+
+    def test_a_power_side_on_a_repeated_singular_value(self):
+        """s096_sbm of seed 20261224808 (deep; 10 nodes, 7 edges, two isomorphic blocks reach
+        sigma_1 = sqrt 3, the next singular value (1 + sqrt 5) / 2): no unique answer, so each side
+        is judged by the subspace property. rustworkx's power iteration leaves 6.0e-14 on nodes
+        outside the leading subspace, over the entry's abs 5e-14 but within what its stopping rule
+        allows there (residual over the gap below the cluster, 6.3e-13), and a value 1e-9 off it
+        still fails."""
+        from runner import hits_spectrum
+        n, arcs = 10, [(0, 7), (0, 9), (1, 4), (1, 8), (2, 9), (3, 8), (6, 7)]
+        rx_hubs = [0.24999999999995168, 5.9744154971166726e-14, 0.12499999999997584, 3.6923918401322027e-14,
+                   3.6923918401322027e-14, 0, 0.12499999999997584, 0.24999999999995162, 5.9744154971166726e-14,
+                   0.24999999999995162]
+        nx_hubs = [0.28571428571423463, 5.5238899069994381e-14, 0.14285714285711731, 3.4139517126381492e-14,
+                   3.4139517126381492e-14, 0, 0.14285714285711731, 0.214285714285676, 5.5238899069994381e-14,
+                   0.214285714285676]
+        e = "hits_hubs_networkx"
+        spec = manifest()[e]
+        sp = hits_spectrum.spectrum_of(n, False, arcs, spec["params"])
+        self.assertEqual((sp.cls, sp.multiplicity), ("not_unique", 2))
+        o = spec["oracles"]
+        self.assertTrue(compare.subspace_valid(spec, o["rustworkx"], sp, rx_hubs)[0])
+        self.assertTrue(compare.subspace_valid(spec, o["networkx"], sp, nx_hubs)[0])
+        rel, abs_ = compare.tolerance(spec, o["rustworkx"])
+        ok, why = hits_spectrum.subspace_check(sp, rx_hubs, "hubs", "sum", rel, abs_)      # no allowance
+        self.assertFalse(ok)
+        self.assertIn("index 1", why)
+        planted = list(rx_hubs)
+        planted[1] += 1e-9
+        planted[0] -= 1e-9
+        self.assertFalse(compare.subspace_valid(spec, o["rustworkx"], sp, planted)[0])
+        self.assertEqual(compare.power_residual(o["definition"], sp), 0.0)
+        r = compare.power_residual(o["rustworkx"], sp)
+        self.assertLess(r / (sp.sigma1 ** 2 - sp.next ** 2) * float(np.linalg.norm(rx_hubs)), 7e-13)
+
+    def test_a_tie_or_an_undetermined_vector_has_no_bound(self):
+        n, edges, directed = self.graph
+        self.assertIsNone(compare.conditioned_bound("hits", 10, [(i, i + 1, 1.0) for i in range(9)], False,
+                                                    HITS_PARAMS))       # path10: a tie
+        far = [(i, i + 1, 1.0) for i in range(59)] + [(10, 11, 1.0), (45, 46, 1.0), (30, 30, 1.0)]
+        self.assertIsNone(compare.conditioned_bound("hits", 60, far, False, HITS_PARAMS))
+        self.assertIsNone(compare.conditioned_bound("hits", n, edges, directed, dict(HITS_PARAMS, fn="eigenvector")))
+
+
+# ---- Group betweenness (conditioned: group_endpoints) -------------------------------------------
+
+# m011_bipartite of seed 20261223303 (graph seed 20261223314, bipartite; 163 nodes, connected):
+# NetworkX's group_betweenness_centrality of nodes 0, 1, 2 unnormalized (deep fuzz of the seed).
+GROUP_NETWORKX, GROUP_EXACT = 0.05625000000037517, Fraction(9, 160)
+
+
+class GroupEndpoints(NeedsNumpy):
+    """group_betweenness_raw: NetworkX sums the path betweenness of the members with their endpoints
+    (966 here) and subtracts them, so its rounding is relative to 966, not to the value 0.05625."""
+
+    graph = property(lambda self: drawn(20261223314, "bipartite"))
+
+    def exact(self):
+        """Sum over pairs of non-members of the share of shortest paths through a member, in
+        rationals (paths counted by breadth-first search with and without the group)."""
+        n, edges, _ = self.graph
+        nbrs = defaultdict(set)
+        for a, b, _w in edges:
+            if a != b:
+                nbrs[a].add(b)
+                nbrs[b].add(a)
+        group = set(compare.group_members(n))
+
+        def counts(s, avoid):
+            dist, sig, order = {s: 0}, {s: 1}, [s]
+            for u in order:
+                for w in nbrs[u] - avoid:
+                    if w not in dist:
+                        dist[w], sig[w] = dist[u] + 1, 0
+                        order.append(w)
+                    if dist[w] == dist[u] + 1:
+                        sig[w] += sig[u]
+            return dist, sig
+        total = Fraction(0)
+        for s in range(n):
+            if s in group:
+                continue
+            d, sg = counts(s, set())
+            d2, sg2 = counts(s, group)
+            for t in d:
+                if t > s and t not in group:
+                    kept = sg2[t] if d2.get(t) == d[t] else 0
+                    total += Fraction(sg[t] - kept, sg[t])
+        return total
+
+    def test_the_bound_holds_networkx_and_a_planted_fault(self):
+        n, edges, directed = self.graph
+        self.assertEqual(self.exact(), GROUP_EXACT)
+        e = "group_betweenness_raw"
+        spec = manifest()[e]
+        b = compare.conditioned_bound("group_endpoints", n, edges, directed, spec["params"])
+        err = abs(Fraction(GROUP_NETWORKX) - GROUP_EXACT)
+        self.assertLessEqual(err, b[0])
+        self.assertGreater(err, b[0] / 50)                  # 0.043 of it
+        self.assertAlmostEqual(b[0], 163 * 2.0 ** -53 * 966 / 2, delta=1e-20)   # TAU X / 2, X = 966
+        ex = float(GROUP_EXACT)
+        self.assertEqual(outcome(e, [ex], [GROUP_NETWORKX], self.graph, b="networkx"), ("agree", "conditioned"))
+        k = compare.conditioned_of(spec, n, edges_text(edges), directed)
+        self.assertEqual(outcome(e, [ex], [ex + 1.05 * k[0]], self.graph, b="networkx")[0], "differs")
+        self.assertEqual(outcome(e, [ex], [ex + 0.95 * k[0]], self.graph, b="networkx")[0], "agree")
+        try:
+            import networkx as nx
+        except ImportError:                                 # pragma: no cover
+            return
+        g = nx.Graph()
+        g.add_nodes_from(range(n))
+        g.add_edges_from((a, b_) for a, b_, _w in edges if a != b_)
+        self.assertEqual(nx.group_betweenness_centrality(g, [0, 1, 2], normalized=False), GROUP_NETWORKX)
+
+    def test_the_endpoint_count_on_disconnected_and_directed_graphs(self):
+        # nodes 0, 1, 2 with 0 -> 3 -> 4 and 5 isolated: NetworkX's count of the reachable pairs
+        # (u, v), u != v, with u or v in the group, as its source counts them
+        arcs = [(0, 3, 1.0), (3, 4, 1.0), (1, 0, 1.0)]
+        raw = {"fn": "group", "measure": "betweenness", "normalized": False}
+        b = compare.conditioned_bound("group_endpoints", 6, arcs, True, raw)
+        pairs = {(0, 3), (0, 4), (1, 0), (1, 3), (1, 4)}            # from 0 and 1; into 0: (1, 0)
+        self.assertEqual(b, [compare.tau(6) * len(pairs)])
+        b = compare.conditioned_bound("group_endpoints", 6, arcs, False, raw)
+        # undirected: from 0, 1 to {0, 1, 3, 4} less itself, 1 for a member and 2 otherwise
+        self.assertEqual(b, [compare.tau(6) * (1 + 2 + 2 + 1 + 2 + 2) / 2])
+        self.assertIsNone(compare.conditioned_bound("group_endpoints", 6, arcs, True, dict(raw, weighted=True)))
+
+
+# ---- Degree assortativity (conditioned: assortativity) --------------------------------------------
+
+# l003_clique of seed 20261221 (graph seed 20261224, clique, large tier; 400 nodes, 79802 edges
+# with parallel ones): igraph's assortativity_degree(directed = TRUE) (fuzz run 50747259911) and
+# the exact coefficient (the definition oracle's rationals).
+ASSORT_IGRAPH, ASSORT_EXACT = -2.5064747592053278e-05, -2.506265664160401e-05
+
+
+class Assortativity(unittest.TestCase):
+    """assortativity_degree: the degrees are nearly equal, so the numerator Exy - Ex Ey is 1.3e12
+    times smaller than its terms, and the formula evaluated with means in double precision moves it
+    by 8.3e-5 (relative); igraph's value is exactly that evaluation."""
+
+    @functools.lru_cache(maxsize=None)
+    def sums(self):
+        g = generators.draw(20261224, "large", "clique")
+        deg = [0] * g.n
+        for a, b in g.edges:
+            deg[a] += 1
+            deg[b] += 1
+        pairs = [p for a, b in g.edges for p in (((deg[a], deg[b]), (deg[b], deg[a])) if a != b
+                                                   else ((deg[a], deg[a]), (deg[a], deg[a])))]
+        m = len(pairs)
+        return g, m, (sum(x for x, _ in pairs), sum(y for _, y in pairs), sum(x * y for x, y in pairs),
+                      sum(x * x for x, _ in pairs), sum(y * y for _, y in pairs))
+
+    def test_igraph_is_the_formula_with_means_and_within_the_bound(self):
+        g, m, (sx, sy, sxy, sxx, syy) = self.sums()
+        self.assertLess(max(sx, sy, sxy, sxx, syy), 2 ** 53)              # the sums are exact
+        ex, ey = sx / m, sy / m
+        r = (sxy / m - ex * ey) / math.sqrt((sxx / m - ex * ex) * (syy / m - ey * ey))
+        self.assertEqual(r, ASSORT_IGRAPH)                                 # bit for bit
+        exact = (Fraction(sxy, m) - Fraction(sx, m) * Fraction(sy, m))
+        var = Fraction(sxx, m) - Fraction(sx, m) ** 2
+        self.assertEqual(float(exact) / float(var), ASSORT_EXACT)          # x and y have one law here
+        edges = [(a, b, 1.0) for a, b in g.edges]
+        e = "assortativity_degree"
+        spec = manifest()[e]
+        b = compare.conditioned_bound("assortativity", g.n, edges, False, spec["params"])
+        err = abs(ASSORT_IGRAPH - ASSORT_EXACT)
+        self.assertLessEqual(err, b[0])
+        self.assertGreater(err, b[0] / 10)                                 # 0.15 of it
+        graph = (g.n, edges, False)
+        self.assertEqual(outcome(e, [ASSORT_EXACT], [ASSORT_IGRAPH], graph), ("agree", "conditioned"))
+        k = compare.conditioned_of(spec, g.n, edges_text(edges), False)
+        self.assertEqual(outcome(e, [ASSORT_EXACT], [ASSORT_EXACT + 1.05 * k[0]], graph)[0], "differs")
+        self.assertEqual(outcome(e, [ASSORT_EXACT], [ASSORT_EXACT - 0.95 * k[0]], graph)[0], "agree")
+        self.assertEqual(outcome(e, [ASSORT_EXACT], [-ASSORT_EXACT], graph)[0], "differs")   # a sign flip
+
+    def test_the_h1_graph(self):
+        """The saved case of H1 (127 nodes, 16004 arcs): igraph 7.5e-8 and, directions ignored,
+        1.15e-6 (relative) from the exact value, each within its bound."""
+        case = ROOT / "fuzz" / "cases" / "assort_degree--networkx--03d6e530"
+        import json
+        meta = json.loads((case / "meta.json").read_text())
+        edges = compare.weighted_edges((case / "edges.csv").read_text())
+        exact = -1.2498437695288088e-4
+        for e, tool in (("assortativity_degree", -1.2498438631080997e-4),
+                        ("assortativity_degree_undirected", -1.2498424250323803e-4)):
+            b = compare.conditioned_bound("assortativity", meta["n"], edges, True, manifest()[e]["params"])
+            self.assertLessEqual(abs(tool - exact), b[0])
+            self.assertEqual(outcome(e, [exact], [tool], (meta["n"], edges, True)), ("agree", "conditioned"))
+
+    def test_no_bound_where_a_variance_vanishes_or_the_sums_are_inexact(self):
+        star = [(0, i, 1.0) for i in range(1, 6)]               # every arc joins degrees 5 and 1
+        p = {"fn": "assortativity_degree", "directed": True, "loops": "twice"}
+        self.assertIsNone(compare.conditioned_bound("assortativity", 6, star, True, p))
+        self.assertIsNone(compare.conditioned_bound("assortativity", 6, star, False, dict(p, weighted=True)))

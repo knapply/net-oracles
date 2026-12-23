@@ -36,7 +36,7 @@
 # differs by its declared radius search and edge clustering convention, Walktrap's merges on
 # activsg200 (the definition only) and its merges and two-group cut on senate_month, where igraph's
 # dendrogram differs, and balanced triads on the four networks above 80 nodes, which only the
-# definition counts. The pin still fell (2404 to 2401).
+# definition counts. The pin still fell (2387 to 2384 after leiden-second-source).
 scope	fixture	real_small_
 row	real_small_activsg200	ap_nx_anneal
 row	real_small_activsg200	ap_nx_random
@@ -80,7 +80,6 @@ row	real_small_activsg200	latent_loglik_d3
 row	real_small_activsg200	latent_move_delta_d2
 row	real_small_activsg200	leading_eigen_weighted
 row	real_small_activsg200	leiden_modularity_weighted
-row	real_small_activsg200	leiden_quality
 row	real_small_activsg200	lr_qap
 row	real_small_activsg200	lr_qap_p
 row	real_small_activsg200	max_weight_clique_nodes
@@ -608,7 +607,6 @@ row	real_small_senate_month	latent_loglik_d3
 row	real_small_senate_month	leading_eigen_weighted
 row	real_small_senate_month	leiden_cpm
 row	real_small_senate_month	leiden_modularity
-row	real_small_senate_month	leiden_quality
 row	real_small_senate_month	max_weight_clique_nodes
 row	real_small_senate_month	nx_cliques_order
 row	real_small_senate_month	nx_edge_current_flow_partition

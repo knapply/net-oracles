@@ -1,6 +1,0 @@
-{
- "class": "harness",
- "entry": "hits_hubs_networkx",
- "group": "H9",
- "tool": "rustworkx"
-}

@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+# oracle-env: leidenalg
+"""The Leiden method from leidenalg (Traag, Waltman and van Eck 2019, the
+authors' own implementation; GPL-3.0, run as a black box through its public API, its source
+never read).
+
+- Seed samples for the randomized lane (harness/randomized.md): for each seed 0..N-1 (the entry's
+`seeds`), one line `quality groups` of the partition
+
+    leidenalg.find_partition(graph, ModularityVertexPartition or CPMVertexPartition,
+                             weights, resolution_parameter, n_iterations = -1, seed = s)
+
+on the fixture's graph (nodes 0..n - 1, the edges in file order, with the edge weights when the
+entry is weighted), iterated until an iteration changes nothing (n_iterations = -1), as
+python-igraph's community_leiden is in the same entries. Written only on simple graphs with
+positive weights, as the manifest declares. The quality is leidenalg's own: quality() of the
+partition, which is the modularity for ModularityVertexPartition and, for CPMVertexPartition,
+sum_{i != j} (A_ij - gamma) delta(c_i, c_j) = 2 (W - gamma sum_c n_c (n_c - 1) / 2), the diagonal
+left out (node sizes 1; karate at 0.1: 86.2 where python-igraph's sum with the diagonal is 82.8).
+The two differ by the constant gamma n, so they rank partitions alike; the value written is
+python-igraph's scale, (quality() - gamma n) / 2m = (1/2m) sum_ij (A_ij - gamma) delta, the
+diagonal included. groups is the number of groups. leidenalg's modularity takes no resolution
+parameter (RBConfigurationVertexPartition does): the entries ask for resolution 1.
+- leiden_quality: the mean over seeds 1..20 of the modularity (quality()) of
+  find_partition(ModularityVertexPartition, n_iterations = -1, seed = s) on the fixture's graph as
+  it is (self-loops and parallel edges kept), the mean R igraph's side of the entry takes over
+  set.seed(1..20). Not written without an edge (modularity is 0 / 0).
+
+    ~/oracle-envs/leidenalg/bin/python oracles/communities_leidenalg_oracle.py
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+try:
+    import igraph as ig
+    import leidenalg as la
+except ImportError:  # the tool is not installed here
+    print("leidenalg is not installed")
+    sys.exit(3)
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import applies  # noqa: E402
+import unit  # noqa: E402
+
+ORACLE = "leidenalg"
+AREA = "communities"
+
+
+def mean_quality(e, fx):
+    """The mean over seeds 1..seeds of leidenalg's modularity (n_iterations = -1) on the fixture's
+    graph as it is (self-loops and parallel edges kept, as R igraph's cluster_leiden takes it)."""
+    g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=False)
+    qs = [la.find_partition(g, la.ModularityVertexPartition, n_iterations=-1, seed=s).quality()
+          for s in range(1, int(e["seeds"]) + 1)]
+    return [float(sum(qs) / len(qs))]
+
+
+def seed_sample(e, fx):
+    """[(quality, groups)] of leidenalg's partition for each seed 0..seeds-1."""
+    if e.get("fn") != "leiden" or e.get("output") != "seed_sample":
+        return None
+    g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=False)
+    w = [float(x) for x in fx.weights] if e.get("weighted") else None
+    two_m = 2.0 * (sum(w) if w is not None else g.ecount())
+    res = float(e.get("resolution", 1.0))
+    out = []
+    for seed in range(int(e["seeds"])):
+        if e.get("objective") == "cpm":
+            p = la.find_partition(g, la.CPMVertexPartition, weights=w, resolution_parameter=res,
+                                  n_iterations=-1, seed=seed)
+            q = (p.quality() - res * fx.n) / two_m
+        elif e.get("objective") == "modularity" and res == 1.0:
+            p = la.find_partition(g, la.ModularityVertexPartition, weights=w, n_iterations=-1, seed=seed)
+            q = p.quality()
+        else:
+            return None
+        out.append((float(q), float(len(set(p.membership)))))
+    return out
+
+
+def version() -> str:
+    return f"leidenalg {la.version}"
+
+
+def cell(variant, v, fx):
+    ospec = v["oracles"].get(ORACLE)
+    tags = set(fx.tags) | {"directed" if fx.directed else "undirected"}
+    if (ospec is None or not applies(v, fx) or fx.name in ospec.get("undefined_on", [])
+            or tags & set(ospec.get("undefined_when", []))):
+        return None
+    if fx.directed:
+        return None
+    e = v["params"]
+    if e.get("fn") == "leiden" and e.get("output") == "mean_quality" and e.get("objective") == "modularity":
+        return mean_quality(e, fx)
+    return seed_sample(e, fx)
+
+
+if __name__ == "__main__":
+    sys.exit(unit.main(__name__))

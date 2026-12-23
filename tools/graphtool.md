@@ -8,7 +8,7 @@ parent: Tools
 
 # graph-tool
 
-<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Identifier</td><td><code>graphtool</code></td></tr><tr><td>Language</td><td>C++ / Python</td></tr><tr><td>Version tested</td><td>3.9</td></tr><tr><td>License</td><td>LGPL-3.0-or-later</td></tr><tr><td>Homepage</td><td><https://graph-tool.skewed.de></td></tr><tr><td>Role</td><td>checked</td></tr><tr><td>Citation</td><td><a href="../references.html#peixoto2014graphtool">peixoto2014graphtool</a></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Identifier</td><td><code>graphtool</code></td></tr><tr><td>Language</td><td>C++ / Python</td></tr><tr><td>Version tested</td><td>4.1</td></tr><tr><td>License</td><td>LGPL-3.0-or-later</td></tr><tr><td>Homepage</td><td><https://graph-tool.skewed.de></td></tr><tr><td>Role</td><td>checked</td></tr><tr><td>Citation</td><td><a href="../references.html#peixoto2014graphtool">peixoto2014graphtool</a></td></tr></tbody></table></div>
 
 ## How it was run
 

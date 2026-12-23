@@ -8,7 +8,7 @@ parent: Tools
 
 # Boost Graph Library
 
-<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Identifier</td><td><code>boost</code></td></tr><tr><td>Language</td><td>C++</td></tr><tr><td>Version tested</td><td>1.90</td></tr><tr><td>License</td><td>BSL-1.0</td></tr><tr><td>Homepage</td><td><https://www.boost.org/libs/graph/></td></tr><tr><td>Role</td><td>checked</td></tr><tr><td>Citation</td><td><a href="../references.html#siek2002boost">siek2002boost</a></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Identifier</td><td><code>boost</code></td></tr><tr><td>Language</td><td>C++</td></tr><tr><td>Version tested</td><td>1.92</td></tr><tr><td>Version in the pinned reference pack</td><td>1.90</td></tr><tr><td>License</td><td>BSL-1.0</td></tr><tr><td>Homepage</td><td><https://www.boost.org/libs/graph/></td></tr><tr><td>Role</td><td>checked</td></tr><tr><td>Citation</td><td><a href="../references.html#siek2002boost">siek2002boost</a></td></tr></tbody></table></div>
 
 ## How it was run
 
