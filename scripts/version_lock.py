@@ -64,7 +64,6 @@ CLAIMS: dict[str, list[tuple[str, str, str]]] = {
     "cdindex": [("cdindex", "env:cdindex", "cdindex")],
     "cdlib": [("cdlib", "env:cdlib", "cdlib")],
     "centiserve": [("centiserve", "r", "centiserve")],
-    "concorr": [("concorR", "r", "concorR")],
     "cpnet": [("cpnet", "env:cpnet", "cpnet")],
     "definition": [],
     "egor": [("egor", "r", "egor")],
