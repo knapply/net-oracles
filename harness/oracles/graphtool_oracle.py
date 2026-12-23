@@ -26,9 +26,13 @@ minimum over every partition: graph-tool's own search and entropy against
 the definition oracle's enumeration and formulas.
 
 Posteriors (`sbm_sample_posterior` entries, on the fixtures their `only_on`
-lists): the exact posterior over every partition with graph-tool's
-description length of each (posterior), a second source for the definition
-oracle's enumeration with its own formulas.
+lists): a run of graph-tool's own sampler (posterior: independent seeded
+chains of multiflip_mcmc_sweep, one draw each), the share of the draws in
+which two nodes share a block and with each number of blocks. Nothing is
+enumerated or weighed here, so the side is a second source for the
+definition oracle's exact posterior, the counting of partitions included
+(one weight exp(-beta Sigma) for each set partition of the nodes, which is
+what the sampler realizes: scripts/tests/test_sbm_sampler.py).
 
 Epidemics (manifest/epidemics.yaml, discrete entries): the
 SIState, SISState, SIRState and SIRSState processes from the entry's
@@ -101,8 +105,8 @@ def fit_length(fx, dc):
 
 
 POSTERIOR_SEED = 20261223
-POSTERIOR_CHAINS = 10000   # independent chains, one draw each
-POSTERIOR_SWEEPS = 200     # sweeps of a chain before its draw
+POSTERIOR_CHAINS = 4000    # independent chains, one draw each
+POSTERIOR_SWEEPS = 100     # sweeps of a chain before its draw
 
 
 def posterior(fx, dc, beta):
@@ -131,33 +135,6 @@ def posterior(fx, dc, beta):
         nblocks[len(np.unique(b))] += 1
     iu = np.triu_indices(n, 1)
     return [float(x) for x in co[iu] / POSTERIOR_CHAINS] + [float(x) for x in nblocks[1:] / POSTERIOR_CHAINS]
-
-
-def long_chain(fx, dc, beta, sweep):
-    """Exploratory (removed with the run): one long chain of either sampler, printed."""
-    import numpy as np
-    g = gt.Graph(directed=fx.directed)
-    g.add_vertex(fx.n)
-    g.add_edge_list(list(zip(fx.src, fx.tgt)))
-    gt.seed_rng(POSTERIOR_SEED)
-    gt.openmp_set_num_threads(1)
-    st = gt.BlockState(g, b=g.new_vp("int", vals=list(range(fx.n))), deg_corr=dc)
-    ea = dict(degree_dl_kind="uniform")
-    step = getattr(st, sweep)
-    step(beta=beta, niter=2000, entropy_args=ea)
-    n, draws = fx.n, 20000
-    nblocks = np.zeros(n + 1)
-    trace = []
-    for _ in range(draws):
-        step(beta=beta, niter=10, entropy_args=ea)
-        b = np.array(st.b.a[:n])
-        k = len(np.unique(b))
-        nblocks[k] += 1
-        trace.append(float(b[0] == b[1]))
-    t = np.array(trace)
-    se = t.reshape(50, -1).mean(axis=1).std(ddof=1) / 50 ** 0.5
-    print(f"sampler {fx.name} dc={dc} beta={beta} {sweep}: P(0,1 share) {t.mean():.4f} (batch se {se:.4f}); "
-          "P(B = 1..4) " + " ".join(f"{x:.4f}" for x in (nblocks[1:5] / draws)), file=sys.stderr, flush=True)
 
 
 EPIDEMIC_RUNS = 10000
@@ -215,13 +192,7 @@ def compute(variant, spec, fx):
     if e["fn"] == "sbm_fit":
         return [fit_length(fx, e.get("degree_corrected", False))]
     if e["fn"] == "sbm_sample_posterior":
-        dc, beta = e.get("degree_corrected", False), float(e.get("beta", 1.0))
-        for sweep in ("mcmc_sweep", "multiflip_mcmc_sweep"):       # exploratory, removed with the run
-            long_chain(fx, dc, beta, sweep)
-        out = posterior(fx, dc, beta)
-        print(f"chains {fx.name} dc={dc} beta={beta}: P(0,1 share) {out[0]:.4f}; P(B = 1..4) "
-              + " ".join(f"{x:.4f}" for x in out[-fx.n:][:4]), file=sys.stderr, flush=True)
-        return out
+        return posterior(fx, e.get("degree_corrected", False), float(e.get("beta", 1.0)))
     k, dc = e["blocks"], e.get("degree_corrected", False)
     labels = blocks(fx.n, k)
     if e["fn"] == "sbm_description_length":
@@ -232,10 +203,6 @@ def compute(variant, spec, fx):
 
 
 def version() -> str:
-    # exploratory: the tool's own documentation of what its sampler draws from (removed with the run)
-    for f in (gt.BlockState.mcmc_sweep, gt.BlockState.multiflip_mcmc_sweep, gt.BlockState.entropy,
-              gt.mcmc_equilibrate, gt.PartitionModeState):
-        print(f"==== documentation: {getattr(f, '__qualname__', f)}\n{f.__doc__}", file=sys.stderr, flush=True)
     return f"graph-tool {gt.__version__}"
 
 

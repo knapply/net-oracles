@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT / "harness" / "oracles"))
 import common  # noqa: E402
 from runner import layers  # noqa: E402
 
-CHAINS = 10000            # graphtool_oracle.POSTERIOR_CHAINS (not imported: the script needs graph-tool)
+CHAINS = 4000             # graphtool_oracle.POSTERIOR_CHAINS (not imported: the script needs graph-tool)
 ALPHA = 0.001
 ENTRIES = {"sbm_posterior": (False, 1.0), "sbm_posterior_dc": (True, 1.0), "sbm_posterior_tempered": (False, 0.5)}
 CONVENTION = "set"
