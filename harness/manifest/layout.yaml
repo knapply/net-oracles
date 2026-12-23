@@ -92,6 +92,13 @@ layout_stress_vs_kamada_kawai:
       call: "optimally scaled stress of nx.kamada_kawai_layout of the largest component (0 below 3 nodes)"
       # open side: stress is a sum of squares, never negative
       other_side: {abs: 0, rel: 1}
+      rerun: {abs: 1.0e-9, rel: 1.0e-6}
+      rerun_reason: >-
+        kamada_kawai_layout minimises with SciPy's L-BFGS-B from a fixed start and stops where
+        the energy is flat, so the layout's last digits follow the CPU's arithmetic kernels. Eight
+        hosted reruns of main (20 to 23 December 2026) gave two sets of values, each repeated
+        exactly on its runners: the stress moved by at most 8.3e-8 relative (bea_use71; 2.6e-8
+        on path10), and by rounding alone on the other fixtures.
 
 layout_stress_vs_kamada_kawai_weighted:
   params: {fn: layout_stress_quality, weighted: true}
@@ -104,6 +111,12 @@ layout_stress_vs_kamada_kawai_weighted:
       call: "optimally scaled weighted stress of nx.kamada_kawai_layout(weight = 'weight') of the largest component"
       # open side: stress is a sum of squares, never negative
       other_side: {abs: 0, rel: 1}
+      rerun: {abs: 1.0e-9, rel: 1.0e-3}
+      rerun_reason: >-
+        As layout_stress_vs_kamada_kawai: L-BFGS-B stops on a flat energy and its last iterates
+        follow the CPU. Eight hosted reruns of main (20 to 23 December 2026) gave two sets of
+        values, each repeated exactly on its runners: 3.0e-4 relative apart on activsg200,
+        2.4e-7 on osm_village, 5.7e-8 on real_weights_und, and rounding alone elsewhere.
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-

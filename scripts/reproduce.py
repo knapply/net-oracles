@@ -26,7 +26,7 @@ exactly) is a cell.
 A numeric cell is within the tolerance when |a - b| <= tol or
 |a - b| <= tol * max(|a|, |b|) (NaN matches NaN, an infinity only itself); any
 other cell must be equal as text. Every cell outside it is listed with its
-file and the cause the manifest gives: a one-sided bound (`ge`, `le`), a
+file and the cause the manifest gives: a one-sided bound (`ge`, `le`) of a `sampled` side, a
 documented input (the oracle's own `undefined_on` / `undefined_when`), within a sampled
 side's tolerance (only an oracle side marked `sampled` in the manifest: twice its tolerance, the
 bound two samples within it of the reference can be apart; a deterministic or seeded side has no
@@ -248,8 +248,8 @@ def compare_record(ra: dict, rb: dict, t: Tally, where: str):
 
 def cause_small(path: str, outside: list) -> str:
     tol, mode, differs_when, undefined = oracle_jobs.entry_rules(golden_rel(path))
-    if mode in ("ge", "le"):
-        return f"bound: compare {mode} (a heuristic's value; one-sided)"
+    if mode in ("ge", "le") and oracle_jobs.sampled(golden_rel(path)):
+        return f"bound: compare {mode} (a sampled heuristic's value; one-sided)"
     if oracle_jobs.documented_input(golden_rel(path)):
         return "documented input (the oracle's own undefined_on / undefined_when)"
     within = True
@@ -337,8 +337,8 @@ def cause_sized(oracle: str, fixture: str, entry: str, outside: list,
     oe = (e.get("oracles") or {}).get(oracle) or {}
     oe = oe if isinstance(oe, dict) else {}
     mode = str(oe.get("compare") or e.get("compare") or "")
-    if mode in ("ge", "le"):
-        return f"bound: compare {mode} (a heuristic's value; one-sided)"
+    if mode in ("ge", "le") and oracle_jobs.rerun_tolerance(e, oracle)[1]:
+        return f"bound: compare {mode} (a sampled heuristic's value; one-sided)"
     tags = sized_tags(fixture)
     if fixture in (oe.get("undefined_on") or []) or tags & set(oe.get("undefined_when") or []):
         return "documented input (the oracle's own undefined_on / undefined_when: no unique answer)"

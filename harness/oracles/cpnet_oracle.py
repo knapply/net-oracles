@@ -20,6 +20,12 @@ objective:
   the installed version provides) are feasible, and the smallest residual
   among them is written. The candidate's residual must be at most that.
 
+cpnet's searches draw from NumPy's global generator, inside numba-compiled code (which keeps
+a state of its own that only compiled code can seed) and outside it. The script seeds both before
+every detect call (SEED), so a rerun returns the same core set and the same coreness vectors:
+unseeded, two runs of one commit gave correlations up to 2.0 apart (relative) and residuals up to
+0.32 apart.
+
 A value of -1 means no defined correlation (fewer than two pairs, or an
 observed or ideal pattern that does not vary), as the candidate reports it.
 
@@ -33,6 +39,7 @@ import importlib.metadata
 
 import cpnet
 import networkx as nx
+import numba
 import numpy as np
 
 import groups_definition_oracle as defn
@@ -41,6 +48,21 @@ import unit  # noqa: E402
 
 ORACLE = "cpnet"
 AREA = None
+
+
+SEED = 20261223
+
+
+@numba.njit
+def _seed_compiled(s):
+    np.random.seed(s)
+
+
+def seed():
+    """The same draws for every detect call: numba's generator (seeded from compiled code only)
+    and NumPy's global one."""
+    _seed_compiled(SEED)
+    np.random.seed(SEED)
 
 
 def plain_graph(fx):
@@ -52,6 +74,7 @@ def plain_graph(fx):
 
 def be_core(fx):
     alg = cpnet.BE()
+    seed()
     alg.detect(plain_graph(fx))
     x = alg.get_coreness()
     return np.array([x[v] >= 0.5 for v in range(fx.n)])
@@ -87,6 +110,7 @@ def coreness_vectors(fx):
             continue
         try:
             alg = cls()
+            seed()
             alg.detect(g)
             x = alg.get_coreness()
             c = np.array([float(x[v]) for v in range(fx.n)])
