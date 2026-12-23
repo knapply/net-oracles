@@ -121,14 +121,17 @@ max_cliques:
         value is compared; see docs/drafts/convention_atlas.md.
     jgrapht:
       call: 'JGraphT 1.5.2: new BronKerboschCliqueFinder<>(g) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
-      undefined_reason: BronKerboschCliqueFinder throws 'Graph must be simple' on loops or parallel
-        edges; on directed input it does not error but returns a collection that is not the maximal
-        cliques of the underlying graph (pair 0->1 gives two singletons, cycle7_dir six cliques
-        instead of seven edges), so it is not compared.
-      undefined_when:
-      - directed
-      - loops
-      - multi_edges
+      undefined_reason: >-
+        BronKerboschCliqueFinder throws 'Graph must be simple' on loops or parallel edges.
+      undefined_when: [loops, multi_edges]
+      differs_when: [directed]
+      reason: >-
+        BronKerboschCliqueFinder is written for undirected graphs: on directed input it does not
+        error but returns a collection that is not the maximal cliques of the underlying graph (it
+        reads the arcs by direction: pair 0->1 gives the edge and a singleton, cycle7_dir six
+        cliques instead of seven edges), so it agrees on complete5_dir and empty only (cycle7_dir:
+        six of the seven edges; pair: the edge and a singleton; gnp_dir_dense: 393 sets against
+        2357). The definition oracle reads a directed network as its underlying graph.
 
 max_cliques_min3:
   params: {fn: max_cliques, min_size: 3}
@@ -176,14 +179,18 @@ clique_number:
     jgrapht:
       call: 'JGraphT 1.5.2: size of the largest BronKerboschCliqueFinder clique on a pseudograph
         (oracles/system/jgrapht/Oracle.java)'
-      undefined_reason: BronKerboschCliqueFinder throws 'Graph must be simple' on loops or parallel
-        edges; on directed input it does not error but returns a collection that is not the maximal
-        cliques of the underlying graph (pair 0->1 gives two singletons, cycle7_dir six cliques
-        instead of seven edges), so it is not compared.
-      undefined_when:
-      - directed
-      - loops
-      - multi_edges
+      undefined_reason: >-
+        BronKerboschCliqueFinder throws 'Graph must be simple' on loops or parallel edges.
+      undefined_when: [loops, multi_edges]
+      differs_when: [directed]
+      reason: >-
+        BronKerboschCliqueFinder is written for undirected graphs: on directed input it does not
+        error but returns a collection that is not the maximal cliques of the underlying graph (it
+        reads the arcs by direction: pair 0->1 gives the edge and a singleton, cycle7_dir six
+        cliques instead of seven edges), so its largest clique is smaller on gnp_dir_dense (7
+        against 12), real_weights_dir and weighted_dir (3 against 4) and equal on complete5_dir,
+        cycle7_dir, gnp_dir_sparse, pair and empty. The definition oracle reads a directed network
+        as its underlying graph.
 
 # Modularity is validated on a fixed, deterministic partition: node v of n
 # goes to group floor(3 v / n). Modularity is undefined for a network with

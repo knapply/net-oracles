@@ -29,6 +29,19 @@ only fixtures without edges), read from hits_uniqueness.tsv, the classifier's ev
 which must be current (recomputed here where NumPy is installed, and by runner/tests). An oracle of such an entry whose values follow another convention than the entry's (Gephi's
 unit length, loops ignored) says so in `convention: {loops, scale}`, read when its own values are
 checked against the leading singular subspace (scripts/oracle_jobs.py compare).
+On an entry with `conditioned: hits`, a side that runs a power iteration (`power_step`, `power_tol`)
+stops short of the exact vector by what its stopping rule leaves, which depends on the graph's
+singular gap; its absolute tolerance is derived from that rule, not fitted to the differences seen:
+it must lie between B and 2 B, B the largest element of the side's conditioned bound
+(fuzz/compare.py conditioned_bound, computed from the graph and the side's rule alone) over the
+fixtures where the side is a reference value and the bound exists (power_tolerance_problems;
+recomputed where NumPy is installed).
+A side declared undefined (`undefined_on`, `undefined_when`, outside `only_on`) says the measure
+has no answer there. It is refused where its reference output holds a finite value and a side of
+another lineage (agreement/lineage.toml) has a value on the same fixture: the row then has an
+answer, and the tool's value either is it (no declaration is needed), differs from it by a
+convention (`differs_on`/`differs_when`, the reason naming the value) or is a defect (a finding);
+a tool with no answer writes none (undefined_valued, below).
 The `oracles` workflow runs it before any group.
 
     python3 check_manifest.py        # from harness/
@@ -271,6 +284,185 @@ def randomized_problems(key, spec) -> list[str]:
     return randomized.spec_problems(key, spec)
 
 
+def side_class(spec: dict, oracle: str, ospec: dict, fixture: str, tags: set) -> str:
+    """undefined | documented | bound | value of one oracle side on one fixture, as the reference
+    packs class it (scripts/refpack.py rows; scripts/tests/test_check_manifest.py holds the two equal)."""
+    if (fixture in ospec.get("undefined_on", []) or tags & set(ospec.get("undefined_when", []))
+            or ("only_on" in ospec and fixture not in ospec["only_on"])):
+        return "undefined"
+    if (fixture in ospec.get("pending_on", []) or fixture in ospec.get("differs_on", [])
+            or tags & set(ospec.get("differs_when", []))):
+        return "documented"
+    return "bound" if ospec.get("compare", spec.get("compare", "values")) in ("ge", "le") else "value"
+
+
+def load_lineages(root: Path):
+    """oracle -> lineage for an entry of an area, by the rule of agreement/lineage.toml (the tool's
+    library in data/tools.json, [[source]], [[wrapper]], [[shared]]); None where either file is not
+    checked out."""
+    import json
+    import tomllib
+    lin, tools = root / "agreement" / "lineage.toml", root / "data" / "tools.json"
+    if not lin.exists() or not tools.exists():
+        return None
+    d = tomllib.loads(lin.read_text())
+    library = {t["id"]: t["library"] for t in json.loads(tools.read_text())}
+    library.update({s["id"]: s["lineage"] for s in d.get("source", [])})
+
+    def covers(entries, e):
+        return entries == "*" or e in entries
+
+    def of(oracle: str, entry: str, area: str) -> str:
+        tool = oracle.split("/", 1)[0]
+        if tool == "definition":
+            return next((s["lineage"] for s in d.get("shared", []) if s["area"] == area
+                         and s["oracle"] == "definition" and covers(s["entries"], entry)), "definition")
+        for w in d.get("wrapper", []):
+            if w["tool"] == tool and covers(w["entries"], entry):
+                return w["lineage"]
+        return library.get(tool, tool)
+    return of
+
+
+def undefined_valued(areas: dict, harness: Path | None = None, lineage=None) -> list[tuple]:
+    """(area, entry, oracle, fixture, other) for every side declared undefined whose reference output
+    holds a finite value while `other`, a side of class value and of another lineage, has a reference
+    output on the same fixture. `areas`: the manifest by area; the fixtures and reference outputs are
+    those of `harness` (this directory)."""
+    import json
+    import math
+    harness = harness or Path(__file__).resolve().parent
+    root = str(harness.parent)
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from runner import references as refs
+    lineage = lineage or load_lineages(harness.parent) or (lambda oracle, _entry, _area: oracle.split("/", 1)[0])
+    metas = {}
+    for g in sorted(p.name for p in (harness / "fixtures").iterdir() if (p / "meta.json").exists()):
+        m = json.loads((harness / "fixtures" / g / "meta.json").read_text())
+        metas[g] = (m, set(m.get("tags", [])) | {"directed" if m["directed"] else "undirected"})
+    cache = {}
+
+    def values(oracle, entry, g, spec, ospec):
+        src, var = golden_source(oracle, entry)
+        path = str(harness / "golden" / src / g / f"{var}.csv")
+        if path not in cache:
+            cache[path] = refs.parse_golden(path)
+        raw = cache[path]
+        if raw is None:
+            return None
+        vals = refs.lines_of(raw, ospec["lines"]) if "lines" in ospec else raw
+        return refs.mode_values(vals, spec.get("compare", "values"))
+
+    out = []
+    for area, entries in sorted(areas.items()):
+        for key, spec in (entries or {}).items():
+            if not isinstance(spec, dict) or not isinstance(spec.get("oracles"), dict):
+                continue
+            oracles = {o: (s or {}) for o, s in spec["oracles"].items()}
+            if not any("undefined_on" in s or "undefined_when" in s or "only_on" in s for s in oracles.values()):
+                continue
+            for g, (meta, tags) in metas.items():
+                kind = spec.get("applies_to", "any")
+                if ((kind == "directed" and not meta["directed"]) or (kind == "undirected" and meta["directed"])
+                        or (spec.get("requires_weights") and not meta["weighted"])):
+                    continue
+                live = {o: s for o, s in oracles.items() if "/" not in o or g in s.get("only_on", [])}
+                klass = {o: side_class(spec, o, s, g, tags) for o, s in live.items()}
+                for o in sorted(live):
+                    if klass[o] != "undefined":
+                        continue
+                    v = values(o, key, g, spec, live[o])
+                    if not v or not any(math.isfinite(x) for x in v):
+                        continue
+                    mine = lineage(o, key, area)
+                    other = next((b for b in sorted(live) if klass[b] == "value" and lineage(b, key, area) != mine
+                                  and values(b, key, g, spec, live[b]) is not None), None)
+                    if other is not None:
+                        out.append((area, key, o, g, other))
+    return out
+
+
+def undefined_valued_problems(areas: dict, harness: Path | None = None, lineage=None) -> list[str]:
+    by = {}
+    for area, key, o, g, other in undefined_valued(areas, harness, lineage):
+        by.setdefault((area, key, o), []).append((g, other))
+    return [f"manifest/{area}.yaml: {key}: oracle {o}: declared undefined on {', '.join(g for g, _b in hits)}, "
+            f"where its reference output holds a finite value and another lineage has a value "
+            f"({', '.join(sorted({b for _g, b in hits}))}): the row has an answer, so declare the tool's value a "
+            f"convention (differs_on or differs_when, the reason naming the value), report it as a finding, or "
+            f"have the oracle write no value there"
+            for (area, key, o), hits in sorted(by.items())]
+
+
+_POWER_BOUNDS: dict = {}
+
+
+def power_bounds(areas: dict, harness: Path | None = None) -> dict:
+    """{(area, entry, oracle): (B, fixture)} for every power-iteration side (`power_step` or
+    `power_tol`) of an entry with `conditioned: hits`: B is the largest element of the side's
+    conditioned bound over the fixtures where the side is of class value and the graph has a bound,
+    and `fixture` the one that reaches it. The bound is what the side's stopping rule can leave on
+    that graph (fuzz/compare.py _hits_bound): nothing of the reference outputs enters it."""
+    import json
+    harness = harness or Path(__file__).resolve().parent
+    for d in (harness.parent, harness.parent / "fuzz"):
+        if str(d) not in sys.path:
+            sys.path.insert(0, str(d))
+    import compare as fuzz_compare
+    out = {}
+    graphs = {}
+    for area, entries in sorted(areas.items()):
+        for key, spec in (entries or {}).items():
+            if not isinstance(spec, dict) or spec.get("conditioned") != "hits":
+                continue
+            for oracle, ospec in (spec.get("oracles") or {}).items():
+                ospec = ospec or {}
+                if "power_step" not in ospec and "power_tol" not in ospec:
+                    continue
+                best = (0.0, None)
+                for g in sorted(p.name for p in (harness / "fixtures").iterdir() if (p / "meta.json").exists()):
+                    if g not in graphs:
+                        meta = json.loads((harness / "fixtures" / g / "meta.json").read_text())
+                        graphs[g] = (meta, set(meta.get("tags", [])) | {"directed" if meta["directed"] else "undirected"},
+                                     fuzz_compare.weighted_edges((harness / "fixtures" / g / "edges.csv").read_text()))
+                    meta, tags, edges = graphs[g]
+                    kind = spec.get("applies_to", "any")
+                    if ((kind == "directed" and not meta["directed"]) or (kind == "undirected" and meta["directed"])
+                            or (spec.get("requires_weights") and not meta["weighted"])
+                            or side_class(spec, oracle, ospec, g, tags) != "value"):
+                        continue
+                    params = dict(spec.get("params") or {}, **(ospec.get("convention") or {}))
+                    rule = (fuzz_compare.power_tol_of(ospec), fuzz_compare.power_step_of(ospec))
+                    memo = (str(harness), g, repr(sorted(params.items())), rule)
+                    if memo not in _POWER_BOUNDS:      # a function of the graph and the rule alone
+                        b = fuzz_compare.conditioned_bound("hits", meta["n"], edges, meta["directed"], params,
+                                                           rule[0], False, rule[1])
+                        _POWER_BOUNDS[memo] = max(b) if b else None
+                    if _POWER_BOUNDS[memo] is not None and _POWER_BOUNDS[memo] > best[0]:
+                        best = (_POWER_BOUNDS[memo], g)
+                out[(area, key, oracle)] = best
+    return out
+
+
+def power_tolerance_problems(areas: dict, harness: Path | None = None) -> list[str]:
+    """A power-iteration side of a `conditioned: hits` entry declares the absolute tolerance its
+    stopping rule leaves: between B and 2 B (power_bounds)."""
+    out = []
+    for (area, key, oracle), (bound, g) in sorted(power_bounds(areas, harness).items()):
+        spec = areas[area][key]
+        tol = (spec["oracles"][oracle] or {}).get("tolerance", spec.get("tolerance")) or {}
+        try:
+            have = float(tol.get("abs", 0))
+        except (TypeError, ValueError, AttributeError):
+            continue                 # its shape is reported by the tolerance check
+        if g is not None and not bound <= have <= 2 * bound:
+            out.append(f"manifest/{area}.yaml: {key}: oracle {oracle}: tolerance abs {have:g} is not what its stopping "
+                       f"rule leaves: the conditioned bound reaches {bound:.3g} on {g}, so abs must lie between "
+                       f"{bound:.3g} and {2 * bound:.3g} (derived from the graph and the rule, not fitted)")
+    return out
+
+
 def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
     problems = duplicate_keys()
     fixtures = set(fixture_names()) | sized_names()
@@ -485,6 +677,11 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
         else:
             from common import FIXTURES
             problems += hits_spectrum.table_problems(FIXTURES, UNIQUENESS_TABLE)
+            try:
+                problems += power_tolerance_problems(areas)
+            except ImportError as e:  # a checkout without fuzz/
+                print(f"note: the power-iteration tolerances are not recomputed here ({e}); "
+                      "scripts/tests/test_check_manifest.py holds them")
     allowed = load_open_sides() if allowed_open is None else allowed_open
     found = open_sides(every)
     for key, oracle in sorted(found - allowed):
@@ -493,6 +690,7 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
     for key, oracle in sorted(allowed - found):
         problems.append(f"{OPEN_SIDES.name}: {key} / {oracle} is not a one-sided row without other_side "
                         "any more; remove the line")
+    problems += undefined_valued_problems(areas)
     problems += check_sizes(every)
     return problems
 

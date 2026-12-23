@@ -391,7 +391,7 @@ project_first:
       undefined_reason: *onemode_reason
     tnet:
       call: "tnet::projecting_tm(two-mode list, method = 'sum')"
-      only_on: [davis_twomode, twomode_random, twomode_weighted]
+      only_on: [davis_twomode, twomode_random, twomode_weighted, real_small_senate_month]
       undefined_reason: >-
         Projections apply to two-mode networks only.
 
@@ -414,7 +414,7 @@ project_second:
       undefined_reason: *onemode_reason
     tnet:
       call: "tnet::projecting_tm(two-mode list, method = 'sum')"
-      only_on: [davis_twomode, twomode_random, twomode_weighted]
+      only_on: [davis_twomode, twomode_random, twomode_weighted, real_small_senate_month]
       undefined_reason: >-
         Projections apply to two-mode networks only.
 
@@ -447,7 +447,7 @@ project_first_newman:
       undefined_reason: *onemode_reason
     tnet:
       call: "tnet::projecting_tm(two-mode list, method = 'Newman')"
-      only_on: [davis_twomode, twomode_random, twomode_weighted]
+      only_on: [davis_twomode, twomode_random, twomode_weighted, real_small_senate_month]
       undefined_reason: >-
         Projections apply to two-mode networks only.
 
@@ -466,7 +466,7 @@ project_second_newman:
       undefined_reason: *onemode_reason
     tnet:
       call: "tnet::projecting_tm(two-mode list, method = 'Newman')"
-      only_on: [davis_twomode, twomode_random, twomode_weighted]
+      only_on: [davis_twomode, twomode_random, twomode_weighted, real_small_senate_month]
       undefined_reason: >-
         Projections apply to two-mode networks only.
 
