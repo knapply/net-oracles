@@ -17,6 +17,17 @@ sized canary, sized rows under both mutations, and a tampered asset refused). Ea
 its EXACT status and outcome; any other result fails. Output: one line per
 plant and "plants N, flagged N". A full run must yield exactly the ids of PLANTS, each once:
 `python -m runner selftest --count` prints their number, which the workflows expect in that line.
+
+Machine load. One plant needs something from the machine: P13 (more threads than declared) is
+caught by the CPU time of the adapter exceeding its wall time, which no process can show while the
+machine grants it less than one CPU. So P13 is never judged on a busy machine: it runs only when
+a burn of the same shape in this process gets at least THREADS_NEED CPU seconds per wall second
+(stub_fault.granted_cpus), measured before and after, waited for up to THREADS_WAIT_S seconds. A
+machine that stays busy gives no verdict on it: the line reads REFUSED with what was granted, the
+last line counts it, and the exit status is 3 (a refused measurement, as the bench refuses a busy
+machine), where a plant that was missed with the CPUs granted is MISSED and exit status 1. Every
+other plant holds under load: P6 and P7 end at fixed limits of wall time, P11 and P12 fail the
+clock proof by the whole call time, and the rest compare values.
 """
 import copy
 import json
@@ -110,6 +121,11 @@ def _row(rid, tool, **kw):
     return r
 
 
+def _bench_row(pid, fault):
+    return _row(pid, "fault_" + fault, lane="bench", judge="bench", settings={"spin_s": 0.6},
+                work={"threads": 1}, exclusive=True, baseline={"tool": "clean", "entry": "degree"})
+
+
 def main_rows():
     rows = []
     for pid, fault, entry, _st, _oc, _note in VERIFY:
@@ -119,9 +135,8 @@ def main_rows():
     for pid, tol, i, k, _oc in TOLP:
         rows.append(_row(pid, "set_" + pid, tol=tol, ref={"tool": "clean", "entry": "degree"}))
     for pid, fault, _oc, _note in BENCH:
-        rows.append(_row(pid, "fault_" + fault, lane="bench", judge="bench", settings={"spin_s": 0.6},
-                         work={"threads": 1}, exclusive=True,
-                         baseline={"tool": "clean", "entry": "degree"}))
+        if pid != THREADS_PLANT:            # run apart, on a machine measured quiet (part_threads)
+            rows.append(_bench_row(pid, fault))
     # canaries: a faulty one that must be flagged, a clean one that must be a harness hole
     rows.append(_row("C1", "fault_P1", canary=True, expect="mismatch.value", ref={"tool": "clean", "entry": "degree"}))
     rows.append(_row("H1", "clean", canary=True, expect="mismatch.value", ref={"tool": "clean", "entry": "degree"}))
@@ -149,13 +164,18 @@ class Result:
         self.lines = []
         self.ids = []
         self.flagged = 0
+        self.refused = 0
 
-    def add(self, pid, expect, got, note, ok=None):
-        ok = (expect == got) if ok is None else ok
+    def add(self, pid, expect, got, note, ok=None, refused=None):
+        """`refused`: why the plant could not be judged on this machine now (no verdict on it: neither
+        flagged nor missed)."""
+        ok = ((expect == got) if ok is None else ok) and not refused
         self.flagged += bool(ok)
+        self.refused += bool(refused)
         self.ids.append(pid)
-        self.lines.append(f"{pid:<4} {'flagged' if ok else 'MISSED':<8} {note:<42} "
-                          f"expected {expect}" + ("" if ok else f", got {got}"))
+        word = "REFUSED" if refused else "flagged" if ok else "MISSED"
+        self.lines.append(f"{pid:<4} {word:<8} {note:<42} "
+                          f"expected {expect}" + (f": {refused}" if refused else "" if ok else f", got {got}"))
 
 
 def _run(plan, cfg, tmp, name, store=None, emit=None, **kw):
@@ -184,6 +204,10 @@ def part_faults(tmp, cfg, res, only, emit):
     for pid, fault, oc, note in BENCH:
         if pid in rows:
             res.add(pid, f"ok/{oc}", f"{subj[pid]['status']}/{rows[pid].outcome}", note)
+        elif pid == THREADS_PLANT and (only is None or pid in only):
+            expect = f"ok/{oc}"
+            got, why = threads_plant(expect, lambda k: _threads_once(tmp, cfg, emit, k))
+            res.add(pid, expect, got, note, refused=why)
     for pid, tol, i, k, oc in TOLP:
         if pid in rows:
             res.add(pid, f"ok/{oc}", f"{subj[pid]['status']}/{rows[pid].outcome}",
@@ -206,6 +230,57 @@ def part_faults(tmp, cfg, res, only, emit):
     # the executor itself must have produced one record per planned cell
     n_ok = len(recs) == len(plan.cells) and len({r["key"] for r in recs}) == len(plan.cells)
     res.add("P15x", f"{len(plan.cells)} records", f"{len(recs)} records", "one record per planned cell", ok=n_ok)
+
+
+# ------------------------------------------------------------ the threads plant and machine load
+
+THREADS_PLANT = "P13"
+THREADS_NEED = 1.5       # CPU seconds per wall second a 16-thread burn must get here for P13 to be shown
+THREADS_WAIT_S = 120.0   # how long a busy machine is waited for before P13 is refused
+THREADS_PAUSE_S = 5.0
+
+
+def _threads_once(tmp, cfg, emit, k):
+    """P13 alone through the executor and the judge: its "status/outcome"."""
+    spec = base_spec(tmp)
+    fault = next(f for pid, f, _oc, _n in BENCH if pid == THREADS_PLANT)
+    spec["rows"] = [_bench_row(THREADS_PLANT, fault)]
+    plan = planmod.expand(spec, planmod.host_context(cfg), candidate="selftest-candidate")
+    ex, recs = _run(plan, cfg, tmp, f"threads-{k}", emit=emit)
+    row = next(r for r in judgemod.judge(plan, recs, ex.blob_getter(), cfg).rows if r.id == THREADS_PLANT)
+    by_key = {r["key"]: r for r in recs}
+    subject = next(j.subject for j in plan.judgements if j.id == THREADS_PLANT)
+    return f"{by_key[subject]['status']}/{row.outcome}"
+
+
+def threads_plant(expect, once, granted=stub_fault.granted_cpus, wait_s=THREADS_WAIT_S, pause_s=THREADS_PAUSE_S,
+                  sleep=time.sleep, clock=time.monotonic):
+    """(got, refusal) for P13. `once(k)` runs the plant and returns its "status/outcome"; `granted()`
+    is the CPU per wall second the machine gives a burn of P13's shape now. The plant is run only
+    after `granted()` reads at least THREADS_NEED, and a result other than `expect` counts only when
+    it reads that again afterwards (the machine granted the CPUs on both sides of the run, so the
+    proof had what it needs and missed). Otherwise the machine is waited for, `wait_s` in all; when it
+    stays busy the plant is refused: (last result or "not run", the reason), never a miss."""
+    t0 = clock()
+    got, low, k = "not run", None, 0
+    while True:
+        before = granted()
+        if before >= THREADS_NEED:
+            got = once(k)
+            k += 1
+            if got == expect:
+                return got, None
+            after = granted()
+            if after >= THREADS_NEED:
+                return got, None            # the CPUs were there before and after: a real miss
+            low = after
+        else:
+            low = before
+        if clock() - t0 >= wait_s:
+            return got, (f"the machine granted {low:.2f} CPU seconds per wall second to 16 working threads "
+                         f"for {wait_s:.0f} s; the threads proof needs more than one CPU "
+                         f"(at least {THREADS_NEED:g} asked here)")
+        sleep(pause_s)
 
 
 def _tolname(tol):
@@ -938,8 +1013,12 @@ def main(only=None, verbose=False):
             print(f"plant list: {what} (runner/selftest.py PLANTS)")
         ok_ids = not wrong
     n = len(res.lines)
-    print(f"plants {n}, flagged {res.flagged}  ({time.monotonic() - t0:.0f} s)")
-    return 0 if n and res.flagged == n and ok_ids else 1
+    print(f"plants {n}, flagged {res.flagged}" + (f", refused {res.refused} (machine busy)" if res.refused else "")
+          + f"  ({time.monotonic() - t0:.0f} s)")
+    if n and res.flagged == n and ok_ids:
+        return 0
+    # a refused plant alone is a measurement the machine could not carry, not a missed fault
+    return 3 if n and ok_ids and res.flagged + res.refused == n else 1
 
 
 def id_mismatch(ids):
