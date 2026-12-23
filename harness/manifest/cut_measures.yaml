@@ -29,9 +29,17 @@ cut_measures_overlap:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "as cut_measures with T = nodes v % 3 == 1, which overlaps S, counted as NetworkX's edge_boundary counts"
+      call: "as cut_measures with T = nodes v % 3 == 1, which overlaps S; the cut is the edges with one end in S and the other in T (arcs from S to T or from T to S), each counted once"
     networkx:
       call: "the same functions with T = nodes v % 3 == 1"
+      differs_when: [directed]
+      reason: >-
+        Where S and T overlap NetworkX 3.7 counts an arc twice: its directed cut_size adds the
+        boundary from S to T and the boundary from T to S, and edge_boundary matches an arc with
+        either end in either set, so an arc between a node of both sets and a node of S is in
+        both. One arc 4 -> 0 on 5 nodes (S the even nodes, T = {1, 4}): one arc crosses, and
+        NetworkX returns a cut of 2; complete5_dir: 10 arcs cross, NetworkX 13. The ratios
+        built on the cut follow it. Disjoint sets (cut_measures) and undirected graphs agree.
 
 cut_measures_weighted:
   params: {fn: cut_measures, t: complement, weighted: true}
@@ -40,6 +48,6 @@ cut_measures_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "weighted cut and volumes (strengths); mixing expansion over the unweighted edge count"
+      call: "weighted cut and volumes (strengths); mixing expansion = weighted cut over twice the total weight of the edges (the cut over twice the edges, an edge of weight w counted as w parallel edges in both)"
     networkx:
-      call: "the same functions with weight = 'weight'"
+      call: "the same functions with weight = 'weight', but the mixing expansion as nx.cut_size(weight) / (2 G.size(weight)): nx.mixing_expansion(weight = 'weight') divides the weighted cut by twice the number of edges, a weighted sum over a count (les_miserables: 0.8878 where the cut is 0.275 of twice the total weight; real_small_bea_use71: 1112.17 for a share that cannot pass 1/2)"

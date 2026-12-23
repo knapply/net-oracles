@@ -131,12 +131,21 @@ def krackhardt(fx):
                 for j in range(n):
                     if row_k[j]:
                         row_i[j] = True
-    ordered = sum(1 for i in range(n) for j in range(n) if i != j and reach[i][j])
-    mutual = sum(1 for i in range(n) for j in range(n)
-                 if i != j and reach[i][j] and reach[j][i])
-    hier = None if ordered == 0 else 1 - Fraction(mutual, ordered)
-    minimum = n - len(comps)
-    eff = None if n < 2 else 1 - Fraction(len(arcs) - minimum, n * (n - 1) - minimum)
+    # Krackhardt (1994). Hierarchy: 1 - V / MaxV over the unordered pairs of the reachability
+    # relation, V the pairs that reach each other and MaxV the pairs of which one at least reaches
+    # the other (a mutually reachable pair counts once). Efficiency: 1 - V / MaxV, V the sum over
+    # the weak components of the arcs beyond the N_i - 1 a tree of the component needs and MaxV
+    # the sum of the most there can be, N_i (N_i - 1) - (N_i - 1). Both are 0 / 0 where MaxV is 0.
+    linked = sum(1 for i in range(n) for j in range(i + 1, n) if reach[i][j] or reach[j][i])
+    mutual = sum(1 for i in range(n) for j in range(i + 1, n) if reach[i][j] and reach[j][i])
+    hier = None if linked == 0 else 1 - Fraction(mutual, linked)
+    where = {v: c for c, comp in enumerate(comps) for v in comp}
+    inside = [0] * len(comps)
+    for a, b in arcs:
+        inside[where[a]] += 1
+    excess = sum(m - (len(c) - 1) for m, c in zip(inside, comps))
+    most_excess = sum(len(c) * (len(c) - 1) - (len(c) - 1) for c in comps)
+    eff = None if most_excess == 0 else 1 - Fraction(excess, most_excess)
     # Least upper boundedness: k is an upper bound of i and j when k reaches
     # both (a node reaches itself); u is a least upper bound when it is an
     # upper bound reached by every upper bound. A violation is a pair in one

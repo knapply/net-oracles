@@ -241,7 +241,7 @@ dm_schultz_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "as dm_schultz with weighted distances and vertex degrees"
+      call: "sum over unordered pairs of (deg u + deg v) d(u, v) with weighted distances and the number of edges at each node as its degree: NetworkX's reading of its weight argument; Schultz (1989) defines the index on unweighted graphs and no source gives a weighted form"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
@@ -281,7 +281,7 @@ dm_gutman_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "as dm_gutman with weighted distances and vertex degrees"
+      call: "sum over unordered pairs of deg u deg v d(u, v) with weighted distances and the number of edges at each node as its degree: NetworkX's reading of its weight argument; Gutman (1994) defines the index on unweighted graphs and no source gives a weighted form"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
@@ -323,7 +323,7 @@ dm_hyper_wiener_networkx:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "sum over unordered pairs of d + d^2"
+      call: "sum over unordered pairs of d + d^2: what NetworkX returns, twice the published index of dm_hyper_wiener (Randic 1993; Klein, Lukovits, and Gutman 1995 have the factor 1/2)"
     networkx:
       call: "nx.hyper_wiener_index(G)"
       undefined_when: [multi_edges]
@@ -343,23 +343,32 @@ dm_harmonic_diameter:
       call: "nx.harmonic_diameter(G)"
 
 dm_harmonic_diameter_weighted:
+  non_numbers: [nan]
   params: {fn: dm_index, index: harmonic_diameter, weighted: true}
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "as dm_harmonic_diameter with weighted lengths"
+      call: "as dm_harmonic_diameter with weighted lengths; nan where two distinct nodes are at distance 0"
       undefined_on: [real_small_senate_month]
+      undefined_when: [zero_weights]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
         undirected network is a negative cycle (walk along it and back), so shortest paths
         with the weights as lengths are not defined: relaxation never settles on a minimum.
+        Zero weights taken as path lengths put two distinct nodes at distance 0, and the
+        measure takes the reciprocal 1 / d of the distance of every pair of distinct nodes
+        (Marchiori and Latora 2000): undefined, by the rule of dm_global_efficiency_weighted.
     networkx:
       call: "nx.harmonic_diameter(G, weight = 'weight')"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
-      undefined_when: [negative_weights]
+      undefined_when: [negative_weights, zero_weights]
       undefined_reason: >-
+        Zero weights: two distinct nodes at distance 0 have no reciprocal distance (the
+        definition's reason); NetworkX 3.7 leaves such pairs out of the sum and keeps them in
+        n (n - 1), which gives 1.5 on the path 0-1-2 with lengths 0 and 1, a number that is not
+        the measure's.
         bea_use71, senate_month: negative weights taken as path lengths. NetworkX's
         shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
         'Contradictory paths found: negative weights?' or return values that are not
@@ -395,29 +404,37 @@ dm_global_efficiency:
       reason: 'The efficiency of a one-node network is 0/0: BCT returns NaN, the candidate 0.'
 
 dm_global_efficiency_weighted:
+  non_numbers: [nan]
   params: {fn: dm_index, index: global_efficiency, weighted: true}
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "as dm_global_efficiency with weighted lengths"
+      call: "as dm_global_efficiency with weighted lengths; nan where two distinct nodes are at distance 0"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_when: [zero_weights]
       undefined_reason: >-
-        bea_use71, state_migration: zero weights taken as path lengths put two distinct
-        nodes at distance 0, and the measure takes the reciprocal 1 / d of the distance of
-        every pair (bea_use71 has 118, state_migration has 254 zero-weight edges):
-        undefined. senate_month: 836 of its 2,791 edges have negative weight. A negative
+        Zero weights taken as path lengths put two distinct nodes at distance 0, and the
+        measure takes the reciprocal 1 / d of the distance of every pair of distinct nodes
+        (Latora and Marchiori 2001): undefined (bea_use71 has 118, state_migration has 254
+        zero-weight edges; the path 0-1-2 with lengths 0 and 1 is the smallest case).
+        senate_month: 836 of its 2,791 edges have negative weight. A negative
         edge of an undirected network is a negative cycle (walk along it and back), so
         shortest paths with the weights as lengths are not defined: relaxation never settles
         on a minimum.
     bctpy:
-      call: "bct.efficiency_wei(W summed, local = False)"
+      call: "bct.efficiency_wei(1 / W summed, local = False): BCT reads its matrix as connection strengths and takes 1 / strength as the length, so it is handed the reciprocal of each length"
       undefined_on: [real_small_senate_month]
+      undefined_when: [zero_weights]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight, and a negative edge of an
         undirected network is a negative cycle, so shortest paths are not defined (see the
-        definition); the tool's number there (0.592) is not the measure's.
+        definition); the tool's number there (0.592) is not the measure's. Zero weights: a
+        length of 0 has no reciprocal to hand BCT as a strength, the script hands it 0, which
+        BCT reads as no connection, and the measure is undefined there (the definition's
+        reason): the number BCT returns for the network without those edges is not the
+        measure's.
 
 dm_local_efficiency:
   params: {fn: dm_local_efficiency, loop_is_neighbor: true}

@@ -665,6 +665,11 @@ def kemeny(fx, weighted):
 
 
 def second_order(fx, weighted):
+    """Kermarrec, Le Merrer, Sericola and Tredan (2011): the standard deviation of the return time
+    of the unbiased walk, which takes each edge at a node with probability w / d_max and stays
+    with what is left, 1 - d_i / d_max. The paper's graphs are simple; a self-loop of the input is
+    an edge like another (once in its node's degree, a step that stays), so the walk stays at a
+    node with its loop plus what is left: the loop is added to, not replaced."""
     n = fx.n
     a = adjacency(fx, weighted)
     _, k = components(a - np.diag(np.diag(a)))
@@ -674,7 +679,7 @@ def second_order(fx, weighted):
     dmax = deg.max()
     for i in range(n):
         if deg[i] < dmax:
-            a[i, i] = dmax - deg[i]
+            a[i, i] += dmax - deg[i]
     p = a / a.sum(axis=1)[:, None]
     out = []
     for i in range(n):

@@ -2,10 +2,10 @@
 """Definition oracle for k-shells, k-crusts, k-coronas, k-trusses, and
 onion layers, written from the definitions (repeated deletion of nodes
 below degree k, of edges in too few triangles, and layer-by-layer
-removal). Shares no code with the candidate. Degrees count each parallel
-edge and a loop (twice undirected, once in and once out directed), as
-the candidate's core numbers do; trusses and onion layers use the simple
-undirected graph without loops.
+removal). Degrees count each parallel edge and a loop (twice undirected,
+once in and once out directed), the degree of the multigraph, in the core
+numbers and in the corona's count of neighbours alike; trusses and onion
+layers use the simple undirected graph without loops.
 
     python3 oracles/cores_definition_oracle.py
 """
@@ -115,13 +115,12 @@ def compute(fx, e):
             return [v for v in range(fx.n) if c[v] == k]
         if which == "crust":
             return [v for v in range(fx.n) if c[v] <= k]
-        succ = {v: set() for v in range(fx.n)}
-        for a, b in zip(fx.src, fx.tgt):
-            succ[a].add(b)
-            if not fx.directed:
-                succ[b].add(a)
-        return [v for v in range(fx.n)
-                if c[v] == k and sum(1 for w in succ[v] if c[w] >= k) == k]
+        # k-corona (Goltsev, Dorogovtsev and Mendes 2006): the nodes of the k-core with exactly k
+        # neighbours in it, the neighbours counted as the core counts them (the degree within the
+        # k-core: every edge end, in and out when directed), so the two halves of the definition
+        # read the graph one way
+        inside = degree_within(fx, {v for v in range(fx.n) if c[v] >= k})
+        return [v for v in range(fx.n) if c[v] >= k and inside[v] == k]
     if fn == "truss":
         number = {e: 2 for e in simple_pairs(fx)}
         k = 3

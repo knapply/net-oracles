@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for dyad
-census, degree distribution, Krackhardt dimensions, ego composition,
+census, degree distribution, Krackhardt's LUBness, ego composition,
 symmetrize (strong and weak), Simmelian ties, cocitation and coupling,
 partition quality and the motif census (see the candidate's adapter
 for the encodings). Where NetworkX has no function for the measure the value
@@ -81,18 +81,9 @@ def degree_distribution(fx, e):
     return [float(c) for c in hist] + [mark(x) for x in stats(deg)]
 
 
-def krackhardt(fx):
+def lubness(fx):
     g = simple_graph(fx)
-    n = fx.n
     d = g if fx.directed else g.to_directed()
-    comps = [len(c) for c in nx.weakly_connected_components(d)]
-    pairs = n * (n - 1) // 2
-    conn = (sum(c * (c - 1) // 2 for c in comps) / pairs) if pairs else None
-    reach = sum(len(nx.descendants(d, v)) for v in d)
-    mutual = sum(len(c) * (len(c) - 1) for c in nx.strongly_connected_components(d))
-    hier = (1 - mutual / reach) if reach else None
-    minimum = n - len(comps)
-    eff = None if n < 2 else 1 - (d.number_of_edges() - minimum) / (n * (n - 1) - minimum)
     violations, most = 0, 0
     for comp in nx.weakly_connected_components(d):
         c = len(comp)
@@ -102,8 +93,7 @@ def krackhardt(fx):
             upper = above[i] & above[j]
             if not any(upper <= above[u] for u in upper):
                 violations += 1
-    lub = None if most == 0 else 1 - violations / most
-    return [mark(conn), mark(hier), mark(eff), mark(lub)]
+    return [mark(None if most == 0 else 1 - violations / most)]
 
 
 def ego_composition(fx, e):
@@ -206,7 +196,9 @@ def compute(fx, e):
     fn = e["fn"]
     return {"dyad_census": lambda: dyad_census(fx),
             "degree_distribution": lambda: degree_distribution(fx, e),
-            "krackhardt_dimensions": lambda: krackhardt(fx)[3:] if e.get("part") == "lubness" else krackhardt(fx)[:3],
+            # the three dimensions have no side here: Krackhardt's formulas are the definition's
+            # and sna's (manifest), and a script of this file is no source of its own
+            "krackhardt_dimensions": lambda: lubness(fx) if e.get("part") == "lubness" else None,
             "ego_composition": lambda: ego_composition(fx, e),
             "symmetrize": lambda: symmetrize(fx, e),
             "simmelian_ties": lambda: simmelian(fx),

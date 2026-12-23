@@ -547,7 +547,7 @@ cx_ecfb:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "half the absolute edge current summed over pairs, normalized"
+      call: "the absolute current through the edge, summed over the unordered source-sink pairs (one unit from s to t) and divided by (n - 1)(n - 2): the scaling NetworkX documents for its edge measure, under which each edge of K3 has 2/3 (the sum over ordered pairs, which the node measure's constant counts, is 4/3)"
     networkx:
       call: "nx.edge_current_flow_betweenness_centrality(G)"
       undefined_when: [disconnected, multi_edges]
@@ -565,7 +565,7 @@ cx_ecfb_raw:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "as cx_ecfb, unnormalized"
+      call: "as cx_ecfb without the division: the absolute current through the edge summed over the unordered source-sink pairs (K3: 4/3 per edge)"
     networkx:
       call: "nx.edge_current_flow_betweenness_centrality(G, normalized = False)"
       undefined_when: [disconnected, multi_edges]
@@ -747,12 +747,23 @@ cx_second_order:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "one linear solve per node for mean first passage times (Kermarrec et al. 2011)"
+      call: "standard deviation of the return time of the unbiased walk of Kermarrec et al. (2011), which takes each edge at a node with probability 1 / d_max and stays with what is left (one linear solve per node for mean first passage times); a self-loop is an edge, counted once in its node's degree, that stays"
       undefined_reason: >-
         A single node has no random walk to take a step on.
       undefined_when: [one_node]
     networkx:
       call: "nx.second_order_centrality(G)"
+      differs_when: [loops]
+      reason: &second_order_loops >-
+        A self-loop on a node below the largest degree: the paper's graphs are simple, and
+        NetworkX 3.7 replaces the node's loop by the one it adds to even the degrees (weight
+        d_max - d_i, with the loop counted in d_i), so the input's loop is lost, the node's row
+        no longer sums to d_max and its steps to its neighbours are no longer taken with
+        probability 1 / d_max. Star of 5 nodes with a loop on leaf 1 (d_max 4): NetworkX leaves
+        leaf 1 with weights 1 to the centre and 2 to itself (a step to the centre with
+        probability 1/3) and returns 3.082207 for the centre, 11.604597 for leaf 1 and 11.022704
+        for the other leaves; the unbiased walk on the given graph (1/4 to the centre from every
+        leaf) gives 3.464102 and 11.489125 for every leaf.
       undefined_when: [disconnected, multi_edges]
       undefined_on: [single_node]
       undefined_reason: >-
@@ -780,6 +791,8 @@ cx_second_order_weighted:
       undefined_when: [one_node, negative_weights]
     networkx:
       call: "nx.second_order_centrality(G, weight = 'weight')"
+      differs_when: [loops]
+      reason: *second_order_loops
       undefined_when: [disconnected, multi_edges, negative_weights]
       undefined_on: [single_node]
       undefined_reason: >-
@@ -796,7 +809,7 @@ cx_cbc:
   tolerance: {rel: 5.0e-9, abs: 1.0e-11}
   oracles:
     definition:
-      call: "scipy.linalg.expm of the adjacency with and without each node's edges"
+      call: "Estrada, Higham and Hatano (2009): the share of the communicability e^A of each pair that passes the node, e^A minus the exponential without the node's edges, summed as a series over the walks split at their first visit to the node (non-negative terms, extended precision)"
     networkx:
       call: "nx.communicability_betweenness_centrality(G)"
       differs_on: [real_small_senate_month]

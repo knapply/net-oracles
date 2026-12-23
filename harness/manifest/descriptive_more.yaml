@@ -90,27 +90,29 @@ krackhardt_dimensions:
   params: {fn: krackhardt_dimensions}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  # Krackhardt (1994), each dimension 1 - V / MaxV on the distinct arcs between distinct nodes (an
+  # undirected edge is two arcs). Connectedness: V the unordered pairs not joined by a path of the
+  # underlying undirected graph, MaxV all n (n - 1) / 2 pairs. Hierarchy: V the unordered pairs
+  # that reach each other, MaxV the unordered pairs of which one at least reaches the other.
+  # Efficiency: V the arcs beyond the N_i - 1 a tree of each weak component needs, summed over
+  # the components, MaxV the sum of N_i (N_i - 1) - (N_i - 1). sna documents the same three
+  # formulas and returns the same values on every fixture but one node. Until this entry's
+  # definition was Krackhardt's it counted mutually reachable pairs twice in the hierarchy
+  # (0 <-> 1, 1 -> 2: 1/2 where Krackhardt's is 2/3) and measured the efficiency over the whole
+  # network (two triangles and an isolate: 0.789 where each triangle is complete and Krackhardt's
+  # is 0); a script written to those formulas with NetworkX's components was its second side and
+  # is gone.
   oracles:
     definition:
-      call: "connectedness = pairs in one weak component / all pairs; hierarchy = 1 - mutually reachable ordered pairs / reachable ordered pairs (Warshall closure); efficiency = 1 - (arcs - (n - c)) / (n (n - 1) - (n - c)) for c weak components, on the distinct arcs between distinct nodes (an undirected edge is two arcs); NaN where 0 / 0 (nan)"
-    networkx:
-      call: "the same from nx.weakly_connected_components, nx.strongly_connected_components and nx.descendants (nx.connected_components for an undirected network)"
+      call: "Krackhardt (1994): connectedness = unordered pairs in one weak component / all unordered pairs; hierarchy = 1 - unordered pairs that reach each other / unordered pairs of which one reaches the other (Warshall closure); efficiency = 1 - sum over weak components of (arcs - (N_i - 1)) / sum of (N_i (N_i - 1) - (N_i - 1)); on the distinct arcs between distinct nodes (an undirected edge is two arcs); NaN where 0 / 0 (nan)"
     sna:
       call: "c(sna::connectedness(m), sna::hierarchy(m, measure = 'krackhardt'), sna::efficiency(m)) on the 0/1 adjacency matrix without its diagonal (an undirected edge is two arcs)"
-      differs_when: [disconnected, not_strongly_connected, one_node, null_graph, zero_weights]
+      differs_when: [one_node, null_graph, zero_weights]
       reason: >-
-        Three conventions differ. Hierarchy: sna documents it as the share of
-        asymmetric dyads among the non-null dyads of the reachability graph
-        (each mutual dyad counts once); the candidate counts reachable ordered
-        pairs, so a mutually reachable dyad weighs twice (asymmetric / (asymmetric
-        + 2 mutual) against sna's asymmetric / (asymmetric + mutual)); the two are
-        equal when every dyad is asymmetric or none is, and a strongly connected
-        network gives 0 in both. Efficiency: with more than one weak component
-        (isolated nodes count as components) sna's value differs from the
-        candidate's, which measures the arcs against the n - c an out-forest needs
-        (sna returns NaN on the edgeless network and 0 on two triangles and an
-        isolate, where the candidate gives 1 and 0.789). Connectedness of a
-        single node: sna gives 1, the candidate NaN (no pair to be connected). O2: the script hands sna the weight matrix, which sna reads as the 0/1 adjacency, so an edge of weight 0 disappears (fuzz.md).
+        Connectedness of a single node: sna gives 1, the definition NaN (1 - V / MaxV with no
+        pair, 0 / 0); the null graph likewise has no pair. O2: the script hands sna the weight
+        matrix, which sna reads as the 0/1 adjacency, so an edge of weight 0 disappears
+        (fuzz.md).
 
 krackhardt_lubness:
   non_numbers: [nan]
