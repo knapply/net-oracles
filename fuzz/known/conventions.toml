@@ -580,3 +580,10 @@ class = "convention"
 group = "C27"
 when = ["zero_weights"]
 what = "Zero lengths are outside NetworkX's documented domain for betweenness ('the edge weights must be greater than zero'): a loop of length 0 makes its node its own predecessor in the Brandes count, so on the 6-node path 4-3-2-1-0-5 (lengths 2, 1, 2, 1, 1) with loops of weight 0 at 4 and 5 NetworkX gives 2.75, 4.75, 4.75, 2.75, 2.5, 2.5 where every pair has one path and the betweenness is 4, 6, 6, 4, 0, 0 (python-igraph, which merges the loops away, and NetworkX itself with the loops removed or of weight 1)"
+
+[[key]]
+entry = "leiden_seeds"
+tool = "*"
+class = "convention"
+group = "C33"
+what = "The law of the Leiden method's outcome is not unique past its guarantees (connected, node optimal, gamma-separated, dense groups): the refinement picks the part a node merges into differently in each library (python-igraph draws at random, leidenalg takes a neighbouring community that improves the quality, NetworKit the one of largest gain; harness/randomized.md), so two libraries' seed samples may differ beyond chance: on a 12-node random graph (seed 20261223000, s008_gnp_dense) leidenalg and NetworKit reach the same six modularities, the best (0.07012) in 69 and 48 of 200 seeds (chi-square p 3.3e-5)"
