@@ -1830,5 +1830,19 @@
   "expected": null,
   "evidence": "Breiger, Boorman and Arabie (1975) do not say what CONCOR does with a correlation of 0/0. concorR's rule, written out in harness/oracles/positions_definition_oracle.py (concor_missing) from its outputs alone, gives concorR's blocks on every fixture where it has an answer (concor_missing, concor_missing_depth2: 29 and 28 fixtures), so the rule accounts for every difference",
   "references": []
+ },
+ {
+  "id": "F127",
+  "tool": "signnet",
+  "version": "1.1.0",
+  "measure": "pn_centrality",
+  "kind": "convention",
+  "status": "observed",
+  "title": "pn_index on a directed graph couples sent and received ties",
+  "reproduction": "library(signnet); library(igraph)\nA <- matrix(0, 3, 3); A[1, 2] <- 1; A[2, 3] <- -1; A[3, 1] <- 1      # 0 -> 1 (+), 1 -> 2 (-), 2 -> 0 (+)\ng <- graph_from_adjacency_matrix(A, mode = \"directed\", weighted = \"sign\")\npn_index(g, mode = \"out\")   # 4/3 2/3 4/3\n# eq. 3 on the directed matrix, x = 1 + A x / 4 with a negative tie as -2: 12/11 4/11 14/11",
+  "observed": "out = (I - A A' / (2n - 2)^2)^-1 (I + A / (2n - 2)) 1, the solution of out = 1 + A in / (2n - 2), in = 1 + A' out / (2n - 2); it differs from eq. 3 applied to the directed matrix, (I - A / (2n - 2))^-1 1, on 12 of the 16 directed fixtures of pn_centrality and 11 of 16 of pn_centrality_signed and pn_centrality_signed_in",
+  "expected": null,
+  "evidence": "signnet is MIT licensed and its code was read (R/centrality_indices.R, pn_index: the two matrix expressions for mode in and out). The coupled system written in exact fractions (harness/oracles/signed_definition_oracle.py, system coupled; entries pn_centrality_coupled, pn_centrality_signed_coupled, pn_centrality_signed_in_coupled) gives signnet's values on all 16 directed fixtures of each entry. On an undirected graph A is symmetric and both systems have the same solution. Which system a directed PN centrality should be is a question about Everett and Borgatti (2014), which signnet's documentation cites for it; the harness's pn_centrality keeps eq. 3 on the directed matrix and records signnet's as a convention",
+  "references": []
  }
 ]

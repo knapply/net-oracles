@@ -33,5 +33,9 @@ Measure id: `pn_centrality`. Original family: Signed and multilayer.
 - <a id="why-pn_centrality-ucinet"></a>**[UCINET](../../tools/ucinet.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run. UCINET is proprietary, commercial software for Windows; it was never run in this survey (it cannot be run headless on the Linux test machines), so no value from it is compared with the reference value. Documentation source: published help pages and program documentation.
 - <a id="why-pn_centrality-signnet"></a>**[signnet](../../tools/signnet.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> signnet 1.1.0 was run and its value differs from the reference value by convention (direction) on inputs tagged directed. signnet 1.1.0's pn\_index on a directed graph does not solve the system of Everett and Borgatti (2014, eq. 3): on the directed 7-cycle every value is 1 / (1 - a\_i / (2n - 2)), a\_i the value of the node's one tie, as if the ties of the other nodes did not enter; the reference value and the exact rational solve of the definition oracle agree. Undirected graphs match. Tolerance: abs 1e-12, rel 1e-10 (0 means exact equality). 20 comparisons differ and 43 agree.
 
+**Findings**
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f127">F127</a></td><td>signnet</td><td>convention</td><td>pn_index on a directed graph couples sent and received ties</td></tr></tbody></table></div>
+
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [tool_signnet](../../references.html#tool_signnet)
 {% endraw %}
