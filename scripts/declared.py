@@ -1,0 +1,430 @@
+#!/usr/bin/env python3
+"""Documented differences held to what they declare (harness/declared.md).
+
+    python3 scripts/declared.py check [--tables DIR]   # fail on a declaration that is not what it says
+    python3 scripts/declared.py list                   # the lines of harness/declared_unchecked.tsv, from the tree
+
+A manifest oracle block that declares a convention difference (`differs_when` tags, `differs_on`
+fixtures, with its `reason`) is a declaration. On every fixture it covers, the block's reference
+output is read from harness/golden/ and compared with the established value there: the definition
+oracle's when it has a value on the fixture, else every other side that has one (class `value`,
+another library; scripts/agreement.py's rule for a unit). `check` fails on:
+
+  not the declared difference   the block has an `expect` (runner/declared.py) and its output on a
+                                covered fixture fits neither the established value nor a form of it
+  no expect                     the block has no `expect` and is not listed in
+                                harness/declared_unchecked.tsv; a listed block that has one by now,
+                                or is gone; more lines than harness/declared_pin.toml allows
+                                (`unchecked`, which may only fall), or fewer (lower the pin)
+  a tag that never differs      the block has `differs_when`, and on every tagged fixture with an
+                                established value its output agrees: narrow the tags, drop them, or
+                                name in `witness` a graph of fuzz/cases/ that carries a tag and on
+                                which the fuzz lane must find the difference (fuzz/triage.py)
+  every fixture                 `differs_when` or `undefined_when` names both `directed` and
+                                `undirected`, every fixture there is, without an `everywhere`
+                                text saying why no narrower set exists
+  a stale witness               `witness` names no case of fuzz/cases/, or one without a tag of
+                                `differs_when`, or stands beside a fixture that differs
+
+Plants. After the real pass every block with an `expect` and a compared fixture gets one wrong
+value (an element moved away from both the established value and every declared form); each must
+be refused. A block whose tags never differ is planted by handing the first differing block the
+established value in place of its own, and a block without `expect` by reading the first listed
+block as not listed. `check` prints "plants N, flagged N" and fails unless the two agree.
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import csv
+import json
+import math
+import os
+import sys
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import agreement as agr  # noqa: E402
+import refpack  # noqa: E402
+from runner import declared as dmod, references as refs  # noqa: E402
+
+HARNESS = ROOT / "harness"
+LIST = HARNESS / "declared_unchecked.tsv"
+PIN = HARNESS / "declared_pin.toml"
+CASES = ROOT / "fuzz" / "cases"
+HEADER = "entry\toracle\tscope"
+BOTH = {"directed", "undirected"}
+LIST_HEAD = """\
+# Declared differences that no judge can test yet (scripts/declared.py check): the oracle block gives
+# a reason in words and no `expect` (harness/declared.md). The list may only shrink
+# (harness/declared_pin.toml): give the block an `expect` and remove its line. scope is how the block
+# is declared: `tags` (differs_when), `fixtures` (differs_on) or `tags+fixtures`.
+"""
+
+
+class Tree(dict):
+    """The files of harness/ that refpack.rows reads, {relative path: bytes}, read on first use."""
+
+    def __init__(self, base: Path):
+        super().__init__()
+        self.base, self.paths = base, []
+        for top in ("manifest", "fixtures", "golden"):
+            for dp, _dn, fn in os.walk(base / top):
+                self.paths += [os.path.relpath(os.path.join(dp, f), base).replace(os.sep, "/") for f in fn]
+        self.paths.sort()
+        self.known = set(self.paths)
+
+    def __iter__(self):
+        return iter(self.paths)
+
+    def __contains__(self, k):
+        return k in self.known
+
+    def __getitem__(self, k):
+        if k not in self.known:
+            raise KeyError(k)
+        return (self.base / k).read_bytes()
+
+
+def declarations(manifest: dict) -> dict:
+    """{(entry, oracle): block} for every oracle block that declares a convention difference."""
+    out = {}
+    for e, spec in manifest.items():
+        for o, b in (spec.get("oracles") or {}).items():
+            if isinstance(b, dict) and (b.get("differs_when") or b.get("differs_on")):
+                out[(e, o)] = b
+    return out
+
+
+def scope_of(block: dict) -> str:
+    return "+".join(x for x, k in (("tags", "differs_when"), ("fixtures", "differs_on")) if block.get(k))
+
+
+def load_list(path: Path = LIST) -> dict:
+    out = {}
+    if path.exists():
+        for line in path.read_text().splitlines():
+            if line.strip() and not line.startswith("#") and line != HEADER:
+                e, o, s = (line.split("\t") + ["", ""])[:3]
+                out[(e, o)] = s
+    return out
+
+
+def list_text(decls: dict) -> str:
+    rows = sorted((e, o, scope_of(b)) for (e, o), b in decls.items() if "expect" not in b)
+    return LIST_HEAD + HEADER + "\n" + "".join("\t".join(r) + "\n" for r in rows)
+
+
+def case_tags(cases: Path = CASES) -> dict:
+    out = {}
+    if cases.is_dir():
+        for d in sorted(cases.iterdir()):
+            if (d / "meta.json").exists():
+                m = json.loads((d / "meta.json").read_text())
+                out[d.name] = set(m.get("tags", [])) | {"directed" if m["directed"] else "undirected"}
+    return out
+
+
+def survey(harness: Path = HARNESS, mutate=None) -> tuple[dict, dict]:
+    """(declarations, cells). cells: {(entry, oracle): [cell]}, one per covered fixture: fixture,
+    how (tags | fixtures), state (differs | agrees | no_comparator | no_output | bound), and where
+    it differs: `fits` (True | False | None, runner.declared.holds; absent without an expect),
+    detail, and the vectors (tool, others) for the plants. `mutate(entry, oracle, fixture, tool,
+    others)` may return another tool vector (the plants)."""
+    tree = Tree(harness)
+    manifest = {k: s for _f, k, s in refpack.manifest(tree)}
+    decls = declarations(manifest)
+    entries = {e for e, _o in decls}
+    library, _names = agr.tools_info()
+    lib = lambda o: library.get(agr.base(o), agr.base(o))  # noqa: E731
+    by = collections.defaultdict(dict)
+    for r in refpack.rows(tree):
+        if r["entry"] in entries:
+            by[(r["fixture"], r["entry"])][r["oracle"]] = r
+    cache: dict = {}
+    cells = collections.defaultdict(list)
+    for (g, e), group in sorted(by.items()):
+        spec = manifest[e]
+        mode = spec.get("compare", "values")
+        vals: dict = {}
+
+        def value(o):
+            if o not in vals:
+                vals[o] = agr.side_values(str(harness), group[o], spec, cache)
+            return vals[o]
+
+        for o, r in sorted(group.items()):
+            block = decls.get((e, o))
+            if block is None or r["class"] != "documented":
+                continue
+            how = "fixtures" if g in (block.get("differs_on") or []) else "tags"
+            if how == "tags" and not r_tags(tree, g) & set(block.get("differs_when") or []):
+                continue                                   # a pending_on cell of the block: not this declaration
+            cell = {"fixture": g, "how": how}
+            cells[(e, o)].append(cell)
+            t = value(o)
+            if t is None:
+                cell["state"] = "no_output"
+                continue
+            if r["compare"] in agr.BOUNDS:
+                cell["state"] = "bound"
+                continue
+            pool = [p for p, q in sorted(group.items()) if p != o and q["class"] == "value" and lib(p) != lib(o)
+                    and q["compare"] not in agr.BOUNDS and value(p) is not None]
+            if agr.DEFINITION in pool:
+                pool = [agr.DEFINITION]
+            if not pool:
+                cell["state"] = "no_comparator"
+                continue
+            others = {p: value(p) for p in pool}
+            if mutate is not None:
+                t = mutate(e, o, g, t, others)
+            part = "partial" in r["flags"].split(";")
+            diff = {}
+            for p in pool:
+                tol = agr.pair_tol(r, group[p], agr.precision(spec, o), agr.precision(spec, p))
+                oc, detail = agr.compare_sides(spec, t, others[p], part, "partial" in group[p]["flags"].split(";"), tol)
+                if oc not in ("agree", "vacuous"):
+                    diff[p] = (tol, detail)
+            if len(diff) < len(pool):
+                cell["state"] = "agrees"
+                continue
+            cell.update(state="differs", tool=t, others=others, mode=mode)
+            if "expect" not in block:
+                continue
+            named = {}
+            for nm in dmod.same_as(block["expect"]):
+                src, var = refs.golden_source(nm, e)
+                if "/" not in nm and nm in group:
+                    named[nm] = value(nm)
+                else:
+                    path = harness / "golden" / src / g / f"{var}.csv"
+                    raw = refs.parse_golden(str(path)) if path.exists() else None
+                    named[nm] = None if raw is None else refs.mode_values(raw, (manifest.get(var) or spec).get(
+                        "compare", "values"))
+            cell["named"] = named
+            verdicts = [dmod.holds(block["expect"], t, others[p], diff[p][0], named, mode) for p in pool]
+            cell["fits"] = (False if any(v is False for v, _d in verdicts)
+                            else None if any(v is None for v, _d in verdicts) else True)
+            cell["detail"] = "; ".join(f"against {p}: {d}" for p, (v, d) in zip(pool, verdicts) if v is not True)
+    return decls, dict(cells)
+
+
+_TAGS: dict = {}
+
+
+def r_tags(tree, g: str) -> set:
+    if g not in _TAGS:
+        m = json.loads(tree[f"fixtures/{g}/meta.json"])
+        _TAGS[g] = set(m.get("tags", [])) | {"directed" if m["directed"] else "undirected"}
+    return _TAGS[g]
+
+
+def undefined_everywhere(harness: Path = HARNESS) -> dict:
+    """{(entry, oracle): block} whose undefined_when names both directions."""
+    import yaml
+    out = {}
+    for p in sorted((harness / "manifest").glob("*.yaml")):
+        for e, spec in (yaml.safe_load(p.read_text()) or {}).items():
+            for o, b in ((spec.get("oracles") or {}) if isinstance(spec, dict) else {}).items():
+                if isinstance(b, dict) and BOTH <= set(b.get("undefined_when") or []):
+                    out[(e, o)] = b
+    return out
+
+
+def problems(decls: dict, cells: dict, listed: dict, pin: int | None, cases: dict, undefined: dict) -> list[str]:
+    out = []
+    unchecked = {k for k, b in decls.items() if "expect" not in b}
+    for k in sorted(unchecked - set(listed)):
+        out.append(f"{k[0]}/{k[1]}: a declared difference with no expect: say what the tool returns "
+                   "(harness/declared.md)")
+    for k in sorted(set(listed) - unchecked):
+        out.append(f"{LIST.name}: {k[0]}/{k[1]} is listed, but " +
+                   ("has an expect by now" if k in decls else "declares no difference") + ": remove the line")
+    for k in sorted(set(listed) & unchecked):
+        if listed[k] != scope_of(decls[k]):
+            out.append(f"{LIST.name}: {k[0]}/{k[1]}: scope {listed[k]!r}, the block's is {scope_of(decls[k])!r}")
+    if pin is None:
+        out.append(f"{PIN.name}: no `unchecked`")
+    elif len(listed) > pin:
+        out.append(f"{LIST.name}: {len(listed)} lines, the pin allows {pin}: the list may only shrink")
+    elif len(listed) < pin:
+        out.append(f"{PIN.name}: unchecked = {pin}, the list has {len(listed)} lines: lower the pin")
+    for k, b in sorted(decls.items()):
+        q = f"{k[0]}/{k[1]}"
+        cs = cells.get(k, [])
+        for c in cs:
+            if c["state"] == "differs" and c.get("fits") is False:
+                out.append(f"{q} on {c['fixture']}: not the declared difference ({dmod.text(b['expect'])}): "
+                           f"{c['detail']}")
+            if c["state"] == "differs" and "fits" in c and c["fits"] is None:
+                out.append(f"{q} on {c['fixture']}: {c['detail']}")
+        tagged = [c for c in cs if c["how"] == "tags"]
+        seen = [c for c in tagged if c["state"] in ("differs", "agrees")]
+        witness = b.get("witness") or []
+        tags = set(b.get("differs_when") or [])
+        if b.get("differs_when") and seen and not any(c["state"] == "differs" for c in seen) and not witness:
+            out.append(f"{q}: differs_when {sorted(tags)} agrees with the established value on every tagged "
+                       f"fixture ({len(seen)}): narrow it, drop it, or name a witness of fuzz/cases/")
+        for w in witness:
+            if not b.get("differs_when"):
+                out.append(f"{q}: witness without differs_when")
+            elif w not in cases:
+                out.append(f"{q}: witness {w!r} is no case of fuzz/cases/")
+            elif not cases[w] & tags:
+                out.append(f"{q}: witness {w!r} carries none of the tags {sorted(tags)}")
+        if witness and any(c["state"] == "differs" for c in seen):
+            out.append(f"{q}: a witness beside a tagged fixture that differs "
+                       f"({next(c['fixture'] for c in seen if c['state'] == 'differs')}): drop the witness")
+        if BOTH <= tags and not b.get("everywhere"):
+            out.append(f"{q}: differs_when names both directed and undirected, every fixture: list the "
+                       "fixtures, or say in `everywhere` why no narrower set exists")
+        if b.get("everywhere") and not BOTH <= tags | set(b.get("undefined_when") or []):
+            out.append(f"{q}: everywhere without both directions in differs_when or undefined_when")
+    for k, b in sorted(undefined.items()):
+        if not b.get("everywhere"):
+            out.append(f"{k[0]}/{k[1]}: undefined_when names both directed and undirected, every fixture: "
+                       "say in `everywhere` why the oracle has no value on any graph")
+    return out
+
+
+def wrong(t: list, x: list, expect: list):
+    """`t` with one element moved away from x and from every element form of `expect`, or None
+    (no element can be moved: an empty vector, or forms that admit any number)."""
+    forms = {next(iter(f)) for f in expect}
+    if "ge" in forms and "le" in forms:
+        return None
+    for i, b in enumerate(x):
+        if math.isfinite(b):
+            step = 3.0 * abs(b) + 7.5
+            v = b - step if "ge" in forms else b + step
+        else:
+            v = 7.5 + i                        # the established value is no number here: any number is wrong
+        out = list(t)
+        out[i] = v
+        if dmod.holds([f for f in expect if next(iter(f)) != "same_as"] or [{"values": [v + 1.0]}], out, x,
+                      {"abs": 0.0, "rel": 1e-9})[0] is False:
+            return out
+    return None
+
+
+def plants(decls: dict, cells: dict, harness: Path = HARNESS) -> tuple[int, int, list[str]]:
+    """(planted, flagged, the plants that were not refused)."""
+    target, tagless = {}, None
+    for k, b in sorted(decls.items()):
+        if "expect" not in b:
+            continue
+        for c in cells.get(k, []):
+            if c["state"] == "differs" and c.get("fits") is True and c["mode"] == "values":
+                x = next(iter(c["others"].values()))
+                w = wrong(c["tool"], x, b["expect"]) if len(c["tool"]) == len(x) else None
+                if w is not None:
+                    target[k] = (c["fixture"], w)
+                    break
+    for k, b in sorted(decls.items()):
+        cs = cells.get(k, [])
+        if b.get("differs_when") and not b.get("witness") and any(
+                c["state"] == "differs" and c["how"] == "tags" for c in cs):
+            tagless = k
+            break
+
+    def mutate(e, o, g, t, others):
+        if (e, o) in target and target[(e, o)][0] == g:
+            return target[(e, o)][1]
+        if (e, o) == tagless:
+            return next(iter(others.values()))
+        return t
+
+    _d, planted = survey(harness, mutate)
+    missed, n = [], 0
+    for k, (g, _w) in sorted(target.items()):
+        n += 1
+        c = next(c for c in planted[k] if c["fixture"] == g)
+        if not (c["state"] == "differs" and c.get("fits") is False):
+            missed.append(f"{k[0]}/{k[1]} on {g}: a wrong value under its expect was not refused")
+    listed = {k: scope_of(b) for k, b in decls.items() if "expect" not in b}
+    cases = case_tags()
+    if tagless is not None:
+        n += 1
+        if not any(f"{tagless[0]}/{tagless[1]}: differs_when" in p and "every tagged" in p
+                   for p in problems(decls, planted, listed, len(listed), cases, {})):
+            missed.append(f"{tagless[0]}/{tagless[1]}: tags that never differ were not refused")
+    if listed:
+        k = sorted(listed)[0]
+        n += 1
+        less = {q: s for q, s in listed.items() if q != k}
+        if not any(p.startswith(f"{k[0]}/{k[1]}: a declared difference with no expect")
+                   for p in problems(decls, cells, less, len(less), cases, {})):
+            missed.append(f"{k[0]}/{k[1]}: a declaration with no expect and no line was not refused")
+    return n, n - len(missed), missed
+
+
+def counts(decls: dict, cells: dict) -> dict:
+    c = collections.Counter()
+    c["declarations"] = len(decls)
+    c["with_expect"] = sum("expect" in b for b in decls.values())
+    c["both_directions"] = sum(BOTH <= set(b.get("differs_when") or []) for b in decls.values())
+    c["witnessed"] = sum(bool(b.get("witness")) for b in decls.values())
+    for k, cs in cells.items():
+        for x in cs:
+            c["cells"] += 1
+            if x["state"] == "differs":
+                c["cells_differs_as_declared" if x.get("fits") is True else
+                  "cells_differs_unchecked" if "fits" not in x else "cells_differs_refused"] += 1
+            else:
+                c["cells_" + x["state"]] += 1
+        tagged = [x for x in cs if x["how"] == "tags" and x["state"] in ("differs", "agrees")]
+        if decls[k].get("differs_when") and tagged and not any(x["state"] == "differs" for x in tagged):
+            c["tags_never_differ"] += 1
+    return dict(sorted(c.items()))
+
+
+def write_tables(tdir: Path, decls: dict, cells: dict) -> None:
+    tdir.mkdir(parents=True, exist_ok=True)
+    with open(tdir / "declared_cells.csv", "w", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["entry", "oracle", "fixture", "how", "state", "expect", "fits", "detail"])
+        for (e, o), cs in sorted(cells.items()):
+            for c in cs:
+                w.writerow([e, o, c["fixture"], c["how"], c["state"], dmod.text(decls[(e, o)].get("expect")),
+                            {True: "yes", False: "no", None: "undecided"}[c["fits"]] if "fits" in c else "",
+                            c.get("detail", "")])
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    c = sub.add_parser("check")
+    c.add_argument("--tables", type=Path)
+    c.add_argument("--no-plants", action="store_true", help="skip the plants (a quick look, not the check)")
+    sub.add_parser("list")
+    a = ap.parse_args(argv)
+    decls, cells = survey()
+    if a.cmd == "list":
+        sys.stdout.write(list_text(decls))
+        return 0
+    pin = tomllib.loads(PIN.read_text()).get("unchecked") if PIN.exists() else None
+    bad = problems(decls, cells, load_list(), pin, case_tags(), undefined_everywhere())
+    if a.tables:
+        write_tables(a.tables, decls, cells)
+    for k, v in counts(decls, cells).items():
+        print(f"{k}\t{v}")
+    for p in bad:
+        print("PROBLEM " + p)
+    ok = not bad
+    if not a.no_plants:
+        n, flagged, missed = plants(decls, cells)
+        for m in missed:
+            print("MISSED " + m)
+        print(f"plants {n}, flagged {flagged}")
+        ok = ok and n == flagged and n > 0
+    print("declared differences: " + ("ok" if ok else f"{len(bad)} problems"))
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

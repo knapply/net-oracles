@@ -1,0 +1,197 @@
+"""What a documented difference must look like: the `expect` of a manifest oracle block.
+
+An oracle block that declares a convention difference (`differs_when`, `differs_on`) says in its
+`reason` why the tool's value differs from the established one. `expect` says the same thing in a
+form the judges can test (harness/declared.md): a list of forms, each a one-key mapping.
+
+Element forms. The tool's vector t and the established vector x have the same length, and every
+element t[i] must equal x[i] within the comparison's tolerance or fit one of the forms:
+
+    scale: k              t[i] = k * x[i] (a normalization the tool takes differently)
+    within: {rel, abs}    |t[i] - x[i]| <= abs + rel * max(|t[i]|, |x[i]|) (the size of a tool's own
+                          rounding or stopping error, stated; not the comparison's tolerance)
+    values: [c, ...]      t[i] is one of these constants (a degenerate case the tool fills in:
+                          0, nan, inf, -inf, 1, -1, ...)
+    ge: true              t[i] >= x[i], both finite (the tool never falls below the value)
+    le: true              t[i] <= x[i], both finite
+
+Vector forms. The whole vector must fit:
+
+    permutation: true     t holds x's values in another order
+    same_as: NAME         t equals the reference output of another oracle on the same fixture:
+                          NAME is an oracle of the entry (a second tool of another library that
+                          follows the same convention), or `oracle/entry` (the output of `oracle`
+                          for another entry, as the manifest's own oracle keys are written: the
+                          definition evaluated under the tool's convention)
+
+A vector passes when it equals x, or fits a vector form, or every element fits an element form.
+`same_as` needs the named output: where the judge has none (a candidate's row, a graph the named
+oracle did not run on) that form cannot hold, and the judge says so instead of deciding.
+"""
+import math
+
+from runner import judge as judgemod
+
+ELEMENT = ("scale", "within", "values", "ge", "le")
+VECTOR = ("permutation", "same_as")
+FORMS = ELEMENT + VECTOR
+
+
+def _number(x):
+    """A YAML scalar as a float: a number, or one of nan, inf, -inf written as a word."""
+    if isinstance(x, bool):
+        raise ValueError(f"{x!r} is not a number")
+    if isinstance(x, (int, float)):
+        return float(x)
+    if isinstance(x, str) and x.strip().lower() in ("nan", "inf", "-inf", "+inf"):
+        return float(x.strip().lower())
+    raise ValueError(f"{x!r} is not a number")
+
+
+def problems(expect, oracles=(), mode="values") -> list[str]:
+    """What is wrong with an `expect` value, as text (empty: well formed). `oracles`: the names of
+    the entry's oracles (a bare `same_as` must be one of them); `mode`: the entry's comparison
+    mode (the element forms and `permutation` read plain values)."""
+    if not isinstance(expect, list) or not expect:
+        return ["expect is not a non-empty list of forms"]
+    out = []
+    for f in expect:
+        if not isinstance(f, dict) or len(f) != 1 or next(iter(f)) not in FORMS:
+            out.append(f"expect form {f!r}: one of {', '.join(FORMS)} with its value")
+            continue
+        (k, v), = f.items()
+        try:
+            if k == "scale":
+                s = _number(v)
+                if not math.isfinite(s) or s == 1.0:
+                    out.append(f"expect scale {v!r}: a finite factor other than 1")
+            elif k == "within":
+                if not (isinstance(v, dict) and v and set(v) <= {"rel", "abs"}
+                        and all(_number(x) >= 0 and math.isfinite(_number(x)) for x in v.values())
+                        and any(_number(x) > 0 for x in v.values())):
+                    out.append(f"expect within {v!r}: {{rel, abs}}, finite, not negative, not all zero")
+            elif k == "values":
+                if not isinstance(v, list) or not v:
+                    out.append(f"expect values {v!r}: a non-empty list of constants")
+                else:
+                    [_number(x) for x in v]
+            elif k in ("ge", "le", "permutation"):
+                if v is not True:
+                    out.append(f"expect {k}: true")
+            elif k == "same_as":
+                if not isinstance(v, str) or not v or v.count("/") > 1:
+                    out.append(f"expect same_as {v!r}: an oracle of the entry, or oracle/entry")
+                elif "/" not in v and oracles and v not in oracles:
+                    out.append(f"expect same_as {v!r}: not an oracle of the entry")
+        except ValueError as e:
+            out.append(f"expect {k}: {e}")
+        if k != "same_as" and mode != "values" and not out:
+            out.append(f"expect {k}: the entry is compared as {mode}; only same_as reads such a value")
+    return out
+
+
+def same_as(expect) -> list[str]:
+    """The names of the `same_as` forms of an expect list."""
+    return [f["same_as"] for f in expect or [] if "same_as" in f]
+
+
+def _fits(t, x, forms, tol) -> bool:
+    if judgemod._eq(t, x, tol):
+        return True
+    for f in forms:
+        (k, v), = f.items()
+        if k == "values":
+            if any((t != t and c != c) or t == c for c in map(_number, v)):
+                return True
+        elif t != t or x != x:
+            continue
+        elif k == "scale":
+            if judgemod._eq(t, _number(v) * x, tol):
+                return True
+        elif k == "within":
+            if judgemod._eq(t, x, {"abs": _number(v.get("abs", 0)), "rel": _number(v.get("rel", 0))}):
+                return True
+        elif math.isinf(t) or math.isinf(x):
+            continue
+        elif (k == "ge" and t >= x) or (k == "le" and t <= x):
+            return True
+    return False
+
+
+def holds(expect, tool, other, tol, named=None, mode="values") -> tuple[bool | None, str]:
+    """(verdict, detail) of the tool's flat vector `tool` against the established one `other`
+    under the block's `expect`, at the comparison's tolerance `tol` ({abs, rel}).
+
+    True: the difference is the declared one (or there is none). False: the value fits neither
+    the established value nor the declared convention. None: only a `same_as` form could hold and
+    its output is not at hand (`named`: {name: flat vector or None} for the same_as names)."""
+    tol = dict(judgemod.DEFAULT_TOL, **tol)
+    if judgemod._same(tool, other, tol):
+        return True, ""
+    missing = []
+    for f in expect:
+        (k, v), = f.items()
+        if k == "same_as":
+            ref = (named or {}).get(v)
+            if ref is None:
+                missing.append(v)
+            elif judgemod._same(tool, ref, tol):
+                return True, f"equals {v}"
+        elif k == "permutation" and mode == "values":
+            key = judgemod._sort_key
+            if judgemod._same(sorted(tool, key=key), sorted(other, key=key), tol):
+                return True, "a permutation"
+    forms = [f for f in expect if next(iter(f)) in ELEMENT] if mode == "values" else []
+    why = ""
+    if forms:
+        if len(tool) != len(other):
+            why = f"length {len(tool)} against {len(other)}"
+        else:
+            bad = [i for i, (t, x) in enumerate(zip(tool, other)) if not _fits(t, x, forms, tol)]
+            if not bad:
+                return True, "every element as declared"
+            i = bad[0]
+            why = (f"index {i}: {judgemod._cell(tool[i])} against {judgemod._cell(other[i])} fits none of "
+                   + ", ".join(next(iter(f)) for f in forms)
+                   + (f" ({len(bad)} of {len(tool)} elements)" if len(bad) > 1 else ""))
+    if missing:
+        return None, "; ".join(x for x in (why, "no output of " + ", ".join(missing) + " to compare with") if x)
+    named_all = [v for v in same_as(expect)]
+    if named_all and not why:
+        why = "differs from " + ", ".join(named_all)
+    elif named_all:
+        why += "; differs from " + ", ".join(named_all)
+    return False, why or "not the declared difference"
+
+
+def holds_pair(ea, a, eb, b, tol, named_a=None, named_b=None, mode="values") -> tuple[bool | None, str]:
+    """holds() for two sides that both declare a difference (`ea`, `eb`: their expect lists, or
+    None for a side that declares none or gives no expect). With one expect it is that side's
+    holds() against the other. With two, the pair passes when either side's does, or when every
+    element fits a form of one of the two (each tool departs from the value in its own place)."""
+    if ea is None or eb is None:
+        if ea is None and eb is None:
+            return None, "no expect"
+        return holds(ea, a, b, tol, named_a, mode) if eb is None else holds(eb, b, a, tol, named_b, mode)
+    va, da = holds(ea, a, b, tol, named_a, mode)
+    vb, db = holds(eb, b, a, tol, named_b, mode)
+    if va or vb:
+        return True, da if va else db
+    fa = [f for f in ea if next(iter(f)) in ELEMENT]
+    fb = [f for f in eb if next(iter(f)) in ELEMENT]
+    full = dict(judgemod.DEFAULT_TOL, **tol)
+    if mode == "values" and (fa or fb) and len(a) == len(b) and all(
+            _fits(x, y, fa, full) or _fits(y, x, fb, full) for x, y in zip(a, b)):
+        return True, "every element as one of the two sides declares"
+    if va is None or vb is None:
+        return None, "; ".join(x for x in (da, db) if x)
+    return False, "; ".join(x for x in (da, db) if x)
+
+
+def text(expect) -> str:
+    """One line for a report: the forms of an expect list."""
+    out = []
+    for f in expect or []:
+        (k, v), = f.items()
+        out.append(k if v is True else f"{k} {v}")
+    return "; ".join(out)

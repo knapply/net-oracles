@@ -145,8 +145,7 @@ walktrap_weighted:
         are built on is not defined; igraph refuses it likewise.
     igraph:
       call: "max(modularity(cluster_walktrap(g, weights = E(g)$weight, steps = 4)))"
-      differs_when: *walktrap_ties
-      differs_on: [mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
+      differs_on: [mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000, real_small_activsg200]
       reason: *walktrap_tie_reason
       undefined_when: [loops, multi_edges, negative_weights]
       undefined_reason: >-
@@ -754,8 +753,9 @@ spinglass_energy:
   oracles:
     definition:
       call: "Hamiltonian -sum_{i<j} (A_ij - k_i k_j / 2m) delta of the candidate's partition (seed 1); -1 for disconnected networks, which are rejected"
-      differs_when: [multi_edges]
-      reason: >-
+      note: >-
+        No difference is declared: on every fixture of the corpus this side agrees with the
+        established value, and the fuzz runs looked at show none. What had been declared:
         The candidate's Hamiltonian reads parallel edges as one tie (as igraph's
         spinglass, which takes a simple graph); the definition oracle sums
         them into the adjacency matrix (two parallel edges on two nodes: -0.5
@@ -769,6 +769,7 @@ spinglass_energy:
         igraph, NetworkX) are compared where their answer is settled.
     pyigraph:
       call: "python-igraph: community_spinglass() on the simple graph with random.seed(s), s = 0..49; H = -(m Q + sum_i k_i^2 / 4m) of the outcome most seeds reach, Q igraph's modularity; -1 for disconnected networks"
+      expect: [{le: true}]
       differs_on: [gnp_und_dense, real_weights_und, uniform_weights, weighted_und]
       reason: >-
         Not unique: spinglass is simulated annealing, and the value is that
@@ -788,8 +789,9 @@ spinglass_energy_simple:
   oracles:
     definition:
       call: "Hamiltonian with the simple null model p = 2m / (n (n - 1)) and gamma 0.5 of the candidate's partition"
-      differs_when: [multi_edges]
-      reason: >-
+      note: >-
+        No difference is declared: on every fixture of the corpus this side agrees with the
+        established value, and the fuzz runs looked at show none. What had been declared:
         The candidate's Hamiltonian reads parallel edges as one tie (as igraph's
         spinglass, which takes a simple graph); the definition oracle sums
         them into the adjacency matrix (two parallel edges on two nodes: -0.5
@@ -803,6 +805,7 @@ spinglass_energy_simple:
         igraph, NetworkX) are compared where their answer is settled.
     pyigraph:
       call: "python-igraph: community_spinglass(update_rule = 'simple', gamma = 0.5) on the simple graph with random.seed(s), s = 0..49; H = -(edges inside - 0.5 p pairs inside), p = 2m / (n (n - 1)), of the outcome most seeds reach; -1 for disconnected networks"
+      expect: [{le: true}]
       differs_on: [les_miserables, real_weights_und, weighted_und]
       reason: >-
         Not unique, as for spinglass_energy: igraph's runs end lower than
@@ -991,6 +994,7 @@ voronoi_modularity:
       call: "exact modularity of the Voronoi partition of highest modularity over every candidate radius"
     igraph:
       call: "set.seed(1); modularity of cluster_voronoi(g, weights = NULL, lengths = NULL, mode = 'out') (igraph 2.3: its internal community_voronoi_impl(g, mode = 'out', radius = -1))"
+      everywhere: the radius search can stop at a local optimum on any kind of graph, and no fixture tag marks where
       differs_when: [undirected, directed]
       reason: >-
         igraph chooses the radius with Brent's method, a local search,
@@ -1541,11 +1545,13 @@ compare_adjusted_rand:
         are identical and Hubert and Arabie's formula is 0/0; the candidate
         reports 1, the value for every other pair of identical partitions
         (as scikit-learn's adjusted_rand_score() does), and igraph NaN
+      expect: [{values: [nan]}]
       differs_when: [two_nodes]
       undefined_when: [one_node, null_graph]
     cdlib:
       call: "cdlib.evaluation.adjusted_rand_index(blocks, stripes)"
-      differs_when: [one_node]
+      expect: [{values: [1]}]
+      differs_on: [single_node]
       reason: >-
         For partitions of one element cdlib (through scikit-learn) returns 1.0;
         the adjusted Rand index is 0/0 there, and the candidate, like igraph,

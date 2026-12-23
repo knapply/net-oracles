@@ -7,6 +7,8 @@ entry = "assort_numeric"
 tool = "networkx"
 class = "oracle_bug"
 group = "O1"
+against = ["definition"]
+when = ["symmetric_nodes"]
 what = "NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
 
 [[key]]
@@ -14,6 +16,17 @@ entry = "assort_numeric_subset"
 tool = "networkx"
 class = "oracle_bug"
 group = "O1"
+against = ["definition"]
+when = ["symmetric_nodes"]
+what = "NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
+
+[[key]]
+entry = "assort_degree"
+tool = "networkx"
+class = "oracle_bug"
+group = "O1"
+against = ["definition"]
+when = ["symmetric_nodes"]
 what = "NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
 
 [[key]]
@@ -21,6 +34,8 @@ entry = "assortativity_degree_networkx"
 tool = "networkx"
 class = "oracle_bug"
 group = "O1"
+against = ["definition", "graphtool"]
+when = ["symmetric_nodes"]
 what = "NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
 
 [[key]]
@@ -28,6 +43,8 @@ entry = "assortativity_values_networkx"
 tool = "networkx"
 class = "oracle_bug"
 group = "O1"
+against = ["definition", "graphtool"]
+when = ["symmetric_nodes"]
 what = "NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
 
 [[key]]
@@ -59,6 +76,7 @@ entry = "nx_girvan_newman"
 tool = "networkx"
 class = "oracle_bug"
 group = "O4"
+against = ["definition"]
 what = "NetworkX breaks exact ties of edge betweenness by floating-point rounding: two edges of equal exact betweenness differ in the last bit of its sums, and it removes the one rounded up rather than the first in edge order"
 
 [[key]]
@@ -210,6 +228,8 @@ entry = "assort_degree_subset"
 tool = "networkx"
 class = "oracle_bug"
 group = "O11"
+against = ["definition"]
+when = ["symmetric_nodes"]
 what = "NetworkX returns a coefficient where it is 0/0: when every target degree is the same the variance is 0 and the coefficient is undefined, but NetworkX's floating-point sums leave a value near 0 (2.8e-8)"
 
 [[key]]
@@ -342,6 +362,7 @@ entry = "eigenvector_networkx"
 tool = "networkx"
 class = "oracle_bug"
 group = "O20"
+against = ["definition", "graphblas", "rustworkx", "graphtool"]
 what = "NetworkX's eigenvector_centrality_numpy on a strongly connected digraph of period d: the d eigenvalues rho e^(2 pi i k / d) share the leading modulus, and ARPACK's eigs(k = 1, which = 'LR') from a random start returns one of the complex ones (1.00500 - 0.06387i, 0.99892 - 0.12748i against the Perron root 1.0070261 on a 99-node digraph of period 99), whose eigenvector's real part NetworkX reports: 0.1216, -0.1196 or 0.0338 at node 0 from call to call, where the unique Perron vector (rustworkx, a dense eigendecomposition) gives 0.0913567454"
 
 [[key]]
@@ -349,6 +370,7 @@ entry = "eigenvector_weighted_networkx"
 tool = "networkx"
 class = "oracle_bug"
 group = "O20"
+against = ["definition", "graphblas", "rustworkx", "graphtool"]
 what = "As for eigenvector_networkx, with the weights: on the same 99-node digraph of period 99 (arcs of weight 1 and 2) the 99 eigenvalues of modulus 1.4249973 share the leading modulus, and ARPACK's eigs(k = 1, which = 'LR') returns a complex one (1.42213 - 0.09038i) or does not converge; NetworkX reports -0.0584698, -0.0372643 or 0.0565330 at node 0 from call to call, where the Perron vector (rustworkx, a dense eigendecomposition) gives 0.0565329972"
 
 [[key]]

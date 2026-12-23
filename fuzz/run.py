@@ -126,7 +126,25 @@ def case_entries(graph: str) -> set[str]:
     if not f.exists():
         return set()
     c = json.loads(f.read_text())
-    return {c["entry"], *c.get("also", [])}
+    return {c["entry"], *c.get("also", [])} | witness_entries().get(graph[len("case-"):], set())
+
+
+_WITNESS: dict | None = None
+
+
+def witness_entries() -> dict[str, set[str]]:
+    """{case name: the entries whose oracle blocks name it as `witness`} (fuzz/triage.py
+    check_witnesses): a case graph is run for those entries too."""
+    global _WITNESS
+    if _WITNESS is None:
+        import yaml
+        _WITNESS = {}
+        for p in sorted((HARNESS / "manifest").glob("*.yaml")):
+            for k, v in (yaml.safe_load(p.read_text()) or {}).items():
+                for block in ((v.get("oracles") or {}) if isinstance(v, dict) else {}).values():
+                    for w in (block or {}).get("witness") or []:
+                        _WITNESS.setdefault(w, set()).add(k)
+    return _WITNESS
 
 
 def log(msg: str) -> None:

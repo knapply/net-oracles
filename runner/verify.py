@@ -82,7 +82,7 @@ import time
 import tomllib
 
 from runner import hits_spectrum as hsmod  # noqa: E402
-from runner import candidate as candmod, cells, config, judge as judgemod, objects as objmod, plan as planmod, \
+from runner import candidate as candmod, cells, config, declared as declmod, judge as judgemod, objects as objmod, plan as planmod, \
     references as refs, portable, run as runmod, schema, sized as sizedmod
 from runner.schema import Outcome, Status
 
@@ -467,6 +467,10 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                 b.meta[rid] = {"fixture": gid, "entry": key, "oracle": oracle, "ref": ref, "decl": decl,
                                "decl_reason": reason if decl == "undefined" else "",
                                "special": special, "area": area, "mode": mode, "waiver": waiver,
+                               # what the manifest block says the tool returns where it differs
+                               # (runner/declared.py): the candidate's value on a waived row is
+                               # held to it (settle)
+                               "expect": os_.get("expect") if waiver in ("tag", "cell") and decl == "differs" else None,
                                "overlay": area == refs.OVERLAY_AREA,
                                "has_golden": raw is not None, "pin_id": rid,
                                "constant": gvar in b.constant, "object": spec.get("object"),
@@ -1302,6 +1306,18 @@ def settle(meta, ours, ref, tol, pin, reason):
                     return Outcome.match, "the manifest waives this cell, but it matches (pinned)", "waived_match"
                 return Outcome.match, "", "vacuous" if rel == "vacuous" else (
                     ONE_SIDED if special in ("ge", "le") else "partial" if special == "partial" else "match")
+            if meta.get("expect") and special is None and meta.get("summary") is None:
+                # the reference is the tool's value under its convention, and its block says how
+                # that differs from the established value (expect): a candidate that carries the
+                # established value stands in that relation to the reference; one that fits
+                # neither the reference nor the relation is wrong, pinned or not
+                fits, why = declmod.holds(meta["expect"], ref, ours, tol, None, meta.get("mode", "values"))
+                if fits is False:
+                    return Outcome.mismatch_value, (
+                        f"fits neither the reference nor its declared difference ({declmod.text(meta['expect'])}): "
+                        f"{why}"), str(Outcome.mismatch_value)
+                if fits:
+                    return Outcome.documented, f"{raw} ({detail}); differs as declared: {why}", "documented"
             return Outcome.documented, f"{raw} ({detail}); value held by its pin", "documented"
         if rel == "vacuous":
             return Outcome.match, "no published entry; value held by its pin", "vacuous"

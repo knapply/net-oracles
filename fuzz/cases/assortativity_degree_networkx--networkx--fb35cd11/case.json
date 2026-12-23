@@ -1,4 +1,7 @@
 {
+ "also": [
+  "assort_degree"
+ ],
  "class": "oracle_bug",
  "entry": "assortativity_degree_networkx",
  "group": "O1",

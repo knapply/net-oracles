@@ -1,0 +1,5 @@
+{
+ "class": "convention",
+ "entry": "girvan_newman",
+ "tool": "igraph"
+}

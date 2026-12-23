@@ -263,6 +263,7 @@ cyc_girth:
       call: "nx.girth(G); -2 for infinity"
       undefined_when: [directed]
       undefined_reason: NetworkX's girth is not implemented for directed graphs.
+      witness: [cx_cfb_raw--netrankr--cbbc628d]
       differs_when: [multi_edges]
       reason: >-
         Parallel edges form a cycle of length 2 in the candidate's multigraph;

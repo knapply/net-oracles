@@ -36,6 +36,7 @@ coreness_all:
         mode all counts in- plus out-degree with every edge.
     rustworkx:
       call: "rx.core_number(G simple undirected)"
+      expect: [{same_as: bctpy}]
       differs_when: [directed, multi_edges, loops]
       reason: >-
         rx.core_number() counts distinct neighbours and drops self-loops:
@@ -53,6 +54,7 @@ coreness_all:
         in- plus out-degree with every edge.
     bctpy:
       call: "bct.kcoreness_centrality_bu(A binary)[0]"
+      expect: [{same_as: rustworkx}]
       differs_when: [directed, multi_edges]
       reason: >-
         kcoreness_centrality_bu() takes a binary undirected matrix: a directed
@@ -70,6 +72,7 @@ coreness_all:
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: kcoreness_centrality_bu, on the
         binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
+      expect: [{same_as: networkx}]
       differs_on:
       - multi_loops_und
       reason: 'A bct call takes a binary adjacency matrix, which cannot carry loops or parallel
@@ -213,6 +216,7 @@ modularity:
       call: "exact double sum over node pairs of [A_ij - k_i k_j / 2m] (Leicht-Newman form for directed)"
     networkx:
       call: "nx.community.modularity(G, blocks, weight = None) on the multigraph"
+      expect: [{values: [0]}]
       differs_when: [edge_case]
       reason: NetworkX returns 0 for a network without edges; this candidate and igraph return NaN.
     igraph:
@@ -290,6 +294,7 @@ modularity_resolution:
       call: "exact double sum with resolution 1/2"
     networkx:
       call: "nx.community.modularity(G, blocks, weight = None, resolution = 0.5)"
+      expect: [{values: [0]}]
       differs_when: [edge_case]
       reason: NetworkX returns 0 for a network without edges; this candidate and igraph return NaN.
     igraph:
@@ -373,8 +378,9 @@ modularity_weighted:
         formula, so the script runs it on undirected input only.
     sknetwork:
       call: "sknetwork.clustering.get_modularity(W, blocks3 labels)"
-      differs_when: [loops]
-      reason: >-
+      note: >-
+        No difference is declared: on every fixture of the corpus this side agrees with the
+        established value, and the fuzz runs looked at show none. What had been declared:
         An undirected self-loop counts once on the diagonal and in the degree
         in scikit-network, twice in the candidate (see modularity).
       undefined_on: [real_small_senate_month]
@@ -444,6 +450,7 @@ louvain_modularity:
       call: "nx.community.modularity(G, louvain_communities(G, weight = None, seed = 1)) on the fixture's network (communities_networkx_oracle.py); 0 without edges"
       only_on: *louvain_unique
       undefined_reason: *louvain_own_reason
+      expect: [{values: [0]}]
       differs_on: [single_node]
       reason: &louvain_nx_reason >-
         NetworkX returns 0 for a network without edges, where the modularity is 0 / 0 (NaN).
@@ -468,6 +475,7 @@ louvain_modularity_resolution:
       call: "nx.community.modularity(G, louvain_communities(G, weight = None, resolution = 0.5, seed = 1), resolution = 0.5) (communities_networkx_oracle.py); 0 without edges"
       only_on: *louvain_unique_half
       undefined_reason: *louvain_own_reason
+      expect: [{values: [0]}]
       differs_on: [single_node]
       reason: *louvain_nx_reason
       size_limit: {nodes: 500}
@@ -498,12 +506,14 @@ louvain_quality:
       reason: "With self-loops Gephi's modularity changes (mean of 20 runs 0.249 with the loops, 0.321 with the loops removed and parallel edges kept); the candidate and the definition oracle count a loop as degree 2, the standard modularity of a multigraph."
     networkx:
       call: "mean over seeds 1..20 of modularity(G, louvain_communities(G, weight = None, seed = s))"
+      expect: [{values: [0]}]
       differs_when: [edge_case]
       reason: NetworkX returns 0 for a network without edges; this candidate returns NaN.
     igraph:
       call: "mean over set.seed(1..20) of modularity(g, cluster_louvain(g, weights = NA))"
-      differs_when: [directed, undirected]
-      reason: >-
+      note: >-
+        No difference is declared: on every fixture of the corpus this side agrees with the
+        established value, and the fuzz runs looked at show none. What had been declared:
         Two different randomized procedures: the mean modularity over 20 seeds
         agrees within the tolerance on the corpus, but on small graphs the
         spread between runs exceeds it (0.219 against 0.187 on 7 nodes); the
@@ -529,7 +539,7 @@ louvain_quality_weighted:
       call: "Gephi toolkit 0.11.3: mean over 20 runs, on the main thread of a fresh JVM, of Modularity (setRandom(false), setUseWeight(true), setResolution(1.0)).getModularity() (oracles/system/gephi/Oracle.java, Louvain20.java)"
     networkx:
       call: "mean over seeds 1..20 of modularity(G, louvain_communities(G, weight = 'weight', seed = s), weight = 'weight')"
-      differs_when: [directed, edgeless, undirected]
+      differs_when: [edgeless]
       reason: >-
         Two different randomized procedures: the mean modularity over the
         seeds agrees within the tolerance on the corpus but not on every
@@ -547,8 +557,9 @@ louvain_quality_weighted:
         formula. The tag negative_weights declares the same on every input with a negative weight
         (both small networks that have one are listed), so the real networks of the sized tier are
         covered too.
-      differs_when: [directed, undirected]
-      reason: >-
+      note: >-
+        No difference is declared: on every fixture of the corpus this side agrees with the
+        established value, and the fuzz runs looked at show none. What had been declared:
         Two different randomized procedures: the mean modularity over the
         seeds agrees within the tolerance on the corpus but not on every
         graph; the comparison is statistical, not per run (and without edges

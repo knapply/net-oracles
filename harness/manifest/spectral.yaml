@@ -50,6 +50,7 @@ pagerank:
       call: "python-igraph: g.pagerank(damping=0.85, weights=None)"
     networkit:
       call: "nk.centrality.PageRank(G, damp = 0.85, tol = 1e-15, distributeSinks = SinkHandling.DISTRIBUTE_SINKS)"
+      witness: [betweenness_networkx_weighted--networkx--2e57bd00]
       differs_when: [loops, multi_edges, isolates, disconnected, edge_case]
       reason: >-
         NetworKit 11 reads self-loops, parallel edges and nodes without out-
@@ -166,6 +167,7 @@ pagerank_networkx:
       call: 'JGraphT 1.5.2: new PageRank<>(g, 0.85, 10000, 1e-14) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
     graphtool:
       call: "gt.pagerank(g, damping = 0.85, epsilon = 1e-15) (graphtool_core_oracle.py)"
+      expect: [{same_as: definition/pagerank}]
       differs_when: [loops]
       reason: >-
         The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts
@@ -242,6 +244,7 @@ pagerank_weighted:
     rustworkx:
       tolerance: {rel: 5.0e-8, abs: 5.0e-11}  # rx.pagerank stops on its own L1 test: on the 97k-node ukwiki fixture its top scores sit 6e-9 (relative) from the candidate and NetworkX, which agree to 1e-9; twice the spread of the sized tier, 3.5e-12 on the small corpus
       call: "rx.pagerank(G as arcs, alpha = 0.85, weight_fn = float, tol = 1e-14, max_iter = 100000)"
+      witness: [cx_cfb--networkx--079b68b6]
       differs_when: [loops]
       reason: >-
         The entry counts an undirected self-loop twice (loops: twice);
@@ -401,6 +404,7 @@ pagerank_personalized_networkx:
       call: >-
         gt.pagerank(g, damping = 0.85, pers = mod3plus1 / sum, epsilon = 1e-15)
         (graphtool_core_oracle.py)
+      expect: [{same_as: definition/pagerank_personalized}]
       differs_when: [loops]
       reason: >-
         The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts
@@ -559,6 +563,7 @@ katz_weighted:
       undefined_reason: >-
         Negative weights are outside the measure's domain (no transition probability or attenuated
         walk), as the definition oracle declares; graph-tool computes numbers from them anyway.
+      witness: [cx_cfb--networkx--079b68b6]
       differs_when: [loops]
       reason: >-
         The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts
@@ -845,6 +850,7 @@ hits_authorities:
     gephi:
       call: "Gephi toolkit 0.11.3: Hits (setEpsilon(1e-14)), node column 'authority' (oracles/system/gephi/Oracle.java)"
       convention: {loops: ignore, scale: unit}
+      everywhere: the scaling differs on every graph that has an edge
       differs_when: [directed, undirected]
       reason: "Gephi scales the hub and authority vectors to unit Euclidean length; the candidate scales to maximum 1 (scale: unit reproduces it), and Gephi ignores self-loops (loops: ignore). With no edges Gephi returns 0 where the candidate's value is undefined. A convention check holds on every fixture with edges."
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
@@ -896,6 +902,7 @@ hits_authorities:
         holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
         judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
         of this oracle passes where its vector passes that check.
+      expect: [{values: [1]}]
       differs_when: [edgeless]
       reason: >-
         Without edges the scores are undefined (the candidate NaN); igraph fills in values.
@@ -920,6 +927,7 @@ hits_authorities:
         holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
         judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
         of this oracle passes where its vector passes that check.
+      expect: [{values: [1]}]
       differs_when: [edgeless]
       reason: >-
         Without edges the scores are undefined (the candidate NaN); igraph fills in values.
@@ -937,6 +945,7 @@ hits_hubs:
     gephi:
       call: "Gephi toolkit 0.11.3: Hits (setEpsilon(1e-14)), node column 'hub' (oracles/system/gephi/Oracle.java)"
       convention: {loops: ignore, scale: unit}
+      everywhere: the scaling differs on every graph that has an edge
       differs_when: [directed, undirected]
       reason: "Gephi scales the hub and authority vectors to unit Euclidean length; the candidate scales to maximum 1 (scale: unit reproduces it), and Gephi ignores self-loops (loops: ignore). With no edges Gephi returns 0 where the candidate's value is undefined. A convention check holds on every fixture with edges."
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
@@ -988,6 +997,7 @@ hits_hubs:
         holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
         judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
         of this oracle passes where its vector passes that check.
+      expect: [{values: [1]}]
       differs_when: [edgeless]
       reason: >-
         Without edges the scores are undefined (the candidate NaN); igraph fills in values.
@@ -1012,6 +1022,7 @@ hits_hubs:
         holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
         judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
         of this oracle passes where its vector passes that check.
+      expect: [{values: [1]}]
       differs_when: [edgeless]
       reason: >-
         Without edges the scores are undefined (the candidate NaN); igraph fills in values.
@@ -1369,6 +1380,7 @@ assortativity_degree_networkx:
       undefined_reason: >-
         gt.scalar_assortativity takes one degree for both ends of an arc, so Newman's directed
         coefficient (the source's out-degree against the target's in-degree) is not available.
+      expect: [{same_as: definition/assortativity_degree}]
       differs_when: [loops]
       reason: >-
         The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts
@@ -1475,12 +1487,14 @@ assortativity_nominal_networkx:
       call: "as assortativity_nominal with an undirected self-loop contributing one arc"
     networkx:
       call: "nx.attribute_assortativity_coefficient(MultiGraph/MultiDiGraph, 'group')"
+      expect: [{values: [0]}]
       differs_when: [edge_case]
       reason: >-
         Without edges the mixing matrix is empty and the coefficient is 0 / 0;
         NetworkX returns 0, the candidate and igraph return NaN.
     graphtool:
       call: "gt.assortativity(g, types = mod3)[0] (graphtool_core_oracle.py)"
+      expect: [{same_as: definition/assortativity_nominal}]
       differs_when: [loops]
       reason: >-
         The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts
@@ -1550,6 +1564,7 @@ assortativity_values_networkx:
       call: "nx.numeric_assortativity_coefficient(MultiGraph/MultiDiGraph, 'value')"
     graphtool:
       call: "gt.scalar_assortativity(g, values = num7)[0] (graphtool_core_oracle.py)"
+      expect: [{same_as: definition/assortativity_values}]
       differs_when: [loops]
       reason: >-
         The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts
@@ -1609,6 +1624,7 @@ mixing_matrix_nodes:
       undefined_reason: >-
         homophily fails on networks without ties or with a single node.
       undefined_when: [edgeless]
+      witness: [bb_disparity--backbone--5a15f805]
       differs_when: [two_nodes, three_nodes]
       reason: >-
         Where every node is alone in its group (groups v mod 3: every network
@@ -1737,6 +1753,7 @@ ei_index_node_homophily:
       undefined_reason: >-
         homophily fails on networks without ties or with a single node.
       undefined_when: [edgeless]
+      witness: [bb_disparity--backbone--5a15f805]
       differs_when: [two_nodes, three_nodes]
       reason: >-
         homophily's node E-I index reads its node-by-group mixing table, which
@@ -1847,6 +1864,7 @@ pagerank_weighted_networkx_damping_060:
       undefined_reason: >-
         Negative weights are outside the measure's domain (no transition probability or attenuated
         walk), as the definition oracle declares; graph-tool computes numbers from them anyway.
+      witness: [cx_cfb--networkx--079b68b6]
       differs_when: [loops]
       reason: >-
         The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts
@@ -1927,6 +1945,7 @@ katz_alpha_080_weighted:
       undefined_reason: >-
         Negative weights are outside the measure's domain (no transition probability or attenuated
         walk), as the definition oracle declares; graph-tool computes numbers from them anyway.
+      witness: [cx_cfb--networkx--079b68b6]
       differs_when: [loops]
       reason: >-
         The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts

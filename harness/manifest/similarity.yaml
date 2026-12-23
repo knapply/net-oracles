@@ -191,8 +191,9 @@ panther:
         draws its 33 000 paths in reasonable time; it is undefined where
         the source would be isolated (empty, single_node) or the network
         is directed or too large.
-      differs_when: [isolates]
-      reason: >-
+      note: >-
+        No difference is declared: on every fixture of the corpus this side agrees with the
+        established value, and the fuzz runs looked at show none. What had been declared:
         Where the source has no ties to other nodes the candidate reports
         undefined, while the definition oracle lists the similarities (all 0).
     networkx:

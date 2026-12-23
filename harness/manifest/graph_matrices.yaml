@@ -223,6 +223,7 @@ gm_fiedler_vector:
         For two nodes NetworkX returns [1, -1] without solving; the candidate
         returns the unit vector with its first entry negative (the backend
         returns NetworkX's [1, -1]).
+      expect: [{values: [1, -1]}]
       differs_when: [two_nodes]
 
 gm_fiedler_vector_normalized:
@@ -245,6 +246,7 @@ gm_fiedler_vector_normalized:
       reason: >-
         For two nodes NetworkX returns [1, -1] without solving; the candidate
         returns the unit vector with its first entry negative.
+      expect: [{values: [1, -1]}]
       differs_when: [two_nodes]
 
 gm_aperiodic:

@@ -155,11 +155,12 @@ birank:
         Every node lies in `top`, so the other side is empty and there is no
         biadjacency to rank (both scripts wrote -1 here as a value until 22 December
         2026; they now report no answer).
-      differs_when: [isolates]
-      reason: >-
-        A node without ties to other nodes has degree 0, by which the
-        normalized matrices divide; the candidate reports NaN, the definition
-        oracle the query vector's limit (1).
+      note: >-
+        No difference is declared: a node without ties to other nodes has degree 0, by which the
+        normalized matrices divide; the definition oracle takes the query vector's limit (1), and
+        NetworkX agrees with it on the 25 graphs with isolates it answers (the fuzz graphs of run
+        51332571666). The -1 NetworkX's script once wrote there was a marker of non-convergence,
+        not a value.
     networkx:
       call: "nx.bipartite.birank(G, top, max_iter = 1000, tol = 1e-10)"
       undefined_on: [single_node]
@@ -252,6 +253,7 @@ nx_hk_mates:
   oracles:
     definition:
       call: "no closed form (which maximum matching is found depends on NetworkX's search order)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: the matching is defined by NetworkX's procedure over its Python set of top nodes
     networkx:
@@ -276,6 +278,7 @@ nx_eppstein:
   oracles:
     definition:
       call: "no closed form (which maximum matching is found depends on NetworkX's search order)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: the matching is defined by NetworkX's procedure over its Python set of top nodes
     networkx:

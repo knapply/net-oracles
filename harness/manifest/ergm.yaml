@@ -1168,6 +1168,7 @@ ergm_terms_change_sums_undirected:
       undefined_reason: >-
         Counted only on the undirected fixtures of at most 20 nodes, as
         for the directed catalog: each pair needs two counts of every term.
+      expect: [{within: {rel: 1.0e-6}}]
       differs_on: [multi_loops_und, twomode_weighted]
       reason: *tripercent_single
     ergm:
@@ -1512,6 +1513,7 @@ ergm_terms_valued_only:
   oracles:
     ergm:
       call: "none: the term cannot run on the fixtures"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: >-
         These ergm pages are valued-only (or, for B, wrap binary terms for valued
@@ -1528,6 +1530,7 @@ ergm_terms_operators:
   oracles:
     ergm:
       call: "none: the term cannot run on the fixtures"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: >-
         Operators take inner terms, a second formula, a derived network or
@@ -1545,6 +1548,7 @@ ergm_terms_tergm_undefined:
   oracles:
     ergm:
       call: "none: the term cannot run on the fixtures"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: >-
         tergm pages: the operators (Change, Cross, Diss, EdgeAges, Form, Persist)

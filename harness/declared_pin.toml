@@ -1,0 +1,9 @@
+# scripts/declared.py check: the lines of harness/declared_unchecked.tsv.
+# 347 to 383 (merge of graphtool-core and corroborate-6, whose declarations were written before this
+# check). graphtool-core: 17 of graph-tool's blocks have no testable form yet (loops counted twice,
+# the undirected modularity formula, eigenvectors that are not singled out, sets), 20 have an expect;
+# its values make edge_betweenness_normalized/definition checkable, one line fewer. corroborate-6: 21
+# NetworkX procedures whose answer follows the node order, a value that is not unique
+# (harness/declared.md, section 5). birank/definition declares none any more, one line fewer: its
+# witness showed only a marker of non-convergence.
+unchecked = 383

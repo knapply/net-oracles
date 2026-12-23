@@ -28,8 +28,9 @@ dyad_census:
       call: "igraph::dyad_census(igraph::simplify(g)): mut, asym, null"
     sna:
       call: "sna::dyad.census(m) on the 0/1 adjacency matrix without its diagonal: Mut, Asym, Null"
-      differs_when: [zero_weights]
-      reason: >-
+      note: >-
+        No difference is declared: on every fixture of the corpus this side agrees with the
+        established value, and the fuzz runs looked at show none. What had been declared:
         O2: the script hands sna the weight matrix, which sna reads as the 0/1
         adjacency, so an edge of weight 0 disappears (fuzz.md).
 

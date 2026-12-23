@@ -239,6 +239,7 @@ dag_is_dag:
         rx.is_directed_acyclic_graph() accepts only a PyDiGraph.
     graphtool:
       call: "gt.is_DAG(g) (graphtool_core_oracle.py)"
+      expect: [{values: [1]}]
       differs_when: [edgeless]
       reason: >-
         graph-tool reads an undirected graph without edges as acyclic (no edge, no cycle: is_DAG is
