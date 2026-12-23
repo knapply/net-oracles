@@ -2,17 +2,17 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 8,
+  "uncorroborated_entries": 9,
   "no_reference_entries": 37,
   "uncorroborated_rows": 2358,
-  "unexplained_entries": 0,
+  "unexplained_entries": 1,
   "constant_entries": 52
  },
  "pin": {
-  "uncorroborated_entries": 8,
+  "uncorroborated_entries": 9,
   "no_reference_entries": 37,
   "uncorroborated_rows": 2358,
-  "unexplained_entries": 0,
+  "unexplained_entries": 1,
   "constant_entries": 52
  },
  "raise": {
@@ -28,18 +28,18 @@
   "constant": 52,
   "corroborated": 1052,
   "no-reference": 37,
-  "partial": 357,
-  "uncorroborated": 8
+  "partial": 356,
+  "uncorroborated": 9
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 34032,
+  "corroborated": 34025,
   "single": 1905,
   "split": 453,
-  "unchecked": 6324
+  "unchecked": 6331
  },
  "vectors": {
-  "value": 82666,
+  "value": 82653,
   "uncorroborated": 2374,
   "uncorroborated_by_oracle": {
    "definition": 1614,
@@ -191,7 +191,8 @@
   "groups": {
    "corroborated": 19,
    "no-reference": 5,
-   "partial": 12
+   "partial": 11,
+   "uncorroborated": 1
   },
   "implicit": {
    "corroborated": 12,
@@ -558,7 +559,9 @@
     "reason": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    }
   },
-  "unexplained": []
+  "unexplained": [
+   "core_periphery_minres_coreness"
+  ]
  },
  "families": [
   {
@@ -679,7 +682,7 @@
   {
    "id": "core_periphery_minres_small_graphs",
    "measure": "core_periphery_minres (the least residual), core_periphery_minres_coreness (unit-norm coreness) (groups.yaml)",
-   "cases": 10,
+   "cases": 8,
    "path": "answers/families/core_periphery_minres_small_graphs.toml",
    "graphs": [
     "complete5_dir",
@@ -4016,15 +4019,6 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
-  },
-  {
-   "family": "core_periphery_minres_small_graphs",
-   "fixture": "empty",
-   "entry": "core_periphery_minres_coreness",
-   "against": "definition",
-   "outcome": "agree",
-   "positions": 5,
-   "of": 5
   },
   {
    "family": "cycle_ratio_forced_cycles",
@@ -8716,15 +8710,6 @@
    "of": 1
   },
   {
-   "family": "core_periphery_minres_small_graphs",
-   "fixture": "single_node",
-   "entry": "core_periphery_minres_coreness",
-   "against": "definition",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
    "family": "one_node_forced",
    "fixture": "single_node",
    "entry": "eigenvector_ucinet",
@@ -12368,11 +12353,62 @@
    "fixture": "complete5_dir",
    "entry": "core_periphery_minres",
    "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "core_periphery_minres",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "a residual of 0 reported"
+   "why": "the flat pattern reported as undefined (nan), though the sum has a least value"
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "c = 0: every one of the 20 ordered pairs left over"
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "core_periphery_minres_coreness",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "core_periphery_minres_coreness",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
   },
   {
    "family": "core_periphery_minres_small_graphs",
@@ -12383,7 +12419,18 @@
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "a unit coreness reported"
+   "why": "the flat pattern reported as undefined (nan), though the minimizer is unique"
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete5_dir",
+   "entry": "core_periphery_minres_coreness",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the minimizer not scaled to unit norm"
   },
   {
    "family": "edge_load_traces",
@@ -13263,11 +13310,62 @@
    "fixture": "complete6",
    "entry": "core_periphery_minres",
    "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete6",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete6",
+   "entry": "core_periphery_minres",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "a residual of 0 reported"
+   "why": "the flat pattern reported as undefined (nan), though the sum has a least value"
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete6",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "c = 0: every one of the 15 pairs left over"
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete6",
+   "entry": "core_periphery_minres_coreness",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete6",
+   "entry": "core_periphery_minres_coreness",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
   },
   {
    "family": "core_periphery_minres_small_graphs",
@@ -13278,7 +13376,18 @@
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "a unit coreness reported"
+   "why": "the flat pattern reported as undefined (nan), though the minimizer is unique"
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "complete6",
+   "entry": "core_periphery_minres_coreness",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the minimizer not scaled to unit norm"
   },
   {
    "family": "current_flow_subset_small_graphs",
@@ -16349,22 +16458,42 @@
    "fixture": "empty",
    "entry": "core_periphery_minres",
    "against": "definition",
-   "plant": "named1",
+   "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
-   "ok": true,
-   "why": "a residual of 0 reported"
+   "ok": true
   },
   {
    "family": "core_periphery_minres_small_graphs",
    "fixture": "empty",
-   "entry": "core_periphery_minres_coreness",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "empty",
+   "entry": "core_periphery_minres",
    "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "a unit coreness reported"
+   "why": "the flat pattern reported as undefined (nan), though the sum has a least value"
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "empty",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "one term of 1 left over"
   },
   {
    "family": "cycle_ratio_forced_cycles",
@@ -22539,7 +22668,7 @@
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "a uniform prior over the two partitions"
+   "why": "one weight per labelled block vector (two for the split of the pair), which is also a uniform prior over the two partitions"
   },
   {
    "family": "sbm_posterior_pair",
@@ -26202,22 +26331,31 @@
    "fixture": "single_node",
    "entry": "core_periphery_minres",
    "against": "definition",
-   "plant": "named1",
+   "plant": "x2",
    "expect": "contradicted",
    "outcome": "contradicted",
-   "ok": true,
-   "why": "a residual of 0 reported"
+   "ok": true
   },
   {
    "family": "core_periphery_minres_small_graphs",
    "fixture": "single_node",
-   "entry": "core_periphery_minres_coreness",
+   "entry": "core_periphery_minres",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "single_node",
+   "entry": "core_periphery_minres",
    "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "a unit coreness reported"
+   "why": "the flat pattern reported as undefined (nan), though the sum has a least value"
   },
   {
    "family": "one_node_forced",
@@ -33197,7 +33335,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "99d1d011928918efedd5d7f45b7f68374799d1fbe774db394892c382e80360c7",
+   "sha256": "f7ee21253fdfce901b890a32689ceb6583920bfcaf7fc02fb03b6c2263febe38",
    "lines": 44142
   }
  }

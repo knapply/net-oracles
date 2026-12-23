@@ -8,7 +8,13 @@
 # corroborate-2's (ergm_mcmle_gwesp, ergm_fit_mcmle_gwesp, ergm_fit_mcmle_gwesp_directed).
 # 11 to 8 (merge of corroborate-2 into main): its ergm Monte Carlo MLE corroborates the three
 # reverted entries again.
-uncorroborated_entries = 8
+# 8 to 9 (second review, MINRES): core_periphery_minres_coreness had one "corroborated" row, single_node,
+# where the definition's nan agreed with a known answer that was the script's own convention (nan for a
+# flat pattern) written down as exact; the formula has a least value there (0) and no unique minimizer, so
+# the row is declared undefined and the case is gone. The entry never had a second source: its value-checked
+# rows are the definition's alone, and the two hand-proved cases (complete6, complete5_dir) fall on rows the
+# symmetric_nodes declaration leaves unchecked. Counted as what it is until a second source exists.
+uncorroborated_entries = 9
 no_reference_entries = 37
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
@@ -177,5 +183,7 @@ no_reference_entries = 37
 # undefined for the definition on the fixtures of the entry's skip list, where its -1 was the
 # parameter's answer and no value; those 26 single-source rows are gone.
 uncorroborated_rows = 2358
-unexplained_entries = 0
+# 0 to 1 (second review, MINRES): core_periphery_minres_coreness, as above: one source and no reason why
+# none other could exist (a second MINRES implementation would be one), so it names none. Open before the lock.
+unexplained_entries = 1
 constant_entries = 52
