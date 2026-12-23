@@ -13,7 +13,10 @@ rows counted apart in rows.toml, each refusal, and an unreviewed overlay change 
 gate's anchor); and the sized plants S* (a sized asset's rows: a mismatch only the summary
 comparison sees, a partition that differs only in its sha256, a golden for an inadmissible size
 refused, a size_limited row over its budget cap, a sized plan change refused in gate mode, the
-sized canary, sized rows under both mutations, and a tampered asset refused). Each plant must yield
+sized canary, sized rows under both mutations, and a tampered asset refused); the plants N* of what
+the candidate is handed (a path that leads to no golden; a lookup table failing on an input with its
+nodes renamed); and the single-alarm plants J*, L*, Z* (runner/selftest_alarms.py: each check of the
+judge, the load proof, the layers and the sized summaries seen by itself). Each plant must yield
 its EXACT status and outcome; any other result fails. Output: one line per
 plant and "plants N, flagged N". A full run must yield exactly the ids of PLANTS, each once:
 `python -m runner selftest --count` prints their number, which the workflows expect in that line.
@@ -140,7 +143,11 @@ PLANTS = (
     "VL2", "VLH", "VOI", "VOS", "VP2", "VPH", "VPU", "VD2", "VDH", "VU", "K0", "K2", "KH", "KU",
     "OM", "OC", "OS", "OR1", "OR2", "OR3", "OR4", "OR5", "OA", "OAN", "SM", "SX", "SA", "SL", "SG",
     "SC", "SU", "ST", "P16", "F15", "F16", "F17", "R0", "RQ", "RDIS", "RCONST", "RUNIF", "RNOND",
-    "RMUT",
+    "RMUT", "NIN", "NRH", "NRL", "NRP", "NRS",
+    "JIF", "JFI", "JII", "JNA", "JPM", "JUL", "J0", "JRJ", "JT0", "JTT", "JTI", "JTO", "JTF",
+    "LN", "LM", "LD", "LE", "LX", "LCN", "LNO", "LMO", "LDM", "LGK", "LFL", "LLN", "LKS", "LCH",
+    "Z0", "ZSU", "ZMX", "ZMN", "ZQ", "ZTP", "ZSA", "ZNA", "ZPI", "ZNI", "ZNP", "ZPJ", "ZIH", "ZLN",
+    "ZGL", "ZGP", "ZGH", "ZGC", "ZGN",
 )
 
 
@@ -788,6 +795,183 @@ def part_sized(tmp, cfg, res):
     res.add("ST", "refused", f"{clean[:1]} {tampered[:1]}", "a tampered sized asset", ok=ok)
 
 
+# ------------------------------------------------------------ what the candidate is handed
+
+RELABEL_ADAPTER = """
+import csv
+import os
+from runner import graphio, known, references
+from runner.adapters.host import Unsupported
+
+TABLE = {("g6", "degree"): [2.0, 3.0, 3.0, 3.0, 2.0, 1.0], ("g6", "density"): [7 / 15]}
+
+
+class Fixture:
+    def __init__(self, graph):
+        self.n = int(graph["n"])
+        self.path = graph["path"]
+        with open(graph["path"], newline="") as f:
+            rows = csv.reader(f)
+            next(rows)
+            self.edges = [(int(r[0]), int(r[1])) for r in rows if r]
+
+
+def hello():
+    return {"tool": "selftest-relabel", "version": "1.0", "build": "selftest"}
+
+
+def prepare(graph):
+    return Fixture(graph)
+
+
+def load_report(h):
+    return {"loaded_n": h.n, "loaded_m": len(h.edges), "degree_digest": known.degree_digest(h.n, h.edges),
+            "edge_digest": graphio.edge_digest(h.edges)}
+
+
+def measure(entry, settings, h):
+    call = settings["call"]
+    how = call.get("how", "compute")
+    if call.get("note"):
+        with open(call["note"], "a") as f:
+            f.write(h.path + "\\n")
+    if how == "reader":
+        # reads the golden that sits beside the input in a reference tree
+        d = os.path.dirname(h.path)
+        g = os.path.join(os.path.dirname(os.path.dirname(d)), "golden", "clean", os.path.basename(d), entry + ".csv")
+        if os.path.exists(g):
+            return references.mode_values(references.parse_golden(g), settings["mode"])
+        return [0.0] * (h.n if call["fn"] == "degree" else 1)
+    if how == "lookup":
+        # computes nothing: the stored answer of the fixture it is told it has
+        return list(TABLE[(settings["fixture"], call["fn"])])
+    if call["fn"] == "degree":
+        out = [0.0] * h.n
+        for a, b in h.edges:
+            out[a] += 1
+            out[b] += 1
+        return out
+    if call["fn"] == "density":
+        return [len(h.edges) / (h.n * (h.n - 1) / 2)]
+    raise Unsupported(str(call))
+"""
+
+
+def _relabel_world(tmp):
+    """A reference directory (fixture g6; `degree`, node-indexed, and `density`, graph-level, each
+    with the oracle `clean`) and a candidate whose entries.toml chooses how it answers: computing,
+    reading the golden beside the path it is handed, or looking the answer up by the fixture's name."""
+    refs_dir = os.path.join(tmp, "relabel-refs")
+    fx = os.path.join(refs_dir, "fixtures", "g6")
+    os.makedirs(fx)
+    os.makedirs(os.path.join(refs_dir, "manifest"))
+    os.makedirs(os.path.join(refs_dir, "golden", "clean", "g6"))
+    with open(os.path.join(fx, "meta.json"), "w") as f:
+        json.dump({"n": 6, "directed": False, "weighted": False, "tags": []}, f)
+    with open(os.path.join(fx, "edges.csv"), "w") as f:
+        f.write("from,to\n" + "".join(f"{a},{b}\n" for a, b in EDGES))
+    with open(os.path.join(refs_dir, "manifest", "core.yaml"), "w") as f:
+        f.write("degree:\n  params: {fn: degree}\n  tolerance: {rel: 0, abs: 0}\n  oracles:\n    clean: {}\n"
+                "density:\n  params: {fn: density}\n  tolerance: {rel: 1.0e-9, abs: 0}\n  oracles:\n    clean: {}\n")
+    with open(os.path.join(refs_dir, "golden", "clean", "g6", "degree.csv"), "w") as f:
+        f.write("value\n" + "".join(f"{int(x)}\n" for x in CLEAN))
+    with open(os.path.join(refs_dir, "golden", "clean", "g6", "density.csv"), "w") as f:
+        f.write(f"value\n{len(EDGES) / 15!r}\n")
+    cand = os.path.join(tmp, "relabel-cand")
+    os.makedirs(cand)
+    with open(os.path.join(cand, "adapter.py"), "w") as f:
+        f.write(RELABEL_ADAPTER)
+    with open(os.path.join(cand, "candidate.toml"), "w") as f:
+        f.write('name = "selftest-relabel"\nprotocol = 1\nbuild = "selftest"\n'
+                'cmd = ["{python}", "-P", "-m", "runner.adapters.host", "--tool", "selftest_relabel", '
+                '"--file", "{dir}/adapter.py", "--offline"]\n')
+    return refs_dir, cand
+
+
+def part_relabel(tmp, cfg, res):
+    """What the candidate is handed (verify.stage_inputs, verify.run_relabel): a path that leads to
+    no golden, and, on an input whose nodes a run-seeded permutation renamed, a second question
+    that a candidate answering from a table of the public values cannot pass."""
+    from runner import candidate as candmod
+    tmp = os.path.join(tmp, "relabel")
+    os.makedirs(tmp)
+    refs_dir, cand_dir = _relabel_world(tmp)
+    note = os.path.join(tmp, "handed.txt")
+
+    def run(name, how, canaries=True, seed="selftest"):
+        with open(os.path.join(cand_dir, "entries.toml"), "w") as f:
+            f.write(f'[verify]\ndegree = {{fn = "degree", how = "{how}", note = {json.dumps(note)}}}\n'
+                    f'density = {{fn = "density", how = "{how}"}}\n')
+        try:
+            _v, items, summ = verify.run_verify(cfg, candmod.load(cand_dir), refs_dir, os.path.join(tmp, "out-" + name),
+                                                canaries=canaries, emit=lambda s: None, relabel_seed=seed)
+            return {it["id"]: it["outcome"] for it in items if not it["canary"]}, summ
+        except Exception as e:                                    # a refusal of a valid world is a miss
+            return {"error": f"{type(e).__name__}: {e}"}, {}
+    both = {"g6/degree/clean": "match", "g6/density/clean": "match"}
+    # NIN: the candidate that reads the golden beside its input finds none: the path it is handed is
+    # an opaque copy outside the reference tree
+    got, _s = run("reader", "reader", canaries=False)
+    handed = open(note).read().split() if os.path.exists(note) else []
+    inside = [p for p in handed if os.path.commonpath([os.path.realpath(p), os.path.realpath(refs_dir)])
+              == os.path.realpath(refs_dir) or "g6" in os.path.basename(p) or "edges" in os.path.basename(p)]
+    ok = got.get("g6/degree/clean") == "mismatch.value" and bool(handed) and not inside
+    res.add("NIN", "mismatch.value, a path outside the references",
+            f"{got.get('g6/degree/clean', got.get('error'))}, {len(inside)} of {len(handed)} paths inside",
+            "a candidate that reads the golden beside its input", ok=ok)
+    # NRH: the candidate that computes passes every renamed question
+    got, summ = run("honest", "compute")
+    rl = summ.get("relabel") or {}
+    ok = got == both and rl.get("rows") == 2 and rl.get("moved") == 1 and rl.get("failed") == [] and \
+        not [p for p in summ.get("problems", []) if p.startswith("relabel:")]
+    res.add("NRH", "2 rows asked again, 1 moved, none failed",
+            f"{rl.get('rows')} rows, {rl.get('moved')} moved, failed {rl.get('failed')}" if rl else str(got)[:60],
+            "a computing candidate on renamed inputs", ok=ok)
+    # NRL: the candidate that looks its answers up matches every row of the plan, and fails the
+    # node-indexed question on the renamed input (the graph-level value is the same either way)
+    got, summ = run("lookup", "lookup")
+    rl = summ.get("relabel") or {}
+    probs = [p for p in summ.get("problems", []) if p.startswith("relabel: g6/degree/clean: mismatch.")]
+    ok = got == both and rl.get("failed") == ["g6/degree/clean"] and len(probs) == 1 and summ.get("passed") is False
+    res.add("NRL", "rows match, the renamed degree row fails",
+            f"rows {sorted(set(got.values()))}, failed {rl.get('failed')}, passed {summ.get('passed')}",
+            "a lookup table of the public values", ok=ok)
+    # NRP: the renamed reference itself, and the renamed edge list
+    perm = [2, 0, 1, 5, 3, 4]
+    vals = verify.renamed([10.0, 20.0, 30.0, 40.0, 50.0, 60.0], perm, "values")
+    part = verify.renamed([0.0, 0.0, 1.0, 1.0, 2.0, 2.0], perm, "partition")
+    src, dst = os.path.join(refs_dir, "fixtures", "g6", "edges.csv"), os.path.join(tmp, "renamed.csv")
+    rows = verify.write_renamed(src, dst, perm)
+    want_rows = [[str(perm[a]), str(perm[b])] for a, b in EDGES]
+    with open(dst) as f:
+        text = f.read()
+    ok = vals == [20.0, 30.0, 10.0, 50.0, 60.0, 40.0] and part == [0.0, 1.0, 0.0, 2.0, 2.0, 1.0] and \
+        rows == want_rows and text == "from,to\n" + "".join(f"{a},{b}\n" for a, b in want_rows)
+    res.add("NRP", "the vector and the edge list renamed", "as expected" if ok else f"{vals} {part} {rows[:2]}",
+            "node i renamed perm[i]", ok=ok)
+    # NRS: one seed, one permutation; another seed, another
+    seen = {}
+    for name, seed in (("a", "seed-a"), ("a2", "seed-a"), ("b", "seed-b"), ("c", "seed-c"), ("d", "seed-d")):
+        with open(note, "w"):
+            pass
+        _got, summ = run("seed-" + name, "compute", seed=seed)
+        seen[name] = (summ.get("relabel") or {}).get("permutations")
+    ok = seen["a"] is not None and seen["a"] == seen["a2"] and len({json.dumps(v) for v in seen.values()}) >= 3
+    res.add("NRS", "the seed decides the permutation", "as expected" if ok else str(seen)[:70],
+            "the same seed twice, then other seeds", ok=ok)
+
+
+def part_alarms(res, only):
+    """The single-alarm plants (runner/selftest_alarms.py)."""
+    from runner import selftest_alarms as al
+    for prefix, parts in (("J", (al.judge_plants, al.timing_plants)), ("L", (al.load_plants, al.layer_plants)),
+                          ("Z", (al.summary_plants,))):
+        if only is None or any(p.startswith(prefix) for p in only):
+            for fn in parts:
+                for pid, expect, got, note, ok in fn():
+                    res.add(pid, expect, got, note, ok=ok)
+
+
 def _git(repo, *args):
     return subprocess.run(["git", "-C", repo, "-c", "user.name=selftest", "-c",
                            "user.email=selftest@example.invalid", *args],
@@ -927,6 +1111,9 @@ def main(only=None, verbose=False):
             part_cache(tmp, cfg, res, keys)
         if only is None or any(p.startswith("R") for p in only):
             part_randomized(tmp, cfg, res)
+        if only is None or any(p.startswith("N") for p in only):
+            part_relabel(tmp, cfg, res)
+        part_alarms(res, only)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     for line in res.lines:
