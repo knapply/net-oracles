@@ -256,35 +256,6 @@ nxo_prominent_group:
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
-    definition:
-      call: >-
-        the value of nxo_prominent_value, then the one 2-node group that reaches it (every
-        group tried, exact fractions), its member of larger betweenness first (a node's own
-        group betweenness with endpoints); NA where NetworkX has no answer (as
-        nxo_prominent_value)
-      undefined_on: &prominent_group_ties [complete5_dir, complete6, cycle7_dir, path10, real_small_activsg200,
-                    real_small_senate_month, real_small_state_migration, star8, two_triangles_isolate]
-      undefined_reason: >-
-        Not uniquely defined: several groups reach the largest group betweenness in exact
-        arithmetic (complete5_dir 10 groups, complete6 15, cycle7_dir 7, path10 3, star8 7,
-        two_triangles_isolate 21, real_small_state_migration all 1326), so the definition
-        declines rather than pick one; the value they share is checked in nxo_prominent_value.
-        activsg200 (200 nodes, 245 edges), senate_month (130 nodes, 2791 edges): the measure
-        is an exhaustive search (its cost grows exponentially or with a high power of the
-        size), and it did not finish within 90 s in a measured run on these networks, so it
-        is not computed here.
-      differs_on: [gnp_und_dense, real_small_osm_village]
-      reason: >-
-        The order of the two members. The definition lists the member of larger betweenness
-        first; NetworkX lists them in the order its branch and bound added them. The two
-        orders are the same on every other fixture where the group is unique. Here NetworkX's
-        search first expands the branch that sets its most central node aside (17; 67), whose
-        bound is no smaller, adds the other member there (21; 9) and takes the first back as
-        its partner (the nodes set aside are admitted again each time a member is added); the
-        pair it completes this way is the only one it completes, so it writes 21 17 and 9 67
-        where the definition writes 17 21 and 67 9. The group and the value are the same, and
-        renaming the nodes does not change NetworkX's answer on gnp_und_dense (40 renamings
-        tried).
     networkx:
       call: "nx.prominent_group(G, 2), value then group"
       undefined_on: [real_small_activsg200]
@@ -293,20 +264,60 @@ nxo_prominent_group:
         grows exponentially or with a high power of the size), and it did not finish within
         90 s in a measured run on this network, so it is not computed here.
       differs_when: [disconnected]
-      differs_on: [complete5_dir, complete6, cycle7_dir, path10, real_small_state_migration, star8,
-                   two_triangles_isolate]
       reason: >-
-        Disconnected graphs: NetworkX's exact search maximizes the group betweenness with
-        endpoints and subtracts the endpoint terms afterwards; on a disconnected graph
+        NetworkX's exact search maximizes the group betweenness with endpoints
+        and subtracts the endpoint terms afterwards; on a disconnected graph
         those terms depend on the group, so NetworkX can return a group that
         is not the best (F002), and between equally good groups
         the two searches, pruned differently, can stop at different ones. The
         candidate searches the value without endpoints; the definition oracle
-        checks it. The listed fixtures: not uniquely defined, several groups reach the
-        largest value in exact arithmetic (the definition counts them) and NetworkX returns
-        the one its search meets first, which follows the order of its nodes: on
-        complete5_dir, complete6 and cycle7_dir the same search on the graph with its nodes
-        reversed, mapped back, returns another group.
+        checks it.
+        The members are listed in the order NetworkX's search added them, which
+        is not a property of the group: the group as a set is checked against the
+        definition in nxo_prominent_group_members.
+
+# The prominent group as a set. NetworkX lists the members in the order its branch
+# and bound added them; here both sides write them in increasing order, so that the
+# entry holds only what is defined: the value and which nodes form the group.
+nxo_prominent_group_members:
+  non_numbers: [NA]
+  params: {fn: oracle_only, kind: nxo_prominent, k: 2, members: sorted}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  note: >-
+    Oracle-only: nxo_prominent_group with the members in increasing order. The candidate's
+    nxo_prominent_group follows NetworkX's member order.
+  oracles:
+    definition:
+      call: >-
+        the value of nxo_prominent_value, then the one 2-node group that reaches it (every
+        group tried, exact fractions), members in increasing order; NA where NetworkX has
+        no answer (as nxo_prominent_value)
+      undefined_on: &prominent_group_ties [complete5_dir, complete6, cycle7_dir, path10, real_small_activsg200,
+                    real_small_senate_month, real_small_state_migration, star8, two_triangles_isolate]
+      undefined_reason: &prominent_group_ties_reason >-
+        Not uniquely defined: several groups reach the largest group betweenness in exact
+        arithmetic (complete5_dir 10 groups, complete6 15, cycle7_dir 7, path10 3, star8 7,
+        two_triangles_isolate 21, real_small_state_migration all 1326), so no group is the
+        answer; the value they share is checked in nxo_prominent_value. NetworkX returns the
+        one its search meets first, which follows the order of its nodes: on complete5_dir,
+        complete6 and cycle7_dir the same search on the graph with its nodes reversed, mapped
+        back, returns another group. activsg200 (200 nodes, 245 edges), senate_month (130
+        nodes, 2791 edges): the measure is an exhaustive search (its cost grows exponentially
+        or with a high power of the size), and it did not finish within 90 s in a measured
+        run on these networks, so it is not computed here (NetworkX finishes senate_month;
+        the definition does not).
+    networkx:
+      call: "nx.prominent_group(G, 2), value then sorted(group)"
+      undefined_on: [complete5_dir, complete6, cycle7_dir, path10, real_small_activsg200,
+                     real_small_state_migration, star8, two_triangles_isolate]
+      undefined_reason: *prominent_group_ties_reason
+      differs_when: [disconnected]
+      reason: >-
+        NetworkX's exact search maximizes the group betweenness with endpoints
+        and subtracts the endpoint terms afterwards; on a disconnected graph
+        those terms depend on the group, so NetworkX can return a group that
+        is not the best (F002).
 
 nxo_prominent_group_options:
   non_numbers: [NA]

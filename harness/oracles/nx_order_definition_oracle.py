@@ -184,22 +184,16 @@ def prominent_value(fx, k):
 
 
 def prominent_group(fx, k):
-    """The value of prominent_value, then the one group that reaches it, its members by
-    decreasing betweenness (each node's own group betweenness with endpoints: the member
-    more shortest paths pass through or end at comes first). None where the group or the
-    order is not uniquely defined: two groups reach the largest value, or two members have
-    the same betweenness, in exact arithmetic."""
+    """The value of prominent_value, then the one group that reaches it, its members in
+    increasing order (a group is a set: the order NetworkX lists it in is that of its
+    search). None where several groups reach the largest value in exact arithmetic."""
     if prominent_undefined(fx, k):
         return [NA]
     best, arg, adj, searches = _best_groups(fx, k)
     if len(arg) != 1:
         return None
-    own = {v: sum(_group_betweenness(adj, searches, {v})) for v in arg[0]}
-    if len(set(own.values())) != len(own):
-        return None
     n = fx.n
-    members = sorted(arg[0], key=lambda v: -own[v])
-    return [two_decimals(best / ((n - k) * (n - k - 1))), tuple(members)]
+    return [two_decimals(best / ((n - k) * (n - k - 1))), tuple(sorted(arg[0]))]
 
 
 def _path_counts(fx):
@@ -607,6 +601,8 @@ def version() -> str:
 
 def cell(variant, v, fx):
     e = v["params"]
+    if e["fn"] == "oracle_only":
+        e = dict(e, fn=e.get("kind"))
     if e["fn"] == "nxo_triangles":
         vals = triangles(fx)
     elif e["fn"] == "nxo_flow_hierarchy":
@@ -633,7 +629,7 @@ def cell(variant, v, fx):
         vals = prominent_greedy(fx, e.get("k", 2))
     elif e["fn"] == "nxo_prominent" and e.get("value_only"):
         vals = prominent_value(fx, e.get("k", 2))
-    elif e["fn"] == "nxo_prominent":
+    elif e["fn"] == "nxo_prominent" and e.get("members") == "sorted":
         vals = prominent_group(fx, e.get("k", 2))
     else:
         return None
