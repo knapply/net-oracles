@@ -15,7 +15,8 @@ MODULE = re.compile(r"unittest ((?:[A-Za-z_]\w*\.)+test_\w+)")
 # checks that are scripts of their own: the command a workflow must hold
 SCRIPT_CHECKS = ("check_manifest.py", "sizes/catalogue/schema.py", "sizes/catalogue/views.py --check",
                  "sizes/selftest.py", "golden_audit.py orphans", "golden_audit.py missing", "golden_audit.py constant", "golden_audit.py unwritten", "golden_audit.py nonnumbers",
-                 "-m runner selftest", "runner.known check", "corroboration.py check", "known_bugs.py check", "version_lock.py check")
+                 "-m runner selftest", "runner.known check", "corroboration.py check", "known_bugs.py check", "version_lock.py check",
+                 "pip_lock.py check", "reproductions.py check")
 
 
 def commands(workflows: Path) -> str:

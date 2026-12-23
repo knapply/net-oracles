@@ -21347,14 +21347,13 @@
  {
   "measure": "group:betweenness",
   "tool": "networkx",
-  "state": "checked-convention",
-  "reason": "NetworkX 3.7 was run and its value differs from the reference value by convention (multi-edges and weights) on inputs tagged fractional_weights and multi_edges. group_betweenness: NetworkX counts parallel edges as one path; the reference counts them as distinct shortest paths, as igraph's betweenness does. group_betweenness_raw: NetworkX counts parallel edges as one path. group_betweenness_weighted: NetworkX keeps one edge per pair of nodes; and it compares floating- point path lengths exactly, so with non-integer weights a path can be counted or dropped by rounding (306 against 310 paths on real_weights_dir; 7 against 6 on an 8-node digraph, where integer weights scaled by 1e6 give 6: a NetworkX defect). The definition oracle, in exact arithmetic, agrees with the reference. Mapping: the reference value computed with the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) agrees with the tool within abs 1e-14, rel 1e-12 on all 4 comparisons where the difference occurs. Tolerance before mapping: abs 1e-14, rel 1e-12; abs 1e-12, rel 1e-09 (0 means exact equality). 4 comparisons differ and 53 agree. Finding F001 (defect): group_betweenness_centrality compares float path lengths exactly. Finding F030 (defect): group_betweenness_centrality can vary with PYTHONHASHSEED.",
-  "short": "Differs by convention (multi-edges and weights): NetworkX counts parallel edges as one path.",
+  "state": "checked-defect",
+  "reason": "NetworkX 3.7 gives wrong values on two kinds of input. With non-integer weights it compares floating-point path lengths for equality, so a shortest path can be counted or dropped by rounding (finding F001): the weights are lengths in both readings, so this is no convention. And when the labels of a group collide in Python's hash table, the value depends on the order the group is given in (finding F030). Observed: 7 for the group {0, 1, 2} on an 8-node digraph with fractional weights; 306 paths against 310 on real_weights_dir; 1.0 for the group {3, 11} given as [11, 3] on the single arc 3 -> 11, and 0.0 given as [3, 11]. Expected: 6, which the tool gives itself when the same weights are scaled to integers; 310; and 0, whatever the order of the group. The corpus holds neither: the oracle script leaves out the two fixtures with fractional weights where F001 shows, and the fixtures label nodes 0 to n - 1. The differences on the corpus are a convention: NetworkX counts parallel edges as one path, where the reference counts them as distinct shortest paths, as igraph's betweenness does. Mapping: the reference value computed with the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) agrees with the tool within abs 1e-14, rel 1e-12 on all 4 comparisons where the difference occurs. Tolerance before mapping: abs 1e-14, rel 1e-12; abs 1e-12, rel 1e-09 (0 means exact equality). 4 comparisons differ and 53 agree.",
+  "short": "Defect: with fractional weights shortest paths are counted or dropped by rounding, and the order of the group can change the value (findings F001, F030).",
   "reason_incomplete": false,
   "tool_version": "3.7",
   "convention": [
-   "multi-edges",
-   "weights"
+   "multi-edges"
   ],
   "mapping": [
    {
@@ -21480,10 +21479,9 @@
     },
     "outcome": "differs",
     "convention": [
-     "multi-edges",
-     "weights"
+     "multi-edges"
     ],
-    "reason": "NetworkX keeps one edge per pair of nodes; and it compares floating- point path lengths exactly, so with non-integer weights a path can be counted or dropped by rounding (306 against 310 paths on real_weights_dir; 7 against 6 on an 8-node digraph, where integer weights scaled by 1e6 give 6: a NetworkX defect). The definition oracle, in exact arithmetic, agrees with the reference.",
+    "reason": "NetworkX keeps one edge per pair of nodes, a convention. With fractional weights it compares floating-point path lengths exactly, so a path can be counted or dropped by rounding (306 against 310 paths on real_weights_dir; 7 against 6 on an 8-node digraph, where integer weights scaled by 1e6 give 6), a defect: finding F001. The definition oracle, in exact arithmetic, agrees with the reference.",
     "differs_inputs": {
      "tags": [
       "fractional_weights",
@@ -21500,7 +21498,9 @@
     },
     "no_value_reason": "NetworkX compares floating-point path lengths exactly, so paths whose non-integer lengths are equal in exact arithmetic can compare unequal and be dropped (306 against 310 paths on real_weights_dir). The definition oracle, in exact arithmetic, agrees with the reference there."
    }
-  ]
+  ],
+  "observed": "7 for the group {0, 1, 2} on an 8-node digraph with fractional weights; 306 paths against 310 on real_weights_dir; 1.0 for the group {3, 11} given as [11, 3] on the single arc 3 -> 11, and 0.0 given as [3, 11].",
+  "expected": "6, which the tool gives itself when the same weights are scaled to integers; 310; and 0, whatever the order of the group."
  },
  {
   "measure": "group:betweenness",

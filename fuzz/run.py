@@ -271,12 +271,12 @@ def run_bounded(cmd: list[str], env: dict, timeout: float) -> tuple[int | None, 
 
 def run_script(script: Path, fixdir: Path, goldir: Path, timeout: float) -> tuple[str, str]:
     """(status, last lines of output); status ok, timeout, skipped or error."""
-    from run_oracles import interpreter
+    from run_oracles import CPU_KERNEL, interpreter
     cmd, why = interpreter(script)
     if cmd is None:
         return "skipped", why
     env = dict(os.environ, NETORACLES_FIXTURES_DIR=str(fixdir), NETORACLES_GOLDEN_DIR=str(goldir),
-               PYTHONHASHSEED="0", OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
+               PYTHONHASHSEED="0", OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", **CPU_KERNEL)
     env.pop("NETORACLES_MANIFEST_ONLY", None)
     code, text = run_bounded(cmd + [str(script)], env, timeout)
     if code is None:

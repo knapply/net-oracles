@@ -331,6 +331,11 @@ def main(argv=None, out=None):
         print(f"FAIL {p}")
     if problems:
         lines[-1] = "gate fails"
+    if cand is not None and lines[-1].startswith("gate"):
+        # rows the candidate declares away are in no comparison: named beside the verdict
+        skipped = budget_counts(verdict)
+        lines[-1] += f": {sum(skipped.values())} of its rows not checked by value" + \
+            (" (" + ", ".join(f"{n} {c}" for c, n in sorted(skipped.items())) + ")" if skipped else "")
     for line in lines:
         print(line)
     print(f"records: {os.path.join(out_dir, 'records.jsonl')}")

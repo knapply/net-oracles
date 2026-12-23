@@ -1751,7 +1751,7 @@ greedy_color,networkit,reported-in-docs,SpectralColoring,0,0,API listing
 greedy_color,networkx,checked-convention,color; equitable_color; greedy_color; strategy_connected_sequential; strategy_connected_sequential_bfs; strategy_connected_sequential_dfs; strategy_independent_set; strategy_largest_first; strategy_random_sequential; strategy_saturation_largest_first; strategy_smallest_last,92,2,
 greedy_color,pyigraph,reported-in-docs,vertex_coloring_greedy,0,0,API listing
 greedy_color,rustworkx,reported-in-docs,graph_greedy_color,0,0,API listing
-group:betweenness,networkx,checked-convention,group_betweenness_centrality,53,4,
+group:betweenness,networkx,checked-defect,group_betweenness_centrality,53,4,
 group:betweenness,rustworkx,reported-in-docs,digraph_group_betweenness_centrality; graph_group_betweenness_centrality; group_betweenness_centrality,0,0,API listing
 group:closeness,networkit,checked-agrees,GroupCloseness,44,0,
 group:closeness,networkx,checked-agrees,group_closeness_centrality,44,0,

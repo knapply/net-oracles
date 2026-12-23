@@ -239,7 +239,7 @@ def prepare(task: Task, admit: dict[str, list[str]], tag: str) -> tuple[list[str
     os.symlink(gen.OUT / task.fixture, d / "fixtures" / task.fixture)
     env = dict(os.environ, NETORACLES_FIXTURES_DIR=str(d / "fixtures"),
                NETORACLES_GOLDEN_DIR=str(task.dir / "golden"), PYTHONHASHSEED="0",
-               OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
+               OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1", **run_oracles.CPU_KERNEL)
     if times_file:
         env["SIZES_TIMES"] = str(task.dir / "times.jsonl")
     for o in set(task.wanted) | ({"igraph", "sna"} if task.script.suffix == ".R" else set()):

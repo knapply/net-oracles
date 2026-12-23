@@ -229,7 +229,7 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
         with:
           python-version: "3.12"
-      - run: python -m pip install -q $(grep -E -x '(numpy|PyYAML)==.*' harness/tools/locks/main.txt)
+      - run: python harness/tools/pip_lock.py install harness/tools/locks/main.txt numpy PyYAML
       - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53  # v6.0.0
         with:
           path: artifacts

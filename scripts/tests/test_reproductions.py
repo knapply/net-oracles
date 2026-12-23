@@ -1,0 +1,76 @@
+"""scripts/reproductions.py: a finding of kind defect carries a program that shows it, what the program
+prints, and the version of the lock that ran it. On 22 December 2026, 23 of 55 defects had no
+program, one was prose and two lacked an import; each of those is planted here."""
+import copy
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import build  # noqa: E402
+import reproductions as rp  # noqa: E402
+
+FINDINGS = json.loads(rp.FINDINGS.read_text())
+GOOD = {"id": "F900", "tool": "networkx", "version": rp.lock_version("networkx", "main"), "measure": None,
+        "kind": "defect", "status": "reproduced", "title": "t", "observed": None, "expected": None, "evidence": None,
+        "references": [], "reproduction": "import networkx as nx\nprint(nx.path_graph(2).size())",
+        "reproduction_env": "main", "reproduction_output": "1"}
+
+
+def problems(drop=(), **change):
+    return " | ".join(rp.problems_of({k: v for k, v in {**GOOD, **change}.items() if k not in drop}))
+
+
+class Reproductions(unittest.TestCase):
+    def test_every_defect_has_one(self):
+        self.assertEqual(rp.check(FINDINGS), [])
+
+    def test_the_good_one_passes(self):
+        self.assertEqual(problems(), "")
+
+    def test_plants(self):
+        for want, kw in (
+                ("needs a runnable reproduction", dict(reproduction=None, drop=KEYS)),
+                ("needs reproduction_env and reproduction_output", dict(drop=KEYS)),
+                ("needs reproduction_env and reproduction_output", dict(drop=("reproduction_output",))),
+                ("never defines nx", dict(reproduction="print(nx.path_graph(2).size())")),
+                ("never defines ig", dict(reproduction="def f():\n    return ig.Graph()\nprint(f())")),
+                ("does not parse", dict(reproduction="power_law_fit gives xmin = 3 where 5 has the smaller distance")),
+                ("prints nothing", dict(reproduction="import networkx as nx\nnx.path_graph(2)")),
+                ("is empty", dict(reproduction_output=" ")),
+                ("unknown reproduction_env", dict(reproduction_env="elsewhere")),
+                ("the lock installs", dict(version="0.1")),
+                ("the lock installs", dict(version=GOOD["version"] + ".1")),
+                ("status reproduced", dict(status="observed"))):
+            self.assertIn(want, problems(**kw), kw)
+
+    def test_a_limitation_may_go_without(self):
+        self.assertEqual(problems(kind="limitation", status="observed", reproduction=None, drop=KEYS), "")
+
+    def test_the_build_refuses_a_defect_without_one(self):
+        d = build.load_all()
+        d["findings"] = copy.deepcopy(d["findings"])
+        f = next(f for f in d["findings"] if f["kind"] == "defect")
+        f["reproduction"] = None
+        self.assertIn(f"findings: {f['id']}: a defect needs a runnable reproduction", build.check_data(d))
+
+    def test_the_run_compares_numbers_and_text(self):
+        self.assertTrue(rp.same("a 0.3000000001\n", "a 0.3"))
+        self.assertTrue(rp.same("x [1.0, 2.0]", "x  [1.0,  2.0]"))
+        for got, want in (("a 0.31", "a 0.3"), ("b 0.3", "a 0.3"), ("1\n2", "1"), ("1 2", "1"), ("nan", "1")):
+            self.assertFalse(rp.same(got, want), (got, want))
+
+    def test_a_program_that_prints_something_else_fails(self):
+        """Run for real, with a program that needs no tool."""
+        f = {**GOOD, "reproduction": "print(1 + 1)"}
+        self.assertTrue(rp.run_one({**f, "reproduction_output": "2"})[0])
+        self.assertFalse(rp.run_one({**f, "reproduction_output": "3"})[0])
+        self.assertFalse(rp.run_one({**f, "reproduction": "print(2)\nraise SystemExit(1)", "reproduction_output": "2"})[0])
+
+
+KEYS = ("reproduction_env", "reproduction_output")
+
+if __name__ == "__main__":
+    unittest.main()

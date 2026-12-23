@@ -161,7 +161,7 @@ workflow builds each tag twice, compares the bytes, runs the selftest and the
 example from the extracted runner asset and publishes the release.
 
 ```sh
-pip install -r packs/requirements.txt
+pip install --require-hashes -r packs/requirements.txt
 python3 scripts/refpack.py build 2026.12.1 --out dist
 python3 scripts/refpack.py verify dist/refpack-2026.12.1.tar.zst
 ```
