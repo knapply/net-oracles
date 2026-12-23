@@ -18,6 +18,12 @@ way on a dense matrix:
   Where a correlation with the reference node comes within 1e-6 of zero
   after the first iteration, rounding decides the partition, so no golden
   file is written for that fixture (it is reported as skipped).
+- CONCOR with missing correlations (`undefined: missing`): a correlation
+  that does not exist (0/0) stays missing and is left out of the later
+  correlations, and only isolates are set apart. The rule of the concorR
+  package as its outputs show it (the package was run as a black box; none
+  of its code was read), written here so that the two can be compared on
+  every graph.
 
 Undefined values (NaN) are written as nan (reference format 2, runner/cells.py).
 
@@ -284,6 +290,105 @@ def _concor(fx, depth: int, weighted: bool, tol: float, max_iter: int, rng) -> l
     return [float(m) for m in member]
 
 
+# ---- CONCOR with correlations that do not exist kept missing -------------------------------
+# cutoff and rounds: the documented defaults of concorR::concor (cutoff = .9999999, max_iter = 50).
+MISSING_CUTOFF = 0.9999999
+MISSING_ROUNDS = 50
+
+
+def pairwise_correlations(X):
+    """Correlations of the columns of X over the rows where both columns have a value
+    (pairwise complete); nan where fewer than two such rows remain or either column is
+    constant on them (the correlation is 0/0)."""
+    ok = ~np.isnan(X)
+    Z = np.where(ok, X, 0.0)
+    o = ok.astype(float)
+    cnt = o.T @ o
+    sx = Z.T @ o          # sx[i, j]: sum of column i over the rows shared with column j
+    sy = sx.T
+    sxx = (Z * Z).T @ o
+    syy = sxx.T
+    with np.errstate(all="ignore"):
+        cov = Z.T @ Z - sx * sy / cnt
+        vx = sxx - sx * sx / cnt
+        vy = syy - sy * sy / cnt
+        C = cov / np.sqrt(vx * vy)
+    constant = (vx <= 1e-12 * np.maximum(sxx, 1.0)) | (vy <= 1e-12 * np.maximum(syy, 1.0))
+    C[(cnt < 2) | constant] = np.nan
+    return np.clip(C, -1.0, 1.0)
+
+
+def concor_missing(fx, depth: int) -> list | None:
+    """CONCOR blocks under the missing-correlation rule, or None where the rule gives no
+    partition (see _concor_missing) or relative perturbations of 1e-12 in the iterates (four
+    seeded runs) change it."""
+    base = _concor_missing(fx, depth, None)
+    if base is None:
+        return None
+    rng = np.random.default_rng(12345)
+    for _ in range(4):
+        if _concor_missing(fx, depth, rng) != base:
+            return None
+    return base
+
+
+def _concor_missing(fx, depth: int, rng) -> list | None:
+    """Isolates form a block of their own. A block of the others is split by the columns of
+    the stacked matrix [A; A'] (diagonal missing) that belong to its nodes: their pairwise
+    complete correlations, correlated again (pairwise complete) until every entry that
+    exists is within MISSING_CUTOFF of +1 or -1, at most MISSING_ROUNDS times; the block's
+    first node and the nodes correlated positively with it against the rest. A block whose
+    correlations are all missing is not split. None (no partition) when the iteration does
+    not reach the cutoff, when a node's correlation with the block's first node is missing
+    while others exist, or when one comes within NEAR_ZERO of zero on the way."""
+    n = fx.n
+    a = binary(tie_matrix(fx, False))
+    A = np.array([[float(x) for x in row] for row in a]).reshape(n, n)
+    isolates = [v for v in range(n) if not A[v].any() and not A[:, v].any()]
+    others = [v for v in range(n) if v not in set(isolates)]
+    if n:
+        np.fill_diagonal(A, np.nan)
+    P = np.vstack([A, A.T])
+
+    def split(b):
+        M = pairwise_correlations(P[:, b])
+        if np.all(np.isnan(M)):
+            return [b]
+        for _ in range(MISSING_ROUNDS):
+            if np.nanmin(np.abs(M)) >= MISSING_CUTOFF:
+                break
+            M = pairwise_correlations(M)
+            if rng is not None:
+                M = M * (1 + rng.uniform(-1e-12, 1e-12, M.shape))
+            if np.all(np.isnan(M)) or np.nanmin(np.abs(M[0])) < NEAR_ZERO:
+                return None
+        if np.any(np.isnan(M[0])) or np.nanmin(np.abs(M)) < MISSING_CUTOFF:
+            return None
+        first = [v for c, v in enumerate(b) if M[0, c] > 0]
+        second = [v for c, v in enumerate(b) if not M[0, c] > 0]
+        return [part for part in (first, second) if part]
+
+    blocks = [others] if others else []
+    for _ in range(depth):
+        nxt = []
+        for b in blocks:
+            if len(b) < 2:
+                nxt.append(b)
+                continue
+            parts = split(b)
+            if parts is None:
+                return None
+            nxt += parts
+        blocks = nxt
+    if isolates:
+        blocks.append(isolates)
+    member = [0] * n
+    for label, b in enumerate(blocks, start=1):
+        for v in b:
+            member[v] = label
+    return [float(m) for m in member]
+
+
 def version() -> str:
     return DEFINITION_VERSION
 
@@ -292,15 +397,17 @@ def cell(variant, spec, fx):
     if fx.n > MAX_NODES:
         return None
     e = spec["params"]
-    if e["fn"] not in FUNCTIONS:
+    fn = e.get("kind") if e["fn"] == "oracle_only" else e["fn"]
+    if fn not in FUNCTIONS:
         return None
-    fn = e["fn"]
     if fn in ("constraint", "effective_size", "efficiency"):
         values = holes(fx, e["weighted"], fn)
     elif fn == "brokerage":
         values = brokerage(fx, e["groups"])
     elif fn == "structural_equivalence":
         values = structural_equivalence(fx, e["method"], e.get("weighted", False))
+    elif e.get("undefined") == "missing":
+        values = concor_missing(fx, e["depth"])
     else:
         values = concor(fx, e["depth"], e.get("weighted", False),
                         e.get("tolerance", 1e-7), e.get("max_iter", 100))

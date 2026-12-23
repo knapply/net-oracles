@@ -1802,5 +1802,33 @@
   "expected": "hubs (0, 1) and authorities (1, 0): A = [[0, 0], [1, 0]] has the single nonzero singular value 1, left vector e_1 (the hub, node 1) and right vector e_0 (the authority, node 0); the value is unique (runner/hits_spectrum.py: unique, gap 1)",
   "evidence": "Run as black boxes (GPL: igraph's code was not read). The fuzz triage of run 50747857120 met it on the two-node case effective_size_weighted--any--0c6c6dc7 (the arc 1 -> 0 of weight 0, read unweighted by HITS) once the igraph and python-igraph blocks of the HITS entries stopped waiving bipartite, symmetric_nodes and not_strongly_connected graphs, which had hidden it. Known keys O27 (fuzz.md), case hits_hubs--pyigraph--bf63f8ee",
   "references": []
+ },
+ {
+  "id": "F125",
+  "tool": "concorr",
+  "version": "0.2.1",
+  "measure": "concor",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "concor returns no block for the nodes whose correlation with the first node is missing",
+  "reproduction": "library(concorR)\nm <- matrix(0, 4, 4, dimnames = list(letters[1:4], letters[1:4]))\nm[cbind(1:3, 2:4)] <- 1; m <- m + t(m)        # the path a - b - c - d\nconcor(list(m))        # 6 rows for 4 nodes: block 1 = d, NA, NA; block 2 = a, NA, NA\nk <- matrix(1, 4, 4, dimnames = list(letters[1:4], letters[1:4])); diag(k) <- 0\nconcor(list(k))        # the complete network: 8 rows, every vertex NA\nconcor(list(k), nsplit = 2)   # Error: subscript out of bounds",
+  "observed": "on the 4-node path the result has six rows for four nodes, b and c listed as NA in both blocks; on a complete network every vertex is NA in both blocks, and nsplit = 2 stops with 'subscript out of bounds'",
+  "expected": "a partition of the nodes: each node in one block. The package's documentation says a group of structurally equivalent nodes is left unsplit (a complete network: one block of all nodes) and that a split that cannot be made gives a warning",
+  "evidence": "Run as a black box (GPL: concorR's code was not read). With the two nodes' own entries left out, a profile can be constant (b has only a left once a and b are left out of a's profile on the path; every profile on a complete network), so its correlation is 0/0; concorR's warning names cor(..., use = \"pairwise.complete.obs\"), which returns NA there, and the nodes whose correlation with the first node is NA come back without a name in both blocks. Fixtures: complete5_dir, complete6, pair, star8, real_small_state_migration (harness/manifest/positions.yaml, concor and concor_missing: no reference from concorR there; oracles/r_positions.R refuses a result that is not a partition). Where every node keeps a correlation with the first node concorR agrees with the definition of its rule on all 29 fixtures at depth 1 and all 28 at depth 2",
+  "references": []
+ },
+ {
+  "id": "F126",
+  "tool": "concorr",
+  "version": "0.2.1",
+  "measure": "concor",
+  "kind": "convention",
+  "status": "observed",
+  "title": "A correlation that does not exist is kept missing and left out of the later correlations; only isolates are set apart",
+  "reproduction": null,
+  "observed": "against the definition of concor (such a correlation taken as 0, nodes with a constant profile set apart): different blocks on multi_loops_dir and real_small_glottolog_chibchan at depth 1 and on those two, real_small_borders_europe and real_small_go_slim at depth 2; the same blocks on the 27 and 24 other fixtures where concorR has an answer",
+  "expected": null,
+  "evidence": "Breiger, Boorman and Arabie (1975) do not say what CONCOR does with a correlation of 0/0. concorR's rule, written out in harness/oracles/positions_definition_oracle.py (concor_missing) from its outputs alone, gives concorR's blocks on every fixture where it has an answer (concor_missing, concor_missing_depth2: 29 and 28 fixtures), so the rule accounts for every difference",
+  "references": []
  }
 ]

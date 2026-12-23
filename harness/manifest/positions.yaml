@@ -262,6 +262,50 @@ concor:
   oracles:
     definition:
       call: "independent numpy iteration of correlation matrices (oracles/positions_definition_oracle.py)"
+    concorr:
+      call: "concorR::concor(list(m), nsplit = 1), m the 0/1 matrix without loops (self_ties = FALSE, cutoff and max_iter at their defaults)"
+      only_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
+                 gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und, path10,
+                 real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+                 real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+                 real_small_osm_village, real_small_senate_month, real_weights_dir, real_weights_und,
+                 southern_women, two_triangles_isolate, twomode_random, twomode_weighted,
+                 uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: &concorr_scope >-
+        concorR is compared here on the fixtures alone, and on those where it
+        has an answer. It follows another rule for a correlation that does
+        not exist (see the reason below), and which graphs the two rules
+        part on cannot be read from a graph's tags, so on other graphs it is
+        compared with its own rule instead, written out in
+        concor_missing and concor_missing_depth2, where it must agree
+        everywhere. No answer: cycle7_dir (the iteration has no limit of +1
+        and -1 entries there: every node of the directed ring is alike, the
+        correlation matrix is a symmetric circulant and stays one, and a
+        circulant of signs s_i s_j on 7 nodes has all signs equal; the
+        definition splits by the signs of the fixed point it reaches, (0, 1, 6) against the rest, while concorR returns (0, 4, 5, 6) against (1, 2, 3), a split no rotation and reflection of the ring keeps, so
+        made by rounding); kite at depth 2 (the second split is decided by
+        rounding; the definition declines too); empty and single_node
+        (concorR 0.2.1 stops with "'x' is empty" on a network without ties);
+        complete5_dir, complete6, pair, star8 and real_small_state_migration
+        (F125: concorR returns no block for the nodes whose correlation with
+        the first node is missing, and stops with "subscript out of bounds"
+        at depth 2).
+      differs_on: [multi_loops_dir, real_small_glottolog_chibchan]
+      reason: &concorr_rule >-
+        Another rule for a correlation that does not exist. With the two
+        nodes' own entries left out, the profile of one of them can be
+        constant (its only ties are with the other node, or it is tied to
+        every other node), and its correlation with the other is 0/0.
+        Breiger, Boorman and Arabie (1975) do not say what CONCOR does then.
+        The definition takes such a correlation as 0 and sets a node whose
+        whole profile is constant apart; concorR 0.2.1 keeps the correlation
+        missing, leaves it out of the later correlations (pairwise complete)
+        and sets apart only the isolates. That rule, written out in the
+        definition oracle (concor_missing, concor_missing_depth2), gives
+        concorR's blocks on every fixture where concorR has an answer, so the
+        rule accounts for the difference. On the listed fixtures the two
+        rules give different blocks; on the other fixtures with such pairs
+        (florentine has 4, les_miserables 17) they give the same blocks.
 
 concor_depth2:
   params: {fn: concor, depth: 2}
@@ -279,3 +323,76 @@ concor_depth2:
         reference node comes within 1e-6 of zero or when relative
         perturbations of 1e-12 change the partition
         (positions_definition_oracle.py, concor).
+    concorr:
+      call: "concorR::concor(list(m), nsplit = 2), m the 0/1 matrix without loops (self_ties = FALSE, cutoff and max_iter at their defaults)"
+      only_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
+                 gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, path10,
+                 real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+                 real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+                 real_small_osm_village, real_small_senate_month, real_weights_dir, real_weights_und,
+                 southern_women, two_triangles_isolate, twomode_random, twomode_weighted,
+                 uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: *concorr_scope
+      differs_on: [multi_loops_dir, real_small_borders_europe, real_small_glottolog_chibchan,
+                   real_small_go_slim]
+      reason: *concorr_rule
+
+# CONCOR under the rule of the concorR package for a correlation that does not
+# exist (kept missing; see concor above), so that concorR is compared with a
+# definition of its own rule on every graph. Oracle-only: the candidate has no
+# such option.
+concor_missing:
+  params: {fn: oracle_only, kind: concor, undefined: missing, depth: 1}
+  applies_to: any
+  compare: partition
+  tolerance: {rel: 0, abs: 0}
+  note: >-
+    Oracle-only: CONCOR with missing correlations kept missing, the rule of
+    concorR; the candidate's CONCOR (concor) takes them as 0.
+  oracles:
+    definition:
+      call: "isolates apart; pairwise complete correlations of the profiles (diagonal missing), correlated again until every entry that exists is within 1e-7 of +1 or -1 (at most 50 times); split by the sign of the correlation with the block's first node (positions_definition_oracle.py, concor_missing)"
+      undefined_on: [cycle7_dir, pair, star8]
+      undefined_reason: &concor_missing_none >-
+        The rule gives no partition. cycle7_dir: the iteration has no limit
+        of +1 and -1 entries (see concor). pair, star8: the correlation of
+        some node with the block's first node is missing while other
+        correlations exist (pair: the two nodes share no entry once their own
+        are left out; star8: the hub's profile is constant), and the rule
+        does not say which side such a node falls on. kite at depth 2: a
+        correlation with the first node comes within 1e-6 of zero on the way,
+        so rounding decides the split.
+    concorr:
+      call: "concorR::concor(list(m), nsplit = 1), m the 0/1 matrix without loops (self_ties = FALSE, cutoff and max_iter at their defaults)"
+      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, pair, real_small_state_migration,
+                     single_node, star8]
+      undefined_reason: &concorr_none >-
+        cycle7_dir, and kite at depth 2: concorR returns a split made by
+        rounding where the rule gives none (see the definition's reason); it
+        is not kept. empty, single_node: concorR 0.2.1 stops with "'x' is
+        empty" on a network without ties. complete5_dir, complete6, pair,
+        star8, real_small_state_migration: F125, concorR returns no block for
+        the nodes whose correlation with the first node is missing (every
+        node of a complete network) and stops with "subscript out of bounds"
+        at depth 2; its documentation says a group of structurally equivalent
+        nodes is left unsplit, which is the definition's answer on the
+        complete networks.
+
+concor_missing_depth2:
+  params: {fn: oracle_only, kind: concor, undefined: missing, depth: 2}
+  applies_to: any
+  compare: partition
+  tolerance: {rel: 0, abs: 0}
+  note: >-
+    Oracle-only: as concor_missing, two rounds of splits (each block of the
+    first round split again by the columns of its nodes).
+  oracles:
+    definition:
+      call: "as concor_missing, each block of the first split split again from the columns of its nodes over all rows; a block whose correlations are all missing is left whole"
+      undefined_on: [cycle7_dir, kite, pair, star8]
+      undefined_reason: *concor_missing_none
+    concorr:
+      call: "concorR::concor(list(m), nsplit = 2), m the 0/1 matrix without loops (self_ties = FALSE, cutoff and max_iter at their defaults)"
+      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, kite, pair, real_small_state_migration,
+                     single_node, star8]
+      undefined_reason: *concorr_none
