@@ -2,19 +2,19 @@
 # scripts/pins.py move. CI takes refpack-TAG.tar.zst from the tag's release and refuses it unless
 # its sha256, PACK.json's tag and harness commit are these.
 tag = "2026.12.6"
-commit = "ecd07a7783112cb24f7e1a4b4a15b60e7fe4f52d"
-refpack_sha256 = "1137e544c5786da8b978973652c470dd27cd8894cddf9b8ab6a181e3ca40abbb"
+commit = "e630b27c6c107d185e9b75221d23719c0abcd288"
+refpack_sha256 = "67a7e097cfc6006c94117054fcab92f2b571a53a30d00866b75b749d859dca89"
 
 # The sized assets cut from the same commit: what scripts/sized_agreement.py judges.
 [sized.mid]
 tag = "2026.12.6"
-commit = "ecd07a7783112cb24f7e1a4b4a15b60e7fe4f52d"
-sha256 = "e990be8f211c6de74b12abfcc27d4bbb5049fc69c8f94bebb78a919f8719b95b"
+commit = "e630b27c6c107d185e9b75221d23719c0abcd288"
+sha256 = "787ca6ba3e31597b3c647ffc52a32dcc56940822e7ababb4484186fb948930d7"
 
 [sized.large]
 tag = "2026.12.6"
-commit = "ecd07a7783112cb24f7e1a4b4a15b60e7fe4f52d"
-sha256 = "aa21032b025d47d53831348368090f06b063c0749d91714498cd779932909c2c"
+commit = "e630b27c6c107d185e9b75221d23719c0abcd288"
+sha256 = "c5a308db68c1ac4be038f7cfeaf321f0ebaa7f56373148ffc8558b7af093d8ab"
 
 # The tool versions of the pinned pack, as its PACK.json records them (tool_versions): the version
 # each tool's values in the pack were computed with. scripts/agreement.py refuses a pack whose

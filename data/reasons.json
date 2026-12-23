@@ -14140,19 +14140,6 @@
  },
  {
   "measure": "clustering",
-  "tool": "tnet",
-  "state": "not-judged",
-  "reason": "No checked state for tnet: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on real_small_senate_month/clustering_barrat, and no other side judges it there; it agrees on 6 units.",
-  "short": "Not judged: a documented difference that no other side can judge.",
-  "reason_incomplete": false,
-  "tool_version": "3.0.16",
-  "comparisons": {
-   "agreeing": 6,
-   "differing": 0
-  }
- },
- {
-  "measure": "clustering",
   "tool": "ucinet",
   "state": "reported-in-docs",
   "reason": "Not run. UCINET is proprietary, commercial software for Windows; it was never run in this survey (it cannot be run headless on the Linux test machines), so no value from it is compared with the reference value. Documentation source: published help pages and program documentation.",
@@ -14333,7 +14320,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 175,
+   "agreeing": 184,
    "differing": 1
   },
   "findings": [
@@ -14389,7 +14376,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 173,
+   "agreeing": 182,
    "differing": 1
   },
   "findings": [
@@ -15330,8 +15317,8 @@
    }
   },
   "comparisons": {
-   "agreeing": 26,
-   "differing": 2
+   "agreeing": 32,
+   "differing": 5
   },
   "variants": [
    {
@@ -15840,12 +15827,12 @@
   "measure": "cx_communicability_betweenness",
   "tool": "centiserve",
   "state": "not-judged",
-  "reason": "No checked state for centiserve: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on multi_loops_und/cx_cbc, and no other side judges it there; it differs only from sides that are documented or at fault on real_small_senate_month/cx_cbc; it agrees on 16 units.",
+  "reason": "No checked state for centiserve: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on multi_loops_und/cx_cbc, and no other side judges it there; it agrees on 17 units.",
   "short": "Not judged: a documented difference that no other side can judge.",
   "reason_incomplete": false,
   "tool_version": "1.0.0",
   "comparisons": {
-   "agreeing": 16,
+   "agreeing": 17,
    "differing": 0
   }
  },
@@ -23894,7 +23881,7 @@
   },
   "comparisons": {
    "agreeing": 55,
-   "differing": 4
+   "differing": 5
   },
   "findings": [
    "F012"
@@ -24091,7 +24078,7 @@
   "measure": "label_propagation",
   "tool": "networkx",
   "state": "not-judged",
-  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on multi_loops_und/label_prop_semisync, and no other side judges it there; no other tool or definition oracle has a value on complete6/label_prop_semisync, davis_twomode/label_prop_semisync, florentine/label_prop_semisync, gnp_und_dense/label_prop_semisync, gnp_und_sparse/label_prop_semisync, karate/label_prop_semisync and 25 more; its value equals the others' on complete6/label_prop_fixed_point, complete6/label_prop_fixed_point_fast, complete6/label_prop_fixed_point_retention, complete6/label_prop_fixed_point_semisync, davis_twomode/label_prop_fixed_point, davis_twomode/label_prop_fixed_point_fast and 75 more, but there the reference is one constant on every fixture (harness/constant_references.tsv), so agreeing on it says nothing about the input; it agrees on 36 units.",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on multi_loops_und/label_prop_semisync, and no other side judges it there; no other tool or definition oracle has a value on complete6/label_prop_semisync, davis_twomode/label_prop_semisync, florentine/label_prop_semisync, gnp_und_dense/label_prop_semisync, gnp_und_sparse/label_prop_semisync, karate/label_prop_semisync and 15 more; its value equals the others' on complete6/label_prop_fixed_point, complete6/label_prop_fixed_point_fast, complete6/label_prop_fixed_point_retention, complete6/label_prop_fixed_point_semisync, davis_twomode/label_prop_fixed_point, davis_twomode/label_prop_fixed_point_fast and 85 more, but there the reference is one constant on every fixture (harness/constant_references.tsv), so agreeing on it says nothing about the input; it agrees on 36 units.",
   "short": "Not judged: a documented difference that no other side can judge.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -25360,7 +25347,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 26,
+   "agreeing": 27,
    "differing": 1
   },
   "findings": [
@@ -25433,7 +25420,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 23,
+   "agreeing": 27,
    "differing": 1
   },
   "variants": [
@@ -26400,7 +26387,7 @@
    }
   },
   "comparisons": {
-   "agreeing": 59,
+   "agreeing": 82,
    "differing": 4
   },
   "findings": [
@@ -27900,12 +27887,12 @@
   "measure": "pagerank",
   "tool": "networkit",
   "state": "not-judged",
-  "reason": "No checked state for NetworKit: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on multi_loops_dir/pagerank, pair/pagerank, real_small_bea_use71/pagerank, real_small_borders_africa/pagerank, real_small_go_slim/pagerank and real_small_state_migration/pagerank, and no other side judges it there; it agrees on 69 units.",
+  "reason": "No checked state for NetworKit: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on empty/pagerank, multi_loops_dir/pagerank, pair/pagerank, real_small_bea_use71/pagerank, real_small_borders_africa/pagerank, real_small_go_slim/pagerank and 1 more, and no other side judges it there; it agrees on 75 units.",
   "short": "Not judged: a documented difference that no other side can judge.",
   "reason_incomplete": false,
   "tool_version": "11.3",
   "comparisons": {
-   "agreeing": 69,
+   "agreeing": 75,
    "differing": 0
   }
  },
@@ -32045,7 +32032,7 @@
   },
   "comparisons": {
    "agreeing": 11,
-   "differing": 14
+   "differing": 19
   },
   "variants": [
    {
@@ -32206,8 +32193,8 @@
    }
   },
   "comparisons": {
-   "agreeing": 36,
-   "differing": 26
+   "agreeing": 39,
+   "differing": 37
   }
  },
  {
@@ -32261,8 +32248,8 @@
    }
   },
   "comparisons": {
-   "agreeing": 64,
-   "differing": 24
+   "agreeing": 72,
+   "differing": 26
   },
   "findings": [
    "F010"

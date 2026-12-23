@@ -50,12 +50,11 @@ covers it (an oracle `base/variant` only on its `only_on` fixtures). Classes:
 `undefined_when`, or outside a plain oracle's `only_on`), `documented` (a
 convention difference: `differs_when` tags of the fixture, `differs_on`,
 `pending_on`), `bound` (compare mode `ge` or `le`: one-sided), `value`
-otherwise. From 2026.12.7 on `build` refuses, and `verify` fails, a pack in which
+otherwise. From 2026.12.6 on `build` refuses, and `verify` fails, a pack in which
 a `value`, `bound` or `documented` row has no golden file: such a row claims a
 comparison nobody can make. A row over the oracle's declared `size_limit` on a
 real small network is not a row of these packs, as the runner plans none. Earlier
-packs keep their rows and bytes (2026.12.6 has 413 rows without a golden file, 20
-of them over a size limit). A row id is FIXTURE/ENTRY/ORACLE. A candidate's plan is the rows
+packs keep their rows and bytes. A row id is FIXTURE/ENTRY/ORACLE. A candidate's plan is the rows
 whose entry it implements.
 
 Sized assets. `sized` builds sized-TIER-TAG.tar.zst from a commit whose harness/
@@ -100,7 +99,7 @@ SOURCES = ROOT / "packs" / "sources.toml"
 PACK_SCHEMA = 1
 ZSTD_LEVEL = 19
 RUNNER_FROM = (2026, 12, 2)
-COMPLETE_FROM = (2026, 12, 7)
+COMPLETE_FROM = (2026, 12, 6)
 RUNNER_PATHS = ("runner", "examples/candidate-networkx")
 PACK_DIRS = ("fixtures", "fixtures-extra", "manifest", "golden", "golden-sized")
 CLASSES = ("value", "bound", "documented", "undefined")
@@ -137,7 +136,7 @@ def has_runner(tag: str) -> bool:
 
 
 def is_complete(tag: str) -> bool:
-    """A pack of this version holds a reference output for every row it claims to compare (2026.12.7
+    """A pack of this version holds a reference output for every row it claims to compare (2026.12.6
     and later, and any tag that is not a version)."""
     k = version_key(tag)
     return k is None or k >= COMPLETE_FROM
@@ -271,7 +270,7 @@ def unreferenced_problem(rs: list[dict]) -> str | None:
 
 
 def rows(files: dict[str, bytes], complete: bool = False) -> list[dict]:
-    """The rows of the manifest on the fixtures. `complete`, for packs from 2026.12.7 on: without those an
+    """The rows of the manifest on the fixtures. `complete`, for packs from 2026.12.6 on: without those an
     oracle's `size_limit` keeps it from running."""
     fx = fixtures(files)
     out = []

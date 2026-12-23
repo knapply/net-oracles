@@ -111,15 +111,15 @@ class TestOldPacks(RepoCase):
 
 
 class TestUnreferencedRows(RepoCase):
-    """From 2026.12.7 on a row that claims a comparison has its reference output."""
+    """From 2026.12.6 on a row that claims a comparison has its reference output."""
     def plant(self, manifest):
         (self.root / "harness/manifest/basic.yaml").write_text(manifest)
         (self.root / "harness/golden/nx/g1/degree.csv").unlink()
         return self.commit_all("planted")
 
     def test_a_complete_pack_is_built_and_verified(self):
-        self.build("2026.12.7", "d")
-        rc, out = self.verify(self.dist("d") / "refpack-2026.12.7.tar.zst")
+        self.build("2026.12.6", "d")
+        rc, out = self.verify(self.dist("d") / "refpack-2026.12.6.tar.zst")
         self.assertEqual(rc, 0, out)
 
     def test_each_class_without_its_output_is_refused(self):
@@ -128,27 +128,27 @@ class TestUnreferencedRows(RepoCase):
                 (self.root / "harness/golden/nx/g1/degree.csv").write_text("1\n")
                 c = self.plant(f"degree:\n  oracles:\n    nx: {block}\n")
                 with self.assertRaisesRegex(SystemExit, "refused.*1 value, bound or documented rows.*g1/degree/nx"):
-                    self.build("2026.12.7", "d", commit=c)
-                self.assertFalse((self.dist("d") / "refpack-2026.12.7.tar.zst").exists())
+                    self.build("2026.12.6", "d", commit=c)
+                self.assertFalse((self.dist("d") / "refpack-2026.12.6.tar.zst").exists())
 
     def test_a_declared_undefined_row_needs_none(self):
         c = self.plant("degree:\n  oracles:\n    nx: {undefined_on: [g1]}\n")
-        self.assertEqual(self.build("2026.12.7", "d", commit=c)["rows_by_class"]["undefined"], 1)
+        self.assertEqual(self.build("2026.12.6", "d", commit=c)["rows_by_class"]["undefined"], 1)
 
     def test_earlier_versions_are_built_as_they_were(self):
         c = self.plant("degree:\n  oracles:\n    nx: {}\n")
-        self.build("2026.12.6", "d", commit=c)
-        rc, out = self.verify(self.dist("d") / "refpack-2026.12.6.tar.zst", c)
+        self.build("2026.12.5", "d", commit=c)
+        rc, out = self.verify(self.dist("d") / "refpack-2026.12.5.tar.zst", c)
         self.assertEqual(rc, 0, out)
 
     def test_verify_fails_a_pack_built_without_the_refusal(self):
         c = self.plant("degree:\n  oracles:\n    nx: {}\n")
         kept, refpack.unreferenced_problem = refpack.unreferenced_problem, lambda rs: None
         try:
-            self.build("2026.12.7", "d", commit=c)
+            self.build("2026.12.6", "d", commit=c)
         finally:
             refpack.unreferenced_problem = kept
-        rc, out = self.verify(self.dist("d") / "refpack-2026.12.7.tar.zst", c)
+        rc, out = self.verify(self.dist("d") / "refpack-2026.12.6.tar.zst", c)
         self.assertEqual(rc, 1)
         self.assertIn("have no reference output: g1/degree/nx", out)
 

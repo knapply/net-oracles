@@ -3,13 +3,13 @@
  "assets": {
   "mid": {
    "tag": "2026.12.6",
-   "commit": "ecd07a7783112cb24f7e1a4b4a15b60e7fe4f52d",
-   "sha256": "e990be8f211c6de74b12abfcc27d4bbb5049fc69c8f94bebb78a919f8719b95b"
+   "commit": "e630b27c6c107d185e9b75221d23719c0abcd288",
+   "sha256": "787ca6ba3e31597b3c647ffc52a32dcc56940822e7ababb4484186fb948930d7"
   },
   "large": {
    "tag": "2026.12.6",
-   "commit": "ecd07a7783112cb24f7e1a4b4a15b60e7fe4f52d",
-   "sha256": "aa21032b025d47d53831348368090f06b063c0749d91714498cd779932909c2c"
+   "commit": "e630b27c6c107d185e9b75221d23719c0abcd288",
+   "sha256": "c5a308db68c1ac4be038f7cfeaf321f0ebaa7f56373148ffc8558b7af093d8ab"
   }
  },
  "tiers": {
@@ -17,13 +17,13 @@
    "networks": 29,
    "entries": 102,
    "sides": {
-    "alone": 4326,
+    "alone": 4325,
     "bound": 29,
     "compared": 4694,
     "documented": 493,
-    "not_in_manifest": 36,
-    "skipped": 844,
-    "value": 8498
+    "not_in_manifest": 18,
+    "skipped": 845,
+    "value": 8497
    },
    "pairs": {
     "agree_full": 1374,
@@ -54,7 +54,7 @@
    }
   }
  },
- "known_keys_sha256": "608d2922ff5013cbe97a2278af937aac7eeec69337760b8ac38c3cc572acebfc",
+ "known_keys_sha256": "4f5cdc10ff1a225970eb9277b81e6c71375b746c572e8695b058cafee64eee44",
  "plants": [
   {
    "plant": "full far",
