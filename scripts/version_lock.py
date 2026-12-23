@@ -3,6 +3,13 @@
 
     python3 scripts/version_lock.py check     # fails on a recorded version that differs from its lock
 
+data/tools.json is held to the same locks: `version_tested` of a tool with reference outputs is the
+version its lock installs (the lock that produced harness/golden/<tool>/VERSION), and where the
+pinned reference pack (agreement/pin.toml, whose [tool_versions] holds the pack's PACK.json
+tool_versions, checked by scripts/agreement.py when it opens the pack) was built from another
+version, `pack_version` records that version; it is absent where the pack's version is the locked
+one. A tool whose role is `checked` must have reference outputs.
+
 A reference output names the tool that computed it in harness/golden/<tool>/VERSION, and each sized
 pack (harness/golden-sized/<tool>/*.json.gz) in its `version` field. The workflows install every tool
 from a lock: harness/tools/locks/main.txt (the main interpreter), harness/oracles/envs/<env>.txt (each
@@ -41,6 +48,8 @@ ROOT = Path(__file__).resolve().parent.parent
 HARNESS = ROOT / "harness"
 LOCKS = HARNESS / "tools" / "locks"
 STALE = HARNESS / "version_stale.tsv"
+TOOLS = ROOT / "data" / "tools.json"
+PIN = ROOT / "agreement" / "pin.toml"
 
 # tool directory -> [(name as the VERSION text writes it, lock, package in that lock)]
 # lock: "main", "env:NAME", "r", "conda:graph-tool", "conda:system" (the native tools' explicit lock
@@ -74,6 +83,7 @@ CLAIMS: dict[str, list[tuple[str, str, str]]] = {
     "jgrapht": [("JGraphT", "download", "jgrapht-core"), ("openjdk version", "conda:system", "openjdk")],
     "keyplayer": [("keyplayer", "r", "keyplayer")],
     "latentnet": [("latentnet", "r", "latentnet")],
+    "leidenalg": [("leidenalg", "env:leidenalg", "leidenalg")],
     "manynet": [("netrics", "r", "netrics"), ("manynet", "r", "manynet")],
     "nauty": [("pynauty", "env:pynauty", "pynauty")],
     "netrankr": [("netrankr", "r", "netrankr")],
@@ -323,6 +333,103 @@ def check_sized(root: Path = ROOT, stale: dict[str, tuple[str, str]] | None = No
     return errors, notes
 
 
+def _norm(v: str) -> str:
+    return v.replace("-", ".").replace("_", ".")
+
+
+def stated_versions(text: str, claims: list[tuple[str, str, str]]) -> dict[str, str]:
+    """{component name: version} a tools.json version string states for the claimed components: a
+    bare leading version is the first (primary) component's, `name version` any component's."""
+    out = {}
+    m = re.match(r"^(\d[^\s,;()]*)", text)
+    if m and claims:
+        out[claims[0][0]] = m.group(1)
+    for name, _lock, _pkg in claims:
+        got = recorded_version(text, name)
+        if got is not None and name not in out:
+            out[name] = got
+    return out
+
+
+def _version_problems(tid: str, field: str, text: str, claims: list, want: dict[str, str],
+                      required: set[str]) -> list[str]:
+    """Problems of one version string: it states every component of `required`, and every component
+    it states has the version of `want` ({name: version})."""
+    errs = []
+    stated = stated_versions(text, claims)
+    kind = {name: lock for name, lock, _pkg in claims}
+    for name in sorted(required - set(stated)):
+        errs.append(f"tools.json {tid}: {field} {text!r} states no version of {name}"
+                    + (f" ({want[name]})" if name in want else ""))
+    for name, v in stated.items():
+        if name in want and _norm(v) != _norm(want[name]) and not same_version(v, kind[name], want[name]):
+            errs.append(f"tools.json {tid}: {field} states {name} {v}, where it should be {want[name]}")
+    return errs
+
+
+def read_pin_versions(root: Path = ROOT) -> dict[str, str]:
+    """The pinned pack's tool versions ({tool: PACK.json text}), from agreement/pin.toml."""
+    import tomllib
+    pin = root / "agreement" / "pin.toml"
+    return dict(tomllib.loads(pin.read_text()).get("tool_versions", {})) if pin.exists() else {}
+
+
+def check_tools(root: Path = ROOT, claims: dict | None = None, tools: list | None = None,
+                pack: dict[str, str] | None = None) -> list[str]:
+    """data/tools.json's version_tested against the locks, and pack_version against the pinned pack."""
+    claims = CLAIMS if claims is None else claims
+    if tools is None:
+        path = root / "data" / "tools.json"
+        if not path.exists():       # a sparse checkout (the oracles workflow's plan job): checks.yml has it
+            return []
+        tools = json.loads(path.read_text())
+    pack = read_pin_versions(root) if pack is None else pack
+    errors = []
+    if not pack:
+        errors.append("agreement/pin.toml: no [tool_versions] (the pinned pack's PACK.json tool_versions)")
+    for t in tools:
+        tid, text = t["id"], str(t.get("version_tested", ""))
+        cl = claims.get(tid, [])
+        if tid not in claims:
+            if t.get("role") == "checked":
+                errors.append(f"tools.json {tid}: role checked, but there is no harness/golden/{tid} "
+                              "(no entry in CLAIMS of scripts/version_lock.py)")
+            if "pack_version" in t:
+                errors.append(f"tools.json {tid}: pack_version for a tool without reference outputs")
+            continue
+        if not cl:                      # the definition: no tool, no version
+            if text or "pack_version" in t:
+                errors.append(f"tools.json {tid}: a version for an entry no lock installs")
+            continue
+        locked_v = {}
+        for name, lock, package in cl:
+            v = locked(lock, package, root)
+            if v is None:
+                errors.append(f"tools.json {tid}: {package} is not pinned in its lock ({lock})")
+            else:
+                locked_v[name] = v
+        errors += _version_problems(tid, "version_tested", text, cl, locked_v, {cl[0][0]})
+        ptext = pack.get(tid)
+        stated = stated_versions(text, cl)
+        packed = {n: recorded_version(ptext, n) for n in stated} if ptext else {}
+        kind = {name: lock for name, lock, _pkg in cl}
+        differs = {n: v for n, v in packed.items() if v is not None and n in locked_v
+                   and _norm(v) != _norm(locked_v[n]) and not same_version(v, kind[n], locked_v[n])}
+        if differs:
+            if "pack_version" not in t:
+                errors.append(f"tools.json {tid}: the pinned pack was built from "
+                              + ", ".join(f"{n} {v}" for n, v in sorted(differs.items()))
+                              + f", not the locked version ({text!r}): record it as pack_version")
+            else:
+                errors += _version_problems(tid, "pack_version", str(t["pack_version"]), cl,
+                                            {n: v for n, v in packed.items() if v is not None}, set(differs))
+        elif "pack_version" in t:
+            errors.append(f"tools.json {tid}: pack_version {t['pack_version']!r}, but the pinned pack "
+                          + ("holds no outputs of the tool" if not ptext else "was built from the locked version")
+                          + ": remove it")
+    return errors
+
+
 def main(argv: list[str]) -> int:
     if argv[:1] != ["check"]:
         print(__doc__.strip())
@@ -330,6 +437,9 @@ def main(argv: list[str]) -> int:
     errors = check_golden()
     e2, notes = check_sized()
     errors += e2 + check_r_runners()
+    errors += check_tools()
+    if not (ROOT / "data" / "tools.json").exists():
+        print("data/tools.json is not in this checkout: its versions are not checked here (the checks workflow does)")
     for n in notes:
         print(n)
     for (tool, name), why in sorted(UNLOCKED.items()):
@@ -340,7 +450,8 @@ def main(argv: list[str]) -> int:
         print(f"{len(errors)} recorded versions differ from their locks", file=sys.stderr)
         return 1
     print(f"every VERSION of {len(CLAIMS)} tools and every sized pack not listed in harness/version_stale.tsv agree with the locks; "
-          "every job that installs R runs on the image of harness/tools/locks/r-system.txt")
+          "every job that installs R runs on the image of harness/tools/locks/r-system.txt; "
+          "data/tools.json's versions agree with the locks and the pinned pack")
     return 0
 
 
