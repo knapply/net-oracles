@@ -318,6 +318,11 @@ def _match_valid(fx, e):
 # ---- diversity ---------------------------------------------------------------------------
 @measure("gt_diversity", "gt_diversity_weighted")
 def _diversity(fx, e):
+    """Eagle, Macy and Claxton (2010): the Shannon entropy of the shares of a node's strength over
+    its incident edges, divided by ln k, in [0, 1]. Shares are proportions, so a network with a
+    negative weight has no value (a strength that partly cancels makes "shares" above 1)."""
+    if e.get("weighted") and any(w < 0 for w in fx.weights or []):
+        return None
     weighted = bool(e.get("weighted"))
     incident = [[] for _ in range(fx.n)]
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
@@ -403,22 +408,24 @@ NEGATIVE_CYCLE = "negative cycle"
 
 
 def tsp_closure(fx):
-    """The closure distances of the simple weighted graph, or None when the
+    """The closure distances (the lightest of parallel edges between two nodes,
+    as the length of a shortest path is), or None when the
     graph is directed, has fewer than three nodes, or is disconnected, or
     NEGATIVE_CYCLE when an edge has negative length (undirected, it is a cycle
     of negative length walked along and back, so no closure distance exists;
     loops are not part of the simple graph)."""
     if fx.directed or fx.n < 3:
         return None
-    first = {}
+    lightest = {}
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
         if a != b:
-            first.setdefault((min(a, b), max(a, b)), weight_of(fx, i))
+            key, w = (min(a, b), max(a, b)), weight_of(fx, i)
+            lightest[key] = min(lightest.get(key, w), w)
     inf = float("inf")
     d = [[inf] * fx.n for _ in range(fx.n)]
     for v in range(fx.n):
         d[v][v] = 0.0
-    for (a, b), w in first.items():
+    for (a, b), w in lightest.items():
         d[a][b] = d[b][a] = w
     for k in range(fx.n):
         for i in range(fx.n):
@@ -427,7 +434,7 @@ def tsp_closure(fx):
                     d[i][j] = d[i][k] + d[k][j]
     if any(math.isinf(x) for row in d for x in row):
         return None
-    if any(w < 0 for w in first.values()):
+    if any(w < 0 for w in lightest.values()):
         return NEGATIVE_CYCLE
     return d
 

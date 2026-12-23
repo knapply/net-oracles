@@ -6,6 +6,7 @@
     python3 scripts/golden_audit.py constant           # fail on a measure whose every golden is one constant, unless listed
     python3 scripts/golden_audit.py nonnumbers         # fail on a cell format 2 does not spell, an undeclared
                                                        # non-number, or an in-band marker not listed
+    python3 scripts/golden_audit.py ranges             # fail on a reference value outside its measure's range
     python3 scripts/golden_audit.py list               # every orphan with its reason (the allow-list's lines)
     python3 scripts/golden_audit.py unwritten [--groups JSON] FILE...
                                                        # after a full run: fail on a read golden no script wrote
@@ -57,6 +58,14 @@ unless harness/inband_markers.tsv lists the (oracle, entry, marker) as not migra
 may only shrink: a line whose marker no reference of the pair holds any more fails. A marker -1 is
 listed there too where a script still writes it for a non-number: -1 is a genuine value of many
 measures, so it cannot be found by its value, and its lines are checked only for being stale.
+
+`ranges` holds the reference values of a measure whose definition bounds it (a normalized entropy,
+a share, a correlation, a p-value) to that range: harness/value_ranges.tsv lists the measure, the
+bounds and why they hold on every input the measure is defined on. A reference that is not declared
+to differ from the definition (`differs_on`, `differs_when`) and holds a number outside the range,
+beyond rounding, is not a value of the measure: the script answered on an input outside its domain,
+and the manifest must decline it there. Every side can agree on such a number, or stand alone with
+it, so no comparison finds it. A side declared to differ may leave the range: that is its reason.
 
 `unwritten` takes the lists of files the groups of a full run wrote (oracle_jobs.py run --written)
 and fails on every committed reference output that a manifest row reads, that no script wrote and
@@ -375,6 +384,59 @@ def nonnumber_problems(root: Path, entries: dict, inband: dict) -> list[str]:
     return problems
 
 
+RANGES = "harness/value_ranges.tsv"
+RANGES_HEADER = "measure\tlow\thigh\twhy"
+RANGE_SLACK = 1e-9      # rounding at the ends of a range; nothing a wrong domain gives is this close
+
+
+def load_ranges(path: Path) -> dict[str, tuple[float, float, str]]:
+    out = {}
+    for line in path.read_text().splitlines():
+        if line.strip() and not line.startswith("#") and line != RANGES_HEADER:
+            k, lo, hi, why = line.split("\t")
+            if k in out:
+                raise ValueError(f"{path}: {k} is listed twice")
+            if not float(lo) < float(hi) or not why.strip():
+                raise ValueError(f"{path}: {k} needs low < high and a reason")
+            out[k] = (float(lo), float(hi), why)
+    return out
+
+
+def declared_differs(ospec: dict, fixture: str, meta: dict) -> bool:
+    tags = set(meta.get("tags", [])) | {"directed" if meta.get("directed") else "undirected"}
+    return fixture in (ospec.get("differs_on") or []) or bool(tags & set(ospec.get("differs_when") or []))
+
+
+def range_problems(root: Path, entries: dict, metas: dict[str, dict], ranges: dict) -> list[str]:
+    """Reference numbers outside the range of their measure, on the planned rows of the small corpus."""
+    import math
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from runner import cells
+    problems = []
+    for k, (lo, hi, why) in sorted(ranges.items()):
+        spec = entries.get(k)
+        if not spec:
+            problems.append(f"{RANGES}: no measure {k} in the manifest; remove the line")
+            continue
+        for oracle, ospec in (spec.get("oracles") or {}).items():
+            o, name = oracle.split("/", 1) if "/" in oracle else (oracle, k)
+            for fixture, meta in metas.items():
+                path = root / "harness" / "golden" / o / fixture / f"{name}.csv"
+                if (not planned(spec, ospec or {}, fixture, meta) or not path.exists()
+                        or declared_differs(ospec or {}, fixture, meta)):
+                    continue
+                rows = cells.parse_text(path.read_text(), cells.FORMAT)
+                nums = [x for v in rows for x in (v if isinstance(v, tuple) else (v,))
+                        if isinstance(x, (int, float)) and not math.isnan(x)]
+                bad = [x for x in nums if not lo - RANGE_SLACK <= x <= hi + RANGE_SLACK]
+                if bad:
+                    problems.append(f"harness/golden/{o}/{fixture}/{name}.csv: {len(bad)} of {len(nums)} values "
+                                    f"outside [{lo:g}, {hi:g}] (e.g. {bad[0]!r}), the range of {k} ({why}): "
+                                    f"decline the input in the manifest, or correct the script")
+    return problems
+
+
 def _live():
     sys.path.insert(0, str(ROOT / "scripts"))
     import oracle_jobs
@@ -432,6 +494,13 @@ def main(argv: list[str]) -> int:
         for b in bad:
             print(b)
         print(f"{len(inband)} listed in-band markers not migrated, {len(bad)} problems")
+        return 1 if bad else 0
+    if cmd == "ranges":
+        ranges = load_ranges(ROOT / RANGES)
+        bad = range_problems(ROOT, entries, small_metas(ROOT), ranges)
+        for b in bad:
+            print(b)
+        print(f"{len(ranges)} measures with a stated range, {len(bad)} problems")
         return 1 if bad else 0
     if cmd == "unwritten":
         sys.path.insert(0, str(ROOT / "scripts"))

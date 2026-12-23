@@ -237,9 +237,12 @@ public class Oracle {
         if (f.directed || f.n > 18) return;   // the exact search stops at 18 nodes, as for the definition
         Graph<Integer, DefaultWeightedEdge> sw = new SimpleWeightedGraph<>(DefaultWeightedEdge.class);
         for (int v = 0; v < f.n; v++) sw.addVertex(v);
-        for (int i = 0; i < f.m; i++)
-            if (f.src[i] != f.tgt[i] && !sw.containsEdge(f.src[i], f.tgt[i]))
-                sw.setEdgeWeight(sw.addEdge(f.src[i], f.tgt[i]), f.w[i]);
+        for (int i = 0; i < f.m; i++) {     // the lightest of parallel edges: the closure's distance
+            if (f.src[i] == f.tgt[i]) continue;
+            DefaultWeightedEdge have = sw.getEdge(f.src[i], f.tgt[i]);
+            if (have == null) sw.setEdgeWeight(sw.addEdge(f.src[i], f.tgt[i]), f.w[i]);
+            else sw.setEdgeWeight(have, Math.min(sw.getEdgeWeight(have), f.w[i]));
+        }
         if (f.n < 3 || !new ConnectivityInspector<>(sw).isConnected()) {
             tryRun(f, "gt_tsp_exact_length", () -> put(f, "gt_tsp_exact_length", List.of(-1.0)));
             tryRun(f, "gt_tsp_exact_valid", () -> put(f, "gt_tsp_exact_valid", List.of(-1.0)));

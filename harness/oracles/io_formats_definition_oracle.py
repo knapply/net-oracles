@@ -283,28 +283,33 @@ def csv_matrix(text, directed, labelled):
     return D.pack(directed, n, edges)
 
 
-def nint(x):
+def nearest(x):
+    """The nearest integer of a distance (x >= 0): the document writes nint(x + 0.5) and says that its
+    nint is "the C truncation function"."""
     return int(x + 0.5)
 
 
 def tsp_distance(kind, a, b):
+    """The distance functions of TSPLIB 95 (Reinelt 1995), section 2."""
     d = [abs(x - y) for x, y in zip(a, b)]
     if kind.startswith("EUC"):
-        return nint(math.sqrt(sum(x * x for x in d)))
+        return nearest(math.sqrt(sum(x * x for x in d)))
     if kind.startswith("CEIL"):
         return math.ceil(math.sqrt(sum(x * x for x in d)))
     if kind.startswith("MAX"):
-        return max(nint(x) for x in d)
+        return max(nearest(x) for x in d)
     if kind.startswith("MAN"):
-        return sum(nint(x) for x in d)
+        return nearest(sum(d))
     if kind == "ATT":
-        r = math.sqrt(sum(x * x for x in d) / 10.0)
-        t = nint(r)
-        return t + 1 if t < r else t
+        return math.ceil(math.sqrt(sum(x * x for x in d) / 10.0))   # tij = nint(r); tij + 1 if tij < r
     assert kind == "GEO"
 
     def radians(x):
-        deg = nint(x)
+        # DDD.MM, degrees and minutes: deg = nint(x) in the document, whose nint truncates, so
+        # -5.40 is 5 degrees 40 minutes south. The published optimal tours of the library's five GEO
+        # instances have their published lengths with the integer part only (ulysses16: 6859; with
+        # the degrees rounded to the nearest integer, 6917): scripts/tests/test_definition_domains.py.
+        deg = int(x)
         return 3.141592 * (deg + 5.0 * (x - deg) / 3.0) / 180.0
     (la, lo), (lb, lq) = [(radians(p[0]), radians(p[1])) for p in (a, b)]
     q1, q2, q3 = math.cos(lo - lq), math.cos(la - lb), math.cos(la + lb)
@@ -441,7 +446,7 @@ def compute(params):
         for text, directed, _weighted in C.CSV_EDGES:
             out += csv_edges(text, directed)
     elif fn == "io_tsplib":
-        for text in (C.TSPLIB_EXPLICIT if subset == "explicit" else C.TSPLIB):
+        for text in {"explicit": C.TSPLIB_EXPLICIT, "geo": C.TSPLIB_GEO}.get(subset, C.TSPLIB):
             out += tsplib(text)
     elif fn == "io_partition_formats" and subset == "edgelist":
         for text, first, _ in C.PARTITION_EDGELIST:
