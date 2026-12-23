@@ -599,7 +599,7 @@ bonacich_unit:
   conditioned: bonacich
   oracles:
     definition:
-      call: "as bonacich with beta = 1 (the default of igraph and sna), usually beyond 1 / lambda_max"
+      call: "the closed form alpha (I - beta A)^-1 A 1 at beta = 1, the default of igraph and sna: a tool default, outside the range |beta| < 1 / lambda_max for which Bonacich (1987) defines the measure on every network whose largest eigenvalue is 1 or more, where the closed form is not the sum of the series (path on 4 nodes: -0.78, -1.18, -1.18, -0.78)"
       undefined_on: [cycle7_dir, gnp_dir_sparse, les_miserables,
         real_small_borders_europe, real_small_osm_village]
       undefined_reason: >-
@@ -630,7 +630,7 @@ bonacich_sna:
   conditioned: bonacich
   oracles:
     definition:
-      call: "as bonacich_unit on the binary adjacency matrix without its diagonal"
+      call: "as bonacich_unit (beta = 1, a tool default outside Bonacich's range) on the binary adjacency matrix without its diagonal"
       undefined_on: [cycle7_dir, gnp_dir_sparse, les_miserables,
         real_small_borders_europe, real_small_osm_village]
       undefined_reason: >-
@@ -1458,7 +1458,7 @@ mixing_matrix:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "arc counts by category of v mod 3, folded into the upper triangle for undirected networks"
+      call: "arc counts by category of v mod 3 in the layout of the homophily package: an undirected edge counted at both ends and the table folded into its upper triangle (Newman's 2003 mixing matrix e_ij is the unfolded, symmetric table as fractions)"
     homophily:
       call: "homophily::as_mixing_matrix(g, dim1 = 'group')"
       undefined_on: [empty, single_node]
@@ -1471,7 +1471,7 @@ mixing_matrix_in:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "transpose of the arc counts by source and target category"
+      call: "transpose of the arc counts by source and target category (the homophily package's layout for direction = 'in')"
     homophily:
       call: "homophily::as_mixing_matrix(g, dim1 = 'group', direction = 'in')"
       undefined_on: [empty, single_node]
@@ -1484,7 +1484,7 @@ mixing_matrix_nodes:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "for each node, its ties to nodes in each category of v mod 3, both directions"
+      call: "for each node, its ties to nodes in each category of v mod 3, both directions (rows nodes, columns groups: the homophily package's node-by-group layout, a loop counted twice)"
     homophily:
       call: "homophily::as_mixing_matrix(g, dim1 = 'name', dim2 = 'group')"
       undefined_reason: >-
@@ -1623,7 +1623,7 @@ ei_index_node_homophily:
   tolerance: {rel: 1.0e-14, abs: 1.0e-15}
   oracles:
     definition:
-      call: "as ei_index_node, with a self-loop counted twice when ties are counted both ways"
+      call: "as ei_index_node, with a self-loop counted twice when ties are counted both ways (the homophily package's count; Krackhardt and Stern 1988 do not treat loops)"
     homophily:
       call: "homophily::ei_index(g, 'group', scope = 'node')"
       undefined_reason: >-

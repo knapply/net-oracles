@@ -24,13 +24,14 @@ ord_degeneracy_order:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "repeatedly remove the node of least remaining degree, ties to the smallest id (orderings_definition_oracle.py)"
+      call: "repeatedly remove the node of least remaining degree (Matula and Beck 1983), ties to the smallest id: one of several valid orders, fixed by the tie rule, which is this harness's and not the paper's (orderings_definition_oracle.py)"
       note: >-
         Other tools order differently: JGraphT's DegeneracyOrderingIterator
         differs on 21 of 28 fixtures, and on 18 of them it does not always
         remove a node of least remaining degree (each node still has at most
-        the degeneracy of later neighbours), so the stated rule is the
-        definition.
+        the degeneracy of later neighbours). The order is not unique: the
+        row rests on the stated tie rule, and what the paper fixes, the
+        width of the order, is ord_degeneracy_width.
 
 ord_degeneracy_width:
   params: {fn: vertex_orderings, kind: degeneracy, stat: width}
@@ -48,12 +49,12 @@ ord_mcs_order:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "repeatedly visit the unvisited node with the most visited neighbours, ties to the smallest id"
+      call: "repeatedly visit the unvisited node with the most visited neighbours (Tarjan and Yannakakis 1984), ties to the smallest id: one of several valid orders, fixed by the tie rule, which is this harness's and not the paper's"
       note: >-
         The order depends on how ties are broken: JGraphT's
         MaximumCardinalityIterator gives a different valid order (each node
-        has the most visited neighbours when visited) on 19 of 28 fixtures,
-        so the stated tie rule is the definition.
+        has the most visited neighbours when visited) on 19 of 28 fixtures.
+        The order is not unique: the row rests on the stated tie rule.
 
 ord_mcs_width:
   params: {fn: vertex_orderings, kind: max-cardinality, stat: width}
@@ -61,11 +62,14 @@ ord_mcs_width:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the largest number of visited neighbours at a visit of the definition order"
+      call: "the largest number of visited neighbours at a visit of the definition order; unique only on chordal networks (the largest clique less one), elsewhere it depends on the tie rule"
       note: >-
         The width depends on the tie rule too: JGraphT's
         MaximumCardinalityIterator order gives 3 on florentine (2 here) and
-        differs on 7 of 28 fixtures.
+        differs on 7 of 28 fixtures. On the 5-node network 0-1, 0-2, 0-3,
+        1-2, 1-3, 2-4, 3-4 the maximum cardinality searches have width 2 or
+        3 according to how ties are broken (2 here). On a chordal network
+        every search gives the largest clique less one.
 
 ord_mcs_chordal:
   params: {fn: vertex_orderings, kind: max-cardinality, stat: chordal}

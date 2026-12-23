@@ -43,7 +43,7 @@ gmx_adjacency:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "A[u][v] += 1 per edge (both ways when undirected; an undirected self-loop once)"
+      call: "A[u][v] += 1 per edge (both ways when undirected; an undirected self-loop once, NetworkX's convention: row sums are then not the degrees, which count a loop twice)"
     networkx:
       call: "nx.adjacency_matrix(G, weight = None).toarray()"
 
@@ -54,7 +54,7 @@ gmx_adjacency_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "A[u][v] += w per edge"
+      call: "A[u][v] += w per edge (both ways when undirected; an undirected self-loop once, NetworkX's convention)"
     networkx:
       call: "nx.adjacency_matrix(G, weight = 'weight').toarray()"
 
@@ -85,7 +85,7 @@ gmx_normalized_laplacian:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "D^-1/2 (D - A) D^-1/2, 0 for zero degrees"
+      call: "D^-1/2 (D - A) D^-1/2 (Chung 1997), 0 for zero degrees; with NetworkX's conventions where the paper is silent or differs: an undirected self-loop once in A and D, and out-degrees for a directed network (Chung's directed Laplacian is another matrix)"
     networkx:
       call: "nx.normalized_laplacian_matrix(G, weight = None).toarray()"
 
@@ -137,7 +137,7 @@ gmx_modularity:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "A - k k' / 2m (A - k_out k_in' / m when directed); NaN without edges"
+      call: "A - k k' / 2m (Newman 2006; A - k_out k_in' / m when directed, Leicht and Newman 2008) with A, k its row sums and 2m their total in NetworkX's convention (an undirected self-loop once; Newman's A has 2 there); NaN without edges"
     networkx:
       call: "nx.modularity_matrix(G) or nx.directed_modularity_matrix(G)"
       undefined_when: [multi_edges]
@@ -150,7 +150,7 @@ gmx_modularity_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "as gmx_modularity with weights"
+      call: "as gmx_modularity with weights (the same loop convention)"
     networkx:
       call: "nx.modularity_matrix(G, weight = 'weight') or the directed version"
       undefined_when: [multi_edges]

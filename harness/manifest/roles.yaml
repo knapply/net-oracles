@@ -508,7 +508,7 @@ centralization_eigenvector:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "sum(max - c_i) / (n - 2) with c the leading eigenvector of A + A^T (loops twice) scaled to max 1, by numpy's eigh"
+      call: "sum(max - c_i) / (n - 2) with c the leading eigenvector of A + A^T (loops twice) scaled to max 1, by numpy's eigh; the divisor n - 2 is igraph's, Freeman (1979) gives no maximum for eigenvector centrality, and the index is igraph's (one edge with four isolated nodes gives 1, the star on six nodes 0.691)"
       undefined_on: [two_triangles_isolate]
       undefined_reason: "The leading eigenvalue is not simple (two identical components), so the eigenvector, and the centralization, is not determined by the network."
     igraph:
@@ -535,7 +535,14 @@ regular_equivalence:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "greatest relation satisfying White-Reitz regularity on (a_ik, a_ki) tie types, by deleting violating pairs"
+      call: "the coarsest partition in which equivalent nodes have the same types of tie (sent, received, both) to every class: regular equivalence on tie types, what CATREGE computes (Borgatti and Everett 1993), by deleting violating pairs; finer than the maximal regular equivalence of White and Reitz (1983) where a mutual tie has no one-way counterpart"
+      note: >-
+        Not White and Reitz's maximal regular equivalence, which asks only that equivalent
+        nodes send ties to, and receive ties from, equivalent nodes: on the mutual pair 0 <-> 1
+        with the cycle 2 -> 3 -> 4 -> 2 every node has an in- and an out-neighbour, so the maximal
+        regular equivalence is one class, while the tie types (both, against sent or received)
+        split the pair from the cycle: classes (0, 0, 1, 1, 1). The entry is the tie-type
+        (multiplex) regular equivalence; on undirected networks the two coincide.
     sna:
       call: "classes at distance 0 in sna::redist(m, method = 'catrege')"
       undefined_on: [single_node]

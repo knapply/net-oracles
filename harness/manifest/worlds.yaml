@@ -6,6 +6,12 @@
 # oracle worlds_definition_oracle.py, NetworkX oracle
 # worlds_networkx_oracle.py.
 #
+# The worlds are an input shared by every source, in effect a fixture: no
+# paper fixes which tie exists in which world for a seed, so the sampling
+# scheme (worlds_definition_oracle.py states it in full) is this harness's,
+# and every oracle computes on the same rebuilt worlds. The entries
+# corroborate the per-world values, not the sampling.
+#
 # Exactness. The worlds are a function of the seed only (Philox4x32-10
 # draws keyed by edge and world word, an exact Bernoulli comparison with
 # the keep probability), so the oracles rebuild the same worlds from the
