@@ -24,10 +24,12 @@ name: runner
 #   and scripts/oracle_jobs.py compare, the rule the oracles workflow holds a rerun to, must
 #   find no output that differs.
 #
-# The protected copy is the candidate's pin.toml, entries.toml, overlay.yaml and expect/ at the merge base
-# with main. A branch that changes them runs with --accept-expect-change, which prints the
-# diff into the job summary for the review of the change; a merge gate never adds that flag
-# by itself. The anchor's refusal of an unreviewed change is checked on a planted change.
+# The protected copy is the candidate's pin.toml, entries.toml, overlay.yaml and expect/ before the
+# change: at the merge base with main on a branch, at main's first parent on main (runner-base.sh). A
+# branch that changes them runs with --accept-expect-change, which prints the diff into the job
+# summary for the review of the change; on main the change fails the job unless
+# runner/anchor_accepted.tsv names the new state with a reason. The anchor's refusal of an
+# unreviewed change is checked on a planted change, here and in scripts/tests/test_runner_base.py.
 on:
   workflow_dispatch:
   push:

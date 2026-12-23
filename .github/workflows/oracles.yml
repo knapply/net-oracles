@@ -80,6 +80,9 @@ on:
       - "harness/**"
       - "scripts/oracle_jobs.py"
       - "scripts/reproduce.py"
+      - "runner/cells.py"
+      - "runner/schema.py"
+      - "runner/hits_spectrum.py"
       - ".github/workflows/oracles.yml"
   schedule:
     - cron: "23 9 * * 0"

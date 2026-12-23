@@ -15,17 +15,16 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "scripts/agreement.py"
-      - "scripts/tests/test_agreement.py"
-      - "scripts/build.py"
+      - "runner/**"
+      - "scripts/**"
+      - "harness/*.py"
+      - "harness/oracles/system_run.py"
+      - "harness/sizes/sized.py"
       - "agreement/**"
       - "data/**"
       - "fuzz/known/**"
       - "harness/platforms/**"
       - "harness/manifest/**"
-      - "runner/judge.py"
-      - "runner/references.py"
-      - "runner/schema.py"
       - ".github/workflows/agreement.yml"
 
 permissions:

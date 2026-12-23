@@ -29,6 +29,13 @@ on:
     paths:
       - "fuzz/**"
       - "scripts/fuzzpack.py"
+      - "scripts/oracle_jobs.py"
+      - "runner/cells.py"
+      - "runner/hits_spectrum.py"
+      - "runner/layers.py"
+      - "harness/oracles/**"
+      - "harness/manifest/**"
+      - "harness/*.py"
       - ".github/workflows/fuzz.yml"
       - ".github/actions/r-lock/**"
       - "harness/tools/locks/**"

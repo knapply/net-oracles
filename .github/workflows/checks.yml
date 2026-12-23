@@ -8,8 +8,17 @@ name: checks
 # its reference output or declaration, and the fuzz lane's known oracle bugs against the manifest. A planted fault proves
 # an alarm only where it runs: scripts/tests/test_ci_coverage.py fails when a test file exists that
 # no workflow runs.
+#
+# nightly: the last scheduled fuzz run on main ended green, or its red has a recorded reason
+# (scripts/nightly.py, fuzz/nightly.tsv). On main it fails the job, on every push checked here and
+# whenever a fuzz run of main ends; on a branch it is a warning. Its alarm is planted in
+# scripts/tests/test_nightly.py.
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: [fuzz]
+    types: [completed]
+    branches: [main]
   push:
     paths:
       - "scripts/**"
@@ -28,7 +37,7 @@ on:
       - "harness/version_stale.tsv"
       - "harness/tools/**"
       - "harness/oracles/envs/**"
-      - "fuzz/known/**"
+      - "fuzz/**"
       - "runner/**"
       - "agreement/**"
       - "answers/**"
@@ -38,11 +47,34 @@ permissions:
   contents: read
 
 concurrency:
-  group: checks-${{ github.ref }}
+  # a fuzz run that ends must not cancel the checks of a push to main
+  group: checks-${{ github.ref }}${{ github.event_name == 'workflow_run' && '-nightly' || '' }}
   cancel-in-progress: true
 
 jobs:
+  nightly:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          sparse-checkout: |
+            scripts
+            fuzz/nightly.tsv
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: The last nightly fuzz is green or its red has a recorded reason
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: python scripts/nightly.py check --branch "$BRANCH"
+
   checks:
+    if: ${{ github.event_name != 'workflow_run' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:

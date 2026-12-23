@@ -1193,3 +1193,37 @@ def compare(a, b, mode: str, rel: float, abs_: float, partial_a: bool = False, p
     except TypeError as e:
         return False, f"uncomparable: {e}"[:300]
     return ok, "" if ok else first_difference(o, t, rel, abs_, *names, between=between, cond=cond)
+
+
+def difference(a, b, mode: str, partial_a: bool = False, partial_b: bool = False, between=None) -> dict:
+    """How far apart the values a and b are, for the bounds of a known key (fuzz/triage.py, `within`):
+    `abs`, the largest |a_i - b_i| over the elements finite on both sides; `peak`, the largest finite
+    magnitude of each side; `nonfinite`, whether an element is NaN, NA or infinite on one side and not the
+    same on the other; `shape`, whether the two are no lists of the same numbers in the same places (another
+    length, or labels and groups, whose numbers have no size). Elements between components (`between`) count
+    as `compare` counts them: two values within the bound of 0 do not differ."""
+    base = "values" if mode in BOUNDS or mode == "distribution" else mode
+    a, b = canonical(uniform(a, base), base), canonical(uniform(b, base), base)
+    ta, tb = [v if isinstance(v, tuple) else (v,) for v in a], [v if isinstance(v, tuple) else (v,) for v in b]
+    out = {"abs": 0.0, "peak": (_peak(ta), _peak(tb)), "nonfinite": False, "shape": False}
+    if mode in ("partition", "sets") or len(ta) != len(tb) or any(len(x) != len(y) for x, y in zip(ta, tb)):
+        out["shape"] = True
+        return out
+    if mode != "values" or partial_a or partial_b:
+        between = None
+    for i, (x, y) in enumerate(zip(ta, tb)):
+        for j, (p, q) in enumerate(zip(x, y)):
+            if partial_a and p != p or partial_b and q != q:
+                continue
+            if between is not None and i < len(between[0]) and j < len(between[0]) \
+                    and between[0][i] != between[0][j] and near_zero(p, between[1]) and near_zero(q, between[1]):
+                continue
+            if math.isfinite(p) and math.isfinite(q):
+                out["abs"] = max(out["abs"], abs(p - q))
+            elif not close(p, q, 0.0, 0.0):
+                out["nonfinite"] = True
+    return out
+
+
+def _peak(rows) -> float:
+    return max((abs(x) for r in rows for x in r if math.isfinite(x)), default=0.0)

@@ -12,12 +12,14 @@ a script that stopped writing it, is packed as it is. The gate holds a release t
     verified     a completed, successful run of oracles.yml on COMMIT (push, schedule or
                  workflow_dispatch) in which every group of the small corpus
                  (scripts/oracle_jobs.py matrix, without the sized ones) and the audit of
-                 reference outputs no script wrote (`unwritten`) each concluded success.
+                 reference outputs no script wrote (`unwritten`) each concluded success;
+    nightly      the last nightly fuzz on main ended green, or fuzz/nightly.tsv records the
+                 reason of its failure (scripts/nightly.py).
 
-It prints one line naming the run, for the release notes. With `--allow-unverified REASON` a
+It prints the runs, for the release notes. With `--allow-unverified REASON` a
 commit on main without such a run passes, and the line says so with the reason: the release then
 states that its reference outputs were not reproduced on that commit. A commit that is not on main
-never passes. REST through `gh api` only.
+never passes, nor does one after a red nightly nobody has read. REST through `gh api` only.
 """
 from __future__ import annotations
 
@@ -30,6 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import artifact  # noqa: E402  (GhApi, REPO)
+import nightly  # noqa: E402  (the last nightly fuzz)
 import oracle_jobs  # noqa: E402  (the groups)
 
 EVENTS = ("push", "schedule", "workflow_dispatch")
@@ -80,12 +83,15 @@ def gate(api, commit: str, groups: list[str], unverified: str | None) -> tuple[b
         return False, f"{commit!r} is not a full commit id"
     if not on_main(api, commit):
         return False, f"{commit} is not on main: a pack is released only from main's history"
+    red, night = nightly.state(api)
+    if red:
+        return False, "nightly fuzz: " + "; ".join(red)
     run, notes = verifying_run(api, commit, groups)
     if run is not None:
-        return True, (f"Reference outputs reproduced on this commit by oracles run {run['id']} "
+        return True, (f"{night}\n" f"Reference outputs reproduced on this commit by oracles run {run['id']} "
                       f"({run.get('event')}; every small-corpus group and the unwritten audit succeeded).")
     if unverified and unverified.strip():
-        return True, ("NOT VERIFIED: no oracles run reproduced the reference outputs on this commit "
+        return True, (f"{night}\n" "NOT VERIFIED: no oracles run reproduced the reference outputs on this commit "
                       f"({'; '.join(notes[:3])}). Released all the same: {unverified.strip()}")
     return False, (f"no oracles run verifies {commit}: " + "; ".join(notes[:6])
                    + ". Dispatch oracles (mode verify, every group) on it, or pass --allow-unverified REASON.")
