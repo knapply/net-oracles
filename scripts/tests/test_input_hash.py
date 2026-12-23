@@ -42,6 +42,29 @@ class InputHash(unittest.TestCase):
         other = "paths_networkx_oracle.py"
         self.assertEqual(self.digest(other), self.digest(other, ro.ORACLES / "aut_reduce.py"))
 
+    def test_modules_of_the_repositorys_packages_are_found(self):
+        """spectral_definition_oracle.py imports runner/hits_spectrum.py (`from runner import
+        hits_spectrum`) and every script runner/cells.py through common.py: a change to either
+        left the records unchanged (numeric-floors, 22 December 2026)."""
+        runner = ROOT / "runner"
+        found = ro.local_modules(ro.ORACLES / "spectral_definition_oracle.py")
+        for p in (runner / "hits_spectrum.py", runner / "__init__.py", runner / "cells.py"):
+            self.assertIn(p, found)
+        self.assertNotIn(runner / "hits_spectrum.py", ro.local_modules(ro.ORACLES / "paths_networkx_oracle.py"))
+
+    def test_a_changed_package_module_changes_the_hash_of_the_scripts_that_import_it(self):
+        """The plant: a line appended to runner/hits_spectrum.py."""
+        module = ROOT / "runner" / "hits_spectrum.py"
+        script = "spectral_definition_oracle.py"
+        self.assertNotEqual(self.digest(script), self.digest(script, module))
+        self.assertEqual(self.digest("paths_networkx_oracle.py"), self.digest("paths_networkx_oracle.py", module))
+
+    def test_relative_and_dotted_imports_of_a_package(self):
+        text = "from . import cells\nfrom .layers import two_sample\nimport runner.hits_spectrum\n"
+        got = ro.package_modules(ROOT / "runner" / "x.py", text)
+        for name in ("cells.py", "layers.py", "hits_spectrum.py", "__init__.py"):
+            self.assertIn(ROOT / "runner" / name, got)
+
     def test_every_script_has_a_lock(self):
         scripts = sorted(ro.ORACLES.glob("*_oracle.py")) + sorted(ro.ORACLES.glob("*.R"))
         self.assertEqual([s.name for s in scripts if ro.lock_of(s) is None], [])

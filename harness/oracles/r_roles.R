@@ -376,7 +376,13 @@ run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")), function(vari
   if (fx$n > 0) sna_values(variant, spec, fx$binary, fx$valued, fx$meta)
 })
 run_oracle("stats", sprintf("R %s stats::cmdscale stats::glm.fit stats::cor", getRversion()),
-           function(variant, spec, fx) stats_values(variant, spec, fx$g, fx$meta))
+           function(variant, spec, fx) {
+  # no file where the manifest declares no unique value (classical_mds_points on star8: a basis of
+  # a repeated eigenspace, which LAPACK picks differently from run to run), as r_groups.R does
+  ora <- spec$oracles$stats
+  if (fx$name %in% ora$undefined_on || any(fx$meta$tags %in% ora$undefined_when)) return(NULL)
+  stats_values(variant, spec, fx$g, fx$meta)
+})
 if (has_geo) {
   run_oracle("s2", sprintf("s2 %s (sphere of radius %s m)", utils::packageVersion("s2"), EARTH_RADIUS_M),
              function(variant, spec, fx) geo_values(variant, spec, fx$e, fx$meta))

@@ -301,10 +301,12 @@ def _pagerank_bound(n, edges, directed, params, power_tol, candidate):
     most eps sum_u max(d(u), 1). Each side is also allowed the rounding of a solve of (I - d M) x
     = (1 - d) p, whose 1-norm condition number is at most (1 + d) / (1 - d): TAU (1 + d) / (1 - d).
     An oracle with no documented stopping rule (PRPACK, a black box) is allowed nothing beyond the
-    flat tolerance. Negative weights give no bound."""
-    if n < 1 or "alpha" not in params:
+    flat tolerance. Negative weights give no bound. PageRank (fn pagerank: the damping d itself,
+    jumps and dangling nodes following the uniform or a personalized p) is the same iteration and
+    takes the same bounds."""
+    if n < 1 or ("alpha" not in params and "damping" not in params):
         return None
-    d = 1.0 - float(params["alpha"])
+    d = 1.0 - float(params["alpha"]) if "alpha" in params else float(params["damping"])
     if not 0 <= d < 1:
         return None
     weighted = bool(params.get("weighted"))
@@ -1165,13 +1167,15 @@ def same_law(a, b, alpha: float = LAW_ALPHA) -> tuple[bool, str]:
 
 
 def compare(a, b, mode: str, rel: float, abs_: float, partial_a: bool = False, partial_b: bool = False,
-            names: tuple[str, str] = ("a", "b"), between=None, cond=None) -> tuple[bool, str]:
+            names: tuple[str, str] = ("a", "b"), between=None, cond=None,
+            law_alpha: float = LAW_ALPHA) -> tuple[bool, str]:
     """(agree, detail) of the values a and b under mode and tolerance; a side
     marked partial is compared only where it has a value (not NaN). `between`: see agree (mode
     values, no partial side). `cond`: per-element conditioned bounds (mode values), see agree. A
-    seed sample (mode distribution) is judged by its law (same_law), never value by value."""
+    seed sample (mode distribution) is judged by its law (same_law at law_alpha), never value by
+    value."""
     if mode == "distribution":
-        return same_law(a, b)
+        return same_law(a, b, law_alpha)
     base = "values" if mode in BOUNDS else mode
     a, b = uniform(a, base), uniform(b, base)
     try:

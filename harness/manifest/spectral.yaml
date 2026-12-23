@@ -1644,16 +1644,19 @@ pagerank_networkx_damping_050:
   params: {fn: pagerank, damping: 0.5, loops: once}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-11}
+  conditioned: pagerank  # each side within what its method leaves (fuzz.md, conditioned tolerances)
   oracles:
     definition:
       call: "as pagerank_networkx, damping 0.5"
     networkx:
       call: "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.5, weight = None, tol = 1e-14)"
+      power_tol: 1.0e-14
 
 pagerank_networkx_damping_095:
   params: {fn: pagerank, damping: 0.95, loops: once}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-11}
+  conditioned: pagerank  # each side within what its method leaves (fuzz.md, conditioned tolerances)
   oracles:
     definition:
       call: "as pagerank_networkx, damping 0.95"
@@ -1665,12 +1668,14 @@ pagerank_networkx_damping_095:
         solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000 NetworkX is
         off by 3.4e-11 absolute (4.2e-9 relative), the candidate by 1.8e-12 (2.1e-10).
       call: "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.95, weight = None, tol = 1e-14)"
+      power_tol: 1.0e-14
 
 pagerank_weighted_networkx_damping_060:
   params: {fn: pagerank, damping: 0.6, weighted: true, loops: once}
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-9, abs: 1.0e-11}
+  conditioned: pagerank  # each side within what its method leaves (fuzz.md, conditioned tolerances)
   oracles:
     definition:
       call: "as pagerank_weighted with an undirected self-loop counted once, damping 0.6"
@@ -1686,6 +1691,7 @@ pagerank_weighted_networkx_damping_060:
         Negative weights are outside the measure's domain (lengths, transition
         probabilities, attenuated walks): the candidate declines (no value) where
         the oracle computes numbers from them.
+      power_tol: 1.0e-14
 
 pagerank_personalized_networkx_damping_030:
   params: {fn: pagerank, damping: 0.3, personalization: mod3plus1, loops: once}

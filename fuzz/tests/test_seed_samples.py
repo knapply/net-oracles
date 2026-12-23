@@ -69,3 +69,57 @@ class SeedSamples(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def lpa_retention(seed_from, count):
+    """Modularity and group count of the definition oracle's retention rule on s044_power_law of
+    deep fuzz seed 20261227404 (9 nodes, a star at node 3 with two paths), seeds seed_from on."""
+    sys.path[:0] = [str(ROOT / "harness"), str(ROOT / "harness" / "oracles")]
+    from fractions import Fraction
+    import communities_definition_oracle as cd
+    edges = [(6, 3), (1, 6), (0, 3), (5, 3), (7, 1), (2, 0), (4, 3), (8, 3)]
+    adj = [{} for _ in range(9)]
+    for a, b in edges:
+        adj[a][b] = adj[b][a] = Fraction(1)
+    out = []
+    for s in range(seed_from, seed_from + count):
+        lab = cd.sweeps(adj, random.Random(s), True)
+        out.append((round(float(cd.modularity(adj, lab)), 12), float(len(set(lab)))))
+    return out
+
+
+class RunFamily(unittest.TestCase):
+    """The laws of a fuzz run are one family (fuzz.md, Seed samples): each seed-sample pair is tested at
+    LAW_ALPHA over the run's number of such pairs. Deep fuzz of seed 20261227404 flagged
+    label_prop_retention_seeds on s044_power_law, definition against NetworkX: KS D 0.215, p 1.5e-4
+    on the modularity of seeds 0..199, below LAW_ALPHA = 0.001, though over 20000 seeds each the
+    two laws agree (D 0.0057, p 0.89): the run's thousands of laws make such a sample a matter of
+    time."""
+
+    def test_the_definitions_first_200_seeds_and_the_next_200_differ_by_chance(self):
+        a, b = lpa_retention(0, 200), lpa_retention(200, 200)
+        self.assertTrue(compare.compare(a, b, "distribution", 0, 0, law_alpha=compare.LAW_ALPHA / 1000)[0])
+
+    def test_a_gross_difference_still_fails_at_the_run_level(self):
+        for law_alpha in (compare.LAW_ALPHA / 1000, compare.LAW_ALPHA / 10000):
+            self.assertFalse(compare.compare(sample(1), sample(2, shift=0.02), "distribution", 0, 0,
+                                             law_alpha=law_alpha)[0])
+            self.assertFalse(compare.compare(sample(1), sample(2, groups=(5, 6, 7)), "distribution", 0, 0,
+                                             law_alpha=law_alpha)[0])
+
+    def test_the_run_counts_its_seed_sample_pairs(self):
+        import json
+        import tempfile
+        spec = dict(SPEC, applies_to="any")
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            for g in ("g1", "g2"):
+                (root / "graphs" / g).mkdir(parents=True)
+                (root / "graphs" / g / "meta.json").write_text(json.dumps(
+                    {"n": 3, "directed": False, "weighted": False, "tags": []}))
+                for o in ("a", "b"):
+                    (root / "values" / o / g).mkdir(parents=True)
+                    (root / "values" / o / g / "e.csv").write_text(
+                        "value\n" + "".join(f"{q} {k}\n" for q, k in sample(1)[:3]))
+            n = triage.law_pairs(["g1", "g2"], root / "graphs", root / "values", {"e": spec})
+            self.assertEqual(n, 2)
