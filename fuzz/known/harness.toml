@@ -64,15 +64,6 @@ what = "A centralization that is exactly 0 (a regular graph) computed from an ei
 # (cx_communicability between components) retired 18 December 2026: the comparison judges those
 # entries against 0 at the rounding scale of exp(A) (manifest `between_components`).
 [[key]]
-entry = "eigenvector_ucinet"
-tool = "sna"
-class = "harness"
-group = "H7"
-against = ["definition"]
-when = ["loops"]
-what = "With loops ignored a network whose only edges are loops has the zero matrix, every vector is a leading eigenvector (sna a basis vector, the definition the uniform one); sna declares this undefined on edgeless networks, but such a network is not tagged edgeless"
-
-[[key]]
 entry = "gmx_ihara_bass"
 tool = "*"
 class = "harness"

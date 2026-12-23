@@ -179,13 +179,6 @@ group = "C12"
 what = "A self-loop in graph edit distance with labels"
 
 [[key]]
-entry = "twomode_eigenvector"
-tool = "igraph"
-class = "convention"
-group = "C13"
-what = "The leading eigenvalue is repeated (two components of equal spectral radius), so the eigenvector is not unique"
-
-[[key]]
 entry = "kpp_distance_fragmentation_single_weighted"
 tool = "keyplayer"
 class = "convention"
