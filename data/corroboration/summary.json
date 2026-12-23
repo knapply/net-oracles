@@ -11,7 +11,7 @@
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2387,
+  "uncorroborated_rows": 2381,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
@@ -843,8 +843,8 @@
    "b": "networkx",
    "plant": "x0.5",
    "expect": "agree",
-   "outcome": "differs",
-   "ok": false
+   "outcome": "agree",
+   "ok": true
   },
   {
    "fixture": "complete5_dir",
