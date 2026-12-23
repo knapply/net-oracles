@@ -1,8 +1,8 @@
 # Cognitive social structures (Krackhardt 1987): consensus structures from
 # a stack of informant reports, and each informant's accuracy against the
 # consensus. sna's consensus() and hdist(); UCINET's CSS routine (reported
-# in its documentation). Format: see ../README.md; runners in
-# the candidate's adapter.
+# in its documentation). Format: see ../../README.md; runners in
+# a candidate's adapter.
 #
 # Reports. One informant per node (m = n). Informant k reports the simple
 # 0/1 adjacency A of the fixture (loops dropped, parallel edges once) with
@@ -127,8 +127,7 @@ css_consensus_romney_batchelder:
   applies_to: any
   tolerance: {rel: 1.0e-6, abs: 1.0e-8}
   note: >-
-    Oracle-only: the candidate has no Romney-Batchelder consensus yet
-    (maxiter capped at 30).
+    sna's iteration is capped at 30 steps (maxiter).
   oracles:
     definition:
       call: "the dyads whose posterior probability of a tie exceeds 1/2 under the Batchelder-Romney model with response bias (a tie probability, and a hit and a false alarm rate per informant), fitted by EM from the informants' report shares to convergence (css_definition_oracle.py)"

@@ -1,14 +1,14 @@
 # Graph theory and combinatorics measures called through the registry entry
 # point: completeness and cliques, threshold graphs, feedback sets,
 # approximate matchings, the travelling salesman problem, power-law fits,
-# diversity and graph Voronoi cells. Runners and inputs: the candidate's adapter;
+# diversity and graph Voronoi cells. Runners and inputs: a candidate's adapter;
 # oracles: ../oracles/graph_theory_*_oracle.py.
 #
 # Markers: -1 where the measure is undefined for the fixture (disconnected
 # graph or fewer than three nodes for tours, fewer than two distinct values in
 # the tail of a power-law fit, not a threshold graph for creation sequences,
-# no center reaching a node for Voronoi cells); -2 where the candidate's exact
-# search is limited (never compared: the oracle entries list those fixtures
+# no center reaching a node for Voronoi cells); -2 where an exact search is
+# limited (never compared: the oracle entries list those fixtures
 # as undefined); diversity uses NaN below two incident edges, as igraph does.
 #
 # References: Chvatal and Hammer 1977 (`chvatal1977aggregation`) for
@@ -96,7 +96,7 @@ gt_threshold_valid:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "1 for a threshold graph (the candidate replays its creation order and compares with the simple graph), -1 otherwise"
+      call: "1 for a threshold graph (checked by replaying its creation order against the simple graph), -1 otherwise"
     networkx:
       call: "networkx.algorithms.threshold.creation_sequence(dict(G.degree()), with_labels=True) replayed with threshold_graph and compared with the simple graph's node and edge sets: 1 if equal, -1 otherwise or if it returns None"
 
@@ -111,14 +111,18 @@ gt_fas_size:
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
                      real_small_state_migration, real_weights_dir, weighted_dir]
-      undefined_reason: the candidate's exact search is limited to 22 nodes on a directed graph
+      undefined_reason: >-
+        the exact dynamic program over node subsets is limited to 22 nodes on a directed
+        graph
     pyigraph:
       call: "len(g.feedback_arc_set(algo='ip'))"
       undefined_on: [gnp_dir_dense, gnp_dir_sparse, real_small_bea_use71,
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
                      real_small_state_migration, real_weights_dir, weighted_dir]
-      undefined_reason: the candidate's exact search is limited to 22 nodes on a directed graph
+      undefined_reason: >-
+        the exact dynamic program over node subsets is limited to 22 nodes on a directed
+        graph
 
 gt_fas_valid:
   params: {fn: gt_fas_valid}
@@ -129,14 +133,16 @@ gt_fas_valid:
     lines: "one line per removed edge, its position in the fixture's edge list (0-based)"
   oracles:
     definition:
-      call: "the runner's check of the candidate's set (runner/objects.py feedback_arc_set): distinct edges whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected); the oracle writes 1"
+      call: "the runner's check of the answer's set (runner/objects.py feedback_arc_set): distinct edges whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected); the oracle writes 1"
       undefined_on: [gnp_dir_dense, gnp_dir_sparse, real_small_bea_use71,
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
                      real_small_state_migration, real_weights_dir, weighted_dir]
-      undefined_reason: the candidate's exact search is limited to 22 nodes on a directed graph
+      undefined_reason: >-
+        the exact dynamic program over node subsets is limited to 22 nodes on a directed
+        graph
     pyigraph:
-      call: "1 when removing g.feedback_arc_set(method = 'ip') leaves no cycle (g.is_dag(); a forest when undirected) and its arcs are distinct: the property asked of the candidate, checked on igraph's set"
+      call: "1 when removing g.feedback_arc_set(method = 'ip') leaves no cycle (g.is_dag(); a forest when undirected) and its arcs are distinct: the property asked of an answer, checked on igraph's set"
       undefined_on: [gnp_dir_dense, gnp_dir_sparse, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_state_migration, real_weights_dir, weighted_dir]
       undefined_reason: as for the definition oracle
 
@@ -149,9 +155,9 @@ gt_fas_eades_valid:
     lines: "one line per removed edge, its position in the fixture's edge list (0-based)"
   oracles:
     definition:
-      call: "the runner's check of the candidate's Eades-Lin-Smyth set (runner/objects.py feedback_arc_set): distinct edges whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected); the oracle writes 1"
+      call: "the runner's check of the answer's Eades-Lin-Smyth set (runner/objects.py feedback_arc_set): distinct edges whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected); the oracle writes 1"
     pyigraph:
-      call: "1 when removing g.feedback_arc_set(method = 'eades') leaves no cycle (g.is_dag(); a forest when undirected): the property asked of the candidate, checked on igraph's set"
+      call: "1 when removing g.feedback_arc_set(method = 'eades') leaves no cycle (g.is_dag(); a forest when undirected): the property asked of an answer, checked on igraph's set"
 
 gt_fas_eades_bound:
   params: {fn: gt_fas_eades_bound}
@@ -159,10 +165,10 @@ gt_fas_eades_bound:
   tolerance: {rel: 0, abs: 0}
   object:
     check: fas_eades_bound
-    lines: "one line per arc the candidate's Eades-Lin-Smyth heuristic removes from the simple digraph without 2-cycles, `source target`"
+    lines: "one line per arc the answer's Eades-Lin-Smyth heuristic removes from the simple digraph without 2-cycles, `source target`"
   oracles:
     definition:
-      call: "1: the heuristic removes at most m / 2 - n / 6 arcs of a digraph without 2-cycles (Eades, Lin and Smyth 1993), and what it removes leaves no cycle; the runner checks both on the candidate's arcs (runner/objects.py fas_eades_bound), on the simple digraph of the fixture keeping one arc of each antiparallel pair (the bound is false with them: a complete digraph on five nodes needs 10 arcs removed against 9.17)"
+      call: "1: the heuristic removes at most m / 2 - n / 6 arcs of a digraph without 2-cycles (Eades, Lin and Smyth 1993), and what it removes leaves no cycle; the runner checks both on the answer's arcs (runner/objects.py fas_eades_bound), on the simple digraph of the fixture keeping one arc of each antiparallel pair (the bound is false with them: a complete digraph on five nodes needs 10 arcs removed against 9.17)"
       note: >-
         The bound is stated for connected digraphs. On the edgeless digraph
         (empty: five nodes, no arc) m / 2 - n / 6 = -5/6, below every set's
@@ -186,7 +192,8 @@ gt_fvs_size:
                      real_small_senate_month, real_small_state_migration,
                      real_weights_dir, real_weights_und,
                      southern_women, uniform_weights, weighted_dir, weighted_und]
-      undefined_reason: the candidate's exact search is limited to 22 nodes
+      undefined_reason: >-
+        the exact search over node subsets is limited to 22 nodes
     pyigraph:
       call: "len(g.feedback_vertex_set()) (exact)"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, uniform_weights, weighted_dir, weighted_und]
@@ -201,7 +208,7 @@ gt_fvs_valid:
     lines: "one line per removed node"
   oracles:
     definition:
-      call: "the runner's check of the candidate's set (runner/objects.py feedback_vertex_set): distinct nodes whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected); the oracle writes 1"
+      call: "the runner's check of the answer's set (runner/objects.py feedback_vertex_set): distinct nodes whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected); the oracle writes 1"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
                      karate, les_miserables, real_small_activsg200, real_small_bea_use71,
                      real_small_borders_africa, real_small_borders_europe,
@@ -209,9 +216,10 @@ gt_fvs_valid:
                      real_small_senate_month, real_small_state_migration,
                      real_weights_dir, real_weights_und,
                      southern_women, uniform_weights, weighted_dir, weighted_und]
-      undefined_reason: the candidate's exact search is limited to 22 nodes
+      undefined_reason: >-
+        the exact search over node subsets is limited to 22 nodes
     pyigraph:
-      call: "1 when removing g.feedback_vertex_set() leaves no cycle (g.is_dag(); a forest when undirected) and its members are distinct: the property asked of the candidate, checked on igraph's set"
+      call: "1 when removing g.feedback_vertex_set() leaves no cycle (g.is_dag(); a forest when undirected) and its members are distinct: the property asked of an answer, checked on igraph's set"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: as for the definition oracle
 
@@ -262,7 +270,7 @@ gt_match_half_bound:
   other_side: {abs: 0, rel: 1}
   oracles:
     networkx:
-      call: "the weight of nx.max_weight_matching(G) on the simple graph (heaviest parallel edge, loops dropped, directions ignored), once per method; the candidate value is twice the approximate matching's weight, which is at least the maximum (Preis 1999; Drake and Hougardy 2003)"
+      call: "the weight of nx.max_weight_matching(G) on the simple graph (heaviest parallel edge, loops dropped, directions ignored), once per method; the answer is twice the approximate matching's weight, which is at least the maximum (Preis 1999; Drake and Hougardy 2003)"
     jgrapht:
       call: "JGraphT 1.5.2: the weight of KolmogorovWeightedMatching(g, MAXIMIZE) on the simple graph without loops, directions ignored, parallel edges keeping their largest weight, once per method (oracles/system/jgrapht/Oracle.java)"
 
@@ -377,10 +385,10 @@ gt_tsp_exact_length:
                      twomode_random, uniform_weights, weighted_und]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        The candidate's exact search is limited to 18 nodes.
-        Negative weights: on an undirected network an edge of negative weight is a cycle of
-        negative length (walked along and back), so no closure distance, tour or tour length
-        exists, and Floyd-Warshall's numbers follow its order of updates (the definition's
+        The exact search over node subsets is limited to 18 nodes. Negative weights: on an
+        undirected network an edge of negative weight is a cycle of negative length (walked
+        along and back), so no closure distance, tour or tour length exists, and
+        Floyd-Warshall's numbers follow its order of updates (the definition's
         nearest-neighbour tour on senate_month had length -2.1e23).
     jgrapht:
       call: "JGraphT 1.5.2: new HeldKarpTSP<>().getTour(C).getWeight(), C the complete graph of FloydWarshallShortestPaths distances of the simple weighted graph; [-1] if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
@@ -409,10 +417,10 @@ gt_tsp_exact_valid:
                      twomode_random, uniform_weights, weighted_und]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        The candidate's exact search is limited to 18 nodes.
-        Negative weights: on an undirected network an edge of negative weight is a cycle of
-        negative length (walked along and back), so no closure distance, tour or tour length
-        exists, and Floyd-Warshall's numbers follow its order of updates (the definition's
+        The exact search over node subsets is limited to 18 nodes. Negative weights: on an
+        undirected network an edge of negative weight is a cycle of negative length (walked
+        along and back), so no closure distance, tour or tour length exists, and
+        Floyd-Warshall's numbers follow its order of updates (the definition's
         nearest-neighbour tour on senate_month had length -2.1e23).
     jgrapht:
       call: "JGraphT 1.5.2: 1 when the HeldKarpTSP tour of the same closure visits every node once from node 0 back to node 0 and its weight is the sum of its closure distances; [-1] if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
@@ -504,10 +512,10 @@ gt_tsp_heuristics_bound:
                      twomode_random, uniform_weights, weighted_und]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        The candidate's exact search is limited to 18 nodes.
-        Negative weights: on an undirected network an edge of negative weight is a cycle of
-        negative length (walked along and back), so no closure distance, tour or tour length
-        exists, and Floyd-Warshall's numbers follow its order of updates (the definition's
+        The exact search over node subsets is limited to 18 nodes. Negative weights: on an
+        undirected network an edge of negative weight is a cycle of negative length (walked
+        along and back), so no closure distance, tour or tour length exists, and
+        Floyd-Warshall's numbers follow its order of updates (the definition's
         nearest-neighbour tour on senate_month had length -2.1e23).
     jgrapht:
       call: "JGraphT 1.5.2: the length of new HeldKarpTSP<>().getTour(C), five times, C the complete graph of FloydWarshallShortestPaths distances of the simple weighted graph; [-1] if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
@@ -540,10 +548,10 @@ gt_tsp_christofides_ratio:
                      twomode_random, uniform_weights, weighted_und]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        The candidate's exact search is limited to 18 nodes.
-        Negative weights: on an undirected network an edge of negative weight is a cycle of
-        negative length (walked along and back), so no closure distance, tour or tour length
-        exists, and Floyd-Warshall's numbers follow its order of updates (the definition's
+        The exact search over node subsets is limited to 18 nodes. Negative weights: on an
+        undirected network an edge of negative weight is a cycle of negative length (walked
+        along and back), so no closure distance, tour or tour length exists, and
+        Floyd-Warshall's numbers follow its order of updates (the definition's
         nearest-neighbour tour on senate_month had length -2.1e23).
     jgrapht:
       call: "JGraphT 1.5.2: 3/2 of the length of new HeldKarpTSP<>().getTour(C), C the complete graph of FloydWarshallShortestPaths distances of the simple weighted graph; [-1] if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
@@ -575,7 +583,11 @@ gt_plfit_alpha_small:
       call: "the maximizing exponent a, corrected to a (n - 1) / n + 1 / n for a tail of n observations when fewer than 50 nodes have a positive degree; uncorrected otherwise"
     pyigraph:
       call: "ig.power_law_fit(degrees, xmin=2, method='discrete').alpha"
-      note: "igraph applies the finite-size correction a (n - 1) / n + 1 / n to every fit of under 50 data points (python-igraph passes the positive degrees), which is the candidate's small_sample option; its L-BFGS search matches the exact maximizer to the tolerance"
+      note: >-
+        igraph applies the finite-size correction a (n - 1) / n + 1 / n to every fit of
+        under 50 data points (python-igraph passes the positive degrees), which is the
+        entry's small_sample option; its L-BFGS search matches the exact maximizer to the
+        tolerance
 
 gt_plfit_loglik:
   params: {fn: gt_plfit_loglik, xmin: 2.0}
@@ -639,7 +651,10 @@ gt_plfit_xmin_bounded:
       undefined_on: [path10, star8]
       undefined_reason: "the package warns of fewer than two usable cut-offs and returns no value: these degree sequences have only two distinct values above the cut-off search range"
       differs_on: [gnp_dir_dense, gnp_und_dense]
-      reason: "the package keeps only fits with an exponent in [0, 3]; when no cut-off qualifies it falls back to the smallest distance of its clamped fits, where the candidate has no fit and reports -1"
+      reason: >-
+        the package keeps only fits with an exponent in [0, 3]; when no cut-off qualifies it
+        falls back to the smallest distance of its clamped fits, where the definition has no
+        fit (-1)
 
 gt_plfit_alpha_continuous:
   params: {fn: gt_plfit_alpha, xmin: 2.0, discrete: false}

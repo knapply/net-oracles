@@ -1,16 +1,16 @@
 # Node and edge connectivity, minimum cuts, disjoint paths (Menger 1927;
 # Even and Tarjan 1975), k-components (Moody and White 2003),
 # k-edge-components, local bridges (Granovetter 1973), condensation,
-# attracting components, and semiconnectedness. Format: see ../README.md;
-# candidate adapters and encodings in the candidate's adapter.
+# attracting components, and semiconnectedness. Format: see ../../README.md;
+# runners and encodings in a candidate's adapter.
 #
 # Every function reads the simple graph (parallel edges once, self-loops
 # ignored, directions kept); the NetworkX oracle builds NetworkX's simple
 # graph from the fixture (nodes 0..n - 1, then the edges in file order).
 # Pairs are source 0 and target n - 1. Results that do not exist are NA (no value).
-# Minimum cuts and disjoint paths are not unique: where the candidate and
-# NetworkX may choose differently, both are compared through [size, valid],
-# the candidate's validity being checked by the runner itself.
+# Minimum cuts and disjoint paths are not unique: where two tools may choose
+# differently, both are compared through [size, valid], the validity of an
+# answer being checked by the runner itself.
 #
 # The definition oracle evaluates the definitions by brute force on
 # fixtures of at most 20 nodes (all-pairs node connectivity at most 12,
@@ -173,8 +173,8 @@ conn_node_cut:
       call: "[len(nx.minimum_node_cut(G)), 1]"
       undefined_when: [disconnected]
       undefined_reason: >-
-        NetworkX raises an error for a network that is not connected; the
-        candidate returns the empty cut.
+        NetworkX raises an error for a network that is not connected, whose minimum cut is
+        empty.
     pyigraph:
       call: "[g.vertex_connectivity(checks = True), 1] on the simple graph (0 and the empty cut when not connected)"
 

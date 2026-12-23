@@ -2,7 +2,7 @@
 """Golden values for cohesive subsets, community partitions, and
 topography, computed from the definitions.
 
-Shares no code with the candidate and, where possible, no algorithmic
+Shares no code with any tool and, where possible, no algorithmic
 strategy:
 
 - n-cliques and n-clans (Luce 1950; Alba 1973; Mokken 1979): every set of
@@ -21,14 +21,14 @@ strategy:
 - Girvan-Newman: edge betweenness from its definition,
   sum over pairs s, t of sigma_st(e) / sigma_st, with sigma counted from
   distance tables, removing the largest (ties within a relative 1e-9 go to
-  the lexicographically first edge, the candidate's documented rule) and
+  the lexicographically first edge, the entries' documented rule) and
   keeping the component partition of highest exact modularity.
 - Louvain modularity: the Louvain method as Blondel et al. (2008) state it
   (random node order from Python's random.Random(1), exact gains, aggregation
   until a level moves nothing), and the exact modularity of its partition:
   layer (a) of the randomized lane on this oracle's own partition.
 - Leading eigenvector (Newman 2006): numpy's symmetric eigensolver on each
-  generalized modularity matrix, with the candidate's documented rules. When
+  generalized modularity matrix, with the entries' documented rules. When
   an eigenvalue used for a decision is degenerate, or a component of the
   eigenvector is too close to zero for its sign to be meaningful, the
   partition is not unique and no golden file is written.
@@ -503,7 +503,7 @@ def leading_eigen(fx, weighted, output):
             top = abs(u[big])
             u = u if u[big] > 0 else -u
             # Components between 1e-12 and 1e-7 of the largest could fall on
-            # either side of the candidate's threshold for zero.
+            # either side of a tool's threshold for zero.
             if np.any((np.abs(u) >= 1e-12 * top) & (np.abs(u) < 1e-7 * top)):
                 raise Degenerate
             # Nodes with zero components go to the non-positive side, which

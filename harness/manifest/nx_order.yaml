@@ -1,8 +1,8 @@
 # Triangle counts, Kosaraju components and biconnected component edges in
 # NetworkX's search order, flow hierarchy (Luo and Magee 2011), and
 # NetworkX's node classification (harmonic function, local and global
-# consistency). Format: see ../README.md; runners and encodings in
-# the candidate's adapter.
+# consistency). Format: see ../../README.md; runners and encodings in
+# a candidate's adapter.
 #
 # Oracles: `definition` is nx_order_definition_oracle.py (triangle
 # enumeration; mutual reachability for flow hierarchy); `networkx` is
@@ -32,7 +32,11 @@ nxo_triangles_sorted:
     gephi:
       call: "Gephi toolkit 0.11.3: ClusteringCoefficient.getTriangesReuslts() (setDirected(false)), sorted: the array is in an internal node order (oracles/system/gephi/Oracle.java)"
       differs_on: [multi_loops_und]
-      reason: "Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition, which this candidate and the definition oracle follow; parallel edges do not change them (checked on multi_loops_und and multi_loops_dir)."
+      reason: >-
+        Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel
+        edges kept) its coefficients and triangle counts equal the simple-graph definition,
+        which the definition oracle follows; parallel edges do not change them (checked on
+        multi_loops_und and multi_loops_dir).
     definition:
       call: "triples of mutually adjacent nodes of the simple graph, sorted"
     networkx:
@@ -47,8 +51,8 @@ nxo_kosaraju:
       call: "nx.kosaraju_strongly_connected_components(G), components in order"
       undefined_when: [multi_edges]
       undefined_reason: >-
-        The backend leaves multigraphs to NetworkX (their adjacency order is
-        not the edge order); the candidate's components are the same sets.
+        On a multigraph the adjacency order is not the edge order, so NetworkX lists the
+        same components in another order.
     definition:
       call: "strong components by mutual reachability, ordered by decreasing latest finish time over their nodes of a depth-first search of the reversed graph (roots 0..n-1, predecessors in the order of their first arc), the order in which NetworkX's kosaraju_strongly_connected_components yields them (nx_order_definition_oracle.py, NetworkX not called)"
       undefined_when: [multi_edges]
@@ -96,8 +100,8 @@ nxo_flow_hierarchy_weighted:
 # evaluate with platform-dependent rounding (fused multiply-add, vendor
 # BLAS), so where the best two class scores agree to a relative 1e-9 its
 # label differs between Linux and macOS. Both sides write -1 for such nodes
-# (the candidate from its tie flags, the oracle from the published iteration
-# in floating point), so those nodes compare as equal and every other node
+# (the oracle decides from the published iteration in floating point), so
+# those nodes compare as equal and every other node
 # is compared exactly.
 nxo_harmonic_function:
   params: {fn: nxo_label_spreading, method: harmonic}
@@ -143,11 +147,11 @@ nxo_directed_clustering:
       call: "nx.clustering(DiGraph, backend = 'graphblas')"
       differs_when: [multi_edges, loops]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the candidate counts each edge.
-        With self-loops two of its three triangle products keep the diagonal, so a
-        loop counts as a triangle side and values exceed 1 (F106; the reading
-        reproduces bea_use71 and state_migration to 1e-17).
+        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into
+        one (the last weight wins); the definition counts each edge. With self-loops two of
+        its three triangle products keep the diagonal, so a loop counts as a triangle side
+        and values exceed 1 (F106; the reading reproduces bea_use71 and state_migration to
+        1e-17).
     bctpy:
       call: "bct.clustering_coef_bd(A binary, no diagonal)"
 
@@ -165,17 +169,17 @@ nxo_directed_clustering_weighted:
       call: "nx.clustering(nx.DiGraph(G), weight = 'weight')"
       differs_when: [multi_edges]
       reason: >-
-        nx.DiGraph(G) keeps the last of a pair's parallel arcs (and its
-        weight); the candidate keeps the first.
+        nx.DiGraph(G) keeps the last of a pair's parallel arcs (and its weight); the
+        definition keeps the first.
     graphblas:
       call: "nx.clustering(DiGraph, weight = 'weight', backend = 'graphblas')"
       differs_when: [multi_edges, loops]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the candidate counts each edge.
-        With self-loops two of its three triangle products keep the diagonal, so a
-        loop counts as a triangle side and values exceed 1 (F106; the reading
-        reproduces bea_use71 and state_migration to 1e-17).
+        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into
+        one (the last weight wins); the definition counts each edge. With self-loops two of
+        its three triangle products keep the diagonal, so a loop counts as a triangle side
+        and values exceed 1 (F106; the reading reproduces bea_use71 and state_migration to
+        1e-17).
     bctpy:
       call: "bct.clustering_coef_wd(W / max(W))"
       differs_on: [real_small_state_migration]
@@ -212,8 +216,8 @@ nxo_node_reciprocity:
       call: "nx.reciprocity(DiGraph, nodes, backend = 'graphblas')"
       differs_when: [multi_edges]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the candidate counts each edge.
+        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into
+        one (the last weight wins); the definition counts each edge.
 
 # The prominent group (Puzis, Elovici, and Dolev 2007) of k = 2 nodes:
 # NetworkX's value (rounded to two decimals as NetworkX reports it), then
@@ -241,14 +245,11 @@ nxo_prominent_value:
       call: "nx.prominent_group(G, 2)[0]"
       differs_when: [disconnected]
       reason: >-
-        NetworkX's exact search maximizes the group betweenness with endpoints
-        and subtracts the endpoint terms afterwards; on a disconnected graph
-        those terms depend on the group, so NetworkX can return a group that
-        is not the best (a NetworkX defect,
-        docs/drafts/correctness_findings.md), and between equally good groups
-        the two searches, pruned differently, can stop at different ones. The
-        candidate searches the value without endpoints; the definition oracle
-        checks it.
+        NetworkX's exact search maximizes the group betweenness with endpoints and subtracts
+        the endpoint terms afterwards; on a disconnected graph those terms depend on the
+        group, so NetworkX can return a group that is not the best (a NetworkX defect,
+        finding F002), and which of several equally good groups it stops at follows its pruning. The definition oracle searches the value without
+        endpoints over every group.
 
 nxo_prominent_group:
   non_numbers: [NA]
@@ -265,14 +266,10 @@ nxo_prominent_group:
         90 s in a measured run on this network, so it is not computed here.
       differs_when: [disconnected]
       reason: >-
-        NetworkX's exact search maximizes the group betweenness with endpoints
-        and subtracts the endpoint terms afterwards; on a disconnected graph
-        those terms depend on the group, so NetworkX can return a group that
-        is not the best (a NetworkX defect,
-        docs/drafts/correctness_findings.md), and between equally good groups
-        the two searches, pruned differently, can stop at different ones. The
-        candidate searches the value without endpoints; the definition oracle
-        checks it.
+        NetworkX's exact search maximizes the group betweenness with endpoints and subtracts
+        the endpoint terms afterwards; on a disconnected graph those terms depend on the
+        group, so NetworkX can return a group that is not the best (a NetworkX defect,
+        finding F002), and which of several equally good groups it returns follows its pruning. The value without endpoints is checked over every group in nxo_prominent_value.
 
 nxo_prominent_group_options:
   non_numbers: [NA]
@@ -285,18 +282,18 @@ nxo_prominent_group_options:
       call: "nx.prominent_group(G, 3, weight = 'weight', endpoints = True, normalized = False)"
       undefined_on: [real_small_activsg200, real_small_osm_village, real_small_senate_month]
       undefined_reason: >-
-        NetworkX takes the smallest weight of parallel edges; the candidate reads the first
-        (the backend leaves multigraphs to NetworkX). senate_month: negative weights taken
-        as path lengths. NetworkX's shortest-path routines are Dijkstra-based and need non-
-        negative lengths: they raise 'Contradictory paths found: negative weights?' or
+        NetworkX takes the smallest weight of parallel edges, another tool may read the
+        first or the sum: no source fixes which. senate_month: negative weights taken as
+        path lengths. NetworkX's shortest-path routines are Dijkstra-based and need
+        non-negative lengths: they raise 'Contradictory paths found: negative weights?' or
         return values that are not shortest-path lengths (senate_month has 836 negative
         edges (on an undirected network each is a negative cycle)). activsg200 (200 nodes,
         245 edges), osm_village (106 nodes, 220 edges): the measure is an exhaustive search
         (its cost grows exponentially or with a high power of the size), and it did not
         finish within 90 s in a measured run on these networks, so it is not computed here.
-        Weights of 0 (state_migration, bea_use71) are outside NetworkX's documented domain ("the edge
-        weights must be greater than zero"): its value there, 172729495264806.59, exceeds the
-        52 x 51 ordered pairs any group can lie between.
+        Weights of 0 (state_migration, bea_use71) are outside NetworkX's documented domain
+        ("the edge weights must be greater than zero"): its value there, 172729495264806.59,
+        exceeds the 52 x 51 ordered pairs any group can lie between.
       undefined_when: [multi_edges, zero_weights]
       note: >-
         On a directed graph the value can exceed the group betweenness of the best group, and of
@@ -325,16 +322,18 @@ nxo_prominent_value_options:
       undefined_reason: >-
         Lengths must be positive: with a length of 0 a shortest path need not be simple, and
         with a negative one there may be no shortest path at all. Parallel edges are left
-        out as for NetworkX (it keeps the shortest of them; the candidate reads the first).
+        out as for NetworkX (it keeps the shortest of them, a reading the measure does not
+        fix).
     networkx:
       call: "nx.prominent_group(G, 3, weight = 'weight', endpoints = True, normalized = False)[0]"
       undefined_on: [real_small_activsg200, real_small_osm_village, real_small_senate_month]
       undefined_reason: >-
-        As nxo_prominent_group_options: NetworkX keeps the shortest of parallel edges where the
-        candidate reads the first; senate_month has negative weights; activsg200 and osm_village
-        did not finish within 90 s. state_migration has weights of 0, outside NetworkX's
-        documented domain ("the edge weights must be greater than zero"): its value there,
-        172729495264806.59, exceeds the 52 x 51 ordered pairs any group can lie between.
+        As nxo_prominent_group_options: NetworkX keeps the shortest of parallel edges, a
+        reading the measure does not fix; senate_month has negative weights; activsg200 and
+        osm_village did not finish within 90 s. state_migration has weights of 0, outside
+        NetworkX's documented domain ("the edge weights must be greater than zero"): its
+        value there, 172729495264806.59, exceeds the 52 x 51 ordered pairs any group can lie
+        between.
       undefined_when: [multi_edges, zero_weights]
       differs_when: [fractional_weights, directed]
       reason: >-

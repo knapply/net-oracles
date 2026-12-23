@@ -2,19 +2,19 @@
 """Golden values for ego networks and two-mode networks, computed directly
 from their definitions.
 
-This oracle shares no code or algorithmic strategy with the candidate.
+This oracle shares no code or algorithmic strategy with the tools it judges.
 Neighborhoods come from repeated expansion of adjacency sets; ties among
 alters are checked pair by pair; components come from the boolean
 transitive closure; ego betweenness and two-mode betweenness count
 shortest paths pair by pair from Floyd-Warshall distances with exact
-integers and fractions (the candidate uses Brandes' accumulation over
+integers and fractions (not Brandes' accumulation over
 breadth-first searches). Two-mode scores are evaluated on the incidence
 matrix: projections as exact matrix products, eigenvector scores from a
-dense singular value decomposition with numpy (the candidate uses power
+dense singular value decomposition with numpy (not power
 iteration), and normalizations from the formulas of Borgatti and Everett
 (1997).
 
-Undefined values (NaN) are written as -1, as the candidate adapter does.
+Undefined values (NaN) are written as -1, the entries' marker.
 
     python3 oracles/twomode_definition_oracle.py
 """

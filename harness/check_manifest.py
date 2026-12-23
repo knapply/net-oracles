@@ -29,6 +29,11 @@ only fixtures without edges), read from hits_uniqueness.tsv, the classifier's ev
 which must be current (recomputed here where NumPy is installed, and by runner/tests). An oracle of such an entry whose values follow another convention than the entry's (Gephi's
 unit length, loops ignored) says so in `convention: {loops, scale}`, read when its own values are
 checked against the leading singular subspace (scripts/oracle_jobs.py compare).
+A tolerance is derived from the method and the graph, or its row is in tolerance_unbounded.tsv
+(entry, oracle or `*` for the entry's own, why), a list pinned at UNBOUNDED_ROWS that may only
+shrink; prose that sets a tolerance by the largest difference seen is refused on any other row.
+The prose names no tool under judgement (there is none: any tool may be judged) and cites only
+documentation files that exist.
 The `oracles` workflow runs it before any group.
 
     python3 check_manifest.py        # from harness/
@@ -36,6 +41,7 @@ The `oracles` workflow runs it before any group.
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -78,6 +84,19 @@ NON_NUMBERS = ("nan", "inf", "-inf", "NA")
 OBJECT_KEYS = {"check", "lines"}
 OPEN_SIDES = Path(__file__).resolve().parent / "one_sided_open.tsv"
 OPEN_HEADER = "entry\toracle"
+UNBOUNDED = Path(__file__).resolve().parent / "tolerance_unbounded.tsv"
+UNBOUNDED_HEADER = "entry\toracle\twhy"
+UNBOUNDED_ROWS = 23  # lower it when a bound is derived; never raise it
+PROSE = ("reason", "undefined_reason", "note", "size_reason", "pending_reason", "rerun_reason", "sampled", "call")
+# A tolerance set from the disagreement it judges. A published table's rounding is a derived bound
+# (half a unit in the last place) and may report the difference seen beside it.
+FITTED = re.compile(r"(?:twice|\d times|hence|about)\b[^.;]{0,60}\b(?:largest|widest|greatest)\b[^.;]{0,30}"
+                    r"\b(?:difference|gap|spread|error|seen|observed)"
+                    r"|\b(?:largest|widest|greatest)\s+(?:observed\s+)?(?:difference|gap|spread)\b[^.;]{0,40}"
+                    r"\b(?:seen|observed|corpus)\b|\(largest\s+seen\)", re.I)
+ROUNDING = re.compile(r"half a unit in the last place", re.I)
+NAMED_CANDIDATE = re.compile(r"\b(?:the|this|our)\s+candidate(?:'s)?\b(?!\s+(?:pairs|node|set|cycle|value of|of largest))", re.I)
+DOC_PATH = re.compile(r"(?<![\w/.])(docs/[\w./-]*\w)")
 
 
 def bound_problem(value, keys: set[str], exact: bool) -> str:
@@ -98,6 +117,61 @@ def load_open_sides(path: Path = OPEN_SIDES) -> set[tuple[str, str]]:
             if line.strip() and not line.startswith("#") and line != OPEN_HEADER:
                 entry, oracle = (line.split("\t") + [""])[:2]
                 out.add((entry, oracle))
+    return out
+
+
+def load_unbounded(path: Path = UNBOUNDED) -> list[tuple[str, str, str]]:
+    return [tuple((line.split("\t") + ["", ""])[:3]) for line in path.read_text().splitlines()
+            if line.strip() and not line.startswith("#") and line != UNBOUNDED_HEADER]
+
+
+def unbounded_problems(every: dict, rows: list[tuple[str, str, str]], pin: int = UNBOUNDED_ROWS) -> list[str]:
+    """Problems of the list of tolerances with no derived bound, and every other row whose prose
+    fits its tolerance to the disagreement it judges."""
+    out, name = [], UNBOUNDED.name
+    listed = {(e, o) for e, o, _ in rows}
+    if len(listed) != len(rows):
+        out.append(f"{name}: a row is listed twice")
+    if len(rows) != pin:
+        out.append(f"{name}: {len(rows)} rows, pinned at {pin} (lower UNBOUNDED_ROWS when a bound is derived; "
+                   "never raise it)")
+    for e, o, why in rows:
+        spec = every.get(e) or {}
+        held = spec.get("tolerance") if o == "*" else ((spec.get("oracles") or {}).get(o) or {}).get("tolerance")
+        if not held:
+            out.append(f"{name}: {e} {o}: no such tolerance in the manifest; remove the line")
+        if not why.strip():
+            out.append(f"{name}: {e} {o}: says no reason")
+    for e, spec in every.items():
+        if not isinstance(spec, dict):
+            continue
+        for o, block in [("*", spec)] + list((spec.get("oracles") or {}).items()):
+            note = " ".join(str((block or {}).get("note") or "").split())
+            # An oracle's note may speak of its own tolerance or, when it has none, the entry's.
+            if note and FITTED.search(note) and not ROUNDING.search(note) and not {(e, o), (e, "*")} & listed:
+                out.append(f"{e}: oracle {o}: the note sets a tolerance by the largest difference seen; derive the "
+                           f"bound from the method and the graph")
+    return out
+
+
+def prose_problems(every: dict, files: dict[str, str], root: Path) -> list[str]:
+    """Prose that names a tool under judgement, and citations of documentation that does not
+    exist (in values and comments of the manifest files, `files`: name -> text)."""
+    out = []
+    for e, spec in every.items():
+        if not isinstance(spec, dict):
+            continue
+        for o, block in [("*", spec)] + list((spec.get("oracles") or {}).items()):
+            for k in PROSE:
+                text = " ".join(str((block or {}).get(k) or "").split())
+                m = NAMED_CANDIDATE.search(text)
+                if m:
+                    out.append(f"{e}: oracle {o}: {k} is stated relative to {m.group()!r}; state it relative to the "
+                               "established answer and the tool it describes")
+    for name, text in files.items():
+        for m in DOC_PATH.finditer(text):
+            if not (root / m.group(1)).exists():
+                out.append(f"{name}:{text.count(chr(10), 0, m.start()) + 1}: cites {m.group(1)}, which does not exist")
     return out
 
 
@@ -279,6 +353,9 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
     except ValueError as e:
         return [str(e)]
     every = {k: v for entries in areas.values() for k, v in entries.items()}
+    problems += unbounded_problems(every, load_unbounded())
+    problems += prose_problems(every, {f"manifest/{p.name}": p.read_text() for p in manifest_files()},
+                               Path(__file__).resolve().parents[1])
 
     for area, entries in areas.items():
         where = f"manifest/{area}.yaml"

@@ -1,0 +1,29 @@
+# Tolerances with no derived bound (check_manifest.py): a window chosen by judgement, or set from the
+# differences seen, so a row judged by one shows only that two values are close, not that both are
+# right. The list may only shrink (check_manifest.py UNBOUNDED_ROWS pins its length): derive the
+# bound from the method and the graph, state it in the entry's note, and remove the line. oracle *
+# is the entry's own tolerance.
+entry	oracle	why
+core_periphery_minres_coreness	*	two iterative optimizers; the distance of their stopping points from the minimizer is not derived
+ergm_fit_mple	*	glm() stops on a relative deviance change of 1e-8; the coefficients' distance from the limit is not derived from it
+ergm_mple_directed	*	glm() stops on a relative deviance change of 1e-8; the coefficients' distance from the limit is not derived from it
+ergm_mple_undirected	*	glm() stops on a relative deviance change of 1e-8; the coefficients' distance from the limit is not derived from it
+leiden_cpm_quality	*	window on the mean quality of two randomized heuristics; no law of the difference is known
+leiden_cpm_quality	networkx	wider window for NetworkX's Leiden, which stops at lower quality; set from the gap on one network
+leiden_quality	*	window on the mean quality of two randomized heuristics; no law of the difference is known
+louvain_quality	*	window on the mean quality of two randomized heuristics; no law of the difference is known
+louvain_quality_weighted	*	window on the mean quality of two randomized heuristics; no law of the difference is known
+pagerank	rustworkx	rx.pagerank's stopping rule leaves more than its tol; set from the gap on one large graph
+pagerank_networkx	rustworkx	rx.pagerank's stopping rule leaves more than its tol; set from the gap on one large graph
+pagerank_personalized	rustworkx	rx.pagerank's stopping rule leaves more than its tol; set from the gap on one large graph
+pagerank_personalized_networkx	rustworkx	rx.pagerank's stopping rule leaves more than its tol; set from the gap on one large graph
+pagerank_uniform_dangling	rustworkx	rx.pagerank's stopping rule leaves more than its tol; set from the gap on one large graph
+pagerank_weighted	rustworkx	rx.pagerank's stopping rule leaves more than its tol; set from the gap on one large graph
+rem_fit_activity	remstats	remstimate's optimizer stopping rule is not documented; set from the differences seen
+rem_fit_basic	remstats	remstimate's optimizer stopping rule is not documented; set from the differences seen
+rem_fit_closure	remstats	remstimate's optimizer stopping rule is not documented; set from the differences seen
+rem_fit_decay	remstats	remstimate's optimizer stopping rule is not documented; set from the differences seen
+rem_fit_recency	remstats	remstimate's optimizer stopping rule is not documented; set from the differences seen
+rem_fit_ties	remstats	remstimate's optimizer stopping rule is not documented; set from the differences seen
+rem_fit_window	remstats	remstimate's optimizer stopping rule is not documented; set from the differences seen
+spinglass_quality	*	window on the mean quality of two randomized heuristics; no law of the difference is known

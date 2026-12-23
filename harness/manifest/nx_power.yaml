@@ -1,6 +1,6 @@
 # NetworkX's power iterations (eigenvector_centrality, katz_centrality,
 # pagerank, hits) reproduced step for step, and NetworkX's Google matrix.
-# Format: see ../README.md; runners and encodings in the candidate's adapter.
+# Format: see ../../README.md; runners and encodings in a candidate's adapter.
 # A single NA (no value) means the iteration did not converge within max_iter
 # (NetworkX raises PowerIterationFailedConvergence).
 #
@@ -28,15 +28,13 @@ nxp_eigenvector_weighted_capped:
   requires_weights: true
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   note: >-
-    The cap of 21 steps lies between the steps the weighted fixtures need
-    (13 on weighted_dir, 18 on real_weights_dir, 19 on les_miserables; 24 on
-    weighted_und, 26 on real_weights_und, 31 on uniform_weights, 59 on
-    twomode_weighted, by the definition's iteration), at least two steps
-    from each: three fixtures converge within it and four fail with the
-    no value (NA), so the row tells a candidate that honours the cap from
-    one that ignores it, and from one that always reports failure. At the
-    former cap of 8 every fixture failed and the reference had no value
-    anywhere (harness/constant_references.tsv).
+    The cap of 21 steps lies between the steps the weighted fixtures need (13 on weighted_dir,
+    18 on real_weights_dir, 19 on les_miserables; 24 on weighted_und, 26 on real_weights_und, 31
+    on uniform_weights, 59 on twomode_weighted, by the definition's iteration), at least two
+    steps from each: three fixtures converge within it and four fail with the no value (NA), so
+    the row tells an implementation that honours the cap from one that ignores it, and from one
+    that always reports failure. At the former cap of 8 every fixture failed and the reference
+    had no value anywhere (harness/constant_references.tsv).
   oracles:
     definition:
       call: "as nxp_eigenvector with weights and at most 21 steps; NA (no value) when it has not converged by then"
@@ -95,8 +93,8 @@ nxp_pagerank_personalized_weighted:
       call: "nx.pagerank(G, alpha = 0.7, personalization = {v: v % 3}, weight = 'weight')"
       undefined_when: [one_node]
       undefined_reason: >-
-        The personalization v % 3 gives node 0 weight 0, so on one node it
-        sums to zero; the candidate rejects it.
+        The personalization v % 3 gives node 0 weight 0, so on one node it sums to zero and
+        is no distribution.
 
 nxp_hits:
   non_numbers: [NA]
@@ -132,7 +130,7 @@ nxp_google:
       call: "nx.google_matrix(G, weight = None)"
       size_limit: {nodes: 5000}
       size_reason: >-
-        the output is the dense n x n Google matrix, n * n values on one response line; a
-        candidate returns at most 5,000 x 5,000 (25 million) values inline (runner/run.py
+        the output is the dense n x n Google matrix, n * n values on one response line; an
+        adapter returns at most 5,000 x 5,000 (25 million) values inline (runner/run.py
         MAX_LINE), so larger fixtures are not planned. The cost class stays linear: the
         computation is cheap, the output is not.

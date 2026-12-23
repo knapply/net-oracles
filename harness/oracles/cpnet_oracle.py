@@ -5,7 +5,7 @@
 run as a black box, scored with the definition oracle's objectives.
 
 cpnet's algorithms are heuristics, so each one gives a feasible solution,
-not the optimum, and the candidate must do at least as well on the candidate's own
+not the optimum, and an answer must do at least as well on the entry's
 objective:
 
 - `core_periphery*_vs_cpnet`: Borgatti and Everett's (2000) discrete
@@ -13,15 +13,15 @@ objective:
   loop-free network) is scored by the correlation between the observed
   values and the ideal pattern, for the link convention of the entry
   (missing | ones | zeros) and the observed values it uses (weighted or
-  not). The candidate's best correlation must be at least that.
+  not). An answer's best correlation must be at least that.
 - `core_periphery_minres_vs_cpnet`: the least residual sum of squares
   sum (a_ij - c_i c_j)^2 over non-negative coreness vectors. The coreness
   vectors of cpnet's continuous algorithms (MINRES, Rombach, Rossa; those
   the installed version provides) are feasible, and the smallest residual
-  among them is written. The candidate's residual must be at most that.
+  among them is written. An answer's residual must be at most that.
 
 A value of -1 means no defined correlation (fewer than two pairs, or an
-observed or ideal pattern that does not vary), as the candidate reports it.
+observed or ideal pattern that does not vary).
 
     ~/oracle-envs/cpnet/bin/python oracles/cpnet_oracle.py
 """

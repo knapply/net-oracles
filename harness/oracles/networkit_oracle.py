@@ -137,7 +137,7 @@ def compute(variant: str, spec: dict, fx):
     wt = bool(e.get("weighted"))
     pairs = [(a, b) if fx.directed or a <= b else (b, a) for a, b in zip(fx.src, fx.tgt)]
     messy = len(set(pairs)) < len(pairs) or any(a == b for a, b in pairs)
-    # Left out, with the reason in docs/drafts/convention_atlas.md: edge
+    # Left out, for the reason given beside each: edge
     # betweenness (scores follow NetworKit's own edge order), Katz, eigenvector
     # centrality (power iteration stops near 1e-7), degree assortativity, and
     # the loop and parallel-edge, directed and degenerate cases below.

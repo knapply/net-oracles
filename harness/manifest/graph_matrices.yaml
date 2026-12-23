@@ -1,7 +1,7 @@
 # Graph matrices (adjacency, Laplacian, normalized Laplacian, incidence,
 # Bethe Hessian, modularity), the Fiedler pair, and aperiodicity, with the
-# conventions of NetworkX 3.7's linalg package. Format: see ../README.md;
-# runners and encodings in the candidate's adapter.
+# conventions of NetworkX 3.7's linalg package. Format: see ../../README.md;
+# runners and encodings in a candidate's adapter.
 #
 # Oracles: `definition` is graph_matrices_definition_oracle.py (exact
 # fractions for the matrices, NumPy's dense eigensolver for the Fiedler
@@ -64,11 +64,10 @@ gm_normalized_laplacian:
       call: "graspologic.utils.to_laplacian(A, form = 'I-DAD')"
       differs_when: [directed]
       reason: >-
-        For a directed graph graspologic's 'I-DAD' form is D_in^-1/2 (D_in - A)
-        D_in^-1/2 with in-degrees (graspologic/utils/utils.py, to_laplacian),
-        and a node without in-links gets 0 on the diagonal; the candidate, like
-        NetworkX's normalized_laplacian_matrix, normalizes by out-degrees.
-        Undirected fixtures agree.
+        For a directed graph graspologic's 'I-DAD' form is D_in^-1/2 (D_in - A) D_in^-1/2
+        with in-degrees (graspologic/utils/utils.py, to_laplacian), and a node without
+        in-links gets 0 on the diagonal; the definition, like NetworkX's
+        normalized_laplacian_matrix, normalizes by out-degrees. Undirected fixtures agree.
 
 gm_normalized_laplacian_weighted:
   params: {fn: gm_laplacian, normalized: true, weighted: true}
@@ -99,11 +98,10 @@ gm_normalized_laplacian_weighted:
         entries instead.
       differs_when: [directed]
       reason: >-
-        For a directed graph graspologic's 'I-DAD' form is D_in^-1/2 (D_in - A)
-        D_in^-1/2 with in-degrees (graspologic/utils/utils.py, to_laplacian),
-        and a node without in-links gets 0 on the diagonal; the candidate, like
-        NetworkX's normalized_laplacian_matrix, normalizes by out-degrees.
-        Undirected fixtures agree.
+        For a directed graph graspologic's 'I-DAD' form is D_in^-1/2 (D_in - A) D_in^-1/2
+        with in-degrees (graspologic/utils/utils.py, to_laplacian), and a node without
+        in-links gets 0 on the diagonal; the definition, like NetworkX's
+        normalized_laplacian_matrix, normalizes by out-degrees. Undirected fixtures agree.
 
 gm_incidence:
   params: {fn: gm_incidence}
@@ -212,17 +210,15 @@ gm_fiedler_vector:
       call: "nx.fiedler_vector(G, tol = 1e-12, method = 'tracemin_lu', seed = 1)"
       tolerance: {rel: 1.0e-5, abs: 1.0e-6}
       note: >-
-        TraceMIN with its direct (LU) inner solve to a residual of 1e-12: the
-        vector lies within 1e-11 of the dense eigenvector on every fixture
-        (7.1e-12 the largest seen). The default tracemin_pcg stops at a
-        residual of 1e-8, which left entries up to 2e-6 from the eigenvector
-        and, its iterates following the BLAS kernel, reruns on two runner CPUs
-        3e-4 apart (relative) from the same seed. The side's tolerance is
-        unchanged; the candidate agrees with the definition oracle to 1e-11.
+        TraceMIN with its direct (LU) inner solve to a residual of 1e-12: the vector lies
+        within 1e-11 of the dense eigenvector on every fixture (7.1e-12 the largest seen).
+        The default tracemin_pcg stops at a residual of 1e-8, which left entries up to 2e-6
+        from the eigenvector and, its iterates following the BLAS kernel, reruns on two
+        runner CPUs 3e-4 apart (relative) from the same seed. The side's tolerance is
+        unchanged.
       reason: >-
-        For two nodes NetworkX returns [1, -1] without solving; the candidate
-        returns the unit vector with its first entry negative (the backend
-        returns NetworkX's [1, -1]).
+        For two nodes NetworkX returns [1, -1] without solving; the definition gives the
+        unit vector with its first entry negative.
       differs_when: [two_nodes]
 
 gm_fiedler_vector_normalized:
@@ -243,8 +239,8 @@ gm_fiedler_vector_normalized:
         until the LU solve replaced it) and reran 6.5e-6 apart (relative) on
         two runner CPUs.
       reason: >-
-        For two nodes NetworkX returns [1, -1] without solving; the candidate
-        returns the unit vector with its first entry negative.
+        For two nodes NetworkX returns [1, -1] without solving; the definition returns the
+        unit vector with its first entry negative.
       differs_when: [two_nodes]
 
 gm_aperiodic:

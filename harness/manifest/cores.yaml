@@ -1,8 +1,8 @@
 # k-shells, k-crusts, and k-coronas (Carmi et al. 2007; Goltsev,
 # Dorogovtsev, and Mendes 2006), k-trusses (Wang and Cheng 2012), and onion
 # layers (Hebert-Dufresne, Grochow, and Allard 2016), as NetworkX 3.7
-# defines them. Format: see ../README.md; runners and encodings in
-# the candidate's adapter.
+# defines them. Format: see ../../README.md; runners and encodings in
+# a candidate's adapter.
 #
 # Core subsets follow the core numbers of coreness(mode = 'all') (parallel
 # edges and loops counted, as igraph does); NetworkX's core_number rejects
@@ -22,9 +22,9 @@ core_k2:
       call: "nx.k_core(G, k = 2) on nx.Graph or nx.DiGraph without self-loops, its nodes sorted"
       differs_when: [loops, multi_edges]
       reason: >-
-        nx.core_number rejects self-loops and multigraphs, so the oracle
-        runs on the simple graph without loops; this candidate counts each
-        parallel edge and a loop in a node's degree, as igraph does.
+        nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple
+        graph without loops; the definition counts each parallel edge and a loop in a node's
+        degree, as igraph does.
 
 core_shell:
   params: {fn: core_subset, which: shell}
@@ -37,9 +37,9 @@ core_shell:
       call: "nx.k_shell(G) on nx.Graph or nx.DiGraph without self-loops, its nodes sorted"
       differs_when: [loops, multi_edges]
       reason: >-
-        nx.core_number rejects self-loops and multigraphs, so the oracle
-        runs on the simple graph without loops; this candidate counts each
-        parallel edge and a loop in a node's degree, as igraph does.
+        nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple
+        graph without loops; the definition counts each parallel edge and a loop in a node's
+        degree, as igraph does.
 
 core_shell_k1:
   params: {fn: core_subset, which: shell, k: 1}
@@ -52,9 +52,9 @@ core_shell_k1:
       call: "nx.k_shell(G, k = 1) on nx.Graph or nx.DiGraph without self-loops, its nodes sorted"
       differs_when: [loops, multi_edges]
       reason: >-
-        nx.core_number rejects self-loops and multigraphs, so the oracle
-        runs on the simple graph without loops; this candidate counts each
-        parallel edge and a loop in a node's degree, as igraph does.
+        nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple
+        graph without loops; the definition counts each parallel edge and a loop in a node's
+        degree, as igraph does.
 
 core_crust:
   params: {fn: core_subset, which: crust}
@@ -67,9 +67,9 @@ core_crust:
       call: "nx.k_crust(G) on nx.Graph or nx.DiGraph without self-loops, its nodes sorted"
       differs_when: [loops, multi_edges]
       reason: >-
-        nx.core_number rejects self-loops and multigraphs, so the oracle
-        runs on the simple graph without loops; this candidate counts each
-        parallel edge and a loop in a node's degree, as igraph does.
+        nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple
+        graph without loops; the definition counts each parallel edge and a loop in a node's
+        degree, as igraph does.
 
 core_crust_k1:
   params: {fn: core_subset, which: crust, k: 1}
@@ -82,9 +82,9 @@ core_crust_k1:
       call: "nx.k_crust(G, k = 1) on nx.Graph or nx.DiGraph without self-loops, its nodes sorted"
       differs_when: [loops, multi_edges]
       reason: >-
-        nx.core_number rejects self-loops and multigraphs, so the oracle
-        runs on the simple graph without loops; this candidate counts each
-        parallel edge and a loop in a node's degree, as igraph does.
+        nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple
+        graph without loops; the definition counts each parallel edge and a loop in a node's
+        degree, as igraph does.
 
 core_corona_k1:
   params: {fn: core_subset, which: corona, k: 1}
@@ -97,9 +97,9 @@ core_corona_k1:
       call: "nx.k_corona(G, k = 1) on nx.Graph or nx.DiGraph without self-loops, its nodes sorted"
       differs_when: [loops, multi_edges]
       reason: >-
-        nx.core_number rejects self-loops and multigraphs, so the oracle
-        runs on the simple graph without loops; this candidate counts each
-        parallel edge and a loop in a node's degree, as igraph does.
+        nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple
+        graph without loops; the definition counts each parallel edge and a loop in a node's
+        degree, as igraph does.
 
 core_corona_k2:
   params: {fn: core_subset, which: corona, k: 2}
@@ -112,9 +112,9 @@ core_corona_k2:
       call: "nx.k_corona(G, k = 2) on nx.Graph or nx.DiGraph without self-loops, its nodes sorted"
       differs_when: [loops, multi_edges]
       reason: >-
-        nx.core_number rejects self-loops and multigraphs, so the oracle
-        runs on the simple graph without loops; this candidate counts each
-        parallel edge and a loop in a node's degree, as igraph does.
+        nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple
+        graph without loops; the definition counts each parallel edge and a loop in a node's
+        degree, as igraph does.
 
 truss_numbers:
   params: {fn: truss}

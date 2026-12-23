@@ -314,7 +314,7 @@ public class Oracle {
             put1(f, "density", mark(gd.getDensity(), NAN, INF));
         });
         // Louvain modularity: resolution 1, no randomization. Repeated runs of the
-        // statistic differ (see docs/drafts/correctness_findings.md), so the golden
+        // statistic differ (the note of louvain_quality_weighted in manifest/subgroups.yaml), so the golden
         // value is the mean over 20 fresh runs, like the other tools' entries.
         if (!dir) for (int v = 0; v < 2; v++) {
             final boolean useW = v == 1;

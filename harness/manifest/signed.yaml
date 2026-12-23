@@ -1,9 +1,9 @@
 # Signed ties and balanced triads: positive-negative (PN) centrality
 # (Everett and Borgatti 2014) and the number of balanced triads (ergm's
-# `balance` term; Holland and Leinhardt 1970). Format: see ../README.md;
-# runners in the candidate's adapter.
+# `balance` term; Holland and Leinhardt 1970). Format: see ../../README.md;
+# runners in a candidate's adapter.
 #
-# Signs. The candidate reads the sign of each edge's weight (an unweighted
+# Signs. The sign of an edge is that of its weight (an unweighted
 # edge is positive). The tie of a pair is the sign of the sum of the
 # weights of its parallel edges (0: no tie); self-loops are dropped. With
 # `signs: rule` the runner and the oracles give edge (u, v) the weight -1
@@ -28,12 +28,11 @@ pn_centrality:
       call: "signnet::pn_index(g, mode = 'out') on the signed simple graph (E(g)$sign)"
       differs_when: [directed]
       reason: >-
-        signnet 1.1.0's pn_index on a directed graph does not solve the
-        system of Everett and Borgatti (2014, eq. 3): on the directed
-        7-cycle every value is 1 / (1 - a_i / (2n - 2)), a_i the value of
-        the node's one tie, as if the ties of the other nodes did not enter;
-        the candidate and the exact rational solve of the definition oracle
-        agree. Undirected graphs match.
+        signnet 1.1.0's pn_index on a directed graph does not solve the system of Everett
+        and Borgatti (2014, eq. 3): on the directed 7-cycle every value is 1 / (1 - a_i /
+        (2n - 2)), a_i the value of the node's one tie, as if the ties of the other nodes
+        did not enter; the definition oracle solves it in exact rational arithmetic.
+        Undirected graphs match.
       undefined_when: [one_node]
       undefined_reason: >-
         On one node 2n - 2 is zero: the definition has no value.
@@ -53,12 +52,11 @@ pn_centrality_signed:
       call: "signnet::pn_index(g, mode = 'out') on the signed simple graph (E(g)$sign by rule)"
       differs_when: [directed]
       reason: >-
-        signnet 1.1.0's pn_index on a directed graph does not solve the
-        system of Everett and Borgatti (2014, eq. 3): on the directed
-        7-cycle every value is 1 / (1 - a_i / (2n - 2)), a_i the value of
-        the node's one tie, as if the ties of the other nodes did not enter;
-        the candidate and the exact rational solve of the definition oracle
-        agree. Undirected graphs match.
+        signnet 1.1.0's pn_index on a directed graph does not solve the system of Everett
+        and Borgatti (2014, eq. 3): on the directed 7-cycle every value is 1 / (1 - a_i /
+        (2n - 2)), a_i the value of the node's one tie, as if the ties of the other nodes
+        did not enter; the definition oracle solves it in exact rational arithmetic.
+        Undirected graphs match.
       undefined_when: [one_node]
       undefined_reason: >-
         On one node 2n - 2 is zero: the definition has no value.
@@ -74,12 +72,11 @@ pn_centrality_signed_in:
       call: "signnet::pn_index(g, mode = 'in') on the signed simple graph (E(g)$sign by rule)"
       differs_when: [directed]
       reason: >-
-        signnet 1.1.0's pn_index on a directed graph does not solve the
-        system of Everett and Borgatti (2014, eq. 3): on the directed
-        7-cycle every value is 1 / (1 - a_i / (2n - 2)), a_i the value of
-        the node's one tie, as if the ties of the other nodes did not enter;
-        the candidate and the exact rational solve of the definition oracle
-        agree. Undirected graphs match.
+        signnet 1.1.0's pn_index on a directed graph does not solve the system of Everett
+        and Borgatti (2014, eq. 3): on the directed 7-cycle every value is 1 / (1 - a_i /
+        (2n - 2)), a_i the value of the node's one tie, as if the ties of the other nodes
+        did not enter; the definition oracle solves it in exact rational arithmetic.
+        Undirected graphs match.
 
 balanced_triads:
   params: {fn: balanced_triads}

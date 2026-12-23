@@ -1,7 +1,7 @@
 # Maximum flows and minimum cuts (Ford and Fulkerson 1956; Dinic 1970),
 # minimum-cost flows (network simplex; Ahuja, Magnanti and Orlin 1993), and
 # Gomory-Hu trees (Gomory and Hu 1961; Gusfield 1990). Format: see
-# ../README.md; candidate adapters in the candidate's adapter, which also defines
+# ../../README.md; runners in a candidate's adapter, which also defines
 # the flow problem every oracle reproduces: source 0 and sink n - 1
 # (sources 0, 1 and sinks n - 2, n - 1 for `multi`), capacities the
 # fixture's weights or 1, costs ((7 e) mod 11) - 3 for edge e, node
@@ -13,7 +13,7 @@
 #
 # NetworkX's flow functions refuse multigraphs, so its oracle merges
 # parallel edges into one edge whose capacity is their sum and drops
-# self-loops, which is how the candidate reads them; minimum-cost flows run on
+# self-loops; minimum-cost flows run on
 # the multigraph itself, which NetworkX's network simplex accepts.
 #
 # The definition oracle enumerates every cut by brute force on fixtures of
@@ -77,7 +77,7 @@ flow_max_flow_valid:
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     networkx:
-      call: "[nx.maximum_flow_value(G, 0, n - 1), 1]: the candidate's edge flows must respect capacities, conserve flow, and carry the maximum value"
+      call: "[nx.maximum_flow_value(G, 0, n - 1), 1]: the answer's edge flows must respect capacities, conserve flow, and carry the maximum value"
       undefined_when: [negative_weights]
       undefined_reason: *negcap
     pyigraph:
@@ -199,11 +199,10 @@ flow_max_flow_min_cost:
       undefined_reason: >-
         NetworkX's network simplex reports this real-valued problem infeasible
         (NetworkXUnfeasible): its documentation warns that it may fail on floating-point
-        capacities and suggests integers. The linear program of the definition oracle
-        confirms the candidate's value and cost. bea_use71: a negative weight (one arc of
-        weight -156) is read as an arc capacity, and a capacity cannot be negative: NetworkX
-        raises 'has negative capacity' and the linear program of the definition oracle has
-        no feasible flow.
+        capacities and suggests integers. The linear program of the definition oracle has a
+        feasible optimum. bea_use71: a negative weight (one arc of weight -156) is read as
+        an arc capacity, and a capacity cannot be negative: NetworkX raises 'has negative
+        capacity' and the linear program of the definition oracle has no feasible flow.
 
 flow_gomory_hu_tree:
   params: {fn: gomory_hu}
@@ -234,8 +233,7 @@ flow_gomory_hu_values:
       call: "least capacity of a u-v cut over every node subset, for every pair u < v (n <= 12)"
       undefined_on: *large
       undefined_reason: >-
-        as for flow_max_value; the candidate has no Gomory-Hu tree for a network
-        without nodes and says so
+        as for flow_max_value; a network without nodes has no Gomory-Hu tree
       undefined_when: [null_graph]
     networkx:
       call: "nx.minimum_cut_value(G, u, v) for every pair u < v"

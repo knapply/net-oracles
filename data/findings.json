@@ -1376,7 +1376,7 @@
   "title": "remstimate's ordinal likelihood gives simultaneous events one normalizing term per time point",
   "reproduction": null,
   "observed": "With events in simultaneous pairs, remstimate(method = \"MLE\") on inertia, reciprocity and otp returns coefficients that are a stationary point of the likelihood whose time point m contributes sum over its events of eta_e - log sum over the risk set of exp(eta): largest gradient component 0.014 or less on the 15 fixtures where it converges (hosted run 48789087007; manifest entry rem_fit_ties), for example 1.185, 0.778, 1.616 on complete6 where the definition gives -0.488, -0.892, -0.012.",
-  "expected": "Breslow's handling of ties in the partial likelihood (Butts 2008's ordinal model with a shared risk set): each event of a time point contributes eta_e - log sum exp(eta), so a time point of k events subtracts the log-sum k times; the definition oracle and the candidate maximize this one.",
+  "expected": "Breslow's handling of ties in the partial likelihood (Butts 2008's ordinal model with a shared risk set): each event of a time point contributes eta_e - log sum exp(eta), so a time point of k events subtracts the log-sum k times; the definition oracle maximizes this one.",
   "evidence": "At remstimate's coefficients the gradient of the per-event likelihood has largest component 5.0 to 1108 on the same fixtures; the statistics themselves agree (rem_reciprocity_ties, rem_transitive_ties).",
   "references": [
    "butts2008relational"
@@ -1557,7 +1557,7 @@
   "title": "PageRank loses probability mass at parallel edges",
   "reproduction": "Run PageRank (probability 0.85, epsilon 1e-14, edge weights off) on real_small_go_slim, a network without self-loops whose only parallel arcs are 105>113 and 127>83 (each twice), once directed and once with setDirected(false).",
   "observed": "Undirected the scores sum to 0.9491, directed to 0.9855. The undirected scores equal, within 3e-16 on every node, the iteration that passes a node's rank to each distinct neighbour once while dividing it by the degree that counts both parallel edges (dangling rank spread uniformly). The directed scores differ most at the same four endpoints; that reading gives a sum of 0.978 there, so the directed rule is not fully identified.",
-  "expected": "scores that sum to 1: a parallel edge is either two transitions or one, and either reading is a stochastic matrix (NetworkX and the candidate count each edge).",
+  "expected": "scores that sum to 1: a parallel edge is either two transitions or one, and either reading is a stochastic matrix (NetworkX counts each edge).",
   "evidence": "Without parallel edges and loops Gephi matches the stationary distribution within the entry's tolerance on every fixture (the small corpus and activsg200, borders_africa, borders_europe, glottolog_chibchan, osm_village); the mass is lost exactly at the doubled edges. See also F017, the same loss at self-loops.",
   "references": []
  },

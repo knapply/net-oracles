@@ -1,8 +1,8 @@
 # Vertex orderings: the measure `vertex_orderings`, a degeneracy
 # (smallest-last) order (Matula and Beck 1983, `matula1983smallest`) and
 # maximum cardinality search (Tarjan and Yannakakis 1984,
-# `tarjan1984simple`). Format: see ../README.md; runners in
-# the candidate's adapter (through the generic net_run), definition oracle
+# `tarjan1984simple`). Format: see ../../README.md; runners in
+# a candidate's adapter (through the generic net_run), definition oracle
 # orderings_definition_oracle.py, NetworkX oracle orderings_networkx_oracle.py.
 #
 # The orderings are of the simple undirected network underlying the fixture

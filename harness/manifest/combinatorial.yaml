@@ -1,8 +1,8 @@
 # Combinatorial measures of NetworkX's clique module (and, as they are
 # added, colouring, covering, dominating sets, chordal graphs, planarity,
 # tournaments, and related modules), as NetworkX 3.7 defines them.
-# Format: see ../README.md; runners, inputs, and encodings in
-# the candidate's adapter. Candidate and oracles read the simple graph a
+# Format: see ../../README.md; runners, inputs, and encodings in
+# a candidate's adapter. Every tool reads the simple graph a
 # fixture denotes (nodes 0..n - 1, the edges in file order, self-loops
 # dropped); the Python package tests multigraphs and self-loops against
 # NetworkX directly. Cliques: Bron and Kerbosch (1973), `bron1973algorithm`;

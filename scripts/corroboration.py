@@ -719,16 +719,16 @@ def raise_problems(raised: dict, table: list[dict], ent: dict, where: str) -> li
 # Named reasons (agreement/no_second_source.toml): an entry that is uncorroborated or no-reference
 # by design says why, in one of these kinds. The lock needs `unexplained_entries` at zero.
 REASON_KINDS = {
-    "contract": "the value is a check of the candidate's own output (each property a correct output has, "
+    "contract": "the value is a check of an answer's own output (each property a correct output has, "
                 "one by construction); no other tool's output is what is checked, so no tool can give it",
-    "refusal": "the value records the candidate's refusal of inputs outside its documented domain and its own "
+    "refusal": "the value records an answer's refusal of inputs outside its documented domain and its own "
                "caps; other tools' domains and caps differ, so there is no common answer to corroborate",
-    "bound": "every side is compared as a bound (compare le or ge): its value limits the candidate's and is "
+    "bound": "every side is compared as a bound (compare le or ge): its value limits an answer's and is "
              "not an answer of its own, so there is no value to corroborate",
     "undefined": "no input of the corpus has a value: every side declares the measure undefined on every "
                  "fixture (the terms cannot run on static binary graphs), so there is nothing to corroborate",
     "heuristic": "the value is a heuristic's arbitrary choice: the only tool differs by a declared tie rule on "
-                 "every fixture and the definition has no value of its own; the candidate's output is checked "
+                 "every fixture and the definition has no value of its own; an answer's output is checked "
                  "by its property entries instead",
     "seeded": "the value is fixed by one tool's own pseudo-random draws or by a randomized procedure particular "
               "to that tool (a rewiring run stopped short of convergence); another implementation draws other "

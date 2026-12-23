@@ -2,7 +2,7 @@
 # (possible-world semantics, Potamias et al. 2010, `potamias2010nearest`;
 # robustness to missing ties, Frantz, Cataldo and Carley 2009,
 # `frantz2009robustness`, Smith and Moody 2013, `smith2013structural`).
-# Format: see ../README.md; runner in the candidate's adapter, definition
+# Format: see ../../README.md; runner in a candidate's adapter, definition
 # oracle worlds_definition_oracle.py, NetworkX oracle
 # worlds_networkx_oracle.py.
 #

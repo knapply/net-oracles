@@ -1,7 +1,7 @@
 # Center, periphery, barycenter; the Wiener, Schultz, Gutman, and
 # hyper-Wiener indices; harmonic diameter; global and local efficiency; and
-# closeness vitality. Format: see ../README.md; candidate adapters in
-# the candidate's adapter.
+# closeness vitality. Format: see ../../README.md; runners in a
+# candidate's adapter.
 #
 # Node sets are compared as sorted node indices (empty when a measure needs
 # a strongly connected network). NaN is written as nan, infinity as inf,
@@ -82,9 +82,9 @@ dm_periphery_weighted:
         with the weights as lengths are not defined: relaxation never settles on a minimum.
       differs_when: [fractional_weights]
       reason: >-
-        Eccentricities are compared exactly in floating point (as NetworkX
-        does); two that are equal in exact arithmetic can differ in the last
-        bit, so the candidate lists one node where the exact oracle lists both.
+        Eccentricities are compared exactly in floating point (as NetworkX does); two that
+        are equal in exact arithmetic can differ in the last bit, so a double-precision
+        comparison lists one node where the exact oracle lists both.
     networkx:
       call: "nx.periphery(G, weight = 'weight')"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
@@ -133,11 +133,11 @@ dm_barycenter_weighted:
         with the weights as lengths are not defined: relaxation never settles on a minimum.
       differs_when: [fractional_weights]
       reason: >-
-        tie: exact compares the floating-point distance sums exactly, as
-        NetworkX does; two nodes whose sums are equal in exact arithmetic
-        (weighted path 2-1-0-7-5-4-3-6: nodes 5 and 7) can differ in the last
-        bit, so the candidate lists one where the exact oracle lists both. tie:
-        relative applies the project's 1e-9 rule.
+        tie: exact compares the floating-point distance sums exactly, as NetworkX does; two
+        nodes whose sums are equal in exact arithmetic (weighted path 2-1-0-7-5-4-3-6: nodes
+        5 and 7) can differ in the last bit, so a double-precision comparison lists one
+        where the exact oracle lists both. The entry with tie: relative reads sums within
+        1e-9 (relative) as equal.
     networkx:
       call: "nx.barycenter(G, weight = 'weight')"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
@@ -385,14 +385,16 @@ dm_global_efficiency:
       call: "bct.efficiency_bin(A binary, local = False)"
       undefined_on: [single_node]
       undefined_reason: >-
-        With one node efficiency_bin() divides by n (n - 1) = 0 and returns
-        NaN; the candidate (like NetworkX) returns 0.
+        With one node efficiency_bin() divides by n (n - 1) = 0 and returns NaN; NetworkX
+        and the definition give 0, a sum over no pairs.
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: efficiency_bin, on the binary adjacency
         matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
       differs_on:
       - single_node
-      reason: 'The efficiency of a one-node network is 0/0: BCT returns NaN, the candidate 0.'
+      reason: >-
+        The efficiency of a one-node network is 0/0: BCT returns NaN, the definition oracle
+        0, a sum over no pairs.
 
 dm_global_efficiency_weighted:
   params: {fn: dm_index, index: global_efficiency, weighted: true}
@@ -439,9 +441,10 @@ dm_local_efficiency:
         binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
       differs_on:
       - multi_loops_und
-      reason: 'A bct call takes a binary adjacency matrix, which cannot carry loops or parallel
-        edges: the driver keeps one arc per ordered pair and drops loops, while the candidate counts
-        every edge.'
+      reason: >-
+        A bct call takes a binary adjacency matrix, which cannot carry loops or parallel
+        edges: the driver keeps one arc per ordered pair and drops loops, while the
+        definition counts every edge.
 
 dm_local_efficiency_definition:
   params: {fn: dm_local_efficiency}

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from the definitions for manifest/construct.yaml (encodings
-in the candidate's adapter): brute-force set logic on the edge lists of
+in a candidate's adapter): brute-force set logic on the edge lists of
 derived/construct.py, and closed-form edge lists for the generators.
 
     python3 oracles/construct_definition_oracle.py

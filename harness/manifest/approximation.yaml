@@ -6,8 +6,8 @@
 # (Bodlaender and Koster 2010, `bodlaender2010treewidth`), Greedy++ densest
 # subgraphs (Boob et al. 2020, `boob2020flowless`), Ramsey clique removal
 # (Boppana and Halldorsson 1992, `boppana1992approximating`), and the
-# greedy clique size bound. Format: see ../README.md; runners, inputs, and
-# encodings in the candidate's adapter. Candidate and oracles read the
+# greedy clique size bound. Format: see ../../README.md; runners, inputs, and
+# encodings in a candidate's adapter. Every tool reads the
 # simple undirected graph with edges sorted by (u, v), where NetworkX's
 # adjacency and set orders are node order.
 ap_node_connectivity:
@@ -36,7 +36,11 @@ ap_node_connectivity_any:
     networkx:
       call: "nx.approximation.node_connectivity(G) on the fixture as given (directed kept, loops kept, parallel edges merged)"
       differs_when: [directed, loops]
-      reason: NetworkX starts from its own least degree (a loop counted twice, out- plus in-degree in a digraph), which can exceed the node connectivity; the candidate's default `simple` start is the least loop-free degree. The `networkx` start reproduces NetworkX (ap_node_connectivity_any_networkx).
+      reason: >-
+        NetworkX starts from its own least degree (a loop counted twice, out- plus in-degree
+        in a digraph), which can exceed the node connectivity; the definition's `simple`
+        start is the least loop-free degree. The entry ap_node_connectivity_any_networkx
+        takes NetworkX's start and holds it to its value.
       undefined_when: [null_graph]
       undefined_reason: NetworkX raises for the null graph
 
@@ -136,13 +140,10 @@ ap_clique_removal:
     networkx:
       call: "nx.approximation.clique_removal(G_sorted): (size of the independent set, number of cliques)"
       reason: >-
-        NetworkX's ramsey_R2 recurses on subgraphs whose nodes come in Python
-        set order, so its arbitrary node, and the cliques and independent sets
-        it finds, differ from the candidate's, which takes the first node in node
-        order; any graph with a choice can differ. ap_clique_removal_valid
-        checks the candidate's sets, and the convention check
-        ap_clique_removal__networkx reproduces NetworkX through the candidate's
-        set-order kernel.
+        NetworkX's ramsey_R2 recurses on subgraphs whose nodes come in Python set order, so
+        its arbitrary node, and the cliques and independent sets it finds, follow the hash order of the node labels; taking the first node in node order instead gives other sets, and any graph with a choice can differ, so NetworkX's answer is one of several. ap_clique_removal_valid checks an answer by its properties, whatever the
+        order, and the convention check ap_clique_removal__networkx holds the set-order
+        reading to NetworkX.
       differs_when: [directed, undirected]
 
 ap_clique_removal_valid:
@@ -151,10 +152,10 @@ ap_clique_removal_valid:
   tolerance: {rel: 0, abs: 0}
   object:
     check: clique_removal_valid
-    lines: "the candidate's clique_removal independent set as the first line, then one line per clique"
+    lines: "the answer's clique_removal independent set as the first line, then one line per clique"
   oracles:
     definition:
-      call: "the runner's checks of the candidate's sets (runner/objects.py clique_removal_valid): the set is independent; the cliques are disjoint cliques covering the nodes, on the simple graph; the oracle writes 1, 1 (Boppana and Halldórsson 1992: true by construction)"
+      call: "the runner's checks of the answer's sets (runner/objects.py clique_removal_valid): the set is independent; the cliques are disjoint cliques covering the nodes, on the simple graph; the oracle writes 1, 1 (Boppana and Halldórsson 1992: true by construction)"
 
 ap_large_clique_size:
   params: {fn: ap_large_clique_size}
@@ -180,9 +181,7 @@ ap_large_clique_size:
     networkx:
       call: "nx.approximation.large_clique_size(G_sorted)"
       reason: >-
-        NetworkX picks the candidate of largest degree from a Python set, so
-        ties go to a different node than the candidate's first in node order, on
-        any graph with tied degrees.
+        NetworkX picks the node of largest degree from a Python set, so among nodes of tied degree its choice follows the hash order of the labels; taking the first in node order gives another clique, and any graph with tied degrees can differ.
       differs_when: [directed, undirected]
 
 # The Ramsey-based procedures as NetworkX runs them (Boppana and Halldórsson
@@ -216,7 +215,7 @@ ap_nx_ramsey:
         renamed and its answer mapped back, gives another answer
         (scripts/order_dependence.py names the renaming), so several answers fit the
         procedure and none may stand as the reference. On the fixtures not listed no
-        renaming changed it. ap_nx_ramsey_valid checks the candidate's sets (a clique,
+        renaming changed it. ap_nx_ramsey_valid checks an answer's sets (a clique,
         independent sets, a cover by disjoint cliques).
 
 ap_nx_ramsey_valid:
@@ -225,15 +224,15 @@ ap_nx_ramsey_valid:
   tolerance: {rel: 0, abs: 0}
   object:
     check: nx_ramsey_valid
-    lines: "ap_nx_ramsey's answer (the candidate's sets in its own order)"
+    lines: "ap_nx_ramsey's answer (the answer's sets in its own order)"
   oracles:
     definition:
-      call: "the runner's checks of the candidate's sets (runner/objects.py nx_ramsey_valid): ramsey clique is a clique, its independent set independent, clique_removal's cliques are disjoint cliques covering the nodes and its set independent, max_clique a clique, maximum_independent_set independent; the oracle writes six ones"
+      call: "the runner's checks of the answer's sets (runner/objects.py nx_ramsey_valid): ramsey clique is a clique, its independent set independent, clique_removal's cliques are disjoint cliques covering the nodes and its set independent, max_clique a clique, maximum_independent_set independent; the oracle writes six ones"
     networkx:
       call: "the same checks on NetworkX's results"
 
-# Procedures that draw from Python's random generator, with seed 7 (the
-# candidate replays Python's Mersenne Twister, `matsumoto1998mersenne`, from
+# Procedures that draw from Python's random generator, with seed 7 (Python's
+# Mersenne Twister, `matsumoto1998mersenne`, from
 # random.Random(7).getstate()): a random maximal independent set
 # (`luby1986simple`), the sampled average clustering
 # (`schank2005approximating`, 200 trials), the two-sweep diameter bound
@@ -310,8 +309,8 @@ ap_tw_min_degree:
         NetworkX's own procedure, run on the same graph with its nodes renamed and its
         answer mapped back, gives another answer (scripts/order_dependence.py names the
         renaming), so several answers fit the procedure and none may stand as the reference.
-        On the fixtures not listed no renaming changed it. ap_tw_min_degree_valid checks the
-        candidate's decomposition (bags cover every node and edge, a tree with the running
+        On the fixtures not listed no renaming changed it. ap_tw_min_degree_valid checks an
+        answer's decomposition (bags cover every node and edge, a tree with the running
         intersection property, the width its largest bag less one).
 
 ap_tw_min_degree_valid:

@@ -1,6 +1,6 @@
 # PageRank, Katz centrality, Bonacich power centrality, hubs and
 # authorities, assortativity, mixing matrices, the E-I index, and
-# within-group tie shares. Format: see ../README.md.
+# within-group tie shares. Format: see ../../README.md.
 #
 # Undefined values (NaN) are written as nan, so they match only undefined
 # values (reference format 2:
@@ -32,11 +32,11 @@ pagerank:
       differs_on: [multi_loops_dir, multi_loops_und, real_small_bea_use71, real_small_go_slim,
                    real_small_state_migration]
       reason: >-
-        Gephi defect: with self-loops its PageRank scores do not sum to 1 (0.545 and 0.496 on these
-        fixtures); see the small reproduction in docs/drafts/correctness_findings.md. Without loops
-        it matches. The two real networks with self-loops (64 on bea_use71, 52 on state_migration)
-        show the same defect: scores sum to 0.926 and 0.984. On go_slim (no loops) Gephi loses mass
-        at its two parallel arcs instead (F105; sum 0.986).
+        Gephi defect: with self-loops its PageRank scores do not sum to 1 (0.545 and 0.496
+        on these fixtures) (finding F017). Without loops it matches. The two real networks
+        with self-loops (64 on bea_use71, 52 on state_migration) show the same defect:
+        scores sum to 0.926 and 0.984. On go_slim (no loops) Gephi loses mass at its two
+        parallel arcs instead (F105; sum 0.986).
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         real_small_senate_month: the toolkit's PageRank (epsilon 1e-14) did not end within 300 s on this
@@ -52,20 +52,21 @@ pagerank:
       call: "nk.centrality.PageRank(G, damp = 0.85, tol = 1e-15, distributeSinks = SinkHandling.DISTRIBUTE_SINKS)"
       differs_when: [loops, multi_edges, isolates, disconnected, edge_case]
       reason: >-
-        NetworKit 11 reads self-loops, parallel edges and nodes without out-
-        links differently (docs/drafts/convention_atlas.md), so on graphs with
-        any of them, and on graphs too small for its conventions, its scores
-        differ.
+        NetworKit 11 reads self-loops, parallel edges and nodes without out- links
+        differently, so on graphs with any of them, and on graphs too small for its
+        conventions, its scores differ.
       undefined_on: [empty, gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md. (the oracle
-        script skips these fixtures; on other graphs the tag declarations
-        apply)
+        NetworKit 11 returns a different value or none on these inputs (loops and parallel
+        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
+        graph for the standard closeness), so no value is compared. (the oracle script skips
+        these fixtures; on other graphs the tag declarations apply)
     rustworkx:
-      tolerance: {rel: 5.0e-8, abs: 5.0e-11}  # rx.pagerank stops on its own L1 test: on the 97k-node ukwiki fixture its top scores sit 6e-9 (relative) from the candidate and NetworkX, which agree to 1e-9; twice the spread of the sized tier, 3.5e-12 on the small corpus
+      tolerance: {rel: 5.0e-8, abs: 5.0e-11}
+      note: >-
+        rx.pagerank stops on its own test of the L1 change, which leaves scores about 6e-9
+        (relative) from NetworkX's on large graphs; no bound is derived yet
+        (tolerance_unbounded.tsv).
       call: "rx.pagerank(G as arcs, alpha = 0.85, tol = 1e-14, max_iter = 100000)"
       differs_when: [loops]
       reason: >-
@@ -80,13 +81,14 @@ pagerank:
                    real_small_glottolog_chibchan, real_small_go_slim, two_triangles_isolate,
                    weighted_dir]
       reason: >-
-        scikit-network's random-surfer operator weights the restart vector by each node's own
-        out-degree status, b_i = (1 - d [i has out-links]) y_i (sknetwork/linalg/ppr_solver.py),
-        instead of spreading the rank of dangling nodes over y, so on fixtures with dangling nodes
-        (sinks or isolates) its scores are not the stationary distribution of the Google matrix the
-        candidate and NetworkX use. Elsewhere the two agree. Measured on the real networks listed
-        (each has sinks): the stationary vector of d P^T + b 1^T with that b, normalized to sum 1,
-        equals scikit-network's scores within 4e-15.
+        scikit-network's random-surfer operator weights the restart vector by each node's
+        own out-degree status, b_i = (1 - d [i has out-links]) y_i
+        (sknetwork/linalg/ppr_solver.py), instead of spreading the rank of dangling nodes
+        over y, so on fixtures with dangling nodes (sinks or isolates) its scores are not
+        the stationary distribution of the Google matrix the definition and NetworkX use.
+        Elsewhere the two agree. Measured on the real networks listed (each has sinks): the
+        stationary vector of d P^T + b 1^T with that b, normalized to sum 1, equals
+        scikit-network's scores within 4e-15.
       undefined_on: [empty, single_node]
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
@@ -95,11 +97,10 @@ pagerank:
       differs_when: [multi_edges]
       differs_on: [empty, single_node]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the candidate counts each edge.
-        On a graph without edges graphblas-algorithms returns 0 for every node;
-        the PageRank of an edgeless graph is uniform (every node dangles), as
-        the candidate and NetworkX return.
+        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into
+        one (the last weight wins); the definition counts each edge. On a graph without
+        edges graphblas-algorithms returns 0 for every node; the PageRank of an edgeless
+        graph is uniform (every node dangles), as the definition and NetworkX return.
 
 pagerank_networkx:
   params: {fn: pagerank, damping: 0.85, loops: once}
@@ -111,27 +112,30 @@ pagerank_networkx:
     networkx:
       differs_on: [mid_messy_dir_int_2000, mid_plc_dir_4000]
       reason: >-
-        The tool stops when the L1 change of the iterate falls below n * tol, which leaves an
-        error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
-        solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000 NetworkX is
-        off by 3.4e-11 absolute (4.2e-9 relative), the candidate by 1.8e-12 (2.1e-10).
+        The tool stops when the L1 change of the iterate falls below n * tol, which leaves
+        an error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
+        solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000
+        NetworkX is off by 3.4e-11 absolute (4.2e-9 relative).
       call: "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.85, weight = None, tol = 1e-14)"
     networkit:
       call: "nk.centrality.PageRank(G, damp = 0.85, tol = 1e-15, distributeSinks = SinkHandling.DISTRIBUTE_SINKS)"
       undefined_on: [empty, gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
+        NetworKit 11 returns a different value or none on these inputs (loops and parallel
+        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
+        graph for the standard closeness), so no value is compared.
     rustworkx:
-      tolerance: {rel: 5.0e-8, abs: 5.0e-11}  # rx.pagerank stops on its own L1 test: on the 97k-node ukwiki fixture its top scores sit 6e-9 (relative) from the candidate and NetworkX, which agree to 1e-9; twice the spread of the sized tier, 3.5e-12 on the small corpus
+      tolerance: {rel: 5.0e-8, abs: 5.0e-11}
+      note: >-
+        rx.pagerank stops on its own test of the L1 change, which leaves scores about 6e-9
+        (relative) from NetworkX's on large graphs; no bound is derived yet
+        (tolerance_unbounded.tsv).
       differs_on: [mid_messy_dir_int_2000, mid_plc_dir_4000]
       reason: >-
-        The tool stops when the L1 change of the iterate falls below n * tol, which leaves an
-        error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
-        solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000 NetworkX is
-        off by 3.4e-11 absolute (4.2e-9 relative), the candidate by 1.8e-12 (2.1e-10).
+        The tool stops when the L1 change of the iterate falls below n * tol, which leaves
+        an error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
+        solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000
+        NetworkX is off by 3.4e-11 absolute (4.2e-9 relative).
       call: "rx.pagerank(G as arcs, alpha = 0.85, tol = 1e-14, max_iter = 100000)"
     sknetwork:
       call: "sknetwork.ranking.PageRank(damping_factor = 0.85, solver = 'piteration', n_iter = 100000, tol = 1e-15).fit_predict(A)"
@@ -140,13 +144,14 @@ pagerank_networkx:
                    real_small_glottolog_chibchan, real_small_go_slim, two_triangles_isolate,
                    weighted_dir]
       reason: >-
-        scikit-network's random-surfer operator weights the restart vector by each node's own
-        out-degree status, b_i = (1 - d [i has out-links]) y_i (sknetwork/linalg/ppr_solver.py),
-        instead of spreading the rank of dangling nodes over y, so on fixtures with dangling nodes
-        (sinks or isolates) its scores are not the stationary distribution of the Google matrix the
-        candidate and NetworkX use. Elsewhere the two agree. Measured on the real networks listed
-        (each has sinks): the stationary vector of d P^T + b 1^T with that b, normalized to sum 1,
-        equals scikit-network's scores within 4e-15.
+        scikit-network's random-surfer operator weights the restart vector by each node's
+        own out-degree status, b_i = (1 - d [i has out-links]) y_i
+        (sknetwork/linalg/ppr_solver.py), instead of spreading the rank of dangling nodes
+        over y, so on fixtures with dangling nodes (sinks or isolates) its scores are not
+        the stationary distribution of the Google matrix the definition and NetworkX use.
+        Elsewhere the two agree. Measured on the real networks listed (each has sinks): the
+        stationary vector of d P^T + b 1^T with that b, normalized to sum 1, equals
+        scikit-network's scores within 4e-15.
       undefined_on: [empty, single_node]
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
@@ -155,11 +160,10 @@ pagerank_networkx:
       differs_when: [multi_edges]
       differs_on: [empty, single_node]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the candidate counts each edge.
-        On a graph without edges graphblas-algorithms returns 0 for every node;
-        the PageRank of an edgeless graph is uniform (every node dangles), as
-        the candidate and NetworkX return.
+        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into
+        one (the last weight wins); the definition counts each edge. On a graph without
+        edges graphblas-algorithms returns 0 for every node; the PageRank of an edgeless
+        graph is uniform (every node dangles), as the definition and NetworkX return.
     jgrapht:
       call: 'JGraphT 1.5.2: new PageRank<>(g, 0.85, 10000, 1e-14) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
 
@@ -187,38 +191,38 @@ pagerank_weighted:
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the candidate declines (no value) where
-        the oracle computes numbers from them.
+        probabilities, attenuated walks): no value is defined, although the oracle computes
+        numbers from them.
     igraph:
       call: "igraph::page_rank(g, damping = 0.85, weights = E(g)$weight)$vector"
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the candidate declines (no value) where
-        the oracle computes numbers from them.
+        probabilities, attenuated walks): no value is defined, although the oracle computes
+        numbers from them.
     networkx:
       differs_on: [mid_messy_dir_int_2000, mid_plc_dir_4000]
       reason: >-
-        The tool stops when the L1 change of the iterate falls below n * tol, which leaves an
-        error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
-        solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000 NetworkX is
-        off by 3.4e-11 absolute (4.2e-9 relative), the candidate by 1.8e-12 (2.1e-10).
+        The tool stops when the L1 change of the iterate falls below n * tol, which leaves
+        an error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
+        solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000
+        NetworkX is off by 3.4e-11 absolute (4.2e-9 relative).
       call: "nx.pagerank(G, weight = 'weight', tol = 1e-14)"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the candidate declines (no value) where the oracle
-        computes numbers from them. senate_month: negative weights. A random-walk transition
-        matrix needs non-negative weights; with negative ones the power iteration does not
-        converge (NetworkX: PowerIterationFailedConvergence).
+        probabilities, attenuated walks): no value is defined, although the oracle computes
+        numbers from them. senate_month: negative weights. A random-walk transition matrix
+        needs non-negative weights; with negative ones the power iteration does not converge
+        (NetworkX: PowerIterationFailedConvergence).
       undefined_when: [negative_weights]
     pyigraph:
       call: "python-igraph: g.pagerank(damping=0.85, weights=w)"
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the candidate declines (no value) where
-        the oracle computes numbers from them.
+        probabilities, attenuated walks): no value is defined, although the oracle computes
+        numbers from them.
     networkit:
       call: "nk.centrality.PageRank(G_weighted, damp = 0.85, tol = 1e-15, distributeSinks = SinkHandling.DISTRIBUTE_SINKS)"
       undefined_when: [zero_weights, negative_weights]
@@ -229,7 +233,11 @@ pagerank_weighted:
         The entry counts an undirected self-loop twice (loops: twice);
         NetworKit counts it once.
     rustworkx:
-      tolerance: {rel: 5.0e-8, abs: 5.0e-11}  # rx.pagerank stops on its own L1 test: on the 97k-node ukwiki fixture its top scores sit 6e-9 (relative) from the candidate and NetworkX, which agree to 1e-9; twice the spread of the sized tier, 3.5e-12 on the small corpus
+      tolerance: {rel: 5.0e-8, abs: 5.0e-11}
+      note: >-
+        rx.pagerank stops on its own test of the L1 change, which leaves scores about 6e-9
+        (relative) from NetworkX's on large graphs; no bound is derived yet
+        (tolerance_unbounded.tsv).
       call: "rx.pagerank(G as arcs, alpha = 0.85, weight_fn = float, tol = 1e-14, max_iter = 100000)"
       differs_when: [loops]
       reason: >-
@@ -238,8 +246,8 @@ pagerank_weighted:
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the candidate declines (no value) where
-        the oracle computes numbers from them.
+        probabilities, attenuated walks): no value is defined, although the oracle computes
+        numbers from them.
     sknetwork:
       call: "sknetwork.ranking.PageRank(damping_factor = 0.85, solver = 'piteration', n_iter = 100000, tol = 1e-15).fit_predict(W)"
       undefined_when: [negative_weights]
@@ -249,12 +257,12 @@ pagerank_weighted:
         JGraphT -1000 (its non-finite marker) on some nodes, Gephi NaN.
       differs_on: [gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair, two_triangles_isolate, weighted_dir]
       reason: >-
-        scikit-network's random-surfer operator weights the restart vector by
-        each node's own out-degree status, b_i = (1 - d [i has out-links]) y_i
-        (sknetwork/linalg/ppr_solver.py), instead of spreading the rank of
-        dangling nodes over y, so on fixtures with dangling nodes (sinks or
-        isolates) its scores are not the stationary distribution of the Google
-        matrix the candidate and NetworkX use. Elsewhere the two agree.
+        scikit-network's random-surfer operator weights the restart vector by each node's
+        own out-degree status, b_i = (1 - d [i has out-links]) y_i
+        (sknetwork/linalg/ppr_solver.py), instead of spreading the rank of dangling nodes
+        over y, so on fixtures with dangling nodes (sinks or isolates) its scores are not
+        the stationary distribution of the Google matrix the definition and NetworkX use.
+        Elsewhere the two agree.
     graphblas:
       call: "nx.pagerank(G simple, weight = 'weight', tol = 1e-14, backend = 'graphblas')"
       undefined_when: [negative_weights]
@@ -264,11 +272,10 @@ pagerank_weighted:
       differs_when: [multi_edges]
       differs_on: [empty, single_node]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the candidate counts each edge.
-        On a graph without edges graphblas-algorithms returns 0 for every node;
-        the PageRank of an edgeless graph is uniform (every node dangles), as
-        the candidate and NetworkX return.
+        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into
+        one (the last weight wins); the definition counts each edge. On a graph without
+        edges graphblas-algorithms returns 0 for every node; the PageRank of an edgeless
+        graph is uniform (every node dangles), as the definition and NetworkX return.
     jgrapht:
       call: 'JGraphT 1.5.2: new PageRank<>(g_weighted, 0.85, 10000, 1e-14) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
       undefined_when: [negative_weights]
@@ -289,7 +296,11 @@ pagerank_personalized:
     pyigraph:
       call: "python-igraph: g.personalized_pagerank( damping=0.85, weights=None, reset=node_rule(\"mod3plus1\", n))"
     rustworkx:
-      tolerance: {rel: 5.0e-8, abs: 5.0e-11}  # rx.pagerank stops on its own L1 test: on the 97k-node ukwiki fixture its top scores sit 6e-9 (relative) from the candidate and NetworkX, which agree to 1e-9; twice the spread of the sized tier, 3.5e-12 on the small corpus
+      tolerance: {rel: 5.0e-8, abs: 5.0e-11}
+      note: >-
+        rx.pagerank stops on its own test of the L1 change, which leaves scores about 6e-9
+        (relative) from NetworkX's on large graphs; no bound is derived yet
+        (tolerance_unbounded.tsv).
       call: "rx.pagerank(G as arcs, alpha = 0.85, personalization = {v: v % 3 + 1}, tol = 1e-14)"
       differs_when: [loops]
       reason: >-
@@ -302,13 +313,14 @@ pagerank_personalized:
                    real_small_glottolog_chibchan, real_small_go_slim, two_triangles_isolate,
                    weighted_dir]
       reason: >-
-        scikit-network's random-surfer operator weights the restart vector by each node's own
-        out-degree status, b_i = (1 - d [i has out-links]) y_i (sknetwork/linalg/ppr_solver.py),
-        instead of spreading the rank of dangling nodes over y, so on fixtures with dangling nodes
-        (sinks or isolates) its scores are not the stationary distribution of the Google matrix the
-        candidate and NetworkX use. Elsewhere the two agree. Measured on the real networks listed
-        (each has sinks): the stationary vector of d P^T + b 1^T with that b, normalized to sum 1,
-        equals scikit-network's scores within 4e-15.
+        scikit-network's random-surfer operator weights the restart vector by each node's
+        own out-degree status, b_i = (1 - d [i has out-links]) y_i
+        (sknetwork/linalg/ppr_solver.py), instead of spreading the rank of dangling nodes
+        over y, so on fixtures with dangling nodes (sinks or isolates) its scores are not
+        the stationary distribution of the Google matrix the definition and NetworkX use.
+        Elsewhere the two agree. Measured on the real networks listed (each has sinks): the
+        stationary vector of d P^T + b 1^T with that b, normalized to sum 1, equals
+        scikit-network's scores within 4e-15.
       undefined_on: [empty, single_node]
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
@@ -317,11 +329,10 @@ pagerank_personalized:
       differs_when: [multi_edges]
       differs_on: [empty, single_node]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the candidate counts each edge.
-        On a graph without edges graphblas-algorithms returns 0 for every node;
-        the PageRank of an edgeless graph is uniform (every node dangles), as
-        the candidate and NetworkX return.
+        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into
+        one (the last weight wins); the definition counts each edge. On a graph without
+        edges graphblas-algorithms returns 0 for every node; the PageRank of an edgeless
+        graph is uniform (every node dangles), as the definition and NetworkX return.
 
 pagerank_personalized_networkx:
   params: {fn: pagerank, damping: 0.85, personalization: mod3plus1, loops: once}
@@ -333,19 +344,23 @@ pagerank_personalized_networkx:
     networkx:
       differs_on: [mid_messy_dir_int_2000, mid_plc_dir_4000]
       reason: >-
-        The tool stops when the L1 change of the iterate falls below n * tol, which leaves an
-        error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
-        solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000 NetworkX is
-        off by 3.4e-11 absolute (4.2e-9 relative), the candidate by 1.8e-12 (2.1e-10).
+        The tool stops when the L1 change of the iterate falls below n * tol, which leaves
+        an error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
+        solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000
+        NetworkX is off by 3.4e-11 absolute (4.2e-9 relative).
       call: "nx.pagerank(G, personalization = {v: v % 3 + 1}, weight = None, tol = 1e-14)"
     rustworkx:
-      tolerance: {rel: 5.0e-8, abs: 5.0e-11}  # rx.pagerank stops on its own L1 test: on the 97k-node ukwiki fixture its top scores sit 6e-9 (relative) from the candidate and NetworkX, which agree to 1e-9; twice the spread of the sized tier, 3.5e-12 on the small corpus
+      tolerance: {rel: 5.0e-8, abs: 5.0e-11}
+      note: >-
+        rx.pagerank stops on its own test of the L1 change, which leaves scores about 6e-9
+        (relative) from NetworkX's on large graphs; no bound is derived yet
+        (tolerance_unbounded.tsv).
       differs_on: [mid_messy_dir_int_2000, mid_plc_dir_4000]
       reason: >-
-        The tool stops when the L1 change of the iterate falls below n * tol, which leaves an
-        error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
-        solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000 NetworkX is
-        off by 3.4e-11 absolute (4.2e-9 relative), the candidate by 1.8e-12 (2.1e-10).
+        The tool stops when the L1 change of the iterate falls below n * tol, which leaves
+        an error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
+        solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000
+        NetworkX is off by 3.4e-11 absolute (4.2e-9 relative).
       call: "rx.pagerank(G as arcs, alpha = 0.85, personalization = {v: v % 3 + 1}, tol = 1e-14)"
     sknetwork:
       call: "sknetwork.ranking.PageRank(...).fit_predict(A, weights = (v % 3 + 1) / sum)"
@@ -354,13 +369,14 @@ pagerank_personalized_networkx:
                    real_small_glottolog_chibchan, real_small_go_slim, two_triangles_isolate,
                    weighted_dir]
       reason: >-
-        scikit-network's random-surfer operator weights the restart vector by each node's own
-        out-degree status, b_i = (1 - d [i has out-links]) y_i (sknetwork/linalg/ppr_solver.py),
-        instead of spreading the rank of dangling nodes over y, so on fixtures with dangling nodes
-        (sinks or isolates) its scores are not the stationary distribution of the Google matrix the
-        candidate and NetworkX use. Elsewhere the two agree. Measured on the real networks listed
-        (each has sinks): the stationary vector of d P^T + b 1^T with that b, normalized to sum 1,
-        equals scikit-network's scores within 4e-15.
+        scikit-network's random-surfer operator weights the restart vector by each node's
+        own out-degree status, b_i = (1 - d [i has out-links]) y_i
+        (sknetwork/linalg/ppr_solver.py), instead of spreading the rank of dangling nodes
+        over y, so on fixtures with dangling nodes (sinks or isolates) its scores are not
+        the stationary distribution of the Google matrix the definition and NetworkX use.
+        Elsewhere the two agree. Measured on the real networks listed (each has sinks): the
+        stationary vector of d P^T + b 1^T with that b, normalized to sum 1, equals
+        scikit-network's scores within 4e-15.
       undefined_on: [empty, single_node]
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
@@ -369,11 +385,10 @@ pagerank_personalized_networkx:
       differs_when: [multi_edges]
       differs_on: [empty, single_node]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the candidate counts each edge.
-        On a graph without edges graphblas-algorithms returns 0 for every node;
-        the PageRank of an edgeless graph is uniform (every node dangles), as
-        the candidate and NetworkX return.
+        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into
+        one (the last weight wins); the definition counts each edge. On a graph without
+        edges graphblas-algorithms returns 0 for every node; the PageRank of an edgeless
+        graph is uniform (every node dangles), as the definition and NetworkX return.
 
 pagerank_uniform_dangling:
   params: {fn: pagerank, damping: 0.85, personalization: mod3plus1, dangling: uniform, loops: once}
@@ -385,30 +400,33 @@ pagerank_uniform_dangling:
     networkx:
       differs_on: [mid_messy_dir_int_2000, mid_plc_dir_4000]
       reason: >-
-        The tool stops when the L1 change of the iterate falls below n * tol, which leaves an
-        error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
-        solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000 NetworkX is
-        off by 3.4e-11 absolute (4.2e-9 relative), the candidate by 1.8e-12 (2.1e-10).
+        The tool stops when the L1 change of the iterate falls below n * tol, which leaves
+        an error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
+        solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000
+        NetworkX is off by 3.4e-11 absolute (4.2e-9 relative).
       call: "nx.pagerank(G, personalization = {v: v % 3 + 1}, dangling = {v: 1}, weight = None, tol = 1e-14)"
     rustworkx:
-      tolerance: {rel: 5.0e-8, abs: 5.0e-11}  # rx.pagerank stops on its own L1 test: on the 97k-node ukwiki fixture its top scores sit 6e-9 (relative) from the candidate and NetworkX, which agree to 1e-9; twice the spread of the sized tier, 3.5e-12 on the small corpus
+      tolerance: {rel: 5.0e-8, abs: 5.0e-11}
+      note: >-
+        rx.pagerank stops on its own test of the L1 change, which leaves scores about 6e-9
+        (relative) from NetworkX's on large graphs; no bound is derived yet
+        (tolerance_unbounded.tsv).
       differs_on: [mid_messy_dir_int_2000, mid_plc_dir_4000]
       reason: >-
-        The tool stops when the L1 change of the iterate falls below n * tol, which leaves an
-        error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
-        solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000 NetworkX is
-        off by 3.4e-11 absolute (4.2e-9 relative), the candidate by 1.8e-12 (2.1e-10).
+        The tool stops when the L1 change of the iterate falls below n * tol, which leaves
+        an error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
+        solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000
+        NetworkX is off by 3.4e-11 absolute (4.2e-9 relative).
       call: "rx.pagerank(G as arcs, alpha = 0.85, personalization = {v: v % 3 + 1}, dangling = {v: 1}, tol = 1e-14)"
     graphblas:
       call: "nx.pagerank(G simple, personalization = {v: v % 3 + 1}, dangling = {v: 1}, tol = 1e-14, backend = 'graphblas')"
       differs_when: [multi_edges]
       differs_on: [empty, single_node]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the candidate counts each edge.
-        On a graph without edges graphblas-algorithms returns 0 for every node;
-        the PageRank of an edgeless graph is uniform (every node dangles), as
-        the candidate and NetworkX return.
+        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into
+        one (the last weight wins); the definition counts each edge. On a graph without
+        edges graphblas-algorithms returns 0 for every node; the PageRank of an edgeless
+        graph is uniform (every node dangles), as the definition and NetworkX return.
 
 pagerank_undirected:
   params: {fn: pagerank, damping: 0.85, directed: false, loops: twice}
@@ -422,15 +440,16 @@ pagerank_undirected:
                    real_small_osm_village, real_small_state_migration, real_weights_dir,
                    weighted_dir]
       reason: >-
-        Gephi's undirected view of a directed network merges a pair of opposite arcs into one edge
-        (PageRank on the union graph reproduces it to 1e-16); the candidate's undirected reading
-        counts each arc. The symmetric reading reproduces Gephi (convention check) except on
-        multi_loops_dir, which also has the loop defect of pagerank. On bea_use71 and
-        state_migration the self-loops add the pagerank defect (sums 0.943 and 0.968); on
-        state_migration the loop-free undirected PageRank rescaled to Gephi's sum reproduces it
-        exactly. borders_africa, borders_europe and osm_village are directed with every border both
-        ways: PageRank on the union graph reproduces Gephi within 1.3e-14. On go_slim Gephi loses
-        mass at its two parallel arcs (F105; sum 0.949).
+        Gephi's undirected view of a directed network merges a pair of opposite arcs into
+        one edge (PageRank on the union graph reproduces it to 1e-16); the definition's
+        undirected reading counts each arc. The symmetric reading reproduces Gephi
+        (convention check) except on multi_loops_dir, which also has the loop defect of
+        pagerank. On bea_use71 and state_migration the self-loops add the pagerank defect
+        (sums 0.943 and 0.968); on state_migration the loop-free undirected PageRank
+        rescaled to Gephi's sum reproduces it exactly. borders_africa, borders_europe and
+        osm_village are directed with every border both ways: PageRank on the union graph
+        reproduces Gephi within 1.3e-14. On go_slim Gephi loses mass at its two parallel
+        arcs (F105; sum 0.949).
     definition:
       call: "as pagerank on the network with directions ignored"
     igraph:
@@ -479,15 +498,15 @@ katz_weighted:
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the candidate declines (no value) where
-        the oracle computes numbers from them.
+        probabilities, attenuated walks): no value is defined, although the oracle computes
+        numbers from them.
     networkx:
       call: "nx.katz_centrality_numpy(G, alpha, weight = 'weight')"
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the candidate declines (no value) where
-        the oracle computes numbers from them.
+        probabilities, attenuated walks): no value is defined, although the oracle computes
+        numbers from them.
     rustworkx:
       call: "rx.katz_centrality(G, alpha = 0.5 / lambda_max, beta = 1, weight_fn = float, max_iter = 100000, tol = 1e-14)"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
@@ -635,12 +654,10 @@ bonacich_sna:
         undefined; without ties the scaling constant is 0 / 0.
       tolerance: {rel: 5.0e-12, abs: 1.0e-12}
       note: >-
-        sna solves the linear system with a dense LU factorization whose
-        rounding leaves about 2e-14 on scores that are zero in exact
-        arithmetic (113 nodes, 2519 edges, saved fuzz case: candidate 1.8e-15,
-        sna 2.2e-14); the candidate solves with its own routine and the two
-        agree to 5e-12 (relative) elsewhere. Oracle rounding noise, so the
-        absolute tolerance for this tool is 1e-12.
+        sna solves the linear system with a dense LU factorization whose rounding leaves
+        about 2e-14 on scores that are zero in exact arithmetic (113 nodes, 2519 edges,
+        saved fuzz case: 2.2e-14); elsewhere it agrees to 5e-12 (relative). Rounding of the
+        tool's own, so the absolute tolerance for this tool is 1e-12.
 
 bonacich_rescale:
   non_numbers: [nan]
@@ -671,23 +688,23 @@ bonacich_weighted:
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the candidate declines (no value) where
-        the oracle computes numbers from them.
+        probabilities, attenuated walks): no value is defined, although the oracle computes
+        numbers from them.
     igraph:
       call: "igraph::power_centrality(g, exponent = 0.5 / lambda_max(W)) on the graph with its weight attribute"
       differs_when: [weighted]
       reason: >-
-        igraph::power_centrality has no weights argument and reads the graph
-        as edge counts: on a graph carrying a weight attribute it returns the
-        unweighted scores (checked: identical with and without the attribute),
-        while sna::bonpow reads the matrix values and agrees with the candidate.
+        igraph::power_centrality has no weights argument and reads the graph as edge counts:
+        on a graph carrying a weight attribute it returns the unweighted scores (checked:
+        identical with and without the attribute), while sna::bonpow reads the matrix values
+        and agrees with the definition.
     sna:
       call: "sna::bonpow(W, gmode, diag = FALSE, exponent = 0.5 / lambda_max(W)) on the valued matrix"
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the candidate declines (no value) where
-        the oracle computes numbers from them.
+        probabilities, attenuated walks): no value is defined, although the oracle computes
+        numbers from them.
 
 bonacich_weighted_negative:
   params: {fn: bonacich, exponent_fraction: -0.5, mode: out, weighted: true, loops: ignore}
@@ -700,23 +717,23 @@ bonacich_weighted_negative:
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the candidate declines (no value) where
-        the oracle computes numbers from them.
+        probabilities, attenuated walks): no value is defined, although the oracle computes
+        numbers from them.
     igraph:
       call: "igraph::power_centrality(g, exponent = -0.5 / lambda_max(W)) on the graph with its weight attribute"
       differs_when: [weighted]
       reason: >-
-        igraph::power_centrality has no weights argument and reads the graph
-        as edge counts: on a graph carrying a weight attribute it returns the
-        unweighted scores (checked: identical with and without the attribute),
-        while sna::bonpow reads the matrix values and agrees with the candidate.
+        igraph::power_centrality has no weights argument and reads the graph as edge counts:
+        on a graph carrying a weight attribute it returns the unweighted scores (checked:
+        identical with and without the attribute), while sna::bonpow reads the matrix values
+        and agrees with the definition.
     sna:
       call: "sna::bonpow(W, gmode, diag = FALSE, exponent = -0.5 / lambda_max(W)) on the valued matrix"
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the candidate declines (no value) where
-        the oracle computes numbers from them.
+        probabilities, attenuated walks): no value is defined, although the oracle computes
+        numbers from them.
 
 bonacich_weighted_rescale:
   params: {fn: bonacich, exponent_fraction: 0.5, mode: out, weighted: true, loops: ignore, rescale: true}
@@ -729,23 +746,23 @@ bonacich_weighted_rescale:
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the candidate declines (no value) where
-        the oracle computes numbers from them.
+        probabilities, attenuated walks): no value is defined, although the oracle computes
+        numbers from them.
     igraph:
       call: "igraph::power_centrality(g, exponent = 0.5 / lambda_max(W), rescale = TRUE) on the graph with its weight attribute"
       differs_when: [weighted]
       reason: >-
-        igraph::power_centrality has no weights argument and reads the graph
-        as edge counts: on a graph carrying a weight attribute it returns the
-        unweighted scores (checked: identical with and without the attribute),
-        while sna::bonpow reads the matrix values and agrees with the candidate.
+        igraph::power_centrality has no weights argument and reads the graph as edge counts:
+        on a graph carrying a weight attribute it returns the unweighted scores (checked:
+        identical with and without the attribute), while sna::bonpow reads the matrix values
+        and agrees with the definition.
     sna:
       call: "sna::bonpow(W, gmode, diag = FALSE, exponent = 0.5 / lambda_max(W), rescale = TRUE) on the valued matrix"
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the candidate declines (no value) where
-        the oracle computes numbers from them.
+        probabilities, attenuated walks): no value is defined, although the oracle computes
+        numbers from them.
 
 hits_authorities:
   non_numbers: [nan]
@@ -759,7 +776,11 @@ hits_authorities:
       call: "Gephi toolkit 0.11.3: Hits (setEpsilon(1e-14)), node column 'authority' (oracles/system/gephi/Oracle.java)"
       convention: {loops: ignore, scale: unit}
       differs_when: [directed, undirected]
-      reason: "Gephi scales the hub and authority vectors to unit Euclidean length; the candidate scales to maximum 1 (scale: unit reproduces it), and Gephi ignores self-loops (loops: ignore). With no edges Gephi returns 0 where the candidate's value is undefined. A convention check holds on every fixture with edges."
+      reason: >-
+        Gephi scales the hub and authority vectors to unit Euclidean length; the definition
+        scales to maximum 1 (scale: unit is Gephi's reading), and Gephi ignores self-loops
+        (loops: ignore). With no edges Gephi returns 0 where the value is undefined. A
+        convention check holds on every fixture with edges.
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         Not uniquely defined: the largest singular value of A is repeated on every listed
@@ -768,13 +789,14 @@ hits_authorities:
         network (their matrices are transposes), two equal components, the directed cycle's
         one-arc blocks (A^T A = I), three equal blocks of value 2 on
         real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
-        subspace is then an answer, and which one a tool returns follows its start vector and
-        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
-        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
-        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
-        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
-        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
-        of this oracle passes where its vector passes that check.
+        subspace is then an answer, and which one a tool returns follows its start vector
+        and the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's
+        and scikit-network's vectors by up to 1.0 on these fixtures). The list is the
+        classifier's (uniqueness: hits; runner/hits_spectrum.py classify, which
+        harness/check_manifest.py holds it to; each fixture's certificate in
+        harness/hits_uniqueness.tsv). Any answer is judged there by the subspace check
+        (runner/hits_spectrum.py subspace_check), and a rerun of this oracle passes where
+        its vector passes that check.
     definition:
       call: "right singular vector of the block of A that reaches sigma_1 (runner/hits_spectrum.py), largest 1; no answer where sigma_1 is repeated"
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
@@ -785,13 +807,14 @@ hits_authorities:
         network (their matrices are transposes), two equal components, the directed cycle's
         one-arc blocks (A^T A = I), three equal blocks of value 2 on
         real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
-        subspace is then an answer, and which one a tool returns follows its start vector and
-        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
-        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
-        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
-        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
-        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
-        of this oracle passes where its vector passes that check.
+        subspace is then an answer, and which one a tool returns follows its start vector
+        and the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's
+        and scikit-network's vectors by up to 1.0 on these fixtures). The list is the
+        classifier's (uniqueness: hits; runner/hits_spectrum.py classify, which
+        harness/check_manifest.py holds it to; each fixture's certificate in
+        harness/hits_uniqueness.tsv). Any answer is judged there by the subspace check
+        (runner/hits_spectrum.py subspace_check), and a rerun of this oracle passes where
+        its vector passes that check.
     igraph:
       call: "igraph::authority_score(g, weights = NA)$vector"
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
@@ -802,20 +825,21 @@ hits_authorities:
         network (their matrices are transposes), two equal components, the directed cycle's
         one-arc blocks (A^T A = I), three equal blocks of value 2 on
         real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
-        subspace is then an answer, and which one a tool returns follows its start vector and
-        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
-        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
-        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
-        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
-        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
-        of this oracle passes where its vector passes that check.
+        subspace is then an answer, and which one a tool returns follows its start vector
+        and the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's
+        and scikit-network's vectors by up to 1.0 on these fixtures). The list is the
+        classifier's (uniqueness: hits; runner/hits_spectrum.py classify, which
+        harness/check_manifest.py holds it to; each fixture's certificate in
+        harness/hits_uniqueness.tsv). Any answer is judged there by the subspace check
+        (runner/hits_spectrum.py subspace_check), and a rerun of this oracle passes where
+        its vector passes that check.
       differs_when: [edgeless]
       reason: >-
-        Without edges the scores are undefined (the candidate NaN); igraph fills in values.
-        On every fixture with edges whose leading singular value is simple igraph agrees
-        with the definition (the tags bipartite, disconnected and symmetric_nodes that this
-        block once waived are not the cause: the repeated singular value is, and the
-        classifier now names those fixtures).
+        Without edges the scores are undefined (0 / 0); igraph fills in values. On every
+        fixture with edges whose leading singular value is simple igraph agrees with the
+        definition (the tags bipartite, disconnected and symmetric_nodes that this block
+        once waived are not the cause: the repeated singular value is, and the classifier
+        now names those fixtures).
     pyigraph:
       call: "python-igraph: random.seed(1); gu.authority_score(scale=True)"
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
@@ -826,18 +850,19 @@ hits_authorities:
         network (their matrices are transposes), two equal components, the directed cycle's
         one-arc blocks (A^T A = I), three equal blocks of value 2 on
         real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
-        subspace is then an answer, and which one a tool returns follows its start vector and
-        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
-        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
-        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
-        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
-        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
-        of this oracle passes where its vector passes that check.
+        subspace is then an answer, and which one a tool returns follows its start vector
+        and the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's
+        and scikit-network's vectors by up to 1.0 on these fixtures). The list is the
+        classifier's (uniqueness: hits; runner/hits_spectrum.py classify, which
+        harness/check_manifest.py holds it to; each fixture's certificate in
+        harness/hits_uniqueness.tsv). Any answer is judged there by the subspace check
+        (runner/hits_spectrum.py subspace_check), and a rerun of this oracle passes where
+        its vector passes that check.
       differs_when: [edgeless]
       reason: >-
-        Without edges the scores are undefined (the candidate NaN); igraph fills in values.
-        On every fixture with edges whose leading singular value is simple python-igraph
-        agrees with the definition.
+        Without edges the scores are undefined (0 / 0); igraph fills in values. On every
+        fixture with edges whose leading singular value is simple python-igraph agrees with
+        the definition.
 
 hits_hubs:
   non_numbers: [nan]
@@ -851,7 +876,11 @@ hits_hubs:
       call: "Gephi toolkit 0.11.3: Hits (setEpsilon(1e-14)), node column 'hub' (oracles/system/gephi/Oracle.java)"
       convention: {loops: ignore, scale: unit}
       differs_when: [directed, undirected]
-      reason: "Gephi scales the hub and authority vectors to unit Euclidean length; the candidate scales to maximum 1 (scale: unit reproduces it), and Gephi ignores self-loops (loops: ignore). With no edges Gephi returns 0 where the candidate's value is undefined. A convention check holds on every fixture with edges."
+      reason: >-
+        Gephi scales the hub and authority vectors to unit Euclidean length; the definition
+        scales to maximum 1 (scale: unit is Gephi's reading), and Gephi ignores self-loops
+        (loops: ignore). With no edges Gephi returns 0 where the value is undefined. A
+        convention check holds on every fixture with edges.
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         Not uniquely defined: the largest singular value of A is repeated on every listed
@@ -860,13 +889,14 @@ hits_hubs:
         network (their matrices are transposes), two equal components, the directed cycle's
         one-arc blocks (A^T A = I), three equal blocks of value 2 on
         real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
-        subspace is then an answer, and which one a tool returns follows its start vector and
-        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
-        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
-        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
-        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
-        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
-        of this oracle passes where its vector passes that check.
+        subspace is then an answer, and which one a tool returns follows its start vector
+        and the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's
+        and scikit-network's vectors by up to 1.0 on these fixtures). The list is the
+        classifier's (uniqueness: hits; runner/hits_spectrum.py classify, which
+        harness/check_manifest.py holds it to; each fixture's certificate in
+        harness/hits_uniqueness.tsv). Any answer is judged there by the subspace check
+        (runner/hits_spectrum.py subspace_check), and a rerun of this oracle passes where
+        its vector passes that check.
     definition:
       call: "left singular vector of the block of A that reaches sigma_1 (runner/hits_spectrum.py), largest 1; no answer where sigma_1 is repeated"
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
@@ -877,13 +907,14 @@ hits_hubs:
         network (their matrices are transposes), two equal components, the directed cycle's
         one-arc blocks (A^T A = I), three equal blocks of value 2 on
         real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
-        subspace is then an answer, and which one a tool returns follows its start vector and
-        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
-        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
-        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
-        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
-        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
-        of this oracle passes where its vector passes that check.
+        subspace is then an answer, and which one a tool returns follows its start vector
+        and the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's
+        and scikit-network's vectors by up to 1.0 on these fixtures). The list is the
+        classifier's (uniqueness: hits; runner/hits_spectrum.py classify, which
+        harness/check_manifest.py holds it to; each fixture's certificate in
+        harness/hits_uniqueness.tsv). Any answer is judged there by the subspace check
+        (runner/hits_spectrum.py subspace_check), and a rerun of this oracle passes where
+        its vector passes that check.
     igraph:
       call: "igraph::hub_score(g, weights = NA)$vector"
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
@@ -894,20 +925,21 @@ hits_hubs:
         network (their matrices are transposes), two equal components, the directed cycle's
         one-arc blocks (A^T A = I), three equal blocks of value 2 on
         real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
-        subspace is then an answer, and which one a tool returns follows its start vector and
-        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
-        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
-        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
-        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
-        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
-        of this oracle passes where its vector passes that check.
+        subspace is then an answer, and which one a tool returns follows its start vector
+        and the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's
+        and scikit-network's vectors by up to 1.0 on these fixtures). The list is the
+        classifier's (uniqueness: hits; runner/hits_spectrum.py classify, which
+        harness/check_manifest.py holds it to; each fixture's certificate in
+        harness/hits_uniqueness.tsv). Any answer is judged there by the subspace check
+        (runner/hits_spectrum.py subspace_check), and a rerun of this oracle passes where
+        its vector passes that check.
       differs_when: [edgeless]
       reason: >-
-        Without edges the scores are undefined (the candidate NaN); igraph fills in values.
-        On every fixture with edges whose leading singular value is simple igraph agrees
-        with the definition (the tags bipartite, disconnected and symmetric_nodes that this
-        block once waived are not the cause: the repeated singular value is, and the
-        classifier now names those fixtures).
+        Without edges the scores are undefined (0 / 0); igraph fills in values. On every
+        fixture with edges whose leading singular value is simple igraph agrees with the
+        definition (the tags bipartite, disconnected and symmetric_nodes that this block
+        once waived are not the cause: the repeated singular value is, and the classifier
+        now names those fixtures).
     pyigraph:
       call: "python-igraph: random.seed(1); gu.hub_score(scale=True)"
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
@@ -918,18 +950,19 @@ hits_hubs:
         network (their matrices are transposes), two equal components, the directed cycle's
         one-arc blocks (A^T A = I), three equal blocks of value 2 on
         real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
-        subspace is then an answer, and which one a tool returns follows its start vector and
-        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
-        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
-        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
-        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
-        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
-        of this oracle passes where its vector passes that check.
+        subspace is then an answer, and which one a tool returns follows its start vector
+        and the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's
+        and scikit-network's vectors by up to 1.0 on these fixtures). The list is the
+        classifier's (uniqueness: hits; runner/hits_spectrum.py classify, which
+        harness/check_manifest.py holds it to; each fixture's certificate in
+        harness/hits_uniqueness.tsv). Any answer is judged there by the subspace check
+        (runner/hits_spectrum.py subspace_check), and a rerun of this oracle passes where
+        its vector passes that check.
       differs_when: [edgeless]
       reason: >-
-        Without edges the scores are undefined (the candidate NaN); igraph fills in values.
-        On every fixture with edges whose leading singular value is simple python-igraph
-        agrees with the definition.
+        Without edges the scores are undefined (0 / 0); igraph fills in values. On every
+        fixture with edges whose leading singular value is simple python-igraph agrees with
+        the definition.
 
 hits_authorities_networkx:
   non_numbers: [nan]
@@ -949,83 +982,86 @@ hits_authorities_networkx:
         network (their matrices are transposes), two equal components, the directed cycle's
         one-arc blocks (A^T A = I), three equal blocks of value 2 on
         real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
-        subspace is then an answer, and which one a tool returns follows its start vector and
-        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
-        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
-        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
-        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
-        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
-        of this oracle passes where its vector passes that check.
+        subspace is then an answer, and which one a tool returns follows its start vector
+        and the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's
+        and scikit-network's vectors by up to 1.0 on these fixtures). The list is the
+        classifier's (uniqueness: hits; runner/hits_spectrum.py classify, which
+        harness/check_manifest.py holds it to; each fixture's certificate in
+        harness/hits_uniqueness.tsv). Any answer is judged there by the subspace check
+        (runner/hits_spectrum.py subspace_check), and a rerun of this oracle passes where
+        its vector passes that check.
     networkx:
       call: "nx.hits(G, max_iter = 200000, tol = 1e-13, normalized = True)[1] on the summed adjacency matrix"
       power_step: 1.0e-13  # stops when the 1-norm of the step of h (largest 1) falls below tol
       undefined_on: [empty, single_node, cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         empty, single_node: without edges NetworkX's iteration divides 0 by 0 and fails to
-        converge. The other fixtures: Not uniquely defined: the largest singular value of A is repeated on every listed
-        fixture, because two or more blocks of the hub-authority graph (hub u joined to
-        authority v for each arc u -> v) reach it: the two sides of an undirected bipartite
-        network (their matrices are transposes), two equal components, the directed cycle's
-        one-arc blocks (A^T A = I), three equal blocks of value 2 on
-        real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
-        subspace is then an answer, and which one a tool returns follows its start vector and
-        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
-        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
-        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
-        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
-        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
-        of this oracle passes where its vector passes that check.
+        converge. The other fixtures: Not uniquely defined: the largest singular value of A
+        is repeated on every listed fixture, because two or more blocks of the hub-authority
+        graph (hub u joined to authority v for each arc u -> v) reach it: the two sides of
+        an undirected bipartite network (their matrices are transposes), two equal
+        components, the directed cycle's one-arc blocks (A^T A = I), three equal blocks of
+        value 2 on real_small_glottolog_chibchan. Every nonnegative vector of the leading
+        singular subspace is then an answer, and which one a tool returns follows its start
+        vector and the machine's rounding (update runs 50505496089 and 50596091596 moved
+        igraph's and scikit-network's vectors by up to 1.0 on these fixtures). The list is
+        the classifier's (uniqueness: hits; runner/hits_spectrum.py classify, which
+        harness/check_manifest.py holds it to; each fixture's certificate in
+        harness/hits_uniqueness.tsv). Any answer is judged there by the subspace check
+        (runner/hits_spectrum.py subspace_check), and a rerun of this oracle passes where
+        its vector passes that check.
       tolerance: {rel: 2.0e-11, abs: 1.0e-12}
       note: >-
-          NetworkX's power iteration stops at its own tolerance and leaves
-          rounding residue of about 6e-14 on entries that are exactly zero
-          (the candidate returns 0); the absolute tolerance of 1e-12 for this
-          tool covers it.
+        NetworkX's power iteration stops at its own tolerance and leaves rounding residue of
+        about 6e-14 on entries that are exactly zero; the absolute tolerance of 1e-12 for
+        this tool covers it.
     rustworkx:
       call: "rx.hits(G as arcs, max_iter = 1000000, tol = 1e-13)[1]"
       power_step: 1.0e-13  # stops when the 1-norm of the step of a (largest 1) falls below tol (src/link_analysis.rs)
       undefined_when: [edgeless]
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
-        Without edges rx.hits() raises FailedToConverge. The listed fixtures: Not uniquely defined: the largest singular value of A is repeated on every listed
-        fixture, because two or more blocks of the hub-authority graph (hub u joined to
-        authority v for each arc u -> v) reach it: the two sides of an undirected bipartite
-        network (their matrices are transposes), two equal components, the directed cycle's
-        one-arc blocks (A^T A = I), three equal blocks of value 2 on
-        real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
-        subspace is then an answer, and which one a tool returns follows its start vector and
-        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
-        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
-        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
-        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
-        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
-        of this oracle passes where its vector passes that check.
-        rustworkx iterates A^T A from uniform authorities, NetworkX from h = 1, so there the
-        two land on different vectors of the same subspace; on every fixture whose leading
-        singular value is simple rustworkx agrees with the definition.
+        Without edges rx.hits() raises FailedToConverge. The listed fixtures: Not uniquely
+        defined: the largest singular value of A is repeated on every listed fixture,
+        because two or more blocks of the hub-authority graph (hub u joined to authority v
+        for each arc u -> v) reach it: the two sides of an undirected bipartite network
+        (their matrices are transposes), two equal components, the directed cycle's one-arc
+        blocks (A^T A = I), three equal blocks of value 2 on real_small_glottolog_chibchan.
+        Every nonnegative vector of the leading singular subspace is then an answer, and
+        which one a tool returns follows its start vector and the machine's rounding (update
+        runs 50505496089 and 50596091596 moved igraph's and scikit-network's vectors by up
+        to 1.0 on these fixtures). The list is the classifier's (uniqueness: hits;
+        runner/hits_spectrum.py classify, which harness/check_manifest.py holds it to; each
+        fixture's certificate in harness/hits_uniqueness.tsv). Any answer is judged there by
+        the subspace check (runner/hits_spectrum.py subspace_check), and a rerun of this
+        oracle passes where its vector passes that check. rustworkx iterates A^T A from
+        uniform authorities, NetworkX from h = 1, so there the two land on different vectors
+        of the same subspace; on every fixture whose leading singular value is simple
+        rustworkx agrees with the definition.
     sknetwork:
       call: "sknetwork.ranking.HITS(solver = LanczosSVD with init_vector = ones).fit(A).scores_col_, scaled to sum 1"
       undefined_on: [cycle7_dir, davis_twomode, empty, path10, single_node, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         empty, single_node: scikit-network rejects an adjacency matrix without entries ('The
-        input matrix is empty'). The other fixtures: Not uniquely defined: the largest singular value of A is repeated on every listed
-        fixture, because two or more blocks of the hub-authority graph (hub u joined to
-        authority v for each arc u -> v) reach it: the two sides of an undirected bipartite
-        network (their matrices are transposes), two equal components, the directed cycle's
-        one-arc blocks (A^T A = I), three equal blocks of value 2 on
-        real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
-        subspace is then an answer, and which one a tool returns follows its start vector and
-        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
-        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
-        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
-        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
-        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
-        of this oracle passes where its vector passes that check.
-        real_small_glottolog_chibchan is also where scikit-network's own sign rule fails
-        (findings.md): HITS.fit keeps the sign held by more entries of the singular vector,
-        counting the rounding residue (about 1e-16) on the exact zeros, so on a vector with
-        three nonzero entries among 59 it can keep the residue and clip the answer to 0; 99 and
-        118 calls in 300 (hubs, authorities) returned a vector off the leading subspace.
+        input matrix is empty'). The other fixtures: Not uniquely defined: the largest
+        singular value of A is repeated on every listed fixture, because two or more blocks
+        of the hub-authority graph (hub u joined to authority v for each arc u -> v) reach
+        it: the two sides of an undirected bipartite network (their matrices are
+        transposes), two equal components, the directed cycle's one-arc blocks (A^T A = I),
+        three equal blocks of value 2 on real_small_glottolog_chibchan. Every nonnegative
+        vector of the leading singular subspace is then an answer, and which one a tool
+        returns follows its start vector and the machine's rounding (update runs 50505496089
+        and 50596091596 moved igraph's and scikit-network's vectors by up to 1.0 on these
+        fixtures). The list is the classifier's (uniqueness: hits; runner/hits_spectrum.py
+        classify, which harness/check_manifest.py holds it to; each fixture's certificate in
+        harness/hits_uniqueness.tsv). Any answer is judged there by the subspace check
+        (runner/hits_spectrum.py subspace_check), and a rerun of this oracle passes where
+        its vector passes that check. real_small_glottolog_chibchan is also where
+        scikit-network's own sign rule fails (findings.md): HITS.fit keeps the sign held by
+        more entries of the singular vector, counting the rounding residue (about 1e-16) on
+        the exact zeros, so on a vector with three nonzero entries among 59 it can keep the
+        residue and clip the answer to 0; 99 and 118 calls in 300 (hubs, authorities)
+        returned a vector off the leading subspace.
     graphblas:
       call: "nx.hits(G simple, tol = 1e-13, backend = 'graphblas')[1]"
       power_tol: 1.0e-13  # stops when the 1-norm of the step of h (largest 1) falls below n tol (is_converged)
@@ -1038,20 +1074,20 @@ hits_authorities_networkx:
         network (their matrices are transposes), two equal components, the directed cycle's
         one-arc blocks (A^T A = I), three equal blocks of value 2 on
         real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
-        subspace is then an answer, and which one a tool returns follows its start vector and
-        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
-        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
-        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
-        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
-        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
-        of this oracle passes where its vector passes that check.
+        subspace is then an answer, and which one a tool returns follows its start vector
+        and the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's
+        and scikit-network's vectors by up to 1.0 on these fixtures). The list is the
+        classifier's (uniqueness: hits; runner/hits_spectrum.py classify, which
+        harness/check_manifest.py holds it to; each fixture's certificate in
+        harness/hits_uniqueness.tsv). Any answer is judged there by the subspace check
+        (runner/hits_spectrum.py subspace_check), and a rerun of this oracle passes where
+        its vector passes that check.
       differs_when: [multi_edges]
       differs_on: [empty, single_node]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the candidate counts each edge.
-        Without edges it returns 0 for every node, where hubs and authorities
-        are undefined (0/0).
+        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into
+        one (the last weight wins); the definition counts each edge. Without edges it
+        returns 0 for every node, where hubs and authorities are undefined (0/0).
 
 hits_hubs_networkx:
   non_numbers: [nan]
@@ -1071,83 +1107,86 @@ hits_hubs_networkx:
         network (their matrices are transposes), two equal components, the directed cycle's
         one-arc blocks (A^T A = I), three equal blocks of value 2 on
         real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
-        subspace is then an answer, and which one a tool returns follows its start vector and
-        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
-        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
-        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
-        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
-        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
-        of this oracle passes where its vector passes that check.
+        subspace is then an answer, and which one a tool returns follows its start vector
+        and the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's
+        and scikit-network's vectors by up to 1.0 on these fixtures). The list is the
+        classifier's (uniqueness: hits; runner/hits_spectrum.py classify, which
+        harness/check_manifest.py holds it to; each fixture's certificate in
+        harness/hits_uniqueness.tsv). Any answer is judged there by the subspace check
+        (runner/hits_spectrum.py subspace_check), and a rerun of this oracle passes where
+        its vector passes that check.
     networkx:
       call: "nx.hits(G, max_iter = 200000, tol = 1e-13, normalized = True)[0] on the summed adjacency matrix"
       power_step: 1.0e-13  # stops when the 1-norm of the step of h (largest 1) falls below tol
       undefined_on: [empty, single_node, cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         empty, single_node: without edges NetworkX's iteration divides 0 by 0 and fails to
-        converge. The other fixtures: Not uniquely defined: the largest singular value of A is repeated on every listed
-        fixture, because two or more blocks of the hub-authority graph (hub u joined to
-        authority v for each arc u -> v) reach it: the two sides of an undirected bipartite
-        network (their matrices are transposes), two equal components, the directed cycle's
-        one-arc blocks (A^T A = I), three equal blocks of value 2 on
-        real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
-        subspace is then an answer, and which one a tool returns follows its start vector and
-        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
-        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
-        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
-        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
-        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
-        of this oracle passes where its vector passes that check.
+        converge. The other fixtures: Not uniquely defined: the largest singular value of A
+        is repeated on every listed fixture, because two or more blocks of the hub-authority
+        graph (hub u joined to authority v for each arc u -> v) reach it: the two sides of
+        an undirected bipartite network (their matrices are transposes), two equal
+        components, the directed cycle's one-arc blocks (A^T A = I), three equal blocks of
+        value 2 on real_small_glottolog_chibchan. Every nonnegative vector of the leading
+        singular subspace is then an answer, and which one a tool returns follows its start
+        vector and the machine's rounding (update runs 50505496089 and 50596091596 moved
+        igraph's and scikit-network's vectors by up to 1.0 on these fixtures). The list is
+        the classifier's (uniqueness: hits; runner/hits_spectrum.py classify, which
+        harness/check_manifest.py holds it to; each fixture's certificate in
+        harness/hits_uniqueness.tsv). Any answer is judged there by the subspace check
+        (runner/hits_spectrum.py subspace_check), and a rerun of this oracle passes where
+        its vector passes that check.
       tolerance: {rel: 2.0e-11, abs: 1.0e-12}
       note: >-
-          NetworkX's power iteration stops at its own tolerance and leaves
-          rounding residue of about 6e-14 on entries that are exactly zero
-          (the candidate returns 0); the absolute tolerance of 1e-12 for this
-          tool covers it.
+        NetworkX's power iteration stops at its own tolerance and leaves rounding residue of
+        about 6e-14 on entries that are exactly zero; the absolute tolerance of 1e-12 for
+        this tool covers it.
     rustworkx:
       call: "rx.hits(G as arcs, max_iter = 1000000, tol = 1e-13)[0]"
       power_step: 1.0e-13  # stops when the 1-norm of the step of a (largest 1) falls below tol (src/link_analysis.rs)
       undefined_when: [edgeless]
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
-        Without edges rx.hits() raises FailedToConverge. The listed fixtures: Not uniquely defined: the largest singular value of A is repeated on every listed
-        fixture, because two or more blocks of the hub-authority graph (hub u joined to
-        authority v for each arc u -> v) reach it: the two sides of an undirected bipartite
-        network (their matrices are transposes), two equal components, the directed cycle's
-        one-arc blocks (A^T A = I), three equal blocks of value 2 on
-        real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
-        subspace is then an answer, and which one a tool returns follows its start vector and
-        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
-        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
-        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
-        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
-        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
-        of this oracle passes where its vector passes that check.
-        rustworkx iterates A^T A from uniform authorities, NetworkX from h = 1, so there the
-        two land on different vectors of the same subspace; on every fixture whose leading
-        singular value is simple rustworkx agrees with the definition.
+        Without edges rx.hits() raises FailedToConverge. The listed fixtures: Not uniquely
+        defined: the largest singular value of A is repeated on every listed fixture,
+        because two or more blocks of the hub-authority graph (hub u joined to authority v
+        for each arc u -> v) reach it: the two sides of an undirected bipartite network
+        (their matrices are transposes), two equal components, the directed cycle's one-arc
+        blocks (A^T A = I), three equal blocks of value 2 on real_small_glottolog_chibchan.
+        Every nonnegative vector of the leading singular subspace is then an answer, and
+        which one a tool returns follows its start vector and the machine's rounding (update
+        runs 50505496089 and 50596091596 moved igraph's and scikit-network's vectors by up
+        to 1.0 on these fixtures). The list is the classifier's (uniqueness: hits;
+        runner/hits_spectrum.py classify, which harness/check_manifest.py holds it to; each
+        fixture's certificate in harness/hits_uniqueness.tsv). Any answer is judged there by
+        the subspace check (runner/hits_spectrum.py subspace_check), and a rerun of this
+        oracle passes where its vector passes that check. rustworkx iterates A^T A from
+        uniform authorities, NetworkX from h = 1, so there the two land on different vectors
+        of the same subspace; on every fixture whose leading singular value is simple
+        rustworkx agrees with the definition.
     sknetwork:
       call: "sknetwork.ranking.HITS(solver = LanczosSVD with init_vector = ones).fit(A).scores_row_, scaled to sum 1"
       undefined_on: [cycle7_dir, davis_twomode, empty, path10, single_node, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         empty, single_node: scikit-network rejects an adjacency matrix without entries ('The
-        input matrix is empty'). The other fixtures: Not uniquely defined: the largest singular value of A is repeated on every listed
-        fixture, because two or more blocks of the hub-authority graph (hub u joined to
-        authority v for each arc u -> v) reach it: the two sides of an undirected bipartite
-        network (their matrices are transposes), two equal components, the directed cycle's
-        one-arc blocks (A^T A = I), three equal blocks of value 2 on
-        real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
-        subspace is then an answer, and which one a tool returns follows its start vector and
-        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
-        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
-        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
-        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
-        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
-        of this oracle passes where its vector passes that check.
-        real_small_glottolog_chibchan is also where scikit-network's own sign rule fails
-        (findings.md): HITS.fit keeps the sign held by more entries of the singular vector,
-        counting the rounding residue (about 1e-16) on the exact zeros, so on a vector with
-        three nonzero entries among 59 it can keep the residue and clip the answer to 0; 99 and
-        118 calls in 300 (hubs, authorities) returned a vector off the leading subspace.
+        input matrix is empty'). The other fixtures: Not uniquely defined: the largest
+        singular value of A is repeated on every listed fixture, because two or more blocks
+        of the hub-authority graph (hub u joined to authority v for each arc u -> v) reach
+        it: the two sides of an undirected bipartite network (their matrices are
+        transposes), two equal components, the directed cycle's one-arc blocks (A^T A = I),
+        three equal blocks of value 2 on real_small_glottolog_chibchan. Every nonnegative
+        vector of the leading singular subspace is then an answer, and which one a tool
+        returns follows its start vector and the machine's rounding (update runs 50505496089
+        and 50596091596 moved igraph's and scikit-network's vectors by up to 1.0 on these
+        fixtures). The list is the classifier's (uniqueness: hits; runner/hits_spectrum.py
+        classify, which harness/check_manifest.py holds it to; each fixture's certificate in
+        harness/hits_uniqueness.tsv). Any answer is judged there by the subspace check
+        (runner/hits_spectrum.py subspace_check), and a rerun of this oracle passes where
+        its vector passes that check. real_small_glottolog_chibchan is also where
+        scikit-network's own sign rule fails (findings.md): HITS.fit keeps the sign held by
+        more entries of the singular vector, counting the rounding residue (about 1e-16) on
+        the exact zeros, so on a vector with three nonzero entries among 59 it can keep the
+        residue and clip the answer to 0; 99 and 118 calls in 300 (hubs, authorities)
+        returned a vector off the leading subspace.
     graphblas:
       call: "nx.hits(G simple, tol = 1e-13, backend = 'graphblas')[0]"
       power_tol: 1.0e-13  # stops when the 1-norm of the step of h (largest 1) falls below n tol (is_converged)
@@ -1160,20 +1199,20 @@ hits_hubs_networkx:
         network (their matrices are transposes), two equal components, the directed cycle's
         one-arc blocks (A^T A = I), three equal blocks of value 2 on
         real_small_glottolog_chibchan. Every nonnegative vector of the leading singular
-        subspace is then an answer, and which one a tool returns follows its start vector and
-        the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's and
-        scikit-network's vectors by up to 1.0 on these fixtures). The list is the classifier's
-        (uniqueness: hits; runner/hits_spectrum.py classify, which harness/check_manifest.py
-        holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
-        judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
-        of this oracle passes where its vector passes that check.
+        subspace is then an answer, and which one a tool returns follows its start vector
+        and the machine's rounding (update runs 50505496089 and 50596091596 moved igraph's
+        and scikit-network's vectors by up to 1.0 on these fixtures). The list is the
+        classifier's (uniqueness: hits; runner/hits_spectrum.py classify, which
+        harness/check_manifest.py holds it to; each fixture's certificate in
+        harness/hits_uniqueness.tsv). Any answer is judged there by the subspace check
+        (runner/hits_spectrum.py subspace_check), and a rerun of this oracle passes where
+        its vector passes that check.
       differs_when: [multi_edges]
       differs_on: [empty, single_node]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the candidate counts each edge.
-        Without edges it returns 0 for every node, where hubs and authorities
-        are undefined (0/0).
+        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into
+        one (the last weight wins); the definition counts each edge. Without edges it
+        returns 0 for every node, where hubs and authorities are undefined (0/0).
 
 assortativity_degree:
   non_numbers: [nan]
@@ -1188,12 +1227,11 @@ assortativity_degree:
       call: "igraph::assortativity_degree(g, directed = TRUE)"
       tolerance: {rel: 1.0e-8, abs: 1.0e-12}
       note: >-
-        The tool sums degree products in floating point in its own order; on
-        a large multigraph (79 nodes, 6164 edges, saved fuzz case) that
-        leaves it up to 2e-9 (relative) from the exact value, which the
-        candidate and the definition oracle agree on to 1e-12. Oracle
-        quirk, not a candidate difference: the looser tolerance applies to
-        this tool only.
+        The tool sums degree products in floating point in its own order; on a large
+        multigraph (79 nodes, 6164 edges, saved fuzz case) that leaves it up to 2e-9
+        (relative) from the exact value, which the definition oracle gives in exact
+        arithmetic. The rounding is the tool's own: the looser tolerance applies to it
+        alone.
     homophily:
       call: "homophily::assort_degree(g)"
       undefined_on: [empty, single_node]
@@ -1201,21 +1239,19 @@ assortativity_degree:
         homophily fails on networks without ties or with a single node.
       differs_when: [loops, multi_edges]
       reason: >-
-        homophily takes degrees from the row and column sums of the
-        adjacency matrix, which count self-loops and parallel edges
-        differently from the degrees this candidate and igraph use (an
-        undirected loop adds 2 to degree here). The networks agree when
-        there are no loops or parallel edges.
+        homophily takes degrees from the row and column sums of the adjacency matrix, which
+        count self-loops and parallel edges differently from the degrees the definition and
+        igraph use (an undirected loop adds 2 to degree here). The networks agree when there
+        are no loops or parallel edges.
     pyigraph:
       call: "python-igraph: [g.assortativity_degree(directed=True)]"
       tolerance: {rel: 1.0e-8, abs: 1.0e-12}
       note: >-
-        The tool sums degree products in floating point in its own order; on
-        a large multigraph (79 nodes, 6164 edges, saved fuzz case) that
-        leaves it up to 2e-9 (relative) from the exact value, which the
-        candidate and the definition oracle agree on to 1e-12. Oracle
-        quirk, not a candidate difference: the looser tolerance applies to
-        this tool only.
+        The tool sums degree products in floating point in its own order; on a large
+        multigraph (79 nodes, 6164 edges, saved fuzz case) that leaves it up to 2e-9
+        (relative) from the exact value, which the definition oracle gives in exact
+        arithmetic. The rounding is the tool's own: the looser tolerance applies to it
+        alone.
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: assortativity_bin(A, 0 | 1), on
         the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
@@ -1241,15 +1277,15 @@ assortativity_degree:
       - two_triangles_isolate
       - weighted_dir
       reason: >-
-        BCT returns NaN where the degree variance is zero (regular networks, a single node); the
-        candidate returns no value there, so both are undefined. On directed networks BCT's
-        assortativity_bin(A, 1) is close to but not equal to the Pearson correlation of out-degree
-        at the source and in-degree at the target over the arcs (differences of 0.1% to 14% on the
-        four directed random/weighted fixtures), and it cannot count loops or
-        parallel edges. On the real networks listed the same holds (state_migration is a complete
-        digraph, every degree equal: NaN). The directed values equal Newman's undirected formula
-        applied to the arcs with the source's out-degree and the target's in-degree pooled into one
-        mean and variance, exactly, on every directed fixture (F058).
+        BCT returns NaN where the degree variance is zero (regular networks, a single node),
+        where the correlation is undefined. On directed networks BCT's assortativity_bin(A,
+        1) is close to but not equal to the Pearson correlation of out-degree at the source
+        and in-degree at the target over the arcs (differences of 0.1% to 14% on the four
+        directed random/weighted fixtures), and it cannot count loops or parallel edges. On
+        the real networks listed the same holds (state_migration is a complete digraph,
+        every degree equal: NaN). The directed values equal Newman's undirected formula
+        applied to the arcs with the source's out-degree and the target's in-degree pooled
+        into one mean and variance, exactly, on every directed fixture (F058).
 
 assortativity_degree_networkx:
   non_numbers: [nan]
@@ -1263,12 +1299,11 @@ assortativity_degree_networkx:
       call: "nx.degree_assortativity_coefficient(MultiGraph/MultiDiGraph)"
       tolerance: {rel: 1.0e-8, abs: 1.0e-12}
       note: >-
-        The tool sums degree products in floating point in its own order; on
-        a large multigraph (79 nodes, 6164 edges, saved fuzz case) that
-        leaves it up to 2e-9 (relative) from the exact value, which the
-        candidate and the definition oracle agree on to 1e-12. Oracle
-        quirk, not a candidate difference: the looser tolerance applies to
-        this tool only.
+        The tool sums degree products in floating point in its own order; on a large
+        multigraph (79 nodes, 6164 edges, saved fuzz case) that leaves it up to 2e-9
+        (relative) from the exact value, which the definition oracle gives in exact
+        arithmetic. The rounding is the tool's own: the looser tolerance applies to it
+        alone.
 
 assortativity_degree_undirected:
   non_numbers: [nan]
@@ -1283,22 +1318,20 @@ assortativity_degree_undirected:
       call: "igraph::assortativity_degree(g, directed = FALSE)"
       tolerance: {rel: 1.0e-8, abs: 1.0e-12}
       note: >-
-        The tool sums degree products in floating point in its own order; on
-        a large multigraph (79 nodes, 6164 edges, saved fuzz case) that
-        leaves it up to 2e-9 (relative) from the exact value, which the
-        candidate and the definition oracle agree on to 1e-12. Oracle
-        quirk, not a candidate difference: the looser tolerance applies to
-        this tool only.
+        The tool sums degree products in floating point in its own order; on a large
+        multigraph (79 nodes, 6164 edges, saved fuzz case) that leaves it up to 2e-9
+        (relative) from the exact value, which the definition oracle gives in exact
+        arithmetic. The rounding is the tool's own: the looser tolerance applies to it
+        alone.
     pyigraph:
       call: "python-igraph: [g.assortativity_degree(directed=False)]"
       tolerance: {rel: 1.0e-8, abs: 1.0e-12}
       note: >-
-        The tool sums degree products in floating point in its own order; on
-        a large multigraph (79 nodes, 6164 edges, saved fuzz case) that
-        leaves it up to 2e-9 (relative) from the exact value, which the
-        candidate and the definition oracle agree on to 1e-12. Oracle
-        quirk, not a candidate difference: the looser tolerance applies to
-        this tool only.
+        The tool sums degree products in floating point in its own order; on a large
+        multigraph (79 nodes, 6164 edges, saved fuzz case) that leaves it up to 2e-9
+        (relative) from the exact value, which the definition oracle gives in exact
+        arithmetic. The rounding is the tool's own: the looser tolerance applies to it
+        alone.
 
 assortativity_degree_weighted:
   params: {fn: assortativity_degree, weighted: true, directed: true, loops: once}
@@ -1312,12 +1345,11 @@ assortativity_degree_weighted:
       call: "nx.degree_assortativity_coefficient(G, weight = 'weight')"
       tolerance: {rel: 1.0e-8, abs: 1.0e-12}
       note: >-
-        The tool sums degree products in floating point in its own order; on
-        a large multigraph (79 nodes, 6164 edges, saved fuzz case) that
-        leaves it up to 2e-9 (relative) from the exact value, which the
-        candidate and the definition oracle agree on to 1e-12. Oracle
-        quirk, not a candidate difference: the looser tolerance applies to
-        this tool only.
+        The tool sums degree products in floating point in its own order; on a large
+        multigraph (79 nodes, 6164 edges, saved fuzz case) that leaves it up to 2e-9
+        (relative) from the exact value, which the definition oracle gives in exact
+        arithmetic. The rounding is the tool's own: the looser tolerance applies to it
+        alone.
 
 assortativity_nominal:
   non_numbers: [nan]
@@ -1362,8 +1394,8 @@ assortativity_nominal_networkx:
       call: "nx.attribute_assortativity_coefficient(MultiGraph/MultiDiGraph, 'group')"
       differs_when: [edge_case]
       reason: >-
-        Without edges the mixing matrix is empty and the coefficient is 0 / 0;
-        NetworkX returns 0, the candidate and igraph return NaN.
+        Without edges the mixing matrix is empty and the coefficient is 0 / 0; NetworkX
+        returns 0, igraph NaN.
 
 assortativity_modularity:
   non_numbers: [nan]
@@ -1476,17 +1508,16 @@ mixing_matrix_nodes:
       undefined_when: [edgeless]
       differs_when: [two_nodes, three_nodes]
       reason: >-
-        Where every node is alone in its group (groups v mod 3: every network
-        of two or three nodes) homophily treats the node and group dimensions
-        of an undirected network as one and folds the table into its upper
-        triangle, as its documentation says it does only when dim1 and dim2
-        are the same attribute: the tie of nodes i < j is counted twice in
-        row i (column group(j)) and not in row j (fuzz.md, O24: on the 3-node
-        path 0 - 2 - 1 rows (0, 0, 2), (0, 0, 2), (0, 0, 0) where the ties
-        give (0, 0, 1), (0, 0, 1), (1, 1, 0); a self-loop counts 2 on both
-        sides). The definition oracle agrees with the candidate there;
-        directed networks of two or three nodes are not folded but share the
-        tags. Networks of four or more nodes agree, with isolates or not.
+        Where every node is alone in its group (groups v mod 3: every network of two or
+        three nodes) homophily treats the node and group dimensions of an undirected network
+        as one and folds the table into its upper triangle, as its documentation says it
+        does only when dim1 and dim2 are the same attribute: the tie of nodes i < j is
+        counted twice in row i (column group(j)) and not in row j (fuzz.md, O24: on the
+        3-node path 0 - 2 - 1 rows (0, 0, 2), (0, 0, 2), (0, 0, 0) where the ties give (0,
+        0, 1), (0, 0, 1), (1, 1, 0); a self-loop counts 2 on both sides). The definition
+        oracle counts each tie once per end; directed networks of two or three nodes are not
+        folded but share the tags. Networks of four or more nodes agree, with isolates or
+        not.
 
 mixing_matrix_nodes_out:
   params: {fn: mixing_matrix, dim1: id, dim2: mod3, direction: out}
@@ -1582,11 +1613,10 @@ ei_index_node:
       call: "egor::comp_ei(egor object, alt.attr = 'group', ego.attr = 'group')"
       differs_when: [directed, multi_edges, isolates, loops]
       reason: >-
-        egor's comp_ei() counts alters, each neighbour once whatever the
-        number or direction of the ties to it, and no self-loop; the candidate's
-        node E-I index counts ties (each edge, in either direction,
-        separately, a self-loop as an internal tie), and an ego without alters
-        has no value in egor where the candidate reports undefined (-1).
+        egor's comp_ei() counts alters, each neighbour once whatever the number or direction
+        of the ties to it, and no self-loop; the definition's node E-I index counts ties
+        (each edge, in either direction, separately, a self-loop as an internal tie), and an
+        ego without alters has no value in egor and is undefined (-1) by the definition.
         Undirected fixtures without parallel edges or loops agree.
 
 ei_index_node_homophily:
@@ -1604,16 +1634,14 @@ ei_index_node_homophily:
       undefined_when: [edgeless]
       differs_when: [two_nodes, three_nodes]
       reason: >-
-        homophily's node E-I index reads its node-by-group mixing table, which
-        it folds into the upper triangle where every node is alone in its
-        group (groups v mod 3: every undirected network of two or three
-        nodes; see mixing_matrix_nodes, fuzz.md O24): node j > i loses its tie
-        to i (no value when it has no other) and node i counts it twice. On
-        the 3-node network with edges 0 - 2, 1 - 2 and a loop at 1, homophily
-        gives (1, 0, NaN) where the ties give (1, -1/3, 1): node 1 has the
-        loop (internal, counted twice) and one external tie. The definition
-        oracle agrees with the candidate. Networks of four or more nodes
-        agree, isolated nodes (no value on either side) included.
+        homophily's node E-I index reads its node-by-group mixing table, which it folds into
+        the upper triangle where every node is alone in its group (groups v mod 3: every
+        undirected network of two or three nodes; see mixing_matrix_nodes, fuzz.md O24):
+        node j > i loses its tie to i (no value when it has no other) and node i counts it
+        twice. On the 3-node network with edges 0 - 2, 1 - 2 and a loop at 1, homophily
+        gives (1, 0, NaN) where the ties give (1, -1/3, 1): node 1 has the loop (internal,
+        counted twice) and one external tie, as the definition oracle counts. Networks of
+        four or more nodes agree, isolated nodes (no value on either side) included.
 
 group_shares:
   params: {fn: group_shares, groups: mod3}
@@ -1660,10 +1688,10 @@ pagerank_networkx_damping_095:
     networkx:
       differs_on: [mid_messy_dir_int_2000, mid_plc_dir_4000]
       reason: >-
-        The tool stops when the L1 change of the iterate falls below n * tol, which leaves an
-        error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
-        solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000 NetworkX is
-        off by 3.4e-11 absolute (4.2e-9 relative), the candidate by 1.8e-12 (2.1e-10).
+        The tool stops when the L1 change of the iterate falls below n * tol, which leaves
+        an error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
+        solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000
+        NetworkX is off by 3.4e-11 absolute (4.2e-9 relative).
       call: "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.95, weight = None, tol = 1e-14)"
 
 pagerank_weighted_networkx_damping_060:
@@ -1677,15 +1705,15 @@ pagerank_weighted_networkx_damping_060:
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the candidate declines (no value) where
-        the oracle computes numbers from them.
+        probabilities, attenuated walks): no value is defined, although the oracle computes
+        numbers from them.
     networkx:
       call: "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.6, weight = 'weight', tol = 1e-14)"
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the candidate declines (no value) where
-        the oracle computes numbers from them.
+        probabilities, attenuated walks): no value is defined, although the oracle computes
+        numbers from them.
 
 pagerank_personalized_networkx_damping_030:
   params: {fn: pagerank, damping: 0.3, personalization: mod3plus1, loops: once}
@@ -1720,12 +1748,12 @@ katz_alpha_080_weighted:
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the candidate declines (no value) where
-        the oracle computes numbers from them.
+        probabilities, attenuated walks): no value is defined, although the oracle computes
+        numbers from them.
     networkx:
       call: "nx.katz_centrality_numpy(G, alpha = 0.8 / lambda_max, weight = 'weight')"
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the candidate declines (no value) where
-        the oracle computes numbers from them.
+        probabilities, attenuated walks): no value is defined, although the oracle computes
+        numbers from them.

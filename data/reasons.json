@@ -27283,7 +27283,7 @@
     "convention": [
      "self-loops"
     ],
-    "reason": "Gephi defect: with self-loops its PageRank scores do not sum to 1 (0.545 and 0.496 on these fixtures); see the small reproduction in docs/drafts/correctness_findings.md. Without loops it matches.",
+    "reason": "Gephi defect: with self-loops its PageRank scores do not sum to 1 (0.545 and 0.496 on these fixtures); finding F017 has a small reproduction. Without loops it matches.",
     "differs_inputs": {
      "tags": [],
      "named": [
