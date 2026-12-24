@@ -1579,23 +1579,23 @@ ei_index_group_homophily:
   tolerance: {rel: 1.0e-14, abs: 1.0e-15}
   oracles:
     definition:
-      call: "(E_g - I_g) / (E_g + I_g) per group (Krackhardt and Stern 1988): I_g ties among members, E_g ties between members and non-members; the same value as ei_index_group"
+      call: "the homophily package's group index, restated: (E_g - I_g) / (E_g + I_g) with I_g the ties among members and E_g read from row g of the package's mixing table (folded into the upper triangle when undirected, ties sent when directed); not Krackhardt and Stern's group index, which is ei_index_group"
+      note: >-
+        A tool's function, named for the tool, and the definition here follows the tool: it has
+        the tool's lineage and is no independent source. Krackhardt and Stern's (1988) index of
+        a group counts every tie between members and non-members in E_g; the package's row of
+        the mixing table leaves out the ties to the groups before g (and, directed, the ties
+        the group receives), so only the first group of an undirected network gets its index
+        and the last, with an empty row, gets -1 or no value. On the complete graph of six
+        nodes (groups v mod 3, two nodes each) every group has I_g = 1 and E_g = 8 and the
+        index is 7/9 = 0.778 for all three; this entry is 0.778, 0.6, -1. The index itself is
+        ei_index_group, where the package's mixing matrix read with row and column agrees
+        with the definition.
     homophily:
       call: "homophily::ei_index(g, 'group', scope = 'group')"
       undefined_on: [empty, single_node]
       undefined_reason: >-
         homophily fails on networks without ties or with a single node.
-      differs_when: [directed, undirected]
-      reason: >-
-        homophily's group index takes E_g from row g of its mixing table, which for an
-        undirected network is folded into the upper triangle and for a directed one holds the
-        ties sent: the ties of group g to the groups before it (and, directed, the ties it
-        receives) are left out of E_g, so only the first group of an undirected network gets
-        its index and the last group, with an empty row, gets -1 (all internal) or no value.
-        On the complete graph of six nodes (groups v mod 3, two nodes each) every group has
-        I_g = 1 and E_g = 8, so the index is 7/9 = 0.778 for all three: homophily gives 0.778,
-        0.6, -1 (fuzz.md O31). The index built from the package's own mixing matrix with the row
-        and the column of g (ei_index_group) agrees with the definition on every fixture.
 
 ei_index_node:
   non_numbers: [nan]

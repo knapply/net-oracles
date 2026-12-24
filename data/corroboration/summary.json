@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2358,
+  "uncorroborated_rows": 2351,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2358,
+  "uncorroborated_rows": 2351,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 721,
+  "rows": 717,
   "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -26,27 +26,27 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 1052,
+  "corroborated": 1055,
   "no-reference": 37,
-  "partial": 357,
+  "partial": 354,
   "uncorroborated": 8
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 34032,
-  "single": 1905,
-  "split": 453,
-  "unchecked": 6324
+  "corroborated": 33996,
+  "single": 1896,
+  "split": 455,
+  "unchecked": 6367
  },
  "vectors": {
-  "value": 82666,
-  "uncorroborated": 2374,
+  "value": 82572,
+  "uncorroborated": 2368,
   "uncorroborated_by_oracle": {
-   "definition": 1614,
-   "networkx": 624,
-   "pyigraph": 64,
+   "definition": 1607,
+   "networkx": 623,
+   "pyigraph": 65,
    "ergm": 34,
-   "igraph": 15,
+   "igraph": 16,
    "sna": 7,
    "infomap": 6,
    "nauty": 3,
@@ -306,8 +306,8 @@
    "partial": 21
   },
   "spectral_matrices": {
-   "corroborated": 17,
-   "partial": 5
+   "corroborated": 18,
+   "partial": 4
   },
   "steiner": {
    "no-reference": 4,
@@ -327,8 +327,8 @@
    "partial": 15
   },
   "topography": {
-   "corroborated": 38,
-   "partial": 4
+   "corroborated": 40,
+   "partial": 2
   },
   "traversal": {
    "corroborated": 14,
@@ -361,7 +361,7 @@
   "N11a": 31,
   "N11b": 66,
   "N11c": 92,
-  "N11d": 213
+  "N11d": 210
  },
  "no_second_source": {
   "kinds": {
@@ -1218,7 +1218,7 @@
   {
    "id": "one_node_forced",
    "measure": "dominating and vertex covers, connected dominating set, colourings, chordal cliques, community and role partitions, connected pieces, CONCOR, balanced triads, the leading eigenvector, structural equivalence distances, network autocorrelation",
-   "cases": 26,
+   "cases": 25,
    "path": "answers/families/one_node_forced.toml",
    "graphs": [
     "single_node"
@@ -8719,15 +8719,6 @@
    "family": "core_periphery_minres_small_graphs",
    "fixture": "single_node",
    "entry": "core_periphery_minres_coreness",
-   "against": "definition",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "one_node_forced",
-   "fixture": "single_node",
-   "entry": "eigenvector_ucinet",
    "against": "definition",
    "outcome": "agree",
    "positions": 1,
@@ -26220,37 +26211,6 @@
    "why": "a unit coreness reported"
   },
   {
-   "family": "one_node_forced",
-   "fixture": "single_node",
-   "entry": "eigenvector_ucinet",
-   "against": "definition",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "one_node_forced",
-   "fixture": "single_node",
-   "entry": "eigenvector_ucinet",
-   "against": "definition",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "one_node_forced",
-   "fixture": "single_node",
-   "entry": "eigenvector_ucinet",
-   "against": "definition",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "0 for a node without ties"
-  },
-  {
    "family": "epidemic_isolated_nodes",
    "fixture": "single_node",
    "entry": "epi_seir_discrete",
@@ -33197,7 +33157,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "99d1d011928918efedd5d7f45b7f68374799d1fbe774db394892c382e80360c7",
+   "sha256": "b32556a237b017542db607d4164d9a67bd7b72570bb109be3cbcebaf5ebb76b2",
    "lines": 44142
   }
  }

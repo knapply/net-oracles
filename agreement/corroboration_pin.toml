@@ -176,6 +176,6 @@ no_reference_entries = 37
 # 2384 to 2358 (real-data-13c): optimal_modularity, _weighted and _resolution are declared
 # undefined for the definition on the fixtures of the entry's skip list, where its -1 was the
 # parameter's answer and no value; those 26 single-source rows are gone.
-uncorroborated_rows = 2358
+uncorroborated_rows = 2351
 unexplained_entries = 0
 constant_entries = 52

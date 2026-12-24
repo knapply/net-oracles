@@ -468,12 +468,3 @@ group = "O27"
 against = ["definition", "pyigraph"]
 when = ["two_nodes"]
 what = "R igraph's HITS on the two-node digraph 1 -> 0 (F122): hub_score gives 1 at node 0 and authority_score NaN, where the hubs are (0, 1) and the authorities (1, 0); python-igraph is wrong there too, differently (hubs (1, 0), authorities (0, 0))"
-
-# Found by a definition audit (the definition had restated the package's row-only sum); fuzz.md, O31.
-[[key]]
-entry = "ei_index_group_homophily"
-tool = "homophily"
-class = "oracle_bug"
-group = "O31"
-against = ["definition"]
-what = "homophily's ei_index(scope = 'group') takes a group's external ties from its row of the mixing table only (the upper triangle when undirected, the ties sent when directed), so ties to the groups before it are not counted: on the complete graph of six nodes with groups v mod 3 it gives (0.778, 0.6, -1) where every group has 1 internal and 8 external ties and the index of Krackhardt and Stern is 7/9 for all three"
