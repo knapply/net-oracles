@@ -236,11 +236,10 @@ def sknetwork_pagerank(fx, e):
     of d P^T + b 1^T, scaled to sum 1, with P the row-normalized adjacency matrix (a zero row for a
     node without out-links) and b_i = (1 - d [i has out-links]) y_i, y the restart distribution.
     The rank of a node without out-links is not spread over y, so where one exists the matrix is
-    not stochastic and its leading eigenvalue is not 1. The adjacency matrix holds an undirected
-    loop once."""
+    not stochastic and its leading eigenvalue is not 1."""
     p = base_params(e)
     n = fx.n
-    a = spectral_definition_oracle.adjacency(fx, p.get("weighted", False), "once")
+    a = spectral_definition_oracle.adjacency(fx, p.get("weighted", False), p.get("loops", "twice"))
     out = a.sum(axis=1)
     if not a.any():
         return None
@@ -328,12 +327,12 @@ def networkx_holes(fx, e):
 @rule("sknetwork_core")
 def sknetwork_core(fx, e):
     """scikit-network's get_core_decomposition (sknetwork/topology/core.pyx and minheap.pyx, BSD),
-    on the matrix the oracle script hands it (one entry per pair, no loops): a node's degree is its
-    number of out-neighbours, the node of least degree leaves first (ties by the positions in its
+    on the matrix the oracle script hands it (one entry per pair, a loop one entry too): a node's
+    degree is its number of out-neighbours, itself among them with a loop, the node of least degree leaves first (ties by the positions in its
     binary heap), and leaving lowers the degree of the nodes it points to, not of those that point
     to it. On a digraph the core numbers therefore follow that order; undirected they are the
     k-cores."""
-    g = STEPS["one_edge"](STEPS["no_loops"](fx))
+    g = STEPS["one_edge"](fx)
     out = [set() for _ in range(g.n)]
     for a, b in zip(g.src, g.tgt):
         out[a].add(b)

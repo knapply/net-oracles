@@ -200,7 +200,7 @@ components_weak:
       call: "rx.weakly_connected_components(G) (connected_components when undirected)"
     sknetwork:
       call: "sknetwork.topology.get_connected_components(A, connection = 'weak')"
-      undefined_on: [empty, single_node]
+      undefined_when: [edgeless]
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input
         matrix is empty').
@@ -229,7 +229,7 @@ components_strong:
       call: "rx.strongly_connected_components(G) (connected_components when undirected)"
     sknetwork:
       call: "sknetwork.topology.get_connected_components(A, connection = 'strong')"
-      undefined_on: [empty, single_node]
+      undefined_when: [edgeless]
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input
         matrix is empty').
@@ -428,18 +428,16 @@ closeness_normalized:
     sknetwork:
       call: "sknetwork.ranking.Closeness(method = 'exact').fit_predict(A simple)"
       expect: [{values: [0]}]
-      differs_on: [gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71,
-                   real_small_borders_europe, real_small_glottolog_chibchan, weighted_dir]
+      differs_when: [not_strongly_connected]
       reason: >-
         Closeness() sets the score of every node that does not reach all others to 0
         (ranking/closeness.py); the candidate ignores unreachable nodes and leaves a node that
         reaches none undefined. The real networks listed were checked by re-running that reading
         over breadth-first distances: it gives the tool's values exactly (within 1e-12).
-      undefined_on: [empty, gnp_und_sparse, multi_loops_und, real_small_borders_africa,
-                     real_small_go_slim, single_node, two_triangles_isolate]
+      undefined_when: [disconnected, edgeless, one_node]
       undefined_reason: >-
-        Closeness() requires a connected graph ('The graph is expected to be connected') or rejects
-        an empty matrix. scikit-network refuses a graph that is not connected ('The graph is
+        Closeness() requires a connected graph ('The graph is expected to be connected') and rejects
+        an empty matrix (loops are left out, so one node has none). scikit-network refuses a graph that is not connected ('The graph is
         expected to be connected'): borders_africa and go_slim have several components.
     published:
       call: closeness as printed (Krackhardt 1990; Zachary karate; Florentine)

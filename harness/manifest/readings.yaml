@@ -90,8 +90,7 @@ pagerank_as_sknetwork:
         eigenvector of d P^T + b 1^T, scaled to sum 1, with P the row-normalized adjacency
         matrix (a zero row for a node without out-links) and b_i = (1 - d [i has out-links])
         y_i, y the restart distribution. The rank of a node without out-links is not spread over
-        y, so where one exists the matrix is not stochastic and its leading eigenvalue is not 1.
-        The adjacency matrix holds an undirected loop once. (entry pagerank)
+        y, so where one exists the matrix is not stochastic and its leading eigenvalue is not 1. (entry pagerank)
       undefined_when: [edgeless]
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input matrix is
@@ -108,8 +107,7 @@ pagerank_networkx_as_sknetwork:
         eigenvector of d P^T + b 1^T, scaled to sum 1, with P the row-normalized adjacency
         matrix (a zero row for a node without out-links) and b_i = (1 - d [i has out-links])
         y_i, y the restart distribution. The rank of a node without out-links is not spread over
-        y, so where one exists the matrix is not stochastic and its leading eigenvalue is not 1.
-        The adjacency matrix holds an undirected loop once. (entry pagerank_networkx)
+        y, so where one exists the matrix is not stochastic and its leading eigenvalue is not 1. (entry pagerank_networkx)
       undefined_when: [edgeless]
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input matrix is
@@ -126,8 +124,7 @@ pagerank_personalized_as_sknetwork:
         eigenvector of d P^T + b 1^T, scaled to sum 1, with P the row-normalized adjacency
         matrix (a zero row for a node without out-links) and b_i = (1 - d [i has out-links])
         y_i, y the restart distribution. The rank of a node without out-links is not spread over
-        y, so where one exists the matrix is not stochastic and its leading eigenvalue is not 1.
-        The adjacency matrix holds an undirected loop once. (entry pagerank_personalized)
+        y, so where one exists the matrix is not stochastic and its leading eigenvalue is not 1. (entry pagerank_personalized)
       undefined_when: [edgeless]
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input matrix is
@@ -144,8 +141,7 @@ pagerank_personalized_networkx_as_sknetwork:
         eigenvector of d P^T + b 1^T, scaled to sum 1, with P the row-normalized adjacency
         matrix (a zero row for a node without out-links) and b_i = (1 - d [i has out-links])
         y_i, y the restart distribution. The rank of a node without out-links is not spread over
-        y, so where one exists the matrix is not stochastic and its leading eigenvalue is not 1.
-        The adjacency matrix holds an undirected loop once. (entry
+        y, so where one exists the matrix is not stochastic and its leading eigenvalue is not 1. (entry
         pagerank_personalized_networkx)
       undefined_when: [edgeless]
       undefined_reason: >-
@@ -164,8 +160,7 @@ pagerank_weighted_as_sknetwork:
         eigenvector of d P^T + b 1^T, scaled to sum 1, with P the row-normalized adjacency
         matrix (a zero row for a node without out-links) and b_i = (1 - d [i has out-links])
         y_i, y the restart distribution. The rank of a node without out-links is not spread over
-        y, so where one exists the matrix is not stochastic and its leading eigenvalue is not 1.
-        The adjacency matrix holds an undirected loop once. (entry pagerank_weighted)
+        y, so where one exists the matrix is not stochastic and its leading eigenvalue is not 1. (entry pagerank_weighted)
       undefined_when: [edgeless, negative_weights]
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input matrix is
@@ -321,33 +316,11 @@ coreness_all_as_sknetwork:
     definition:
       call: >-
         scikit-network's get_core_decomposition (sknetwork/topology/core.pyx and minheap.pyx,
-        BSD), on the matrix the oracle script hands it (one entry per pair, no loops): a node's
+        BSD), on the matrix the oracle script hands it (one entry per pair, a loop one entry too): a node's
         degree is its number of out-neighbours, the node of least degree leaves first (ties by
         the positions in its binary heap), and leaving lowers the degree of the nodes it points
         to, not of those that point to it. On a digraph the core numbers therefore follow that
         order; undirected they are the k-cores. (entry coreness_all)
-
-modularity_as_sknetwork:
-  params: {fn: reading, of: modularity, tool: sknetwork, graph: [unit_weights, half_loops], with: {weighted: true}}
-  applies_to: any
-  non_numbers: [nan]
-  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
-  oracles:
-    definition:
-      call: >-
-        the definition of modularity on the network as sknetwork reads it: an undirected loop
-        counted once in the degree and the total
-
-modularity_resolution_as_sknetwork:
-  params: {fn: reading, of: modularity_resolution, tool: sknetwork, graph: [unit_weights, half_loops], with: {weighted: true}}
-  applies_to: any
-  non_numbers: [nan]
-  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
-  oracles:
-    definition:
-      call: >-
-        the definition of modularity_resolution on the network as sknetwork reads it: an
-        undirected loop counted once in the degree and the total
 
 constraint_as_networkx:
   params: {fn: reading, of: constraint, tool: networkx, rule: networkx_holes}

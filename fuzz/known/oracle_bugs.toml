@@ -603,3 +603,23 @@ same_as = "definition/assort_numeric_subset_set_values"
 within = {abs = 2.0, nonfinite = "any"}
 what = "NetworkX's numeric_assortativity_coefficient with nodes= (F133): its table of values is built from the nodes of the set alone, and an edge from one of them to a node whose value no node of the set holds drops out of the mixing matrix without a message; the definition counts every edge that leaves a node of the set. The values are (7 v) % 5 and the set is the even nodes, which hold all five from 9 nodes on, so the two differ on small graphs only (complete6: -0.320 against -0.241)"
 
+# Found when scikit-network joined the fuzz lane; fuzz.md, O30.
+[[key]]
+entry = "hits_hubs_networkx"
+tool = "sknetwork"
+class = "oracle_bug"
+group = "O30"
+against = ["definition", "networkx", "graphblas", "rustworkx"]
+# scores that add to 1: the residue, scaled to sum 1, against the vector
+within = {abs = 1.0}
+what = "scikit-network's HITS (F120): the sign of a singular vector is the one more of its entries have, the rounding residue on entries that are exactly 0 counted, so where few hub scores are nonzero the vector is taken with the wrong sign, clipped to 0, and the residue is what is returned, scaled to sum 1"
+
+[[key]]
+entry = "hits_authorities_networkx"
+tool = "sknetwork"
+class = "oracle_bug"
+group = "O30"
+against = ["definition", "networkx", "graphblas", "rustworkx"]
+# scores that add to 1: the residue, scaled to sum 1, against the vector
+within = {abs = 1.0}
+what = "scikit-network's HITS (F120): the sign of a singular vector is the one more of its entries have, the rounding residue on entries that are exactly 0 counted, so where few authority scores are nonzero the vector is taken with the wrong sign, clipped to 0, and the residue is what is returned, scaled to sum 1"

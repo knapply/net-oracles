@@ -78,14 +78,13 @@ pagerank:
     sknetwork:
       call: "sknetwork.ranking.PageRank(damping_factor = 0.85, solver = 'piteration', n_iter = 100000, tol = 1e-15).fit_predict(A)"
       expect: [{same_as: definition/pagerank_as_sknetwork}]
-      differs_when: [isolates, loops, not_strongly_connected]
+      differs_when: [isolates, not_strongly_connected]
       reason: >-
         scikit-network's random-surfer operator weights the restart vector by each node's own
         out-degree status, b_i = (1 - d [i has out-links]) y_i (sknetwork/linalg/ppr_solver.py),
         instead of spreading the rank of dangling nodes over y, so on fixtures with dangling nodes
         (sinks or isolates) its scores are not the stationary distribution of the Google matrix the
-        candidate and NetworkX use. A loop is one entry of the matrix, so an undirected loop counts
-        once in its node's degree, twice in the definition's here. Elsewhere the two agree. Measured
+        candidate and NetworkX use. Elsewhere the two agree. Measured
         on the real networks with sinks: the stationary vector of d P^T + b 1^T with
         that b, normalized to sum 1, equals scikit-network's scores within 4e-15.
       undefined_when: [edgeless]
@@ -274,14 +273,13 @@ pagerank_weighted:
         senate_month (votes against -1): scikit-network gives negative scores (down to -0.014),
         JGraphT -1000 (its non-finite marker) on some nodes, Gephi NaN. A network without edges is
         rejected ('The input matrix is empty').
-      differs_when: [isolates, loops, not_strongly_connected, zero_weights]
+      differs_when: [isolates, not_strongly_connected, zero_weights]
       reason: >-
         scikit-network's random-surfer operator weights the restart vector by each node's own
         out-degree status, b_i = (1 - d [i has out-links]) y_i (sknetwork/linalg/ppr_solver.py),
         instead of spreading the rank of dangling nodes over y, so on fixtures with dangling nodes
         (sinks or isolates) its scores are not the stationary distribution of the Google matrix the
-        candidate and NetworkX use. A loop is one entry of the matrix, so an undirected loop counts
-        once in its node's degree, twice in the definition's here. A node whose links all weigh 0
+        candidate and NetworkX use. A node whose links all weigh 0
         has none in the matrix. Elsewhere the two agree.
     graphblas:
       call: "nx.pagerank(G simple, weight = 'weight', tol = 1e-14, backend = 'graphblas')"
@@ -338,14 +336,13 @@ pagerank_personalized:
     sknetwork:
       call: "sknetwork.ranking.PageRank(...).fit_predict(A, weights = (v % 3 + 1) / sum)"
       expect: [{same_as: definition/pagerank_personalized_as_sknetwork}]
-      differs_when: [isolates, loops, not_strongly_connected]
+      differs_when: [isolates, not_strongly_connected]
       reason: >-
         scikit-network's random-surfer operator weights the restart vector by each node's own
         out-degree status, b_i = (1 - d [i has out-links]) y_i (sknetwork/linalg/ppr_solver.py),
         instead of spreading the rank of dangling nodes over y, so on fixtures with dangling nodes
         (sinks or isolates) its scores are not the stationary distribution of the Google matrix the
-        candidate and NetworkX use. A loop is one entry of the matrix, so an undirected loop counts
-        once in its node's degree, twice in the definition's here. Elsewhere the two agree. Measured
+        candidate and NetworkX use. Elsewhere the two agree. Measured
         on the real networks with sinks: the stationary vector of d P^T + b 1^T with
         that b, normalized to sum 1, equals scikit-network's scores within 4e-15.
       undefined_when: [edgeless]
@@ -1159,10 +1156,12 @@ hits_authorities_networkx:
         singular value is simple rustworkx agrees with the definition.
     sknetwork:
       call: "sknetwork.ranking.HITS(solver = LanczosSVD with init_vector = ones).fit(A).scores_col_, scaled to sum 1"
-      undefined_on: [cycle7_dir, davis_twomode, empty, path10, single_node, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_when: [edgeless, one_node]
       undefined_reason: >-
-        empty, single_node: scikit-network rejects an adjacency matrix without entries ('The
-        input matrix is empty'). The other fixtures: Not uniquely defined: the largest singular value of A is repeated on every listed
+        edgeless: scikit-network rejects an adjacency matrix without entries ('The input matrix is
+        empty'). one_node: its solver needs a matrix of more than one row ("`k` must be an integer
+        satisfying `0 < k < min(A.shape)`"). The other fixtures: Not uniquely defined: the largest singular value of A is repeated on every listed
         fixture, because two or more blocks of the hub-authority graph (hub u joined to
         authority v for each arc u -> v) reach it: the two sides of an undirected bipartite
         network (their matrices are transposes), two equal components, the directed cycle's
@@ -1308,10 +1307,12 @@ hits_hubs_networkx:
         singular value is simple rustworkx agrees with the definition.
     sknetwork:
       call: "sknetwork.ranking.HITS(solver = LanczosSVD with init_vector = ones).fit(A).scores_row_, scaled to sum 1"
-      undefined_on: [cycle7_dir, davis_twomode, empty, path10, single_node, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_when: [edgeless, one_node]
       undefined_reason: >-
-        empty, single_node: scikit-network rejects an adjacency matrix without entries ('The
-        input matrix is empty'). The other fixtures: Not uniquely defined: the largest singular value of A is repeated on every listed
+        edgeless: scikit-network rejects an adjacency matrix without entries ('The input matrix is
+        empty'). one_node: its solver needs a matrix of more than one row ("`k` must be an integer
+        satisfying `0 < k < min(A.shape)`"). The other fixtures: Not uniquely defined: the largest singular value of A is repeated on every listed
         fixture, because two or more blocks of the hub-authority graph (hub u joined to
         authority v for each arc u -> v) reach it: the two sides of an undirected bipartite
         network (their matrices are transposes), two equal components, the directed cycle's

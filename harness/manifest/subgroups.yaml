@@ -46,14 +46,14 @@ coreness_all:
         as one neighbourhood; the candidate's mode 'all' counts in- plus out-
         degree with every edge, a loop twice (igraph's convention).
     sknetwork:
-      call: "sknetwork.topology.get_core_decomposition(A simple symmetrized)"
+      call: "sknetwork.topology.get_core_decomposition(A)"
       expect: [{same_as: definition/coreness_all_as_sknetwork}]
-      differs_when: [directed, multi_edges]
+      differs_when: [directed, loops, multi_edges]
       reason: >-
         get_core_decomposition() peels by the row (out-) neighbours of the
         sparse matrix (topology/core.pyx), and a sparse matrix holds one entry
-        per pair, so parallel edges count once; the candidate's mode 'all' counts
-        in- plus out-degree with every edge.
+        per pair, so parallel edges count once and so does a loop; the candidate's mode 'all'
+        counts in- plus out-degree with every edge, and a loop twice.
     bctpy:
       call: "bct.kcoreness_centrality_bu(A binary)[0]"
       expect: [{same_as: rustworkx}]
@@ -259,15 +259,10 @@ modularity:
         formula, so the script runs it on undirected input only.
     sknetwork:
       call: "sknetwork.clustering.get_modularity(A, blocks3 labels)"
-      expect: [{same_as: definition/modularity_as_sknetwork}]
-      differs_when: [loops]
-      reason: >-
-        scikit-network reads the adjacency matrix, where an undirected
-        self-loop is 1 on the diagonal and adds 1 to the degree; the candidate,
-        like igraph and NetworkX, counts it twice in both (exact rational
-        evaluation of both conventions reproduces each tool's value on
-        multi_loops_und).
-      undefined_on: [empty, single_node]
+      note: >-
+        The matrix holds an undirected loop as 2 on the diagonal, as scikit-network's own
+        from_edge_list builds it. With 1 there, as this oracle once passed it, a loop counts once.
+      undefined_when: [edgeless]
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
     cdlib:
@@ -326,12 +321,7 @@ modularity_resolution:
       call: "python-igraph: [g.modularity(blocks, weights=None, resolution=0.5, directed=True)]"
     sknetwork:
       call: "sknetwork.clustering.get_modularity(A, blocks3 labels, resolution = 0.5)"
-      expect: [{same_as: definition/modularity_resolution_as_sknetwork}]
-      differs_when: [loops]
-      reason: >-
-        An undirected self-loop counts once on the diagonal and in the degree
-        in scikit-network, twice in the candidate (see modularity).
-      undefined_on: [empty, single_node]
+      undefined_when: [edgeless]
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
     graspologic:
@@ -406,15 +396,12 @@ modularity_weighted:
         formula, so the script runs it on undirected input only.
     sknetwork:
       call: "sknetwork.clustering.get_modularity(W, blocks3 labels)"
-      note: >-
-        No difference is declared: on every fixture of the corpus this side agrees with the
-        established value, and the fuzz runs looked at show none. What had been declared:
-        An undirected self-loop counts once on the diagonal and in the degree
-        in scikit-network, twice in the candidate (see modularity).
       undefined_on: [real_small_senate_month]
+      undefined_when: [edgeless]
       undefined_reason: >-
-        On senate_month scikit-network refuses negative weights ('Node weights must be non-negative
-        with positive sum').
+        scikit-network refuses a node whose weights sum to less than 0 ('Node weights must be
+        non-negative with positive sum', on senate_month) and a matrix without entries ('The input
+        matrix is empty').
     graspologic:
       call: "graspologic.partition.modularity(G summed weights, blocks3, weight_attribute = 'weight')"
       expect: [{same_as: definition/modularity_weighted_as_graspologic}]

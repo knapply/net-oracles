@@ -92,7 +92,7 @@ SKIP_AREAS = {"temporal", "rem", "ergm", "latent", "latent_space", "sbm", "siena
 # ones take about 10 minutes for a night's 225 graphs on one machine.
 TOOL_SCRIPTS = ["pyigraph_oracle.py", "networkit_oracle.py", "rustworkx_oracle.py", "cdlib_oracle.py",
                 "graphtool_core_oracle.py", "graphtool_more_oracle.py", "communities_leidenalg_oracle.py",
-                "communities_networkit_oracle.py", "graphblas_oracle.py"]
+                "communities_networkit_oracle.py", "graphblas_oracle.py", "sknetwork_oracle.py"]
 R_SKIP = {"r_rem.R", "r_temporal.R", "r_ergm.R", "r_latentnet.R", "r_siena.R"}
 MEM_LIMIT_MB = int(os.environ.get("NETORACLES_FUZZ_MEM_MB", "4096"))
 MAX_VALUE_BYTES = 40_000_000

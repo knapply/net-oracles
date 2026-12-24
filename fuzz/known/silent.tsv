@@ -1407,6 +1407,15 @@ sf	proximity_within_planar	null_graph	0	the script or the tool gives no value on
 signnet	pn_centrality	no_two_paths	0	the script or the tool gives no value without a connected triple
 signnet	pn_centrality_signed	null_graph	0	the script or the tool gives no value on the graph without nodes
 signnet	pn_centrality_signed_in	no_two_paths	0	the script or the tool gives no value without a connected triple
+sknetwork	coreness_all	null_graph	0	the script or the tool gives no value on the graph without nodes
+sknetwork	distances	null_graph	0	the script or the tool gives no value on the graph without nodes
+sknetwork	distances_all	null_graph	0	the script or the tool gives no value on the graph without nodes
+sknetwork	eig_normalized_embedding	null_graph	0	the script or the tool gives no value on the graph without nodes
+sknetwork	eig_normalized_embedding	three_nodes	0	Spectral returns at most n - 2 components, on three nodes one, and the entry needs two
+sknetwork	eig_normalized_embedding	two_nodes	0	two nodes have one eigenpair past the trivial one, the entry needs two
+sknetwork	modularity_weighted	negative_weights	0	the tool refuses a node whose weights add to less than 0 ('Node weights must be non-negative with positive sum')
+sknetwork	modularity_weighted	zero_weights	0	the tool refuses a matrix whose entries are all 0 ('The input matrix is empty')
+sknetwork	pagerank_weighted	zero_weights	0	the tool refuses a matrix whose entries are all 0 ('The input matrix is empty')
 sna	betweenness	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	betweenness_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	block_density	no_two_paths	0	the script or the tool gives no value without a connected triple
