@@ -172,6 +172,7 @@ density_simple:
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: density_und / density_dir, on the
         binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
+      expect: [{values: [nan]}]
       differs_on:
       - single_node
       reason: 'The density of a one-node network is undefined (0/0): BCT returns NaN and the candidate
@@ -841,16 +842,18 @@ harmonic_normalized:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance, node column 'harmonicclosnesscentrality' (identical with setNormalized(true) or (false)) (oracles/system/gephi/Oracle.java)"
+      expect: [{ge: true}]
       differs_on: [gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und,
                    real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
                    real_small_glottolog_chibchan, real_small_go_slim, two_triangles_isolate]
       reason: >-
-        Gephi divides the sum of 1/d by the number of nodes the node reaches (0 if none), the
-        candidate by n - 1 (the standard normalization); the two agree when every node reaches every
-        other. Checked to 1e-15 on the five fixtures. setNormalized does not change it. A preset is
-        proposed in docs/drafts/correctness_findings.md. The real networks listed were checked by
-        re-running that reading over breadth-first distances: it gives the tool's values exactly
-        (within 1e-12).
+        Gephi divides the sum of 1/d by the number of nodes the node reaches (0 if none), the candidate
+        by n - 1 (the standard normalization); the two agree when every node reaches every other.
+        Checked to 1e-15 on the five fixtures. setNormalized does not change it. A preset is proposed in
+        docs/drafts/correctness_findings.md. The real networks listed were checked by re-running that
+        reading over breadth-first distances: it gives the tool's values exactly (within 1e-12). A node
+        reaches at most n - 1 others, so Gephi's divisor is never the larger and its value never the
+        smaller.
     definition:
       call: "sum of 1 / distance, divided by n - 1"
     igraph:
@@ -1182,6 +1185,7 @@ eigenvector_weighted:
     gephi:
       call: "Gephi toolkit 0.11.3: EigenvectorCentrality (setNumRuns(1000000)) on the weighted network, node column 'eigencentrality' (oracles/system/gephi/Oracle.java)"
       tolerance: {"rel": 0, "abs": 0.02}
+      expect: [{same_as: gephi/eigenvector}]
       differs_when: [weighted]
       reason: "EigenvectorCentrality has no weighted mode: its values on the weighted network equal its values on the unweighted network, so it ignores edge weights."
     definition:
@@ -1275,14 +1279,16 @@ eigenvector_weighted_networkx:
         supported'). The tag negative_weights declares the same on every input with a negative
         weight (both small networks that have one are listed), so the real networks of the sized
         tier are covered too.
+      expect: [{within: {abs: 5.0e-10}}]
       differs_on: [real_small_activsg200]
       reason: >-
-        activsg200: the Perron vector has components of 9.96e-14 and 9.24e-14 at nodes 74
-        and 76 (40-digit inverse iteration), which the dense eigendecomposition of the
-        definition oracle (0 below 1e-13) and NetworkX's ARPACK vector reproduce; the power
-        iterations of rustworkx and graphblas-algorithms (to tol 1e-14 on the change per step,
-        the second eigenvalue 2.35440 against 2.36399) stop with 2.77e-10 and 2.58e-10 there,
-        above the pair tolerance.
+        activsg200: the Perron vector has components of 9.96e-14 and 9.24e-14 at nodes 74 and 76
+        (40-digit inverse iteration), which the dense eigendecomposition of the definition oracle (0
+        below 1e-13) and NetworkX's ARPACK vector reproduce; the power iterations of rustworkx and
+        graphblas-algorithms (to tol 1e-14 on the change per step, the second eigenvalue 2.35440 against
+        2.36399) stop with 2.77e-10 and 2.58e-10 there, above the pair tolerance. The size allowed is
+        what the stopping rule leaves: a last step below n x tol = 2e-12 in L1 and an error that shrinks
+        by r = 2.35440 / 2.36399 per step give at most n x tol x r / (1 - r) = 4.9e-10.
     graphblas:
       call: "nx.eigenvector_centrality(G simple, weight = 'weight', tol = 1e-14, backend = 'graphblas')"
       power_tol: 1.0e-14

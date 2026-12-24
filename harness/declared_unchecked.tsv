@@ -97,7 +97,6 @@ cyc_min_basis_weights	networkx	tags
 cyc_min_basis_weights_weighted	networkx	tags
 dag_closure_never	graphtool	tags
 dag_lca	networkx	fixtures
-density_simple	bct	fixtures
 dichotomize_density	sna	fixtures
 dm_barycenter_weighted	definition	tags
 dm_barycenter_weighted	networkx	tags
@@ -127,14 +126,12 @@ eigenvector_networkx	graphblas	tags
 eigenvector_networkx	graphtool	tags
 eigenvector_sna	sna	tags+fixtures
 eigenvector_undirected	gephi	tags+fixtures
-eigenvector_weighted	gephi	tags
 eigenvector_weighted	graphtool	tags
 eigenvector_weighted	igraph	tags+fixtures
 eigenvector_weighted	pyigraph	tags
 eigenvector_weighted_networkx	graphblas	tags+fixtures
 eigenvector_weighted_networkx	graphtool	tags
 eigenvector_weighted_networkx	networkx	fixtures
-eigenvector_weighted_networkx	rustworkx	fixtures
 epi_sir_continuous	igraph	tags
 ergm_terms_change_sums_directed	definition	fixtures
 ergm_terms_change_sums_undirected_contested	ergm	tags
@@ -159,7 +156,6 @@ grpcl_greedy	networkit	fixtures
 gt_plfit_xmin	pyigraph	fixtures
 gt_plfit_xmin_bounded	powerlaw	fixtures
 gt_tsp_christofides_tour	networkx	fixtures
-harmonic_normalized	gephi	fixtures
 hierarchy_weighted	networkx	tags
 hits_authorities	gephi	tags
 hits_authorities_networkx	graphblas	tags+fixtures
