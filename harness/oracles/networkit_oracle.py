@@ -15,14 +15,14 @@ the manifest's `call` for each measure.
 
 from __future__ import annotations
 
-import sys
 import math
+import sys
 
 import networkit as nk
 import numpy as np
 
-from tool_common import (adjacency, groups_of, has_loops, node_rule, cell_of, simple_edges,
-                         weights)
+from tool_common import (adjacency, groups_of, has_loops, negative_cycle, node_rule, cell_of,
+                         simple_edges, weights)
 import unit  # noqa: E402
 from common import NA  # noqa: E402  (no value: written NA)
 
@@ -166,7 +166,7 @@ def compute(variant: str, spec: dict, fx):
         raise unit.Declined("NetworKit counts loops or parallel edges otherwise here")
     if fn == "transitivity" and (not fx.src or n < 3):
         raise unit.Declined("no edges, or fewer than three nodes: no triple")
-    if fn == "betweenness" and n == 0:
+    if fn in ("betweenness", "edge_betweenness") and n == 0:
         raise unit.Declined("no nodes")  # NetworKit stops the process ("node not in the graph")
     if fn == "betweenness" and e.get("normalized") and n < 3:
         raise unit.Declined("fewer than three nodes: no pair to normalize by")
@@ -294,6 +294,8 @@ def compute(variant: str, spec: dict, fx):
     if fn == "average_clustering":
         if e.get("weighting") != "none" or e.get("undefined") != "zero":
             return None
+        if n == 0:
+            raise unit.Declined("no nodes")
         g = build(fx, edges=simple_edges(fx, undirected=True), directed=False)
         return [sum(scores(nk.centrality.LocalClusteringCoefficient(g, turbo=False))) / n]
     if fn == "transitivity":
@@ -315,6 +317,10 @@ def compute(variant: str, spec: dict, fx):
         if e.get("weights_as") or e["mode"] == "in":
             return None
         directed = fx.directed and e["mode"] == "out"
+        if wt and negative_cycle(fx, directed):
+            # its search does not end there, and the entries after this one were lost with it; without
+            # such a cycle a negative length is taken right
+            raise unit.Declined("a cycle of negative length: no shortest distances")
         g = build(fx, weighted=wt, directed=directed)
         apsp = nk.distance.APSP(g)
         apsp.run()

@@ -5,6 +5,7 @@ was and passes on the fixed one.
     python3 -m unittest discover -s fuzz/tests -v
 """
 import math
+import os
 import shutil
 import subprocess
 import sys
@@ -1164,6 +1165,82 @@ class WeightedWithoutEdges(unittest.TestCase):
         self.assertEqual((r.returncode, r.stdout), (0, "3 0"), r.stderr)
         for s in ("r_descriptive.R", "r_descriptive_more.R"):
             self.assertNotIn("delete_edge_attr(", (ROOT / "harness" / "oracles" / s).read_text(encoding="utf-8"))
+
+
+class ReasonsOfOtherScripts(unittest.TestCase):
+    """r_inference.R reads the whole manifest and declined every entry of sna on fewer than two nodes, those of
+    other scripts too, so that their silence would have counted as explained; and it and r_css.R had a loop of
+    their own that printed no reason at all."""
+
+    def lines(self, script: str, entries: tuple[str, ...]) -> list[str]:
+        import unit
+        if not shutil.which("Rscript"):
+            self.skipTest("R")
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            g = t / "in" / "nobody"
+            g.mkdir(parents=True)
+            (g / "meta.json").write_text('{"n": 0, "directed": false, "weighted": false, "tags": ["null_graph"]}')
+            (g / "edges.csv").write_text("from,to\n")
+            env = dict(os.environ, NETORACLES_FIXTURES_DIR=str(t / "in"), NETORACLES_GOLDEN_DIR=str(t / "out"))
+            r = subprocess.run(["Rscript", f"oracles/{script}"], cwd=ROOT / "harness", env=env, capture_output=True,
+                               text=True)
+        if r.returncode == 3 or "there is no package" in r.stderr:
+            self.skipTest("sna for R")
+        self.assertEqual(r.returncode, 0, r.stderr[-500:])
+        found = [m for m in map(unit.CELL_DECLINED.match, (r.stdout + r.stderr).splitlines()) if m]
+        names = {m[3] for m in found}
+        for e in entries:
+            self.assertIn(e, names)
+        return sorted(names)
+
+    def test_inference_speaks_for_its_own_entries(self):
+        names = self.lines("r_inference.R", ("lr_qap", "network_lag_model"))
+        self.assertEqual([e for e in names if self.area(e) != "inference"], [])
+
+    def test_css_gives_its_reasons(self):
+        self.lines("r_css.R", ("css_consensus_central",))
+
+    def area(self, entry: str) -> str:
+        import yaml
+        if not hasattr(self, "areas"):
+            self.areas = {e: p.stem for p in (ROOT / "harness" / "manifest").glob("*.yaml")
+                          for e in yaml.safe_load(p.read_text(encoding="utf-8")) or {}}
+        return self.areas[entry]
+
+
+class SearchesWithoutALimit(unittest.TestCase):
+    """The exhaustive searches of r_groups.R (every core, every split into factions) and of keyplayer's sets in
+    r_resilience.R had no size limit: from 23 nodes on the script never came to the entries after them."""
+
+    def test_each_loop_over_all_subsets_has_a_limit(self):
+        text = (ROOT / "harness" / "oracles" / "r_groups.R").read_text(encoding="utf-8")
+        for name in ("stats_core_periphery", "stats_factions"):
+            body = text.split(f"\n{name} <- function", 1)[1].split("\n}\n", 1)[0]
+            head = body.split("for (", 1)[0] if name == "stats_factions" else body.split("for (k in 0:(2^n", 1)[0]
+            self.assertRegex(head, r"if \(n > \d+\) return\(decline\(")
+        sets = (ROOT / "harness" / "oracles" / "r_resilience.R").read_text(encoding="utf-8")
+        self.assertRegex(sets.split("best_set <- function", 1)[1].split("utils::combn", 1)[0], r"choose\(n, k\) > ")
+
+
+class NetworKitOnANegativeCycle(unittest.TestCase):
+    """NetworKit's all-pairs search does not end on a cycle of negative length, and the entries after it had no
+    value on any graph with one."""
+
+    def test_which_graphs_have_one(self):
+        from tool_common import negative_cycle
+
+        def weighted(n, edges, weights):
+            g = graph(n, edges, True)
+            g.weighted, g.weights = True, weights
+            return g
+        g = weighted(3, [(0, 1), (1, 2), (0, 2)], [3.0, -2.0, 2.0])
+        self.assertFalse(negative_cycle(g, True))
+        self.assertTrue(negative_cycle(g, False))
+        g = weighted(2, [(0, 1), (1, 0)], [-1.0, 1.0])    # a cycle of length 0
+        self.assertFalse(negative_cycle(g, True))
+        g = weighted(2, [(0, 1), (1, 0)], [-1.0, 0.5])
+        self.assertTrue(negative_cycle(g, True))
 
 
 class TiesOfStrengthZero(unittest.TestCase):

@@ -12,7 +12,6 @@ blockmodeling	block_density	zero_weights	0	the script or the tool gives no value
 blockmodeling	block_density_loops	negative_weights	0	the script or the tool gives no value with negative weights
 blockmodeling	block_density_loops	null_graph	0	the script or the tool gives no value on the graph without nodes
 blockmodeling	block_density_loops	one_node	0	the script or the tool gives no value on one node
-blockmodeling	block_density_loops	symmetric_nodes	0	open: only graphs of more than 200 nodes are left, and these have not been run
 blockmodeling	block_density_loops	zero_weights	0	the script or the tool gives no value with weights of 0
 blockmodeling	block_density_mod2	negative_weights	0	the script or the tool gives no value with negative weights
 blockmodeling	block_density_mod2	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -21,9 +20,7 @@ blockmodeling	block_density_mod2	zero_weights	0	the script or the tool gives no 
 blockmodeling	structural_equivalence_euclidean	negative_weights	0	the script or the tool gives no value with negative weights
 blockmodeling	structural_equivalence_euclidean	null_graph	0	the script or the tool gives no value on the graph without nodes
 blockmodeling	structural_equivalence_euclidean	one_node	0	the script or the tool gives no value on one node
-blockmodeling	structural_equivalence_euclidean	symmetric_nodes	0	open: only graphs of more than 200 nodes are left, and these have not been run
 blockmodeling	structural_equivalence_euclidean	zero_weights	0	the script or the tool gives no value with weights of 0
-blockmodeling	structural_equivalence_euclidean_weighted	weighted	0	open: only graphs of more than 200 nodes are left, and these have not been run
 cdlib	compare_adjusted_rand	null_graph	0	the script or the tool gives no value on the graph without nodes
 cdlib	compare_ami	null_graph	0	the script or the tool gives no value on the graph without nodes
 cdlib	compare_nmi	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -33,7 +30,8 @@ cdlib	modularity	edgeless	0	the script or the tool gives no value without edges
 centiserve	harmonic	null_graph	0	the script or the tool gives no value on the graph without nodes
 centiserve	harmonic	one_node	0	the script or the tool gives no value on one node
 centiserve	harmonic_in	no_two_paths	0	the script or the tool gives no value without a connected triple
-centiserve	katz_igraph		0	open: only graphs of more than 200 nodes are left, and these have not been run
+centiserve	harmonic_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+centiserve	harmonic_weighted	one_node	0	no value on one node beside igraph 2.3.4 (beside 1.6.0 it answers)
 centiserve	katz_igraph	negative_weights	0	the script or the tool gives no value with negative weights
 centiserve	katz_igraph	null_graph	0	the script or the tool gives no value on the graph without nodes
 centiserve	katz_igraph	one_node	0	the script or the tool gives no value on one node
@@ -744,8 +742,6 @@ igraph	leiden_quality	edgeless	0	the script or the tool gives no value without e
 igraph	mean_distance_weighted	negative_weights	0	the script or the tool gives no value with negative weights
 igraph	modularity	multi_edges	0	the script or the tool gives no value with parallel edges
 igraph	modularity_resolution	multi_edges	0	the script or the tool gives no value with parallel edges
-igraph	optimal_modularity	symmetric_nodes	0	open: an exact integer program, exponential in the nodes; the time limit is not confirmed for each graph
-igraph	optimal_modularity_weighted	weighted	0	open: an exact integer program, exponential in the nodes; the time limit is not confirmed for each graph
 igraph	pagerank	null_graph	0	the script or the tool gives no value on the graph without nodes
 igraph	pagerank_personalized	null_graph	0	the script or the tool gives no value on the graph without nodes
 igraph	pagerank_undirected	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -758,16 +754,13 @@ igraph	transitivity	no_two_paths	0	the script or the tool gives no value without
 igraph	twomode_betweenness_raw	onemode	0	the measure needs two node sets, and the graph has no node types
 igraph	twomode_closeness_raw	onemode	0	the measure needs two node sets, and the graph has no node types
 igraph	twomode_degree_raw	onemode	0	the measure needs two node sets, and the graph has no node types
-igraph	voronoi_modularity		0	open: behind the exact modularity in the same script from 24 nodes on; two smaller graphs have no cause yet
 igraph	voronoi_modularity	zero_weights	0	the script or the tool gives no value with weights of 0
 igraph	walktrap_cut2	edgeless	0	the script or the tool gives no value without edges
 igraph	walktrap_weighted	zero_weights	0	a node whose edges all weigh 0 has transition probabilities 0 / 0; igraph refuses it (vertex with zero strength), python-igraph likewise
 keyplayer	kpp_distance_fragmentation_optimum_k2	undirected	0	open: the script states its reasons now, but has not been run on these graphs
 keyplayer	kpp_distance_fragmentation_single	no_two_paths	0	the script or the tool gives no value without a connected triple
-keyplayer	kpp_distance_fragmentation_single_weighted	undirected	0	open: the script states its reasons now, but has not been run on these graphs
 keyplayer	kpp_distance_reach_optimum_k2	no_two_paths	0	the script or the tool gives no value without a connected triple
 keyplayer	kpp_distance_reach_single_weighted	negative_weights	0	the script or the tool gives no value with negative weights
-keyplayer	kpp_m_reach_optimum_k3		0	open: the script states its reasons now, but has not been run on these graphs
 keyplayer	kpp_m_reach_optimum_k3	negative_weights	0	the script or the tool gives no value with negative weights
 keyplayer	kpp_m_reach_optimum_k3	one_node	0	the script or the tool gives no value on one node
 keyplayer	kpp_m_reach_optimum_k3	zero_weights	0	the script or the tool gives no value with weights of 0
@@ -1073,28 +1066,20 @@ sna	closeness_sna	null_graph	0	the script or the tool gives no value on the grap
 sna	closeness_ucinet	no_two_paths	0	the script or the tool gives no value without a connected triple
 sna	closeness_ucinet_in	no_two_paths	0	the script or the tool gives no value without a connected triple
 sna	css_accuracy_central	null_graph	0	the script or the tool gives no value on the graph without nodes
-sna	css_accuracy_central	symmetric_nodes	0	open: the script states its reasons now, but has not been run on these graphs
 sna	css_accuracy_central	zero_weights	0	the script or the tool gives no value with weights of 0
 sna	css_accuracy_las_intersection	null_graph	0	the script or the tool gives no value on the graph without nodes
-sna	css_accuracy_las_intersection	symmetric_nodes	0	open: the script states its reasons now, but has not been run on these graphs
 sna	css_accuracy_las_intersection	zero_weights	0	the script or the tool gives no value with weights of 0
 sna	css_consensus_central	null_graph	0	the script or the tool gives no value on the graph without nodes
-sna	css_consensus_central	symmetric_nodes	0	open: the script states its reasons now, but has not been run on these graphs
 sna	css_consensus_central	zero_weights	0	the script or the tool gives no value with weights of 0
 sna	css_consensus_las_intersection	null_graph	0	the script or the tool gives no value on the graph without nodes
-sna	css_consensus_las_intersection	symmetric_nodes	0	open: the script states its reasons now, but has not been run on these graphs
 sna	css_consensus_las_intersection	zero_weights	0	the script or the tool gives no value with weights of 0
 sna	css_consensus_las_union	null_graph	0	the script or the tool gives no value on the graph without nodes
-sna	css_consensus_las_union	symmetric_nodes	0	open: the script states its reasons now, but has not been run on these graphs
 sna	css_consensus_las_union	zero_weights	0	the script or the tool gives no value with weights of 0
 sna	css_consensus_or_col	null_graph	0	the script or the tool gives no value on the graph without nodes
-sna	css_consensus_or_col	symmetric_nodes	0	open: the script states its reasons now, but has not been run on these graphs
 sna	css_consensus_or_col	zero_weights	0	the script or the tool gives no value with weights of 0
 sna	css_consensus_or_row	null_graph	0	the script or the tool gives no value on the graph without nodes
-sna	css_consensus_or_row	symmetric_nodes	0	open: the script states its reasons now, but has not been run on these graphs
 sna	css_consensus_or_row	zero_weights	0	the script or the tool gives no value with weights of 0
 sna	css_consensus_romney_batchelder	null_graph	0	the script or the tool gives no value on the graph without nodes
-sna	css_consensus_romney_batchelder	symmetric_nodes	0	open: the script states its reasons now, but has not been run on these graphs
 sna	css_consensus_romney_batchelder	zero_weights	0	the script or the tool gives no value with weights of 0
 sna	cut_points	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	degree_all	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -1135,20 +1120,15 @@ sna	lr_qap_y_p	null_graph	0	the script or the tool gives no value on the graph w
 sna	lr_qap_y_p	one_node	0	the script or the tool gives no value on one node
 sna	lr_qap_y_p	zero_weights	0	the script or the tool gives no value with weights of 0
 sna	motif_census_3	null_graph	0	the script or the tool gives no value on the graph without nodes
-sna	network_autocorrelation_covariance		0	open: the script states its reasons now, but has not been run on these graphs
 sna	network_autocorrelation_covariance	negative_weights	0	the script or the tool gives no value with negative weights
 sna	network_autocorrelation_covariance	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	network_autocorrelation_covariance	zero_weights	0	the script or the tool gives no value with weights of 0
-sna	network_autocorrelation_geary		0	open: the script states its reasons now, but has not been run on these graphs
 sna	network_autocorrelation_geary	negative_weights	0	the script or the tool gives no value with negative weights
 sna	network_autocorrelation_geary	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	network_autocorrelation_geary	zero_weights	0	the script or the tool gives no value with weights of 0
-sna	network_autocorrelation_geary_total	directed	0	open: the script states its reasons now, but has not been run on these graphs
-sna	network_autocorrelation_moran		0	open: the script states its reasons now, but has not been run on these graphs
 sna	network_autocorrelation_moran	negative_weights	0	the script or the tool gives no value with negative weights
 sna	network_autocorrelation_moran	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	network_autocorrelation_moran	zero_weights	0	the script or the tool gives no value with weights of 0
-sna	network_autocorrelation_moran_in	directed	0	open: the script states its reasons now, but has not been run on these graphs
 sna	network_error_model		0	open: the script states its reasons now, but has not been run on these graphs
 sna	network_error_model	negative_weights	0	the script or the tool gives no value with negative weights
 sna	network_error_model	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -1176,14 +1156,11 @@ sna	triad_census	null_graph	0	the script or the tool gives no value on the graph
 stats	core_periphery		27	the script answers small graphs only: a cap on its size
 stats	core_periphery_correlation		66	the script answers small graphs only: a cap on its size
 stats	core_periphery_ones		27	the script answers small graphs only: a cap on its size
-stats	core_periphery_weighted	weighted	0	open: the script states its reasons now, but has not been run on these graphs
 stats	core_periphery_zeros		27	the script answers small graphs only: a cap on its size
-stats	factions_correlation_k2		0	open: the script states its reasons now, but has not been run on these graphs
 stats	factions_correlation_k2	negative_weights	0	the script or the tool gives no value with negative weights
 stats	factions_correlation_k2	zero_weights	0	the script or the tool gives no value with weights of 0
 stats	factions_errors_k2		27	the script answers small graphs only: a cap on its size
 stats	factions_errors_k3		27	the script answers small graphs only: a cap on its size
-stats	lr_qap_null		0	open: the script states its reasons now, but has not been run on these graphs
 stats	lr_qap_null	negative_weights	0	the script or the tool gives no value with negative weights
 stats	lr_qap_null	null_graph	0	the script or the tool gives no value on the graph without nodes
 stats	lr_qap_null	one_node	0	the script or the tool gives no value on one node

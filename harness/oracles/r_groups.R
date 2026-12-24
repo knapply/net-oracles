@@ -253,6 +253,8 @@ stats_core_periphery <- function(spec, g, meta) {
   e <- spec$params
   if (!identical(e$fn, "core_periphery")) return(NULL)
   n <- meta$n
+  # 2^n cores: about 4 s on 15 nodes, twice that for each node more
+  if (n > 16) return(decline("more than 16 nodes"))
   if (isTRUE(e$weighted)) {
     a <- matrix(0, n, n)
     ends <- igraph::ends(g, igraph::E(g), names = FALSE)
@@ -303,6 +305,9 @@ stats_factions <- function(spec, g, meta) {
   k <- as.integer(e$k)
   n <- meta$n
   if (k > n) return(NaN)
+  # 2^(n - 1) splits: 17 s on 17 nodes, twice that for each node more; without a limit the script never
+  # came to the entries after this one.
+  if (n > 18) return(decline("more than 18 nodes"))
   a <- as.matrix(igraph::as_adjacency_matrix(igraph::simplify(g), sparse = FALSE))
   a[a > 0] <- 1
   if (!meta$directed) a <- pmax(a, t(a))
@@ -318,7 +323,7 @@ stats_factions <- function(spec, g, meta) {
     y <- as.numeric(labels[I] == labels[J])
     if (errors) {
       best <- min(best, sum(x != y))
-    } else if (stats::var(x) > 0 && stats::var(y) > 0) {
+    } else if (length(x) > 1L && stats::var(x) > 0 && stats::var(y) > 0) {
       best <- max(best, stats::cor(x, y))
     }
   }

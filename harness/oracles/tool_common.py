@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import sys
 import traceback
+from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -35,6 +36,26 @@ def encode(area: str, values):
 
 def weights(fx) -> list[float]:
     return fx.weights if fx.weighted else [1.0] * len(fx.src)
+
+
+def negative_cycle(fx, directed: bool) -> bool:
+    """Whether some cycle has a negative length, in exact arithmetic (Bellman and Ford's relaxation from
+    every node at once). An undirected edge of negative length is one, walked along it and back."""
+    arcs = [(a, b, Fraction(w)) for a, b, w in zip(fx.src, fx.tgt, weights(fx))]
+    if all(w >= 0 for _, _, w in arcs):
+        return False
+    if not directed:
+        return True
+    d = [Fraction(0)] * fx.n
+    for _ in range(fx.n):
+        changed = False
+        for a, b, w in arcs:
+            if d[a] + w < d[b]:
+                d[b] = d[a] + w
+                changed = True
+        if not changed:
+            return False
+    return True
 
 
 def has_loops(fx) -> bool:

@@ -25,8 +25,7 @@ root <- normalizePath(".")
 source(file.path(root, "fixture_edges.R"))    # read_edges: weights read exactly
 fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR", file.path(root, "fixtures"))
 golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR", file.path(root, "golden"))
-source(file.path(root, "oracles", "r_lib", "pair.R"))
-source(file.path(root, "oracles", "r_lib", "declared.R"))
+source(file.path(root, "unit.R"))            # run_oracle: the shared loop
 
 # Every manifest entry, and the area (manifest file) each comes from.
 manifest <- list()
@@ -118,36 +117,8 @@ adjacency <- function(fx, weighted = FALSE, loops = TRUE, simple = FALSE) {
   m
 }
 
-# Runs compute(variant, spec, fx) for every variant that lists `oracle` on
-# every fixture it applies to. An error on one input is reported and writes
-# nothing, so the comparison shows it as not run until the manifest records
-# it as undefined.
-run_oracle <- function(oracle, version, compute) {
-  # Served over the adapter protocol (runner/adapters/host.R): register, do not loop.
-  if (exists("unit_register", mode = "function")) return(unit_register(oracle, version, compute))
-  count <- 0L
-  errors <- 0L
-  for (name in sort(list.dirs(fixtures_dir, full.names = FALSE, recursive = FALSE))) {
-    if (!file.exists(file.path(fixtures_dir, name, "meta.json"))) next
-    fx <- load_fixture(name)
-    for (variant in names(manifest)) {
-      spec <- manifest[[variant]]
-      if (!(oracle %in% names(spec$oracles)) || !applies(spec, fx) || declared_skip(spec, oracle, name, fixtures_dir)) next
-      v <- pair_call(sprintf("%s %s on %s", oracle, variant, name),
-                     function() suppressWarnings(compute(variant, spec, fx)))
-      if (is.null(v)) {
-        errors <- errors + 1L
-        next
-      }
-      write_values(oracle, name, variant, v)
-      count <- count + 1L
-    }
-  }
-  dir.create(file.path(golden_dir, oracle), recursive = TRUE, showWarnings = FALSE)
-  writeLines(version, file.path(golden_dir, oracle, "VERSION"))
-  cat(sprintf("%s: wrote %d golden files (%d inputs rejected by the tool)\n",
-              version, count, errors))
-}
+# The loop over entries and fixtures is run_oracle of harness/unit.R, which prints why a cell has no
+# value: the tool's error (refused) or the script's own reason (decline).
 
 # Node attributes and dyadic covariates from the node index, as the area
 # manifests define them: num7 (7 v) % 11; dmat (i + 2 j) % 5, smat
@@ -179,6 +150,8 @@ method_of <- function(e) if (isTRUE(e$method)) "y" else as.character(e$method)
 compute <- function(variant, spec, fx) {
   e <- spec$params
   n <- fx$n
+  # This script reads the whole manifest: an entry of another script gets no value here, and no reason.
+  if (!(e$fn %in% c("lr_qap", "network_autocorrelation_model", "network_autocorrelation"))) return(NULL)
   if (isTRUE(e$exhaustive) && !identical(e$fn, "network_autocorrelation")) return(NULL)
   if (n < 2) return(decline("fewer than two nodes"))
   m <- adjacency(fx, weighted = FALSE, loops = FALSE, simple = TRUE)
@@ -366,5 +339,7 @@ compute_stats <- function(variant, spec, fx) {
   NULL
 }
 
-run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")), compute)
-run_oracle("stats", sprintf("R %s stats::cmdscale stats::glm.fit stats::cor", getRversion()), compute_stats)
+run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")),
+           function(variant, spec, fx) suppressWarnings(compute(variant, spec, fx)))
+run_oracle("stats", sprintf("R %s stats::cmdscale stats::glm.fit stats::cor", getRversion()),
+           function(variant, spec, fx) suppressWarnings(compute_stats(variant, spec, fx)))
