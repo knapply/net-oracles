@@ -493,7 +493,7 @@ class RealNetworks(unittest.TestCase):
 # row that is compared exactly. They were written before summaries of groups carried the hash of the
 # group sizes, a hash that survives infinities and the projections of the members; a regeneration
 # of their packs removes them. The number may only fall.
-UNBOUND_MAX = 226
+UNBOUND_MAX = 39
 
 
 class CommittedSummariesBindEveryRow(unittest.TestCase):
