@@ -358,24 +358,24 @@ twomode_eigenvector:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "leading singular vectors of the incidence matrix (numpy SVD), each of unit length"
-      undefined_reason: *onemode_reason
-      undefined_when: [onemode]
-      expect: [{same_as: igraph}]
-      differs_when: [edgeless]
-      reason: >-
-        Without edges the leading eigenvector is not defined; the candidate
-        reports undefined, the definition oracle the uniform vector.
+      call: "leading singular vectors of the incidence matrix (Bonacich 1991; numpy SVD), each of unit length; no value where the leading singular value is repeated or 0"
+      undefined_reason: >-
+        One-mode fixtures have no node types. Without ties every singular value is 0 and every
+        vector is a singular vector, so there is no value (edgeless). The same holds, on inputs
+        no tag names, where two components share the leading singular value (two disjoint edges
+        0-2, 1-3: the incidence matrix is the identity, and (1, 0, 1, 0), (0.5, 0.5, 0.5, 0.5)
+        and every mixture are leading singular vectors): the script writes no value there
+        (the two largest singular values within 1e-8, relative), as the one-mode eigenvector
+        entries do. Inside one connected component the leading singular value is simple
+        (Perron-Frobenius), so a connected two-mode network always has a value.
+      undefined_when: [onemode, edgeless]
     igraph:
       call: "igraph::eigen_centrality(simplify(as.undirected(g)))$vector, each mode rescaled to unit length"
-      undefined_reason: *onemode_reason
-      undefined_when: [onemode]
-      expect: [{same_as: definition}]
-      differs_when: [edgeless]
-      reason: >-
-        Without edges the leading eigenvector is not defined; the candidate reports undefined, igraph a
-        vector of ones, which each mode's rescaling to unit length makes the uniform vector the
-        definition oracle gives.
+      undefined_reason: >-
+        One-mode fixtures have no node types. Without ties every vector is a leading singular
+        vector (the definition's reason): igraph returns ones, which the rescaling makes the
+        uniform vector, one of them and no value of the measure.
+      undefined_when: [onemode, edgeless]
 project_first:
   params: {fn: project, second: false, weight: count}
   applies_to: any

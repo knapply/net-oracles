@@ -195,15 +195,20 @@ def group(fx, spec):
         return [UNDEFINED if n == k else count / (n - k)]
     if measure == "closeness":
         d = distance_matrix(n, arcs(fx, mode, weighted), frozenset(), weighted)
+        # Everett and Borgatti (1999): the distance from the group to a non-member is that from
+        # its nearest member, and the closeness is the number of non-members over the sum of
+        # those distances. It needs every non-member reached and a positive sum: with a
+        # non-member out of reach (or none at all, or every distance 0) there is no value.
         total = 0
         for v in range(n):
             if v in members:
                 continue
             ds = [d[c][v] for c in members if d[c][v] is not INF]
-            if ds:
-                total += min(ds)
+            if not ds:
+                return None
+            total += min(ds)
         if total == 0:
-            return [0.0]
+            return None
         return [float(Fraction(n - k) / total if normalized else Fraction(1) / total)]
     # Betweenness: path counts by dynamic programming over the distance
     # matrix, all paths and paths avoiding the group. Parallel edges are

@@ -1,8 +1,15 @@
 #!/usr/bin/env python3
-"""Definition oracle for vertex orderings (manifest/
-orderings.yaml; statistics as in the candidate's adapter): the textbook
-procedures by repeated selection over all nodes, O(n^2), on the simple
-undirected network underlying the fixture.
+"""Definition oracle for vertex orderings (manifest/orderings.yaml): the
+textbook procedures by repeated selection over all nodes, O(n^2), on the
+simple undirected network underlying the fixture.
+
+Neither paper fixes how ties are broken, so an order is one of several valid
+ones: the two order entries, and the width of the maximum cardinality search
+on a network that is not chordal, rest on the tie rule stated here (smallest
+id), which is this harness's choice and not part of either definition. What
+the papers do fix is tie-free: the width of every smallest-last order is the
+degeneracy, and the width of every maximum cardinality search of a chordal
+network is its largest clique less one.
 
   degeneracy       repeatedly remove the node of least degree in the remaining
                    network, ties to the smallest id (Matula and Beck 1983)

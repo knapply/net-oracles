@@ -1038,15 +1038,23 @@ eigenvector:
         converged one that igraph, python-igraph and the definition share to 1e-14 (F014). On the
         directed three it lies closest (0.003 to 0.15) to the power iterate from all ones after 6 to
         14 steps, so it is an unconverged iterate; its stopping rule is not identified. go_slim is
-        acyclic (every eigenvalue 0): igraph, python-igraph and the definition give 1 to the 92
-        nodes without an outgoing tie in the mode's direction and 0 to the rest, while Gephi's
-        iterate has decayed to near 0 there.
+        acyclic (every eigenvalue 0, so no principal eigenvector: the definition has no value):
+        igraph and python-igraph give 1 to the 92 nodes without an outgoing tie in the mode's
+        direction and 0 to the rest, while Gephi's iterate has decayed to near 0 there.
     definition:
-      call: "dense eigendecomposition of the adjacency matrix with numpy (eigenvector_definition_oracle.py)"
-      undefined_on: [two_triangles_isolate]
+      call: "dense eigendecomposition of the adjacency matrix with numpy (eigenvector_definition_oracle.py); no value without a positive eigenvalue"
+      undefined_on: [two_triangles_isolate, pair, real_small_glottolog_chibchan, real_small_go_slim]
+      undefined_when: [edgeless]
       undefined_reason: >-
-        Two components share the largest eigenvalue, so there is no unique
-        leading eigenvector.
+        Two components share the largest eigenvalue on two_triangles_isolate, so there is no
+        unique leading eigenvector. Eigenvector centrality is the eigenvector of the largest
+        eigenvalue
+        with x = A x / lambda (Bonacich 1972), which needs lambda > 0: a network without ties
+        (edgeless) and a directed network without a cycle (pair, glottolog_chibchan, go_slim) have a
+        nilpotent matrix, whose only
+        eigenvalue is 0 with multiplicity n, so there is no principal eigenvector and no value.
+        igraph gives 1 to the nodes without an outgoing tie in the mode's direction and 0 to the
+        rest there (pair, the arc 0 -> 1: 0, 1), a rule of the tool, not a value of the measure.
     igraph:
       call: "igraph::eigen_centrality(g, directed = TRUE, weights = NA)$vector"
       undefined_on: [two_triangles_isolate]
@@ -1107,11 +1115,19 @@ eigenvector_networkx:
   tolerance: {rel: 5.0e-9, abs: 5.0e-10}
   oracles:
     definition:
-      call: "dense eigendecomposition with loops counted once, unit norm"
-      undefined_on: [two_triangles_isolate]
+      call: "dense eigendecomposition with loops counted once, unit norm; no value without a positive eigenvalue"
+      undefined_on: [two_triangles_isolate, pair, real_small_glottolog_chibchan, real_small_go_slim]
+      undefined_when: [edgeless]
       undefined_reason: >-
-        Two components share the largest eigenvalue, so there is no unique
-        leading eigenvector.
+        Two components share the largest eigenvalue on two_triangles_isolate, so there is no
+        unique leading eigenvector. Eigenvector centrality is the eigenvector of the largest
+        eigenvalue
+        with x = A x / lambda (Bonacich 1972), which needs lambda > 0: a network without ties
+        (edgeless) and a directed network without a cycle (pair, glottolog_chibchan, go_slim) have a
+        nilpotent matrix, whose only
+        eigenvalue is 0 with multiplicity n, so there is no principal eigenvector and no value.
+        igraph gives 1 to the nodes without an outgoing tie in the mode's direction and 0 to the
+        rest there (pair, the arc 0 -> 1: 0, 1), a rule of the tool, not a value of the measure.
     networkx:
       call: "nx.eigenvector_centrality_numpy(G); it refuses graphs that are not (strongly) connected, which are then not run"
       undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair, single_node, two_triangles_isolate, weighted_dir,
@@ -1189,7 +1205,15 @@ eigenvector_weighted:
       differs_when: [weighted]
       reason: "EigenvectorCentrality has no weighted mode: its values on the weighted network equal its values on the unweighted network, so it ignores edge weights."
     definition:
-      call: "dense eigendecomposition of the weighted adjacency matrix"
+      call: "dense eigendecomposition of the weighted adjacency matrix; no value without a positive eigenvalue"
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        Eigenvector centrality is the eigenvector of the largest eigenvalue
+        with x = A x / lambda (Bonacich 1972), which needs lambda > 0: a network without ties
+        (edgeless) and a directed network without a cycle have a nilpotent matrix, whose only
+        eigenvalue is 0 with multiplicity n, so there is no principal eigenvector and no value.
+        igraph gives 1 to the nodes without an outgoing tie in the mode's direction and 0 to the
+        rest there (pair, the arc 0 -> 1: 0, 1), a rule of the tool, not a value of the measure.
     igraph:
       call: "igraph::eigen_centrality(g, directed = TRUE, weights = E(g)$weight)$vector"
       undefined_on: [real_mid_fem_mesh2d]
@@ -1261,7 +1285,15 @@ eigenvector_weighted_networkx:
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
   oracles:
     definition:
-      call: "dense eigendecomposition of the weighted adjacency matrix, unit norm"
+      call: "dense eigendecomposition of the weighted adjacency matrix, unit norm; no value without a positive eigenvalue"
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        Eigenvector centrality is the eigenvector of the largest eigenvalue
+        with x = A x / lambda (Bonacich 1972), which needs lambda > 0: a network without ties
+        (edgeless) and a directed network without a cycle have a nilpotent matrix, whose only
+        eigenvalue is 0 with multiplicity n, so there is no principal eigenvector and no value.
+        igraph gives 1 to the nodes without an outgoing tie in the mode's direction and 0 to the
+        rest there (pair, the arc 0 -> 1: 0, 1), a rule of the tool, not a value of the measure.
     networkx:
       call: "nx.eigenvector_centrality_numpy(G, weight = 'weight')"
       tolerance: {rel: 1.0e-9, abs: 5.0e-10}  # activsg200's weighted matrix has eigenvalues 2.36399 and -2.36399: ARPACK's vector there is 2.8e-10 (absolute) from the one rustworkx and graphblas-algorithms agree on to 1e-19; it is theirs that is off (see rustworkx)
@@ -1367,7 +1399,15 @@ eigenvector_undirected:
         unconverged iterate (F014). On go_slim it gives 0.040 to node 13, where igraph and the
         definition give 0 (node 13 is outside the component of the leading eigenvalue).
     definition:
-      call: "dense eigendecomposition of A + A^T"
+      call: "dense eigendecomposition of A + A^T; no value without a positive eigenvalue"
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        Eigenvector centrality is the eigenvector of the largest eigenvalue
+        with x = A x / lambda (Bonacich 1972), which needs lambda > 0: a network without ties
+        (edgeless) and a directed network without a cycle have a nilpotent matrix, whose only
+        eigenvalue is 0 with multiplicity n, so there is no principal eigenvector and no value.
+        igraph gives 1 to the nodes without an outgoing tie in the mode's direction and 0 to the
+        rest there (pair, the arc 0 -> 1: 0, 1), a rule of the tool, not a value of the measure.
     igraph:
       call: "igraph::eigen_centrality(g, directed = FALSE, weights = NA)$vector (the R default)"
       tolerance: {rel: 5.0e-12, abs: 1.0e-12}
@@ -1397,11 +1437,19 @@ eigenvector_sna:
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
   oracles:
     definition:
-      call: "dense eigendecomposition of the binary adjacency matrix (right eigenvector), unit norm"
-      undefined_on: [two_triangles_isolate]
+      call: "dense eigendecomposition of the binary adjacency matrix (right eigenvector), unit norm; no value without a positive eigenvalue"
+      undefined_on: [two_triangles_isolate, pair, real_small_glottolog_chibchan, real_small_go_slim]
+      undefined_when: [edgeless]
       undefined_reason: >-
-        Two components share the largest eigenvalue, so there is no unique
-        leading eigenvector.
+        Two components share the largest eigenvalue on two_triangles_isolate, so there is no
+        unique leading eigenvector. Eigenvector centrality is the eigenvector of the largest
+        eigenvalue
+        with x = A x / lambda (Bonacich 1972), which needs lambda > 0: a network without ties
+        (edgeless) and a directed network without a cycle (pair, glottolog_chibchan, go_slim) have a
+        nilpotent matrix, whose only
+        eigenvalue is 0 with multiplicity n, so there is no principal eigenvector and no value.
+        igraph gives 1 to the nodes without an outgoing tie in the mode's direction and 0 to the
+        rest there (pair, the arc 0 -> 1: 0, 1), a rule of the tool, not a value of the measure.
     sna:
       call: >-
         sna::evcent(m, gmode = 'digraph', diag = FALSE) for directed networks;
@@ -1435,11 +1483,18 @@ eigenvector_ucinet:
   tolerance: {rel: 1.0e-10, abs: 1.0e-13}
   oracles:
     definition:
-      call: "dense eigendecomposition of the binary adjacency matrix symmetrized by maximum, unit norm"
+      call: "dense eigendecomposition of the binary adjacency matrix symmetrized by maximum, unit norm; no value without a positive eigenvalue"
       undefined_on: [two_triangles_isolate]
+      undefined_when: [edgeless]
       undefined_reason: >-
-        Two components share the largest eigenvalue, so there is no unique
-        leading eigenvector.
+        Two components share the largest eigenvalue on two_triangles_isolate, so there is no
+        unique leading eigenvector. Eigenvector centrality is the eigenvector of the largest
+        eigenvalue
+        with x = A x / lambda (Bonacich 1972), which needs lambda > 0: a network without ties
+        (edgeless) and a directed network without a cycle have a nilpotent matrix, whose only
+        eigenvalue is 0 with multiplicity n, so there is no principal eigenvector and no value.
+        igraph gives 1 to the nodes without an outgoing tie in the mode's direction and 0 to the
+        rest there (pair, the arc 0 -> 1: 0, 1), a rule of the tool, not a value of the measure.
     sna:
       call: "sna::evcent(pmax(m, t(m)), gmode = 'graph', diag = FALSE, use.eigen = TRUE): the leading eigenvector of the symmetrized binary matrix, signed to a positive sum, scaled to unit norm"
       undefined_on: [two_triangles_isolate]
@@ -1525,7 +1580,7 @@ centralization_closeness:
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   oracles:
     definition:
-      call: "Freeman centralization of normalized reachable-only closeness over igraph's maximum; undefined if a node reaches no other"
+      call: "sum of differences from the largest normalized reachable-only closeness, over igraph's divisor: undirected (n-1)(n-2)/(2n-3), Freeman's maximum (the star gives 1); directed (n-1)^2/n, igraph's own, not a maximum of this index (at most 0.622 over the digraphs on 4 nodes); undefined if a node reaches no other"
     igraph:
       call: "igraph::centr_clo(g, mode = 'out', normalized = TRUE)$centralization"
     published:
@@ -1541,7 +1596,7 @@ centralization_closeness_sna:
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   oracles:
     definition:
-      call: "Freeman centralization of sna closeness (0 when any node is unreachable) over sna's maximum"
+      call: "sum of differences from the largest sna closeness (0 when any node is unreachable), over sna's divisor: undirected (n-1)(n-2)/(2n-3), Freeman's maximum (the star gives 1); directed (n-1)^2/n, sna's own, not a maximum (the out-star on 4 nodes gives 4/3)"
     sna:
       call: "sna::centralization(m, sna::closeness, mode = gmode)"
 
@@ -1552,7 +1607,7 @@ centralization_closeness_ucinet:
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   oracles:
     definition:
-      call: "Freeman centralization of closeness over (n-1)(n-2)/(2n-3); undefined unless every node reaches every other"
+      call: "sum of differences from the largest closeness over (n-1)(n-2)/(2n-3), Freeman's maximum for undirected graphs (the star gives 1), kept for directed ones, where it is not a maximum (7/6 on a strongly connected digraph of 4 nodes); undefined unless every node reaches every other"
     sna:
       call: "sna::centralization(m, sna::closeness, mode = gmode, cmode = 'directed' | 'undirected', normalize = FALSE) / sna::closeness(m, gmode = 'graph', tmaxdev = TRUE): Freeman's sum over the undirected maximum (n-1)(n-2)/(2n-3)"
       undefined_when: [not_strongly_connected, disconnected, two_nodes, one_node]

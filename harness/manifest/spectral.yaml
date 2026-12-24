@@ -702,7 +702,7 @@ bonacich_unit:
   conditioned: bonacich
   oracles:
     definition:
-      call: "as bonacich with beta = 1 (the default of igraph and sna), usually beyond 1 / lambda_max"
+      call: "the closed form alpha (I - beta A)^-1 A 1 at beta = 1, the default of igraph and sna: a tool default, outside the range |beta| < 1 / lambda_max for which Bonacich (1987) defines the measure on every network whose largest eigenvalue is 1 or more, where the closed form is not the sum of the series (path on 4 nodes: -0.78, -1.18, -1.18, -0.78)"
       undefined_on: [cycle7_dir, gnp_dir_sparse, les_miserables,
         real_small_borders_europe, real_small_osm_village]
       undefined_reason: >-
@@ -733,7 +733,7 @@ bonacich_sna:
   conditioned: bonacich
   oracles:
     definition:
-      call: "as bonacich_unit on the binary adjacency matrix without its diagonal"
+      call: "as bonacich_unit (beta = 1, a tool default outside Bonacich's range) on the binary adjacency matrix without its diagonal"
       undefined_on: [cycle7_dir, gnp_dir_sparse, les_miserables,
         real_small_borders_europe, real_small_osm_village]
       undefined_reason: >-
@@ -1619,7 +1619,7 @@ mixing_matrix:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "arc counts by category of v mod 3, folded into the upper triangle for undirected networks"
+      call: "arc counts by category of v mod 3 in the layout of the homophily package: an undirected edge counted at both ends and the table folded into its upper triangle (Newman's 2003 mixing matrix e_ij is the unfolded, symmetric table as fractions)"
     homophily:
       call: "homophily::as_mixing_matrix(g, dim1 = 'group')"
       undefined_on: [empty, single_node]
@@ -1632,7 +1632,7 @@ mixing_matrix_in:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "transpose of the arc counts by source and target category"
+      call: "transpose of the arc counts by source and target category (the homophily package's layout for direction = 'in')"
     homophily:
       call: "homophily::as_mixing_matrix(g, dim1 = 'group', direction = 'in')"
       undefined_on: [empty, single_node]
@@ -1645,7 +1645,7 @@ mixing_matrix_nodes:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "for each node, its ties to nodes in each category of v mod 3, both directions"
+      call: "for each node, its ties to nodes in each category of v mod 3, both directions (rows nodes, columns groups: the homophily package's node-by-group layout, a loop counted twice)"
     homophily:
       call: "homophily::as_mixing_matrix(g, dim1 = 'name', dim2 = 'group')"
       undefined_reason: >-
@@ -1741,7 +1741,18 @@ ei_index_group_homophily:
   tolerance: {rel: 1.0e-14, abs: 1.0e-15}
   oracles:
     definition:
-      call: "I_g from the diagonal and E_g from row g of the upper triangle of homophily's mixing matrix"
+      call: "the homophily package's group index, restated: (E_g - I_g) / (E_g + I_g) with I_g the ties among members and E_g read from row g of the package's mixing table (folded into the upper triangle when undirected, ties sent when directed); not Krackhardt and Stern's group index, which is ei_index_group"
+      note: >-
+        A tool's function, named for the tool, and the definition here follows the tool: it has
+        the tool's lineage and is no independent source. Krackhardt and Stern's (1988) index of
+        a group counts every tie between members and non-members in E_g; the package's row of
+        the mixing table leaves out the ties to the groups before g (and, directed, the ties
+        the group receives), so only the first group of an undirected network gets its index
+        and the last, with an empty row, gets -1 or no value. On the complete graph of six
+        nodes (groups v mod 3, two nodes each) every group has I_g = 1 and E_g = 8 and the
+        index is 7/9 = 0.778 for all three; this entry is 0.778, 0.6, -1. The index itself is
+        ei_index_group, where the package's mixing matrix read with row and column agrees
+        with the definition.
     homophily:
       call: "homophily::ei_index(g, 'group', scope = 'group')"
       undefined_on: [empty, single_node]
@@ -1774,7 +1785,7 @@ ei_index_node_homophily:
   tolerance: {rel: 1.0e-14, abs: 1.0e-15}
   oracles:
     definition:
-      call: "as ei_index_node, with a self-loop counted twice when ties are counted both ways"
+      call: "as ei_index_node, with a self-loop counted twice when ties are counted both ways (the homophily package's count; Krackhardt and Stern 1988 do not treat loops)"
     homophily:
       call: "homophily::ei_index(g, 'group', scope = 'node')"
       undefined_reason: >-

@@ -203,7 +203,7 @@ st_embedding:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (NetworkX's construction picks one of the embeddings)"
+      call: "no value: NetworkX's construction picks one of the embeddings; what every embedding must satisfy (Euler's formula) is checked in st_embedding_euler"
       everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: which planar embedding is returned is defined by NetworkX's left-right construction
@@ -261,7 +261,7 @@ st_mwm_pairs:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (NetworkX's procedure picks among optimal matchings and orients each pair)"
+      call: "no value: NetworkX's procedure picks among optimal matchings and orients each pair; the optimal weights and sizes, which are unique, are checked by integer programs in st_mwm"
       everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: which optimal matching is returned, and each pair's orientation, are defined by NetworkX's procedure
@@ -313,7 +313,7 @@ st_kfactor_edges:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (NetworkX's matching picks the factor)"
+      call: "no value: NetworkX's matching picks the factor; whether a k-factor exists, and its size, are checked by an integer program in st_kfactor"
       everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: which k-factor is returned, and its edge order, are defined by NetworkX's procedure
@@ -360,7 +360,7 @@ st_coloring:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (each colouring is defined by NetworkX's procedure)"
+      call: "no value: each colouring is defined by NetworkX's procedure and tie order; that each is proper, and the equitable ones equitable, is checked in st_coloring_valid"
       everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: which proper colouring is returned is defined by NetworkX's procedure
@@ -442,7 +442,7 @@ st_tsp:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (each walk is defined by NetworkX's procedure)"
+      call: "no value: each walk is defined by NetworkX's heuristics and tie order; that each visits every node along edges, the cycles closing, is checked in st_tsp_valid"
       everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: which walk is returned is defined by NetworkX's heuristics and tie order
@@ -530,7 +530,7 @@ st_hampath:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (the order is defined by NetworkX's insertions over its subgraph views)"
+      call: "no value, and no check: the procedure is published for tournaments, where the result is a Hamiltonian path and could be checked as one, but no directed graph here or in the generated graphs' families is a tournament, and on other digraphs the result has no property to check; the row is NetworkX's insertion order only"
       everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: on graphs that are not tournaments the result is only NetworkX's insertion order

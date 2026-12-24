@@ -2,5 +2,5 @@
  "class": "convention",
  "entry": "tree_minimal_branching",
  "group": "C32",
- "tool": "*"
+ "tool": "networkx"
 }

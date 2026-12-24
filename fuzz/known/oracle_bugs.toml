@@ -376,15 +376,6 @@ against = ["definition", "graphblas", "rustworkx", "graphtool"]
 what = "As for eigenvector_networkx, with the weights: on the same 99-node digraph of period 99 (arcs of weight 1 and 2) the 99 eigenvalues of modulus 1.4249973 share the leading modulus, and ARPACK's eigs(k = 1, which = 'LR') returns a complex one (1.42213 - 0.09038i) or does not converge; NetworkX reports -0.0584698, -0.0372643 or 0.0565330 at node 0 from call to call, where the Perron vector (rustworkx, a dense eigendecomposition) gives 0.0565329972"
 
 [[key]]
-entry = "eigenvector_weighted"
-tool = "pyigraph"
-class = "oracle_bug"
-group = "O21"
-when = ["zero_weights"]
-against = ["definition"]
-what = "python-igraph's weighted eigenvector centrality where the arcs of positive weight form no cycle but an arc of weight 0 closes one (F113): the weighted matrix is nilpotent, igraph skips its rule for acyclic graphs because the arcs form a cycle, and returns 0 at every node, which is no eigenvector; on 0 -> 1 (weight 1), 1 -> 0 (weight 0) it gives 0, 0 where the only eigenvector is 0, 1 (the definition oracle, and igraph itself without the zero-weight arc)"
-
-[[key]]
 entry = "tree_min_arborescence"
 tool = "networkx"
 class = "oracle_bug"

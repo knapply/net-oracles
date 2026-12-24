@@ -311,8 +311,16 @@ def betweenness(fx, simple):
 
 
 def freeman_max(n, directed, measure, mode, loops, convention):
-    """Largest possible sum of differences from the maximum, from each
-    tool's documentation (see the candidate's documentation)."""
+    """The divisor of the centralization index. Undirected, it is Freeman's (1979) largest
+    possible sum of differences, attained by the star: (n - 1)(n - 2) for degree,
+    (n - 1)^2 (n - 2) / 2 for betweenness, (n - 1)(n - 2) / (2n - 3) for closeness (the index
+    is 1 at the star and never above it over every graph on 4 and 5 nodes:
+    scripts/tests/test_centralization_maxima.py). Directed, the degree and betweenness
+    divisors are the directed star's sums. The directed closeness divisors are each tool's own
+    and are not maxima of the index they divide: over every digraph on 4 nodes the index
+    reaches 4/3 with sna's (n - 1)^2 / n (the out-star), 7/6 with the undirected divisor
+    UCINET's convention keeps, and at most 0.622 with igraph's (n - 1)^2 / n. Those rows are
+    the tools' indices, stated as such in the manifest, not Freeman's."""
     mode = mode if directed else "all"
     loops = loops and convention == "igraph"
     if measure == "degree":
@@ -415,19 +423,21 @@ def eigenvector(fx, e):
     order = np.argsort(-vals.real)
     lead = vals[order[0]].real
     if lead <= 1e-12:
-        # Every eigenvalue is 0 (no cycles): following igraph, nodes with no
-        # outgoing ties in the direction of the mode score 1, others 0.
-        has_out = (np.abs(m) > 0).any(axis=0)
-        x = np.where(has_out, 0.0, 1.0)
-    else:
-        if n > 1 and abs(vals[order[1]].real - lead) <= 1e-8 * max(1.0, lead):
-            return None
-        if n > 1 and not determined(m, vals, vecs, order[0], undirected):
-            return None
-        x = vecs[:, order[0]].real
-        if x.sum() < 0:
-            x = -x
-        x[np.abs(x) < 1e-13] = 0.0
+        # No positive eigenvalue (an acyclic digraph or a network without ties: the matrix is
+        # nilpotent, its only eigenvalue 0 with multiplicity n). Bonacich's centrality is the
+        # eigenvector of the largest eigenvalue with x = A x / lambda, which needs lambda > 0:
+        # there is no principal eigenvector and no value. (One tool gives 1 to the nodes
+        # without an outgoing tie in the mode's direction and 0 to the rest; the manifest
+        # records it as that tool's rule.)
+        return None
+    if n > 1 and abs(vals[order[1]].real - lead) <= 1e-8 * max(1.0, lead):
+        return None
+    if n > 1 and not determined(m, vals, vecs, order[0], undirected):
+        return None
+    x = vecs[:, order[0]].real
+    if x.sum() < 0:
+        x = -x
+    x[np.abs(x) < 1e-13] = 0.0
     if e.get("scale", "max") == "max":
         x = x / x.max()
     else:

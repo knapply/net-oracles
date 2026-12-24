@@ -27,7 +27,7 @@ constraint:
         concerns ties to others; this candidate and igraph ignore loops.
     igraph:
       call: "igraph::constraint(g) on a copy without the weight attribute"
-      witness: [eigenvector_ucinet--sna--f9a8759c]
+      witness: [ged_labels--networkx--f9a8759c]
       expect: [{values: [0]}]
       differs_when: [loops]
       reason: >-
@@ -36,7 +36,7 @@ constraint:
         igraph reports 0.
     pyigraph:
       call: "python-igraph: gu.constraint()"
-      witness: [eigenvector_ucinet--sna--f9a8759c]
+      witness: [ged_labels--networkx--f9a8759c]
       expect: [{values: [0]}]
       differs_when: [loops]
       reason: >-
@@ -45,7 +45,7 @@ constraint:
         python-igraph reports 0.
     manynet:
       call: "manynet::node_constraint(g) (node_by_constraint in newer versions)"
-      witness: [eigenvector_ucinet--sna--f9a8759c]
+      witness: [ged_labels--networkx--f9a8759c]
       expect: [{values: [0]}]
       differs_when: [isolates]
       reason: >-

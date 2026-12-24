@@ -14,7 +14,12 @@ way on a dense matrix:
   of nodes over k != i, j (Burt 1976; Wasserman and Faust 1994), with exact
   sums; correlation is evaluated from exact central moments.
 - CONCOR (Breiger, Boorman, and Arabie 1975) iterates numpy correlation
-  matrices; see the candidate's documentation
+  matrices. The paper leaves these choices open, and the ones made here are
+  part of the entry: profiles are a node's row stacked on its column with
+  the two nodes' own entries left out; a correlation that does not exist
+  (a constant profile) counts 0 and a node whose whole profile is constant
+  is set apart; a block is split into its first node with the nodes
+  correlated positively with it, against the rest.
   Where a correlation with the reference node comes within 1e-6 of zero
   after the first iteration, rounding decides the partition, so no golden
   file is written for that fixture (it is reported as skipped).

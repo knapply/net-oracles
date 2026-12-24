@@ -145,15 +145,25 @@ tree_minimal_branching:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "best choice under the weights (2 max - min + 1) - w, reported in the original weights; beyond 300 000 choices of incoming arcs, Chu-Liu/Edmonds (trees_definition_oracle.py, which every run first checks against the enumeration on 1 000 random small multigraphs)"
+      call: "weight of the lightest among the branchings with the most arcs (the minimum spanning arborescence where one exists): every choice of at most one incoming arc per node, arcs first, then weight; beyond 300 000 choices, Chu-Liu/Edmonds on the scores M - w, M = max + (n - 1)(max - min) + 1 in exact rationals (trees_definition_oracle.py, which every run first checks against the enumeration on 1 000 random small multigraphs)"
     networkx:
       call: "nx.algorithms.tree.branchings.minimal_branching(M, attr = 'weight').size(weight = 'weight')"
+      note: >-
+        NetworkX takes the heaviest branching under the weights 2 max - min + 1 - w. That shift
+        keeps every weight positive but does not make a branching with more arcs outweigh one with
+        fewer, so its result need not have the most arcs, nor be the minimum spanning arborescence
+        where one exists (F114, where minimum_spanning_arborescence raises for the same reason).
+        On the arcs 2 -> 1 (3), 0 -> 1 (2), 3 -> 0 (3), 1 -> 3 (3), 0 -> 3 (2) it returns 0 -> 1,
+        0 -> 3 (two arcs, weight 4) where the only spanning arborescence, 2 -> 1 -> 3 -> 0, has
+        three arcs and weight 9; on s065_mutual of fuzz seed 20261216101 a 10-arc branching of
+        weight 11 where an 11-arc one weighs 15 (fuzz.md C32). No tag marks such an input and no
+        fixture meets it: the two agree on every committed reference.
   note: >-
-    The weight reported is not unique where branchings tie under the shifted weights
-    2 max - min + 1 - w with different weights of their own: on s065_mutual of fuzz seed
-    20261216101 an 11-arc branching of weight 15 and a 10-arc one of weight 11 both score
-    29. The definition reports the first in its order of enumeration, NetworkX the one its
-    Edmonds pass ends on (fuzz.md C32); no fixture has such a tie.
+    Edmonds (1967) defines the optimum branching as the one of greatest total weight; a
+    lightest branching in that sense is tree_min_branching (the empty one when no weight is
+    negative). This entry is the lightest branching among those with as many arcs as a
+    branching can have, the object a "minimal arborescence without the requirement to span"
+    names: unique in weight, and equal to tree_min_arborescence wherever an arborescence spans.
 
 tree_max_arborescence:
   params: {fn: branching, kind: max_arborescence, weighted: true}

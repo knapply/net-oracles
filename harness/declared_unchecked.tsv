@@ -287,7 +287,6 @@ st_triads	definition	tags
 st_tsp	networkx	fixtures
 steiner_mehlhorn	rustworkx	fixtures
 steiner_mehlhorn_weighted	rustworkx	fixtures
-swap_directed	networkx	fixtures
 symmetrize_max	igraph	tags
 symmetrize_min	igraph	tags
 symmetrize_weak	igraph	tags

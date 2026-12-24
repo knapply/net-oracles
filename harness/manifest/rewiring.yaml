@@ -33,7 +33,7 @@ swap_connected:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the contract: degrees kept, connected, as many edges"
+      call: "the contract of NetworkX's connected swap: degrees kept, connected, as many edges; -1 on fewer than four nodes or a disconnected input, the conditions under which the procedure refuses"
     networkx:
       call: "nx.connected_double_edge_swap(G, nswap = 20, seed = 7), contract checked on its result"
 
@@ -43,16 +43,25 @@ swap_directed:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the contract: in- and out-degrees kept, simple, as many arcs"
+      call: "the contract of the three-arc swap a -> b -> c -> d to a -> c -> b -> d (Erdos, Miklos and Toroczkai 2010): in- and out-degrees kept, simple, as many arcs; -1 where no such swap exists (every path of three arcs tried)"
+      note: >-
+        The entry is this move, not degree-preserving rewiring in general: two disjoint arcs
+        0 -> 1, 2 -> 3 have no path of three arcs, so the value is -1 although exchanging their
+        heads (0 -> 3, 2 -> 1) keeps every degree. That two-arc move is another procedure and
+        would be another entry.
     networkx:
       call: "nx.directed_edge_swap(G, nswap = 5, max_tries = 500, seed = 7), contract checked on its result"
+      expect: [{instead: [-1]}]
+      differs_when: [three_nodes]
       differs_on: [real_small_bea_use71, real_small_borders_africa]
       reason: >-
         A budgeted random search: NetworkX gives up after 500 tries without 5 valid swaps
         (NetworkXAlgorithmError; the oracle writes -1) where the definition finds that a swap
         exists. Measured: on bea_use71 (3,817 of the 4,970 possible arcs) under every seed 0 to
         7, on borders_africa under seed 7 and 2 of the 7 others; whether the budget suffices is
-        a property of the draw, not of the network.
+        a property of the draw, not of the network. On three nodes NetworkX raises ('DiGraph has
+        fewer than four nodes'; -1) whatever the arcs, though the directed triangle 0 -> 1 -> 2
+        -> 0 has a swap, its reversal (a -> c -> b -> a), which the definition finds.
 
 reference_random:
   params: {fn: swap_contract, procedure: random}
@@ -60,7 +69,7 @@ reference_random:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the contract: degrees kept, connected if the input is, as many edges"
+      call: "the contract of the reference procedure: degrees kept, connected if the input is, as many edges; -1 on fewer than four nodes or fewer than two edges, the conditions under which the procedure refuses"
     networkx:
       call: "nx.random_reference(G, niter = 2, seed = 7), contract checked on its result"
       undefined_on: [star8]
@@ -74,7 +83,7 @@ reference_lattice:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the contract: degrees kept, connected if the input is, as many edges"
+      call: "the contract of the reference procedure: degrees kept, connected if the input is, as many edges; -1 on fewer than four nodes or fewer than two edges, the conditions under which the procedure refuses"
     networkx:
       call: "nx.lattice_reference(G, niter = 2, seed = 7), contract checked on its result"
       undefined_on: [star8]

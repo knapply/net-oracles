@@ -17,4 +17,7 @@
 # 302 to 300 (batch-3, merge of def-fix-2): four Voronoi declarations are gone (a tie the method leaves
 # open has no value there), and NetworkX's second order centrality on a graph with a loop joins twice
 # (the loop's weight is replaced, which moves the times both ways: no relation to the stated walk's).
-unchecked = 300
+# 300 to 299 (batch-3, merge of def-fix-3): NetworkX's directed swap has a form (the marker -1 in place
+# of the contract where its search gives up); the new declarations (parallel edges in flows and cuts,
+# zero-length arcs among the predecessors) come with theirs.
+unchecked = 299

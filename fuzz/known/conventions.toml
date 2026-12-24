@@ -221,15 +221,6 @@ against = ["definition"]
 what = "A self-loop in graph edit distance with labels"
 
 [[key]]
-entry = "twomode_eigenvector"
-tool = "igraph"
-class = "convention"
-group = "C13"
-against = ["definition"]
-when = ["disconnected"]
-what = "The leading eigenvalue is repeated (two components of equal spectral radius), so the eigenvector is not unique"
-
-[[key]]
 entry = "kpp_distance_fragmentation_single_weighted"
 tool = "keyplayer"
 class = "convention"
@@ -612,11 +603,11 @@ what = "Relabelings without a finite estimate (perfect separation): the definiti
 
 [[key]]
 entry = "tree_minimal_branching"
-tool = "*"
+tool = "networkx"
 class = "convention"
 group = "C32"
-when = ["integer_weights"]
-what = "NetworkX's minimal branching is the heaviest branching under the weights 2 max - min + 1 - w, and branchings of different arc counts can tie there with different weights in the network's own weights, so the weight reported is not unique: on a 12-node digraph (seed 20261216101, s065_mutual) an 11-arc branching of weight 15 and a 10-arc one of weight 11 both score 29 (enumeration over all 201 170 branchings); the definition oracle reports the first in its order of enumeration, NetworkX the one its Edmonds pass ends on"
+against = ["definition"]
+what = "NetworkX's minimal_branching is the heaviest branching under the weights 2 max - min + 1 - w, which need not have the most arcs; the entry is the lightest among the branchings with the most arcs. On a 12-node digraph (seed 20261216101, s065_mutual) NetworkX returns a 10-arc branching of weight 11 where the lightest of the 11-arc branchings, the minimum spanning arborescence, weighs 15 (enumeration over all 201 170 branchings; both score 29 under the shifted weights); on 2 -> 1 (3), 0 -> 1 (2), 3 -> 0 (3), 1 -> 3 (3), 0 -> 3 (2) two arcs of weight 4 where the arborescence 2 -> 1 -> 3 -> 0 weighs 9"
 
 [[key]]
 entry = "lr_qap_p"

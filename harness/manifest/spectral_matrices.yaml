@@ -43,7 +43,7 @@ gmx_adjacency:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "A[u][v] += 1 per edge (both ways when undirected; an undirected self-loop once)"
+      call: "A[u][v] += 1 per edge (both ways when undirected; an undirected self-loop once, NetworkX's convention: row sums are then not the degrees, which count a loop twice)"
     networkx:
       call: "nx.adjacency_matrix(G, weight = None).toarray()"
 
@@ -54,7 +54,7 @@ gmx_adjacency_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "A[u][v] += w per edge"
+      call: "A[u][v] += w per edge (both ways when undirected; an undirected self-loop once, NetworkX's convention)"
     networkx:
       call: "nx.adjacency_matrix(G, weight = 'weight').toarray()"
 
@@ -85,7 +85,7 @@ gmx_normalized_laplacian:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "D^-1/2 (D - A) D^-1/2, 0 for zero degrees"
+      call: "D^-1/2 (D - A) D^-1/2 (Chung 1997), 0 for zero degrees; with NetworkX's conventions where the paper is silent or differs: an undirected self-loop once in A and D, and out-degrees for a directed network (Chung's directed Laplacian is another matrix)"
     networkx:
       call: "nx.normalized_laplacian_matrix(G, weight = None).toarray()"
 
@@ -97,14 +97,24 @@ gmx_normalized_laplacian_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "D^-1/2 (D - A) D^-1/2 with weights"
-      undefined_on: [real_small_senate_month]
+      call: "D^-1/2 (D - A) D^-1/2 with weights (Chung 1997), 0 for zero degrees; no value with a negative weight"
+      undefined_when: [negative_weights]
       undefined_reason: >-
-        senate_month: negative weights. The normalized Laplacian takes D^(-1/2) of the
-        weighted degrees, and the weighted degree of some node is not positive, so the
-        matrix has no real value.
+        Chung (1997, section 1.4) defines the weighted normalized Laplacian for weights
+        w(u, v) >= 0. With a negative weight a weighted degree can be negative (one edge
+        of weight -1: both degrees -1; senate_month: 33 of its 130 nodes), D^(-1/2) is
+        then not real and the matrix has no real value. The rule covers every input with
+        a negative weight, bea_use71 included, whose weighted degrees happen to be all
+        non-negative.
     networkx:
       call: "nx.normalized_laplacian_matrix(G, weight = 'weight').toarray()"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Outside the definition's domain (weights >= 0, see the definition). The tool returns a
+        matrix all the same: with NaN where a weighted degree is not positive (senate_month:
+        in 1,825 of the 16,900 entries), and on bea_use71,
+        whose weighted degrees are all positive, the formula's real matrix. Neither is a value
+        of the measure.
 
 gmx_incidence:
   params: {fn: matrix_operators, kind: incidence}
@@ -134,7 +144,7 @@ gmx_modularity:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "A - k k' / 2m (A - k_out k_in' / m when directed); NaN without edges"
+      call: "A - k k' / 2m (Newman 2006; A - k_out k_in' / m when directed, Leicht and Newman 2008) with A, k its row sums and 2m their total in NetworkX's convention (an undirected self-loop once; Newman's A has 2 there); NaN without edges"
     networkx:
       call: "nx.modularity_matrix(G) or nx.directed_modularity_matrix(G)"
       undefined_when: [multi_edges]
@@ -147,7 +157,7 @@ gmx_modularity_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "as gmx_modularity with weights"
+      call: "as gmx_modularity with weights (the same loop convention)"
     networkx:
       call: "nx.modularity_matrix(G, weight = 'weight') or the directed version"
       undefined_when: [multi_edges]

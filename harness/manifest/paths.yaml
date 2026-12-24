@@ -267,12 +267,69 @@ paths_predecessors_weighted:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "u precedes v when d(0, u) + len(u, v) = d(0, v) exactly (rational arithmetic)"
+      call: "u precedes v when some shortest path from 0 to v ends with the arc u -> v: d(0, u) + len(u, v) = d(0, v) exactly (rational arithmetic) and a shortest path to u avoids v"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
         undirected network is a negative cycle (walk along it and back), so shortest paths
         with the weights as lengths are not defined: relaxation never settles on a minimum.
+    networkx:
+      call: "nx.dijkstra_predecessor_and_distance(G, 0, weight = 'weight')[0]"
+      expect: [{same_as: definition/paths_predecessors_weighted_tight}]
+      differs_when: [zero_weights]
+      reason: >-
+        NetworkX lists u whenever d(u) + len(u, v) = d(v). With a zero-length edge that
+        relation holds for arcs on no shortest path: on the undirected edges 0 - 1 (length 1)
+        and 1 - 2 (length 0) it gives node 1 the predecessors 0 and 2, though the only shortest
+        path to 1 is 0 - 1 (node 2 is reached through 1); a zero-length arc into the source
+        makes its tail a predecessor of the source, whose shortest path has no arc. On
+        state_migration NetworkX lists 13 such pairs (nodes 19 and 45 before the source 0
+        among them) beside the 244 that end a shortest path. With positive lengths the two
+        readings are the same set.
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        bea_use71, senate_month: negative weights taken as path lengths. NetworkX's
+        shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
+        'Contradictory paths found: negative weights?' or return values that are not
+        shortest-path lengths (bea_use71 has one arc of weight -156; senate_month has 836
+        negative edges (on an undirected network each is a negative cycle)). The tag
+        negative_weights declares the same on every input with a negative weight (both small
+        networks that have one are listed), so the real networks of the sized tier are covered too.
+    graphtool:
+      call: >-
+        gt.all_predecessors(g, dist, pred, weights = w, epsilon = 1e-12) of gt.shortest_distance(g,
+        0, weights = w, pred_map = True) (epsilon: relative difference of two path lengths taken as
+        a tie; with 0 the strict comparison keeps none); with lengths negative (bea_use71's arc of
+        -156): gt.find_negative_cycle(g, w, source = s), then the distances of
+        gt.bellman_ford_search(g, s, w) (Bellman-Ford checked first for a negative cycle: finding
+        F125) (graphtool_more_oracle.py)
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
+        network is a negative cycle (walk along it and back), so shortest paths with the weights as
+        lengths are not defined (gt.find_negative_cycle finds one); declared as for the definition
+        oracle.
+      expect: [{same_as: definition/paths_predecessors_weighted_no_source}]
+      differs_when: [zero_weights]
+      reason: >-
+        graph-tool lists u for every node v but the source whenever d(u) + len(u, v) = d(v), arcs
+        that end no shortest path included, as NetworkX does (its reason has the smallest case);
+        unlike NetworkX it never lists a predecessor of the source (state_migration: nodes 19 and
+        45). The definition under graph-tool's rule is the entry
+        paths_predecessors_weighted_no_source.
+
+paths_predecessors_weighted_tight:
+  params: {fn: paths_predecessors, lengths: weights, tie: exact, relation: tight}
+  applies_to: any
+  requires_weights: true
+  compare: sets
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: "u precedes v when d(0, u) + len(u, v) = d(0, v) exactly (rational arithmetic), whether or not a shortest path ends with that arc; the relation NetworkX and graph-tool apply"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: as for paths_predecessors_weighted
     networkx:
       call: "nx.dijkstra_predecessor_and_distance(G, 0, weight = 'weight')[0]"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
@@ -302,21 +359,19 @@ paths_predecessors_weighted:
       expect: [{same_as: definition/paths_predecessors_weighted_no_source}]
       differs_when: [zero_weights]
       reason: >-
-        An arc of weight 0 into the source from a node at distance 0 precedes it by the entry's
-        definition (u precedes v when d(0, u) + len(u, v) = d(0, v)), and the definition and NetworkX
-        list it; graph-tool never lists a predecessor of the source. Every other node agrees
-        (state_migration: nodes 19 and 45). The definition under graph-tool's rule is the entry
-        paths_predecessors_weighted_no_source.
+        An arc of weight 0 into the source from a node at distance 0 precedes it by the relation, and
+        NetworkX lists it; graph-tool never lists a predecessor of the source. Every other node
+        agrees (state_migration: nodes 19 and 45).
 
 paths_predecessors_weighted_no_source:
-  params: {fn: paths_predecessors, lengths: weights, tie: exact, source_predecessors: false}
+  params: {fn: paths_predecessors, lengths: weights, tie: exact, relation: tight, source_predecessors: false}
   applies_to: any
   requires_weights: true
   compare: sets
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "as paths_predecessors_weighted, the source without predecessors (the shortest path to it is the one of no edge)"
+      call: "as paths_predecessors_weighted_tight, the source without predecessors (the shortest path to it is the one of no edge)"
       undefined_on: [real_small_senate_month]
       undefined_reason: as for paths_predecessors_weighted
     graphtool:
