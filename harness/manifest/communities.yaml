@@ -1551,7 +1551,7 @@ compare_adjusted_rand:
     cdlib:
       call: "cdlib.evaluation.adjusted_rand_index(blocks, stripes)"
       expect: [{values: [1]}]
-      differs_on: [single_node]
+      differs_when: [one_node]
       reason: >-
         For partitions of one element cdlib (through scikit-learn) returns 1.0;
         the adjusted Rand index is 0/0 there, and the candidate, like igraph,
