@@ -1,0 +1,42 @@
+name: blas-probe
+
+# A measurement, not a check: which OpenBLAS kernels crash on the hosted CPUs, and whether one gives the same
+# digits on all of them (scripts/blas_probe.py). Runs on this branch only.
+on:
+  workflow_dispatch:
+  push:
+    branches: [blas-probe]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 175
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Install (main interpreter)
+        run: python harness/tools/pip_lock.py install harness/tools/locks/main.txt
+      - name: Install (graph-tool, explicit conda lock)
+        run: |
+          set -euo pipefail
+          mm="$RUNNER_TEMP/micromamba"
+          bash harness/tools/micromamba.sh "$mm"
+          "$mm" create -y -q -r "$RUNNER_TEMP/mamba" -p "$RUNNER_TEMP/gt" -f harness/tools/locks/graph-tool.conda.lock
+      - name: Networks
+        run: cd harness && python sizes/gen.py mid_twomode_2500 mid_islands_3000
+      - name: Probe
+        run: python scripts/blas_probe.py "$(which python)" "$RUNNER_TEMP/gt/bin/python" | tee probe.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        if: always()
+        with:
+          name: probe-${{ matrix.n }}
+          path: probe.txt
