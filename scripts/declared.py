@@ -8,10 +8,13 @@ A manifest oracle block that declares a convention difference (`differs_when` ta
 fixtures, with its `reason`) is a declaration. On every fixture it covers, the block's reference
 output is read from harness/golden/ and compared with the established value there: the definition
 oracle's when it has a value on the fixture, else every other side that has one (class `value`,
-another library; scripts/agreement.py's rule for a unit). `check` fails on:
+another library; scripts/agreement.py's rule for a unit). Where none exists and the block's
+`expect` names a `property`, the tool's answer is put through that object check on the graph
+(cells_property_holds). `check` fails on:
 
   not the declared difference   the block has an `expect` (runner/declared.py) and its output on a
-                                covered fixture fits neither the established value nor a form of it
+                                covered fixture fits neither the established value nor a form of
+                                it, or has not the property
   no expect                     the block has no `expect` and is not listed in
                                 harness/declared_unchecked.tsv; a listed block that has one by now,
                                 or is gone; more lines than harness/declared_pin.toml allows
@@ -27,9 +30,10 @@ another library; scripts/agreement.py's rule for a unit). `check` fails on:
                                 `differs_when`, or stands beside a fixture that differs
 
 Plants. After the real pass every block with an `expect` and a compared fixture gets one wrong
-value (an element moved away from both the established value and every declared form); each must
-be refused. A block whose tags never differ is planted by handing the first differing block the
-established value in place of its own, and a block without `expect` by reading the first listed
+value (an element, a label or a group moved away from both the established value and every declared
+form); each must be refused. A block whose tags never differ is planted by handing the first
+differing tagged block without such a wrong value the established value in place of its own (where
+every block has one, one gives it up), and a block without `expect` by reading the first listed
 block as not listed. `check` prints "plants N, flagged N" and fails unless the two agree.
 """
 from __future__ import annotations

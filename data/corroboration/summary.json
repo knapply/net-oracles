@@ -35,10 +35,10 @@
  "rows": {
   "constant": 1428,
   "corroborated": 34517,
-  "reading": 2987,
+  "reading": 2984,
   "single": 1109,
   "split": 422,
-  "unchecked": 6833
+  "unchecked": 6836
  },
  "vectors": {
   "value": 85854,
@@ -35212,7 +35212,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "b4a9866baa73f880ebebddbc7cd59159012c6f08ffa9fe9601af37a175c46973",
+   "sha256": "dff2b109d7dcd1c0678acb384b4134d170d8b7f257c4a9e791ace6671e051395",
    "lines": 47296
   }
  }

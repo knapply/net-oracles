@@ -395,7 +395,9 @@ def keyplayer_distances(fx, e):
     network, 1/m with m the smallest positive edge value: distances are lengths over m, m taken
     from the whole network also where a node is left out. In double precision, as the tool."""
     n = fx.n
-    m = min(w for _a, _b, w in edges_of(fx) if w > 0)
+    m = min((w for _a, _b, w in edges_of(fx) if w > 0), default=None)
+    if m is None:
+        return None                         # no positive length to divide by
     d = np.full((n, n), np.inf)
     for a, b, w in edges_of(fx):
         for s, t in ((a, b),) if fx.directed else ((a, b), (b, a)):
