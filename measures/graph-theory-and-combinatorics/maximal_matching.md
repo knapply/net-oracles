@@ -20,7 +20,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Matching. Conce
 
 Maximal matching. Entries grouped here: Maximal matching; Min maximal matching (approximate).
 
-<div class="formula-block"><p class="formula-name"><strong>Maximal matching</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[M\ \text{matching and}\ \forall e\in E\setminus M:\ M\cup\{e\}\ \text{not a matching}\]</div><p class="formula-where">Every edge touches a matched node; \(\tfrac12\nu(G)\le|M|\le\nu(G)\). The smallest maximal matching (minimum maximal matching) is NP-hard.</p></div>
+<div class="formula-block"><p class="formula-name"><strong>Maximal matching</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[M\ \text{matching and}\ \forall e\in E\setminus M:\ M\cup\{e\}\ \text{not a matching}\]</div><p class="formula-where">Every edge touches a matched node; \(\tfrac12\nu(G)\le|M|\le\nu(G)\). A graph usually has many maximal matchings, of different sizes, and any of them is accepted. The smallest maximal matching (minimum maximal matching) is NP-hard.</p></div>
 
 ## Variants {#concept-variants}
 

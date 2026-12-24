@@ -84,6 +84,8 @@ except ImportError:  # the tool is not installed here
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import applies  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from runner import objects  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "pyigraph"
@@ -233,6 +235,14 @@ def compute(e, fx):
             first.setdefault(key, q)
         top = max(counts.values())
         return [float(first[max(k for k, c in counts.items() if c == top)])]
+    if e["fn"] == "spinglass" and e.get("output") == "value_and_labels":
+        g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=False).simplify()
+        m = g.ecount()
+        if not m or not g.is_connected():
+            return None
+        random.seed(e["seed"])
+        memb = g.community_spinglass().membership
+        return [-(m * g.modularity(memb) + sum(k * k for k in g.degree()) / (4.0 * m)), *memb]
     if e["fn"] == "spinglass" and "output" not in e:
         return spinglass_energy(e, fx)
     if e["fn"] != "optimal_modularity" or e.get("weighted"):
@@ -256,7 +266,10 @@ def cell(variant, v, fx):
         return None
     if v["params"].get("output") == "seed_sample":
         return seed_sample(unit.sample_params(v, fx), fx)
-    return compute(v["params"], fx)
+    out = compute(v["params"], fx)
+    if v.get("object") and out is not None:
+        return objects.of_fixture(v, fx, out)       # the entry's checks of igraph's own answer
+    return out
 
 
 if __name__ == "__main__":

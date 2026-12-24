@@ -12,16 +12,15 @@
 #
 # Golden-file conventions (see the area's definition oracle): an undefined
 # value (NaN) is nan, block densities are written one block row per
-# line, classical scaling writes one point per line, and partitions are
+# line, and partitions are
 # written as class numbers (compared up to relabelling). The fixtures carry
 # no partitions, so block and seed partitions put node v (0-based) in class
 # v %% 3 (`mod3`) or v %% 2 (`mod2`), as every oracle does. Classical
 # scaling runs on hop distances of the undirected simple reading of the
 # network with unreachable pairs set to the longest finite distance plus 1,
-# as in the Python oracles; its coordinates are written with each dimension's
-# sign fixed so that the first coordinate larger than 1e-8 times the
-# dimension's largest magnitude is positive (the entry's rule), and only
-# dimensions whose eigenvalue exceeds 1e-12 times the largest are kept.
+# as in the Python oracles. Its points are never written: a rotation,
+# a reflection or another basis of a repeated eigenvalue's space is as right, so
+# classical_mds_points holds what every right configuration has.
 
 suppressPackageStartupMessages({
   library(igraph)
@@ -90,16 +89,6 @@ mds_input <- function(g) {
   fill <- if (length(finite)) max(finite) + 1 else 1
   d[!is.finite(d)] <- fill
   unname(d)
-}
-
-fix_signs <- function(points) {
-  for (j in seq_len(ncol(points))) {
-    v <- points[, j]
-    big <- max(abs(v))
-    first <- v[which(abs(v) > 1e-8 * big)[1]]
-    if (!is.na(first) && first < 0) points[, j] <- -v
-  }
-  points
 }
 
 igraph_values <- function(variant, spec, g, meta) {
@@ -194,10 +183,17 @@ stats_values <- function(variant, spec, g, meta) {
       if (den > 0) sqrt(sum((dist_out - dist_in)^2) / den) else NA_real_
     },
     points = {
+      # the entry's checks of cmdscale's configuration (runner/objects.py classical_scaling): the
+      # eigenvalues of Y'Y, and whether B Y = Y (Y'Y); both free of rotations and of the basis taken
       pts <- as.matrix(fit$points)
-      floor <- 1e-12 * abs(fit$eig[1])
-      keep <- which(fit$eig[seq_len(ncol(pts))] > floor)
-      fix_signs(pts[, keep, drop = FALSE])
+      pts <- cbind(pts, matrix(0, n, k - ncol(pts)))
+      m <- crossprod(pts)
+      half <- (m[1, 1] + m[2, 2]) / 2
+      gap <- sqrt(((m[1, 1] - m[2, 2]) / 2)^2 + m[1, 2]^2)
+      centre <- diag(n) - 1 / n
+      b <- -0.5 * centre %*% d^2 %*% centre
+      worst <- max(abs(b %*% pts - pts %*% m))
+      rbind(c(half + gap, half - gap), c(as.numeric(worst <= 1e-9 * (half + gap) * max(abs(pts))), 0))
     },
     eigenvalues = fit$eig,
     gof = fit$GOF,
@@ -377,8 +373,8 @@ run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")), function(vari
 })
 run_oracle("stats", sprintf("R %s stats::cmdscale stats::glm.fit stats::cor", getRversion()),
            function(variant, spec, fx) {
-  # no file where the manifest declares no unique value (classical_mds_points on star8: a basis of
-  # a repeated eigenspace, which LAPACK picks differently from run to run), as r_groups.R does
+  # no file where the manifest declares no unique value (classical_mds_stress on star8: which part of
+  # a repeated eigenspace is kept is LAPACK's choice), as r_groups.R does
   ora <- spec$oracles$stats
   if (fx$name %in% ora$undefined_on || any(fx$meta$tags %in% ora$undefined_when)) return(NULL)
   stats_values(variant, spec, fx$g, fx$meta)

@@ -55,6 +55,9 @@
 # the two longest paths by rustworkx (the paths where only one longest exists); structural_equivalence_correlation by
 # R's cor where every profile varies; motif_census_4_directed, the two Dijkstra and one Bellman-Ford sequence, and the
 # three paths between two nodes by graph-tool (the sequences and paths where they are unique).
+# 99 to 88 (corroborate-9): biconnected components and Kosaraju's as sets, Girvan-Newman (two entries), the cycle bases
+# (two), the 2-colouring, the maximal matching, the Euler circuits (two) and classical scaling (four) leave; the orders in which
+# NetworkX lists the components (nxo_kosaraju_order, nxo_biconnected_order) and nothing else come.
 # 118 to 180 (single-fix), a raise: agreement/delivers.tsv says for each tool side what the tool delivers. 62 entries
 # lose a second source that was a script written here on the tool's input or on its distances and flows (145 of
 # 2441 sides); nxo_prominent_group and nxo_prominent_greedy had agreed only on a marker (agreement/no_value.toml);
@@ -66,7 +69,9 @@
 # corroborate-9; could_be_iso_*_perturbed did not (igraph gives the counts, the comparison is ours).
 # 195 to 202 (single-fix): the seven other spatial_knn entries, where SciPy is asked for every point and the script
 # picks the nearest three.
-uncorroborated_entries = 202
+# 202 to 192 (single-fix with corroborate-9's last commits): of the entries that branch settled, classical_mds_stress
+# stays here (its formula over a tool's points is ours).
+uncorroborated_entries = 192
 no_reference_entries = 37
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
@@ -366,18 +371,27 @@ no_reference_entries = 37
 # 4533 to 4100 (corroborate-9): the rows of the entries above. What stays of them has no unique value: tied longest or
 # shortest paths, search orders where two nodes tie, and the rows where structural_equivalence_correlation writes sna's 0
 # for a correlation that does not exist (structural_equivalence_correlation_missing holds their other pairs).
+# 4100 to 3786 (corroborate-9): the rows of the entries above.
 # 4533 to 6899 (single-fix), a raise by the same rule: 2459 rows whose second side is steps or input, 38 rows of the
 # power-law fits where the tools now answer and differ or refuse (before, each side wrote -1 there); 510 rows that hold
 # only our own marker are `no_value` and are not counted at all (446 of them had counted as corroborated).
 # 6899 to 7637 (single-fix, on corroborate-9's 4100): the rows of those sides, and those where a restated definition
 # had carried the name of a tool that gave no value there.
 # 7637 to 7896 (single-fix): the 259 rows of those seven.
-uncorroborated_rows = 7896
+# 7896 to 7615 (the same merge).
+uncorroborated_rows = 7615
 unexplained_entries = 0
 # 52 to 54 (def-fix-2): leiden_connected and leiden_connected_cpm, which held one tool's count of pieces
 # as the definition's value, are object checks now (the share of connected groups of the answered
 # partition, 1, computed by the runner: harness/constant_references.tsv outcome b).
+# 54 to 59 (corroborate-9), a rise: five entries whose answer is not unique are object checks now, computed by the runner
+# from the answered object (matching_maximal, bipartite_color, nxs_euler_circuit, nx_girvan_newman_lawful,
+# nx_edge_betweenness_partition_lawful: harness/constant_references.tsv outcome b). None had a second source.
+# 59 to 61 (corroborate-9), a rise by two new entries, not by a value that lost its source: infomap_codelength_of_partition
+# and spinglass_energy_of_partition, where the runner recomputes the stated value from the stated partition.
 # 54 to 65 (single-fix), a raise: numbers are compared instead of bytes and markers left out, so a property that is 1
 # or -1 everywhere, beside a definition that writes the constant, is no longer counted as checked (22 lines in
 # harness/constant_references.tsv; an entry with rows of an answered -1 keeps those rows).
-constant_entries = 65
+# 65 to 72 (the same merge): corroborate-9's seven object checks. They are a real check (25 of the 72 are: the runner
+# tests the answered object and a planted wrong one fails), and the count says so apart from the other 47.
+constant_entries = 72

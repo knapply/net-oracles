@@ -41,6 +41,28 @@ nxo_triangles_sorted:
 nxo_kosaraju:
   params: {fn: nxo_kosaraju}
   applies_to: directed
+  compare: sets
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    networkx:
+      call: "nx.kosaraju_strongly_connected_components(G), as sets"
+      undefined_when: [multi_edges]
+      undefined_reason: >-
+        The backend leaves multigraphs to NetworkX (their adjacency order is
+        not the edge order); the components are the same sets.
+    definition:
+      call: "strong components by mutual reachability, as sets (nx_order_definition_oracle.py)"
+      undefined_when: [multi_edges]
+      undefined_reason: as for NetworkX, whose multigraph adjacency order is not the edge order
+    pyigraph:
+      call: "Graph.connected_components(mode = 'strong'), as sets"
+      undefined_when: [multi_edges]
+      undefined_reason: as for NetworkX; the entry leaves multigraphs out
+
+# The order in which NetworkX yields the same components: one tool's own, restated by the definition.
+nxo_kosaraju_order:
+  params: {fn: oracle_only, kind: nxo_kosaraju}
+  applies_to: directed
   tolerance: {rel: 0, abs: 0}
   oracles:
     networkx:
@@ -56,6 +78,30 @@ nxo_kosaraju:
 
 nxo_biconnected:
   params: {fn: nxo_biconnected}
+  applies_to: undirected
+  tolerance: {rel: 0, abs: 0}
+  object:
+    check: biconnected_components
+    lines: "one line per component, its edges as codes u n + v (either end first)"
+  oracles:
+    networkx:
+      call: "nx.biconnected_component_edges(G), as sets: per edge of the simple graph in increasing order, the number of its component, numbered as they are met (runner/objects.py biconnected_components)"
+      undefined_when: [multi_edges]
+      undefined_reason: >-
+        The backend leaves multigraphs to NetworkX (their adjacency order is
+        not the edge order).
+    definition:
+      call: "the same numbers for the components a depth-first search closes at each cut node (Hopcroft and Tarjan 1973; nx_order_definition_oracle.py)"
+      undefined_when: [multi_edges]
+      undefined_reason: as for NetworkX, whose multigraph adjacency order is not the edge order
+    pyigraph:
+      call: "the same numbers for Graph.biconnected_components()"
+      undefined_when: [multi_edges]
+      undefined_reason: as for NetworkX; the entry leaves multigraphs out
+
+# The order in which NetworkX yields the same components, and the ends of each edge: its own, restated.
+nxo_biconnected_order:
+  params: {fn: oracle_only, kind: nxo_biconnected}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
   oracles:

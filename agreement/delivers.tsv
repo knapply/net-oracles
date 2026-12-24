@@ -217,7 +217,8 @@ betweenness_weighted_strength	tnet	value	-
 bicomponents	igraph	value	-
 bicomponents	networkit	value	-
 bicomponents	networkx	value	-
-bipartite_color	networkx	value	-
+bipartite_color	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
+bipartite_color	pyigraph	object	the object asked for; the test it must pass is the script's, the same for every side
 bipartite_modularity	networkx	value	-
 birank	networkx	value	-
 block_density	blockmodeling	value	-
@@ -303,7 +304,9 @@ centralization_eigenvector	igraph	value	-
 clapprox_all	networkx	value	-
 classical_mds_eigenvalues	stats	value	stats::cmdscale
 classical_mds_gof	stats	value	stats::cmdscale
-classical_mds_points	stats	value	stats::cmdscale
+classical_mds_points	pyigraph	object	the object asked for; the test it must pass is the script's, the same for every side
+classical_mds_points	stats	object	the object asked for; the test it must pass is the script's, the same for every side
+classical_mds_stress	pyigraph	steps	the configuration; the stress over its distances is the script's
 classical_mds_stress	stats	steps	the configuration; the stress over its distances is the script's
 clique_number	graphtool	value	-
 clique_number	igraph	value	-
@@ -673,7 +676,8 @@ cx_trophic_incoherence_cannibalism	networkx	value	-
 cx_trophic_levels	networkx	value	-
 cx_trophic_levels_weighted	networkx	value	-
 cx_voterank	networkx	value	-
-cyc_basis	networkx	value	-
+cyc_basis	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
+cyc_basis	pyigraph	object	the object asked for; the test it must pass is the script's, the same for every side
 cyc_basis_check	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 cyc_chordless	networkx	value	-
 cyc_chordless_bound5	networkx	value	-
@@ -1385,6 +1389,7 @@ implicit_path_dir	networkx	value	-
 implicit_star	networkx	value	-
 implicit_wheel	networkx	value	-
 infomap_codelength	infomap	value	-
+infomap_codelength_of_partition	infomap	object	the object asked for; the test it must pass is the script's, the same for every side
 infomap_native	infomap	value	-
 infomap_native_weighted	infomap	value	-
 infomap_partition	infomap	value	-
@@ -1582,7 +1587,7 @@ matching_max_weight	networkx	value	-
 matching_max_weight_card	graphtool	value	-
 matching_max_weight_card	jgrapht	value	-
 matching_max_weight_card	networkx	value	-
-matching_maximal	networkx	value	-
+matching_maximal	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 matching_min_weight	graphtool	value	-
 matching_min_weight	jgrapht	value	-
 matching_min_weight	networkx	value	-
@@ -1695,10 +1700,16 @@ node_clique_number	networkx	value	-
 node_redundancy	networkx	value	-
 nx_cliques_order	networkx	value	-
 nx_edge_betweenness_partition	networkx	value	-
+nx_edge_betweenness_partition	pyigraph	value	-
+nx_edge_betweenness_partition_lawful	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
+nx_edge_betweenness_partition_lawful	pyigraph	object	the object asked for; the test it must pass is the script's, the same for every side
 nx_edge_current_flow_partition	networkx	value	-
 nx_eppstein	networkx	value	-
 nx_eppstein_size	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 nx_girvan_newman	networkx	value	-
+nx_girvan_newman	pyigraph	value	-
+nx_girvan_newman_lawful	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
+nx_girvan_newman_lawful	pyigraph	object	the object asked for; the test it must pass is the script's, the same for every side
 nx_greedy_modularity	networkx	value	-
 nx_greedy_modularity_res	networkx	value	-
 nx_hk_mates	networkx	value	-
@@ -1717,6 +1728,8 @@ nx_partition_counts	networkx	value	-
 nx_seeded_labels	networkx	value	-
 nx_seeded_labels_valid	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 nxo_biconnected	networkx	value	-
+nxo_biconnected	pyigraph	value	-
+nxo_biconnected_order	networkx	value	-
 nxo_directed_clustering	bctpy	value	-
 nxo_directed_clustering	graphblas	value	-
 nxo_directed_clustering	networkx	value	-
@@ -1728,6 +1741,8 @@ nxo_flow_hierarchy_weighted	networkx	value	-
 nxo_harmonic_function	networkx	value	-
 nxo_harmonic_function_30_steps	networkx	value	-
 nxo_kosaraju	networkx	value	-
+nxo_kosaraju	pyigraph	value	-
+nxo_kosaraju_order	networkx	value	-
 nxo_local_global_weighted	networkx	value	-
 nxo_local_global_weighted_12_steps	networkx	value	-
 nxo_node_reciprocity	graphblas	value	-
@@ -1763,11 +1778,12 @@ nxs_contracted_loops_order	networkx	value	-
 nxs_contracted_loops_set	networkx	value	-
 nxs_contracted_noloops_order	networkx	value	-
 nxs_contracted_noloops_set	networkx	value	-
-nxs_cycle_basis	networkx	value	-
+nxs_cycle_basis	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
+nxs_cycle_basis	pyigraph	object	the object asked for; the test it must pass is the script's, the same for every side
 nxs_cycle_basis_check	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 nxs_dag_reachability	networkx	value	-
 nxs_digraphical	networkx	value	-
-nxs_euler_circuit	networkx	value	-
+nxs_euler_circuit	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 nxs_euler_valid	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 nxs_find_cycle_check_ignore	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 nxs_find_cycle_check_ignore_source	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
@@ -2224,6 +2240,7 @@ spatial_within_ll3_surface_tie	scipy	input	the height difference of each pair; t
 spatial_within_pl3	scipy	value	scipy.spatial
 spectral_bipartivity	networkx	value	-
 spinglass_energy	pyigraph	value	-
+spinglass_energy_of_partition	pyigraph	object	the partition and its modularity; the energy from that modularity is the script's formula, and the runner computes it again from the partition
 spinglass_energy_simple	pyigraph	steps	the partition igraph's annealing ends at; its energy is the script's
 spinglass_quality	igraph	value	-
 square_clustering	graphblas	value	-
@@ -2473,6 +2490,8 @@ wl_hash_iter1	networkx	value	-
 wl_hash_iter5_digest8	networkx	value	-
 wl_hash_node_labels	networkx	value	-
 wl_subgraph	networkx	value	-
+wl_subgraph_classes	networkx	value	-
+wl_subgraph_classes	sknetwork	value	-
 wl_subgraph_edge_labels	networkx	value	-
 wl_subgraph_initial	networkx	value	-
 wl_subgraph_node_labels	networkx	value	-

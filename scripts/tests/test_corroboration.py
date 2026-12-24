@@ -438,6 +438,7 @@ class Markers(unittest.TestCase):
             d.mkdir(parents=True, exist_ok=True)
             (d / "a.csv").write_text("value\n0\n")
             (d / "b.csv").write_text("value\n9\n")
+            self.assertEqual(co.repeats(h.harness, ["a", "b", "c"], same=[["c", "a"]]), [["a", "c"]])
             self.assertEqual(co.repeats(h.harness, ["a", "b", "c"]), [])
         finally:
             h.close()

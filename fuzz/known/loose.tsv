@@ -29,8 +29,6 @@ hits_authorities	pyigraph	O27	other:nan	igraph gives no number and python-igraph
 leiden_seeds	leidenalg	C34	none	two samples by seed: in the run the graphs were taken from their difference stays within the pair's tolerance
 leiden_seeds_weighted	leidenalg	C34	none	two samples by seed: in the run the graphs were taken from their difference stays within the pair's tolerance
 lr_qap	sna	C16	none	only sna answers on an edgeless network, so there is no pair
-nx_edge_betweenness_partition	networkx	O4	other:agreeing_moved,other:defect_moved,other:reversed,tool:agreeing_moved,tool:defect_moved,tool:defect_reversed,tool:reversed	the planted partition is itself the outcome of a division that removes another of the tied edges
-nx_girvan_newman	networkx	O4	other:reversed,tool:defect_moved,tool:defect_reversed,tool:reversed	the planted partition is itself the outcome of a division that removes another of the tied edges
 nxo_directed_clustering_weighted	*	C21	none	the cube root of a negative weight is outside the domain: the definition is undefined there, and no graph of the packs has two other sides with values
 nxo_prominent_group_members	networkx	H15	none	the case graph is newer than the fuzz run the graphs were taken from: build --defects --add with the next one
 nxo_prominent_value_options	networkx	H15	none	NetworkX and the definition agree on the case graph in the run the graphs were taken from

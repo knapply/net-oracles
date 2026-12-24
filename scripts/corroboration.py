@@ -60,7 +60,8 @@ being exact, agrees with a side within that side's own tolerance. The row's
     split          two or more lineages have values and none agree (documented
                    conventions, or a difference the agreement lane reports)
     constant       every side's reference is one constant on every fixture: no
-                   value check (counted apart, never corroborated)
+                   value check (counted apart, never corroborated); summary.json says how many
+                   the runner computes from the answered object, where a wrong object fails
     no_value       every side with a value holds only a marker (-1, NA, nan, nothing) that our
                    scripts wrote: no value check, never corroborated
 
@@ -253,7 +254,7 @@ def load_lineage(path: Path = LINEAGE) -> dict:
             "reviewed": d.get("reviewed", []), "tool_area": {t["area"]: t["lineage"] for t in d.get("tool_area", [])},
             "delivers": load_delivers(),
             "general": {s["id"] for s in d.get("source", []) if s.get("general")},
-            "restated": d.get("restated", [])}
+            "restated": d.get("restated", []), "same": d.get("same", [])}
 
 
 def _covers(entries, e: str) -> bool:
@@ -498,10 +499,18 @@ def told_apart(ent: dict, groups: list) -> dict:
     return {"corroborated_entries": len(good), "counted_once": len(good) - again}
 
 
-def repeats(harness: Path, entries, skip=()) -> list[list[str]]:
+def object_checked(names) -> int:
+    """How many of the constant entries the runner computes from the answered object (outcome b)."""
+    with open(refs.CONSTANT_LIST) as fh:
+        rows = [ln.split("\t") for ln in fh if not ln.startswith("#")]
+    return len({x[0] for x in rows if len(x) > 2 and x[2] == "b"} & set(names))
+
+
+def repeats(harness: Path, entries, skip=(), same=()) -> list[list[str]]:
     """Groups of entries that no fixture tells apart: their references are equal on every fixture both
     have, from every oracle both have, and one oracle gives them the same files on at least
-    refs.CONSTANT_MIN fixtures. Such a group is one piece of evidence, whatever its entries ask."""
+    refs.CONSTANT_MIN fixtures. Such a group is one piece of evidence, whatever its entries ask.
+    `same`: groups declared in agreement/lineage.toml ([[same]]), the same question in two areas."""
     entries = set(entries) - set(skip)
     have = collections.defaultdict(lambda: collections.defaultdict(dict))
     for p in sorted((harness / "golden").glob("*/*/*.csv")):
@@ -527,6 +536,10 @@ def repeats(harness: Path, entries, skip=()) -> list[list[str]]:
                 if all(A[o][f] == B[o][f] for o in set(A) & set(B) for f in set(A[o]) & set(B[o])):
                     first, second = sorted((head(a), head(b)))
                     group[second] = first
+    for g in same:
+        for b in g[1:]:
+            first, second = sorted((head(g[0]), head(b)))
+            group[second] = first
     out = collections.defaultdict(list)
     for e in sorted(group):
         out[head(e)].append(e)
@@ -753,6 +766,9 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
     if harness == HARNESS:
         problems += delivers_review(lin, manifest)
     problems += restated_review(lin, manifest, area, every_area=harness == HARNESS)
+    if harness == HARNESS:
+        problems += [f"agreement/lineage.toml: [[same]] names {e}, no entry of the manifest"
+                     for s in lin.get("same", []) for e in s["entries"] if e not in manifest]
 
     by = collections.defaultdict(dict)
     for r in rows:
@@ -1003,7 +1019,7 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
             "steps": steps_reasons(ent, manifest, lin),
             "delivers": dict(sorted(collections.Counter(k for k, _g in lin["delivers"].values()).items())),
             "object_rows": object_rows, "marker_rows": dict(sorted(marker_rows.items())),
-            "repeats": repeats(harness, manifest, constant)}
+            "repeats": repeats(harness, manifest, constant, [s["entries"] for s in lin.get("same", []) if set(s["entries"]) <= set(manifest)])}
 
 
 def lane_of(a: str) -> str:
@@ -1346,6 +1362,7 @@ def outputs(res: dict, pin_path: Path = PIN, reasons_path: Path = REASONS) -> tu
         "raise": None if raised is None else {"rows": len(raised["rows"]), "entries": len(raised["entries"]),
                                               "scope": sorted(raised["fixture"] | raised["scope_entry"])},
         "entries": dict(sorted(est.items())),
+        "constant_entries_checked_on_the_object": object_checked(e for e, d in ent.items() if d["status"] == "constant"),
         "rows": dict(sorted(rst.items())),
         "corroborated_by": corroborated_by,
         "delivers": {"sides": res.get("delivers", {}), "corroborated_rows_of_objects_alone": res.get("object_rows", 0)},
@@ -1456,7 +1473,9 @@ def report(summary: dict) -> str:
              f"({', '.join(f'{k} {n}' for k, n in list(v['uncorroborated_by_oracle'].items())[:6])})",
              f"uncorroborated entries {c['uncorroborated_entries']}, no-reference entries "
              f"{c['no_reference_entries']}, uncorroborated rows {c['uncorroborated_rows']}, "
-             f"without a named reason {c['unexplained_entries']}, constant entries {c['constant_entries']}",
+             f"without a named reason {c['unexplained_entries']}, constant entries {c['constant_entries']} "
+             f"(of them {summary['constant_entries_checked_on_the_object']} a real check: the runner tests the answered "
+             f"object, and a planted wrong one fails)",
              f"lanes: {summary['lanes']}",
              f"plants: {sum(p['ok'] for p in summary['plants'])} of {len(summary['plants'])} at their outcome"]
     b = summary.get("corroborated_by")

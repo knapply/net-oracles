@@ -2,21 +2,21 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 202,
+  "uncorroborated_entries": 192,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 7896,
+  "uncorroborated_rows": 7615,
   "unexplained_entries": 0,
-  "constant_entries": 65
+  "constant_entries": 72
  },
  "pin": {
-  "uncorroborated_entries": 202,
+  "uncorroborated_entries": 192,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 7896,
+  "uncorroborated_rows": 7615,
   "unexplained_entries": 0,
-  "constant_entries": 65
+  "constant_entries": 72
  },
  "raise": {
-  "rows": 2108,
+  "rows": 2049,
   "entries": 4,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -28,25 +28,26 @@
   ]
  },
  "entries": {
-  "constant": 65,
-  "corroborated": 906,
+  "constant": 72,
+  "corroborated": 916,
   "no-reference": 37,
   "partial": 316,
-  "uncorroborated": 202
+  "uncorroborated": 192
  },
+ "constant_entries_checked_on_the_object": 25,
  "rows": {
-  "constant": 1875,
-  "corroborated": 27215,
+  "constant": 2060,
+  "corroborated": 27485,
   "no_value": 466,
-  "single": 7514,
+  "single": 7233,
   "split": 382,
-  "unchecked": 7195
+  "unchecked": 7227
  },
  "corroborated_by": {
-  "value_checked_rows": 35111,
-  "corroborated_rows": 27215,
-  "two_tools": 11054,
-  "definition_tool": 15465,
+  "value_checked_rows": 35100,
+  "corroborated_rows": 27485,
+  "two_tools": 11244,
+  "definition_tool": 15545,
   "tool_answer": 291,
   "definition_answer": 405,
   "definition_tool_in_tool_area": 2145,
@@ -91,21 +92,21 @@
  "delivers": {
   "sides": {
    "input": 25,
-   "object": 64,
-   "steps": 189,
-   "value": 2181
+   "object": 80,
+   "steps": 190,
+   "value": 2183
   },
-  "corroborated_rows_of_objects_alone": 901
+  "corroborated_rows_of_objects_alone": 980
  },
  "corroborated_rows_of_markers": {
   "answer": 543,
-  "nan_or_empty": 844,
+  "nan_or_empty": 853,
   "number": 45,
   "refused": 188
  },
  "told_apart": {
-  "corroborated_entries": 906,
-  "counted_once": 845
+  "corroborated_entries": 916,
+  "counted_once": 853
  },
  "repeats": [
   [
@@ -201,6 +202,11 @@
   [
    "cx_ecfb_subset",
    "cx_ecfb_subset_nx"
+  ],
+  [
+   "cyc_basis",
+   "nxs_cycle_basis",
+   "nxs_cycle_basis_check"
   ],
   [
    "cyc_basis_check",
@@ -305,8 +311,16 @@
    "latent_loglik_d2"
   ],
   [
+   "nxo_kosaraju",
+   "nxo_kosaraju_order"
+  ],
+  [
    "nxo_triangles",
    "nxo_triangles_sorted"
+  ],
+  [
+   "nxs_euler_circuit",
+   "nxs_euler_valid"
   ],
   [
    "nxs_find_cycle_check_ignore_source",
@@ -1049,7 +1063,7 @@
   },
   {
    "fixture": "complete5_dir",
-   "entry": "nx_leiden_seeded_valid",
+   "entry": "nx_edge_betweenness_partition_lawful",
    "a": "definition",
    "b": "networkx",
    "plant": "ulp",
@@ -1469,21 +1483,21 @@
   }
  ],
  "vectors": {
-  "value": 89562,
-  "uncorroborated": 15193,
+  "value": 89792,
+  "uncorroborated": 14693,
   "uncorroborated_by_oracle": {
-   "definition": 7398,
-   "networkx": 3732,
+   "definition": 7129,
+   "networkx": 3555,
    "scipy": 999,
-   "pyigraph": 604,
+   "pyigraph": 635,
    "sna": 403,
    "tsna": 371,
    "igraph": 345,
    "graphtool": 218,
-   "stats": 213,
    "reticula": 180,
    "remstats": 165,
    "homophily": 151,
+   "stats": 128,
    "ergm": 87,
    "keyplayer": 74,
    "concorr": 57,
@@ -1524,9 +1538,9 @@
    "partial": 4
   },
   "bipartite_nx": {
+   "constant": 1,
    "corroborated": 18,
-   "partial": 2,
-   "uncorroborated": 1
+   "partial": 2
   },
   "blockmodels": {
    "no-reference": 4,
@@ -1548,18 +1562,17 @@
    "partial": 1
   },
   "communities": {
-   "constant": 8,
+   "constant": 10,
    "corroborated": 26,
    "no-reference": 5,
    "partial": 14,
    "uncorroborated": 4
   },
   "community_nx": {
-   "constant": 3,
-   "corroborated": 5,
+   "constant": 5,
+   "corroborated": 7,
    "no-reference": 1,
-   "partial": 9,
-   "uncorroborated": 2
+   "partial": 9
   },
   "connectivity": {
    "corroborated": 24
@@ -1586,9 +1599,9 @@
    "corroborated": 6
   },
   "cycles": {
-   "corroborated": 9,
+   "corroborated": 10,
    "partial": 3,
-   "uncorroborated": 4
+   "uncorroborated": 3
   },
   "descriptive": {
    "corroborated": 34,
@@ -1677,10 +1690,10 @@
    "corroborated": 22
   },
   "matching": {
-   "constant": 3,
+   "constant": 4,
    "corroborated": 11,
    "partial": 1,
-   "uncorroborated": 4
+   "uncorroborated": 3
   },
   "models_fit": {
    "constant": 9,
@@ -1692,7 +1705,7 @@
    "corroborated": 1
   },
   "nx_order": {
-   "corroborated": 7,
+   "corroborated": 9,
    "partial": 5,
    "uncorroborated": 8
   },
@@ -1701,10 +1714,10 @@
    "partial": 5
   },
   "nx_shims": {
-   "constant": 1,
-   "corroborated": 34,
+   "constant": 2,
+   "corroborated": 35,
    "partial": 4,
-   "uncorroborated": 21
+   "uncorroborated": 19
   },
   "orderings": {
    "corroborated": 2,
@@ -1744,9 +1757,9 @@
    "uncorroborated": 3
   },
   "roles": {
-   "corroborated": 21,
+   "corroborated": 24,
    "partial": 8,
-   "uncorroborated": 12
+   "uncorroborated": 9
   },
   "sbm": {
    "corroborated": 12
@@ -1757,7 +1770,7 @@
   },
   "similarity": {
    "constant": 1,
-   "corroborated": 4,
+   "corroborated": 5,
    "partial": 4,
    "uncorroborated": 9
   },
@@ -1833,9 +1846,9 @@
  },
  "lanes": {
   "N11a": 40,
-  "N11b": 78,
-  "N11c": 131,
-  "N11d": 306
+  "N11b": 76,
+  "N11c": 126,
+  "N11d": 303
  },
  "no_second_source": {
   "kinds": {
@@ -1868,10 +1881,6 @@
    "bcapprox_mean": {
     "kind": "bound",
     "reason": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
-   },
-   "bipartite_color": {
-    "kind": "restated",
-    "reason": "a two-colouring is unique only up to swapping the sides of each component; the side given colour 1 (the smallest node with a successor, 0 for isolated nodes) is NetworkX's choice, restated What would corroborate it: the colouring compared up to a swap of sides per component (a property entry: every edge joins the two colours), or the exact known answer on a connected bipartite graph once one node's colour is fixed"
    },
    "block_fit": {
     "kind": "steps",
@@ -1929,21 +1938,9 @@
     "kind": "bound",
     "reason": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
-   "classical_mds_eigenvalues": {
-    "kind": "restated",
-    "reason": "the definition and cmdscale take the eigenvalues from the same LAPACK symmetric routine, the two goodness-of-fit numbers are cmdscale's criteria, and unreachable pairs get the largest finite distance plus one What would corroborate it: the eigenvalues by another route (extended precision, or the characteristic polynomial in exact arithmetic) on the small fixtures, or a second tool's scaling"
-   },
-   "classical_mds_gof": {
-    "kind": "restated",
-    "reason": "the definition and cmdscale take the eigenvalues from the same LAPACK symmetric routine, the two goodness-of-fit numbers are cmdscale's criteria, and unreachable pairs get the largest finite distance plus one What would corroborate it: the eigenvalues by another route (extended precision, or the characteristic polynomial in exact arithmetic) on the small fixtures, or a second tool's scaling"
-   },
-   "classical_mds_points": {
-    "kind": "restated",
-    "reason": "the definition and cmdscale take the eigenvalues from the same LAPACK symmetric routine, the two goodness-of-fit numbers are cmdscale's criteria, and unreachable pairs get the largest finite distance plus one What would corroborate it: the eigenvalues by another route (extended precision, or the characteristic polynomial in exact arithmetic) on the small fixtures, or a second tool's scaling"
-   },
    "classical_mds_stress": {
     "kind": "steps",
-    "reason": "stats gives the configuration; the stress over its distances is the script's"
+    "reason": "stats gives the configuration; the stress over its distances is the script's; pyigraph gives the configuration; the stress over its distances is the script's"
    },
    "closeness_ucinet_in": {
     "kind": "steps",
@@ -1951,11 +1948,11 @@
    },
    "color_largest_first": {
     "kind": "restated",
-    "reason": "greedy procedures whose result is fixed by the order used: a maximal matching by NetworkX's edge order, the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition What would corroborate it: a property entry (a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order; graph-tool's sequential_vertex_coloring now gives the largest-first and connected-sequential colourings of undirected graphs"
+    "reason": "greedy procedures whose result is fixed by the order used: the tests on the maximal matching NetworkX's edge order gives (whether it is perfect depends on it), the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition What would corroborate it: a property entry (matching_maximal: a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order; graph-tool's sequential_vertex_coloring now gives the largest-first and connected-sequential colourings of undirected graphs"
    },
    "color_saturation_whole_degree": {
     "kind": "restated",
-    "reason": "greedy procedures whose result is fixed by the order used: a maximal matching by NetworkX's edge order, the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition What would corroborate it: a property entry (a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order; graph-tool's sequential_vertex_coloring now gives the largest-first and connected-sequential colourings of undirected graphs"
+    "reason": "greedy procedures whose result is fixed by the order used: the tests on the maximal matching NetworkX's edge order gives (whether it is perfect depends on it), the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition What would corroborate it: a property entry (matching_maximal: a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order; graph-tool's sequential_vertex_coloring now gives the largest-first and connected-sequential colourings of undirected graphs"
    },
    "compactness": {
     "kind": "steps",
@@ -2041,21 +2038,17 @@
     "kind": "restated",
     "reason": "Zhang et al. (2016) define VoteRank for undirected simple graphs; the directed reading (a node is voted for by its out-neighbours), the double vote of an undirected self-loop and ties going to the first node are NetworkX's, restated What would corroborate it: the rows on undirected simple graphs without a tie at any round, where the paper alone fixes the order, an exact known answer derived by hand on such a graph, or a second tool on those rows"
    },
-   "cyc_basis": {
-    "kind": "restated",
-    "reason": "NetworkX's cycle_basis and find_cycle restated: the basis found and the cycle returned depend on its root, stack and edge order What would corroborate it: a property entry (the cycles are independent and span the cycle space; the edges returned close a cycle), the weights of a minimum cycle basis (cyc_min_basis_weights), which are uniquely defined, or a second tool with the same documented order"
-   },
    "cyc_find_cycle": {
     "kind": "restated",
-    "reason": "NetworkX's cycle_basis and find_cycle restated: the basis found and the cycle returned depend on its root, stack and edge order What would corroborate it: a property entry (the cycles are independent and span the cycle space; the edges returned close a cycle), the weights of a minimum cycle basis (cyc_min_basis_weights), which are uniquely defined, or a second tool with the same documented order"
+    "reason": "NetworkX's find_cycle restated: which cycle is returned depends on the order in which its search takes the edges What would corroborate it: a property entry (the edges returned close a cycle), or a second tool with the same documented order"
    },
    "cyc_find_cycle_ignore": {
     "kind": "restated",
-    "reason": "NetworkX's cycle_basis and find_cycle restated: the basis found and the cycle returned depend on its root, stack and edge order What would corroborate it: a property entry (the cycles are independent and span the cycle space; the edges returned close a cycle), the weights of a minimum cycle basis (cyc_min_basis_weights), which are uniquely defined, or a second tool with the same documented order"
+    "reason": "NetworkX's find_cycle restated: which cycle is returned depends on the order in which its search takes the edges What would corroborate it: a property entry (the edges returned close a cycle), or a second tool with the same documented order"
    },
    "cyc_find_cycle_reverse": {
     "kind": "restated",
-    "reason": "NetworkX's cycle_basis and find_cycle restated: the basis found and the cycle returned depend on its root, stack and edge order What would corroborate it: a property entry (the cycles are independent and span the cycle space; the edges returned close a cycle), the weights of a minimum cycle basis (cyc_min_basis_weights), which are uniquely defined, or a second tool with the same documented order"
+    "reason": "NetworkX's find_cycle restated: which cycle is returned depends on the order in which its search takes the edges What would corroborate it: a property entry (the edges returned close a cycle), or a second tool with the same documented order"
    },
    "dag_all_topological": {
     "kind": "restated",
@@ -2283,7 +2276,7 @@
    },
    "infomap_codelength": {
     "kind": "seeded",
-    "reason": "The value is the codelength of the partition where one seeded run of a heuristic search stops (Infomap, 10 trials, seed 1): it belongs to that run, and no other tool and no derivation gives it. The definition side is the exact optimum of the objective on the small simple graphs, a bound on any answer (no partition is shorter), not a second value; until it was made one, that side held one tool's partition scored exactly and was counted as an agreeing source."
+    "reason": "The value is the codelength of the partition where one seeded run of a heuristic search stops (Infomap, 10 trials, seed 1): it belongs to that run, and no other tool and no derivation gives it. The definition side is the exact optimum of the objective on the small simple graphs, a bound on any answer (no partition is shorter), not a second value; until it was made one, that side held one tool's partition scored exactly and was counted as an agreeing source. On all eight of these graphs Infomap's length is that minimum. That the length stated is the length of the partition stated is a check of its own, by the published formula: infomap_codelength_of_partition."
    },
    "infomap_native": {
     "kind": "bound",
@@ -2379,11 +2372,7 @@
    },
    "matching_check_maximal": {
     "kind": "restated",
-    "reason": "greedy procedures whose result is fixed by the order used: a maximal matching by NetworkX's edge order, the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition What would corroborate it: a property entry (a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order; graph-tool's sequential_vertex_coloring now gives the largest-first and connected-sequential colourings of undirected graphs"
-   },
-   "matching_maximal": {
-    "kind": "restated",
-    "reason": "greedy procedures whose result is fixed by the order used: a maximal matching by NetworkX's edge order, the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition What would corroborate it: a property entry (a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order; graph-tool's sequential_vertex_coloring now gives the largest-first and connected-sequential colourings of undirected graphs"
+    "reason": "greedy procedures whose result is fixed by the order used: the tests on the maximal matching NetworkX's edge order gives (whether it is perfect depends on it), the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition What would corroborate it: a property entry (matching_maximal: a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order; graph-tool's sequential_vertex_coloring now gives the largest-first and connected-sequential colourings of undirected graphs"
    },
    "n_clans_2": {
     "kind": "steps",
@@ -2397,29 +2386,21 @@
     "kind": "steps",
     "reason": "networkx gives the distances and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's; pyigraph gives the neighbourhoods and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's"
    },
-   "nx_edge_betweenness_partition": {
-    "kind": "restated",
-    "reason": "where several edges tie for the highest betweenness the method's authors remove one of them chosen at random (Newman and Girvan, in the paper that accompanies the method), so the partition is not unique there by their own rule; the definition removes the first such edge in NetworkX's edge order, which it rebuilds, one possible draw and NetworkX's What would corroborate it: the rows without a tie at any step, where the partition is uniquely defined (the definition can detect ties exactly and decline elsewhere), an exact known answer on a forced case (three complete graphs in a chain), or a second tool on the tie-free rows"
-   },
-   "nx_girvan_newman": {
-    "kind": "restated",
-    "reason": "where several edges tie for the highest betweenness the method's authors remove one of them chosen at random (Newman and Girvan, in the paper that accompanies the method), so the partition is not unique there by their own rule; the definition removes the first such edge in NetworkX's edge order, which it rebuilds, one possible draw and NetworkX's What would corroborate it: the rows without a tie at any step, where the partition is uniquely defined (the definition can detect ties exactly and decline elsewhere), an exact known answer on a forced case (three complete graphs in a chain), or a second tool on the tie-free rows"
-   },
    "nx_naive_greedy_modularity": {
     "kind": "heuristic",
     "reason": "Naive greedy modularity merges whole communities one pair at a time; NetworkX compares whole-partition modularities summed in set order, so rounding decides exactly tied merges, while the entry's rule compares gains and takes the first pair. The definition has no value for a heuristic; nx_naive_greedy_exact, the rule with NetworkX's sums, is checked against NetworkX and on forced graphs (nx_communities_forced)."
    },
-   "nxo_biconnected": {
+   "nxo_biconnected_order": {
     "kind": "restated",
-    "reason": "the components are listed in the order NetworkX's own search finds them (the finish order of a search of the reversed graph; the procedure of biconnected_component_edges), which the definition restates What would corroborate it: the same components compared as a set of sets, which every tool with strongly connected and biconnected components can give, or a second tool that documents the same output order"
+    "reason": "the components are listed in the order NetworkX's own search finds them (the finish order of a search of the reversed graph; the procedure of biconnected_component_edges), which the definition restates What would corroborate it: a second tool that documents the same output order; the components themselves, as sets, are nxo_kosaraju and nxo_biconnected, which igraph gives too"
    },
    "nxo_harmonic_function_30_steps": {
     "kind": "restated",
     "reason": "NetworkX's label spreading as it is written: its answer after a fixed number of steps, where the papers define the limit (F135); written out so that the tool's declared difference in the two plain entries is held to a value What would corroborate it: nothing needs to: the entries exist to test NetworkX's declared difference, and nxo_harmonic_function and nxo_local_global_weighted, solved from the papers' closed forms, are the measures a tool should be held to"
    },
-   "nxo_kosaraju": {
+   "nxo_kosaraju_order": {
     "kind": "restated",
-    "reason": "the components are listed in the order NetworkX's own search finds them (the finish order of a search of the reversed graph; the procedure of biconnected_component_edges), which the definition restates What would corroborate it: the same components compared as a set of sets, which every tool with strongly connected and biconnected components can give, or a second tool that documents the same output order"
+    "reason": "the components are listed in the order NetworkX's own search finds them (the finish order of a search of the reversed graph; the procedure of biconnected_component_edges), which the definition restates What would corroborate it: a second tool that documents the same output order; the components themselves, as sets, are nxo_kosaraju and nxo_biconnected, which igraph gives too"
    },
    "nxo_local_global_weighted_12_steps": {
     "kind": "restated",
@@ -2445,59 +2426,51 @@
    },
    "nxs_colliders_order": {
     "kind": "restated",
-    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Paton's cycle basis from NetworkX's root and stack order, Johnson's circuits, the Knuth-Szwarcfiter deque, Hierholzer's walk on a copy of the graph, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area: the cycles as a set, a basis checked as a basis, a walk checked as an Euler circuit), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
+    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Johnson's circuits, the Knuth-Szwarcfiter deque, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
    },
    "nxs_contracted_loops_order": {
     "kind": "restated",
-    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Paton's cycle basis from NetworkX's root and stack order, Johnson's circuits, the Knuth-Szwarcfiter deque, Hierholzer's walk on a copy of the graph, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area: the cycles as a set, a basis checked as a basis, a walk checked as an Euler circuit), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
+    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Johnson's circuits, the Knuth-Szwarcfiter deque, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
    },
    "nxs_contracted_noloops_order": {
     "kind": "restated",
-    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Paton's cycle basis from NetworkX's root and stack order, Johnson's circuits, the Knuth-Szwarcfiter deque, Hierholzer's walk on a copy of the graph, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area: the cycles as a set, a basis checked as a basis, a walk checked as an Euler circuit), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
-   },
-   "nxs_cycle_basis": {
-    "kind": "restated",
-    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Paton's cycle basis from NetworkX's root and stack order, Johnson's circuits, the Knuth-Szwarcfiter deque, Hierholzer's walk on a copy of the graph, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area: the cycles as a set, a basis checked as a basis, a walk checked as an Euler circuit), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
-   },
-   "nxs_euler_circuit": {
-    "kind": "restated",
-    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Paton's cycle basis from NetworkX's root and stack order, Johnson's circuits, the Knuth-Szwarcfiter deque, Hierholzer's walk on a copy of the graph, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area: the cycles as a set, a basis checked as a basis, a walk checked as an Euler circuit), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
+    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Johnson's circuits, the Knuth-Szwarcfiter deque, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
    },
    "nxs_find_cycle_ignore": {
     "kind": "restated",
-    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Paton's cycle basis from NetworkX's root and stack order, Johnson's circuits, the Knuth-Szwarcfiter deque, Hierholzer's walk on a copy of the graph, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area: the cycles as a set, a basis checked as a basis, a walk checked as an Euler circuit), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
+    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Johnson's circuits, the Knuth-Szwarcfiter deque, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
    },
    "nxs_find_cycle_ignore_source": {
     "kind": "restated",
-    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Paton's cycle basis from NetworkX's root and stack order, Johnson's circuits, the Knuth-Szwarcfiter deque, Hierholzer's walk on a copy of the graph, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area: the cycles as a set, a basis checked as a basis, a walk checked as an Euler circuit), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
+    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Johnson's circuits, the Knuth-Szwarcfiter deque, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
    },
    "nxs_find_cycle_none": {
     "kind": "restated",
-    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Paton's cycle basis from NetworkX's root and stack order, Johnson's circuits, the Knuth-Szwarcfiter deque, Hierholzer's walk on a copy of the graph, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area: the cycles as a set, a basis checked as a basis, a walk checked as an Euler circuit), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
+    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Johnson's circuits, the Knuth-Szwarcfiter deque, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
    },
    "nxs_find_cycle_none_source": {
     "kind": "restated",
-    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Paton's cycle basis from NetworkX's root and stack order, Johnson's circuits, the Knuth-Szwarcfiter deque, Hierholzer's walk on a copy of the graph, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area: the cycles as a set, a basis checked as a basis, a walk checked as an Euler circuit), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
+    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Johnson's circuits, the Knuth-Szwarcfiter deque, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
    },
    "nxs_find_cycle_original": {
     "kind": "restated",
-    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Paton's cycle basis from NetworkX's root and stack order, Johnson's circuits, the Knuth-Szwarcfiter deque, Hierholzer's walk on a copy of the graph, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area: the cycles as a set, a basis checked as a basis, a walk checked as an Euler circuit), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
+    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Johnson's circuits, the Knuth-Szwarcfiter deque, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
    },
    "nxs_find_cycle_reverse": {
     "kind": "restated",
-    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Paton's cycle basis from NetworkX's root and stack order, Johnson's circuits, the Knuth-Szwarcfiter deque, Hierholzer's walk on a copy of the graph, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area: the cycles as a set, a basis checked as a basis, a walk checked as an Euler circuit), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
+    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Johnson's circuits, the Knuth-Szwarcfiter deque, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
    },
    "nxs_find_cycle_reverse_source": {
     "kind": "restated",
-    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Paton's cycle basis from NetworkX's root and stack order, Johnson's circuits, the Knuth-Szwarcfiter deque, Hierholzer's walk on a copy of the graph, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area: the cycles as a set, a basis checked as a basis, a walk checked as an Euler circuit), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
+    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Johnson's circuits, the Knuth-Szwarcfiter deque, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
    },
    "nxs_fw_tree_pred": {
     "kind": "restated",
-    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Paton's cycle basis from NetworkX's root and stack order, Johnson's circuits, the Knuth-Szwarcfiter deque, Hierholzer's walk on a copy of the graph, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area: the cycles as a set, a basis checked as a basis, a walk checked as an Euler circuit), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
+    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Johnson's circuits, the Knuth-Szwarcfiter deque, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
    },
    "nxs_fw_tree_pred_negative": {
     "kind": "restated",
-    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Paton's cycle basis from NetworkX's root and stack order, Johnson's circuits, the Knuth-Szwarcfiter deque, Hierholzer's walk on a copy of the graph, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area: the cycles as a set, a basis checked as a basis, a walk checked as an Euler circuit), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
+    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Johnson's circuits, the Knuth-Szwarcfiter deque, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
    },
    "nxs_greedy_branching_max": {
     "kind": "restated",
@@ -2513,19 +2486,19 @@
    },
    "nxs_recursive_cycles": {
     "kind": "restated",
-    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Paton's cycle basis from NetworkX's root and stack order, Johnson's circuits, the Knuth-Szwarcfiter deque, Hierholzer's walk on a copy of the graph, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area: the cycles as a set, a basis checked as a basis, a walk checked as an Euler circuit), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
+    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Johnson's circuits, the Knuth-Szwarcfiter deque, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
    },
    "nxs_topological_sorts": {
     "kind": "restated",
-    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Paton's cycle basis from NetworkX's root and stack order, Johnson's circuits, the Knuth-Szwarcfiter deque, Hierholzer's walk on a copy of the graph, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area: the cycles as a set, a basis checked as a basis, a walk checked as an Euler circuit), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
+    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Johnson's circuits, the Knuth-Szwarcfiter deque, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
    },
    "nxs_tree_lca": {
     "kind": "restated",
-    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Paton's cycle basis from NetworkX's root and stack order, Johnson's circuits, the Knuth-Szwarcfiter deque, Hierholzer's walk on a copy of the graph, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area: the cycles as a set, a basis checked as a basis, a walk checked as an Euler circuit), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
+    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Johnson's circuits, the Knuth-Szwarcfiter deque, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
    },
    "nxs_v_structures_order": {
     "kind": "restated",
-    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Paton's cycle basis from NetworkX's root and stack order, Johnson's circuits, the Knuth-Szwarcfiter deque, Hierholzer's walk on a copy of the graph, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area: the cycles as a set, a basis checked as a basis, a walk checked as an Euler circuit), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
+    "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Johnson's circuits, the Knuth-Szwarcfiter deque, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
    },
    "pl_outerplanar": {
     "kind": "steps",
@@ -2725,11 +2698,11 @@
    },
    "spinglass_energy": {
     "kind": "seeded",
-    "reason": "The value is the energy of the partition where one seeded run of a heuristic search stops (igraph's spinglass, seed 1): it belongs to that run, and no other tool and no derivation gives it. The definition side is the exact optimum of the objective on the small simple graphs, a bound on any answer (no partition has less), not a second value; until it was made one, that side held one tool's partition scored exactly and was counted as an agreeing source."
+    "reason": "The value is the energy of the partition where one seeded run of a heuristic search stops (igraph's spinglass, seed 1): it belongs to that run, and no other tool and no derivation gives it. The definition side is the exact optimum of the objective on the small simple graphs, a bound on any answer (no partition has less), not a second value; until it was made one, that side held one tool's partition scored exactly and was counted as an agreeing source. On all four of these graphs igraph's energy is that minimum. That the energy stated is the energy of the partition stated is a check of its own, by the published formula: spinglass_energy_of_partition."
    },
    "spinglass_energy_simple": {
     "kind": "seeded",
-    "reason": "The value is the energy of the partition where one seeded run of a heuristic search stops (igraph's spinglass with the simple null model, seed 1): it belongs to that run, and no other tool and no derivation gives it. The definition side is the exact optimum of the objective on the small simple graphs, a bound on any answer (no partition has less), not a second value; until it was made one, that side held one tool's partition scored exactly and was counted as an agreeing source."
+    "reason": "The value is the energy of the partition where one seeded run of a heuristic search stops (igraph's spinglass with the simple null model, seed 1): it belongs to that run, and no other tool and no derivation gives it. The definition side is the exact optimum of the objective on the small simple graphs, a bound on any answer (no partition has less), not a second value; until it was made one, that side held one tool's partition scored exactly and was counted as an agreeing source. igraph's energy is that minimum on three of the four; on path10 most of its runs stop at -5.8 where -6 is possible. igraph states no energy for this null model (the script counts it on igraph's partition), so there is no stated value to hold to its partition."
    },
    "steiner_bounds_kou": {
     "kind": "bound",
@@ -2773,39 +2746,39 @@
    },
    "wl_hash": {
     "kind": "restated",
-    "reason": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which any colour refinement gives; the digest itself only a second tool that documents the same encoding"
+    "reason": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
    },
    "wl_hash_both_labels": {
     "kind": "restated",
-    "reason": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which any colour refinement gives; the digest itself only a second tool that documents the same encoding"
+    "reason": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
    },
    "wl_hash_edge_labels": {
     "kind": "restated",
-    "reason": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which any colour refinement gives; the digest itself only a second tool that documents the same encoding"
+    "reason": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
    },
    "wl_hash_iter5_digest8": {
     "kind": "restated",
-    "reason": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which any colour refinement gives; the digest itself only a second tool that documents the same encoding"
+    "reason": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
    },
    "wl_hash_node_labels": {
     "kind": "restated",
-    "reason": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which any colour refinement gives; the digest itself only a second tool that documents the same encoding"
+    "reason": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
    },
    "wl_subgraph": {
     "kind": "restated",
-    "reason": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which any colour refinement gives; the digest itself only a second tool that documents the same encoding"
+    "reason": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
    },
    "wl_subgraph_edge_labels": {
     "kind": "restated",
-    "reason": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which any colour refinement gives; the digest itself only a second tool that documents the same encoding"
+    "reason": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
    },
    "wl_subgraph_initial": {
     "kind": "restated",
-    "reason": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which any colour refinement gives; the digest itself only a second tool that documents the same encoding"
+    "reason": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
    },
    "wl_subgraph_node_labels": {
     "kind": "restated",
-    "reason": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which any colour refinement gives; the digest itself only a second tool that documents the same encoding"
+    "reason": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
    },
    "worlds_closeness_summary": {
     "kind": "steps",
@@ -2815,14 +2788,14 @@
   "unexplained": []
  },
  "restated": {
-  "entries": 186,
+  "entries": 176,
   "by_status": {
    "constant": 1,
    "corroborated": 52,
    "partial": 41,
-   "uncorroborated": 92
+   "uncorroborated": 82
   },
-  "rows_one_source": 3105
+  "rows_one_source": 2823
  },
  "families": [
   {
@@ -40953,8 +40926,8 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "d4c9d7e432e49a3d567ede17b386092756a84f87c690c04203d74337a5f3a4af",
-   "lines": 44647
+   "sha256": "5ad16c70eca828f40c7a83526106491e1e9f08e4ffaba496355697a1de139a36",
+   "lines": 44853
   }
  }
 }

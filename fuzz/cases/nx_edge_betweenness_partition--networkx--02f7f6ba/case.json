@@ -1,6 +1,0 @@
-{
- "class": "oracle_bug",
- "entry": "nx_edge_betweenness_partition",
- "group": "O4",
- "tool": "networkx"
-}

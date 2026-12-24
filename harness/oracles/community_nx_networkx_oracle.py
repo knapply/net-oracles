@@ -16,6 +16,7 @@ from networkx.algorithms.community import quality
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import unit  # noqa: E402
+from runner import objects  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "community_nx"
@@ -293,13 +294,26 @@ def _leiden_seeded_valid(fx, e):
     return out
 
 
+def simple_adj(fx):
+    return objects.Graph(fx.n, fx.directed, [(a, b, 1) for a, b in zip(fx.src, fx.tgt)]).simple_adj()
+
+
 def version() -> str:
     return f"networkx {nx.__version__}"
 
 
 def cell(variant, spec, fx):
-    f = MEASURES.get(spec["params"]["fn"])
-    return f(fx, spec["params"]) if f else None
+    f, e = MEASURES.get(spec["params"]["fn"]), spec["params"]
+    if spec.get("object"):
+        # a division some choice among tied edges gives (object check): true of every run of the method
+        try:
+            return objects.of_fixture(spec, fx, f(fx, e)) if fx.n >= e.get("k", 0) else None
+        except objects.ObjectError:
+            return None   # too many ties to decide
+    if e["fn"] in ("cnx_girvan_newman", "cnx_edge_betweenness") and fx.n >= e.get("k", 0) and \
+            objects.only_division(simple_adj(fx), e.get("level"), e.get("k")) is None:
+        return None       # tied edges, and the choice among them changes the partition
+    return f(fx, e) if f else None
 
 
 if __name__ == "__main__":

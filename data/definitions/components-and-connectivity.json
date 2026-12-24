@@ -520,7 +520,7 @@
    ],
    "variants": {
     "bicomponents": "The blocks of the undirected graph as node sets (a cut point is in several blocks).",
-    "nxo_biconnected": "The blocks as lists of edges (the edge partition), listed in discovery order of the search; the partition is determined, the order is not."
+    "nxo_biconnected": "The blocks as lists of edges (the edge partition), compared as a partition; the order in which a search lists them is not determined and is a separate statement about one tool."
    },
    "edge_cases": [
     {
@@ -1092,7 +1092,7 @@
    "variants": {
     "components": "A component label per node and the size of each component, weak or strong.",
     "strong_partition": "The strong components of a directed graph as a partition of the nodes.",
-    "nxo_kosaraju": "The strong components found by the Kosaraju-Sharir two-pass search; the partition equals the other strong-component outputs.",
+    "nxo_kosaraju": "The strong components found by the Kosaraju-Sharir two-pass search; the partition equals the other strong-component outputs. The order in which the search lists them is a separate statement about one tool.",
     "cat_component_count": "Documented for igraph as the number of components; the count \\(|\\mathcal C|\\).",
     "cat_component_connected_parallel": "Documented for NetworKit as a parallel version of the component computation; options not recorded."
    },

@@ -589,6 +589,7 @@ gt_plfit_alpha:
     powerlaw:
       call: "powerlaw.Fit(degrees, xmin=2, discrete=True, estimate_discrete=False).alpha"
       differs_on: [cycle7_dir, path10, two_triangles_isolate]
+      expect: [{values: [2.9999999999999991]}]
       reason: &plfit_bound_powerlaw >-
         No degree is above the cut-off, so the likelihood has no finite maximum. The package looks for
         the exponent in [0, 3] and returns the end of that range, 3 (2.999999999999999), and what
@@ -657,12 +658,14 @@ gt_plfit_distance:
     pyigraph:
       call: "ig.power_law_fit(degrees, xmin=2, method='discrete').D"
       differs_on: [cycle7_dir, pair, path10, two_triangles_isolate]
+      expect: [{values: [0]}]
       reason: *plfit_bound_igraph
       undefined_on: [empty, single_node, star8]
       undefined_reason: *plfit_empty_igraph
     powerlaw:
       call: "powerlaw.Fit(degrees, xmin=2, discrete=True, estimate_discrete=False).D"
       differs_on: [cycle7_dir, path10, two_triangles_isolate]
+      expect: [{values: [0]}]
       reason: *plfit_bound_powerlaw
       undefined_on: [empty, pair, single_node, star8]
       undefined_reason: "no degree at or above 2: the package raises ValueError (no data points in the range); on star8 one degree is in the tail, and the package writes nan for the distance of one observation"
@@ -720,6 +723,7 @@ gt_plfit_alpha_continuous:
       call: "powerlaw.Fit(degrees, xmin=2, discrete=False).alpha"
       differs_on: [florentine, gnp_und_sparse, real_small_activsg200, real_small_glottolog_chibchan,
                    real_small_go_slim, cycle7_dir, path10, two_triangles_isolate]
+      expect: [{values: [2.9999999999999991]}]
       reason: >-
         the package bounds the continuous exponent by 3 (its default parameter range) and returns 3
         where the maximum-likelihood exponent is larger (3.24 and 3.05 here). On activsg200,
@@ -740,6 +744,7 @@ gt_plfit_alpha_continuous_small:
     pyigraph:
       call: "ig.power_law_fit(degrees, xmin=2, method='continuous').alpha"
       differs_on: [cycle7_dir, path10, two_triangles_isolate]
+      expect: [{values: [inf]}]
       reason: "no degree is above the cut-off, so the sum of logarithms is 0 and the likelihood rises without a finite maximum: igraph returns an infinite exponent"
       undefined_on: [empty, pair, single_node, star8]
       undefined_reason: "igraph raises an error: no data point is at the cut-off or above it, and on star8 one is, so its corrected exponent is 1 (alpha must be greater than one)"

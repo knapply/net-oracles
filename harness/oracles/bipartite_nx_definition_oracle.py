@@ -497,7 +497,8 @@ def version() -> str:
 
 def cell(variant, v, fx):
     f = MEASURES.get(v["params"]["fn"])
-    return f(fx, v["params"]) if f else None
+    values = f(fx, v["params"]) if f else None
+    return [1, 1] if v.get("object") and values is not None else values   # a proper colouring exists
 
 
 if __name__ == "__main__":

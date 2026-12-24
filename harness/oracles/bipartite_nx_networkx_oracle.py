@@ -18,6 +18,7 @@ import networkx as nx
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import FIXTURES, NA  # noqa: E402
 import unit  # noqa: E402
+from runner import objects  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "bipartite_nx"
@@ -240,7 +241,8 @@ def version() -> str:
 
 def cell(variant, spec, fx):
     f = MEASURES.get(spec["params"]["fn"])
-    return f(fx, spec["params"]) if f else None
+    values = f(fx, spec["params"]) if f else None
+    return objects.of_fixture(spec, fx, values) if spec.get("object") and values is not None else values
 
 
 if __name__ == "__main__":

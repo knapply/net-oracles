@@ -96,14 +96,6 @@ cause = "determinant_zero_row"
 what = "At a zero of the Ihara-Bass determinant (u = 0.2 = 1/(k - 1) on a 6-regular network, K7) log |det| is -inf, and each side's value is rounding noise (-35.07 against -36.11)"
 
 [[key]]
-entry = "classical_mds_points"
-tool = "stats"
-class = "harness"
-group = "H10"
-within = {abs = 1.0e-12}
-what = "A coordinate that is 0 in exact arithmetic comes out as rounding of a few 1e-14 on each side (-8.6e-15 against 1.9e-14, points of size 2), just over the pair tolerance of 2e-14"
-
-[[key]]
 entry = "kpp_distance_fragmentation_single"
 tool = "keyplayer"
 class = "harness"

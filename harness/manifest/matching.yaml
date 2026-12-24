@@ -124,13 +124,15 @@ matching_min_weight:
 matching_maximal:
   params: {fn: maximal_matching}
   applies_to: undirected
-  compare: sets
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: maximal_matching
+    lines: "one line (u, v) per edge of the answered matching"
   oracles:
     definition:
-      call: "greedy scan of nx_order(fixture) (matching_definition_oracle.py)"
+      call: "the runner's checks of the answered matching (runner/objects.py maximal_matching): its lines are edges of the simple graph and no two share a node; no edge has both ends free. Every graph has such a matching, so 1, 1; which one a tool returns is its own choice"
     networkx:
-      call: "nx.maximal_matching(G)"
+      call: "the same two tests on nx.maximal_matching(G)"
 
 matching_check_candidate:
   params: {fn: check_matching, pairs: candidate}
