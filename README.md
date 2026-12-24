@@ -4,6 +4,8 @@
 
 A neutral, citable survey of network-analysis software: which tool implements which measure, how their conventions differ (normalization, direction, weights, self-loops, ties, defaults, tolerances), which bugs and disagreements were found, and how the tools were benchmarked. It describes other tools only, and every package and paper is cited by a BibTeX key.
 
+To judge a library of your own, in any language, start with [Judge your own library](runner/JUDGE_YOUR_LIBRARY.md): three small files and one command.
+
 Browse it at <https://knapply.github.io/net-oracles/>. Programs can load the data directly; [llms.txt](llms.txt) lists every file, its schema and how the files join.
 
 ## What this is for

@@ -168,6 +168,11 @@ class Candidate:
         return t
 
 
+def is_planted(tool):
+    """Whether a tool of a plan is a candidate behind the fault proxy (Candidate.fault_tool)."""
+    return "runner.adapters.fault_proxy" in (tool.get("cmd") or ())
+
+
 def load(path):
     return Candidate(path)
 

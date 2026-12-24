@@ -468,6 +468,31 @@ def mode_values(values, mode):
     return flatten(canonical(values, mode))
 
 
+OWN_FORM = ("partition", "sorted")      # modes whose answer a candidate may number or order its own way
+
+
+def received(values, mode):
+    """A candidate's flat vector as the comparison reads it: a partition's labels renumbered by first
+    appearance (any numbering of the groups is the same answer), a sorted answer sorted. So an adapter
+    in any language sends its own labels in its own order. A grouped vector (-inf first) and every
+    other mode are taken as they are sent; a vector already in the form is unchanged."""
+    if mode not in OWN_FORM or (values and values[0] == -math.inf):
+        return values
+    return mode_values(values, mode)
+
+
+def as_answer(result, mode):
+    """A tool module's own result (a number, or a list of numbers and lists) as the flat vector of
+    the comparison mode; None is no value (NA). A vector already flat (-inf first) stays."""
+    if isinstance(result, dict):
+        raise ValueError("the answer is a dict: return a list, for a node measure one value per node 0 .. n-1")
+    if not hasattr(result, "__iter__"):
+        result = [result]
+    one = lambda v: cells.NA if v is None else float(v)
+    vals = [tuple(one(x) for x in v) if hasattr(v, "__iter__") else one(v) for v in result]
+    return vals if vals and vals[0] == -math.inf else mode_values(vals, mode)
+
+
 def reference_block(values, spec):
     """The reference sample of a seed-sample golden: its first `seeds` lines (the entry's params),
     in file order. The lines after them are the screen blocks of harness/randomized.md, fresh

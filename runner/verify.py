@@ -1139,6 +1139,9 @@ class SessionExecutor(runmod.Executor):
                 raise runmod.failure_of("fetch", resp)
             runmod.check_shape("fetch", resp)
             values = self._values(resp, fpath)
+            mode = cell.settings.get("mode")
+            if mode in refs.OWN_FORM and not candmod.is_planted(cell.tool):
+                values = refs.received(values, mode)        # (the fault proxy plants on this form itself)
         finally:
             runmod.clear_offered(fpath)
         parts["timing"] = {"inner_s": inner, "outer_s": [outer], "cpu_s": [cpu], "fetch_s": fetch_s,
