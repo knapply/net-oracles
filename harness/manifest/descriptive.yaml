@@ -658,12 +658,14 @@ distances_weighted:
         while calculating distances with Bellman-Ford algorithm').
     networkit:
       call: "nk.distance.APSP(G_weighted).getDistances()"
-      undefined_on: [real_small_senate_month]
+      undefined_on: [real_small_senate_month, real_mid_copenhagen, real_mid_house_session]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
         undirected network is a negative cycle (walk along it and back), so shortest paths
         with the weights as lengths are not defined: relaxation never settles on a minimum.
-        NetworKit's all-pairs search does not terminate on it (stopped after 60 s).
+        NetworKit's all-pairs search does not terminate on it (stopped after 60 s), nor on
+        the undirected house_session, nor on copenhagen, a digraph with a negative cycle (neither
+        ended in 180 s, sized run 49444625152).
     rustworkx:
       call: "rx.floyd_warshall_numpy(G, weight_fn = float)"
       undefined_on: [real_small_senate_month, real_mid_copenhagen, real_mid_house_session]

@@ -1,14 +1,13 @@
 # Sized pairs a script ran and wrote no value for, with no reason (`declined: the oracle script wrote no
-# value for this input` in a pack of harness/golden-sized/), per oracle. The judge reads such a pair as
-# planned and not run, and nothing says why: the manifest plans the measure on the fixture and the script
-# has no branch for it there, or returns nothing. On the small corpus the same rows are listed one by one
-# (harness/golden_missing.tsv); here they are held by count until the sized tiers block again
-# (sizes/STAGE): scripts/tests/test_run_sized_states.py fails when a count rises above its line. Lower
-# a line when a regeneration brings its count down (declare the input in the manifest, or make the script
-# answer); it may only fall.
+# value for this input` in a pack of harness/golden-sized/), per oracle, among the pairs the manifest still
+# plans: a pair it now declares undefined for the tool, or puts over the tool's size limit, leaves its pack at
+# the next regeneration and is not counted. A run that ends with such a pair fails (run_sized.verdict), so a
+# new one cannot enter a pack unseen; this file holds the committed packs to the same rule
+# (scripts/tests/test_run_sized_states.py). A line may only fall, and an oracle without a line has none.
+# Of 867 such pairs (networkx 310, networkit 284, igraph 192, pyigraph 58, rustworkx 23) each has been given a
+# value, a declaration or a size limit (harness/review_status.md, B7).
 oracle	declined
-igraph	192
-networkit	284
-networkx	310
-pyigraph	58
-rustworkx	23
+igraph	29
+networkit	173
+networkx	84
+rustworkx	20

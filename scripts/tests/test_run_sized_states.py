@@ -223,7 +223,6 @@ class Plan(unittest.TestCase):
         declaration or a size limit (867 before); what the committed packs still hold may not rise
         (harness/sizes/declined_ceiling.tsv)."""
         import common
-        import copy
         manifest = common.load_manifest()
         rows = [ln.split("\t") for ln in (HARNESS / "sizes" / "declined_ceiling.tsv").read_text().splitlines()
                 if ln and not ln.startswith("#")][1:]
