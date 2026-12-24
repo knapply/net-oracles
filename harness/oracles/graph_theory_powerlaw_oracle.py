@@ -3,7 +3,7 @@
 """Golden values from the powerlaw package (Alstott, Bullmore, and Plenz
 2014) for power-law fits of degree distributions: the exponent, the
 Kolmogorov-Smirnov distance and the cut-off. Inputs and encodings:
-the candidate's adapter. The package is run as a black box with the exact
+the area's definition oracle. The package is run as a black box with the exact
 discrete maximum likelihood (`estimate_discrete=False`), not its
 closed-form approximation.
 
@@ -39,8 +39,6 @@ def degrees(fx):
 
 def fit(fx, xmin, discrete):
     positive = [x for x in degrees(fx) if x >= 1]
-    if len({x for x in positive if x >= max(xmin or 1, 1)}) < 2:
-        return None
     kwargs = {"discrete": discrete, "verbose": False}
     if discrete:
         kwargs["estimate_discrete"] = False
@@ -60,30 +58,26 @@ def version() -> str:
 def cell(variant, v, fx):
     e = v["params"]
     xmin = float(e["xmin"]) if e.get("xmin") else None
-    result = fit(fx, xmin, e.get("discrete", True))
-    if result is None:
-        values = [-1]
+    attribute = ATTRIBUTE[variant]
+    try:
+        result = fit(fx, xmin, e.get("discrete", True))
+        getattr(result.power_law, "alpha")
+    except ValueError as err:
+        # The tool finds no data in the fitted range (none given, or its own
+        # xmin search leaves nothing above xmin): no value here.
+        raise unit.Refused(str(err)) from err
+    # Fitted parameters live on the power_law distribution; xmin
+    # (and, in older releases, alpha) on the fit itself.
+    if attribute == "loglik":
+        # The log-likelihood of the tail at the fitted exponent: the sum of
+        # the package's per-observation log-likelihoods over its own data.
+        pl = result.power_law
+        value = float(np.sum(pl.loglikelihoods(pl.data)))
+    elif attribute == "D" or hasattr(result.power_law, attribute):
+        value = getattr(result.power_law, attribute)
     else:
-        attribute = ATTRIBUTE[variant]
-        try:
-            getattr(result.power_law, "alpha")
-        except ValueError:
-            # The tool finds no data in the fitted range (its own
-            # xmin search leaves nothing above xmin): no value here.
-            return None
-        # Fitted parameters live on the power_law distribution; xmin
-        # (and, in older releases, alpha) on the fit itself.
-        if attribute == "loglik":
-            # The log-likelihood of the tail at the fitted exponent: the sum of
-            # the package's per-observation log-likelihoods over its own data.
-            pl = result.power_law
-            value = float(np.sum(pl.loglikelihoods(pl.data)))
-        elif attribute == "D" or hasattr(result.power_law, attribute):
-            value = getattr(result.power_law, attribute)
-        else:
-            value = getattr(result, attribute)
-        values = [float(value)]
-    return values
+        value = getattr(result, attribute)
+    return [float(value)]
 
 
 if __name__ == "__main__":

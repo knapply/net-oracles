@@ -1,5 +1,5 @@
 """Objects of other lineages for the object checks (runner/objects.py), one per (entry, fixture) of
-the corpus where the entry has a reference: NetworkX's maximal independent sets, greedy and
+the corpus where the entry has a reference: NetworkX's spanning forests (Prim), maximal independent sets, greedy and
 equitable colourings, clique_removal sets and label propagation partitions, and igraph's
 feedback arc and vertex sets and Leiden partitions, each built exactly as the entry's own oracle
 builds the object it checks (harness/oracles/*_networkx_oracle.py,
@@ -18,12 +18,12 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HARNESS = os.path.join(REPO, "harness")
 
-ENTRIES = ("mis_check", "color_independent_set_valid", "color_smallest_last_valid", "st_coloring_valid",
+ENTRIES = ("tree_mst_forest", "mis_check", "color_independent_set_valid", "color_smallest_last_valid", "st_coloring_valid",
            "ap_clique_removal_valid", "label_prop_fixed_point", "label_prop_fixed_point_fast",
            "label_prop_fixed_point_retention", "label_prop_fixed_point_semisync",
            "label_prop_fixed_point_weighted", "gt_fas_valid", "gt_fas_eades_valid", "gt_fas_eades_bound",
            "gt_fvs_valid", "leiden_connected", "leiden_connected_cpm")
-NX_ENTRIES = ENTRIES[:10]
+NX_ENTRIES = ENTRIES[:11]
 
 
 def _fixtures():
@@ -55,6 +55,13 @@ def nx_object(entry, fx):
     sorted_graph = nx.Graph()
     sorted_graph.add_nodes_from(range(fx.n))
     sorted_graph.add_edges_from(sorted({(min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt) if a != b}))
+    if entry == "tree_mst_forest":
+        g = nx.MultiGraph()
+        g.add_nodes_from(range(fx.n))
+        for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+            g.add_edge(a, b, weight=fx.weights[i] if fx.weighted else 1.0)
+        return [(u, v, d["weight"]) for u, v, _k, d in
+                nx.minimum_spanning_edges(g, algorithm="prim", keys=True, data=True)]
     if entry == "mis_check":
         g = nx.Graph()
         g.add_nodes_from(range(fx.n))

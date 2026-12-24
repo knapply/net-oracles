@@ -38,15 +38,14 @@
 #    published definition meet. The count is of whole areas: an entry of such
 #    an area whose definition is published apart from the tool is counted with
 #    it, which can only overstate the weaker class.
-# 7. The script of a tool's oracle is also written here. When it computes the
-#    value itself (a search over every partition, a maximization, a loop over
-#    every relabeling) and the tool supplies a formula at most, the side is
-#    lineage `definition`: [[in_house]] names the entry, and the fixtures of a
-#    side's `exact_on` in the manifest are so by themselves. A general library
-#    ([[source]] with `general = true`) has no network measure of its own, so
-#    each of its entries is under [[in_house]] or under [[computes]], which
-#    names the function that returns the value. A side whose `call` describes
-#    a search and has neither line fails `scripts/corroboration.py check`.
+# 7. The script of a tool's oracle is also written here. agreement/delivers.tsv
+#    says for every tool side what the tool itself delivers: the value, an
+#    object the script tests, steps the script combines by the measure's formula
+#    or search, or the input alone. The last two are lineage `definition`, and so
+#    are the fixtures of a side's `exact_on` in the manifest. The value of a
+#    general library ([[source]] with `general = true`, no network measure of its
+#    own) names the function that returns it. A side without a line there fails
+#    `scripts/corroboration.py check`.
 #
 # Corroborated means two or more lineages agree. The definition oracle with one
 # published tool is corroborated; the definition alone, or one tool alone, or
@@ -153,63 +152,6 @@ area = "approximation"
 lineage = "networkx"
 why = "NetworkX's approximation package as NetworkX 3.7 computes it: each heuristic's value is the value of NetworkX's procedure"
 
-[[in_house]]
-oracle = "stats"
-entries = ["factions_errors_k2", "factions_errors_k3", "factions_correlation_k2", "core_periphery",
-    "core_periphery_ones", "core_periphery_zeros", "core_periphery_weighted"]
-why = "r_groups.R goes through every partition (every core) and keeps the best: the same exhaustive search as the definition's, written here a second time; R supplies cor() at most"
-
-[[in_house]]
-oracle = "stats"
-entries = ["core_periphery_correlation"]
-why = "r_groups.R writes the objective, its gradient, the starts and the choice of the best run; stats::optim only climbs from each start"
-
-[[in_house]]
-oracle = "stats"
-entries = ["lr_qap_exact", "lr_qap_y_exact"]
-why = "r_inference.R writes the relabelings, the residual step and the counting of the tails; glm.fit supplies the z value of one relabeling"
-
-[[computes]]
-oracle = "stats"
-entries = ["lr_qap_null"]
-function = "stats::glm.fit"
-why = "the deviance of one fit, returned by glm.fit"
-
-[[computes]]
-oracle = "stats"
-entries = ["classical_mds_*"]
-function = "stats::cmdscale"
-why = "the configuration, eigenvalues and goodness of fit that cmdscale returns (the stress is a sum over its configuration)"
-
-[[computes]]
-oracle = "scipy"
-entries = ["io_mtx", "io_mtx_coordinate"]
-function = "scipy.io.mmread"
-why = "the matrix mmread returns"
-
-[[computes]]
-oracle = "scipy"
-entries = ["spatial_*"]
-function = "scipy.spatial"
-why = "the pairs, neighbours and distances of scipy.spatial's trees and distance functions"
-
-[[computes]]
-oracle = "graphtool"
-entries = ["sbm_posterior*"]
-function = "multiflip_mcmc_sweep"
-why = "the draws are those of graph-tool's own sampler under its own entropy; the script only counts them"
-
-[[computes]]
-oracle = "graphtool"
-entries = ["sbm_fit_optimum", "sbm_fit_dc_optimum"]
-function = "minimize_blockmodel_dl"
-why = "graph-tool's own search and its own description length; `exhaustive` in the call is what the definition does"
-
-[[computes]]
-oracle = "sna"
-entries = ["network_autocorrelation_moran_exact", "network_autocorrelation_geary_exact"]
-function = "sna::nacf"
-why = "the statistic of every relabeling is nacf's; the script only counts how many are as large or as small"
 # Restated procedures (rule 4b). A definition that does not import a tool can still be that tool's
 # procedure written out again: its output order, tie rule, default or numerical routine. It then
 # computes what the tool computes by construction, and the two agreeing say that the restatement
@@ -330,7 +272,7 @@ corroborated_by = "the order-free content of each entry (the distances, the set 
 [[restated]]
 area = "trees"
 lineage = "networkx"
-entries = ["tree_mst_edges_kruskal", "tree_mst_edges_prim", "tree_mst_edges_boruvka",
+entries = ["tree_mst_edges_kruskal",
     "tree_maxst_edges_kruskal", "dag_topological_sort", "dag_all_topological", "dag_longest_path",
     "dag_longest_path_weighted"]
 why = "which minimum spanning forest, topological order or longest path is reported among equally good ones follows NetworkX's edge order and tie rules, restated from its documentation"
@@ -519,8 +461,7 @@ corroborated_by = "the undivided sum of differences, which any eigenvector centr
 [[restated]]
 area = "roles"
 lineage = "r-stats"
-entries = ["classical_mds_points", "classical_mds_eigenvalues", "classical_mds_gof",
-    "classical_mds_stress"]
+entries = ["classical_mds_points", "classical_mds_eigenvalues", "classical_mds_gof"]
 why = "the definition and cmdscale take the eigenvalues from the same LAPACK symmetric routine, the two goodness-of-fit numbers are cmdscale's criteria, and unreachable pairs get the largest finite distance plus one"
 corroborated_by = "the eigenvalues by another route (extended precision, or the characteristic polynomial in exact arithmetic) on the small fixtures, or a second tool's scaling"
 
@@ -577,7 +518,7 @@ corroborated_by = "a second tool with the same cells, or an entry that gives no 
 [[restated]]
 area = "resilience"
 lineage = "sna"
-entries = ["flow_betweenness_all_pairs", "flow_betweenness_max"]
+entries = ["flow_betweenness_max"]
 why = "the scalings are options of sna's flowbet and are not in Freeman, Borgatti and White (1991); the flows under them are maximum flows, computed here from the definition"
 corroborated_by = "the same scalings applied to igraph's maximum flows, which corroborate the rows they answer; the unscaled flow_betweenness"
 

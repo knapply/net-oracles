@@ -8,7 +8,7 @@ entries with a `networkx` oracle). Three layers, one per statistic:
           k = 0..1999, that contain each edge, in fixture edge order (simple
           graphs only, so a tree edge identifies an edge position). NetworkX
           samples by contraction and deletion with exact tree counts; the
-          candidate uses Wilson's algorithm, so the two draw different trees
+          entry uses Wilson's algorithm, so the two draw different trees
           and are compared by distribution (tolerance of five standard errors).
   edge_freq, pair_freq (the other entries)  the exact probabilities from
           NetworkX's effective resistances, nx.resistance_distance(G, weight,

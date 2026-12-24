@@ -6,7 +6,7 @@
 #
 # Every fixture is read as its simple graph (loops dropped, repeated edges
 # once, weights ignored) with the positions of derived/
-# models.py. The candidate adapters are in the candidate's adapter; the
+# models.py. The entry adapters are in the area's definition oracle; the
 # oracle oracles/latent_definition_oracle.py evaluates every
 # pair with dense numpy arrays.
 #

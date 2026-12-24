@@ -306,41 +306,89 @@ class Imports(unittest.TestCase):
             h.close()
 
 
-class InHouse(unittest.TestCase):
+class Delivers(unittest.TestCase):
     LIN = {"library": {"stats": "r-stats", "sna": "sna"}, "wrapper": [], "shared": [], "reviewed": [],
-           "in_house": [], "computes": [], "general": {"stats"}}
+           "general": {"stats"}}
 
-    def review(self, call, oracle="sna", spec=None, **lin):
-        return co.in_house_review({**self.LIN, **lin}, {"m": {"oracles": {oracle: {"call": call, **(spec or {})}}}},
-                                  {"m": "area"})
+    def review(self, call, oracle="sna", spec=None, **declared):
+        lin = {**self.LIN, "delivers": {(oracle, e): v for e, v in declared.items()}}
+        return co.delivers_review(lin, {"m": {"oracles": {oracle: {"call": call, **(spec or {})}, "definition": {}}}})
 
-    def test_a_search_of_our_own_may_not_carry_the_lineage_of_a_tool(self):
-        """The plant: an exhaustive search written in the oracle script, counted as the library it calls
-        for a correlation."""
-        for call in ("largest cor over every partition into 2 groups", "stats::optim BFGS from 30 starts",
-                     "every labelling enumerated in R", "the likelihood maximized by Newton's method"):
-            self.assertTrue(any("search of our own" in p for p in self.review(call)), call)
-        self.assertEqual(self.review("sna::betweenness(m)"), [])
-        self.assertEqual(self.review("list(nx.enumerate_all_cliques(G))"), [])
-        listed = [{"oracle": "sna", "entries": ["m"], "why": "the script searches"}]
-        self.assertEqual(self.review("cor over every partition", in_house=listed), [])
-        self.assertEqual(self.review("exact by enumeration", spec={"exact_on": ["g"]}), [])
+    def test_every_side_says_what_the_tool_delivers(self):
+        """The plants: a side with no line, a line with no side, a kind that is none, no word of what is given."""
+        for call in ("largest cor over every partition", "sna::betweenness(m)"):  # the words do not matter
+            self.assertTrue(any("does not say" in p for p in self.review(call)), call)
+            self.assertEqual(self.review(call, m=("value", "-")), [])
+        self.assertTrue(any("has no side" in p for p in self.review("f()", m=("value", "-"), gone=("value", "-"))))
+        self.assertTrue(any("not one of" in p for p in self.review("f()", m=("half", "the first two columns only"))))
+        for kind in ("steps", "input", "object"):
+            self.assertTrue(any("say what the tool gives" in p for p in self.review("f()", m=(kind, "-"))), kind)
+            self.assertEqual(self.review("f()", m=(kind, "the distances; the quotient is the script's")), [])
+        self.assertEqual(self.review("", spec={"everywhere": "no value"}), [])
 
     def test_a_general_library_names_the_function_that_returns_the_value(self):
-        self.assertTrue(any("general library" in p for p in self.review("a sum of cor()", "stats")))
-        line = {"oracle": "stats", "entries": ["m"], "function": "stats::cmdscale", "why": "the points it returns"}
-        self.assertEqual(self.review("stats::cmdscale(d)$points", "stats", computes=[line]), [])
-        self.assertTrue(any("does not name it" in p for p in self.review("our own loop", "stats", computes=[line])))
-        self.assertTrue(any("listed twice" in p for p in self.review(
-            "stats::cmdscale", "stats", computes=[line], in_house=[{k: v for k, v in line.items() if k != "function"}])))
+        self.assertTrue(any("general library" in p for p in self.review("a sum of cor()", "stats", m=("value", "-"))))
+        named = ("value", "stats::cmdscale")
+        self.assertEqual(self.review("stats::cmdscale(d)$points", "stats", m=named), [])
+        self.assertTrue(any("is not in it" in p for p in self.review("our own loop", "stats", m=named)))
 
-    def test_lineage_of_in_house_values(self):
-        lin = {**self.LIN, "in_house": [{"oracle": "stats", "entries": ["m"], "why": "w"}]}
-        self.assertEqual(co.lineage_of(lin, "stats", "m", "area"), "definition")
-        self.assertEqual(co.lineage_of(lin, "stats", "other", "area"), "r-stats")
+    def test_lineage_of_what_the_script_computes(self):
+        lin = {**self.LIN, "delivers": {("sna", "a"): ("steps", "x"), ("sna", "b"): ("input", "x"),
+                                        ("sna", "c"): ("object", "x"), ("sna", "d"): ("value", "-")}}
+        self.assertEqual([co.lineage_of(lin, "sna", e, "area") for e in "abcd"],
+                         ["definition", "definition", "sna", "sna"])
+        again = {**lin, "restated": [{"area": "area", "lineage": "igraph", "entries": ["a"]}]}
+        self.assertEqual({co.lineage_of(again, o, "a", "area") for o in ("sna", "definition")}, {"igraph"})
         spec = {"exact_on": ["g"]}
-        self.assertEqual(co.lineage_of(lin, "sna", "m", "area", "g", spec), "definition")
-        self.assertEqual(co.lineage_of(lin, "sna", "m", "area", "h", spec), "sna")
+        self.assertEqual(co.lineage_of(lin, "sna", "d", "area", "g", spec), "definition")
+        self.assertEqual(co.lineage_of(lin, "sna", "d", "area", "h", spec), "sna")
+
+    def test_the_reason_of_an_entry_whose_tools_give_steps_alone(self):
+        lin = {**self.LIN, "delivers": {("sna", "a"): ("steps", "the distances"), ("sna", "b"): ("value", "-")}}
+        m = {e: {"oracles": {"definition": {}, "sna": {}}} for e in "ab"}
+        ent = {e: {"status": "uncorroborated"} for e in "ab"}
+        self.assertEqual(co.steps_reasons(ent, m, lin), {"a": "sna gives the distances"})
+
+
+class Markers(unittest.TestCase):
+    LINE = '[[marker]]\nkind = "{}"\nentries = ["m_two"]\nwhy = "one two three four five six"\n'
+
+    def test_marker_of(self):
+        na = co.cells.NA
+        self.assertEqual(co.marker_of([-1.0, (-1.0, -1.0)]), "-1")
+        self.assertEqual(co.marker_of([na, na]), "NA")
+        for raw in ([], [-1.0, 2.0], [na, -1.0], [float("nan")], [0.0]):
+            self.assertIsNone(co.marker_of(raw), raw)
+
+    def build(self, value, text):
+        """The status of entry m_two when both of its sides hold only `value`, under this file of markers,
+        and the problems that name it."""
+        h = Harness()
+        try:
+            (h.harness / "golden" / "FORMAT").write_text("2\n")
+            for o in ("definition", "networkx"):
+                (h.harness / "golden" / o / "g" / "m_two.csv").write_text("value\n" + f"{value}\n" * 3)
+            f = h.dir / "no_value.toml"
+            f.write_text(text)
+            res = co.build(harness=h.harness, adir=h.answers, no_value=f)
+            return ({t["status"] for t in res["table"] if t["entry"] == "m_two"},
+                    [p for p in res["problems"] if "m_two" in p])
+        finally:
+            h.close()
+
+    def test_two_markers_are_no_agreement(self):
+        for kind in ("limit", "refused", "undefined"):
+            self.assertEqual(self.build("-1", self.LINE.format(kind)), ({"no_value"}, []))
+        self.assertEqual(self.build("-1", self.LINE.format("answer")), ({"corroborated"}, []))
+        _status, problems = self.build("-1", "")                     # the plant: nobody said what -1 means
+        self.assertTrue(any("say in agreement/no_value.toml" in p for p in problems))
+        self.assertEqual(self.build("NA", "")[0], {"no_value"})
+        self.assertEqual(self.build("NA", self.LINE.format("answer")), ({"corroborated"}, []))
+
+    def test_the_file_is_well_formed(self):
+        kinds, problems = co.load_markers()
+        self.assertEqual(problems, [])
+        self.assertEqual(kinds["st_polynomials"], "limit")
 
 
 class Pin(unittest.TestCase):

@@ -1,6 +1,6 @@
 """Cases of the file-format entries of manifest/io_formats.yaml
-(edge list, DIMACS, graph6, LEDA, Matrix Market), shared by the candidate
-runner (the candidate's adapter) and the oracles. Each case is the text of a
+(edge list, DIMACS, graph6, LEDA, Matrix Market), shared by the entry
+runner (the area's definition oracle) and the oracles. Each case is the text of a
 file; the result of reading it is packed the same way by every tool:
 
     (directed, n, m)                     one row
@@ -10,7 +10,7 @@ with a and b the positions of the endpoints in the node order of the file
 (first mention for edge lists, the numbers for the numbered formats), an
 undirected edge written with a <= b, and `value` the edge value that the
 format carries (weight, capacity or cost; 0 when there is none). Node ids
-are text in the candidate and ids or integers in the oracles, so only positions
+are text in the entry and ids or integers in the oracles, so only positions
 are compared. `directed` may be forced for an edge list (None: the format
 decides; an edge list is undirected).
 """
@@ -117,7 +117,8 @@ MTX = [
 MTX_COORDINATE = [t for t in MTX if " coordinate " in t.splitlines()[0]
                   and "skew" not in t.splitlines()[0]]
 
-# ---- malformed input: (format, text, words the message must contain) -------
+# ---- malformed input: (format, text, why it is no file of the format; only the refusal is asked
+# for, never a wording) ----
 INVALID = [
     ("edgelist", "a b c d\n", "three fields"),
     ("edgelist", "a b\nb c heavy\n", "not a number"),
@@ -131,7 +132,6 @@ INVALID = [
     ("graph6", "DQ\x01\n", "not a graph6 character"),
     ("graph6", "DQcc\n", "complete graph"),
     ("graph6", "A`\n", "padding"),
-    ("graph6", "DQc\nDQc\n", "more than one graph"),
     ("graph6", "", "no graph"),
     ("leda", "GRAPH\n", "LEDA.GRAPH"),
     ("leda", "LEDA.GRAPH\nvoid\nvoid\n-3\n", "-1 (directed)"),

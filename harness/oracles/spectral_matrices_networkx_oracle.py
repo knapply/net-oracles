@@ -62,7 +62,7 @@ U_VALUES = (0.1, 0.2)
 
 
 def arcs(fx):
-    """(tail, head) of the arcs in the candidate's numbering."""
+    """(tail, head) of the arcs in the entry's numbering."""
     out = []
     for a, b in zip(fx.src, fx.tgt):
         out.append((a, b))

@@ -1,7 +1,7 @@
 # Graph matrices (adjacency, Laplacian, normalized Laplacian, incidence,
 # Bethe Hessian, modularity), the Fiedler pair, and aperiodicity, with the
 # conventions of NetworkX 3.7's linalg package. Format: see ../README.md;
-# runners and encodings in the candidate's adapter.
+# runners and encodings in the area's definition oracle.
 #
 # Oracles: `definition` is graph_matrices_definition_oracle.py (exact
 # fractions for the matrices, NumPy's dense eigensolver for the Fiedler
@@ -267,9 +267,9 @@ gm_fiedler_vector:
         residual of 1e-8, which left entries up to 2e-6 from the eigenvector
         and, its iterates following the BLAS kernel, reruns on two runner CPUs
         3e-4 apart (relative) from the same seed. The side's tolerance is
-        unchanged; the candidate agrees with the definition oracle to 1e-11.
+        unchanged.
       reason: >-
-        For two nodes NetworkX returns [1, -1] without solving; the candidate
+        For two nodes NetworkX returns [1, -1] without solving; the entry
         returns the unit vector with its first entry negative (the backend
         returns NetworkX's [1, -1]).
       expect: [{values: [1, -1]}]
@@ -300,7 +300,7 @@ gm_fiedler_vector_normalized:
         until the LU solve replaced it) and reran 6.5e-6 apart (relative) on
         two runner CPUs.
       reason: >-
-        For two nodes NetworkX returns [1, -1] without solving; the candidate
+        For two nodes NetworkX returns [1, -1] without solving; the entry
         returns the unit vector with its first entry negative.
       expect: [{values: [1, -1]}]
       differs_when: [two_nodes]

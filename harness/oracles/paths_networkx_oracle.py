@@ -7,7 +7,7 @@ lists of shortest paths, and k shortest simple paths.
 
 Networks are built as MultiGraph or MultiDiGraph with each edge's length
 in the attribute "len" (NetworkX takes the lightest of parallel edges).
-The edge lengths repeat the candidate's adapter: unit, the weights,
+The edge lengths repeat the area's definition oracle: unit, the weights,
 strengths 1/w, potential w + (u mod 5) - (v mod 5), and shift w - 1.5 on
 every third edge. Non-numbers (reference format 2): an unreachable node is
 inf, a negative cycle NA (no value).

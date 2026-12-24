@@ -463,6 +463,8 @@ def compute(spec, fx):
         return all_topological_first(fx, 50)
     if fn == "longest_path":
         return longest_path_order(fx, e.get("weighted", False))
+    if fn == "spanning_forest":
+        return [1.0, forest_weight(fx, weights_of(fx, e.get("weighted")), False)]
     if fn == "spanning_weight":
         return [forest_weight(fx, weights_of(fx, e.get("weighted")), e.get("maximum", False))]
     if fn == "branching":

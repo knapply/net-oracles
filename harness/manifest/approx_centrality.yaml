@@ -5,7 +5,7 @@
 # `bergamini2019computing`) and `group_closeness` (Everett and Borgatti 1999,
 # `everett1999centrality`; greedy as in Bergamini et al. 2018,
 # `bergamini2018scaling`). Format: see ../README.md; runners in
-# the candidate's adapter (through the generic net_run), definition
+# the area's definition oracle (through the generic net_run), definition
 # oracle approx_centrality_definition_oracle.py, NetworkX oracle
 # approx_centrality_networkx_oracle.py.
 #
@@ -32,9 +32,9 @@
 # implementation's measured values and had no derivation. The runner's own
 # all-sources run supplies the exact value, validated by the `all` entries.
 #
-# Conventions. The candidate counts the paths through each parallel edge of a
+# Conventions. The entry counts the paths through each parallel edge of a
 # network (betweenness), and so does the definition oracle. NetworkX reads the fixture as a simple graph: parallel edges
-# collapse to one, the candidate counts paths through each parallel edge
+# collapse to one, the entry counts paths through each parallel edge
 # (betweenness only; closeness and group closeness are distances and agree).
 # NetworkX's closeness and harmonic centrality use the distances INTO a
 # node in directed graphs: the runners use mode `in` there. Group closeness
@@ -60,7 +60,7 @@ bcapprox_all:
       expect: [{same_as: definition/betweenness_networkx}]
       differs_when: [multi_edges]
       reason: >-
-        NetworkX's simple graph keeps one edge of a parallel pair; the candidate counts the paths
+        NetworkX's simple graph keeps one edge of a parallel pair; the entry counts the paths
         through each parallel edge. The definition with parallel edges counted once is the entry
         betweenness_networkx.
     pyigraph:
@@ -76,7 +76,7 @@ bcapprox_all_weighted:
       call: "nx.betweenness_centrality(G, normalized = False, weight = 'weight')"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
-        lengths must be positive: the candidate rejects negative weights and NetworkX's path counts
+        lengths must be positive, and NetworkX's path counts
         at zero weights follow another convention. bea_use71, senate_month, state_migration: zero
         weights taken as path lengths. Counting shortest paths (Brandes) needs strictly positive
         lengths, and igraph refuses zero or negative ones ('Weight vector must be positive'):
@@ -88,11 +88,11 @@ bcapprox_all_weighted:
       reason: >-
         NetworkX's simple graph keeps one edge of a parallel pair, with the weight of the last one read
         (not the lightest: on a 6-node digraph of the fuzz run its value is neither the multigraph's nor
-        that of the lightest edges); the candidate counts the paths through each parallel edge.
+        that of the lightest edges); the entry counts the paths through each parallel edge.
     pyigraph:
       call: "Graph.betweenness(directed, weights = 'weight') on the multigraph"
       undefined_when: [negative_weights, zero_weights]
-      undefined_reason: "lengths must be positive: the candidate rejects negative weights"
+      undefined_reason: "lengths must be positive: with a negative length a shortest path need not exist, and with a length of 0 it need not be simple"
 
 bcapprox_mean:
   params: {fn: betweenness_approx, stat: mean}

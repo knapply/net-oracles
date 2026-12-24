@@ -216,8 +216,7 @@ factions_errors_k2:
         the exhaustive search is limited to 200,000 partitions, so networks
         above 17 nodes are skipped (the smaller fixtures have an optimum
         known exactly); single_node
-        has no partition into 2 groups (the candidate reports an error, written
-        as -1 by the runner, but the oracle writes nothing)
+        has no partition into 2 groups (no value; the oracle writes nothing)
     stats:
       call: "fewest mismatches over every partition into 2 non-empty groups, every labelling enumerated in R (r_groups.R)"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
@@ -680,7 +679,7 @@ fast_greedy_weighted:
       differs_when: [directed, undirected]
       reason: >-
         Tied mergers as for fast_greedy; and self-loops, which igraph drops
-        (one node with a loop: igraph -1, the candidate 0).
+        (one node with a loop: igraph -1, the entry 0).
       undefined_on: [real_small_bea_use71, real_small_senate_month, uniform_weights, weighted_und]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -834,8 +833,7 @@ core_periphery_weighted:
         above 17 nodes are skipped (the smaller fixtures have an optimum
         known exactly) Negative weights
         are outside the measure's domain (lengths, transition probabilities,
-        attenuated walks): the candidate declines (no value) where the oracle
-        computes numbers from them.
+        attenuated walks): the entry has no value where the tool computes numbers from them.
       undefined_when: [negative_weights]
     stats:
       call: "largest stats::cor of the tie values (edge weights, parallel edges summed) with the ideal pattern over every core, core-periphery pairs left out (r_groups.R)"
@@ -870,8 +868,8 @@ core_periphery_minres:
                      star8]
       undefined_reason: >-
         a star's leaves share no ties, so the residual sum has no minimizer (it falls as the
-        hub's coreness grows without bound); both the candidate and the oracle stop at their
-        iteration limits with different residuals (the oracle script skips these fixtures).
+        hub's coreness grows without bound); any optimizer stops at its iteration limit, wherever
+        that is (the oracle script skips these fixtures).
         activsg200 (200 nodes, 245 edges),
         glottolog_chibchan (59 nodes, 58 edges):
         the measure is an exhaustive search (its cost grows exponentially or with a high
@@ -1004,8 +1002,8 @@ core_periphery_correlation:
         this side to meet.
 
 # cpnet (Kojaku and Masuda) as a black box. Its algorithms are heuristics, so each
-# gives a feasible core set or coreness vector, scored here with the candidate's
-# objective; the candidate's optimum must be at least as good (`ge` for the
+# gives a feasible core set or coreness vector, scored here with the entry's
+# objective; the entry's optimum must be at least as good (`ge` for the
 # correlation, `le` for the residual). This reaches the networks above 17 nodes,
 # where the exhaustive definition oracle stops.
 

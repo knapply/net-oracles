@@ -5,7 +5,7 @@
 # (reference format 2:
 # ../../README.md, "Reference files").
 #
-# Candidate adapters (the candidate's adapter):
+# Candidate adapters (the area's definition oracle):
 #   ego_size      neighborhood sizes (igraph's ego_size), ego counted when
 #                 mindist is 0.
 #   ego_members   every node's neighborhood as a group of node indices.
@@ -239,7 +239,7 @@ twomode_density:
       expect: [{values: [0]}]
       differs_when: [null_graph, one_node]
       reason: >-
-        The density is ties / (n1 n2), which is 0/0 when a mode has no nodes; the candidate and
+        The density is ties / (n1 n2), which is 0/0 when a mode has no nodes; the entry and
         the definition report it undefined. NetworkX returns 0.0 whenever the graph has no
         edges (its code: "if m == 0: d = 0.0  # includes cases n==0 and n==1"), so 0.0 on the
         null graph and on one node (fuzz seeds 20261215101 and 20261215202, s047_bipartite and
@@ -304,7 +304,7 @@ twomode_closeness_ignore:
       differs_when: [one_node, isolates]
       reason: >-
         One node, or a node that reaches nobody: no other node to be close to;
-        the candidate reports undefined, NetworkX 0.
+        the entry reports undefined, NetworkX 0.
 
 twomode_closeness_raw:
   params: {fn: twomode, measure: closeness, normalized: false, unreachable: ignore}

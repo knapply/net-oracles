@@ -2,7 +2,7 @@
 # a stack of informant reports, and each informant's accuracy against the
 # consensus. sna's consensus() and hdist(); UCINET's CSS routine (reported
 # in its documentation). Format: see ../README.md; runners in
-# the candidate's adapter.
+# the area's definition oracle.
 #
 # Reports. One informant per node (m = n). Informant k reports the simple
 # 0/1 adjacency A of the fixture (loops dropped, parallel edges once) with

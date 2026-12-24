@@ -7,8 +7,8 @@ and semiconnectedness.
 Every function runs on NetworkX's simple graph of the fixture (nodes
 0..n - 1 added first, then the edges in file order, so parallel edges
 collapse and neighbours are stored in input order); self-loops are dropped
-where NetworkX would otherwise count them (the candidate ignores them
-throughout). Encodings follow the candidate's adapter.
+where NetworkX would otherwise count them (the entry ignores them
+throughout). Encodings follow the area's definition oracle.
 
     python3 oracles/connectivity_networkx_oracle.py
 """

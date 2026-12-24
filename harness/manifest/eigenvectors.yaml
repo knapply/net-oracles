@@ -2,7 +2,7 @@
 # `graph_eigenvectors`: the `count` smallest or largest eigenpairs of the
 # adjacency, Laplacian, normalized Laplacian, signless Laplacian and
 # modularity matrices of an undirected graph. Format: see ../README.md;
-# runner and encoding in the candidate's adapter, definition oracle
+# runner and encoding in the area's definition oracle, definition oracle
 # eigenvectors_definition_oracle.py (numpy's LAPACK solver on the matrices
 # built from the fixture's edges), NetworKit (networkit_oracle.py: its
 # algebraic.adjacencyEigenvectors and laplacianEigenvectors, SciPy's ARPACK)
@@ -59,12 +59,12 @@ eig_laplacian_smallest:
       reason: >-
         NetworKit's adjacency matrix keeps one entry per node pair (a
         parallel edge overwrites the entry) and SciPy's Laplacian ignores
-        the diagonal of A; the candidate adds parallel edges and keeps a loop
+        the diagonal of A; the entry adds parallel edges and keeps a loop
         on the diagonal. On a disconnected network the eigenvalue 0 repeats
         once per component, and ARPACK's single Krylov sequence returns
         one copy and then the next eigenvalue (a defect of the shortcut:
         gnp_und_sparse gives 0, 0.117, 0.134 where 0 has multiplicity
-        three); the candidate's deflated check finds every copy.
+        three); the entry's deflated check finds every copy.
 
 eig_laplacian_smallest_lanczos:
   non_numbers: [NA]
@@ -80,11 +80,11 @@ eig_laplacian_smallest_lanczos:
       differs_when: [multi_edges, loops, disconnected]
       reason: 'NetworKit''s adjacency matrix keeps one entry per node pair (a parallel
         edge overwrites the entry) and SciPy''s Laplacian ignores the diagonal of
-        A; the candidate adds parallel edges and keeps a loop on the diagonal. On
+        A; the entry adds parallel edges and keeps a loop on the diagonal. On
         a disconnected network the eigenvalue 0 repeats once per component, and
         ARPACK''s single Krylov sequence returns one copy and then the next eigenvalue
         (a defect of the shortcut: gnp_und_sparse gives 0, 0.117, 0.134 where 0
-        has multiplicity three); the candidate''s deflated check finds every copy.'
+        has multiplicity three); the entry''s deflated check finds every copy.'
 
 eig_laplacian_weighted:
   params: {fn: graph_eigenvectors, kind: laplacian, weighted: true, count: 3, end: smallest, method: dense}
@@ -122,7 +122,7 @@ eig_adjacency_largest:
       differs_when: [multi_edges]
       reason: >-
         NetworKit's adjacency matrix keeps one entry per node pair (a
-        parallel edge overwrites the entry); the candidate adds them.
+        parallel edge overwrites the entry); the entry adds them.
 
 eig_adjacency_largest_lanczos:
   non_numbers: [NA]
@@ -138,7 +138,7 @@ eig_adjacency_largest_lanczos:
       tolerance: {rel: 1.0e-07, abs: 1.0e-07}
       differs_when: [multi_edges]
       reason: NetworKit's adjacency matrix keeps one entry per node pair (a parallel
-        edge overwrites the entry); the candidate adds them.
+        edge overwrites the entry); the entry adds them.
 
 eig_adjacency_smallest:
   non_numbers: [NA]
@@ -154,7 +154,7 @@ eig_adjacency_smallest:
       differs_when: [multi_edges]
       reason: >-
         NetworKit's adjacency matrix keeps one entry per node pair (a
-        parallel edge overwrites the entry); the candidate adds them.
+        parallel edge overwrites the entry); the entry adds them.
 
 eig_normalized_laplacian:
   non_numbers: [NA]

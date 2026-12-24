@@ -1,0 +1,161 @@
+# Rows on which every side with a value writes only a marker (-1, or NA for "no value"): what the
+# marker says there. scripts/corroboration.py reads this file (`no_value_problems`, `is_marker`).
+#
+#   kind      number     -1 is the measure's own value on that input
+#             answer     the tool itself found that the thing asked for does not exist: its function
+#                        returned None, "no" or an error that states the verdict
+#             undefined  the input has no value and the script writes the marker before it asks the tool
+#                        (no edges, a disconnected network, too few nodes for the question)
+#             refused    the tool raised an error, whatever it was, and the script wrote the marker
+#             limit      the script asks no tool above a size of its own
+#
+# The first two are results: two sources that give them agree. The last three are written by our
+# scripts: two sides that carry them agree on nothing, so the row holds no value (status `no_value`),
+# is not value-checked and is never corroborated.
+#
+# An entry with a row of only -1 must be named here (`check` fails otherwise). An entry with a row of
+# only NA need not be: NA is the marker of "no value", and such a row counts only when the entry is
+# named with kind `answer`.
+
+[[marker]]
+kind = "number"
+entries = ["assort_degree", "assort_degree_subset_both_ends", "assortativity_degree", "assortativity_degree_networkx",
+           "assortativity_nominal_undirected"]
+why = "a correlation of -1: on the star every edge joins degree 1 with degree 7, on the pair the two nodes differ in their attribute"
+
+[[marker]]
+kind = "number"
+entries = ["bonacich_sna", "bonacich_unit"]
+why = "the power centrality of every node of the complete directed graph on five nodes is -1 at the entry's exponent"
+
+[[marker]]
+kind = "answer"
+entries = ["gt_threshold_types", "gt_threshold_valid"]
+why = "no threshold graph: NetworkX's creation_sequence returns None, the definition finds four nodes that induce 2K2, P4 or C4"
+
+[[marker]]
+kind = "answer"
+entries = ["pl_embedding", "pl_embedding_darts", "pl_embedding_smallest", "pl_embedding_valid", "pl_layout_valid",
+           "st_embedding", "st_embedding_euler"]
+why = "not planar: the tool's planarity test says so and there is no embedding"
+
+[[marker]]
+kind = "answer"
+entries = ["pl_kuratowski_nx", "pl_kuratowski_valid", "st_counterexample", "st_kuratowski"]
+why = "planar: the tool's planarity test says so and there is no Kuratowski subgraph"
+
+[[marker]]
+kind = "answer"
+entries = ["pl_outerplanar_valid"]
+why = "outerplanar: the tool's planarity test passes the graph with one node joined to all, so there is no obstruction to show"
+
+[[marker]]
+kind = "answer"
+entries = ["st_kfactor", "st_kfactor_edges"]
+why = "no 1-, 2- or 3-factor: NetworkX's k_factor raises NetworkXUnfeasible after its matching leaves a node short"
+
+[[marker]]
+kind = "answer"
+entries = ["st_intersection"]
+why = "not distance regular: NetworkX's intersection_array raises and says so"
+
+[[marker]]
+kind = "answer"
+entries = ["st_edge_cover"]
+why = "a node without an edge cannot be covered: NetworkX's min_edge_cover raises and says so"
+
+[[marker]]
+kind = "answer"
+entries = ["st_asteroidal", "st_asteroidal_valid"]
+why = "no asteroidal triple: NetworkX's find_asteroidal_triple returns None"
+
+[[marker]]
+kind = "answer"
+entries = ["nxs_find_cycle_ignore", "nxs_find_cycle_ignore_source", "nxs_find_cycle_none", "nxs_find_cycle_none_source",
+           "nxs_find_cycle_original", "nxs_find_cycle_reverse", "nxs_find_cycle_reverse_source"]
+why = "no cycle: NetworkX's find_cycle raises NetworkXNoCycle"
+
+[[marker]]
+kind = "answer"
+entries = ["tree_max_arborescence", "tree_min_arborescence"]
+why = "no spanning arborescence: NetworkX raises and says so (it also raises on some graphs that have one, F114; no fixture is one)"
+
+[[marker]]
+kind = "answer"
+entries = ["paths_bellman_ford_shift", "paths_floyd_warshall_shift", "paths_goldberg_radzik_shift", "paths_johnson_shift"]
+why = "a cycle of negative length, so no shortest path exists: NetworkX raises NetworkXUnbounded and graph-tool NegativeLoop or a negative diagonal"
+
+[[marker]]
+kind = "answer"
+entries = ["conn_local_bridges"]
+why = "no local bridge: the tool's list is empty, so every edge is written without a span"
+
+[[marker]]
+kind = "undefined"
+entries = ["nx_lukes_partitioning"]
+why = "Lukes's method partitions trees: the script tests for a tree and does not ask lukes_partitioning about another graph"
+
+[[marker]]
+kind = "undefined"
+entries = ["flow_max_flow_valid", "flow_max_flow_valid_multi", "flow_max_value", "flow_max_value_multi",
+           "flow_min_cut_largest", "flow_min_cut_largest_multi", "flow_min_cut_smallest",
+           "flow_min_node_cut", "flow_min_node_cut_weighted"]
+why = "the entry's source and sink do not both exist (fewer than two nodes, or than four for two sources and two sinks), or for a node cut an arc joins them; each script sees to it before it asks its tool"
+
+[[marker]]
+kind = "undefined"
+entries = ["ap_nx_anneal", "ap_nx_anneal_valid", "gt_tsp_christofides_tour", "gt_tsp_heuristics_valid", "gt_tsp_nn_tour",
+           "st_cds", "st_tsp", "st_tsp_valid"]
+why = "a disconnected network, or too few nodes for a tour: no tour and no connected dominating set, seen by the script before it asks the tool"
+
+[[marker]]
+kind = "undefined"
+entries = ["ap_local_connectivity"]
+why = "the entry's two pairs need three nodes"
+
+[[marker]]
+kind = "undefined"
+entries = ["fluid_groups"]
+why = "a disconnected network or fewer than three nodes: the script sees it before it asks for three fluid communities"
+
+[[marker]]
+kind = "undefined"
+entries = ["nx_edge_betweenness_partition", "nx_edge_current_flow_partition", "nx_kernighan_lin"]
+why = "fewer nodes than parts asked for: the script writes the marker and does not ask NetworkX"
+
+[[marker]]
+kind = "undefined"
+entries = ["infomap_codelength", "leiden_cpm", "leiden_modularity",
+           "nx_leiden_seeded", "nx_leiden_seeded_valid", "nx_louvain_seeded", "nx_louvain_seeded_valid",
+           "nx_naive_greedy_exact", "optimal_modularity_resolution", "walktrap_cut2"]
+why = "a network without edges has no modularity and no flow to code: the script writes the marker and does not ask the tool"
+
+[[marker]]
+kind = "refused"
+entries = ["reference_lattice", "reference_random", "swap_connected", "swap_directed", "swap_double"]
+why = "NetworkX raised an error (too few nodes or edges, a disconnected network, or no swap within its number of tries) and the script wrote the marker for all of them alike; the definition writes it on the inputs NetworkX refuses, or where no swap exists"
+
+[[marker]]
+kind = "refused"
+entries = ["rich_club", "rich_club_normalized"]
+why = "NetworkX raises (on a self-loop, on one node, or where no swap exists) and its script writes the marker, which the definition repeats"
+
+[[marker]]
+kind = "refused"
+entries = ["small_world_omega", "small_world_sigma"]
+why = "a disconnected network or too few nodes: NetworkX raises, the igraph script tests for it, and both write the marker"
+
+[[marker]]
+kind = "limit"
+entries = ["st_polynomials"]
+why = "more than 20 edges: both scripts write the marker and compute no polynomial"
+
+[[marker]]
+kind = "answer"
+entries = ["dag_dominance_frontiers"]
+why = "node 0 has an empty frontier and reaches no other node: each tool's search says of every other node that it is unreachable, which is written -1"
+
+[[marker]]
+kind = "undefined"
+entries = ["gt_tsp_exact_length", "gt_tsp_exact_valid"]
+why = "a disconnected network or fewer than three nodes: both scripts write the marker before they ask for a tour"

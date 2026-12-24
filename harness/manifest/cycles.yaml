@@ -1,13 +1,13 @@
 # Cycle bases (Paton 1969), minimum cycle bases (de Pina 1995), simple
 # cycles (Johnson 1975), chordless cycles (Dias et al. 2013), girth, and
 # find_cycle. Format: see ../README.md; candidate adapters and encodings in
-# the candidate's adapter.
+# the area's definition oracle.
 #
 # Simple and chordless cycles, and find_cycle, are compared with NetworkX
 # on its multigraph of the fixture, whose cycles they define the same way
-# (one cycle per node sequence; see the candidate module). Cycle bases and
+# (one cycle per node sequence; see the entry module). Cycle bases and
 # girth, which NetworkX defines only for simple graphs, are compared with
-# its simple graph; on fixtures with parallel edges the candidate's results
+# its simple graph; on fixtures with parallel edges the entry's results
 # include their cycles, which NetworkX's simple graph cannot hold.
 #
 # The definition oracle enumerates simple cycles by brute force on fixtures
@@ -30,17 +30,9 @@ cyc_basis:
   tolerance: {rel: 0, abs: 0}
   oracles:
     networkx:
-      call: "nx.cycle_basis(G), cycle for cycle, in order"
-      differs_when: [multi_edges]
-      reason: >-
-        NetworkX's simple graph merges parallel edges and repeated loops,
-        whose cycles the candidate lists after NetworkX's basis (the basis of
-        the multigraph has m - n + c cycles).
+      call: "nx.cycle_basis(G), cycle for cycle, in order, on the simple graph with loops: the function takes no multigraph, and cyc_basis_check judges a basis of the network itself"
     definition:
       call: "Paton's spanning-tree search as nx.cycle_basis documents it, restated without NetworkX (cycles_definition_oracle.py): components rooted at the last node not yet reached, the latest node first, neighbours in insertion order, on the simple graph with loops"
-      differs_when: [multi_edges]
-      reason: as for the networkx oracle (the simple graph merges parallel edges)
-
 cyc_basis_check:
   params: {fn: basis_check, order: input}
   applies_to: undirected
@@ -105,7 +97,7 @@ cyc_min_basis_weights_weighted:
         cycle)).
       differs_when: [multi_edges]
       reason: >-
-        Two parallel edges form a cycle of their total weight for the candidate
+        Two parallel edges form a cycle of their total weight for the entry
         and the definition (two parallel loops, two cycles); NetworkX's simple
         graph keeps one edge per pair and has no such cycle.
 
@@ -273,7 +265,7 @@ cyc_girth:
       expect: [{ge: true}, {values: [-2]}]
       differs_when: [multi_edges]
       reason: >-
-        Parallel edges form a cycle of length 2 in the candidate's multigraph; NetworkX's simple graph
+        Parallel edges form a cycle of length 2 in the entry's multigraph; NetworkX's simple graph
         merges them. The shortest cycle left is never shorter; -2 when none is left.
     pyigraph:
       call: "g.girth() on the multigraph; -2 for an acyclic graph (cycles_pyigraph_oracle.py)"
@@ -283,7 +275,7 @@ cyc_girth:
       differs_when: [loops, multi_edges]
       reason: >-
         igraph's girth ignores self-loops and parallel edges (as its documentation says), so it is the
-        length of a shortest cycle of at least three nodes; the candidate and NetworkX count a self-loop
+        length of a shortest cycle of at least three nodes; the entry and NetworkX count a self-loop
         as a cycle of length 1. The shortest cycle left is never shorter; -2 when none is left.
     graphtool:
       call: >-

@@ -3,7 +3,7 @@
 # critFunC) and the direct search for a partition that minimizes it
 # (blockmodeling's optRandomParC; UCINET's optimization blockmodel, reported
 # in its documentation). Format: see ../README.md; runners in
-# the candidate's adapter.
+# the area's definition oracle.
 #
 # The matrix is the fixture's 0/1 adjacency: parallel edges once, every
 # positive weight a tie, self-loops kept on the diagonal. Block types:
@@ -18,12 +18,9 @@
 # complete nr nc - nr - (st - sd) + min(sd, nr - sd).
 #
 # The criterion entries use the partition v % 3 (clusters 1, 2, 3). The
-# search entries report the best criterion found (compare: le, the candidate
-# must do at least as well). The candidate runs 3000 random starts (a few
-# seconds on the largest fixture); blockmodeling runs `oracle_starts` = 30
-# (its rep, at the cap of 30 iterations of every oracle script), so the
-# candidate must match or beat a search two orders of magnitude cheaper per
-# start; the definition oracle enumerates every
+# search entries report the best criterion found (compare: le, the entry
+# must do at least as well). blockmodeling runs `oracle_starts` = 30 (its rep, at the cap of 30
+# iterations of every oracle script); the definition oracle enumerates every
 # partition into exactly k non-empty clusters on fixtures of at most 12
 # nodes, so there the candidate must reach the optimum.
 

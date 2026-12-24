@@ -2,13 +2,13 @@
 # SimRank (Jeh and Widom 2002), Panther (Zhang et al. 2015), and exact
 # graph edit distance (Sanfeliu and Fu 1983; Abu-Aisheh et al. 2015), as
 # NetworkX 3.7 defines them. Format: see ../README.md; runners, derived
-# inputs, and encodings in the candidate's adapter.
+# inputs, and encodings in the area's definition oracle.
 #
 # The hashes must equal NetworkX's strings exactly (tolerance 0 on their
 # digits). Every oracle reads a fixture as a NetworkX Graph or DiGraph
 # (parallel edges merged), with labels str(v % 3) on nodes and str(e % 2)
 # on edges; edge labels are undefined on fixtures with parallel edges.
-# Panther scores are estimates from random paths: the candidate and NetworkX
+# Panther scores are estimates from random paths: the entry and NetworkX
 # draw different paths, and the definition oracle computes the exact
 # expected score (the probability that a random path visits both nodes),
 # so the tolerance is about five standard errors of the estimate.
@@ -206,7 +206,7 @@ panther:
       note: >-
         No difference is declared: on every fixture of the corpus this side agrees with the
         established value, and the fuzz runs looked at show none. What had been declared:
-        Where the source has no ties to other nodes the candidate reports
+        Where the source has no ties to other nodes the entry reports
         undefined, while the definition oracle lists the similarities (all 0).
     networkx:
       call: "nx.panther_similarity(G, hub, k = (non-isolated nodes) - 1, eps = 0.01, seed = 1)"
@@ -246,7 +246,7 @@ ged:
       differs_when: [loops]
       reason: >-
         NetworkX's graph_edit_distance substitutes a self-loop for an ordinary edge at no cost when the
-        loop's node is mapped onto one endpoint ((1, 1) against (0, 1), edit distance 0); the candidate
+        loop's node is mapped onto one endpoint ((1, 1) against (0, 1), edit distance 0); the entry
         and the definition count deleting the loop and inserting the edge (2). Under every node map
         NetworkX's cost is at most the definition's, so its distance is never the larger.
 ged_node_labels:
@@ -282,7 +282,7 @@ ged_node_labels:
       differs_when: [loops]
       reason: >-
         NetworkX's graph_edit_distance substitutes a self-loop for an ordinary edge at no cost when the
-        loop's node is mapped onto one endpoint ((1, 1) against (0, 1), edit distance 0); the candidate
+        loop's node is mapped onto one endpoint ((1, 1) against (0, 1), edit distance 0); the entry
         and the definition count deleting the loop and inserting the edge (2). Under every node map
         NetworkX's cost is at most the definition's, so its distance is never the larger.
 ged_labels:

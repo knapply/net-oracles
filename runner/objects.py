@@ -272,6 +272,45 @@ def _removed_arcs(g, lines):
     return set(idx)
 
 
+@check("spanning_forest")
+def _forest(g, params, lines):
+    """[1 when the candidate's edges are a spanning forest of the network, their total weight]: each
+    line is an edge of the network with its weight, no edge is used more often than the network has
+    it, no cycle, and one tree per component. [0, 0] otherwise. The weight is compared with the
+    least one, so any minimum spanning forest passes, whatever its algorithm or tie rule. Object:
+    one line `u v weight` per edge (every weight 1 where the entry or the network has none)."""
+    weighted = bool(params.get("weighted")) and g.weighted
+    have = {}
+    for a, b_, w in g.edges:
+        k = (min(a, b_), max(a, b_), w if weighted else 1.0)
+        have[k] = have.get(k, 0) + 1
+    arcs, weights = [], []
+    for ln in lines:
+        ln = group(ln)
+        ends = [node(g, x) for x in ln[:2]]
+        if len(ln) != 3 or None in ends:
+            return [0.0, 0.0]
+        k = (min(ends), max(ends), ln[2])
+        if not have.get(k):
+            return [0.0, 0.0]
+        have[k] -= 1
+        arcs.append((k[0], k[1]))
+        weights.append(ln[2])
+    adj, seen, trees = g.simple_adj(), set(), 0
+    for v in range(g.n):
+        if v not in seen:
+            trees += 1
+            stack = [v]
+            seen.add(v)
+            while stack:
+                for w in adj[stack.pop()] - seen:
+                    seen.add(w)
+                    stack.append(w)
+    if len(arcs) != g.n - trees or not acyclic(g.n, arcs, False):
+        return [0.0, 0.0]
+    return [1.0, math.fsum(weights)]
+
+
 @check("feedback_arc_set")
 def _fas(g, params, lines):
     """[1] when the candidate's edges (their input positions, distinct) leave no cycle once

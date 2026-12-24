@@ -1,7 +1,7 @@
 # Center, periphery, barycenter; the Wiener, Schultz, Gutman, and
 # hyper-Wiener indices; harmonic diameter; global and local efficiency; and
 # closeness vitality. Format: see ../README.md; candidate adapters in
-# the candidate's adapter.
+# the area's definition oracle.
 #
 # Node sets are compared as sorted node indices (empty when a measure needs
 # a strongly connected network). NaN is written as nan, infinity as inf,
@@ -145,14 +145,14 @@ dm_periphery_weighted:
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
         undirected network is a negative cycle (walk along it and back), so shortest paths
         with the weights as lengths are not defined: relaxation never settles on a minimum.
+    networkx:
+      call: "nx.periphery(G, weight = 'weight')"
       witness: [dm_periphery_weighted--definition--b5120f67]
       differs_when: [fractional_weights]
       reason: >-
-        Eccentricities are compared exactly in floating point (as NetworkX
-        does); two that are equal in exact arithmetic can differ in the last
-        bit, so the candidate lists one node where the exact oracle lists both.
-    networkx:
-      call: "nx.periphery(G, weight = 'weight')"
+        Eccentricities are sums of floating-point lengths and are compared exactly: two that are
+        equal in exact arithmetic can differ in the last bit, so NetworkX lists one node where the
+        definition, in exact arithmetic, lists both.
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -259,16 +259,14 @@ dm_barycenter_weighted:
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
         undirected network is a negative cycle (walk along it and back), so shortest paths
         with the weights as lengths are not defined: relaxation never settles on a minimum.
+    networkx:
+      call: "nx.barycenter(G, weight = 'weight')"
       witness: [dm_barycenter_weighted--networkx--65b95a7d]
       differs_when: [fractional_weights]
       reason: >-
-        tie: exact compares the floating-point distance sums exactly, as
-        NetworkX does; two nodes whose sums are equal in exact arithmetic
-        (weighted path 2-1-0-7-5-4-3-6: nodes 5 and 7) can differ in the last
-        bit, so the candidate lists one where the exact oracle lists both. tie:
-        relative applies the project's 1e-9 rule.
-    networkx:
-      call: "nx.barycenter(G, weight = 'weight')"
+        The distance sums are floating point and are compared exactly: two nodes whose sums are equal
+        in exact arithmetic (weighted path 2-1-0-7-5-4-3-6: nodes 5 and 7) can differ in the last
+        bit, so NetworkX lists one where the definition, in exact arithmetic, lists both.
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -279,12 +277,6 @@ dm_barycenter_weighted:
         negative edges (on an undirected network each is a negative cycle)). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
-      witness: [dm_barycenter_weighted--networkx--65b95a7d]
-      differs_when: [fractional_weights]
-      reason: >-
-        tie: exact compares floating-point sums exactly, as NetworkX does, but
-        the sums are added in a different order, so a tie that is exact in
-        real arithmetic can hold in one tool and not the other.
     graphtool:
       call: >-
         gt.barycenter(g, weights = w) (graphtool_more_oracle.py)
@@ -661,14 +653,14 @@ dm_global_efficiency:
       undefined_on: [single_node]
       undefined_reason: >-
         With one node efficiency_bin() divides by n (n - 1) = 0 and returns
-        NaN; the candidate (like NetworkX) returns 0.
+        NaN; the entry, like NetworkX, takes 0.
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: efficiency_bin, on the binary adjacency
         matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
       expect: [{values: [nan]}]
       differs_on:
       - single_node
-      reason: 'The efficiency of a one-node network is 0/0: BCT returns NaN, the candidate 0.'
+      reason: 'The efficiency of a one-node network is 0/0: BCT returns NaN, the entry 0.'
     graphtool:
       call: >-
         gt.global_efficiency(g) (graphtool_more_oracle.py)
@@ -740,7 +732,7 @@ dm_local_efficiency:
       - multi_loops_und
       reason: >-
         A bct call takes a binary adjacency matrix, which cannot carry loops or parallel edges: the
-        driver keeps one arc per ordered pair and drops loops, while the candidate counts every edge.
+        driver keeps one arc per ordered pair and drops loops, while the entry counts every edge.
         The definition without that rule, on simple neighbour sets, is the entry
         dm_local_efficiency_definition.
     graphtool:

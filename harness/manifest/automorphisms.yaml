@@ -1,7 +1,7 @@
 # Automorphism group, group order and canonical labeling: the measures
 # automorphism_group, automorphism_count and canonical_labeling (individualization
 # and refinement; McKay and Piperno 2014). Format: see ../README.md; runners,
-# derived inputs and encodings in the candidate's adapter.
+# derived inputs and encodings in the area's definition oracle.
 #
 # Candidate options of the runners:
 #   fn: automorphism   measure (group | count), output (order | orbits | generators),

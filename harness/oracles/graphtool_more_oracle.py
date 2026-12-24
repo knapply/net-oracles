@@ -18,7 +18,7 @@ Every fixture is loaded as a graph-tool multigraph: one vertex per node, the edg
 fixture order (parallel edges and self-loops kept, edge i of the graph is row i of edges.csv), the
 edge lengths the entry names in an edge property (paths: unit, the weights, the strengths 1 / w
 with an edge of strength 0 left out, the potential w + (u mod 5) - (v mod 5), or the shift
-w - 1.5 on every third edge, as the candidate's adapter defines them). A distance graph-tool
+w - 1.5 on every third edge, as the area's definition oracle defines them). A distance graph-tool
 leaves at the largest value of its type (no path) is written inf; a negative cycle is NA.
 """
 
@@ -49,7 +49,7 @@ EPSILON = 1e-12
 # ------------------------------------------------------------------ paths
 
 def edge_lengths(fx, kind):
-    """The entry's edge lengths, as the candidate's adapter defines them (None: no edge)."""
+    """The entry's edge lengths, as the area's definition oracle defines them (None: no edge)."""
     m = len(fx.src)
     w = weights(fx)
     if kind == "unit":

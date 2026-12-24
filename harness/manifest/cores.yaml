@@ -2,7 +2,7 @@
 # Dorogovtsev, and Mendes 2006), k-trusses (Wang and Cheng 2012), and onion
 # layers (Hebert-Dufresne, Grochow, and Allard 2016), as NetworkX 3.7
 # defines them. Format: see ../README.md; runners and encodings in
-# the candidate's adapter.
+# the area's definition oracle.
 #
 # Core subsets follow the core numbers of coreness(mode = 'all') (parallel
 # edges and loops counted, as igraph does); NetworkX's core_number rejects
@@ -23,7 +23,7 @@ core_k2:
       differs_when: [loops, multi_edges]
       reason: >-
         nx.core_number rejects self-loops and multigraphs, so the oracle
-        runs on the simple graph without loops; this candidate counts each
+        runs on the simple graph without loops; the entry counts each
         parallel edge and a loop in a node's degree, as igraph does.
     graphtool:
       call: >-
@@ -42,7 +42,7 @@ core_shell:
       differs_when: [loops, multi_edges]
       reason: >-
         nx.core_number rejects self-loops and multigraphs, so the oracle
-        runs on the simple graph without loops; this candidate counts each
+        runs on the simple graph without loops; the entry counts each
         parallel edge and a loop in a node's degree, as igraph does.
     graphtool:
       call: >-
@@ -61,7 +61,7 @@ core_shell_k1:
       differs_when: [loops, multi_edges]
       reason: >-
         nx.core_number rejects self-loops and multigraphs, so the oracle
-        runs on the simple graph without loops; this candidate counts each
+        runs on the simple graph without loops; the entry counts each
         parallel edge and a loop in a node's degree, as igraph does.
     graphtool:
       call: >-
@@ -79,7 +79,7 @@ core_crust:
       differs_when: [loops, multi_edges]
       reason: >-
         nx.core_number rejects self-loops and multigraphs, so the oracle
-        runs on the simple graph without loops; this candidate counts each
+        runs on the simple graph without loops; the entry counts each
         parallel edge and a loop in a node's degree, as igraph does.
     graphtool:
       call: >-
@@ -98,7 +98,7 @@ core_crust_k1:
       differs_when: [loops, multi_edges]
       reason: >-
         nx.core_number rejects self-loops and multigraphs, so the oracle
-        runs on the simple graph without loops; this candidate counts each
+        runs on the simple graph without loops; the entry counts each
         parallel edge and a loop in a node's degree, as igraph does.
     graphtool:
       call: >-

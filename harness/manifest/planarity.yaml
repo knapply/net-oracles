@@ -6,7 +6,7 @@
 # Harary 1967, `chartrand1967planar`) and the de Fraysseix, Pach and Pollack
 # straight-line drawing (`defraysseix1990draw`, `chrobak1995linear`). Every
 # entry reads the simple undirected graph underlying the fixture; runners and
-# encodings: the candidate's adapter, checkers: ../planarity_check.py.
+# encodings: the area's definition oracle, checkers: ../planarity_check.py.
 #
 # The definition oracle decides planarity by path addition (Demoucron,
 # Malgrange and Pertuiset 1964, `demoucron1964graphes`) on each biconnected

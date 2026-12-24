@@ -255,7 +255,7 @@ nxp_google:
         too long for one response line (runner/run.py MAX_LINE, about 33 million values) travels in
         the fetch side file. What binds is the work on n * n values in plain Python on both sides,
         the script's list of the matrix and the pack's summary (sizes/sized.py summarize: a filtered
-        copy, a sorted copy, sums and projections), and the same summary of the candidate's vector
+        copy, a sorted copy, sums and projections), and the same summary of the entry's vector
         when it is compared. Measured on one core of a loaded 4-core machine: 13 s and 0.5 GB of
         peak memory at 2,500 nodes, 43 s and 1.8 GB at 5,000 nodes; both grow as n^2, so the two
         sized networks above the limit (real_mid_fem_mesh2d, 9,604 nodes, and real_mid_activsg10k,

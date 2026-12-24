@@ -1,15 +1,13 @@
 # Graph theory and combinatorics measures called through the registry entry
 # point: completeness and cliques, threshold graphs, feedback sets,
 # approximate matchings, the travelling salesman problem, power-law fits,
-# diversity and graph Voronoi cells. Runners and inputs: the candidate's adapter;
+# diversity and graph Voronoi cells. Runners and inputs: the area's definition oracle;
 # oracles: ../oracles/graph_theory_*_oracle.py.
 #
 # Markers: -1 where the measure is undefined for the fixture (disconnected
-# graph or fewer than three nodes for tours, fewer than two distinct values in
-# the tail of a power-law fit, not a threshold graph for creation sequences,
-# no center reaching a node for Voronoi cells); -2 where the candidate's exact
-# search is limited (never compared: the oracle entries list those fixtures
-# as undefined); diversity uses NaN below two incident edges, as igraph does.
+# graph or fewer than three nodes for tours, not a threshold graph for creation sequences,
+# no center reaching a node for Voronoi cells); the entries whose exact search is limited list the
+# fixtures beyond it as undefined; diversity uses NaN below two incident edges, as igraph does.
 #
 # References: Chvatal and Hammer 1977 (`chvatal1977aggregation`) for
 # threshold graphs, Eades, Lin and Smyth 1993 (`eades1993fast`), Preis 1999
@@ -96,9 +94,9 @@ gt_threshold_valid:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "1 for a threshold graph (the candidate replays its creation order and compares with the simple graph), -1 otherwise"
+      call: "1 for a threshold graph (the entry replays its creation order and compares with the simple graph), -1 otherwise"
     networkx:
-      call: "networkx.algorithms.threshold.creation_sequence(dict(G.degree()), with_labels=True) replayed with threshold_graph and compared with the simple graph's node and edge sets: 1 if equal, -1 otherwise or if it returns None"
+      call: "networkx.algorithms.threshold.creation_sequence(dict(G.degree()), with_labels=True) replayed with threshold_graph and compared with the simple graph's node and edge sets: 1 if equal, 0 otherwise; -1 if it returns None (no threshold graph)"
 
 gt_fas_size:
   params: {fn: gt_fas_size}
@@ -159,7 +157,7 @@ gt_fas_eades_bound:
   tolerance: {rel: 0, abs: 0}
   object:
     check: fas_eades_bound
-    lines: "one line per arc the candidate's Eades-Lin-Smyth heuristic removes from the simple digraph without 2-cycles, `source target`"
+    lines: "one line per arc the entry's Eades-Lin-Smyth heuristic removes from the simple digraph without 2-cycles, `source target`"
   oracles:
     definition:
       call: "1: the heuristic removes at most m / 2 - n / 6 arcs of a digraph without 2-cycles (Eades, Lin and Smyth 1993), and what it removes leaves no cycle; the runner checks both on the candidate's arcs (runner/objects.py fas_eades_bound), on the simple digraph of the fixture keeping one arc of each antiparallel pair (the bound is false with them: a complete digraph on five nodes needs 10 arcs removed against 9.17)"
@@ -262,7 +260,7 @@ gt_match_half_bound:
   other_side: {abs: 0, rel: 1}
   oracles:
     networkx:
-      call: "the weight of nx.max_weight_matching(G) on the simple graph (heaviest parallel edge, loops dropped, directions ignored), once per method; the candidate value is twice the approximate matching's weight, which is at least the maximum (Preis 1999; Drake and Hougardy 2003)"
+      call: "the weight of nx.max_weight_matching(G) on the simple graph (heaviest parallel edge, loops dropped, directions ignored), once per method; the entry value is twice the approximate matching's weight, which is at least the maximum (Preis 1999; Drake and Hougardy 2003)"
     jgrapht:
       call: "JGraphT 1.5.2: the weight of KolmogorovWeightedMatching(g, MAXIMIZE) on the simple graph without loops, directions ignored, parallel edges keeping their largest weight, once per method (oracles/system/jgrapht/Oracle.java)"
 
@@ -575,115 +573,173 @@ gt_tsp_christofides_ratio:
         exists, and Floyd-Warshall's numbers follow its order of updates (the definition's
         nearest-neighbour tour on senate_month had length -2.1e23).
 
+# A power-law fit exists where the likelihood of the tail has a finite maximum: some degree lies above
+# the cut-off. A tail of equal degrees above it has one (complete6: five times over, 1.862 at cut-off
+# 2). A tail with every degree at the cut-off has none, the likelihood rising to 1 as the exponent
+# grows without bound, and an empty tail none either: nan. The tools are asked there all the same,
+# and `reason` says what each returns.
 gt_plfit_alpha:
+  non_numbers: [nan]
   params: {fn: gt_plfit_alpha, xmin: 2.0}
   applies_to: any
   tolerance: {rel: 1.0e-4, abs: 1.0e-4}
   oracles:
     definition:
-      call: "maximizer of the discrete power-law log-likelihood over the degrees at or above 2 (Hurwitz zeta by Euler-Maclaurin, bisection on the slope in the oracle); [-1] if the tail has under two distinct values"
+      call: "maximizer of the discrete power-law log-likelihood over the degrees at or above 2 (Hurwitz zeta by Euler-Maclaurin, bisection on the slope in the oracle); nan (no finite maximum) where no degree is above 2"
     powerlaw:
       call: "powerlaw.Fit(degrees, xmin=2, discrete=True, estimate_discrete=False).alpha"
+      differs_on: [cycle7_dir, path10, two_triangles_isolate]
+      reason: &plfit_bound_powerlaw >-
+        No degree is above the cut-off, so the likelihood has no finite maximum. The package looks for
+        the exponent in [0, 3] and returns the end of that range, 3 (2.999999999999999), and what
+        follows from it (log-likelihood -3.36 on cycle7_dir, distance 0).
+      undefined_on: [empty, pair, single_node]
+      undefined_reason: &plfit_empty_powerlaw "no degree at or above 2: the package raises ValueError (no data points in the range)"
 
 gt_plfit_alpha_small:
+  non_numbers: [nan, inf]
   params: {fn: gt_plfit_alpha, xmin: 2.0, small_sample_below: 50}
   applies_to: any
   tolerance: {rel: 1.0e-4, abs: 1.0e-4}
   oracles:
     definition:
-      call: "the maximizing exponent a, corrected to a (n - 1) / n + 1 / n for a tail of n observations when fewer than 50 nodes have a positive degree; uncorrected otherwise"
+      call: "the maximizing exponent a, corrected to a (n - 1) / n + 1 / n for a tail of n observations when fewer than 50 nodes have a positive degree, uncorrected otherwise; nan where there is no maximum, and for a tail of one observation, where the correction gives 1, which no power law has"
     pyigraph:
       call: "ig.power_law_fit(degrees, xmin=2, method='discrete').alpha"
-      note: "igraph applies the finite-size correction a (n - 1) / n + 1 / n to every fit of under 50 data points (python-igraph passes the positive degrees), which is the candidate's small_sample option; its L-BFGS search matches the exact maximizer to the tolerance"
+      note: "igraph applies the finite-size correction a (n - 1) / n + 1 / n to every fit of under 50 data points (python-igraph passes the positive degrees), which `small_sample_below: 50` asks for; its L-BFGS search matches the exact maximizer to the tolerance"
+      differs_on: [cycle7_dir, pair, path10, two_triangles_isolate]
+      reason: &plfit_bound_igraph >-
+        No degree is above the cut-off, so the likelihood has no finite maximum. igraph returns the
+        exponent where its search stops, about 20 to 24 (20.84 after the correction on cycle7_dir),
+        with the log-likelihood (-0.0015) and distance (0) that follow from it, and an infinite
+        exponent on `pair`, where no degree reaches the cut-off.
+      undefined_on: [empty, single_node, star8]
+      undefined_reason: &plfit_empty_igraph "igraph raises an error: without a positive degree there are no data points, and on star8 one degree is in the tail, so its corrected exponent is 1 (alpha must be greater than one)"
 
 gt_plfit_loglik:
+  non_numbers: [nan]
   params: {fn: gt_plfit_loglik, xmin: 2.0}
   applies_to: any
   tolerance: {rel: 1.0e-6, abs: 1.0e-6}
   oracles:
     definition:
-      call: "the discrete power-law log-likelihood of the tail at the maximizing exponent"
+      call: "the discrete power-law log-likelihood of the tail at the maximizing exponent; nan where there is none"
     powerlaw:
       call: "sum of F.power_law.loglikelihoods(F.power_law.data) for F = powerlaw.Fit(degrees, xmin=2, discrete=True, estimate_discrete=False)"
+      differs_on: [cycle7_dir, path10, two_triangles_isolate]
+      reason: *plfit_bound_powerlaw
+      undefined_on: [empty, pair, single_node]
+      undefined_reason: *plfit_empty_powerlaw
 
 gt_plfit_loglik_small:
+  non_numbers: [nan]
   params: {fn: gt_plfit_loglik, xmin: 2.0, small_sample_below: 50}
   applies_to: any
   tolerance: {rel: 1.0e-6, abs: 1.0e-6}
   oracles:
     definition:
-      call: "the discrete power-law log-likelihood of the tail at the small-sample corrected exponent (see gt_plfit_alpha_small)"
+      call: "the discrete power-law log-likelihood of the tail at the small-sample corrected exponent (see gt_plfit_alpha_small); nan where there is none"
     pyigraph:
       call: "ig.power_law_fit(degrees, xmin=2, method='discrete').L"
+      differs_on: [cycle7_dir, path10, two_triangles_isolate]
+      reason: *plfit_bound_igraph
+      undefined_on: [empty, single_node, star8]
+      undefined_reason: *plfit_empty_igraph
 
 gt_plfit_distance:
+  non_numbers: [nan]
   params: {fn: gt_plfit_distance, xmin: 2.0}
   applies_to: any
   tolerance: {rel: 1.0e-4, abs: 1.0e-4}
   oracles:
     definition:
-      call: "largest gap between the empirical and the fitted distribution function over every integer at or above the cut-off (at each observed value after its step, and just below it)"
+      call: "largest gap between the empirical and the fitted distribution function over every integer at or above the cut-off (at each observed value after its step, and just below it); nan where there is no fit"
     pyigraph:
       call: "ig.power_law_fit(degrees, xmin=2, method='discrete').D"
+      differs_on: [cycle7_dir, pair, path10, two_triangles_isolate]
+      reason: *plfit_bound_igraph
+      undefined_on: [empty, single_node, star8]
+      undefined_reason: *plfit_empty_igraph
     powerlaw:
       call: "powerlaw.Fit(degrees, xmin=2, discrete=True, estimate_discrete=False).D"
+      differs_on: [cycle7_dir, path10, two_triangles_isolate]
+      reason: *plfit_bound_powerlaw
+      undefined_on: [empty, pair, single_node, star8]
+      undefined_reason: "no degree at or above 2: the package raises ValueError (no data points in the range); on star8 one degree is in the tail, and the package writes nan for the distance of one observation"
 
 gt_plfit_xmin:
+  non_numbers: [nan]
   params: {fn: gt_plfit_xmin}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the distinct degree whose tail (at least two observations, two distinct values) has the smallest distance, ties to the smaller"
+      call: "the distinct degree whose tail (at least one degree above it, so that a fit exists) has the smallest distance, ties to the smaller; nan where every positive degree is the same or none is positive"
     pyigraph:
       call: "ig.power_law_fit(degrees, method='discrete').xmin"
-      differs_on: [davis_twomode, real_small_osm_village, real_small_senate_month, southern_women]
+      differs_on: [davis_twomode, real_small_osm_village, real_small_senate_month, southern_women,
+                   complete5_dir, complete6, cycle7_dir, pair, real_small_state_migration, two_triangles_isolate]
       reason: >-
         igraph measures the gap only just below each observed value and misses the gap at the
         observed values themselves, so it underestimates the distance of the cut-off 8 (0.124
-        against the true 0.171) and picks it over the true minimizer 7 (0.135) On senate_month the
+        against the true 0.171) and picks it over the true minimizer 7 (0.135). On senate_month the
         same gap: igraph's distance at its choice 26 is 0.194, the true one 0.521, above the 0.340
         at the definition's 98. On osm_village igraph's search returns 2 (distance 0.209) although
-        its own fit at the cut-off 6 has 0.054, the definition's choice (F108).
+        its own fit at the cut-off 6 has 0.054, the definition's choice (F108). On complete5_dir,
+        complete6, cycle7_dir, pair, state_migration and two_triangles_isolate every positive degree
+        is the same, so no cut-off has a fit: igraph returns that degree, with distance 0 at the
+        exponent where its search stops (38 on complete6, 547 on state_migration).
+      undefined_on: [empty, single_node]
+      undefined_reason: "igraph raises an error: there are no data points"
 
 gt_plfit_xmin_bounded:
+  non_numbers: [nan]
   params: {fn: gt_plfit_xmin, alpha_max: 3.0}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "as gt_plfit_xmin among the cut-offs whose maximum-likelihood exponent is at most 3; [-1] if there is none"
+      call: "as gt_plfit_xmin among the cut-offs whose maximum-likelihood exponent is at most 3; nan if there is none"
     powerlaw:
       call: "powerlaw.Fit(degrees, discrete=True, estimate_discrete=False).xmin"
-      undefined_on: [path10, star8]
-      undefined_reason: "the package warns of fewer than two usable cut-offs and returns no value: these degree sequences have only two distinct values above the cut-off search range"
+      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, pair, path10, real_small_state_migration,
+                     single_node, star8, two_triangles_isolate]
+      undefined_reason: "the package warns of fewer than two usable cut-offs and raises ValueError: these degree sequences have at most two distinct positive values"
       differs_on: [gnp_dir_dense, gnp_und_dense]
-      reason: "the package keeps only fits with an exponent in [0, 3]; when no cut-off qualifies it falls back to the smallest distance of its clamped fits, where the candidate has no fit and reports -1"
+      reason: "the package keeps only fits with an exponent in [0, 3]; when no cut-off qualifies it falls back to the smallest distance of its clamped fits, where the definition has no fit"
 
 gt_plfit_alpha_continuous:
+  non_numbers: [nan]
   params: {fn: gt_plfit_alpha, xmin: 2.0, discrete: false}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
-      call: "1 + n / sum ln(x / xmin) over the degrees at or above 2"
+      call: "1 + n / sum ln(x / xmin) over the degrees at or above 2; nan where no degree is above 2 (the sum is 0)"
     powerlaw:
       call: "powerlaw.Fit(degrees, xmin=2, discrete=False).alpha"
-      expect: [{le: true}]
       differs_on: [florentine, gnp_und_sparse, real_small_activsg200, real_small_glottolog_chibchan,
-                   real_small_go_slim]
+                   real_small_go_slim, cycle7_dir, path10, two_triangles_isolate]
       reason: >-
         the package bounds the continuous exponent by 3 (its default parameter range) and returns 3
-        where the maximum-likelihood exponent is larger (3.24 and 3.05 here) On activsg200,
+        where the maximum-likelihood exponent is larger (3.24 and 3.05 here). On activsg200,
         glottolog_chibchan and go_slim the exponent is 3.54, 3.02 and 4.19 and the package returns 3.
-        The package's value is the end of its range wherever the maximum lies beyond it, so it is never
-        above the definition's.
+        On cycle7_dir, path10 and two_triangles_isolate no degree is above the cut-off, the exponent
+        has no finite maximum, and the package returns 3 again. Its value is the end of its range
+        wherever the maximum lies beyond it.
+      undefined_on: [empty, pair, single_node]
+      undefined_reason: *plfit_empty_powerlaw
 gt_plfit_alpha_continuous_small:
+  non_numbers: [nan, inf]
   params: {fn: gt_plfit_alpha, xmin: 2.0, discrete: false, small_sample_below: 50}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
-      call: "1 + n / sum ln(x / xmin) over the degrees at or above 2, corrected to a (n - 1) / n + 1 / n when fewer than 50 nodes have a positive degree"
+      call: "1 + n / sum ln(x / xmin) over the degrees at or above 2, corrected to a (n - 1) / n + 1 / n when fewer than 50 nodes have a positive degree; nan where there is no maximum, and for a tail of one observation, where the correction gives 1"
     pyigraph:
       call: "ig.power_law_fit(degrees, xmin=2, method='continuous').alpha"
+      differs_on: [cycle7_dir, path10, two_triangles_isolate]
+      reason: "no degree is above the cut-off, so the sum of logarithms is 0 and the likelihood rises without a finite maximum: igraph returns an infinite exponent"
+      undefined_on: [empty, pair, single_node, star8]
+      undefined_reason: "igraph raises an error: no data point is at the cut-off or above it, and on star8 one is, so its corrected exponent is 1 (alpha must be greater than one)"

@@ -3,8 +3,8 @@
 networks (`ego_graph`) and two-mode networks (the `bipartite` module).
 
 Ego measures use the simple graph (parallel edges collapsed, self-loops
-dropped), as the candidate does. Undefined values are written as -1, as the
-candidate adapter does.
+dropped), as the entry does. Undefined values are written as -1, as the
+entry adapter does.
 
     python3 oracles/twomode_networkx_oracle.py
 """

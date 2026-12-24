@@ -18,7 +18,7 @@
 #                     `convention` argument of degree() and betweenness() in R.
 #
 # Entries named *_ucinet check the convention that follows UCINET's published
-# documentation (see the candidate's documentation) against the definition
+# documentation (see the entry's documentation) against the definition
 # oracle; UCINET is never run (docs/drafts/direction.md).
 
 degree_sna:
@@ -89,7 +89,7 @@ density:
       differs_when: [edge_case]
       reason: >-
         NetworkX returns 0 for a graph with one node, where there are no
-        possible edges; igraph, sna, and this candidate report the density as
+        possible edges; igraph, sna, and the entry report the density as
         undefined.
     igraph:
       call: "igraph::edge_density(g, loops = FALSE)"
@@ -99,7 +99,7 @@ density:
       differs_when: [loops, multi_edges]
       reason: >-
         sna works on adjacency matrices, so parallel edges collapse to one
-        and self-loops are ignored; the candidate's density of the simplified
+        and self-loops are ignored; the entry's density of the simplified
         network (density_simple) matches it.
     pyigraph:
       call: "python-igraph: [g.density(loops=False)]"
@@ -110,7 +110,7 @@ density:
       reason: >-
         A network object holds each tie once and no loops (multiple = FALSE,
         loops = FALSE), so the edge count drops parallel edges and loops that
-        this candidate's edge count keeps.
+        the entry's edge count keeps.
       undefined_on: [single_node]
       undefined_reason: >-
         ergm gives no density for a network of one node.
@@ -174,7 +174,7 @@ density_simple:
       expect: [{values: [nan]}]
       differs_on:
       - single_node
-      reason: 'The density of a one-node network is undefined (0/0): BCT returns NaN and the candidate
+      reason: 'The density of a one-node network is undefined (0/0): BCT returns NaN and the entry
         its undefined marker -1.'
 
 components_weak:
@@ -250,7 +250,7 @@ fragmentation:
       note: >-
         igraph returns 1 - x with x of order 1 computed in floating point, so a value near
         zero carries an absolute error of about 2e-14 (0.0008 against 0.0008000000000000229
-        on a 2500-node network); the candidate's value is exact to rounding.
+        on a 2500-node network); the definition's value is exact to rounding.
       call: "1 - sum(s (s - 1)) / (n (n - 1)) over the sizes s of igraph::components(g, mode = 'weak')$csize"
 
 fragmentation_strong:
@@ -265,7 +265,7 @@ fragmentation_strong:
       note: >-
         igraph returns 1 - x with x of order 1 computed in floating point, so a value near
         zero carries an absolute error of about 2e-14 (0.0008 against 0.0008000000000000229
-        on a 2500-node network); the candidate's value is exact to rounding.
+        on a 2500-node network); the definition's value is exact to rounding.
       call: "1 - sum(s (s - 1)) / (n (n - 1)) over the sizes s of igraph::components(g, mode = 'strong')$csize"
 
 closeness:
@@ -291,7 +291,7 @@ closeness:
       reason: >-
         netrankr takes 1 over the sum of the finite and infinite distances, so
         a node that does not reach every other node gets 0 (an isolated node
-        too); the candidate (and igraph) sum over the nodes reached, and leave a
+        too); the entry (and igraph) sum over the nodes reached, and leave a
         node that reaches none undefined.
       expect: [{values: [0]}]
       differs_when: [disconnected]
@@ -336,7 +336,7 @@ closeness:
       reason: >-
         JGraphT's closeness is exactly 0 for a node that does not reach every other node, and
         Infinity for the lone node of a one-node network (checked on all 1534 node values of the
-        corpus); the candidate uses the reachable nodes only (unreachable: ignore) and marks a node
+        corpus); the entry uses the reachable nodes only (unreachable: ignore) and marks a node
         reaching no other as undefined. Fixtures listed are those with such nodes. The real networks
         listed were checked by re-running that reading over breadth-first distances: it gives the
         tool's values exactly (within 1e-12).
@@ -362,7 +362,7 @@ closeness:
       reason: >-
         BGL's closeness is 1 / (sum of distances) with DBL_MAX standing in for an unreachable
         distance, so a node that cannot reach every other node gets about 5.6e-309 (effectively 0),
-        and the lone node of a one-node network gets Infinity (1/0); the candidate uses the
+        and the lone node of a one-node network gets Infinity (1/0); the entry uses the
         reachable nodes only (unreachable: ignore) and marks a node reaching no other as undefined.
         Listed fixtures contain such nodes. The real networks listed were checked by re-running that
         reading over breadth-first distances: it gives the tool's values exactly (within 1e-12).
@@ -392,9 +392,9 @@ closeness_normalized:
                    real_small_glottolog_chibchan, real_small_go_slim, single_node,
                    two_triangles_isolate, weighted_dir]
       reason: >-
-        Gephi's closeness is (nodes reached) / (sum of distances to them), the candidate's
+        Gephi's closeness is (nodes reached) / (sum of distances to them), the entry's
         unreachable: ignore reading, but it gives 0 to a node that reaches no other node (isolated,
-        or a sink in a directed network); the candidate leaves closeness undefined there (reported
+        or a sink in a directed network); the entry leaves closeness undefined there (reported
         -1). setNormalized does not change it. The real networks listed were checked by re-running
         that reading over breadth-first distances: it gives the tool's values exactly (within
         1e-12).
@@ -431,7 +431,7 @@ closeness_normalized:
                    real_small_borders_europe, real_small_glottolog_chibchan, weighted_dir]
       reason: >-
         Closeness() sets the score of every node that does not reach all others to 0
-        (ranking/closeness.py); the candidate ignores unreachable nodes and leaves a node that
+        (ranking/closeness.py); the entry ignores unreachable nodes and leaves a node that
         reaches none undefined. The real networks listed were checked by re-running that reading
         over breadth-first distances: it gives the tool's values exactly (within 1e-12).
       undefined_on: [empty, gnp_und_sparse, multi_loops_und, real_small_borders_africa,
@@ -468,7 +468,7 @@ closeness_normalized:
       reason: >-
         JGraphT's closeness is exactly 0 for a node that does not reach every other node, and
         Infinity for the lone node of a one-node network (checked on all 1534 node values of the
-        corpus); the candidate uses the reachable nodes only (unreachable: ignore) and marks a node
+        corpus); the entry uses the reachable nodes only (unreachable: ignore) and marks a node
         reaching no other as undefined. Fixtures listed are those with such nodes. The real networks
         listed were checked by re-running that reading over breadth-first distances: it gives the
         tool's values exactly (within 1e-12).
@@ -521,7 +521,7 @@ closeness_in:
       reason: >-
         JGraphT's closeness is exactly 0 for a node that does not reach every other node, and
         Infinity for the lone node of a one-node network (checked on all 1534 node values of the
-        corpus); the candidate uses the reachable nodes only (unreachable: ignore) and marks a node
+        corpus); the entry uses the reachable nodes only (unreachable: ignore) and marks a node
         reaching no other as undefined. Fixtures listed are those with such nodes. The real networks
         listed were checked by re-running that reading over breadth-first distances: it gives the
         tool's values exactly (within 1e-12).
@@ -539,7 +539,7 @@ closeness_all:
       expect: [{values: [0]}]
       differs_on: [empty, real_small_borders_africa, real_small_go_slim]
       reason: >-
-        Gephi gives 0 to a node that reaches no other node; the candidate leaves closeness undefined
+        Gephi gives 0 to a node that reaches no other node; the entry leaves closeness undefined
         there (reported -1). The real networks listed were checked by re-running that reading over
         breadth-first distances: it gives the tool's values exactly (within 1e-12).
     definition:
@@ -719,7 +719,7 @@ closeness_weighted:
       - weighted_dir
       reason: 'JGraphT''s closeness is exactly 0 for a node that does not reach every other node,
         and Infinity for the lone node of a one-node network (checked on all 1534 node values
-        of the corpus); the candidate uses the reachable nodes only (unreachable: ignore) and marks
+        of the corpus); the entry uses the reachable nodes only (unreachable: ignore) and marks
         a node reaching no other as undefined. Fixtures listed are those with such nodes.'
     graphtool:
       call: "gt.closeness(g, weight = g.ep.weight, norm = True) (graphtool_core_oracle.py)"
@@ -888,7 +888,7 @@ harmonic_normalized:
                    real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
                    real_small_glottolog_chibchan, real_small_go_slim, two_triangles_isolate]
       reason: >-
-        Gephi divides the sum of 1/d by the number of nodes the node reaches (0 if none), the candidate
+        Gephi divides the sum of 1/d by the number of nodes the node reaches (0 if none), the entry
         by n - 1 (the standard normalization); the two agree when every node reaches every other.
         Checked to 1e-15 on the five fixtures. setNormalized does not change it. A preset is proposed in
         docs/drafts/correctness_findings.md. The real networks listed were checked by re-running that
@@ -905,7 +905,7 @@ harmonic_normalized:
       differs_when: [edge_case]
       reason: >-
         For a single node sna divides 0 by n - 1 = 0 and reports NaN; igraph
-        and this candidate report 0, since there are no other nodes.
+        and the entry report 0, since there are no other nodes.
     pyigraph:
       call: "python-igraph: g.harmonic_centrality(mode=\"out\", weights=None, normalized=True)"
     networkit:
@@ -1073,8 +1073,8 @@ eigenvector:
         convergence test, and its result is not the converged eigenvector (about 1e-3 away on most
         of the corpus, 1.3e-2 on les_miserables), so it is compared to 0.02
         (docs/drafts/correctness_findings.md). On a network without edges Gephi returns 0 where the
-        candidate returns the all-ones vector (any vector is an eigenvector of the zero matrix).
-        Gephi counts an undirected self-loop once in the adjacency matrix; the candidate's default
+        entry returns the all-ones vector (any vector is an eigenvector of the zero matrix).
+        Gephi counts an undirected self-loop once in the adjacency matrix; the entry's default
         counts it twice (loops: once reproduces Gephi to 1.3e-3 on multi_loops_und). On the real
         networks listed Gephi's vector is 0.026 (borders_africa) to 0.5 (activsg200) from the
         converged one that igraph, python-igraph and the definition share to 1e-14 (F014). On the
@@ -1111,7 +1111,7 @@ eigenvector:
         When several components (strong components of a digraph) share the
         largest eigenvalue the principal eigenvector is not unique, and the
         split between them depends on the starting vector (all ones here,
-        degree-based in igraph's ARPACK call), or the candidate declines. Graphs
+        degree-based in igraph's ARPACK call). Graphs
         where the leading eigenvalue is simple must match.
     pyigraph:
       call: "python-igraph: random.seed(1); g.eigenvector_centrality(directed=True, weights=None)"
@@ -1127,7 +1127,7 @@ eigenvector:
         When several components (strong components of a digraph) share the
         largest eigenvalue the principal eigenvector is not unique, and the
         split between them depends on the starting vector (all ones here,
-        degree-based in igraph's ARPACK call), or the candidate declines. Graphs
+        degree-based in igraph's ARPACK call). Graphs
         where the leading eigenvalue is simple must match.
     graphtool:
       call: "gt.eigenvector(g, epsilon = 1e-15)[1], scaled to largest 1 (graphtool_core_oracle.py)"
@@ -1203,7 +1203,7 @@ eigenvector_networkx:
       differs_when: [multi_edges]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the candidate counts each edge.
+        collapse into one (the last weight wins); the entry counts each edge.
       undefined_on: [pair, real_small_glottolog_chibchan, real_small_go_slim]
       undefined_reason: >-
         On the single arc A is nilpotent and the power iteration converges only like 1/k;
@@ -1278,7 +1278,7 @@ eigenvector_weighted:
         When several components (strong components of a digraph) share the
         largest eigenvalue the principal eigenvector is not unique, and the
         split between them depends on the starting vector (all ones here,
-        degree-based in igraph's ARPACK call), or the candidate declines. Graphs
+        degree-based in igraph's ARPACK call). Graphs
         where the leading eigenvalue is simple must match.
         On osm_village, strongly connected but with eigenvalues 72.34 and -72.34, igraph
         returns 0 at every node (F104); python-igraph gives the Perron vector.
@@ -1297,7 +1297,7 @@ eigenvector_weighted:
         When several components (strong components of a digraph) share the
         largest eigenvalue the principal eigenvector is not unique, and the
         split between them depends on the starting vector (all ones here,
-        degree-based in igraph's ARPACK call), or the candidate declines. Graphs
+        degree-based in igraph's ARPACK call). Graphs
         where the leading eigenvalue is simple must match. Where the arcs of
         positive weight form no cycle but an arc of weight 0 closes one,
         python-igraph returns 0 at every node, which is no eigenvector (F113);
@@ -1388,7 +1388,7 @@ eigenvector_weighted_networkx:
       differs_on: [real_small_activsg200]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the candidate counts each edge. On
+        collapse into one (the last weight wins); the entry counts each edge. On
         activsg200: the Perron vector has components of 9.96e-14 and 9.24e-14 at nodes 74
         and 76 (40-digit inverse iteration), which the dense eigendecomposition of the
         definition oracle (0 below 1e-13) and NetworkX's ARPACK vector reproduce; the power
@@ -1440,12 +1440,12 @@ eigenvector_undirected:
                    real_weights_dir, weighted_dir]
       reason: >-
         Gephi's undirected view of a directed network merges a pair of opposite arcs into one edge;
-        the candidate's undirected reading counts each arc (the symmetric reading reproduces Gephi,
+        the entry's undirected reading counts each arc (the symmetric reading reproduces Gephi,
         a convention check, except on multi_loops_dir, where Gephi also counts the loops once). The
         iteration is not converged (see eigenvector), so values are compared to 0.02; on a network
-        without edges Gephi returns 0, the candidate the all-ones vector. Real networks: on
+        without edges Gephi returns 0, the entry the all-ones vector. Real networks: on
         bea_use71 the power iteration on the union graph with each self-loop counted once reproduces
-        Gephi exactly (the candidate counts a loop twice). On borders_africa, borders_europe,
+        Gephi exactly (the entry counts a loop twice). On borders_africa, borders_europe,
         glottolog_chibchan (a tree: bipartite, so the plain iteration never settles) and osm_village
         Gephi lies 0.021 to 0.86 from the union graph's eigenvector, beyond the 0.02 allowance: an
         unconverged iterate (F014). On go_slim it gives 0.040 to node 13, where igraph and the

@@ -9,16 +9,16 @@ the edges in file order, unweighted).
   (self-loops and parallel edges kept); the value written is igraph's own
   modularity of the partition it returns at the same resolution. Modularity
   without edges is undefined (igraph returns NaN); it is written as -1, as
-  the candidate and the other oracles of the area write it.
+  the entry and the other oracles of the area write it.
 - Voronoi communities with a fixed radius (Deritei et al. 2014):
   igraph's community_voronoi with edge lengths 1 / ECC (its default) and the
   entry's mode. igraph leaves out of the generator search every node within
-  distance <= r of a generator, the candidate those within distance < r;
+  distance <= r of a generator, the entry those within distance < r;
   igraph is therefore given the largest double below the entry's radius,
   for which the two tests agree on every double distance. igraph breaks
   ties at random (Python's generator): the seed is fixed at 1. Without a
   radius in the entry, igraph chooses the radius of highest modularity
-  itself (Brent's method, a local search), where the candidate tries every
+  itself (Brent's method, a local search), where the entry tries every
   distance; the manifest lists where the two choices part.
 - Weighted Voronoi communities: igraph's community_voronoi with lengths
   1 / weight (igraph divides them by the ECC) and the weights for the
@@ -26,7 +26,7 @@ the edges in file order, unweighted).
   between two nodes (the radii where the partition can change; distances
   with lengths 1 / (weight ECC), the ECC computed here), keeping the
   partition of highest weighted modularity (igraph's modularity; the
-  smallest radius on a tie): the candidate's exhaustive radius search run
+  smallest radius on a tie): the entry's exhaustive radius search run
   over igraph's partitions. Seed 1 before each call, as above.
 - Leiden with the modularity or the CPM objective (Traag, Waltman and van
   Eck 2019):
@@ -47,8 +47,8 @@ the edges in file order, unweighted).
   (gamma 1) H = -(m Q + sum_i k_i^2 / 4m), Q igraph's modularity of its
   partition; with the simple null model (update_rule "simple", p = 2m /
   (n (n - 1))) H = -(edges inside - gamma p pairs inside), counted on
-  igraph's partition. igraph rejects a disconnected network, written -1 as
-  the candidate writes it; one node has no pair, H = 0.
+  igraph's partition. igraph rejects a disconnected network: no value is
+  written; one node has no pair, H = 0.
 
 - Seed samples (the randomized lane, harness/randomized.md): for each of
   Python's seeds 0..N-1 (the entry's `seeds`), one line `quality groups` of
@@ -102,7 +102,7 @@ def spinglass_energy(e, fx):
     if fx.n == 1:
         return [0.0]  # no pair i < j: the sum is empty
     if not g.is_connected():
-        return [-1.0]
+        return None  # igraph rejects it; -1 is an energy that a partition can have
     m = g.ecount()
     simple = e.get("null_model") == "simple"
     gamma = float(e.get("gamma", 1.0))

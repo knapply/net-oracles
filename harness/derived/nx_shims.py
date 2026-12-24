@@ -1,7 +1,7 @@
 """Deterministic inputs for the NetworkX-order routines of
 manifest/nx_shims.yaml.
 
-The candidate adapters (the candidate's adapter) and both oracles
+The entry adapters (the area's definition oracle) and both oracles
 (nx_shims_definition_oracle.py, nx_shims_networkx_oracle.py) derive their
 inputs from a fixture with these rules, so all three see the same graphs:
 

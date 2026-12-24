@@ -6,7 +6,7 @@
 #
 # Requires the igraph and yaml packages (cluster_optimal() needs igraph
 # built with GLPK). Run from the repository root. Undefined modularity
-# (no edges) is written as -1, as the candidate adapters do. A call that
+# (no edges) is written as -1, as every oracle script of the area does. A call that
 # igraph rejects, or an argument this igraph version lacks, writes nothing
 # for that fixture.
 
@@ -56,7 +56,7 @@ read_meta <- function(path) {
 blocks <- function(n) (3L * (seq_len(n) - 1L)) %/% n + 1L
 stripes <- function(n) (7L * (seq_len(n) - 1L)) %% 4L + 1L
 
-# NaN (modularity without edges) is written as -1, as the candidate does.
+# NaN (modularity without edges) is written as -1, as the entry does.
 q0 <- function(x) x                   # NaN stays NaN (written nan)
 
 # Modularity of a membership on graph h with weights w (NULL = unweighted

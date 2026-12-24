@@ -8,7 +8,7 @@
 # modularity (Newman 2004, `newman2004analysis`), overlapping modularity
 # (Chen, Kuzmin, and Szymanski 2014, `chen2014extension`), and NetworkX's
 # partition counts. Format: see ../README.md; runners, inputs, and
-# encodings in the candidate's adapter.
+# encodings in the area's definition oracle.
 
 nx_girvan_newman:
   params: {fn: cnx_girvan_newman, level: 3}
@@ -30,9 +30,9 @@ nx_edge_betweenness_partition:
       witness: [assort_degree_weighted--networkx--366bdf1d]
       differs_when: [unsorted_edges]
       reason: >-
-        Ties in edge betweenness go to the first edge: in NetworkX's adjacency
-        (insertion) order for the candidate, in sorted order for the definition
-        oracle; the two orders agree when the edge list is sorted.
+        Ties in edge betweenness go to the first edge: in the order the network lists its edges
+        (NetworkX's adjacency order) in the entry, in sorted order in the definition; the two agree
+        when the edge list is sorted.
     networkx:
       call: "nx.community.edge_betweenness_partition(G, 3) on the simple undirected graph (-1 when n < 3)"
 
@@ -260,7 +260,7 @@ nx_naive_greedy_modularity:
         (the protocol's cell limit; the runner workflow's emit stopped there), against 152 s on
         go_slim, the next largest.
       reason: >-
-        Exactly tied merges: NetworkX compares whole-partition modularities summed in set order, so rounding decides; the candidate compares gains and takes the first pair.
+        Exactly tied merges: NetworkX compares whole-partition modularities summed in set order, so rounding decides; the definition compares the exact gains and takes the first pair.
       everywhere: exactly tied merges occur on any kind of graph, and no fixture tag marks one
       differs_when: [directed, undirected]
 

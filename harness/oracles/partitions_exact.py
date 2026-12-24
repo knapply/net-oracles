@@ -547,8 +547,7 @@ def objective_optimum(e, fx):
     """[the exact optimum over every partition] of the objective the entry's search works on, or
     None where it is not written: a graph with a self-loop or parallel edges (each tool reads
     those its own way), no edge, more than ENUM_MAX_NODES nodes (modularity: the exact search of
-    optimal_modularity, to MILP_MAX_NODES), a disconnected graph for spinglass (which takes
-    none).
+    optimal_modularity, to MILP_MAX_NODES).
 
     leiden, modularity   the maximum modularity (Brandes et al. 2008)
     leiden, cpm          the maximum of (1/2m) sum_ij (A_ij - g) delta, i = j included (Traag,
@@ -592,8 +591,6 @@ def objective_optimum(e, fx):
         gain = [[2 * a[i][j] - 2 * g for j in range(n)] for i in range(n)]
         return [float((best_pair_sum(n, gain) - g * n) / two_m)]
     if fn == "spinglass":
-        if not connected(fx):
-            return None
         g = Fraction(str(e.get("gamma", 1)))
         if e.get("null_model") == "simple":
             null = [[two_m / (n * (n - 1))] * n for _ in range(n)]
@@ -643,7 +640,7 @@ def compare(x, y, method):
             return (total + 2 * s - sa - sb) / total
         expected = Fraction(sa * sb, total)
         denom = Fraction(sa + sb, 2) - expected
-        return 1.0 if denom == 0 else float((s - expected) / denom)
+        return None if denom == 0 else float((s - expected) / denom)      # 0 / 0: no value
     if method == "ami":
         lg = math.lgamma
         emi = 0.0

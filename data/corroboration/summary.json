@@ -2,22 +2,22 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 118,
+  "uncorroborated_entries": 180,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4533,
+  "uncorroborated_rows": 6899,
   "unexplained_entries": 0,
   "constant_entries": 54
  },
  "pin": {
-  "uncorroborated_entries": 118,
+  "uncorroborated_entries": 180,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 4533,
+  "uncorroborated_rows": 6899,
   "unexplained_entries": 0,
   "constant_entries": 54
  },
  "raise": {
-  "rows": 1267,
-  "entries": 3,
+  "rows": 1875,
+  "entries": 4,
   "scope": [
    "gmx_non_backtracking_ones",
    "infomap_codelength",
@@ -29,42 +29,43 @@
  },
  "entries": {
   "constant": 54,
-  "corroborated": 1027,
+  "corroborated": 952,
   "no-reference": 37,
-  "partial": 290,
-  "uncorroborated": 118
+  "partial": 302,
+  "uncorroborated": 180
  },
  "rows": {
   "constant": 1470,
-  "corroborated": 31470,
-  "single": 4176,
-  "split": 357,
-  "unchecked": 7158
+  "corroborated": 28536,
+  "no_value": 510,
+  "single": 6522,
+  "split": 377,
+  "unchecked": 7195
  },
  "corroborated_by": {
-  "value_checked_rows": 36003,
-  "corroborated_rows": 31470,
-  "two_tools": 12196,
-  "definition_tool": 18651,
-  "tool_answer": 334,
-  "definition_answer": 289,
-  "definition_tool_in_tool_area": 2510,
+  "value_checked_rows": 35435,
+  "corroborated_rows": 28536,
+  "two_tools": 11230,
+  "definition_tool": 16634,
+  "tool_answer": 315,
+  "definition_answer": 357,
+  "definition_tool_in_tool_area": 2421,
   "tool_areas": {
    "approximation": {
     "lineage": "networkx",
-    "rows": 21
+    "rows": 17
    },
    "bipartite_nx": {
     "lineage": "networkx",
-    "rows": 355
+    "rows": 350
    },
    "community_nx": {
     "lineage": "networkx",
-    "rows": 324
+    "rows": 286
    },
    "nx_order": {
     "lineage": "networkx",
-    "rows": 111
+    "rows": 87
    },
    "nx_power": {
     "lineage": "networkx",
@@ -76,7 +77,7 @@
    },
    "structure_nx": {
     "lineage": "networkx",
-    "rows": 502
+    "rows": 484
    }
   },
   "meaning": {
@@ -86,6 +87,15 @@
    "definition_answer": "the definition oracle and a known-answer case agree; no tool",
    "definition_tool_in_tool_area": "definition_tool rows in an area that holds one tool's functions, the definition following that tool's documented procedure ([[tool_area]] in agreement/lineage.toml) and the agreeing source being that tool"
   }
+ },
+ "delivers": {
+  "sides": {
+   "input": 21,
+   "object": 66,
+   "steps": 124,
+   "value": 2230
+  },
+  "corroborated_rows_of_objects_alone": 1194
  },
  "disagreements": [],
  "pair_plants": [
@@ -311,26 +321,6 @@
   },
   {
    "fixture": "complete5_dir",
-   "entry": "compactness",
-   "a": "definition",
-   "b": "igraph",
-   "plant": "x2",
-   "expect": "differs",
-   "outcome": "differs",
-   "ok": true
-  },
-  {
-   "fixture": "complete5_dir",
-   "entry": "compactness",
-   "a": "definition",
-   "b": "igraph",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "fixture": "complete5_dir",
    "entry": "compare_adjusted_rand",
    "a": "cdlib",
    "b": "definition",
@@ -381,6 +371,26 @@
   },
   {
    "fixture": "complete5_dir",
+   "entry": "core_periphery_minres",
+   "a": "definition",
+   "b": "psych",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "core_periphery_minres",
+   "a": "definition",
+   "b": "psych",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
    "entry": "could_be_iso_d_rev",
    "a": "definition",
    "b": "networkx",
@@ -411,22 +421,12 @@
   },
   {
    "fixture": "complete5_dir",
-   "entry": "css_accuracy_central",
+   "entry": "css_consensus_central",
    "a": "definition",
    "b": "sna",
-   "plant": "x2",
+   "plant": "ulp",
    "expect": "differs",
    "outcome": "differs",
-   "ok": true
-  },
-  {
-   "fixture": "complete5_dir",
-   "entry": "css_accuracy_central",
-   "a": "definition",
-   "b": "sna",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
    "ok": true
   },
   {
@@ -563,7 +563,7 @@
    "fixture": "complete5_dir",
    "entry": "flow_betweenness",
    "a": "definition",
-   "b": "pyigraph",
+   "b": "sna",
    "plant": "x2",
    "expect": "differs",
    "outcome": "differs",
@@ -573,7 +573,7 @@
    "fixture": "complete5_dir",
    "entry": "flow_betweenness",
    "a": "definition",
-   "b": "pyigraph",
+   "b": "sna",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -711,7 +711,7 @@
   },
   {
    "fixture": "complete5_dir",
-   "entry": "network_autocorrelation_correlation",
+   "entry": "network_autocorrelation_covariance",
    "a": "definition",
    "b": "sna",
    "plant": "x2",
@@ -721,7 +721,7 @@
   },
   {
    "fixture": "complete5_dir",
-   "entry": "network_autocorrelation_correlation",
+   "entry": "network_autocorrelation_covariance",
    "a": "definition",
    "b": "sna",
    "plant": "x0.5",
@@ -1151,20 +1151,28 @@
   }
  ],
  "vectors": {
-  "value": 91084,
-  "uncorroborated": 7788,
+  "value": 89852,
+  "uncorroborated": 12918,
   "uncorroborated_by_oracle": {
-   "definition": 4113,
-   "networkx": 2904,
+   "definition": 6487,
+   "networkx": 3517,
+   "scipy": 518,
+   "sna": 414,
+   "pyigraph": 329,
+   "igraph": 303,
+   "tsna": 227,
    "stats": 213,
-   "pyigraph": 210,
-   "ergm": 96,
+   "graphtool": 197,
+   "remstats": 165,
+   "homophily": 151,
+   "ergm": 87,
+   "reticula": 62,
    "concorr": 57,
    "signnet": 48,
-   "sna": 43,
    "jgrapht": 37,
-   "igraph": 34,
-   "infomap": 28,
+   "s2": 37,
+   "sf": 37,
+   "infomap": 27,
    "graphblas": 2,
    "backbone": 1,
    "keyplayer": 1,
@@ -1180,9 +1188,9 @@
   },
   "approximation": {
    "constant": 4,
-   "corroborated": 2,
+   "corroborated": 3,
    "no-reference": 2,
-   "partial": 10,
+   "partial": 9,
    "uncorroborated": 1
   },
   "assortativity": {
@@ -1211,9 +1219,9 @@
    "no-reference": 2
   },
   "centrality_extra": {
-   "corroborated": 34,
-   "partial": 20,
-   "uncorroborated": 7
+   "corroborated": 30,
+   "partial": 23,
+   "uncorroborated": 8
   },
   "combinatorial": {
    "corroborated": 4,
@@ -1221,9 +1229,9 @@
   },
   "communities": {
    "constant": 7,
-   "corroborated": 27,
+   "corroborated": 28,
    "no-reference": 5,
-   "partial": 15,
+   "partial": 14,
    "uncorroborated": 3
   },
   "community_nx": {
@@ -1245,7 +1253,8 @@
    "corroborated": 13
   },
   "css": {
-   "partial": 8
+   "partial": 6,
+   "uncorroborated": 2
   },
   "cut_measures": {
    "corroborated": 2,
@@ -1265,8 +1274,9 @@
    "partial": 7
   },
   "descriptive_more": {
-   "corroborated": 26,
-   "partial": 4
+   "corroborated": 18,
+   "partial": 4,
+   "uncorroborated": 8
   },
   "distance_measures": {
    "corroborated": 21,
@@ -1301,24 +1311,24 @@
   },
   "graph_theory": {
    "constant": 4,
-   "corroborated": 18,
+   "corroborated": 15,
    "no-reference": 4,
-   "partial": 8,
+   "partial": 11,
    "uncorroborated": 5
   },
   "groups": {
-   "corroborated": 17,
+   "corroborated": 15,
    "no-reference": 5,
    "partial": 13,
-   "uncorroborated": 1
+   "uncorroborated": 3
   },
   "implicit": {
    "corroborated": 12,
    "uncorroborated": 1
   },
   "inference": {
-   "corroborated": 9,
-   "partial": 6,
+   "corroborated": 8,
+   "partial": 7,
    "uncorroborated": 2
   },
   "io_formats": {
@@ -1336,8 +1346,8 @@
   },
   "layout": {
    "constant": 7,
-   "corroborated": 2,
-   "no-reference": 2
+   "no-reference": 2,
+   "uncorroborated": 2
   },
   "linkpred": {
    "corroborated": 22
@@ -1345,8 +1355,8 @@
   "matching": {
    "constant": 3,
    "corroborated": 11,
-   "partial": 2,
-   "uncorroborated": 3
+   "partial": 1,
+   "uncorroborated": 4
   },
   "models_fit": {
    "constant": 9,
@@ -1359,12 +1369,12 @@
   },
   "nx_order": {
    "corroborated": 7,
-   "partial": 7,
-   "uncorroborated": 6
+   "partial": 5,
+   "uncorroborated": 8
   },
   "nx_power": {
-   "corroborated": 3,
-   "partial": 6
+   "corroborated": 4,
+   "partial": 5
   },
   "nx_shims": {
    "constant": 1,
@@ -1382,8 +1392,9 @@
    "partial": 5
   },
   "planarity": {
-   "corroborated": 8,
-   "partial": 2
+   "corroborated": 7,
+   "partial": 2,
+   "uncorroborated": 1
   },
   "positions": {
    "corroborated": 5,
@@ -1396,12 +1407,13 @@
    "partial": 2
   },
   "rem": {
-   "corroborated": 40,
-   "partial": 11
+   "corroborated": 38,
+   "partial": 13
   },
   "resilience": {
-   "corroborated": 14,
-   "partial": 13
+   "corroborated": 7,
+   "partial": 15,
+   "uncorroborated": 5
   },
   "rewiring": {
    "corroborated": 2,
@@ -1409,9 +1421,9 @@
    "uncorroborated": 3
   },
   "roles": {
-   "corroborated": 25,
-   "partial": 12,
-   "uncorroborated": 4
+   "corroborated": 21,
+   "partial": 8,
+   "uncorroborated": 12
   },
   "sbm": {
    "corroborated": 12
@@ -1427,15 +1439,18 @@
    "uncorroborated": 9
   },
   "spatial": {
-   "corroborated": 41
+   "corroborated": 27,
+   "uncorroborated": 14
   },
   "spectral": {
-   "corroborated": 44,
-   "partial": 9
+   "corroborated": 40,
+   "partial": 12,
+   "uncorroborated": 1
   },
   "spectral_matrices": {
-   "corroborated": 18,
-   "partial": 4
+   "corroborated": 16,
+   "partial": 3,
+   "uncorroborated": 3
   },
   "steiner": {
    "no-reference": 4,
@@ -1451,12 +1466,13 @@
    "partial": 2
   },
   "temporal": {
-   "corroborated": 33,
-   "partial": 9
+   "corroborated": 24,
+   "partial": 18
   },
   "topography": {
-   "corroborated": 41,
-   "partial": 2
+   "corroborated": 35,
+   "partial": 4,
+   "uncorroborated": 4
   },
   "traversal": {
    "corroborated": 7,
@@ -1469,53 +1485,57 @@
    "uncorroborated": 1
   },
   "trees": {
-   "corroborated": 21,
-   "uncorroborated": 9
+   "corroborated": 22,
+   "uncorroborated": 7
   },
   "trees_random": {
    "constant": 1,
-   "corroborated": 2,
+   "corroborated": 1,
    "no-reference": 1,
-   "partial": 5
+   "partial": 5,
+   "uncorroborated": 1
   },
   "twomode": {
-   "corroborated": 40
+   "corroborated": 32,
+   "uncorroborated": 8
   },
   "walks": {
    "corroborated": 3
   },
   "worlds": {
-   "corroborated": 4
+   "corroborated": 3,
+   "uncorroborated": 1
   }
  },
  "lanes": {
-  "N11a": 20,
+  "N11a": 31,
   "N11b": 76,
-  "N11c": 134,
-  "N11d": 215
+  "N11c": 135,
+  "N11d": 277
  },
  "no_second_source": {
   "kinds": {
    "contract": "the value is a check of the candidate's own output (each property a correct output has, one by construction); no other tool's output is what is checked, so no tool can give it",
-   "refusal": "the value records the candidate's refusal of inputs outside its documented domain and its own caps; other tools' domains and caps differ, so there is no common answer to corroborate",
+   "refusal": "the row asks a tool to refuse inputs outside a stated domain (the reason of each is given beside it); tools differ in what they do there, so there is no common value to corroborate",
    "bound": "every side is compared as a bound (compare le or ge): its value limits the candidate's and is not an answer of its own, so there is no value to corroborate",
    "undefined": "no input of the corpus has a value: every side declares the measure undefined on every fixture (the terms cannot run on static binary graphs), so there is nothing to corroborate",
    "heuristic": "the value is a heuristic's arbitrary choice: the only tool differs by a declared tie rule on every fixture and the definition has no value of its own; the candidate's output is checked by its property entries instead",
    "seeded": "the value is fixed by one tool's own pseudo-random draws or by a randomized procedure particular to that tool (a rewiring run stopped short of convergence); another implementation draws other values, so no second source can agree except by chance; the reason names the tools tried",
    "tool_domain": "the value is known exactly only on inputs that every tool computing the quantity refuses, and it is a numerical integral with no closed form a hand derivation could check; the reason names the tools and their refusals",
    "tool_order": "the row lists one tool's answer in the order that tool's own search reached it (the path of its branch-and-bound, not a documented ordering), which another implementation reproduces only by copying that search; the value it reports is checked with a second source by the entry named in `values_in`, which must be corroborated or partial",
-   "in_house": "the only other side is a second script written here (agreement/lineage.toml, [[in_house]], or the side's `exact_on`): no published tool returns the value, so the definition stands alone; the reason names the nearest tool and what it returns instead",
+   "steps": "every tool side gives less than the value (agreement/delivers.tsv: `steps` or `input`), and the script written here computes it from that, so the definition stands alone; the reason says what each tool gives. Taken from that file, never named in agreement/no_second_source.toml",
+   "in_house": "the only other side is a second script written here (agreement/delivers.tsv, or the side's `exact_on`): no published tool returns the value, so the definition stands alone; the reason names the nearest tool and what it returns instead",
    "restated": "the definition restates one tool's procedure (its order, tie rule, default or numerical routine) and that tool is the only other source, so the two are one source; named in agreement/lineage.toml ([[restated]]: `why`, and `corroborated_by`, what would give the entry a second source), never in agreement/no_second_source.toml",
    "proprietary": "the only other tool that documents the measure is closed and cannot be run in the harness (no headless run, no licence to redistribute), so its rows have no runnable second source; `documented_in` cites the section of its manual that defines the measure, and the entry must carry a definition oracle and a known-answer family; the rows still count as uncorroborated"
   },
   "named": {
    "ap_clique_removal": {
     "kind": "heuristic",
-    "reason": "NetworkX's clique_removal recurses on subgraphs whose nodes come in Python set order, so the independent set and cliques it returns follow that order; the candidate takes the first node in node order. Both are valid outputs of the same heuristic, declared to differ on every fixture; ap_clique_removal_valid checks the candidate's sets (with known answers in approximation_small_graphs)."
+    "reason": "NetworkX's clique_removal recurses on subgraphs whose nodes come in Python set order, so the independent set and cliques it returns follow that order; the entry's rule takes the first node in node order. Both are valid outputs of the same heuristic, declared to differ on every fixture; ap_clique_removal_valid checks the candidate's sets (with known answers in approximation_small_graphs)."
    },
    "ap_large_clique_size": {
     "kind": "heuristic",
-    "reason": "NetworkX's large_clique_size picks the candidate node of largest degree from a Python set, so ties go to another node than the candidate's first in node order, on every fixture with tied degrees; the definition oracle's clique number is a bound on the greedy value (compare le), not the value itself."
+    "reason": "NetworkX's large_clique_size picks the node of largest degree from a Python set, so ties go to another node than the entry's rule, the first in node order, on every fixture with tied degrees; the definition oracle's clique number is a bound on the greedy value (compare le), not the value itself."
    },
    "ap_nx_random": {
     "kind": "seeded",
@@ -1528,6 +1548,10 @@
    "bipartite_color": {
     "kind": "restated",
     "reason": "a two-colouring is unique only up to swapping the sides of each component; the side given colour 1 (the smallest node with a successor, 0 for isolated nodes) is NetworkX's choice, restated What would corroborate it: the colouring compared up to a swap of sides per component (a property entry: every edge joins the two colours), or the exact known answer on a connected bipartite graph once one node's colour is fixed"
+   },
+   "block_fit": {
+    "kind": "steps",
+    "reason": "sna gives the density of each block; the squared correlation of the ties with it is the script's"
    },
    "blockmodel_search_generalized_k3": {
     "kind": "bound",
@@ -1553,6 +1577,22 @@
     "kind": "bound",
     "reason": "Every side is a bound on the candidate's value, not an answer: definition (le), networkx (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
+   "bridging_centrality": {
+    "kind": "steps",
+    "reason": "networkx gives the betweenness; the bridging coefficient it is multiplied by is the script's"
+   },
+   "bridging_coefficient": {
+    "kind": "steps",
+    "reason": "networkx gives the degrees; the coefficient is the script's"
+   },
+   "centralization_closeness_sna": {
+    "kind": "restated",
+    "reason": "the divisor on directed graphs is sna's (n - 1)^2 / n, which is not a maximum of the index it divides (the out-star on four nodes gives 4/3) What would corroborate it: the undivided sum of differences compared with a second tool, or a maximum derived by enumeration for directed graphs; graph-tool's closeness now gives the sum"
+   },
+   "centralization_eigenvector": {
+    "kind": "restated",
+    "reason": "igraph's convention: direction ignored, a loop counted twice, and the divisor n - 2, a maximum for which Freeman gives no value and which the star does not attain What would corroborate it: the undivided sum of differences, which any eigenvector centrality gives, or a second tool with the divisor stated; graph-tool's eigenvector centrality now gives the sum"
+   },
    "clapprox_mean": {
     "kind": "bound",
     "reason": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
@@ -1570,12 +1610,28 @@
     "reason": "the definition and cmdscale take the eigenvalues from the same LAPACK symmetric routine, the two goodness-of-fit numbers are cmdscale's criteria, and unreachable pairs get the largest finite distance plus one What would corroborate it: the eigenvalues by another route (extended precision, or the characteristic polynomial in exact arithmetic) on the small fixtures, or a second tool's scaling"
    },
    "classical_mds_stress": {
+    "kind": "steps",
+    "reason": "stats gives the configuration; the stress over its distances is the script's"
+   },
+   "closeness_ucinet_in": {
+    "kind": "steps",
+    "reason": "sna gives the geodesic distances; the replacement of unreachable ones and the quotient are the script's"
+   },
+   "color_largest_first": {
     "kind": "restated",
-    "reason": "the definition and cmdscale take the eigenvalues from the same LAPACK symmetric routine, the two goodness-of-fit numbers are cmdscale's criteria, and unreachable pairs get the largest finite distance plus one What would corroborate it: the eigenvalues by another route (extended precision, or the characteristic polynomial in exact arithmetic) on the small fixtures, or a second tool's scaling"
+    "reason": "greedy procedures whose result is fixed by the order used: a maximal matching by NetworkX's edge order, the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition What would corroborate it: a property entry (a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order; graph-tool's sequential_vertex_coloring now gives the largest-first and connected-sequential colourings of undirected graphs"
    },
    "color_saturation_whole_degree": {
     "kind": "restated",
     "reason": "greedy procedures whose result is fixed by the order used: a maximal matching by NetworkX's edge order, the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition What would corroborate it: a property entry (a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order; graph-tool's sequential_vertex_coloring now gives the largest-first and connected-sequential colourings of undirected graphs"
+   },
+   "compactness": {
+    "kind": "steps",
+    "reason": "networkx gives the distances (on a directed graph or with weights); the mean of their reciprocals is the script's; igraph gives the distances; the mean of their reciprocals is the script's"
+   },
+   "compactness_weighted": {
+    "kind": "steps",
+    "reason": "networkx gives the distances (on a directed graph or with weights); the mean of their reciprocals is the script's; igraph gives the distances; the mean of their reciprocals is the script's"
    },
    "core_periphery_minres_vs_cpnet": {
     "kind": "bound",
@@ -1612,6 +1668,18 @@
    "could_be_iso_dtc_perturbed": {
     "kind": "restated",
     "reason": "a family of NetworkX functions and not a measure of the literature: which node properties are tabulated (degree, triangles, maximal cliques) and how the sorted tables are compared are NetworkX's What would corroborate it: the tables themselves compared with a second tool's degrees, triangles and clique counts, or the truth of isomorphism on the same pairs"
+   },
+   "css_accuracy_central": {
+    "kind": "steps",
+    "reason": "sna gives the Hamming distance of each report to the consensus; the rates over the cells are the script's"
+   },
+   "css_accuracy_las_intersection": {
+    "kind": "steps",
+    "reason": "sna gives the Hamming distance of each report to the consensus; the rates over the cells are the script's"
+   },
+   "cx_bc_sampled_endpoints": {
+    "kind": "restated",
+    "reason": "the shortest-path counts are exact and independent, but the scaling is NetworkX's own rescaling for subsets and for samples and the split of a path's credit between edges follows NetworkX's accumulation, restated; Brandes (2008) defines the sums, not these factors What would corroborate it: the unscaled sums over the source and target sets (Brandes 2008), which a second tool or a path enumeration gives, with NetworkX's factor applied as a documented convention; for the sampled entries the exact betweenness the sample estimates; igraph's own sources and targets now give the sums (python-igraph, cx_ebc_subset_nx excepted), with the factor applied as documented"
    },
    "cx_cfb_approx": {
     "kind": "seeded",
@@ -1677,6 +1745,34 @@
     "kind": "restated",
     "reason": "the common ancestor is taken in the breadth-first tree from node 0 with the neighbours in the order NetworkX builds that tree; only on a graph that is a tree is the answer fixed by the literature What would corroborate it: the rows of the fixtures that are trees, where the root paths are unique, or a second tool given the same rooted tree"
    },
+   "degree_distribution": {
+    "kind": "steps",
+    "reason": "networkx gives the degree histogram; mean, variance, extremes and Gini coefficient over it are the script's; igraph gives the degree distribution; mean, variance, extremes and Gini coefficient over it are the script's"
+   },
+   "degree_distribution_in": {
+    "kind": "steps",
+    "reason": "networkx gives the degree histogram; mean, variance, extremes and Gini coefficient over it are the script's; igraph gives the degree distribution; mean, variance, extremes and Gini coefficient over it are the script's"
+   },
+   "degree_distribution_noloops": {
+    "kind": "steps",
+    "reason": "networkx gives the degree histogram; mean, variance, extremes and Gini coefficient over it are the script's; igraph gives the degree distribution; mean, variance, extremes and Gini coefficient over it are the script's"
+   },
+   "degree_distribution_out": {
+    "kind": "steps",
+    "reason": "networkx gives the degree histogram; mean, variance, extremes and Gini coefficient over it are the script's; igraph gives the degree distribution; mean, variance, extremes and Gini coefficient over it are the script's"
+   },
+   "ego_composition": {
+    "kind": "steps",
+    "reason": "networkx gives the neighbours of each node; the shares, Blau's index and Shannon's entropy over them are the script's"
+   },
+   "ego_composition_in": {
+    "kind": "steps",
+    "reason": "networkx gives the neighbours of each node; the shares, Blau's index and Shannon's entropy over them are the script's"
+   },
+   "ego_composition_out": {
+    "kind": "steps",
+    "reason": "networkx gives the neighbours of each node; the shares, Blau's index and Shannon's entropy over them are the script's"
+   },
    "ergm_fit_exact5_dir_gwesp": {
     "kind": "in_house",
     "reason": "On both fixtures with a finite maximum ergm's own fit gives no estimate, so the R side maximizes the likelihood itself over ergm's list of every network (exact_on): a second enumeration written here. The other exact fits, where ergm converges, are checked against ergm's estimate."
@@ -1721,6 +1817,22 @@
     "kind": "undefined",
     "reason": "These ergm pages are valued-only (B wraps binary terms for valued models): they need a valued network with a response, and every ergm network here is binary, so every fixture is declared undefined and there is no value to corroborate."
    },
+   "flow_betweenness_all_pairs": {
+    "kind": "steps",
+    "reason": "sna gives the raw flow betweenness and the matrix of maximum flows; the quotient is the script's; pyigraph gives the maximum flow of one pair of nodes at a time; the loss without each node and its sum over the pairs are the script's"
+   },
+   "flow_betweenness_max": {
+    "kind": "restated",
+    "reason": "the scalings are options of sna's flowbet and are not in Freeman, Borgatti and White (1991); the flows under them are maximum flows, computed here from the definition What would corroborate it: the same scalings applied to igraph's maximum flows, which corroborate the rows they answer; the unscaled flow_betweenness"
+   },
+   "fragmentation": {
+    "kind": "steps",
+    "reason": "igraph gives the component sizes; the index over them is the script's"
+   },
+   "fragmentation_strong": {
+    "kind": "steps",
+    "reason": "igraph gives the component sizes; the index over them is the script's"
+   },
    "gb_dedensify": {
     "kind": "restated",
     "reason": "Maccioni and Abadi (2016) give no count to compare, and the two readings that fix it are NetworkX's: the threshold is on in-degree alone, and a compressor stands for one set of nodes with exactly the same high-degree neighbours, kept where it saves edges What would corroborate it: a second implementation of the paper's dedensification, or a worked example whose compressors the paper counts"
@@ -1731,7 +1843,7 @@
    },
    "gen_invalid": {
     "kind": "refusal",
-    "reason": "One line per parameter set the candidate's generators must refuse: inputs outside the documented domain mixed with the candidate's own caps (17 DGM generations, binomial tree order 40, a node limit). Other tools' domains and caps differ (some accept and clamp, some never cap), so no tool or hand answer gives the whole row."
+    "reason": "One line per parameter set a generator must refuse, each outside the family's definition for the reason beside it (derived/generators_ext.py). Tools differ in what they do there (some raise, some clamp, some build another graph), so a refusal is a requirement and not a value that a second tool computes."
    },
    "gen_triangular_lattice": {
     "kind": "restated",
@@ -1740,6 +1852,30 @@
    "gm_bethe_hessian_weighted": {
     "kind": "restated",
     "reason": "the matrix and its regularizer r = sqrt(sum d^2 / sum d - 1) are the papers' (Saade, Krzakala and Zdeborova 2014; Le and Levina 2015), defined there for graphs without weights; putting the weights into A and D while r keeps the unweighted degrees is how NetworkX reads a weighted graph, restated What would corroborate it: a published Bethe Hessian for weighted graphs that says where the weights enter, with a tool that implements it; until then the weighted matrix is one tool's reading (gm_bethe_hessian, without weights, follows the papers)"
+   },
+   "gmx_ihara_bass": {
+    "kind": "steps",
+    "reason": "networkx gives the line graph of the arcs; the matrix and its log determinant are the script's (numpy)"
+   },
+   "gmx_non_backtracking": {
+    "kind": "steps",
+    "reason": "networkx gives the line graph of the arcs; the pairs that turn back are taken out by the script"
+   },
+   "gmx_non_backtracking_ones": {
+    "kind": "steps",
+    "reason": "networkx gives the line graph of the arcs; the pairs that turn back are taken out by the script"
+   },
+   "group_geometry_lonlat": {
+    "kind": "steps",
+    "reason": "s2 gives the centroid and the distances to it; the mean and the root mean square are the script's"
+   },
+   "group_geometry_planar": {
+    "kind": "steps",
+    "reason": "sf gives the centroid and the distances to it; the mean and the root mean square are the script's"
+   },
+   "group_shares": {
+    "kind": "steps",
+    "reason": "homophily gives the mixing matrix; the counts and shares over its rows are the script's"
    },
    "gt_match_greedy": {
     "kind": "restated",
@@ -1777,9 +1913,17 @@
     "kind": "restated",
     "reason": "NetworkX's greedy_tsp restated: the nearest-neighbour tour from node 0 with ties to the first node in NetworkX's order What would corroborate it: the tour checked as a Hamiltonian cycle with its length compared where no tie occurs, or a second tool with a documented nearest-neighbour rule"
    },
+   "hierarchy": {
+    "kind": "steps",
+    "reason": "networkx gives the local constraint of every pair; the Coleman-Theil index over them is the script's"
+   },
+   "hierarchy_weighted": {
+    "kind": "steps",
+    "reason": "networkx gives the local constraint of every pair; the Coleman-Theil index over them is the script's"
+   },
    "implicit_invalid": {
     "kind": "refusal",
-    "reason": "One line per parameter set the candidate's implicit (lazily generated) graphs must refuse: inputs outside the documented domain and the candidate's own size limit. Other tools offer no implicit graphs with these parameters and caps, so no tool or hand answer gives the row."
+    "reason": "One line per parameter set a family given by a rule must refuse, each outside its definition for the reason beside it (derived/implicit.py). A refusal is a requirement and not a value that a second tool computes."
    },
    "infomap_codelength": {
     "kind": "seeded",
@@ -1807,11 +1951,23 @@
    },
    "io_invalid": {
     "kind": "refusal",
-    "reason": "One line per malformed text the candidate's readers must refuse, with the format's name and the words that say why. Readers of other tools accept different malformations (some repair, some skip lines), and the wording of a refusal is the candidate's own, so there is no common answer."
+    "reason": "One line per text that breaks a rule of its format (derived/io_formats.py, oracles/io_formats_cases.py) and must be refused. Readers differ in what they accept (some repair, some skip lines), so a refusal is a requirement and not a value that a second tool computes."
    },
    "io_snap": {
     "kind": "restated",
     "reason": "NetworKit's reader: every file is read as undirected and a pair is kept once, although the header of the collection's files says whether the lines are arcs What would corroborate it: a reader that follows the header, with a directed case, or the collection's own tool on the same file"
+   },
+   "kpp_fragmentation_optimum_k2": {
+    "kind": "steps",
+    "reason": "sna gives the reachability matrix without the removed nodes; the index over it and the search over the pairs are the script's"
+   },
+   "kpp_fragmentation_single": {
+    "kind": "steps",
+    "reason": "sna gives the reachability matrix without the removed nodes; the index over it and the search over the pairs are the script's"
+   },
+   "kpp_fragmentation_single_all": {
+    "kind": "steps",
+    "reason": "sna gives the reachability matrix without the removed nodes; the index over it and the search over the pairs are the script's"
    },
    "latent_posterior_d1": {
     "kind": "tool_domain",
@@ -1820,6 +1976,14 @@
    "latent_posterior_d2": {
     "kind": "tool_domain",
     "reason": "As latent_posterior_d1 in two dimensions (the distance of two Gaussian positions is Rayleigh): the exact posterior exists only on the two-node network, which latentnet refuses (at least three nodes), and its moments are numerical integrals with no closed form; a second quadrature written here would be the definition again."
+   },
+   "layout_stress_value": {
+    "kind": "steps",
+    "reason": "networkx gives the shortest-path lengths; the stress sum over them is the script's"
+   },
+   "layout_stress_value_weighted": {
+    "kind": "steps",
+    "reason": "networkx gives the shortest-path lengths; the stress sum over them is the script's"
    },
    "layout_stress_vs_kamada_kawai": {
     "kind": "bound",
@@ -1859,7 +2023,7 @@
    },
    "nx_naive_greedy_modularity": {
     "kind": "heuristic",
-    "reason": "Naive greedy modularity merges whole communities one pair at a time; NetworkX compares whole-partition modularities summed in set order, so rounding decides exactly tied merges, while the candidate compares gains and takes the first pair. The definition has no value for a heuristic; nx_naive_greedy_exact, the candidate run with NetworkX's sums, is checked against NetworkX and on forced graphs (nx_communities_forced)."
+    "reason": "Naive greedy modularity merges whole communities one pair at a time; NetworkX compares whole-partition modularities summed in set order, so rounding decides exactly tied merges, while the entry's rule compares gains and takes the first pair. The definition has no value for a heuristic; nx_naive_greedy_exact, the rule with NetworkX's sums, is checked against NetworkX and on forced graphs (nx_communities_forced)."
    },
    "nxo_biconnected": {
     "kind": "restated",
@@ -1876,6 +2040,15 @@
    "nxo_local_global_weighted_12_steps": {
     "kind": "restated",
     "reason": "NetworkX's label spreading as it is written: its answer after a fixed number of steps, where the papers define the limit (F135); written out so that the tool's declared difference in the two plain entries is held to a value What would corroborate it: nothing needs to: the entries exist to test NetworkX's declared difference, and nxo_harmonic_function and nxo_local_global_weighted, solved from the papers' closed forms, are the measures a tool should be held to"
+   },
+   "nxo_prominent_greedy": {
+    "kind": "restated",
+    "reason": "a greedy heuristic whose value is defined by its procedure and tie rule; the definition follows the same steps (the node of largest gain at each step), so on the rows without a tie the two are one procedure What would corroborate it: the known-answer family prominent_group_undefined on the rows it binds (no group, or no pair outside it), a property entry that checks the group's exact betweenness against the value reported, or a second tool with a documented greedy rule"
+   },
+   "nxo_prominent_group": {
+    "kind": "tool_order",
+    "reason": "The value and the two members in the order NetworkX's branch and bound added them, which is the path of its search and no property of the group. The value and the group as a set are held to the definition's exhaustive search in nxo_prominent_group_members. The one row that had counted as corroborated here held only the marker -1 of an input NetworkX refuses.",
+    "values_in": "nxo_prominent_group_members"
    },
    "nxo_prominent_group_options": {
     "kind": "tool_order",
@@ -1994,6 +2167,10 @@
     "kind": "restated",
     "reason": "a textbook search whose reported sequence (edges, layers, predecessors, the order nodes are settled) is fixed by the order in which NetworkX stores each node's neighbours, which the definition rebuilds: with another neighbour order the same algorithm reports another valid sequence What would corroborate it: the order-free content of each entry (the distances, the set of tree edges up to ties, the layers as sets, the reachable set), which a second tool or the exact distances give; the sequence itself only a second tool with the same documented neighbour order; graph-tool's visitors, given each node's arcs in the entry's order, now report the sequence of the breadth-first, depth-first and unit-length entries"
    },
+   "pl_outerplanar_valid": {
+    "kind": "steps",
+    "reason": "networkx gives the planarity verdicts; the deletion that finds the obstruction, and the test of its shape, are the script's"
+   },
    "pn_centrality_coupled": {
     "kind": "restated",
     "reason": "the coupled system of sent and received ties is taken from signnet's own code (F162); whether Everett and Borgatti (2014) define the index of a directed graph that way was not checked against the paper What would corroborate it: the paper's own definition for directed graphs, which would settle which of the two systems is the measure, or a second tool that solves the coupled system"
@@ -2005,6 +2182,38 @@
    "pn_centrality_signed_in_coupled": {
     "kind": "restated",
     "reason": "the coupled system of sent and received ties is taken from signnet's own code (F162); whether Everett and Borgatti (2014) define the index of a directed graph that way was not checked against the paper What would corroborate it: the paper's own definition for directed graphs, which would settle which of the two systems is the measure, or a second tool that solves the coupled system"
+   },
+   "project_first_correlation": {
+    "kind": "steps",
+    "reason": "networkx gives the biadjacency matrix; the products over it are the script's (numpy)"
+   },
+   "project_first_cosine": {
+    "kind": "steps",
+    "reason": "networkx gives the biadjacency matrix; the products over it are the script's (numpy)"
+   },
+   "project_first_covariance": {
+    "kind": "steps",
+    "reason": "networkx gives the biadjacency matrix; the products over it are the script's (numpy)"
+   },
+   "project_first_product": {
+    "kind": "steps",
+    "reason": "networkx gives the pairs with a shared partner and the partners; the sum of products of weights is the script's function, which NetworkX calls"
+   },
+   "project_second_correlation": {
+    "kind": "steps",
+    "reason": "networkx gives the biadjacency matrix; the products over it are the script's (numpy)"
+   },
+   "project_second_cosine": {
+    "kind": "steps",
+    "reason": "networkx gives the biadjacency matrix; the products over it are the script's (numpy)"
+   },
+   "project_second_covariance_loops": {
+    "kind": "steps",
+    "reason": "networkx gives the biadjacency matrix; the products over it are the script's (numpy)"
+   },
+   "project_second_product": {
+    "kind": "steps",
+    "reason": "networkx gives the pairs with a shared partner and the partners; the sum of products of weights is the script's function, which NetworkX calls"
    },
    "reference_lattice": {
     "kind": "restated",
@@ -2018,6 +2227,10 @@
     "kind": "bound",
     "reason": "Every side is a bound on the candidate's value, not an answer: definition (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
+   "rst_pair_freq_weighted": {
+    "kind": "steps",
+    "reason": "networkx gives the resistance distances; the two-edge determinant over four of them is the script's"
+   },
    "sbm_fit_dc_vs_graphtool": {
     "kind": "bound",
     "reason": "Every side is a bound on the candidate's value, not an answer: graphtool (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
@@ -2025,6 +2238,66 @@
    "sbm_fit_vs_graphtool": {
     "kind": "bound",
     "reason": "Every side is a bound on the candidate's value, not an answer: graphtool (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+   },
+   "simmelian_ties": {
+    "kind": "steps",
+    "reason": "networkx gives the reciprocal graph and the common neighbours of each pair; the rule for a Simmelian tie is the script's"
+   },
+   "spatial_edge_lengths_ll3_surface": {
+    "kind": "steps",
+    "reason": "scipy gives the height difference of each pair; the great-circle part and the whole distance are the script's (numpy)"
+   },
+   "spatial_group_geometry_c1": {
+    "kind": "steps",
+    "reason": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
+   },
+   "spatial_group_geometry_c2_p1": {
+    "kind": "steps",
+    "reason": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
+   },
+   "spatial_group_geometry_c2_p1_5": {
+    "kind": "steps",
+    "reason": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
+   },
+   "spatial_group_geometry_c3_manhattan": {
+    "kind": "steps",
+    "reason": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
+   },
+   "spatial_group_geometry_c4_p3": {
+    "kind": "steps",
+    "reason": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
+   },
+   "spatial_group_geometry_c5_chebyshev": {
+    "kind": "steps",
+    "reason": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
+   },
+   "spatial_group_geometry_ll2_chord": {
+    "kind": "steps",
+    "reason": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
+   },
+   "spatial_group_geometry_ll3_chord": {
+    "kind": "steps",
+    "reason": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
+   },
+   "spatial_group_geometry_ll3_surface": {
+    "kind": "steps",
+    "reason": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
+   },
+   "spatial_group_geometry_pl3": {
+    "kind": "steps",
+    "reason": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
+   },
+   "spatial_knn_ll3_surface": {
+    "kind": "steps",
+    "reason": "scipy gives the height difference of each pair; the great-circle part and the whole distance are the script's (numpy)"
+   },
+   "spatial_within_ll3_surface": {
+    "kind": "steps",
+    "reason": "scipy gives the height difference of each pair; the great-circle part and the whole distance are the script's (numpy)"
+   },
+   "spatial_within_ll3_surface_tie": {
+    "kind": "steps",
+    "reason": "scipy gives the height difference of each pair; the great-circle part and the whole distance are the script's (numpy)"
    },
    "spinglass_energy": {
     "kind": "seeded",
@@ -2082,15 +2355,7 @@
     "kind": "restated",
     "reason": "which minimum spanning forest, topological order or longest path is reported among equally good ones follows NetworkX's edge order and tie rules, restated from its documentation What would corroborate it: the weight of the forest and the length of the path, which are uniquely defined and have their own entries (tree_maxst_weight_weighted and the longest-path lengths), or a validity entry: the edges are a spanning forest of that weight, the order is topological"
    },
-   "tree_mst_edges_boruvka": {
-    "kind": "restated",
-    "reason": "which minimum spanning forest, topological order or longest path is reported among equally good ones follows NetworkX's edge order and tie rules, restated from its documentation What would corroborate it: the weight of the forest and the length of the path, which are uniquely defined and have their own entries (tree_maxst_weight_weighted and the longest-path lengths), or a validity entry: the edges are a spanning forest of that weight, the order is topological"
-   },
    "tree_mst_edges_kruskal": {
-    "kind": "restated",
-    "reason": "which minimum spanning forest, topological order or longest path is reported among equally good ones follows NetworkX's edge order and tie rules, restated from its documentation What would corroborate it: the weight of the forest and the length of the path, which are uniquely defined and have their own entries (tree_maxst_weight_weighted and the longest-path lengths), or a validity entry: the edges are a spanning forest of that weight, the order is topological"
-   },
-   "tree_mst_edges_prim": {
     "kind": "restated",
     "reason": "which minimum spanning forest, topological order or longest path is reported among equally good ones follows NetworkX's edge order and tie rules, restated from its documentation What would corroborate it: the weight of the forest and the length of the path, which are uniquely defined and have their own entries (tree_maxst_weight_weighted and the longest-path lengths), or a validity entry: the edges are a spanning forest of that weight, the order is topological"
    },
@@ -2129,19 +2394,23 @@
    "wl_subgraph_node_labels": {
     "kind": "restated",
     "reason": "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers What would corroborate it: the partition the hash induces (the colour classes after k rounds, compared up to renaming), which any colour refinement gives; the digest itself only a second tool that documents the same encoding"
+   },
+   "worlds_closeness_summary": {
+    "kind": "steps",
+    "reason": "networkx gives the closeness of every node in every world; mean, deviation and quantiles over the worlds are the script's (numpy)"
    }
   },
   "unexplained": []
  },
  "restated": {
-  "entries": 192,
+  "entries": 188,
   "by_status": {
    "constant": 1,
-   "corroborated": 55,
-   "partial": 34,
-   "uncorroborated": 102
+   "corroborated": 50,
+   "partial": 32,
+   "uncorroborated": 105
   },
-  "rows_one_source": 3223
+  "rows_one_source": 3390
  },
  "families": [
   {
@@ -40272,8 +40541,8 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "4d4eaf9b9a6e9cf93996fce97788d524b1545c246057f43ee3cee0111d18bb4b",
-   "lines": 44631
+   "sha256": "290325ae7723dc438e5412355b6c33bb384ae38f1249e4ef6783e691605acc31",
+   "lines": 44610
   }
  }
 }

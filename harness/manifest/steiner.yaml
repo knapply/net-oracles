@@ -1,13 +1,13 @@
 # Approximate Steiner trees: the measure `steiner_tree`, Mehlhorn's (1988,
 # `mehlhorn1988faster`) and Kou, Markowsky and Berman's (1981,
 # `kou1981fast`) 2-approximations. Format: see ../README.md; runners in
-# the candidate's adapter (through the generic net_run), definition oracle
+# the area's definition oracle (through the generic net_run), definition oracle
 # steiner_definition_oracle.py, NetworkX oracle steiner_networkx_oracle.py,
 # rustworkx (rustworkx_oracle.py: its own Mehlhorn construction, whose ties
 # fall differently on some networks).
 #
-# The candidate follows NetworkX's searches, spanning trees and tie rules, so
-# its tree is NetworkX's: the entries compare the edge positions exactly.
+# The edge entries ask for the tree under NetworkX's searches, spanning trees and tie rules, and
+# compare the edge positions exactly.
 # The definition oracle checks the guarantee instead: the tree is valid and
 # its weight lies between the optimum (exact Dreyfus-Wagner on at most five
 # terminals) and 2 (1 - 1/t) times it. On the `kou` entries it also builds
@@ -24,14 +24,14 @@
 #
 # NetworkX's `kou` takes its terminals in the iteration order of Python sets,
 # and iterates a copy of a set (whose table can be smaller) beside the set
-# itself; the candidate takes one order, so the `kou` entries use three terminals
-# (0, 3 and 6), where the set and its copy iterate alike and the candidate is
+# itself; the construction asks for one order, so the `kou` entries use three terminals
+# (0, 3 and 6), where the set and its copy iterate alike and the entry is
 # given that order. With more terminals the trees can differ in ties (found
 # with four terminals on 1 of 60 random sets on karate). The definition
 # entries keep five terminals: they check the guarantee, not the tie rule.
 #
 # Nothing is compared on the null graph, disconnected networks, parallel
-# edges (NetworkX's Graph keeps the last edge of a parallel set; the candidate
+# edges (NetworkX's Graph keeps the last edge of a parallel set; the entry
 # the first) and weighted runs on negative weights: the runners and the
 # oracles return nothing there.
 
@@ -49,7 +49,7 @@ steiner_mehlhorn:
                    uniform_weights, weighted_und]
       reason: >-
         Mehlhorn's construction is fixed only up to ties in the Voronoi regions, the shortest paths
-        and the spanning trees; the candidate follows NetworkX's tie rules and rustworkx breaks them
+        and the spanning trees; the entry takes NetworkX's tie rules and rustworkx breaks them
         its own way, so on these networks its tree is another tree of the construction (of equal
         weight, except on les_miserables, rustworkx's 32 edges against NetworkX's 30, and
         uniform_weights, 17 against 18). On activsg200 (unit weights here) both trees have 112
@@ -68,8 +68,8 @@ steiner_mehlhorn_weighted:
       differs_on: [les_miserables, uniform_weights, weighted_und]
       reason: >-
         Mehlhorn's construction is fixed only up to ties in the Voronoi
-        regions, the shortest paths and the spanning trees; the candidate
-        follows NetworkX's tie rules and rustworkx breaks them its own way,
+        regions, the shortest paths and the spanning trees; the entry takes NetworkX's tie rules
+        and rustworkx breaks them its own way,
         so on these networks its tree is another tree of the construction
         (weights: rustworkx's 45 against NetworkX's 44 on les_miserables,
         42.5 against 45 on uniform_weights, 38 against 38 on weighted_und).
@@ -90,7 +90,7 @@ steiner_kou:
         2296 on real_small_senate_month; weighted: 31 on
         uniform_weights, 5 on weighted_und), every one a tree of the
         construction; the tree is then fixed only by a tie rule (the
-        candidate's and NetworkX's), which the definition does not choose.
+        entry's and NetworkX's), which the definition does not choose.
         NetworkX's tree is among them on every one of these networks.
     networkx:
       call: "nx.algorithms.approximation.steiner_tree(G, terminals, weight = 'weight', method = 'kou'), edge positions"

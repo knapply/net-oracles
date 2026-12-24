@@ -1,8 +1,6 @@
 # Named graphs, graph complement and products, degree-sequence realization
-# and Pruefer coding (the candidate's documentation, graph_ops.rs,
-# realize.rs and generate_models.rs, C interface the candidate's source):
-# each family on a table of cases (derived/generators_ext.py) against the
-# defining rule and NetworkX. Runners and encodings: the candidate's adapter;
+# and Pruefer coding (Pruefer 1918, Havel 1955 and Hakimi 1962, Gale 1957 and Ryser 1957): each family on a table of cases (derived/generators_ext.py) against the
+# defining rule and NetworkX. Runners and encodings: the area's definition oracle;
 # oracles generators_ext_definition_oracle.py and generators_ext_networkx_oracle.py.
 #
 # The cases do not use the fixture graph, so every entry runs on the fixture
@@ -24,7 +22,7 @@
 # ../generators_check.py.
 #
 # gen_invalid lists parameters outside the domain; the candidate must refuse
-# each with a message that says why (1 = refused with the expected words).
+# each (1 = refused; derived/generators_ext.py gives the reason of each, and no wording is asked for).
 
 gen_barbell:
   params: {fn: cat_barbell, family: barbell}
@@ -379,6 +377,6 @@ gen_invalid:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "each parameter set is outside the documented domain"
+      call: "each parameter set is outside the family's definition (derived/generators_ext.py INVALID gives the reason): 1 per set that is refused"
       only_on: [pair]
       undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"

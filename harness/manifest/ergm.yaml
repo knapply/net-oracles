@@ -2,12 +2,12 @@
 # actor-oriented models (SAOMs): statistics, change statistics, MPLE,
 # simulation from given coefficients, MCMC-MLE, and SAOM simulation.
 # Format: see ../README.md; terms and candidate options:
-# the candidate's adapter (ergm_fit: the candidate's adapter).
+# the area's definition oracle (ergm_fit: the area's definition oracle).
 #
 # Every model runs on the simple graph underlying the fixture (loops
 # dropped, repeated pairs once), as an ergm network object holds it.
 # Node attributes come from the node index: mod3 (v % 3) and num7
-# ((7 v) % 11). The candidate lists nodefactor levels 1 and 2 of mod3; ergm's
+# ((7 v) % 11). The entry lists nodefactor levels 1 and 2 of mod3; ergm's
 # nodefactor("mod3") drops the first level (0) by default and gives the
 # same two statistics, so the R oracle writes one nodefactor() term for
 # the consecutive nodefactor entries.
@@ -107,7 +107,7 @@ ergm_mple_undirected:
   tolerance: {rel: 1.0e-7, abs: 1.0e-10}
   note: >-
     Maximum pseudo-likelihood is a logistic regression: the definition
-    oracle and the candidate agree to 1e-14; ergm's glm() iteration stops on a
+    oracle solves it to 1e-14; ergm's glm() iteration stops on a
     relative deviance change of 1e-8, which leaves coefficients within
     4.3e-8 relative (largest seen), hence rel 1e-7.
   oracles:
@@ -133,7 +133,7 @@ ergm_mple_directed:
   tolerance: {rel: 1.0e-7, abs: 1.0e-10}
   note: >-
     Maximum pseudo-likelihood is a logistic regression: the definition
-    oracle and the candidate agree to 1e-14; ergm's glm() iteration stops on a
+    oracle solves it to 1e-14; ergm's glm() iteration stops on a
     relative deviance change of 1e-8, which leaves coefficients within
     4.3e-8 relative (largest seen), hence rel 1e-7.
   oracles:
@@ -361,8 +361,7 @@ ergm_fit_dyadind_loglik:
       note: >-
         ergm's glm() iteration stops on a relative deviance change of 1e-8:
         on gnp_und_sparse its estimate leaves a score (gradient of the exact
-        log-likelihood) of up to 2.2e-5, where the candidate's and the
-        definition oracle's leave 5e-14, and the second coefficient (-0.0996)
+        log-likelihood) of up to 2.2e-5, where the definition oracle's leaves 5e-14, and the second coefficient (-0.0996)
         differs by 2.6e-8; the absolute tolerance allows ergm's stopping
         rule on small coefficients.
 
@@ -381,12 +380,14 @@ ergm_fit_exact6_triangle:
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.1}
   note: >-
-    Tolerance: the candidate's Monte Carlo error against the exact values was
-    at most 0.064 (16,000 draws per round); abs 0.1 allows for that and the
-    reference tool's own Monte Carlo error.
+    Tolerance: three Monte Carlo standard errors of an estimate from the 16,000 draws
+    `params` ask for, or more (abs 0.1; the largest standard error is 0.013, by the delta
+    method on the exact information matrix with the draws taken as independent;
+    scripts/tests/test_ergm_tolerance.py computes it).
     The subgraph induced by the first six nodes of each fixture. The
     definition oracle is the exact maximum likelihood estimate (all 2^15
-    graphs enumerated); the candidate and ergm are Monte Carlo estimates.
+    graphs enumerated); a Monte Carlo fit (ergm, and any candidate that draws) is an estimate of
+    it.
   oracles:
     definition:
       call: "exact maximum likelihood by enumerating every graph on six nodes (ergm_definition_oracle.py)"
@@ -453,9 +454,10 @@ ergm_fit_exact6_missing:
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.1}
   note: >-
-    Tolerance: the candidate's Monte Carlo error against the exact values was
-    at most 0.064 (16,000 draws per round); abs 0.1 allows for that and the
-    reference tool's own Monte Carlo error.
+    Tolerance: three Monte Carlo standard errors of an estimate from the 16,000 draws
+    `params` ask for, or more (abs 0.1; the largest standard error is 0.023, by the delta
+    method on the exact information matrix with the draws taken as independent;
+    scripts/tests/test_ergm_tolerance.py computes it).
     Missing-data maximum likelihood (Handcock and Gile 2010) on the
     six-node subgraph with three dyads unobserved: the definition oracle
     sums the 2^3 completions of the missing dyads out exactly.
@@ -555,7 +557,7 @@ ergm_fit_dyadind_loglik_directed:
         ergm treats mutual as dyad dependent: its coefficients are MCMC
         estimates and its log-likelihood comes from bridge sampling, both
         Monte Carlo, so the tolerance allows several of their standard
-        errors; the candidate's values are exact (see the definition oracle).
+        errors; the definition oracle's values are exact.
 
 ergm_fit_exact5_dir_stars:
   params:
@@ -572,10 +574,11 @@ ergm_fit_exact5_dir_stars:
   applies_to: directed
   tolerance: {rel: 0, abs: 0.1}
   note: >-
-    Tolerance: the candidate's Monte Carlo error against the exact values was
-    at most 0.064 (16,000 draws per round); abs 0.1 allows for that and the
-    reference tool's own Monte Carlo error.
-    Five-node induced subgraphs of directed fixtures (node lists per fixture, chosen so the maximum is finite: a window of gnp_dir_dense and the five largest-degree nodes of real_weights_dir). The definition oracle is the exact maximum likelihood estimate from the tally of all 2^20 directed graphs; the candidate and ergm are Monte Carlo estimates. The directed counterpart of ergm_fit_exact6_triangle's design, with mutual and in- and out-two-stars.
+    Tolerance: three Monte Carlo standard errors of an estimate from the 16,000 draws
+    `params` ask for, or more (abs 0.1; the largest standard error is 0.033, by the delta
+    method on the exact information matrix with the draws taken as independent;
+    scripts/tests/test_ergm_tolerance.py computes it).
+    Five-node induced subgraphs of directed fixtures (node lists per fixture, chosen so the maximum is finite: a window of gnp_dir_dense and the five largest-degree nodes of real_weights_dir). The definition oracle is the exact maximum likelihood estimate from the tally of all 2^20 directed graphs; the entry and ergm are Monte Carlo estimates. The directed counterpart of ergm_fit_exact6_triangle's design, with mutual and in- and out-two-stars.
   oracles:
     definition:
       call: "exact maximum likelihood from the tally of every graph on the subgraph's nodes (ergm_definition_oracle.py)"
@@ -607,9 +610,10 @@ ergm_fit_exact5_dir_ttriple:
   applies_to: directed
   tolerance: {rel: 0, abs: 0.1}
   note: >-
-    Tolerance: the candidate's Monte Carlo error against the exact values was
-    at most 0.064 (16,000 draws per round); abs 0.1 allows for that and the
-    reference tool's own Monte Carlo error.
+    Tolerance: three Monte Carlo standard errors of an estimate from the 16,000 draws
+    `params` ask for, or more (abs 0.1; the largest standard error is 0.006, by the delta
+    method on the exact information matrix with the draws taken as independent;
+    scripts/tests/test_ergm_tolerance.py computes it).
     As ergm_fit_exact5_dir_stars with transitive triples (the directed counterpart of ergm_fit_exact6_triangle).
   oracles:
     definition:
@@ -642,9 +646,10 @@ ergm_fit_exact5_dir_gwesp:
   applies_to: directed
   tolerance: {rel: 0, abs: 0.1}
   note: >-
-    Tolerance: the candidate's Monte Carlo error against the exact values was
-    at most 0.064 (16,000 draws per round); abs 0.1 allows for that and the
-    reference tool's own Monte Carlo error.
+    Tolerance: three Monte Carlo standard errors of an estimate from the 16,000 draws
+    `params` ask for, or more (abs 0.1; the largest standard error is 0.022, by the delta
+    method on the exact information matrix with the draws taken as independent;
+    scripts/tests/test_ergm_tolerance.py computes it).
     As ergm_fit_exact5_dir_stars with a fixed-decay GWESP term (outgoing two-paths; the directed counterpart of ergm_fit_exact6_gwesp).
   oracles:
     definition:
@@ -679,9 +684,10 @@ ergm_fit_exact5_dir_missing:
   applies_to: directed
   tolerance: {rel: 0, abs: 0.1}
   note: >-
-    Tolerance: the candidate's Monte Carlo error against the exact values was
-    at most 0.064 (16,000 draws per round); abs 0.1 allows for that and the
-    reference tool's own Monte Carlo error.
+    Tolerance: three Monte Carlo standard errors of an estimate from the 16,000 draws
+    `params` ask for, or more (abs 0.1; the largest standard error is 0.033, by the delta
+    method on the exact information matrix with the draws taken as independent;
+    scripts/tests/test_ergm_tolerance.py computes it).
     Missing-data maximum likelihood (Handcock and Gile 2010) on the five-node subgraphs of ergm_fit_exact5_dir_stars with the arcs 0 -> 1, 2 -> 3 and 4 -> 0 unobserved; the definition oracle sums their 2^3 completions out exactly (the directed counterpart of ergm_fit_exact6_missing).
   oracles:
     definition:
@@ -700,9 +706,9 @@ ergm_fit_exact5_dir_missing:
         On real_weights_dir: ergm stops with "Unconstrained MCMC sampling did not mix at all" (from its MPLE start the chains sit at the empty or complete graph).
       tolerance: {rel: 0, abs: 0.2}
       note: >-
-        ergm's missing-data estimate lands further from the exact value than
-        the candidate's (gnp_dir_dense, edges coefficient: exact 1.657, candidate
-        1.668, ergm 1.535); the definition oracle holds the candidate to abs 0.1.
+        ergm's missing-data estimate lands further from the exact value than its own standard
+        error allows for (gnp_dir_dense, edges coefficient: exact 1.657, ergm 1.535); the
+        definition oracle holds the candidate to the entry's tolerance.
 
 ergm_fit_exact7_triangle:
   params:
@@ -719,9 +725,10 @@ ergm_fit_exact7_triangle:
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.1}
   note: >-
-    Tolerance: the candidate's Monte Carlo error against the exact values was
-    at most 0.064 (16,000 draws per round); abs 0.1 allows for that and the
-    reference tool's own Monte Carlo error.
+    Tolerance: three Monte Carlo standard errors of an estimate from the 16,000 draws
+    `params` ask for, or more (abs 0.1; the largest standard error is 0.014, by the delta
+    method on the exact information matrix with the draws taken as independent;
+    scripts/tests/test_ergm_tolerance.py computes it).
     The subgraph induced by the first seven nodes; the definition oracle is the exact maximum likelihood estimate from the tally of all 2^21 graphs.
   oracles:
     definition:
@@ -754,11 +761,12 @@ ergm_fit_exact7_kstar:
     chains: 4
     seed: 1
   applies_to: undirected
-  tolerance: {rel: 0, abs: 0.1}
+  tolerance: {rel: 0, abs: 0.2}
   note: >-
-    Tolerance: the candidate's Monte Carlo error against the exact values was
-    at most 0.064 (16,000 draws per round); abs 0.1 allows for that and the
-    reference tool's own Monte Carlo error.
+    Tolerance: three Monte Carlo standard errors of an estimate from the 16,000 draws
+    `params` ask for, or more (abs 0.2; the largest standard error is 0.064, by the delta
+    method on the exact information matrix with the draws taken as independent;
+    scripts/tests/test_ergm_tolerance.py computes it).
     As ergm_fit_exact7_triangle with two-stars (on kite the triple sits at the edge of the space of statistics, so the maximum is not finite there).
   oracles:
     definition:
@@ -780,10 +788,10 @@ ergm_fit_exact7_kstar:
       note: >-
         Two-stars and triangles move almost together on seven nodes, so the
         estimate is poorly determined along one direction and ergm's Monte
-        Carlo estimate lands further from the exact value than the candidate's
-        (gnp_und_dense, edges coefficient: exact 8.873, candidate 8.904, ergm
-        8.565 with 10,000 draws); the relative tolerance allows for ergm's
-        error, the definition oracle holds the candidate to abs 0.1.
+        Carlo estimate lands further from the exact value than the entry's tolerance
+        (gnp_und_dense, edges coefficient: exact 8.873, ergm 8.565 with 10,000 draws); the relative
+        tolerance allows for ergm's error, the definition oracle holds the candidate to the entry's
+        tolerance.
 
 ergm_fit_exact7_missing:
   params:
@@ -799,11 +807,12 @@ ergm_fit_exact7_missing:
     chains: 4
     seed: 1
   applies_to: undirected
-  tolerance: {rel: 0, abs: 0.1}
+  tolerance: {rel: 0, abs: 0.23}
   note: >-
-    Tolerance: the candidate's Monte Carlo error against the exact values was
-    at most 0.064 (16,000 draws per round); abs 0.1 allows for that and the
-    reference tool's own Monte Carlo error.
+    Tolerance: three Monte Carlo standard errors of an estimate from the 16,000 draws
+    `params` ask for, or more (abs 0.23; the largest standard error is 0.076, by the delta
+    method on the exact information matrix with the draws taken as independent;
+    scripts/tests/test_ergm_tolerance.py computes it).
     Missing-data maximum likelihood on the seven-node subgraphs of ergm_fit_exact7_triangle with the dyads {0, 1}, {2, 4}, {3, 5} and {1, 6} unobserved; their 2^4 completions are summed out exactly.
   oracles:
     definition:
@@ -881,9 +890,9 @@ saom_sim_density:
       differs_on: [complete5_dir, real_small_state_migration]
       reason: >-
         From a complete starting network RSiena returns a mean tie count of about 5.0 (the
-        stationary value of the model, 5.4), where the candidate and the exact definition oracle
+        stationary value of the model, 5.4), where the entry and the exact definition oracle
         relax from 20 ties to 9.3 within the period. The same network with one tie removed gives 8.9
-        under RSiena (tools/probe_rsiena.R), in line with the candidate, so RSiena treats an
+        under RSiena (tools/probe_rsiena.R), in line with the exact model, so RSiena treats an
         all-ones first wave differently; the cause is not identified. state_migration also starts
         complete (all 2,652 arcs): RSiena's mean is 2348 against the exact 2498.
       tolerance: {rel: 0.02, abs: 0.5}
@@ -920,8 +929,7 @@ saom_sim_reciprocity:
         From a complete starting network RSiena returns a mean tie count of about 5.0, where the
         definition's simulation relaxes from 20 ties to 11.8 within the period (as for
         saom_sim_density, where the exact expectation is 9.3 and RSiena gives about 5.0). The same
-        network with one tie removed gives 8.9 under RSiena (tools/probe_rsiena.R), in line with the
-        candidate, so RSiena treats an all-ones first wave differently; the cause is not identified.
+        network with one tie removed gives 8.9 under RSiena (tools/probe_rsiena.R), in line with the exact model, so RSiena treats an all-ones first wave differently; the cause is not identified.
         real_small_state_migration is complete too (all 2652 ordered pairs of its 52 states, loops
         left out): RSiena gives 2347.99 ties, every one reciprocated (2347.99), and 304.01 changed
         ties, the definition 2506.60 ties, 2380.40 reciprocated and 145.40 changed (measured); the
@@ -1048,8 +1056,7 @@ ergm_terms_stats_undirected:
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-9}
   note: >-
-    Oracle-only: the candidate has none of these terms yet; the definition
-    oracle counts each term from its published definition.
+    The definition oracle counts each term from its published definition.
   oracles:
     definition:
       call: each term counted from its published definition (ergm_definition_oracle.py)
@@ -1060,6 +1067,8 @@ ergm_terms_stats_undirected:
         concurrentties(by), absdiffcat and attrcov, zeros for the two
         missing nodes of sociality(nodes = 1:3), and no statistic for
         cycle(3) and cycle(3:4).
+    ergm:
+      call: "summary(nw ~ <term>) for each term of the list (undirected)"
       differs_on: [gnp_und_dense, karate, les_miserables, multi_loops_und, real_small_activsg200, weighted_und]
       reason: &tripercent_single >-
         Every term agrees except tripercent, which ergm computes in single
@@ -1073,8 +1082,6 @@ ergm_terms_stats_undirected:
         hamming(dbin) on real_small_go_slim (ergm_terms_stats_directed), where
         one hosted run of ergm wrote a value and another NaN, the cause in
         ergm is not established.
-    ergm:
-      call: "summary(nw ~ <term>) for each term of the list (undirected)"
 
 ergm_terms_change_sums_undirected:
   non_numbers: [nan]
@@ -1170,9 +1177,6 @@ ergm_terms_change_sums_undirected:
       undefined_reason: >-
         Counted only on the undirected fixtures of at most 20 nodes, as
         for the directed catalog: each pair needs two counts of every term.
-      expect: [{within: {rel: 1.0e-6}}]
-      differs_on: [multi_loops_und, twomode_weighted]
-      reason: *tripercent_single
     ergm:
       call: >-
         mple <- ergmMPLE(nw ~ <term>, output = "matrix");
@@ -1184,6 +1188,9 @@ ergm_terms_change_sums_undirected:
         run 48990996335 the script wrote NaN for it while the adapter protocol, run on the same
         machine, wrote a value (the byte comparison failed on that line). The row depends on
         the machine's speed, so no value is recorded until the term is timed apart.
+      expect: [{within: {rel: 1.0e-6}}]
+      differs_on: [multi_loops_und, twomode_weighted]
+      reason: *tripercent_single
 
 ergm_terms_change_sums_undirected_contested:
   non_numbers: [nan, inf]
@@ -1338,7 +1345,7 @@ ergm_terms_stats_directed:
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-9}
   note: >-
-    Oracle-only: the candidate has none of these terms yet; the definition
+    Oracle-only: the entry has none of these terms yet; the definition
     oracle arrives with each candidate term.
   oracles:
     definition:
@@ -1413,14 +1420,6 @@ ergm_terms_change_sums_directed:
         Counted only on the directed fixtures of at most 20 nodes: each
         ordered pair needs two counts of every term (about 9 s on 20
         nodes, growing as n^5 for the triad census).
-      differs_on: [multi_loops_dir]
-      reason: >-
-        Every term agrees except Symmetrize(~triangle, rule = "weak"): ergm
-        gives 332, the definition 382 (toggling i -> j changes the weak
-        symmetrization only when j -> i is absent; summed over the 141 empty
-        pairs twice and the 45 one-tie pairs once, the shared partners give
-        2 x 172 + 38). The fixture has loops and parallel ties, which the
-        network object drops; the cause in ergm is not established.
     ergm:
       call: >-
         mple <- ergmMPLE(nw ~ <term>, output = "matrix");
@@ -1431,6 +1430,14 @@ ergm_terms_change_sums_directed:
         hamming(dbin), which came out 6672 in one and NaN in the other (measured), as for
         ergm_terms_stats_directed; the entry holds all terms of the network in one file, so the
         network is declared undefined for it.
+      differs_on: [multi_loops_dir]
+      reason: >-
+        Every term agrees except Symmetrize(~triangle, rule = "weak"): ergm
+        gives 332, the definition 382 (toggling i -> j changes the weak
+        symmetrization only when j -> i is absent; summed over the 141 empty
+        pairs twice and the 45 one-tie pairs once, the shared partners give
+        2 x 172 + 38). The fixture has loops and parallel ties, which the
+        network object drops; the cause in ergm is not established.
 
 ergm_terms_change_sums_directed_contested:
   params:
@@ -1520,7 +1527,7 @@ ergm_terms_stats_bipartite:
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-9}
   note: >-
-    Oracle-only: the candidate has none of these terms yet; the definition
+    Oracle-only: the entry has none of these terms yet; the definition
     oracle arrives with each candidate term.
   oracles:
     definition:

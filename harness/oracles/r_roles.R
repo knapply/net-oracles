@@ -10,7 +10,7 @@
 # the s2 and sf packages, and are left out without them). Run from the
 # repository root.
 #
-# Golden-file conventions (see the candidate's adapter): an undefined
+# Golden-file conventions (see the area's definition oracle): an undefined
 # value (NaN) is nan, block densities are written one block row per
 # line, classical scaling writes one point per line, and partitions are
 # written as class numbers (compared up to relabelling). The fixtures carry
@@ -20,7 +20,7 @@
 # network with unreachable pairs set to the longest finite distance plus 1,
 # as in the Python oracles; its coordinates are written with each dimension's
 # sign fixed so that the first coordinate larger than 1e-8 times the
-# dimension's largest magnitude is positive (the candidate's rule), and only
+# dimension's largest magnitude is positive (the entry's rule), and only
 # dimensions whose eigenvalue exceeds 1e-12 times the largest are kept.
 
 suppressPackageStartupMessages({
@@ -208,7 +208,7 @@ stats_values <- function(variant, spec, g, meta) {
 
 # ---- Geospatial variants (s2 for longitude and latitude, sf for planar) -----
 #
-# Node coordinates follow the candidate's adapter (`coordinates`): a
+# Node coordinates follow the area's definition oracle (`coordinates`): a
 # multiplicative hash of the node index in exact integer arithmetic, which is
 # reproduced here with 16-bit pieces so that doubles stay exact.
 EARTH_RADIUS_M <- 6371008.7714
@@ -240,7 +240,7 @@ coordinates <- function(crs, n) {
 }
 
 # Distances between the points of index vectors i and j (parallel), by s2
-# on a sphere of the candidate's radius or by GEOS through sf.
+# on a sphere of the entry's radius or by GEOS through sf.
 geo_distance <- function(crs, pts, i, j) {
   if (crs == "lonlat") {
     s2::s2_distance(pts$geog[i], pts$geog[j], radius = EARTH_RADIUS_M)

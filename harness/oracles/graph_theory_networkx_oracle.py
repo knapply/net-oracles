@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for the
 graph theory and combinatorics measures (inputs and encodings:
-the candidate's adapter): threshold graphs, the weight of a maximum
+the area's definition oracle): threshold graphs, the weight of a maximum
 matching as a bound on approximate ones, travelling salesman tours of the
 metric closure, and distances to the nearest of several centers.
 
@@ -59,7 +59,7 @@ def _threshold_valid(fx, e):
         return [-1]
     h = nx_threshold.threshold_graph(cs)
     same = set(h.nodes) == set(g.nodes) and {frozenset(x) for x in h.edges} == {frozenset(x) for x in g.edges}
-    return [1] if same else [-1]
+    return [int(same)]
 
 
 @measure("gt_match_half_bound", "gt_match_upper_bound")

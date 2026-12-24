@@ -64,7 +64,7 @@ Measure id: `triad_census`. Original family: Descriptive statistics.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f039">F039</a></td><td>igraph (R)</td><td>defect</td><td>Triad census on multigraphs differs from the definition</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f039">F039</a></td><td>igraph (R)</td><td>defect</td><td>Triad census on multigraphs differs from the definition</td></tr><tr><td><a href="../../findings.html#f262">F262</a></td><td>NetworkX</td><td>defect</td><td>The triad census of a node subset counts two self-loops outside the subset as a mutual dyad</td></tr></tbody></table></div>
 
 **References:** [batagelj2001subquadratic](../../references.html#batagelj2001subquadratic), [holland1976local](../../references.html#holland1976local)
 

@@ -5,7 +5,7 @@ PageRank, Katz centrality, hubs and authorities, and assortativity
 
 Networks are built as MultiGraph or MultiDiGraph, so parallel edges add
 up as they do in NetworkX's adjacency matrices. Node attributes come from
-the rules described in the candidate's adapter (restated here).
+the rules described in the area's definition oracle (restated here).
 Undefined values are written as nan (reference format 2, runner/cells.py).
 
     python3 oracles/spectral_networkx_oracle.py

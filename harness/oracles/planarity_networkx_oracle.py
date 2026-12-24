@@ -7,7 +7,7 @@ on an integer grid). NetworkX has no outerplanarity test; the apex graph
 (Chartrand and Harary 1967) goes through its is_planar. The validity checks
 (../planarity_check.py) are applied to NetworkX's own embeddings,
 certificates and drawings, which tests the checkers too. Inputs and
-encodings: the candidate's adapter.
+encodings: the area's definition oracle.
 
     python3 oracles/planarity_networkx_oracle.py
 """

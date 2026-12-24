@@ -6,8 +6,8 @@
 #
 # The description length and log-likelihood themselves are validated in
 # sbm.yaml and latent_space.yaml; here the optimizers and samplers are.
-# Runners: the candidate's adapter. Oracle: models_fit_definition_oracle.py
-# (exhaustive search and exact enumeration, no code shared with the candidate);
+# Runners: the area's definition oracle. Oracle: models_fit_definition_oracle.py
+# (exhaustive search and exact enumeration, no code shared with any tool);
 # graph-tool (graphtool_oracle.py) and latentnet (r_latentnet.R) run on the
 # heavy runner pool.
 #
@@ -18,9 +18,8 @@
 # not worse than the reference tool's own heuristic (`compare: le` for a
 # minimized description length, `ge` for a maximized log-likelihood).
 # A latent space log-likelihood has many local maxima, so a fit is judged by
-# what a local maximizer must satisfy (the checks below); the candidate's
-# starting point is classical scaling, and a restart from random positions
-# can end higher (docs/drafts/correctness_findings.md).
+# what a local maximizer must satisfy (the checks below); a fit from one starting point (classical
+# scaling) can end below one from random positions.
 # Samplers are compared by distribution: independent chains with fixed seeds
 # against the exactly enumerated posterior, with a tolerance of five standard
 # errors of the estimate.

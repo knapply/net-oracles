@@ -589,7 +589,12 @@ def fit_discrete(xs, xmin):
 
 
 def plfit_defined(fx, xmin):
-    return len(set(above_xmin(fx, xmin))) >= 2
+    """The likelihood of the tail has a finite maximum exactly when some degree lies above the
+    cut-off: its slope in alpha is n E[ln X] - sum ln x, E[ln X] falls from infinity (alpha -> 1) to
+    ln xmin (alpha -> infinity), and the mean of ln x is above ln xmin when one x is. A tail of equal
+    degrees above the cut-off has one (complete6, cut-off 2: 1.862); a tail all at the cut-off has
+    none (the likelihood rises to 1 as alpha grows without bound), nor does an empty one."""
+    return any(x > xmin for x in above_xmin(fx, xmin))
 
 
 def corrected(fx, e, alpha, n):
@@ -598,7 +603,8 @@ def corrected(fx, e, alpha, n):
     (the nodes with a positive degree)."""
     below = e.get("small_sample_below")
     if below and sum(1 for x in degrees(fx) if x >= 1) < below:
-        return alpha * (n - 1) / n + 1 / n
+        # one observation: the correction gives 1, and no power law has an exponent of 1 or less
+        return alpha * (n - 1) / n + 1 / n if n > 1 else math.nan
     return alpha
 
 
@@ -607,7 +613,7 @@ def corrected(fx, e, alpha, n):
 def _plfit_alpha(fx, e):
     xmin = float(e.get("xmin", 2.0))
     if not plfit_defined(fx, xmin):
-        return [-1]
+        return [math.nan]
     xs = above_xmin(fx, xmin)
     if e.get("discrete", True):
         alpha = fit_discrete(xs, xmin)[0]
@@ -620,35 +626,33 @@ def _plfit_alpha(fx, e):
 def _plfit_loglik(fx, e):
     xmin = float(e.get("xmin", 2.0))
     if not plfit_defined(fx, xmin):
-        return [-1]
+        return [math.nan]
     xs = above_xmin(fx, xmin)
     alpha = corrected(fx, e, alpha_discrete(xs, xmin), len(xs))
-    return [loglik_discrete(alpha, xs, xmin)]
+    return [alpha if math.isnan(alpha) else loglik_discrete(alpha, xs, xmin)]
 
 
 @measure("gt_plfit_distance")
 def _plfit_distance(fx, e):
     xmin = float(e.get("xmin", 2.0))
-    return [fit_discrete(above_xmin(fx, xmin), xmin)[2]] if plfit_defined(fx, xmin) else [-1]
+    return [fit_discrete(above_xmin(fx, xmin), xmin)[2]] if plfit_defined(fx, xmin) else [math.nan]
 
 
 @measure("gt_plfit_xmin", "gt_plfit_xmin_bounded")
 def _plfit_xmin(fx, e):
-    if not plfit_defined(fx, 1):
-        return [-1]
     bound = e.get("alpha_max") or 0.0
     best = None
     values = sorted({x for x in degrees(fx) if x >= 1})
     for xmin in values:
         xs = above_xmin(fx, xmin)
-        if len(xs) < 2 or len(set(xs)) < 2:
+        if len(set(xs)) < 2:  # every degree at the cut-off: no maximum (plfit_defined)
             continue
         alpha, _, d = fit_discrete(xs, xmin)
         if bound and alpha > bound:
             continue
         if best is None or d < best[0] - 1e-15:
             best = (d, xmin)
-    return [-1] if best is None else [float(best[1])]
+    return [math.nan] if best is None else [float(best[1])]
 
 
 def _rows(values):

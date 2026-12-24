@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for
-manifest/construct.yaml (encodings in the candidate's adapter, derived
+manifest/construct.yaml (encodings in the area's definition oracle, derived
 inputs in derived/construct.py).
 
     python3 oracles/construct_networkx_oracle.py

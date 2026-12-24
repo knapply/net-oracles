@@ -5,9 +5,9 @@
 # (Humphries and Gurney 2008) and omega (Telesford et al. 2011), and the
 # rich-club coefficient (Zhou and Mondragon 2004; Colizza et al. 2006), as
 # NetworkX 3.7 implements them. Format: see ../README.md; runners and
-# encodings in the candidate's adapter.
+# encodings in the area's definition oracle.
 #
-# The candidate and NetworkX draw from different random generators, so the
+# The entry and NetworkX draw from different random generators, so the
 # swaps are compared through the contract every result must satisfy
 # (degrees kept, simple, connected where required, the number of edges),
 # which the NetworkX oracle checks on its own rewired graph and the
@@ -75,7 +75,7 @@ reference_random:
       undefined_on: [star8]
       undefined_reason: >-
         every draw on a star is rejected and NetworkX redraws forever; the
-        candidate stops each round after 100 (m + 1) rejected draws
+        entry stops each round after 100 (m + 1) rejected draws
 
 reference_lattice:
   params: {fn: swap_contract, procedure: lattice}
@@ -89,7 +89,7 @@ reference_lattice:
       undefined_on: [star8]
       undefined_reason: >-
         every draw on a star is rejected and NetworkX redraws forever; the
-        candidate stops each round after 100 (m + 1) rejected draws
+        entry stops each round after 100 (m + 1) rejected draws
 
 small_world_sigma:
   non_numbers: [nan]
@@ -106,7 +106,7 @@ small_world_sigma:
         The means over random graphs are compared on the small networks
         only, to keep the NetworkX oracle fast; on a star NetworkX's
         random_reference redraws forever (every draw is rejected), where
-        the candidate stops each round after 100 (m + 1) rejected draws.
+        no other graph with its degrees exists.
         senate_month is a size skip: the ten seeds took 623 s, measured
         alone on an idle machine, beyond the protocol's 600 s cell limit
         (python-igraph's mean stays the reference there).
@@ -136,8 +136,7 @@ small_world_omega:
         twomode_weighted, uniform_weights, weighted_und]
       undefined_reason: >-
         As for small_world_sigma; on path10 every clustering coefficient
-        is 0, so NetworkX divides 0 by 0 and raises ZeroDivisionError,
-        where the candidate returns NaN.
+        is 0, so the value is 0 / 0, and NetworkX raises ZeroDivisionError.
       note: >-
         No second tool computes this value. omega with niter 2 depends on
         NetworkX's own rewiring procedures stopped after two rounds per
@@ -170,7 +169,7 @@ rich_club_normalized:
       size_reason: >-
         the normalization averages 200 randomly rewired graphs drawn with NetworkX's own
         generator, so a value is a sample mean: on networks of thousands of nodes it
-        differs from the candidate's by sampling error (up to 0.4 on the coefficient at one degree)
+        differs from the entry's by sampling error (up to 0.4 on the coefficient at one degree)
       call: "nx.rich_club_coefficient(G, normalized = True, Q = 20, n_samples = 200, seed = 7); -1 where it raises"
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, les_miserables, multi_loops_und,
         real_small_senate_month, real_weights_und, southern_women, star8, twomode_random,

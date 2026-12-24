@@ -5,13 +5,13 @@
 # sets, square clustering (Lind, Gonzalez, and Herrmann 2005; Zhang et al.
 # 2008), and generalized degree (Zlatic, Garlaschelli, and Caldarelli
 # 2012), as NetworkX 3.7 defines them. Format: see ../README.md; runners,
-# derived inputs, and encodings in the candidate's adapter.
+# derived inputs, and encodings in the area's definition oracle.
 #
 # Matchings are compared by size, total weight, and validity: when several
 # matchings are optimal NetworkX and the candidate may return different ones.
 # NetworkX rejects multigraphs for matchings, so its oracle reads the
 # simple graph with the heaviest (for minimum weight, lightest) copy of
-# each pair, which is the candidate's convention. Colourings by largest
+# each pair, a multigraph's best matching being the simple graph's. Colourings by largest
 # first must equal NetworkX's. DSATUR follows Brelaz's rule, which NetworkX
 # changes. The other deterministic strategies, and DSATUR's last tie, are
 # left open: the definition oracle takes the lowest node
@@ -140,7 +140,7 @@ matching_check_candidate:
     definition:
       call: "is a matching, maximal, perfect, by definition (matching_definition_oracle.py)"
     networkx:
-      call: "nx.is_matching, nx.is_maximal_matching, nx.is_perfect_matching of the candidate pairs"
+      call: "nx.is_matching, nx.is_maximal_matching, nx.is_perfect_matching of the listed pairs"
 
 matching_check_maximal:
   params: {fn: check_matching, pairs: maximal}
@@ -398,7 +398,7 @@ square_clustering:
       differs_when: [multi_edges]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the candidate counts each edge.
+        collapse into one (the last weight wins); the entry counts each edge.
       undefined_when: [directed]
       undefined_reason: >-
         graphblas-algorithms' square_clustering fails on a DiGraph (KeyError
@@ -419,4 +419,4 @@ generalized_degree:
         No difference is declared: on every fixture of the corpus this side agrees with the
         established value, and the fuzz runs looked at show none. What had been declared:
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the candidate counts each edge.
+        collapse into one (the last weight wins); the entry counts each edge.

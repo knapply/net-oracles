@@ -7,7 +7,7 @@ Times are small integers, so they are exact in floating point and many
 contacts share a start time, which exercises the rules for simultaneous
 contacts; about 40% of contacts are instantaneous.
 
-Both the candidate adapters (the candidate's adapter) and the oracles
+Both the oracles
 take times from here, so they always see the same contacts.
 """
 

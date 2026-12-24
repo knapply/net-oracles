@@ -1,7 +1,6 @@
-# Formula families of implicit graphs (the candidate's documentation,
-# C interface the candidate's source): the edge set of each family on a
+# Formula families of implicit graphs (graphs given by a rule on the node numbers): the edge set of each family on a
 # table of cases (derived/implicit.py) against the defining rule and NetworkX.
-# Runners and encodings: the candidate's adapter; oracles
+# Runners and encodings: the area's definition oracle; oracles
 # implicit_definition_oracle.py and implicit_networkx_oracle.py.
 #
 # The cases do not use the fixture graph: they cover the empty graph, one
@@ -20,8 +19,8 @@
 # wheel needs n >= 4, a Kautz graph a word length of at least 2.
 #
 # implicit_invalid lists parameters outside the domain; the candidate must
-# refuse each with a message that says why (1 = refused with the expected
-# words).
+# refuse each (1 = refused; derived/implicit.py gives the reason of each, and no wording is asked
+# for).
 
 implicit_complete_bipartite:
   params: {fn: implicit_family, family: complete_bipartite}
@@ -186,6 +185,6 @@ implicit_invalid:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "each parameter set is outside the documented domain"
+      call: "each parameter set is outside the family's definition (derived/implicit.py INVALID gives the reason): 1 per set that is refused"
       only_on: [pair]
       undefined_reason: "the cases are fixed and do not use the fixture graph; one fixture carries them"

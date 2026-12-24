@@ -7,7 +7,7 @@
 # (`lekkerkerker1962representation`), chordal graphs (`tarjan1984simple`;
 # Fulkerson and Gross 1965 for the definition oracle), and minimal
 # triangulations (`berry2004maximum`). Format: see ../README.md; runners,
-# inputs, and encodings in the candidate's adapter. Candidate and oracles
+# inputs, and encodings in the area's definition oracle. Candidate and oracles
 # read the simple graph with edges sorted by (u, v), whose adjacency is in
 # node order.
 st_dominating:
@@ -410,16 +410,20 @@ st_triads:
   oracles:
     definition:
       call: "every triple meeting the subset classified by its mutual, asymmetric and null dyads and their orientation; subsets: all nodes, even nodes, node 0"
-      reason: with a node subset, NetworkX's boundary correction counts a self-loop at a node outside the subset as half of a mutual dyad (the node is in its own pred-and-succ set), so its 102 and 003 counts for the subset are off by one; the candidate reproduces NetworkX
-      differs_when: [loops]
     networkx:
       call: "nx.triadic_census(G), (G, even nodes), (G, [0]) on the MultiDiGraph"
+      differs_when: [loops]
+      reason: >-
+        With a node subset, NetworkX counts the mutual dyads outside the subset as half the number of
+        (node, mutual neighbour) pairs there, and a self-loop makes its node a mutual neighbour of
+        itself: two self-loops outside the subset add one mutual dyad that does not exist, so its
+        102 and 003 counts for the subset {0} are off by one here (F262).
 
 # Chromatic (Birkhoff 1912, `birkhoff1912determinant`) and Tutte (Tutte
 # 1954, `tutte1954contribution`) polynomials of the simple undirected graph
 # on the sorted pairs, as NetworkX's chromatic_polynomial and
 # tutte_polynomial define them; exponential, so computed only for graphs
-# of at most 20 edges ([-1] otherwise, in the candidate and both oracles).
+# of at most 20 edges ([-1] otherwise, in the entry and both oracles).
 # The NetworkX oracle needs sympy (its goldens were produced where sympy is
 # installed and are kept when it is not).
 st_polynomials:

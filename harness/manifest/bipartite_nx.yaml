@@ -9,7 +9,7 @@
 # `barber2007modularity`), König's vertex cover, and maximal extendability
 # (Lakhal and Litzler 1998, `lakhal1998polynomial`), as NetworkX 3.7
 # defines them. Format: see ../README.md; runners, derived inputs, and
-# encodings in the candidate's adapter. Candidate and oracles read the
+# encodings in the area's definition oracle. Candidate and oracles read the
 # simple graph of each fixture. `top`, the side an entry names, is the set of
 # nodes of type 0 of a two-mode fixture, else the even-numbered nodes.
 
@@ -173,7 +173,7 @@ birank:
   applies_to: undirected
   tolerance: {rel: 5.0e-6, abs: 1.0e-14}
   note: >-
-    The candidate iterates as NetworkX does and stops when the mean change of
+    The entry iterates as NetworkX does and stops when the mean change of
     a step falls below tol = 1e-10; the error left is about that change
     divided by the spectral gap, so it is largest where the gap is small
     (8.8e-7 relative against the definition oracle's exact projection onto
