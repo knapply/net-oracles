@@ -67,12 +67,9 @@ class SeedSamples(unittest.TestCase):
         self.assertTrue(compare.compare([], [], "distribution", 0, 0)[0])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
-def lpa_retention(seed_from, count):
-    """Modularity and group count of the definition oracle's retention rule on s044_power_law of
+def lpa_retention(seed_from, count, retain=True):
+    """Modularity and group count of the definition oracle's retention rule (`retain` False: the
+    dominance rule, another process, planted below) on s044_power_law of
     deep fuzz seed 20261227404 (9 nodes, a star at node 3 with two paths), seeds seed_from on."""
     sys.path[:0] = [str(ROOT / "harness"), str(ROOT / "harness" / "oracles")]
     from fractions import Fraction
@@ -83,7 +80,7 @@ def lpa_retention(seed_from, count):
         adj[a][b] = adj[b][a] = Fraction(1)
     out = []
     for s in range(seed_from, seed_from + count):
-        lab = cd.sweeps(adj, random.Random(s), True)
+        lab = cd.sweeps(adj, random.Random(s), retain)
         out.append((round(float(cd.modularity(adj, lab)), 12), float(len(set(lab)))))
     return out
 
@@ -123,3 +120,48 @@ class RunFamily(unittest.TestCase):
                         "value\n" + "".join(f"{q} {k}\n" for q, k in sample(1)[:3]))
             n = triage.law_pairs(["g1", "g2"], root / "graphs", root / "values", {"e": spec})
             self.assertEqual(n, 2)
+
+    def run_size(self):
+        """The most seed-sample pairs a run can compare: every pair of sides of every such entry of the
+        manifest, on every graph of a dispatch five times the usual size and on every case."""
+        import run
+        pairs = 0
+        for spec in triage.load_manifest(ROOT / "harness" / "manifest").values():
+            if spec.get("compare") == "distribution":
+                k = len(spec["oracles"])
+                pairs += k * (k - 1) // 2
+        d = run.DEFAULTS
+        return pairs * (len(run.plan(1, 5 * d["small"], 5 * d["medium"], d["large"])) + len(run.case_names()))
+
+    def triaged(self, planted, size):
+        """The outcome of the definition against `planted` in a triage whose run compares `size` laws."""
+        import json
+        import tempfile
+        from unittest import mock
+        spec = dict(SPEC, applies_to="any")
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "graphs" / "g").mkdir(parents=True)
+            (root / "graphs" / "g" / "meta.json").write_text(json.dumps(
+                {"n": 9, "directed": False, "weighted": False, "tags": []}))
+            for o, v in (("a", lpa_retention(0, 200)), ("b", planted)):
+                (root / "values" / o / "g").mkdir(parents=True)
+                (root / "values" / o / "g" / "e.csv").write_text("value\n" + "".join(f"{q} {k}\n" for q, k in v))
+            with mock.patch.object(triage, "law_pairs", lambda *_a: size):
+                pairs = triage.triage(root, {"e": spec}, {})["pairs"]
+        (row,) = [(outcome, n) for outcome, n in pairs.items() if n]
+        return row
+
+    def test_a_planted_wrong_law_is_caught_at_the_size_of_a_real_run(self):
+        """The plant: label propagation by the dominance rule given for the retention rule, on the
+        graph of the false alarm, at the level of the largest run (some 6000 pairs, 1.7e-7). The same
+        process on other seeds passes there. What the level costs: with 200 seeds a side a KS distance
+        of about 0.30 is needed at it, 0.21 at 0.001 (Kolmogorov's limit, Holm over four tests)."""
+        size = self.run_size()
+        self.assertGreater(size, 3000)
+        self.assertEqual(self.triaged(lpa_retention(0, 200, retain=False), size), ("differs", 1))
+        self.assertEqual(self.triaged(lpa_retention(200, 200), size), ("agree", 1))
+
+
+if __name__ == "__main__":
+    unittest.main()
