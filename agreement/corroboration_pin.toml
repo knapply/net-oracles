@@ -360,7 +360,9 @@ no_reference_entries = 38
 # and PageRank and graphblas-algorithms' iterative measures are NetworkX's lineage
 # (agreement/lineage.toml), so eigenvector_networkx on empty and single_node, where the three had
 # agreed against graph-tool, has one source on each side.
-uncorroborated_rows = 6119
+# 6119 to 6129 (wrap-fix), a raise audited in corroboration_raise.tsv: NetworkX's weighted mixing expansion is
+# recorded as it is (F280), so 10 rows of mixing_expansion_weighted have the definition alone.
+uncorroborated_rows = 6129
 # 2358 to 2351 (review-evidence): keyplayer's weighted scores are compared without the factor it
 # multiplies them by (F012), and RSiena simulates the directed model on symmetric first waves (F085).
 unexplained_entries = 0
