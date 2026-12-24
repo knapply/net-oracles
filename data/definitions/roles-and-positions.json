@@ -384,7 +384,7 @@
      "tools": {
       "nauty": {
        "status": "no_value",
-       "behaviour": "nauty graphs are simple: parallel edges (edge multiplicities, which the reference and the definition oracle respect) cannot be represented.",
+       "behaviour": "nauty graphs are simple: parallel edges (edge multiplicities, which the reference value respect) cannot be represented.",
        "source": "conventions.json automorphic_equivalence / automorphic_equivalence"
       }
      }
@@ -853,7 +853,7 @@
      "tools": {
       "manynet": {
        "status": "differs",
-       "behaviour": "A node without ties to other nodes (one whose only tie is a self-loop) has undefined constraint for the reference and the definition oracle; manynet reports 0.",
+       "behaviour": "A node without ties to other nodes (one whose only tie is a self-loop) has undefined constraint for the reference value; manynet reports 0.",
        "source": "conventions.json constraint / constraint"
       }
      }
@@ -868,18 +868,18 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "NetworkX keeps self-loops in the adjacency matrix, so a loop adds to the node's total tie volume and lowers every p_ij. this reference and igraph ignore loops.",
+       "behaviour": "NetworkX keeps self-loops in the adjacency matrix, so a loop adds to the node's total tie volume and lowers every p_ij. the reference value and igraph ignore loops.",
        "source": "conventions.json constraint / constraint",
        "measure": "constraint"
       },
       "igraph": {
        "status": "differs",
-       "behaviour": "A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference and the definition oracle;",
+       "behaviour": "A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference value;",
        "source": "conventions.json constraint / constraint"
       },
       "pyigraph": {
        "status": "differs",
-       "behaviour": "A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference and the definition oracle;",
+       "behaviour": "A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference value;",
        "source": "conventions.json constraint / constraint"
       }
      }
@@ -970,7 +970,7 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "NetworkX keeps self-loops in the adjacency matrix, so a loop adds to the node's tie volume and can be its strongest tie. This reference ignores loops.",
+       "behaviour": "NetworkX keeps self-loops in the adjacency matrix, so a loop adds to the node's tie volume and can be its strongest tie. The reference value ignores loops.",
        "source": "conventions.json effective_size / effective_size",
        "measure": "effective_size",
        "finding": "F025"

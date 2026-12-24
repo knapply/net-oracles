@@ -52,7 +52,7 @@ Measure id: `ap_node_connectivity`. Original family: Graph theory and combinator
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-ap_node_connectivity-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX 3.7 gives a wrong result on some inputs. approximation.node\_connectivity starts from a bound that can exceed the connectivity (F031). Each finding has a program that shows it, with what it prints. In the 37 comparisons with the reference value it agrees: those networks do not meet the defect. Findings: [F031](../../findings.html#f031).
+- <a id="why-ap_node_connectivity-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. approximation.node\_connectivity starts from a bound that can exceed the connectivity (F031). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 37 comparisons with the reference value 37 agree and 0 differ. The networks compared do not meet the defect. Findings: [F031](../../findings.html#f031).
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

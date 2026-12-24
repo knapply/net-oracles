@@ -2,6 +2,15 @@
 
 Every tool-by-measure entry in this survey has one state. This page says exactly what the states mean, what was compared, how, and on which inputs. The states are stored in `data/capabilities.csv`; the reason for every state other than `checked-agrees` is stored in `data/reasons.json` and shown wherever the entry is shown (measure pages, tool pages, the capability matrix and the findings).
 
+## Words used here {#words}
+
+- **Reference value**: the value of the published definition of a measure on one network, worked out independently of the tools ([below](#reference-value)). It is not another tool's answer.
+- **Fixture**: one of the networks everything is compared on. They are listed with their sources [below](#fixtures).
+- **Variant** (or *entry*): one setting of a measure, such as normalized or weighted. A comparison is one variant on one fixture.
+- **Convention**: a choice the published definition leaves open or that authors make differently, such as whether an undirected self-loop counts once or twice in the degree. A tool with another convention is not wrong; an entry says which convention it is.
+- **Defect**: a result that contradicts the published definition or the tool's own documentation. A **limitation** is input the tool or the definition does not cover.
+- **Manifest**: the files in `harness/manifest/` that list, for every variant, the calls that are compared, the tolerance, and the differences that are known and why.
+
 ## What was compared {#what-was-compared}
 
 For each entry the tool's output, obtained by the call recorded in `data/conventions.json` (field `call`), is compared with the **reference value** of the measure on every fixture that applies to it.
@@ -42,7 +51,7 @@ The comparison depends on the kind of output, and is fixed per measure before th
 | Values that are a set of numbers without a meaningful order | Compared after sorting. |
 | Vectors indexed by node or edge | Compared position by position on the same node and edge identity. A vector that the definition fixes only up to sign (eigenvectors, the Fiedler vector) is put in a fixed sign before comparing, by a rule stated for the measure (for example the scores sum to a positive number). |
 | Floating-point values | Two values are equal when their absolute difference is at most `abs` plus `rel` times the larger of their two absolute values, with the `abs` and `rel` recorded for the measure. Equal infinities are equal; an undefined value (NaN) equals only an undefined value. |
-| Rankings and orderings with ties | A ranking is compared through the scores it is derived from (vectors indexed by node), so nodes with equal scores are equal by value and no order among them is imposed. Where the definition itself leaves a choice open (equally good merges, equally valid ancestors or independent sets), a tool's different valid answer is a `ties` convention: the reference answer is verified against the definition by a separate validity check instead of being matched node by node. |
+| Rankings and orderings with ties | A ranking is compared through the scores it is derived from (vectors indexed by node), so nodes with equal scores are equal by value and no order among them is imposed. Where the definition itself leaves a choice open (equally good merges, equally valid ancestors or independent sets), a tool's different valid answer is a convention (*several valid answers*): the reference answer is verified against the definition by a separate validity check instead of being matched node by node. |
 | Random and approximate algorithms | Compared by seed where the tool exposes its generator and the procedure is the same (the same seed and the same sampling procedure). Otherwise the comparison is statistical: the quality of the result (for example modularity) is averaged over several seeds (20 to 100) and compared with the tool's own average within a tolerance that only asserts that neither is meaningfully better. Heuristic optimizers are compared one-sidedly: the reference value must be at least as good as the tool's within the tolerance. Monte Carlo estimates are compared within several standard errors. |
 
 ### Tolerances {#tolerances}
@@ -63,7 +72,7 @@ The distribution of the tolerances used is in the [table below](#tolerance-table
 
 ## Reasons {#reasons}
 
-Every entry whose state is not `checked-agrees` has a record in `data/reasons.json`, with a plain-words `reason` and a one-sentence `short` form used in tooltips and tables. `python3 scripts/build.py --check` fails if such an entry has no reason, or if the reason lacks the content its state requires. Where the sources used for this survey do not say everything the state requires (for example when the cause of a difference was not traced), the record has `reason_incomplete: true` and `missing` says what is not known; those entries are marked on every page that shows them.
+Every entry whose state is not `checked-agrees` has a record in `data/reasons.json`, with a plain-words `reason` and a one-sentence `short` form used in tooltips and tables. The part a person writes is the field `why`; the version of the tool and the numbers of comparisons are added from the data (`scripts/reasons.py`), so they are never typed. `python3 scripts/build.py --check` fails if such an entry has no reason, if the reason lacks the content its state requires, or if a version or a number in it is out of date. Where the sources used for this survey do not say everything the state requires (for example when the cause of a difference was not traced), the record has `reason_incomplete: true` and `missing` says what is not known; those entries are marked on every page that shows them.
 
 ## Fixtures {#fixtures}
 

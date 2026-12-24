@@ -409,7 +409,7 @@
      "tools": {
       "igraph": {
        "status": "no_value",
-       "behaviour": "On a disconnected network the leading eigenvector of a division's modularity matrix can be degenerate (components with equal eigenvalues, zero components for isolated nodes), and the definition oracle declines; kite and two_triangles_isolate have a degenerate leading eigenvalue (see the definition oracle), so the division is not unique;",
+       "behaviour": "On a disconnected network the leading eigenvector of a division's modularity matrix can be degenerate (components with equal eigenvalues, zero components for isolated nodes), and a direct evaluation of the definition gives no value there; kite and two_triangles_isolate have a degenerate leading eigenvalue (see the direct evaluation of the definition), so the division is not unique;",
        "source": "conventions.json leading_eigen / leading_eigen",
        "measure": "leading_eigen",
        "finding": "F011"
@@ -463,7 +463,7 @@
       },
       "igraph": {
        "status": "differs",
-       "behaviour": "Exactly tied mergers on the greedy path are common (modularity gains are sums of small fractions): igraph breaks them by its own order and may reach a different dendrogram and best level. On networks without community structure (complete6, star8, two nodes and one edge) every merger along the reference value's path raises modularity and the path ends in one group (modularity 0), while igraph reports a partition of negative modularity. The definition oracle checks the reference.",
+       "behaviour": "Exactly tied mergers on the greedy path are common (modularity gains are sums of small fractions): igraph breaks them by its own order and may reach a different dendrogram and best level. On networks without community structure (complete6, star8, two nodes and one edge) every merger along the reference value's path raises modularity and the path ends in one group (modularity 0), while igraph reports a partition of negative modularity. A direct evaluation of the definition confirms the reference value.",
        "source": "conventions.json fast_greedy / fast_greedy",
        "measure": "fast_greedy"
       }
@@ -479,7 +479,7 @@
      "tools": {
       "igraph": {
        "status": "differs",
-       "behaviour": "On a disconnected network the leading eigenvector of a division's modularity matrix can be degenerate (components with equal eigenvalues, zero components for isolated nodes), and the definition oracle declines;",
+       "behaviour": "On a disconnected network the leading eigenvector of a division's modularity matrix can be degenerate (components with equal eigenvalues, zero components for isolated nodes), and a direct evaluation of the definition gives no value there;",
        "source": "conventions.json leading_eigen / leading_eigen",
        "measure": "leading_eigen",
        "finding": "F011"
@@ -492,7 +492,7 @@
      "tools": {
       "igraph": {
        "status": "no_value",
-       "behaviour": "Exactly tied mergers on the greedy path are common (modularity gains are sums of small fractions): igraph breaks them by its own order and may reach a different dendrogram and best level. On networks without community structure (complete6, star8, two nodes and one edge) every merger along the reference value's path raises modularity and the path ends in one group (modularity 0), while igraph reports a partition of negative modularity. The definition oracle checks the reference.",
+       "behaviour": "Exactly tied mergers on the greedy path are common (modularity gains are sums of small fractions): igraph breaks them by its own order and may reach a different dendrogram and best level. On networks without community structure (complete6, star8, two nodes and one edge) every merger along the reference value's path raises modularity and the path ends in one group (modularity 0), while igraph reports a partition of negative modularity. A direct evaluation of the definition confirms the reference value.",
        "source": "conventions.json fast_greedy / fast_greedy",
        "measure": "fast_greedy"
       }
@@ -504,7 +504,7 @@
      "tools": {
       "igraph": {
        "status": "no_value",
-       "behaviour": "Exactly tied mergers on the greedy path are common (modularity gains are sums of small fractions): igraph breaks them by its own order and may reach a different dendrogram and best level. On networks without community structure (complete6, star8, two nodes and one edge) every merger along the reference value's path raises modularity and the path ends in one group (modularity 0), while igraph reports a partition of negative modularity. The definition oracle checks the reference.",
+       "behaviour": "Exactly tied mergers on the greedy path are common (modularity gains are sums of small fractions): igraph breaks them by its own order and may reach a different dendrogram and best level. On networks without community structure (complete6, star8, two nodes and one edge) every merger along the reference value's path raises modularity and the path ends in one group (modularity 0), while igraph reports a partition of negative modularity. A direct evaluation of the definition confirms the reference value.",
        "source": "conventions.json fast_greedy / fast_greedy",
        "measure": "fast_greedy"
       }

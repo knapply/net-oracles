@@ -308,7 +308,7 @@
       },
       "tnet": {
        "status": "differs",
-       "behaviour": "tnet reports NaN for a node without ties (its strength is 0 and the measure divides by it); the reference reports 0 betweenness. tnet also takes parallel edges as one tie of their summed weight (tnet rejects repeated pairs, so the oracle script sums them), which shortens its paths; the reference keeps the parallel edges apart, as the definition oracle, NetworkX and igraph do, and the four agree on the multigraph.",
+       "behaviour": "tnet reports NaN for a node without ties (its strength is 0 and the measure divides by it); the reference reports 0 betweenness. tnet also takes parallel edges as one tie of their summed weight (tnet rejects repeated pairs, so the oracle script sums them), which shortens its paths; the reference keeps the parallel edges apart, as the direct evaluation of the definition, NetworkX and igraph do, and the four agree on the multigraph.",
        "source": "conventions.json betweenness / betweenness_weighted_strength"
       }
      }
@@ -385,7 +385,7 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "NetworkX traverses neighbor sets, so parallel edges count as a single shortest path. igraph and this reference count each parallel edge as a distinct path.",
+       "behaviour": "NetworkX traverses neighbor sets, so parallel edges count as a single shortest path. igraph and the reference value count each parallel edge as a distinct path.",
        "source": "conventions.json betweenness / betweenness",
        "measure": "betweenness",
        "finding": "F033"
@@ -447,7 +447,7 @@
       },
       "tnet": {
        "status": "differs",
-       "behaviour": "tnet also takes parallel edges as one tie of their summed weight (tnet rejects repeated pairs, so the oracle script sums them), which shortens its paths; the reference keeps the parallel edges apart, as the definition oracle, NetworkX and igraph do, and the four agree on the multigraph.",
+       "behaviour": "tnet also takes parallel edges as one tie of their summed weight (tnet rejects repeated pairs, so the oracle script sums them), which shortens its paths; the reference keeps the parallel edges apart, as the direct evaluation of the definition, NetworkX and igraph do, and the four agree on the multigraph.",
        "source": "conventions.json betweenness / betweenness_weighted_strength"
       },
       "netrankr": {
@@ -920,7 +920,7 @@
      "tools": {
       "centiserve": {
        "status": "differs",
-       "behaviour": "communibet() builds e^A from igraph's adjacency matrix, where parallel edges and self-loops enter differently from the reference value's reading (the definition oracle's);",
+       "behaviour": "communibet() builds e^A from igraph's adjacency matrix, where parallel edges and self-loops enter differently from the reference value's reading (the direct evaluation of the definition's);",
        "source": "conventions.json cx_communicability_betweenness / cx_cbc"
       }
      }
@@ -931,12 +931,12 @@
      "tools": {
       "networkx": {
        "status": "no_value",
-       "behaviour": "NetworkX defines this measure for connected simple graphs and raises an error otherwise (the reference, like the definition oracle, sums over the pairs joined by a walk, G_pq > 0); on a single node NetworkX divides by (n - 1)(n - 2) = 0.",
+       "behaviour": "NetworkX defines this measure for connected simple graphs and raises an error otherwise (the reference value sums over the pairs joined by a walk, G_pq > 0); on a single node NetworkX divides by (n - 1)(n - 2) = 0.",
        "source": "conventions.json cx_communicability_betweenness / cx_cbc"
       },
       "centiserve": {
        "status": "differs",
-       "behaviour": "communibet() builds e^A from igraph's adjacency matrix, where parallel edges and self-loops enter differently from the reference value's reading (the definition oracle's);",
+       "behaviour": "communibet() builds e^A from igraph's adjacency matrix, where parallel edges and self-loops enter differently from the reference value's reading (the direct evaluation of the definition's);",
        "source": "conventions.json cx_communicability_betweenness / cx_cbc"
       }
      }
@@ -947,7 +947,7 @@
      "tools": {
       "networkx": {
        "status": "no_value",
-       "behaviour": "NetworkX defines this measure for connected simple graphs and raises an error otherwise (the reference, like the definition oracle, sums over the pairs joined by a walk, G_pq > 0); on a single node NetworkX divides by (n - 1)(n - 2) = 0.",
+       "behaviour": "NetworkX defines this measure for connected simple graphs and raises an error otherwise (the reference value sums over the pairs joined by a walk, G_pq > 0); on a single node NetworkX divides by (n - 1)(n - 2) = 0.",
        "source": "conventions.json cx_communicability_betweenness / cx_cbc"
       },
       "centiserve": {
@@ -1205,7 +1205,7 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "NetworkX counts shortest paths per neighbour, not per parallel edge, and then credits every parallel edge with the whole amount, so the values of parallel edges add up to more than the paths they carry. This reference (like the exact-arithmetic definition oracle) treats parallel edges as distinct shortest paths that share the credit.",
+       "behaviour": "NetworkX counts shortest paths per neighbour, not per parallel edge, and then credits every parallel edge with the whole amount, so the values of parallel edges add up to more than the paths they carry. The reference value (like the direct evaluation of the definition in exact arithmetic) treats parallel edges as distinct shortest paths that share the credit.",
        "source": "conventions.json edge_betweenness / edge_betweenness",
        "measure": "edge_betweenness"
       },
@@ -4120,7 +4120,7 @@
       },
       "sna": {
        "status": "differs",
-       "behaviour": "For a single node sna divides 0 by n - 1 = 0 and reports NaN; igraph and this reference report 0, since there are no other nodes.",
+       "behaviour": "For a single node sna divides 0 by n - 1 = 0 and reports NaN; igraph and the reference value report 0, since there are no other nodes.",
        "source": "conventions.json harmonic / harmonic_normalized",
        "measure": "harmonic"
       },
@@ -4697,7 +4697,7 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "the reference searches the value without endpoints; the definition oracle checks it.",
+       "behaviour": "the reference searches the value without endpoints; the direct evaluation of the definition checks it.",
        "source": "conventions.json nxo_prominent / nxo_prominent_group"
       }
      }
@@ -6891,7 +6891,7 @@
       },
       "sna": {
        "status": "differs",
-       "behaviour": "On networks with more than one component sna's results differ from Stephenson and Zelen's formula as evaluated exactly by the definition oracle, which agrees with this reference.",
+       "behaviour": "On networks with more than one component sna's results differ from Stephenson and Zelen's formula as evaluated exactly by the direct evaluation of the definition, which agrees with the reference value.",
        "source": "conventions.json information_centrality / information_centrality",
        "measure": "information_centrality",
        "finding": "F041"
@@ -6914,7 +6914,7 @@
       },
       "sna": {
        "status": "differs",
-       "behaviour": "sna reads the network as an adjacency matrix, so parallel edges collapse to one tie, while this reference counts each edge.",
+       "behaviour": "sna reads the network as an adjacency matrix, so parallel edges collapse to one tie, while the reference value counts each edge.",
        "source": "conventions.json information_centrality / information_centrality",
        "measure": "information_centrality",
        "finding": "F041"
@@ -6932,7 +6932,7 @@
      "tools": {
       "sna": {
        "status": "differs",
-       "behaviour": "On networks with more than one component sna's results differ from Stephenson and Zelen's formula as evaluated exactly by the definition oracle, which agrees with this reference. sna reads the network as an adjacency matrix, so parallel edges collapse to one tie, while this reference counts each edge. sna::infocent() fails on networks with no ties, and its linear solve is singular when the network has an isolate.",
+       "behaviour": "On networks with more than one component sna's results differ from Stephenson and Zelen's formula as evaluated exactly by the direct evaluation of the definition, which agrees with the reference value. sna reads the network as an adjacency matrix, so parallel edges collapse to one tie, while the reference value counts each edge. sna::infocent() fails on networks with no ties, and its linear solve is singular when the network has an isolate.",
        "source": "conventions.json information_centrality / information_centrality",
        "measure": "information_centrality",
        "finding": "F041"
@@ -6950,7 +6950,7 @@
      "tools": {
       "sna": {
        "status": "differs",
-       "behaviour": "For valued directed networks sna symmetrizes the tie values differently from this reference, and on disconnected networks its matrix is singular (sna's known behaviour on singular inputs); on connected undirected valued networks the two agree, and the definition oracle agrees with this reference throughout.",
+       "behaviour": "For valued directed networks sna symmetrizes the tie values differently from the reference value, and on disconnected networks its matrix is singular (sna's known behaviour on singular inputs); on connected undirected valued networks the two agree, and the direct evaluation of the definition agrees with the reference value throughout.",
        "source": "conventions.json information_centrality / information_centrality_weighted",
        "measure": "information_centrality",
        "finding": "F041"
@@ -7531,7 +7531,7 @@
       },
       "sknetwork": {
        "status": "no_value",
-       "behaviour": "The definition oracle declares these fixtures undefined. scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').",
+       "behaviour": "The scores are not unique on these fixtures, so there is no reference value. scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').",
        "source": "conventions.json hits / hits_authorities_networkx",
        "measure": "hits"
       }

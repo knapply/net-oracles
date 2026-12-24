@@ -1072,7 +1072,7 @@
   "dimensions": [
    "multi_edges"
   ],
-  "note": "nauty graphs are simple: parallel edges (edge multiplicities, which the reference and the definition oracle respect) cannot be represented.",
+  "note": "nauty graphs are simple: parallel edges (edge multiplicities, which the reference value respect) cannot be represented.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -1094,7 +1094,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition, which this reference and the definition oracle follow; parallel edges do not change them (checked on multi_loops_und and multi_loops_dir).",
+  "note": "Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition, which the reference value follows; parallel edges do not change them (checked on multi_loops_und and multi_loops_dir).",
   "tolerance": {
    "rel": 1e-12,
    "abs": 0.0
@@ -1896,7 +1896,7 @@
   "dimensions": [
    "multi_edges"
   ],
-  "note": "NetworkX traverses neighbor sets, so parallel edges count as a single shortest path. igraph and this reference count each parallel edge as a distinct path.",
+  "note": "NetworkX traverses neighbor sets, so parallel edges count as a single shortest path. igraph and the reference value count each parallel edge as a distinct path.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
@@ -2036,7 +2036,7 @@
    "defaults",
    "normalization"
   ],
-  "note": "With fewer than three nodes the normalizing constant is zero. Gephi returns NaN (0/0); this reference, like NetworkX, returns 0, since no node can lie between two others.",
+  "note": "With fewer than three nodes the normalizing constant is zero. Gephi returns NaN (0/0); the reference value, like NetworkX, returns 0, since no node can lie between two others.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -2060,7 +2060,7 @@
    "defaults",
    "normalization"
   ],
-  "note": "With fewer than three nodes the normalizing constant (n-1)(n-2) is zero. igraph returns NaN; this reference, like NetworkX, returns 0, since no node can lie between two others.",
+  "note": "With fewer than three nodes the normalizing constant (n-1)(n-2) is zero. igraph returns NaN; the reference value, like NetworkX, returns 0, since no node can lie between two others.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -2364,7 +2364,7 @@
    "ties",
    "weights"
   ],
-  "note": "Reciprocals of whole-number weights often give path lengths that tie exactly (1/3 + 1/6 = 1/2) but differ in the last bit of floating point. NetworkX compares lengths exactly and drops one of the tied paths; this reference (like igraph) compares with a relative tolerance and agrees with the exact-arithmetic definition oracle.",
+  "note": "Reciprocals of whole-number weights often give path lengths that tie exactly (1/3 + 1/6 = 1/2) but differ in the last bit of floating point. NetworkX compares lengths exactly and drops one of the tied paths; the reference value (like igraph) compares with a relative tolerance and agrees with the direct evaluation of the definition in exact arithmetic.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
@@ -2411,7 +2411,7 @@
    "ties",
    "weights"
   ],
-  "note": "tnet reports NaN for a node without ties (its strength is 0 and the measure divides by it); the reference reports 0 betweenness. tnet also takes parallel edges as one tie of their summed weight (tnet rejects repeated pairs, so the oracle script sums them), which shortens its paths; the reference keeps the parallel edges apart, as the definition oracle, NetworkX and igraph do, and the four agree on the multigraph.",
+  "note": "tnet reports NaN for a node without ties (its strength is 0 and the measure divides by it); the reference reports 0 betweenness. tnet also takes parallel edges as one tie of their summed weight (tnet rejects repeated pairs, so the oracle script sums them), which shortens its paths; the reference keeps the parallel edges apart, as the direct evaluation of the definition, NetworkX and igraph do, and the four agree on the multigraph.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
@@ -4611,7 +4611,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition, which this reference and the definition oracle follow; parallel edges do not change them (checked on multi_loops_und and multi_loops_dir).",
+  "note": "Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition, which the reference value follows; parallel edges do not change them (checked on multi_loops_und and multi_loops_dir).",
   "tolerance": {
    "rel": 1e-14,
    "abs": 0.0
@@ -5815,7 +5815,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference and the definition oracle; igraph reports 0.",
+  "note": "A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference value; igraph reports 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -5840,7 +5840,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "A node without ties to other nodes (one whose only tie is a self-loop) has undefined constraint for the reference and the definition oracle; manynet reports 0.",
+  "note": "A node without ties to other nodes (one whose only tie is a self-loop) has undefined constraint for the reference value; manynet reports 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -5864,7 +5864,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "NetworkX keeps self-loops in the adjacency matrix, so a loop adds to the node's total tie volume and lowers every p_ij. Burt's measure concerns ties to others; this reference and igraph ignore loops.",
+  "note": "NetworkX keeps self-loops in the adjacency matrix, so a loop adds to the node's total tie volume and lowers every p_ij. Burt's measure concerns ties to others; the reference value and igraph ignore loops.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -5889,7 +5889,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference and the definition oracle; python-igraph reports 0.",
+  "note": "A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference value; python-igraph reports 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -5914,7 +5914,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference and the definition oracle; igraph reports 0.",
+  "note": "A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference value; igraph reports 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -5940,7 +5940,7 @@
    "ties",
    "weights"
   ],
-  "note": "A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference and the definition oracle; NetworkX counts the loop as a tie to itself (4 for one loop of weight 2).",
+  "note": "A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference value; NetworkX counts the loop as a tie to itself (4 for one loop of weight 2).",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -5965,7 +5965,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference and the definition oracle; python-igraph reports 0.",
+  "note": "A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for the reference value; python-igraph reports 0.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -6085,7 +6085,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; this reference counts each parallel edge and a loop in a node's degree, as igraph does.",
+  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; the reference value counts each parallel edge and a loop in a node's degree, as igraph does.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -6110,7 +6110,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; this reference counts each parallel edge and a loop in a node's degree, as igraph does.",
+  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; the reference value counts each parallel edge and a loop in a node's degree, as igraph does.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -6135,7 +6135,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; this reference counts each parallel edge and a loop in a node's degree, as igraph does.",
+  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; the reference value counts each parallel edge and a loop in a node's degree, as igraph does.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -6160,7 +6160,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; this reference counts each parallel edge and a loop in a node's degree, as igraph does.",
+  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; the reference value counts each parallel edge and a loop in a node's degree, as igraph does.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -6185,7 +6185,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; this reference counts each parallel edge and a loop in a node's degree, as igraph does.",
+  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; the reference value counts each parallel edge and a loop in a node's degree, as igraph does.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -6210,7 +6210,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; this reference counts each parallel edge and a loop in a node's degree, as igraph does.",
+  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; the reference value counts each parallel edge and a loop in a node's degree, as igraph does.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -6235,7 +6235,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; this reference counts each parallel edge and a loop in a node's degree, as igraph does.",
+  "note": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; the reference value counts each parallel edge and a loop in a node's degree, as igraph does.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -6393,7 +6393,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "nx.core_number rejects self-loops and multigraphs, so it is run on the simple graph without loops. igraph and this reference count each parallel edge and count a loop in a node's degree (2 in undirected networks, 1 in and 1 out in directed networks).",
+  "note": "nx.core_number rejects self-loops and multigraphs, so it is run on the simple graph without loops. igraph and the reference value count each parallel edge and count a loop in a node's degree (2 in undirected networks, 1 in and 1 out in directed networks).",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -7189,7 +7189,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "communibet() builds e^A from igraph's adjacency matrix, where parallel edges and self-loops enter differently from the reference value's reading (the definition oracle's); networks without them agree. On a disconnected network communibet() returns NaN for every node: a pair p, q in different components has G_pq = (e^A)_pq = 0, the denominator of its term. the reference and the definition oracle leave such pairs out (Estrada, Higham and Hatano 2009 define the measure on connected networks). On a single node it writes no value.",
+  "note": "communibet() builds e^A from igraph's adjacency matrix, where parallel edges and self-loops enter differently from the reference value's reading (the direct evaluation of the definition's); networks without them agree. On a disconnected network communibet() returns NaN for every node: a pair p, q in different components has G_pq = (e^A)_pq = 0, the denominator of its term. the reference value leave such pairs out (Estrada, Higham and Hatano 2009 define the measure on connected networks). On a single node it writes no value.",
   "tolerance": {
    "rel": 2e-10,
    "abs": 2e-14
@@ -7218,7 +7218,7 @@
    "multi_edges",
    "normalization"
   ],
-  "note": "NetworkX defines this measure for connected simple graphs and raises an error otherwise (the reference, like the definition oracle, sums over the pairs joined by a walk, G_pq > 0); on a single node NetworkX divides by (n - 1)(n - 2) = 0.",
+  "note": "NetworkX defines this measure for connected simple graphs and raises an error otherwise (the reference value sums over the pairs joined by a walk, G_pq > 0); on a single node NetworkX divides by (n - 1)(n - 2) = 0.",
   "tolerance": {
    "rel": 5e-09,
    "abs": 1e-11
@@ -9068,7 +9068,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "A network object holds each tie once and no loops (multiple = FALSE, loops = FALSE), so the edge count drops parallel edges and loops that this reference's edge count keeps. ergm gives no density for a network of one node.",
+  "note": "A network object holds each tie once and no loops (multiple = FALSE, loops = FALSE), so the edge count drops parallel edges and loops that the reference value's edge count keeps. ergm gives no density for a network of one node.",
   "tolerance": {
    "rel": 1e-14,
    "abs": 0.0
@@ -9132,7 +9132,7 @@
   "dimensions": [
    "defaults"
   ],
-  "note": "NetworkX returns 0 for a graph with one node, where there are no possible edges; igraph, sna, and this reference report the density as undefined.",
+  "note": "NetworkX returns 0 for a graph with one node, where there are no possible edges; igraph, sna, and the reference value report the density as undefined.",
   "tolerance": {
    "rel": 1e-14,
    "abs": 0.0
@@ -9485,7 +9485,7 @@
   "dimensions": [
    "defaults"
   ],
-  "note": "NetworkX defines the 0-dimensional hypercube as the null graph (nx.hypercube_graph(0) has no node); the reference and the definition oracle give Q_0 = K_1, one node (2^0 nodes joined when their numbers differ in one bit). Convention, on the null graph only.",
+  "note": "NetworkX defines the 0-dimensional hypercube as the null graph (nx.hypercube_graph(0) has no node); the reference value gives Q_0 = K_1, one node (2^0 nodes joined when their numbers differ in one bit). Convention, on the null graph only.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -11829,7 +11829,7 @@
   "dimensions": [
    "multi_edges"
   ],
-  "note": "NetworkX counts shortest paths per neighbour, not per parallel edge, and then credits every parallel edge with the whole amount, so the values of parallel edges add up to more than the paths they carry. This reference (like the exact-arithmetic definition oracle) treats parallel edges as distinct shortest paths that share the credit.",
+  "note": "NetworkX counts shortest paths per neighbour, not per parallel edge, and then credits every parallel edge with the whole amount, so the values of parallel edges add up to more than the paths they carry. The reference value (like the direct evaluation of the definition in exact arithmetic) treats parallel edges as distinct shortest paths that share the credit.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
@@ -11962,7 +11962,7 @@
    "ties",
    "weights"
   ],
-  "note": "Reciprocals of whole-number weights often give path lengths that tie exactly (1/3 + 1/6 = 1/2) but differ in the last bit of floating point. NetworkX compares lengths exactly and drops one of the tied paths; this reference (like igraph) compares with a relative tolerance and agrees with the exact-arithmetic definition oracle.",
+  "note": "Reciprocals of whole-number weights often give path lengths that tie exactly (1/3 + 1/6 = 1/2) but differ in the last bit of floating point. NetworkX compares lengths exactly and drops one of the tied paths; the reference value (like igraph) compares with a relative tolerance and agrees with the direct evaluation of the definition in exact arithmetic.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
@@ -12078,7 +12078,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "NetworkX keeps self-loops in the adjacency matrix, so a loop adds to the node's tie volume and can be its strongest tie. This reference ignores loops.",
+  "note": "NetworkX keeps self-loops in the adjacency matrix, so a loop adds to the node's tie volume and can be its strongest tie. The reference value ignores loops.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -13551,7 +13551,7 @@
    "ties",
    "weights"
   ],
-  "note": "Exactly tied mergers on the greedy path are common (modularity gains are sums of small fractions): igraph breaks them by its own order and may reach a different dendrogram and best level. On networks without community structure (complete6, star8, two nodes and one edge) every merger along the reference value's path raises modularity and the path ends in one group (modularity 0), while igraph reports a partition of negative modularity. The definition oracle checks the reference. cluster_fast_greedy() needs a graph without multiple edges, so parallel edges are collapsed into weights, and the self-loops dropped with them count toward degree and modularity in the reference (as in NetworkX) but not in the simplified igraph graph; the listed fixtures have tied mergers on the greedy path (verified in exact arithmetic), which igraph breaks by its own order and so reaches a different partition. On complete6 and star8, which have no community structure, every merger along the reference value's path raises modularity and the path ends in one group (modularity 0), while igraph reports a partition of negative modularity (the oracle script skips these fixtures; on other graphs the tag declarations apply)",
+  "note": "Exactly tied mergers on the greedy path are common (modularity gains are sums of small fractions): igraph breaks them by its own order and may reach a different dendrogram and best level. On networks without community structure (complete6, star8, two nodes and one edge) every merger along the reference value's path raises modularity and the path ends in one group (modularity 0), while igraph reports a partition of negative modularity. A direct evaluation of the definition confirms the reference value. cluster_fast_greedy() needs a graph without multiple edges, so parallel edges are collapsed into weights, and the self-loops dropped with them count toward degree and modularity in the reference (as in NetworkX) but not in the simplified igraph graph; the listed fixtures have tied mergers on the greedy path (verified in exact arithmetic), which igraph breaks by its own order and so reaches a different partition. On complete6 and star8, which have no community structure, every merger along the reference value's path raises modularity and the path ends in one group (modularity 0), while igraph reports a partition of negative modularity (the oracle script skips these fixtures; on other graphs the tag declarations apply)",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -15291,7 +15291,7 @@
    "defaults",
    "ties"
   ],
-  "note": "NetworkX visits the neighbours of a node in the order its edges were added, and starts each component from the first node of its Python set (not the smallest when the component's nodes are large numbers); the reference visits neighbours in increasing node order and starts from the smallest node (the order used by the definition oracle). The two agree on connected graphs with a sorted edge list.",
+  "note": "NetworkX visits the neighbours of a node in the order its edges were added, and starts each component from the first node of its Python set (not the smallest when the component's nodes are large numbers); the reference visits neighbours in increasing node order and starts from the smallest node (the order used by the direct evaluation of the definition). The two agree on connected graphs with a sorted edge list.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -15316,7 +15316,7 @@
    "defaults",
    "ties"
   ],
-  "note": "NetworkX visits the neighbours of a node in the order its edges were added, and starts each component from the first node of its Python set (not the smallest when the component's nodes are large numbers); the reference visits neighbours in increasing node order and starts from the smallest node (the order used by the definition oracle). The two agree on connected graphs with a sorted edge list.",
+  "note": "NetworkX visits the neighbours of a node in the order its edges were added, and starts each component from the first node of its Python set (not the smallest when the component's nodes are large numbers); the reference visits neighbours in increasing node order and starts from the smallest node (the order used by the direct evaluation of the definition). The two agree on connected graphs with a sorted edge list.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -15471,7 +15471,7 @@
    "multi_edges",
    "weights"
   ],
-  "note": "The definition oracle, in exact arithmetic, agrees with the reference. NetworkX compares floating-point path lengths exactly, so paths whose non-integer lengths are equal in exact arithmetic can compare unequal and be dropped (306 against 310 paths on real_weights_dir). The definition oracle, in exact arithmetic, agrees with the reference there. (the oracle script skips these fixtures; on other graphs the tag declarations apply)",
+  "note": "The direct evaluation of the definition, in exact arithmetic, agrees with the reference. NetworkX compares floating-point path lengths exactly, so paths whose non-integer lengths are equal in exact arithmetic can compare unequal and be dropped (306 against 310 paths on real_weights_dir). The direct evaluation of the definition, in exact arithmetic, agrees with the reference there. (the oracle script skips these fixtures; on other graphs the tag declarations apply)",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -16126,7 +16126,7 @@
    "defaults",
    "normalization"
   ],
-  "note": "For a single node sna divides 0 by n - 1 = 0 and reports NaN; igraph and this reference report 0, since there are no other nodes.",
+  "note": "For a single node sna divides 0 by n - 1 = 0 and reports NaN; igraph and the reference value report 0, since there are no other nodes.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -16427,7 +16427,7 @@
   "dimensions": [
    "defaults"
   ],
-  "note": "The definition oracle declares these fixtures undefined. scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').",
+  "note": "The scores are not unique on these fixtures, so there is no reference value. scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').",
   "tolerance": {
    "rel": 2e-11,
    "abs": 5e-14
@@ -16628,7 +16628,7 @@
   "dimensions": [
    "defaults"
   ],
-  "note": "The definition oracle declares these fixtures undefined. scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').",
+  "note": "The scores are not unique on these fixtures, so there is no reference value. scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').",
   "tolerance": {
    "rel": 2e-11,
    "abs": 5e-14
@@ -16970,7 +16970,7 @@
   "tool": "infomap",
   "scope": "any",
   "weights_required": false,
-  "call": "map equation (definition oracle, tau = 0.15) of the partition Infomap(two_level = True, num_trials = 10, seed = 1) finds",
+  "call": "map equation (evaluated directly, tau = 0.15) of the partition Infomap(two_level = True, num_trials = 10, seed = 1) finds",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -17102,7 +17102,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "On networks with more than one component sna's results differ from Stephenson and Zelen's formula as evaluated exactly by the definition oracle, which agrees with this reference. sna reads the network as an adjacency matrix, so parallel edges collapse to one tie, while this reference counts each edge. sna::infocent() fails on networks with no ties, and its linear solve is singular when the network has an isolate.",
+  "note": "On networks with more than one component sna's results differ from Stephenson and Zelen's formula as evaluated exactly by the direct evaluation of the definition, which agrees with the reference value. sna reads the network as an adjacency matrix, so parallel edges collapse to one tie, while the reference value counts each edge. sna::infocent() fails on networks with no ties, and its linear solve is singular when the network has an isolate.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -17157,7 +17157,7 @@
    "ties",
    "weights"
   ],
-  "note": "For valued directed networks sna symmetrizes the tie values differently from this reference, and on disconnected networks its matrix is singular (sna's known behaviour on singular inputs); on connected undirected valued networks the two agree, and the definition oracle agrees with this reference throughout.",
+  "note": "For valued directed networks sna symmetrizes the tie values differently from the reference value, and on disconnected networks its matrix is singular (sna's known behaviour on singular inputs); on connected undirected valued networks the two agree, and the direct evaluation of the definition agrees with the reference value throughout.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -17356,7 +17356,7 @@
    "direction",
    "multi_edges"
   ],
-  "note": "graphblas-algorithms' katz_centrality drops the beta term for nodes that have no in-links (they get no entry in the sparse result, read as 0), so those nodes, and nodes reached only from them, score 0 instead of beta; Katz's definition gives every node at least beta. On every fixture where all nodes have in-links it agrees with the definition oracle. Parallel edges also collapse (Graph/DiGraph only).",
+  "note": "graphblas-algorithms' katz_centrality drops the beta term for nodes that have no in-links (they get no entry in the sparse result, read as 0), so those nodes, and nodes reached only from them, score 0 instead of beta; Katz's definition gives every node at least beta. On every fixture where all nodes have in-links it agrees with the direct evaluation of the definition. Parallel edges also collapse (Graph/DiGraph only).",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-11
@@ -18197,7 +18197,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "On a disconnected network the leading eigenvector of a division's modularity matrix can be degenerate (components with equal eigenvalues, zero components for isolated nodes), and the definition oracle declines; igraph's ARPACK vector and the reference value's then split differently. On the two sized power-law networks the modularities differ by 5e-7 (0.356872 against 0.356871): the division is decided by the signs of eigenvector entries, and the entries below the solvers' stopping tolerances are assigned differently (about one low-degree node). kite and two_triangles_isolate have a degenerate leading eigenvalue (see the definition oracle), so the division is not unique; igraph's ARPACK-based routine is not run on multigraphs, networks with self-loops, or trivial networks, where its conventions for loops and its convergence are not those documented here",
+  "note": "On a disconnected network the leading eigenvector of a division's modularity matrix can be degenerate (components with equal eigenvalues, zero components for isolated nodes), and a direct evaluation of the definition gives no value there; igraph's ARPACK vector and the reference value's then split differently. On the two sized power-law networks the modularities differ by 5e-7 (0.356872 against 0.356871): the division is decided by the signs of eigenvector entries, and the entries below the solvers' stopping tolerances are assigned differently (about one low-degree node). kite and two_triangles_isolate have a degenerate leading eigenvalue (see the direct evaluation of the definition), so the division is not unique; igraph's ARPACK-based routine is not run on multigraphs, networks with self-loops, or trivial networks, where its conventions for loops and its convergence are not those documented here",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -18263,7 +18263,7 @@
   "dimensions": [
    "defaults"
   ],
-  "note": "On a disconnected network the leading eigenvector of a division's modularity matrix can be degenerate (components with equal eigenvalues, zero components for isolated nodes), and the definition oracle declines; igraph's ARPACK vector and the reference value's then split differently.",
+  "note": "On a disconnected network the leading eigenvector of a division's modularity matrix can be degenerate (components with equal eigenvalues, zero components for isolated nodes), and a direct evaluation of the definition gives no value there; igraph's ARPACK vector and the reference value's then split differently.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -18999,7 +18999,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "With self-loops Gephi's modularity changes (mean of 20 runs 0.249 with the loops, 0.321 with the loops removed and parallel edges kept); the reference and the definition oracle count a loop as degree 2, the standard modularity of a multigraph.",
+  "note": "With self-loops Gephi's modularity changes (mean of 20 runs 0.249 with the loops, 0.321 with the loops removed and parallel edges kept); the reference value counts a loop as degree 2, the standard modularity of a multigraph.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.02
@@ -19050,7 +19050,7 @@
   "dimensions": [
    "defaults"
   ],
-  "note": "NetworkX returns 0 for a network without edges; this reference returns NaN.",
+  "note": "NetworkX returns 0 for a network without edges; the reference value returns NaN.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.02
@@ -19414,7 +19414,7 @@
   "dimensions": [
    "weights"
   ],
-  "note": "NetworkX's network simplex reports this real-valued problem infeasible (NetworkXUnfeasible): its documentation warns that it may fail on floating-point capacities and suggests integers. The linear program of the definition oracle confirms the reference value's value and cost.",
+  "note": "NetworkX's network simplex reports this real-valued problem infeasible (NetworkXUnfeasible): its documentation warns that it may fail on floating-point capacities and suggests integers. The linear program of the direct evaluation of the definition confirms the reference value's value and cost.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
@@ -20336,7 +20336,7 @@
   "dimensions": [
    "defaults"
   ],
-  "note": "NetworkX returns 0 for a network without edges; this reference and igraph return NaN.",
+  "note": "NetworkX returns 0 for a network without edges; the reference value and igraph return NaN.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -20459,7 +20459,7 @@
   "dimensions": [
    "defaults"
   ],
-  "note": "NetworkX returns 0 for a network without edges; this reference and igraph return NaN.",
+  "note": "NetworkX returns 0 for a network without edges; the reference value and igraph return NaN.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -21205,7 +21205,7 @@
    "defaults",
    "direction"
   ],
-  "note": "the reference searches the value without endpoints; the definition oracle checks it.",
+  "note": "the reference searches the value without endpoints; the direct evaluation of the definition checks it.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -21253,7 +21253,7 @@
    "defaults",
    "direction"
   ],
-  "note": "the reference searches the value without endpoints; the definition oracle checks it.",
+  "note": "the reference searches the value without endpoints; the direct evaluation of the definition checks it.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -21332,7 +21332,7 @@
    "multi_edges",
    "self_loops"
   ],
-  "note": "Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition, which this reference and the definition oracle follow; parallel edges do not change them (checked on multi_loops_und and multi_loops_dir).",
+  "note": "Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition, which the reference value follows; parallel edges do not change them (checked on multi_loops_und and multi_loops_dir).",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -23673,7 +23673,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "as for the definition oracle",
+  "note": "as for the direct evaluation of the definition",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.015
@@ -24135,7 +24135,7 @@
    "defaults",
    "self_loops"
   ],
-  "note": "NetworkX raises NetworkXUnbounded for any negative self-loop, reachable from the source or not (checked with nx.goldberg_radzik and bellman_ford_predecessor_and_distance); the reference and the definition oracle report the unreachable node and no negative cycle.",
+  "note": "NetworkX raises NetworkXUnbounded for any negative self-loop, reachable from the source or not (checked with nx.goldberg_radzik and bellman_ford_predecessor_and_distance); the reference value reports the unreachable node and no negative cycle.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -25663,7 +25663,7 @@
    "direction",
    "ties"
   ],
-  "note": "On a two-node network with one arc the two ordered pairs give the perfectly anticorrelated values (1, 0) and (0, 1), so the correlation is -1, as the definition oracle confirms; sna reports 0. Every tie between distinct nodes is absent (or present), so the correlation is 0 / 0. This reference reports NaN; sna defines it as 1. Not compared.",
+  "note": "On a two-node network with one arc the two ordered pairs give the perfectly anticorrelated values (1, 0) and (0, 1), so the correlation is -1, as the direct evaluation of the definition confirms; sna reports 0. Every tie between distinct nodes is absent (or present), so the correlation is 0 / 0. The reference value reports NaN; sna defines it as 1. Not compared.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -25842,7 +25842,7 @@
   "dimensions": [
    "ties"
   ],
-  "note": "remstimate's coefficients differ by up to a few percent on these fixtures, while the reference agrees with the definition oracle's Newton iteration to 1e-11 there (tolerance 1e-9); the difference is in remstimate's optimizer. On pair, remify rejects a stream this short. On the others the maximum partial likelihood estimate does not exist (the likelihood is monotone; the reference and the definition oracle report it as -999) and remstimate returns its last iterate.",
+  "note": "remstimate's coefficients differ by up to a few percent on these fixtures, while the reference agrees with the direct evaluation of the definition's Newton iteration to 1e-11 there (tolerance 1e-9); the difference is in remstimate's optimizer. On pair, remify rejects a stream this short. On the others the maximum partial likelihood estimate does not exist (the likelihood is monotone; the reference value reports it as -999) and remstimate returns its last iterate.",
   "tolerance": {
    "rel": 0.001,
    "abs": 0.0001
@@ -25877,7 +25877,7 @@
   "dimensions": [
    "ties"
   ],
-  "note": "remstimate's coefficients differ by up to a few percent on these fixtures, while the reference agrees with the definition oracle's Newton iteration to 1e-11 there (tolerance 1e-9); the difference is in remstimate's optimizer. On pair, remify rejects a stream this short. On the others the maximum partial likelihood estimate does not exist (the likelihood is monotone; the reference and the definition oracle report it as -999) and remstimate returns its last iterate.",
+  "note": "remstimate's coefficients differ by up to a few percent on these fixtures, while the reference agrees with the direct evaluation of the definition's Newton iteration to 1e-11 there (tolerance 1e-9); the difference is in remstimate's optimizer. On pair, remify rejects a stream this short. On the others the maximum partial likelihood estimate does not exist (the likelihood is monotone; the reference value reports it as -999) and remstimate returns its last iterate.",
   "tolerance": {
    "rel": 0.001,
    "abs": 0.0001
@@ -25913,7 +25913,7 @@
   "dimensions": [
    "ties"
   ],
-  "note": "remstimate's coefficients differ by up to a few percent on these fixtures, while the reference agrees with the definition oracle's Newton iteration to 1e-11 there (tolerance 1e-9); the difference is in remstimate's optimizer. On pair, remify rejects a stream this short. On the others the maximum partial likelihood estimate does not exist (the likelihood is monotone; the reference and the definition oracle report it as -999) and remstimate returns its last iterate.",
+  "note": "remstimate's coefficients differ by up to a few percent on these fixtures, while the reference agrees with the direct evaluation of the definition's Newton iteration to 1e-11 there (tolerance 1e-9); the difference is in remstimate's optimizer. On pair, remify rejects a stream this short. On the others the maximum partial likelihood estimate does not exist (the likelihood is monotone; the reference value reports it as -999) and remstimate returns its last iterate.",
   "tolerance": {
    "rel": 0.001,
    "abs": 0.0001
@@ -25946,7 +25946,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "On pair, remify rejects a stream this short. On the others the maximum partial likelihood estimate does not exist (the likelihood is monotone; the reference and the definition oracle report it as -999) and remstimate returns its last iterate.",
+  "note": "On pair, remify rejects a stream this short. On the others the maximum partial likelihood estimate does not exist (the likelihood is monotone; the reference value reports it as -999) and remstimate returns its last iterate.",
   "tolerance": {
    "rel": 0.001,
    "abs": 0.0001
@@ -25998,7 +25998,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "On pair, remify rejects a stream this short. On the others the maximum partial likelihood estimate does not exist (the likelihood is monotone; the reference and the definition oracle report it as -999) and remstimate returns its last iterate.",
+  "note": "On pair, remify rejects a stream this short. On the others the maximum partial likelihood estimate does not exist (the likelihood is monotone; the reference value reports it as -999) and remstimate returns its last iterate.",
   "tolerance": {
    "rel": 0.001,
    "abs": 0.0001
@@ -29549,7 +29549,7 @@
    "multi_edges",
    "ties"
   ],
-  "note": "igraph's triad census does not support multigraphs: parallel edges change its counts. This reference, sna, and the definition oracle classify each dyad as tied or not, so parallel edges count once.",
+  "note": "igraph's triad census does not support multigraphs: parallel edges change its counts. The reference value, sna, and the direct evaluation of the definition classify each dyad as tied or not, so parallel edges count once.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -29598,7 +29598,7 @@
    "multi_edges",
    "ties"
   ],
-  "note": "igraph's triad census does not support multigraphs: parallel edges change its counts. This reference, sna, and the definition oracle classify each dyad as tied or not, so parallel edges count once.",
+  "note": "igraph's triad census does not support multigraphs: parallel edges change its counts. The reference value, sna, and the direct evaluation of the definition classify each dyad as tied or not, so parallel edges count once.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -29625,7 +29625,7 @@
    "defaults",
    "direction"
   ],
-  "note": "sna returns NaN for networks with fewer than three nodes, which have no triads; this reference returns zero counts.",
+  "note": "sna returns NaN for networks with fewer than three nodes, which have no triads; the reference value returns zero counts.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -30219,7 +30219,7 @@
   "dimensions": [
    "multi_edges"
   ],
-  "note": "nauty graphs are simple: parallel edges (edge multiplicities, which the reference and the definition oracle respect) cannot be represented.",
+  "note": "nauty graphs are simple: parallel edges (edge multiplicities, which the reference value respect) cannot be represented.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -30261,7 +30261,7 @@
   "dimensions": [
    "multi_edges"
   ],
-  "note": "nauty graphs are simple: parallel edges (edge multiplicities, which the reference and the definition oracle respect) cannot be represented.",
+  "note": "nauty graphs are simple: parallel edges (edge multiplicities, which the reference value respect) cannot be represented.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0

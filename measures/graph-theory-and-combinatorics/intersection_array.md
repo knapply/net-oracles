@@ -46,7 +46,7 @@ Measure id: `st_intersection`. Original family: Graph theory and combinatorics.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-st_intersection-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX 3.7 gives a wrong result on some inputs. is\_distance\_regular is False and intersection\_array raises for every cycle of 26 or more nodes (F132). Each finding has a program that shows it, with what it prints. In the 20 comparisons with the reference value it agrees: those networks do not meet the defect. Findings: [F132](../../findings.html#f132).
+- <a id="why-st_intersection-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. is\_distance\_regular is False and intersection\_array raises for every cycle of 26 or more nodes (F132). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 20 comparisons with the reference value 20 agree and 0 differ. The networks compared do not meet the defect. Findings: [F132](../../findings.html#f132).
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

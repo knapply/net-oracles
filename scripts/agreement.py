@@ -116,9 +116,10 @@ contradicts the manifest. Else the row is not checked. comparisons_agreeing
 and comparisons_differing count the `agree` and the `convention` and `differs`
 units. A row
 that is not checked keeps a reported-in-docs row as it is; a checked row that
-loses its state becomes `not-judged`, with a reason naming its units. New
+loses its state becomes `not-judged`, with a reason naming its networks. New
 (measure, tool) rows are added for measures of measures.json and tools of
-tools.json; a new non-agreeing row gets a generated reason.
+tools.json; a new non-agreeing row gets a generated reason
+(scripts/reasons.py writes the version and the counts of every reason).
 
 Outputs (data/agreement/): states.csv, per (measure, tool) with a checked or
 not-judged state, the state and the number of units of each outcome;
@@ -197,6 +198,7 @@ from runner import references as refs  # noqa: E402
 from runner.schema import Outcome  # noqa: E402
 sys.path.insert(0, str(ROOT / "scripts"))
 import defects  # noqa: E402
+import reasons as reasons_text  # noqa: E402
 import pins  # noqa: E402
 
 PIN = ROOT / "agreement" / "pin.toml"
@@ -853,11 +855,6 @@ def measure_links(manifest: dict, measures: set, link_map: dict, skip: dict) -> 
 
 # ------------------------------------------------------------ capabilities
 
-def words(xs) -> str:
-    xs = list(xs)
-    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
-
-
 def state_of(cnt: collections.Counter) -> str | None:
     """The checked state the units support, or None. A documented difference the lane could not
     judge (`documented_unjudged`) forbids checked-agrees: the manifest says the tool differs there."""
@@ -909,7 +906,7 @@ def capabilities(units: list[dict], links: dict, tag: str, manifest: dict) -> tu
             if old.startswith("checked-") or old == NOT_JUDGED:
                 r.update({"state": NOT_JUDGED, "comparisons_agreeing": str(cnt["agree"]),
                           "comparisons_differing": str(cnt["convention"] + cnt["differs"])})
-                reasons[k] = not_judged_reason(k, cnt, where[k], tools, tag)
+                reasons[k] = not_judged_reason(k, cnt, where[k])
                 if old != NOT_JUDGED:
                     notes.append(f"{k[0]}/{k[1]}: {old} -> {NOT_JUDGED} ({reasons[k]['short']})")
             continue
@@ -923,19 +920,15 @@ def capabilities(units: list[dict], links: dict, tag: str, manifest: dict) -> tu
         prev = reasons_old.get(k)
         if new == "checked-agrees":
             reasons.pop(k, None)
-        elif prev and prev["state"] == new:
-            prev = dict(prev)
-            if "comparisons" in prev:
-                prev["comparisons"] = {"agreeing": cnt["agree"],
-                                       "differing": cnt["convention"] + cnt["differs"]}
+        elif prev and prev["state"] == new and prev.get("why_from") != "manifest":
             reasons[k] = prev
         elif new == "checked-convention":
-            reasons[k] = convention_reason(k, cnt, where[k], tools, tag, manifest)
+            reasons[k] = convention_reason(k, cnt, where[k], manifest)
         else:
             problems.append(f"{k[0]}/{k[1]}: new {new} row; write its reason and finding by hand")
     rows, rs = defects.with_defects([out[k] for k in sorted(out)], [reasons[k] for k in sorted(reasons) if k in out],
                                     json.loads((DATA / "findings.json").read_text()),
-                                    {t: x["name"] for t, x in tools.items()})
+                                    tools)
     buf = io.StringIO()
     w = csv.DictWriter(buf, fieldnames=COLUMNS, lineterminator="\r\n")
     w.writeheader()
@@ -950,65 +943,48 @@ def capabilities(units: list[dict], links: dict, tag: str, manifest: dict) -> tu
              OUT / "states.csv": csv_text(["measure", "tool", "state", *OUTCOMES], states)}, problems, notes)
 
 
-def _fixtures_of(items: list[str], k: int = 6) -> str:
-    xs = sorted(items)
-    return words(xs[:k] + ([f"{len(xs) - k} more"] if len(xs) > k else []))
-
-
-def version_of(tool: dict) -> str:
-    """The version whose outputs the lane judged: the pinned pack's (pack_version) where it was built
-    from another version than the locked one, version_tested otherwise."""
-    return str(tool.get("pack_version", tool.get("version_tested", "")))
-
-
-def not_judged_reason(k, cnt, where, tools, tag) -> dict:
-    """The reason of a row the lane does not judge: every cause, the first one in `short`."""
-    t = tools[k[1]]
+def not_judged_reason(k, cnt, where) -> dict:
+    """The record of a row the lane does not judge: every cause, the first one in `short`. The version and the
+    numbers of comparisons are added by scripts/reasons.py."""
     bits, short = [], ""
+
+    def on(outcome):
+        return reasons_text.networks({w.split("/", 1)[0] for w in where[outcome]})
     if cnt["differs"]:
-        bits.append(f"its value differs from the other sides, with no documented convention or known key, on "
-                    f"{_fixtures_of(where['differs'])}")
-        short = short or (f"Not judged: an undocumented difference on {cnt['differs']} comparison"
-                          f"{'s' if cnt['differs'] != 1 else ''}.")
+        bits.append(f"It differs from the other tools on {on('differs')}, and no documented convention or known bug "
+                    "explains the difference.")
+        short = short or "Not judged: it differs from the other tools, and the difference is not explained yet."
     if cnt["documented_unjudged"]:
-        out = [w for w in where["documented_unjudged"] if w in set(where["outside"])]
-        bits.append(f"the manifest documents a difference on {_fixtures_of(where['documented_unjudged'])}"
-                    + (f" ({len(out)} of them outside the pack's small corpus)" if out else "")
-                    + ", and no other side judges it there")
-        short = short or "Not judged: a documented difference that no other side can judge."
+        bits.append(f"It is documented to differ on {on('documented_unjudged')}, and no other source can confirm its "
+                    "value there.")
+        short = short or "Not judged: it is documented to differ, and no other source can confirm its value."
     if cnt["alone"]:
-        bits.append(f"no other tool or definition oracle has a value on {_fixtures_of(where['alone'])}")
+        bits.append("No other tool, and no independent evaluation of the definition, has a value on "
+                    f"{on('alone')}.")
     if cnt["unconfirmed"]:
-        bits.append(f"it differs only from sides that are documented or at fault on {_fixtures_of(where['unconfirmed'])}")
+        bits.append(f"On {on('unconfirmed')} it differs only from tools that are documented to differ or known to be "
+                    "wrong there.")
     if cnt["known_bug"]:
-        bits.append(f"a known oracle bug covers {_fixtures_of(where['known_bug'])}")
+        bits.append(f"On {on('known_bug')} a known bug explains the difference.")
     if cnt["excluded"]:
-        bits.append(f"a known comparison set-up issue covers {_fixtures_of(where['excluded'])}")
+        bits.append(f"On {on('excluded')} a known fault in how the comparison is set up explains the difference.")
     if cnt["constant"]:
-        bits.append(f"its value equals the others' on {_fixtures_of(where['constant'])}, but there the reference "
-                    "is one constant on every fixture (harness/constant_references.tsv), so agreeing on it says "
-                    "nothing about the input")
-        short = short or ("Not judged: its only agreement is on a constant reference (the same value on every "
-                          "fixture), which is no evidence.")
+        bits.append(f"It agrees on {on('constant')}, but the reference value is the same number on every network, so "
+                    "agreeing with it says nothing.")
+        short = short or "Not judged: it agrees only where the reference value is the same number on every network."
     if cnt["alone"] or cnt["unconfirmed"] or cnt["known_bug"] or cnt["excluded"]:
-        short = short or "Not judged: no independent value to agree with on the pack's fixtures."
+        short = short or "Not judged: there is no independent value to compare it with."
     if not bits:
-        bits.append("no manifest entry of the pack compares this tool's value for the measure")
-        short = "Not judged: no comparison of it in the reference pack."
-    if cnt["agree"]:
-        bits.append(f"it agrees on {cnt['agree']} unit{'s' if cnt['agree'] != 1 else ''}")
-    text = (f"No checked state for {t['name']}: the cross-tool agreement lane on reference pack {tag} has no "
-            f"judged row that supports one. " + "; ".join(b[0].upper() + b[1:] if i == 0 else b
-                                                          for i, b in enumerate(bits)) + ".")
-    return {"measure": k[0], "tool": k[1], "state": NOT_JUDGED, "reason": text, "short": short,
-            "reason_incomplete": False, "tool_version": version_of(t),
-            "comparisons": {"agreeing": cnt["agree"], "differing": cnt["convention"] + cnt["differs"]}}
+        bits.append("No comparison of its value for this measure has been set up.")
+        short = "Not judged: no comparison has been set up."
+    return {"measure": k[0], "tool": k[1], "state": NOT_JUDGED, "why": " ".join(bits), "short": short,
+            "reason_incomplete": False}
 
 
-def convention_reason(k, cnt, where, tools, tag, manifest) -> dict:
-    """A generated reason for a row that becomes checked-convention: per entry, the manifest's reason
-    and the fixtures where the lane judged the difference."""
-    t = tools[k[1]]
+def convention_reason(k, cnt, where, manifest) -> dict:
+    """The record of a row that becomes checked-convention: per entry, the manifest's reason and the fixtures
+    where the lane judged the difference. A person then writes `why` in plain words, names the convention and
+    drops `why_from`; until then the lane refreshes the record."""
     per = collections.defaultdict(list)
     for w in where["convention"]:
         g, e = w.split("/", 1)
@@ -1025,16 +1001,12 @@ def convention_reason(k, cnt, where, tools, tag, manifest) -> dict:
         if why and why not in whys:
             whys.append(why)
     named = sorted({g for gs in per.values() for g in gs})
-    text = (f"{t['name']} {version_of(t)} was run and its value differs from the reference value on "
-            f"{_fixtures_of(named)}, where the manifest documents the difference (reference pack {tag}). "
-            + " ".join(w if w.endswith(".") else w + "." for w in whys)
-            + f" {cnt['convention']} comparison{'s' if cnt['convention'] != 1 else ''} differ and {cnt['agree']} agree.")
-    return {"measure": k[0], "tool": k[1], "state": "checked-convention", "reason": " ".join(text.split()),
-            "short": "Differs by a documented convention on " + _fixtures_of(named, 3) + ".", "reason_incomplete": True,
-            "missing": "the sources do not name the convention class of the difference.",
-            "tool_version": version_of(t), "variants": variants,
-            "inputs": {"differs": {"tags": [], "named": named}, "no_value": {"tags": [], "named": []}},
-            "comparisons": {"agreeing": cnt["agree"], "differing": cnt["convention"]}}
+    return {"measure": k[0], "tool": k[1], "state": "checked-convention",
+            "why": " ".join(reasons_text.sentence(w) for w in whys) or "The cause of the difference is not stated.",
+            "why_from": "manifest", "reason_incomplete": True,
+            "missing": "the convention is not named, and the reason is still in the words of the comparison set-up.",
+            "variants": variants,
+            "inputs": {"differs": {"tags": [], "named": named}, "no_value": {"tags": [], "named": []}}}
 
 
 # ------------------------------------------------------------------ trace

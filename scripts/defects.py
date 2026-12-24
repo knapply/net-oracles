@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A tool's defect shows in the matrix as a defect: one rule, applied to data/.
 
-    python3 scripts/defects.py write     # after a change of data/findings.json
+    python3 scripts/defects.py write     # after a change of data/findings.json, reasons.json or tools.json
     python3 scripts/defects.py check     # nothing written; fails when a cell does not follow
 
 The rule: an entry (measure, tool) is `checked-defect` exactly when data/findings.json has a finding of kind
@@ -30,6 +30,9 @@ import io
 import json
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import reasons as words  # noqa: E402
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 DEFECT = "checked-defect"
@@ -63,21 +66,24 @@ def without_defects(caps: list[dict], reasons: list[dict]) -> tuple[list[dict], 
     return rows, out
 
 
-def defect_reason(k: tuple[str, str], fs: list[dict], row: dict, beside: dict | None, name: str) -> dict:
+def defect_reason(k: tuple[str, str], fs: list[dict], row: dict, beside: dict | None, tool: dict) -> dict:
     what = "; ".join(f"{f['title']} ({f['id']}" + (f", fixed in {f['fixed_in']['version']}" if f.get("fixed_in") else "")
                      + ")" for f in fs)
     agree, differ = int(row["comparisons_agreeing"] or 0), int(row["comparisons_differing"] or 0)
     base = beside["state"] if beside else AGREES
-    if base == AGREES:
-        rest = f"In the {agree} comparisons with the reference value it agrees: those networks do not meet the defect."
-    elif base == DOCS:
+    if base == DOCS:
         rest = "Apart from the program of the finding the measure was not compared with the reference value."
+    elif not agree + differ:
+        rest = "No other comparison settles whether its value is right."
     else:
-        rest = f"Of the comparisons with the reference value {agree} agree and {differ} differ."
+        rest = words.counted(agree, differ, "")
+        if base == AGREES:
+            rest += " The networks compared do not meet the defect."
     out = {"measure": k[0], "tool": k[1], "state": DEFECT,
-           "reason": f"{name} {fs[0]['version']} gives a wrong result on some inputs. {what}. Each finding has a program "
-                     f"that shows it, with what it prints. {rest}",
-           "short": f"Wrong on some inputs: {what}.", "reason_incomplete": False, "tool_version": fs[0]["version"],
+           "reason": f"{tool['name']} gives a wrong result on some inputs. {what}. Each finding has a program that shows "
+                     f"it, with what it prints and the versions it was run on. {words.label(tool)} was run for the "
+                     f"comparisons. {rest}",
+           "short": f"Wrong on some inputs: {what}.", "reason_incomplete": False, "tool_version": words.version_of(tool),
            "observed": " ".join(f"{f['id']}: {f['observed']}" for f in fs),
            "expected": " ".join(f"{f['id']}: {f['expected']}" for f in fs),
            "findings": sorted({f["id"] for f in fs} | set((beside or {}).get("findings", []))),
@@ -87,16 +93,17 @@ def defect_reason(k: tuple[str, str], fs: list[dict], row: dict, beside: dict | 
     return out
 
 
-def with_defects(caps: list[dict], reasons: list[dict], findings: list[dict], names: dict[str, str]) -> tuple[list, list]:
-    """The rule applied to rows and reasons (which may already carry it)."""
+def with_defects(caps: list[dict], reasons: list[dict], findings: list[dict], tools: dict[str, dict]) -> tuple[list, list]:
+    """The rule applied to rows and reasons (which may already carry it), and the text of every reason
+    (scripts/reasons.py)."""
     rows, rs = without_defects(caps, reasons)
-    by = {(r["measure"], r["tool"]): r for r in rs}
+    by = {(r["measure"], r["tool"]): r for r in words.restate(rows, rs, tools)}
     bad = defects_of(findings)
     for c in rows:
         k = (c["measure"], c["tool"])
         if k in bad:
             c["state"] = DEFECT
-            by[k] = defect_reason(k, bad[k], c, by.get(k), names[k[1]])
+            by[k] = defect_reason(k, bad[k], c, by.get(k), tools[k[1]])
     return rows, [by[k] for k in sorted(by)]
 
 
@@ -134,9 +141,9 @@ def files(data: Path = DATA) -> dict[Path, str]:
     def read(p):
         with (data / p).open(newline="") as f:
             return list(csv.DictReader(f))
-    names = {t["id"]: t["name"] for t in json.loads((data / "tools.json").read_text())}
+    tools = {t["id"]: t for t in json.loads((data / "tools.json").read_text())}
     caps, reasons = with_defects(read("capabilities.csv"), json.loads((data / "reasons.json").read_text()),
-                                 json.loads((data / "findings.json").read_text()), names)
+                                 json.loads((data / "findings.json").read_text()), tools)
     return {data / "capabilities.csv": csv_text(caps, "\r\n"),
             data / "reasons.json": json.dumps(reasons, indent=1, ensure_ascii=False) + "\n",
             data / "imported.json": import_record(caps),
@@ -156,7 +163,7 @@ def main(argv: list[str] | None = None) -> int:
             p.write_bytes(t.encode())
         return 0
     bad = stale()
-    print(f"data/{', data/'.join(bad)}: the states do not follow from data/findings.json (run: python3 "
+    print(f"data/{', data/'.join(bad)}: the states or the texts do not follow from the data (run: python3 "
           "scripts/defects.py write)" if bad else "every defect shows as one")
     return 1 if bad else 0
 
