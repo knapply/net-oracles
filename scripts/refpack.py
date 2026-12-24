@@ -137,9 +137,10 @@ def has_runner(tag: str) -> bool:
 
 def is_complete(tag: str) -> bool:
     """A pack of this version holds a reference output for every row it claims to compare (2026.12.6
-    and later, and any tag that is not a version)."""
+    and later). A tag that is no version is never released: the `reproduce` job of the oracles workflow
+    builds such packs to compare them, and reports a lost output itself."""
     k = version_key(tag)
-    return k is None or k >= COMPLETE_FROM
+    return k is not None and k >= COMPLETE_FROM
 
 
 def tree_files(commit: str, paths: tuple[str, ...]) -> dict[str, tuple[bytes, bool]]:

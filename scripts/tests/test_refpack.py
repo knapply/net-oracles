@@ -141,6 +141,10 @@ class TestUnreferencedRows(RepoCase):
         rc, out = self.verify(self.dist("d") / "refpack-2026.12.5.tar.zst", c)
         self.assertEqual(rc, 0, out)
 
+    def test_a_comparison_pack_with_a_lost_output_is_still_built(self):
+        c = self.plant("degree:\n  oracles:\n    nx: {}\n")
+        self.assertEqual(self.build("regenerated", "d", commit=c)["rows"], 1)
+
     def test_verify_fails_a_pack_built_without_the_refusal(self):
         c = self.plant("degree:\n  oracles:\n    nx: {}\n")
         kept, refpack.unreferenced_problem = refpack.unreferenced_problem, lambda rs: None
