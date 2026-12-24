@@ -122,6 +122,7 @@ import agreement as agr  # noqa: E402
 import refpack  # noqa: E402
 from runner import cells  # noqa: E402
 from runner import judge as judgemod  # noqa: E402
+from runner import randomized  # noqa: E402
 from runner import references as refs  # noqa: E402
 from runner.schema import Outcome  # noqa: E402
 
@@ -410,6 +411,14 @@ def area_of(manifest_rows) -> dict:
     return {key: Path(f).stem for f, key, _s in manifest_rows}
 
 
+def tags_of(harness: Path, fixture: str, cache: dict) -> set:
+    """The tags of a fixture with its direction, as the manifest's differs_when and undefined_when name them."""
+    if fixture not in cache:
+        m = json.loads((harness / "fixtures" / fixture / "meta.json").read_text())
+        cache[fixture] = set(m.get("tags", [])) | {"directed" if m["directed"] else "undirected"}
+    return cache[fixture]
+
+
 def build(harness: Path = HARNESS, adir: Path = ANSWERS):
     lin = load_lineage()
     tree = Tree(harness)
@@ -455,6 +464,7 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS):
             cases[(g, c["entry"])].append((f, c))
 
     cache: dict = {}
+    tags: dict = {}
     checks = []
     table = []
     vec_count = collections.Counter()
@@ -475,9 +485,13 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS):
                 A, B = sides[a], sides[b]
                 if A["lin"] == B["lin"]:
                     continue
-                oc, _d = agr.compare_sides(spec, A["values"], B["values"], A["partial"], B["partial"],
-                                           agr.pair_tol(A["row"], B["row"], agr.precision(spec, a),
-                                                        agr.precision(spec, b)))
+                laws = randomized.seed_pair(str(harness), manifest, spec, a, b, g, tags_of(harness, g, tags))
+                if laws:            # two means over seeds: judged by the laws of the seeds, not by a window
+                    oc, _d = agr.compare_distribution(*laws)
+                else:
+                    oc, _d = agr.compare_sides(spec, A["values"], B["values"], A["partial"], B["partial"],
+                                               agr.pair_tol(A["row"], B["row"], agr.precision(spec, a),
+                                                            agr.precision(spec, b)))
                 # two empty vectors (the agreement lane's `vacuous`) are the same answer: sides of
                 # class value that both write no entry (no cut point, no bridge, an empty center)
                 if oc in ("agree", "vacuous"):

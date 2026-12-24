@@ -54,7 +54,8 @@ ORACLE_KEYS = {"call", "compare", "differs_when", "differs_on", "reason", "undef
                "undefined_when", "undefined_reason", "note", "only_on", "partial",
                "tolerance", "precision", "tool_version", "pending_on", "pending_reason",
                "size_limit", "size_reason", "lines", "other_side", "exact_on", "sampled",
-               "rerun", "rerun_reason", "convention", "power_tol", "power_step"}
+               "rerun", "rerun_reason", "convention", "power_tol", "power_step",
+               "seed_sample"}
 SIZE_LIMIT_KEYS = {"nodes", "edges", "nm", "n_plus_m"}
 ENTRY_KEYS = {"params", "applies_to", "requires_weights", "tolerance", "compare",
               "oracles", "note", "other_side", "object", "non_numbers", "randomized",
@@ -78,6 +79,9 @@ CONDITIONED = {"bonacich": ("bonacich",), "resistance": ("cx_resistance",), "kir
 # its conditioned bound is what that rule leaves instead of a dense solver's rounding.
 # On kind hits (with `uniqueness: hits`): `power_tol: t` stops when the step's 1-norm falls below
 # n t (graphblas-algorithms), `power_step: t` when it falls below t (NetworkX's and rustworkx's hits).
+# `seed_sample: ENTRY/ORACLE` (on a mean over seeds): the same tool's sample of single seeds. Where two
+# such sides both have an undeclared sample of one entry, the laws of the samples judge them and the
+# window on their means does not (runner/randomized.py seed_pair, harness/randomized.md).
 # The non-numbers a reference of the entry may hold (reference format 2, runner/cells.py); none
 # without the key. scripts/golden_audit.py nonnumbers holds every reference to its entry's list.
 NON_NUMBERS = ("nan", "inf", "-inf", "NA")
@@ -108,6 +112,25 @@ def bound_problem(value, keys: set[str], exact: bool) -> str:
         if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v or v < 0:
             return f"{k} must be a number, at least 0"
     return ""
+
+
+def seed_sample_problems(every: dict, spec: dict, link) -> list[str]:
+    """Problems of an oracle side's `seed_sample: ENTRY/ORACLE`: the side is a mean over seeds, and that
+    entry holds the same tool's seed sample of the same method."""
+    key, _, oracle = str(link).partition("/")
+    seeds = every.get(key) or {}
+    if seeds.get("compare") != "distribution" or oracle not in (seeds.get("oracles") or {}):
+        return [f"seed_sample {link!r} names no side of an entry compared as a distribution"]
+    p, r, out = spec.get("params") or {}, seeds.get("randomized") or {}, []
+    if not p.get("seeds"):
+        out.append("seed_sample on an entry that is no mean over seeds")
+    if "quality" not in (r.get("statistics") or []):
+        out.append(f"seed_sample {link!r}: that sample holds no quality")
+    mine = (p.get("objective", "modularity"), float(p.get("resolution", 1.0)), bool(p.get("weighted", False)))
+    theirs = (r.get("objective"), float(r.get("resolution", 1.0)), bool(r.get("weighted", False)))
+    if mine != theirs:
+        out.append(f"seed_sample {link!r} is of another objective, resolution or weighting: {theirs}, not {mine}")
+    return out
 
 
 def load_open_sides(path: Path = OPEN_SIDES) -> set[tuple[str, str]]:
@@ -494,6 +517,8 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                         problems.append(f"{q}: no entry {gvariant!r} with oracle {source!r}")
                     if "only_on" not in ospec:
                         problems.append(f"{q}: a convention check needs only_on")
+                if "seed_sample" in ospec:
+                    problems += [f"{q}: {p}" for p in seed_sample_problems(every, spec, ospec["seed_sample"])]
                 for k in ospec:
                     if k not in ORACLE_KEYS:
                         problems.append(f"{q}: unknown key {k!r}")

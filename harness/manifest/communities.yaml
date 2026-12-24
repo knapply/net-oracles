@@ -691,10 +691,12 @@ leiden_quality:
         edges with their multiplicity; without edges modularity is undefined (0 / 0), where
         NetworkX returns 0
     igraph:
+      seed_sample: leiden_seeds/pyigraph
       call: "mean over set.seed(1..20) of modularity(g, cluster_leiden(g, objective_function = 'modularity', n_iterations = -1, weights = NA))"
       undefined_on: [single_node]
       undefined_reason: igraph's cluster_leiden() raises an error for a single node.
     leidenalg:
+      seed_sample: leiden_seeds/leidenalg
       call: "mean over seeds 1..20 of the modularity (quality()) of leidenalg.find_partition(g, ModularityVertexPartition, n_iterations = -1, seed = s), the graph as it is (communities_leidenalg_oracle.py)"
       undefined_when: [edgeless]
       undefined_reason: Modularity is 0 / 0 without an edge.
@@ -707,9 +709,11 @@ leiden_cpm_quality:
   note: >-
     Seeds are fixed on both sides, so the comparison is repeatable; the
     tolerance is a window on the means of two heuristics, not a derived bound: no law of the
-    difference is known (tolerance_unbounded.tsv).
+    difference is known (tolerance_unbounded.tsv). Two sides with a `seed_sample` are judged by the
+    laws of their seeds instead, where both samples exist (harness/randomized.md).
   oracles:
     igraph:
+      seed_sample: leiden_seeds_cpm/pyigraph
       call: "mean over set.seed(1..20) of the CPM quality (1/2m) sum_ij (A_ij - 0.1) delta of cluster_leiden(g, objective_function = 'CPM', resolution = 0.1, n_iterations = -1, weights = NA)"
     networkx:
       call: "mean over seeds 1..20 of the same CPM quality of leiden_communities(simple graph, metric = 'cpm', resolution = 0.1, seed = s) (communities_networkx_oracle.py); NetworkX's undirected CPM is sum_C E_C - gamma n_C^2 / 2, igraph's objective at the same gamma"

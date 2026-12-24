@@ -166,6 +166,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from runner import judge as judgemod  # noqa: E402
+from runner import randomized  # noqa: E402
 from runner import references as refs  # noqa: E402
 from runner.schema import Outcome  # noqa: E402
 
@@ -454,7 +455,15 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                 if A["row"]["compare"] in BOUNDS or B["row"]["compare"] in BOUNDS:
                     p["outcome"] = "bound"
                 else:
-                    oc, detail = compare_sides(spec, va, vb, A["partial"], B["partial"], tol)
+                    laws = randomized.seed_pair(refs_dir, manifest, spec, a, b, g, fixtures[g])
+                    if laws:        # two means over seeds: judged by the laws of the seeds, not by a window
+                        lspec, va, vb = laws
+                        p["abs"] = p["rel"] = 0.0
+                        if plant is not None:
+                            va, vb = plant(p, va, vb)
+                        oc, detail = compare_distribution(lspec, va, vb)
+                    else:
+                        oc, detail = compare_sides(spec, va, vb, A["partial"], B["partial"], tol)
                     p["detail"] = detail
                     if oc == "agree" and all(Path(X["row"]["golden"]).stem in constant for X in (A, B)):
                         oc = "constant"

@@ -244,9 +244,20 @@ sized values leave the packs as not planned.
 
 ### The windows on a mean quality
 
-louvain_quality, louvain_quality_weighted, leiden_quality and leiden_cpm_quality still compare means
-over 20 seeds within a flat window (0.02, 0.005, 0.03, 0.015; harness/tolerance_unbounded.tsv). What
-the window adds to layer (c) of the seed entries was measured on the committed samples of 200 seeds
+louvain_quality, louvain_quality_weighted, leiden_quality and leiden_cpm_quality hold means over 20
+seeds, and compare them within a flat window (0.02, 0.005, 0.03, 0.015) that no derivation gives
+(harness/tolerance_unbounded.tsv). Where both sides have a seed sample, the window is retired: the
+manifest names a side's sample (`seed_sample: louvain_seeds/networkx`), and on a network where both
+samples exist and neither is declared to follow another law, the pair is judged by layer (c) on the
+samples and not by the window on the means. The agreement and corroboration lanes do so for two
+references (runner/randomized.py seed_pair), and `runner verify` for a candidate that entries.toml
+maps the seeds entry for, whose rows the randomized lane then judges (listed under
+`judged_by_seeds` in the run's summary). A candidate with no seed sample is held to the window.
+
+The mean says nothing that the sample does not: NetworkX's and leidenalg's means are the means of
+seeds 1 to 20 of their own samples, to 1e-9, and R igraph's, drawn from R's generator, lie within 2.0
+standard errors of python-igraph's samples on every network (scripts/tests/test_seed_windows.py).
+What the window caught beside layer (c) was measured on the committed samples of 200 seeds
 (python-igraph's, resampled, against both reference samples, each p-value multiplied by 150, more
 than the tests of an entry):
 
@@ -257,12 +268,25 @@ than the tests of an entry):
 | 10 % of them | 19 to 92 % | 44 to 58 % |
 | 5 % of them | 3 to 64 % | 1 to 15 % |
 
-So on the lane networks the law is the sharper test of a method that is worse as a whole, by a
-factor of about 3 or more, and the window sees more only of a rare collapse, and reliably at 0.005 alone. A
-window that two samples of one law must pass would be wider still: 3.9 sd sqrt(2 / 20) is 0.028 on
-twomode_random, where one run's quality has a standard deviation of 0.023, against the 0.02 of
-louvain_quality. Outside the lane networks (loops, parallel edges, the sized networks) and for the
-tools without a seed sample (Gephi, NetworkX's Leiden) the window is the only comparison.
+So one thing is given up: a method that fails on one seed in ten or twenty and is right on the
+others can pass layer (c) at 200 seeds, and the window would have found some of those cases, most
+often louvain_quality_weighted's at 0.005. Layer (b) does not close this gap under modularity: with
+all nodes in one group no merge is left to gain and no single node gains by leaving (it loses
+k^2 / 2m^2), the group is as connected as the network, and `dense` is decided for at most 12 nodes. More seeds
+close it, not a window. A window that two samples of one law must pass would be no
+help: 3.9 sd sqrt(2 / 20) is 0.028 on twomode_random, where one run's quality has a standard
+deviation of 0.023, against the 0.02 of louvain_quality.
+
+Where the window is the only comparison it stays, listed as not derived. What would remove it:
+
+| where | what is missing | seeds and cost |
+|---|---|---|
+| Gephi (both Louvain entries) | a sample as an oracle side of louvain_seeds and louvain_seeds_weighted. Gephi has no seed: the sample is the 200 successive runs of one fresh JVM, which Louvain20.java already prints one by one (`R index value`); it takes a run count of 200 and the number of groups beside the modularity | 10 times the runs of today on 18 and 6 networks of at most 200 nodes, one JVM each; not timed |
+| NetworkX's Leiden (leiden_quality, leiden_cpm_quality) | nothing but the decision: 200 seeds on the 18 lane networks take 16 s (modularity) and 12 s (CPM). They show another law than python-igraph's on 14 of 18 networks for each objective, always at a lower or equal mean but for florentine under modularity (0.3979 against 0.3977) | it stops after an iteration that gains at most 1e-7 and returns the refined partition, so it is no source of the method's law; its side would leave both entries, with the difference recorded as a finding |
+| the 6 (network, entry) pairs whose laws are declared different | a cause that the tools document, or a third source | none; a declared difference is the answer there |
+| loops and parallel edges (multi_loops_und) | the objective of layers (a) to (c) on a multigraph: multiplicities as weights, a loop as degree 2, as igraph and NetworkX count them | 200 seeds on one network of 20 nodes: seconds; a rule in runner/layers.py and its hand-worked cases |
+| the sized networks | the lane reads the small corpus only; a sample per network in the packs, and a candidate's 200 seeds per network | reference side, one core: at most 170 s a network for NetworkX's Louvain and 80 s for its Leiden, 35 s for python-igraph's (1,000 to 5,000 nodes); about 45 minutes over the 16 mid networks, estimated from four of them. A shorter sample of 50 seeds costs a quarter and finds shifts about twice as large |
+| spinglass_quality | a second library, which does not exist (above) | none |
 
 ## The candidate
 

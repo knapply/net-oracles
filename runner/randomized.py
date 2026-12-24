@@ -144,6 +144,34 @@ def reference_sample(refs_dir, oracle, fixture, key):
     return out
 
 
+def seeds_entry(refs_dir, manifest, ospec, fixture, tags):
+    """The entry of seed samples that judges an oracle side of a mean over seeds on this fixture (its
+    `seed_sample: ENTRY/ORACLE`), or None: the sample must be there, and the manifest must not
+    declare its law different or undefined there."""
+    link = (ospec or {}).get("seed_sample")
+    if not link:
+        return None
+    key, oracle = link.split("/")
+    side = ((manifest.get(key) or {}).get("oracles") or {}).get(oracle)
+    if side is None or declared_away(side or {}, fixture, tags) or \
+            reference_sample(refs_dir, oracle, fixture, key) is None:
+        return None
+    return key
+
+
+def seed_pair(refs_dir, manifest, spec, a, b, fixture, tags):
+    """(the seeds entry's spec, a's sample, b's sample), each sample flat, when the laws of the seeds
+    judge the oracle sides a and b of `spec` on this fixture, so that the window on their means does
+    not (harness/randomized.md, "The windows on a mean quality"); else None."""
+    oracles = spec.get("oracles") or {}
+    ka, kb = (seeds_entry(refs_dir, manifest, oracles.get(o), fixture, tags) for o in (a, b))
+    if ka is None or ka != kb:
+        return None
+    samples = [refs.mode_values(refs.parse_golden(refs.golden_path(refs_dir, oracles[o]["seed_sample"].split("/")[1],
+                                                                 fixture, ka)), "distribution") for o in (a, b)]
+    return (manifest[ka], *samples)
+
+
 # ------------------------------------------------------------------ planning
 
 def lane_fixtures(refs_dir, spec):
