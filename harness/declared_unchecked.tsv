@@ -91,6 +91,8 @@ cx_percolation_weighted	definition	tags
 cx_percolation_weighted	networkx	tags
 cx_reaching_global_weighted	networkx	tags
 cx_reaching_local_weighted	networkx	tags
+cx_second_order	networkx	tags
+cx_second_order_weighted	networkx	tags
 cx_voterank	networkx	fixtures
 cyc_basis	definition	tags
 cyc_basis	networkx	tags
@@ -295,11 +297,7 @@ transitivity	jgrapht	fixtures
 triad_census	igraph	tags
 triad_census	networkx	tags
 triad_census	pyigraph	tags
-voronoi_membership	pyigraph	fixtures
-voronoi_membership_all	pyigraph	fixtures
-voronoi_modularity	igraph	tags
 voronoi_radius1	pyigraph	fixtures
-voronoi_weighted	pyigraph	fixtures
 walktrap	igraph	tags+fixtures
 walktrap_cut2	igraph	tags+fixtures
 walktrap_membership	igraph	tags+fixtures

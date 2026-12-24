@@ -78,20 +78,20 @@ value = []
 graph = "single_node"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "leiden_connected"
-derivation = """Whatever the method, the one node forms one group, which is connected: 1 piece."""
+derivation = """Whatever the method, the one node forms one group, which is connected: the share of connected groups is 1."""
 value = [1]
 [[case.plant]]
-why = "pieces counted as edges of the groups (0)"
+why = "connected groups counted by their edges (0)"
 value = [0]
 
 [[case]]
 graph = "single_node"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "leiden_connected_cpm"
-derivation = """Whatever the method, the one node forms one group, which is connected: 1 piece."""
+derivation = """Whatever the method, the one node forms one group, which is connected: the share of connected groups is 1."""
 value = [1]
 [[case.plant]]
-why = "pieces counted as edges of the groups (0)"
+why = "connected groups counted by their edges (0)"
 value = [0]
 
 [[case]]

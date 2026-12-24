@@ -127,11 +127,11 @@ css_consensus_romney_batchelder:
   applies_to: any
   tolerance: {rel: 1.0e-6, abs: 1.0e-8}
   note: >-
-    Oracle-only: the candidate has no Romney-Batchelder consensus yet
-    (maxiter capped at 30).
+    Oracle-only: no candidate is asked for a Romney-Batchelder consensus
+    (sna's maxiter is capped at 30).
   oracles:
     definition:
-      call: "the dyads whose posterior probability of a tie exceeds 1/2 under the Batchelder-Romney model with response bias (a tie probability, and a hit and a false alarm rate per informant), fitted by EM from the informants' report shares to convergence (css_definition_oracle.py)"
+      call: "the dyads whose posterior probability of a tie exceeds 1/2 under the Batchelder-Romney model with response bias (a tie probability, and a hit and a false alarm rate per informant), fitted by EM started from the informants' report shares (the start of Dawid and Skene 1979) and run to convergence: the fixed point that start reaches, not the maximum of the likelihood, which has several maxima (on star8 this start stops at a log-likelihood of -251.375 and 165 of 300 uniform random starts reach -247.734, 10 of 56 dyads differing; css_definition_oracle.py)"
       undefined_when: [one_node]
       undefined_reason: One informant reports no dyads, as for sna.
       differs_on: [complete6, cycle7_dir, real_small_activsg200, real_small_glottolog_chibchan,
@@ -145,7 +145,7 @@ css_consensus_romney_batchelder:
         hit and false alarm rate 0.8 and a tie probability of 0.99, an
         uninformative fit). sna stops its fit at 30 iterations (maxiter)
         and keeps the majority structure there; the definition's answer
-        is the higher maximum it reaches (6 and 8 dyads differ). On the
+        is the higher of the two fixed points (6 and 8 dyads differ). On the
         other 25 networks the two agree.
         On five real networks the same holds for another reason: the script's
         informant k misreports dyad (i, j) when i + 2j + 3k (undirected i + j + 3k)

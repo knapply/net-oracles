@@ -14,4 +14,7 @@
 # each library's own has no form). Three leave it: python-igraph's leiden_modularity_weighted (the
 # outcome most seeds reach is leidenalg's) and symmetrize_strong of igraph and NetworkX (each keeps
 # every edge it is given, so each equals the other: the same ties on 5,000 random graphs too).
-unchecked = 302
+# 302 to 300 (batch-3, merge of def-fix-2): four Voronoi declarations are gone (a tie the method leaves
+# open has no value there), and NetworkX's second order centrality on a graph with a loop joins twice
+# (the loop's weight is replaced, which moves the times both ways: no relation to the stated walk's).
+unchecked = 300

@@ -407,6 +407,35 @@ def _fixed_point(g, params, lines):
     return [ok / g.n]
 
 
+@check("groups_connected")
+def _groups_connected(g, params, lines):
+    """[the share of groups whose induced subgraph is connected] in the answered partition, on
+    the simple graph (a loop or a parallel edge joins nothing new): a group of one node is
+    connected. The null graph's empty labelling has no group to fail: 1. Object: one line per
+    node, its group."""
+    if g.n == 0:
+        if lines:
+            raise ObjectError("the null graph has no node to label")
+        return [1.0]
+    lab = labels(g, [x for ln in lines for x in group(ln)])
+    if lab is None:
+        raise ObjectError(f"a label per node is due ({g.n} finite numbers)")
+    adj = g.simple_adj()
+    members = {}
+    for v, c in enumerate(lab):
+        members.setdefault(c, []).append(v)
+    ok = 0
+    for nodes in members.values():
+        inside, seen, stack = set(nodes), {nodes[0]}, [nodes[0]]
+        while stack:
+            for u in adj[stack.pop()]:
+                if u in inside and u not in seen:
+                    seen.add(u)
+                    stack.append(u)
+        ok += len(seen) == len(nodes)
+    return [ok / len(members)]
+
+
 # ------------------------------------------------------------------ evaluation
 
 def evaluate(spec, graph, params, flat):

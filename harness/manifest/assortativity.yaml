@@ -145,7 +145,7 @@ assort_degree_weighted:
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
   oracles:
     definition:
-      call: "correlation of strength pairs (assortativity_definition_oracle.py)"
+      call: "Newman's (2003) assortativity coefficient of a scalar node property, the property being the strength: the Pearson correlation of the strengths at the two ends of an edge, each edge counted once whatever its weight, in both orientations when undirected (assortativity_definition_oracle.py). Not the weighted coefficient of Leung and Chau (2007), which weights each edge by w and pairs the degrees"
     networkx:
       call: "nx.degree_assortativity_coefficient(G, weight = 'weight')"
       tolerance: {rel: 1.0e-8, abs: 1.0e-12}

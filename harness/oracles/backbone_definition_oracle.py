@@ -84,7 +84,10 @@ def compute(fx, e):
     if p is None:
         return []
     if e.get("stat", "pvalues") == "kept":
-        alpha = Fraction(e.get("alpha", 0.05))
+        # the level as the decimal the entry writes (1/5 for 0.2), not the binary double nearest to
+        # it, which lies above 1/5: a p-value of exactly 1/5 is not below 0.2 (Serrano, Boguna
+        # and Vespignani 2009 keep an edge when p < alpha)
+        alpha = Fraction(str(e.get("alpha", 0.05)))
         return [0.0 if x is None else float(x < alpha) for x in p]
     return [math.nan if x is None else float(x) for x in p]  # a self-loop has no p-value: nan
 

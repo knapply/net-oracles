@@ -63,10 +63,17 @@ nx_kernighan_lin:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (a heuristic)"
+      call: "no value: the entry is NetworkX's own variant of the Kernighan-Lin sweep, with its tie order"
       everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
-      undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
+      undefined_reason: >-
+        Kernighan and Lin (1970) exchange the pair of nodes of largest gain and do not say which of
+        two pairs of equal gain goes first. NetworkX's kernighan_lin_bisection is, in its own
+        words, a modified form: it moves single nodes, alternating between the sides, each taken
+        from a binary heap of move costs, so equal costs are served in the heap's order. The
+        bisection it returns is that implementation's trace (which side comes first changed in
+        NetworkX 3.7), and no definition gives it. The forced cases, where every order ends at the
+        same bisection, are known answers (answers/families/nx_communities_seeded_forced.toml).
     networkx:
       call: "nx.community.kernighan_lin_bisection(G_sorted, (first half, rest), max_iter = 10, weight = 'weight' if weighted)"
       differs_on: [florentine, gnp_und_sparse, les_miserables, multi_loops_und,
@@ -90,10 +97,20 @@ nx_label_propagation:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (a heuristic)"
+      call: "no value: the partition follows the node colouring, which the method leaves to the implementation"
       everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
-      undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
+      undefined_reason: >-
+        Semi-synchronous label propagation (Cordasco and Gargano 2010) updates the nodes one colour
+        class of a proper colouring at a time, with the Prec-Max rule on equal label counts; it
+        works with any proper colouring and fixes none. NetworkX colours by its greedy_color
+        default (largest first), and the partition follows the colouring: NetworkX's own procedure
+        with its smallest_last colouring in its place gives another partition on 17 of the 36
+        fixtures of at most 140 nodes (measured, NetworkX 3.7; 11 with DSATUR, 19 with
+        connected_sequential_bfs). The row is NetworkX's trace, and no definition gives it. What
+        every such partition has, each node holding a label most frequent among its neighbours, is
+        judged on the answered partition by label_prop_fixed_point_semisync (communities.yaml); the
+        forced cases are known answers (answers/families/nx_communities_forced.toml).
     networkx:
       call: "nx.community.label_propagation_communities(G) on the simple undirected graph"
       differs_on: [cycle7_dir, davis_twomode, florentine, gnp_dir_sparse, gnp_und_sparse,
@@ -119,10 +136,20 @@ nx_greedy_modularity:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (a heuristic)"
+      call: "no value: equal gains, met on every fixture with two edges, are merged in the implementation's order"
       everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
-      undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
+      undefined_reason: >-
+        Clauset, Newman and Moore (2004) merge the two connected communities whose union raises
+        modularity most and do not say which of two merges of equal gain goes first, or whether a
+        merge of gain 0 is made. Gains tie exactly all the time on unweighted graphs (two edges whose
+        end degrees have the same product): on every one of the 34 fixtures with two or more
+        edges two different merges tie exactly within the first seven steps of the exact
+        procedure, at the first step on 21 of them (measured in rational arithmetic; resolution 0.6
+        the same). The partition is then the trace of an implementation's order of pairs,
+        NetworkX's here, and no definition gives it.
+        The forced cases are known answers (answers/families/nx_communities_forced.toml,
+        edgeless_and_pair_forced.toml, one_node_forced.toml).
     networkx:
       call: "nx.community.greedy_modularity_communities(G) on the simple undirected graph"
       differs_on: [cycle7_dir, davis_twomode, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
@@ -149,10 +176,19 @@ nx_greedy_modularity_res:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (a heuristic)"
+      call: "no value: as nx_greedy_modularity"
       everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
-      undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
+      undefined_reason: >-
+        Clauset, Newman and Moore (2004) merge the two connected communities whose union raises
+        modularity most and do not say which of two merges of equal gain goes first, or whether a
+        merge of gain 0 is made. Gains tie exactly all the time on unweighted graphs (two edges whose
+        end degrees have the same product): on every one of the 34 fixtures with two or more
+        edges two different merges tie exactly within the first seven steps of the exact
+        procedure, at the first step on 21 of them (measured in rational arithmetic; resolution 0.6
+        the same). The partition is then the trace of an implementation's order of pairs,
+        NetworkX's here, and no definition gives it.
+        The forced cases are known answers, as for nx_greedy_modularity.
     networkx:
       call: "nx.community.greedy_modularity_communities(G, resolution = 0.6) on the simple undirected graph"
       differs_on: [cycle7_dir, gnp_dir_sparse, gnp_und_sparse, path10, real_small_activsg200,
@@ -207,10 +243,21 @@ nx_naive_greedy_modularity:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (a heuristic)"
+      call: "no value: as nx_greedy_modularity (the same greedy merging, every pair scored by the whole partition's modularity)"
       everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
-      undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
+      undefined_reason: >-
+        Clauset, Newman and Moore (2004) merge the two connected communities whose union raises
+        modularity most and do not say which of two merges of equal gain goes first, or whether a
+        merge of gain 0 is made. Gains tie exactly all the time on unweighted graphs (two edges whose
+        end degrees have the same product): on every one of the 34 fixtures with two or more
+        edges two different merges tie exactly within the first seven steps of the exact
+        procedure, at the first step on 21 of them (measured in rational arithmetic; resolution 0.6
+        the same). The partition is then the trace of an implementation's order of pairs,
+        NetworkX's here, and no definition gives it.
+        NetworkX's naive version breaks an exact tie by the smaller community index and, comparing
+        whole-partition modularities summed in floating point, lets rounding decide some of them;
+        nx_naive_greedy_exact holds that trace.
     networkx:
       call: "nx.community.naive_greedy_modularity_communities(G) on the simple undirected graph"
       undefined_on: [real_small_activsg200, real_small_senate_month]

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Definition oracle for sampled and pruned centralities (
-manifest/approx_centrality.yaml; statistics as in
-the candidate's adapter), from the definitions, in exact arithmetic
-where sums of reciprocals are ranked.
+manifest/approx_centrality.yaml), from the definitions, in exact arithmetic
+where sums of reciprocals are ranked. The `mean` entries are bounds on the
+deviation of an average of sampled estimates from the exact value, derived
+from the sampling design (betweenness_mean_bounds, closeness_mean_bound).
 
   betweenness   sum over ordered pairs (s, t), s != v != t, of the share of
                 the shortest s-t paths that pass through v (path counts by
@@ -20,6 +21,7 @@ where sums of reciprocals are ranked.
 
 from __future__ import annotations
 
+import math
 import sys
 from collections import deque
 from fractions import Fraction
@@ -32,7 +34,15 @@ import unit  # noqa: E402
 ORACLE = "definition"
 AREA = "approx_centrality"
 TOP = 5
-BOUNDS = {"bcapprox_mean": [0.02, 0.05], "clapprox_mean": [0.03]}
+# The `mean` statistics: the mean of DRAWS independent estimates, each from max(1, n // 2) sources
+# drawn without replacement, against the exact value. A correct sampler passes the bound of a
+# statistic with probability at least 1 - RISK (mean_bounds, closeness_mean_bound).
+DRAWS = 400
+RISK = 1e-6
+# Added to every bound: the statistics are sums and ratios of doubles, exact only to rounding
+# (a bound can be 0, on a network where every sample gives the exact value)
+ROUNDING = 1e-12
+CLOSENESS_MIN_NODES = 20
 
 
 def rows(fx, reverse=False, undirected=False, multiple=False):
@@ -102,6 +112,144 @@ def betweenness(fx):
     return result
 
 
+def bernstein(variance, reach, draws, log_term):
+    """t with P(|mean of `draws` independent values - its expectation| >= t) <= 2 exp(-log_term)
+    for values of the given variance within `reach` of their expectation (Bernstein's
+    inequality solved for t: sqrt(2 variance L / N) + 2 reach L / (3 N) is enough)."""
+    return math.sqrt(2 * variance * log_term / draws) + 2 * reach * log_term / (3 * draws)
+
+
+def dependencies(fx):
+    """delta[s][v]: the dependency of source s on node v (Brandes 2001), the sum over t of the
+    share of the shortest s-t paths through v, by back-propagation over the path counts; the
+    betweenness of v is the sum over s (halved when undirected)."""
+    out = rows(fx, multiple=True)
+    delta = []
+    for s in range(fx.n):
+        dist, sigma = counts(out, s)
+        dep = {v: Fraction(0) for v in dist}
+        # farthest first: the successors w of u (dist[w] = dist[u] + 1 along an edge u -> w,
+        # once per parallel edge) are complete before u
+        for u in sorted(dist, key=dist.get, reverse=True):
+            for w in out[u]:
+                if dist.get(w) == dist[u] + 1:
+                    dep[u] += Fraction(sigma[u], sigma[w]) * (1 + dep[w])
+        row = [Fraction(0)] * fx.n
+        for v, x in dep.items():
+            if v != s:
+                row[v] = x
+        delta.append(row)
+    return delta
+
+
+def betweenness_mean_bounds(fx):
+    """Bounds for [|sum of the mean estimate / sum of the exact values - 1|, sum |mean estimate -
+    exact| / sum of exact] of the Brandes-Pich estimator, n / k times the sum of the
+    dependencies of k = max(1, n // 2) sources drawn uniformly without replacement, averaged
+    over DRAWS independent samples. Derivation:
+
+    - The estimate of node v is the mean of k draws of n delta_s(v), s uniform, so it is
+      unbiased, and the mean over DRAWS samples is a mean of N = DRAWS k such draws,
+      independent between samples and without replacement within one.
+    - Hoeffding (1963, theorem 4): the expectation of a convex function of a sum drawn without
+      replacement is at most that of the sum drawn with replacement, so every bound proved from
+      the moment generating function of N independent draws holds here; Bernstein's is one.
+    - First statistic: the draws are n D_s / T (D_s the total dependency of source s, T the sum
+      over s), of expectation 1, with their exact variance and largest deviation over the n
+      sources: |mean - 1| < bernstein(variance, reach, N, ln(2 / RISK)) but with probability
+      RISK.
+    - Second statistic: the same per node for n delta_s(v) / T, each at risk RISK / (nodes
+      whose dependency is not 0 from every source), and the sum of the per-node bounds.
+
+    A sample of every node (k = n) gives the exact values: the bounds are then ROUNDING, which
+    every bound includes. [] when the
+    exact values sum to 0 (the statistics are ratios to that sum)."""
+    n = fx.n
+    delta = dependencies(fx)
+    total = sum(sum(row) for row in delta)
+    if total == 0:
+        return []
+    k = max(1, n // 2)
+    if k >= n:
+        return [ROUNDING, ROUNDING]
+    draws = DRAWS * k
+
+    def bound(values, risk):
+        mean = sum(values) / n
+        variance = sum((x - mean) ** 2 for x in values) / n
+        reach = max(abs(x - mean) for x in values)
+        return bernstein(float(variance), float(reach), draws, math.log(2 / risk))
+
+    first = bound([n * sum(row) / total for row in delta], RISK)
+    live = [v for v in range(n) if any(delta[s][v] for s in range(n))]
+    second = sum(bound([n * delta[s][v] / total for s in range(n)], RISK / len(live)) for v in live)
+    return [first + ROUNDING, second + ROUNDING]
+
+
+def hypergeometric(population, successes, draws):
+    """P(a successes among `draws` drawn without replacement), a = 0 .. draws, exact."""
+    whole = math.comb(population, draws)
+    return [Fraction(math.comb(successes, a) * math.comb(population - successes, draws - a), whole)
+            for a in range(draws + 1)]
+
+
+def closeness_mean_bound(fx):
+    """Bound for |mean over the nodes of closeness > 0 of (mean estimate / exact) - 1|, the
+    estimate of a node being the sampled sources that reach it over the sum of their distances
+    (0 when none of the sample reaches it), k = max(1, n // 2) sources drawn uniformly without
+    replacement, DRAWS independent samples. Derivation, for a node v reached by m nodes at
+    distances of mean mu (its exact closeness is 1 / mu), population variance s2 and minimum
+    dmin:
+
+    - The number A of sampled sources that reach v is hypergeometric (n, m, k), and given A = a
+      they are a uniform sample without replacement of the m; their mean distance d has
+      expectation mu and variance (s2 / a) (m - a) / (m - 1).
+    - estimate / exact = mu / d when a > 0. By Jensen its expectation is at least 1, and
+      mu / d - 1 = (mu - d) / d has the expectation of (mu - d)^2 / (d mu), at most
+      Var(d) / (mu dmin): the bias of the ratio is between 0 and that. When a = 0 the ratio is 0.
+      So E(estimate / exact) - 1 lies between -P(A = 0) and -P(A = 0) + sum_a P(a) Var(d | a)
+      / (mu dmin).
+    - Its variance is at most E(ratio - 1)^2 <= P(A = 0) + sum_a P(a) Var(d | a) / dmin^2, and
+      the standard deviation of the mean over nodes is at most the mean of theirs.
+    - The mean over DRAWS independent samples is within bernstein(that variance, the range of
+      the node mean, DRAWS, ln(2 / RISK)) of its expectation but with probability RISK.
+
+    The bound is the larger end of the bias interval in absolute value plus that deviation. []
+    under CLOSENESS_MIN_NODES nodes (a ratio of two small sample sums is not judged) and when no
+    node has a positive closeness; ROUNDING alone when the sample is every node."""
+    n = fx.n
+    out = rows(fx, reverse=True)
+    k = max(1, n // 2)
+    low = high = spread = floor = ceiling = Fraction(0)
+    kept = 0
+    sd_sum = 0.0
+    for v in range(n):
+        dist = sorted(d for u, d in bfs(out, v).items() if u != v)
+        if not dist:
+            continue
+        kept += 1
+        m = len(dist)
+        mu = Fraction(sum(dist), m)
+        s2 = sum((d - mu) ** 2 for d in dist) / m
+        dmin, dmax = dist[0], dist[-1]
+        pmf = hypergeometric(n, m, k)
+        var_d = sum(pmf[a] * (s2 / a) * Fraction(m - a, m - 1) for a in range(1, min(k, m) + 1)) \
+            if m > 1 else Fraction(0)
+        low += -pmf[0]
+        high += -pmf[0] + var_d / (mu * dmin)
+        sd_sum += math.sqrt(float(pmf[0] + var_d / (dmin * dmin)))
+        floor += 0 if pmf[0] else mu / dmax
+        ceiling += mu / dmin
+    if n < CLOSENESS_MIN_NODES or not kept:
+        return []
+    if k >= n:
+        return [ROUNDING]
+    bias = max(abs(float(low / kept)), abs(float(high / kept)))
+    deviation = bernstein((sd_sum / kept) ** 2, float((ceiling - floor) / kept), DRAWS,
+                          math.log(2 / RISK))
+    return [bias + deviation + ROUNDING]
+
+
 def closeness(fx):
     out = rows(fx, reverse=True)
     result = []
@@ -154,10 +302,9 @@ def compute(fx, variant, spec):
         return []
     stat = spec["stat"]
     if variant == "bcapprox_mean":
-        return BOUNDS[variant] if sum(betweenness(fx)) > 0 else []
+        return betweenness_mean_bounds(fx)
     if variant == "clapprox_mean":
-        big = fx.n >= 20 and any(x > 0 for x in closeness(fx))
-        return BOUNDS[variant] if big else []
+        return closeness_mean_bound(fx)
     if spec["fn"] == "betweenness_approx":
         return [1, 1] if stat == "threads" else betweenness(fx)
     if spec["fn"] == "closeness_approx":

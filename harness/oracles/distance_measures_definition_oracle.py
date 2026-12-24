@@ -144,9 +144,15 @@ def compute(spec, fx):
             deg[b] += 1
         if negative_cycle and index in ("harmonic_diameter", "global_efficiency"):
             return [UNDEFINED]
+        # Both measures take the reciprocal of the distance of every pair of distinct nodes
+        # (Marchiori and Latora 2000; Latora and Marchiori 2001), which a distance of 0 between
+        # two distinct nodes (lengths of 0) does not have: no number, by one rule for both.
+        if index in ("harmonic_diameter", "global_efficiency") and any(
+                d[i][j] == 0 for i in range(n) for j in range(n) if i != j and d[i][j] is not None):
+            return [UNDEFINED]
         if index == "harmonic_diameter":
             inv = sum((1 / d[i][j] for i in range(n) for j in range(n)
-                       if i != j and d[i][j] is not None and d[i][j] != 0), Fraction(0))
+                       if i != j and d[i][j] is not None), Fraction(0))
             if inv != 0:
                 return [float(n * (n - 1) / inv)]
             return [INFINITE if n > 1 else UNDEFINED]

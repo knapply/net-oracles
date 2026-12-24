@@ -222,6 +222,25 @@ class Planted(unittest.TestCase):
         lab = self.case("label_prop_fixed_point_weighted", "weighted_und")
         self.assertEqual(run("label_prop_fixed_point", w, lab, {"weighted": True}), [1.0])
 
+    def test_groups_connected(self):
+        good = self.case("leiden_connected")
+        self.assertEqual(run("groups_connected", self.karate, good), [1.0])
+        adj = self.karate.simple_adj()
+        bad = list(good)
+        # a node moved into a group it has no edge to: that group is no longer connected
+        lone = next(v for v in range(self.karate.n)
+                    if not any(good[u] == good[0] for u in adj[v]) and good[v] != good[0])
+        bad[lone] = good[0]
+        share = run("groups_connected", self.karate, bad)[0]
+        self.assertLess(share, 1.0)
+        self.assertGreater(share, 0.0)
+        self.assertEqual(run("groups_connected", self.karate, [0.0] * self.karate.n), [1.0])   # karate is connected
+        two = graph_of(self.common.load_fixture("two_triangles_isolate"))
+        self.assertEqual(run("groups_connected", two, [0.0] * 7), [0.0])           # one group, three pieces
+        self.assertEqual(run("groups_connected", two, [0.0, 0, 0, 1, 1, 1, 1]), [0.5])
+        with self.assertRaises(objects.ObjectError):
+            run("groups_connected", self.karate, [1.0])                              # the constant
+
 
 class Decoding(unittest.TestCase):
     def test_lines_round_trip_through_the_flat_vector(self):

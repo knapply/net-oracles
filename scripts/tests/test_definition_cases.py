@@ -1,0 +1,302 @@
+"""Hand cases for definitions that follow the literature where a tool reads the measure its own
+way: each case is the smallest graph on which the two readings part, with the value worked out
+by hand in the comment. The test fails on the definition as it was before the change it pins.
+
+    python3 -m pytest -q scripts/tests/test_definition_cases.py
+"""
+import importlib
+import math
+import sys
+import unittest
+from fractions import Fraction
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "harness"))
+sys.path.insert(0, str(ROOT / "harness" / "oracles"))
+import common  # noqa: E402
+
+MANIFEST = common.load_manifest()
+
+
+_NAMES = iter(range(10 ** 6))
+
+
+def graph(n, edges, directed=False, weights=None):
+    name = f"case{next(_NAMES)}"                 # some oracles keep distances by fixture name
+    tags = sorted(common.structure_tags(n, list(edges), directed, weights, None)
+                  | {"directed" if directed else "undirected"})
+    return common.Fixture(name, n, directed, weights is not None, tags,
+                          [a for a, _ in edges], [b for _, b in edges], weights)
+
+
+def cell(script, entry, fx):
+    return importlib.import_module(script).cell(entry, MANIFEST[entry], fx)
+
+
+def close(test, got, want, tol=1e-12):
+    test.assertEqual(len(got), len(want), (got, want))
+    for a, b in zip(got, want):
+        test.assertTrue((a != a and b != b) or abs(a - b) <= tol, (got, want))
+
+
+class Disparity(unittest.TestCase):
+    def test_the_level_is_the_decimal_not_its_double(self):
+        # path 1 - 0 - 2 with weights 4 and 1, level 0.2: at node 0 (degree 2) the edge of share
+        # 4/5 has p = (1 - 4/5)^(2 - 1) = 1/5, which is not below 1/5: not kept. (The double
+        # nearest 0.2 is above 1/5, and kept it.) The edge of share 1/5 has p = 4/5; an end of
+        # degree 1 has p = 1.
+        fx = graph(3, [(1, 0), (0, 2)], weights=[4.0, 1.0])
+        self.assertEqual(cell("backbone_definition_oracle", "bb_disparity_kept", fx), [0.0, 0.0])
+
+
+class SecondOrder(unittest.TestCase):
+    def test_a_loop_is_an_edge_of_the_walk(self):
+        # star of hub 0 and leaves 1..4 with a loop at leaf 1: degrees 4, 2, 1, 1, 1, so the
+        # walk of the entry (1 / d_max per edge) gets 2 more loop steps at leaf 1 (not 3 in
+        # place of the loop) and 3 at the other leaves. Return-time standard deviations sqrt(12) at the hub
+        # and sqrt(132) at every leaf (every leaf then has the same row: 1/4 to the hub, 3/4
+        # stay).
+        import centrality_extra_definition_oracle as cx
+        fx = graph(5, [(0, 1), (0, 2), (0, 3), (0, 4), (1, 1)])
+        close(self, cx.second_order(fx, False), [math.sqrt(12)] + [math.sqrt(132)] * 4, 1e-9)
+
+
+class ZeroDistance(unittest.TestCase):
+    def test_efficiency_and_harmonic_diameter_have_no_value(self):
+        # path 0 - 1 - 2 with lengths 0 and 1: nodes 0 and 1 are at distance 0, whose
+        # reciprocal does not exist, so neither mean of reciprocals does
+        import distance_measures_definition_oracle as dm
+        fx = graph(3, [(0, 1), (1, 2)], weights=[0.0, 1.0])
+        for entry in ("dm_global_efficiency_weighted", "dm_harmonic_diameter_weighted"):
+            got = dm.compute(MANIFEST[entry], fx)
+            self.assertTrue(len(got) == 1 and got[0] != got[0], (entry, got))
+            self.assertIsNone(dm.cell(entry, MANIFEST[entry], fx))            # declared: no row
+
+    def test_positive_lengths(self):
+        # lengths 2 and 1: distances 2, 1, 3; efficiency (1/2 + 1 + 1/3) / 3 = 11/18 and
+        # harmonic diameter 3 / (11/6) = 18/11
+        fx = graph(3, [(0, 1), (1, 2)], weights=[2.0, 1.0])
+        close(self, cell("distance_measures_definition_oracle", "dm_global_efficiency_weighted", fx),
+              [11 / 18])
+        close(self, cell("distance_measures_definition_oracle", "dm_harmonic_diameter_weighted", fx),
+              [18 / 11])
+
+
+class Krackhardt(unittest.TestCase):
+    """[connectedness, hierarchy, efficiency] of Krackhardt (1994)."""
+
+    def run_case(self, fx):
+        return cell("descriptive_more_definition_oracle", "krackhardt_dimensions", fx)
+
+    def test_hierarchy_counts_unordered_pairs(self):
+        # arcs 0 <-> 1, 1 -> 2: all three pairs are linked by reachability, one of them both
+        # ways, so hierarchy 1 - 1/3 = 2/3 (ordered pairs gave 1/2). Efficiency: 3 arcs where
+        # 2 are needed, of at most 6: 1 - 1/4.
+        close(self, self.run_case(graph(3, [(0, 1), (1, 0), (1, 2)], True)), [1.0, 2 / 3, 0.75])
+
+    def test_an_out_tree_is_the_ideal(self):
+        close(self, self.run_case(graph(4, [(0, 1), (0, 2), (1, 3)], True)), [1.0, 1.0, 1.0])
+
+    def test_efficiency_is_per_component(self):
+        # two triangles and an isolate: each triangle holds every tie it can, so nothing is
+        # left of 1 - excess / most excess = 1 - 2/2 (the whole-graph count gave 0.7895);
+        # 6 of the 21 pairs are connected; no pair is linked one way only
+        fx = graph(7, [(0, 1), (1, 2), (0, 2), (3, 4), (4, 5), (3, 5)])
+        close(self, self.run_case(fx), [6 / 21, 0.0, 0.0])
+
+
+class Corona(unittest.TestCase):
+    def test_directed_degrees_are_in_plus_out(self):
+        # one arc 0 -> 1: both ends have degree 1 in the 1-core, as the core numbers count it
+        self.assertEqual(cell("cores_definition_oracle", "core_corona_k1", graph(2, [(0, 1)], True)),
+                         [0, 1])
+        # directed 7-cycle: every node has degree 2 in the 2-core
+        cycle = graph(7, [(i, (i + 1) % 7) for i in range(7)], True)
+        self.assertEqual(cell("cores_definition_oracle", "core_corona_k2", cycle), list(range(7)))
+
+
+class CutMeasures(unittest.TestCase):
+    def test_an_arc_between_overlapping_sets_is_cut_once(self):
+        # S = {0, 2, 4}, T = {1, 4}; arcs 4 -> 0, 0 -> 1, 1 -> 2, 2 -> 3. The arc 4 -> 0 runs
+        # from T to S: one arc of the cut, with 0 -> 1 and 1 -> 2, so the cut is 3 (counting
+        # it from S to T as well gave 4)
+        fx = graph(5, [(4, 0), (0, 1), (1, 2), (2, 3)], True)
+        self.assertEqual(cell("cut_measures_definition_oracle", "cut_measures_overlap", fx)[0], 3.0)
+
+    def test_weighted_mixing_expansion_divides_by_the_weight(self):
+        # path 0 - 1 - 2 - 3 with weights 1, 2, 5; S = {0, 2}, T = {1, 3}: every edge is cut,
+        # weight 8, and the mixing expansion is the cut over twice the total weight, 1/2
+        # (over twice the number of edges it was 8/6)
+        fx = graph(4, [(0, 1), (1, 2), (2, 3)], weights=[1.0, 2.0, 5.0])
+        got = cell("cut_measures_definition_oracle", "cut_measures_weighted", fx)
+        self.assertEqual((got[0], got[6]), (8.0, 0.5))
+
+
+class ObjectiveOptima(unittest.TestCase):
+    """The exact optimum of the objective a heuristic search works on (the bound sides of the
+    Leiden, spinglass and Infomap value entries)."""
+
+    def setUp(self):
+        import partitions_exact
+        self.pe = partitions_exact
+
+    def optimum(self, params, fx):
+        return self.pe.objective_optimum(params, fx)
+
+    def test_two_triangles_joined_by_an_edge(self):
+        # 7 edges; the two triangles: modularity 2 (3/7 - (7/14)^2) = 5/14, and no partition
+        # of the 6 nodes does better
+        fx = graph(6, [(0, 1), (1, 2), (0, 2), (3, 4), (4, 5), (3, 5), (2, 3)])
+        close(self, self.optimum({"fn": "leiden", "objective": "modularity"}, fx), [5 / 14])
+        # CPM at resolution 1/10: the two triangles give (12 - (9 + 9) / 10) / 14 = 51/70,
+        # one group (14 - 36/10) / 14 = 52/70: the maximum is the single group
+        close(self, self.optimum({"fn": "leiden", "objective": "cpm", "resolution": 0.1}, fx), [52 / 70])
+        # spinglass, configuration null model, gamma 1: minus (edges inside - sum of k_i k_j /
+        # 2m over the pairs inside); the two triangles: -(6 - 2 (4 + 6 + 6) / 14) = -26/7
+        close(self, self.optimum({"fn": "spinglass"}, fx), [-26 / 7])
+
+    def test_every_partition_is_scored(self):
+        # the optimum is the best of an independent listing of the set partitions
+        fx = graph(5, [(0, 1), (1, 2), (2, 3), (3, 4), (0, 2)])
+        best = max(self.pe.modularity(fx, list(p), False, Fraction(1))
+                   for p in self.pe.restricted_growth(5))
+        close(self, self.optimum({"fn": "leiden", "objective": "modularity"}, fx), [float(best)])
+        codes = [self.pe.map_equation(fx, list(p), False) for p in self.pe.restricted_growth(5)]
+        close(self, self.optimum({"fn": "infomap"}, fx), [min(codes)])
+
+    def test_no_bound_where_tools_read_the_graph_their_own_way(self):
+        loop = graph(3, [(0, 1), (1, 2), (1, 1)])
+        double = graph(3, [(0, 1), (0, 1), (1, 2)])
+        for fx in (loop, double, graph(3, [])):
+            for params in ({"fn": "leiden", "objective": "modularity"}, {"fn": "infomap"},
+                           {"fn": "spinglass"}):
+                self.assertIsNone(self.optimum(params, fx))
+        # spinglass takes no disconnected graph
+        self.assertIsNone(self.optimum({"fn": "spinglass"}, graph(4, [(0, 1), (2, 3)])))
+
+    def test_the_committed_tool_values_respect_the_bound(self):
+        # every tool's committed value on a fixture where the bound is written is on its side
+        checked = 0
+        for entry, side in (("leiden_modularity", 1), ("leiden_modularity_weighted", 1), ("leiden_cpm", 1),
+                            ("spinglass_energy", -1), ("spinglass_energy_simple", -1),
+                            ("infomap_codelength", -1)):
+            spec = MANIFEST[entry]
+            for name in spec["oracles"]["definition"]["only_on"]:
+                bound = common.read_values("definition", name, entry)
+                self.assertIsNotNone(bound, (entry, name))
+                for tool in spec["oracles"]:
+                    value = common.read_values(tool, name, entry) if tool != "definition" else None
+                    if value is None or value[0] == -1:
+                        continue
+                    slack = 1e-9 * max(1.0, abs(bound[0]))
+                    self.assertLessEqual(side * (value[0] - bound[0]), slack, (entry, name, tool))
+                    checked += 1
+        self.assertGreater(checked, 25)
+
+
+class VoronoiTies(unittest.TestCase):
+    def setUp(self):
+        import partitions_exact
+        self.pe = partitions_exact
+
+    def test_a_node_between_two_generators_has_no_one_cell(self):
+        # path 0 - 1 - 2 - 3 - 4: the two middle edges have length 1 (their ends share no
+        # neighbour and the smaller degree is 2), the two end edges length 0 (an end of degree
+        # 1). Densities: the ends 1/2, nodes 1 and 3 4/3, node 2 1. At radius 3/2 the
+        # generators are 1 and 3 (at distance 2 of each other; node 2, at distance 1 of node
+        # 1, is out of the search), and node 2 is at distance 1 from both: a tie.
+        fx = graph(5, [(0, 1), (1, 2), (2, 3), (3, 4)])
+        params = {"fn": "voronoi", "mode": "out", "radius": 1.5, "output": "membership"}
+        self.assertEqual(self.pe.voronoi_ties(fx, params), ["equidistant"])
+        self.assertIsNone(self.pe.voronoi_values(fx, params))
+        # at radius 1 node 2 is not within the radius of node 1, so it is a generator too:
+        # three cells and no tie
+        params = dict(params, radius=1.0)
+        self.assertEqual(self.pe.voronoi_ties(fx, params), [])
+        self.assertEqual(self.pe.voronoi_values(fx, params), [0, 0, 1, 2, 2])
+
+    def test_equal_densities_that_give_one_partition_are_no_tie(self):
+        # K4: every node has the same density and removes the others from the search, and
+        # whichever is the generator the partition is the one group
+        fx = graph(4, [(a, b) for a in range(4) for b in range(a + 1, 4)])
+        params = {"fn": "voronoi", "mode": "out", "radius": 1.0, "output": "membership"}
+        self.assertEqual(self.pe.voronoi_ties(fx, params), [])
+        self.assertEqual(self.pe.voronoi_values(fx, params), [0, 0, 0, 0])
+
+    def test_the_manifest_lists_exactly_the_fixtures_with_a_tie(self):
+        # on the fixtures small enough to run here; the hosted verify covers the rest
+        for entry in ("voronoi_radius1", "voronoi_all_radius1"):
+            spec = MANIFEST[entry]
+            listed = set(spec["oracles"]["definition"]["undefined_on"])
+            for name in common.fixture_names():
+                fx = common.load_fixture(name)
+                if fx.n > 40 or not common.applies(spec, fx):
+                    continue
+                self.assertEqual(bool(self.pe.voronoi_ties(fx, spec["params"])), name in listed,
+                                 (entry, name))
+
+
+class SampledMeans(unittest.TestCase):
+    """The derived bounds of bcapprox_mean and clapprox_mean."""
+
+    def setUp(self):
+        import approx_centrality_definition_oracle
+        self.ac = approx_centrality_definition_oracle
+
+    def test_dependencies_sum_to_the_betweenness(self):
+        for name in ("karate", "cycle7_dir", "multi_loops_dir", "kite"):
+            fx = common.load_fixture(name)
+            delta = self.ac.dependencies(fx)
+            half = 1 if fx.directed else 2
+            got = [float(sum(delta[s][v] for s in range(fx.n))) / half for v in range(fx.n)]
+            close(self, got, self.ac.betweenness(fx), 1e-9)
+
+    def test_bernstein_by_hand(self):
+        # variance 1, reach 2, 100 draws, L = 2: sqrt(2 * 2 / 100) + 2 * 2 * 2 / 300
+        self.assertAlmostEqual(self.ac.bernstein(1.0, 2.0, 100, 2.0), 0.2 + 8 / 300, places=15)
+
+    def test_a_symmetric_network_has_an_exact_sum(self):
+        # on a directed cycle every source has the same total dependency, so the sum of any
+        # sample's estimate is the exact sum: the first bound is the rounding slack alone
+        first, second = self.ac.betweenness_mean_bounds(common.load_fixture("cycle7_dir"))
+        self.assertEqual(first, self.ac.ROUNDING)
+        self.assertGreater(second, 0.01)
+
+    def test_a_correct_sampler_passes_and_a_wrong_scale_fails(self):
+        import random
+        fx = common.load_fixture("karate")
+        n, k = fx.n, fx.n // 2
+        delta = [[float(x) for x in row] for row in self.ac.dependencies(fx)]
+        exact = [sum(delta[s][v] for s in range(n)) for v in range(n)]
+        first, second = self.ac.betweenness_mean_bounds(fx)
+        rng = random.Random(20261223)
+
+        def statistics(scale):
+            mean = [0.0] * n
+            for _ in range(self.ac.DRAWS):
+                for s in rng.sample(range(n), k):
+                    for v in range(n):
+                        mean[v] += scale * delta[s][v]
+            mean = [x / self.ac.DRAWS for x in mean]
+            return (abs(sum(mean) / sum(exact) - 1),
+                    sum(abs(a - b) for a, b in zip(mean, exact)) / sum(exact))
+
+        good = statistics(n / k)
+        self.assertLess(good[0], first)
+        self.assertLess(good[1], second)
+        bad = statistics(1.0)                    # the n / k factor left out
+        self.assertGreater(bad[0], first)
+        self.assertGreater(bad[1], second)
+
+    def test_closeness_bound_holds_the_bias_of_an_unreached_node(self):
+        # 20 nodes: a directed path 0 -> 1 -> ... -> 19. Node 1 is reached by node 0 alone, so
+        # half the samples of 10 sources give it 0: the bound must leave room for that bias
+        fx = graph(20, [(i, i + 1) for i in range(19)], True)
+        (bound,) = self.ac.closeness_mean_bound(fx)
+        self.assertGreater(bound, 0.5 / 19)
+        self.assertEqual(self.ac.closeness_mean_bound(graph(19, [(i, i + 1) for i in range(18)], True)), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

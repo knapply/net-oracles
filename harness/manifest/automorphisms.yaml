@@ -321,7 +321,7 @@ automorphism_generators:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "|Aut| from the definition: the candidate's generators are accepted when each is an automorphism, their orbits are the candidate's orbits and Schreier-Sims on them gives this order (automorphisms_definition_oracle.py)"
+      call: "|Aut| from the definition: an answered set of generators is accepted when each is an automorphism, their orbits are the answered orbits and Schreier-Sims on them gives this order (automorphisms_definition_oracle.py)"
     nauty:
       call: "as automorphism_order: PermutationGroup(generators).order() on the pynauty generators"
       undefined_on: [real_small_glottolog_chibchan, real_small_go_slim]

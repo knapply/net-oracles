@@ -228,7 +228,7 @@ label_prop_fixed_point:
     lines: "one line per node, its label (the candidate's partition)"
   oracles:
     definition:
-      call: "fraction of nodes whose label is dominant among their neighbors in the candidate's partition (seed 1)"
+      call: "fraction of nodes whose label is dominant among their neighbors in the answered partition (seed 1)"
       differs_when: [null_graph]
       reason: >-
         The null graph: the empty labelling is trivially a fixed point (the
@@ -249,7 +249,7 @@ label_prop_fixed_point_retention:
     lines: "one line per node, its label (the candidate's partition)"
   oracles:
     definition:
-      call: "fraction of nodes with a dominant label in the candidate's retention partition (seed 1)"
+      call: "fraction of nodes with a dominant label in the answered retention partition (seed 1)"
       differs_when: [null_graph]
       reason: >-
         The null graph: the empty labelling is trivially a fixed point (the
@@ -270,7 +270,7 @@ label_prop_fixed_point_fast:
     lines: "one line per node, its label (the candidate's partition)"
   oracles:
     definition:
-      call: "fraction of nodes with a dominant label in the candidate's fast partition (seed 1)"
+      call: "fraction of nodes with a dominant label in the answered fast partition (seed 1)"
       differs_when: [null_graph]
       reason: >-
         The null graph: the empty labelling is trivially a fixed point (the
@@ -291,7 +291,7 @@ label_prop_fixed_point_semisync:
     lines: "one line per node, its label (the candidate's partition)"
   oracles:
     definition:
-      call: "fraction of nodes with a dominant label in the candidate's semi-synchronous partition"
+      call: "fraction of nodes with a dominant label in the answered semi-synchronous partition"
       differs_when: [null_graph]
       reason: >-
         The null graph: the empty labelling is trivially a fixed point (the
@@ -313,7 +313,7 @@ label_prop_fixed_point_weighted:
     lines: "one line per node, its label (the candidate's partition)"
   oracles:
     definition:
-      call: "fraction of nodes with a dominant label by total weight in the candidate's partition"
+      call: "fraction of nodes with a dominant label by total weight in the answered partition"
       differs_when: [null_graph]
       reason: >-
         The null graph: the empty labelling is trivially a fixed point (the
@@ -377,16 +377,18 @@ infomap_codelength:
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
   oracles:
     definition:
-      call: "map equation of the candidate's Infomap partition (10 trials, seed 1); -1 for an undirected network without edges, which has no random walk"
-      undefined_on: [real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
-        real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
-        real_small_osm_village, real_small_senate_month, real_small_state_migration]
+      compare: ge
+      call: "the minimum of the two-level map equation (Rosvall and Bergstrom 2008; undirected flow without teleportation, directed with teleportation 0.15) over every partition, each listed (simple graphs up to 10 nodes); no partition's codelength is below it"
+      # open side: the search starts from one module, whose codelength is the entropy of the
+      # visit rates, at most log2 10 = 3.33 bits on 10 nodes, and keeps nothing longer
+      other_side: {abs: 3.33, rel: 0}
+      only_on: [complete5_dir, complete6, cycle7_dir, kite, pair, path10, star8, two_triangles_isolate]
       undefined_reason: >-
-        Real small networks: this oracle evaluates the partition a candidate's own heuristic search
-        returns (seed 1), so its value belongs to that candidate, not to the network: the checker
-        that computes it runs with the candidates, and this repository holds no candidate partition
-        of these networks to evaluate. No value is written; the tools' own searches (Infomap,
-        igraph, NetworkX) are compared where their answer is settled.
+        As for leiden_modularity: the codelength of the partition one heuristic search stops at
+        belongs to that search. The definition gives the shortest codelength any partition has,
+        a bound and no value of its own, on the simple graphs with an edge of at most 10 nodes,
+        where every partition is listed. Until this change the side held one tool's own
+        partition, scored exactly, as if it were the definition's value.
     infomap:
       call: "Infomap's codelength for its own best two-level partition (10 trials, seed 1): undirected flow as infomap_native (no teleportation, self-links left out); directed with teleportation 0.15 to nodes, recorded, self-links kept; -1 for an undirected network without edges"
       differs_on: [multi_loops_und]
@@ -414,9 +416,8 @@ infomap_codelength:
         (platforms run 49483039874). Earlier the candidate's partition was
         the shorter on the five older fixtures (4.9379 against 4.9396 bits,
         4.8792 against 4.8987, 5.1804 against 5.1862, 5.0640 against 5.0668,
-        5.4633 against 5.4758). The definition scores the candidate's
-        partition exactly, and infomap_native and infomap_partition check
-        that it is never longer than Infomap's.
+        5.4633 against 5.4758). infomap_native and infomap_partition check
+        that a candidate's partition is never longer than Infomap's.
 
 # igraph's cluster_infomap() does not use the undirected flow of Rosvall
 # and Bergstrom (2008) (visit rates s_a / 2m, no teleportation) that the
@@ -550,14 +551,23 @@ leiden_modularity:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "exact modularity of the candidate's Leiden partition (seed 1)"
-      undefined_on: [real_small_activsg200, real_small_senate_month]
-      undefined_reason: >-
-        Real small networks: this oracle evaluates the partition a candidate's own heuristic search
-        returns (seed 1), so its value belongs to that candidate, not to the network: the checker
-        that computes it runs with the candidates, and this repository holds no candidate partition
-        of these networks to evaluate. No value is written; the tools' own searches (Infomap,
-        igraph, NetworkX) are compared where their answer is settled.
+      compare: le
+      call: "the maximum modularity over every partition (Brandes et al. 2008): every partition listed up to 10 nodes, the integer program with zero gap up to 36 (partitions_exact.py); no partition's modularity passes it"
+      # open side: modularity is at least -1/2 (Brandes et al. 2008), so maximum - value <= maximum + 1/2
+      other_side: {abs: 0.5, rel: 1}
+      only_on: [complete6, davis_twomode, florentine, karate, kite, path10, southern_women, star8,
+                two_triangles_isolate, twomode_random, twomode_weighted]
+      undefined_reason: &optimum_reason >-
+        The value of this entry is that of the partition where one seeded heuristic run stops:
+        it belongs to the run, and no definition gives it. What the definition gives is the
+        exact optimum of the objective over every partition, which no partition passes, so this
+        side is a bound on any tool's answer and no value of its own (it corroborates none). It
+        is written where the optimum is computed exactly and means the same for every tool: on
+        simple graphs with an edge (a self-loop and parallel edges are read by each tool its own
+        way) small enough to list every partition, 10 nodes, or for modularity to solve the
+        integer program of Brandes et al. (2008), the fixtures of optimal_modularity up to 36
+        nodes. Until this change the side held the output of one tool's own search, scored
+        exactly, as if it were the definition's value.
     pyigraph:
       call: "python-igraph: community_leiden(objective_function='modularity', n_iterations=-1) with random.seed(s) for s = 0..199; g.modularity of the outcome most seeds reach; -1 without edges"
       differs_on: [davis_twomode, southern_women, multi_loops_und]
@@ -626,14 +636,12 @@ leiden_modularity_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "exact weighted modularity of the candidate's Leiden partition (seed 1)"
-      undefined_on: [real_small_activsg200, real_small_senate_month]
-      undefined_reason: >-
-        Real small networks: this oracle evaluates the partition a candidate's own heuristic search
-        returns (seed 1), so its value belongs to that candidate, not to the network: the checker
-        that computes it runs with the candidates, and this repository holds no candidate partition
-        of these networks to evaluate. No value is written; the tools' own searches (Infomap,
-        igraph, NetworkX) are compared where their answer is settled.
+      compare: le
+      call: "the maximum weighted modularity over every partition, as for leiden_modularity"
+      # open side: modularity is at least -1/2 with non-negative weights too
+      other_side: {abs: 0.5, rel: 1}
+      only_on: [twomode_weighted]
+      undefined_reason: *optimum_reason
     pyigraph:
       call: "as for leiden_modularity, with weights = the edge weights"
       undefined_when: [negative_weights]
@@ -684,14 +692,13 @@ leiden_cpm:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "exact CPM quality (1/2m) sum_ij (A_ij - 0.1) delta of the candidate's partition (seed 1)"
-      undefined_on: [real_small_activsg200, real_small_senate_month]
-      undefined_reason: >-
-        Real small networks: this oracle evaluates the partition a candidate's own heuristic search
-        returns (seed 1), so its value belongs to that candidate, not to the network: the checker
-        that computes it runs with the candidates, and this repository holds no candidate partition
-        of these networks to evaluate. No value is written; the tools' own searches (Infomap,
-        igraph, NetworkX) are compared where their answer is settled.
+      compare: le
+      call: "the maximum of the CPM quality (1/2m) sum_ij (A_ij - 0.1) delta, i = j included (Traag, Van Dooren and Nesterov 2011), over every partition, each listed (up to 10 nodes); no partition's quality passes it"
+      # open side: the quality is at least -0.1 n^2 / 2m (every pair in one group and no edge
+      # there), at least -5 on 10 nodes with an edge, and the maximum is below 1
+      other_side: {abs: 6, rel: 0}
+      only_on: [complete6, kite, path10, star8, two_triangles_isolate]
+      undefined_reason: *optimum_reason
     pyigraph:
       call: "python-igraph: community_leiden(objective_function='CPM', resolution=0.1, n_iterations=-1) with random.seed(s) for s = 0..199; the quality igraph reports for the outcome most seeds reach; -1 without edges"
       differs_on: [davis_twomode, southern_women, florentine, path10, real_weights_und]
@@ -734,35 +741,27 @@ leiden_cpm:
 
 leiden_connected:
   randomized: {returns: value}
-  params: {fn: leiden, objective: modularity, output: groups, seed: 1}
+  params: {fn: leiden, objective: modularity, output: membership, seed: 1}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: groups_connected
+    lines: "one line per node, its group (the partition the tool's Leiden returns, seed 1)"
   oracles:
     definition:
-      call: "number of connected pieces of the induced subgraphs of the candidate's groups (equal to the number of groups exactly when every group is connected)"
-      undefined_on: [real_small_activsg200, real_small_senate_month]
-      undefined_reason: >-
-        Real small networks: this oracle evaluates the partition a candidate's own heuristic search
-        returns (seed 1), so its value belongs to that candidate, not to the network: the checker
-        that computes it runs with the candidates, and this repository holds no candidate partition
-        of these networks to evaluate. No value is written; the tools' own searches (Infomap,
-        igraph, NetworkX) are compared where their answer is settled.
+      call: "share of the groups of the answered partition whose induced subgraph is connected: every group of a Leiden partition is connected (Traag, Waltman and van Eck 2019), so 1; the runner computes the share from the labels (runner/objects.py groups_connected)"
 
 leiden_connected_cpm:
   randomized: {returns: value}
-  params: {fn: leiden, objective: cpm, resolution: 0.05, output: groups, seed: 1}
+  params: {fn: leiden, objective: cpm, resolution: 0.05, output: membership, seed: 1}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: groups_connected
+    lines: "one line per node, its group (the partition the tool's Leiden returns with the CPM objective at resolution 0.05, seed 1)"
   oracles:
     definition:
-      call: "connected pieces of the candidate's CPM groups (resolution 0.05)"
-      undefined_on: [real_small_activsg200, real_small_senate_month]
-      undefined_reason: >-
-        Real small networks: this oracle evaluates the partition a candidate's own heuristic search
-        returns (seed 1), so its value belongs to that candidate, not to the network: the checker
-        that computes it runs with the candidates, and this repository holds no candidate partition
-        of these networks to evaluate. No value is written; the tools' own searches (Infomap,
-        igraph, NetworkX) are compared where their answer is settled.
+      call: "share of connected groups of the answered CPM partition (resolution 0.05), as leiden_connected: 1"
 
 # Against NetworkX 3.7 the largest gap is 0.023 (twomode_random, the
 # candidate ahead).
@@ -825,29 +824,20 @@ spinglass_energy:
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
-      call: "Hamiltonian -sum_{i<j} (A_ij - k_i k_j / 2m) delta of the candidate's partition (seed 1); -1 for disconnected networks, which are rejected"
-      note: >-
-        No difference is declared: on every fixture of the corpus this side agrees with the
-        established value, and the fuzz runs looked at show none. What had been declared:
-        The candidate's Hamiltonian reads parallel edges as one tie (as igraph's
-        spinglass, which takes a simple graph); the definition oracle sums
-        them into the adjacency matrix (two parallel edges on two nodes: -0.5
-        against -1).
-      undefined_on: [real_small_activsg200, real_small_senate_month]
-      undefined_reason: >-
-        Real small networks: this oracle evaluates the partition a candidate's own heuristic search
-        returns (seed 1), so its value belongs to that candidate, not to the network: the checker
-        that computes it runs with the candidates, and this repository holds no candidate partition
-        of these networks to evaluate. No value is written; the tools' own searches (Infomap,
-        igraph, NetworkX) are compared where their answer is settled.
+      compare: ge
+      call: "the minimum of the Hamiltonian -sum_{i<j} (A_ij - k_i k_j / 2m) delta (Reichardt and Bornholdt 2006) over every partition, each listed (connected simple graphs up to 10 nodes); no partition's energy is below it"
+      # open side: the Hamiltonian lies between -m and m (the null model's terms sum to less
+      # than m over all pairs), and m is at most 45 on 10 nodes
+      other_side: {abs: 90, rel: 0}
+      only_on: [complete6, kite, path10, star8]
+      undefined_reason: *optimum_reason
     pyigraph:
       call: "python-igraph: community_spinglass() on the simple graph with random.seed(s), s = 0..49; H = -(m Q + sum_i k_i^2 / 4m) of the outcome most seeds reach, Q igraph's modularity; -1 for disconnected networks"
       expect: [{le: true}]
       differs_on: [gnp_und_dense, real_weights_und, uniform_weights, weighted_und]
       reason: >-
         Not unique: spinglass is simulated annealing, and the value is that
-        of one run (the definition scores the candidate's partition
-        exactly). On these fixtures igraph's 50 runs end at many energies,
+        of one run. On these fixtures igraph's 50 runs end at many energies,
         all lower than the candidate's seed-1 value, which none reaches
         (igraph's most frequent against the candidate's: gnp_und_dense
         -32.455 in 23 of 50 against -31.744; real_weights_und -43.716 in 5
@@ -861,21 +851,12 @@ spinglass_energy_simple:
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
-      call: "Hamiltonian with the simple null model p = 2m / (n (n - 1)) and gamma 0.5 of the candidate's partition"
-      note: >-
-        No difference is declared: on every fixture of the corpus this side agrees with the
-        established value, and the fuzz runs looked at show none. What had been declared:
-        The candidate's Hamiltonian reads parallel edges as one tie (as igraph's
-        spinglass, which takes a simple graph); the definition oracle sums
-        them into the adjacency matrix (two parallel edges on two nodes: -0.5
-        against -1).
-      undefined_on: [real_small_activsg200, real_small_senate_month]
-      undefined_reason: >-
-        Real small networks: this oracle evaluates the partition a candidate's own heuristic search
-        returns (seed 1), so its value belongs to that candidate, not to the network: the checker
-        that computes it runs with the candidates, and this repository holds no candidate partition
-        of these networks to evaluate. No value is written; the tools' own searches (Infomap,
-        igraph, NetworkX) are compared where their answer is settled.
+      compare: ge
+      call: "the minimum of the Hamiltonian with the simple null model, -sum_{i<j} (A_ij - 0.5 p) delta, p = 2m / (n (n - 1)), over every partition, each listed (connected simple graphs up to 10 nodes)"
+      # open side: as for spinglass_energy (the Hamiltonian lies between -m and m / 2)
+      other_side: {abs: 90, rel: 0}
+      only_on: [complete6, kite, path10, star8]
+      undefined_reason: *optimum_reason
     pyigraph:
       call: "python-igraph: community_spinglass(update_rule = 'simple', gamma = 0.5) on the simple graph with random.seed(s), s = 0..49; H = -(edges inside - 0.5 p pairs inside), p = 2m / (n (n - 1)), of the outcome most seeds reach; -1 for disconnected networks"
       expect: [{le: true}]
@@ -1013,6 +994,18 @@ fluid_groups:
 
 # ---- Voronoi communities ----------------------------------------------------------------
 
+# Deritei et al. (2014) order the generators by local relative density, give each node to its
+# nearest generator and choose the radius of highest modularity; they do not say how a tie is
+# broken: two nodes of equal density of which one removes the other from the generator search,
+# a node at the same distance from two generators, two radii whose different partitions have
+# the same modularity. igraph draws such a tie at random (its partition changes with the seed);
+# a fixed rule (the smallest index, say) is one more choice, of no better standing. Where a tie
+# is met the measure has no one answer: the definition writes none there (partitions_exact.py
+# voronoi_values lists every generator set the equal densities allow and looks for a node with
+# two nearest generators, at the entry's radius or, for the radius search, at every radius), and
+# no tool's answer is a reference there either. The rows that remain are the fixtures where no
+# tie is met, where every correct implementation gives the same partition.
+
 voronoi_membership:
   params: {fn: voronoi, mode: out, output: membership}
   applies_to: any
@@ -1020,42 +1013,37 @@ voronoi_membership:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "exact distances (Floyd-Warshall on lengths 1 / ECC), every candidate radius, the candidate's tie rules"
+      call: "Voronoi communities of Deritei et al. (2014): exact distances (Floyd-Warshall on lengths 1 / ECC), generators by decreasing local relative density, each node to its nearest generator, the radius of highest exact modularity over every distinct distance between two nodes and infinity (partitions_exact.py)"
+      undefined_on: &voronoi_search_ties [cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse,
+                     gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
+                     multi_loops_und, pair, path10, real_small_activsg200, real_small_bea_use71,
+                     real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+                     real_small_senate_month, real_small_state_migration, real_weights_dir,
+                     real_weights_und, southern_women, star8, twomode_random, twomode_weighted,
+                     uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: &voronoi_not_unique >-
+        Not unique: on these fixtures a tie the method leaves open is met (see the note above
+        the Voronoi entries), at the entry's radius or, where the radius is searched, at some
+        radius of the search, and another way of breaking it can give another partition or
+        another best radius. No value is written and no tool's answer is a reference.
     pyigraph:
       call: "random.seed(1); g.community_voronoi(mode = 'out') (python-igraph; lengths 1 / ECC, radius of highest modularity chosen by igraph)"
-      differs_on: [davis_twomode, southern_women, gnp_und_dense, gnp_und_sparse, kite, les_miserables, path10, real_weights_und, twomode_random, twomode_weighted, uniform_weights, weighted_und, gnp_dir_dense, gnp_dir_sparse, real_weights_dir, weighted_dir,
-        real_small_activsg200, real_small_borders_africa, real_small_borders_europe,
-        real_small_glottolog_chibchan, real_small_osm_village]
-      reason: >-
-        Three causes, each a convention or a value the measure leaves open.
-        The radius: igraph maximizes modularity over the radius with
-        Brent's method, a local search, the candidate over every distance;
-        on gnp_und_dense, gnp_und_sparse, kite, les_miserables, path10,
-        real_weights_und, twomode_random, twomode_weighted and weighted_und
-        the candidate's partition has the higher modularity (path10 0.43827
-        against 0.42593, les_miserables 0.50497 against 0.47218). Ties: igraph
-        assigns a node equidistant from two generators at random (as for
-        voronoi_radius1); on davis_twomode, southern_women and
-        uniform_weights its partitions at one radius and one generator set
-        vary with the seed (72 partitions in 100 seeds) and some have a
-        higher modularity than the candidate's tie rule gives, so the best
-        partition is not uniquely defined. Directed networks: igraph's edge
-        clustering coefficient of an arc differs from the candidate's
-        (that of the underlying undirected edge), so the lengths differ, as
-        declared for voronoi_radius1.
-        Real small networks (measured with python-igraph, modularity of each partition on the
-        network): on activsg200 the radius, the candidate's partition having the higher modularity
-        (0.75678 against 0.72355; igraph reaches 82 partitions in 100 seeds, none of them the
-        candidate's); borders_africa, borders_europe, glottolog_chibchan and osm_village are
-        directed, so the lengths differ by the edge clustering convention (on three of them the
-        candidate's partition also has the higher modularity, 0.53513 against 0.49906, 0.54251
-        against 0.49202, 0.76744 against 0.71922).
-      undefined_on: [cycle7_dir, real_small_senate_month]
+      undefined_on: *voronoi_search_ties
       undefined_when: [loops, multi_edges]
       undefined_reason: >-
-        igraph's Voronoi communities require a simple graph and stop with an
-        error, and on cycle7_dir and senate_month (measured) its radius search
-        stops with "Optimizer did not converge while maximizing modularity"
+        Not unique on the fixtures listed, as for the definition: igraph assigns a node
+        equidistant from two generators at random (on davis_twomode, southern_women and
+        uniform_weights its partitions at one radius and one generator set vary with the seed,
+        72 partitions in 100 seeds; on activsg200 82 in 100), and it looks for the radius with
+        Brent's method, a local search, where the definition tries every distance (path10
+        0.42593 against 0.43827 for the smallest-index rule, les_miserables 0.47218 against
+        0.50497; the fixed rule is not the higher everywhere, see voronoi_modularity, where
+        igraph's draw beats it on six fixtures). On cycle7_dir and senate_month, among them, its radius search stops with
+        "Optimizer did not converge while maximizing modularity". On directed networks its edge
+        clustering coefficient of an arc is its own (not that of the underlying undirected
+        edge), so the lengths differ, as declared for voronoi_radius1. igraph's Voronoi
+        communities also require a simple graph and stop with an error otherwise.
 
 voronoi_modularity:
   non_numbers: [nan]
@@ -1064,24 +1052,29 @@ voronoi_modularity:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "exact modularity of the Voronoi partition of highest modularity over every candidate radius"
+      call: "exact modularity of the Voronoi partition of voronoi_membership (the highest over every radius where the partition can change)"
+      undefined_on: *voronoi_search_ties
+      undefined_reason: *voronoi_not_unique
     igraph:
       call: "set.seed(1); modularity of cluster_voronoi(g, weights = NULL, lengths = NULL, mode = 'out') (igraph 2.3: its internal community_voronoi_impl(g, mode = 'out', radius = -1))"
-      everywhere: the radius search can stop at a local optimum on any kind of graph, and no fixture tag marks where
-      differs_when: [undirected, directed]
-      reason: >-
-        igraph chooses the radius with Brent's method, a local search,
-        while the candidate tries every distinct distance; where they differ
-        the candidate's modularity is the higher. igraph's result also depends
-        on the random number generator (the seed is fixed at 1). Listed for
-        inspection, not expected to match
-      undefined_on: [cycle7_dir, real_small_senate_month]
+      undefined_on: *voronoi_search_ties
       undefined_when: [loops, multi_edges]
       undefined_reason: >-
-        igraph requires a simple network, and on cycle7_dir its radius
-        search stops with "optimizer did not converge"
-        senate_month: the same call as for voronoi_membership, whose radius search stops there with
-        "Optimizer did not converge while maximizing modularity" (measured, igraph 2.3).
+        Not unique on the fixtures listed, as for voronoi_membership (igraph's result depends
+        on its random number generator there, and its radius search, Brent's method, is a local
+        one; on cycle7_dir and senate_month it stops with "Optimizer did not converge while
+        maximizing modularity", measured with igraph 2.3). Neither way of breaking the ties
+        gives the higher modularity throughout. Against the rule this entry's definition used
+        before the ties were declared (the smallest index, every radius tried), igraph 2.3 with
+        seed 1 is lower on 13 of the fixtures listed (les_miserables 0.479594 against 0.504968,
+        kite 0.146605 against 0.166667) and higher on six: davis_twomode and southern_women
+        0.230653 against 0.229011, twomode_random 0.202170 against 0.192308, uniform_weights
+        0.267601 against 0.256430, glottolog_chibchan 0.242271 against 0.193222 and
+        real_weights_dir 0.194180 against 0.171482; a random draw at a tie reaches partitions
+        the fixed rule never forms, so a search over every radius under one rule is not an
+        upper bound for another rule. The two were equal on florentine, karate, pair, path10,
+        star8 and twomode_weighted, which are listed because a tie is met there too. igraph
+        also requires a simple network.
 
 voronoi_membership_all:
   params: {fn: voronoi, mode: all, output: membership}
@@ -1091,24 +1084,27 @@ voronoi_membership_all:
   oracles:
     definition:
       call: "as voronoi_membership with directions ignored for distances"
+      undefined_on: &voronoi_search_all_ties [cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair,
+                     real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+                     real_small_state_migration, real_weights_dir, weighted_dir]
+      undefined_reason: *voronoi_not_unique
     pyigraph:
       call: "random.seed(1); g.community_voronoi(mode = 'all') (python-igraph)"
-      differs_on: [cycle7_dir, real_small_glottolog_chibchan]
-      reason: >-
-        Not unique: with directions ignored cycle7_dir is a 7-cycle, whose
-        rotations give partitions of equal modularity; igraph's and the
-        candidate's are different three-community partitions with the same
-        modularity, 0.22449.
-        glottolog_chibchan: not unique either; with directions ignored it is a tree with many equal
-        distances, igraph gives 9 partitions in 100 seeds, and the candidate's is among them (seed
-        5).
-      undefined_on: [complete5_dir, gnp_dir_dense, gnp_dir_sparse, real_small_borders_africa,
-                     real_small_borders_europe, real_small_osm_village, real_weights_dir, weighted_dir]
+      undefined_on: [complete5_dir, cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir,
+                     pair, real_small_bea_use71, real_small_borders_africa,
+                     real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+                     real_small_osm_village, real_small_state_migration, real_weights_dir,
+                     weighted_dir]
       undefined_when: [loops, multi_edges]
-      undefined_reason: &voronoi_all_simple >-
-        igraph's Voronoi communities require a simple graph; with
-        directions ignored, reciprocal arcs are parallel edges, and igraph
-        stops with "The graph must be simple for Voronoi communities"
+      undefined_reason: >-
+        Not unique on the fixtures listed, as for the definition (with directions ignored
+        cycle7_dir is a 7-cycle, whose rotations give partitions of equal modularity, 0.22449;
+        glottolog_chibchan is then a tree with many equal distances, igraph giving 9 partitions
+        in 100 seeds). igraph's Voronoi communities also require a simple graph; with
+        directions ignored, reciprocal arcs are parallel edges, and igraph stops with "The
+        graph must be simple for Voronoi communities" (complete5_dir, the one fixture with an
+        edge where no tie is met: there the definition is the entry's one reference).
 
 voronoi_weighted:
   params: {fn: voronoi, mode: out, weighted: true, lengths: inverse, output: membership}
@@ -1119,43 +1115,39 @@ voronoi_weighted:
   oracles:
     definition:
       call: "Voronoi partition with lengths 1 / weight divided by the ECC, strengths and modularity weighted"
+      undefined_on: &voronoi_weighted_ties [les_miserables, real_small_activsg200, real_small_osm_village,
+                     twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_when: [zero_weights, negative_weights]
       undefined_reason: >-
-        The lengths are 1 / w: a weight of 0 gives no finite length and a negative weight a negative
-        one, on which shortest distances (and with them the generators' cells and the radii) are not
-        defined (bea_use71, senate_month and state_migration have zero weights, the first two
-        negative ones too). Whether an edge of weight 0 still counts for the edge clustering
-        coefficient, if it is dropped from the paths, is a convention no tool documents, so no value
-        is written.
+        Not unique on the fixtures listed: a tie the method leaves open is met at some radius
+        of the search (see the note above the Voronoi entries; integer or repeated weights give
+        equal distances), so no value is written and no tool's answer is a reference.
+        Zero and negative weights: the lengths are 1 / w, and a weight of 0 gives no finite
+        length and a negative weight a negative one, on which shortest distances (and with them
+        the generators' cells and the radii) are not defined (bea_use71, senate_month and
+        state_migration have zero weights, the first two negative ones too). Whether an edge of
+        weight 0 still counts for the edge clustering coefficient, if it is dropped from the
+        paths, is a convention no tool documents, so no value is written.
     pyigraph:
       call: "random.seed(1); g.community_voronoi(lengths = 1 / w, weights = w, mode = 'out', radius = the largest double below d) for every distinct node-to-node distance d (lengths 1 / (w ECC)), the partition of highest g.modularity(weights = w) kept, the smallest d on a tie (python-igraph)"
       note: >-
-        The radius search is the candidate's (every distinct distance)
+        The radius search is the definition's (every distinct distance)
         run over igraph's partitions; igraph's own search (Brent's method)
         stops at a local optimum, as for voronoi_membership. The distances
         that list the radii use an edge clustering coefficient computed by
         the script (python-igraph does not expose igraph's); a missing
         breakpoint would show as a disagreement, and the partitions
         themselves are igraph's.
-      differs_on: [twomode_weighted, uniform_weights, weighted_und]
-      reason: >-
-        Not unique: igraph assigns a node at equal distance from two
-        generators at random, the candidate by its fixed tie rule. On these
-        three fixtures (integer or repeated weights, so equal distances
-        occur) the candidate's partition is one igraph reaches with other
-        seeds (twomode_weighted and weighted_und at the same radius,
-        uniform_weights at radius 2 with seeds 3 and 5), so the two differ
-        only in how ties are broken; with seed 1 the tie draws change
-        which radius has the highest modularity on uniform_weights.
-      undefined_when: [directed, loops, multi_edges]
+      undefined_on: *voronoi_weighted_ties
+      undefined_when: [directed, loops, multi_edges, zero_weights, negative_weights]
       undefined_reason: >-
-        igraph's Voronoi communities require a simple graph; on directed
-        networks igraph's edge clustering coefficient differs from the
-        candidate's (as for voronoi_radius1) and is not exposed, so the
-        radii where igraph's partition changes cannot be listed.
-        senate_month has 70 edges of weight 0, whose length 1 / w the script cannot form
-        (division by zero); the definition oracle writes no value on this network either.
-      undefined_on: [real_small_senate_month]
+        Not unique on the fixtures listed, as for the definition: igraph assigns a node at
+        equal distance from two generators at random (on twomode_weighted, uniform_weights and
+        weighted_und, with integer or repeated weights, its partition changes with the seed).
+        igraph's Voronoi communities require a simple graph; on directed networks igraph's edge
+        clustering coefficient is its own (as for voronoi_radius1) and is not exposed, so the
+        radii where igraph's partition changes cannot be listed. A weight of 0 has no length
+        1 / w (senate_month has 70), and the definition writes no value there either.
 
 voronoi_radius1:
   params: {fn: voronoi, mode: out, radius: 1.0, output: membership}
@@ -1164,36 +1156,35 @@ voronoi_radius1:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "Voronoi partition for the fixed radius 1"
+      call: "Voronoi partition for the fixed radius 1: a node is out of the generator search when it is at a distance below 1 of a generator"
+      undefined_on: &voronoi_radius1_ties [gnp_dir_sparse, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
+                     pair, real_small_activsg200, real_small_borders_africa,
+                     real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+                     real_weights_und]
+      undefined_reason: *voronoi_not_unique
     pyigraph:
       call: "random.seed(1); g.community_voronoi(mode = 'out', radius = the largest double below 1) (python-igraph; lengths 1 / ECC)"
       note: >-
         igraph excludes from the generator search the nodes within distance
-        <= r of a generator, the candidate those within distance < r (at
-        radius 1 on path10, igraph makes 4 communities and the candidate 8);
+        <= r of a generator, the entry those within distance < r (at
+        radius 1 on path10, igraph makes 4 communities and the entry's rule 8);
         with r the largest double below 1 the two tests agree on every
-        double distance, so igraph computes the candidate's quantity.
-      differs_on: [complete5_dir, karate, les_miserables, gnp_dir_sparse, gnp_und_sparse, kite, real_weights_und,
-        real_small_activsg200, real_small_borders_africa, real_small_borders_europe,
-        real_small_glottolog_chibchan, real_small_osm_village]
+        double distance, so igraph computes the entry's quantity.
+      differs_on: [complete5_dir, real_small_osm_village]
       reason: >-
-        Two conventions. Equidistant nodes: igraph assigns a node at equal
-        distance from two generators at random (on karate its partition
-        changes with the seed, 181 different partitions in 200 seeds, all
-        with the candidate's 18 communities), the candidate by its fixed
-        tie rule; the partition is then not uniquely defined by the
-        measure. Directed networks: on complete5_dir igraph's edge
-        clustering coefficient of each arc is 1 (length 1: its partition
-        changes between radius 0.99 and 1.01), the candidate's is that of
-        the underlying undirected K5, 4/3 (length 3/4, one community).
-        Real small networks (measured with python-igraph): on activsg200 equidistant nodes, igraph
-        giving 4 partitions in 100 seeds, the candidate's among them (seed 3); borders_africa,
-        borders_europe, glottolog_chibchan and osm_village are directed, and igraph's arc lengths
-        make every node its own generator at radius 1 on three of them (54, 48 and 106 communities
-        against the candidate's 32, 26 and 76), while on glottolog_chibchan, a tree with many equal
-        distances, its partition changes with every seed (100 partitions in 100 seeds).
+        Directed networks: on complete5_dir igraph's edge clustering coefficient of each arc
+        is 1 (length 1: its partition changes between radius 0.99 and 1.01), the definition's
+        is that of the underlying undirected K5, 4/3 (length 3/4, one community); on
+        osm_village (measured with python-igraph) igraph's arc lengths make every node its own
+        generator at radius 1 (106 communities against 76).
+      undefined_on: *voronoi_radius1_ties
       undefined_when: [loops, multi_edges]
-      undefined_reason: igraph's Voronoi communities require a simple graph and stop with an error
+      undefined_reason: >-
+        Not unique on the fixtures listed, as for the definition: igraph assigns a node at
+        equal distance from two generators at random (on karate its partition changes with the
+        seed, 181 different partitions in 200 seeds, all of 18 communities; on activsg200 4
+        partitions in 100 seeds; on glottolog_chibchan 100 in 100). igraph's Voronoi
+        communities also require a simple graph and stop with an error otherwise.
 
 voronoi_all_radius1:
   params: {fn: voronoi, mode: all, radius: 1.0, output: membership}
@@ -1203,12 +1194,19 @@ voronoi_all_radius1:
   oracles:
     definition:
       call: "Voronoi partition for the fixed radius 1, directions ignored for distances"
+      undefined_on: &voronoi_all_radius1_ties [real_small_borders_africa, real_small_borders_europe, real_small_go_slim]
+      undefined_reason: *voronoi_not_unique
     pyigraph:
       call: "random.seed(1); g.community_voronoi(mode = 'all', radius = the largest double below 1) (python-igraph), as for voronoi_radius1"
       undefined_on: [complete5_dir, gnp_dir_dense, gnp_dir_sparse, real_small_borders_africa,
-                     real_small_borders_europe, real_small_osm_village, real_weights_dir, weighted_dir]
+                     real_small_borders_europe, real_small_go_slim, real_small_osm_village,
+                     real_weights_dir, weighted_dir]
       undefined_when: [loops, multi_edges]
-      undefined_reason: *voronoi_all_simple
+      undefined_reason: >-
+        igraph's Voronoi communities require a simple graph; with
+        directions ignored, reciprocal arcs are parallel edges, and igraph
+        stops with "The graph must be simple for Voronoi communities". On borders_africa,
+        borders_europe and go_slim the partition is also not unique, as for the definition.
 
 # ---- Seed samples: the randomized lane --------------------------------------------------
 # A randomized method has no single answer: each seed's result is a draw. These entries hold,
