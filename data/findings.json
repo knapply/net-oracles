@@ -2390,5 +2390,23 @@
   "references": [],
   "reproduction_env": "main",
   "reproduction_output": "IndexError: index 1 is out of bounds for axis 0 with size 1\n{1: 1, 2: 1, 3: 1, 4: 1, 0: 2.0}\nTrue"
+ },
+ {
+  "id": "F261",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "cx_voterank",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "voterank elects nodes that have no votes left, where rounding keeps a voting ability of 0 above 0",
+  "reproduction": "from fractions import Fraction\nimport networkx as nx\n\ndef exact(G):\n    \"\"\"The same rounds in fractions: stop when no node has a vote.\"\"\"\n    k = Fraction(2 * G.number_of_edges(), len(G))\n    ability, elected = {v: Fraction(1) for v in G}, []\n    while True:\n        score = {v: sum(ability[u] for u in G[v]) for v in G if v not in elected}\n        best = max(score, key=score.get)\n        if score[best] == 0:\n            return elected, score\n        elected.append(best)\n        ability[best] = Fraction(0)\n        for u in G[best]:\n            ability[u] = max(ability[u] - 1 / k, Fraction(0))\n\nG = nx.Graph()\nG.add_nodes_from(range(8))\nG.add_edges_from([(0, 2), (0, 4), (2, 5), (2, 6), (2, 3), (3, 6), (3, 7), (3, 5), (4, 7), (4, 5), (4, 6), (5, 6)])\nprint(nx.voterank(G))                          # four nodes\nelected, score = exact(G)\nprint(elected)                                 # three: nobody has a vote after them\nprint(\"votes of node 5:\", score[5])\nprint(1 - 1 / 3 - 1 / 3 - 1 / 3)               # the voting ability NetworkX leaves node 6, whose elected neighbours are 2, 3 and 4",
+  "observed": "[2, 4, 3, 5] on an undirected graph of 8 nodes and 12 edges: after nodes 2, 4 and 3 every voting ability that still counts is 0, and node 5 is elected on 1.1e-16 votes. On random simple graphs of 4 to 12 nodes with a mean degree of 3 the list holds such nodes on 3,045 of 6,000 directed graphs (mean out-degree 3) and 35 of 3,311 undirected ones",
+  "expected": "[2, 4, 3]: the documentation says \"Only nodes with positive number of votes are returned\", and in exact arithmetic no node has a vote after the third round",
+  "evidence": "NetworkX's source was read (BSD): an elected node takes 1 / avgDegree off the voting ability of each neighbour, in double precision, with a floor of 0, and the election stops only at a score of exactly 0. With a mean degree of 3, 1 - 1/3 - 1/3 - 1/3 is 1.1e-16, so a node three of whose neighbours were elected keeps a vote. The definition runs the same rounds in fractions (harness/oracles/centrality_extra_definition_oracle.py, voterank). The paper that names the method (Zhang and others, 2016) was not read for its stopping rule: the finding rests on NetworkX's own documentation. Not part of the finding: where two scores are equal the rounding also decides which node goes first, and the election may then end sooner. On the edges 0-4, 0-1, 0-3, 1-2, 1-4, 2-4, 2-3, 3-5, 3-4 nodes 0, 1 and 2 have 2/3 of a vote each after 3 and 4 are elected; NetworkX takes 1, which leaves every node without a vote, and returns [3, 4, 1]; taking 0 first gives [3, 4, 0, 1]. No rule orders a tie, so both lists are right (fuzz.md, C9)",
+  "references": [
+   "zhang2016identifying"
+  ],
+  "reproduction_env": "main",
+  "reproduction_output": "[2, 4, 3, 5]\n[2, 4, 3]\nvotes of node 5: 0\n1.1102230246251565e-16"
  }
 ]

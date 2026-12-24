@@ -420,12 +420,23 @@ class Cause(unittest.TestCase):
             self.assertEqual(self.case(name, {"definition": [d], "networkx": [nx]}, named=kept), "unknown", (d, nx))
 
     def test_votes_of_rounding_are_known_and_votes_that_count_are_not(self):
-        """C9: 36 arcs on 12 nodes, <k> = 3, and 1 - 1/3 - 1/3 - 1/3 is 1.1e-16 in double precision."""
+        """O38: 36 arcs on 12 nodes, <k> = 3, and 1 - 1/3 - 1/3 - 1/3 is 1.1e-16 in double precision."""
         name, right = "cx_voterank--networkx--f9d94650", [4.0, 11.0, 5.0, 8.0, 7.0, 2.0, 0.0]
         for tool, side, want in ((right + [1.0, 6.0], right, "known"), (right + [1.0], right, "unknown"),
                                  (right + [1.0, 3.0], right, "unknown"), (right[:5], right, "unknown"),
                                  (right, right + [1.0, 6.0], "unknown")):
             self.assertEqual(self.case(name, {"definition": side, "networkx": tool}), want, tool)
+
+    def test_a_tie_of_votes_is_known_as_either_order_and_no_other(self):
+        """C9: after 3 and 4 the nodes 0, 1 and 2 tie at 2/3 of a vote; 1 leaves nobody a vote, 0 leaves 1 and 2 a third."""
+        name, right = "cx_voterank--networkx--12aea983", [3.0, 4.0, 0.0, 1.0]
+        for tool, want in (([3.0, 4.0, 1.0], "known"), ([3.0, 4.0, 2.0, 1.0], "known"), ([3.0, 4.0, 0.0], "unknown"),
+                           ([3.0, 4.0, 1.0, 0.0], "unknown"), ([3.0, 4.0, 5.0], "unknown"), ([2.0, 3.0, 4.0, 1.0], "unknown")):
+            self.assertEqual(self.case(name, {"definition": right, "networkx": tool}), want, tool)
+        from fuzz import causes
+        edges = triage.weighted_edges((ROOT / "fuzz" / "cases" / name / "edges.csv").read_text())
+        rows = [(3.0,), (4.0,), (1.0,)]
+        self.assertFalse(causes.holds("votes_of_rounding", 6, edges, False, rows, [(x,) for x in right]))    # no defect
 
     def test_a_path_listed_again_is_known_as_the_count_the_graph_gives(self):
         """O16: nodes 0, 2 and 4 joined by edges of length 0."""

@@ -1,0 +1,11 @@
+{
+  "n": 6,
+  "directed": false,
+  "weighted": false,
+  "tags": [
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges"
+  ],
+  "source": "G(n, m) with n = 6, m = 9"
+}

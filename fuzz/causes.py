@@ -854,9 +854,15 @@ def division_tie_three_levels(c) -> bool:
 @cause
 def equal_votes(c) -> bool:
     """Both lists are runs of VoteRank: each node elected has the largest score of its round, or one within
-    rounding of it, and the list stops where no score is left. The tool may go on from there, electing nodes whose
-    votes are what rounding leaves of a voting ability of 0."""
-    return _votes(c, c.t, True) and _votes(c, c.o, False)
+    rounding of it, and the list stops where no score is left (a tie taken the other way may end it sooner)."""
+    return _votes(c, c.t, False) and _votes(c, c.o, False)
+
+
+@cause
+def votes_of_rounding(c) -> bool:
+    """The other side's list is a run of VoteRank, the tool's is one that goes on past the round where no score is
+    left, electing nodes whose votes are what rounding leaves of a voting ability of 0 (F261)."""
+    return _votes(c, c.t, True) and not _votes(c, c.t, False) and _votes(c, c.o, False)
 
 
 def _votes(c, rows, dust) -> bool:
