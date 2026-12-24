@@ -8,6 +8,7 @@
     "integer_weights",
     "no_two_paths",
     "onemode",
+    "periodic",
     "symmetric_nodes",
     "two_nodes",
     "weighted",

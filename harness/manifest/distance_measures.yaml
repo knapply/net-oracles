@@ -307,6 +307,10 @@ dm_wiener:
     graphtool:
       call: >-
         gt.wiener_index(g) (graphtool_more_oracle.py)
+      expect: [{instead: [0]}]
+      differs_when: [null_graph]
+      reason: >-
+        On a graph without nodes graph-tool returns 0, an empty sum; NetworkX gives no value (nan).
 
 dm_wiener_weighted:
   non_numbers: [inf]
@@ -334,6 +338,10 @@ dm_wiener_weighted:
     graphtool:
       call: >-
         gt.wiener_index(g, weights = w) (graphtool_more_oracle.py)
+      expect: [{instead: [0]}]
+      differs_when: [null_graph]
+      reason: >-
+        On a graph without nodes graph-tool returns 0, an empty sum; NetworkX gives no value (nan).
       undefined_on: [real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -374,6 +382,10 @@ dm_wiener_strength:
     graphtool:
       call: >-
         gt.wiener_index(g, weights = 1 / w), an edge of weight 0 left out (graphtool_more_oracle.py)
+      expect: [{instead: [0]}]
+      differs_when: [null_graph]
+      reason: >-
+        On a graph without nodes graph-tool returns 0, an empty sum; NetworkX gives no value (nan).
       undefined_on: [real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -401,6 +413,10 @@ dm_schultz:
     graphtool:
       call: >-
         gt.schultz_index(g) on the multigraph (graphtool_more_oracle.py)
+      expect: [{instead: [0]}]
+      differs_when: [null_graph]
+      reason: >-
+        On a graph without nodes graph-tool returns 0, an empty sum; NetworkX gives no value (nan).
 
 dm_schultz_weighted:
   params: {fn: dm_index, index: schultz, weighted: true}
@@ -429,6 +445,10 @@ dm_schultz_weighted:
     graphtool:
       call: >-
         gt.schultz_index(g, weights = w) on the multigraph (graphtool_more_oracle.py)
+      expect: [{instead: [0]}]
+      differs_when: [null_graph]
+      reason: >-
+        On a graph without nodes graph-tool returns 0, an empty sum; NetworkX gives no value (nan).
       undefined_on: [real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -456,6 +476,10 @@ dm_gutman:
     graphtool:
       call: >-
         gt.gutman_index(g) on the multigraph (graphtool_more_oracle.py)
+      expect: [{instead: [0]}]
+      differs_when: [null_graph]
+      reason: >-
+        On a graph without nodes graph-tool returns 0, an empty sum; NetworkX gives no value (nan).
 
 dm_gutman_weighted:
   params: {fn: dm_index, index: gutman, weighted: true}
@@ -484,6 +508,10 @@ dm_gutman_weighted:
     graphtool:
       call: >-
         gt.gutman_index(g, weights = w) on the multigraph (graphtool_more_oracle.py)
+      expect: [{instead: [0]}]
+      differs_when: [null_graph]
+      reason: >-
+        On a graph without nodes graph-tool returns 0, an empty sum; NetworkX gives no value (nan).
       undefined_on: [real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -513,6 +541,10 @@ dm_hyper_wiener:
     graphtool:
       call: >-
         gt.hyper_wiener_index(g) on the multigraph (graphtool_more_oracle.py)
+      expect: [{instead: [0]}]
+      differs_when: [null_graph]
+      reason: >-
+        On a graph without nodes graph-tool returns 0, an empty sum; NetworkX gives no value (nan).
 
 dm_hyper_wiener_networkx:
   non_numbers: [inf]
@@ -532,6 +564,10 @@ dm_hyper_wiener_networkx:
       call: >-
         2 * gt.hyper_wiener_index(g) on the multigraph (NetworkX's sum runs over ordered pairs)
         (graphtool_more_oracle.py)
+      expect: [{instead: [0]}]
+      differs_when: [null_graph]
+      reason: >-
+        On a graph without nodes graph-tool returns 0, an empty sum; NetworkX gives no value (nan).
 
 dm_harmonic_diameter:
   non_numbers: [nan, inf]
@@ -547,9 +583,9 @@ dm_harmonic_diameter:
       call: >-
         gt.harmonic_diameter(g) (graphtool_more_oracle.py)
       expect: [{values: [inf]}]
-      differs_when: [one_node]
+      differs_when: [null_graph, one_node]
       reason: >-
-        With one node there is no pair: graph-tool returns inf where the entry's ratio 0 / 0 is nan.
+        With one node or none there is no pair: graph-tool returns inf where the entry's ratio 0 / 0 is nan.
 
 dm_harmonic_diameter_weighted:
   params: {fn: dm_index, index: harmonic_diameter, weighted: true}
@@ -579,6 +615,10 @@ dm_harmonic_diameter_weighted:
     graphtool:
       call: >-
         gt.harmonic_diameter(g, weights = w) (graphtool_more_oracle.py)
+      expect: [{values: [inf]}]
+      differs_when: [null_graph, one_node]
+      reason: >-
+        as for dm_harmonic_diameter
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -751,10 +791,12 @@ dm_closeness_vitality_weighted:
         on an undirected graph, finding F127), so the script raises before calling them. On
         senate_month a negative edge is moreover a negative cycle, so the measure itself is
         undefined, as for the definition oracle.
-      expect: [{within: {abs: 1.0e-11}}]
+      expect: [{within: {abs: 1.0e-11}}, {instead: [0]}]
+      differs_when: [one_node]
       differs_on: [real_small_activsg200]
       reason: >-
         Cancellation: a vitality is the difference of two Wiener sums near 10,277; graph-tool's sums
         carry about 1e-11 of rounding, so node 82's vitality (-1.18777) is off by 8e-12 absolute,
         beyond the 1e-12 tolerance; every other row agrees.
+        With one node graph-tool returns 0; the entry's vitality of a lone node is nan.
       undefined_when: [negative_weights]

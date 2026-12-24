@@ -253,9 +253,6 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None) -> tup
     (fa, sa), (fb, sb) = flats[na], flats[nb]
     if any(dmod.stands_in(o["expect"], flats[n][0]) for n, o in docs.items()):
         return True, ""                # before the lengths are compared: it stands in for a list
-    if sa != sb:                       # rows of another shape: no element form can hold
-        fa, fb = fa + [float(len(sa))], fb + [float(len(sb)), 0.0]
-
     def look(o):
         out = {}
         for nm in dmod.same_as(o["expect"]):
@@ -264,6 +261,12 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None) -> tup
             out[nm] = f[0] if f is not None else None
         return out
 
+    if sa != sb:                       # rows of another shape: no element form can hold, but a
+        tol = {"abs": abs_, "rel": rel}   # `same_as` compares the side's whole output with the named one
+        for n, o in docs.items():
+            if any(v is not None and dmod.judgemod._same(flats[n][0], v, tol) for v in look(o).values()):
+                return True, ""
+        fa, fb = fa + [float(len(sa))], fb + [float(len(sb)), 0.0]
     ok, why = dmod.holds_pair(docs[na]["expect"] if na in docs else None, fa,
                               docs[nb]["expect"] if nb in docs else None, fb,
                               {"abs": abs_, "rel": rel},

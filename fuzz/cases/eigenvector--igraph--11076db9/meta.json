@@ -6,6 +6,7 @@
     "bipartite",
     "fractional_weights",
     "onemode",
+    "periodic",
     "symmetric_nodes",
     "unsorted_edges",
     "weighted"

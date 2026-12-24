@@ -3,6 +3,7 @@
   "directed": false,
   "weighted": false,
   "tags": [
+    "complete",
     "onemode",
     "symmetric_nodes"
   ],

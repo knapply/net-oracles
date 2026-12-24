@@ -113,7 +113,7 @@ class Scope(unittest.TestCase):
 class AsDeclared(unittest.TestCase):
     """A disagreement on a tagged graph is documented only as the block's `expect` declares."""
 
-    def status(self, x, expect=None, extra=None):
+    def status(self, x, expect=None, extra=None, y=(9.0, 2.0)):
         block = {"call": "-", "differs_when": ["weighted"]}
         if expect is not None:
             block["expect"] = expect
@@ -121,7 +121,7 @@ class AsDeclared(unittest.TestCase):
                           "oracles": dict({"definition": {"call": "-"}, "x": block}, **(extra or {}))}}
         values = {"definition": [1.0, 2.0], "x": x}
         if extra:
-            values["y"] = [9.0, 2.0]
+            values["y"] = list(y)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "graphs" / "g").mkdir(parents=True)
@@ -156,6 +156,14 @@ class AsDeclared(unittest.TestCase):
         y = {"y": {"call": "-", "differs_when": ["weighted"]}}
         self.assertEqual(self.status([9.0, 2.0], [{"same_as": "y"}], y)[("definition", "x")][0], "documented")
         self.assertEqual(self.status([8.0, 2.0], [{"same_as": "y"}], y)[("definition", "x")][0], "differs")
+
+    def test_same_as_holds_for_a_list_of_another_length(self):
+        """A node set of another size than the entry's: equal to the named output or not."""
+        for named, want in (([9.0, 2.0, 3.0], "documented"), ([9.0, 2.0, 4.0], "differs"),
+                            ([9.0, 2.0], "differs")):
+            y = {"y": {"call": "-", "differs_when": ["weighted"]}}
+            got = self.status([9.0, 2.0, 3.0], [{"same_as": "y"}], y, named)[("definition", "x")][0]
+            self.assertEqual(got, want, named)
 
 
 class WhenAgainstChanged(unittest.TestCase):

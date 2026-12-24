@@ -662,3 +662,13 @@ class = "convention"
 group = "C34"
 against = ["networkit"]
 what = "As for leiden_seeds, with the edge weights: on a weighted graph of 126 components (140 nodes, 18 edges) leidenalg and NetworKit reach the same two modularities, 0.665338 in 123 and 181 of 200 seeds and 0.664541 in 77 and 19 (Kolmogorov-Smirnov 0.29, p 6.4e-8); all 400 partitions are connected, node optimal, gamma-separated and dense"
+
+# Triaged from a local fuzz run (seed 424201, s145_gnm; fuzz.md C35).
+[[key]]
+entry = "eigenvector_sna"
+tool = "sna"
+class = "convention"
+group = "C35"
+against = ["definition"]
+when = ["periodic"]
+what = "sna's evcent iterates x <- A x from the uniform vector, which alternates on a strongly connected digraph whose cycle lengths share a divisor (a bipartite one among them): that many eigenvalues have the largest modulus. sna warns that the iteration limit was reached without convergence and returns the last iterate (0.6118, 0.6118, 0.2534, 0.4326 on a 4-node digraph with eigenvalues 1.5538 and -1.5538), where the Perron vector is unique (0.5858, 0.6436, 0.2666, 0.4142)"

@@ -65,6 +65,31 @@ class FixtureTags(unittest.TestCase):
             (b / "meta.json").write_text(json.dumps(meta))
             self.assertTrue(problems(b))
 
+    def test_periodic_and_complete_against_networkx(self):
+        """On every digraph and graph of up to 4 nodes (and named ones): `periodic` where NetworkX
+        calls a strongly connected digraph not aperiodic, `complete` where every pair is joined."""
+        import itertools
+
+        import networkx as nx
+        seen = {"periodic": 0, "complete": 0}
+        cases = [(n, True, E) for n in (1, 2, 3, 4) for r in range(n * (n - 1) + 1)
+                 for E in itertools.combinations(list(itertools.permutations(range(n), 2)), r)]
+        cases += [(n, False, E) for n in (2, 3, 4) for r in range(n * (n - 1) // 2 + 1)
+                  for E in itertools.combinations(list(itertools.combinations(range(n), 2)), r)]
+        cases += [(9, True, [(i, (i + 1) % 9) for i in range(9)] + [(0, 4)]),      # lengths 9 and 6
+                  (3, True, [(0, 1), (1, 2), (2, 0), (0, 0)]),                     # a loop left out
+                  (3, False, [(0, 1), (0, 1), (1, 2), (0, 2), (1, 1)])]
+        for n, directed, E in cases:
+            tags = common.structure_tags(n, list(E), directed, None, None)
+            G = nx.DiGraph() if directed else nx.Graph()
+            G.add_nodes_from(range(n))
+            G.add_edges_from(e for e in E if e[0] != e[1])
+            periodic = directed and n > 1 and nx.is_strongly_connected(G) and not nx.is_aperiodic(G)
+            complete = n >= 3 and G.number_of_edges() == n * (n - 1) // (1 if directed else 2)
+            self.assertEqual(("periodic" in tags, "complete" in tags), (periodic, complete), (n, directed, E))
+            seen = {"periodic": seen["periodic"] + periodic, "complete": seen["complete"] + complete}
+        self.assertTrue(all(seen.values()), seen)
+
 
 if __name__ == "__main__":
     unittest.main()
