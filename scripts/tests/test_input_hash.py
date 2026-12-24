@@ -104,9 +104,12 @@ class InputHash(unittest.TestCase):
         self.assertLessEqual(ro.CPU_KERNEL.items(), ro.SCRIPT_ENV.items())
         import tomllib
         cfg = tomllib.loads((ROOT / "runner" / "config.toml").read_text())
-        self.assertEqual(cfg["children"]["env_x86_64"], ro.KERNEL)      # the adapter protocol's children
-        self.assertIn(f"OPENBLAS_CORETYPE: {ro.KERNEL['OPENBLAS_CORETYPE']}",
-                      (ROOT / ".github" / "workflows" / "oracles.yml").read_text())
+        self.assertEqual(cfg["children"].get("env_x86_64", {}), ro.KERNEL)      # the adapter protocol's children
+        # the workflow fixes the kernel of KERNEL and no other (none now), and records the one in use
+        wf = (ROOT / ".github" / "workflows" / "oracles.yml").read_text()
+        import re
+        self.assertEqual(dict(re.findall(r"^\s*(OPENBLAS_CORETYPE): *(\S+)", wf, re.M)), ro.KERNEL)
+        self.assertIn("OPENBLAS_VERBOSE=2", wf)
 
     def test_every_script_has_a_lock(self):
         scripts = sorted(ro.ORACLES.glob("*_oracle.py")) + sorted(ro.ORACLES.glob("*.R"))

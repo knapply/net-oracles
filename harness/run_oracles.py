@@ -80,9 +80,13 @@ ENTRIES_RE = re.compile(r"^#\s*oracle-entries:\s*([A-Za-z0-9_.-]+)(?:\s+in((?:\s
 ONE_THREAD = {name: "1" for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
                                      "RAYON_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS")}
 # NumPy, SciPy and R's OpenBLAS pick their kernel from the CPU, and hosted runners are not one CPU:
-# the last digits of dense linear algebra then follow the machine. Every script runs on one kernel,
-# which every x86-64 CPU with AVX2 has (other architectures have other kernels and keep theirs).
-KERNEL = {"OPENBLAS_CORETYPE": "Haswell"}
+# the last digits of dense linear algebra then follow the machine, and a rerun is held to a tolerance.
+# No kernel is fixed (probe run 51665150157, 16 hosted jobs on six CPU models, unify.md finding 3):
+# Haswell, once fixed here, kills the process (segmentation fault, every try) on the EPYC 9V45 and
+# 9V74, and those that run on every x86-64 CPU (Sandybridge, Nehalem) still give two sets of last
+# digits, one there and one elsewhere. The hosted jobs record the CPU and the kernel instead. A kernel
+# named here goes to every script and into its input hash.
+KERNEL: dict[str, str] = {}
 CPU_KERNEL = KERNEL if platform.machine().lower() in ("x86_64", "amd64") else {}
 SCRIPT_ENV = {**ONE_THREAD, **CPU_KERNEL}
 ENV_RE = re.compile(r"^#\s*oracle-env:\s*([A-Za-z0-9_.-]+)\s*$", re.M)
