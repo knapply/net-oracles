@@ -676,6 +676,7 @@ leiden_quality:
   tolerance: {rel: 0, abs: 0.03}
   oracles:
     networkx:
+      seed_sample: leiden_seeds/networkx
       compare: ge
       note: >-
         NetworkX's Leiden is a heuristic that stops at lower modularity on larger networks
@@ -716,13 +717,18 @@ leiden_cpm_quality:
       seed_sample: leiden_seeds_cpm/pyigraph
       call: "mean over set.seed(1..20) of the CPM quality (1/2m) sum_ij (A_ij - 0.1) delta of cluster_leiden(g, objective_function = 'CPM', resolution = 0.1, n_iterations = -1, weights = NA)"
     networkx:
+      seed_sample: leiden_seeds_cpm/networkx
       call: "mean over seeds 1..20 of the same CPM quality of leiden_communities(simple graph, metric = 'cpm', resolution = 0.1, seed = s) (communities_networkx_oracle.py); NetworkX's undirected CPM is sum_C E_C - gamma n_C^2 / 2, igraph's objective at the same gamma"
-      tolerance: {rel: 0, abs: 0.04}
+      compare: ge
       note: >-
-        NetworkX's Leiden stops at lower quality than igraph's (n_iterations =
-        -1) on some networks (0.035 lower on twomode_random), so its own window is
-        0.04, which asserts only that neither is meaningfully better (as for
-        leiden_quality) and is not a derived bound (tolerance_unbounded.tsv).
+        One iteration of the method ends below the stable iteration of the other two sides (0.035 lower on
+        twomode_random; F251), so an answer must reach at least what NetworkX does, as in
+        leiden_quality; from above it is held by igraph and leidenalg.
+      # open side: the quality is at most 1, so 1 - reference <= 1 + |reference|
+      other_side: {abs: 1, rel: 1}
+    leidenalg:
+      seed_sample: leiden_seeds_cpm/leidenalg
+      call: "mean over seeds 1..20 of (1/2m) sum_ij (A_ij - 0.1) delta of leidenalg.find_partition(g, CPMVertexPartition, resolution_parameter = 0.1, n_iterations = -1, seed = s), the graph as it is (communities_leidenalg_oracle.py)"
 
 # ---- Spinglass ------------------------------------------------------------------
 
@@ -1257,6 +1263,22 @@ leiden_seeds:
       undefined_reason: *lane_off_reason
       differs_on: *leiden_law
       reason: *leiden_law_reason
+    networkx:
+      call: "nx.community.leiden_communities(simple graph, weight = None, metric = 'modularity', resolution = 1, seed = s), s = 0..199; nx.community.modularity of the partition and the number of groups"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+      own_law: F251
+      differs_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, les_miserables,
+                   path10, real_small_activsg200, real_weights_und, southern_women, twomode_random,
+                   twomode_weighted, uniform_weights, weighted_und]
+      reason: &nx_leiden_reason >-
+        NetworkX runs one iteration of the method (moving, refinement and aggregation until a level
+        gains nothing) and offers no way to start another from its result; the reference tools
+        iterate until an iteration changes nothing, and only then is no single node left that gains by
+        moving. Its moving phase never offers a node a community of its own, its refinement visits the
+        nodes in the order of a Python set and asks for a gain above 0 where the method asks for 0 or
+        more. Finding F251; harness/randomized.md, "NetworkX's Leiden", changes these steps
+        one at a time.
 
 leiden_seeds_weighted:
   params: {fn: leiden, objective: modularity, resolution: 1.0, weighted: true, output: seed_sample, seeds: 200}
@@ -1315,6 +1337,15 @@ leiden_seeds_cpm:
       undefined_reason: *lane_off_reason
       differs_on: *leiden_c_law
       reason: *leiden_c_law_reason
+    networkx:
+      call: "nx.community.leiden_communities(simple graph, weight = None, metric = 'cpm', resolution = 0.1, seed = s), s = 0..199; (1/2m) sum_ij (A_ij - 0.1) delta and the number of groups"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+      own_law: F251
+      differs_on: [davis_twomode, florentine, gnp_und_sparse, karate, kite, les_miserables, path10,
+                   real_small_activsg200, real_weights_und, southern_women, twomode_random,
+                   twomode_weighted, uniform_weights, weighted_und]
+      reason: *nx_leiden_reason
 
 label_prop_seeds:
   params: {fn: label_propagation, variant: dominance, output: seed_sample, seeds: 200}

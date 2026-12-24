@@ -1904,7 +1904,7 @@
   "references": []
  },
  {
-  "id": "F220",
+  "id": "F250",
   "tool": "remstats",
   "version": "remstimate 3.1.0 (remstats 4.1.0, remify 4.1.0)",
   "measure": "rem_fit",
@@ -1917,6 +1917,24 @@
   "evidence": "scripts/answer_bounds.py own_maximum finds the maximum from the returned coefficients and bounds what is left at 4e-13; it uses the network and the returned values only. Seen in the committed reference outputs. Not recorded: whether remstimate reports its convergence state on these streams. Recorded as a limitation until a run of the tool reproduces it on its own.",
   "references": [
    "butts2008relational"
+  ]
+ },
+ {
+  "id": "F251",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "leiden",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "leiden_communities makes one iteration and can return two communities whose merge gains",
+  "reproduction": "import networkx as nx\nG = nx.Graph()\nG.add_nodes_from(range(5))\nG.add_edges_from([(0, 4), (1, 4), (2, 3), (2, 4), (3, 4)])\nP = nx.community.leiden_communities(G, metric='cpm', resolution=0.25, seed=0)\nprint(P)\n# joining 0 to {2, 3, 4} gains 1 edge - 0.25 * 1 * 3 = 0.25\nfor Q in (P, [{0, 2, 3, 4}, {1}]):\n    print(nx.community.constant_potts_model(G, Q, resolution=0.25))",
+  "reproduction_env": "main",
+  "reproduction_output": "[{0}, {1}, {2, 3, 4}]\n1.625\n1.875",
+  "observed": "On the five-node graph, communities {0}, {1} and {2, 3, 4} at CPM resolution 0.25, though joining 0 to {2, 3, 4} raises the quality by 0.25 (33 of 200 seeds). On the 18 lane networks of leiden_seeds, 200 seeds each, two communities whose merge gains are left on 15 seeds under modularity and 53 under CPM at 0.1, and a node whose move gains on 1993 and 1531 of 3600; every community is connected. The law of the quality and the number of groups differs from python-igraph's on 14 of the 18 networks for each objective, at a mean lower by at most 0.030.",
+  "expected": "No two communities whose merge gains: Traag, Waltman and van Eck (2019), the method the function documents, guarantee gamma-separation after every iteration, and the documentation says that the phases are applied until no gain is achieved. Node optimality is guaranteed only for a stable iteration and is not promised by the documentation.",
+  "evidence": "The defect: the source (BSD, _merge_node_subset) merges a node only when its connection to the rest of its community and the gain are above 0, where the paper's refinement takes 0 or more, and the function returns that refined partition rather than the moved one. In the example node 0 has 1 edge to the rest and the bound is 0.25 * 1 * 4 = 1, so it is left alone; with 0 allowed, or with the moved partition returned, none of the 200 seeds leaves such a pair. The refinement also visits nodes in the order of a Python set, where the documentation says a randomly ordered queue. The limitation, and the cause of the other law: one iteration of the method, with no argument to start another, where python-igraph (n_iterations = -1) and leidenalg iterate until nothing changes. python-igraph stopped after one iteration leaves a node whose move gains as often (2009 and 1515 seeds) and has NetworkX's law on 13 and 11 of the 18 networks; NetworkX's own functions iterated to a stable iteration, with an empty community offered to each node, leave none and have python-igraph's law on 15 and 12. harness/tools/nx_leiden_cause.py; harness/randomized.md, NetworkX's Leiden.",
+  "references": [
+   "traag2019louvain"
   ]
  }
 ]

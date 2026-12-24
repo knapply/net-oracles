@@ -1,6 +1,7 @@
 """The windows on a mean quality are retired exactly where the laws of the seeds judge the same two
 sides (harness/randomized.md, "The windows on a mean quality"), and a fault there is still seen."""
 
+import copy
 import math
 import sys
 import types
@@ -50,15 +51,39 @@ class Retired(unittest.TestCase):
 
     def test_the_only_comparisons_stay(self):
         for entry, a, b in (("louvain_quality", "gephi", "networkx"), ("louvain_quality", "gephi", "igraph"),
-                            ("louvain_quality_weighted", "gephi", "igraph"),
-                            ("leiden_quality", "igraph", "networkx"), ("leiden_cpm_quality", "igraph", "networkx")):
+                            ("louvain_quality_weighted", "gephi", "igraph")):
             self.assertEqual(retired(entry, a, b), set(), (entry, a, b))
+        for entry, a, b in (("leiden_quality", "igraph", "networkx"), ("leiden_cpm_quality", "igraph", "networkx")):
+            self.assertNotIn("multi_loops_und", retired(entry, a, b))
+
+    def test_a_law_of_its_own(self):
+        """A declared difference keeps the window unless the side names the cause (`own_law`); then the
+        laws judge the pair, and a difference is documented. Shown on louvain_seeds' florentine."""
+        man = copy.deepcopy(MANIFEST)
+        pair = lambda: randomized.seed_pair(REFS, man, man["louvain_quality"], "igraph", "networkx",  # noqa: E731
+                                            "florentine", tags("florentine"))
+        self.assertIsNone(pair())
+        man["louvain_seeds"]["oracles"]["networkx"]["own_law"] = "F251"
+        spec, a, b, own = pair()
+        self.assertEqual(own, ["networkx"])
+        self.assertEqual(agr.compare_distribution(spec, a, b)[0], "differs")
+
+    def test_networkx_leiden(self):
+        """NetworkX's Leiden is judged by its law on every lane network, never by a window."""
+        for entry, key in (("leiden_quality", "leiden_seeds"), ("leiden_cpm_quality", "leiden_seeds_cpm")):
+            lane = {f for f in common.fixture_names()
+                    if randomized.reference_sample(REFS, "pyigraph", f, key) is not None}
+            if randomized.reference_sample(REFS, "networkx", "karate", key) is None:
+                self.skipTest("NetworkX's samples come with the next update of the reference outputs")
+            listed = set(MANIFEST[key]["oracles"]["networkx"]["differs_on"])
+            self.assertEqual(len(listed), 14)
+            self.assertEqual(retired(entry, "igraph", "networkx"), lane)
 
     def test_each_mean_is_one_of_its_sample(self):
         """The mean of a side with a `seed_sample` is drawn from that sample's law: within 3.9 standard
         errors of its mean (20 seeds against 200), and the mean of its seeds 1 to 20 where the tool
         is the same binding."""
-        self.assertEqual(len(SIDES), 7)
+        self.assertEqual(len(SIDES), 10)
         for entry, oracle, link in SIDES:
             key, tool = link.split("/")
             for f in common.fixture_names():
@@ -112,6 +137,11 @@ class Judged(unittest.TestCase):
 class Declaration(unittest.TestCase):
     def test_a_wrong_link_is_refused(self):
         spec = MANIFEST["louvain_quality"]
+        with self.subTest("own_law"):
+            for side, good in (({"own_law": "F251", "differs_on": ["karate"]}, True), ({"own_law": "F251"}, False),
+                               ({"own_law": "yes", "differs_on": ["karate"]}, False)):
+                self.assertEqual(check_manifest.own_law_problem(MANIFEST["leiden_seeds"], side) == "", good)
+            self.assertTrue(check_manifest.own_law_problem(spec, {"own_law": "F251", "differs_on": ["karate"]}))
         bad = lambda s, link: check_manifest.seed_sample_problems(MANIFEST, s, link)  # noqa: E731
         self.assertEqual(bad(spec, "louvain_seeds/networkx"), [])
         for link in ("louvain_seeds/gephi", "louvain_modularity/networkx", "louvain_seeds_weighted/networkx",

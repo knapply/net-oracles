@@ -144,32 +144,46 @@ def reference_sample(refs_dir, oracle, fixture, key):
     return out
 
 
-def seeds_entry(refs_dir, manifest, ospec, fixture, tags):
-    """The entry of seed samples that judges an oracle side of a mean over seeds on this fixture (its
-    `seed_sample: ENTRY/ORACLE`), or None: the sample must be there, and the manifest must not
-    declare its law different or undefined there."""
+def seeds_side(refs_dir, manifest, ospec, fixture, tags):
+    """(entry of seed samples, its oracle, law) of an oracle side of a mean over seeds (its
+    `seed_sample: ENTRY/ORACLE`), or None without a sample on this fixture. law: `same`, `declared` (the
+    manifest declares it different there) or `own` (declared, and the side's `own_law` names the
+    finding with the cause)."""
     link = (ospec or {}).get("seed_sample")
     if not link:
         return None
     key, oracle = link.split("/")
     side = ((manifest.get(key) or {}).get("oracles") or {}).get(oracle)
-    if side is None or declared_away(side or {}, fixture, tags) or \
-            reference_sample(refs_dir, oracle, fixture, key) is None:
+    if side is None or fixture in (side.get("undefined_on") or []) or set(side.get("undefined_when") or []) & tags \
+            or reference_sample(refs_dir, oracle, fixture, key) is None:
         return None
-    return key
+    law = "same" if not declared_away(side, fixture, tags) else "own" if side.get("own_law") else "declared"
+    return key, oracle, law
+
+
+def seeds_entry(refs_dir, manifest, ospec, fixture, tags):
+    """The entry of seed samples that judges a candidate against this side on this fixture in place of
+    the window on the mean, or None: where the side's law is declared different with no cause of
+    its own named, the window stays the only comparison."""
+    got = seeds_side(refs_dir, manifest, ospec, fixture, tags)
+    return got[0] if got and got[2] != "declared" else None
 
 
 def seed_pair(refs_dir, manifest, spec, a, b, fixture, tags):
-    """(the seeds entry's spec, a's sample, b's sample), each sample flat, when the laws of the seeds
-    judge the oracle sides a and b of `spec` on this fixture, so that the window on their means does
-    not (harness/randomized.md, "The windows on a mean quality"); else None."""
+    """(the seeds entry's spec, a's sample, b's sample, the sides that follow a law of their own),
+    each sample flat, when the laws of the seeds judge the oracle sides a and b of `spec` on this
+    fixture, so that the window on their means does not (harness/randomized.md, "The windows on a mean
+    quality"); else None."""
     oracles = spec.get("oracles") or {}
-    ka, kb = (seeds_entry(refs_dir, manifest, oracles.get(o), fixture, tags) for o in (a, b))
-    if ka is None or ka != kb:
+    got = {o: seeds_side(refs_dir, manifest, oracles.get(o), fixture, tags) for o in (a, b)}
+    if None in got.values() or got[a][0] != got[b][0]:
         return None
-    samples = [refs.mode_values(refs.parse_golden(refs.golden_path(refs_dir, oracles[o]["seed_sample"].split("/")[1],
-                                                                 fixture, ka)), "distribution") for o in (a, b)]
-    return (manifest[ka], *samples)
+    own = [o for o in (a, b) if got[o][2] == "own"]
+    if not own and any(g[2] == "declared" for g in got.values()):
+        return None
+    samples = [refs.mode_values(refs.parse_golden(refs.golden_path(refs_dir, got[o][1], fixture, got[o][0])),
+                                "distribution") for o in (a, b)]
+    return (manifest[got[a][0]], *samples, own)
 
 
 # ------------------------------------------------------------------ planning
@@ -482,8 +496,8 @@ def plant_targets(rows):
 def reference_rows(refs_dir):
     """Every pair of oracle samples of an entry from different libraries, per lane fixture, by the
     same two tests (Holm per entry): the reference tools against each other. A pair that differs
-    where neither side is declared away fails, and so does a pair a side lists in differs_on that
-    the tests cannot tell apart (a stale declaration)."""
+    where neither side is declared away fails, and so does a pair of a side that lists the fixture in
+    differs_on and that the tests can tell apart from no other side (a stale declaration)."""
     from runner import verify
     try:
         import json as _json
@@ -515,7 +529,8 @@ def reference_rows(refs_dir):
                     k = len(k_rows)
                     doc = sides[a][1] or sides[b_][1]
                     k_rows.append(judgemod.Row(f"reference/{key}/{gid}/{a}~{b_}", LANE, MATCH, "",
-                                               info={"doc": doc, "on": sides[a][2] or sides[b_][2]}))
+                                               info={"doc": doc, "on": [(key, gid, o) for o in (a, b_) if sides[o][2]],
+                                                     "sides": [(key, gid, a), (key, gid, b_)]}))
                     for si, stat in enumerate(r["statistics"]):
                         ca = [t[si] for t in sides[a][0]]
                         cb = [t[si] for t in sides[b_][0]]
@@ -530,11 +545,12 @@ def reference_rows(refs_dir):
                 if bad:
                     k_rows[k].outcome = FAIL
                     k_rows[k].detail += ("; " if k_rows[k].detail else "") + d
+        apart = {s for row in k_rows if row.outcome == FAIL for s in row.info["sides"]}
         for row in k_rows:
             if row.outcome == FAIL and row.info.get("doc"):
                 row.outcome = DOC
                 row.detail = "differs (declared: " + row.info["doc"][:120] + "): " + row.detail
-            elif row.outcome == MATCH and row.info.get("on"):
+            elif row.outcome == MATCH and any(s not in apart for s in row.info["on"]):
                 row.outcome = FAIL
                 row.detail = ("stale declaration: listed in differs_on, but indistinguishable at family-wise "
                               + str(r["alpha"]) + " over the pair's tests")

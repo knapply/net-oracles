@@ -452,12 +452,12 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                 va, vb = A["values"], B["values"]
                 if plant is not None:
                     va, vb = plant(p, va, vb)
-                if A["row"]["compare"] in BOUNDS or B["row"]["compare"] in BOUNDS:
+                laws = randomized.seed_pair(refs_dir, manifest, spec, a, b, g, fixtures[g])
+                if not laws and (A["row"]["compare"] in BOUNDS or B["row"]["compare"] in BOUNDS):
                     p["outcome"] = "bound"
                 else:
-                    laws = randomized.seed_pair(refs_dir, manifest, spec, a, b, g, fixtures[g])
                     if laws:        # two means over seeds: judged by the laws of the seeds, not by a window
-                        lspec, va, vb = laws
+                        lspec, va, vb, p["own"] = laws
                         p["abs"] = p["rel"] = 0.0
                         if plant is not None:
                             va, vb = plant(p, va, vb)
@@ -469,7 +469,7 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                         oc = "constant"
                     if oc == "differs":
                         recs = known_for(known, e, a, b, fixtures[g], (va, vb, A["partial"], B["partial"]))
-                        if A["row"]["class"] == "documented" or B["row"]["class"] == "documented":
+                        if p.get("own") or A["row"]["class"] == "documented" or B["row"]["class"] == "documented":
                             oc = "documented"
                         elif recs:
                             oc = "known"
@@ -519,7 +519,7 @@ def settle_unit(s: str, sd: dict, mine: list[dict]) -> tuple[str, str]:
     classes = set()
     for p in vals:
         classes |= blamed(p, s)
-    if S["row"]["class"] == "documented" or "convention" in classes:
+    if S["row"]["class"] == "documented" or "convention" in classes or all(s in p.get("own", ()) for p in vals):
         return "convention", against
     if "oracle_bug" in classes:
         return "known_bug", against

@@ -75,7 +75,7 @@ U = 2.0 ** -53
 # probability, and it need not be bounded: it grows without end along a direction d where sum over
 # the events of d'x exceeds sum over the time points of the largest d'x of the risk set. Each
 # network carries the direction that shows this (own_slope), or EARLY where the maximum exists and
-# the tool stops short of it (own_maximum; findings F220).
+# the tool stops short of it (own_maximum; findings F250).
 EARLY = None
 OWN = {("rem_fit_ties", "remstats"): {
     "complete5_dir": (0, 1, 1), "real_small_bea_use71": (0, 1, 1), "real_small_state_migration": (0, 1, 1),

@@ -25,6 +25,9 @@ parameter (RBConfigurationVertexPartition does): the entries ask for resolution 
   find_partition(ModularityVertexPartition, n_iterations = -1, seed = s) on the fixture's graph as
   it is (self-loops and parallel edges kept), the mean R igraph's side of the entry takes over
   set.seed(1..20). Not written without an edge (modularity is 0 / 0).
+- leiden_cpm_quality: the same mean for find_partition(CPMVertexPartition, resolution_parameter), its
+  value (1/2m) sum_ij (A_ij - gamma) delta taken from the membership, a self-loop counted as A_ii = 2; NaN
+  without an edge (0 / 0), as in the entry's other sides.
 
     ~/oracle-envs/leidenalg/bin/python oracles/communities_leidenalg_oracle.py
 """
@@ -50,9 +53,18 @@ AREA = "communities"
 
 
 def mean_quality(e, fx):
-    """The mean over seeds 1..seeds of leidenalg's modularity (n_iterations = -1) on the fixture's
+    """The mean over seeds 1..seeds of leidenalg's modularity, or of the CPM quality (n_iterations = -1) on the fixture's
     graph as it is (self-loops and parallel edges kept, as R igraph's cluster_leiden takes it)."""
     g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=False)
+    if e.get("objective") == "cpm":
+        res, qs = float(e["resolution"]), []
+        for s in range(1, int(e["seeds"]) + 1):
+            lab = la.find_partition(g, la.CPMVertexPartition, resolution_parameter=res, n_iterations=-1,
+                                    seed=s).membership
+            inside = sum(lab[a] == lab[b] for a, b in zip(fx.src, fx.tgt))
+            total = 2 * inside - res * sum(lab.count(c) ** 2 for c in set(lab))
+            qs.append(total / (2 * g.ecount()) if g.ecount() else float("nan"))
+        return [float(sum(qs) / len(qs))]
     qs = [la.find_partition(g, la.ModularityVertexPartition, n_iterations=-1, seed=s).quality()
           for s in range(1, int(e["seeds"]) + 1)]
     return [float(sum(qs) / len(qs))]
@@ -94,7 +106,7 @@ def cell(variant, v, fx):
     if fx.directed:
         return None
     e = v["params"]
-    if e.get("fn") == "leiden" and e.get("output") == "mean_quality" and e.get("objective") == "modularity":
+    if e.get("fn") == "leiden" and e.get("output") == "mean_quality" and e.get("objective") in ("modularity", "cpm"):
         return mean_quality(e, fx)
     return seed_sample(e, fx)
 

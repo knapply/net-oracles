@@ -61,9 +61,9 @@ library and the definition oracle) whose samples agree by law on the lane fixtur
 | label_prop_retention_seeds | NetworkX, python-igraph, definition | none |
 | label_prop_fast_seeds | NetworkX, definition | python-igraph: its queue starts in node order, not a random one (below) |
 | fluid_seeds (k = 3) | python-igraph, NetworkX | none (connected fixtures only: the method needs a connected network); layer (b) checks exactly k groups, which need not be connected |
-| leiden_seeds | python-igraph, leidenalg | real_small_activsg200, real_weights_und, twomode_weighted: the refinement's choice of merge, documented differently by the two libraries (below) |
+| leiden_seeds | python-igraph, leidenalg; NetworkX, with its own law | real_small_activsg200, real_weights_und, twomode_weighted: the refinement's choice of merge, documented differently by the two libraries (below); NetworkX on 14 networks: one iteration (F251, below) |
 | leiden_seeds_weighted | python-igraph, leidenalg | real_small_activsg200, real_weights_und, weighted_und: as for leiden_seeds |
-| leiden_seeds_cpm (0.1) | python-igraph, leidenalg | real_small_activsg200 (the number of groups; the CPM quality agrees): as for leiden_seeds |
+| leiden_seeds_cpm (0.1) | python-igraph, leidenalg; NetworkX, with its own law | real_small_activsg200 (the number of groups; the CPM quality agrees): as for leiden_seeds; NetworkX on 14 networks: one iteration (F251, below) |
 
 The definition oracle (harness/oracles/communities_definition_oracle.py) runs each label
 propagation rule as its paper states it, with Python's own generator, in exact arithmetic, and
@@ -140,13 +140,50 @@ draw. So the law is not uniquely defined beyond the guarantees, and where it dif
 declares it (differs_on, with the p-values); the candidate's own sample is judged against each
 reference on the other fixtures, and its every answer against the guarantees everywhere.
 
-Libraries that are no source:
+Libraries whose answers do not have the stable iteration's guarantees, or that are no source:
 
 | library | properties | the reason, from its documentation or source |
 |---|---|---|
-| NetworkX 3.7 `leiden_communities` | not node-optimal (karate: 125 of 200 seeds leave a node whose move gains) | stops when an iteration gains at most 1e-7 and returns its refined partition |
+| NetworkX 3.7 `leiden_communities` | not node-optimal (karate: 125 of 200 seeds leave a node whose move gains) | one iteration, where the guarantee needs a stable one; a side of leiden_seeds and _cpm all the same, declared to follow its own law with the cause (F251, below) |
 | scikit-network 0.33.5 `Leiden` (tolerances 0) | not node-optimal (karate: 26 of 40 seeds) | stops on a tolerance and does not iterate to a stable iteration |
 | NetworKit 11.3 `ParallelLeiden` | all hold (200 seeds, every lane fixture) | a third library with the guarantees, kept out of the entries: modularity only (no CPM), and its law differs from python-igraph's on davis_twomode and southern_women (p 3e-19), florentine (p 8e-9), real_weights_und (p 2e-4) and, weighted, real_small_activsg200 (p 1.6e-19): its source moves a singleton to the neighbouring subcommunity of largest gain (greedy), after its own well-connectedness tests |
+
+### NetworkX's Leiden
+
+NetworkX 3.7's `leiden_communities` follows another law than python-igraph's on 14 of the 18 lane
+networks, under modularity and under CPM at 0.1, with the same objective, resolution and theta =
+beta = 0.01. Its mean quality is lower on 13 of them for each, by at most 0.022 and 0.030; on
+florentine it is 0.0002 higher under modularity and the same to 5 digits under CPM. No side leaves an entry because it disagrees: it stays a side of both,
+declared, with the cause. harness/tools/nx_leiden_cause.py runs NetworkX's own functions (BSD) under
+a driver that reproduces `leiden_communities` seed for seed, and changes one step at a time (200
+seeds, 18 networks; the columns count networks, and seeds of 3,600, modularity / CPM):
+
+| variant | python-igraph's law | its law after one iteration | a node's move gains | a merge of two groups gains |
+|---|---|---|---|---|
+| NetworkX as it is | 4 / 4 | 13 / 11 | 1993 / 1531 | 15 / 53 |
+| python-igraph, `n_iterations = 1` | 5 / 6 | 18 / 18 | 2009 / 1515 | 0 / 0 |
+| returns the moved partition, not its refinement | 4 / 4 | 14 / 12 | 1996 / 1780 | 0 / 0 |
+| iterates until nothing changes | 12 / 6 | 4 / 4 | 0 / 756 | 0 / 0 |
+| and offers a node an empty community | 15 / 12 | 4 / 5 | 0 / 0 | 0 / 0 |
+| and refines in random order, merging at a gain of 0 too | 15 / 14 | 4 / 5 | 0 / 0 | 0 / 0 |
+
+- The cause is the stopping rule. NetworkX makes one iteration in the sense of Traag, Waltman and van Eck
+  (2019), moving, refining and aggregating until a level gains at most 1e-7, and has no argument to
+  start another from its result; the sources iterate until an iteration changes nothing.
+  python-igraph stopped after one iteration misses node optimality as often as NetworkX does. The paper
+  guarantees node optimality and subset optimality only for a stable iteration, and NetworkX's
+  documentation does not promise them: a limitation.
+- Its moving phase never offers a node an empty community, which the paper's does. Under CPM that
+  leaves nodes that would gain alone even after iterating, and disconnected groups.
+- Connected groups hold on every seed of NetworkX's. Gamma-separation, which the paper guarantees after
+  every iteration, does not: 15 and 53 partitions have two groups whose merge gains. The function
+  returns the refined partition, and its refinement asks for a gain and a connection above 0 where
+  the paper asks for 0 or more, so a node exactly on the bound stays alone. That is the defect of
+  F251, with a five-node case. The refinement also visits nodes in the order of a Python set where the
+  documentation says random; on its own that changed no verdict (100 seeds, five networks).
+- With every step as in the paper the laws still differ on 3 and 4 networks, by at most 0.0038 in the
+  mean and in both directions, with every guarantee met: past the guarantees the law is not unique, as
+  between python-igraph and leidenalg above.
 
 ### The map equation
 
@@ -249,7 +286,10 @@ seeds, and compare them within a flat window (0.02, 0.005, 0.03, 0.015) that no 
 (harness/tolerance_unbounded.tsv). Where both sides have a seed sample, the window is retired: the
 manifest names a side's sample (`seed_sample: louvain_seeds/networkx`), and on a network where both
 samples exist and neither is declared to follow another law, the pair is judged by layer (c) on the
-samples and not by the window on the means. The agreement and corroboration lanes do so for two
+samples and not by the window on the means. A side declared to follow another law whose cause is
+found names the finding (`own_law: F251`, NetworkX's Leiden): the laws judge its pairs too, a
+difference counts as documented, and one the tests no longer see on a declared network fails as stale.
+A difference declared without a cause of that kind leaves the window in place. The agreement and corroboration lanes do so for two
 references (runner/randomized.py seed_pair), and `runner verify` for a candidate that entries.toml
 maps the seeds entry for, whose rows the randomized lane then judges (listed under
 `judged_by_seeds` in the run's summary). A candidate with no seed sample is held to the window.
@@ -282,7 +322,6 @@ Where the window is the only comparison it stays, listed as not derived. What wo
 | where | what is missing | seeds and cost |
 |---|---|---|
 | Gephi (both Louvain entries) | a sample as an oracle side of louvain_seeds and louvain_seeds_weighted. Gephi has no seed: the sample is the 200 successive runs of one fresh JVM, which Louvain20.java already prints one by one (`R index value`); it takes a run count of 200 and the number of groups beside the modularity | 10 times the runs of today on 18 and 6 networks of at most 200 nodes, one JVM each; not timed |
-| NetworkX's Leiden (leiden_quality, leiden_cpm_quality) | nothing but the decision: 200 seeds on the 18 lane networks take 16 s (modularity) and 12 s (CPM). They show another law than python-igraph's on 14 of 18 networks for each objective, always at a lower or equal mean but for florentine under modularity (0.3979 against 0.3977) | it stops after an iteration that gains at most 1e-7 and returns the refined partition, so it is no source of the method's law; its side would leave both entries, with the difference recorded as a finding |
 | the 6 (network, entry) pairs whose laws are declared different | a cause that the tools document, or a third source | none; a declared difference is the answer there |
 | loops and parallel edges (multi_loops_und) | the objective of layers (a) to (c) on a multigraph: multiplicities as weights, a loop as degree 2, as igraph and NetworkX count them | 200 seeds on one network of 20 nodes: seconds; a rule in runner/layers.py and its hand-worked cases |
 | the sized networks | the lane reads the small corpus only; a sample per network in the packs, and a candidate's 200 seeds per network | reference side, one core: at most 170 s a network for NetworkX's Louvain and 80 s for its Leiden, 35 s for python-igraph's (1,000 to 5,000 nodes); about 45 minutes over the 16 mid networks, estimated from four of them. A shorter sample of 50 seeds costs a quarter and finds shifts about twice as large |

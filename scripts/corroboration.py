@@ -487,7 +487,7 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS):
                     continue
                 laws = randomized.seed_pair(str(harness), manifest, spec, a, b, g, tags_of(harness, g, tags))
                 if laws:            # two means over seeds: judged by the laws of the seeds, not by a window
-                    oc, _d = agr.compare_distribution(*laws)
+                    oc, _d = agr.compare_distribution(*laws[:3])
                 else:
                     oc, _d = agr.compare_sides(spec, A["values"], B["values"], A["partial"], B["partial"],
                                                agr.pair_tol(A["row"], B["row"], agr.precision(spec, a),

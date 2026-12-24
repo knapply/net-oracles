@@ -55,7 +55,7 @@ ORACLE_KEYS = {"call", "compare", "differs_when", "differs_on", "reason", "undef
                "tolerance", "precision", "tool_version", "pending_on", "pending_reason",
                "size_limit", "size_reason", "lines", "other_side", "exact_on", "sampled",
                "rerun", "rerun_reason", "convention", "power_tol", "power_step",
-               "seed_sample"}
+               "seed_sample", "own_law"}
 SIZE_LIMIT_KEYS = {"nodes", "edges", "nm", "n_plus_m"}
 ENTRY_KEYS = {"params", "applies_to", "requires_weights", "tolerance", "compare",
               "oracles", "note", "other_side", "object", "non_numbers", "randomized",
@@ -82,6 +82,8 @@ CONDITIONED = {"bonacich": ("bonacich",), "resistance": ("cx_resistance",), "kir
 # `seed_sample: ENTRY/ORACLE` (on a mean over seeds): the same tool's sample of single seeds. Where two
 # such sides both have an undeclared sample of one entry, the laws of the samples judge them and the
 # window on their means does not (runner/randomized.py seed_pair, harness/randomized.md).
+# `own_law: F###` (on a side of a seeds entry, with differs_on): the finding that names why the tool
+# follows a law of its own; there the laws, and not the window, judge its means too, as documented.
 # The non-numbers a reference of the entry may hold (reference format 2, runner/cells.py); none
 # without the key. scripts/golden_audit.py nonnumbers holds every reference to its entry's list.
 NON_NUMBERS = ("nan", "inf", "-inf", "NA")
@@ -90,7 +92,7 @@ OPEN_SIDES = Path(__file__).resolve().parent / "one_sided_open.tsv"
 OPEN_HEADER = "entry\toracle"
 UNBOUNDED = Path(__file__).resolve().parent / "tolerance_unbounded.tsv"
 UNBOUNDED_HEADER = "entry\toracle\twhy"
-UNBOUNDED_ROWS = 6  # lower it when a bound is derived; never raise it
+UNBOUNDED_ROWS = 5  # lower it when a bound is derived; never raise it
 PROSE = ("reason", "undefined_reason", "note", "size_reason", "pending_reason", "rerun_reason", "sampled", "call")
 # A tolerance set from the disagreement it judges. A published table's rounding is a derived bound
 # (half a unit in the last place) and may report the difference seen beside it.
@@ -131,6 +133,14 @@ def seed_sample_problems(every: dict, spec: dict, link) -> list[str]:
     if mine != theirs:
         out.append(f"seed_sample {link!r} is of another objective, resolution or weighting: {theirs}, not {mine}")
     return out
+
+
+def own_law_problem(spec: dict, ospec: dict) -> str:
+    """Why an oracle side may not carry its `own_law`, or ""."""
+    if spec.get("compare") == "distribution" and ospec.get("differs_on") and re.fullmatch(
+            r"F\d{3}", str(ospec["own_law"])):
+        return ""
+    return "own_law names a finding (F###), on a side of a seed sample with differs_on"
 
 
 def load_open_sides(path: Path = OPEN_SIDES) -> set[tuple[str, str]]:
@@ -519,6 +529,8 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                         problems.append(f"{q}: a convention check needs only_on")
                 if "seed_sample" in ospec:
                     problems += [f"{q}: {p}" for p in seed_sample_problems(every, spec, ospec["seed_sample"])]
+                if "own_law" in ospec and own_law_problem(spec, ospec):
+                    problems.append(f"{q}: {own_law_problem(spec, ospec)}")
                 for k in ospec:
                     if k not in ORACLE_KEYS:
                         problems.append(f"{q}: unknown key {k!r}")

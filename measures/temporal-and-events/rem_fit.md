@@ -59,7 +59,7 @@ Measure id: `rem_fit`. Original family: Temporal and events.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f093">F093</a></td><td>remstats / remify</td><td>convention</td><td>remstimate's ordinal likelihood gives simultaneous events one normalizing term per time point</td></tr><tr><td><a href="../../findings.html#f220">F220</a></td><td>remstats / remify</td><td>limitation</td><td>remstimate stops short of the maximum of its own likelihood on some event streams</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f093">F093</a></td><td>remstats / remify</td><td>convention</td><td>remstimate's ordinal likelihood gives simultaneous events one normalizing term per time point</td></tr><tr><td><a href="../../findings.html#f250">F250</a></td><td>remstats / remify</td><td>limitation</td><td>remstimate stops short of the maximum of its own likelihood on some event streams</td></tr></tbody></table></div>
 
 **Tools cited:** [arena2026remstats](../../references.html#arena2026remstats), [tool_goldfish](../../references.html#tool_goldfish)
 {% endraw %}
