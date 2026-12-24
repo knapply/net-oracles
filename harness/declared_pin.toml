@@ -37,4 +37,6 @@
 # 301 to 300 (batch-3, merge of r2-fuzz-ci): NetworkX's weighted eigenvector on fem_mesh2d is declared
 # undefined (two leading eigenvalues 8e-7 apart), not different.
 # 300 to 299 (key-teeth): betweenness of bct, twice the value on an undirected network.
-unchecked = 299
+# 299 to 298 (eigen-start): the line of igraph's unweighted leading eigenvector modularity, which declares no
+# difference any more.
+unchecked = 298
