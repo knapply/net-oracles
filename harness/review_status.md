@@ -65,10 +65,8 @@ Counts: fixed 22, partly 10, open 2.
 5. B11 (sized versions), B9 (output bytes), B10 (R writers, update job), B17 (default).
 6. Hygiene: B21 (partly), B33 (partly), B34.
 
-B6 still waits for the stage at which the sized tiers block again (`sizes/STAGE`). The sized
-differences that hold that stage after run 49444625152: igraph leading_eigen and HITS (994 cells in
-sized-r-mid, 7 in r-large on large_gnm_und_300k), NetworkX eigenvector values with negative weights
-(283 cells on real_mid_fem_mesh2d) and three capped weighted eigenvector cells.
+B6: the sized tiers block since 24 December 2026 (`sizes/README.md`, When a sized difference blocks): update
+run 51437316063 regenerated every pack, and its 9 differences are declared or no longer planned.
 
 ## Seen while verifying this branch
 
