@@ -53,6 +53,10 @@ def differ(entry, a, b):
 
 class Ties(unittest.TestCase):
     def setUp(self):
+        # the committed fixtures, whatever directory another test module left in common
+        saved = common.FIXTURES
+        self.addCleanup(setattr, common, "FIXTURES", saved)
+        common.FIXTURES = ROOT / "harness" / "fixtures"
         self.manifest = common.load_manifest()
 
     def answers(self, entry, fx):
