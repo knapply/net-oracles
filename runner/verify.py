@@ -1560,7 +1560,7 @@ def settle(meta, ours, ref, tol, pin, reason):
                 # that differs from the established value (expect): a candidate that carries the
                 # established value stands in that relation to the reference; one that fits
                 # neither the reference nor the relation is wrong, pinned or not
-                fits, why = declmod.holds(meta["expect"], ref, ours, tol, None, meta.get("mode", "values"))
+                fits, why = declmod.holds_for_row(meta["expect"], ref, ours, tol, None, meta.get("mode", "values"))
                 if fits is False:
                     return Outcome.mismatch_value, (
                         f"fits neither the reference nor its declared difference ({declmod.text(meta['expect'])}): "

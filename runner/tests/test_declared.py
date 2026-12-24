@@ -83,6 +83,17 @@ class Holds(unittest.TestCase):
         self.assertIsNone(d.holds_pair(None, a, None, b, TOL)[0])
 
 
+class RowTolerance(unittest.TestCase):
+    def test_a_value_between_one_and_two_tolerances_is_refused(self):
+        """The runner (verify.settle) and scripts/declared.py judge through one function at the
+        row's own tolerance; at the sum of two references' it would pass (`scripts/declared.py check` plants such
+        values on the committed tree)."""
+        row, x = {"abs": 1e-6, "rel": 0.0}, [1.0, 2.0]
+        tool, expect = [1.0 + 1.5e-6, 2.0], [{"values": [0]}]
+        self.assertIs(d.holds_for_row(expect, tool, x, row)[0], False)
+        self.assertIs(d.holds_for_row(expect, tool, x, {"abs": 2e-6, "rel": 0.0})[0], True)
+
+
 class CurrentFlowRests(unittest.TestCase):
     """The current-flow entries that subtract a constant from a throughput declare the solve's
     rounding relative to the throughput (an absolute part), not to the small rest: every committed

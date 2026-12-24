@@ -186,14 +186,16 @@ def survey(harness: Path = HARNESS, mutate=None) -> tuple[dict, dict]:
             part = "partial" in r["flags"].split(";")
             diff = {}
             for p in pool:
-                tol = agr.pair_tol(r, group[p], agr.precision(spec, o), agr.precision(spec, p))
+                # the tolerance of the tool's row, as the runner judges an answer against it
+                # (runner/declared.py holds_for_row), not the sum of the two sides'
+                tol = {"abs": r["abs"], "rel": r["rel"]}
                 oc, detail = agr.compare_sides(spec, t, others[p], part, "partial" in group[p]["flags"].split(";"), tol)
                 if oc not in ("agree", "vacuous"):
-                    diff[p] = (tol, detail)
+                    diff[p] = detail
             if len(diff) < len(pool):
                 cell["state"] = "agrees"
                 continue
-            cell.update(state="differs", tool=t, others=others, mode=mode)
+            cell.update(state="differs", tool=t, others=others, mode=mode, row={"abs": r["abs"], "rel": r["rel"]})
             if "expect" not in block:
                 continue
             named = {}
@@ -207,7 +209,7 @@ def survey(harness: Path = HARNESS, mutate=None) -> tuple[dict, dict]:
                     named[nm] = None if raw is None else refs.mode_values(raw, (manifest.get(var) or spec).get(
                         "compare", "values"))
             cell["named"] = named
-            verdicts = [dmod.holds(block["expect"], t, others[p], diff[p][0], named, mode) for p in pool]
+            verdicts = [dmod.holds_for_row(block["expect"], t, others[p], r, named, mode) for p in pool]
             cell["fits"] = (False if any(v is False for v, _d in verdicts)
                             else None if any(v is None for v, _d in verdicts) else True)
             cell["detail"] = "; ".join(f"against {p}: {d}" for p, (v, d) in zip(pool, verdicts) if v is not True)
@@ -312,9 +314,29 @@ def wrong(t: list, x: list, expect: list):
     return None
 
 
+def between(c: dict, expect: list):
+    """The established vector of a cell with one element 1.5 of the row's tolerances away, which no
+    form of `expect` covers: refused at the row's tolerance and let through at the sum of two
+    equal ones. None where the cell has no such element (a zero tolerance, a form as wide)."""
+    x, row = next(iter(c["others"].values())), c["row"]
+    if len(c["others"]) != 1 or len(x) != len(c["tool"]):
+        return None
+    twice = {"abs": 2 * row["abs"], "rel": 2 * row["rel"]}
+    for i, b in enumerate(x):
+        if not math.isfinite(b):
+            continue
+        for sign in (1.0, -1.0):
+            out = list(x)
+            out[i] = b + sign * 1.5 * (row["abs"] + row["rel"] * abs(b))
+            if dmod.holds_for_row(expect, out, x, row, c["named"], c["mode"])[0] is False \
+                    and dmod.holds_for_row(expect, out, x, twice, c["named"], c["mode"])[0] is True:
+                return out
+    return None
+
+
 def plants(decls: dict, cells: dict, harness: Path = HARNESS) -> tuple[int, int, list[str]]:
     """(planted, flagged, the plants that were not refused)."""
-    target, tagless = {}, None
+    target, near, tagless = {}, {}, None
     for k, b in sorted(decls.items()):
         if "expect" not in b:
             continue
@@ -324,6 +346,12 @@ def plants(decls: dict, cells: dict, harness: Path = HARNESS) -> tuple[int, int,
                 w = wrong(c["tool"], x, b["expect"]) if len(c["tool"]) == len(x) else None
                 if w is not None:
                     target[k] = (c["fixture"], w)
+                    break
+        for c in cells.get(k, []):
+            if c["state"] == "differs" and c.get("fits") is True and c["mode"] == "values":
+                w = between(c, b["expect"])
+                if w is not None:
+                    near[k] = (c["fixture"], w)
                     break
     for k, b in sorted(decls.items()):
         cs = cells.get(k, [])
@@ -346,6 +374,16 @@ def plants(decls: dict, cells: dict, harness: Path = HARNESS) -> tuple[int, int,
         c = next(c for c in planted[k] if c["fixture"] == g)
         if not (c["state"] == "differs" and c.get("fits") is False):
             missed.append(f"{k[0]}/{k[1]} on {g}: a wrong value under its expect was not refused")
+    _d, planted_near = survey(harness, lambda e, o, g, t, others: near[(e, o)][1]
+                              if near.get((e, o), ("",))[0] == g else t)
+    for k, (g, _w) in sorted(near.items()):
+        n += 1
+        c = next(c for c in planted_near[k] if c["fixture"] == g)
+        if not (c["state"] == "differs" and c.get("fits") is False):
+            missed.append(f"{k[0]}/{k[1]} on {g}: a value between one and two of its row's tolerances was not refused")
+    if target and not near:
+        n += 1
+        missed.append("no declaration can carry a value between one and two of its row's tolerances")
     listed = {k: scope_of(b) for k, b in decls.items() if "expect" not in b}
     cases = case_tags()
     if tagless is not None:

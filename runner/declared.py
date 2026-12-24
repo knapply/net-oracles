@@ -175,6 +175,15 @@ def holds(expect, tool, other, tol, named=None, mode="values") -> tuple[bool | N
     return False, why or "not the declared difference"
 
 
+def holds_for_row(expect, tool, established, row, named=None, mode="values") -> tuple[bool | None, str]:
+    """holds() for a tool's reference row: the verdict on an answer that carries the established
+    value, at that row's own tolerance (`row`: its {abs, rel}). The runner settles a declared row
+    with it (verify.settle) and scripts/declared.py checks the manifest with it, so a difference one
+    of them refuses the other refuses too. Not the tolerance of two references held to each other
+    (agreement.pair_tol, the sum of the two): no answer is ever given that much."""
+    return holds(expect, tool, established, {"abs": row["abs"], "rel": row["rel"]}, named, mode)
+
+
 def holds_pair(ea, a, eb, b, tol, named_a=None, named_b=None, mode="values") -> tuple[bool | None, str]:
     """holds() for two sides that both declare a difference (`ea`, `eb`: their expect lists, or
     None for a side that declares none or gives no expect). With one expect it is that side's
