@@ -110,6 +110,7 @@ class = "harness"
 group = "H11"
 against = ["definition", "pyigraph"]
 when = ["loops"]
+other = [1]
 within = {nonfinite = "tool"}
 gives = [nan]
 cause = "no_ties"
@@ -151,6 +152,7 @@ class = "harness"
 group = "H11"
 against = ["definition", "pyigraph"]
 when = ["loops"]
+other = [1]
 within = {nonfinite = "tool"}
 gives = [nan]
 cause = "no_ties"
