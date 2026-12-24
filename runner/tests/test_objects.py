@@ -13,6 +13,13 @@ HARNESS = os.path.join(config.REPO, "harness")
 CASES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "object_cases.json")
 
 
+# Entries whose objects are not in data/object_cases.json but tested here: NetworkX's committed
+# ap_nx_ramsey and ap_nx_anneal goldens, its trees drawn in the test, the hand-traced realizations.
+OWN_TESTS = {"ap_nx_ramsey_valid", "ap_nx_anneal_valid", "rst_valid", "rst_valid_weighted",
+             "gen_havel_hakimi", "gen_kleitman_wang"}
+REALIZATIONS = os.path.join(os.path.dirname(CASES), "degree_realizations.json")
+
+
 def _harness():
     sys.path.insert(0, HARNESS)
     import common
@@ -71,8 +78,8 @@ class OtherLineages(unittest.TestCase):
     def test_every_reference_of_an_object_entry_has_a_case(self):
         have = {(c["entry"], c["fixture"]) for c in self.data["cases"]}
         for entry in self.entries:
-            if entry == "ap_nx_ramsey_valid":
-                continue                     # its objects are NetworkX's committed ap_nx_ramsey goldens
+            if entry in OWN_TESTS:
+                continue
             for p in glob.glob(os.path.join(HARNESS, "golden", "*", "*", entry + ".csv")):
                 self.assertIn((entry, p.split(os.sep)[-2]), have, p)
 
@@ -87,6 +94,82 @@ class OtherLineages(unittest.TestCase):
                 self.assertEqual(got, ref, (fixture, oracle))
                 n += 1
         self.assertGreater(n, 50)
+
+    def test_networkx_anneal_tours_give_the_reference(self):
+        spec = self.entries["ap_nx_anneal_valid"]
+        n = 0
+        for p in sorted(glob.glob(os.path.join(HARNESS, "golden", "networkx", "*", "ap_nx_anneal.csv"))):
+            fixture = p.split(os.sep)[-2]
+            g = graph_of(self.common.load_fixture(fixture))
+            tours = refs.parse_golden(p)
+            for oracle, ref in self._reference("ap_nx_anneal_valid", fixture).items():
+                self.assertEqual(refs.mode_values(run(spec["object"]["check"], g, tours), "values"), ref,
+                                 (fixture, oracle))
+                n += 1
+            # planted: the second node of the first tour replaced by its third, so one node is missed
+            flat = refs.mode_values(tours, "values")
+            flat = [x for x in flat if not (isinstance(x, float) and x == -float("inf"))]
+            flat[2] = flat[3]
+            self.assertEqual(objects.evaluate(spec["object"], g, {}, flat)[0], 0.0, fixture)
+        self.assertGreater(n, 20)
+        with self.assertRaises(objects.ObjectError):       # the four ones are no answer
+            run("anneal_tours_valid", g, [1.0, 1.0, 1.0, 1.0])
+
+    def test_networkx_trees_give_the_reference_and_planted_trees_fail(self):
+        try:
+            import networkx as nx
+        except ImportError:
+            self.skipTest("networkx not installed")
+        for entry, fixture in (("rst_valid", "kite"), ("rst_valid_weighted", "twomode_weighted")):
+            spec, fx = self.entries[entry], self.common.load_fixture(fixture)
+            g, weight = nx.Graph(), "weight" if entry.endswith("weighted") else None
+            g.add_nodes_from(range(fx.n))
+            position = {}
+            for e, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+                g.add_edge(a, b, weight=fx.weights[e] if weight else 1.0)
+                position[frozenset((a, b))] = e
+            trees = [tuple(float(position[frozenset(x)]) for x in nx.random_spanning_tree(g, weight=weight, seed=k).edges())
+                     for k in list(range(50)) + list(range(5))]
+
+            def judge(lines, spec=spec, fx=fx):
+                return run(spec["object"]["check"], graph_of(fx), lines, spec["params"])
+            self.assertEqual(judge(trees), [1.0, 1.0], entry)
+            for oracle, ref in self._reference(entry, fixture).items():
+                self.assertEqual(ref, [1.0, 1.0], (entry, oracle))
+            out = next(float(e) for e in range(len(fx.src)) if float(e) not in trees[7])
+            for name, tree in {"an edge twice": trees[7][:-1] + trees[7][:1], "an edge short": trees[7][:-1],
+                               "an edge more": trees[7] + (out,), "no such edge": trees[7][:-1] + (1e6,)}.items():
+                self.assertEqual(judge(trees[:7] + [tree] + trees[8:]), [0.0, 1.0], (entry, name))
+            other = next(t for t in trees if sorted(t) != sorted(trees[3]))
+            self.assertEqual(judge(trees[:53] + [other] + trees[54:]), [1.0, 0.0], entry)
+            with self.assertRaises(objects.ObjectError):   # the two ones are no answer
+                judge([1.0, 1.0])
+
+    def test_every_realization_passes_and_a_wrong_graph_does_not(self):
+        with open(REALIZATIONS) as f:
+            traced = json.load(f)
+        _harness()
+        from derived import generators_ext as D
+        for entry, of in traced.items():
+            spec = self.entries[entry]
+            params = spec["params"]
+            self.assertEqual(params["cases"], json.loads(json.dumps(D.realization_cases(params["family"]))), entry)
+            ones = [(1.0, 1.0)] * len(params["cases"])
+
+            def judge(lines, spec=spec, params=params):
+                return run(spec["object"]["check"], None, lines_of_json(lines), params)
+            self.assertEqual(judge(of["hand"]), ones, entry)
+            self.assertEqual(judge(of["other"]), ones, f"{entry}: {of['why']}")
+            self.assertNotEqual(of["hand"], of["other"], entry)
+            for fam, row in self._reference(entry, "pair").items():
+                self.assertEqual(row, refs.mode_values(ones, "values"), (entry, fam))
+            last = len(of["hand"]) - 1
+            for name, edge, got in (("another edge", of["hand"][last - 1], None), ("a loop", [0, 0], (0.0, 0.0))):
+                bad = judge(of["hand"][:last] + [edge])
+                self.assertEqual(bad[:-1], ones[:-1], (entry, name))
+                self.assertEqual(bad[-1], got or (0.0, 0.0), (entry, name))
+            with self.assertRaises(objects.ObjectError):
+                judge([[1, 1]] * len(ones))
 
     def test_the_recorded_networkx_objects_are_networkx_s(self):
         try:

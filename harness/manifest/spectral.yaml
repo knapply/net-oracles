@@ -1171,7 +1171,7 @@ hits_authorities_networkx:
         of the same subspace; on every fixture whose leading singular value is simple
         rustworkx agrees with the definition.
     sknetwork:
-      call: "sknetwork.ranking.HITS(solver = LanczosSVD with init_vector = ones).fit(A).scores_col_, scaled to sum 1, one fit for both vectors"
+      call: "sknetwork.ranking.HITS(solver = LanczosSVD with init_vector = ones).fit(A).scores_col_; ours: the absolute values (the solver leaves the sign of a singular vector open, and may return it negated), scaled to sum 1; one fit for both vectors"
       pair: opposite_signs
       note: >-
         HITS.fit chooses the sign of each of its two vectors apart, so where the largest singular
@@ -1330,7 +1330,7 @@ hits_hubs_networkx:
         of the same subspace; on every fixture whose leading singular value is simple
         rustworkx agrees with the definition.
     sknetwork:
-      call: "sknetwork.ranking.HITS(solver = LanczosSVD with init_vector = ones).fit(A).scores_row_, scaled to sum 1, one fit for both vectors"
+      call: "sknetwork.ranking.HITS(solver = LanczosSVD with init_vector = ones).fit(A).scores_row_; ours: the absolute values (the solver leaves the sign of a singular vector open, and may return it negated), scaled to sum 1; one fit for both vectors"
       pair: opposite_signs
       note: >-
         HITS.fit chooses the sign of each of its two vectors apart, so where the largest singular
@@ -1821,7 +1821,7 @@ ei_index_group:
     definition:
       call: "I_g = ties among members, E_g = ties between members and non-members"
     homophily:
-      call: "I_g and E_g from homophily::as_mixing_matrix(g, dim1 = 'group'): the diagonal, and the rest of row and column g"
+      call: "homophily::as_mixing_matrix(g, dim1 = 'group') is homophily's; the index is ours: (E_g - I_g) / (E_g + I_g) with I_g the diagonal and E_g the rest of row and column g (homophily::ei_index(scope = 'group') counts otherwise: ei_index_group_homophily)"
       undefined_on: [empty, single_node]
       undefined_reason: >-
         homophily fails on networks without ties or with a single node.
@@ -1835,7 +1835,7 @@ ei_index_group_out:
     definition:
       call: "I_g = arcs among members, E_g = arcs sent by members to non-members"
     homophily:
-      call: "I_g and E_g from homophily::as_mixing_matrix(g, dim1 = 'group'): the diagonal, and the rest of row g (arcs sent)"
+      call: "homophily::as_mixing_matrix(g, dim1 = 'group') is homophily's; the index is ours: (E_g - I_g) / (E_g + I_g) with I_g the diagonal and E_g the rest of row g (arcs sent)"
       undefined_on: [empty, single_node]
       undefined_reason: >-
         homophily fails on networks without ties or with a single node.
@@ -1922,7 +1922,7 @@ group_shares:
     definition:
       call: "member-side counts of internal and external ties per group, observed share, and (size - 1) / (n - 1); nan where the denominator is 0 (a group without ties; one node)"
     homophily:
-      call: "counts from homophily::as_mixing_matrix(g, dim1 = 'group'): the diagonal (twice in a digraph) and the rest of row and column g (halved in a graph); size from v mod 3"
+      call: "homophily::as_mixing_matrix(g, dim1 = 'group') is homophily's; the counts and shares are ours: the diagonal (twice in a digraph), the rest of row and column g (halved in a graph), the size from v mod 3"
       undefined_on: [single_node]
       undefined_reason: >-
         homophily fails on a single node. (On empty, five nodes without ties, it answers and agrees

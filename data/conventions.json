@@ -189,10 +189,15 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "simulated_annealing_tsp and threshold_accepting_tsp(K, 'greedy', move='1-1' and '1-0', seed=7), each tour with its length first; [-1] if disconnected or under three nodes",
-  "outcome": "agrees",
+  "call": "simulated_annealing_tsp and threshold_accepting_tsp(K, 'greedy', move='1-1' and '1-0', seed=7), K the complete graph of shortest-path lengths (nx.all_pairs_shortest_path_length), each tour with its number of nodes first",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "disconnected",
+   "null_graph",
+   "one_node",
+   "two_nodes"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -208,10 +213,15 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "the same checks on NetworkX's tours",
-  "outcome": "agrees",
+  "call": "the same checks, ours, on NetworkX's tours (those of ap_nx_anneal)",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "disconnected",
+   "null_graph",
+   "one_node",
+   "two_nodes"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -10781,10 +10791,14 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.barycenter(G) (empty on NetworkXNoPath)",
-  "outcome": "agrees",
+  "call": "nx.barycenter(G)",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "disconnected",
+   "not_strongly_connected",
+   "null_graph"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -10805,7 +10819,12 @@
   "differs_when": [
    "fractional_weights"
   ],
-  "undefined_when": [],
+  "undefined_when": [
+   "disconnected",
+   "not_strongly_connected",
+   "null_graph",
+   "negative_weights"
+  ],
   "only_on": [],
   "dimensions": [
    "ties",
@@ -10824,10 +10843,14 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.center(G) (empty when NetworkX raises on a disconnected network)",
-  "outcome": "agrees",
+  "call": "nx.center(G)",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "disconnected",
+   "not_strongly_connected",
+   "null_graph"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -10844,9 +10867,14 @@
   "scope": "any",
   "weights_required": true,
   "call": "nx.center(G, weight = 'weight')",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "disconnected",
+   "not_strongly_connected",
+   "null_graph",
+   "negative_weights"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -10862,10 +10890,13 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.closeness_vitality(G) (an error is undefined)",
-  "outcome": "agrees",
+  "call": "nx.closeness_vitality(G)",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "null_graph",
+   "one_node"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -10882,9 +10913,12 @@
   "scope": "any",
   "weights_required": true,
   "call": "nx.closeness_vitality(G, weight = 'weight')",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "null_graph",
+   "one_node"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -10995,6 +11029,7 @@
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
+   "null_graph",
    "multi_edges"
   ],
   "only_on": [],
@@ -11018,6 +11053,7 @@
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
+   "null_graph",
    "multi_edges"
   ],
   "only_on": [],
@@ -11057,9 +11093,12 @@
   "scope": "any",
   "weights_required": true,
   "call": "nx.harmonic_diameter(G, weight = 'weight')",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "negative_weights",
+   "zero_weights"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -11075,10 +11114,11 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "0.5 * nx.hyper_wiener_index(G)",
+  "call": "0.5 * nx.hyper_wiener_index(G); the halving is ours (NetworkX returns twice the published index, finding F023)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
+   "null_graph",
    "multi_edges"
   ],
   "only_on": [],
@@ -11102,6 +11142,7 @@
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
+   "null_graph",
    "multi_edges"
   ],
   "only_on": [],
@@ -11125,6 +11166,7 @@
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
+   "null_graph",
    "multi_edges"
   ],
   "only_on": [],
@@ -11148,6 +11190,7 @@
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
+   "null_graph",
    "multi_edges"
   ],
   "only_on": [],
@@ -11168,9 +11211,11 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.wiener_index(G)",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "null_graph"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -11187,9 +11232,11 @@
   "scope": "any",
   "weights_required": true,
   "call": "nx.wiener_index(G, weight = 'length') with length = 1 / weight",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "null_graph"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -11206,9 +11253,11 @@
   "scope": "any",
   "weights_required": true,
   "call": "nx.wiener_index(G, weight = 'weight')",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "null_graph"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -11275,9 +11324,11 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "nx.local_efficiency(G)",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "null_graph"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -11313,9 +11364,13 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.periphery(G)",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "disconnected",
+   "not_strongly_connected",
+   "null_graph"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -11332,9 +11387,14 @@
   "scope": "any",
   "weights_required": true,
   "call": "nx.periphery(G, weight = 'weight')",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "disconnected",
+   "not_strongly_connected",
+   "null_graph",
+   "negative_weights"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -16421,7 +16481,7 @@
   "tool": "sknetwork",
   "scope": "any",
   "weights_required": false,
-  "call": "sknetwork.ranking.HITS().fit(A).scores_col_, scaled to sum 1",
+  "call": "sknetwork.ranking.HITS(solver = LanczosSVD with init_vector = ones).fit(A).scores_col_; ours: the absolute values (the solver leaves the sign of a singular vector open, and may return it negated), scaled to sum 1; one fit for both vectors",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -16622,7 +16682,7 @@
   "tool": "sknetwork",
   "scope": "any",
   "weights_required": false,
-  "call": "sknetwork.ranking.HITS().fit(A).scores_row_, scaled to sum 1",
+  "call": "sknetwork.ranking.HITS(solver = LanczosSVD with init_vector = ones).fit(A).scores_row_; ours: the absolute values (the solver leaves the sign of a singular vector open, and may return it negated), scaled to sum 1; one fit for both vectors",
   "outcome": "differs",
   "differs_when": [],
   "undefined_when": [],
@@ -23669,7 +23729,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.panther_similarity(G, hub, k = (non-isolated nodes) - 1, eps = 0.01, seed = 1)",
+  "call": "nx.panther_similarity(G, hub, k = (non-isolated nodes) - 1, eps = 0.004, seed = 1), a share of 207 016 drawn paths; NA for the nodes it returns no value for (the source, the isolated nodes)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -23677,8 +23737,8 @@
   "dimensions": [],
   "note": "as for the direct evaluation of the definition",
   "tolerance": {
-   "rel": 0.0,
-   "abs": 0.015
+   "rel": 0.0526,
+   "abs": 0.00115
   },
   "no_value_on_inputs": [
    "complete5_dir",
@@ -23692,6 +23752,8 @@
    "multi_loops_dir",
    "multi_loops_und",
    "pair",
+   "real_small_activsg200",
+   "real_small_senate_month",
    "real_weights_dir",
    "real_weights_und",
    "single_node",
@@ -23714,7 +23776,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "the same numbers as paths_sssp_unweighted whatever the search: one entry since 24 December 2026, whose script also makes this call and stops when it differs",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -23733,7 +23795,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "the same numbers as paths_sssp_weighted whatever the search: one entry since 24 December 2026, whose script also makes this call and stops when it differs",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -23790,7 +23852,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "the same numbers as paths_sssp_unweighted whatever the search: one entry since 24 December 2026, whose script also makes this call and stops when it differs",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -23809,7 +23871,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "the same numbers as paths_sssp_weighted whatever the search: one entry since 24 December 2026, whose script also makes this call and stops when it differs",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -23828,7 +23890,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "the same numbers as paths_sssp_unweighted whatever the search: one entry since 24 December 2026, whose script also makes this call and stops when it differs",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -23847,7 +23909,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "the same numbers as paths_sssp_weighted whatever the search: one entry since 24 December 2026, whose script also makes this call and stops when it differs",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -23942,7 +24004,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "the same numbers as paths_sssp_weighted whatever the search: one entry since 24 December 2026, whose script also makes this call and stops when it differs",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -24302,7 +24364,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.single_source_shortest_path_length(G, s) for every s",
+  "call": "nx.single_source_shortest_path_length(G, s) for every s; the script also runs nx.all_pairs_shortest_path_length(G), len(nx.bidirectional_shortest_path(G, s, t)) - 1 and nx.astar_path_length(G, s, t, heuristic = the exact distance) and stops when one differs",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -24359,10 +24421,12 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "nx.single_source_dijkstra_path_length(G, s, weight = 'weight') for every s",
-  "outcome": "agrees",
+  "call": "nx.single_source_dijkstra_path_length(G, s, weight = 'weight') for every s; the script also runs nx.all_pairs_dijkstra_path_length, nx.bidirectional_dijkstra(G, s, t), nx.astar_path_length(G, s, t, heuristic = half the exact distance) and nx.floyd_warshall and stops when one differs by more than 1e-12 relative",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "negative_weights"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
@@ -24562,7 +24626,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "nx.bipartite.generic_weighted_projected_graph(G, first_mode_nodes, sum of w_ue w_ve)",
+  "call": "nx.bipartite.generic_weighted_projected_graph(G, first_mode_nodes, weight_function): the pairs are NetworkX's, the weight function is ours (sum of w_ue w_ve over the shared partners; parallel edges add)",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
@@ -26754,7 +26818,7 @@
   "note": "",
   "tolerance": {
    "rel": 0.0,
-   "abs": 0.06
+   "abs": 0.059
   }
  },
  {
@@ -26775,7 +26839,7 @@
   "note": "",
   "tolerance": {
    "rel": 0.0,
-   "abs": 0.06
+   "abs": 0.059
   }
  },
  {

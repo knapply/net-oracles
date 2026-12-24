@@ -296,7 +296,7 @@ gmx_non_backtracking:
         three included, as the positions of its ones (209 263, 350 218 and 137 904 lines; the
         operator is 0 elsewhere).
     networkx:
-      call: "nx.line_graph of the arcs (arc 2e: source -> target, 2e + 1 the reverse, a MultiDiGraph) less the pairs u -> v -> u (spectral_matrices_networkx_oracle.py)"
+      call: "nx.line_graph of the arcs (arc 2e: source -> target, 2e + 1 the reverse, a MultiDiGraph) is NetworkX's; the operator is ours: that matrix less the pairs u -> v -> u (spectral_matrices_networkx_oracle.py)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
         Size skip, as for the definition oracle: the dense operator is 15.1 million lines on
@@ -314,10 +314,7 @@ gmx_non_backtracking_ones:
         one line "i j" (0-based row, column) per 1, rows increasing, columns increasing within a
         row; built from the arcs leaving each node, not by scanning the dense matrix
     networkx:
-      call: >-
-        the pairs (x, y) of nx.line_graph of the arcs (gmx_non_backtracking's numbering, a
-        MultiDiGraph) with y not returning to x's tail, as (row, column) of x and y, sorted;
-        not deduplicated (spectral_matrices_networkx_oracle.py, non_backtracking_ones)
+      call: "the pairs (x, y) of nx.line_graph of the arcs (gmx_non_backtracking's numbering, a MultiDiGraph) are NetworkX's; the selection is ours: those with y not returning to x's tail, as (row, column) of x and y, sorted; not deduplicated (spectral_matrices_networkx_oracle.py, non_backtracking_ones)"
 
 gmx_ihara_bass:
   non_numbers: [-inf]
@@ -333,7 +330,7 @@ gmx_ihara_bass:
         graph (Bass 1992); with a loop or a parallel edge the determinant of the
         non-backtracking operator is another one.
     networkx:
-      call: "sign and log |det(I - uB)| at u = 0.1, 0.2, B the non-backtracking matrix from nx.line_graph (gmx_non_backtracking's networkx side): the left side of the Ihara-Bass formula"
+      call: "nx.line_graph of the arcs is NetworkX's; the rest is ours: B the non-backtracking matrix made from it (gmx_non_backtracking's networkx side), then sign and log |det(I - uB)| at u = 0.1, 0.2 with numpy, the left side of the Ihara-Bass formula"
       undefined_when: [loops, multi_edges]
       undefined_reason: The Ihara-Bass formula holds for simple networks; the definition side writes nothing for the others.
 
@@ -403,6 +400,6 @@ gsp_signless_laplacian:
     definition:
       call: "numpy.linalg.eigvalsh of D + A"
     networkx:
-      call: "one 0 per bipartite component (nx.is_bipartite), then the largest n - zeros of 2 + nx.adjacency_spectrum(nx.line_graph(G)): D + A = M M^T and 2I + A(L(G)) = M^T M share their nonzero eigenvalues (M the unoriented incidence matrix of a simple network)"
+      call: "nx.adjacency_spectrum(nx.line_graph(G)) and nx.is_bipartite are NetworkX's; the spectrum of D + A is ours, made from them: one 0 per bipartite component, then the largest n - zeros of 2 + the line graph's eigenvalues, since D + A = M M^T and 2I + A(L(G)) = M^T M share their nonzero eigenvalues (M the unoriented incidence matrix of a simple network)"
       undefined_when: [loops, multi_edges]
       undefined_reason: The line-graph identity holds for simple networks.

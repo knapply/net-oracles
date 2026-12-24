@@ -357,7 +357,7 @@ run_oracle("remstats", sprintf("remstats %s, remstimate %s, remify %s",
              eng <- spec$params
              ev <- fx$streams[[if (isTRUE(eng$ties)) "ties" else "plain"]]
              if (is.null(ev)) {
-               if (eng$fn == "rem_fit") as.list(rep(UNDEFINED, 2 * length(eng$stats))) else list()
+               decline("no events: the packages are not handed an empty stream")
              } else if (eng$fn == "rem_statistic") {
                run_statistic(ev, fx$n, eng)
              } else if (fx$name %in% unlist(spec$oracles$remstats$undefined_on)) {
@@ -378,6 +378,6 @@ run_oracle("survival", sprintf("R %s survival::coxph (survival %s); remstats %s,
              eng <- spec$params
              if (eng$fn != "rem_fit") return(NULL)
              ev <- fx$streams[[if (isTRUE(eng$ties)) "ties" else "plain"]]
-             if (is.null(ev)) return(as.list(rep(UNDEFINED, 2 * length(eng$stats))))
+             if (is.null(ev)) return(decline("no events: the packages are not handed an empty stream"))
              run_fit_cox(ev, fx$n, eng)
            })

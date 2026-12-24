@@ -5,7 +5,6 @@
 entry	oracle	scope
 ap_clique_removal	networkx	tags
 ap_large_clique_size	networkx	tags
-ap_nx_anneal	networkx	fixtures
 ap_nx_random	networkx	fixtures
 assortativity_degree	homophily	tags
 bb_disparity	networkit	tags

@@ -48,7 +48,11 @@ def weighted_graph(fx):
     g = nx.Graph()
     g.add_nodes_from(range(fx.n))
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
-        g.add_edge(a, b, weight=fx.weights[i] if fx.weighted else 1.0)
+        w = fx.weights[i] if fx.weighted else 1.0
+        if g.has_edge(a, b):
+            g[a][b]["weight"] += w  # NetworkX's bipartite functions take a simple graph: parallel edges add
+        else:
+            g.add_edge(a, b, weight=w)
     return g
 
 

@@ -301,7 +301,6 @@ ap_nx_random_valid:
 # on the complete graph over a connected fixture's nodes weighted by hop
 # distance, from NetworkX's greedy tour (both moves).
 ap_nx_anneal:
-  non_numbers: [NA]
   params: {fn: ap_nx_anneal}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
@@ -312,7 +311,12 @@ ap_nx_anneal:
       undefined_when: [directed, undirected]
       undefined_reason: the tours are defined by the draws of NetworkX's generator; ap_nx_anneal_valid checks them
     networkx:
-      call: "simulated_annealing_tsp and threshold_accepting_tsp(K, 'greedy', move='1-1' and '1-0', seed=7), each tour with its length first; NA (no tour) if disconnected or under three nodes"
+      call: "simulated_annealing_tsp and threshold_accepting_tsp(K, 'greedy', move='1-1' and '1-0', seed=7), K the complete graph of shortest-path lengths (nx.all_pairs_shortest_path_length), each tour with its number of nodes first"
+      undefined_when: [disconnected, null_graph, one_node, two_nodes]
+      undefined_reason: >-
+        Disconnected or under three nodes there is no closed tour of the nodes over finite
+        distances: the script does not call the annealers, and nothing is written.
+      expect: [{property: anneal_tours_valid}]
       differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, karate, kite,
         les_miserables, real_small_activsg200, real_small_senate_month, real_weights_und,
         southern_women, star8, twomode_random, twomode_weighted, uniform_weights, weighted_und]
@@ -332,11 +336,18 @@ ap_nx_anneal_valid:
   params: {fn: ap_nx_anneal_valid}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: anneal_tours_valid
+    lines: "ap_nx_anneal's answer: each of the four tours as its number of nodes, then the nodes in order; NA where there is no tour"
   oracles:
     definition:
-      call: "1 for each tour that starts and ends at the same node and visits every node once; NA (no tour) if disconnected or under three nodes"
+      call: "the runner's checks of the answered tours (runner/objects.py anneal_tours_valid): 1 for each tour that starts and ends at the same node and visits every node once; the oracle writes four ones, and NA (no tour) if disconnected or under three nodes"
     networkx:
-      call: "the same checks on NetworkX's tours; NA (no tour) if disconnected or under three nodes"
+      call: "the same checks, ours, on NetworkX's tours (those of ap_nx_anneal)"
+      undefined_when: [disconnected, null_graph, one_node, two_nodes]
+      undefined_reason: >-
+        Disconnected or under three nodes there is no closed tour of the nodes over finite
+        distances: the script does not call the annealers, and nothing is written.
 
 ap_tw_min_degree:
   params: {fn: ap_tw_min_degree}

@@ -53,4 +53,5 @@
 # normalized Laplacian agrees on directed graphs too once it is given the reversed arcs, and the Leiden seed samples of
 # NetworkX, declared different since tolerance-bounds, join the other tools' samples: a law, held by the randomized lane.
 # 121 to 120: igraph's power-law cut-off is held to its own rule (gt_plfit_xmin_as_igraph, F108).
-unchecked = 120
+# 120 to 119 (wrap-fix4): NetworkX's annealed tours are held to the property every tour has (anneal_tours_valid).
+unchecked = 119

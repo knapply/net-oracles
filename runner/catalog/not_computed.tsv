@@ -1878,6 +1878,8 @@ panther	definition	les_miserables
 panther	definition	multi_loops_dir
 panther	definition	multi_loops_und
 panther	definition	pair
+panther	definition	real_small_activsg200
+panther	definition	real_small_senate_month
 panther	definition	real_weights_dir
 panther	definition	real_weights_und
 panther	definition	twomode_weighted
@@ -1894,6 +1896,8 @@ panther	networkx	les_miserables
 panther	networkx	multi_loops_dir
 panther	networkx	multi_loops_und
 panther	networkx	pair
+panther	networkx	real_small_activsg200
+panther	networkx	real_small_senate_month
 panther	networkx	real_weights_dir
 panther	networkx	real_weights_und
 panther	networkx	twomode_weighted

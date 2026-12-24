@@ -1010,6 +1010,77 @@ def _distances(near, s):
     return d
 
 
+@check("degree_realization_valid")
+def _degree_realization(g, params, lines):
+    """A line [every node has the degree asked for, no loop and no edge twice] per case of
+    params.cases, a degree sequence or a pair (in-degrees, out-degrees) of arcs (source, target): any
+    realization passes, since equal degrees may be taken in any order. The fixture is not used.
+    Object: for each case its line (number of nodes, number of edges), then a line per edge."""
+    rows, i, out = [group(ln) for ln in lines], 0, []
+    for case in params["cases"]:
+        if i >= len(rows) or len(rows[i]) != 2:
+            raise ObjectError(f"the line (nodes, edges) of case {len(out)} is missing")
+        n, m = _count(rows[i][0]), _count(rows[i][1])
+        edges = rows[i + 1:i + 1 + m]
+        i += 1 + m
+        if len(edges) != m or any(len(e) != 2 for e in edges):
+            raise ObjectError(f"case {len(out)}: {m} lines of two nodes are due")
+        arcs = [(index(a, n), index(c, n)) for a, c in edges]
+        if any(None in e for e in arcs):
+            out.append((0.0, 0.0))
+            continue
+        directed = bool(case) and isinstance(case[0], (list, tuple))
+        into, outof = [0] * n, [0] * n
+        for a, c in arcs:
+            outof[a] += 1
+            into[c] += 1
+        met = (into, outof) == (list(case[0]), list(case[1])) if directed else [
+            x + y for x, y in zip(into, outof)] == list(case)
+        seen = {e if directed else frozenset(e) for e in arcs}
+        out.append((b(met), b(len(seen) == m and all(a != c for a, c in arcs))))
+    if i != len(rows):
+        raise ObjectError(f"{len(rows) - i} lines after the last case")
+    return out
+
+
+TREES_DRAWN, TREES_AGAIN = 50, 5
+
+
+@check("spanning_trees_valid")
+def _spanning_trees(g, params, lines):
+    """[every one of the 50 trees is a spanning tree: n - 1 distinct input positions of edges, no
+    cycle, so every node is met; the five trees drawn again equal the first five] of 55 answered
+    trees. Edges of weight 0 are in no tree of a weighted sample (probability 0). Object: a line per
+    tree, the input positions of its edges: seeds 1 .. 50, then seeds 1 .. 5 drawn a second time."""
+    if len(lines) != TREES_DRAWN + TREES_AGAIN:
+        raise ObjectError(f"{TREES_DRAWN} trees and {TREES_AGAIN} of them drawn again are due, {len(lines)} lines given")
+    weighted = bool((params or {}).get("weighted"))
+    trees = []
+    for ln in lines:
+        idx = [index(x, len(g.edges)) for x in group(ln)]
+        ok = None not in idx and len(set(idx)) == len(idx) == g.n - 1
+        ok = ok and acyclic(g.n, [g.edges[i][:2] for i in idx], False)
+        ok = ok and not (weighted and any(g.edges[i][2] == 0 for i in idx))
+        trees.append((ok, sorted(i for i in idx if i is not None)))
+    return [b(all(ok for ok, _ in trees[:TREES_DRAWN])),
+            b(all(trees[i][1] == trees[TREES_DRAWN + i][1] for i in range(TREES_AGAIN)))]
+
+
+@check("anneal_tours_valid")
+def _anneal_tours(g, params, lines):
+    """1 for each of four tours that starts and ends at one node and meets every node once. Object:
+    ap_nx_anneal's answer: each tour as its number of nodes (n + 1), then the nodes in order."""
+    flat = [x for ln in lines for x in group(ln)]
+    tours, i = [], 0
+    while i < len(flat):
+        k = _count(flat[i])
+        tours.append([node(g, x) for x in flat[i + 1:i + 1 + k]])
+        i += 1 + k
+    if i != len(flat) or len(tours) != 4:
+        raise ObjectError("the answer is not four tours, each its number of nodes and then the nodes")
+    return [b(len(t) == g.n + 1 and None not in t and t[0] == t[-1] and set(t) == set(range(g.n))) for t in tours]
+
+
 # ------------------------------------------------------------------ evaluation
 
 def evaluate(spec, graph, params, flat):
