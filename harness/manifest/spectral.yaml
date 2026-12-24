@@ -49,14 +49,15 @@ pagerank:
     pyigraph:
       call: "python-igraph: g.pagerank(damping=0.85, weights=None)"
     networkit:
-      call: "nk.centrality.PageRank(G, damp = 0.85, tol = 1e-15, distributeSinks =
-        SinkHandling.DISTRIBUTE_SINKS); an undirected network with a node without edges enters as
-        its arcs (sinks are distributed on directed graphs only)"
-      expect: [{same_as: definition/pagerank_networkx}]
-      differs_when: [loops]
+      call: "nk.centrality.PageRank(G, damp = 0.85, tol = 1e-15, distributeSinks = SinkHandling.DISTRIBUTE_SINKS)"
+      expect: [{same_as: definition/pagerank_as_networkit}]
+      differs_when: [loops, isolates]
       reason: >-
-        The entry counts an undirected self-loop twice (loops: twice); NetworKit counts it once
-        (pagerank_networkx, which counts it once, agrees with NetworKit on such networks).
+        NetworKit's distributeSinks acts on directed graphs only. On an undirected graph the rank of
+        a node without edges is lost at every step, and the scores do not sum to 1 (one edge and two
+        such nodes: 0.25, 0.25, 0.0375, 0.0375, sum 0.575; F068, a defect). The entry counts an
+        undirected self-loop twice (loops: twice); NetworKit counts it once, as pagerank_networkx
+        does.
     rustworkx:
       tolerance: {rel: 5.0e-8, abs: 5.0e-11}
       note: >-
@@ -118,7 +119,13 @@ pagerank_networkx:
         d) = 2.3e-10 at n = 4000, tol = 1e-14, d = 0.85.
       call: "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.85, weight = None, tol = 1e-14)"
     networkit:
-      call: "nk.centrality.PageRank(G, damp = 0.85, tol = 1e-15, distributeSinks = SinkHandling.DISTRIBUTE_SINKS); an undirected network with a node without edges enters as its arcs (sinks are distributed on directed graphs only)"
+      call: "nk.centrality.PageRank(G, damp = 0.85, tol = 1e-15, distributeSinks = SinkHandling.DISTRIBUTE_SINKS)"
+      expect: [{same_as: definition/pagerank_as_networkit}]
+      differs_when: [isolates]
+      reason: >-
+        NetworKit's distributeSinks acts on directed graphs only. On an undirected graph the rank of
+        a node without edges is lost at every step, and the scores do not sum to 1 (one edge and two
+        such nodes: 0.25, 0.25, 0.0375, 0.0375, sum 0.575; F068, a defect).
     rustworkx:
       tolerance: {rel: 5.0e-8, abs: 5.0e-11}
       note: >-
@@ -234,15 +241,21 @@ pagerank_weighted:
         probabilities, attenuated walks): no value is defined, although the oracle computes
         numbers from them.
     networkit:
-      call: "nk.centrality.PageRank(G_weighted, damp = 0.85, tol = 1e-15, distributeSinks = SinkHandling.DISTRIBUTE_SINKS); an undirected network with a node without edges enters as its arcs (sinks are distributed on directed graphs only)"
+      call: "nk.centrality.PageRank(G_weighted, damp = 0.85, tol = 1e-15, distributeSinks = SinkHandling.DISTRIBUTE_SINKS)"
       expect: [{same_as: definition/pagerank_weighted_as_networkit}]
       undefined_when: [zero_weights, negative_weights]
       undefined_reason: >-
-        NetworKit returns no value when an edge weight is zero or negative.
-      differs_when: [loops]
+        Zero weights: where every link of a node weighs 0 NetworKit divides 0 by 0, and its scores
+        are NaN at every node (undirected) or its iteration does not end (directed); no tag tells
+        these graphs from the others with a weight of 0. Negative weights are no transition
+        probabilities, as the definition declares.
+      witness: [kpp_distance_fragmentation_optimum_k2--keyplayer--95685e66]
+      differs_when: [loops, isolates]
       reason: >-
-        The entry counts an undirected self-loop twice (loops: twice);
-        NetworKit counts it once.
+        NetworKit's distributeSinks acts on directed graphs only. On an undirected graph the rank of
+        a node without edges is lost at every step, and the scores do not sum to 1 (one edge and two
+        such nodes: 0.25, 0.25, 0.0375, 0.0375, sum 0.575; F068, a defect). The entry counts an
+        undirected self-loop twice (loops: twice); NetworKit counts it once.
     rustworkx:
       expect: [{same_as: definition/pagerank_weighted_as_rustworkx}]
       tolerance: {rel: 5.0e-8, abs: 5.0e-11}
@@ -551,6 +564,17 @@ katz:
         value is the entry's with loops counted twice: it agrees there with the definition of the
         twice-counting entry (or, for Katz, which has none, with the definition oracle run with
         loops: twice, to 2e-16); a directed loop counts once either way.
+    networkit:
+      call: "nk.centrality.KatzCentrality(G, alpha = 0.5 / lambda_max, beta = 1, tol = 1e-15)"
+      expect: [{same_as: definition/katz_as_networkit}]
+      differs_when: [directed, undirected]
+      everywhere: >-
+        Every graph whose in-degrees are not all equal differs, and no tag names the regular ones.
+      reason: >-
+        NetworKit iterates x <- alpha A^T (x + 1) + beta, so its scores solve Katz's equation with
+        beta + alpha s_i in place of beta, s_i the in-degree (in-strength) of node i: up to 42 percent from the definition on the fixtures, and equal to it only where every node has the
+        same in-degree (F063, a defect; the reading agrees with NetworKit 11.3 to 4e-16 on 400
+        random graphs).
 
 katz_weighted:
   params: {fn: katz, alpha_fraction: 0.5, mode: in, weighted: true, loops: once, normalized: true}
@@ -608,6 +632,20 @@ katz_weighted:
         value is the entry's with loops counted twice: it agrees there with the definition of the
         twice-counting entry (or, for Katz, which has none, with the definition oracle run with
         loops: twice, to 2e-16); a directed loop counts once either way.
+    networkit:
+      call: "nk.centrality.KatzCentrality(G_weighted, alpha = 0.5 / lambda_max, beta = 1, tol = 1e-15)"
+      expect: [{same_as: definition/katz_weighted_as_networkit}]
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Negative weights are outside the measure's domain, as the definition declares.
+      differs_when: [directed, undirected]
+      everywhere: >-
+        Every graph whose in-degrees are not all equal differs, and no tag names the regular ones.
+      reason: >-
+        NetworKit iterates x <- alpha A^T (x + 1) + beta, so its scores solve Katz's equation with
+        beta + alpha s_i in place of beta, s_i the in-degree (in-strength) of node i: up to 42 percent from the definition on the fixtures, and equal to it only where every node has the
+        same in-degree (F063, a defect; the reading agrees with NetworKit 11.3 to 4e-16 on 400
+        random graphs).
 
 katz_igraph:
   params: {fn: katz, alpha_fraction: 0.5, mode: in, loops: ignore, normalized: false}
@@ -1470,6 +1508,20 @@ assortativity_degree:
         gt.scalar_assortativity takes one degree for both ends of an arc, so Newman's directed
         coefficient (the source's out-degree against the target's in-degree) is not available; the
         undirected reading is assortativity_degree_undirected.
+    networkit:
+      call: "nk.correlation.Assortativity(G, degrees with a loop counted twice).getCoefficient()"
+      expect: [{same_as: definition/assortativity_degree_as_networkit}]
+      undefined_when: [directed]
+      undefined_reason: >-
+        Assortativity takes one value per node, so the source's out-degree cannot be set against the
+        target's in-degree.
+      differs_when: [undirected]
+      reason: >-
+        NetworKit reads every undirected edge once, from the end with the larger node number to the
+        other, and correlates the two lists; Newman (2002) reads it from both ends. The value then
+        depends on how the nodes are numbered (F230, a defect): on karate -0.4770 for -0.4756, on
+        les_miserables -0.070 for -0.165, on senate_month 0.018 for -0.999. The reading agrees with
+        NetworKit to 2e-16 on 250 random graphs.
 
 assortativity_degree_networkx:
   non_numbers: [nan]

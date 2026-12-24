@@ -154,11 +154,11 @@ density_simple:
         ergm gives no density for a network of one node.
     networkit:
       call: "nk.graphtools.density(G simple)"
-      undefined_on: [single_node]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel
-        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
-        graph for the standard closeness), so no value is compared.
+      expect: [{values: [0]}]
+      differs_when: [one_node]
+      reason: >-
+        With one node there is no pair of nodes and the density is 0 / 0; NetworKit returns 0 (a
+        convention for the undefined value).
     bctpy:
       call: "bct.density_und(A binary) (density_dir when directed)"
       undefined_on: [single_node]
@@ -529,11 +529,6 @@ closeness_wf:
       call: "nx.closeness_centrality(G) (wf_improved = True, the default)"
     networkit:
       call: "nk.centrality.Closeness(reversed G, True, ClosenessVariant.GENERALIZED)"
-      undefined_on: [single_node]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel
-        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
-        graph for the standard closeness), so no value is compared.
     rustworkx:
       call: "rx.closeness_centrality(G, wf_improved = True)"
 
@@ -795,11 +790,6 @@ harmonic:
         centiserve rejects a graph of one node.
     networkit:
       call: "nk.centrality.HarmonicCloseness(G, normalized = False)"
-      undefined_on: [single_node]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel
-        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
-        graph for the standard closeness), so no value is compared.
     jgrapht:
       call: 'JGraphT 1.5.2: new HarmonicCentrality<>(g, false, false) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
     graphtool:
@@ -839,12 +829,6 @@ harmonic_normalized:
       call: "python-igraph: g.harmonic_centrality(mode=\"out\", weights=None, normalized=True)"
     networkit:
       call: "nk.centrality.HarmonicCloseness(G, normalized = True)"
-      undefined_on: [single_node]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared.
     graphtool:
       call: "gt.closeness(g, harmonic = True, norm = True) (graphtool_core_oracle.py)"
       expect: [{values: [nan]}]
@@ -1082,6 +1066,23 @@ eigenvector:
         k in k steps (5.5e-6 from it after 10^6 steps on a 10-node graph of the fuzz run, where a
         dense solver is 6e-9 from it). The tag not_strongly_connected holds wherever either
         applies; on the other such fixtures graph-tool agrees.
+    networkit:
+      call: "nk.centrality.EigenvectorCentrality(G, tol = 1e-9), scaled to largest 1"
+      expect: [{same_as: definition/eigenvector_as_networkit}]
+      undefined_when: [directed]
+      undefined_reason: >-
+        On a directed graph the iteration need not end: the lengths of the iterates of the arcs 0 ->
+        1 of weight 5 and 1 -> 0 of weight 3 alternate for ever, and NetworKit does not return
+        (F064).
+      differs_when: [undirected]
+      reason: >-
+        NetworKit stops its power iteration when the lengths of two successive iterates differ by at
+        most tol (1e-9, its default), whatever the vector still does: 1e-9 to 1e-4 from the eigenvector on most fixtures and 0.26 on activsg200 weighted, and on a bipartite graph, where the length settles at once,
+        it returns one of the two vectors the iteration alternates between (the path of three nodes:
+        0.408, 0.816, 0.408 for 0.5, 0.707, 0.5; F064, a defect). It counts an undirected self-loop
+        once, the entry twice. The reading, the same iteration with the same test, agrees with it to
+        3e-15 on 500 random graphs.
+
 eigenvector_networkx:
   params: {fn: eigenvector, mode: in, scale: unit, loops: once}
   # each side within its conditioned bound of the exact eigenvector (fuzz.md, conditioned tolerances):
@@ -1251,6 +1252,24 @@ eigenvector_weighted:
         (5.5e-6 from it after 10^6 steps on a 10-node graph of the fuzz run, where a dense solver
         is 6e-9 from it). The tag not_strongly_connected holds wherever either applies; on the
         other such fixtures graph-tool agrees.
+    networkit:
+      call: "nk.centrality.EigenvectorCentrality(G_weighted, tol = 1e-9), scaled to largest 1"
+      expect: [{same_as: definition/eigenvector_weighted_as_networkit}]
+      undefined_when: [directed, negative_weights]
+      undefined_reason: >-
+        On a directed graph the iteration need not end: the lengths of the iterates of the arcs 0 ->
+        1 of weight 5 and 1 -> 0 of weight 3 alternate for ever, and NetworKit does not return
+        (F064). With negative weights no eigenvector of one sign is singled out, and on senate_month
+        NetworKit does not return either.
+      differs_when: [undirected]
+      reason: >-
+        NetworKit stops its power iteration when the lengths of two successive iterates differ by at
+        most tol (1e-9, its default), whatever the vector still does: 1e-9 to 1e-4 from the eigenvector on most fixtures and 0.26 on activsg200 weighted, and on a bipartite graph, where the length settles at once,
+        it returns one of the two vectors the iteration alternates between (the path of three nodes:
+        0.408, 0.816, 0.408 for 0.5, 0.707, 0.5; F064, a defect). It counts an undirected self-loop
+        once, the entry twice. The reading, the same iteration with the same test, agrees with it to
+        3e-15 on 500 random graphs.
+
 eigenvector_weighted_networkx:
   params: {fn: eigenvector, mode: in, weighted: true, scale: unit, loops: once}
   # each side within its conditioned bound of the exact eigenvector (fuzz.md, conditioned tolerances):
@@ -1588,14 +1607,7 @@ centralization_closeness_ucinet:
       call: "sum of differences from the largest closeness over (n-1)(n-2)/(2n-3), Freeman's maximum for undirected graphs (the star gives 1), kept for directed ones, where it is not a maximum (7/6 on a strongly connected digraph of 4 nodes); undefined unless every node reaches every other"
     sna:
       call: "sna::centralization(m, sna::closeness, mode = gmode, cmode = 'directed' | 'undirected', normalize = FALSE) / sna::closeness(m, gmode = 'graph', tmaxdev = TRUE): Freeman's sum over the undirected maximum (n-1)(n-2)/(2n-3)"
-      undefined_on: [real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-                     real_small_glottolog_chibchan, real_small_go_slim]
       undefined_when: [two_nodes, one_node]
-      undefined_reason: >-
-        With two nodes the maximum (n-1)(n-2)/(2n-3) is 0 and sna's ratio is 0/0 (NaN); with one
-        node there is no closeness. On the real networks listed some node does not reach another,
-        and they are not run: sna would answer by the convention of `reason`, and no reference
-        output is kept for them.
       expect: [{same_as: definition/centralization_closeness_ucinet_zero}]
       differs_when: [not_strongly_connected, disconnected]
       reason: >-
@@ -1605,6 +1617,9 @@ centralization_closeness_ucinet:
         infinite, so sna's centralization is 0 there (empty, gnp_dir_sparse, gnp_und_sparse,
         multi_loops_dir, multi_loops_und, two_triangles_isolate), or the sum over its own closeness
         values where only some distances are infinite (0.1955 on weighted_dir).
+      undefined_reason: >-
+        With two nodes the maximum (n-1)(n-2)/(2n-3) is 0 and sna's ratio is 0/0 (NaN); with one
+        node there is no closeness.
 
 centralization_closeness_ucinet_zero:
   non_numbers: [nan, inf]

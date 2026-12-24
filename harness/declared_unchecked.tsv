@@ -84,7 +84,7 @@ information_centrality	sna	tags
 krackhardt_dimensions	sna	tags
 krackhardt_lubness	sna	tags
 label_prop_fast_seeds	pyigraph	tags
-leading_eigen	igraph	fixtures
+leading_eigen	igraph	tags+fixtures
 leading_eigen_membership	igraph	tags
 leading_eigen_weighted	igraph	tags+fixtures
 leiden_cpm	pyigraph	fixtures

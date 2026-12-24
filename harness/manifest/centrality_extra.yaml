@@ -858,11 +858,6 @@ cx_cbc:
         a single node NetworkX divides by (n - 1)(n - 2) = 0.
     centiserve:
       call: "centiserve::communibet(g, normalized = TRUE) (r_centiserve.R works around its expm check)"
-      undefined_on: [single_node, real_small_borders_africa, real_small_go_slim]
-      undefined_reason: >-
-        On a single node it writes no value. The two real networks listed are disconnected and
-        are not run: communibet() answers NaN there by the convention of `reason`, and no
-        reference output is kept for them.
       differs_when: [multi_edges, loops, disconnected]
       reason: >-
         communibet() builds e^A from igraph's adjacency matrix, where parallel edges and
@@ -877,6 +872,9 @@ cx_cbc:
         centiserve's matrix exponential (the expm package) is accurate to about 1e-7
         relative on some networks (1.3e-7 seen against the definition oracle's series), so
         its tolerance is looser than the entry's.
+      undefined_on: [single_node]
+      undefined_reason: >-
+        On a single node it writes no value.
 
 cx_resistance:
   non_numbers: [inf]
@@ -1171,11 +1169,16 @@ cx_laplacian:
       call: "nx.laplacian_centrality(G, weight = None)"
     networkit:
       call: "nk.centrality.LaplacianCentrality(G, normalized = True)"
-      undefined_on: [multi_loops_und]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel
-        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
-        graph for the standard closeness), so no value is compared.
+      expect: [{same_as: definition/cx_laplacian_as_networkit}]
+      differs_when: [loops, multi_edges]
+      reason: >-
+        NetworKit adds, for a node i of strength x_i, x_i^2 and for every edge to a node j, one by
+        one, 2 w^2 + x_j^2 - (x_j - w)^2, a loop taken as an edge to i itself and counted once in
+        x_i. On a simple graph that is the loss of Laplacian energy when i is removed, the
+        definition's value (300 random weighted graphs). With parallel edges or a loop it is the
+        loss of no matrix (a graph whose only edge is a loop: 4 of an energy of 2, a share of 200
+        percent), where the definition adds the parallel edges and leaves the loop out (F231, a
+        limitation).
 
 cx_laplacian_raw:
   params: {fn: cx_laplacian, normalized: false}
@@ -1188,11 +1191,16 @@ cx_laplacian_raw:
       call: "nx.laplacian_centrality(G, normalized = False, weight = None)"
     networkit:
       call: "nk.centrality.LaplacianCentrality(G, normalized = False)"
-      undefined_on: [multi_loops_und]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel
-        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
-        graph for the standard closeness), so no value is compared.
+      expect: [{same_as: definition/cx_laplacian_raw_as_networkit}]
+      differs_when: [loops, multi_edges]
+      reason: >-
+        NetworKit adds, for a node i of strength x_i, x_i^2 and for every edge to a node j, one by
+        one, 2 w^2 + x_j^2 - (x_j - w)^2, a loop taken as an edge to i itself and counted once in
+        x_i. On a simple graph that is the loss of Laplacian energy when i is removed, the
+        definition's value (300 random weighted graphs). With parallel edges or a loop it is the
+        loss of no matrix (a graph whose only edge is a loop: 4 of an energy of 2, a share of 200
+        percent), where the definition adds the parallel edges and leaves the loop out (F231, a
+        limitation).
 
 cx_laplacian_weighted:
   params: {fn: cx_laplacian, weighted: true}
@@ -1228,14 +1236,20 @@ cx_laplacian_weighted:
         weights sum to 0 and it reads that as a network without edges. No value is unique.
     networkit:
       call: "nk.centrality.LaplacianCentrality(G_weighted, normalized = True)"
-      undefined_on: [les_miserables, real_weights_und, twomode_weighted, uniform_weights, weighted_und,
-        real_small_activsg200, real_small_senate_month]
+      expect: [{same_as: definition/cx_laplacian_weighted_as_networkit}]
+      undefined_when: [negative_weights]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel
-        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
-        graph for the standard closeness), so no value is compared. Real small networks: the
-        script runs NetworKit's LaplacianCentrality unweighted only, as on the other
-        weighted fixtures listed.
+        Laplacian centrality has no unique value with a negative weight (see the definition).
+      witness: [kpp_distance_fragmentation_optimum_k2--keyplayer--95685e66]
+      differs_when: [loops, multi_edges]
+      reason: >-
+        NetworKit adds, for a node i of strength x_i, x_i^2 and for every edge to a node j, one by
+        one, 2 w^2 + x_j^2 - (x_j - w)^2, a loop taken as an edge to i itself and counted once in
+        x_i. On a simple graph that is the loss of Laplacian energy when i is removed, the
+        definition's value (300 random weighted graphs). With parallel edges or a loop it is the
+        loss of no matrix (a graph whose only edge is a loop: 4 of an energy of 2, a share of 200
+        percent), where the definition adds the parallel edges and leaves the loop out (F231, a
+        limitation).
 
 cx_trophic_levels:
   non_numbers: [nan]

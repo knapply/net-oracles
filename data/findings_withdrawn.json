@@ -1,0 +1,18 @@
+[
+ {
+  "id": "F066",
+  "why": "NetworKit lists a node without edges as a clique of one node in the versions checked (11.2.2 and 11.3, run on 24 December 2026), so the finding was false."
+ },
+ {
+  "id": "F067",
+  "why": "The same defect as [F140](#f140), found twice."
+ },
+ {
+  "id": "F090",
+  "why": "A report on a public forum about graph-tool 3.9 that was never measured here and has no primary source."
+ },
+ {
+  "id": "F111",
+  "why": "The same defect as [F119](#f119), found first on a larger graph."
+ }
+]

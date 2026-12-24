@@ -147,11 +147,6 @@ proximity_prestige:
       call: "nx.closeness_centrality(G) (paths to the node, wf_improved = True)"
     networkit:
       call: "nk.centrality.Closeness(reversed G, True, ClosenessVariant.GENERALIZED)"
-      undefined_on: [single_node]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel
-        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
-        graph for the standard closeness), so no value is compared.
     rustworkx:
       call: "rx.closeness_centrality(G, wf_improved = True)"
 

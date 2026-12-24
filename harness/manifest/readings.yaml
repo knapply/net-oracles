@@ -1052,10 +1052,20 @@ coreness_all_as_networkit:
       call: >-
         the definition of coreness_all on the network as networkit is given it: without loops
 
+cyc_girth_as_pyigraph:
+  params: {fn: reading, of: cyc_girth, tool: pyigraph, graph: [union, no_loops]}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        the definition of cyc_girth on the network as igraph reads it: undirected, each pair of
+        nodes joined once, without loops
+
 modularity_as_networkit:
   non_numbers: [nan]
   params: {fn: reading, of: modularity, tool: networkit, rule: networkit_modularity}
-  applies_to: undirected
+  applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
@@ -1067,7 +1077,7 @@ modularity_as_networkit:
 modularity_weighted_as_networkit:
   non_numbers: [nan]
   params: {fn: reading, of: modularity_weighted, tool: networkit, rule: networkit_modularity}
-  applies_to: undirected
+  applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
@@ -1089,18 +1099,160 @@ diameter_weighted_as_networkit:
       undefined_when: [negative_weights]
       undefined_reason: As for the definition of diameter_weighted, whose undefined_reason says why.
 
+walks_ppr_push_as_networkx:
+  params: {fn: reading, of: walks_ppr_push, tool: networkx, rule: networkx_ppr}
+  applies_to: any
+  tolerance: {rel: 5.0e-10, abs: 5.0e-13}
+  oracles:
+    definition:
+      call: >-
+        the linear system of the personalized PageRank with an undirected loop counted once
+        (entry walks_ppr_push)
+
+walks_ppr_push_weighted_as_networkx:
+  params: {fn: reading, of: walks_ppr_push_weighted, tool: networkx, rule: networkx_ppr}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 2.0e-9, abs: 5.0e-12}
+  oracles:
+    definition:
+      call: >-
+        the linear system of the personalized PageRank with an undirected loop counted once
+        (entry walks_ppr_push_weighted)
+      undefined_when: [negative_weights]
+      undefined_reason: A negative weight is no transition probability.
+
+walks_ppr_exact_as_networkx:
+  params: {fn: reading, of: walks_ppr_exact, tool: networkx, rule: networkx_ppr}
+  applies_to: any
+  tolerance: {rel: 1.0e-10, abs: 2.0e-12}
+  oracles:
+    definition:
+      call: >-
+        the linear system of the personalized PageRank with an undirected loop counted once
+        (entry walks_ppr_exact)
+
+pagerank_as_networkit:
+  params: {fn: reading, of: pagerank, tool: networkit, rule: networkit_pagerank}
+  applies_to: any
+  tolerance: {rel: 1.0e-09, abs: 1.0e-11}
+  oracles:
+    definition:
+      call: >-
+        NetworKit spreads the rank of a node without out-links on directed graphs only: on an
+        undirected one x = d P^T x + (1 - d) / n, the rank of a node without edges being lost
+        (F068); an undirected loop counted once. (entry pagerank)
+
 pagerank_weighted_as_networkit:
-  params: {fn: reading, of: pagerank_weighted, tool: networkit, with: {loops: once}}
+  params: {fn: reading, of: pagerank_weighted, tool: networkit, rule: networkit_pagerank}
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-09, abs: 1.0e-11}
   oracles:
     definition:
       call: >-
-        the definition of pagerank_weighted on the network as networkit reads it: an undirected
-        loop counted once
+        NetworKit spreads the rank of a node without out-links on directed graphs only: on an
+        undirected one x = d P^T x + (1 - d) / n, the rank of a node without edges being lost
+        (F068); an undirected loop counted once. (entry pagerank_weighted)
       undefined_when: [negative_weights]
       undefined_reason: As for the definition of pagerank_weighted, whose undefined_reason says why.
+
+katz_as_networkit:
+  params: {fn: reading, of: katz, tool: networkit, rule: networkit_katz}
+  applies_to: any
+  tolerance: {rel: 1.0e-09, abs: 1.0e-11}
+  oracles:
+    definition:
+      call: >-
+        the solution of x = alpha A^T x + beta + alpha s, s the in-strengths, at unit norm (F063)
+        (entry katz)
+
+katz_weighted_as_networkit:
+  params: {fn: reading, of: katz_weighted, tool: networkit, rule: networkit_katz}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-09, abs: 1.0e-11}
+  oracles:
+    definition:
+      call: >-
+        the solution of x = alpha A^T x + beta + alpha s, s the in-strengths, at unit norm (F063)
+        (entry katz_weighted)
+      undefined_when: [negative_weights]
+      undefined_reason: As for the definition of katz_weighted, whose undefined_reason says why.
+
+eigenvector_as_networkit:
+  params: {fn: reading, of: eigenvector, tool: networkit, rule: networkit_eigenvector}
+  applies_to: undirected
+  tolerance: {rel: 1.0e-09, abs: 1.0e-11}
+  oracles:
+    definition:
+      call: >-
+        the power iteration from all ones on the undirected graph, a loop counted once, stopped when
+        the lengths of two successive iterates differ by at most 1e-9, scaled to largest 1 (F064);
+        all ones on a graph without edges (entry eigenvector)
+
+eigenvector_weighted_as_networkit:
+  params: {fn: reading, of: eigenvector_weighted, tool: networkit, rule: networkit_eigenvector}
+  applies_to: undirected
+  requires_weights: true
+  tolerance: {rel: 1.0e-09, abs: 1.0e-11}
+  oracles:
+    definition:
+      call: >-
+        the power iteration from all ones on the undirected graph, a loop counted once, stopped when
+        the lengths of two successive iterates differ by at most 1e-9, scaled to largest 1 (F064);
+        all ones on a graph without edges (entry eigenvector_weighted)
+      undefined_when: [negative_weights]
+      undefined_reason: No eigenvector of one sign is singled out, and the iteration need not end.
+
+assortativity_degree_as_networkit:
+  non_numbers: [nan]
+  params: {fn: reading, of: assortativity_degree, tool: networkit, rule: networkit_assortativity}
+  applies_to: undirected
+  tolerance: {rel: 1.0e-10, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        the Pearson correlation of the degrees (a loop counted twice) over the edges, each read once
+        from its end with the larger node number (F230); NaN without edges or without variance
+        (entry assortativity_degree)
+
+cx_laplacian_as_networkit:
+  non_numbers: [nan]
+  params: {fn: reading, of: cx_laplacian, tool: networkit, rule: networkit_laplacian}
+  applies_to: undirected
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        x_i^2 plus, for every edge from i to j one by one, 2 w^2 + x_j^2 - (x_j - w)^2, a loop taken
+        as an edge to i itself and counted once in x_i (F231), over the sum of x_i^2, of 2 w^2 over
+        the edges and of w^2 over the loops (entry cx_laplacian)
+
+cx_laplacian_raw_as_networkit:
+  params: {fn: reading, of: cx_laplacian_raw, tool: networkit, rule: networkit_laplacian}
+  applies_to: undirected
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        x_i^2 plus, for every edge from i to j one by one, 2 w^2 + x_j^2 - (x_j - w)^2, a loop taken
+        as an edge to i itself and counted once in x_i (F231) (entry cx_laplacian_raw)
+
+cx_laplacian_weighted_as_networkit:
+  non_numbers: [nan]
+  params: {fn: reading, of: cx_laplacian_weighted, tool: networkit, rule: networkit_laplacian}
+  applies_to: undirected
+  requires_weights: true
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        x_i^2 plus, for every edge from i to j one by one, 2 w^2 + x_j^2 - (x_j - w)^2, a loop taken
+        as an edge to i itself and counted once in x_i (F231), over the sum of x_i^2, of 2 w^2 over
+        the edges and of w^2 over the loops (entry cx_laplacian_weighted)
+      undefined_when: [negative_weights]
+      undefined_reason: As for the definition of cx_laplacian_weighted, whose undefined_reason says why.
 
 pagerank_weighted_as_rustworkx:
   params: {fn: reading, of: pagerank_weighted, tool: rustworkx, with: {loops: once}}

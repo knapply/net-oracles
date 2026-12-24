@@ -806,19 +806,18 @@ def graspologic_modularity(fx, e):
 def networkit_modularity(fx, e):
     """NetworKit counts every undirected loop once in the total and in the internal weight, and adds
     to a node's degree, where each loop counts once, the weight of its first loop: with one loop
-    per node that is Newman's degree, with several the others count once only."""
+    per node that is Newman's degree, with several the others count once only. A directed graph is
+    put into the same formula with out-degrees for the volumes (F233)."""
     p = base_params(e)
     edges = edges_of(fx) if p.get("weighted") else [(a, b, 1.0) for a, b, _w in edges_of(fx)]
     total = math.fsum(w for _a, _b, w in edges)
-    if fx.directed:
-        return None
     if not total:
         return [math.nan]
     label = [3 * v // fx.n for v in range(fx.n)]          # partition blocks3
     volume, first = [[] for _ in range(3)], set()
     for a, b, w in edges:
         volume[label[a]].append(w)
-        if a != b or a not in first:
+        if a not in first if a == b else not fx.directed:
             volume[label[b]].append(w)
         if a == b:
             first.add(a)
@@ -831,6 +830,125 @@ def networkit_diameter(fx, e):
     """The exact weighted diameter cut to a whole number (F140)."""
     x = evaluated(fx, {"of": e["of"]})
     return x if not x else [float(math.floor(v * (1 + 1e-12))) if math.isfinite(v) else v for v in x]
+
+
+@rule("networkx_ppr")
+def networkx_ppr(fx, e):
+    """NetworkX's personalized PageRank of the entry (restart 2 at node 0, 1 at node n - 1; the rank
+    of a node without out-links goes to the restart): the linear system on the network with an
+    undirected loop counted once, as NetworkX's adjacency holds it."""
+    p, n = base_params(e), fx.n
+    a = spectral_definition_oracle.adjacency(fx, p.get("weighted", False), "once")
+    y = np.zeros(n)
+    y[0], y[n - 1] = 2.0, 1.0              # one node: the later entry of the restart dict
+    y /= y.sum()
+    out = a.sum(axis=1)
+    has = out > 0
+    pt = np.tile(y, (n, 1))
+    pt[has] = a[has] / out[has, None]
+    d = 1.0 - float(p["alpha"])
+    return [float(v) for v in np.linalg.solve(np.eye(n) - d * pt.T, (1 - d) * y)]
+
+
+@rule("networkit_pagerank")
+def networkit_pagerank(fx, e):
+    """NetworKit spreads the rank of a node without out-links on a directed graph only, whatever
+    distributeSinks says (its iteration: x <- d P^T x + (1 - d) / n, plus the rank of the sinks when
+    directed): on an undirected graph the rank of a node without edges is lost, and the scores sum
+    to less than 1 (F068). An undirected loop counts once."""
+    p = base_params(e)
+    n = fx.n
+    a = spectral_definition_oracle.adjacency(fx, p.get("weighted", False), "once")
+    out = a.sum(axis=1)
+    if fx.directed or not n or (out > 0).all():
+        return evaluated(fx, {"of": e["of"], "with": {"loops": "once"}})
+    has = out > 0
+    pt = np.zeros((n, n))
+    pt[has] = a[has] / out[has, None]
+    d = float(p["damping"])
+    return [float(v) for v in np.linalg.solve(np.eye(n) - d * pt.T, np.full(n, (1 - d) / n))]
+
+
+@rule("networkit_katz")
+def networkit_katz(fx, e):
+    """NetworKit iterates x <- alpha A^T (x + 1) + beta, so its scores solve x = alpha A^T x + beta +
+    alpha s with s the in-strengths, not x = alpha A^T x + beta (F063). Unit norm, beta 1, alpha as
+    in the entry."""
+    p = base_params(e)
+    if not fx.n:
+        return []
+    a = spectral_definition_oracle.adjacency(fx, p.get("weighted", False), "once")
+    alpha = spectral_definition_oracle.relative(p, "alpha", a)
+    x = np.linalg.solve(np.eye(fx.n) - alpha * a.T, 1.0 + alpha * a.sum(axis=0))
+    return [float(v) for v in x / np.linalg.norm(x)]
+
+
+@rule("networkit_eigenvector")
+def networkit_eigenvector(fx, e):
+    """NetworKit's power iteration from all ones, stopped when the lengths of two successive
+    iterates differ by at most tol = 1e-9 (its default): the vector itself may still move, and on a
+    bipartite graph it goes on alternating between two vectors, neither of them the eigenvector
+    (F064). An undirected loop counts once. Largest entry 1; on a graph without edges the unit
+    vector it starts from."""
+    p = base_params(e)
+    if fx.directed or not fx.n:
+        return None
+    a = spectral_definition_oracle.adjacency(fx, p.get("weighted", False), "once")
+    if not a.any():
+        return [1.0] * fx.n
+    x, last = np.ones(fx.n), 0.0
+    for _ in range(1_000_000):
+        x = a @ x
+        length = float(np.linalg.norm(x))
+        x = x / length
+        if abs(length - last) <= 1e-9:
+            return [float(v) for v in np.abs(x) / np.abs(x).max()]
+        last = length
+    return None
+
+
+@rule("networkit_assortativity")
+def networkit_assortativity(fx, e):
+    """NetworKit's Assortativity on the degrees: the Pearson correlation over the edges as stored,
+    each read once, from the end with the larger node number to the other. An undirected edge has no
+    first end, so the value changes when the nodes are numbered in another way (F230)."""
+    if fx.directed:
+        return None
+    out, _inc, _total = spectral_definition_oracle.degrees(fx, False)
+    xs = [(Fraction(out[max(a, b)]), Fraction(out[min(a, b)])) for a, b in zip(fx.src, fx.tgt)]
+    m = len(xs)
+    if not m:
+        return [math.nan]
+    mx, my = sum(x for x, _ in xs) / m, sum(y for _, y in xs) / m
+    top = sum((x - mx) * (y - my) for x, y in xs)
+    var = sum((x - mx) ** 2 for x, _ in xs) * sum((y - my) ** 2 for _, y in xs)
+    return [float(top) / math.sqrt(var) if var else math.nan]
+
+
+@rule("networkit_laplacian")
+def networkit_laplacian(fx, e):
+    """NetworKit's LaplacianCentrality adds, for a node i of strength x_i (a loop counted once),
+    x_i^2 and for every edge to j, one by one, 2 w^2 + x_j^2 - (x_j - w)^2; a loop is taken as an
+    edge to i itself. On a simple graph that is the loss of Laplacian energy when i goes; with a
+    loop or a parallel edge it is the loss of no matrix (F231). Normalized by the energy it finds,
+    the sum of x_i^2, of 2 w^2 over the edges and of w^2 over the loops."""
+    p = base_params(e)
+    if fx.directed:
+        return None
+    edges = edges_of(fx) if p.get("weighted") else [(a, b, 1.0) for a, b, _w in edges_of(fx)]
+    x = [0.0] * fx.n
+    for a, b, w in edges:
+        x[a] += w
+        if a != b:
+            x[b] += w
+    out = [v * v for v in x]
+    for a, b, w in edges:
+        for i, j in ([(a, b)] if a == b else [(a, b), (b, a)]):
+            out[i] += 2 * w * w + x[j] ** 2 - (x[j] - w) ** 2
+    if p.get("normalized", True):
+        energy = math.fsum(v * v for v in x) + math.fsum((1 if a == b else 2) * w * w for a, b, w in edges)
+        out = [v / energy if energy else math.nan for v in out]
+    return out
 
 
 @rule("graphblas_directed_clustering")

@@ -143,9 +143,9 @@ conn_average_node:
       call: "mean local node connectivity (as for conn_local_node) over ordered pairs (unordered when undirected)"
       undefined_on: [single_node]
       undefined_reason: >-
-        single_node has no pair of nodes, so the mean over pairs is a mean over the empty set; the
-        pyigraph script writes nothing there, while NetworkX and the definition report 0 (NetworkX's
-        convention for a graph without pairs).
+        igraph has no function for the mean: the script averages igraph's local connectivities over
+        the pairs of nodes, and one node has no pair. (NetworkX and the definition report 0 there,
+        NetworkX's convention.)
     graphtool:
       call: >-
         gt.average_vertex_connectivity(g) on the simple graph without loops (parallel edges merged)

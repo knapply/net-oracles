@@ -23,8 +23,8 @@ which uses directed distances on directed fixtures.
   NetworkX's merge sequence is therefore replayed in exact arithmetic:
   when every merger it made was a best merger at the time (a pure
   tie-break difference) and its modularity differs from the one the
-  candidate's rule gives, no golden file is written and the fixture is
-  reported, so that the manifest can list it under `undefined_on`. A
+  candidate's rule gives, the value is written on the fixtures the manifest
+  lists under `differs_on` and refused, with that reason, on any other. A
   merger that was not a best merger would be a NetworkX error, and the
   golden file is written so that the comparison fails loudly.
 - Compactness: `nx.global_efficiency` on undirected unweighted fixtures;
@@ -286,8 +286,11 @@ def compute(spec: dict, fx):
         if e.get("output") == "membership":
             return membership_of(groups, fx.n)
         q = nx.community.modularity(mg, groups, weight=weight, resolution=gamma)
-        if consistent and abs(q - engine_rule_modularity(fx, e.get("weighted", False),
-                                                         gamma)) > 1e-9:
+        # Every merger was a best one and yet the value is another: a tied merger decided it. The
+        # manifest lists such fixtures (differs_on) and their value is written; on any other graph
+        # the value is not unique and the entry has no tag that says so.
+        if (consistent and fx.name not in spec["oracles"][ORACLE].get("differs_on", [])
+                and abs(q - engine_rule_modularity(fx, e.get("weighted", False), gamma)) > 1e-9):
             raise TieBreak
         return [q]
     if fn == "compactness":
@@ -324,7 +327,7 @@ def cell(variant, spec, fx):
     try:
         return compute(spec, fx)
     except TieBreak:
-        raise unit.Refused("tie-break difference (list under undefined_on)")
+        raise unit.Refused("a tied merger decides the value (list the fixture under differs_on)")
 
 
 if __name__ == "__main__":

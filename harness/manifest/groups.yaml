@@ -399,29 +399,23 @@ leading_eigen:
     igraph:
       call: "modularity of igraph::cluster_leading_eigen(g) with the weight attribute removed"
       undefined_on: [mid_plc_und_5000, real_mid_clics3, real_mid_string_ecoli]
-      undefined_when: [loops, multi_edges, edge_case]
-      undefined_reason: >-
-        igraph's
-        ARPACK-based routine is not run on multigraphs, networks with
-        self-loops, or trivial networks, where its conventions for loops and
-        its convergence are not those documented here.
-        mid_plc_und_5000, real_mid_clics3, real_mid_string_ecoli: the division is decided by the signs of
-        eigenvector entries, and entries below ARPACK's stopping tolerance fall on either side.
-        Two hosted runs of the same script and igraph 2.3.4, with the same seeds, gave modularities
-        0.35687137 and 0.35687147, 0.62189939 and 0.62189964, 0.49702612 (3e-9 apart)
-        (the committed pack and update run 51437316063). One run's division is no reference.
       differs_on: [mid_plc_und_real_3000]
+      undefined_reason: >-
+        real_mid_clics3, mid_plc_und_5000 and real_mid_string_ecoli: the division is decided by the
+        signs of eigenvector entries, and entries below ARPACK's stopping tolerance fall on either
+        side. Two hosted runs of the same script and igraph 2.3.4, with the same seeds, gave
+        modularities 0.35687137 and 0.35687147, 0.62189939 and 0.62189964, 0.49702612 (3e-9 apart)
+        (the committed pack and update run 51437316063). One run's division is no reference.
+      differs_when: [disconnected, loops]
+      witness: [kpp_distance_fragmentation_optimum_k2--keyplayer--95685e66]
       reason: >-
-        On a disconnected network the leading eigenvector of a division's
-        modularity matrix can be degenerate (components with equal
-        eigenvalues, zero components for isolated nodes), and the definition
-        oracle declines; igraph's ARPACK vector and another solver's then split
-        differently. Where it is simple they can still differ: igraph starts from the connected
-        components, Newman's method from the whole network (C36 in fuzz.md).
-        On the sized power-law network the modularities differ by 5e-7
-        (0.356872 against 0.356871): the division is decided by the signs of
-        eigenvector entries, and the entries below the solvers' stopping
-        tolerances are assigned differently (about one low-degree node).
+        On a disconnected network igraph starts from the connected components, Newman's method from
+        the whole network (C36 in fuzz.md), and a division's leading eigenvector can be degenerate,
+        where two solvers split differently. With loops the two can differ as the note on loops of
+        leading_eigen_weighted says: igraph's division takes a loop of weight w as w on the
+        diagonal, where its own modularity() and the definition take 2w (13 of 186 random graphs
+        with loops). On the sized power-law network the modularities differ by 5e-7 (see the entry's
+        sized rows): entries near zero of the eigenvector fall on either side.
 
 leading_eigen_membership:
   params: {fn: leading_eigen, weighted: false, output: membership}
@@ -445,27 +439,29 @@ leading_eigen_membership:
 
     igraph:
       call: "igraph::membership(cluster_leading_eigen(g)) with the weight attribute removed"
-      undefined_when: [loops, multi_edges, edge_case]
-      undefined_reason: >-
-        as for leading_eigen (the oracle script skips these fixtures; on other
-        graphs the tag declarations apply). On kite and two_triangles_isolate the side of a node of
-        component zero is not defined (see the definition).
-        mid_plc_und_5000, real_mid_clics3, real_mid_string_ecoli: the division is decided by the signs of
-        eigenvector entries, and entries below ARPACK's stopping tolerance fall on either side.
-        Two hosted runs of the same script and igraph 2.3.4, with the same seeds, gave other groups
-        (the committed pack and update run 51437316063). One run's division is no reference.
       witness: [kpp_distance_fragmentation_single_weighted--keyplayer--0018b0e8]
-      differs_when: [disconnected]
-      reason: >-
-        On a disconnected network igraph starts from the connected components, Newman's method from
-        the whole network (C36 in fuzz.md), so the divisions themselves can differ. An unlinked node
-        is a component, so igraph leaves it a group of its own, where Newman's division leaves it in
-        a group with other nodes, on either side (its component is zero); it adds nothing to the
-        modularity. On a connected network the two agree up to the side of a node of component
-        zero, which the judge accepts on either (runner/leading_eigen.py). Where the leading
-        eigenvalue is repeated the definition declines and nothing is compared.
       undefined_on: [kite, two_triangles_isolate, mid_plc_und_5000, real_mid_clics3,
         real_mid_string_ecoli]
+      undefined_reason: >-
+        On kite and two_triangles_isolate the side of a node of component zero is not defined (see
+        the definition). real_mid_clics3, mid_plc_und_5000 and real_mid_string_ecoli: the division
+        is decided by the signs of eigenvector entries, and entries below ARPACK's stopping
+        tolerance fall on either side. Two hosted runs of the same script and igraph 2.3.4, with the
+        same seeds, gave other groups (the committed pack and update run 51437316063). One run's
+        division is no reference.
+      differs_when: [disconnected, loops]
+      reason: >-
+        On a disconnected network igraph starts from the connected components, Newman's method from
+        the whole network (C36 in fuzz.md), and a division's leading eigenvector can be degenerate,
+        where two solvers split differently. With loops the two can differ as the note on loops of
+        leading_eigen_weighted says: igraph's division takes a loop of weight w as w on the
+        diagonal, where its own modularity() and the definition take 2w (13 of 186 random graphs
+        with loops). An unlinked node is a component, so igraph leaves it a group of its own, where
+        Newman's division leaves it in a group with other nodes, on either side (its component is
+        zero); it adds nothing to the modularity. On a connected network the two agree up to the
+        side of a node of component zero, which the judge accepts on either
+        (runner/leading_eigen.py). Where the leading eigenvalue is repeated the definition declines
+        and nothing is compared.
 
 leading_eigen_weighted:
   params: {fn: leading_eigen, weighted: true}
@@ -540,47 +536,32 @@ fast_greedy:
     networkx:
       call: "modularity of nx.community.greedy_modularity_communities(multigraph)"
       expect: [{within: {rel: 0, abs: 0.04}}]
-      differs_on: [davis_twomode, gnp_und_dense, path10, southern_women, uniform_weights]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX breaks the tied mergers by its own
         order, one of the choices the definition's reason describes, within the same distance.
-      undefined_on: [gnp_und_sparse, real_small_activsg200, real_weights_und, twomode_weighted,
-                     weighted_und]
-      undefined_reason: >-
-        NetworkX breaks ties between equally good mergers by the order of its floating-point heap,
-        the definition by node order; on these fixtures the oracle verified in exact arithmetic that
-        every merger NetworkX made was a best merger, so the two partitions differ only by
-        tie-breaking. On activsg200 every merger NetworkX made was a best merger (replayed in exact
-        arithmetic), and its tie-break ends at another modularity than the definition's choice.
+      differs_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, path10, real_small_activsg200, real_weights_und,
+                   southern_women, twomode_weighted, uniform_weights, weighted_und]
 
     igraph:
-      call: "modularity of igraph::cluster_fast_greedy(simplify(g, edge.attr.comb = 'sum'), weights = multiplicity)"
-      undefined_when: [loops]
-      undefined_reason: >-
-        cluster_fast_greedy() needs a graph without multiple edges, so parallel edges are
-        collapsed into weights, and the self-loops dropped with them count toward degree and
-        modularity by the definition (as in NetworkX) but not in the simplified igraph graph; the
-        listed fixtures have tied mergers on the greedy path (verified in exact arithmetic), which
-        igraph breaks by its own order and so reaches a different partition. On complete6 and
-        star8, which have no community structure, every merger along the definition's path raises
-        modularity and the path ends in one group (modularity 0), while igraph reports a partition
-        of negative modularity (the oracle script skips these fixtures; on other graphs the tag
-        declarations apply). On real_small_activsg200 the value itself is not unique: replayed in
-        exact arithmetic, 135 of the 199 mergers on the greedy path have several best mergers (up
-        to 35), and breaking those ties at random (200 draws) reaches 177 different best
-        modularities, 0.77209 to 0.79062; igraph 2.3.4 compares the gains in floating point, so
-        the rounding of the build picks among them (0.78447 on Linux and Windows, 0.77968 on macOS
-        arm64, platforms run 49483039874).
-      witness: [bb_disparity--backbone--5a15f805]
       everywhere: exactly tied mergers occur on any kind of graph, and no fixture tag marks one
       differs_when: [directed, undirected]
+      call: "modularity of igraph::cluster_fast_greedy(simplify(g, remove.loops = FALSE, edge.attr.comb = 'sum'), weights = multiplicity)"
       reason: >-
-        Exactly tied mergers on the greedy path are common (modularity gains are sums of small
-        fractions): igraph breaks them by its own order and may reach a different dendrogram and
-        best level. On networks without community structure (complete6, star8, two nodes and one
-        edge) every merger along the definition's path raises modularity and the path ends in one
-        group (modularity 0), while igraph reports a partition of negative modularity.
-      undefined_on: [gnp_und_sparse, real_weights_und, twomode_weighted, weighted_und, complete6, star8, davis_twomode, southern_women, uniform_weights, real_small_activsg200]
+        igraph's R function reports the partition before the last merger where the last one is the
+        best (F232, a defect): on a network without community structure (complete6, star8, two nodes
+        and one edge) the merges end in one group, of modularity 0, which
+        cluster_fast_greedy()$modularity holds as its largest value, while membership() gives two
+        groups of negative modularity. Exactly tied mergers on the greedy path are common
+        (modularity gains are sums of small fractions): igraph breaks them by its own order, in
+        floating point, and may reach a different dendrogram and best level (on activsg200 135 of
+        the 199 mergers have several best ones, up to 35; 200 random orders reach 177 best
+        modularities, 0.77209 to 0.79062).
+      undefined_on: [real_small_activsg200]
+      undefined_reason: >-
+        The value is not unique there: 135 of the 199 mergers on the greedy path have several best
+        mergers (replayed in exact arithmetic), and igraph 2.3.4 compares the gains in floating
+        point, so the rounding of the build picks among them (0.78447 on Linux and Windows, 0.77968
+        on macOS arm64, platforms run 49483039874).
 
 fast_greedy_membership:
   params: {fn: fast_greedy, resolution: 1.0, weighted: false, output: membership}
@@ -666,21 +647,21 @@ fast_greedy_weighted:
       witness: [cx_cfb--networkx--079b68b6]
       everywhere: exactly tied mergers occur on any kind of graph, and no fixture tag marks one
       differs_when: [directed, undirected]
-      reason: >-
-        Tied mergers as for fast_greedy; and self-loops, which igraph drops (one node with a
-        loop: igraph -1, the definition 0).
-      undefined_on: [real_small_bea_use71, real_small_senate_month, uniform_weights, weighted_und]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        the weighted greedy path has tied mergers on these fixtures (verified in exact
-        arithmetic), which igraph breaks by its own order (the oracle script skips these
-        fixtures; on other graphs the tag declarations apply). bea_use71 has one arc of
-        weight -156 and senate_month has 836 negative edges: negative weights. igraph's
-        modularity and its community algorithms that maximize it refuse a network with a
-        negative weight ('Weights must not be negative' / 'Negative weight in weight
-        vector'): the modularity of a signed network is not defined by this formula. The tag
-        negative_weights declares the same on every input with a negative weight (both small
-        networks that have one are listed), so the real networks of the sized tier are covered too.
+        igraph's modularity and its community algorithms that maximize it refuse a negative weight
+        ('Negative weight in weight vector'): the null model of modularity needs non-negative
+        strengths.
+      reason: >-
+        igraph's R function reports the partition before the last merger where the last one is the
+        best (F232, a defect): on a network without community structure (complete6, star8, two nodes
+        and one edge) the merges end in one group, of modularity 0, which
+        cluster_fast_greedy()$modularity holds as its largest value, while membership() gives two
+        groups of negative modularity. Exactly tied mergers on the greedy path are common
+        (modularity gains are sums of small fractions): igraph breaks them by its own order, in
+        floating point, and may reach a different dendrogram and best level (on activsg200 135 of
+        the 199 mergers have several best ones, up to 35; 200 random orders reach 177 best
+        modularities, 0.77209 to 0.79062).
 
 fast_greedy_resolution:
   non_numbers: [nan]
@@ -702,15 +683,10 @@ fast_greedy_resolution:
     networkx:
       call: "modularity of nx.community.greedy_modularity_communities(G, resolution = 0.5)"
       expect: [{within: {rel: 0, abs: 0.04}}]
-      differs_on: [path10, uniform_weights, weighted_und]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX breaks the tied mergers by its own
         order, one of the choices the definition's reason describes, within the same distance.
-      undefined_on: [gnp_und_sparse, real_small_activsg200, real_weights_und]
-      undefined_reason: >-
-        tie-breaking between equally good mergers, verified in exact arithmetic as for fast_greedy.
-        On activsg200 every merger NetworkX made was a best merger (replayed in exact arithmetic),
-        and its tie-break ends at another modularity than the definition's choice.
+      differs_on: [gnp_und_sparse, path10, real_small_activsg200, real_weights_und, uniform_weights, weighted_und]
 
 
 core_periphery:
