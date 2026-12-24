@@ -1399,12 +1399,6 @@ bridges:
       call: "nx.bridges(nx.MultiGraph of the network)"
     igraph:
       call: "igraph::ends(u, igraph::bridges(u)) with u = as_undirected(g, mode = 'each')"
-      undefined_on: [complete5_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir,
-                     multi_loops_und, real_weights_dir, weighted_dir]
-      undefined_reason: >-
-        The undirected reading of these networks has parallel edges (or arcs
-        in both directions), and igraph's documentation does not say how
-        bridges() treats them, so it is compared only where there are none.
     rustworkx:
       call: "rx.bridges(G)"
       undefined_when: [directed]

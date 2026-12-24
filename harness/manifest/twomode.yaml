@@ -223,18 +223,11 @@ twomode_density:
   oracles:
     definition:
       call: "distinct ties / (n1 n2), counted in the incidence matrix"
-      undefined_on: &onemode [complete5_dir, complete6, cycle7_dir, empty, florentine, gnp_dir_dense,
-        gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
-        multi_loops_dir, multi_loops_und, pair, path10, real_small_activsg200,
-        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-        real_small_state_migration, real_weights_dir, real_weights_und, single_node,
-        southern_women, star8, two_triangles_isolate, uniform_weights, weighted_dir,
-        weighted_und]
-      undefined_reason: &onemode_reason one-mode fixture (no node types)
+      undefined_when: &onemode [onemode]
+      undefined_reason: &onemode_reason one-mode network (no node types)
     networkx:
       call: "nx.bipartite.density(G, first_mode_nodes)"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
       differs_when: [null_graph, one_node]
       reason: >-
@@ -251,11 +244,11 @@ twomode_degree:
   oracles:
     definition:
       call: "distinct partners / size of the other mode (Borgatti and Everett 1997)"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     networkx:
       call: "nx.bipartite.degree_centrality(G, first_mode_nodes)"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
 
 twomode_degree_raw:
@@ -265,11 +258,11 @@ twomode_degree_raw:
   oracles:
     definition:
       call: "distinct partners in the incidence matrix"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     igraph:
       call: "igraph::degree(simplify(g))"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
 
 twomode_closeness:
@@ -279,11 +272,11 @@ twomode_closeness:
   oracles:
     definition:
       call: "(n_i + 2(n_o - 1)) / S times r / (n - 1), distances by exact Floyd-Warshall"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     networkx:
       call: "nx.bipartite.closeness_centrality(G, first_mode_nodes, normalized = True)"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
 
 twomode_closeness_ignore:
@@ -293,7 +286,7 @@ twomode_closeness_ignore:
   oracles:
     definition:
       call: "(n_i + 2(n_o - 1)) / S over reachable nodes"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     networkx:
       call: "nx.bipartite.closeness_centrality(G, first_mode_nodes, normalized = False)"
@@ -311,11 +304,11 @@ twomode_closeness_raw:
   oracles:
     definition:
       call: "1 / S"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     igraph:
       call: "igraph::closeness(simplify(as.undirected(g)), normalized = FALSE)"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
 
 twomode_betweenness:
@@ -325,11 +318,11 @@ twomode_betweenness:
   oracles:
     definition:
       call: "betweenness by exact path counting / b_max of Borgatti and Everett (1997)"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     networkx:
       call: "nx.bipartite.betweenness_centrality(G, first_mode_nodes)"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
 
 twomode_betweenness_raw:
@@ -339,15 +332,15 @@ twomode_betweenness_raw:
   oracles:
     definition:
       call: "shortest paths through each node, counted pair by pair"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     networkx:
       call: "nx.betweenness_centrality(G, normalized = False)"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     igraph:
       call: "igraph::betweenness(simplify(as.undirected(g)))"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
 
 twomode_eigenvector:
@@ -379,15 +372,15 @@ project_first:
   oracles:
     definition:
       call: "off-diagonal of B B^T for the binary incidence matrix B (Breiger 1974)"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     networkx:
       call: "nx.bipartite.weighted_projected_graph(G, first_mode_nodes)"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     igraph:
       call: "igraph::bipartite_projection(g, types, multiplicity = TRUE)$proj1"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     tnet:
       call: "tnet::projecting_tm(two-mode list, method = 'sum')"
@@ -402,15 +395,15 @@ project_second:
   oracles:
     definition:
       call: "off-diagonal of B^T B"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     networkx:
       call: "nx.bipartite.weighted_projected_graph(G, second_mode_nodes)"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     igraph:
       call: "igraph::bipartite_projection(g, types, multiplicity = TRUE)$proj2"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     tnet:
       call: "tnet::projecting_tm(two-mode list, method = 'sum')"
@@ -425,11 +418,11 @@ project_first_loops:
   oracles:
     definition:
       call: "B B^T including its diagonal (Everett and Borgatti 2013)"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     networkx:
       call: "nx.bipartite.weighted_projected_graph(G, first_mode_nodes) and each node's pair with itself weighted by G.degree(u)"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
 
 project_first_newman:
@@ -439,11 +432,11 @@ project_first_newman:
   oracles:
     definition:
       call: "sum over shared partners e of 1/(d_e - 1) in exact arithmetic (Newman 2001)"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     networkx:
       call: "nx.bipartite.collaboration_weighted_projected_graph(G, first_mode_nodes)"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     tnet:
       call: "tnet::projecting_tm(two-mode list, method = 'Newman')"
@@ -458,11 +451,11 @@ project_second_newman:
   oracles:
     definition:
       call: "sum over shared partners e of 1/(d_e - 1)"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     networkx:
       call: "nx.bipartite.collaboration_weighted_projected_graph(G, second_mode_nodes)"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     tnet:
       call: "tnet::projecting_tm(two-mode list, method = 'Newman')"
@@ -478,11 +471,11 @@ project_first_product:
   oracles:
     definition:
       call: "off-diagonal of W W^T for the valued incidence matrix W"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     networkx:
       call: "nx.bipartite.generic_weighted_projected_graph(G, first_mode_nodes, sum of w_ue w_ve)"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
 
 project_second_product:
@@ -493,11 +486,11 @@ project_second_product:
   oracles:
     definition:
       call: "W^T W including its diagonal"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     networkx:
       call: "nx.bipartite.generic_weighted_projected_graph(G, second_mode_nodes, sum of w_ue w_ve) and each node's pair with itself weighted by the sum of its squared weights"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
 
 project_first_jaccard:
@@ -507,13 +500,13 @@ project_first_jaccard:
   oracles:
     definition:
       call: "shared / |union| of the two nodes' partner sets (Fraction)"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     networkx:
       call: "nx.bipartite.overlap_weighted_projected_graph(G, first_mode_nodes, jaccard=True)"
       size_limit: {nodes: 500}
       size_reason: "sized golden packs for the set-based projection weights are not generated; the small corpus covers them"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
 
 project_first_overlap:
@@ -523,13 +516,13 @@ project_first_overlap:
   oracles:
     definition:
       call: "shared / the smaller partner count (Fraction)"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     networkx:
       call: "nx.bipartite.overlap_weighted_projected_graph(G, first_mode_nodes, jaccard=False)"
       size_limit: {nodes: 500}
       size_reason: "sized golden packs for the set-based projection weights are not generated; the small corpus covers them"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
 
 project_first_cosine:
@@ -539,13 +532,13 @@ project_first_cosine:
   oracles:
     definition:
       call: "shared / sqrt(d_i d_j) for the binary incidence rows"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     networkx:
       call: "a @ a.T / outer(sqrt of the row sums) for the biadjacency matrix a of nx.bipartite.biadjacency_matrix"
       size_limit: {nodes: 500}
       size_reason: "sized golden packs for the set-based projection weights are not generated; the small corpus covers them"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
 
 project_second_cosine:
@@ -555,13 +548,13 @@ project_second_cosine:
   oracles:
     definition:
       call: "shared / sqrt(d_i d_j) for the binary incidence columns"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     networkx:
       call: "as project_first_cosine on the second mode"
       size_limit: {nodes: 500}
       size_reason: "sized golden packs for the set-based projection weights are not generated; the small corpus covers them"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
 
 project_first_covariance:
@@ -571,13 +564,13 @@ project_first_covariance:
   oracles:
     definition:
       call: "sample covariance (divisor N - 1) of the binary incidence rows over the N second-mode nodes, in exact fractions"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     networkx:
       call: "np.cov(a) for the biadjacency matrix a of nx.bipartite.biadjacency_matrix, at the pairs with a shared partner"
       size_limit: {nodes: 500}
       size_reason: "sized golden packs for the set-based projection weights are not generated; the small corpus covers them"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
 
 project_first_correlation:
@@ -588,13 +581,13 @@ project_first_correlation:
   oracles:
     definition:
       call: "Pearson correlation of the binary incidence rows over the second-mode nodes (NaN for a constant row)"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     networkx:
       call: "np.corrcoef(a) for the biadjacency matrix a, at the pairs with a shared partner"
       size_limit: {nodes: 500}
       size_reason: "sized golden packs for the set-based projection weights are not generated; the small corpus covers them"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
 
 project_second_correlation:
@@ -604,13 +597,13 @@ project_second_correlation:
   oracles:
     definition:
       call: "Pearson correlation of the binary incidence columns"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     networkx:
       call: "as project_first_correlation on the second mode"
       size_limit: {nodes: 500}
       size_reason: "sized golden packs for the set-based projection weights are not generated; the small corpus covers them"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
 
 project_second_covariance_loops:
@@ -620,11 +613,11 @@ project_second_covariance_loops:
   oracles:
     definition:
       call: "sample covariance of the binary incidence columns including the diagonal (the variance of each column)"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
     networkx:
       call: "np.cov(a.T) for the biadjacency matrix a of nx.bipartite.biadjacency_matrix, at the pairs with a shared partner and each node with itself"
       size_limit: {nodes: 500}
       size_reason: "sized golden packs for the set-based projection weights are not generated; the small corpus covers them"
-      undefined_on: *onemode
+      undefined_when: *onemode
       undefined_reason: *onemode_reason
