@@ -419,6 +419,36 @@ class Cause(unittest.TestCase):
         for d, nx in ((right, 0.2), (-0.2, 2.1e-8), (NAN, 2.1e-8)):
             self.assertEqual(self.case(name, {"definition": [d], "networkx": [nx]}, named=kept), "unknown", (d, nx))
 
+    def test_votes_of_rounding_are_known_and_votes_that_count_are_not(self):
+        """C9: 36 arcs on 12 nodes, <k> = 3, and 1 - 1/3 - 1/3 - 1/3 is 1.1e-16 in double precision."""
+        name, right = "cx_voterank--networkx--f9d94650", [4.0, 11.0, 5.0, 8.0, 7.0, 2.0, 0.0]
+        for tool, side, want in ((right + [1.0, 6.0], right, "known"), (right + [1.0], right, "unknown"),
+                                 (right + [1.0, 3.0], right, "unknown"), (right[:5], right, "unknown"),
+                                 (right, right + [1.0, 6.0], "unknown")):
+            self.assertEqual(self.case(name, {"definition": side, "networkx": tool}), want, tool)
+
+    def test_a_path_listed_again_is_known_as_the_count_the_graph_gives(self):
+        """O16: nodes 0, 2 and 4 joined by edges of length 0."""
+        name, right, listed = "paths_count_weighted--networkx--b1f3a2e2", [1.0, 1.0, 2.0, 3.0, 2.0], [3.0, 3.0, 3.0, 6.0, 3.0]
+        self.assertEqual(self.case(name, {"definition": right, "networkx": listed}), "known")
+        for d, nx in ((right, [3.0, 3.0, 3.0, 5.0, 3.0]), ([1.0, 1.0, 2.0, 2.0, 2.0], listed), (right, [2.0] * 5)):
+            self.assertEqual(self.case(name, {"definition": d, "networkx": nx}), "unknown", (d, nx))
+
+    def test_a_lost_edge_that_parts_the_network_is_known_as_nan_where_it_does(self):
+        """O6: without the edge 0-2 of weight 0, nodes 1 and 2 are apart for node 0, and nodes 0 and 1 are not for node 2."""
+        name, right = "cx_cbc--networkx--b7f0c59e", [1.0, 0.1411224421177312, 0.1411224421177312]
+        self.assertEqual(self.case(name, {"definition": right, "networkx": [NAN, NAN, 0.0]}), "known")
+        for d, nx in ((right, [NAN] * 3), (right, [0.0, NAN, 0.0]), ([0.5, *right[1:]], [NAN, NAN, 0.0])):
+            self.assertEqual(self.case(name, {"definition": d, "networkx": nx}), "unknown", (d, nx))
+
+    def test_a_subset_with_no_number_is_known_as_an_infinity_too(self):
+        edges = [(0, 2, 1.0), (4, 2, 1.0), (4, 6, 1.0)]        # out-degrees 1, 2, 2 and in-degrees 2, 2, 1
+        one = [(0, 2, 1.0), (4, 6, 1.0), (1, 3, 1.0)]          # every even arc ends at in-degree 1
+        for e, want in ((one, "known"), (edges, "unknown")):
+            got = committed("assort_degree_subset", {"definition": [NAN], "networkx": [-math.inf]}, e, 7, directed=True,
+                            tags=["directed"], named={"assort_degree_subset_both_ends": {"definition": [NAN]}})
+            self.assertEqual(set(got.values()), {want})
+
     def test_a_network_joined_by_a_weight_of_0_is_known_only_where_the_definition_has_no_value(self):
         d = ROOT / "fuzz" / "cases" / "cx_kemeny_weighted--networkx--de0d6d70"
         cut = triage.weighted_edges((d / "edges.csv").read_text())
