@@ -515,13 +515,20 @@ hierarchy_weighted:
     definition:
       call: "as hierarchy with z_ij = a_ij + a_ji from total edge weights"
       undefined_on: [real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
-        senate_month: 836 of its 2,791 edges have negative weight. Burt's proportional tie
-        strength p_ij = z_ij / sum_q z_iq has a zero denominator in the definition itself:
-        4 of the 130 nodes have ties whose weights sum to exactly zero (and 33 more have a
-        negative total, so p is not a proportion). Their p enters the indirect term
-        p_iq p_qj of every neighbour's constraint, so the index is not defined on this
-        network; the definition oracle and NetworkX both raise ZeroDivisionError here.
+        Burt's proportional tie strength p_ij = z_ij / sum_q z_iq is the share of i's network
+        time and energy invested in j (Burt 1992, Structural Holes, chapter 2), so the tie
+        strengths z_ij = a_ij + a_ji are non-negative by definition; with a negative weight p is
+        no proportion and the index is not defined. A negative weight can make a tie total
+        zero or negative: senate_month (836 of its 2,791 edges negative) has 4 of its 130 nodes
+        whose ties sum to exactly zero (a zero denominator; the definition oracle and NetworkX
+        raise ZeroDivisionError) and 33 more with a negative total. The tag negative_weights
+        declares the same on every input with a negative weight (bea_use71's arc of weight -156
+        as well): deep fuzz of seed 20261228707 met s025_gnp_dense (3 nodes, arcs 0 -> 1 of 2
+        and 1 -> 0 of -2), where the pair's total is 0, so the definition oracle counts node 1
+        no contact of node 0 and gives nan (fewer than two contacts), while NetworkX keeps it as
+        a neighbour and returns 0.2780719051126378 from the signed sums, unchecked.
     networkx:
       call: "as hierarchy with nx.local_constraint(G, i, j, weight = 'weight') on total edge weights"
       differs_when: [zero_weights]
@@ -534,13 +541,20 @@ hierarchy_weighted:
         and exactly on the fuzz graph s027_power_law of seed 20261214000 (node 2, 0.17927
         against 0.33058 with the weight-0 arc 4 -> 2 kept).
       undefined_on: [real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
-        senate_month: 836 of its 2,791 edges have negative weight. Burt's proportional tie
-        strength p_ij = z_ij / sum_q z_iq has a zero denominator in the definition itself:
-        4 of the 130 nodes have ties whose weights sum to exactly zero (and 33 more have a
-        negative total, so p is not a proportion). Their p enters the indirect term
-        p_iq p_qj of every neighbour's constraint, so the index is not defined on this
-        network; the definition oracle and NetworkX both raise ZeroDivisionError here.
+        Burt's proportional tie strength p_ij = z_ij / sum_q z_iq is the share of i's network
+        time and energy invested in j (Burt 1992, Structural Holes, chapter 2), so the tie
+        strengths z_ij = a_ij + a_ji are non-negative by definition; with a negative weight p is
+        no proportion and the index is not defined. A negative weight can make a tie total
+        zero or negative: senate_month (836 of its 2,791 edges negative) has 4 of its 130 nodes
+        whose ties sum to exactly zero (a zero denominator; the definition oracle and NetworkX
+        raise ZeroDivisionError) and 33 more with a negative total. The tag negative_weights
+        declares the same on every input with a negative weight (bea_use71's arc of weight -156
+        as well): deep fuzz of seed 20261228707 met s025_gnp_dense (3 nodes, arcs 0 -> 1 of 2
+        and 1 -> 0 of -2), where the pair's total is 0, so the definition oracle counts node 1
+        no contact of node 0 and gives nan (fewer than two contacts), while NetworkX keeps it as
+        a neighbour and returns 0.2780719051126378 from the signed sums, unchecked.
 
 # ---- Eigenvector centralization ----------------------------------------------
 

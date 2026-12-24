@@ -369,7 +369,8 @@ def centralization(fx, e):
 def eigenvector(fx, e):
     """The principal eigenvector of the matrix whose rows sum the scores a
     node receives. Returns None when the principal eigenvalue is repeated,
-    since the eigenvector is then not unique and no definition applies."""
+    since the eigenvector is then not unique and no definition applies, and when
+    double precision does not determine it (determined; fuzz.md, H14)."""
     n = fx.n
     if n == 0:
         return []
@@ -421,6 +422,8 @@ def eigenvector(fx, e):
     else:
         if n > 1 and abs(vals[order[1]].real - lead) <= 1e-8 * max(1.0, lead):
             return None
+        if n > 1 and not determined(m, vals, vecs, order[0], undirected):
+            return None
         x = vecs[:, order[0]].real
         if x.sum() < 0:
             x = -x
@@ -430,6 +433,42 @@ def eigenvector(fx, e):
     else:
         x = x / np.linalg.norm(x)
     return [float(v) for v in x]
+
+
+# The largest angle (normwise) a backward-stable eigensolver may leave between the leading
+# eigenvector it returns and the exact one, above which double precision does not determine the
+# vector and the oracle declines, as for HITS (runner/hits_spectrum.py, DETERMINED). A solver
+# returns the exact eigenvector of A + E, ||E||_2 <= n u ||A||_2; to first order the vector moves
+# by S E x, S the group inverse of A - lambda I (the reduced resolvent; for a symmetric A,
+# ||S||_2 = 1 / delta, delta the distance from lambda to the rest of the spectrum). Over 1e-5 the
+# conditioned bounds of fuzz/compare.py give no bound either.
+DETERMINED = 1e-5
+
+
+def determined(m, vals, vecs, k, symmetric):
+    """Whether double precision determines the eigenvector k of m (eigenpairs vals, vecs) to an
+    angle of DETERMINED: n u ||m||_2 ||S||_2 <= DETERMINED, S the group inverse of m - lambda I."""
+    n = m.shape[0]
+    u = 2.0 ** -53
+    norm = float(np.linalg.norm(m, 2))
+    lam = vals[k]
+    if symmetric:
+        rest = np.abs(np.delete(vals, k) - lam)
+        s_norm = 1.0 / float(rest.min()) if rest.min() > 0 else math.inf
+    else:
+        x = vecs[:, k]
+        wl, yl = np.linalg.eig(m.T)
+        y = yl[:, int(np.argmin(np.abs(wl - lam)))]
+        yx = complex(y @ x)
+        if abs(yx) == 0:
+            return False
+        p = np.outer(x, y) / yx
+        try:
+            s = np.linalg.inv(m - lam * np.eye(n) + p) - p
+        except np.linalg.LinAlgError:
+            return False
+        s_norm = float(np.linalg.norm(s, 2))
+    return n * u * norm * s_norm <= DETERMINED
 
 
 # ---- Driver --------------------------------------------------------------------

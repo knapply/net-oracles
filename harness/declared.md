@@ -27,17 +27,18 @@ implementation all lanes read). Write t for the block's own value and x for the 
 | `values: [c, ...]` | t[i] is one of the constants | a degenerate case the tool fills in (0, nan, inf for a node that reaches nobody) |
 | `ge: true`, `le: true` | t[i] never below, never above x[i] | a search that stops early |
 | `permutation: true` | t is x in another order | the same values, listed in the tool's order |
+| `instead: [c, ...]` | t is exactly this whole output, whatever the length of x | a marker the tool's script writes in place of a list (`instead: [-1]` where NetworkX raises) |
 | `same_as: NAME` | t equals another reference output on the fixture | a named alternative oracle: a second tool of another library with the same convention (`same_as: sna`), or the definition evaluated under the tool's convention as another entry (`same_as: definition/density_simple`) |
 
 The first five are element forms: the vectors have the same length, and each element must equal
-x[i] within the comparison's tolerance or fit one of the element forms listed. The last two are
+x[i] within the comparison's tolerance or fit one of the element forms listed. The last three are
 vector forms. A value passes when it equals x, fits a vector form, or fits element by element;
 otherwise it "fits neither the established value nor the declared convention" and is refused.
 
 The three ways the task of making a difference checkable can be met map onto the forms: a
 transform of the established value (`scale`, `within`, `ge`, `le`, `permutation`), a named
 alternative oracle (`same_as`), and the tool's own committed value with the relation it must
-satisfy (`values`, and every form: the tool's value is its reference output in harness/golden/,
+satisfy (`values`, `instead`, and every form: the tool's value is its reference output in harness/golden/,
 pinned by the pack, and the form is the relation).
 
 An `expect` narrows a waiver without moving its tags: `differs_when: [loops]` with `expect:

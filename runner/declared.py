@@ -24,6 +24,9 @@ Vector forms. The whole vector must fit:
                           for another entry, as the manifest's own oracle keys are written: the
                           definition evaluated under the tool's convention)
 
+    instead: [c, ...]     t is exactly this whole output, written in place of an answer that may be
+                          of another length (-1 where the tool raises and x is a list)
+
 A vector passes when it equals x, or fits a vector form, or every element fits an element form.
 `same_as` needs the named output: where the judge has none (a candidate's row, a graph the named
 oracle did not run on) that form cannot hold, and the judge says so instead of deciding.
@@ -33,7 +36,7 @@ import math
 from runner import judge as judgemod
 
 ELEMENT = ("scale", "within", "values", "ge", "le")
-VECTOR = ("permutation", "same_as")
+VECTOR = ("permutation", "same_as", "instead")
 FORMS = ELEMENT + VECTOR
 
 
@@ -70,9 +73,9 @@ def problems(expect, oracles=(), mode="values") -> list[str]:
                         and all(_number(x) >= 0 and math.isfinite(_number(x)) for x in v.values())
                         and any(_number(x) > 0 for x in v.values())):
                     out.append(f"expect within {v!r}: {{rel, abs}}, finite, not negative, not all zero")
-            elif k == "values":
+            elif k in ("values", "instead"):
                 if not isinstance(v, list) or not v:
-                    out.append(f"expect values {v!r}: a non-empty list of constants")
+                    out.append(f"expect {k} {v!r}: a non-empty list of constants")
                 else:
                     [_number(x) for x in v]
             elif k in ("ge", "le", "permutation"):
@@ -85,14 +88,20 @@ def problems(expect, oracles=(), mode="values") -> list[str]:
                     out.append(f"expect same_as {v!r}: not an oracle of the entry")
         except ValueError as e:
             out.append(f"expect {k}: {e}")
-        if k != "same_as" and mode != "values" and not out:
-            out.append(f"expect {k}: the entry is compared as {mode}; only same_as reads such a value")
+        if k not in ("same_as", "instead") and mode != "values" and not out:
+            out.append(f"expect {k}: the entry is compared as {mode}; only same_as and instead read such a value")
     return out
 
 
 def same_as(expect) -> list[str]:
     """The names of the `same_as` forms of an expect list."""
     return [f["same_as"] for f in expect or [] if "same_as" in f]
+
+
+def stands_in(expect, tool) -> bool:
+    """Whether the tool's flat vector is the whole output an `instead` form names."""
+    return any(judgemod._same(tool, [_number(c) for c in f["instead"]], judgemod.DEFAULT_TOL)
+               for f in expect or [] if "instead" in f)
 
 
 def _fits(t, x, forms, tol) -> bool:
@@ -128,6 +137,8 @@ def holds(expect, tool, other, tol, named=None, mode="values") -> tuple[bool | N
     tol = dict(judgemod.DEFAULT_TOL, **tol)
     if judgemod._same(tool, other, tol):
         return True, ""
+    if stands_in(expect, tool):
+        return True, "the declared output in place of an answer"
     missing = []
     for f in expect:
         (k, v), = f.items()

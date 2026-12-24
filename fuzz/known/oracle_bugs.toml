@@ -499,3 +499,20 @@ group = "O27"
 against = ["definition", "pyigraph"]
 when = ["two_nodes"]
 what = "R igraph's HITS on the two-node digraph 1 -> 0 (F122): hub_score gives 1 at node 0 and authority_score NaN, where the hubs are (0, 1) and the authorities (1, 0); python-igraph is wrong there too, differently (hubs (1, 0), authorities (0, 0))"
+
+# Triaged from the push fuzz of leiden-second-source (run 51185355566, seed 20261222202, m008_power_law); fuzz.md, O28.
+[[key]]
+entry = "leading_eigen"
+tool = "igraph"
+class = "oracle_bug"
+group = "O28"
+against = ["definition"]
+what = "igraph's leading-eigenvector division leaves a community of two unlinked nodes undivided although the leading eigenvalue of its generalized modularity matrix, k_i k_j / m, is positive (F110): on m008_power_law nodes 116 and 124 (degree 2 each, no common edge) stay together, modularity 0.4163224 against Newman's 0.4163416 (the definition oracle, which splits them); every other community agrees"
+
+[[key]]
+entry = "leading_eigen_membership"
+tool = "igraph"
+class = "oracle_bug"
+group = "O28"
+against = ["definition"]
+what = "As for leading_eigen (F110): igraph keeps two unlinked nodes in one community where Newman's method divides it, one node in a different group of the 15"

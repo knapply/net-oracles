@@ -52,6 +52,14 @@ class Holds(unittest.TestCase):
         self.assertEqual(d.holds([{"permutation": True}], [3.0, 1.0, 2.0], X, TOL)[0], True)
         self.assertEqual(d.holds([{"permutation": True}], [3.0, 1.0, 1.0], X, TOL)[0], False)
 
+    def test_instead_is_the_whole_output(self):
+        e = [{"instead": [-1]}]
+        self.assertEqual(d.problems(e), [])
+        self.assertTrue(d.problems([{"instead": []}]))
+        self.assertEqual(d.holds(e, [-1.0], X, TOL)[0], True)
+        for t in ([1.0], [-1.0, -1.0, -1.0], [1.0, 2.0, -1.0], []):
+            self.assertEqual(d.holds(e, t, X, TOL)[0], False, t)
+
     def test_length(self):
         self.assertEqual(d.holds([{"scale": 2}], [2.0, 4.0], X, TOL)[0], False)
 

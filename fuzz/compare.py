@@ -151,7 +151,7 @@ def components_and_scale(n: int, edges, iterations: int = 300) -> tuple[list[int
 # own rounding) gets no bound, nor does one whose bound exceeds CONDITIONED_MAX of the values'
 # scale: no digits are left to judge.
 CONDITIONED = ("bonacich", "resistance", "kirchhoff", "closeness", "eigenvector", "eigenpairs", "pagerank", "hits",
-               "group_endpoints", "assortativity")
+               "group_endpoints", "assortativity", "reciprocal_mean")
 # The kinds whose bound depends on how each side computes it: an oracle that declares
 # `power_tol: t` stops a power iteration when the 1-norm of its step falls below n t, one that
 # declares `power_step: t` when it falls below t (see _eigen_bound, _hits_bound); every other side
@@ -219,6 +219,8 @@ def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | N
             return _group_endpoints_bound(n, edges, directed, params)
         if kind == "assortativity":
             return _assortativity_bound(n, edges, directed, params)
+        if kind == "reciprocal_mean":
+            return _reciprocal_mean_bound(n, edges, directed, params)
         return _laplacian_bound(kind, n, edges, directed, params)
     except (ArithmeticError, ValueError):
         return None
@@ -285,6 +287,54 @@ def _bonacich_bound(n, edges, directed, params):
     return [float(v) for v in out]
 
 
+def _reciprocal_mean_bound(n, edges, directed, params):
+    """Compactness (fn compactness, unweighted): the mean of 1 / d(i, j) over the N = n (n - 1)
+    ordered pairs, d the hop distance (mode out; 1 / d = 0 for a pair not reached). Every term is
+    positive and at most 1, so no cancellation: a side that rounds each 1 / d (u), adds the terms
+    one after another in double precision in any order (recursive summation, relative error at
+    most (N - 1) u / (1 - (N - 1) u) of the sum of positive terms: Higham 2002, Accuracy and
+    Stability of Numerical Algorithms, section 4.2)
+    and divides by N (u) is within (N + 1) u / (1 - (N + 1) u) of the exact mean, relative. The
+    exact mean is computed here from the graph (breadth-first search, terms summed with math.fsum);
+    the bound is that mean times the factor. A side in exact arithmetic (the definition oracle)
+    is within u, which the factor covers. Weighted compactness gets no bound: its distances are
+    sums of weights, rounded before the reciprocal."""
+    if params.get("weighted") or n < 2:
+        return None
+    mode = params.get("mode", "out")
+    adj = [set() for _ in range(n)]
+    for a, b, _w in edges:
+        a, b = int(a), int(b)
+        if a == b:
+            continue
+        if not directed or mode == "all":
+            adj[a].add(b)
+            adj[b].add(a)
+        elif mode == "in":
+            adj[b].add(a)
+        else:
+            adj[a].add(b)
+    terms = []
+    for s in range(n):
+        dist = {s: 0}
+        frontier = [s]
+        while frontier:
+            nxt = []
+            for v in frontier:
+                for w in adj[v]:
+                    if w not in dist:
+                        dist[w] = dist[v] + 1
+                        nxt.append(w)
+            frontier = nxt
+        terms.extend(1.0 / d for d in dist.values() if d > 0)
+    pairs = n * (n - 1)
+    mean = math.fsum(terms) / pairs
+    k = (pairs + 1) * U
+    if not k < 0.01:
+        return None
+    return [mean * k / (1 - k) + U * mean]
+
+
 def _pagerank_bound(n, edges, directed, params, power_tol, candidate):
     """Personalized PageRank (walks_ppr: damping d = 1 - alpha, a restart distribution p; the
     values sum to 1), an absolute bound on every element.
@@ -301,10 +351,12 @@ def _pagerank_bound(n, edges, directed, params, power_tol, candidate):
     most eps sum_u max(d(u), 1). Each side is also allowed the rounding of a solve of (I - d M) x
     = (1 - d) p, whose 1-norm condition number is at most (1 + d) / (1 - d): TAU (1 + d) / (1 - d).
     An oracle with no documented stopping rule (PRPACK, a black box) is allowed nothing beyond the
-    flat tolerance. Negative weights give no bound."""
-    if n < 1 or "alpha" not in params:
+    flat tolerance. Negative weights give no bound. PageRank (fn pagerank: the damping d itself,
+    jumps and dangling nodes following the uniform or a personalized p) is the same iteration and
+    takes the same bounds."""
+    if n < 1 or ("alpha" not in params and "damping" not in params):
         return None
-    d = 1.0 - float(params["alpha"])
+    d = 1.0 - float(params["alpha"]) if "alpha" in params else float(params["damping"])
     if not 0 <= d < 1:
         return None
     weighted = bool(params.get("weighted"))
@@ -1165,13 +1217,15 @@ def same_law(a, b, alpha: float = LAW_ALPHA) -> tuple[bool, str]:
 
 
 def compare(a, b, mode: str, rel: float, abs_: float, partial_a: bool = False, partial_b: bool = False,
-            names: tuple[str, str] = ("a", "b"), between=None, cond=None) -> tuple[bool, str]:
+            names: tuple[str, str] = ("a", "b"), between=None, cond=None,
+            law_alpha: float = LAW_ALPHA) -> tuple[bool, str]:
     """(agree, detail) of the values a and b under mode and tolerance; a side
     marked partial is compared only where it has a value (not NaN). `between`: see agree (mode
     values, no partial side). `cond`: per-element conditioned bounds (mode values), see agree. A
-    seed sample (mode distribution) is judged by its law (same_law), never value by value."""
+    seed sample (mode distribution) is judged by its law (same_law at law_alpha), never value by
+    value."""
     if mode == "distribution":
-        return same_law(a, b)
+        return same_law(a, b, law_alpha)
     base = "values" if mode in BOUNDS else mode
     a, b = uniform(a, base), uniform(b, base)
     try:

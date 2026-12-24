@@ -209,6 +209,8 @@ no_reference_entries = 37
 # 1568 to 1539: recounted on the merge with real-data-13c (its 3 and 26 rows above).
 # 1539 to 1531 (batch-1): recounted on the merge with graphtool-core; its 8 rows above are none of
 # corroborate-6's 819, so both falls hold in full (2358 less 8 less 819).
+# 2358 to 2357 (numeric-floors-2): hierarchy_weighted is undefined on negative weights by rule
+# (Burt's proportions), so its one-source row on bea_use71 (an arc of weight -156) is gone.
 uncorroborated_rows = 1531
 unexplained_entries = 0
 constant_entries = 52

@@ -1,0 +1,5 @@
+{
+ "class": "convention",
+ "entry": "st_intersection",
+ "tool": "networkx"
+}

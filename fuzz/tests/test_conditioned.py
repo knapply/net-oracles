@@ -961,3 +961,62 @@ class Assortativity(unittest.TestCase):
         p = {"fn": "assortativity_degree", "directed": True, "loops": "twice"}
         self.assertIsNone(compare.conditioned_bound("assortativity", 6, star, True, p))
         self.assertIsNone(compare.conditioned_bound("assortativity", 6, star, False, dict(p, weighted=True)))
+
+
+class ReciprocalMean(unittest.TestCase):
+    """compactness (unweighted): deep fuzz of seed 20261228404 met m008_power_law (graph seed
+    20261228412: 198 nodes, 382 edges, undirected; its weights, some negative, play no part),
+    the definition oracle (exact) 0.32862294689705857 against NetworkX's global_efficiency
+    0.32862294689713023, 2.2e-13 relative, above the flat 1e-13. NetworkX adds the 39006 positive
+    terms 1 / d in double precision (in its breadth-first order the plain float sum is its value bit
+    for bit), and (N + 1) u of the mean bounds such a sum in any order."""
+
+    def graph(self):
+        g = generators.draw(20261228412, "medium", "power_law")
+        w = g.weights or [1.0] * len(g.edges)
+        return g.n, [(a, b, x) for (a, b), x in zip(g.edges, w)], g.directed
+
+    def exact_and_float(self):
+        n, edges, _ = self.graph()
+        adj = defaultdict(set)
+        for a, b, _w in edges:
+            if a != b:
+                adj[a].add(b)
+                adj[b].add(a)
+        total, naive = Fraction(0), 0.0
+        for s in range(n):
+            dist, frontier = {s: 0}, [s]
+            while frontier:
+                nxt = []
+                for v in frontier:
+                    for w in sorted(adj[v]):
+                        if w not in dist:
+                            dist[w] = dist[v] + 1
+                            nxt.append(w)
+                frontier = nxt
+            for t, d in dist.items():
+                if d:
+                    total += Fraction(1, d)
+                    naive += 1 / d
+        pairs = n * (n - 1)
+        return float(total / pairs), naive / pairs
+
+    def test_the_definition_is_exact_and_the_float_sum_within_the_bound(self):
+        exact, naive = self.exact_and_float()
+        self.assertEqual(exact, 0.32862294689705857)
+        n, edges, directed = self.graph()
+        spec = manifest()["compactness"]
+        b = compare.conditioned_bound("reciprocal_mean", n, edges, directed, spec["params"])
+        err = abs(0.32862294689713023 - exact)
+        self.assertLessEqual(abs(naive - exact), b[0])
+        self.assertLessEqual(err, b[0])
+        graph = (n, edges, directed)
+        self.assertEqual(outcome("compactness", [exact], [0.32862294689713023], graph, b="networkx"),
+                         ("agree", "conditioned"))
+        k = compare.conditioned_of(spec, n, edges_text(edges), directed)
+        self.assertEqual(outcome("compactness", [exact], [exact + 1.05 * k[0]], graph, b="networkx")[0], "differs")
+        self.assertEqual(outcome("compactness", [exact], [exact - 0.95 * k[0]], graph, b="networkx")[0], "agree")
+
+    def test_no_bound_for_weighted_compactness(self):
+        self.assertIsNone(compare.conditioned_bound("reciprocal_mean", 3, [(0, 1, 2.0), (1, 2, 3.0)], False,
+                                                    {"fn": "compactness", "weighted": True}))

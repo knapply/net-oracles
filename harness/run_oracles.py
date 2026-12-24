@@ -90,6 +90,8 @@ PY_VERSIONS = ("import importlib.metadata as m, sys\n"
 R_VERSIONS = ('for (p in commandArgs(TRUE)) cat(p, "==", tryCatch(format(utils::packageVersion(p)), '
               'error = function(e) "missing"), "\\n", sep = "")')
 PY_IMPORT_RE = re.compile(r"^\s*(?:import|from)\s+([A-Za-z_]\w*)", re.M)
+PKG_FROM_RE = re.compile(r"^\s*from\s+(\.*)([A-Za-z_][\w.]*)?\s+import\s+(\([^)]*\)|[^\n#]+)", re.M)
+PKG_IMPORT_RE = re.compile(r"^\s*import\s+([A-Za-z_]\w*\.[A-Za-z_]\w*)", re.M)
 R_PKG_RE = re.compile(r"([A-Za-z][\w.]*)::|library\(([\w.]+)\)|requireNamespace\(\"([\w.]+)\"")
 LOCAL_MODULES = {"common", "fixtures", "unit"}
 
@@ -133,13 +135,49 @@ def area_of(script: Path, areas: list[str]) -> str | None:
     return None
 
 
+def package_modules(path: Path, text: str) -> list[Path]:
+    """The modules of the repository's own packages (a directory beside harness/ with an
+    __init__.py, such as runner/) that a source imports: `from runner import a, b`, `from runner.a
+    import x`, `import runner.a`, and in a module of such a package `from . import a` and `from .a
+    import x`; each with its package's __init__.py, which the import runs."""
+    out = []
+
+    def add(pkg: Path, names) -> None:
+        if not (pkg / "__init__.py").is_file():
+            return
+        out.append(pkg / "__init__.py")
+        for name in names:
+            if (pkg / f"{name}.py").is_file():
+                out.append(pkg / f"{name}.py")
+
+    for m in PKG_FROM_RE.finditer(text):
+        dots, mod, names = m.group(1), m.group(2) or "", m.group(3)
+        if dots:
+            if dots != "." or path.parent == HERE.parent:
+                continue
+            pkg = path.parent
+        else:
+            pkg = HERE.parent / mod.split(".")[0]
+            mod = ".".join(mod.split(".")[1:])
+        if mod:
+            add(pkg, [mod.split(".")[0]])
+        else:
+            add(pkg, [n.strip().split(" as ")[0].strip() for n in names.strip("()").split(",") if n.strip()])
+    for m in PKG_IMPORT_RE.finditer(text):
+        parts = m.group(1).split(".")
+        add(HERE.parent / parts[0], parts[1:2])
+    return out
+
+
 def local_modules(script: Path) -> list[Path]:
-    """The helper modules of harness/oracles/ and harness/ that a Python script imports, directly
-    or through another helper (the script itself left out), sorted."""
+    """The helper modules a Python script imports, directly or through another helper (the
+    script itself left out), sorted: those of harness/oracles/ and harness/, and those of the
+    repository's own packages (runner/: package_modules)."""
     found: dict[Path, None] = {}
     todo = [script]
     while todo:
-        text = todo.pop().read_text()
+        path = todo.pop()
+        text = path.read_text()
         for name in sorted(set(PY_IMPORT_RE.findall(text))):
             for d in (ORACLES, HERE):
                 p = d / f"{name}.py"
@@ -147,6 +185,10 @@ def local_modules(script: Path) -> list[Path]:
                     found[p] = None
                     todo.append(p)
                     break
+        for p in package_modules(path, text):
+            if p != script and p not in found:
+                found[p] = None
+                todo.append(p)
     return sorted(found)
 
 
@@ -178,7 +220,11 @@ def input_hash(script: Path, cmd: list[str]) -> str:
 
     def add(path: Path) -> None:
         added.add(path)
-        h.update(path.relative_to(ROOT).as_posix().encode() + b"\0")
+        try:
+            name = path.relative_to(ROOT).as_posix()
+        except ValueError:          # a module of the repository's own packages (runner/)
+            name = "../" + path.relative_to(HERE.parent).as_posix()
+        h.update(name.encode() + b"\0")
         h.update(source_bytes(path) + b"\0")
 
     add(script)

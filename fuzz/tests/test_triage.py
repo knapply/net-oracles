@@ -123,6 +123,12 @@ class AsDeclared(unittest.TestCase):
         self.assertEqual((oc, st), ("differs", "unknown"))
         self.assertIn("not the declared difference", detail)
 
+    def test_a_marker_in_place_of_a_list(self):
+        """`instead`: the tool's -1 where the definition gives a list, and no other output."""
+        self.assertEqual(self.status([-1.0], [{"instead": [-1]}])[("definition", "x")][0], "documented")
+        for wrong in ([1.0], [-1.0, -1.0], [1.0, -1.0], [1.0, 2.0, -1.0]):
+            self.assertEqual(self.status(wrong, [{"instead": [-1]}])[("definition", "x")][0], "differs", wrong)
+
     def test_same_as_reads_the_named_oracle_on_the_graph(self):
         y = {"y": {"call": "-", "differs_when": ["weighted"]}}
         self.assertEqual(self.status([9.0, 2.0], [{"same_as": "y"}], y)[("definition", "x")][0], "documented")

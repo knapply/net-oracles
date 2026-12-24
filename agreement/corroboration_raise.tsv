@@ -139,7 +139,6 @@ row	real_small_bea_use71	grpcl_greedy
 row	real_small_bea_use71	gt_match_path_growing
 row	real_small_bea_use71	gt_voronoi_cells
 row	real_small_bea_use71	gt_voronoi_distance
-row	real_small_bea_use71	hierarchy_weighted
 row	real_small_bea_use71	infomap_codelength
 row	real_small_bea_use71	katz_weighted
 row	real_small_bea_use71	kpp_distance_fragmentation_optimum_k2

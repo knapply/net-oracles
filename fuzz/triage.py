@@ -67,7 +67,8 @@ manifest block (a key the manifest declares as well). A case
 may instead carry a reason it cannot be compared between tools:
 `not_runnable` passes when the tool is the only side with a value (the
 others decline the input), `unstable` when every side has a value (the
-value is not unique, so the tools may or may not differ from run to run),
+value is not unique, or the tool's answer is not reproducible from run to run,
+so the tools may or may not differ),
 `not_unique` when the entry declares `uniqueness` and every pair of sides on the
 graph is `subspace` (below).
 
@@ -97,8 +98,9 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
-from compare import (BOUNDS, between_of, canonical, compare, conditioned_of, documented, power_step_of,  # noqa: E402
-                     power_tol_of, read_edges, read_values, subspace_of, subspace_valid, tolerance, undefined, uniform)
+from compare import (BOUNDS, LAW_ALPHA, between_of, canonical, compare, conditioned_of, documented,  # noqa: E402
+                     power_step_of, power_tol_of, read_edges, read_values, subspace_of, subspace_valid, tolerance,
+                     undefined, uniform)
 from runner import declared as dmod  # noqa: E402
 
 KNOWN = HERE / "known"
@@ -164,7 +166,8 @@ def tags_of(meta: dict) -> set[str]:
     return set(meta["tags"]) | {"directed" if meta["directed"] else "undirected"}
 
 
-def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None, cond=None, named=None) -> tuple[str, str]:
+def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None, cond=None, named=None,
+                 law_alpha=LAW_ALPHA) -> tuple[str, str]:
     """`between`: the graph's components and rounding bound (compare.between_of) for an entry
     that declares `between_components`: an element of two nodes in different components, exactly
     0, is judged against 0 on each side within that bound (fuzz/compare.py). `cond`: for an entry
@@ -180,7 +183,7 @@ def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None, cond=Non
     ra, aa = tolerance(spec, oa)
     rb, ab = tolerance(spec, ob)
     ok, detail = compare(va, vb, mode, 2 * max(ra, rb), 2 * max(aa, ab), bool(oa.get("partial")),
-                         bool(ob.get("partial")), (a, b), between)
+                         bool(ob.get("partial")), (a, b), between, law_alpha=law_alpha)
     if ok:
         return "agree", ""
     bounds = cond(oa, ob) if cond is not None and mode == "values" else None
@@ -232,6 +235,8 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None) -> tup
         return True, ""
     (na, oa, _va), (nb, ob, _vb) = side_a, side_b
     (fa, sa), (fb, sb) = flats[na], flats[nb]
+    if any(dmod.stands_in(o["expect"], flats[n][0]) for n, o in docs.items()):
+        return True, ""                # before the lengths are compared: it stands in for a list
     if sa != sb:                       # rows of another shape: no element form can hold
         fa, fb = fa + [float(len(sa))], fb + [float(len(sb)), 0.0]
 
@@ -296,9 +301,28 @@ def named_fn(vdir: Path, graph: str, entry: str, st: dict):
     return named
 
 
+def law_pairs(graphs, gdir: Path, vdir: Path, manifest: dict) -> int:
+    """The number of seed-sample comparisons (compare: distribution) the run makes: pairs of sides
+    with values, over every graph and entry."""
+    total = 0
+    for g in graphs:
+        meta = json.loads((gdir / g / "meta.json").read_text())
+        tags = tags_of(meta)
+        for entry, spec in manifest.items():
+            if spec.get("compare") != "distribution" or not spec.get("oracles") or not applies(spec, meta):
+                continue
+            k = sum(1 for s in side_states(spec, g, tags, vdir, entry).values() if isinstance(s, list))
+            total += k * (k - 1) // 2
+    return total
+
+
 def triage(root: Path, manifest: dict, known: dict) -> dict:
     gdir, vdir = root / "graphs", root / "values"
     graphs = sorted(p.name for p in gdir.iterdir() if (p / "meta.json").exists())
+    # The laws of a run are one family: each pair is tested at LAW_ALPHA over the number of
+    # seed-sample pairs (Bonferroni; Holm within a pair), so the run raises a false alarm on a
+    # law with probability at most LAW_ALPHA, however many graphs it draws (fuzz.md, Seed samples).
+    law_alpha = LAW_ALPHA / max(1, law_pairs(graphs, gdir, vdir, manifest))
     counts: dict[str, int] = defaultdict(int)
     sides: dict[str, int] = defaultdict(int)
     keys: dict[tuple[str, str, str], dict] = {}
@@ -343,7 +367,7 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
                     else:
                         outcomes[(a, b)] = pair_outcome(spec, oa, ob, st[a], st[b], g, tags, a, b, between,
                                                         cond_of(gdir / g, meta, spec, blocks),
-                                                        named_fn(vdir, g, entry, st))
+                                                        named_fn(vdir, g, entry, st), law_alpha)
             for (a, b), (oc, detail) in outcomes.items():
                 counts[oc] += 1
                 if oc == "subspace":

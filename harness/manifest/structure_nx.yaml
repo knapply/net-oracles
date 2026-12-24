@@ -96,9 +96,21 @@ st_intersection:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "b_i and c_i from all pairwise distances, consistent over pairs at each distance"
+      call: "b_i and c_i from all pairwise distances, consistent over pairs at each distance, on the simple graph (loops and parallel edges dropped)"
     networkx:
       call: "nx.intersection_array(G) (-1 where it raises)"
+      witness: [st_intersection--networkx--742110bf]
+      expect: [{instead: [-1]}]
+      differs_when: [loops]
+      reason: >-
+        A distance-regular graph is simple (Brouwer, Cohen and Neumaier 1989), and its intersection
+        array is the definition's on the simple graph. NetworkX keeps a self-loop in its Graph and
+        counts it twice in G.degree, so a loop makes its regularity check fail and it raises
+        (-1): on the 5-cycle with a loop at node 2 NetworkX 3.7 raises where the definition gives
+        [2, 1; 1, 1]. Deep fuzz of seed 20261226505 met it on m002_cycle (graph seed 20261226507),
+        a 70-cycle with one loop at node 66 (no symmetric nodes, so the O8 key of cycles of 26 or
+        more nodes, which NetworkX does not recognise even without a loop, does not apply), where
+        the definition gives the cycle's array [2, 1, ..., 1; 1, ..., 1, 2] and NetworkX -1.
 
 st_perfect:
   params: {fn: st_perfect}
