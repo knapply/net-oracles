@@ -2120,5 +2120,19 @@
   "expected": "NaN for node 2 in every case, as NetworkX documents for an isolated node (Burt's constraint is over ties to others, of which it has none), and a number for node 0 of H (1 when the loop is ignored); one value whichever way the function is called",
   "evidence": "NetworkX's source was read (BSD): with nodes = None, constraint divides the matrix z = A + A^T by its row sums and only then looks for nodes without neighbours, as sum == 2 * diagonal. The diagonal is by then the loop's share, not its weight, so the test holds where the sum equals twice the share: a node with one loop of weight 1 alone (sum 2, share 1), but not at another weight, and also node 0 of H (sum 1, share 1 / 2). The path with nodes has no such test for loops. That a loop counts as a tie at all is a convention, declared in the manifest (positions.yaml, constraint and constraint_weighted: differs_when loops); the reading networkx_holes (harness/oracles/readings_definition_oracle.py) reproduces the values with the test as it is",
   "references": []
+ },
+ {
+  "id": "F172",
+  "tool": "jgrapht",
+  "version": "1.5.2",
+  "measure": "transitivity",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "ClusteringCoefficient.getGlobalClusteringCoefficient on a multigraph changes when nodes without edges are added",
+  "reproduction": "Pseudograph<Integer, DefaultEdge> g = new Pseudograph<>(DefaultEdge.class);\nfor (int v = 0; v < 8; v++) g.addVertex(v);\ng.addEdge(0, 1); g.addEdge(0, 2); g.addEdge(1, 2); g.addEdge(1, 2);\nnew ClusteringCoefficient<>(g).getGlobalClusteringCoefficient()    // 0.8571428571428571\ng.addVertex(8);\nnew ClusteringCoefficient<>(g).getGlobalClusteringCoefficient()    // 0.42857142857142855",
+  "observed": "a triangle with one doubled edge has 6/7 among 3 to 8 nodes and 3/7 among 9 or more, the added nodes having no edges",
+  "expected": "one value whatever the number of nodes without edges, which are in no triple: 6/7 with the parallel edges counted, 1 on the simple graph",
+  "evidence": "The tool was run as a black box. Its values are 3 T over the sum of d (d - 1) / 2, d the degree with parallel edges counted and a loop twice. T counts a triangle once per choice of its parallel edges, but where its node of least degree has a degree below floor(sqrt(n)), the edges opposite that node count once. That formula (the reading jgrapht_transitivity, harness/oracles/readings_definition_oracle.py) gives the tool's value on every committed network and on all of 14000 random pseudographs of up to 45 nodes but the 303 on which two nodes of equal least degree would give different counts, where the tool's choice follows no rule found",
+  "references": []
  }
 ]

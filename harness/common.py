@@ -16,6 +16,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import math
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -54,7 +55,7 @@ TAGS = {"directed", "undirected", "weighted", "integer_weights", "loops",
         "null_graph", "one_node", "two_nodes", "three_nodes", "edgeless", "isolates",
         "negative_weights", "zero_weights", "not_strongly_connected", "bipartite",
         "symmetric_nodes", "unsorted_edges", "onemode", "no_two_paths",
-        "fractional_weights"}
+        "fractional_weights", "complete", "periodic"}
 
 
 def structure_tags(n: int, edges: list[tuple[int, int]], directed: bool,
@@ -77,6 +78,12 @@ def structure_tags(n: int, edges: list[tuple[int, int]], directed: bool,
                        direction and loops): no connected triple
     bipartite          no self-loop and no odd cycle ignoring direction
                        (n > 0)
+    complete           n >= 3 and every pair of distinct nodes joined (every
+                       ordered pair when directed)
+    periodic           directed, n > 1, strongly connected, and with the
+                       self-loops left out the cycle lengths have a common
+                       divisor above 1: that many eigenvalues share the
+                       largest modulus, so plain power iteration alternates
     symmetric_nodes    colour refinement (1-dimensional Weisfeiler-Leman on
                        the multigraph: loops, out- and in-neighbour colours
                        with multiplicity; weights ignored), on the graph or,
@@ -138,10 +145,14 @@ def structure_tags(n: int, edges: list[tuple[int, int]], directed: bool,
                 pred[b].add(a)
             if not (_reaches_all(n, succ) and _reaches_all(n, pred)):
                 tags.add("not_strongly_connected")
+            elif n > 1 and _period(n, succ) > 1:
+                tags.add("periodic")
         if "loops" not in tags and _two_colourable(n, nbrs):
             tags.add("bipartite")
     if all(len(s) <= 1 for s in nbrs):
         tags.add("no_two_paths")
+    if n >= 3 and len({k for k in keys if k[0] != k[1]}) == (n * (n - 1) if directed else n * (n - 1) // 2):
+        tags.add("complete")
     if _refinement_ties(n, edges, directed) or (directed and _refinement_ties(n, edges, False)):
         tags.add("symmetric_nodes")
     return tags
@@ -175,6 +186,21 @@ def _reaches_all(n: int, adj) -> bool:
                 seen[u] = True
                 stack.append(u)
     return all(seen)
+
+
+def _period(n: int, succ) -> int:
+    """The greatest common divisor of the cycle lengths of a strongly connected digraph: of
+    level(u) + 1 - level(v) over its arcs u -> v but the self-loops, the
+    levels a breadth-first search gives."""
+    level = [-1] * n
+    level[0] = 0
+    queue = [0]
+    for v in queue:
+        for u in succ[v]:
+            if level[u] < 0:
+                level[u] = level[v] + 1
+                queue.append(u)
+    return math.gcd(*(level[v] + 1 - level[u] for v in range(n) for u in succ[v] if u != v))
 
 
 def _two_colourable(n: int, nbrs) -> bool:

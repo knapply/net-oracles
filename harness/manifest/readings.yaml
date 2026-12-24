@@ -1597,3 +1597,76 @@ clustering_zero_as_boost:
         licence) on its adjacency list, where a parallel edge is a neighbour again and an undirected
         loop is the node itself twice: the pairs of list positions whose two nodes are joined by an
         edge, over d (d - 1) / 2 for a list of d; 0 below two. (entry clustering_zero)
+
+betweenness_weighted_strength_as_networkx:
+  params: {fn: reading, of: betweenness_weighted_strength, tool: networkx, rule: networkx_float_ties}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's betweenness (networkx/algorithms/centrality/betweenness.py, BSD): with lengths 1
+        / w and the distances a Dijkstra search sums in double precision, two paths tie only where
+        their sums agree to the last bit; parallel edges are one arc of the least length, whose
+        share the edges of that length divide. (entry betweenness_weighted_strength)
+      undefined_when: [negative_weights]
+      undefined_reason: As for the definition of betweenness_weighted_strength, whose undefined_reason says why.
+
+betweenness_weighted_strength_as_graphtool:
+  params: {fn: reading, of: betweenness_weighted_strength, tool: graphtool, rule: graphtool_float_ties}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  oracles:
+    definition:
+      call: >-
+        graph-tool's betweenness as its outputs show it: with lengths 1 / w and the distances a
+        Dijkstra search sums in double precision, two paths tie only where their sums agree to the
+        last bit; every parallel edge is a path of its own. (entry betweenness_weighted_strength)
+      undefined_when: [negative_weights]
+      undefined_reason: As for the definition of betweenness_weighted_strength, whose undefined_reason says why.
+
+edge_betweenness_weighted_strength_as_networkx:
+  params: {fn: reading, of: edge_betweenness_weighted_strength, tool: networkx, rule: networkx_float_ties}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's betweenness (networkx/algorithms/centrality/betweenness.py, BSD): with lengths 1
+        / w and the distances a Dijkstra search sums in double precision, two paths tie only where
+        their sums agree to the last bit; parallel edges are one arc of the least length, whose
+        share the edges of that length divide. (entry edge_betweenness_weighted_strength)
+      undefined_when: [negative_weights]
+      undefined_reason: As for the definition of edge_betweenness_weighted_strength, whose undefined_reason says why.
+
+edge_betweenness_weighted_strength_as_graphtool:
+  params: {fn: reading, of: edge_betweenness_weighted_strength, tool: graphtool, rule: graphtool_float_ties}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  oracles:
+    definition:
+      call: >-
+        graph-tool's betweenness as its outputs show it: with lengths 1 / w and the distances a
+        Dijkstra search sums in double precision, two paths tie only where their sums agree to the
+        last bit; every parallel edge is a path of its own. (entry
+        edge_betweenness_weighted_strength)
+      undefined_when: [negative_weights]
+      undefined_reason: As for the definition of edge_betweenness_weighted_strength, whose undefined_reason says why.
+
+transitivity_as_jgrapht:
+  params: {fn: reading, of: transitivity, tool: jgrapht, rule: jgrapht_transitivity}
+  applies_to: undirected
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-14, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        JGraphT's getGlobalClusteringCoefficient (finding F172; the tool as a black box): 3 T over the
+        sum of d (d - 1) / 2, d the degree with parallel edges counted and a loop twice. T counts a
+        triangle once per choice of its parallel edges; where the degree of its node of least degree
+        is below floor(sqrt(n)), the edges opposite that node count once. No value where two nodes of
+        equal least degree would give different counts. (entry transitivity)

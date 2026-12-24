@@ -129,7 +129,6 @@ st_hampath	networkx	fixtures
 st_kfactor_edges	networkx	fixtures
 st_mwm_pairs	networkx	fixtures
 st_triads	definition	tags
-transitivity	jgrapht	fixtures
 triad_census	igraph	tags
 triad_census	pyigraph	tags
 voronoi_radius1	pyigraph	fixtures

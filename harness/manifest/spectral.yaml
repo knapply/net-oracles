@@ -295,8 +295,9 @@ pagerank_weighted:
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
         collapse into one (the last weight wins); the candidate counts each edge.
         An undirected loop counts once in its node's degree there, twice in the definition's here.
-        No weighted undirected fixture has a loop, so that is not declared (on the directed one with
-        loops the two agree).
+        No weighted undirected fixture has a loop, so no tag declares that (on the directed one with
+        loops the two agree); scripts/tests/test_readings.py holds the tool's value and this reading
+        on a small one.
         On a graph without edges graphblas-algorithms returns 0 for every node;
         the PageRank of an edgeless graph is uniform (every node dangles), as
         the candidate and NetworkX return.
@@ -587,8 +588,8 @@ katz_weighted:
         katz). It takes Graph and DiGraph only, so of parallel edges the last weight is kept, where
         the definition adds them; alpha is half the reciprocal of the spectral radius of the network
         as given, with the parallel edges added. A directed network with a node
-        without in-links differs too; no weighted fixture has one and no tag marks it, so it is not
-        declared (the one weighted fixture that is not strongly connected agrees).
+        without in-links differs too; no weighted fixture has one, so no tag declares it, and
+        scripts/tests/test_readings.py holds the tool's value and this reading on a small one.
     graphtool:
       call: >-
         gt.katz(g, alpha = 0.5 / lambda_max, weight = g.ep.weight, epsilon = 1e-15, norm = True),
@@ -1124,7 +1125,7 @@ hits_authorities_networkx:
         shows on entries that are exactly 0 (the definition writes 0), where the relative tolerance
         allows nothing.
     rustworkx:
-      call: "rx.hits(G as arcs, max_iter = 1000000, tol = 1e-13)[1]"
+      call: "rx.hits(G as arcs, max_iter = 1000000, tol)[1], tol = 1e-13, above 5000 nodes max(1e-13, 2 u S) (u = 2^-53, S the sum of the vector scaled to largest element 1)"
       power_step: 1.0e-13  # stops when the 1-norm of the step of a (largest 1) falls below tol (src/link_analysis.rs)
       tolerance: {rel: 2.0e-11, abs: 2.7e-11}
       note: >-
@@ -1135,11 +1136,13 @@ hits_authorities_networkx:
         real_small_go_slim among the fixtures where this side is a reference value;
         harness/check_manifest.py recomputes it and holds abs between that and twice it. The residue
         shows on entries that are exactly 0 (the definition writes 0), where the relative tolerance
-        allows nothing.
+        allows nothing. Above 5000 nodes rounding can keep the step above 1e-13 (on
+        large_messy_und_int_200k it stops falling at 2.9e-13), so the script stops at 2 u S there; the
+        same bound at that T is at most 7e-13 on the five sized networks where 2 u S exceeds 1e-13.
       undefined_when: [edgeless]
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate,
         twomode_random, twomode_weighted, real_small_glottolog_chibchan,
-        real_small_senate_month, large_messy_und_int_200k]
+        real_small_senate_month]
       undefined_reason: >-
         Without edges rx.hits() raises FailedToConverge. The listed fixtures: Not uniquely defined: the largest singular value of A is repeated on every listed
         fixture, because two or more blocks of the hub-authority graph (hub u joined to
@@ -1157,8 +1160,6 @@ hits_authorities_networkx:
         rustworkx iterates A^T A from uniform authorities, NetworkX from h = 1, so there the
         two land on different vectors of the same subspace; on every fixture whose leading
         singular value is simple rustworkx agrees with the definition.
-        large_messy_und_int_200k: rustworkx's power iteration does not converge in 1000000 steps
-        (FailedToConverge, sized run 51437316063).
     sknetwork:
       call: "sknetwork.ranking.HITS(solver = LanczosSVD with init_vector = ones).fit(A).scores_col_, scaled to sum 1"
       undefined_on: [cycle7_dir, davis_twomode, empty, path10, single_node, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
@@ -1273,7 +1274,7 @@ hits_hubs_networkx:
         shows on entries that are exactly 0 (the definition writes 0), where the relative tolerance
         allows nothing.
     rustworkx:
-      call: "rx.hits(G as arcs, max_iter = 1000000, tol = 1e-13)[0]"
+      call: "rx.hits(G as arcs, max_iter = 1000000, tol)[0], tol = 1e-13, above 5000 nodes max(1e-13, 2 u S) (u = 2^-53, S the sum of the vector scaled to largest element 1)"
       power_step: 1.0e-13  # stops when the 1-norm of the step of a (largest 1) falls below tol (src/link_analysis.rs)
       tolerance: {rel: 2.0e-11, abs: 1.6e-12}
       note: >-
@@ -1284,11 +1285,13 @@ hits_hubs_networkx:
         real_small_activsg200 among the fixtures where this side is a reference value;
         harness/check_manifest.py recomputes it and holds abs between that and twice it. The residue
         shows on entries that are exactly 0 (the definition writes 0), where the relative tolerance
-        allows nothing.
+        allows nothing. Above 5000 nodes rounding can keep the step above 1e-13 (on
+        large_messy_und_int_200k it stops falling at 2.9e-13), so the script stops at 2 u S there; the
+        same bound at that T is at most 7e-13 on the five sized networks where 2 u S exceeds 1e-13.
       undefined_when: [edgeless]
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate,
         twomode_random, twomode_weighted, real_small_glottolog_chibchan,
-        real_small_senate_month, large_messy_und_int_200k]
+        real_small_senate_month]
       undefined_reason: >-
         Without edges rx.hits() raises FailedToConverge. The listed fixtures: Not uniquely defined: the largest singular value of A is repeated on every listed
         fixture, because two or more blocks of the hub-authority graph (hub u joined to
@@ -1306,8 +1309,6 @@ hits_hubs_networkx:
         rustworkx iterates A^T A from uniform authorities, NetworkX from h = 1, so there the
         two land on different vectors of the same subspace; on every fixture whose leading
         singular value is simple rustworkx agrees with the definition.
-        large_messy_und_int_200k: rustworkx's power iteration does not converge in 1000000 steps
-        (FailedToConverge, sized run 51437316063).
     sknetwork:
       call: "sknetwork.ranking.HITS(solver = LanczosSVD with init_vector = ones).fit(A).scores_row_, scaled to sum 1"
       undefined_on: [cycle7_dir, davis_twomode, empty, path10, single_node, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]

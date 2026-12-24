@@ -81,9 +81,21 @@ class Within(unittest.TestCase):
         self.assertEqual(run({"x": [0.0], "y": [5e-7]}, [key]), {("x", "y"): "known"})
         self.assertEqual(run({"x": [0.0], "y": [5e-6]}, [key]), {("x", "y"): "unknown"})
 
+    def test_within_by_column(self):
+        """A seed sample's modularity and its number of groups are bounded apart: a modularity off by 1
+        is not known because the number of groups may differ by more."""
+        fits = lambda b, w: triage.within_fn(("x", "y"), [(0.5, 3.0), (0.4, 4.0)], b, "distribution")(
+            dict(KEY, within=w))
+        self.assertTrue(fits([(0.4, 4.0), (0.4, 4.0)], {"abs": [0.11, 1.0]}))
+        self.assertFalse(fits([(0.5, 3.0), (1.4, 4.0)], {"abs": [0.11, 1.0]}))
+        self.assertTrue(fits([(0.5, 3.0), (1.4, 4.0)], {"abs": 1.0}))
+        self.assertFalse(fits([(0.5, 3.0), (0.4, 6.0)], {"abs": [0.11, 1.0]}))
+        self.assertFalse(fits([(0.5, 3.0), (0.4, 4.0)], {"abs": [0.11]}))
+
     def test_missing_or_vacuous_within_refused(self):
         for w in ("", "within = {tol = 1}", "within = {}", "within = {rel = 1.0}", "within = {abs = inf}",
-                  "within = {nonfinite = true}", "within = {shape = false}", "within = {abs = 1.0}\nalone = [\"y\"]\nagainst = [\"z\"]"):
+                  "within = {nonfinite = true}", "within = {abs = []}", "within = {abs = [1.0, inf]}",
+                  "within = {abs = [1.0], peak = 1.0}", "within = {abs = [1.0], weighted = true}", "within = {shape = false}", "within = {abs = 1.0}\nalone = [\"y\"]\nagainst = [\"z\"]"):
             with tempfile.TemporaryDirectory() as tmp, self.subTest(w):
                 (Path(tmp) / "k.toml").write_text(
                     f'[[key]]\nentry = "e"\ntool = "x"\nclass = "harness"\ngroup = "H0"\n{w}\n')
@@ -164,10 +176,85 @@ class Scope(unittest.TestCase):
         self.assertGreater(len(triage.load_known(ROOT / "fuzz" / "known")), 100)
 
 
+def committed(entry: str, values: dict, edges: list[tuple], n: int, named=None) -> dict:
+    """{(a, b): status} of the triage of one weighted graph with the committed manifest and keys;
+    `named`: {entry: {oracle: values}} of further entries."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "graphs" / "g").mkdir(parents=True)
+        (root / "graphs" / "g" / "meta.json").write_text(json.dumps(
+            {"n": n, "directed": False, "weighted": True, "tags": ["weighted"]}))
+        (root / "graphs" / "g" / "edges.csv").write_text(
+            "from,to,weight\n" + "".join(f"{a},{b},{w}\n" for a, b, w in edges))
+        for e, sides in {entry: values, **(named or {})}.items():
+            for o, v in sides.items():
+                d = root / "values" / o / "g"
+                d.mkdir(parents=True, exist_ok=True)
+                (d / f"{e}.csv").write_text("value\n" + "".join(f"{x!r}\n" for x in v))
+        res = triage.triage(root, triage.load_manifest(ROOT / "harness" / "manifest"), triage.load_known())
+    return {(r["a"], r["b"]): r["status"] for r in res["rows"] if r["outcome"] == "differs" and r["entry"] == entry}
+
+
+class Cause(unittest.TestCase):
+    """A key whose bound admits any value of the measure is tied to its cause: a wrong value on a graph
+    without the cause is unknown."""
+    PATH = [(i, i + 1, 1.5 + 0.37 * i) for i in range(11)]
+    SMALL = [(a, b, 1.0) for a in range(6) for b in range(a + 1, 6)]
+    PAIR = ("definition", "networkx")
+
+    def subset(self, values, edges, n, kept):
+        named = {"assort_numeric_subset_set_values": {"definition": [kept]}}
+        return committed("assort_numeric_subset", dict(zip(self.PAIR, ([v] for v in values))), edges, n, named)
+
+    def test_planted_subset_coefficients_are_unknown_where_no_edge_drops(self):
+        for d, x in ((0.25, -0.95), (-0.99, 0.25), (0.25, NAN), (NAN, 0.25)):
+            with self.subTest(definition=d, networkx=x):
+                self.assertEqual(self.subset((d, x), self.PATH, 12, x), {self.PAIR: "unknown"})
+
+    def test_a_subset_coefficient_is_known_only_as_that_of_the_edges_kept(self):
+        self.assertEqual(self.subset((-0.241, -0.32), self.SMALL, 6, -0.32), {self.PAIR: "known"})
+        self.assertEqual(self.subset((-0.241, -0.95), self.SMALL, 6, -0.32), {self.PAIR: "unknown"})
+        self.assertEqual(self.subset((-0.241, NAN), self.SMALL, 6, -0.32), {self.PAIR: "unknown"})
+
+    def test_planted_betweenness_is_unknown_where_no_tie_is_lost(self):
+        right = [float(i * (11 - i)) for i in range(12)]
+        wrong = [x + 4.9 * (i == 5) for i, x in enumerate(right)]
+        for tool in ("networkx", "graphtool"):
+            sides = {"definition": right, "igraph": right, tool: wrong}
+            st = committed("betweenness_weighted_strength", sides, self.PATH, 12)
+            self.assertEqual(set(st.values()), {"unknown"}, st)
+            self.assertEqual(len(st), 2, st)
+
+    def test_the_betweenness_of_a_graph_that_loses_a_tie_is_known(self):
+        case = ROOT / "fuzz" / "cases" / "betweenness_weighted_strength--networkx--a9fc0937"
+        edges = triage.weighted_edges((case / "edges.csv").read_text())
+        right = [100.0] * 140
+        read = [101.0] + right[1:]
+        for value, status in ((read, "known"), ([102.0] + right[1:], "unknown")):      # as the reading, and not
+            st = committed("betweenness_weighted_strength",
+                           {"definition": right, "igraph": right, "networkx": value}, edges, 140,
+                           {"betweenness_weighted_strength_as_networkx": {"definition": read}})
+            self.assertEqual(set(st.values()), {status}, st)
+
+    def test_lost_ties(self):
+        # lengths 2 + 2 = 4 add exactly: a tie, and none is lost
+        self.assertFalse(triage.lost_ties(3, False, [(0, 1, 0.5), (1, 2, 0.5), (0, 2, 0.25)]))
+        # whole numbers: 1 + 1 + 1/3 and 1/3 + 1 + 1 are one length, two sums in double precision
+        ring = [(0, 1, 1.0), (1, 2, 1.0), (2, 3, 3.0), (0, 4, 3.0), (4, 5, 1.0), (5, 3, 1.0)]
+        self.assertTrue(triage.lost_ties(6, False, ring))
+        # unequal lengths, no tie at all
+        self.assertFalse(triage.lost_ties(12, False, self.PATH))
+
+    def test_a_key_with_an_unknown_cause_is_refused(self):
+        for more in ('cause = "weather"\n', 'same_as = "definition"\n'):
+            with self.assertRaises(ValueError):
+                Scope().load(more + 'within = {abs = 1e-9}\n')
+
+
 class AsDeclared(unittest.TestCase):
     """A disagreement on a tagged graph is documented only as the block's `expect` declares."""
 
-    def status(self, x, expect=None, extra=None):
+    def status(self, x, expect=None, extra=None, y=(9.0, 2.0)):
         block = {"call": "-", "differs_when": ["weighted"]}
         if expect is not None:
             block["expect"] = expect
@@ -175,7 +262,7 @@ class AsDeclared(unittest.TestCase):
                           "oracles": dict({"definition": {"call": "-"}, "x": block}, **(extra or {}))}}
         values = {"definition": [1.0, 2.0], "x": x}
         if extra:
-            values["y"] = [9.0, 2.0]
+            values["y"] = list(y)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "graphs" / "g").mkdir(parents=True)
@@ -222,6 +309,14 @@ class AsDeclared(unittest.TestCase):
             for a, b in (sides, sides[::-1]):
                 got = triage.as_declared(spec, a, b, "g", {"loops"}, 0.0, 0.0, lambda _n, v=named: v)
                 self.assertEqual(got[0], want, (mine, named, a[0]))
+
+    def test_same_as_holds_for_a_list_of_another_length(self):
+        """A node set of another size than the entry's: equal to the named output or not."""
+        for named, want in (([9.0, 2.0, 3.0], "documented"), ([9.0, 2.0, 4.0], "differs"),
+                            ([9.0, 2.0], "differs")):
+            y = {"y": {"call": "-", "differs_when": ["weighted"]}}
+            got = self.status([9.0, 2.0, 3.0], [{"same_as": "y"}], y, named)[("definition", "x")][0]
+            self.assertEqual(got, want, named)
 
 
 class WhenAgainstChanged(unittest.TestCase):

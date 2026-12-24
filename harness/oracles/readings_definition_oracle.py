@@ -25,6 +25,7 @@ that is neither the established one nor the reading.
 
 from __future__ import annotations
 
+import heapq
 import math
 import sys
 import zlib
@@ -678,6 +679,41 @@ def jgrapht_clustering(fx, e):
     return [float(x) for x in out]
 
 
+@rule("jgrapht_transitivity")
+def jgrapht_transitivity(fx, e):
+    """JGraphT's getGlobalClusteringCoefficient (finding F172), found by running the tool on small random
+    pseudographs: 3 T / sum of d (d - 1) / 2, d the degree with parallel edges counted and a loop twice.
+    T counts a triangle once per choice of its parallel edges; but where the degree of its node of least
+    degree is below floor(sqrt(n)), the edges opposite that node count once, however many are parallel.
+    Which of two nodes of equal least degree the tool takes follows no rule its outputs show, so a
+    network on which that choice changes T has no value here."""
+    many, deg = {}, [0] * fx.n
+    near = [set() for _ in range(fx.n)]
+    for a, b in zip(fx.src, fx.tgt):
+        deg[a] += 1
+        deg[b] += 1
+        if a != b:
+            many[a, b] = many[b, a] = many.get((a, b), 0) + 1
+            near[a].add(b)
+            near[b].add(a)
+    pairs, total, low = sum(d * (d - 1) // 2 for d in deg), 0, math.isqrt(fx.n)
+    if not pairs:
+        return [math.nan]
+    for a in range(fx.n):
+        for b in near[a]:
+            for c in near[a] & near[b]:
+                if a < b < c:
+                    least = min(deg[a], deg[b], deg[c])
+                    ways = many[a, b] * many[b, c] * many[a, c]
+                    if least < low:
+                        opposite = {many[y, z] for x, y, z in ((a, b, c), (b, a, c), (c, a, b)) if deg[x] == least}
+                        if len(opposite) > 1:
+                            return None
+                        ways //= opposite.pop()
+                    total += ways
+    return [float(Fraction(3 * total, pairs))]
+
+
 @rule("boost_clustering")
 def boost_clustering(fx, e):
     """The Boost Graph Library's clustering_coefficient (boost/graph/clustering_coefficient.hpp, Boost
@@ -694,6 +730,68 @@ def boost_clustering(fx, e):
     if base_params(e)["fn"] == "average_clustering":
         return [float(sum(out) / len(out))]
     return [float(x) for x in out]
+
+
+def float_ties(fx, merge, of_edges):
+    """Betweenness of the nodes or edges, not normalized, with lengths 1 / w and the distances a Dijkstra
+    search sums in double precision from each source: an arc u -> v lies on a shortest path where
+    d(u) + 1 / w == d(v) in doubles, and two paths tie only where their sums agree to the last bit. The
+    counts and shares are exact. Loops and weights of 0 lie on no path. `merge`: parallel edges are one
+    arc of the least length, whose share the edges of that length divide; otherwise each counts."""
+    arcs = [{} for _ in range(fx.n)]                      # u: {v: [(length, edge), ...]}
+    for i, (a, b, w) in enumerate(edges_of(fx)):
+        if a != b and w != 0:
+            for u, v in [(a, b)] if fx.directed else [(a, b), (b, a)]:
+                arcs[u].setdefault(v, []).append((1.0 / w, i))
+    if merge:
+        arcs = [{v: [p for p in ps if p[0] == min(ps)[0]] for v, ps in near.items()} for near in arcs]
+    out = [Fraction(0)] * (len(fx.src) if of_edges else fx.n)
+    for s in range(fx.n):
+        dist, heap, order, done = {s: 0.0}, [(0.0, s)], [], set()
+        while heap:
+            d, u = heapq.heappop(heap)
+            if u in done:
+                continue
+            done.add(u)
+            order.append(u)
+            for v, ps in arcs[u].items():
+                y = d + min(ps)[0]
+                if v not in dist or y < dist[v]:
+                    dist[v] = y
+                    heapq.heappush(heap, (y, v))
+        paths, back = {s: 1}, {}
+        for u in order:
+            for v, ps in arcs[u].items():
+                tight = [i for x, i in ps if dist[u] + x == dist[v]] if v != s else []
+                if tight:
+                    ways = 1 if merge else len(tight)
+                    paths[v] = paths.get(v, 0) + paths[u] * ways
+                    back.setdefault(v, []).append((u, tight, ways))
+        share = dict.fromkeys(order, Fraction(0))
+        for v in reversed(order):
+            for u, tight, ways in back.get(v, []):
+                part = (1 + share[v]) * paths[u] * ways / paths[v]
+                share[u] += part
+                if of_edges:
+                    for i in tight:
+                        out[i] += part / len(tight)
+            if not of_edges and v != s:
+                out[v] += share[v]
+    return [float(x if fx.directed else x / 2) for x in out]
+
+
+@rule("networkx_float_ties")
+def networkx_float_ties(fx, e):
+    """NetworkX's betweenness (networkx/algorithms/centrality/betweenness.py, BSD): float_ties on one arc
+    per pair of nodes, the shortest of the parallel edges."""
+    return float_ties(fx, True, base_params(e)["fn"] == "edge_betweenness")
+
+
+@rule("graphtool_float_ties")
+def graphtool_float_ties(fx, e):
+    """graph-tool's betweenness as its outputs show it: float_ties with every parallel edge a path of its
+    own."""
+    return float_ties(fx, False, base_params(e)["fn"] == "edge_betweenness")
 
 
 @rule("networkx_onnela")

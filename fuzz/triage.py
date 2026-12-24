@@ -44,7 +44,9 @@ any) and `when`: graph tags of which the graph must carry at least one
 (default any graph). Every key has `within`, the size of the disagreement it
 explains, so that one that grows past the size recorded is no longer known:
 
-    abs        |a - b| <= abs, element by element
+    abs        |a - b| <= abs, element by element; [x, y, ...] bounds column by column rows of that
+               many numbers (a seed sample's quality and number of groups), and no other bound of size
+               stands beside it
     rel        plus rel * max(|a|, |b|) (below 1: at 1 it bounds nothing)
     peak       plus peak * the largest finite magnitude of the side the key does not blame
                (of the smaller side for a key of any side)
@@ -58,6 +60,12 @@ explains, so that one that grows past the size recorded is no longer known:
 `within` it explains the pair only where every value of the tool is one of these constants, so another
 wrong output of the tool is not known.
 
+`cause`: NAME (optional) is a property of the graph computed exactly from its edges (CAUSES), without
+which the tool cannot differ for the key's reason; a graph without it is not the key's, whatever the size of
+the disagreement. A tag of the graph (`when`) says less: the reciprocals of whole numbers may tie, or not.
+`same_as`: ORACLE/ENTRY (optional) names the output, on the same graph, that the tool's whole wrong
+output must equal (at the entry's tolerance), as `expect` does in the manifest.
+
 Classes: `oracle_bug` (a tool, or the oracle script
 that feeds it, gives a wrong value), `convention` (the tool follows another
 convention, or the input is outside the measure's domain) and `harness`
@@ -66,7 +74,7 @@ declare, an input the two scripts build differently).
 
 A disagreement is `known` when one of its sides is the `tool` of a known key of the entry
 whose `against` admits the other side, whose `when` the graph meets and
-whose `within` the two values meet, whose `gives` the tool's values meet, and a third side bears the blame out. Without
+whose `within` the two values meet, whose `gives`, `cause` and `same_as` hold, and a third side bears the blame out. Without
 that last condition a key on x would explain a new bug of y, wherever the two are compared: so for the
 pair (x, y) of a key that blames x, the third sides with a value there are asked, the definition oracle
 alone where it answered, else every side that is not of the library of x or y (SAME_LIBRARY):
@@ -123,6 +131,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 import tomllib
@@ -148,6 +157,70 @@ SAME_LIBRARY = ({"igraph", "pyigraph"},)
 SIDES = ("tool", "other", "any")
 PYTHON_SIDES = (DEFINITION, "networkx", "networkit", "rustworkx", "pyigraph", "cdlib")     # no R script writes them
 SIZES = ("abs", "rel", "peak", "pairs")
+
+
+def lost_ties(n: int, directed: bool, edges: list[tuple[int, int, float]]) -> bool:
+    """Whether shortest paths under the lengths 1 / w tie otherwise in double precision than exactly: from
+    some source the arcs (u, v) with d(u) + 1 / w = d(v), d the sums a Dijkstra search forms from the source
+    on, are not the arcs that satisfy it in rational arithmetic. A tool that compares lengths with == then drops
+    a path (1/3 + 1/6 against 1/2) or adds one; without it, it counts the exact paths. Edges of weight 0 are
+    no ties and loops lie on no path; a negative weight has no such length (False)."""
+    import heapq
+    from fractions import Fraction
+    if any(w < 0 for *_e, w in edges):
+        return False
+    edges = [(u, v, w) for u, v, w in edges if u != v and w > 0]
+    exact = {w: 1 / Fraction(w) for *_e, w in edges}
+    # multiples of one power of two whose sums fit 53 bits add without rounding: nothing is lost
+    grid = max((x.denominator for x in exact.values()), default=1)
+    if all(x.denominator & (x.denominator - 1) == 0 for x in exact.values()) \
+            and n * max(exact.values(), default=0) * grid < 2 ** 53:
+        return False
+    # lengths as whole numbers of a common unit, where that unit is not absurdly small
+    unit = math.lcm(*(x.denominator for x in exact.values()))
+    if unit.bit_length() < 2000:
+        exact = {w: int(x * unit) for w, x in exact.items()}
+    adj: list[list] = [[] for _ in range(n)]
+    for u, v, w in edges:
+        adj[u].append((v, (1 / w, exact[w])))
+        if not directed:
+            adj[v].append((u, (1 / w, exact[w])))
+
+    def distances(s: int, k: int) -> dict:
+        d = {s: 0 if k else 0.0}
+        heap = [(d[s], s)]
+        while heap:
+            x, u = heapq.heappop(heap)
+            if x > d[u]:
+                continue
+            for v, length in adj[u]:
+                y = x + length[k]
+                if v not in d or y < d[v]:
+                    d[v] = y
+                    heapq.heappush(heap, (y, v))
+        return d
+
+    def lost(s: int) -> bool:
+        d = distances(s, 0)
+        # both sets of tight arcs lie among the arcs within rounding of a tie; one such arc a node is no tie
+        near = [(u, v, length) for u in d for v, length in adj[u] if d[u] + length[0] <= d[v] * (1 + 1e-9)]
+        if len({v for _u, v, _l in near}) == len(near):
+            return False
+        x = distances(s, 1)
+        return any((d[u] + length[0] == d[v]) != (x[u] + length[1] == x[v]) for u, v, length in near)
+    return any(lost(s) for s in range(n))
+
+
+def subset_value_missing(n: int, directed: bool, edges: list[tuple[int, int, float]]) -> bool:
+    """Whether an arc leaves an even node for a node whose value, (7 v) % 5, no even node has (the node set
+    and the values of the assort_*_subset entries): the arc NetworkX drops (F133). From 9 nodes on the even
+    nodes have all five values."""
+    held = {(7 * v) % 5 for v in range(0, n, 2)}
+    arcs = [(u, v) for u, v, _w in edges] + ([] if directed else [(v, u) for u, v, _w in edges])
+    return any(u % 2 == 0 and (7 * v) % 5 not in held for u, v in arcs)
+
+
+CAUSES = {"lost_ties": lost_ties, "subset_value_missing": subset_value_missing}
 
 
 def load_manifest(mdir: Path) -> dict:
@@ -183,6 +256,11 @@ def load_known(kdir: Path = KNOWN, bounded: bool = True) -> dict[tuple[str, str]
             if c is not None and not (isinstance(c, list) and c and r.get("tool") != ANY
                                       and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in c)):
                 raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `gives` is a list of numbers, of one tool")
+            if r.get("cause", "lost_ties") not in CAUSES:
+                raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `cause` is one of {sorted(CAUSES)}")
+            s = r.get("same_as")
+            if s is not None and (not isinstance(s, str) or s.count("/") != 1 or r.get("tool") == ANY):
+                raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `same_as` is ORACLE/ENTRY, of one tool")
             r = dict(r, file=p.name)
             out[(r["entry"], r["tool"])].append(r)
     return out
@@ -244,7 +322,10 @@ def bad_within(w) -> str:
         return "is missing: the size of the disagreement the key explains"
     if set(w) - {*SIZES, "weighted", "nonfinite", "shape"}:
         return "has an unknown part"
-    nums = [w[k] for k in SIZES if k in w]
+    columns = w.get("abs") if isinstance(w.get("abs"), list) else None
+    if columns is not None and (not columns or "weighted" in w or any(k in w for k in SIZES if k != "abs")):
+        return "has an abs per column that is empty or stands beside another bound of size"
+    nums = [w[k] for k in SIZES if k in w and not (k == "abs" and columns)] + (columns or [])
     if any(isinstance(x, bool) or not isinstance(x, (int, float)) or not 0 <= x < float("inf") for x in nums):
         return "has a bound that is no finite number of at least 0"
     if w.get("rel", 0) >= 1:
@@ -551,7 +632,10 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
                     size = within_fn((a, b), st[a], st[b], spec.get("compare", "values"),
                                      bool(oa.get("partial")), bool(ob.get("partial")), between,
                                      top_weight(gdir / g, meta, blocks), meta["n"])
-                    status, recs = resolve(known, entry, a, b, outcomes, st, tags, size)
+                    cause = cause_fn(gdir / g, meta, blocks)
+                    named = named_fn(vdir, g, entry, st)
+                    status, recs = resolve(known, entry, a, b, outcomes, st, tags, lambda r: (
+                        size(r) and cause(r) and equals_named(r, st.get(r["tool"]), named, spec)))
                     row["status"] = status
                     row["class"] = ",".join(sorted({r["class"] for r in recs})) or "-"
                     row["group"] = ",".join(sorted({r["group"] for r in recs})) or "-"
@@ -623,6 +707,29 @@ def top_weight(gpath: Path, meta: dict, cache: dict) -> float:
     return cache["top"]
 
 
+def cause_fn(gpath: Path, meta: dict, cache: dict):
+    """has(key): whether the graph has the key's `cause` (True for a key without one), computed once a graph."""
+    def has(r: dict) -> bool:
+        c = r.get("cause")
+        if c is None:
+            return True
+        if ("cause", c) not in cache:
+            edges = weighted_edges((gpath / "edges.csv").read_text())
+            cache[("cause", c)] = CAUSES[c](meta["n"], bool(meta["directed"]), edges)
+        return cache[("cause", c)]
+    return has
+
+
+def equals_named(r: dict, values, named, spec: dict) -> bool:
+    """Whether the tool's `values` are the output the key's `same_as` names (True for a key without it)."""
+    if r.get("same_as") is None:
+        return True
+    want = named(r["same_as"])
+    tol = {k: float(v) for k, v in (spec.get("tolerance") or {}).items()}
+    return isinstance(values, list) and want is not None and compare(
+        values, want, spec.get("compare", "values"), tol.get("rel", 0.0), tol.get("abs", 0.0))[0]
+
+
 def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=0):
     """fits(key): whether the two values of the sides `names` differ by no more than the key's `within`."""
     sizes: dict[float, dict] = {}
@@ -640,6 +747,8 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
             side = "any" if blamed is None else "tool" if i == blamed else "other"
             if odd and w.get("nonfinite") not in ("any", side):
                 return False
+        if isinstance(w.get("abs"), list):
+            return len(d["columns"]) == len(w["abs"]) and all(x <= y for x, y in zip(d["columns"], w["abs"]))
         peak = min(d["peak"]) if blamed is None else d["peak"][1 - blamed]
         unit = top if w.get("weighted") else 1.0
         return d["excess"] <= (float(w.get("abs", 0)) + float(w.get("pairs", 0)) * n * n) * unit + float(w.get("peak", 0)) * peak

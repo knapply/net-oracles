@@ -66,7 +66,7 @@ Measure id: `transitivity`. Original family: Descriptive statistics.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f053">F053</a></td><td>JGraphT</td><td>limitation</td><td>Transitivity refuses directed input</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f053">F053</a></td><td>JGraphT</td><td>limitation</td><td>Transitivity refuses directed input</td></tr><tr><td><a href="../../findings.html#f172">F172</a></td><td>JGraphT</td><td>defect</td><td>ClusteringCoefficient.getGlobalClusteringCoefficient on a multigraph changes when nodes without edges are added</td></tr></tbody></table></div>
 
 **References:** [barrat2004architecture](../../references.html#barrat2004architecture), [chiba1985arboricity](../../references.html#chiba1985arboricity), [dial1969algorithm](../../references.html#dial1969algorithm), [dijkstra1959note](../../references.html#dijkstra1959note), [garlaschelli2004patterns](../../references.html#garlaschelli2004patterns), [hage1995eccentricity](../../references.html#hage1995eccentricity), [hopcroft1973algorithm](../../references.html#hopcroft1973algorithm), [kaiser2008mean](../../references.html#kaiser2008mean)
 

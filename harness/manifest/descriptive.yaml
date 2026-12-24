@@ -159,10 +159,13 @@ transitivity:
     jgrapht:
       call: 'JGraphT 1.5.2: new ClusteringCoefficient<>(g).getGlobalClusteringCoefficient() on
         a pseudograph (oracles/system/jgrapht/Oracle.java)'
+      expect: [{same_as: definition/transitivity_as_jgrapht}]
       differs_on:
       - multi_loops_und
-      reason: JGraphT counts loops and parallel edges as extra neighbours/triangles in a pseudograph;
-        the candidate uses simple neighbour sets.
+      reason: >-
+        JGraphT counts triples and triangles with the parallel edges, and a loop adds 2 to its node's
+        degree; the definition reads simple neighbour sets. In a triangle whose node of least degree has
+        degree below floor(sqrt(n)), the edges opposite that node count once (F172).
       undefined_reason: ClusteringCoefficient.getGlobalClusteringCoefficient throws 'Graph must
         be undirected' on a directed graph.
       undefined_when:

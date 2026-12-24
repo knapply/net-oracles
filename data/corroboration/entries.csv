@@ -106,6 +106,8 @@ betweenness_normalized,core,N11d,corroborated,37,37,37,0,0,0,0,0,0,0,boost;defin
 betweenness_normalized_as_networkx,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,networkx,-,-,-
 betweenness_weighted,core,N11d,corroborated,9,9,9,0,0,0,0,0,0,0,bct;boost;definition;graphtool;igraph;jgrapht;networkit;networkx,bct;boost;definition;graphtool;igraph;jgrapht;networkit;networkx,-,-
 betweenness_weighted_strength,core,N11d,corroborated,10,10,10,0,0,0,0,0,0,0,definition;graphtool;igraph;networkx;tnet,definition;graphtool;igraph;networkx;tnet,-,-
+betweenness_weighted_strength_as_graphtool,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,graphtool,-,-,-
+betweenness_weighted_strength_as_networkx,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,networkx,-,-,-
 bicomponents,groups,N11d,corroborated,37,37,37,0,0,0,0,0,0,0,igraph;networkit;networkx,igraph;networkit;networkx,-,-
 bipartite_color,bipartite_nx,N11c,uncorroborated,11,0,0,0,0,0,0,11,0,0,networkx,-,-,restated
 bipartite_modularity,bipartite_nx,N11c,corroborated,21,21,0,21,0,0,21,0,0,0,definition;networkx,definition;networkx,-,-
@@ -493,6 +495,8 @@ edge_betweenness_normalized,roles,N11d,corroborated,37,37,34,3,0,0,0,0,0,0,defin
 edge_betweenness_normalized_as_networkx,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,networkx,-,-,-
 edge_betweenness_weighted,roles,N11d,corroborated,9,9,9,0,0,0,0,0,0,0,definition;graphtool;igraph;networkx,definition;graphtool;igraph;networkx,-,-
 edge_betweenness_weighted_strength,roles,N11d,corroborated,10,10,10,0,0,0,0,0,0,0,definition;graphtool;igraph;networkx,definition;graphtool;igraph;networkx,-,-
+edge_betweenness_weighted_strength_as_graphtool,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,graphtool,-,-,-
+edge_betweenness_weighted_strength_as_networkx,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,networkx,-,-,-
 edge_lengths_lonlat,roles,N11d,corroborated,37,37,0,37,0,0,0,0,0,0,definition;s2,definition;s2,-,-
 edge_lengths_planar,roles,N11d,corroborated,37,37,0,37,0,0,0,0,0,0,definition;sf,definition;sf,-,-
 effective_size,positions,N11d,partial,37,34,22,12,0,0,0,0,3,0,definition;igraph;networkx,definition;igraph;networkx,-,-
@@ -1568,6 +1572,7 @@ temporal_windows_sliding,temporal,N11a,corroborated,37,37,0,37,0,0,0,0,0,0,answe
 temporal_windows_tumbling,temporal,N11a,corroborated,37,37,0,37,0,0,0,0,0,0,answers:temporal_contacts;definition;tsna,answers:temporal_contacts;definition;tsna,temporal_contacts,-
 transitivity,descriptive,N11d,corroborated,37,37,37,0,0,0,0,0,0,0,bct;definition;ergm;graphtool;igraph;jgrapht;networkit;published,bct;definition;ergm;graphtool;igraph;jgrapht;networkit;published,-,-
 transitivity_as_bct,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,bct,-,-,-
+transitivity_as_jgrapht,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,jgrapht,-,-,-
 transitivity_networkx,descriptive,N11d,corroborated,37,37,37,0,0,0,0,0,0,0,bct;definition;ergm;graphblas;graphtool;networkit;networkx;rustworkx,bct;definition;ergm;graphblas;graphtool;networkit;networkx;rustworkx,-,-
 trav_beam,traversal,N11c,uncorroborated,37,0,0,0,0,0,0,37,0,0,networkx,-,-,restated
 trav_bfs_edges,traversal,N11c,uncorroborated,37,0,0,0,0,0,0,37,0,0,networkx,-,-,restated

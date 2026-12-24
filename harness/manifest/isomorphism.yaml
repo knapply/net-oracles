@@ -117,6 +117,12 @@ vf2pp_iso_labels:
     graphtool:
       call: >-
         as vf2pp_iso with vertex_label = (v mod 2 on each side) (graphtool_more_oracle.py)
+      expect: [{values: [0]}]
+      witness: [ord_bellman_ford--networkx--a080d729]
+      differs_when: [loops]
+      reason: >-
+        as for vf2pp_iso: graph-tool's VF2 finds no mapping of an undirected graph with a self-loop
+        onto any copy of itself (finding F128)
       undefined_on: [real_small_go_slim]
       undefined_reason: >-
         graph-tool's VF2 (not VF2++) does not finish the labelled search on go_slim in 7 minutes; no

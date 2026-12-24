@@ -433,15 +433,18 @@ def compare_sides(spec: dict, va, vb, pa: bool, pb: bool, tol: dict) -> tuple[st
 
 
 def known_for(known: dict, entry: str, a: str, b: str, tags: set, values=None, mode: str = "values",
-              graph: tuple[int, float] = (0, 1.0)) -> list[dict]:
+              graph: tuple = (0, 1.0)) -> list[dict]:
     """Known keys explaining a disagreement of sides a and b, by the fuzz triage's rule of `when`, `against`
     `within` (fuzz/triage.py within_fn) and `gives`: the values (va, vb, pa, pb) lie within the key's bounds,
     and every value of the tool is one of the constants of `gives`, where the key has it.
-    `graph`: its number of nodes and the largest |weight|, for the bounds given per pair or per weight."""
+    `graph`: its number of nodes and the largest |weight|, for the bounds given per pair or per weight, and
+    has(key), whether it has the key's `cause` (without it a key with a cause explains nothing). A key with
+    `same_as` explains nothing here: the manifest's own `expect` names the fixtures."""
     fits = None
     if values is not None:
         va, vb, pa, pb = values
-        n, top = graph
+        n, top = graph[:2]
+        has = graph[2] if len(graph) > 2 else (lambda r: r.get("cause") is None)
         # a flat vector of groups starts with -inf (runner.references.flatten); one side alone doing so is a value
         rows = unflatten if va[:1] == vb[:1] == [-math.inf] else (lambda v: [(x,) for x in v])
         fits = fuzz_triage().within_fn((a, b), rows(va), rows(vb), mode, pa, pb, None, top, n)
@@ -450,7 +453,7 @@ def known_for(known: dict, entry: str, a: str, b: str, tags: set, values=None, m
         for r in known.get((entry, side), []):
             if r in recs or ("when" in r and not set(r["when"]) & tags):
                 continue
-            if fits is None or "within" not in r or not fits(r):
+            if fits is None or "within" not in r or not fits(r) or not has(r) or r.get("same_as"):
                 continue
             if r.get("gives") is not None:
                 own = values[i] if values is not None and i < 2 else None
@@ -471,13 +474,13 @@ def fuzz_triage():
     return triage
 
 
-def graph_size(refs_dir: str, fixture: str, meta: dict) -> tuple[int, float]:
-    """(nodes, the largest |weight| or 1) of a fixture."""
+def graph_size(refs_dir: str, fixture: str, meta: dict) -> tuple:
+    """(nodes, the largest |weight| or 1, has(key): fuzz/triage.py cause_fn) of a fixture."""
     top = 1.0
     if meta.get("weighted"):
         with open(os.path.join(refs_dir, "fixtures", fixture, "edges.csv"), newline="") as f:
             top = max([1.0, *(abs(float(r["weight"])) for r in csv.DictReader(f))])
-    return int(meta["n"]), top
+    return int(meta["n"]), top, fuzz_triage().cause_fn(Path(refs_dir) / "fixtures" / fixture, meta, {})
 
 
 UNDECLARED = "; not the declared difference: "
