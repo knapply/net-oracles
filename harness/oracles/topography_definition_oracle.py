@@ -3,16 +3,14 @@
 harmonic centrality, centralization, and eigenvector centrality, computed
 directly from their definitions.
 
-This oracle shares no code or algorithmic strategy with the candidate. All
-distances come from the Floyd-Warshall recurrence in exact rational
-arithmetic (the candidate uses breadth-first search, Dial's buckets, or
-Dijkstra's algorithm in floating point); components and fragmentation come
-from the boolean transitive closure (the candidate uses Tarjan's algorithm and
-breadth-first search); betweenness counts shortest paths pair by pair with
+All distances come from the Floyd-Warshall recurrence in exact rational
+arithmetic (no breadth-first search, bucket queue or Dijkstra's algorithm in
+floating point); components and fragmentation come from the boolean
+transitive closure; betweenness counts shortest paths pair by pair with
 exact integers; eigenvectors come from a dense eigendecomposition with
-numpy (the candidate uses power iteration).
+numpy (no power iteration).
 
-Undefined values (NaN) are written as -1, as the candidate adapter does.
+Undefined values (NaN) are written as -1.
 With the weights as lengths, a cycle of negative length (a negative loop, or a node
 whose distance to itself comes out negative; an undirected edge of negative length is
 one, walked along and back) leaves no shortest distance between the nodes whose walks

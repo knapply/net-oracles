@@ -2,14 +2,13 @@
 """Definition oracle for the planarity measures: planarity by path addition
 (Demoucron, Malgrange and Pertuiset 1964) on each biconnected block of the
 simple undirected graph underlying the fixture (code shared with
-structure_nx_definition_oracle.py, which has no code in common with the
-candidate), outerplanarity by the apex graph (Chartrand and Harary 1967: G is
+structure_nx_definition_oracle.py), outerplanarity by the apex graph (Chartrand and Harary 1967: G is
 outerplanar exactly when G plus a node joined to every node is planar),
 NetworkX's Kuratowski subgraph by its edge-deletion order (the edges left
 depend on the order alone, not on the planarity test), and the properties every correct embedding, Kuratowski certificate and drawing
 has (expected values of the validity entries; the checkers themselves are
 in ../planarity_check.py and are run on NetworkX's and Boost's results by
-the other oracles). Inputs and encodings: the candidate's adapter.
+the other oracles). Inputs and encodings: manifest/planarity.yaml.
 
     python3 oracles/planarity_definition_oracle.py
 """

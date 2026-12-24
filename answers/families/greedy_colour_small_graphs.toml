@@ -4,7 +4,7 @@
 
 [family]
 id = "greedy_colour_small_graphs"
-title = "Smallest-last and independent-set greedy colourings of small graphs"
+title = "Smallest-last and independent-set greedy colourings where no tie changes the colours"
 area = "matching"
 measure = "greedy colourings (color_smallest_last, color_independent_set)"
 covers = ["undirected", "ties broken by the smallest id", "colours as the smallest free integer",
@@ -28,106 +28,6 @@ Florentine neighbours: 0: 1; 1: 0 5 6 7 8 9; 2: 3 4 5; 3: 2 4 11; 4: 2 3 6 11; 5
 7: 1 6 12; 8: 1 12 13; 9: 1 10; 10: 9; 11: 3 4 12; 12: 7 8 11 14; 13: 8; 14: 12."""
 verified_by = ["worked by hand from the definitions, step by step as printed; compared with the definition oracle's goldens"]
 signed_by = []
-
-[[case]]
-graph = "path10"
-graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
-entry = "color_smallest_last"
-derivation = """Removal order 0 1 ... 9 (each time the smaller end of the path left); colour in reverse,
-9 8 ... 0: 9 gets 0, 8 (by 9:0) gets 1, 7 (8:1) gets 0, and so on alternating, 0 (1:0) gets 1.
-By id: 1 0 1 0 1 0 1 0 1 0."""
-value = [1, 0, 1, 0, 1, 0, 1, 0, 1, 0]
-[[case.plant]]
-why = "coloured in the removal order instead of its reverse"
-value = [0, 1, 0, 1, 0, 1, 0, 1, 0, 1]
-
-[[case]]
-graph = "path10"
-graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
-entry = "color_independent_set"
-derivation = """Round 1: 0 and 9 have degree 1: take 0 (1 unavailable); then 2 and 9 have degree 1 among the
-available: take 2 (3 unavailable); then 4, 6, 8 likewise (9 unavailable after 8). Round 2: 1, 3, 5, 7,
-9 have no available neighbours: take them in id order. Order 0 2 4 6 8 1 3 5 7 9; the evens get 0,
-the odds 1. By id: 0 1 0 1 0 1 0 1 0 1."""
-value = [0, 1, 0, 1, 0, 1, 0, 1, 0, 1]
-[[case.plant]]
-why = "the smallest-last colouring"
-value = [1, 0, 1, 0, 1, 0, 1, 0, 1, 0]
-
-[[case]]
-graph = "two_triangles_isolate"
-graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
-entry = "color_smallest_last"
-derivation = """Removal order 6 0 1 2 3 4 5; colour in reverse, 5 4 3 2 1 0 6: 5 gets 0, 4 gets 1, 3 gets 2,
-2 gets 0, 1 (2:0) gets 1, 0 (1:1, 2:0) gets 2, 6 (no neighbour) gets 0. By id: 2 1 0 2 1 0 0."""
-value = [2, 1, 0, 2, 1, 0, 0]
-[[case.plant]]
-why = "coloured in the removal order instead of its reverse"
-value = [0, 1, 2, 0, 1, 2, 0]
-
-[[case]]
-graph = "two_triangles_isolate"
-graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
-entry = "color_independent_set"
-derivation = """Round 1: 6 has degree 0: take 6; then all have 2: take 0 (1, 2 unavailable), then 3 (4, 5
-unavailable). Round 2: 1, 2, 4, 5 each have one available neighbour: take 1 (2 unavailable), then 4.
-Round 3: 2, 5. Order 6 0 3 1 4 2 5: 6, 0, 3 get 0; 1 (0:0) and 4 (3:0) get 1; 2 (0:0, 1:1) and 5 get 2.
-By id: 0 1 2 0 1 2 0."""
-value = [0, 1, 2, 0, 1, 2, 0]
-[[case.plant]]
-why = "the smallest-last colouring"
-value = [2, 1, 0, 2, 1, 0, 0]
-
-[[case]]
-graph = "complete6"
-graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
-entry = "color_smallest_last"
-derivation = """Removal order 0 1 2 3 4 5; colour in reverse: 5 gets 0, 4 gets 1, ..., 0 gets 5.
-By id: 5 4 3 2 1 0."""
-value = [5, 4, 3, 2, 1, 0]
-[[case.plant]]
-why = "coloured in the removal order instead of its reverse"
-value = [0, 1, 2, 3, 4, 5]
-
-[[case]]
-graph = "complete6"
-graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
-entry = "color_independent_set"
-derivation = """Every pair is joined, so each round takes one node, the smallest id left: order 0 1 2 3 4 5,
-colours 0 1 2 3 4 5."""
-value = [0, 1, 2, 3, 4, 5]
-[[case.plant]]
-why = "the smallest-last colouring"
-value = [5, 4, 3, 2, 1, 0]
-
-[[case]]
-graph = "florentine"
-graph_sha256 = "cba6d2ce1585590650ca07eb241ceec45da3751d5f3b1d00e5e8a06e3726ac9c"
-entry = "color_smallest_last"
-derivation = """Removal order 0 10 9 13 14 5 2 3 4 11 6 1 7 8 12 (vertex_orders_small_graphs); colour in
-reverse: 12 gets 0; 8 (12:0) 1; 7 (12:0) 1; 1 (7:1, 8:1) 0; 6 (1:0, 7:1) 2; 11 (12:0) 1; 4 (6:2,
-11:1) 0; 3 (4:0, 11:1) 2; 2 (3:2, 4:0) 1; 5 (1:0, 2:1) 2; 14 (12:0) 1; 13 (8:1) 0; 9 (1:0) 1; 10
-(9:1) 0; 0 (1:0) 1. By id: 1 0 1 2 0 2 2 1 1 1 0 1 0 0 1."""
-value = [1, 0, 1, 2, 0, 2, 2, 1, 1, 1, 0, 1, 0, 0, 1]
-[[case.plant]]
-why = "largest-first order (degree descending) instead of smallest-last"
-value = [1, 0, 1, 2, 0, 2, 1, 2, 1, 1, 0, 1, 0, 0, 1]
-
-[[case]]
-graph = "florentine"
-graph_sha256 = "cba6d2ce1585590650ca07eb241ceec45da3751d5f3b1d00e5e8a06e3726ac9c"
-entry = "color_independent_set"
-derivation = """Round 1: 0, 10, 13, 14 have degree 1: take 0 (1 out). Among the available, 5, 9, 10, 13, 14
-have 1: take 5 (2 out); then 9 (10 out); then 13 (8 out); then 14 (12 out); then 7 has 1 (6): take
-7 (6 out); then 3, 4, 11 form a triangle: take 3 (4, 11 out). Round 2 (1 2 4 6 8 10 11 12 left): 10
-has 0: take 10; 2 has 1: take 2 (4 out); 6 and 11 have 1: take 6 (1 out); 8 and 11 have 1: take 8
-(12 out); then 11. Round 3: 1, 4, 12 are not joined: take all. Order 0 5 9 13 14 7 3 10 2 6 8 11 1 4
-12: round 1 gets 0, round 2 gets 1 (each has a round-1 neighbour: 10 by 9, 2 by 3, 6 by 7, 8 by 13,
-11 by 3), round 3 gets 2 (1 by 6, 4 by 2, 12 by 8 with 0 taken by 7). By id: 0 2 1 0 2 0 1 0 1 0 1 1 2 0 0."""
-value = [0, 2, 1, 0, 2, 0, 1, 0, 1, 0, 1, 1, 2, 0, 0]
-[[case.plant]]
-why = "the smallest-last colouring"
-value = [1, 0, 1, 2, 0, 2, 2, 1, 1, 1, 0, 1, 0, 0, 1]
 
 [[case]]
 graph = "single_node"

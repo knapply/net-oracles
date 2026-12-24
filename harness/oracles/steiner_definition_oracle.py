@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Definition oracle for approximate Steiner trees (manifest/
-steiner.yaml; statistics as in the candidate's adapter).
+steiner.yaml, which names the statistics).
 
   bounds  [0, 2 (1 - 1/t) OPT, -OPT] for t terminals: OPT is the weight of
           a minimum Steiner tree, computed exactly by the Dreyfus-Wagner

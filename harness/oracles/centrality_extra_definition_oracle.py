@@ -2,32 +2,31 @@
 """Golden values for the centrality variants computed directly from their
 definitions.
 
-This oracle shares no code or algorithmic strategy with the candidate:
+How each is computed:
 - shortest-path betweenness (for sources and targets, sampled, with
   endpoints, of edges), percolation centrality: exact distances by the
   Floyd-Warshall recurrence in rational arithmetic, path counts sigma by
   the recurrence over predecessors, and for every pair (s, t) the share
   sigma_sv sigma_vt / sigma_st of each node (sigma_su sigma_vt / sigma_st
-  of each arc) on a shortest path, summed pair by pair (the candidate uses
-  Brandes' accumulation per source);
+  of each arc) on a shortest path, summed pair by pair (not Brandes'
+  accumulation per source);
 - load centrality: for every pair (s, t) separately, a unit of flow
   pushed back from t to s and split equally among predecessors, in
-  rational arithmetic (the candidate accumulates over all targets of a
-  source at once);
+  rational arithmetic (no accumulation over all targets of a source at
+  once);
 - current-flow measures, resistance distance: the Moore-Penrose inverse of
   the Laplacian (numpy), the current of every edge for every pair, and the
-  throughput summed pair by pair (the candidate sorts flow-matrix rows of a
-  Cholesky-based grounded inverse);
-- Kemeny's constant: the trace of the fundamental matrix minus 1 (the
-  candidate uses eigenvalues); second-order centrality: one linear solve per
-  node for the mean first passage times, as published (the candidate uses the
-  fundamental matrix);
-- communicability: scipy's matrix exponential (the candidate uses an
-  eigendecomposition per component); communicability betweenness: the walks
+  throughput summed pair by pair (no sorted flow-matrix rows of a grounded
+  inverse);
+- Kemeny's constant: the trace of the fundamental matrix minus 1 (not from
+  eigenvalues); second-order centrality: one linear solve per node for the
+  mean first passage times, as published;
+- communicability: scipy's matrix exponential (no eigendecomposition per
+  component); communicability betweenness: the walks
   through each node as a series of non-negative terms in extended precision
   (no subtraction of exponentials);
 - Laplacian centrality: the Laplacian energy before and after deleting each
-  node, from explicit matrices (the candidate uses a closed form);
+  node, from explicit matrices (no closed form);
 - trophic levels: Gaussian elimination in rational arithmetic;
 - edge load: NetworkX's published procedure as answers/families/
   edge_load_traces.toml describes it (predecessor lists from a breadth-first
@@ -41,8 +40,8 @@ This oracle shares no code or algorithmic strategy with the candidate:
   the average degree (out-degree in a digraph) as the weakening divisor, ties
   to the first node in node order.
 
-Node sets, states, and sampled sources and pairs repeat
-the candidate's adapter. NaN is written as nan and
+Node sets, states, and sampled sources and pairs are those
+manifest/centrality_extra.yaml names. NaN is written as nan and
 infinity as inf (reference format 2).
 
     python3 oracles/centrality_extra_definition_oracle.py
@@ -248,7 +247,8 @@ class Paths:
 
 
 def rescale_nodes(values, n, directed, normalized, endpoints, rescale, sampled):
-    """The documented scaling conventions (see path_centrality.rs)."""
+    """The scaling conventions the manifest's `rescale` names: NetworkX's
+    rescaling for subsets and samples (agreement/lineage.toml, restated)."""
     if rescale == "unordered":
         half = Fraction(1) if directed else Fraction(1, 2)
         if normalized:
@@ -820,6 +820,10 @@ def trophic_levels(fx, weighted, drop_loops=False):
     strength = [Fraction(0)] * n
     for a, b, w in edges:
         strength[b] += w
+    if any(strength[v] == 0 for v in others):
+        # a node with prey whose in-strength is 0 (every arc into it weighs 0): its diet shares
+        # w_ji / k_i are 0 / 0, so Levine's equations have no solution
+        return None, edges
     # s_i - sum_j (w_ji / k_i) s_j = 1 over non-basal i, basal levels 1.
     m = [[Fraction(0)] * (k + 1) for _ in range(k)]
     for i in range(k):
@@ -867,8 +871,10 @@ def trophic(fx, e):
     levels, edges = trophic_levels(fx, weighted, drop_loops=not e.get("cannibalism", False))
     if levels is None or not edges:
         return [UNDEFINED]
-    diffs = {(a, b): levels[b] - levels[a] for a, b, _ in edges}
-    vals = list(diffs.values())
+    # Johnson et al. (2014): q = sqrt(<x^2> - 1) over the arcs, each parallel arc counted as the
+    # levels count it. The mean difference over the arcs is exactly 1 (sum the level equations
+    # k_i s_i = k_i + sum_j a_ji s_j over the nodes), so q is their population standard deviation.
+    vals = [levels[b] - levels[a] for a, b, _ in edges]
     mean = sum(vals) / len(vals)
     var = sum((x - mean) ** 2 for x in vals) / len(vals)
     return [math.sqrt(var)]

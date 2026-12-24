@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Definition oracle for the graph theory and combinatorics measures:
 brute force from the definitions (forbidden subgraphs, subset enumeration,
-all permutations, Floyd-Warshall, direct-sum zeta functions). Shares no code
-with the candidate. Inputs and encodings: the candidate's adapter.
+all permutations, Floyd-Warshall, direct-sum zeta functions). Inputs and
+encodings: manifest/graph_theory.yaml.
 
 With the weights as lengths (Voronoi cells, the metric closure of the
 travelling salesman entries), a cycle of negative length (a negative loop, or a

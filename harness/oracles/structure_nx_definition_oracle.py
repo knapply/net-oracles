@@ -15,8 +15,7 @@ set, perfection above 16 nodes from bipartiteness or an odd hole found among
 the induced paths, and the maximum locally
 (2, l)-connected subgraph from Chung and Lu's definition by removing
 failing edges until none fails.
-Shares no code with the candidate. Inputs and encodings:
-the candidate's adapter.
+Inputs and encodings: manifest/structure_nx.yaml.
 
     python3 oracles/structure_nx_definition_oracle.py
 """
@@ -774,9 +773,9 @@ def _tsp_valid(fx, e):
 
 @measure("st_asteroidal_valid")
 def _asteroidal_valid(fx, e):
-    # Whether an asteroidal triple exists, by brute force (the candidate's
-    # value is 1 when the returned triple is asteroidal, -1 when none is
-    # returned).
+    # Whether an asteroidal triple exists, by brute force (the entry's value
+    # is 1 when the triple a tool returns is asteroidal, -1 when it returns
+    # none).
     return [-1 if _at(fx, e)[0] else 1]
 
 

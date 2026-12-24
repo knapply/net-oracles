@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Golden values for shortest paths computed directly from the definitions.
 
-This oracle shares no code or algorithmic strategy with the candidate:
+How each is computed:
 - distances come from rounds of relaxing every arc (the Bellman-Ford
   recurrence) in exact rational arithmetic, from every source separately;
   a change in round n means a negative cycle reachable from the source
-  (the candidate uses breadth-first search, Dijkstra's algorithm with a heap,
-  a FIFO label-correcting queue, Goldberg-Radzik scans, Johnson
-  reweighting, or Floyd-Warshall, in floating point);
+  (no breadth-first search, Dijkstra's algorithm, label-correcting queue,
+  Goldberg-Radzik scans, Johnson reweighting or Floyd-Warshall in floating
+  point);
 - u precedes v when some shortest path to v ends with the arc u -> v: the
   arcs with d(u) + len(u, v) = d(v) exactly whose tail has a shortest path
   that avoids v (every such arc when lengths are positive);
@@ -19,7 +19,7 @@ This oracle shares no code or algorithmic strategy with the candidate:
 - k shortest simple paths come from enumerating every simple path
   (networks with at most 10 nodes).
 
-The edge lengths repeat the candidate's adapter. Non-numbers (reference
+The edge lengths are those manifest/paths.yaml names. Non-numbers (reference
 format 2): an unreachable node is inf, a negative cycle NA (no value).
 
     python3 oracles/paths_definition_oracle.py

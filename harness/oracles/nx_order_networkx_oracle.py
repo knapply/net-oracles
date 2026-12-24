@@ -143,7 +143,7 @@ def compute(fx, e):
         labelled = {v: (v // 4) % 3 for v in range(0, fx.n, 4)}
         for v, c in labelled.items():
             H.nodes[v]["label"] = c
-        method, alpha, max_iter = e.get("method"), e.get("alpha", 0.99), e.get("max_iter", 30)
+        method, alpha, max_iter = e.get("method"), e.get("alpha", 0.99), e.get("steps", e.get("max_iter", 30))
         if method == "consistency":
             out = nx.node_classification.local_and_global_consistency(
                 H, alpha=alpha, max_iter=max_iter)

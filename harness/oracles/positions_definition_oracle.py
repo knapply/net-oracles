@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Golden values for brokerage and positions, computed from the definitions.
 
-Shares no code with the candidate. Each measure is evaluated the slow, obvious
+Each measure is evaluated the slow, obvious
 way on a dense matrix:
 
 - Constraint and effective size (Burt 1992) follow Burt's formulas term by

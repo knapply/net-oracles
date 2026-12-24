@@ -185,7 +185,7 @@ def cell(variant, v, fx):
         # when every node's label is of largest weight among its neighbours' (Raghavan et al. 2007;
         # the fast variant's empty queue, Traag and Subelj 2023, and the semi-synchronous rule's
         # stable labelling likewise), so the fraction of such nodes in an answer is 1. The runner
-        # computes that fraction from the candidate's own labels (the entry's `object`); this is
+        # computes that fraction from the labels of the tool judged (the entry's `object`); this is
         # the value it must equal (harness/constant_references.tsv), on a graph with a node.
         return [1.0] if fx.n else None
     values = partitions_exact.compute(e, fx)

@@ -22,7 +22,18 @@
 # lr_qap_y_exact, ergm_fit_exact5_dir_gwesp, ergm_fit_exact5_dir_ttriple. Each is named in
 # agreement/no_second_source.toml. No value changed with this.
 # 12 to 17 (batch-3): the two rises above together.
-uncorroborated_entries = 17
+# 8 to 106 (def-fix): a raise, with the row count below. A definition that
+# restates NetworkX's procedure (its output order, tie rule, default or numerical routine) had been
+# counted as a source of its own because it does not import NetworkX; agreement/lineage.toml now
+# gives it NetworkX's lineage ([[restated]], 112 entries), so the pair is one source and the
+# entries whose only two sources they were are uncorroborated. Nothing lost a source: the count
+# was too low before. Each table says what would corroborate its entries (corroborated_by).
+# 151 (batch-3), the three rises above together, recounted: 8 of batch-2; 3 seeded entries (infomap_codelength
+# and the two spinglass energies; leiden_modularity_weighted has a second library since leiden-more);
+# 5 in-house; and 135 entries whose definition restates the one tool that answers them: 92 of def-fix's
+# table, 1 of def-fix-2's list, 18 of def-fix-3's, 18 of def-fix-4's, and 6 new entries that write out
+# NetworkX's reading so that its declared difference is held to a value (same_as).
+uncorroborated_entries = 151
 no_reference_entries = 37
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
@@ -279,7 +290,25 @@ no_reference_entries = 37
 # partitions, smallest-last and independent-set colourings) are declared not uniquely defined, and
 # values outside a measure's domain are gone; 14 rows of the directed ergm terms that ergm computes
 # otherwise than its help pages say (F129) come in as split rows of their own entry.
-uncorroborated_rows = 1453
+# 2358 to 5620 (def-fix): a raise of 3262 rows. 3122 are rows of the 112 [[restated]]
+# entries (agreement/lineage.toml), whose definition and NetworkX are one source. 140 follow from
+# definitions corrected to the literature's value, which NetworkX's value no longer equals or
+# cannot be compared with: subset mixing (mixing_degree_subset 35, assort_degree_subset 27,
+# assort_numeric_subset 5; F133), average degree connectivity on directed graphs (avg_deg_conn 13,
+# _subset 13, _weighted 5; F139), label spreading (nxo_local_global_weighted 4,
+# nxo_harmonic_function 3; F135), and the rows where a fixed point is not unique or NetworkX's
+# iteration returns no value, each declared in the manifest (nxp_hits 14, nxp_eigenvector 6 less 1,
+# nxp_eigenvector_weighted_capped 7, nxp_katz 3, nxp_katz_weighted_raw 3, nxp_hits_raw_weighted 3).
+# 1453 to 5856 (batch-3), recounted on the merge of def-fix, def-fix-2, def-fix-3, def-fix-4 and corroborate-8:
+# 4301 rows of the [[restated]] entries (def-fix's table 2951, def-fix-2's list 63, def-fix-3's 790,
+# def-fix-4's 322, the six readings written for same_as 175), 96 rows an in-house script had doubled, and
+# 6 net of all other changes (the tie-dependent rows, the Leiden connectedness rows and corroborate-8's
+# second sources leave; the corrected definitions of def-fix and def-fix-2 stand alone where the tool
+# differs). Second tools of the other branches keep rows a restatement would have lost: graph-tool on
+# dm_closeness_vitality (36 of 37), its weighted form (9 of 11), dm_schultz_weighted, dm_gutman_weighted and
+# dm_hyper_wiener_networkx (all), igraph on the two flow betweenness scalings (67 of 74), the Brain
+# Connectivity Toolbox on assort_degree_weighted (6 of 12).
+uncorroborated_rows = 5856
 unexplained_entries = 0
 # 52 to 54 (def-fix-2): leiden_connected and leiden_connected_cpm, which held one tool's count of pieces
 # as the definition's value, are object checks now (the share of connected groups of the answered

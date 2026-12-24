@@ -7,7 +7,7 @@ the Romney-Batchelder consensus as the fixed point EM reaches from the informant
 report shares in the informant model with response bias (a stated procedure: the
 likelihood has several maxima and this one is not always the highest).
 
-This oracle shares no code with any tool. Each fixture
+Each fixture
 has a hard time limit of 300 seconds (cell_limit.py, on every platform).
 
     python3 oracles/css_definition_oracle.py

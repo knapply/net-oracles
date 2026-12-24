@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Definition oracle for graph matrices and spectra (manifest/
-spectral_matrices.yaml; encodings as in the candidate's adapter).
+spectral_matrices.yaml, which gives the encodings).
 
 Matrices common with the capi entries (adjacency, Laplacians, incidence,
 modularity) come from graph_matrices_definition_oracle.py (exact fractions).
@@ -16,7 +16,10 @@ New here, from the definitions:
                   det(I - u A + u^2 (D - I)) at u = 0.1, 0.2 (sign, log of
                   the absolute value), for simple undirected networks
   spectra         numpy's symmetric eigensolver (LAPACK) on the matrices
-                  above, increasing
+                  above, increasing; written only once the residuals and
+                  the orthonormality of the computed eigenpairs bound every
+                  eigenvalue's error (eigen_check.py), a check by matrix
+                  products that does not rely on the solver
 
     python3 oracles/spectral_matrices_definition_oracle.py
 """
@@ -33,6 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import graph_matrices_definition_oracle as gmd  # noqa: E402
 from common import DEFINITION_VERSION, applies  # noqa: E402
+from eigen_check import certified_eigvalsh  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -131,7 +135,7 @@ def spectrum(fx, kind, weighted):
         return []
     flat = np.array(dense(fx, kind, weighted), dtype=float).reshape(fx.n, fx.n)
     flat = (flat + flat.T) / 2
-    return [float(x) for x in np.linalg.eigvalsh(flat)]
+    return [float(x) for x in certified_eigvalsh(flat)]
 
 
 def compute(fx, spec):

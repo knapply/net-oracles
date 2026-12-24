@@ -140,9 +140,9 @@ gm_bethe_hessian:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "(r^2 - 1) I - r A + D, r = sum d^2 / sum d - 1"
+      call: "(r^2 - 1) I - r A + D (Saade, Krzakala and Zdeborova 2014) at r = sqrt(sum d^2 / sum d - 1), the regularizer of Le and Levina (2015, section 3.2); degrees count a self-loop twice"
     networkx:
-      call: "nx.bethe_hessian_matrix(G).toarray() (graph built without weights)"
+      call: "nx.bethe_hessian_matrix(G, r = sqrt(sum d^2 / sum d - 1)).toarray() (graph built without weights); r is passed because the default, sum d^2 / sum d - 1, leaves out the square root of the papers NetworkX cites (finding F136)"
       undefined_when: [multi_edges]
       undefined_reason: NetworkX does not implement the Bethe Hessian for multigraphs.
 
@@ -153,9 +153,9 @@ gm_bethe_hessian_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "(r^2 - 1) I - r A + D with weighted A and D, r from unweighted degrees"
+      call: "(r^2 - 1) I - r A + D with weighted A and D, r = sqrt(sum d^2 / sum d - 1) from the unweighted degrees (the papers define r for graphs without weights; reading the weights into A and D only is NetworkX's)"
     networkx:
-      call: "nx.bethe_hessian_matrix(G).toarray() (it reads the attribute 'weight')"
+      call: "nx.bethe_hessian_matrix(G, r = sqrt(sum d^2 / sum d - 1)).toarray() (it reads the attribute 'weight' into A and D; r from the unweighted degrees, passed as in gm_bethe_hessian)"
       undefined_when: [multi_edges]
       undefined_reason: NetworkX does not implement the Bethe Hessian for multigraphs.
 

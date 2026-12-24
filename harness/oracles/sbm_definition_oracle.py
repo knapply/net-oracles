@@ -19,10 +19,9 @@ undirected) and evaluates
 
 (directed networks: ordered block pairs and all ordered node pairs,
 n_r^(e_r+ + e_r-), e_r+! e_r-!, and both degree sums in the degree prior)
-with math.lgamma. The candidate instead keeps hash-map rows of e_rs and
-evaluates sums over non-empty entries; its move deltas touch only the
-changed entries, while the oracle recomputes the whole description length
-after the move and subtracts.
+with math.lgamma. A move delta is the whole description length recomputed
+after the move, less the one before (no update of the changed entries
+alone).
 
     python3 oracles/sbm_definition_oracle.py
 """

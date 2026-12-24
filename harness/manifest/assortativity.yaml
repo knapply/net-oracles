@@ -47,9 +47,60 @@ mixing_degree_subset:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "pair counts along arcs between even nodes (assortativity_definition_oracle.py)"
+      call: "pair counts along the arcs that leave an even node (an undirected edge from each of its even ends), whatever the other end (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.degree_mixing_dict(G, nodes = even nodes)"
+      expect: [{same_as: definition/mixing_degree_subset_both_ends}]
+      differs_when: [directed, undirected]
+      everywhere: >-
+        which edges join an even node to an odd one is no tag of a graph: a graph with no such edge is the exception
+      reason: >-
+        NetworkX's node_degree_xy keeps an edge only when both of its ends are
+        in `nodes`, where its documentation says "each edge incident to a
+        node in nodes" and its attribute counterpart (node_attribute_xy)
+        keeps every edge that leaves one (finding F133). The definition
+        follows the one rule in all the subset entries: an edge counts when
+        it leaves a node of the set. The two agree only where no edge joins
+        an even node to an odd one (empty and single_node among the
+        fixtures), so the difference is declared on every graph.
+
+# NetworkX's readings of `nodes`, which its declared differences in mixing_degree_subset,
+# assort_degree_subset and assort_numeric_subset are held to (finding F133).
+mixing_degree_subset_both_ends:
+  params: {fn: mixing, kind: degree, subset: true, keep: both_ends}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: "pair counts along the arcs between two even nodes, NetworkX's rule restated (assortativity_definition_oracle.py)"
+    networkx:
+      call: "nx.degree_mixing_dict(G, nodes = even nodes)"
+
+assort_degree_subset_both_ends:
+  non_numbers: [nan]
+  params: {fn: assort, coefficient: degree, subset: true, keep: both_ends}
+  applies_to: any
+  tolerance: {rel: 1.0e-9, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: "correlation of the degree pairs along the arcs between two even nodes, NetworkX's rule restated (assortativity_definition_oracle.py)"
+    networkx:
+      call: "nx.degree_assortativity_coefficient(G, nodes = even nodes)"
+      tolerance: {rel: 1.0e-8, abs: 1.0e-12}
+      note: >-
+        The tool's sums of degree products in floating point, as in
+        assort_degree_subset.
+
+assort_numeric_subset_set_values:
+  non_numbers: [nan]
+  params: {fn: assort, coefficient: numeric, subset: true, keep: set_values}
+  applies_to: any
+  tolerance: {rel: 1.0e-9, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: "correlation of the values (7 v) % 5 along the arcs that leave an even node for a node whose value some even node has, NetworkX's rule restated (assortativity_definition_oracle.py)"
+    networkx:
+      call: "nx.numeric_assortativity_coefficient(G, 'value', nodes = even nodes)"
 
 mixing_attribute:
   params: {fn: mixing, kind: attribute}
@@ -176,7 +227,7 @@ assort_degree_subset:
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
   oracles:
     definition:
-      call: "correlation of degree pairs between even nodes (assortativity_definition_oracle.py)"
+      call: "correlation of the degree pairs along the arcs that leave an even node, whatever the other end (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.degree_assortativity_coefficient(G, nodes = even nodes)"
       tolerance: {rel: 1.0e-8, abs: 1.0e-12}
@@ -184,9 +235,21 @@ assort_degree_subset:
         The tool sums degree products in floating point in its own order; on
         a large multigraph (79 nodes, 6164 edges, saved fuzz case) that
         leaves it up to 2e-9 (relative) from the exact value, which the
-        candidate and the definition oracle agree on to 1e-12. Oracle
-        quirk, not a candidate difference: the looser tolerance applies to
+        definition oracle holds to 1e-12: the looser tolerance applies to
         this tool only.
+      expect: [{same_as: definition/assort_degree_subset_both_ends}]
+      differs_when: [directed, undirected]
+      everywhere: >-
+        which edges join an even node to an odd one is no tag of a graph: a graph with no such edge is the exception
+      reason: >-
+        NetworkX's node_degree_xy keeps an edge only when both of its ends are
+        in `nodes`, against its own documentation ("each edge incident to a
+        node in nodes") and its attribute counterpart (finding F133); the
+        definition counts every edge that leaves a node of the set. The two
+        agree where the coefficient is the same under both rules (10 of the
+        37 fixtures: regular graphs, where it is undefined, and graphs whose
+        kept pairs give the same correlation), so the difference is declared
+        on every graph.
 
 assort_degree_pearson:
   non_numbers: [nan]
@@ -243,9 +306,19 @@ assort_numeric_subset:
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
   oracles:
     definition:
-      call: "correlation over arcs leaving even nodes, pairs with a value no even node has dropped (assortativity_definition_oracle.py)"
+      call: "correlation of the values (7 v) % 5 along the arcs that leave an even node, whatever the other end and its value (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.numeric_assortativity_coefficient(G, 'value', nodes = even nodes)"
+      expect: [{same_as: definition/assort_numeric_subset_set_values}]
+      differs_on: [complete5_dir, complete6, cycle7_dir, star8, two_triangles_isolate]
+      reason: >-
+        NetworkX builds its table of values from the nodes of the set alone,
+        and an edge that leaves one of them for a node whose value no node of
+        the set holds falls out of the mixing matrix without a message
+        (finding F133): on complete6 the even nodes hold 0, 4 and 3, and the
+        edges to the nodes holding 2 and 1 are lost (-0.320 against -0.241).
+        On the larger fixtures the even nodes hold all five values and
+        nothing is lost.
 
 avg_nbr_deg:
   params: {fn: avg_nbr_deg}
@@ -344,14 +417,21 @@ avg_deg_conn:
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
   oracles:
     definition:
-      call: "per degree k: sum of neighbour degrees over sum of degrees (assortativity_definition_oracle.py)"
+      call: "per total degree k: sum of the neighbours' total degrees (successors and predecessors when directed) over the sum of degrees (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_degree_connectivity(G)"
-      differs_when: [multi_edges]
+      differs_when: [multi_edges, directed]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while
-        dividing by the degree with multiplicity; the candidate counts every
-        parallel edge in both.
+        dividing by the degree with multiplicity; the definition counts every
+        parallel edge in both. On a directed graph, with the default source
+        and target "in+out", NetworkX sums the total degrees of a node's
+        successors only and divides by its total degree, in and out (finding
+        F139): on the arcs 0 -> 1, 2 -> 0 it gives k_nn(1) = 1 and k_nn(2) =
+        0.5, where the average total degree of the neighbours (Pastor-Satorras,
+        Vazquez and Vespignani 2001), predecessors and successors alike, is
+        k_nn(1) = 2 (nodes 1 and 2 each have the one neighbour 0, of degree 2)
+        and k_nn(2) = 1 (node 0 has the neighbours 1 and 2, of degree 1).
 
 avg_deg_conn_out_out:
   params: {fn: avg_deg_conn, source: out, target: out}
@@ -390,14 +470,25 @@ avg_deg_conn_weighted:
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
   oracles:
     definition:
-      call: "weighted sums over weighted degrees (assortativity_definition_oracle.py)"
+      call: "weighted sums over weighted degrees, successors and predecessors when directed (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_degree_connectivity(G, weight = 'weight')"
-      differs_when: [multi_edges]
+      differs_when: [multi_edges, directed]
       reason: >-
-        On a multigraph NetworkX sums over distinct neighbours while
-        dividing by the degree with multiplicity; the candidate counts every
-        parallel edge in both.
+        On a multigraph NetworkX's numerator ignores the weights (each
+        distinct neighbour's degree is added once, unweighted) while its
+        denominator is the weighted degree: the path 0 - 1 - 2 with weights
+        5 and 1 gives the end node 0 the value 2 / 5 = 0.4 as a MultiGraph
+        and 5 * 2 / 5 = 2 as a Graph (NetworkX 3.7; a defect of the tool,
+        with a finding of its own). The definition weights both and counts
+        every parallel edge in both. On a directed graph, with the default source
+        and target "in+out", NetworkX sums the total degrees of a node's
+        successors only and divides by its total degree, in and out (finding
+        F139): on the arcs 0 -> 1, 2 -> 0 it gives k_nn(1) = 1 and k_nn(2) =
+        0.5, where the average total degree of the neighbours (Pastor-Satorras,
+        Vazquez and Vespignani 2001), predecessors and successors alike, is
+        k_nn(1) = 2 (nodes 1 and 2 each have the one neighbour 0, of degree 2)
+        and k_nn(2) = 1 (node 0 has the neighbours 1 and 2, of degree 1).
 
 avg_deg_conn_subset:
   params: {fn: avg_deg_conn, subset: true}
@@ -405,11 +496,18 @@ avg_deg_conn_subset:
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
   oracles:
     definition:
-      call: "the even nodes only (assortativity_definition_oracle.py)"
+      call: "the even nodes only, their successors and predecessors when directed (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_degree_connectivity(G, nodes = even nodes)"
-      differs_when: [multi_edges]
+      differs_when: [multi_edges, directed]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while
-        dividing by the degree with multiplicity; the candidate counts every
-        parallel edge in both.
+        dividing by the degree with multiplicity; the definition counts every
+        parallel edge in both. On a directed graph, with the default source
+        and target "in+out", NetworkX sums the total degrees of a node's
+        successors only and divides by its total degree, in and out (finding
+        F139): on the arcs 0 -> 1, 2 -> 0 it gives k_nn(1) = 1 and k_nn(2) =
+        0.5, where the average total degree of the neighbours (Pastor-Satorras,
+        Vazquez and Vespignani 2001), predecessors and successors alike, is
+        k_nn(1) = 2 (nodes 1 and 2 each have the one neighbour 0, of degree 2)
+        and k_nn(2) = 1 (node 0 has the neighbours 1 and 2, of degree 1).

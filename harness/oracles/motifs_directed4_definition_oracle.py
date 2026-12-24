@@ -6,8 +6,7 @@ code over the 24 relabelings) and matched against the canonical forms of the
 218 class representatives, which are numbered as igraph numbers its
 isoclasses (the recorded output of `Graph.Isoclass(4, id, directed=True)`
 for each id, so the numbering is a convention taken from igraph). The result
-lists the 199 weakly connected classes in increasing id. It shares no code
-with the candidate.
+lists the 199 weakly connected classes in increasing id.
 
     python3 oracles/motifs_directed4_definition_oracle.py
 """

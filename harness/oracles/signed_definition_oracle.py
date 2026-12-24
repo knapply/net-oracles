@@ -7,8 +7,7 @@ solved by Gauss-Jordan elimination in exact rational arithmetic. Balanced
 triads (ergm's `balance` term): every node triple is classified by brute
 force on the simple graph.
 
-This oracle shares no code or algorithmic idea with the candidate: it is
-deliberately slow and simple (exact arithmetic, brute force), so it runs
+This oracle is deliberately slow and simple (exact arithmetic, brute force), so it runs
 only on fixtures of at most MAX_NODES nodes (PN centrality, one linear solve,
 runs on every network). Each fit has a hard time limit
 of 300 seconds (cell_limit.py, on every platform).

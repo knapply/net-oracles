@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Definition oracle for the combinatorial measures: brute-force
 enumeration from the published definitions (cliques grown one node at a
-time in increasing order; maxima over every clique). Shares no code with
-the candidate. Inputs and encodings: the candidate's adapter.
+time in increasing order; maxima over every clique). Inputs and encodings:
+manifest/combinatorial.yaml.
 
     python3 oracles/combinatorial_definition_oracle.py
 """

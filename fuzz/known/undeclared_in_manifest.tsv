@@ -2,9 +2,7 @@
 # check). The list may only shrink: declare the difference in the tool's manifest block and remove the line.
 entry	tool	gap	why
 assort_degree	networkx	undeclared	not yet carried by the manifest: NetworkX returns round-off or -inf where the assortativity coefficient is undefined (every target has the same in-degree: a variance that is zero in exact arithmetic); H1 covered these rows until its bound excluded them
-assort_degree_subset	networkx	undeclared	not yet carried by the manifest: NetworkX returns a coefficient where it is 0/0: when every target degree is the same the variance is 0 and the coefficient is undefined, but NetworkX's floating-point sums leave a value near 0 (2.8e-8)
 assort_numeric	networkx	undeclared	not yet carried by the manifest: NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)
-assort_numeric_subset	networkx	undeclared	not yet carried by the manifest: NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)
 assortativity_degree_networkx	networkx	undeclared	not yet carried by the manifest: NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)
 assortativity_values_networkx	networkx	undeclared	not yet carried by the manifest: NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)
 cx_cbc	definition	undeclared	not yet carried by the manifest: Communicability betweenness in double precision: on a graph with long shortest paths the walk counts G_pq of distant pairs fall below the rounding error of the matrix exponential, so the ratios (G_pq - G_pq(r)) / G_pq lose their accuracy in every oracle, each in its own way
@@ -15,3 +13,4 @@ nx_edge_betweenness_partition	networkx	undeclared	not yet carried by the manifes
 
 tree_max_arborescence	networkx	undeclared	not yet carried by the manifest: maximum_spanning_arborescence raises on graphs that have a spanning arborescence when a branching that does not span scores as high under its transformed weights (O22, F114); no tag marks such a tie, and no fixture meets it
 tree_min_arborescence	networkx	undeclared	not yet carried by the manifest: minimum_spanning_arborescence raises on graphs that have a spanning arborescence when a branching that does not span scores as high under its transformed weights (O22, F114); no tag marks such a tie, and no fixture meets it
+assort_degree_subset_both_ends	networkx	undeclared	not yet carried by the manifest: as assort_degree_subset, whose NetworkX reading this entry is: a coefficient near 0 (2.8e-8) where it is 0/0

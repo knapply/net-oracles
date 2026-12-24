@@ -16,6 +16,12 @@
 #    tool's lineage on the listed entries (the definition calls it for the
 #    value), [[reviewed]] records that the import does not compute the value.
 #    An unreviewed import fails `scripts/corroboration.py check`.
+# 4b. A definition that restates a tool's procedure without importing it (its
+#    output order, tie rule, default or numerical routine) is that tool's
+#    lineage on the entries a [[restated]] table lists, with why and with what
+#    would corroborate them (`corroborated_by`): the pair is one source. An
+#    entry of such a table with no other source is uncorroborated, with the
+#    named reason `restated`.
 # 5. A known-answer case (answers/families/*.toml) is its own lineage,
 #    `answers:FAMILY`: a value derived by hand with the derivation printed,
 #    independent of every tool. A second script written here would not be
@@ -112,17 +118,6 @@ imports = ["networkx"]
 entries = ["cx_cfb_approx"]
 why = "the sampled pairs of the approximate current-flow betweenness come from networkx.utils.reverse_cuthill_mckee_ordering and NetworkX's draw; the other entries of the script do not call NetworkX"
 
-# A definition that restates a tool's procedure without importing it is that tool's
-# lineage on the entries listed: the pair is one source. The table is recorded here;
-# it is counted once the rule for it is part of scripts/corroboration.py, and the two
-# entries then have one source until what `corroborated_by` names exists.
-[[restated]]
-area = "centrality_extra"
-lineage = "networkx"
-entries = ["cx_second_order", "cx_second_order_weighted"]
-why = "the walk is the one NetworkX documents for second_order_centrality (a loop added at every node until its degree is the largest, then a uniform step), which the definition restates; the walk of the paper that names the measure, Kermarrec, Le Merrer, Sericola and Tredan (2011), is described as a Metropolis-Hastings walk and was not read word for word, and the two give different return times (see the entry in harness/manifest/centrality_extra.yaml)"
-corroborated_by = "the transition rule read in the paper itself, then a definition written from it (the present values stand only if it is the 1 / d_max walk), or a value printed in the paper for a named graph"
-
 [[tool_area]]
 area = "nx_shims"
 lineage = "networkx"
@@ -215,3 +210,417 @@ oracle = "sna"
 entries = ["network_autocorrelation_moran_exact", "network_autocorrelation_geary_exact"]
 function = "sna::nacf"
 why = "the statistic of every relabeling is nacf's; the script only counts how many are as large or as small"
+# Restated procedures (rule 4b). A definition that does not import a tool can still be that tool's
+# procedure written out again: its output order, tie rule, default or numerical routine. It then
+# computes what the tool computes by construction, and the two agreeing say that the restatement
+# is faithful, not that the value is right: one source. Each table lists the entries, why they are
+# a restatement, and what would corroborate them (an order-free or validity companion row, an
+# exact known answer, or a second external tool). An entry leaves its table when its definition
+# stops following the tool, never because a count should fall.
+
+[[restated]]
+area = "nx_shims"
+lineage = "networkx"
+entries = ["nxs_from_prufer", "nxs_tree_lca", "nxs_recursive_cycles", "nxs_cycle_basis",
+    "nxs_find_cycle_none", "nxs_find_cycle_none_source", "nxs_find_cycle_original",
+    "nxs_find_cycle_reverse", "nxs_find_cycle_reverse_source", "nxs_find_cycle_ignore",
+    "nxs_find_cycle_ignore_source", "nxs_contracted_loops_order", "nxs_contracted_noloops_order",
+    "nxs_fw_tree_pred", "nxs_fw_tree_pred_negative", "nxs_topological_sorts",
+    "nxs_colliders_order", "nxs_v_structures_order", "nxs_euler_circuit"]
+why = "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Paton's cycle basis from NetworkX's root and stack order, Johnson's circuits, the Knuth-Szwarcfiter deque, Hierholzer's walk on a copy of the graph, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them"
+corroborated_by = "the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area: the cycles as a set, a basis checked as a basis, a walk checked as an Euler circuit), or a second tool that documents the same output order"
+
+[[restated]]
+area = "nx_shims"
+lineage = "networkx"
+entries = ["nxs_greedy_branching_max", "nxs_greedy_branching_min"]
+why = "a greedy heuristic with no value in the literature: which branching it returns is fixed by the order in which NetworkX sorts the arcs (weight, then source, then target; reversed for the maximum), and the definition sorts them the same way"
+corroborated_by = "a property entry that checks the output as a branching and its weight against the optimum branching of Edmonds' algorithm, which is uniquely defined where the optimum is, or a second tool with the same documented arc order"
+
+[[restated]]
+area = "structure_nx"
+lineage = "networkx"
+entries = ["st_cds", "st_fill", "st_counterexample"]
+why = "the value is one of several valid answers and the one reported follows tie rules taken from NetworkX: the first node of largest degree and first seen on ties (st_cds), maximum cardinality search ties to the first node and a chordal graph returned as it is (st_fill), NetworkX's deletion order for the Kuratowski subgraph (st_counterexample)"
+corroborated_by = "a validity entry judged by properties (the set is connected and dominating; the added edges make the graph chordal and none can be left out; the edges kept are a subdivision of K5 or K3,3), the exact known answers of the family structure_nx_small_graphs where the answer is forced, or a second tool with the same documented tie rules"
+
+[[restated]]
+area = "community_nx"
+lineage = "networkx"
+entries = ["nx_girvan_newman", "nx_edge_betweenness_partition"]
+why = "where several edges tie for the highest betweenness the method's authors remove one of them chosen at random (Newman and Girvan, in the paper that accompanies the method), so the partition is not unique there by their own rule; the definition removes the first such edge in NetworkX's edge order, which it rebuilds, one possible draw and NetworkX's"
+corroborated_by = "the rows without a tie at any step, where the partition is uniquely defined (the definition can detect ties exactly and decline elsewhere), an exact known answer on a forced case (three complete graphs in a chain), or a second tool on the tie-free rows"
+
+[[restated]]
+area = "nx_order"
+lineage = "networkx"
+entries = ["nxo_kosaraju", "nxo_biconnected"]
+why = "the components are listed in the order NetworkX's own search finds them (the finish order of a search of the reversed graph; the procedure of biconnected_component_edges), which the definition restates"
+corroborated_by = "the same components compared as a set of sets, which every tool with strongly connected and biconnected components can give, or a second tool that documents the same output order"
+
+[[restated]]
+area = "nx_order"
+lineage = "networkx"
+entries = ["nxo_successor_transitivity"]
+why = "no measure of the literature: it is what NetworkX's transitivity returns when handed a directed graph (triangles and triads over successor sets), and the definition restates that reading"
+corroborated_by = "a published definition of transitivity on directed graphs with a second tool that implements it; until one exists the value is one tool's reading and has no established answer"
+
+# Not listed: nxo_prominent_value and nxo_prominent_value_options. Their definition is an exhaustive
+# search in exact arithmetic that follows no step of NetworkX's branch-and-bound; what it takes from
+# NetworkX is the two decimals the value is written with, which makes the comparison coarser (a
+# difference below 0.005 is not seen) without making the two searches one source. Writing the exact
+# fraction and judging NetworkX's two decimals at 0.005 would remove that too.
+
+[[restated]]
+area = "nx_order"
+lineage = "networkx"
+entries = ["nxo_prominent_greedy"]
+why = "a greedy heuristic whose value is defined by its procedure and tie rule; the definition follows the same steps (the node of largest gain at each step), so on the rows without a tie the two are one procedure"
+corroborated_by = "the known-answer family prominent_group_undefined on the rows it binds (no group, or no pair outside it), a property entry that checks the group's exact betweenness against the value reported, or a second tool with a documented greedy rule"
+
+[[restated]]
+area = "bipartite_nx"
+lineage = "networkx"
+entries = ["bipartite_color"]
+why = "a two-colouring is unique only up to swapping the sides of each component; the side given colour 1 (the smallest node with a successor, 0 for isolated nodes) is NetworkX's choice, restated"
+corroborated_by = "the colouring compared up to a swap of sides per component (a property entry: every edge joins the two colours), or the exact known answer on a connected bipartite graph once one node's colour is fixed"
+
+[[restated]]
+area = "centrality_extra"
+lineage = "networkx"
+entries = ["cx_edge_load", "cx_edge_load_cutoff"]
+why = "NetworkX's edge load by its published procedure; it is not the load of Goh, Kahng and Kim (2001) carried to edges, and no paper defines it, so the definition can only restate the procedure"
+corroborated_by = "the hand traces of the known-answer family edge_load_traces, which follow the same procedure by hand and so check the arithmetic and not the definition, or a published definition of edge load with a second tool"
+
+[[restated]]
+area = "centrality_extra"
+lineage = "networkx"
+entries = ["cx_bc_subset_nx", "cx_bc_subset_nx_normalized", "cx_bc_subset_nx_weighted",
+    "cx_ebc_subset_nx", "cx_ebc_subset_nx_weighted", "cx_bc_sampled", "cx_bc_sampled_raw",
+    "cx_bc_sampled_endpoints", "cx_bc_sampled_weighted", "cx_ebc_sampled"]
+why = "the shortest-path counts are exact and independent, but the scaling is NetworkX's own rescaling for subsets and for samples and the split of a path's credit between edges follows NetworkX's accumulation, restated; Brandes (2008) defines the sums, not these factors"
+corroborated_by = "the unscaled sums over the source and target sets (Brandes 2008), which a second tool or a path enumeration gives, with NetworkX's factor applied as a documented convention; for the sampled entries the exact betweenness the sample estimates"
+
+[[restated]]
+area = "centrality_extra"
+lineage = "networkx"
+entries = ["cx_cfb_subset_nx", "cx_ecfb_subset_nx"]
+why = "NetworkX's convention credits each endpoint with half the unit current and subtracts 1 / (n - 2) from every node whatever the subsets; that is an artefact of its code and not Brandes and Fleischer (2005), and the definition reproduces it"
+corroborated_by = "the subset current-flow betweenness as Brandes and Fleischer define the throughput (the entry cx_cfb_subset: endpoints excluded, over (n - 1)(n - 2)), with NetworkX's endpoint credit and constant stated as a documented convention on top of it"
+
+[[restated]]
+area = "centrality_extra"
+lineage = "networkx"
+entries = ["cx_voterank"]
+why = "Zhang et al. (2016) define VoteRank for undirected simple graphs; the directed reading (a node is voted for by its out-neighbours), the double vote of an undirected self-loop and ties going to the first node are NetworkX's, restated"
+corroborated_by = "the rows on undirected simple graphs without a tie at any round, where the paper alone fixes the order, an exact known answer derived by hand on such a graph, or a second tool on those rows"
+
+[[restated]]
+area = "traversal"
+lineage = "networkx"
+entries = ["trav_bfs_edges", "trav_bfs_layers", "trav_bfs_labeled", "trav_dfs_events", "trav_beam",
+    "trav_edge_bfs", "trav_edge_dfs", "trav_edge_bfs_reverse", "trav_edge_dfs_reverse",
+    "trav_edge_bfs_ignore", "trav_edge_dfs_ignore", "ord_dijkstra_unit", "ord_dijkstra_weighted",
+    "ord_dijkstra_preds", "ord_bfs_preds", "ord_bellman_ford", "ord_bidir_bfs",
+    "ord_bidir_dijkstra", "ord_astar"]
+why = "a textbook search whose reported sequence (edges, layers, predecessors, the order nodes are settled) is fixed by the order in which NetworkX stores each node's neighbours, which the definition rebuilds: with another neighbour order the same algorithm reports another valid sequence"
+corroborated_by = "the order-free content of each entry (the distances, the set of tree edges up to ties, the layers as sets, the reachable set), which a second tool or the exact distances give; the sequence itself only a second tool with the same documented neighbour order"
+
+[[restated]]
+area = "trees"
+lineage = "networkx"
+entries = ["tree_mst_edges_kruskal", "tree_mst_edges_prim", "tree_mst_edges_boruvka",
+    "tree_maxst_edges_kruskal", "dag_topological_sort", "dag_all_topological", "dag_longest_path",
+    "dag_longest_path_weighted"]
+why = "which minimum spanning forest, topological order or longest path is reported among equally good ones follows NetworkX's edge order and tie rules, restated from its documentation"
+corroborated_by = "the weight of the forest and the length of the path, which are uniquely defined and have their own entries (tree_maxst_weight_weighted and the longest-path lengths), or a validity entry: the edges are a spanning forest of that weight, the order is topological"
+
+[[restated]]
+area = "cycles"
+lineage = "networkx"
+entries = ["cyc_basis", "cyc_find_cycle", "cyc_find_cycle_reverse", "cyc_find_cycle_ignore"]
+why = "NetworkX's cycle_basis and find_cycle restated: the basis found and the cycle returned depend on its root, stack and edge order"
+corroborated_by = "a property entry (the cycles are independent and span the cycle space; the edges returned close a cycle), the weights of a minimum cycle basis (cyc_min_basis_weights), which are uniquely defined, or a second tool with the same documented order"
+
+[[restated]]
+area = "graph_theory"
+lineage = "networkx"
+entries = ["gt_tsp_nn_tour"]
+why = "NetworkX's greedy_tsp restated: the nearest-neighbour tour from node 0 with ties to the first node in NetworkX's order"
+corroborated_by = "the tour checked as a Hamiltonian cycle with its length compared where no tie occurs, or a second tool with a documented nearest-neighbour rule"
+
+[[restated]]
+area = "matching"
+lineage = "networkx"
+entries = ["matching_maximal", "matching_check_maximal", "color_largest_first",
+    "color_connected_sequential_bfs", "color_connected_sequential_dfs", "color_saturation_whole_degree"]
+why = "greedy procedures whose result is fixed by the order used: a maximal matching by NetworkX's edge order, the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition"
+corroborated_by = "a property entry (a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order"
+
+# Not listed: color_saturation_largest_first, girvan_newman_membership, fast_greedy_membership and
+# fast_greedy_resolution. The definition follows the papers and breaks ties by a rule of its own, and
+# each fixture where another choice of the ties gives another answer is declared not uniquely defined
+# (scripts/tests/test_tie_choices.py), so what is compared elsewhere is fixed by the papers.
+
+[[restated]]
+area = "approximation"
+lineage = "networkx"
+entries = ["ap_node_connectivity", "ap_node_connectivity_any", "ap_node_connectivity_any_networkx",
+    "ap_local_connectivity", "ap_dominating_set", "ap_vertex_cover", "ap_treewidth", "ap_densest"]
+why = "heuristics defined by their procedures and tie rules; the pivots and tie rules (the node of least degree to start from, the first node on ties) are NetworkX's, restated"
+corroborated_by = "the hand-derived known answers of the families approximation_small_graphs, edgeless_and_pair_forced and one_node_forced (where they bind a row it has a second source already), a property entry (the set is a dominating set or a vertex cover within the proven factor; the width is that of a valid decomposition), or the exact optimum the heuristic bounds"
+
+[[restated]]
+area = "connectivity"
+lineage = "networkx"
+entries = ["conn_condensation_input", "conn_condensation_sorted", "conn_attracting"]
+why = "the partition into strongly connected or attracting components is independent (mutual reachability), but the components are numbered as NetworkX's condensation numbers them, a search finish order the definition restates"
+corroborated_by = "the partition compared up to renaming the components (a partition comparison, which every tool with strongly connected components can give), or a second tool with the same documented numbering"
+
+[[restated]]
+area = "similarity"
+lineage = "networkx"
+entries = ["wl_hash", "wl_hash_iter5_digest8", "wl_hash_node_labels", "wl_hash_edge_labels",
+    "wl_hash_both_labels", "wl_subgraph", "wl_subgraph_initial", "wl_subgraph_node_labels",
+    "wl_subgraph_edge_labels"]
+why = "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers"
+corroborated_by = "the partition the hash induces (the colour classes after k rounds, compared up to renaming), which any colour refinement gives; the digest itself only a second tool that documents the same encoding"
+
+[[restated]]
+area = "graph_matrices"
+lineage = "networkx"
+entries = ["gm_bethe_hessian_weighted"]
+why = "the matrix and its regularizer r = sqrt(sum d^2 / sum d - 1) are the papers' (Saade, Krzakala and Zdeborova 2014; Le and Levina 2015), defined there for graphs without weights; putting the weights into A and D while r keeps the unweighted degrees is how NetworkX reads a weighted graph, restated"
+corroborated_by = "a published Bethe Hessian for weighted graphs that says where the weights enter, with a tool that implements it; until then the weighted matrix is one tool's reading (gm_bethe_hessian, without weights, follows the papers)"
+
+[[restated]]
+area = "graph_matrices"
+lineage = "networkx"
+entries = ["gm_fiedler_vector", "gm_fiedler_vector_normalized"]
+why = "the Fiedler vector is defined up to sign; the sign reported (the first entry negative unless it is nearly zero) is NetworkX's, restated with a threshold of the definition's own"
+corroborated_by = "the vector compared up to sign (the manifest has sign-free comparisons), with the Fiedler value corroborated by its own entry and closed forms on paths, complete graphs and stars"
+
+[[restated]]
+area = "distance_measures"
+lineage = "networkx"
+entries = ["dm_closeness_vitality", "dm_closeness_vitality_weighted"]
+why = "the Wiener index is summed over unordered pairs and a removal that disconnects gives minus infinity, as NetworkX does; Brandes and Erlebach (2005, section 3.6.2) sum over ordered pairs, twice the value"
+corroborated_by = "the pair convention stated in the entry (unordered pairs) with the ordered-pair form as a documented difference, and the closed form W(C_n) - W(P_(n-1)) on cycles as an exact known answer"
+
+# Entered on the merge of the definition fixes. Left out of the lists that came with them, because the
+# definition follows no tool there: grpcl_greedy, grpcl_value and css_consensus_romney_batchelder (the
+# tie rule and the start are this harness's, and the tool that differs is declared), regular_equivalence
+# (CATREGE on tie types, defined by Borgatti and Everett 1993), centralization_closeness_ucinet (UCINET's
+# convention, which sna does not follow on a network that is not strongly connected), louvain_modularity
+# (kept only where every outcome has one modularity), the leading-eigenvector entries (Newman's physics/
+# 0602124, no value where his two papers part), and worlds (the worlds are an input, the same for both
+# sides, and each side computes the value on its own).
+
+[[restated]]
+area = "centrality_extra"
+lineage = "networkx"
+entries = ["cx_second_order", "cx_second_order_weighted"]
+why = "the walk is the one NetworkX documents for second_order_centrality (a loop added at every node until its degree is the largest, then a uniform step), which the definition restates; the walk of the paper that names the measure, Kermarrec, Le Merrer, Sericola and Tredan (2011), is described as a Metropolis-Hastings walk and was not read word for word, and the two give different return times (see the entry in harness/manifest/centrality_extra.yaml)"
+corroborated_by = "the transition rule read in the paper itself, then a definition written from it (the present values stand only if it is the 1 / d_max walk), or a value printed in the paper for a named graph"
+
+[[restated]]
+area = "centrality_extra"
+lineage = "networkx"
+entries = ["cx_ecfb", "cx_ecfb_raw"]
+why = "the currents are Kirchhoff's, solved exactly, but the scale of the score is NetworkX's: its documented constant 2 / ((n - 1)(n - 2)) on a raw value that is half the sum over unordered pairs, which no paper gives"
+corroborated_by = "a second tool's edge current-flow betweenness with its scale stated, or an entry that compares the currents of each pair without a scale"
+
+[[restated]]
+area = "distance_measures"
+lineage = "networkx"
+entries = ["dm_schultz_weighted", "dm_gutman_weighted", "dm_hyper_wiener_networkx"]
+why = "NetworkX's reading: the indices are published for unweighted graphs, and the weighted form (weighted distances with unweighted degrees) and the hyper-Wiener index without its factor 1/2 are what NetworkX returns"
+corroborated_by = "graph-tool, a second tool with the same reading, which corroborates the rows it answers; for the hyper-Wiener index also dm_hyper_wiener, the published form"
+
+[[restated]]
+area = "assortativity"
+lineage = "networkx"
+entries = ["assort_degree_weighted"]
+why = "Newman's coefficient applied to the strengths with every edge counted once whatever its weight: the reading of NetworkX's weight argument, and not the weighted coefficient of Leung and Chau (2007)"
+corroborated_by = "the Brain Connectivity Toolbox, whose assortativity_wei takes the same reading and corroborates the undirected rows; a second tool for the directed ones"
+
+[[restated]]
+area = "planarity"
+lineage = "networkx"
+entries = ["pl_kuratowski_nx"]
+why = "Kuratowski's theorem says that a subdivision of K5 or K3,3 exists and not which; the value is the subgraph left by deleting edges in NetworkX's order while the graph stays non-planar"
+corroborated_by = "pl_kuratowski_valid, which judges any certificate by its property and is the row a tool should be held to"
+
+[[restated]]
+area = "trees"
+lineage = "networkx"
+entries = ["dag_tree_lca"]
+why = "the common ancestor is taken in the breadth-first tree from node 0 with the neighbours in the order NetworkX builds that tree; only on a graph that is a tree is the answer fixed by the literature"
+corroborated_by = "the rows of the fixtures that are trees, where the root paths are unique, or a second tool given the same rooted tree"
+
+[[restated]]
+area = "similarity"
+lineage = "networkx"
+entries = ["wl_hash_iter1"]
+why = "the digest of one Weisfeiler-Leman round: which text is hashed, with which digest and size, is NetworkX's encoding, and no literature value exists for the string"
+corroborated_by = "the colour classes after one round compared as a partition, which any refinement can give, in place of the digest"
+
+[[restated]]
+area = "rewiring"
+lineage = "networkx"
+entries = ["swap_connected", "reference_random", "reference_lattice"]
+why = "the value is a contract (degrees kept, connected, as many edges) with -1 under the conditions in which NetworkX's own procedure refuses, on a result only NetworkX produced"
+corroborated_by = "a second tool's rewiring judged by the same contract, or an exhaustive search on small graphs for whether a swap exists at all"
+
+[[restated]]
+area = "spectral_matrices"
+lineage = "networkx"
+entries = ["gmx_adjacency", "gmx_adjacency_weighted", "gmx_modularity", "gmx_modularity_weighted",
+    "gmx_normalized_laplacian"]
+why = "NetworkX's conventions where the papers are silent or differ: an undirected loop enters the matrix once (Newman's has 2 there), the degrees are the row sums of that matrix, and a directed Laplacian is scaled by out-degrees"
+corroborated_by = "a second tool's matrices on loop-free undirected graphs, where they are the textbook ones, or entries with a loop counted twice"
+
+[[restated]]
+area = "generators_ext"
+lineage = "networkx"
+entries = ["gen_triangular_lattice"]
+why = "an m by n triangular lattice graph with this rule for the last column and row and this numbering of the nodes is NetworkX's construction; no source outside it defines the graph this way"
+corroborated_by = "a second generator of the same lattice compared up to isomorphism, or the counts of nodes, edges and triangles derived by hand"
+
+[[restated]]
+area = "generators_ext"
+lineage = "igraph"
+entries = ["gen_gale_ryser"]
+why = "the theorems of Gale and Ryser prove that a realization exists; which one is built rests on the row order and the choice among equal columns, and the one written is the one igraph documents for its largest-first method"
+corroborated_by = "a property entry (a simple bipartite graph with the asked degrees), which any realization passes, or a second tool with the same documented order"
+
+[[restated]]
+area = "graph_matrices"
+lineage = "networkx"
+entries = ["gm_class_matrix", "gm_class_matrix_weighted"]
+why = "the tally of nx.attr_matrix: an undirected edge within a class counts once and one between classes in both cells, where the block sums of the adjacency matrix (Newman 2003) count an edge within a class twice"
+corroborated_by = "an entry with the block sums of the adjacency matrix, which any block model or mixing matrix function gives"
+
+[[restated]]
+area = "isomorphism"
+lineage = "networkx"
+entries = ["could_be_iso_d_perturbed", "could_be_iso_dt_perturbed", "could_be_iso_dtc_perturbed"]
+why = "a family of NetworkX functions and not a measure of the literature: which node properties are tabulated (degree, triangles, maximal cliques) and how the sorted tables are compared are NetworkX's"
+corroborated_by = "the tables themselves compared with a second tool's degrees, triangles and clique counts, or the truth of isomorphism on the same pairs"
+
+[[restated]]
+area = "roles"
+lineage = "igraph"
+entries = ["centralization_eigenvector"]
+why = "igraph's convention: direction ignored, a loop counted twice, and the divisor n - 2, a maximum for which Freeman gives no value and which the star does not attain"
+corroborated_by = "the undivided sum of differences, which any eigenvector centrality gives, or a second tool with the divisor stated"
+
+[[restated]]
+area = "roles"
+lineage = "r-stats"
+entries = ["classical_mds_points", "classical_mds_eigenvalues", "classical_mds_gof",
+    "classical_mds_stress"]
+why = "the definition and cmdscale take the eigenvalues from the same LAPACK symmetric routine, the two goodness-of-fit numbers are cmdscale's criteria, and unreachable pairs get the largest finite distance plus one"
+corroborated_by = "the eigenvalues by another route (extended precision, or the characteristic polynomial in exact arithmetic) on the small fixtures, or a second tool's scaling"
+
+[[restated]]
+area = "topography"
+lineage = "igraph"
+entries = ["centralization_closeness"]
+why = "the divisor on directed graphs is igraph's (n - 1)^2 / n, which is not the maximum of the index it divides (no digraph on four nodes passes 0.622); undirected the divisor is Freeman's"
+corroborated_by = "the published values on undirected graphs, or a maximum derived by enumeration for directed graphs with a tool that uses it"
+
+[[restated]]
+area = "topography"
+lineage = "sna"
+entries = ["centralization_closeness_sna"]
+why = "the divisor on directed graphs is sna's (n - 1)^2 / n, which is not a maximum of the index it divides (the out-star on four nodes gives 4/3)"
+corroborated_by = "the undivided sum of differences compared with a second tool, or a maximum derived by enumeration for directed graphs"
+
+[[restated]]
+area = "spectral"
+lineage = "igraph"
+entries = ["bonacich_unit"]
+why = "the closed form at beta = 1, the default of igraph and outside the range for which Bonacich (1987) defines the measure on almost every network, scaled as igraph scales it"
+corroborated_by = "the entries with beta inside the range, where the series converges and every tool computes one quantity"
+
+[[restated]]
+area = "spectral"
+lineage = "sna"
+entries = ["bonacich_sna"]
+why = "the closed form at beta = 1, the default of sna and outside the range for which Bonacich (1987) defines the measure on almost every network, on the matrix sna reads (ties once, no diagonal)"
+corroborated_by = "the entries with beta inside the range, where the series converges and every tool computes one quantity"
+
+[[restated]]
+area = "spectral"
+lineage = "homophily"
+entries = ["mixing_matrix", "mixing_matrix_in", "mixing_matrix_nodes", "mixing_matrix_nodes_out",
+    "mixing_matrix_nodes_in"]
+why = "the layout is the homophily package's: undirected edges counted at both ends and folded to the upper triangle, where Newman's matrix is the symmetric fraction of edge ends"
+corroborated_by = "an entry with the symmetric matrix of Newman (2003), which other tools give, compared after the fold is undone"
+
+[[restated]]
+area = "spectral"
+lineage = "homophily"
+entries = ["ei_index_group_homophily", "ei_index_node_homophily"]
+why = "the homophily package's own formulas: the external ties of a group come from its row of the folded matrix only, and a loop counts twice for its node; Krackhardt and Stern's index is ei_index_group and ei_index_node"
+corroborated_by = "the entries of the published index (ei_index_group, ei_index_node); no other tool computes these two"
+
+[[restated]]
+area = "positions"
+lineage = "sna"
+entries = ["structural_equivalence_correlation"]
+why = "the paper leaves open which cells enter a profile and what a constant profile correlates to; leaving out the two nodes' own cells and writing 0 for the undefined correlation are sna's choices"
+corroborated_by = "a second tool with the same cells, or an entry that gives no value where a profile is constant"
+
+[[restated]]
+area = "resilience"
+lineage = "sna"
+entries = ["flow_betweenness_all_pairs", "flow_betweenness_max"]
+why = "the scalings are options of sna's flowbet and are not in Freeman, Borgatti and White (1991); the flows under them are maximum flows, computed here from the definition"
+corroborated_by = "the same scalings applied to igraph's maximum flows, which corroborate the rows they answer; the unscaled flow_betweenness"
+
+[[restated]]
+area = "ergm"
+lineage = "ergm"
+entries = ["ergm_terms_stats_undirected", "ergm_terms_stats_directed",
+    "ergm_terms_stats_bipartite", "ergm_terms_change_sums_undirected",
+    "ergm_terms_change_sums_directed", "ergm_terms_change_sums_bipartite"]
+why = "the catalogue is ergm's list of terms, and where a term's help page leaves a reading open (the order of nodemix, the dropped cell, the types of threetrail) the reading written is the one ergm's statistics follow"
+corroborated_by = "counts of the same subgraphs from another tool, term by term (triangles, two-paths, stars, triad census), or worked statistics from the papers that define the terms"
+
+[[restated]]
+area = "graph_theory"
+lineage = "igraph"
+entries = ["gt_plfit_alpha_small", "gt_plfit_loglik_small", "gt_plfit_alpha_continuous_small"]
+why = "the correction a (n - 1) / n + 1 / n below 50 observations, and the threshold of 50, are the option igraph's fitting code applies; Clauset, Shalizi and Newman (2009) give no such correction for the discrete fit"
+corroborated_by = "the uncorrected estimates, which the paper defines, or a second fitting tool with the same documented correction"
+
+[[restated]]
+area = "graph_theory"
+lineage = "jgrapht"
+entries = ["gt_match_greedy"]
+why = "the greedy matching is fixed only once equal weights have an order, which no paper gives; edges by decreasing weight with ties by input position is the order in which JGraphT meets them"
+corroborated_by = "gt_match_valid and the bound of half the optimal weight, which every greedy matching meets, or the rows where no two weights are equal"
+
+[[restated]]
+area = "io_formats"
+lineage = "networkit"
+entries = ["io_snap"]
+why = "NetworKit's reader: every file is read as undirected and a pair is kept once, although the header of the collection's files says whether the lines are arcs"
+corroborated_by = "a reader that follows the header, with a directed case, or the collection's own tool on the same file"
+
+[[restated]]
+area = "assortativity"
+lineage = "networkx"
+entries = ["mixing_degree_subset_both_ends", "assort_degree_subset_both_ends",
+    "assort_numeric_subset_set_values"]
+why = "NetworkX's reading of a set of nodes, against its own documentation (F133): an edge counts only when both ends are in the set, or when the value at its other end is one the set holds; written out so that the tool's declared difference in the plain entries is held to a value"
+corroborated_by = "nothing needs to: the entries exist to test NetworkX's declared difference, and mixing_degree_subset, assort_degree_subset and assort_numeric_subset are the measures a tool should be held to"
+
+[[restated]]
+area = "nx_order"
+lineage = "networkx"
+entries = ["nxo_harmonic_function_30_steps", "nxo_local_global_weighted_12_steps"]
+why = "NetworkX's label spreading as it is written: its answer after a fixed number of steps, where the papers define the limit (F135); written out so that the tool's declared difference in the two plain entries is held to a value"
+corroborated_by = "nothing needs to: the entries exist to test NetworkX's declared difference, and nxo_harmonic_function and nxo_local_global_weighted, solved from the papers' closed forms, are the measures a tool should be held to"

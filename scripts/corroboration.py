@@ -18,11 +18,21 @@ Sources. Every oracle side of a (fixture, entry) is assigned a lineage by the
 rule written at the head of agreement/lineage.toml: the tool's library in
 data/tools.json, the [[source]] and [[wrapper]] lines there, `definition` for
 the definition oracle unless a reviewed [[shared]] import makes it the
-library it calls, and `answers:FAMILY` for a known-answer case. Two sides of
+library it calls or a [[restated]] table names the tool whose procedure it
+writes out again, and `answers:FAMILY` for a known-answer case. Two sides of
 one lineage are one source. A value that a tool-side script written here
 computed (a search, an enumeration, a maximization: [[in_house]], and the
 fixtures of a side's `exact_on`) is `definition` too: `in_house_review` refuses
 the tool's lineage for it.
+
+Restated procedures. A definition that follows one tool's procedure (its
+output order, tie rule, default or numerical routine) agrees with that tool by
+construction, so the pair says the restatement is faithful and nothing about
+the value. The [[restated]] tables of agreement/lineage.toml list those
+entries with the reason and with what would corroborate each (an order-free
+or validity companion row, an exact known answer, a second external tool);
+`restated_review` holds the tables to that form, and an entry of one that has
+no other source carries the reason kind `restated` from there.
 
 Rows. A row is one (fixture, entry) of the small corpus whose sides are built
 as the reference packs build them (scripts/refpack.py rows). A side has a
@@ -225,7 +235,8 @@ def load_lineage(path: Path = LINEAGE) -> dict:
     return {"library": library, "wrapper": d.get("wrapper", []), "shared": d.get("shared", []),
             "reviewed": d.get("reviewed", []), "tool_area": {t["area"]: t["lineage"] for t in d.get("tool_area", [])},
             "in_house": d.get("in_house", []), "computes": d.get("computes", []),
-            "general": {s["id"] for s in d.get("source", []) if s.get("general")}}
+            "general": {s["id"] for s in d.get("source", []) if s.get("general")},
+            "restated": d.get("restated", [])}
 
 
 def _covers(entries, e: str) -> bool:
@@ -240,6 +251,9 @@ def lineage_of(lin: dict, oracle: str, entry: str, area: str, fixture: str | Non
     if tool == DEFINITION:
         for s in lin["shared"]:
             if s["area"] == area and s["oracle"] == DEFINITION and _covers(s["entries"], entry):
+                return s["lineage"]
+        for s in lin.get("restated", []):
+            if s["area"] == area and entry in s["entries"]:
                 return s["lineage"]
         return DEFINITION
     if fixture is not None and fixture in ((ospec or {}).get("exact_on") or []):
@@ -341,6 +355,58 @@ def in_house_review(lin: dict, manifest: dict, area: dict, every_entry: bool = T
                 problems.append(f"{e} ({o}): counted as the lineage {lineage_of(lin, o, e, area[e])}, but {why}: name it "
                                 f"in {where}, [[in_house]] when the oracle script computes the value, [[computes]] with "
                                 f"the function of the tool that returns it")
+    return problems
+
+
+MIN_RESTATED_WORDS = 12
+
+
+def restated_of(lin: dict) -> dict:
+    """{entry: its [[restated]] table} of agreement/lineage.toml."""
+    return {e: r for r in lin.get("restated", []) for e in r.get("entries", [])}
+
+
+def restated_review(lin: dict, manifest: dict, area: dict, every_area: bool = True) -> list[str]:
+    """Problems of the [[restated]] tables: each names an area, the lineage of the tool whose
+    procedure the definition restates (a tool that is an oracle of every listed entry), why, and
+    what would corroborate the entries (`corroborated_by`); an entry is listed once, is an entry
+    of that area with a definition oracle, and is not also [[shared]]. every_area False (a
+    harness other than the repository's own, as the tests build): a table of an area the
+    manifest does not hold is passed over."""
+    problems = []
+    seen = {}
+    known = set(area.values())
+    for i, r in enumerate(lin.get("restated", [])):
+        where = f"agreement/lineage.toml: [[restated]] {i + 1} ({r.get('area', 'no area')})"
+        if not every_area and r.get("area") not in known:
+            continue
+        keys = {"area", "lineage", "entries", "why", "corroborated_by"}
+        if set(r) != keys:
+            problems.append(f"{where}: takes exactly {sorted(keys)}")
+            continue
+        if not isinstance(r["entries"], list) or not r["entries"]:
+            problems.append(f"{where}: entries must be a list of manifest entries (no '*': each is reviewed)")
+            continue
+        for k in ("why", "corroborated_by"):
+            if len(str(r[k]).split()) < MIN_RESTATED_WORDS:
+                problems.append(f"{where}: {k} must say it in at least {MIN_RESTATED_WORDS} words")
+        for e in r["entries"]:
+            if e in seen:
+                problems.append(f"{where}: {e} is also listed in [[restated]] {seen[e]}")
+            seen[e] = i + 1
+            spec = manifest.get(e)
+            if spec is None or area.get(e) != r["area"]:
+                problems.append(f"{where}: {e} is not a manifest entry of area {r['area']}")
+                continue
+            oracles = spec.get("oracles") or {}
+            if DEFINITION not in {agr.base(o) for o in oracles}:
+                problems.append(f"{where}: {e} has no definition oracle, so nothing restates a tool there")
+            tools = {lineage_of({**lin, "restated": []}, o, e, r["area"]) for o in oracles if agr.base(o) != DEFINITION}
+            if r["lineage"] not in tools:
+                problems.append(f"{where}: {e} has no oracle of lineage {r['lineage']}, the tool it is said to restate")
+            if any(s["area"] == r["area"] and s["oracle"] == DEFINITION and _covers(s["entries"], e)
+                   for s in lin["shared"]):
+                problems.append(f"{where}: {e} is [[shared]] already (the definition calls the tool there)")
     return problems
 
 
@@ -556,6 +622,7 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
             areas_tools[area[e]].add(agr.base(o))
     problems += import_review(lin, areas_tools, harness / "oracles")
     problems += in_house_review(lin, manifest, area, every_entry=harness == HARNESS)
+    problems += restated_review(lin, manifest, area, every_area=harness == HARNESS)
 
     by = collections.defaultdict(dict)
     for r in rows:
@@ -763,7 +830,8 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
     lanes = lane_rows(ent, manifest, lin, area)
     return {"table": table, "entries": ent, "lanes": lanes, "families": fams, "plants": plants, "manifest": manifest,
             "problems": problems, "checks": checks, "vec_count": vec_count, "vec_lone": vec_lone,
-            "disagreements": disagreements, "pair_plants": pair_plants, "tool_area": dict(lin["tool_area"])}
+            "disagreements": disagreements, "pair_plants": pair_plants, "tool_area": dict(lin["tool_area"]),
+            "restated": {e: r for e, r in restated_of(lin).items() if e in manifest}}
 
 
 def lane_of(a: str) -> str:
@@ -920,6 +988,10 @@ REASON_KINDS = {
     "in_house": "the only other side is a second script written here (agreement/lineage.toml, [[in_house]], or the "
                 "side's `exact_on`): no published tool returns the value, so the definition stands alone; the reason "
                 "names the nearest tool and what it returns instead",
+    "restated": "the definition restates one tool's procedure (its order, tie rule, default or numerical routine) "
+                "and that tool is the only other source, so the two are one source; named in agreement/lineage.toml "
+                "([[restated]]: `why`, and `corroborated_by`, what would give the entry a second source), never in "
+                "agreement/no_second_source.toml",
     "proprietary": "the only other tool that documents the measure is closed and cannot be run in the harness "
                    "(no headless run, no licence to redistribute), so its rows have no runnable second source; "
                    "`documented_in` cites the section of its manual that defines the measure, and the entry must "
@@ -958,6 +1030,8 @@ def load_reasons(path: Path = REASONS) -> tuple[dict, list[str]]:
             problems.append(f"{where}: the entry is named twice")
         if r.get("kind") not in REASON_KINDS:
             problems.append(f"{where}: kind {r.get('kind')!r} is not one of {sorted(REASON_KINDS)}")
+        if r.get("kind") == "restated":
+            problems.append(f"{where}: a restated entry is named in agreement/lineage.toml ([[restated]]), not here")
         if len(str(r.get("reason", "")).split()) < MIN_REASON_WORDS:
             problems.append(f"{where}: the reason must say why in at least {MIN_REASON_WORDS} words")
         out[name] = {"kind": r.get("kind"), "reason": " ".join(str(r.get("reason", "")).split())}
@@ -1010,6 +1084,14 @@ def outputs(res: dict, pin_path: Path = PIN, reasons_path: Path = REASONS) -> tu
     problems = list(res["problems"])
     reasons, rp = load_reasons(reasons_path)
     problems += rp + reason_problems(ent, res.get("manifest", {}), reasons)
+    restated = res.get("restated", {})
+    for e, r in sorted(restated.items()):
+        if e in reasons:
+            problems.append(f"no_second_source.toml: {e} is [[restated]] in agreement/lineage.toml, which says what "
+                            f"would corroborate it: remove its reason here")
+        elif e in ent and ent[e]["status"] in ("uncorroborated", "no-reference"):
+            reasons[e] = {"kind": "restated", "reason": " ".join(
+                f"{r['why']} What would corroborate it: {r['corroborated_by']}".split())}
     unexplained = sorted(e for e, d in ent.items()
                          if d["status"] in ("uncorroborated", "no-reference") and e not in reasons)
     est = collections.Counter(d["status"] for d in ent.values())
@@ -1095,6 +1177,11 @@ def outputs(res: dict, pin_path: Path = PIN, reasons_path: Path = REASONS) -> tu
         "lanes": dict(sorted(lane_count.items())),
         "no_second_source": {"kinds": REASON_KINDS, "named": {e: reasons[e] for e in sorted(reasons)},
                              "unexplained": unexplained},
+        "restated": {"entries": len(restated),
+                     "by_status": dict(sorted(collections.Counter(
+                         ent[e]["status"] for e in restated if e in ent).items())),
+                     "rows_one_source": sum(1 for t in table if t["entry"] in restated
+                                            and t["status"] in ("single", "split"))},
         "families": [{"id": f["id"], "measure": f["measure"], "cases": len(f["cases"]), "path": f["path"],
                       "graphs": sorted({c["graph"] for c in f["cases"]}), "verified_by": f["verified_by"],
                       "signed_by": f.get("signed_by", [])} for f in res["families"]],
@@ -1156,14 +1243,19 @@ def lanes_md(lanes: list[dict], summary: dict, reasons: dict | None = None) -> s
         out += [f"## {lane}", "", "Areas: " + ", ".join(areas) + ".", "",
                 "| entry | area | status | rows | sources now | suggested second source |", "|---|---|---|---|---|---|"]
         for r in by[lane]:
-            if r["status"] == "partial" or r["entry"] in (reasons or {}):
+            named = (reasons or {}).get(r["entry"])
+            if r["status"] == "partial" or (named and named["kind"] != "restated"):
                 continue
             sug = r["suggested_second_source"].replace("|", "/")
+            if named:   # restated: the pair is one source; lineage.toml says what would add one
+                sug = named["reason"].split("What would corroborate it: ", 1)[-1].replace("|", "/")
             out.append(f"| `{r['entry']}` | {r['area']} | {r['status']} | {r['rows']} | {r['lineages']} | {sug} |")
         out.append("")
     if reasons:
         out += ["## No second source by design", "",
-                f"{len(reasons)} entries name why no second source can exist (agreement/no_second_source.toml); "
+                f"{len(reasons)} entries name why they have no second source (agreement/no_second_source.toml: none "
+                f"can exist; kind `restated`, from agreement/lineage.toml: the definition restates the one tool, and "
+                f"the entry stays listed in its lane above with what would corroborate it); "
                 f"{c['unexplained_entries']} uncorroborated or no-reference entries name none yet. Kinds:", ""]
         out += [f"- `{k}`: {v}." for k, v in sorted(REASON_KINDS.items())]
         out += ["", "| entry | kind | reason |", "|---|---|---|"]

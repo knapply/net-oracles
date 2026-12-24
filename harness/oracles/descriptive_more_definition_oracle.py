@@ -3,7 +3,7 @@
 dimensions, ego composition, symmetrize, dichotomize, Simmelian ties,
 cocitation, partition quality and the motif census: every quantity
 evaluated by enumeration over the fixture's edge list (exact fractions where
-a formula divides), sharing no code with the candidate.
+a formula divides).
 
     python3 oracles/descriptive_more_definition_oracle.py
 

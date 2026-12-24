@@ -634,7 +634,30 @@ tool = "networkx"
 class = "convention"
 group = "C33"
 when = ["zero_weights", "negative_weights"]
+gives = [0]
 what = "NetworkX's modularity returns 0 where the total weight is 0 (its code: if m == 0: return 0), where modularity is 0/0: the definition oracle and igraph give NaN; with edges a total of 0 needs ties of weight 0 or weights that cancel, so the key is scoped to zero_weights and negative_weights (no tag marks a total weight of 0)"
+
+# Triaged from the deep fuzz of def-fix-3 (seed 20261229616, the case graph distances_weighted--rustworkx--c30a2895).
+[[key]]
+entry = "gm_modularity_weighted"
+tool = "networkx"
+class = "convention"
+group = "C33"
+against = ["definition"]
+when = ["negative_weights"]
+gives = [nan, inf, -inf]
+what = "NetworkX's modularity_matrix and directed_modularity_matrix divide the products of strengths by the total weight without testing it (X = np.outer(k, k) / (2 m)): on a total of 0 the cell of two nodes is -inf or inf where the product of their strengths is not 0 and nan where it is, and the definition gives nan throughout, the matrix being undefined; weights that are not all 0 cancel only with a negative one, so the key is scoped to negative_weights"
+
+# Triaged from the deep fuzz of def-fix-3 (seed 20261229616, the case graph distances_weighted--rustworkx--c30a2895).
+[[key]]
+entry = "gmx_modularity_weighted"
+tool = "networkx"
+class = "convention"
+group = "C33"
+against = ["definition"]
+when = ["negative_weights"]
+gives = [nan, inf, -inf]
+what = "As for gm_modularity_weighted, the same functions of NetworkX: a total weight of 0 gives -inf, inf and nan where the modularity matrix is 0/0"
 
 # Triaged from a local fuzz run of the Leiden scripts (seed 20261223000; fuzz.md C34).
 [[key]]

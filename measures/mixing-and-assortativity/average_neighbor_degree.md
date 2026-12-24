@@ -58,6 +58,10 @@ Measure id: `avg_deg_conn`. Original family: Mixing and assortativity.
 
 **Harness files:** [harness/manifest/assortativity.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/assortativity.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
+**Findings**
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f124">F124</a></td><td>NetworkX</td><td>defect</td><td>average_degree_connectivity on a directed graph, with the default source and target in+out, sums over successors only and divides by the total degree</td></tr></tbody></table></div>
+
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Avg nbr deg {#avg_nbr_deg}

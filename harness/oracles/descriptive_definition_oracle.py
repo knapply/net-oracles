@@ -3,21 +3,21 @@
 mean distance, diameter, eccentricity, radius, reachability, cut points,
 and bridges, computed directly from their definitions.
 
-This oracle shares no code or algorithmic strategy with the candidate:
+How each is computed:
 - reciprocity counts dyads in an adjacency set, and its correlation form
-  is a Pearson correlation computed by numpy (the candidate uses the closed
-  form of Garlaschelli and Loffredo);
+  is a Pearson correlation computed by numpy (not the closed form of
+  Garlaschelli and Loffredo);
 - transitivity counts ordered two-paths and the closed ones by brute
-  force, and local coefficients enumerate every pair of neighbors (the
-  candidate lists each triangle once over a degree ordering);
+  force, and local coefficients enumerate every pair of neighbors (no
+  triangle listing over a degree ordering);
 - weighted coefficients evaluate the published sums over ordered neighbor
   pairs, in exact rational arithmetic for Barrat's;
 - distances come from the Floyd-Warshall recurrence in exact rational
-  arithmetic (the candidate uses breadth-first search, Dial's buckets, or
-  Dijkstra's algorithm in floating point);
+  arithmetic (no breadth-first search, bucket queue or Dijkstra's
+  algorithm in floating point);
 - reachability comes from the boolean transitive closure;
 - cut points and bridges are found by deleting each node or edge and
-  counting components (the candidate uses one depth-first search).
+  counting components (not by one depth-first search).
 
 NaN is written as nan and infinity as inf (reference format 2).
 

@@ -2,8 +2,7 @@
 """Golden values for cohesive subsets, community partitions, and
 topography, computed from the definitions.
 
-Shares no code with the candidate and, where possible, no algorithmic
-strategy:
+How each is computed:
 
 - n-cliques and n-clans (Luce 1950; Alba 1973; Mokken 1979): every set of
   nodes whose pairwise distances (breadth-first search in the whole
@@ -21,20 +20,23 @@ strategy:
 - Girvan-Newman: edge betweenness from its definition,
   sum over pairs s, t of sigma_st(e) / sigma_st, with sigma counted from
   distance tables, removing the largest (ties within a relative 1e-9 go to
-  the lexicographically first edge, the candidate's documented rule) and
+  the lexicographically first edge: the method's authors pick one of the
+  tied edges at random, so the result is not unique there and this rule,
+  the script's own, is one possible draw; agreement/lineage.toml, restated) and
   keeping the component partition of highest exact modularity.
 - Louvain modularity: the Louvain method as Blondel et al. (2008) state it
   (random node order from Python's random.Random(1), exact gains, aggregation
   until a level moves nothing), and the exact modularity of its partition:
   layer (a) of the randomized lane on this oracle's own partition.
 - Leading eigenvector (Newman 2006): numpy's symmetric eigensolver on each
-  generalized modularity matrix, with the candidate's documented rules. When
+  generalized modularity matrix, split by the sign of its leading vector. When
   an eigenvalue used for a decision is degenerate, or a component of the
   eigenvector is too close to zero for its sign to be meaningful, the
   partition is not unique and no golden file is written.
 - Greedy modularity (Clauset, Newman, and Moore 2004): every connected pair
-  of groups is scored in exact rational arithmetic at every step, with the
-  candidate's documented tie rule.
+  of groups is scored in exact rational arithmetic at every step; ties go to
+  the first pair, a rule of the script's own (the paper leaves them open;
+  agreement/lineage.toml, restated).
 - Core-periphery (Borgatti and Everett 1999): exhaustive search over every
   core (small networks only) for the discrete model; for the continuous
   model, scipy's BFGS from many random starts maximizing the correlation
@@ -498,7 +500,7 @@ def leading_eigen(fx, weighted, output):
             gap = vals[-1] - vals[-2]
             # B(g) always has the eigenvalue 0 (its rows sum to 0), which
             # the solver returns as roundoff of about 1e-15 * scale; the
-            # candidate's threshold is well clear of that, and only an
+            # threshold below is well clear of that, and only an
             # eigenvalue within roundoff of the threshold is ambiguous.
             if lam <= 1e-10 * scale:
                 if abs(lam - 1e-10 * scale) < 1e-12 * scale:
@@ -511,7 +513,7 @@ def leading_eigen(fx, weighted, output):
             top = abs(u[big])
             u = u if u[big] > 0 else -u
             # Components between 1e-12 and 1e-7 of the largest could fall on
-            # either side of the candidate's threshold for zero.
+            # either side of a threshold for zero.
             if np.any((np.abs(u) >= 1e-12 * top) & (np.abs(u) < 1e-7 * top)):
                 raise Degenerate
             # Nodes with zero components go to the non-positive side, as in

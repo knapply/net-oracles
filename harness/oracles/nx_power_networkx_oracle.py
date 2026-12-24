@@ -2,7 +2,10 @@
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for its
 power iterations and the Google matrix (see the candidate's adapter).
 Fixtures with parallel edges are read as multigraphs; eigenvector and Katz
-centrality are not implemented for multigraphs (declared undefined).
+centrality are not implemented for multigraphs (declared undefined). An
+iteration that has not met its stopping rule within max_iter steps raises
+PowerIterationFailedConvergence: NetworkX reports no value there, and the
+script writes none (the manifest declares where).
 
     python3 oracles/nx_power_networkx_oracle.py
 """
@@ -66,7 +69,7 @@ def compute(fx, e):
         if fn == "nxp_google":
             return list(nx.google_matrix(G, alpha=e.get("alpha", 0.85), weight=w).ravel())
     except nx.PowerIterationFailedConvergence:
-        return [NA]
+        return None     # the iteration ran out of steps: NetworkX raises, and reports no value
     except ZeroDivisionError:
         return [NA]
     raise ValueError(fn)

@@ -96,8 +96,8 @@ balanced_triads:
         two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights, weighted_und]
       undefined_reason: 'catalog check of the undirected fixtures; the directed ones are read from ergm_terms_stats_directed'
     ergm/ergm_terms_stats_directed:
-      call: "summary(nw ~ balance): line 50 of the golden files of ergm_terms_stats_directed (ergm)"
-      lines: [49]
+      call: "summary(nw ~ balance): line 48 of the golden files of ergm_terms_stats_directed (ergm)"
+      lines: [47]
       only_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir,
         pair, real_weights_dir, weighted_dir]
       undefined_reason: 'catalog check of the directed fixtures; the undirected ones are read from ergm_terms_stats_undirected'

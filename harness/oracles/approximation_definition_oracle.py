@@ -10,7 +10,7 @@ import). The clique size bound is the clique number where the greedy is exact
 by construction, and the validity entries hold by construction. The Ramsey
 recursions, the minimum-degree decomposition and the seeded procedures follow
 Python's set order or NetworkX's draws and have no value here (see the
-manifest). Inputs and encodings: the candidate's adapter.
+manifest). Inputs and encodings: manifest/approximation.yaml.
 
     python3 oracles/approximation_definition_oracle.py
 """
@@ -177,8 +177,8 @@ def _nc(fx, e):
 def _nc_any(fx, e):
     """The same procedure on the fixture as given (direction and loops kept,
     parallel edges merged), from the least loop-free degree (least of out-
-    and in-degree in a digraph: the candidate's `simple` start, a bound on
-    the node connectivity) or from NetworkX's least degree (`networkx`)."""
+    and in-degree in a digraph, a bound on the node connectivity: the
+    `simple` start) or from NetworkX's least degree (`networkx`)."""
     if fx.n == 0:
         return None
     g = Graph(fx, simple=False)

@@ -233,6 +233,15 @@ when = ["symmetric_nodes"]
 what = "NetworkX returns a coefficient where it is 0/0: when every target degree is the same the variance is 0 and the coefficient is undefined, but NetworkX's floating-point sums leave a value near 0 (2.8e-8)"
 
 [[key]]
+entry = "assort_degree_subset_both_ends"
+tool = "networkx"
+class = "oracle_bug"
+group = "O11"
+against = ["definition"]
+when = ["symmetric_nodes"]
+what = "NetworkX returns a coefficient where it is 0/0: when every target degree is the same the variance is 0 and the coefficient is undefined, but NetworkX's floating-point sums leave a value near 0 (2.8e-8)"
+
+[[key]]
 entry = "assort_degree_weighted"
 tool = "networkx"
 class = "oracle_bug"
@@ -509,3 +518,11 @@ class = "oracle_bug"
 group = "O28"
 against = ["definition"]
 what = "As for leading_eigen (F110): igraph keeps two unlinked nodes in one community where Newman's method divides it, one node in a different group of the 15"
+[[key]]
+entry = "assort_numeric_subset"
+tool = "networkx"
+class = "oracle_bug"
+group = "O29"
+against = ["definition"]
+what = "NetworkX's numeric_assortativity_coefficient with nodes= (F133): its table of values is built from the nodes of the set alone, and an edge from one of them to a node whose value no node of the set holds drops out of the mixing matrix without a message; the definition counts every edge that leaves a node of the set. The values are (7 v) % 5 and the set is the even nodes, which hold all five from 9 nodes on, so the two differ on small graphs only (complete6: -0.320 against -0.241)"
+
