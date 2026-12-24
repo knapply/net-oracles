@@ -769,33 +769,56 @@ cx_second_order:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      # Which walk. The measure is named by Kermarrec, Le Merrer, Sericola and Tredan (2011);
-      # the walk computed here is the one NetworkX documents for second_order_centrality (loops
-      # added until every degree is d_max, then a uniform step), restated, so the two sides are
-      # one reading of the measure and not two. Open: the paper's own walk was not read word for
-      # word here. It is described as a Metropolis-Hastings walk whose step also depends on the
-      # neighbour's degree; if a step from i to j is taken with probability min(1, d_i / d_j) / d_i
-      # (1 / max(d_i, d_j)), both walks visit every node equally often but their return times
-      # differ: on the complete graph of 4 nodes with a path of 2 more hung on node 3 (nodes 4,
-      # 5) the walk of this entry gives 9.0554 for nodes 0 to 2, then 5.8310, 11.4018 and
-      # 17.9444, and that walk 8.2704, 5.4772, 11.2250 and 14.8997. Paths and stars do not tell
-      # them apart. No value changes until the paper's transition rule is read.
-      call: "standard deviation of the return time of the walk NetworkX documents for its second order centrality (not established as the walk of the paper that names the measure, see the comment): each edge at a node is taken with probability 1 / d_max and the walk stays with what is left (one linear solve per node for mean first passage times); a self-loop is an edge, counted once in its node's degree, that stays"
+      # Read in the authors' own text: Kermarrec, Le Merrer, Sericola and Tredan (2009), Centralite du second ordre :
+      # calcul distribue de l'importance de noeuds, AlgoTel 2009 (inria-00384426), section 3, Algorithm 1 and formula 1.
+      # Their journal article of 2011, whose equation 6 NetworkX cites for its walk, was not read. The network of the paper is
+      # simple, undirected and connected: loops and the copies of an edge are not counted (its neighbours are other
+      # nodes). On the complete graph of 4 nodes with a path of 2 more hung on node 3 the values are sqrt(342/5) for
+      # nodes 0 to 2, then sqrt(30), sqrt(126) and sqrt(222).
+      call: "standard deviation of the return time of the walk of Kermarrec et al. (2009): a neighbour j of i drawn uniformly and taken with probability min(1, d_i / d_j), else a step that stays, so that i goes to j with probability min(1 / d_i, 1 / d_j); sqrt(2 sum_i M(i, j) - n (n + 1)), M the mean first-passage times"
       undefined_reason: >-
         A single node has no random walk to take a step on.
       undefined_when: [one_node]
     networkx:
       call: "nx.second_order_centrality(G)"
-      differs_when: [loops]
-      reason: &second_order_loops >-
-        A self-loop on a node below the largest degree: NetworkX 3.7 replaces the node's loop by the one it adds to even the degrees (weight
-        d_max - d_i, with the loop counted in d_i), so the input's loop is lost, the node's row
-        no longer sums to d_max and its steps to its neighbours are no longer taken with
-        probability 1 / d_max. Star of 5 nodes with a loop on leaf 1 (d_max 4): NetworkX leaves
-        leaf 1 with weights 1 to the centre and 2 to itself (a step to the centre with
-        probability 1/3) and returns 3.082207 for the centre, 11.604597 for leaf 1 and 11.022704
-        for the other leaves; the walk stated above on the given graph (1/4 to the centre from every
-        leaf) gives 3.464102 and 11.489125 for every leaf.
+      expect: [{same_as: definition/cx_second_order_networkx}]
+      differs_when: [undirected]
+      everywhere: >-
+        whether every edge has an end of the largest degree is no tag of a graph: the graphs where each has one
+        (regular graphs and stars among them) are the exception
+      reason: >-
+        Another walk with the same stationary law: NetworkX adds a loop of weight d_max - d_i to every node i and takes a
+        uniform step, so i goes to a neighbour j with probability 1 / d_max, where the walk of the 2009 paper goes there
+        with probability min(1 / d_i, 1 / d_j) = 1 / max(d_i, d_j). NetworkX's documentation refers its walk to equation
+        6 of the authors' article of 2011, so this is a difference from the text of 2009 and not a defect. The two walks,
+        and the values, are the same exactly when every edge has an end of degree d_max: the values determine the sum
+        of the resistance distances over all pairs (the squares add up to 2 n sum R + 2 n^2 - n^2 (n + 1)), and an
+        edge with both ends below d_max conducts more in the paper's walk, which lowers that sum (Rayleigh). On the
+        complete graph of 4 nodes with a path of 2 hung on it NetworkX gives 9.055385 (three times), 5.830952,
+        11.401754 and 17.944358, the paper's walk 8.270429, 5.477226, 11.224972 and 14.899664. On graphs with
+        loops NetworkX also counts them (cx_second_order_networkx).
+      undefined_when: [disconnected, multi_edges]
+      undefined_on: [single_node]
+      undefined_reason: >-
+        NetworkX defines these measures for connected simple graphs and
+        raises an error otherwise (the candidate returns NaN on disconnected
+        networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
+        or forms a random walk without steps.
+
+# NetworkX's walk, which its declared difference in cx_second_order is held to.
+cx_second_order_networkx:
+  non_numbers: [nan]
+  params: {fn: cx_second_order, walk: networkx}
+  applies_to: undirected
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: "standard deviation of the return time of the walk NetworkX computes: each edge at a node with probability 1 / d_max, else a step that stays; a loop of the input counts once in its node's degree, and where that is below d_max the loop NetworkX adds takes its place, so that the node's edges are taken with probability 1 / (d_max - l), l the number of its loops"
+      undefined_reason: >-
+        A single node has no random walk to take a step on.
+      undefined_when: [one_node]
+    networkx:
+      call: "nx.second_order_centrality(G)"
       undefined_when: [disconnected, multi_edges]
       undefined_on: [single_node]
       undefined_reason: >-
@@ -814,7 +837,9 @@ cx_second_order_weighted:
   conditioned: second_order
   oracles:
     definition:
-      call: "as cx_second_order with weights"
+      # No source in the paper, whose network has no weights: the weights are NetworkX's extension, and the walk the
+      # one it documents, so this restates the tool's reading.
+      call: "standard deviation of the return time of the walk NetworkX documents, each edge with probability w / s_max, s_max the largest strength, else a step that stays (NetworkX's extension: Kermarrec et al. 2009 has no weights)"
       undefined_reason: >-
         A single node has no random walk to take a step on. Negative weights: the measure is
         built on the random walk whose step from i to j has probability w_ij / s_i, which a
@@ -827,7 +852,15 @@ cx_second_order_weighted:
     networkx:
       call: "nx.second_order_centrality(G, weight = 'weight')"
       differs_when: [loops]
-      reason: *second_order_loops
+      reason: >-
+        A self-loop on a node below the largest degree: NetworkX 3.7 replaces the node's loop by the one it adds to even the degrees (weight
+        d_max - d_i, with the loop counted in d_i), so the input's loop is lost, the node's row
+        no longer sums to d_max and its steps to its neighbours are no longer taken with
+        probability 1 / d_max. Star of 5 nodes with a loop on leaf 1 (d_max 4): NetworkX leaves
+        leaf 1 with weights 1 to the centre and 2 to itself (a step to the centre with
+        probability 1/3) and returns 3.082207 for the centre, 11.604597 for leaf 1 and 11.022704
+        for the other leaves; the walk stated above on the given graph (1/4 to the centre from every
+        leaf) gives 3.464102 and 11.489125 for every leaf.
       undefined_when: [disconnected, multi_edges, negative_weights]
       undefined_on: [single_node]
       undefined_reason: >-

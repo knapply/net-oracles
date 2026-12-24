@@ -84,6 +84,38 @@ class Laplacian(unittest.TestCase):
     def test_an_edge_is_in_a_spanning_tree_with_probability_w_r(self):
         self.near(oracle("trees_random").edge_probabilities(FX, True), [Fraction(w) * self.r[u][v] for u, v, w in EDGES])
 
+    def test_second_order_is_the_paper_s_walk(self):
+        """Algorithm 1 of Kermarrec et al. (2009) on the complete graph of 4 nodes with a path of 2 hung on node 3: the
+        first-passage systems in rationals, and NetworkX's walk, which gives other values."""
+        ends = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3), (3, 4), (4, 5)]
+        d = [sum(i in e for e in ends) for i in range(6)]
+        p = [[Fraction(0)] * 6 for _ in range(6)]
+        for u, v in ends:
+            p[u][v] = p[v][u] = min(Fraction(1, d[u]), Fraction(1, d[v]))
+        for i in range(6):
+            p[i][i] = 1 - sum(p[i])
+        want = []
+        for j in range(6):
+            a = [[Fraction(int(i == k)) - (p[i][k] if k != j else 0) for k in range(6)] + [Fraction(1)] for i in range(6)]
+            for i in range(6):
+                q = next(r for r in range(i, 6) if a[r][i])
+                a[i], a[q] = a[q], a[i]
+                a[i] = [x / a[i][i] for x in a[i]]
+                for r in range(6):
+                    if r != i:
+                        a[r] = [x - a[r][i] * y for x, y in zip(a[r], a[i])]
+            want.append(2 * sum(row[6] for row in a) - 42)
+        self.assertEqual(want, [Fraction(342, 5)] * 3 + [30, 126, 222])
+        # a loop and a second copy of an edge change nothing: the paper's network is simple
+        for more in ([], [(5, 5), (0, 1)]):
+            fx = types.SimpleNamespace(n=6, directed=False, weighted=False, weights=[], src=[u for u, _ in ends + more],
+                                       tgt=[v for _, v in ends + more])
+            self.near([x * x for x in self.cx.second_order(fx, False)], want)
+        fx = types.SimpleNamespace(n=6, directed=False, weighted=False, weights=[], src=[u for u, _ in ends], tgt=[v for _, v in ends])
+        for got, nx in zip(self.cx.second_order(fx, False, "networkx"), [9.055385138137417] * 3 + [
+                5.830951894845301, 11.40175425099138, 17.944358444926362]):
+            self.assertAlmostEqual(got, nx, delta=1e-13)
+
     def test_current_flow_betweenness(self):
         """The current of every pair in rationals: half the current at a node over the pairs without it."""
         c = [[Fraction(0)] * N for _ in range(N)]

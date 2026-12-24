@@ -39,6 +39,7 @@
 # definition counts. The pin still fell (2387 to 2384 after leiden-second-source).
 # Added by key-teeth: gb_dedensify, centralization_degree and motif_census_4_directed restate one tool
 # (agreement/lineage.toml), so their 25 rows on the real small networks rest on one source.
+# Added by batch-3: cx_second_order_networkx, new, writes out NetworkX's walk (agreement/lineage.toml, restated).
 scope	fixture	real_small_
 scope	entry	nxo_prominent_value_options
 row	real_small_activsg200	nxo_prominent_value_options
@@ -1367,6 +1368,7 @@ row	real_small_activsg200	could_be_iso_dtc_perturbed
 row	real_small_activsg200	cx_ecfb
 row	real_small_activsg200	cx_ecfb_raw
 row	real_small_activsg200	cx_second_order
+row	real_small_activsg200	cx_second_order_networkx
 row	real_small_activsg200	cx_second_order_weighted
 row	real_small_activsg200	dag_tree_lca
 row	real_small_activsg200	ei_index_group_homophily
@@ -1613,6 +1615,7 @@ row	real_small_senate_month	could_be_iso_dtc_perturbed
 row	real_small_senate_month	cx_ecfb
 row	real_small_senate_month	cx_ecfb_raw
 row	real_small_senate_month	cx_second_order
+row	real_small_senate_month	cx_second_order_networkx
 row	real_small_senate_month	dag_tree_lca
 row	real_small_senate_month	ei_index_group_homophily
 row	real_small_senate_month	ei_index_node_homophily

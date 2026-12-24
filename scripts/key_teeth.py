@@ -107,6 +107,10 @@ def plants(v: list, mode: str, rng, size=0.0) -> list[tuple[str, list]]:
             lo, hi = rng or (-math.inf, math.inf)
             out.append(("size", mapped(v, lambda x: max((min(x + 0.9 * size, hi), max(x - 0.9 * size, lo)),
                                                         key=lambda y: abs(y - x)))))
+        width = max((len(r) for r in v if isinstance(r, tuple)), default=0)
+        if mode == "distribution" and width > 1:    # one column wrong and the others right
+            out += [(f"big column {c + 1}", [tuple(10 * x + 10 * max(1.0, peak) if i == c else x for i, x in enumerate(r))
+                                             for r in v]) for c in range(width)]
         if mode != "distribution":
             out += [("nan", mapped(v, lambda x: math.nan)), ("empty", [])]
             lo, hi = rng or (-math.inf, math.inf)

@@ -2,21 +2,21 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 174,
+  "uncorroborated_entries": 175,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 6401,
+  "uncorroborated_rows": 6417,
   "unexplained_entries": 0,
   "constant_entries": 54
  },
  "pin": {
-  "uncorroborated_entries": 174,
+  "uncorroborated_entries": 175,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 6401,
+  "uncorroborated_rows": 6417,
   "unexplained_entries": 0,
   "constant_entries": 54
  },
  "raise": {
-  "rows": 1758,
+  "rows": 1760,
   "entries": 3,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -32,22 +32,22 @@
   "corroborated": 960,
   "no-reference": 37,
   "partial": 301,
-  "uncorroborated": 174
+  "uncorroborated": 175
  },
  "rows": {
   "constant": 1470,
-  "corroborated": 29585,
-  "single": 5921,
-  "split": 480,
-  "unchecked": 7175
+  "corroborated": 29589,
+  "single": 5924,
+  "split": 493,
+  "unchecked": 7176
  },
  "corroborated_by": {
-  "value_checked_rows": 35986,
-  "corroborated_rows": 29585,
+  "value_checked_rows": 36006,
+  "corroborated_rows": 29589,
   "two_tools": 10316,
-  "definition_tool": 18672,
-  "tool_answer": 308,
-  "definition_answer": 289,
+  "definition_tool": 18675,
+  "tool_answer": 305,
+  "definition_answer": 293,
   "definition_tool_in_tool_area": 2510,
   "tool_areas": {
    "approximation": {
@@ -1121,10 +1121,10 @@
   }
  ],
  "vectors": {
-  "value": 88715,
-  "uncorroborated": 11357,
+  "value": 88735,
+  "uncorroborated": 11373,
   "uncorroborated_by_oracle": {
-   "definition": 5941,
+   "definition": 5957,
    "networkx": 4248,
    "stats": 213,
    "pyigraph": 210,
@@ -1186,7 +1186,7 @@
   "centrality_extra": {
    "corroborated": 27,
    "partial": 19,
-   "uncorroborated": 15
+   "uncorroborated": 16
   },
   "combinatorial": {
    "corroborated": 4,
@@ -1468,7 +1468,7 @@
   "N11a": 20,
   "N11b": 76,
   "N11c": 154,
-  "N11d": 262
+  "N11d": 263
  },
  "no_second_source": {
   "kinds": {
@@ -1701,9 +1701,13 @@
     "kind": "restated",
     "reason": "NetworkX's convention credits each endpoint with half the unit current and subtracts 1 / (n - 2) from every node whatever the subsets; that is an artefact of its code and not Brandes and Fleischer (2005), and the definition reproduces it What would corroborate it: the subset current-flow betweenness as Brandes and Fleischer define the throughput (the entry cx_cfb_subset: endpoints excluded, over (n - 1)(n - 2)), with NetworkX's endpoint credit and constant stated as a documented convention on top of it"
    },
+   "cx_second_order_networkx": {
+    "kind": "restated",
+    "reason": "the walk is the one NetworkX computes for second_order_centrality (each edge with probability 1 / d_max, or w / s_max), which the definition restates; the walk of Kermarrec, Le Merrer, Sericola and Tredan (2009, Algorithm 1) is another, and has no weights. The plain entry is written out so that the tool's declared difference in cx_second_order is held to a value What would corroborate it: nothing needs to for the plain entry, which tests NetworkX's declared difference; the weighted one is NetworkX's extension, which another tool that offers it, or a published definition with weights, would corroborate"
+   },
    "cx_second_order_weighted": {
     "kind": "restated",
-    "reason": "the walk is the one NetworkX documents for second_order_centrality (a loop added at every node until its degree is the largest, then a uniform step), which the definition restates; the walk of the paper that names the measure, Kermarrec, Le Merrer, Sericola and Tredan (2011), is described as a Metropolis-Hastings walk and was not read word for word, and the two give different return times (see the entry in harness/manifest/centrality_extra.yaml) What would corroborate it: the transition rule read in the paper itself, then a definition written from it (the present values stand only if it is the 1 / d_max walk), or a value printed in the paper for a named graph"
+    "reason": "the walk is the one NetworkX computes for second_order_centrality (each edge with probability 1 / d_max, or w / s_max), which the definition restates; the walk of Kermarrec, Le Merrer, Sericola and Tredan (2009, Algorithm 1) is another, and has no weights. The plain entry is written out so that the tool's declared difference in cx_second_order is held to a value What would corroborate it: nothing needs to for the plain entry, which tests NetworkX's declared difference; the weighted one is NetworkX's extension, which another tool that offers it, or a published definition with weights, would corroborate"
    },
    "cx_voterank": {
     "kind": "restated",
@@ -2338,10 +2342,10 @@
   "by_status": {
    "constant": 1,
    "corroborated": 3,
-   "partial": 35,
-   "uncorroborated": 158
+   "partial": 34,
+   "uncorroborated": 159
   },
-  "rows_one_source": 4980
+  "rows_one_source": 4983
  },
  "families": [
   {
@@ -3262,6 +3266,19 @@
    ],
    "verified_by": [
     "worked by hand from the formulas; compared with the definition oracle (graph-tool is not run on one node)"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "second_order_kite",
+   "measure": "cx_second_order: the standard deviation of a node's return time in the walk that draws a neighbour and goes there with probability min(1, d_i / d_j) (centrality_extra.yaml)",
+   "cases": 1,
+   "path": "answers/families/second_order_kite.toml",
+   "graphs": [
+    "kite"
+   ],
+   "verified_by": [
+    "ten linear systems solved in exact rationals from the transition matrix, apart from the definition script, which goes through resistance distances"
    ],
    "signed_by": []
   },
@@ -7647,6 +7664,15 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "second_order_kite",
+   "fixture": "kite",
+   "entry": "cx_second_order",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 10,
+   "of": 10
   },
   {
    "family": "path_growing_matching",
@@ -22459,6 +22485,48 @@
    "why": "an empty embedding written for a graph that is not planar"
   },
   {
+   "family": "second_order_kite",
+   "fixture": "kite",
+   "entry": "cx_second_order",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "second_order_kite",
+   "fixture": "kite",
+   "entry": "cx_second_order",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "second_order_kite",
+   "fixture": "kite",
+   "entry": "cx_second_order",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the walk with step probability 1 / d_max (NetworkX)"
+  },
+  {
+   "family": "second_order_kite",
+   "fixture": "kite",
+   "entry": "cx_second_order",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the variance instead of its square root"
+  },
+  {
    "family": "path_growing_matching",
    "fixture": "kite",
    "entry": "gt_match_path_growing",
@@ -37180,8 +37248,8 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "c62ac94f1874fce243158765b0e71e7bea6c4816c5a35ba91cf19f0e8bbe081b",
-   "lines": 44631
+   "sha256": "f1bcda253f89c4fde68034cb0b7330032e5e9f981d288cd9f544355c94075f6e",
+   "lines": 44652
   }
  }
 }

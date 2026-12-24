@@ -1,0 +1,37 @@
+# Known answers: second-order centrality on the kite.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "second_order_kite"
+title = "Second-order centrality of the kite"
+area = "centrality_extra"
+measure = "cx_second_order: the standard deviation of a node's return time in the walk that draws a neighbour and goes there with probability min(1, d_i / d_j) (centrality_extra.yaml)"
+covers = ["undirected", "nodes of unequal degree joined to each other, where the walk differs from the one with step probability 1 / d_max"]
+source = """Kermarrec, Le Merrer, Sericola and Tredan (2009), Centralite du second ordre : calcul distribue de
+l'importance de noeuds, AlgoTel 2009 (`kermarrec2009centralite`), Algorithm 1 for the walk and formula 1 for the
+value. The paper prints no value for a small graph; the values are worked here."""
+method = """P(i, j) = min(1 / d_i, 1 / d_j) for neighbours, P(i, i) = 1 less the rest of the row. For each node j the mean
+first-passage times solve (I - Q_j) M_j = 1, Q_j the matrix P with column j set to 0, and the value is
+sqrt(2 sum_i M(i, j) - n (n + 1)), M(j, j) = n being the mean return time. Stars, paths and regular graphs have the
+same values under a step probability of 1 / d_max; the kite does not."""
+verified_by = ["ten linear systems solved in exact rationals from the transition matrix, apart from the definition script, which goes through resistance distances"]
+signed_by = []
+
+[[case]]
+graph = "kite"
+graph_sha256 = "0971eee64311c05e7ee077d1dd3fe4f617a010db992a8e06c2d80d671267617e"
+entry = "cx_second_order"
+derivation = """harness/fixtures/kite: 10 nodes, 18 edges, degrees 4, 4, 3, 6, 3, 5, 5, 3, 2, 1. Node 9 hangs on node 8 and node 8 on
+node 7, which gives a check by hand: a bridge's resistance is max(d_u, d_v), so 3 for 7-8 and 2 for 8-9. All nodes weigh 1, so
+passing from the k nodes on one side of a bridge of resistance r to the other takes k r steps on average: 9 to 8 takes 2, 8 to 7 takes
+2 x 3 = 6, 7 to 8 takes 8 x 3 = 24 and 8 to 9 takes 9 x 2 = 18. With s the sum of the times to 7 from nodes 0 to 6, node 7 has
+s + 6 + 8 + 10 = (5235/23 + 110) / 2, node 8 has s + 8 x 24 + 2 + 10, and node 9 has s + 8 x 42 + 18 + 10: sigma^2 grows
+from node 7 to node 8 by 2 (192 + 12 - 24) = 360 and to node 9 by 2 (336 + 28 - 24) = 680, as below
+(13515/23 - 5235/23 = 360, 20875/23 - 5235/23 = 680)."""
+value = ["sqrt(2115061505/10351679)", "sqrt(2115061505/10351679)", "sqrt(3056911505/10351679)", "sqrt(3515/23)", "sqrt(3056911505/10351679)", "sqrt(99747335/796283)", "sqrt(99747335/796283)", "sqrt(5235/23)", "sqrt(13515/23)", "sqrt(20875/23)"]
+[[case.plant]]
+why = "the walk with step probability 1 / d_max (NetworkX)"
+value = [17.40223657573468, 17.40223657573468, 20.003378093090554, 13.96424004376894, 20.003378093090554, 13.730022342061702, 13.730022342061702, 17.74823934929885, 32.17141588429082, 44.66542286825459]
+[[case.plant]]
+why = "the variance instead of its square root"
+value = ["2115061505/10351679", "2115061505/10351679", "3056911505/10351679", "3515/23", "3056911505/10351679", "99747335/796283", "99747335/796283", "5235/23", "13515/23", "20875/23"]
