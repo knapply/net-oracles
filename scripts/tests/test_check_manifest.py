@@ -53,6 +53,24 @@ class Manifest(unittest.TestCase):
         gone = [("no_such_entry", "*", "why")] + rows[1:]
         self.assertTrue(any("no such tolerance" in p for p in cm.unbounded_problems(every, gone)))
 
+    def test_an_input_left_out_for_a_difference_is_refused(self):
+        """The plants: the sentence that stood on 29 NetworKit blocks until 24 December 2026, and
+        two other wordings of the same; a refusal, a value that is not unique and a measure
+        without an answer are grounds and pass."""
+        block = self.areas["subgroups"]["modularity"]["oracles"]["networkit"]
+        for text in ("NetworKit 11 returns a different value or none on these inputs, so no value is compared.",
+                     "sna would answer by the convention of `reason`, and no output is kept.",
+                     "The tool's value is a defect of the tool, so it is not kept as a reference."):
+            block["undefined_reason"] = text
+            got = [p for p in cm.check() if "leaves inputs out" in p]
+            self.assertEqual(len(got), 1, text)
+            self.assertTrue(got[0].startswith("modularity/networkit:"), got)
+        for text in ("It raises ('Coverage is undefined for graphs without edges').",
+                     "The partition is not unique there: another draw ends at another partition.",
+                     "The ratio is 0 / 0; sna defines it as 1."):
+            block["undefined_reason"] = text
+            self.assertEqual([p for p in cm.check() if "leaves inputs out" in p], [], text)
+
     def test_prose_names_no_candidate(self):
         """The plant: a reason stated relative to one tool under judgement."""
         area, key = next((a, k) for a, es in self.areas.items() for k, s in es.items()

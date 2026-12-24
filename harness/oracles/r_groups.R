@@ -62,12 +62,11 @@ read_meta <- function(path) {
 simple_undirected <- function(g) igraph::simplify(igraph::as_undirected(g, mode = "collapse"))
 
 # The simple graph with parallel edges counted in a weight attribute, for
-# routines that refuse multigraphs. Loops are dropped too; they would count
-# toward degree and modularity in the candidate, so fixtures with loops are
-# listed as undefined for this oracle in the manifest.
+# routines that refuse multigraphs. Loops stay (their weights summed): igraph's
+# fast greedy method takes them, and counts them as the definition does.
 collapse_weights <- function(g, weighted) {
   igraph::E(g)$weight <- if (weighted) igraph::E(g)$weight else 1
-  igraph::simplify(g, remove.loops = TRUE, edge.attr.comb = list(weight = "sum"))
+  igraph::simplify(g, remove.loops = FALSE, edge.attr.comb = list(weight = "sum"))
 }
 
 connectivity <- function(g) {

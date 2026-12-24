@@ -40,7 +40,7 @@ vf2pp_iso:
       differs_on: [real_small_bea_use71]
       reason: >-
         NetworkX's VF2++ misses the isomorphisms of bea_use71 (64 self-loops) to its
-        node-reversed copy and reports none, where nauty counts the automorphisms (F111: a
+        node-reversed copy and reports none, where nauty counts the automorphisms (F119: a
         6-node reduction fails the same way; VF2 and the reversal map itself confirm the
         isomorphism). Cause (F119): on a directed graph with self-loops, backtracking leaves a
         looped node in VF2++'s set of unreached nodes, and its look-ahead then rejects valid
@@ -98,7 +98,7 @@ vf2pp_iso_labels:
       differs_on: [real_small_bea_use71]
       reason: >-
         NetworkX's VF2++ misses the isomorphisms of bea_use71 (64 self-loops) to its
-        node-reversed copy and reports none, where nauty counts the automorphisms (F111: a
+        node-reversed copy and reports none, where nauty counts the automorphisms (F119: a
         6-node reduction fails the same way; VF2 and the reversal map itself confirm the
         isomorphism). Cause (F119): on a directed graph with self-loops, backtracking leaves a
         looped node in VF2++'s set of unreached nodes, and its look-ahead then rejects valid

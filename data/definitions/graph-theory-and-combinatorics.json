@@ -5184,7 +5184,7 @@
       },
       "nauty": {
        "status": "no_value",
-       "behaviour": "nauty graphs are simple: parallel edges (edge multiplicities, which the reference and the definition oracle respect) cannot be represented.",
+       "behaviour": "nauty graphs are simple: parallel edges (edge multiplicities, which the reference value respect) cannot be represented.",
        "source": "conventions.json vf2pp / vf2pp_iso"
       }
      }

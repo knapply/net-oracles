@@ -42,6 +42,12 @@ another lineage (agreement/lineage.toml) has a value on the same fixture: the ro
 answer, and the tool's value either is it (no declaration is needed), differs from it by a
 convention (`differs_on`/`differs_when`, the reason naming the value) or is a defect (a finding);
 a tool with no answer writes none (undefined_valued, below).
+A tool that answers and answers otherwise is not undefined: the script runs it there and the block
+says so (`differs_when`/`differs_on`, `reason`). An `undefined_reason` that gives the difference
+itself as the ground ("returns a different value", "no value is compared", "by the convention of
+`reason`", "a defect, so it is not kept") is refused (left_out_problems). The words are all this
+rule can read: a block that hides a difference under other words passes it, and is caught only where
+undefined_valued finds the output, or by a reader.
 A tolerance is derived from the method and the graph, or its row is in tolerance_unbounded.tsv
 (entry, oracle or `*` for the entry's own, why), a list pinned at UNBOUNDED_ROWS that may only
 shrink; prose that sets a tolerance by the largest difference seen is refused on any other row.
@@ -436,6 +442,27 @@ def load_lineages(root: Path):
                 return w["lineage"]
         return library.get(tool, tool)
     return of
+
+
+LEFT_OUT = re.compile(
+    r"\b(?:return|give|report|write|compute|answer)s? (?:a|an|its own|some)?\s*(?:different|other|another|wrong)"
+    r" (?:value|number|answer|result)s?\b"
+    r"|\bno value is compared|\bconvention of [`']?reason\b"
+    r"|\b(?:defect|convention|differ\w*|wrong)\b[^.]*\b(?:so|and) (?:it|the value|the output|its value) is not"
+    r" (?:kept|compared|run)\b", re.I)
+
+
+def left_out_problems(every: dict) -> list[str]:
+    """A tool's block that leaves inputs out because the tool's value differs there."""
+    out = []
+    for key, spec in every.items():
+        for oracle, ospec in (spec.get("oracles") or {}).items():
+            hit = LEFT_OUT.search(" ".join(str((ospec or {}).get("undefined_reason", "")).split()))
+            if hit and oracle != "definition":
+                out.append(f"{key}/{oracle}: undefined_reason leaves inputs out because the tool's value differs "
+                           f"({hit.group(0)!r}): run the tool there and declare the difference "
+                           "(differs_when or differs_on, with its cause in reason)")
+    return out
 
 
 def undefined_valued(areas: dict, harness: Path | None = None, lineage=None) -> list[tuple]:
@@ -850,6 +877,7 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
         problems.append(f"{OPEN_SIDES.name}: {key} / {oracle} is not a one-sided row without other_side "
                         "any more; remove the line")
     problems += undefined_valued_problems(areas)
+    problems += left_out_problems(every)
     problems += check_sizes(every)
     return problems
 

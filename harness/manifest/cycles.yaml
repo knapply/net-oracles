@@ -281,15 +281,13 @@ cyc_girth:
         them. The shortest cycle left is never shorter; -2 when none is left.
     pyigraph:
       call: "g.girth() on the multigraph; -2 for an acyclic graph (cycles_pyigraph_oracle.py)"
-      undefined_when: [directed]
-      undefined_reason: igraph's girth reads every graph as undirected
-      expect: [{ge: true}, {values: [-2]}]
-      differs_when: [loops, multi_edges]
+      expect: [{same_as: definition/cyc_girth_as_pyigraph}]
+      differs_when: [directed, loops, multi_edges]
       reason: >-
-        igraph's girth ignores self-loops and parallel edges (as its documentation says), so it is
-        the length of a shortest cycle of at least three nodes; the definition and NetworkX count
-        a self-loop as a cycle of length 1. The shortest cycle left is never shorter; -2 when none
-        is left.
+        igraph's girth reads every graph as undirected and ignores self-loops and parallel edges (as
+        its documentation says), so it is the length of a shortest cycle of at least three nodes;
+        the definition follows the direction of the arcs and counts a loop as a cycle of length 1
+        and a parallel pair as one of length 2.
     graphtool:
       call: >-
         gt.girth(g) on the multigraph (a loop is a cycle of 1, a parallel pair of 2); -2 for

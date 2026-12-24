@@ -65,7 +65,7 @@ mixing_degree_subset:
         fixtures), so the difference is declared on every graph.
 
 # NetworkX's readings of `nodes`, which its declared differences in mixing_degree_subset,
-# assort_degree_subset and assort_numeric_subset are held to (finding F133).
+# assort_degree_subset and assort_numeric_subset are held to.
 mixing_degree_subset_both_ends:
   params: {fn: mixing, kind: degree, subset: true, keep: both_ends}
   applies_to: any
@@ -313,7 +313,7 @@ assort_numeric_subset:
         NetworkX builds its table of values from the nodes of the set alone,
         and an edge that leaves one of them for a node whose value no node of
         the set holds falls out of the mixing matrix without a message
-        (finding F133): on complete6 the even nodes hold 0, 4 and 3, and the
+        (documented: "only for attributes of nodes in container"): on complete6 the even nodes hold 0, 4 and 3, and the
         edges to the nodes holding 2 and 1 are lost (-0.320 against -0.241).
         On the larger fixtures the even nodes hold all five values and
         nothing is lost.

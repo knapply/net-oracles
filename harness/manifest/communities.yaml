@@ -475,8 +475,9 @@ infomap_native:
       other_side: {abs: 0, rel: 1}
       undefined_when: [edgeless, loops]
       undefined_reason: >-
-        Infomap leaves self-links out unless asked; the map equation's flow counts them. Without a
-        link there is no random walk and no codelength, so there is nothing to bound.
+        With loops Infomap's default minimizes another objective: it leaves self-links out unless
+        asked (a documented default), where the entry's map equation counts their flow, so its
+        codelength bounds nothing here. Without a link there is no random walk and no codelength.
 
 infomap_native_weighted:
   randomized: {returns: value}
@@ -492,11 +493,11 @@ infomap_native_weighted:
       other_side: {abs: 0, rel: 1}
       undefined_when: [edgeless, loops, negative_weights]
       undefined_reason: >-
-        Infomap leaves self-links out unless asked; the map equation's flow counts them. A
-        negative link weight is no transition rate: the random walk of the map equation is not
-        defined (Infomap refuses: "Link weight must be finite and non-negative, got -1 for link
-        (8, 102)" on senate_month) Without a link there is no random walk and no codelength, so
-        there is nothing to bound.
+        With loops Infomap's default minimizes another objective: it leaves self-links out unless
+        asked (a documented default), where the entry's map equation counts their flow, so its
+        codelength bounds nothing here. A negative link weight is no transition rate (Infomap
+        refuses: "Link weight must be finite and non-negative, got -1 for link (8, 102)" on
+        senate_month). Without a link there is no random walk and no codelength.
 
 infomap_partition:
   randomized: {returns: value}

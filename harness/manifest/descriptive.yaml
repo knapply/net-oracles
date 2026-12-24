@@ -141,11 +141,11 @@ transitivity:
         The seven directed real small networks likewise.
     networkit:
       call: "nk.globals.ClusteringCoefficient.exactGlobal(G simple)"
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel
-        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
-        graph for the standard closeness), so no value is compared.
-      undefined_when: [no_two_paths]
+      expect: [{values: [0]}]
+      differs_when: [no_two_paths]
+      reason: >-
+        Without a path of two edges the ratio is 0 / 0; NetworKit returns 0, as NetworkX does (a
+        convention for the undefined value; transitivity_networkx holds it).
     published:
       call: global clustering coefficient of the karate club as reported in the literature (0.2557)
       only_on: [karate]
@@ -215,11 +215,6 @@ transitivity_networkx:
         The seven directed real small networks likewise.
     networkit:
       call: "nk.globals.ClusteringCoefficient.exactGlobal(G simple)"
-      undefined_on: [empty, pair, single_node]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel
-        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
-        graph for the standard closeness), so no value is compared.
     rustworkx:
       call: "rx.transitivity(G simple)"
     graphblas:
@@ -555,11 +550,10 @@ clustering_onnela:
         loop out of the degree, so the scale is the only difference; no fixture is weighted,
         undirected and has loops.
       undefined_reason: >-
-        NetworkX's Graph keeps one weight per pair of nodes, so with parallel weighted edges the
-        tool would use whichever weight came last; the oracle script refuses such input
-        (descriptive_networkx_oracle.weighted_undirected raises) rather than pick one. Seen on
-        real_mid_activsg2000 and real_mid_activsg10k (hosted run 49399974428); no small fixture
-        is weighted, undirected and has parallel edges.
+        nx.clustering refuses a multigraph (NetworkXNotImplemented), and a Graph keeps one weight
+        per pair of nodes, so parallel weighted edges cannot be handed to it. Seen on
+        real_mid_activsg2000 and real_mid_activsg10k; no small fixture is weighted, undirected and
+        has parallel edges.
     bctpy:
       call: "bct.clustering_coef_wu(W / max(W))"
     graphtool:
@@ -592,11 +586,10 @@ average_clustering_onnela:
         loop out of the degree, so the scale is the only difference; no fixture is weighted,
         undirected and has loops.
       undefined_reason: >-
-        NetworkX's Graph keeps one weight per pair of nodes, so with parallel weighted edges the
-        tool would use whichever weight came last; the oracle script refuses such input
-        (descriptive_networkx_oracle.weighted_undirected raises) rather than pick one. Seen on
-        real_mid_activsg2000 and real_mid_activsg10k (hosted run 49399974428); no small fixture
-        is weighted, undirected and has parallel edges.
+        nx.clustering refuses a multigraph (NetworkXNotImplemented), and a Graph keeps one weight
+        per pair of nodes, so parallel weighted edges cannot be handed to it. Seen on
+        real_mid_activsg2000 and real_mid_activsg10k; no small fixture is weighted, undirected and
+        has parallel edges.
     bctpy:
       call: "mean(bct.clustering_coef_wu(W / max(W)))"
     graphtool:
@@ -759,9 +752,10 @@ distances_weighted:
         shorter, and every node of the network listed still reaches every other.
       undefined_when: [negative_weights]
       undefined_reason: >-
-        BCT's distance_wei is Dijkstra's search, which needs non-negative lengths; on bea_use71
-        (one arc of -156) its distances are not the shortest ones (up to 1000 apart from the
-        definition's Floyd-Warshall), and on senate_month every negative edge is a negative cycle.
+        BCT's distance_wei is Dijkstra's search, for non-negative lengths, and does not check them
+        (a limitation): on bea_use71 (one arc of -156, no negative cycle) it returns numbers up to
+        1000 from the shortest distances, and on senate_month every negative edge is a negative
+        cycle, where no shortest distance exists.
     jgrapht:
       call: 'JGraphT 1.5.2: DijkstraShortestPath(g_weighted).getPathWeight(i, j) on a pseudograph
         (oracles/system/jgrapht/Oracle.java)'
@@ -978,9 +972,10 @@ mean_distance_weighted:
         shorter, and every node of the network listed still reaches every other.
       undefined_when: [negative_weights]
       undefined_reason: >-
-        BCT's distance_wei is Dijkstra's search, which needs non-negative lengths; on bea_use71
-        (one arc of -156) its distances are not the shortest ones (up to 1000 apart from the
-        definition's Floyd-Warshall), and on senate_month every negative edge is a negative cycle.
+        BCT's distance_wei is Dijkstra's search, for non-negative lengths, and does not check them
+        (a limitation): on bea_use71 (one arc of -156, no negative cycle) it returns numbers up to
+        1000 from the shortest distances, and on senate_month every negative edge is a negative
+        cycle, where no shortest distance exists.
     graphtool:
       call: "gt.average_shortest_path_length(g, weights = g.ep.weight) (graphtool_core_oracle.py)"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
@@ -1024,8 +1019,6 @@ diameter:
     bctpy:
       call: "bct.charpath(D, include_infinite = False)[4]"
       expect: [{values: [1.0e+20]}]
-      differs_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair, single_node,
-                   two_triangles_isolate, weighted_dir]
       reason: >-
         Where some node does not reach another (or the network has one node) bctpy's diameter is
         1e20, its stand-in for an infinite distance: charpath() keeps unreachable pairs in the
@@ -1034,12 +1027,9 @@ diameter:
         (0 on empty and single_node, 9 on gnp_dir_sparse, 10 on gnp_und_sparse, 3 on
         multi_loops_und, 1 on pair and two_triangles_isolate, 5 on weighted_dir). multi_loops_dir
         is strongly connected and bctpy agrees there (5).
-      undefined_on: [real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-                     real_small_glottolog_chibchan, real_small_go_slim]
-      undefined_reason: >-
-        Not run on the real networks listed, which are directed and not strongly connected:
-        bctpy's diameter is 1e20 on each (measured), by the convention of `reason`, and no
-        reference output is kept for them.
+      differs_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair, single_node, two_triangles_isolate, weighted_dir,
+                   real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+                   real_small_glottolog_chibchan, real_small_go_slim]
     published:
       call: diameter as reported (karate 5, kite 4)
       only_on: [karate, kite]
@@ -1216,9 +1206,10 @@ diameter_weighted:
         include_infinite = False), where the definition takes the largest finite distance, 16.
       undefined_when: [negative_weights]
       undefined_reason: >-
-        With negative weights BCT's distance_wei (Dijkstra's search) is not defined: on bea_use71
-        its distances are not the shortest ones, and on senate_month every negative edge is a
-        negative cycle.
+        BCT's distance_wei is Dijkstra's search, for non-negative lengths, and does not check them
+        (a limitation): on bea_use71 (one arc of -156, no negative cycle) it returns numbers up to
+        1000 from the shortest distances, and on senate_month every negative edge is a negative
+        cycle, where no shortest distance exists.
     graphtool:
       call: "gt.diameter(g, weights = g.ep.weight)[0] (graphtool_core_oracle.py)"
       undefined_on: [real_small_bea_use71, real_small_senate_month]

@@ -127,11 +127,6 @@ max_cliques:
       call: "nk.clique.MaximalCliques(G simple undirected).getCliques()"
     jgrapht:
       call: 'JGraphT 1.5.2: new BronKerboschCliqueFinder<>(g) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
-      undefined_reason: >-
-        BronKerboschCliqueFinder throws 'Graph must be simple' on loops or parallel edges. The four
-        directed real networks listed are not run and no reference output is kept for them: on
-        directed input the finder's collection is not the maximal cliques of the underlying graph
-        (`reason`).
       undefined_when: [loops, multi_edges]
       differs_when: [directed]
       reason: >-
@@ -141,8 +136,8 @@ max_cliques:
         cliques instead of seven edges), so it agrees on complete5_dir and empty only (cycle7_dir:
         six of the seven edges; pair: the edge and a singleton; gnp_dir_dense: 393 sets against
         2357). The definition oracle reads a directed network as its underlying graph.
-      undefined_on: [real_small_borders_africa, real_small_borders_europe,
-                     real_small_glottolog_chibchan, real_small_osm_village]
+      undefined_reason: >-
+        BronKerboschCliqueFinder refuses loops and parallel edges ('Graph must be simple').
     graphtool:
       call: "gt.maximal_cliques(g) on the simple undirected reading (graphtool_core_oracle.py)"
       expect: [{same_as: definition/max_cliques_as_graphtool}]
@@ -197,11 +192,6 @@ clique_number:
     jgrapht:
       call: 'JGraphT 1.5.2: size of the largest BronKerboschCliqueFinder clique on a pseudograph
         (oracles/system/jgrapht/Oracle.java)'
-      undefined_reason: >-
-        BronKerboschCliqueFinder throws 'Graph must be simple' on loops or parallel edges. The four
-        directed real networks listed are not run and no reference output is kept for them: on
-        directed input the finder's collection is not the maximal cliques of the underlying graph
-        (`reason`).
       undefined_when: [loops, multi_edges]
       expect: [{le: true}]
       differs_when: [directed]
@@ -213,8 +203,8 @@ clique_number:
         against 12), real_weights_dir and weighted_dir (3 against 4) and equal on complete5_dir,
         cycle7_dir, gnp_dir_sparse, pair and empty. The definition oracle reads a directed network
         as its underlying graph.
-      undefined_on: [real_small_borders_africa, real_small_borders_europe,
-                     real_small_glottolog_chibchan, real_small_osm_village]
+      undefined_reason: >-
+        BronKerboschCliqueFinder refuses loops and parallel edges ('Graph must be simple').
     graphtool:
       call: "gt.clique_number(g) on the simple undirected reading (graphtool_core_oracle.py)"
 
@@ -243,19 +233,20 @@ modularity:
       call: "python-igraph: [g.modularity(blocks, weights=None, resolution=1.0, directed=True)]"
     networkit:
       call: "nk.community.Modularity().getQuality(blocks3 partition, G)"
-      undefined_when: [directed, edgeless]
-      undefined_reason: >-
-        NetworKit documents Newman's undirected formula (the squared volume of a group over 4 m^2)
-        and evaluates it on a directed graph too, with out-degrees for volumes, which is the
-        modularity of neither the directed nor the undirected reading (a directed cycle of 7 nodes:
-        0.4847, where the directed modularity is 0.2245). Without edges it raises ('Coverage is
-        undefined for graphs without edges').
       expect: [{same_as: definition/modularity_as_networkit}]
-      differs_when: [loops]
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        Without edges it raises ('Coverage is undefined for graphs without edges').
+      differs_when: [directed, loops]
       reason: >-
-        With several loops at one node NetworKit counts only the first of them twice in the node's
-        degree (F174): one node with two loops has modularity 0, NetworKit gives 0.4375. With at
-        most one loop per node the values agree, parallel edges included.
+        On a directed graph NetworKit evaluates the formula it documents, Newman's undirected one
+        (the squared volume of a group over 4 m^2), with out-degrees for the volumes and does not
+        refuse the graph (F233, a limitation): the volumes add up to m instead of 2 m, and the value
+        is the modularity of neither the directed nor the undirected reading (a directed cycle of 7
+        nodes: 0.4847, where the directed modularity is 0.2245). With several loops at one node it
+        counts only the first of them twice in the node's degree (F174): one node with two loops has
+        modularity 0, NetworKit gives 0.4375. Undirected and with at most one loop per node the
+        values agree, parallel edges included.
     sknetwork:
       call: "sknetwork.clustering.get_modularity(A, blocks3 labels)"
       note: >-
@@ -387,19 +378,20 @@ modularity_weighted:
         covered too.
     networkit:
       call: "nk.community.Modularity().getQuality(blocks3 partition, G_weighted)"
-      undefined_when: [directed, edgeless]
-      undefined_reason: >-
-        NetworKit documents Newman's undirected formula (the squared volume of a group over 4 m^2)
-        and evaluates it on a directed graph too, with out-degrees for volumes, which is the
-        modularity of neither the directed nor the undirected reading (a directed cycle of 7 nodes:
-        0.4847, where the directed modularity is 0.2245). Without edges it raises ('Coverage is
-        undefined for graphs without edges').
       expect: [{same_as: definition/modularity_weighted_as_networkit}]
-      differs_when: [loops]
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        Without edges it raises ('Coverage is undefined for graphs without edges').
+      differs_when: [directed, loops]
       reason: >-
-        With several loops at one node NetworKit counts only the first of them twice in the node's
-        degree (F174): one node with two loops has modularity 0, NetworKit gives 0.4375. With at
-        most one loop per node the values agree, parallel edges included.
+        On a directed graph NetworKit evaluates the formula it documents, Newman's undirected one
+        (the squared volume of a group over 4 m^2), with out-degrees for the volumes and does not
+        refuse the graph (F233, a limitation): the volumes add up to m instead of 2 m, and the value
+        is the modularity of neither the directed nor the undirected reading (a directed cycle of 7
+        nodes: 0.4847, where the directed modularity is 0.2245). With several loops at one node it
+        counts only the first of them twice in the node's degree (F174): one node with two loops has
+        modularity 0, NetworKit gives 0.4375. Undirected and with at most one loop per node the
+        values agree, parallel edges included.
     sknetwork:
       call: "sknetwork.clustering.get_modularity(W, blocks3 labels)"
       undefined_on: [real_small_senate_month]

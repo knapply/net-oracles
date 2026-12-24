@@ -993,7 +993,7 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; this reference counts each parallel edge and a loop in a node's degree, as igraph does.",
+       "behaviour": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; the reference value counts each parallel edge and a loop in a node's degree, as igraph does.",
        "source": "conventions.json core_subset / core_corona_k1",
        "measure": "core_subset"
       },
@@ -1026,7 +1026,7 @@
      "tools": {
       "networkx": {
        "status": "differs",
-       "behaviour": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; this reference counts each parallel edge and a loop in a node's degree, as igraph does.",
+       "behaviour": "nx.core_number rejects self-loops and multigraphs, so the oracle runs on the simple graph without loops; the reference value counts each parallel edge and a loop in a node's degree, as igraph does.",
        "source": "conventions.json core_subset / core_corona_k1",
        "measure": "core_subset"
       },

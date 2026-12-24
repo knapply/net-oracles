@@ -1407,7 +1407,7 @@ def lost_ties(c) -> bool:
 @cause
 def subset_value_missing(c) -> bool:
     """An arc leaves an even node for a node whose value, (7 v) % 5, no even node has (the node set and the
-    values of the assort_*_subset entries): the arc NetworkX drops (F133). From 9 nodes on the even nodes have
+    values of the assort_*_subset entries): the arc NetworkX drops, as it documents. From 9 nodes on the even nodes have
     all five values."""
     held = {(7 * v) % 5 for v in range(0, c.n, 2)}
     arcs = [(u, v) for u, v, _w in c.edges] + ([] if c.directed else [(v, u) for u, v, _w in c.edges])

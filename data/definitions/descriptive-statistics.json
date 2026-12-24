@@ -594,7 +594,7 @@
       },
       "gephi": {
        "status": "differs",
-       "behaviour": "Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition, which this reference and the definition oracle follow; parallel edges do not change them (checked on multi_loops_und and multi_loops_dir).",
+       "behaviour": "Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition, which the reference value follows; parallel edges do not change them (checked on multi_loops_und and multi_loops_dir).",
        "source": "conventions.json average_clustering / average_clustering",
        "measure": "average_clustering",
        "finding": "F021"
@@ -642,7 +642,7 @@
       },
       "gephi": {
        "status": "differs",
-       "behaviour": "Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition, which this reference and the definition oracle follow; parallel edges do not change them (checked on multi_loops_und and multi_loops_dir).",
+       "behaviour": "Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition, which the reference value follows; parallel edges do not change them (checked on multi_loops_und and multi_loops_dir).",
        "source": "conventions.json average_clustering / average_clustering",
        "measure": "average_clustering",
        "finding": "F021"
@@ -1331,7 +1331,7 @@
       },
       "gephi": {
        "status": "differs",
-       "behaviour": "Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition, which this reference and the definition oracle follow; parallel edges do not change them (checked on multi_loops_und and multi_loops_dir).",
+       "behaviour": "Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition, which the reference value follows; parallel edges do not change them (checked on multi_loops_und and multi_loops_dir).",
        "source": "conventions.json nxo_triangles / nxo_triangles_sorted",
        "measure": "nxo_triangles"
       }
@@ -1353,7 +1353,7 @@
       },
       "gephi": {
        "status": "differs",
-       "behaviour": "Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition, which this reference and the definition oracle follow; parallel edges do not change them (checked on multi_loops_und and multi_loops_dir).",
+       "behaviour": "Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition, which the reference value follows; parallel edges do not change them (checked on multi_loops_und and multi_loops_dir).",
        "source": "conventions.json nxo_triangles / nxo_triangles_sorted",
        "measure": "nxo_triangles"
       }
@@ -1648,7 +1648,7 @@
       },
       "ergm": {
        "status": "differs",
-       "behaviour": "A network object holds each tie once and no loops (multiple = FALSE, loops = FALSE), so the edge count drops parallel edges and loops that this reference's edge count keeps.",
+       "behaviour": "A network object holds each tie once and no loops (multiple = FALSE, loops = FALSE), so the edge count drops parallel edges and loops that the reference value's edge count keeps.",
        "source": "conventions.json density / density",
        "measure": "density",
        "finding": "F070"
@@ -1682,7 +1682,7 @@
       },
       "ergm": {
        "status": "differs",
-       "behaviour": "A network object holds each tie once and no loops (multiple = FALSE, loops = FALSE), so the edge count drops parallel edges and loops that this reference's edge count keeps.",
+       "behaviour": "A network object holds each tie once and no loops (multiple = FALSE, loops = FALSE), so the edge count drops parallel edges and loops that the reference value's edge count keeps.",
        "source": "conventions.json density / density",
        "measure": "density",
        "finding": "F070"
@@ -2262,14 +2262,14 @@
       },
       "igraph": {
        "status": "differs",
-       "behaviour": "igraph's triad census does not support multigraphs: parallel edges change its counts. This reference, sna, and the definition oracle classify each dyad as tied or not, so parallel edges count once.",
+       "behaviour": "igraph's triad census does not support multigraphs: parallel edges change its counts. The reference value, sna, and the direct evaluation of the definition classify each dyad as tied or not, so parallel edges count once.",
        "source": "conventions.json triad_census / triad_census",
        "measure": "triad_census",
        "finding": "F039"
       },
       "pyigraph": {
        "status": "differs",
-       "behaviour": "igraph's triad census does not support multigraphs: parallel edges change its counts. This reference, sna, and the definition oracle classify each dyad as tied or not, so parallel edges count once.",
+       "behaviour": "igraph's triad census does not support multigraphs: parallel edges change its counts. The reference value, sna, and the direct evaluation of the definition classify each dyad as tied or not, so parallel edges count once.",
        "source": "conventions.json triad_census / triad_census",
        "measure": "triad_census"
       }
@@ -2286,7 +2286,7 @@
       },
       "sna": {
        "status": "differs",
-       "behaviour": "sna returns NaN for networks with fewer than three nodes, which have no triads; this reference returns zero counts.",
+       "behaviour": "sna returns NaN for networks with fewer than three nodes, which have no triads; the reference value returns zero counts.",
        "source": "conventions.json triad_census / triad_census",
        "measure": "triad_census"
       }

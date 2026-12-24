@@ -315,3 +315,9 @@ ged_labels:
                      real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random,
                      twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: exact edit distance is exponential; networks of at most 10 nodes
+      expect: [{le: true}]
+      differs_when: [loops]
+      reason: >-
+        NetworkX's graph_edit_distance substitutes a self-loop for an ordinary edge at no cost, as
+        without labels (F003, a defect); the definition counts deleting the loop and inserting the
+        edge. Under every node map NetworkX's cost is at most the definition's.

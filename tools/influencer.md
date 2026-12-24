@@ -16,5 +16,5 @@ Called from R on igraph objects (harness/oracles/r\_influencer.R). No manifest e
 
 ## Findings
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f076">F076</a></td><td>convention</td><td>influenceR betweenness counts both orderings of an undirected pair and reads directed graphs as undirected</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f076">F076</a></td><td>convention</td><td>influenceR betweenness counts each undirected pair twice, and bridging halves the published value</td></tr><tr><td><a href="../findings.html#f243">F243</a></td><td>defect</td><td>Burt's constraint multiplies the wrong tie strengths along indirect paths</td></tr></tbody></table></div>
 {% endraw %}

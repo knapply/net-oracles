@@ -99,7 +99,7 @@ class Explanations(unittest.TestCase):
     def test_plants(self):
         good = 'entry = "e"\ntools = ["q"]\nfixtures = ["g"]\nclass = "precision"\nwhy = "w"\nwithin = {abs = 0.1}\ndirection = "below"\n'
         for text in (good.replace('why = "w"\n', ""), good.replace('fixtures = ["g"]\n', ""),
-                     good.replace("precision", "tool_defect"), good.replace("precision", "whatever"),
+                     good.replace("precision", "tool_defect"), good.replace("precision", "limitation"), good.replace("precision", "whatever"),
                      good.replace("within = {abs = 0.1}\n", ""), good.replace("0.1", "inf"), good.replace("abs", "peak"),
                      good.replace('direction = "below"\n', ""), good.replace("below", "down")):
             with tempfile.TemporaryDirectory() as t:

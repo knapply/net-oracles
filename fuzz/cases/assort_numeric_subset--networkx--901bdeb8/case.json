@@ -2,7 +2,7 @@
  "also": [
   "assort_numeric_subset_set_values"
  ],
- "class": "oracle_bug",
+ "class": "convention",
  "entry": "assort_numeric_subset",
  "group": "O1",
  "tool": "networkx"
