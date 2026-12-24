@@ -964,12 +964,14 @@ class FloydWarshallOraclesOnANegativeCycle(unittest.TestCase):
         # and twomode's distances count hops, so no negative cycle reaches their numbers
         import resilience_definition_oracle as rd
         import steiner_definition_oracle as sd
+        import unit
         g = weighted(*self.PATH)
         for entry in ("kpp_distance_fragmentation_single_weighted", "kpp_distance_reach_single_weighted",
                       "group_closeness_weighted", "group_betweenness_weighted"):
             g.name = "path"
             self.assertIsNone(rd.cell(entry, self.manifest[entry], g), entry)
-        self.assertEqual(sd.compute(g, self.manifest["steiner_bounds_kou_weighted"]["params"]), [])
+        with self.assertRaises(unit.Refused):
+            sd.compute(g, self.manifest["steiner_bounds_kou_weighted"]["params"])
 
 
 class TrophicLevelsOnNegativeWeights(unittest.TestCase):
