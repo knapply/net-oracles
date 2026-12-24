@@ -83,7 +83,7 @@ Entries with this state: **523**.
 
 The tool was run and its value differs from the reference value, beyond the tolerance, on at least one fixture it accepts, and the difference is a documented convention: the tool follows a different, defensible reading of the quantity (for example normalization, direction, self-loops, parallel edges, which of several valid answers is returned, or what is returned where the quantity is undefined). Conventions are mapped before comparing **only for this state**: where the manifest states the difference in a form that can be tested (`expect`: a factor, another source's output, a set of constants, a direction; `harness/declared.md`), the tool's value is held to that form on exactly the inputs where the difference occurs, and a value that fits neither the reference nor the form fails. A declaration without such a form is listed in `harness/declared_unchecked.tsv`: its difference is recorded with its reason and is not tested. The reason names the convention, says what the tool and the reference value each do, and gives the exact relation between the two where it is known (for example a constant factor), the version that was run and the networks. The tolerances are in the table of each measure. `comparisons_differing` counts the differing comparisons.
 
-Entries with this state: **122**.
+Entries with this state: **121**.
 
 ### Checked, defect {#state-checked-defect}
 
@@ -91,7 +91,7 @@ Entries with this state: **122**.
 
 The tool gives a wrong result on some input: one that contradicts the published definition or the tool's own documentation, rather than reading the measure differently. The state follows from the [findings](findings.html) by one rule (`scripts/defects.py`): an entry is a defect exactly when a finding of kind *defect* names its measure and tool. Each such finding has a complete program that shows the wrong result on the version tested, so the entry is marked even when no reference network meets the defect, and when the tool agrees everywhere else. The reason gives what is observed and expected, how many comparisons with the reference value agree and differ, and the state the comparisons alone would give; a difference a defect causes on a reference network is counted there as a documented one.
 
-Entries with this state: **65**.
+Entries with this state: **66**.
 
 ### Checked, no value on some inputs {#state-checked-no-value}
 

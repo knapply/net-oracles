@@ -1365,7 +1365,7 @@ cx_resistance,netrankr,checked-agrees,,17,0,
 cx_resistance,networkx,checked-defect,resistance_distance,24,0,
 cx_second_order,networkx,checked-agrees,second_order_centrality,23,0,
 cx_trophic,networkx,checked-defect,trophic_differences; trophic_incoherence_parameter; trophic_levels,61,0,
-cx_voterank,networkx,checked-convention,voterank,33,2,
+cx_voterank,networkx,checked-defect,voterank,33,2,
 cycle_basis,jgrapht,reported-in-docs,PatonCycleBase; QueueBFSFundamentalCycleBasis; StackBFSFundamentalCycleBasis,0,0,API listing
 cycle_basis,networkx,not-judged,cycle_basis,18,0,
 cycle_basis,rustworkx,reported-in-docs,cycle_basis,0,0,API listing

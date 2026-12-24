@@ -16471,51 +16471,67 @@
  {
   "measure": "cx_voterank",
   "tool": "networkx",
-  "state": "checked-convention",
-  "reason": "Two nodes can have exactly the same number of votes; the reference value elects the first in the order of the nodes, while NetworkX's floating-point sums leave the other one ahead by a rounding error, and the order differs from there on. NetworkX 3.7 was run. Of 35 comparisons with the reference value 33 agree and 2 differ, on real_small_bea_use71 and weighted_und.",
-  "short": "Different convention (several valid answers and rounding): Two nodes can have exactly the same number of votes; the reference value elects the first in the order of the nodes, while NetworkX's floating-point sums leave the other one ahead by a rounding error, and the order differs from there on.",
+  "state": "checked-defect",
+  "reason": "NetworkX gives a wrong result on some inputs. voterank elects nodes that have no votes left, where rounding keeps a voting ability of 0 above 0 (F261). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 35 comparisons with the reference value 33 agree and 2 differ.",
+  "short": "Wrong on some inputs: voterank elects nodes that have no votes left, where rounding keeps a voting ability of 0 above 0 (F261).",
   "reason_incomplete": false,
   "tool_version": "3.7",
-  "variants": [
-   {
-    "variant": "cx_voterank",
-    "outcome": "differs",
-    "reason": "In the fourth round nodes 23 and 43 of weighted_und score exactly 939/133 each; the definition elects the first in node order, while NetworkX's floating-point sums leave 43 a rounding error ahead, so the two orders differ from the fourth node on. On bea_use71 nodes 7 and 30 tie exactly at 37312/3881 in round 39, and the two orders swap them.",
-    "tolerance": {
-     "abs": 0.0,
-     "rel": 0.0
-    },
-    "differs_inputs": {
+  "observed": "F261: [2, 4, 3, 5] on an undirected graph of 8 nodes and 12 edges: after nodes 2, 4 and 3 every voting ability that still counts is 0, and node 5 is elected on 1.1e-16 votes. On random simple graphs of 4 to 12 nodes with a mean degree of 3 the list holds such nodes on 3,045 of 6,000 directed graphs (mean out-degree 3) and 35 of 3,311 undirected ones",
+  "expected": "F261: [2, 4, 3]: the documentation says \"Only nodes with positive number of votes are returned\", and in exact arithmetic no node has a vote after the third round",
+  "findings": [
+   "F261"
+  ],
+  "comparisons": {
+   "agreeing": 33,
+   "differing": 2
+  },
+  "beside": {
+   "state": "checked-convention",
+   "reason": "Two nodes can have exactly the same number of votes; the reference value elects the first in the order of the nodes, while NetworkX's floating-point sums leave the other one ahead by a rounding error, and the order differs from there on. NetworkX 3.7 was run. Of 35 comparisons with the reference value 33 agree and 2 differ, on real_small_bea_use71 and weighted_und.",
+   "short": "Different convention (several valid answers and rounding): Two nodes can have exactly the same number of votes; the reference value elects the first in the order of the nodes, while NetworkX's floating-point sums leave the other one ahead by a rounding error, and the order differs from there on.",
+   "reason_incomplete": false,
+   "tool_version": "3.7",
+   "variants": [
+    {
+     "variant": "cx_voterank",
+     "outcome": "differs",
+     "reason": "In the fourth round nodes 23 and 43 of weighted_und score exactly 939/133 each; the definition elects the first in node order, while NetworkX's floating-point sums leave 43 a rounding error ahead, so the two orders differ from the fourth node on. On bea_use71 nodes 7 and 30 tie exactly at 37312/3881 in round 39, and the two orders swap them.",
+     "tolerance": {
+      "abs": 0.0,
+      "rel": 0.0
+     },
+     "differs_inputs": {
+      "tags": [],
+      "named": [
+       "real_small_bea_use71",
+       "weighted_und"
+      ]
+     }
+    }
+   ],
+   "inputs": {
+    "differs": {
      "tags": [],
      "named": [
       "real_small_bea_use71",
       "weighted_und"
      ]
+    },
+    "no_value": {
+     "tags": [],
+     "named": []
     }
-   }
-  ],
-  "inputs": {
-   "differs": {
-    "tags": [],
-    "named": [
-     "real_small_bea_use71",
-     "weighted_und"
-    ]
    },
-   "no_value": {
-    "tags": [],
-    "named": []
-   }
-  },
-  "comparisons": {
-   "agreeing": 33,
-   "differing": 2
-  },
-  "why": "Two nodes can have exactly the same number of votes; the reference value elects the first in the order of the nodes, while NetworkX's floating-point sums leave the other one ahead by a rounding error, and the order differs from there on.",
-  "convention": [
-   "several valid answers",
-   "rounding"
-  ]
+   "comparisons": {
+    "agreeing": 33,
+    "differing": 2
+   },
+   "why": "Two nodes can have exactly the same number of votes; the reference value elects the first in the order of the nodes, while NetworkX's floating-point sums leave the other one ahead by a rounding error, and the order differs from there on.",
+   "convention": [
+    "several valid answers",
+    "rounding"
+   ]
+  }
  },
  {
   "measure": "cycle_basis",

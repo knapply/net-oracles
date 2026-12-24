@@ -734,3 +734,14 @@ cause = "cycle_entered_late"
 # a cycle that igraph invents is on no key
 within = {fewer = true}
 what = "python-igraph's simple_cycles leaves out cycles that a depth-first walk in the order of the node numbers meets first at another node than their smallest (F206)"
+
+[[key]]
+entry = "cx_voterank"
+tool = "networkx"
+class = "oracle_bug"
+group = "O38"
+against = ["definition"]
+# the list is longer; its picks are held one by one to the rounds of the graph
+within = {peak = 1.2, shape = true}
+cause = "votes_of_rounding"
+what = "NetworkX elects nodes that have no vote, though its documentation returns only nodes with a positive number of votes: each elected neighbour takes 1 / <k> off a voting ability in double precision, 1 less 1/3 three times is 1.1e-16 and not 0, and a score of such rests counts as votes (F261): 9 nodes against 7 on a 12-node graph"

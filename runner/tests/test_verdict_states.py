@@ -249,7 +249,7 @@ class Cells(unittest.TestCase):
         self.assertEqual(self.state(self.und(verify.OUTSIDE_DOMAIN, [nan])), "not_judged:outside_domain")
         self.assertEqual(self.state(self.und(verify.OUTSIDE_DOMAIN, [nan]), self.und("undefined", [nan])),
                          "not_judged:outside_domain")
-        self.assertEqual(verify.undefined_why({}, "real_small_state_migration", "closeness_weighted", "definition"),
+        self.assertEqual(verify.undefined_why({}, "real_small_bea_use71", "closeness_weighted", "definition"),
                          verify.OUTSIDE_DOMAIN)
         # a search that was not run has a value: NaN is no certificate there
         self.assertEqual(self.state(self.und(verify.NOT_COMPUTED, [nan])), "not_judged:not_computed")

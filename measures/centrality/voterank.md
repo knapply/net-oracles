@@ -46,17 +46,21 @@ Measure id: `cx_voterank`. Original family: Centrality.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>Different convention (several valid answers and rounding): Two nodes can have exactly the same number of votes; the reference value elects the first in the order of the nodes, while NetworkX's floating-point sums leave the other one ahead by a rounding error, and the order differs from there on. <a href="#why-cx_voterank-networkx">details</a></td><td><code>voterank</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: voterank elects nodes that have no votes left, where rounding keeps a voting ability of 0 above 0 (F261). <a href="#why-cx_voterank-networkx">details</a></td><td><code>voterank</code></td><td></td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cx_voterank-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> Two nodes can have exactly the same number of votes; the reference value elects the first in the order of the nodes, while NetworkX's floating-point sums leave the other one ahead by a rounding error, and the order differs from there on. NetworkX 3.7 was run. Of 35 comparisons with the reference value 33 agree and 2 differ, on real\_small\_bea\_use71 and weighted\_und.
+- <a id="why-cx_voterank-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> NetworkX gives a wrong result on some inputs. voterank elects nodes that have no votes left, where rounding keeps a voting ability of 0 above 0 (F261). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 35 comparisons with the reference value 33 agree and 2 differ. Findings: [F261](../../findings.html#f261). **State by the comparisons alone** (checked, differs by convention): Two nodes can have exactly the same number of votes; the reference value elects the first in the order of the nodes, while NetworkX's floating-point sums leave the other one ahead by a rounding error, and the order differs from there on. NetworkX 3.7 was run. Of 35 comparisons with the reference value 33 agree and 2 differ, on real\_small\_bea\_use71 and weighted\_und.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>cx_voterank</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>nx.voterank(G)</code></td><td></td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/centrality_extra.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/centrality_extra.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Findings**
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f261">F261</a></td><td>NetworkX</td><td>defect</td><td>voterank elects nodes that have no votes left, where rounding keeps a voting ability of 0 above 0</td></tr></tbody></table></div>
 
 **References:** [qi2012laplacian](../../references.html#qi2012laplacian), [zhang2016identifying](../../references.html#zhang2016identifying)
 
