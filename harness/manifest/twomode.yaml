@@ -236,6 +236,7 @@ twomode_density:
       call: "nx.bipartite.density(G, first_mode_nodes)"
       undefined_on: *onemode
       undefined_reason: *onemode_reason
+      expect: [{values: [0]}]
       differs_when: [null_graph, one_node]
       reason: >-
         The density is ties / (n1 n2), which is 0/0 when a mode has no nodes; the candidate and
@@ -299,6 +300,7 @@ twomode_closeness_ignore:
       call: "nx.bipartite.closeness_centrality(G, first_mode_nodes, normalized = False)"
       undefined_reason: *onemode_reason
       undefined_when: [onemode]
+      expect: [{values: [0]}]
       differs_when: [one_node, isolates]
       reason: >-
         One node, or a node that reaches nobody: no other node to be close to;
@@ -359,6 +361,7 @@ twomode_eigenvector:
       call: "leading singular vectors of the incidence matrix (numpy SVD), each of unit length"
       undefined_reason: *onemode_reason
       undefined_when: [onemode]
+      expect: [{same_as: igraph}]
       differs_when: [edgeless]
       reason: >-
         Without edges the leading eigenvector is not defined; the candidate
@@ -367,11 +370,12 @@ twomode_eigenvector:
       call: "igraph::eigen_centrality(simplify(as.undirected(g)))$vector, each mode rescaled to unit length"
       undefined_reason: *onemode_reason
       undefined_when: [onemode]
+      expect: [{same_as: definition}]
       differs_when: [edgeless]
       reason: >-
-        Without edges the leading eigenvector is not defined; the candidate
-        reports undefined, igraph a vector of ones.
-
+        Without edges the leading eigenvector is not defined; the candidate reports undefined, igraph a
+        vector of ones, which each mode's rescaling to unit length makes the uniform vector the
+        definition oracle gives.
 project_first:
   params: {fn: project, second: false, weight: count}
   applies_to: any
