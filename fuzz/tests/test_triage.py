@@ -4,6 +4,7 @@ not explained by it.
 
     python3 -m unittest discover -s fuzz/tests -v
 """
+import functools
 import json
 import sys
 import tempfile
@@ -182,6 +183,11 @@ class Scope(unittest.TestCase):
         self.assertGreater(len(triage.load_known(ROOT / "fuzz" / "known")), 100)
 
 
+@functools.cache
+def committed_manifest() -> dict:
+    return triage.load_manifest(ROOT / "harness" / "manifest")
+
+
 def committed(entry: str, values: dict, edges: list[tuple], n: int, named=None) -> dict:
     """{(a, b): status} of the triage of one weighted graph with the committed manifest and keys;
     `named`: {entry: {oracle: values}} of further entries."""
@@ -197,7 +203,7 @@ def committed(entry: str, values: dict, edges: list[tuple], n: int, named=None) 
                 d = root / "values" / o / "g"
                 d.mkdir(parents=True, exist_ok=True)
                 (d / f"{e}.csv").write_text("value\n" + "".join(f"{x!r}\n" for x in v))
-        res = triage.triage(root, triage.load_manifest(ROOT / "harness" / "manifest"), triage.load_known())
+        res = triage.triage(root, committed_manifest(), triage.load_known())
     return {(r["a"], r["b"]): r["status"] for r in res["rows"] if r["outcome"] == "differs" and r["entry"] == entry}
 
 
