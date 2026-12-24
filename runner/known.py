@@ -207,7 +207,7 @@ def degrees(n: int, edges) -> list[int]:
 def digest_degrees(degs) -> str:
     """sha256 of the ascending degree sequence as little-endian u32 (a loop
     would count twice; there are none here)."""
-    return hashlib.sha256(b"".join(struct.pack("<I", int(x)) for x in sorted(degs))).hexdigest()
+    return graphio.degree_digest(degs)
 
 
 def degree_digest(n: int, edges) -> str:

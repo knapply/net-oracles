@@ -9,7 +9,7 @@ import shutil
 import tempfile
 import unittest
 
-from runner import config, judge as judgemod, plan as planmod, references as refs, verify
+from runner import cells, config, judge as judgemod, plan as planmod, references as refs, verify
 from runner.schema import Outcome
 
 EXAMPLE = os.path.join(config.REPO, "examples", "candidate-networkx")
@@ -178,6 +178,7 @@ class GateTests(unittest.TestCase):
         d = tempfile.mkdtemp()
         for sub in ("fixtures", "manifest", "golden"):
             os.makedirs(os.path.join(d, sub))
+        cells.write_format(os.path.join(d, "golden"))
         self.assertEqual(refs.check_dir(d), [])
         bad = refs.check_dir(d, pack=True)
         self.assertTrue(any("PACK.json" in x for x in bad) and any("FILES.sha256" in x for x in bad), bad)

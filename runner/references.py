@@ -56,6 +56,23 @@ def _sha_file(path):
     return h.hexdigest()
 
 
+def format_problems(refs):
+    """A reference directory in a format other than the one this runner judges by, as one sentence.
+    Format 1 wrote "undefined" and "infinite" as ordinary numbers chosen per area (-999, -1, an empty
+    line), so a right answer would be compared with a marker and called wrong."""
+    try:
+        have = cells.format_of(os.path.join(refs, "golden"))
+    except cells.CellError as e:
+        return [str(e)]
+    if have == cells.FORMAT:
+        return []
+    meta = pack_meta(refs) or {}
+    name = f"pack {meta['version']}" if meta.get("version") else refs
+    return [f"{name} is in reference format {have}, which this runner cannot judge by (it reads format "
+            f"{cells.FORMAT}, golden/{cells.FORMAT_FILE}): take a newer pack, or give no pack and judge by "
+            "the harness/ of this checkout"]
+
+
 def check_dir(refs, pack=False):
     """Problems of a reference directory: missing parts, and for a pack, every file against
     FILES.sha256 and the pack schema. With `pack` the directory must be a pack: a directory without
@@ -63,6 +80,8 @@ def check_dir(refs, pack=False):
     plain directory."""
     out = [f"{refs}: no {d}/" for d in ("fixtures", "manifest", "golden") if not os.path.isdir(os.path.join(refs, d))]
     listing = os.path.join(refs, "FILES.sha256")
+    if not out:
+        out += format_problems(refs)
     if pack:
         out += [f"{refs}: no {m} (not a reference pack)" for m in ("PACK.json", "FILES.sha256")
                 if not os.path.exists(os.path.join(refs, m))]

@@ -121,6 +121,58 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(schema.classify("blocked:" + rec["status"]), "INFRA")
 
 
+DESCRIBED = """import csv
+
+NAME = "described"
+
+
+def version():
+    return "1"
+
+
+def prepare(graph):
+    with open(graph["path"], newline="") as f:
+        edges = [(int(r["from"]), int(r["to"]), float(r.get("weight") or 1)) for r in csv.DictReader(f)]
+    return {"n": graph["n"], "edges": edges[DROP:]}
+
+
+def describe(h):
+    return h
+
+
+def measure(entry, settings, h):
+    deg = [0] * h["n"]
+    for u, v, _w in h["edges"]:
+        deg[u] += 1
+        deg[v] += 1
+    return deg
+"""
+
+
+class DescribeTests(unittest.TestCase):
+    """A tool module that says what it holds (`describe`) and leaves both digests to the host."""
+
+    def judge(self, drop):
+        d = tempfile.mkdtemp()
+        with open(os.path.join(d, "adapter.py"), "w") as f:
+            f.write(DESCRIBED.replace("DROP", str(drop)))
+        with open(os.path.join(d, "candidate.toml"), "w") as f:
+            f.write('name = "described"\nprotocol = 1\ncmd = ["{python}", "-P", "-m", "runner.adapters.host", '
+                    '"--tool", "described", "--file", "{dir}/adapter.py", "--offline"]\n')
+        with open(os.path.join(d, "entries.toml"), "w") as f:
+            f.write('[verify]\ndegree_all = {fn = "degree"}\n')
+        verdict, _items, _s = verify.run_verify(config.load(), candidate.load(d), REFS, tempfile.mkdtemp(),
+                                                fixtures={"les_miserables", "gnp_dir_sparse", "weighted_und"},
+                                                canaries=False, emit=lambda s: None)
+        return {str(r.outcome) for r in verdict.rows if r.id.endswith("/definition")}
+
+    def test_describe_proves_the_load_through_verify(self):
+        self.assertEqual(self.judge(0), {"match"})
+
+    def test_an_edge_the_module_lost_is_wrong_input(self):
+        self.assertEqual(self.judge(1), {"blocked:wrong_input"})
+
+
 @unittest.skipUnless(have_networkx(), "networkx not installed")
 class RunTests(unittest.TestCase):
     def test_karate_degree_matches_and_canaries_are_flagged(self):

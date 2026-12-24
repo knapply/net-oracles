@@ -87,7 +87,7 @@ python3 run_oracles.py networkx     # scripts matching a word
 A reference output, `golden/<tool>/<fixture>/<entry>.csv`, is a `value` header
 and one line per row; a line holds one cell, or a group of cells separated by
 single spaces, or nothing (an empty group). Since reference format 2
-(`golden/FORMAT`; the packs up to 2026.12.4 are format 1) a cell is either a
+(`golden/FORMAT`; the published packs up to 2026.12.5 are format 1) a cell is either a
 finite decimal number or one of four tokens, and nothing else:
 
 | cell | meaning |
@@ -162,9 +162,15 @@ example from the extracted runner asset and publishes the release.
 
 ```sh
 pip install -r packs/requirements.txt
-python3 scripts/refpack.py build 2026.12.6 --out dist
+python3 scripts/refpack.py build 2026.12.6 --commit e630b27c6c107d185e9b75221d23719c0abcd288 --out dist
 python3 scripts/refpack.py verify dist/refpack-2026.12.6.tar.zst
 ```
+
+Pack 2026.12.6, which the example candidate is pinned to, is not published as
+a release yet: the command above builds it from its commit (many minutes on
+one core). The published packs up to 2026.12.5 are in reference format 1, and
+this runner refuses them. No pack is needed to judge a candidate outside the
+gate: without `--pack`, `verify` judges by the `harness/` of the checkout.
 
 ## Judge a candidate implementation
 

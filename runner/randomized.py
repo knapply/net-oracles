@@ -46,7 +46,7 @@ import sys
 import tempfile
 import time
 
-from runner import candidate as candmod, config, judge as judgemod, layers, objects as objmod, plan as planmod, \
+from runner import candidate as candmod, cells, config, judge as judgemod, layers, objects as objmod, plan as planmod, \
     references as refs
 from runner.schema import Outcome, Status, blocked
 
@@ -663,7 +663,16 @@ def main(argv=None):
     if args.pack:
         if not args.pack_sha256:
             ap.error("--pack needs --pack-sha256")
-        refs_dir = refs.open_pack(args.pack, args.pack_sha256, tempfile.mkdtemp(prefix="runner-rnd-pack-"))
+        try:
+            refs_dir = refs.open_pack(args.pack, args.pack_sha256, tempfile.mkdtemp(prefix="runner-rnd-pack-"))
+        except refs.ReferenceError_ as e:
+            print(f"INFRA randomized: {e}")
+            return 2
+    else:
+        bad = refs.format_problems(refs_dir)
+        if bad:
+            print(f"INFRA randomized: {bad[0]}")
+            return 2
     only = set(args.entries.split(",")) if args.entries else None
     fixtures = set(args.fixtures.split(",")) if args.fixtures else None
     if args.references:
@@ -802,6 +811,7 @@ def selftest_world(tmp, seeds=SELFTEST_SEEDS):
     h = stub_random.prepare({"path": os.path.join(dst, "edges.csv"), "n": n})
     gdir = os.path.join(refs_dir, "golden", "stub", SELFTEST_FIXTURE)
     os.makedirs(gdir)
+    cells.write_format(os.path.join(refs_dir, "golden"))
     with open(os.path.join(gdir, SELFTEST_ENTRY + ".csv"), "w") as f:
         f.write("value\n")
         for s in range(seeds):
