@@ -177,6 +177,14 @@ no_reference_entries = 37
 # single rows; the third is now split), katz_alpha_010 and triad_census 1 each. One of them,
 # eigenvector_networkx on glottolog_chibchan, is a row of the raise and leaves
 # corroboration_raise.tsv.
-uncorroborated_rows = 2379
+# 2379 to 2317 (graphtool-more, hosted update run 51406536827): graph-tool as a black-box second or
+# third source (graphtool_more_oracle.py) gives 62 rows a second agreeing source: shortest paths
+# on bea_use71 (16 rows: weighted, potential and shifted lengths, Bellman-Ford, Johnson,
+# Floyd-Warshall, Goldberg-Radzik, predecessors), personalized PageRank (walks_ppr_* 9),
+# vf2pp_iso and vf2pp_iso_labels 8, conn_k_components 7, the k-core subsets 9 (split rows
+# before), conn_edge_cut and conn_node_cut 3 each, cyc_girth 2, and the distance indices 5
+# (dm_gutman, dm_hyper_wiener, dm_hyper_wiener_networkx, dm_schultz, dm_wiener_strength). 40 of
+# them are rows of the raise and leave corroboration_raise.tsv.
+uncorroborated_rows = 2317
 unexplained_entries = 0
 constant_entries = 52

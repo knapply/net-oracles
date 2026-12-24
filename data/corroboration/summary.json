@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2379,
+  "uncorroborated_rows": 2317,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2379,
+  "uncorroborated_rows": 2317,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 723,
+  "rows": 683,
   "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -26,31 +26,30 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 1047,
+  "corroborated": 1079,
   "no-reference": 37,
-  "partial": 362,
+  "partial": 330,
   "uncorroborated": 8
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 33995,
-  "single": 1947,
-  "split": 432,
-  "unchecked": 6340
+  "corroborated": 34061,
+  "single": 1901,
+  "split": 416,
+  "unchecked": 6336
  },
  "vectors": {
-  "value": 85312,
-  "uncorroborated": 2395,
+  "value": 88221,
+  "uncorroborated": 2333,
   "uncorroborated_by_oracle": {
-   "definition": 1585,
-   "networkx": 627,
-   "pyigraph": 78,
+   "definition": 1554,
+   "networkx": 615,
+   "pyigraph": 62,
    "ergm": 34,
    "igraph": 24,
    "infomap": 18,
    "cdlib": 9,
    "sna": 7,
-   "nauty": 3,
    "bctpy": 2,
    "gephi": 2,
    "graphblas": 2,
@@ -119,8 +118,7 @@
    "partial": 11
   },
   "connectivity": {
-   "corroborated": 21,
-   "partial": 3
+   "corroborated": 24
   },
   "construct": {
    "corroborated": 22
@@ -129,8 +127,8 @@
    "corroborated": 10
   },
   "cores": {
-   "corroborated": 7,
-   "partial": 6
+   "corroborated": 12,
+   "partial": 1
   },
   "css": {
    "partial": 8
@@ -143,8 +141,8 @@
    "corroborated": 6
   },
   "cycles": {
-   "corroborated": 12,
-   "partial": 4
+   "corroborated": 13,
+   "partial": 3
   },
   "descriptive": {
    "corroborated": 34,
@@ -155,8 +153,8 @@
    "partial": 4
   },
   "distance_measures": {
-   "corroborated": 15,
-   "partial": 10
+   "corroborated": 19,
+   "partial": 6
   },
   "eigenvectors": {
    "corroborated": 4,
@@ -256,8 +254,8 @@
   },
   "paths": {
    "constant": 1,
-   "corroborated": 13,
-   "partial": 20
+   "corroborated": 29,
+   "partial": 4
   },
   "planarity": {
    "corroborated": 8,
@@ -352,7 +350,7 @@
    "corroborated": 40
   },
   "walks": {
-   "partial": 3
+   "corroborated": 3
   },
   "worlds": {
    "corroborated": 4
@@ -361,8 +359,8 @@
  "lanes": {
   "N11a": 31,
   "N11b": 74,
-  "N11c": 92,
-  "N11d": 210
+  "N11c": 72,
+  "N11d": 198
  },
  "no_second_source": {
   "kinds": {
@@ -1814,6 +1812,15 @@
    "of": 1
   },
   {
+   "family": "directed_girth",
+   "fixture": "complete5_dir",
+   "entry": "cyc_girth",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "dichotomize_small_graphs",
    "fixture": "complete5_dir",
    "entry": "dichotomize_lt",
@@ -2957,6 +2964,15 @@
    "of": 1
   },
   {
+   "family": "directed_girth",
+   "fixture": "cycle7_dir",
+   "entry": "cyc_girth",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "dichotomize_small_graphs",
    "fixture": "cycle7_dir",
    "entry": "dichotomize_lt",
@@ -4055,6 +4071,15 @@
    "of": 1
   },
   {
+   "family": "no_ties_trivial",
+   "fixture": "empty",
+   "entry": "cyc_girth",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "epidemic_isolated_nodes",
    "fixture": "empty",
    "entry": "epi_seir_discrete",
@@ -4955,6 +4980,15 @@
    "of": 1
   },
   {
+   "family": "directed_girth",
+   "fixture": "gnp_dir_dense",
+   "entry": "cyc_girth",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "gnp_dir_dense",
    "entry": "pl_embedding",
@@ -4995,6 +5029,15 @@
    "fixture": "gnp_dir_sparse",
    "entry": "cyc_girth",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "gnp_dir_sparse",
+   "entry": "cyc_girth",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -5481,6 +5524,15 @@
    "fixture": "multi_loops_dir",
    "entry": "cyc_girth",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "multi_loops_dir",
+   "entry": "cyc_girth",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -6003,6 +6055,15 @@
    "fixture": "pair",
    "entry": "cyc_girth",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "no_ties_trivial",
+   "fixture": "pair",
+   "entry": "cyc_girth",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -8141,6 +8202,15 @@
    "of": 1
   },
   {
+   "family": "directed_girth",
+   "fixture": "real_small_bea_use71",
+   "entry": "cyc_girth",
+   "against": "graphtool",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "real_small_bea_use71",
    "entry": "pl_embedding",
@@ -8190,6 +8260,15 @@
    "fixture": "real_small_borders_africa",
    "entry": "cyc_girth",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "real_small_borders_africa",
+   "entry": "cyc_girth",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -8253,6 +8332,15 @@
    "fixture": "real_small_borders_europe",
    "entry": "cyc_girth",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "real_small_borders_europe",
+   "entry": "cyc_girth",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -8361,6 +8449,15 @@
    "fixture": "real_small_osm_village",
    "entry": "cyc_girth",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "real_small_osm_village",
+   "entry": "cyc_girth",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -8406,6 +8503,15 @@
    "fixture": "real_small_state_migration",
    "entry": "cyc_girth",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "real_small_state_migration",
+   "entry": "cyc_girth",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -8442,6 +8548,15 @@
    "fixture": "real_weights_dir",
    "entry": "cyc_girth",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "real_weights_dir",
+   "entry": "cyc_girth",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -12150,6 +12265,15 @@
    "fixture": "weighted_dir",
    "entry": "cyc_girth",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "directed_girth",
+   "fixture": "weighted_dir",
+   "entry": "cyc_girth",
+   "against": "graphtool",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -33207,7 +33331,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "726c854c18e7150f4ec96c87e7b27c3c61baa0a4d117c1710a76c7241f50d90e",
+   "sha256": "9ae7820f86aa9e54fe3066eccf411a926f0c7dafbaac166d64c1d240b0bbe1a6",
    "lines": 44142
   }
  }
