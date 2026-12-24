@@ -277,11 +277,52 @@ def paths_repeated(c) -> bool:
 
 @cause
 def paths_counted_again(c) -> bool:
-    """The tool counts every path at least once: no count below the other side's, none where it has 0."""
-    a, b = c.flat(c.t), c.flat(c.o)
-    joined = {v for e in c.zero for v in e}
-    return zero_length_cycle(c) and len(a) == len(b) and all(x >= y and (x > 0) == (y > 0) for x, y in zip(a, b)) \
-        and (len(a) != c.n or all(x == y for v, (x, y) in enumerate(zip(a, b)) if not c.reach(c.ties)[v] & joined))
+    """Both counts of the shortest paths from node 0 are what the graph gives: the other side's counts each path once,
+    the tool's once and again for every predecessor of node 0 (a node an edge of length 0 leads from) that is not on
+    the path (_paths_listed)."""
+    listed = _paths_listed(c.n, c.directed, tuple(c.edges)) if zero_length_cycle(c) else None
+    return listed is not None and c.flat(c.o) == [float(x) for x, _ in listed] and \
+        c.flat(c.t) == [float(y) for _, y in listed]
+
+
+@lru_cache(maxsize=64)
+def _paths_listed(n, directed, edges, steps=200_000):
+    """For every node, (its shortest paths from node 0, the entries of the list of NetworkX's all_shortest_paths).
+    That list is built from the node back along predecessors not on the path so far; at node 0 the path is given,
+    and given again each time the search comes back from a predecessor of node 0. None past `steps`, or where a
+    length is negative."""
+    import heapq
+    adj: list[dict] = [{} for _ in range(n)]
+    for u, v, w in edges:
+        if not w >= 0:
+            return None
+        for a, b in ((u, v),) if directed else ((u, v), (v, u)):
+            adj[a][b] = min(adj[a].get(b, math.inf), Fraction(w))
+    dist, heap = {}, [(Fraction(0), 0)]
+    while heap:
+        d, u = heapq.heappop(heap)
+        if u in dist:
+            continue
+        dist[u] = d
+        for v, w in adj[u].items():
+            if v not in dist:
+                heapq.heappush(heap, (d + w, v))
+    before = [[u for u in dist if u != v and v in adj[u] and v in dist and dist[u] + adj[u][v] == dist[v]] for v in range(n)]
+    out = []
+    for t in range(n):
+        paths = entries = 0
+        todo = [(t, frozenset((t,)))] if t in dist else []
+        while todo:
+            steps -= 1
+            if steps < 0:
+                return None
+            v, on = todo.pop()
+            if v == 0:
+                paths, entries = paths + 1, entries + 1 + sum(u not in on for u in before[0])
+            else:
+                todo += [(u, on | {u}) for u in before[v] if u not in on]
+        out.append((paths, entries))
+    return out
 
 
 @cause
@@ -813,34 +854,50 @@ def division_tie_three_levels(c) -> bool:
 @cause
 def equal_votes(c) -> bool:
     """Both lists are runs of VoteRank: each node elected has the largest score of its round, or one within
-    rounding of it, and the list stops where no score is left."""
-    return _votes(c, c.t) and _votes(c, c.o)
+    rounding of it, and the list stops where no score is left. The tool may go on from there, electing nodes whose
+    votes are what rounding leaves of a voting ability of 0."""
+    return _votes(c, c.t, True) and _votes(c, c.o, False)
 
 
-def _votes(c, rows) -> bool:
+def _votes(c, rows, dust) -> bool:
+    """`dust`: past the round where every score is 0, a pick may be one with the largest score in the abilities as
+    double precision has them: a vote less 1 / <k> for every elected node that reaches it, 1 - 1/3 - 1/3 - 1/3 =
+    1.1e-16 (each ability is a run of equal subtractions, the same in any order), and the list then stops where these
+    are 0 too."""
     if any(len(r) != 1 or r[0] != int(r[0]) or not 0 <= r[0] < c.n for r in rows) or len(set(rows)) != len(rows):
         return False
     m = len(c.edges)
     if not m or not c.n:
         return False
     avg, able, done = Fraction(m if c.directed else 2 * m, c.n), [Fraction(1)] * c.n, set()
-    for pick in [int(r[0]) for r in rows] + [None]:
-        score = [Fraction(0)] * c.n
+    kept = [1.0] * c.n
+    past = False
+
+    def scores(ability, zero):
+        score = [zero] * c.n
         for u, v, _w in c.edges:
-            score[u] += able[v]
+            score[u] += ability[v]
             if not c.directed:
-                score[v] += able[u]
-        top = max((s for v, s in enumerate(score) if v not in done), default=Fraction(0))
-        if pick is None:
-            return top <= Fraction(1, 10 ** 12)
-        if score[pick] < top - Fraction(1, 10 ** 12) or top == 0:
+                score[v] += ability[u]
+        return score, max((s for v, s in enumerate(score) if v not in done), default=zero)
+    for pick in [int(r[0]) for r in rows] + [None]:
+        score, top = scores(able, Fraction(0))
+        if top == 0 and dust and pick is not None:
+            past = True
+            score, top = scores(kept, 0.0)
+            if top == 0 or score[pick] < top * (1 - 1e-9):
+                return False
+        elif pick is None:
+            return top <= Fraction(1, 10 ** 12) and not (past and scores(kept, 0.0)[1])
+        elif score[pick] < top - Fraction(1, 10 ** 12) or top == 0:
             return False
         done.add(pick)
-        able[pick] = Fraction(0)
+        able[pick], kept[pick] = Fraction(0), 0.0
         for u, v, _w in c.edges:
             if u == pick or not c.directed and v == pick:
                 x = v if u == pick else u
                 able[x] = max(able[x] - 1 / avg, Fraction(0))
+                kept[x] = max(kept[x] - 1 / float(avg), 0.0)
     return False
 
 
@@ -1263,12 +1320,17 @@ def _communicability(n, edges):
 @cause
 def zero_ties_not_communicating(c) -> bool:
     """Communicability betweenness: the tool's is that of the network without its edges (loops too) of weight 0,
-    the other side's that of all of them (to six digits)."""
-    if all(w != 0 for *_e, w in c.edges):
+    the other side's that of all of them (to six digits). Where the lost edges part two nodes, the tool divides 0 by
+    0 for them: nan at every node but the two themselves."""
+    left = [e[:2] for e in c.edges if e[2] != 0]
+    if len(left) == len(c.edges) or len(c.t) != c.n or len(c.o) != c.n:
         return False
-    near = [(c.t, [e[:2] for e in c.edges if e[2] != 0]), (c.o, [e[:2] for e in c.edges])]
-    return all(len(rows) == c.n and all(abs(x - y) <= 1e-6 for x, y in zip(c.flat(rows), _communicability(c.n, e)))
-               for rows, e in near)
+    apart = [set(range(c.n)) - {v} - set(r) for v, r in enumerate(Case(c.n, [(*e, 1) for e in left], False, [], []).reach(left))]
+    # nan at r: two nodes other than r that no walk joins
+    lost = [any(p != r and apart[p] - {r} for p in range(c.n)) for r in range(c.n)]
+    return all(x != x if gone else abs(x - y) <= 1e-6
+               for x, y, gone in zip(c.flat(c.t), _communicability(c.n, left), lost)) and \
+        all(abs(x - y) <= 1e-6 for x, y in zip(c.flat(c.o), _communicability(c.n, [e[:2] for e in c.edges])))
 
 
 def _path_betweenness(c, own_predecessor):
@@ -1676,8 +1738,15 @@ def _digits_lost(kind, fn):
     return bound
 
 
+def paths_listed_again(n: int, directed: bool, edges) -> float:
+    """Half the most entries NetworkX's all_shortest_paths repeats for a node (`within` allows twice the bound)."""
+    listed = _paths_listed(n, directed, tuple((int(u), int(v), float(w)) for u, v, w in edges))
+    return max((entries - paths for paths, entries in listed or []), default=0) / 2
+
+
 # `within = {derived = NAME}`: the largest error of one side, computed from the graph alone
-DERIVED = {"communicability_rounding": communicability_rounding,
+DERIVED = {"paths_listed_again": paths_listed_again,
+           "communicability_rounding": communicability_rounding,
            "current_flow_digits": _digits_lost("current_flow", "cx_current_flow"),
            "current_flow_closeness_digits": _digits_lost("closeness", "cx_current_flow_closeness"),
            "information_digits": _digits_lost("closeness", "information_centrality"),

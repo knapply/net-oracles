@@ -7,14 +7,13 @@
  },
  "fixtures": 37,
  "fixtures_not_judged": [],
- "known_keys_sha256": "b004c6b1282ed09af03069fce796ba1c290f6b431dc2b8d08731c3c5e003ffa8",
+ "known_keys_sha256": "23cf22933c7da96ffe4a1e33de72124de9f09d5ecbbf27f9a259ba4f17f08e33",
  "pairs": {
   "agree": 74657,
   "bound": 223,
   "constant": 1451,
-  "differs": 1,
+  "differs": 2,
   "documented": 4238,
-  "known": 1,
   "vacuous": 1537,
   "value_vs_undefined": 183
  },
@@ -89,13 +88,6 @@
    "ok": true
   },
   {
-   "canary": "known_same",
-   "row": "real_small_go_slim/hits_authorities_networkx/rustworkx~sknetwork",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
    "canary": "nan",
    "row": "complete5_dir/ap_dominating_set/definition~networkx",
    "expect": "differs",
@@ -133,7 +125,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "27851cf0b7625a1fc653d2538f3153f6fd5986f205dd3329e0c36320079e834b",
+   "sha256": "61e4043ee768184232c7453d7c2fa0f2b442d234e74d82db06720a30ab613f7d",
    "lines": 82291
   },
   "units.csv": {

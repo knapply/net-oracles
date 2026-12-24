@@ -571,7 +571,7 @@ group = "C9"
 against = ["definition"]
 within = {peak = 1.2, shape = true}
 cause = "equal_votes"
-what = "Ties broken by the tool's own order: an exact tie of VoteRank scores (34/19 for nodes 2 and 5 in round 7 of a 12-node graph) that NetworkX's floating-point sums break the other way"
+what = "Ties broken by the tool's own order: an exact tie of VoteRank scores (34/19 for nodes 2 and 5 in round 7 of a 12-node graph) that NetworkX's floating-point sums break the other way. The same rounding can keep a voting ability of 0 above 0 (1 less 1/3 three times is 1.1e-16), and NetworkX then elects nodes no vote is left for: 9 nodes against 7 on a 12-node graph"
 
 [[key]]
 entry = "steiner_mehlhorn_weighted"
