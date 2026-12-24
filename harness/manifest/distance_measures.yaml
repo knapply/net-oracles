@@ -658,7 +658,7 @@ dm_global_efficiency:
         NetworkX's global_efficiency is not implemented for directed graphs.
     bctpy:
       call: "bct.efficiency_bin(A binary, local = False)"
-      undefined_on: [single_node]
+      undefined_when: [one_node]
       undefined_reason: >-
         With one node efficiency_bin() divides by n (n - 1) = 0 and returns
         NaN; the candidate (like NetworkX) returns 0.
@@ -695,16 +695,12 @@ dm_global_efficiency_weighted:
         on a minimum.
     bctpy:
       call: "bct.efficiency_wei(1 / W summed, local = False): BCT reads its matrix as connection strengths and takes 1 / strength as the length, so it is handed the reciprocal of each length"
-      undefined_on: [real_small_senate_month]
-      undefined_when: [zero_weights]
+      undefined_when: [negative_weights, one_node, zero_weights]
       undefined_reason: >-
-        senate_month: 836 of its 2,791 edges have negative weight, and a negative edge of an
-        undirected network is a negative cycle, so shortest paths are not defined (see the
-        definition); the tool's number there (0.592) is not the measure's. Zero weights: a
-        length of 0 has no reciprocal to hand BCT as a strength, the script hands it 0, which
-        BCT reads as no connection, and the measure is undefined there (the definition's
-        reason): the number BCT returns for the network without those edges is not the
-        measure's.
+        A length of 0 or less has no reciprocal BCT could read as the strength of a tie: the script
+        hands 0 over, which BCT reads as no connection, so what it returns is the efficiency of another
+        network. On one node efficiency_wei() divides by n (n - 1) = 0 and returns NaN, where the
+        candidate returns 0.
     graphtool:
       call: >-
         gt.global_efficiency(g, weight = w) (graphtool_more_oracle.py)

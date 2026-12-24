@@ -230,6 +230,16 @@ def base_params(e):
     return dict(entry_of(e["of"])[1]["params"], **e.get("with", {}))
 
 
+@rule("infomap_fixed_partition")
+def infomap_fixed_partition(fx, e):
+    """Infomap's codelength of a given partition: the map equation with an undirected loop counted
+    once in the degree and the total, and 0 where an undirected network has no link weight."""
+    if not fx.directed and not (any(fx.weights) if base_params(e).get("weighted") else fx.src):
+        return [0.0]
+    base = fx if base_params(e).get("weighted") else STEPS["unit_weights"](fx)
+    return evaluated(half_loops(base), dict(e, **{"with": {"weighted": True}}))
+
+
 @rule("sknetwork_pagerank")
 def sknetwork_pagerank(fx, e):
     """scikit-network's random surfer (sknetwork/linalg/ppr_solver.py, BSD): the leading eigenvector
@@ -543,14 +553,45 @@ def bct_eccentricity(fx, e):
     """BCT's charpath on the binary matrix without loops, infinite distances left out: a node's
     longest finite distance along the arcs to another node, NaN for a node that reaches nobody;
     the radius is the least of those that are numbers (NaN when there is none)."""
-    arcs = descriptive_definition_oracle.path_arcs(STEPS["no_loops"](fx), "out", False, False)
-    d = descriptive_definition_oracle.floyd_warshall(fx.n, arcs)
-    inf = descriptive_definition_oracle.INF
-    ecc = [max((float(x) for j, x in enumerate(row) if j != i and x is not inf), default=math.nan)
-           for i, row in enumerate(d)]
+    ecc = longest_finite(STEPS["no_loops"](fx), False, math.nan)
     if base_params(e)["fn"] == "eccentricity":
         return ecc
     return [min((x for x in ecc if x == x), default=math.nan)]
+
+
+def longest_finite(fx, weighted, nobody):
+    """Each node's longest finite distance along the arcs to another node, `nobody` where it
+    reaches none."""
+    do = descriptive_definition_oracle
+    d = do.floyd_warshall(fx.n, do.path_arcs(fx, "out", weighted, False))
+    return [max((float(x) for j, x in enumerate(row) if j != i and x is not do.INF), default=nobody)
+            for i, row in enumerate(d)]
+
+
+@rule("bctpy_charpath")
+def bctpy_charpath(fx, e):
+    """bctpy's charpath with infinite distances left out (finding F200; the tool as a black box): a
+    node's longest finite distance along the arcs to another node, 1e20 (numpy's fill value of a
+    masked entry) for a node that reaches nobody; the radius is the least of those, the diameter the
+    largest. Weighted, the matrix of lengths holds the shortest of parallel edges, and a length of 0
+    is no connection."""
+    p = base_params(e)
+    weighted = bool(p.get("weighted"))
+    g = STEPS["no_zero_weights"](STEPS["least_edge"](fx)) if weighted else fx
+    ecc = longest_finite(g, weighted, 1e20)
+    return {"eccentricity": ecc, "radius": [min(ecc)], "diameter": [max(ecc)]}[p["fn"]]
+
+
+@rule("bct_directed_clustering")
+def bct_directed_clustering(fx, e):
+    """BCT's clustering_coef_wd (Fagiolo 2007) on a matrix of weights in which 0 is no connection:
+    the definition on the arcs whose weight is not 0, the first of parallel arcs, its weights over
+    the largest weight of the network as given."""
+    g = STEPS["no_zero_weights"](STEPS["one_edge"](fx))
+    if not g.src:
+        return [0.0] * fx.n
+    x = nx_order_definition_oracle.directed_clustering(g, True)
+    return [v * max(g.weights) / max(fx.weights) for v in x]
 
 
 @rule("bct_betweenness")
@@ -638,9 +679,9 @@ def newman(pairs):
 
 @rule("bct_assortativity_weighted")
 def bct_assortativity_weighted(fx, e):
-    """BCT's assortativity_wei on the matrix of summed weights: Newman's formula of the strengths
-    (every tie counted) over the ties of positive weight only."""
-    g = STEPS["sum_edges"](fx)
+    """BCT's assortativity_wei on the matrix of summed weights without its diagonal: Newman's
+    formula of the strengths (every tie counted) over the ties of positive weight only."""
+    g = STEPS["sum_edges"](STEPS["no_loops"](fx))
     strength = spectral_definition_oracle.adjacency(g, True, "once").sum(axis=1)
     return [newman([(Fraction(float(strength[a])), Fraction(float(strength[b])))
                     for a, b, w in edges_of(g) if w > 0])]

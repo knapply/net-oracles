@@ -229,7 +229,7 @@ transitivity_networkx:
       call: "nx.transitivity(G simple without loops, backend = 'graphblas')"
     bctpy:
       call: "bct.transitivity_bu(A binary, no diagonal)"
-      undefined_on: [empty, pair, single_node]
+      undefined_when: [no_two_paths]
       undefined_reason: >-
         No connected triples: transitivity_bu() divides 0 by 0 and returns NaN,
         where this variant (NetworkX's convention) is 0.
@@ -560,6 +560,12 @@ clustering_onnela:
         is weighted, undirected and has parallel edges.
     bctpy:
       call: "bct.clustering_coef_wu(W / max(W))"
+      expect: [{same_as: definition/clustering_onnela_as_bctpy}]
+      witness: [nxo_prominent_greedy--networkx--a862c0aa]
+      differs_when: [zero_weights]
+      reason: >-
+        BCT reads a matrix of weights in which 0 means no connection, so an edge of weight 0 leaves the
+        degrees, where the definition counts it as a tie.
     graphtool:
       call: >-
         gt.local_clustering(g, weight = g.ep.weight, weight_type = 'onnela') on the multigraph
@@ -597,6 +603,12 @@ average_clustering_onnela:
         is weighted, undirected and has parallel edges.
     bctpy:
       call: "mean(bct.clustering_coef_wu(W / max(W)))"
+      expect: [{same_as: definition/average_clustering_onnela_as_bctpy}]
+      witness: [nxo_prominent_greedy--networkx--a862c0aa]
+      differs_when: [zero_weights]
+      reason: >-
+        BCT reads a matrix of weights in which 0 means no connection, so an edge of weight 0 leaves the
+        degrees, where the definition counts it as a tie.
     graphtool:
       call: >-
         mean of gt.local_clustering(g, weight = g.ep.weight, weight_type = 'onnela')
@@ -748,13 +760,11 @@ distances_weighted:
         Floyd-Warshall's distances are the shortest ones and stay.
     bctpy:
       call: "bct.distance_wei(L)[0]"
-      expect: [{ge: true}]
-      differs_on: [real_small_state_migration]
+      expect: [{same_as: definition/distances_weighted_as_bctpy}]
+      differs_when: [zero_weights]
       reason: >-
-        BCT reads a length matrix in which 0 means no connection, so an edge of length 0 is dropped (the
-        oracle keeps the shortest of parallel edges). Dijkstra on the edges of positive length
-        reproduces BCT exactly on state_migration (254 zero weights). Without those edges no distance is
-        shorter, and every node of the network listed still reaches every other.
+        BCT reads a matrix of lengths in which 0 means no connection, so an edge of length 0 is dropped
+        (of parallel edges the script hands the shortest over).
       undefined_when: [negative_weights]
       undefined_reason: >-
         BCT's distance_wei is Dijkstra's search, which needs non-negative lengths; on bea_use71
@@ -969,13 +979,11 @@ mean_distance_weighted:
         the sized tier are covered too.
     bctpy:
       call: "bct.charpath(distance_wei(L), include_infinite = False)[0]"
-      expect: [{ge: true}]
-      differs_on: [real_small_state_migration]
+      expect: [{same_as: definition/mean_distance_weighted_as_bctpy}]
+      differs_when: [zero_weights]
       reason: >-
-        BCT reads a length matrix in which 0 means no connection, so an edge of length 0 is dropped (the
-        oracle keeps the shortest of parallel edges). Dijkstra on the edges of positive length
-        reproduces BCT exactly on state_migration (254 zero weights). Without those edges no distance is
-        shorter, and every node of the network listed still reaches every other.
+        BCT reads a matrix of lengths in which 0 means no connection, so an edge of length 0 is dropped
+        (of parallel edges the script hands the shortest over).
       undefined_when: [negative_weights]
       undefined_reason: >-
         BCT's distance_wei is Dijkstra's search, which needs non-negative lengths; on bea_use71
@@ -1030,23 +1038,13 @@ diameter:
         undirected input only.
     bctpy:
       call: "bct.charpath(D, include_infinite = False)[4]"
-      expect: [{values: [1.0e+20]}]
-      differs_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair, single_node,
-                   two_triangles_isolate, weighted_dir]
+      expect: [{same_as: definition/diameter_as_bctpy}]
+      differs_when: [isolates, not_strongly_connected]
       reason: >-
-        Where some node does not reach another (or the network has one node) bctpy's diameter is
-        1e20, its stand-in for an infinite distance: charpath() keeps unreachable pairs in the
-        eccentricities and the diameter even with include_infinite = False, which only drops them
-        from the characteristic path length. The definition takes the largest finite distance
-        (0 on empty and single_node, 9 on gnp_dir_sparse, 10 on gnp_und_sparse, 3 on
-        multi_loops_und, 1 on pair and two_triangles_isolate, 5 on weighted_dir). multi_loops_dir
-        is strongly connected and bctpy agrees there (5).
-      undefined_on: [real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-                     real_small_glottolog_chibchan, real_small_go_slim]
-      undefined_reason: >-
-        Not run on the real networks listed, which are directed and not strongly connected:
-        bctpy's diameter is 1e20 on each (measured), by the convention of `reason`, and no
-        reference output is kept for them.
+        bctpy's charpath with include_infinite = False gives a node that reaches no other node an
+        eccentricity of 1e20, which is numpy's fill value of a masked entry and not a distance (F200);
+        BCT gives NaN there. The diameter is the largest eccentricity, so one such node makes it 1e20.
+        The definition takes the largest finite distance.
     published:
       call: diameter as reported (karate 5, kite 4)
       only_on: [karate, kite]
@@ -1211,15 +1209,14 @@ diameter_weighted:
         weighted fixtures listed.
     bctpy:
       call: "bct.charpath(distance_wei(L), include_infinite = False)[4]"
-      expect: [{ge: true}]
-      differs_on: [real_small_state_migration, weighted_dir]
+      expect: [{same_as: definition/diameter_weighted_as_bctpy}]
+      differs_when: [isolates, not_strongly_connected, zero_weights]
       reason: >-
-        BCT reads a length matrix in which 0 means no connection, so an edge of length 0 is
-        dropped (the oracle keeps the shortest of parallel edges). Dijkstra on the edges of
-        positive length reproduces BCT exactly on state_migration (254 zero weights).
-        weighted_dir is not strongly connected: bctpy's diameter is 1e20 there, its stand-in for
-        an infinite distance (charpath() keeps unreachable pairs in the diameter even with
-        include_infinite = False), where the definition takes the largest finite distance, 16.
+        bctpy's charpath with include_infinite = False gives a node that reaches no other node an
+        eccentricity of 1e20, which is numpy's fill value of a masked entry and not a distance (F200);
+        BCT gives NaN there. The diameter is the largest eccentricity, so one such node makes it 1e20.
+        BCT also reads a matrix of lengths in which 0 means no connection, so an edge of length 0 is
+        dropped.
       undefined_when: [negative_weights]
       undefined_reason: >-
         With negative weights BCT's distance_wei (Dijkstra's search) is not defined: on bea_use71
@@ -1266,15 +1263,13 @@ eccentricity:
         undirected input only.
     bctpy:
       call: "bct.charpath(D, include_infinite = False)[2]"
-      expect: [{values: [1.0e+20]}]
-      differs_on: [gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate]
+      expect: [{same_as: definition/eccentricity_as_bctpy}]
+      differs_when: [isolates]
       reason: >-
-        On a disconnected network (and on one node) bctpy's eccentricity of a node that does not
-        reach every other is 1e20, its stand-in for an infinite distance: charpath() keeps
-        unreachable pairs in the eccentricities even with include_infinite = False, which only
-        drops them from the characteristic path length. The definition takes the largest finite
-        distance from the node (0 for an isolated node). On the listed fixtures bctpy writes 1e20
-        for the isolated nodes only and agrees on every other node.
+        bctpy's charpath with include_infinite = False gives a node that reaches no other node an
+        eccentricity of 1e20, which is numpy's fill value of a masked entry and not a distance (F200);
+        BCT gives NaN there. The definition gives such a node 0. Every other node has its longest finite
+        distance in both.
       undefined_when: [directed]
       undefined_reason: >-
         Directed fixtures are not passed: this variant (mode 'all') reads them as undirected,
@@ -1461,13 +1456,12 @@ radius:
       call: "python-igraph: [gu.radius(mode=\"all\")]"
     bctpy:
       call: "bct.charpath(D, include_infinite = False)[3]"
-      expect: [{ge: true}]
-      differs_on: [gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate]
+      expect: [{same_as: definition/radius_as_bctpy}]
+      differs_when: [isolates]
       reason: >-
-        bctpy's radius is the smallest of its eccentricities, in which a node that does not reach
-        every other has 1e20 (as for eccentricity): 6 on gnp_und_sparse, 2 on multi_loops_und and
-        1 on two_triangles_isolate, the smallest over the nodes that are not isolated, and 1e20 on
-        single_node. The definition's is 0 on each: the eccentricity of an isolated node.
+        bctpy's radius is its smallest eccentricity, and a node that reaches no other has 1e20 there
+        (see eccentricity), so it is the smallest over the nodes that are not isolated, or 1e20 where
+        all are. The definition's is 0: the eccentricity of an isolated node.
       undefined_when: [directed]
       undefined_reason: >-
         Directed fixtures are not passed (mode 'all').

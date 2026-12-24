@@ -165,7 +165,7 @@ density_simple:
         value is compared; see docs/drafts/convention_atlas.md.
     bctpy:
       call: "bct.density_und(A binary) (density_dir when directed)"
-      undefined_on: [single_node]
+      undefined_when: [one_node]
       undefined_reason: >-
         density_und() divides by n (n - 1) / 2 = 0 for one node
         (ZeroDivisionError).

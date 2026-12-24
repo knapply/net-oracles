@@ -143,10 +143,10 @@ assort_degree:
     bctpy:
       call: "bct.assortativity_bin(A binary, flag = 0)"
       expect: [{same_as: definition/assort_degree_as_bctpy}]
-      differs_when: [multi_edges]
+      differs_when: [loops, multi_edges]
       reason: >-
-        BCT works on the binary matrix, so parallel edges collapse and degrees
-        count distinct neighbours; NetworkX and the candidate count every edge.
+        BCT works on the binary matrix without its diagonal, so parallel edges collapse, loops are left
+        out and degrees count distinct neighbours; NetworkX and the candidate count every edge.
       undefined_when: [directed]
       undefined_reason: >-
         assortativity_bin(flag = 0) is the undirected coefficient; directed
@@ -211,12 +211,13 @@ assort_degree_weighted:
     bctpy:
       call: "bct.assortativity_wei(W summed, flag = 0)"
       expect: [{same_as: definition/assort_degree_weighted_as_bctpy}]
-      differs_on: [real_small_senate_month]
+      differs_when: [loops, multi_edges, negative_weights, zero_weights]
       reason: >-
-        On a signed network BCT pairs strengths only along the ties of positive weight, while
-        the definition and NetworkX take every tie: on senate_month (836 ties of -1, 70 of 0)
-        Newman's coefficient of the summed strengths over the positive ties alone gives
-        -0.388159, BCT's value to 1e-15, against -0.250436 over every tie.
+        BCT pairs strengths only along the ties of positive weight, while the definition and NetworkX
+        take every tie: on senate_month (836 ties of -1, 70 of 0) Newman's coefficient of the summed
+        strengths over the positive ties alone gives -0.388159, BCT's value to 1e-15, against -0.250436
+        over every tie. Its matrix has no diagonal, so loops are left out, and one entry per pair, the
+        sum of the parallel edges, which counts as one tie.
       undefined_when: [directed]
       undefined_reason: >-
         assortativity_wei(flag = 0) is the undirected coefficient; directed

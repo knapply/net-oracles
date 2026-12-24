@@ -30,12 +30,10 @@ A script written for the curated corpus may stop on a generated graph (the null 
 
 The oracle scripts that do not run in the fuzz lane, one line each with the reason and the cost. Their tools are compared on the committed corpus only, so a disagreement that no graph of the corpus shows is not found. The cost is an estimate, the script's time on the 37 networks of the corpus (`scripts/oracle_times.json`) taken to a night's 234 graphs, in minutes of one processor; setting up an environment is not in it. "Never tried" says that no reason is known against it. `fuzz/tests/test_not_in_the_lane.py` holds the list to `fuzz/run.py`.
 
-- **bctpy**, `bctpy_oracle.py`: never tried in the lane; cost 2 min.
 - **Boost**, `boost_oracle.py`: never tried in the lane; a compiled driver; cost 4 min.
 - **Boost**, `layout_random_boost_oracle.py`: draws positions at random from committed inputs; cost under 1 min.
 - **Boost**, `planarity_boost_oracle.py`: never tried in the lane; a compiled driver; cost under 1 min.
 - **Brain Connectivity Toolbox**, `bct_oracle.py`: never tried in the lane; Octave; cost 4 min.
-- **cdindex**, `nx_shims_cdindex_oracle.py`: never tried in the lane; cost not timed.
 - **cpnet**, `cpnet_oracle.py`: random starts; never tried in the lane; cost 1 min.
 - **definition**, `ergm_definition_oracle.py`: its area is stochastic or fits models (SKIP_AREAS); cost 703 min.
 - **definition**, `latent_definition_oracle.py`: its area is stochastic or fits models (SKIP_AREAS); cost under 1 min.
@@ -47,36 +45,22 @@ The oracle scripts that do not run in the fuzz lane, one line each with the reas
 - **ergm**, `r_ergm.R`: its area is stochastic or fits models (SKIP_AREAS); cost 29 min.
 - **Gephi**, `gephi_oracle.py`: never tried in the lane; a Java machine for every graph, under the 4 GB address-space limit; cost 100 min.
 - **graph-tool**, `graphtool_oracle.py`: its block-model and epidemic entries are stochastic; the core and second-source scripts of graph-tool run; cost 73 min.
-- **graspologic**, `graspologic_oracle.py`: never tried in the lane; cost 2 min.
 - **igraph (Python)**, `communities_pyigraph_oracle.py`: never tried in the lane; the largest single cost of the Python scripts; cost 61 min.
-- **igraph (Python)**, `connectivity_pyigraph_oracle.py`: never tried in the lane; cost 3 min.
-- **igraph (Python)**, `cycles_pyigraph_oracle.py`: never tried in the lane; cost under 1 min.
-- **igraph (Python)**, `flow_pyigraph_oracle.py`: never tried in the lane; cost under 1 min.
 - **igraph (Python)**, `graph_theory_pyigraph_oracle.py`: never tried in the lane; exact integer programs, which grow fast with the graph; cost 21 min.
 - **igraph (Python)**, `io_formats_pyigraph_oracle.py`: reads committed inputs made for the corpus (harness/derived), not a graph; cost under 1 min.
-- **igraph (Python)**, `motifs_directed4_pyigraph_oracle.py`: never tried in the lane; cost under 1 min.
-- **igraph (Python)**, `paths_pyigraph_oracle.py`: never tried in the lane; cost under 1 min.
-- **igraph (Python)**, `traversal_b_pyigraph_oracle.py`: never tried in the lane; cost under 1 min.
-- **Infomap**, `infomap_oracle.py`: random starts; never tried in the lane; cost under 1 min.
 - **JGraphT**, `io_formats_jgrapht_oracle.py`: reads committed inputs made for the corpus (harness/derived), not a graph; cost 2 min.
 - **JGraphT**, `jgrapht_oracle.py`: never tried in the lane; a Java machine for every graph, under the 4 GB address-space limit; cost 1 min.
 - **latentnet**, `r_latentnet.R`: its area is stochastic or fits models (SKIP_AREAS); cost 140 min.
-- **nauty**, `automorphisms_nauty_oracle.py`: never tried in the lane; cost 8 min.
-- **nauty**, `nauty_oracle.py`: never tried in the lane; cost under 1 min.
-- **NetworKit**, `bmatching_networkit_oracle.py`: never tried in the lane; cost under 1 min.
 - **NetworKit**, `io_formats_networkit_oracle.py`: reads committed inputs made for the corpus (harness/derived), not a graph; cost under 1 min.
 - **NetworkX**, `rewiring_networkx_oracle.py`: its area is stochastic or fits models (SKIP_AREAS); cost 30 min.
 - **pathpy**, `temporal_pathpy_oracle.py`: needs contact times; a probe, not a source; cost not timed.
-- **powerlaw**, `graph_theory_powerlaw_oracle.py`: never tried in the lane; cost under 1 min.
 - **printed values**, `published_oracle.py`: values printed in papers for named networks; cost under 1 min.
 - **remstats, remstimate**, `r_rem.R`: needs event streams, which no random graph has; cost 233 min.
 - **reticula**, `temporal_reticula_oracle.py`: needs contact times, which no random graph has; cost not timed.
 - **RSiena**, `r_siena.R`: its area is stochastic or fits models (SKIP_AREAS); cost 35 min.
 - **rustworkx**, `generators_ext_rustworkx_oracle.py`: reads committed inputs made for the corpus (harness/derived), not a graph; cost under 1 min.
 - **rustworkx**, `layout_random_rustworkx_oracle.py`: draws positions at random from committed inputs; cost under 1 min.
-- **rustworkx**, `trees_rustworkx_oracle.py`: never tried in the lane; cost under 1 min.
 - **SciPy**, `io_formats_scipy_oracle.py`: reads committed inputs made for the corpus (harness/derived), not a graph; cost under 1 min.
-- **SciPy**, `spatial_scipy_oracle.py`: needs node positions; never tried in the lane; cost under 1 min.
 - **tsna**, `r_temporal.R`: needs contact times, which no random graph has; cost 43 min.
 
 ## Pairs and outcomes {#pairs}

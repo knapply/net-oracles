@@ -56,13 +56,13 @@ coreness_all:
         counts in- plus out-degree with every edge, and a loop twice.
     bctpy:
       call: "bct.kcoreness_centrality_bu(A binary)[0]"
-      expect: [{same_as: rustworkx}]
-      differs_when: [directed, multi_edges]
+      expect: [{same_as: definition/coreness_all_as_bctpy}]
+      differs_when: [directed, loops, multi_edges]
       reason: >-
-        kcoreness_centrality_bu() takes a binary undirected matrix: a directed
-        fixture enters symmetrized, so a reciprocated pair is one tie, and
-        parallel edges collapse; the candidate's mode 'all' counts in- plus
-        out-degree with every edge (igraph's convention).
+        kcoreness_centrality_bu() takes a binary undirected matrix without a diagonal: a directed
+        fixture enters symmetrized, so a reciprocated pair is one tie, parallel edges collapse and loops
+        are left out; the candidate's mode 'all' counts in- plus out-degree with every edge (igraph's
+        convention).
     jgrapht:
       call: 'JGraphT 1.5.2: new Coreness<>(g).getScores() on a pseudograph (oracles/system/jgrapht/Oracle.java)'
       undefined_reason: Coreness throws 'Graph must be undirected' on a directed graph and 'Graph
@@ -288,10 +288,10 @@ modularity:
         but twice to the node's degree (exact rational evaluation of that convention reproduces
         -0.090567 on multi_loops_und); the candidate, igraph and NetworkX count it twice in both. Only
         the internal weight loses, so its value is never above.
-      undefined_when: [directed]
+      undefined_when: [directed, edgeless]
       undefined_reason: >-
-        graspologic's modularity is for undirected graphs.
-      undefined_on: [single_node]
+        graspologic's modularity is for undirected graphs. On a graph without edges it raises ValueError
+        (weight_attribute weight not found on every edge).
     graphtool:
       call: "gt.modularity(g, b = blocks3, gamma = 1) (graphtool_core_oracle.py)"
       expect: [{le: true}]
@@ -331,10 +331,10 @@ modularity_resolution:
       reason: >-
         A self-loop counts once in the internal weight and twice in the degree in graspologic-native
         (see modularity). Only the internal weight loses, so its value is never above.
-      undefined_when: [directed]
+      undefined_when: [directed, edgeless]
       undefined_reason: >-
-        graspologic's modularity is for undirected graphs.
-      undefined_on: [single_node]
+        graspologic's modularity is for undirected graphs. On a graph without edges it raises ValueError
+        (weight_attribute weight not found on every edge).
     graphtool:
       call: "gt.modularity(g, b = blocks3, gamma = 0.5) (graphtool_core_oracle.py)"
       expect: [{le: true}]
@@ -409,9 +409,10 @@ modularity_weighted:
       reason: >-
         A self-loop counts once in the internal weight and twice in the degree
         in graspologic-native (see modularity).
-      undefined_when: [directed]
+      undefined_when: [directed, edgeless]
       undefined_reason: >-
-        graspologic's modularity is for undirected graphs.
+        graspologic's modularity is for undirected graphs. On a graph without edges it raises ValueError
+        (weight_attribute weight not found on every edge).
     graphtool:
       call: >-
         gt.modularity(g, b = blocks3, gamma = 1, weight = g.ep.weight) (graphtool_core_oracle.py)

@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import itertools
 import sys
+import time
 from pathlib import Path
 
 try:
@@ -27,6 +28,7 @@ except ImportError:  # the tool is not installed here
     sys.exit(3)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import common  # noqa: E402
 from common import NA, applies  # noqa: E402
 import unit  # noqa: E402
 
@@ -56,6 +58,21 @@ def local_node(g, pairs, directed, s, t):
         h.delete_edges([h.get_eid(s, t, directed=directed)])
         return h.vertex_connectivity(source=s, target=t, neighbors="error") + 1
     return g.vertex_connectivity(source=s, target=t, neighbors="error")
+
+
+PAIRS_LIMIT = 45     # seconds of processor time for every pair of nodes of a generated graph
+
+
+def in_time(g, pairs, directed):
+    """local_node for one pair after another: a maximum flow each, which on a dense generated graph
+    of 130 nodes takes minutes, so there it stops after PAIRS_LIMIT seconds."""
+    start = time.process_time()
+
+    def between(u, v):
+        if common.FIXTURES != common.HERE / "fixtures" and time.process_time() - start > PAIRS_LIMIT:
+            raise unit.Refused(f"over {PAIRS_LIMIT} s for a maximum flow between every two nodes")
+        return local_node(g, pairs, directed, u, v)
+    return between
 
 
 def local_edge(g, s, t):
@@ -132,8 +149,8 @@ def compute(e, fx):
             return [local_node(g, pairs, fx.directed, 0, n - 1), 1.0]
         return [local_edge(g, 0, n - 1), 1.0]
     if fn == "all_pairs_node":
-        return [0.0 if u == v else float(local_node(g, pairs, fx.directed, u, v))
-                for u in range(n) for v in range(n)]
+        between = in_time(g, pairs, fx.directed)
+        return [0.0 if u == v else float(between(u, v)) for u in range(n) for v in range(n)]
     if fn == "st_edge_cut":
         return [] if n < 2 else st_cut_networkx(fx, pairs, "edge")
     if fn == "st_node_cut" and e.get("convention") == "networkx":
@@ -169,7 +186,8 @@ def compute(e, fx):
         return out
     if fn == "average_node":
         it = itertools.permutations(range(n), 2) if fx.directed else itertools.combinations(range(n), 2)
-        vals = [local_node(g, pairs, fx.directed, u, v) for u, v in it]
+        between = in_time(g, pairs, fx.directed)
+        vals = [between(u, v) for u, v in it]
         return [sum(vals) / len(vals)] if vals else None
     return None
 

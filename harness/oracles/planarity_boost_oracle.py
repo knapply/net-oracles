@@ -69,15 +69,16 @@ def _results() -> dict:
         src = sr.ROOT / "oracles" / "system" / "boost" / "planarity.cpp"
         fixtures = {name: load_fixture(name) for name in fixture_names()}
         with tempfile.TemporaryDirectory() as tmp:
-            exe, inp, raw = Path(tmp) / "planarity", Path(tmp) / "in.txt", Path(tmp) / "out.txt"
-            sr.run([gxx, "-std=c++17", "-O1", f"-isystem{sr.ENV}/include", str(src), "-o", str(exe)])
+            inp, raw = Path(tmp) / "in.txt", Path(tmp) / "out.txt"
             lines = [str(len(fixtures))]
             for name, fx in fixtures.items():
                 pairs = C.simple_pairs(fx.src, fx.tgt)
                 lines.append(f"{name} {fx.n} {len(pairs)}")
                 lines += [f"{a} {b}" for a, b in pairs]
             inp.write_text("\n".join(lines) + "\n")
-            _RUN["version"] = sr.run([str(exe), str(inp), str(raw)]).stdout.strip()
+            with sr.built("planarity", lambda d: sr.run([gxx, "-std=c++17", "-O1", f"-isystem{sr.ENV}/include",
+                                                         str(src), "-o", str(d / "planarity")])) as d:
+                _RUN["version"] = sr.run([str(d / "planarity"), str(inp), str(raw)]).stdout.strip()
             _RUN["results"] = parse(raw.read_text())
     return _RUN["results"]
 

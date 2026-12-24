@@ -353,16 +353,14 @@ map_equation:
       call: "two-level map equation of the partition floor(3 v / n), visit rates in closed form or by solving the PageRank system (tau = 0.15)"
     infomap:
       call: "Infomap(two_level = True, no_infomap = True; directed: recorded_teleportation = True, teleportation_probability = 0.15, to_nodes = True).run(initial_partition = floor(3 v / n)): Infomap's codelength of the fixed partition (infomap_oracle.py)"
-      expect: [{same_as: definition/map_equation_as_infomap}, {values: [0]}]
-      differs_on: [multi_loops_und, single_node]
+      expect: [{same_as: definition/map_equation_as_infomap}]
+      differs_when: [edgeless, loops]
       reason: >-
-        Infomap counts an undirected self-link once in its node's flow and in
-        the total, the definition (as the candidate) twice, the loop's
-        contribution to the degree (5.4573 against 5.3399 bits on
-        multi_loops_und; counting it once reproduces Infomap's value
-        exactly); a single node without links has no random walk, which the
-        definition reports as -1 and Infomap as a codelength of 0. On
-        directed networks Infomap counts self-links as the definition does.
+        Infomap counts an undirected self-link once in its node's flow and in the total, the definition
+        twice, the loop's contribution to the degree (5.4573 against 5.3399 bits on multi_loops_und);
+        and it gives an undirected network without link weight the codelength 0, where no random walk
+        exists and the definition writes -1. On directed networks both count a self-link once, and the
+        teleportation walks without links.
 
 map_equation_weighted:
   params: {fn: map_equation, weighted: true}
@@ -379,6 +377,10 @@ map_equation_weighted:
         on senate_month, -156 on bea_use71)
     infomap:
       call: "as map_equation with link weights (infomap_oracle.py)"
+      expect: [{same_as: definition/map_equation_weighted_as_infomap}]
+      witness: [cx_cfb--networkx--079b68b6]
+      differs_when: [edgeless, loops, zero_weights]
+      reason: "As map_equation; the weights of an undirected network may also all be 0."
       undefined_when: [negative_weights]
       undefined_reason: >-
         a negative link weight is no transition rate: the random walk of the map equation is not

@@ -182,7 +182,7 @@ def version() -> str:
 
 
 def cell(variant, spec, fx):
-    if fx.n > 400:
+    if not fx.n or fx.n > 400:
         return None
     return evaluate(fx, spec["params"])
 

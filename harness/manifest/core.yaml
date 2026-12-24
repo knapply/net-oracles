@@ -444,8 +444,14 @@ betweenness_weighted:
         node is credited with paths it is not on (fuzz.md).
     bctpy:
       call: "bct.betweenness_wei(L), L = shortest parallel edge as length"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      expect: [{same_as: pyigraph/betweenness_networkx_weighted}]
+      differs_when: [multi_edges]
+      reason: >-
+        BCT works on a connection matrix, so parallel edges collapse to one tie (the shortest one); the
+        candidate counts each edge. python-igraph's betweenness with parallel edges merged into the
+        lightest (the entry betweenness_networkx_weighted) is the same reading.
       undefined_when: [negative_weights]
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
         bea_use71, senate_month, state_migration: zero weights taken as path lengths.
         Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
@@ -456,12 +462,6 @@ betweenness_weighted:
         state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
         every input with a negative weight (both small networks that have one are listed), so the
         real networks of the sized tier are covered too.
-      expect: [{same_as: pyigraph/betweenness_networkx_weighted}]
-      differs_when: [multi_edges]
-      reason: >-
-        BCT works on a connection matrix, so parallel edges collapse to one tie (the shortest one); the
-        candidate counts each edge. python-igraph's betweenness with parallel edges merged into the
-        lightest (the entry betweenness_networkx_weighted) is the same reading.
     jgrapht:
       call: 'JGraphT 1.5.2: new BetweennessCentrality<>(g_weighted, false) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]

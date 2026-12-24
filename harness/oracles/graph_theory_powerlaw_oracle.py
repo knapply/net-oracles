@@ -37,20 +37,34 @@ def degrees(fx):
     return d
 
 
-def fit(fx, xmin, discrete):
-    positive = [x for x in degrees(fx) if x >= 1]
-    if len({x for x in positive if x >= max(xmin or 1, 1)}) < 2:
-        return None
-    kwargs = {"discrete": discrete, "verbose": False}
-    if discrete:
-        kwargs["estimate_discrete"] = False
-    if xmin:
-        kwargs["xmin"] = xmin
-    return powerlaw.Fit(np.array(positive, dtype=float), **kwargs)
+def fit(positive, **kwargs):
+    return powerlaw.Fit(np.array(positive, dtype=float), verbose=False, **kwargs)
 
 
-ATTRIBUTE = {"gt_plfit_alpha": "alpha", "gt_plfit_alpha_continuous": "alpha",
-             "gt_plfit_distance": "D", "gt_plfit_xmin_bounded": "xmin", "gt_plfit_loglik": "loglik"}
+def fixed_cut_off(positive, xmin, discrete):
+    """The power law fitted at a given cut-off. The package looks for the exponent between 0 and 3
+    unless it is told otherwise, and returns a point near 3 where the likelihood is largest further
+    out, so it is given the range [1, 1000]."""
+    kwargs = {"estimate_discrete": False} if discrete else {}
+    return fit(positive, xmin=xmin, discrete=discrete,
+               parameter_ranges={"alpha": [1.0, 1000.0]}, **kwargs).power_law
+
+
+def bounded_cut_off(positive, alpha_max):
+    """The package's cut-off among those whose exponent is at most alpha_max, -1 where it says that
+    no fit is in its range (its noise_flag). It turns down a fit within 0.01 of the end of the
+    range, so a range that ends 0.01 above alpha_max keeps exactly the exponents up to alpha_max.
+    Its search never tries the largest value of its range, by default the largest degree, and drops
+    the next one as well; an open range leaves every degree but the largest. With two distinct
+    degrees one cut-off is left, which the package fits but does not search."""
+    kwargs = {"discrete": True, "estimate_discrete": False,
+              "parameter_ranges": {"alpha": [1.0, alpha_max + 0.01]}}
+    distinct = sorted(set(positive))
+    if len(distinct) == 2:
+        only = float(distinct[0])
+        return -1 if fit(positive, xmin=only, **kwargs).power_law.noise_flag else only
+    result = fit(positive, xmin=(1.0, np.inf), **kwargs)
+    return -1 if result.noise_flag else float(result.xmin)
 
 
 def version() -> str:
@@ -59,31 +73,17 @@ def version() -> str:
 
 def cell(variant, v, fx):
     e = v["params"]
-    xmin = float(e["xmin"]) if e.get("xmin") else None
-    result = fit(fx, xmin, e.get("discrete", True))
-    if result is None:
-        values = [-1]
-    else:
-        attribute = ATTRIBUTE[variant]
-        try:
-            getattr(result.power_law, "alpha")
-        except ValueError:
-            # The tool finds no data in the fitted range (its own
-            # xmin search leaves nothing above xmin): no value here.
-            return None
-        # Fitted parameters live on the power_law distribution; xmin
-        # (and, in older releases, alpha) on the fit itself.
-        if attribute == "loglik":
-            # The log-likelihood of the tail at the fitted exponent: the sum of
-            # the package's per-observation log-likelihoods over its own data.
-            pl = result.power_law
-            value = float(np.sum(pl.loglikelihoods(pl.data)))
-        elif attribute == "D" or hasattr(result.power_law, attribute):
-            value = getattr(result.power_law, attribute)
-        else:
-            value = getattr(result, attribute)
-        values = [float(value)]
-    return values
+    positive = [x for x in degrees(fx) if x >= 1]
+    if len({x for x in positive if x >= e.get("xmin", 1)}) < 2:
+        return [-1]
+    if e["fn"] == "gt_plfit_xmin":
+        return [bounded_cut_off(positive, e["alpha_max"])]
+    law = fixed_cut_off(positive, float(e["xmin"]), e.get("discrete", True))
+    if e["fn"] == "gt_plfit_loglik":
+        # The log-likelihood of the tail at the fitted exponent: the sum of the package's
+        # per-observation log-likelihoods over its own data.
+        return [float(np.sum(law.loglikelihoods(law.data)))]
+    return [float({"gt_plfit_alpha": law.alpha, "gt_plfit_distance": law.D}[e["fn"]])]
 
 
 if __name__ == "__main__":

@@ -13,7 +13,6 @@ stay.
 from __future__ import annotations
 
 import sys
-import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -43,9 +42,10 @@ def batch(fixtures: Path, out: Path) -> None:
     java, javac = _java()
     src = sr.ROOT / "oracles" / "system" / "gephi"
     jar, = sr.pinned(f"gephi-toolkit-{GEPHI}-all.jar")
-    with tempfile.TemporaryDirectory() as tmp:
-        sr.run([javac, "-d", tmp, "-cp", jar, str(src / "Oracle.java"), str(src / "Louvain20.java")])
-        sr.run([java, "-Djava.awt.headless=true", "-cp", sr.classpath(jar, tmp), "Oracle", str(fixtures), str(out)])
+    with sr.built("gephi", lambda d: sr.run([javac, "-d", str(d), "-cp", jar, str(src / "Oracle.java"),
+                                             str(src / "Louvain20.java")])) as d:
+        sr.run([java, "-Djava.awt.headless=true", "-cp", sr.classpath(jar, str(d)), "Oracle", str(fixtures),
+                str(out)])
 
 
 if __name__ == "__main__":

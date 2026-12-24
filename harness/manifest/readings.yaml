@@ -304,9 +304,143 @@ assort_degree_weighted_as_bctpy:
   oracles:
     definition:
       call: >-
-        BCT's assortativity_wei on the matrix of summed weights: Newman's formula of the
-        strengths (every tie counted) over the ties of positive weight only. (entry
+        BCT's assortativity_wei on the matrix of summed weights without its diagonal: Newman's
+        formula of the strengths (every tie counted) over the ties of positive weight only. (entry
         assort_degree_weighted)
+
+diameter_as_bctpy:
+  params: {fn: reading, of: diameter, tool: bctpy, rule: bctpy_charpath}
+  applies_to: any
+  non_numbers: [nan, inf]
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        bctpy's charpath with infinite distances left out: a node that reaches some other node
+        has its longest finite distance, and a node that reaches none has 1e20, numpy's fill
+        value of a masked entry (F200); the largest of those. (entry diameter)
+
+diameter_weighted_as_bctpy:
+  params: {fn: reading, of: diameter_weighted, tool: bctpy, rule: bctpy_charpath}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-12, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        bctpy's charpath with infinite distances left out: a node that reaches some other node
+        has its longest finite distance, and a node that reaches none has 1e20, numpy's fill
+        value of a masked entry (F200), over the lengths of distances_weighted_as_bctpy; the
+        largest of those. (entry diameter_weighted)
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        As for the tool: Dijkstra's search needs lengths of at least 0.
+
+mean_distance_weighted_as_bctpy:
+  params: {fn: reading, of: mean_distance_weighted, tool: bctpy, graph: [least_edge, no_zero_weights]}
+  applies_to: any
+  requires_weights: true
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-12, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        the definition of mean_distance_weighted on the network as bctpy reads it: of parallel
+        edges the shortest one, and no edge where that one has length 0 (0 in a matrix of
+        lengths is no connection)
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        As for the tool: Dijkstra's search needs lengths of at least 0.
+
+average_clustering_onnela_as_bctpy:
+  params: {fn: reading, of: average_clustering_onnela, tool: bctpy, graph: [sum_edges, no_zero_weights]}
+  applies_to: undirected
+  requires_weights: true
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        the definition of average_clustering_onnela on the network as bctpy reads it: parallel
+        edges as one with the sum of their weights, and no edge where the weight is 0 (0 in a
+        matrix of weights is no connection)
+
+nxo_directed_clustering_weighted_as_bctpy:
+  params: {fn: reading, of: nxo_directed_clustering_weighted, tool: bctpy, rule: bct_directed_clustering}
+  applies_to: directed
+  requires_weights: true
+  tolerance: {rel: 1.0e-10, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        Fagiolo's coefficient on the arcs whose weight is not 0 (0 in a matrix of weights is no
+        connection), the first of parallel arcs, the weights over the largest weight of the
+        network as given. (entry nxo_directed_clustering_weighted)
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        As for the definition, which takes weights of at least 0.
+
+coreness_all_as_bctpy:
+  params: {fn: reading, of: coreness_all, tool: bctpy, graph: [union, no_loops]}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        the definition of coreness_all on the network as bctpy reads it: directions ignored,
+        each pair of nodes joined once, loops left out
+
+clustering_onnela_as_bctpy:
+  params: {fn: reading, of: clustering_onnela, tool: bctpy, graph: [sum_edges, no_zero_weights]}
+  applies_to: undirected
+  requires_weights: true
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        the definition of clustering_onnela on the network as bctpy reads it: parallel edges as
+        one with the sum of their weights, and no edge where the weight is 0 (0 in a matrix of
+        weights is no connection)
+
+distances_weighted_as_bctpy:
+  params: {fn: reading, of: distances_weighted, tool: bctpy, graph: [least_edge, no_zero_weights]}
+  applies_to: any
+  requires_weights: true
+  non_numbers: [inf]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        the definition of distances_weighted on the network as bctpy reads it: of parallel edges
+        the shortest one, and no edge where that one has length 0 (0 in a matrix of lengths is
+        no connection)
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        As for the tool: Dijkstra's search needs lengths of at least 0.
+
+radius_as_bctpy:
+  params: {fn: reading, of: radius, tool: bctpy, rule: bctpy_charpath}
+  applies_to: any
+  non_numbers: [nan, inf]
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        bctpy's charpath with infinite distances left out: a node that reaches some other node
+        has its longest finite distance, and a node that reaches none has 1e20, numpy's fill
+        value of a masked entry (F200); the least of those. (entry radius)
+
+eccentricity_as_bctpy:
+  params: {fn: reading, of: eccentricity, tool: bctpy, rule: bctpy_charpath}
+  applies_to: any
+  non_numbers: [nan, inf]
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        bctpy's charpath with infinite distances left out: a node that reaches some other node
+        has its longest finite distance, and a node that reaches none has 1e20, numpy's fill
+        value of a masked entry (F200); the longest finite distance from each node. (entry
+        eccentricity)
 
 coreness_all_as_sknetwork:
   params: {fn: reading, of: coreness_all, tool: sknetwork, rule: sknetwork_core}
@@ -1158,6 +1292,32 @@ modularity_weighted_as_graspologic:
         and twice to the node's degree: modularity less the loops' share w / 2m of the internal
         weight. (entry modularity_weighted)
 
+map_equation_as_infomap:
+  params: {fn: reading, of: map_equation, tool: infomap, rule: infomap_fixed_partition}
+  applies_to: any
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        Infomap's codelength of the partition floor(3 v / n) of the network: an undirected loop
+        counted once in the degree and in the total, and 0 where an undirected network has no
+        link weight (no walk to describe), which the definition writes as -1
+
+map_equation_weighted_as_infomap:
+  params: {fn: reading, of: map_equation_weighted, tool: infomap, rule: infomap_fixed_partition}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        Infomap's codelength of the partition floor(3 v / n) of the weighted network: an
+        undirected loop counted once in the degree and in the total, and 0 where an undirected
+        network has no link weight (no walk to describe), which the definition writes as -1
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        As for the definition: a negative link weight is no transition rate.
+
 ei_index_node_as_egor:
   params: {fn: reading, of: ei_index_node, tool: egor, graph: [no_loops, union]}
   applies_to: any
@@ -1438,16 +1598,6 @@ dag_closure_never_as_graphtool:
     definition:
       call: >-
         the definition of dag_closure_never on the network as graphtool reads it: loops left out
-
-map_equation_as_infomap:
-  params: {fn: reading, of: map_equation, tool: infomap, graph: [half_loops], with: {weighted: true}}
-  applies_to: any
-  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
-  oracles:
-    definition:
-      call: >-
-        the definition of map_equation on the network as infomap reads it: an undirected loop
-        counted once in the degree and the total
 
 avg_deg_conn_as_networkx:
   params: {fn: reading, of: avg_deg_conn, tool: networkx, rule: networkx_neighbours}
