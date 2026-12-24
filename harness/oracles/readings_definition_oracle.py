@@ -503,41 +503,6 @@ def igraph_bonacich(fx, e):
     return sp.bonacich(fx, dict(p, weighted=False, exponent=exponent))
 
 
-@rule("keyplayer_distances")
-def keyplayer_distances(fx, e):
-    """keyplayer's reach and fragmentation (An and Liu 2016) divide 1/d by its largest value over the
-    network, 1/m with m the smallest positive edge value: distances are lengths over m, m taken
-    from the whole network also where a node is left out. In double precision, as the tool."""
-    n = fx.n
-    m = min((w for _a, _b, w in edges_of(fx) if w > 0), default=None)
-    if m is None:
-        return None                         # no positive length to divide by
-    d = np.full((n, n), np.inf)
-    for a, b, w in edges_of(fx):
-        for s, t in ((a, b),) if fx.directed else ((a, b), (b, a)):
-            if s != t:
-                d[s, t] = min(d[s, t], w / m)
-
-    def inverse(keep):
-        """1/d over the pairs of the nodes kept, by Floyd-Warshall among them."""
-        x = d[np.ix_(keep, keep)].copy()
-        np.fill_diagonal(x, 0.0)
-        for k in range(len(keep)):
-            np.minimum(x, x[:, [k]] + x[[k], :], out=x)
-        np.fill_diagonal(x, np.inf)
-        return 1.0 / x
-
-    if base_params(e)["measure"] == "distance_reach":
-        r = inverse(list(range(n)))
-        return [(1.0 + math.fsum(row)) / n for row in r]
-    out = []
-    for v in range(n):
-        keep = [u for u in range(n) if u != v]
-        pairs = len(keep) * (len(keep) - 1)
-        out.append(1.0 - math.fsum(inverse(keep).ravel()) / pairs if pairs else math.nan)
-    return out
-
-
 @rule("bct_eccentricity")
 def bct_eccentricity(fx, e):
     """BCT's charpath on the binary matrix without loops, infinite distances left out: a node's

@@ -7,19 +7,9 @@
 #
 #   Rscript oracles/r_backbone.R
 #
-# backbone may be missing from the runner image: it is installed for this
-# run into a private library; without it the script exits with status 3. Each
+# backbone is installed from tools/locks/r.txt; without it the script exits with status 3. Each
 # call has a time limit of 300 seconds.
 
-if (!requireNamespace("backbone", quietly = TRUE)) {
-  lib <- file.path(tempdir(), "rlib")
-  dir.create(lib, showWarnings = FALSE)
-  tryCatch(utils::install.packages("backbone", lib = lib, repos = "https://cloud.r-project.org",
-                                   quiet = TRUE),
-           error = function(err) message("backbone: install failed: ", conditionMessage(err)),
-           warning = function(w) message("backbone: install warning: ", conditionMessage(w)))
-  .libPaths(c(lib, .libPaths()))
-}
 if (!requireNamespace("backbone", quietly = TRUE)) {
   cat("backbone is not installed; no backbone golden files written.\n")
   quit(status = 3)   # the tool is not installed: run_oracles.py reports the script as skipped

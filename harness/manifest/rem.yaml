@@ -1,12 +1,12 @@
 # Relational event models: the statistics of an event stream over the full
 # risk set of every event, and the partial-likelihood fit of the ordinal
-# model (Butts 2008; Perry and Wolfe 2013). Format: see ../README.md.
+# model (Butts 2008; Perry and Wolfe 2013). Format: see ../../README.md.
 #
 # Every fixture is read as a stream of directed events by
 # derived/rem.py (self-loops dropped, each edge repeated one to
 # three times, some occurrences reversed, a fixed pseudo-random order,
-# time k + 1 for the k-th event). The candidate adapters are in
-# the candidate's adapter; the oracle oracles/
+# time k + 1 for the k-th event). The runners are in a candidate's adapter;
+# the oracle oracles/
 # rem_definition_oracle.py recomputes every count from the whole history
 # at every event (numpy arrays, no incremental state) and fits by its own
 # Newton iteration on the dense design.
@@ -20,9 +20,8 @@
 # rem_fit results: the coefficients, then their standard errors. When the
 # maximum partial likelihood estimate does not exist (the likelihood is
 # monotone, as on small fixtures where no event repeats a dyad) or there
-# are no events, every value is written as NA (no value); the candidate reports this
-# as non-convergence and the definition oracle by no convergence in 200
-# iterations.
+# are no events, every value is written as NA (no value); the definition
+# oracle recognizes this by no convergence in 200 iterations.
 #
 # Candidate options:
 #   fn          rem_statistic | rem_fit
@@ -745,32 +744,30 @@ rem_fit_basic:
       partial: true
       tolerance: {rel: 1.0e-3, abs: 1.0e-4}
       note: >-
-        Coefficients only (remstimate's standard errors are written as NaN):
-        remstimate stops its optimizer at a looser tolerance than the
-        candidate's Newton iteration, so coefficients agree to at most 3e-4
-        absolute or 0.4% relative (largest seen; the definition oracle and the
-        candidate agree to 1e-11).
+        Coefficients only (remstimate's standard errors are written as NaN): remstimate
+        stops its optimizer at a looser tolerance than the definition oracle's Newton
+        iteration, so coefficients agree to at most 3e-4 absolute or 0.4% relative (largest
+        seen).
       undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10, real_small_bea_use71,
                      real_small_glottolog_chibchan, real_small_osm_village, real_small_senate_month,
                      real_small_state_migration, southern_women, star8, twomode_random,
                      twomode_weighted]
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum partial likelihood
-        estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
-        report it as NA, no value) and remstimate returns its last iterate with no sign that it is one: the
-        diverging coefficient stops near -19 or -20 and is not a value (on five fixtures it moved by
-        1e-7 relative between two runs of one version of the tool), so the oracle writes no reference
-        output there. Provisional cost skip. On
-        bea_use71, osm_village, senate_month, state_migration the entry did not finish within 150 s
-        in a measured hosted run (four vCPUs, ten R processes running at once, 439 to 7 632 events
-        over risk sets of 2 652 to 16 770 ordered pairs); to be measured again on a runner running
-        one process. The definition oracle writes NA (no estimate) on the real networks added here
-        as well.
+        estimate does not exist (the likelihood is monotone; the definition oracle reports it as
+        NA, no value) and remstimate returns its last iterate with no sign that it is one: the
+        diverging coefficient stops near -19 or -20 and is not a value (on five fixtures it moved
+        by 1e-7 relative between two runs of one version of the tool), so the oracle writes no
+        reference output there. Provisional cost skip. On bea_use71, osm_village, senate_month,
+        state_migration the entry did not finish within 150 s in a measured hosted run (four
+        vCPUs, ten R processes running at once, 439 to 7 632 events over risk sets of 2 652 to 16
+        770 ordered pairs); to be measured again on a runner running one process. The definition
+        oracle writes NA (no estimate) on the real networks added here as well.
       differs_on: [complete5_dir, gnp_dir_dense]
       reason: >-
-        remstimate's coefficients differ by up to a few percent on these
-        fixtures, while the candidate agrees with the definition oracle's Newton
-        iteration to 1e-11 there (tolerance 1e-9); the difference is in remstimate's optimizer.
+        remstimate's coefficients differ by up to a few percent on these fixtures from the
+        definition oracle's Newton iteration, which leaves a gradient of rounding size; the
+        difference is in remstimate's optimizer.
 
 rem_fit_closure:
   non_numbers: [nan, NA]
@@ -805,31 +802,30 @@ rem_fit_closure:
       partial: true
       tolerance: {rel: 1.0e-3, abs: 1.0e-4}
       note: >-
-        Coefficients only (remstimate's standard errors are written as NaN):
-        remstimate stops its optimizer at a looser tolerance than the
-        candidate's Newton iteration, so coefficients agree to at most 3e-4
-        absolute or 0.4% relative (largest seen; the definition oracle and the
-        candidate agree to 1e-11).
+        Coefficients only (remstimate's standard errors are written as NaN): remstimate
+        stops its optimizer at a looser tolerance than the definition oracle's Newton
+        iteration, so coefficients agree to at most 3e-4 absolute or 0.4% relative (largest
+        seen).
       undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10, real_small_bea_use71,
                      real_small_glottolog_chibchan, real_small_senate_month,
                      real_small_state_migration, southern_women, star8, twomode_random,
                      twomode_weighted]
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum partial likelihood
-        estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
-        report it as NA, no value) and remstimate returns its last iterate with no sign that it is one: the
-        diverging coefficient stops near -19 or -20 and is not a value (on five fixtures it moved by
-        1e-7 relative between two runs of one version of the tool), so the oracle writes no reference
-        output there. Provisional cost skip. On
-        bea_use71, senate_month, state_migration the entry did not finish within 150 s in a measured
-        hosted run (four vCPUs, ten R processes running at once, 439 to 7 632 events over risk sets
-        of 2 652 to 16 770 ordered pairs); to be measured again on a runner running one process. The
-        definition oracle writes NA (no estimate) on the real networks added here as well.
+        estimate does not exist (the likelihood is monotone; the definition oracle reports it as
+        NA, no value) and remstimate returns its last iterate with no sign that it is one: the
+        diverging coefficient stops near -19 or -20 and is not a value (on five fixtures it moved
+        by 1e-7 relative between two runs of one version of the tool), so the oracle writes no
+        reference output there. Provisional cost skip. On bea_use71, senate_month, state_migration
+        the entry did not finish within 150 s in a measured hosted run (four vCPUs, ten R
+        processes running at once, 439 to 7 632 events over risk sets of 2 652 to 16 770 ordered
+        pairs); to be measured again on a runner running one process. The definition oracle writes
+        NA (no estimate) on the real networks added here as well.
       differs_on: [complete5_dir]
       reason: >-
-        remstimate's coefficients differ by up to a few percent on these
-        fixtures, while the candidate agrees with the definition oracle's Newton
-        iteration to 1e-11 there (tolerance 1e-9); the difference is in remstimate's optimizer.
+        remstimate's coefficients differ by up to a few percent on these fixtures from the
+        definition oracle's Newton iteration, which leaves a gradient of rounding size; the
+        difference is in remstimate's optimizer.
 
 rem_fit_activity:
   non_numbers: [nan, NA]
@@ -864,32 +860,30 @@ rem_fit_activity:
       partial: true
       tolerance: {rel: 1.0e-3, abs: 1.0e-4}
       note: >-
-        Coefficients only (remstimate's standard errors are written as NaN):
-        remstimate stops its optimizer at a looser tolerance than the
-        candidate's Newton iteration, so coefficients agree to at most 3e-4
-        absolute or 0.4% relative (largest seen; the definition oracle and the
-        candidate agree to 1e-11).
+        Coefficients only (remstimate's standard errors are written as NaN): remstimate
+        stops its optimizer at a looser tolerance than the definition oracle's Newton
+        iteration, so coefficients agree to at most 3e-4 absolute or 0.4% relative (largest
+        seen).
       undefined_on: [cycle7_dir, davis_twomode, pair, path10, real_small_bea_use71,
                      real_small_glottolog_chibchan, real_small_osm_village, real_small_senate_month,
                      real_small_state_migration, southern_women, star8, twomode_random,
                      twomode_weighted]
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum partial likelihood
-        estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
-        report it as NA, no value) and remstimate returns its last iterate with no sign that it is one: the
-        diverging coefficient stops near -19 or -20 and is not a value (on five fixtures it moved by
-        1e-7 relative between two runs of one version of the tool), so the oracle writes no reference
-        output there. Provisional cost skip. On
-        bea_use71, osm_village, senate_month, state_migration the entry did not finish within 150 s
-        in a measured hosted run (four vCPUs, ten R processes running at once, 439 to 7 632 events
-        over risk sets of 2 652 to 16 770 ordered pairs); to be measured again on a runner running
-        one process. The definition oracle writes NA (no estimate) on the real networks added here
-        as well.
+        estimate does not exist (the likelihood is monotone; the definition oracle reports it as
+        NA, no value) and remstimate returns its last iterate with no sign that it is one: the
+        diverging coefficient stops near -19 or -20 and is not a value (on five fixtures it moved
+        by 1e-7 relative between two runs of one version of the tool), so the oracle writes no
+        reference output there. Provisional cost skip. On bea_use71, osm_village, senate_month,
+        state_migration the entry did not finish within 150 s in a measured hosted run (four
+        vCPUs, ten R processes running at once, 439 to 7 632 events over risk sets of 2 652 to 16
+        770 ordered pairs); to be measured again on a runner running one process. The definition
+        oracle writes NA (no estimate) on the real networks added here as well.
       differs_on: [complete5_dir, gnp_dir_dense]
       reason: >-
-        remstimate's coefficients differ by up to a few percent on these
-        fixtures, while the candidate agrees with the definition oracle's Newton
-        iteration to 1e-11 there (tolerance 1e-9); the difference is in remstimate's optimizer.
+        remstimate's coefficients differ by up to a few percent on these fixtures from the
+        definition oracle's Newton iteration, which leaves a gradient of rounding size; the
+        difference is in remstimate's optimizer.
 
 rem_fit_recency:
   non_numbers: [nan, NA]
@@ -924,11 +918,10 @@ rem_fit_recency:
       partial: true
       tolerance: {rel: 1.0e-3, abs: 1.0e-4}
       note: >-
-        Coefficients only (remstimate's standard errors are written as NaN):
-        remstimate stops its optimizer at a looser tolerance than the
-        candidate's Newton iteration, so coefficients agree to at most 3e-4
-        absolute or 0.4% relative (largest seen; the definition oracle and the
-        candidate agree to 1e-11).
+        Coefficients only (remstimate's standard errors are written as NaN): remstimate
+        stops its optimizer at a looser tolerance than the definition oracle's Newton
+        iteration, so coefficients agree to at most 3e-4 absolute or 0.4% relative (largest
+        seen).
       undefined_on: [pair]
       undefined_reason: remify rejects a stream this short (one edge).
 
@@ -972,15 +965,15 @@ rem_fit_decay:
                      twomode_random, twomode_weighted]
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum partial likelihood
-        estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
-        report it as NA, no value) and remstimate returns its last iterate with no sign that it is one: the
-        diverging coefficient stops near -19 or -20 and is not a value (on five fixtures it moved by
-        1e-7 relative between two runs of one version of the tool), so the oracle writes no reference
-        output there. Provisional cost skip. On
-        senate_month the entry did not finish within 150 s in a measured hosted run (four vCPUs, ten
-        R processes running at once, 439 to 7 632 events over risk sets of 2 652 to 16 770 ordered
-        pairs); to be measured again on a runner running one process. The definition oracle writes
-        NA (no estimate) on the real networks added here as well.
+        estimate does not exist (the likelihood is monotone; the definition oracle reports it as
+        NA, no value) and remstimate returns its last iterate with no sign that it is one: the
+        diverging coefficient stops near -19 or -20 and is not a value (on five fixtures it moved
+        by 1e-7 relative between two runs of one version of the tool), so the oracle writes no
+        reference output there. Provisional cost skip. On senate_month the entry did not finish
+        within 150 s in a measured hosted run (four vCPUs, ten R processes running at once, 439 to
+        7 632 events over risk sets of 2 652 to 16 770 ordered pairs); to be measured again on a
+        runner running one process. The definition oracle writes NA (no estimate) on the real
+        networks added here as well.
 
 rem_fit_window:
   non_numbers: [nan, NA]
@@ -1015,11 +1008,10 @@ rem_fit_window:
       partial: true
       tolerance: {rel: 1.0e-3, abs: 1.0e-4}
       note: >-
-        Coefficients only (remstimate's standard errors are written as NaN):
-        remstimate stops its optimizer at a looser tolerance than the
-        candidate's Newton iteration, so coefficients agree to at most 3e-4
-        absolute or 0.4% relative (largest seen; the definition oracle and the
-        candidate agree to 1e-11).
+        Coefficients only (remstimate's standard errors are written as NaN): remstimate
+        stops its optimizer at a looser tolerance than the definition oracle's Newton
+        iteration, so coefficients agree to at most 3e-4 absolute or 0.4% relative (largest
+        seen).
       undefined_on: [davis_twomode, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate,
                      les_miserables, pair, real_small_activsg200, real_small_glottolog_chibchan,
                      real_small_osm_village, real_small_senate_month, real_small_state_migration,
@@ -1027,12 +1019,12 @@ rem_fit_window:
                      twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum partial likelihood
-        estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
-        report it as NA, no value) and remstimate returns its last iterate with no sign that it is one: the
-        diverging coefficient stops near -19 or -20 and is not a value (on five fixtures it moved by
-        1e-7 relative between two runs of one version of the tool), so the oracle writes no reference
-        output there. The definition oracle writes
-        NA (no estimate) on the real networks added here as well.
+        estimate does not exist (the likelihood is monotone; the definition oracle reports it as
+        NA, no value) and remstimate returns its last iterate with no sign that it is one: the
+        diverging coefficient stops near -19 or -20 and is not a value (on five fixtures it moved
+        by 1e-7 relative between two runs of one version of the tool), so the oracle writes no
+        reference output there. The definition oracle writes NA (no estimate) on the real networks
+        added here as well.
 
 rem_fit_ties:
   non_numbers: [nan, NA]
@@ -1074,12 +1066,12 @@ rem_fit_ties:
                      twomode_random, twomode_weighted]
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum partial likelihood
-        estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
-        report it as NA, no value) and remstimate returns its last iterate with no sign that it is one: the
-        diverging coefficient stops near -19 or -20 and is not a value (on five fixtures it moved by
-        1e-7 relative between two runs of one version of the tool), so the oracle writes no reference
-        output there. The definition oracle writes
-        NA (no estimate) on the real networks added here as well.
+        estimate does not exist (the likelihood is monotone; the definition oracle reports it as
+        NA, no value) and remstimate returns its last iterate with no sign that it is one: the
+        diverging coefficient stops near -19 or -20 and is not a value (on five fixtures it moved
+        by 1e-7 relative between two runs of one version of the tool), so the oracle writes no
+        reference output there. The definition oracle writes NA (no estimate) on the real networks
+        added here as well.
       differs_on: [complete5_dir, complete6, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
                    gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und,
                    real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
@@ -1087,17 +1079,18 @@ rem_fit_ties:
                    real_small_state_migration, real_weights_dir, real_weights_und,
                    two_triangles_isolate, uniform_weights, weighted_dir, weighted_und]
       reason: >-
-        Tied events enter the likelihood differently. The definition (and the candidate) give each
-        event of a time point its own term, its linear predictor minus the log of the sum over the
-        shared risk set (Breslow's handling of ties); remstimate gives the time point one term, the
-        sum of its events' predictors minus a single log-sum. remstimate's coefficients are a
-        stationary point of that one-normalizer likelihood (largest gradient component 0.014 or less
-        on the 15 fixtures where it converges, hosted run 48789087007) and not of the definition's
-        (largest component 5.0 to 1108 on the same fixtures). On complete5_dir and gnp_dir_dense
-        remstimate also stops far from either optimum, as in rem_fit_basic. Findings F093. Checked
-        on the real networks listed with the definition's design: at remstimate's coefficients the
-        largest gradient component of the one-normalizer likelihood is 0.0061 or less on activsg200,
+        Tied events enter the likelihood differently. The definition gives each event of a
+        time point its own term, its linear predictor minus the log of the sum over the
+        shared risk set (Breslow's handling of ties); remstimate gives the time point one
+        term, the sum of its events' predictors minus a single log-sum. remstimate's
+        coefficients are a stationary point of that one-normalizer likelihood (largest
+        gradient component 0.014 or less on the 15 fixtures where it converges, hosted run
+        48789087007) and not of the definition's (largest component 5.0 to 1108 on the same
+        fixtures). On complete5_dir and gnp_dir_dense remstimate also stops far from either
+        optimum, as in rem_fit_basic. Findings F093. Checked on the real networks listed
+        with the definition's design: at remstimate's coefficients the largest gradient
+        component of the one-normalizer likelihood is 0.0061 or less on activsg200,
         borders_africa, borders_europe, go_slim and osm_village (of the definition's Breslow
-        likelihood 37.6 to 506), and at the definition's coefficients the Breslow gradient is below
-        2e-10; on bea_use71 and state_migration remstimate stops far from either optimum (largest
-        components 5.8e4 and 3.8e4 of the one-normalizer gradient).
+        likelihood 37.6 to 506), and at the definition's coefficients the Breslow gradient
+        is below 2e-10; on bea_use71 and state_migration remstimate stops far from either
+        optimum (largest components 5.8e4 and 3.8e4 of the one-normalizer gradient).

@@ -1,13 +1,14 @@
 # DAG orders, Euler tests, spanning trees and branchings, NetworkX-order
 # flows, cycle searches, disjoint paths, global cuts, d-separation and
-# small structural routines (the candidate side of NetworkX's group B
-# functions). Format: see ../README.md; runners in
-# the candidate's adapter.
+# small structural routines (NetworkX functions). Format: see ../../README.md;
+# runners in
+# a candidate's adapter.
 #
 # NetworkX runs on the fixture's multigraph (nodes 0..n - 1, then the edges
 # in file order keyed by position, weights as "weight"), or on the simple
 # graph NetworkX builds from it where a function rejects multigraphs. The
-# candidate reads the same adjacency order. Unweighted fixtures use weight 1.
+# order-dependent entries ask for the same adjacency order. Unweighted
+# fixtures use weight 1.
 #
 # Encodings (one value per line):
 #   gb_topo_levels       topological generation index per node; NA if the
@@ -27,8 +28,7 @@
 #                        simplex, infinite capacities); NA if infeasible and
 #                        on fixtures with non-integer weights, where
 #                        NetworkX's network simplex never stops (rounding
-#                        keeps reduced costs below zero; the candidate stops
-#                        with an error after a pivot limit)
+#                        keeps reduced costs below zero)
 #   gb_cycle_count       number of simple cycles (fixtures of at most 12
 #                        nodes; NA beyond)
 #   gb_mcb_weight        total weight of a minimum cycle basis
@@ -140,7 +140,7 @@ gb_spanning_trees:
       call: "Kirchhoff's matrix-tree theorem, exact rational determinant"
       undefined_when: [null_graph]
       undefined_reason: >-
-        The candidate rejects a network without nodes.
+        A network without nodes has no spanning tree to count.
     networkx:
       call: "nx.number_of_spanning_trees(M)"
 

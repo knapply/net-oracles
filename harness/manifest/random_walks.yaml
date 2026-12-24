@@ -1,7 +1,7 @@
 # Random walks and random-walk sampling, the measures `random_walk` and
 # `random_walk_sampling` (Lovasz 1993, `lovasz1993random`; Leskovec and
-# Faloutsos 2006, `leskovec2006sampling`). Format: see ../README.md; runners
-# in the candidate's adapter (through the generic net_run), definition
+# Faloutsos 2006, `leskovec2006sampling`). Format: see ../../README.md; runners
+# in a candidate's adapter (through the generic net_run), definition
 # oracle random_walks_definition_oracle.py, NetworkX oracle
 # random_walks_networkx_oracle.py.
 #
@@ -23,12 +23,12 @@
 #   stat      random_walk: valid | end; random_walk_sampling: visits | nodes
 #   weighted  follow arcs in proportion to their weights (default false)
 #
-# Conventions. An undirected self-loop is one arc of the candidate's rows (it
-# is chosen with the probability of one arc); NetworkX's adjacency counts it
-# once too. Parallel edges are separate arcs of the candidate, so a walker leaves
+# Conventions. An undirected self-loop is one arc of its node's row (it is
+# chosen with the probability of one arc); NetworkX's adjacency counts it
+# once too. Parallel edges are separate arcs, so a walker leaves
 # along a pair of parallel edges twice as often; NetworkX's simple graph
-# keeps one edge per pair. At a node with no way out the candidate ends a walk
-# (stuck = stop, igraph's "return"); the sampling walk returns to its start.
+# keeps one edge per pair. At a node with no way out a walk ends (stuck =
+# stop, igraph's "return"); the sampling walk returns to its start.
 # NetworkX's generate_random_paths fails at such nodes (division by zero), so
 # those fixtures are undefined for it.
 
@@ -54,9 +54,9 @@ rw_valid_weighted:
       call: "as rw_valid; arcs of weight 0 are never followed"
       undefined_when: [negative_weights]
       undefined_reason: >-
-        A negative weight is no transition probability (bea_use71 and senate_month have some),
-        so the weighted walk is not defined; the definition writes no step there (an empty
-        output), which is no answer to check a candidate against.
+        A negative weight is no transition probability (bea_use71 and senate_month have
+        some), so the weighted walk is not defined; the definition writes no step there (an
+        empty output), which is no answer to check a walk against.
     networkx:
       call: "as rw_valid with weight = 'weight'; every step along an arc of positive weight"
       undefined_when: [null_graph, isolates, not_strongly_connected, negative_weights]
@@ -76,7 +76,9 @@ rw_end:
       differs_when: [multi_edges]
       undefined_when: [null_graph, isolates, not_strongly_connected]
       undefined_reason: "NetworkX divides by the zero row sum of a node with no way out (isolated or a sink) and fails"
-      reason: "NetworkX's simple graph keeps one edge of a parallel pair; the candidate's walker leaves along each parallel edge"
+      reason: >-
+        NetworkX's simple graph keeps one edge of a parallel pair; the definition's walker
+        leaves along each parallel edge
     pyigraph:
       call: "share of the end nodes of 20000 walks g.random_walk(0, 4, mode = 'out', stuck = 'return') on the arcs as a directed graph (an undirected edge two arcs, a loop one; random.seed(1))"
       tolerance: {rel: 0, abs: 0.025}
@@ -115,7 +117,9 @@ rws_visits:
       expect: [{same_as: definition/rws_visits_as_networkx}]
       witness: [cx_cfb_raw--netrankr--cbbc628d]
       differs_when: [multi_edges]
-      reason: "NetworkX's simple graph keeps one edge of a parallel pair; the candidate's walker leaves along each parallel edge"
+      reason: >-
+        NetworkX's simple graph keeps one edge of a parallel pair; the definition's walker
+        leaves along each parallel edge
 
 rws_visits_weighted:
   params: {fn: random_walk_sampling, stat: visits, weighted: true}
@@ -155,9 +159,9 @@ rws_nodes_weighted:
       call: "as rws_nodes over arcs of positive weight"
       undefined_when: [negative_weights]
       undefined_reason: >-
-        A negative weight is no transition probability (bea_use71 and senate_month have some),
-        so the weighted walk is not defined; the definition writes no step there (an empty
-        output), which is no answer to check a candidate against.
+        A negative weight is no transition probability (bea_use71 and senate_month have
+        some), so the weighted walk is not defined; the definition writes no step there (an
+        empty output), which is no answer to check a walk against.
     networkx:
       call: "as rws_nodes with weight = 'weight', the weight of a pair the sum of its parallel edges' weights, reach along arcs of positive weight"
       undefined_when: [null_graph, isolates, not_strongly_connected, negative_weights]

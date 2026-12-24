@@ -12054,7 +12054,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "manynet (netrics) returns a different value from the reference on directed networks, on multigraphs with loops, and on the two-node network (about half the reference value's on a directed cycle and on directed random graphs); the cause was not traced. Simple undirected networks agree.",
+  "note": "manynet (netrics) counts a node's contacts by its outgoing ties: the value is k - t / k for k out-neighbors with t directed ties among them, where the reference takes every contact, in or out, with both directions of a tie added. That formula reproduces the recorded values on every network without parallel edges, self-loops included; with parallel edges the rule is not traced. Simple undirected networks agree.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -12133,7 +12133,7 @@
    "self_loops",
    "ties"
   ],
-  "note": "manynet (netrics) returns a different value from the reference on directed networks, on multigraphs with loops, and on the two-node network (about half the reference value's on a directed cycle and on directed random graphs); the cause was not traced. Simple undirected networks agree.",
+  "note": "manynet (netrics) counts a node's contacts by its outgoing ties: the value is k - t / k for k out-neighbors with t directed ties among them, where the reference takes every contact, in or out, with both directions of a tie added. That formula reproduces the recorded values on every network without parallel edges, self-loops included; with parallel edges the rule is not traced. Simple undirected networks agree.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -17724,7 +17724,7 @@
    "direction",
    "weights"
   ],
-  "note": "keyplayer's weighted distances are not the Dijkstra shortest-path lengths: on a probe graph its closeness-based reach lies 2 to 5 percent below the value from igraph Dijkstra distances with edge values as lengths, and its weighted fragmentation 3 to 14 percent above. the reference equals the definition oracle (exact shortest paths).",
+  "note": "keyplayer multiplies every reciprocal shortest-path distance by the smallest tie value of the network, which keeps its weighted scores in [0, 1]; dividing by that value gives the reference value (595 of 595 random networks, and every fixture to 2e-15).",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -17798,7 +17798,7 @@
    "defaults",
    "weights"
   ],
-  "note": "keyplayer's weighted distances are not the Dijkstra shortest-path lengths: on a probe graph its closeness-based reach lies 2 to 5 percent below the value from igraph Dijkstra distances with edge values as lengths, and its weighted fragmentation 3 to 14 percent above. the reference equals the definition oracle (exact shortest paths).",
+  "note": "keyplayer multiplies every reciprocal shortest-path distance by the smallest tie value of the network, which keeps its weighted scores in [0, 1]; dividing by that value gives the reference value (595 of 595 random networks, and every fixture to 2e-15).",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -26791,7 +26791,7 @@
   "dimensions": [
    "ties"
   ],
-  "note": "From a complete starting network RSiena returns a mean tie count of about 5.0 (the stationary value of the model, 5.4), where the reference and the exact definition oracle relax from 20 ties to 9.3 within the period. The same network with one tie removed gives 8.9 under RSiena (tools/probe_rsiena.R), in line with the reference, so RSiena treats an all-ones first wave differently; the cause is not identified. RSiena needs at least three actors.",
+  "note": "When every observed wave is symmetric, as on the complete network, RSiena reads the network as undirected and simulates its undirected model: a mean of about 5.0 arcs against 9.3 for the directed model. With one arc of the second wave flipped, which does not enter the simulation, RSiena gives 9.29. RSiena needs at least three actors.",
   "tolerance": {
    "rel": 0.02,
    "abs": 0.5
@@ -26820,7 +26820,7 @@
   "dimensions": [
    "ties"
   ],
-  "note": "From a complete starting network RSiena returns a mean tie count of about 5.0 (the stationary value of the model, 5.4), where the reference and the exact definition oracle relax from 20 ties to 9.3 within the period. The same network with one tie removed gives 8.9 under RSiena (tools/probe_rsiena.R), in line with the reference, so RSiena treats an all-ones first wave differently; the cause is not identified. RSiena needs at least three actors.",
+  "note": "When every observed wave is symmetric, as on the complete network, RSiena reads the network as undirected and simulates its undirected model: a mean of about 5.0 arcs against 9.3 for the directed model. With one arc of the second wave flipped, which does not enter the simulation, RSiena gives 9.29. RSiena needs at least three actors.",
   "tolerance": {
    "rel": 0.02,
    "abs": 0.5

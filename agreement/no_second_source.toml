@@ -6,35 +6,35 @@
 # entries without a reason are counted as unexplained_entries in agreement/corroboration_pin.toml,
 # which must reach zero at the lock.
 
-# ---- contract: checks of the candidate's own output ----------------------------------------
-# None: an entry whose every reference output is one constant (a check of the candidate's own
+# ---- contract: checks of an answer's own output --------------------------------------------
+# None: an entry whose every reference output is one constant (a check of an answer's own
 # output, 1 everywhere) is a `constant` entry, counted apart, and its reason is the `why` of
 # harness/constant_references.tsv.
 
-# ---- refusal: the candidate's own domain and caps ---------------------------------------------
+# ---- refusal: an implementation's own domain and caps ---------------------------------------------
 
 [[entry]]
 entry = "gen_invalid"
 kind = "refusal"
-reason = """One line per parameter set the candidate's generators must refuse: inputs outside
-the documented domain mixed with the candidate's own caps (17 DGM generations, binomial tree
+reason = """One line per parameter set a tool's generators must refuse: inputs outside
+the documented domain mixed with caps an implementation chooses (17 DGM generations, binomial tree
 order 40, a node limit). Other tools' domains and caps differ (some accept and clamp, some never
 cap), so no tool or hand answer gives the whole row."""
 
 [[entry]]
 entry = "implicit_invalid"
 kind = "refusal"
-reason = """One line per parameter set the candidate's implicit (lazily generated) graphs must
-refuse: inputs outside the documented domain and the candidate's own size limit. Other tools
+reason = """One line per parameter set a tool's implicit (lazily generated) graphs must
+refuse: inputs outside the documented domain and a size limit an implementation chooses. Other tools
 offer no implicit graphs with these parameters and caps, so no tool or hand answer gives the
 row."""
 
 [[entry]]
 entry = "io_invalid"
 kind = "refusal"
-reason = """One line per malformed text the candidate's readers must refuse, with the format's
+reason = """One line per malformed text a tool's readers must refuse, with the format's
 name and the words that say why. Readers of other tools accept different malformations (some
-repair, some skip lines), and the wording of a refusal is the candidate's own, so there is no
+repair, some skip lines), and the wording of a refusal is each tool's own, so there is no
 common answer."""
 
 # ---- bound: every side compared as a bound -----------------------------------------------------
@@ -42,187 +42,187 @@ common answer."""
 [[entry]]
 entry = "bcapprox_mean"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: definition (le). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "blockmodel_search_generalized_k3"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: definition (le), blockmodeling (le). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: definition (le), blockmodeling (le). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "blockmodel_search_regular"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: definition (le), blockmodeling (le). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: definition (le), blockmodeling (le). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "blockmodel_search_structural"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: definition (le), blockmodeling (le). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: definition (le), blockmodeling (le). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "blockmodel_search_structural_k3"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: definition (le), blockmodeling (le). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: definition (le), blockmodeling (le). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "bmatching_greedy_half"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: definition (ge), networkx (ge). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: definition (ge), networkx (ge). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "bmatching_greedy_upper"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: definition (le), networkx (le). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: definition (le), networkx (le). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "clapprox_mean"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: definition (le). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "core_periphery_minres_vs_cpnet"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: cpnet (le). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: cpnet (le). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "core_periphery_ones_vs_cpnet"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: cpnet (ge). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: cpnet (ge). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "core_periphery_vs_cpnet"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: cpnet (ge). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: cpnet (ge). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "core_periphery_weighted_vs_cpnet"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: cpnet (ge). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: cpnet (ge). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "core_periphery_zeros_vs_cpnet"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: cpnet (ge). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: cpnet (ge). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "gt_match_half_bound"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: networkx (ge), jgrapht (ge). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: networkx (ge), jgrapht (ge). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "gt_match_upper_bound"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: networkx (le), jgrapht (le). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: networkx (le), jgrapht (le). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "gt_tsp_christofides_ratio"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: definition (le), jgrapht (le). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: definition (le), jgrapht (le). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "gt_tsp_heuristics_bound"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: definition (ge), jgrapht (ge). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: definition (ge), jgrapht (ge). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "infomap_native"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: infomap (le). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: infomap (le). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "infomap_native_weighted"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: infomap (le). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: infomap (le). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "infomap_partition"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: infomap (le). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: infomap (le). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "infomap_partition_weighted"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: infomap (le). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: infomap (le). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "infomap_quality"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: igraph (le). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: igraph (le). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "layout_stress_vs_kamada_kawai"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: networkx (le). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: networkx (le). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "layout_stress_vs_kamada_kawai_weighted"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: networkx (le). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: networkx (le). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "rst_chi_square"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: definition (ge). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: definition (ge). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "sbm_fit_dc_vs_graphtool"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: graphtool (le). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: graphtool (le). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "sbm_fit_vs_graphtool"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: graphtool (le). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: graphtool (le). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "steiner_bounds_kou"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: definition (le). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "steiner_bounds_kou_weighted"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: definition (le). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "steiner_bounds_mehlhorn"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: definition (le). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
 entry = "steiner_bounds_mehlhorn_weighted"
 kind = "bound"
-reason = """Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value
+reason = """Every side is a bound on an answer's value, not an answer: definition (le). An answer's value
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 # ---- undefined: no fixture has a value -------------------------------------------------------
@@ -256,16 +256,16 @@ declared undefined and there is no value to corroborate."""
 entry = "ap_clique_removal"
 kind = "heuristic"
 reason = """NetworkX's clique_removal recurses on subgraphs whose nodes come in Python set order, so
-the independent set and cliques it returns follow that order; the candidate takes the first node
-in node order. Both are valid outputs of the same heuristic, declared to differ on every fixture;
-ap_clique_removal_valid checks the candidate's sets (with known answers in
+the independent set and cliques it returns follow that order; taking the first node
+in node order gives others. Both are valid outputs of the same heuristic, declared to differ on every fixture;
+ap_clique_removal_valid checks an answer's sets (with known answers in
 approximation_small_graphs)."""
 
 [[entry]]
 entry = "ap_large_clique_size"
 kind = "heuristic"
 reason = """NetworkX's large_clique_size picks the candidate node of largest degree from a Python set,
-so ties go to another node than the candidate's first in node order, on every fixture with tied
+so ties go to another node than the first in node order, on every fixture with tied
 degrees; the definition oracle's clique number is a bound on the greedy value (compare le), not
 the value itself."""
 
@@ -274,8 +274,8 @@ entry = "nx_naive_greedy_modularity"
 kind = "heuristic"
 reason = """Naive greedy modularity merges whole communities one pair at a time; NetworkX compares
 whole-partition modularities summed in set order, so rounding decides exactly tied merges, while
-the candidate compares gains and takes the first pair. The definition has no value for a
-heuristic; nx_naive_greedy_exact, the candidate run with NetworkX's sums, is checked against
+comparing the gains exactly and taking the first pair gives another partition. The definition has no value for a
+heuristic; nx_naive_greedy_exact, the same procedure with NetworkX's sums, is checked against
 NetworkX and on forced graphs (nx_communities_forced)."""
 
 # ---- seeded: fixed by one tool's own draws or randomized procedure ------------------------------

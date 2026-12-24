@@ -8,8 +8,8 @@
 # et al. 2017, `he2017birank`), bipartite modularity (Barber 2007,
 # `barber2007modularity`), König's vertex cover, and maximal extendability
 # (Lakhal and Litzler 1998, `lakhal1998polynomial`), as NetworkX 3.7
-# defines them. Format: see ../README.md; runners, derived inputs, and
-# encodings in the candidate's adapter. Candidate and oracles read the
+# defines them. Format: see ../../README.md; runners, derived inputs, and
+# encodings in a candidate's adapter. Every tool reads the
 # simple graph of each fixture. `top`, the side an entry names, is the set of
 # nodes of type 0 of a two-mode fixture, else the even-numbered nodes.
 
@@ -171,15 +171,15 @@ spectral_bipartivity:
 birank:
   params: {fn: birank}
   applies_to: undirected
-  tolerance: {rel: 5.0e-6, abs: 1.0e-14}
+  tolerance: {rel: 1.0e-12, abs: 5.0e-7}
   note: >-
-    The candidate iterates as NetworkX does and stops when the mean change of
-    a step falls below tol = 1e-10; the error left is about that change
-    divided by the spectral gap, so it is largest where the gap is small
-    (8.8e-7 relative against the definition oracle's exact projection onto
-    the leading eigenspace, on gnp_und_sparse; 1.1e-6 on a generated graph,
-    hence rel 5e-6, twice the largest, rounded up).
-    NetworkX runs the same iteration and agrees to 5e-14 (its own tolerance).
+    The value is the limit of the iteration, which the definition oracle computes as a
+    projection. Tolerance: a power iteration stopped when a step changes the scores of a side by
+    less than that side's size N times tol = 1e-10 in total (NetworkX's rule) is short of the
+    limit by up to N tol lambda2 / (1 - lambda2), lambda2 the largest eigenvalue of S^T S below
+    1. The bound follows from the graph alone: at most 5.0e-7 on the fixtures
+    (real_small_activsg200, N = 100, lambda2 = 0.98026; 2.0e-7 on gnp_und_sparse, 2.7e-8 or less
+    on the others).
   oracles:
     definition:
       call: "the uniform start projected onto the leading eigenspace of S^T S (S the degree-normalized biadjacency), u = S p, both L1-normalized"
@@ -200,7 +200,7 @@ birank:
       undefined_reason: >-
         Every node lies in `top`, so the other side is empty and there is no
         biadjacency to rank.
-      tolerance: {rel: 5.0e-6, abs: 1.0e-6}
+      tolerance: {rel: 1.0e-12, abs: 1.0e-6}
       note: >-
         NetworkX stops its power iteration when a step changes the scores of a side by less
         than that side's size times tol in total, so the scores it returns are short of the
@@ -212,9 +212,9 @@ birank:
         iteration p <- S^T S p run 10^3 to 2 x 10^5 steps from the uniform start gives
         0.0024330866705521 throughout, and NetworkX itself with tol 1e-15 reaches
         0.0024330866699. Over the 61 bipartite graphs of that seed and the small fixtures
-        NetworkX's largest error is 1.6e-7, never more than 0.62 of its graph's bound, and the
-        largest bound is 7.8e-7, hence abs 1e-6 for this tool: its stopping rule, not a
-        difference (the rel 1e-12 it had held only where the gap is wide).
+        the largest bound is 7.8e-7, hence abs 1e-6 for this tool: its stopping rule, not a
+        difference (its largest error there is 1.6e-7, never more than 0.62 of its graph's
+        bound).
         Where NetworkX raises PowerIterationFailedConvergence the script reports no answer
         (unit.Refused), not a value: undamped (alpha = beta = 1, NetworkX's default without
         personalization) each step shrinks the change by lambda2, so a graph with lambda2 near 1

@@ -330,7 +330,10 @@ no_reference_entries = 37
 # concor_missing_depth2 28, pn_centrality*_coupled 48; [[restated]]).
 # 5900 to 5705 (batch-4, merge of tool-readings): the rows of the entries marked `reading` (138 of those five,
 # 57 of concor_missing and its depth 2, whose 10 rows with a printed answer leave the corroborated ones too).
-uncorroborated_rows = 5589
+# 5589 to 5583 (review-evidence in batch-4): keyplayer agrees without its factor on six rows more.
+uncorroborated_rows = 5583
+# 2358 to 2351 (review-evidence): keyplayer's weighted scores are compared without the factor it
+# multiplies them by (F012), and RSiena simulates the directed model on symmetric first waves (F085).
 unexplained_entries = 0
 # 52 to 54 (def-fix-2): leiden_connected and leiden_connected_cpm, which held one tool's count of pieces
 # as the definition's value, are object checks now (the share of connected groups of the answered

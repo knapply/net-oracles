@@ -122,8 +122,6 @@ rem_fit_activity	remstats	fixtures
 rem_fit_basic	remstats	fixtures
 rem_fit_closure	remstats	fixtures
 rem_fit_ties	remstats	fixtures
-saom_sim_density	rsiena	fixtures
-saom_sim_reciprocity	rsiena	fixtures
 st_hampath	networkx	fixtures
 st_kfactor_edges	networkx	fixtures
 st_mwm_pairs	networkx	fixtures

@@ -1,10 +1,10 @@
 # Geospatial functions with a third coordinate and Cartesian spaces of one
 # or more dimensions: edge lengths, proximity networks (within a distance,
-# k nearest neighbours) and group geometry. Format: see ../README.md.
+# k nearest neighbours) and group geometry. Format: see ../../README.md.
 #
-# The fixtures carry no coordinates, so the oracles and the candidate adapter
+# The fixtures carry no coordinates, so the oracles and a candidate's adapter
 # derive them from the fixture size by the rule in
-# oracles/spatial_points.py (repeated in the candidate's adapter):
+# oracles/spatial_points.py (repeated in a candidate's adapter):
 #   crs: lonlat | planar | cartesian
 #   dim: number of coordinate columns (lonlat 2 or 3, the third a height in
 #        radius units; planar 2 or 3; cartesian 1 or more)

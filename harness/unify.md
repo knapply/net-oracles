@@ -375,6 +375,8 @@ Which tools need care:
      affected goldens once under the pin (with N6). Then `identical` can
      be required for every entry that is not iterative. Not done here: it
      rewrites goldens. This branch adds the recording step only.
+     (Done on 23 December 2026: `KERNEL` in `run_oracles.py` and
+     `[children.env_x86_64]` in `runner/config.toml`.)
 4. **The runner has two degree digests**: `graphio.degree_digest`
    (decimal text; the host's `describe` path) and `known.digest_degrees`
    (u32; the verify lane's catalog). A tool module that answers

@@ -1,8 +1,8 @@
 # Cognitive social structures (Krackhardt 1987): consensus structures from
 # a stack of informant reports, and each informant's accuracy against the
 # consensus. sna's consensus() and hdist(); UCINET's CSS routine (reported
-# in its documentation). Format: see ../README.md; runners in
-# the candidate's adapter.
+# in its documentation). Format: see ../../README.md; runners in
+# a candidate's adapter.
 #
 # Reports. One informant per node (m = n). Informant k reports the simple
 # 0/1 adjacency A of the fixture (loops dropped, parallel edges once) with

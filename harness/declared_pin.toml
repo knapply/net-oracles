@@ -43,4 +43,5 @@
 # assortativity by adjacency, NetworkX's neighbour degrees, square clustering and second order centrality
 # with loops, and Boost's clustering coefficient.
 # 134 to 133 (loose-ends in batch-4): one declaration now has a form or no longer applies.
-unchecked = 133
+# 133 to 131 (review-evidence in batch-4): RSiena simulates the directed model, so its two SAOM rows declare nothing.
+unchecked = 131

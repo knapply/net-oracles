@@ -115,6 +115,12 @@ lineage = "igraph"
 entries = "*"
 why = "manynet's node_constraint, node_effsize and node_efficiency are built on igraph; counted as igraph, which can only lower the count"
 
+[[wrapper]]
+tool = "cdlib"
+lineage = "scikit-learn"
+entries = ["compare_nmi", "compare_adjusted_rand", "compare_ami"]
+why = "cdlib.evaluation's normalized_mutual_information, adjusted_rand_index and adjusted_mutual_information call scikit-learn's metrics (cdlib 0.4.1, BSD, source read); its rand_index and variation_of_information are its own code"
+
 [[shared]]
 area = "centrality_extra"
 oracle = "definition"

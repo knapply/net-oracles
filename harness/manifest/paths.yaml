@@ -1,7 +1,7 @@
 # Shortest paths: parents, predecessor lists, bidirectional and A* search,
 # negative lengths (Bellman-Ford, Goldberg-Radzik, Johnson, Floyd-Warshall),
 # counts and lists of shortest paths, and k shortest simple paths. Format:
-# see ../README.md; candidate adapters in the candidate's adapter, which also
+# see ../../README.md; runners in a candidate's adapter, which also
 # documents the options and the edge lengths (`lengths`).
 #
 # Every runner checks each returned path (each step is an arc, the path
@@ -641,19 +641,18 @@ paths_goldberg_radzik_shift:
       witness: [kpp_distance_fragmentation_optimum_k2--keyplayer--95685e66]
       differs_when: [loops]
       reason: >-
-        NetworkX raises NetworkXUnbounded for any negative self-loop,
-        reachable from the source or not (checked with nx.goldberg_radzik and
-        bellman_ford_predecessor_and_distance); the candidate and the definition
-        oracle report the unreachable node and no negative cycle.
+        NetworkX raises NetworkXUnbounded for any negative self-loop, reachable from the source or
+        not (checked with nx.goldberg_radzik and bellman_ford_predecessor_and_distance); the
+        definition oracle reports the unreachable node and no negative cycle.
     graphtool:
       call: >-
         as paths_bellman_ford_shift (graphtool_more_oracle.py)
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
-        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
-        network is a negative cycle (walk along it and back), so shortest paths with the weights as
-        lengths are not defined (gt.find_negative_cycle finds one); declared as for the definition
-        oracle.
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
+        undirected network is a negative cycle (walk along it and back), so shortest paths with
+        the weights as lengths are not defined (gt.find_negative_cycle finds one); declared as for
+        the definition oracle.
 
 paths_negative_cycle_shift:
   params: {fn: paths_negative_cycle, lengths: shift}
@@ -906,13 +905,13 @@ paths_count_weighted:
         'Contradictory paths found: negative weights?' or return values that are not
         shortest-path lengths (bea_use71 has one arc of weight -156; senate_month has 836
         negative edges (on an undirected network each is a negative cycle)).
-        state_migration: 254 of its weights are zero. With the weights as lengths, zero-
-        length edges between the same nodes form cycles of length 0, so a shortest path can
-        be extended by a loop of length 0 and the shortest paths between two nodes are not
-        finite in number; listing or counting them (all simple paths of minimal length) did
-        not finish within 60 s. The tag negative_weights declares the same on every input with a
-        negative weight (both small networks that have one are listed), so the real networks of the
-        sized tier are covered too.
+        state_migration: 254 of its weights are zero. With the weights as lengths, zero-length
+          edges between the same nodes form cycles of length 0, so a shortest path can be extended
+          by a loop of length 0 and the shortest paths between two nodes are not finite in number;
+          listing or counting them (all simple paths of minimal length) did not finish within 60
+          s. The tag negative_weights declares the same on every input with a negative weight
+          (both small networks that have one are listed), so the real networks of the sized tier
+          are covered too.
     graphtool:
       call: >-
         as paths_count_unweighted with weights = w and epsilon = 1e-12 (with lengths negative
@@ -921,11 +920,11 @@ paths_count_weighted:
         F125)) (graphtool_more_oracle.py)
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
-        bea_use71 and state_migration have cycles of length 0 between distinct nodes (arcs of weight
-        0 both ways): graph-tool's predecessor lists then contain a cycle and gt.all_shortest_paths
-        does not end (it runs out of memory), where the entry counts simple paths; the definition
-        oracle declares state_migration as well. senate_month: 836 negative edges, each a negative
-        cycle of an undirected network, so shortest paths are not defined.
+        bea_use71 and state_migration have cycles of length 0 between distinct nodes (arcs of
+        weight 0 both ways): graph-tool's predecessor lists then contain a cycle and
+        gt.all_shortest_paths does not end (it runs out of memory), where the entry counts simple
+        paths; the definition oracle declares state_migration as well. senate_month: 836 negative
+        edges, each a negative cycle of an undirected network, so shortest paths are not defined.
 
 paths_all_shortest_unweighted:
   params: {fn: paths_all_shortest}
@@ -956,11 +955,11 @@ paths_all_shortest_weighted:
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
         undirected network is a negative cycle (walk along it and back), so shortest paths
         with the weights as lengths are not defined: relaxation never settles on a minimum.
-        state_migration: 254 of its weights are zero. With the weights as lengths, zero-
-        length edges between the same nodes form cycles of length 0, so a shortest path can
-        be extended by a loop of length 0 and the shortest paths between two nodes are not
-        finite in number; listing or counting them (all simple paths of minimal length) did
-        not finish within 60 s.
+        state_migration: 254 of its weights are zero. With the weights as lengths,
+        zero-length edges between the same nodes form cycles of length 0, so a shortest path
+        can be extended by a loop of length 0 and the shortest paths between two nodes are
+        not finite in number; listing or counting them (all simple paths of minimal length)
+        did not finish within 60 s.
     networkx:
       call: "list(nx.all_shortest_paths(G, 0, n - 1, weight = 'weight'))"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
@@ -971,13 +970,13 @@ paths_all_shortest_weighted:
         'Contradictory paths found: negative weights?' or return values that are not
         shortest-path lengths (bea_use71 has one arc of weight -156; senate_month has 836
         negative edges (on an undirected network each is a negative cycle)).
-        state_migration: 254 of its weights are zero. With the weights as lengths, zero-
-        length edges between the same nodes form cycles of length 0, so a shortest path can
-        be extended by a loop of length 0 and the shortest paths between two nodes are not
-        finite in number; listing or counting them (all simple paths of minimal length) did
-        not finish within 60 s. The tag negative_weights declares the same on every input with a
-        negative weight (both small networks that have one are listed), so the real networks of the
-        sized tier are covered too.
+        state_migration: 254 of its weights are zero. With the weights as lengths, zero-length
+          edges between the same nodes form cycles of length 0, so a shortest path can be extended
+          by a loop of length 0 and the shortest paths between two nodes are not finite in number;
+          listing or counting them (all simple paths of minimal length) did not finish within 60
+          s. The tag negative_weights declares the same on every input with a negative weight
+          (both small networks that have one are listed), so the real networks of the sized tier
+          are covered too.
     graphtool:
       call: >-
         as paths_all_shortest_unweighted with weights = w and epsilon = 1e-12

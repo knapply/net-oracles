@@ -1,6 +1,6 @@
 # Key players (Borgatti 2006), group centrality (Everett and Borgatti
 # 1999), and flow betweenness (Freeman, Borgatti, and White 1991). Format: see
-# ../README.md; candidate adapters in the candidate's adapter.
+# ../../README.md; runners in a candidate's adapter.
 #
 # Undefined results (NaN) are written as nan by every oracle
 # (reference format 2:
@@ -82,16 +82,7 @@ kpp_distance_fragmentation_single_weighted:
         denominators); it did not finish within 300 s in a measured run, so it is not
         computed here.
     keyplayer:
-      call: "keyplayer::fragment(weighted adjacency, v, binary = FALSE) for each node v (edge values read as distances)"
-      expect: [{same_as: definition/kpp_distance_fragmentation_single_weighted_as_keyplayer}]
-      differs_on: [real_small_activsg200, real_weights_und, uniform_weights]
-      reason: >-
-        keyplayer divides the edge values by the smallest positive one of the network before it takes
-        distances, so its distances are the Dijkstra lengths over m, the smallest of them: its
-        fragmentation is 1 - m x sum of 1/d / ((n - 1)(n - 2)) over the n - 1 nodes left, with m of the
-        whole network (to 3e-16 on every weighted fixture it runs on; finding F012). Networks whose
-        smallest weight is 1 agree. The candidate equals the definition oracle (exact shortest paths on
-        the weights as given).
+      call: "1 - (1 - keyplayer::fragment(weighted adjacency, v, binary = FALSE)) / w for each node v (edge values read as distances), w the smallest edge value: keyplayer multiplies every 1/d by w (finding F012)"
       undefined_when: [directed, edgeless, negative_weights]
       undefined_reason: >-
         keyplayer's fragmentation is not directional, so it is compared on
@@ -161,15 +152,7 @@ kpp_distance_reach_single_weighted:
         undefined, and a length of 0 puts two nodes at distance 0, whose
         reciprocal is not finite.
     keyplayer:
-      call: "as kpp_distance_reach_single on the weighted adjacency matrix with binary = FALSE (edge values read as distances)"
-      expect: [{same_as: definition/kpp_distance_reach_single_weighted_as_keyplayer}]
-      differs_on: [real_small_activsg200, real_weights_dir, real_weights_und, uniform_weights]
-      reason: >-
-        keyplayer divides the edge values by the smallest positive one of the network before it takes
-        distances, so its distances are the Dijkstra lengths over m, the smallest of them: its reach is
-        (1 + m x sum of 1/d) / n (to 3e-16 on every weighted fixture it runs on; finding F012). Networks
-        whose smallest weight is 1 agree. The candidate equals the definition oracle (exact shortest
-        paths on the weights as given).
+      call: "as kpp_distance_reach_single on the weighted adjacency matrix with binary = FALSE (edge values read as distances), the score divided by the smallest edge value, by which keyplayer multiplies every 1/d (finding F012)"
       undefined_when: [edgeless, negative_weights]
       undefined_reason: >-
         keyplayer returns -1 for a network without edges (and for one node),
@@ -319,11 +302,11 @@ group_degree:
       undefined_on: [multi_loops_dir, multi_loops_und, real_small_bea_use71,
                      real_small_state_migration, single_node]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
-        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
-        standard closeness), so no value is compared; see docs/drafts/convention_atlas.md. On
-        bea_use71 and state_migration, which have self-loops, NetworKit's GroupDegree refuses the
-        graph ('Group degree does not support graphs with self loops').
+        NetworKit 11 returns a different value or none on these inputs (loops and parallel
+        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
+        graph for the standard closeness), so no value is compared. On bea_use71 and
+        state_migration, which have self-loops, NetworKit's GroupDegree refuses the graph
+        ('Group degree does not support graphs with self loops').
 
 group_degree_in:
   params: {fn: group, measure: degree, mode: in, normalized: true}
@@ -338,11 +321,11 @@ group_degree_in:
       call: "nk.centrality.GroupDegree(reversed G, k = 3, countGroupNodes = False).scoreOfGroup(S) / (n - |S|)"
       undefined_on: [multi_loops_dir, real_small_bea_use71, real_small_state_migration]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
-        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
-        standard closeness), so no value is compared; see docs/drafts/convention_atlas.md. On
-        bea_use71 and state_migration, which have self-loops, NetworKit's GroupDegree refuses the
-        graph ('Group degree does not support graphs with self loops').
+        NetworKit 11 returns a different value or none on these inputs (loops and parallel
+        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
+        graph for the standard closeness), so no value is compared. On bea_use71 and
+        state_migration, which have self-loops, NetworKit's GroupDegree refuses the graph
+        ('Group degree does not support graphs with self loops').
 
 group_degree_all:
   params: {fn: group, measure: degree, mode: all, normalized: true}
@@ -438,8 +421,8 @@ group_betweenness:
       expect: [{same_as: definition/group_betweenness_as_networkx}]
       differs_when: [multi_edges]
       reason: >-
-        NetworkX counts parallel edges as one path; the candidate counts them
-        as distinct shortest paths, as igraph's betweenness does.
+        NetworkX counts parallel edges as one path; the definition counts them as distinct
+        shortest paths, as igraph's betweenness does.
       undefined_on: [single_node, pair]
       undefined_reason: NetworkX requires at least two non-members.
 
@@ -476,30 +459,29 @@ group_betweenness_weighted:
       call: "nx.group_betweenness_centrality(G, C, normalized = False, weight = 'weight')"
       differs_when: [multi_edges, fractional_weights]
       reason: >-
-        NetworkX keeps one edge per pair of nodes; and it compares floating-
-        point path lengths exactly, so with non-integer weights a path can be
-        counted or dropped by rounding (306 against 310 paths on
-        real_weights_dir; 7 against 6 on an 8-node digraph, where integer
-        weights scaled by 1e6 give 6: a NetworkX defect,
-        docs/drafts/correctness_findings.md). The definition oracle, in exact
-        arithmetic, agrees with the candidate.
+        NetworkX keeps one edge per pair of nodes; and it compares floating-point path
+        lengths exactly, so with non-integer weights a path can be counted or dropped by
+        rounding (306 against 310 paths on real_weights_dir; 7 against 6 on an 8-node
+        digraph, where integer weights scaled by 1e6 give 6: a NetworkX defect, finding
+        F001). The definition oracle counts in exact arithmetic.
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration,
                      real_weights_dir, real_weights_und]
       undefined_when: [negative_weights]
       undefined_reason: >-
         NetworkX compares floating-point path lengths exactly, so paths whose non-integer
         lengths are equal in exact arithmetic can compare unequal and be dropped (306
-        against 310 paths on real_weights_dir). The definition oracle, in exact arithmetic,
-        agrees with the candidate there. (the oracle script skips these fixtures; on other
-        graphs the tag declarations apply). bea_use71, senate_month, state_migration: zero
-        weights taken as path lengths. Counting shortest paths (Brandes) and the closeness
-        and harmonic sums need strictly positive lengths, and igraph refuses zero or
-        negative ones ('Weight vector must be positive'): zero-length arcs make the number
-        of shortest paths between two nodes undefined (a zero-length cycle gives infinitely
+        against 310 paths on real_weights_dir). The definition oracle counts in exact
+        arithmetic (finding F001). (the oracle script skips these fixtures; on other graphs
+        the tag declarations apply). bea_use71, senate_month, state_migration: zero weights
+        taken as path lengths. Counting shortest paths (Brandes) and the closeness and
+        harmonic sums need strictly positive lengths, and igraph refuses zero or negative
+        ones ('Weight vector must be positive'): zero-length arcs make the number of
+        shortest paths between two nodes undefined (a zero-length cycle gives infinitely
         many shortest walks) and put two distinct nodes at distance 0 (bea_use71 has 118,
-        senate_month has 70, state_migration has 254 zero-weight edges).
-        The tag negative_weights declares the same on every input with a negative weight (both small
-        networks that have one are listed), so the real networks of the sized tier are covered too.
+        senate_month has 70, state_migration has 254 zero-weight edges). The tag
+        negative_weights declares the same on every input with a negative weight (both small
+        networks that have one are listed), so the real networks of the sized tier are
+        covered too.
 
 flow_betweenness:
   params: {fn: flow_betweenness, scale: raw}
@@ -522,8 +504,8 @@ flow_betweenness:
       expect: [{same_as: definition/flow_betweenness_as_sna}]
       differs_when: [multi_edges]
       reason: >-
-        sna reads an adjacency matrix, so parallel edges collapse into one
-        tie of capacity 1; the candidate adds their capacities.
+        sna reads an adjacency matrix, so parallel edges collapse into one tie of capacity
+        1; the definition adds their capacities.
       undefined_on: [single_node, real_small_activsg200, real_small_osm_village, real_small_senate_month]
       undefined_reason: >-
         sna's flow routines need at least two nodes. activsg200 (200 nodes), osm_village
@@ -551,10 +533,10 @@ flow_betweenness_normalized:
       reason: sna collapses parallel edges.
       undefined_on: [empty, single_node, pair, real_small_activsg200, real_small_osm_village, real_small_senate_month]
       undefined_reason: >-
-        No flow passes between pairs of other nodes, so the normalized score is 0/0; the
-        candidate reports NaN. activsg200 (200 nodes), osm_village (106) and senate_month
-        (130): sna's flowbet computes a maximum flow for every pair and node and did not
-        finish within 90 s in a measured run on these networks, so it is not computed here.
+        No flow passes between pairs of other nodes, so the normalized score is 0/0.
+        activsg200 (200 nodes), osm_village (106) and senate_month (130): sna's flowbet
+        computes a maximum flow for every pair and node and did not finish within 90 s in a
+        measured run on these networks, so it is not computed here.
 
     pyigraph:
       call: "as flow_betweenness, over the total maximum flow between pairs not involving v (pyigraph_oracle.py)"
@@ -589,10 +571,9 @@ flow_betweenness_all_pairs:
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   note: >-
-    One of the candidate readings of UCINET's normalized flow betweenness
-    (see flow_betweenness_max and the ucinet preset). No reference
-    tool computes it in one call; the sna side divides sna's raw flow
-    betweenness by the total of sna's maximum flows.
+    One of the possible readings of UCINET's normalized flow betweenness (see
+    flow_betweenness_max and the ucinet preset). No reference tool computes it in one call; the
+    sna side divides sna's raw flow betweenness by the total of sna's maximum flows.
   oracles:
     definition:
       call: "raw flow betweenness / total maximum flow over all pairs, pairs involving v included; nan (0 / 0) when the total is 0"
@@ -603,8 +584,8 @@ flow_betweenness_all_pairs:
       expect: [{same_as: definition/flow_betweenness_all_pairs_as_sna}]
       differs_when: [multi_edges]
       reason: >-
-        sna reads an adjacency matrix, so parallel edges collapse into one
-        tie of capacity 1; the candidate adds their capacities.
+        sna reads an adjacency matrix, so parallel edges collapse into one tie of capacity
+        1; the definition adds their capacities.
       undefined_on: [real_small_activsg200, real_small_osm_village, real_small_senate_month]
       undefined_when: [one_node]
       undefined_reason: >-
@@ -621,10 +602,9 @@ flow_betweenness_max:
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   note: >-
-    One of the candidate readings of UCINET's normalized flow betweenness
-    (see flow_betweenness_all_pairs and the ucinet preset). No
-    reference tool computes it in one call; the sna side divides sna's
-    raw flow betweenness by its largest value.
+    One of the possible readings of UCINET's normalized flow betweenness (see
+    flow_betweenness_all_pairs and the ucinet preset). No reference tool computes it in one
+    call; the sna side divides sna's raw flow betweenness by its largest value.
   oracles:
     definition:
       call: "raw flow betweenness / largest raw value in the graph; nan (0 / 0) when every raw value is 0"
@@ -635,8 +615,8 @@ flow_betweenness_max:
       expect: [{same_as: definition/flow_betweenness_max_as_sna}]
       differs_when: [multi_edges]
       reason: >-
-        sna reads an adjacency matrix, so parallel edges collapse into one
-        tie of capacity 1; the candidate adds their capacities.
+        sna reads an adjacency matrix, so parallel edges collapse into one tie of capacity
+        1; the definition adds their capacities.
       undefined_on: [real_small_activsg200, real_small_osm_village, real_small_senate_month]
       undefined_when: [one_node]
       undefined_reason: >-

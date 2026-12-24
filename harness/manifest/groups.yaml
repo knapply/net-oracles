@@ -1,9 +1,9 @@
 # Cohesive subsets (bicomponents, n-cliques, n-clans, k-plexes, lambda
 # sets, factions), community partitions (Girvan-Newman, leading
 # eigenvector, greedy modularity), and topography (core-periphery,
-# compactness, small-world inputs). Format: see ../README.md.
+# compactness, small-world inputs). Format: see ../../README.md.
 #
-# Undefined results (NaN, or a candidate error for an input the method does
+# Undefined results (NaN, or an error for an input the method does
 # not accept, such as a core-periphery fit of a network whose ties are all
 # equal) are written as nan by every oracle (reference format 2:
 # ../../README.md, "Reference files").
@@ -28,12 +28,11 @@ bicomponents:
         real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
         real_small_state_migration]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
-        Real small networks: these seven are directed; the script runs NetworKit's
-        BiconnectedComponents, an undirected algorithm, on undirected input only.
+        NetworKit 11 returns a different value or none on these inputs (loops and parallel
+        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
+        graph for the standard closeness), so no value is compared. Real small networks:
+        these seven are directed; the script runs NetworKit's BiconnectedComponents, an
+        undirected algorithm, on undirected input only.
 
 n_cliques_2:
   params: {fn: n_cliques, n: 2, min_size: 0}
@@ -216,8 +215,7 @@ factions_errors_k2:
         the exhaustive search is limited to 200,000 partitions, so networks
         above 17 nodes are skipped (the smaller fixtures have an optimum
         known exactly); single_node
-        has no partition into 2 groups (the candidate reports an error, written
-        as -1 by the runner, but the oracle writes nothing)
+        has no partition into 2 groups 
     stats:
       call: "fewest mismatches over every partition into 2 non-empty groups, every labelling enumerated in R (r_groups.R)"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
@@ -525,11 +523,11 @@ leading_eigen_weighted:
         igraph's leading eigenvector method refuses a negative weight ('Negative weight in weight
         vector', senate_month, whose votes against are -1): the null model of modularity needs
         non-negative strengths.
-        real_mid_clics3: the division is decided by the signs of
-        eigenvector entries, and entries below ARPACK's stopping tolerance fall on either side.
-        Two hosted runs of the same script and igraph 2.3.4, with the same seeds, gave modularities
-        0.67625241 and 0.67625225
-        (the committed pack and update run 51437316063). One run's division is no reference.
+        real_mid_clics3: the division is decided by the signs of eigenvector entries, and entries
+          below ARPACK's stopping tolerance fall on either side. Two hosted runs of the same
+          script and igraph 2.3.4, with the same seeds, gave modularities 0.67625241 and
+          0.67625225 (the committed pack and update run 51437316063). One run's division is no
+          reference.
 
 fast_greedy:
   non_numbers: [nan]
@@ -569,35 +567,29 @@ fast_greedy:
       call: "modularity of igraph::cluster_fast_greedy(simplify(g, edge.attr.comb = 'sum'), weights = multiplicity)"
       undefined_when: [loops]
       undefined_reason: >-
-        cluster_fast_greedy() needs a graph without multiple edges, so
-        parallel edges are collapsed into weights, and the self-loops dropped
-        with them count toward degree and modularity in the definition (as in
-        NetworkX) but not in the simplified igraph graph; the listed fixtures
-        have tied mergers on the greedy path (verified in exact arithmetic),
-        which igraph breaks by its own order and so reaches a different
-        partition. On complete6 and star8, which have no community structure,
-        every merger along the definition's path raises modularity and the path
-        ends in one group (modularity 0), while igraph reports a partition of
-        negative modularity (the oracle script skips these fixtures; on other
-        graphs the tag declarations apply).
-        On real_small_activsg200 the value itself is not unique: replayed in
-        exact arithmetic, 135 of the 199 mergers on the greedy path have
-        several best mergers (up to 35), and breaking those ties at random
-        (200 draws) reaches 177 different best modularities, 0.77209 to
-        0.79062; igraph 2.3.4 compares the gains in floating point, so the
-        rounding of the build picks among them (0.78447 on Linux and Windows,
-        0.77968 on macOS arm64, platforms run 49483039874).
+        cluster_fast_greedy() needs a graph without multiple edges, so parallel edges are
+        collapsed into weights, and the self-loops dropped with them count toward degree and
+        modularity by the definition (as in NetworkX) but not in the simplified igraph graph; the
+        listed fixtures have tied mergers on the greedy path (verified in exact arithmetic), which
+        igraph breaks by its own order and so reaches a different partition. On complete6 and
+        star8, which have no community structure, every merger along the definition's path raises
+        modularity and the path ends in one group (modularity 0), while igraph reports a partition
+        of negative modularity (the oracle script skips these fixtures; on other graphs the tag
+        declarations apply). On real_small_activsg200 the value itself is not unique: replayed in
+        exact arithmetic, 135 of the 199 mergers on the greedy path have several best mergers (up
+        to 35), and breaking those ties at random (200 draws) reaches 177 different best
+        modularities, 0.77209 to 0.79062; igraph 2.3.4 compares the gains in floating point, so
+        the rounding of the build picks among them (0.78447 on Linux and Windows, 0.77968 on macOS
+        arm64, platforms run 49483039874).
       witness: [bb_disparity--backbone--5a15f805]
       everywhere: exactly tied mergers occur on any kind of graph, and no fixture tag marks one
       differs_when: [directed, undirected]
       reason: >-
-        Exactly tied mergers on the greedy path are common (modularity gains
-        are sums of small fractions): igraph breaks them by its own order and
-        may reach a different dendrogram and best level. On networks without
-        community structure (complete6, star8, two nodes and one edge) every
-        merger along the definition's path raises modularity and the path ends in
-        one group (modularity 0), while igraph reports a partition of negative
-        modularity.
+        Exactly tied mergers on the greedy path are common (modularity gains are sums of small
+        fractions): igraph breaks them by its own order and may reach a different dendrogram and
+        best level. On networks without community structure (complete6, star8, two nodes and one
+        edge) every merger along the definition's path raises modularity and the path ends in one
+        group (modularity 0), while igraph reports a partition of negative modularity.
       undefined_on: [gnp_und_sparse, real_weights_und, twomode_weighted, weighted_und, complete6, star8, davis_twomode, southern_women, uniform_weights, real_small_activsg200]
 
 fast_greedy_membership:
@@ -685,8 +677,8 @@ fast_greedy_weighted:
       everywhere: exactly tied mergers occur on any kind of graph, and no fixture tag marks one
       differs_when: [directed, undirected]
       reason: >-
-        Tied mergers as for fast_greedy; and self-loops, which igraph drops
-        (one node with a loop: igraph -1, the candidate 0).
+        Tied mergers as for fast_greedy; and self-loops, which igraph drops (one node with a
+        loop: igraph -1, the definition 0).
       undefined_on: [real_small_bea_use71, real_small_senate_month, uniform_weights, weighted_und]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -840,8 +832,8 @@ core_periphery_weighted:
         above 17 nodes are skipped (the smaller fixtures have an optimum
         known exactly) Negative weights
         are outside the measure's domain (lengths, transition probabilities,
-        attenuated walks): the candidate declines (no value) where the oracle
-        computes numbers from them.
+        attenuated walks): no value is defined, although the oracle computes
+        numbers from them.
       undefined_when: [negative_weights]
     stats:
       call: "largest stats::cor of the tie values (edge weights, parallel edges summed) with the ideal pattern over every core, core-periphery pairs left out (r_groups.R)"
@@ -876,49 +868,49 @@ core_periphery_minres:
                      star8]
       undefined_reason: >-
         a star's leaves share no ties, so the residual sum has no minimizer (it falls as the
-        hub's coreness grows without bound); both the candidate and the oracle stop at their
-        iteration limits with different residuals (the oracle script skips these fixtures).
-        activsg200 (200 nodes, 245 edges),
-        glottolog_chibchan (59 nodes, 58 edges):
-        the measure is an exhaustive search (its cost grows exponentially or with a high
-        power of the size), and it did not finish within 90 s in a measured run on these
-        networks, so it is not computed here.
+        hub's coreness grows without bound); an iterative minimizer stops at its iteration limit
+        with whatever residual it has reached (the oracle script skips these fixtures). activsg200
+        (200 nodes, 245 edges), glottolog_chibchan (59 nodes, 58 edges): the measure is an
+        exhaustive search (its cost grows exponentially or with a high power of the size), and it
+        did not finish within 90 s in a measured run on these networks, so it is not computed
+        here.
     psych:
-      call: "psych::fa(s / k, nfactors = 1, fm = 'minres', rotate = 'none', smooth = FALSE, SMC = FALSE) for k = 1, 2, 4, ..., 64, s the symmetric 0/1 ties ((a + t(a)) / 2 for a digraph) with a unit diagonal; c = |loadings| sqrt(k); the smallest sum (a_ij - c_i c_j)^2 of the seven (r_groups.R)"
+      call: "psych::fa(s / k, nfactors = 1, fm = 'minres', rotate = 'none', smooth = FALSE, SMC =
+        FALSE) for k = 1, 2, 4, ..., 64, s the symmetric 0/1 ties ((a + t(a)) / 2 for a digraph)
+        with a unit diagonal; c = |loadings| sqrt(k); the smallest sum (a_ij - c_i c_j)^2 of the
+        seven (r_groups.R)"
       note: >-
-        A second source of another lineage: minimum residual factor analysis (Comrey 1962)
-        with one factor minimizes the same off-diagonal residuals, and psych's optimizer and
-        code are its own (a black box here). The seven scalings are one problem posed seven
-        ways (dividing the ties by k divides the minimizing c by sqrt(k)); psych, written for
-        correlation matrices, stops short of the minimum when a coreness is near or above 1
-        (karate: 53.5099 at k = 1, 53.5052 at k = 2). On the fixtures below, the two
-        declared differences apart, psych's smallest residual is within 3e-11 (relative) of
-        the definition's.
-      only_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine, gnp_dir_dense, gnp_dir_sparse,
-        gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
-        multi_loops_und, pair, path10, real_small_bea_use71, real_small_borders_africa,
-        real_small_borders_europe, real_small_go_slim, real_small_osm_village,
-        real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und, southern_women,
-        two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights, weighted_dir,
-        weighted_und]
+        A second source of another lineage: minimum residual factor analysis (Comrey 1962) with
+        one factor minimizes the same off-diagonal residuals, and psych's optimizer and code are
+        its own (a black box here). The seven scalings are one problem posed seven ways (dividing
+        the ties by k divides the minimizing c by sqrt(k)); psych, written for correlation
+        matrices, stops short of the minimum when a coreness is near or above 1 (karate: 53.5099
+        at k = 1, 53.5052 at k = 2). On the fixtures below, the two declared differences apart,
+        psych's smallest residual is within 3e-11 (relative) of the definition's.
+      only_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine,
+        gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite,
+        les_miserables, multi_loops_dir, multi_loops_und, pair, path10, real_small_bea_use71,
+        real_small_borders_africa, real_small_borders_europe, real_small_go_slim,
+        real_small_osm_village, real_small_senate_month, real_small_state_migration,
+        real_weights_dir, real_weights_und, southern_women, two_triangles_isolate, twomode_random,
+        twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         psych is run on the fixtures where the definition has a residual to meet. Left out:
-        single_node (no pair to fit), star8 (no minimizer, as declared for the definition),
-        and activsg200 and glottolog_chibchan, where the definition has no value and psych's
-        own answer is not settled (over the seven scalings it stops between 235.126 and
-        236.683 on activsg200 and between 55.5003 and 55.5649 on glottolog_chibchan). On
-        generated graphs psych is not run: its stops short of the minimum are not triaged
-        there yet.
+        single_node (no pair to fit), star8 (no minimizer, as declared for the definition), and
+        activsg200 and glottolog_chibchan, where the definition has no value and psych's own
+        answer is not settled (over the seven scalings it stops between 235.126 and 236.683 on
+        activsg200 and between 55.5003 and 55.5649 on glottolog_chibchan). On generated graphs
+        psych is not run: its stops short of the minimum are not triaged there yet.
       expect: [{ge: true}]
       differs_on: [path10, real_small_go_slim]
       reason: >-
-        psych stops above the minimum. path10: 6.784424 at every scaling against the
-        definition's 6.783637, whose minimizer is not symmetric under reversing the path
-        (see core_periphery_minres_coreness). go_slim (61 nodes with ties, 53 edges, mostly
-        stars around a few hubs): 43.49506 at best (k = 64; 43.514 to 45.107 at the other
-        scalings) against the definition's 43.49469. In both cases the definition's coreness
-        vector has the smaller residual, which anyone can recompute from the vector, so
-        psych's value is an upper bound there, not the minimum.
+        psych stops above the minimum. path10: 6.784424 at every scaling against the definition's
+        6.783637, whose minimizer is not symmetric under reversing the path (see
+        core_periphery_minres_coreness). go_slim (61 nodes with ties, 53 edges, mostly stars
+        around a few hubs): 43.49506 at best (k = 64; 43.514 to 45.107 at the other scalings)
+        against the definition's 43.49469. In both cases the definition's coreness vector has the
+        smaller residual, which anyone can recompute from the vector, so psych's value is an upper
+        bound there, not the minimum.
 
 core_periphery_minres_coreness:
   non_numbers: [nan]
@@ -927,8 +919,8 @@ core_periphery_minres_coreness:
   tolerance: {rel: 0, abs: 2.0e-9}
   note: >-
     The coreness is the minimizer of a smooth objective: both sides stop
-    an iterative optimizer (largest difference seen 5.5e-10), so entries
-    agree to 1e-8 rather than to rounding. Two sources, the definition script and
+    an iterative optimizer (largest difference seen 5.5e-10), which leaves
+    them apart by more than rounding; no bound is derived yet (tolerance_unbounded.tsv). Two sources, the definition script and
     psych, and two hand-proved cases (complete6, complete5_dir:
     answers/families/core_periphery_minres_small_graphs.toml).
   oracles:
@@ -1010,8 +1002,8 @@ core_periphery_correlation:
         this side to meet.
 
 # cpnet (Kojaku and Masuda) as a black box. Its algorithms are heuristics, so each
-# gives a feasible core set or coreness vector, scored here with the candidate's
-# objective; the candidate's optimum must be at least as good (`ge` for the
+# gives a feasible core set or coreness vector, scored here with the entry's
+# objective; an answer's optimum must be at least as good (`ge` for the
 # correlation, `le` for the residual). This reaches the networks above 17 nodes,
 # where the exhaustive definition oracle stops.
 

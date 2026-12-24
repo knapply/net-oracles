@@ -54,6 +54,27 @@
  ],
  "canaries": [
   {
+   "canary": "bound_far",
+   "row": "complete5_dir/ap_large_clique_size/definition~networkx",
+   "expect": "bound",
+   "outcome": "bound",
+   "ok": true
+  },
+  {
+   "canary": "constant_far",
+   "row": "complete5_dir/ap_nx_ramsey_valid/definition~networkx",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "canary": "documented_far",
+   "row": "complete5_dir/coreness_all/bctpy~rustworkx",
+   "expect": "documented",
+   "outcome": "documented",
+   "ok": true
+  },
+  {
    "canary": "drop",
    "row": "complete5_dir/ap_dominating_set/definition~networkx",
    "expect": "differs",
@@ -65,6 +86,13 @@
    "row": "complete5_dir/ap_densest/definition~networkx",
    "expect": "differs",
    "outcome": "differs",
+   "ok": true
+  },
+  {
+   "canary": "known_same",
+   "row": "real_small_go_slim/hits_authorities_networkx/rustworkx~sknetwork",
+   "expect": "agree",
+   "outcome": "agree",
    "ok": true
   },
   {

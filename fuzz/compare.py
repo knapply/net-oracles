@@ -166,14 +166,19 @@ CONDITIONED_MAX = 1e-6
 # The eigen kinds' cap. The definition oracles call an eigenvalue simple once its gap exceeds 1e-8
 # of the matrix's scale, and at that gap the rotation r / delta a dense solver may leave (r = n u
 # ||A||_2) is n 1.1e-8, up to 4.4e-6 at their 400 nodes: a cap of 1e-6 would leave a band of
-# vectors the definition calls unique but no bound could judge, and 1e-5 closes it.
+# vectors the definition calls unique but no bound could judge, and 1e-5 closes it: the next power of
+# ten above 4.4e-6. A cap decides which graphs get a bound, never how wide a bound is.
 CONDITIONED_MAX_EIGEN = 1e-5
 EIGEN_MAX_NODES = 2500
 U = EPS / 2
 
 
-# The multiple of u allowed below 32 unknowns: on graphs of 3 and 4 nodes LAPACK's dsyevr (SciPy's
-# eigh, driver evr) left eigenvectors 14 u from the exact ones, beyond n u (fuzz.md).
+# The multiple of u allowed below 32 unknowns. This constant is calibrated, not derived: on graphs of 3
+# and 4 nodes LAPACK's dsyevr (SciPy's eigh, driver evr) left eigenvectors 14 u from the exact ones,
+# beyond n u, and 32 was chosen after seeing that (fuzz.md). What is proved is looser: the backward
+# error of a dense symmetric eigensolver is bounded by c n^2 u with a small c that no reference
+# fixes (Higham 2002, section 19.3, for the Householder reductions it is made of), so n u, and 32 u
+# below 32 nodes, are what the methods are held to in practice, not a guarantee.
 TAU_FLOOR = 32
 
 
@@ -682,7 +687,8 @@ def _group_endpoints_bound(n, edges, directed, params):
     the pair tolerance of 2e-12: 3.75e-13 absolute, 6.6 units in the last place of 966 halved, where
     the bound is 8.7e-12 per side. An exact side (the definition oracle's rationals) is far inside it.
     Weighted group betweenness is not bounded here: NetworkX compares floating-point path lengths
-    exactly, which is a convention difference (differs_when: fractional_weights), not rounding."""
+    exactly, so a path can be counted or dropped: a defect (finding F001; declared by differs_when:
+    fractional_weights), whose size is a whole path share, not rounding a bound could cover."""
     if params.get("fn") != "group" or params.get("measure") != "betweenness" or params.get("weighted"):
         return None
     c = group_members(n)

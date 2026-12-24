@@ -4,8 +4,8 @@
 # `eppstein2004fast`), `closeness_top_k` (Bergamini et al. 2019,
 # `bergamini2019computing`) and `group_closeness` (Everett and Borgatti 1999,
 # `everett1999centrality`; greedy as in Bergamini et al. 2018,
-# `bergamini2018scaling`). Format: see ../README.md; runners in
-# the candidate's adapter (through the generic net_run), definition
+# `bergamini2018scaling`). Format: see ../../README.md; runners in
+# a candidate's adapter (through the generic net_run), definition
 # oracle approx_centrality_definition_oracle.py, NetworkX oracle
 # approx_centrality_networkx_oracle.py.
 #
@@ -32,10 +32,10 @@
 # implementation's measured values and had no derivation. The runner's own
 # all-sources run supplies the exact value, validated by the `all` entries.
 #
-# Conventions. The candidate counts the paths through each parallel edge of a
-# network (betweenness), and so does the definition oracle. NetworkX reads the fixture as a simple graph: parallel edges
-# collapse to one, the candidate counts paths through each parallel edge
-# (betweenness only; closeness and group closeness are distances and agree).
+# Conventions. The definition counts the paths through each parallel edge of a
+# network (betweenness). NetworkX reads the fixture as a simple graph: parallel
+# edges collapse to one (betweenness
+# only; closeness and group closeness are distances and agree).
 # NetworkX's closeness and harmonic centrality use the distances INTO a
 # node in directed graphs: the runners use mode `in` there. Group closeness
 # reads directed networks as undirected; NetworkX's directed version is not
@@ -60,7 +60,7 @@ bcapprox_all:
       expect: [{same_as: definition/betweenness_networkx}]
       differs_when: [multi_edges]
       reason: >-
-        NetworkX's simple graph keeps one edge of a parallel pair; the candidate counts the paths
+        NetworkX's simple graph keeps one edge of a parallel pair; the definition counts the paths
         through each parallel edge. The definition with parallel edges counted once is the entry
         betweenness_networkx.
     pyigraph:
@@ -76,24 +76,26 @@ bcapprox_all_weighted:
       call: "nx.betweenness_centrality(G, normalized = False, weight = 'weight')"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
-        lengths must be positive: the candidate rejects negative weights and NetworkX's path
-        counts at zero weights follow another convention. bea_use71, senate_month,
-        state_migration: zero weights taken as path lengths. Counting shortest paths
-        (Brandes) and the closeness and harmonic sums need strictly positive lengths, and
-        igraph refuses zero or negative ones ('Weight vector must be positive'): zero-length
-        arcs make the number of shortest paths between two nodes undefined (a zero-length
-        cycle gives infinitely many shortest walks) and put two distinct nodes at distance 0
-        (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight edges).
+        lengths must be positive: with negative weights no shortest path need exist, and
+        NetworkX's path counts at zero weights follow another convention than igraph's.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
+        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
+        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
+        positive'): zero-length arcs make the number of shortest paths between two nodes
+        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
+        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
+        state_migration has 254 zero-weight edges).
       differs_when: [multi_edges]
       undefined_when: [negative_weights, zero_weights]
       reason: >-
         NetworkX's simple graph keeps one edge of a parallel pair, with the weight of the last one read
         (not the lightest: on a 6-node digraph of the fuzz run its value is neither the multigraph's nor
-        that of the lightest edges); the candidate counts the paths through each parallel edge.
+        that of the lightest edges); the definition counts the paths through each parallel edge.
     pyigraph:
       call: "Graph.betweenness(directed, weights = 'weight') on the multigraph"
       undefined_when: [negative_weights, zero_weights]
-      undefined_reason: "lengths must be positive: the candidate rejects negative weights"
+      undefined_reason: >-
+        lengths must be positive: with negative weights no shortest path need exist
 
 bcapprox_mean:
   params: {fn: betweenness_approx, stat: mean}

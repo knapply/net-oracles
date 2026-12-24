@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 144,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5589,
+  "uncorroborated_rows": 5583,
   "unexplained_entries": 0,
   "constant_entries": 54
  },
  "pin": {
   "uncorroborated_entries": 144,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5589,
+  "uncorroborated_rows": 5583,
   "unexplained_entries": 0,
   "constant_entries": 54
  },
  "raise": {
-  "rows": 1555,
+  "rows": 1552,
   "entries": 3,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -29,25 +29,25 @@
  },
  "entries": {
   "constant": 54,
-  "corroborated": 984,
+  "corroborated": 986,
   "no-reference": 37,
-  "partial": 300,
-  "reading": 133,
+  "partial": 298,
+  "reading": 131,
   "uncorroborated": 144
  },
  "rows": {
   "constant": 1486,
-  "corroborated": 29934,
-  "reading": 3373,
+  "corroborated": 29940,
+  "reading": 3355,
   "single": 5128,
-  "split": 461,
-  "unchecked": 7603
+  "split": 455,
+  "unchecked": 7597
  },
  "corroborated_by": {
   "value_checked_rows": 35523,
-  "corroborated_rows": 29934,
-  "two_tools": 10291,
-  "definition_tool": 19055,
+  "corroborated_rows": 29940,
+  "two_tools": 10298,
+  "definition_tool": 19054,
   "tool_answer": 302,
   "definition_answer": 286,
   "definition_tool_in_tool_area": 2437,
@@ -1153,14 +1153,14 @@
   }
  ],
  "vectors": {
-  "value": 87824,
-  "uncorroborated": 9757,
+  "value": 87836,
+  "uncorroborated": 9751,
   "uncorroborated_by_oracle": {
-   "definition": 5143,
+   "definition": 5138,
    "networkx": 3625,
    "stats": 206,
    "homophily": 183,
-   "pyigraph": 166,
+   "pyigraph": 165,
    "igraph": 112,
    "sna": 110,
    "ergm": 96,
@@ -1287,9 +1287,9 @@
    "corroborated": 8
   },
   "ergm": {
-   "corroborated": 18,
+   "corroborated": 19,
    "no-reference": 3,
-   "partial": 13,
+   "partial": 12,
    "uncorroborated": 8
   },
   "flow": {
@@ -1403,15 +1403,15 @@
    "corroborated": 5
   },
   "readings": {
-   "reading": 126
+   "reading": 124
   },
   "rem": {
    "corroborated": 40,
    "partial": 11
   },
   "resilience": {
-   "corroborated": 14,
-   "partial": 13
+   "corroborated": 15,
+   "partial": 12
   },
   "rewiring": {
    "corroborated": 2,
@@ -1501,17 +1501,17 @@
  },
  "lanes": {
   "N11a": 20,
-  "N11b": 71,
+  "N11b": 70,
   "N11c": 145,
-  "N11d": 245
+  "N11d": 244
  },
  "no_second_source": {
   "kinds": {
-   "contract": "the value is a check of the candidate's own output (each property a correct output has, one by construction); no other tool's output is what is checked, so no tool can give it",
-   "refusal": "the value records the candidate's refusal of inputs outside its documented domain and its own caps; other tools' domains and caps differ, so there is no common answer to corroborate",
-   "bound": "every side is compared as a bound (compare le or ge): its value limits the candidate's and is not an answer of its own, so there is no value to corroborate",
+   "contract": "the value is a check of an answer's own output (each property a correct output has, one by construction); no other tool's output is what is checked, so no tool can give it",
+   "refusal": "the value records an answer's refusal of inputs outside its documented domain and its own caps; other tools' domains and caps differ, so there is no common answer to corroborate",
+   "bound": "every side is compared as a bound (compare le or ge): its value limits an answer's and is not an answer of its own, so there is no value to corroborate",
    "undefined": "no input of the corpus has a value: every side declares the measure undefined on every fixture (the terms cannot run on static binary graphs), so there is nothing to corroborate",
-   "heuristic": "the value is a heuristic's arbitrary choice: the only tool differs by a declared tie rule on every fixture and the definition has no value of its own; the candidate's output is checked by its property entries instead",
+   "heuristic": "the value is a heuristic's arbitrary choice: the only tool differs by a declared tie rule on every fixture and the definition has no value of its own; an answer's output is checked by its property entries instead",
    "seeded": "the value is fixed by one tool's own pseudo-random draws or by a randomized procedure particular to that tool (a rewiring run stopped short of convergence); another implementation draws other values, so no second source can agree except by chance; the reason names the tools tried",
    "tool_domain": "the value is known exactly only on inputs that every tool computing the quantity refuses, and it is a numerical integral with no closed form a hand derivation could check; the reason names the tools and their refusals",
    "tool_order": "the row lists one tool's answer in the order that tool's own search reached it (the path of its branch-and-bound, not a documented ordering), which another implementation reproduces only by copying that search; the value it reports is checked with a second source by the entry named in `values_in`, which must be corroborated or partial",
@@ -1522,11 +1522,11 @@
   "named": {
    "ap_clique_removal": {
     "kind": "heuristic",
-    "reason": "NetworkX's clique_removal recurses on subgraphs whose nodes come in Python set order, so the independent set and cliques it returns follow that order; the candidate takes the first node in node order. Both are valid outputs of the same heuristic, declared to differ on every fixture; ap_clique_removal_valid checks the candidate's sets (with known answers in approximation_small_graphs)."
+    "reason": "NetworkX's clique_removal recurses on subgraphs whose nodes come in Python set order, so the independent set and cliques it returns follow that order; taking the first node in node order gives others. Both are valid outputs of the same heuristic, declared to differ on every fixture; ap_clique_removal_valid checks an answer's sets (with known answers in approximation_small_graphs)."
    },
    "ap_large_clique_size": {
     "kind": "heuristic",
-    "reason": "NetworkX's large_clique_size picks the candidate node of largest degree from a Python set, so ties go to another node than the candidate's first in node order, on every fixture with tied degrees; the definition oracle's clique number is a bound on the greedy value (compare le), not the value itself."
+    "reason": "NetworkX's large_clique_size picks the candidate node of largest degree from a Python set, so ties go to another node than the first in node order, on every fixture with tied degrees; the definition oracle's clique number is a bound on the greedy value (compare le), not the value itself."
    },
    "ap_nx_random": {
     "kind": "seeded",
@@ -1534,7 +1534,7 @@
    },
    "bcapprox_mean": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: definition (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "bipartite_color": {
     "kind": "restated",
@@ -1542,27 +1542,27 @@
    },
    "blockmodel_search_generalized_k3": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: definition (le), blockmodeling (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: definition (le), blockmodeling (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "blockmodel_search_regular": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: definition (le), blockmodeling (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: definition (le), blockmodeling (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "blockmodel_search_structural": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: definition (le), blockmodeling (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: definition (le), blockmodeling (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "blockmodel_search_structural_k3": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: definition (le), blockmodeling (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: definition (le), blockmodeling (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "bmatching_greedy_half": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: definition (ge), networkx (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: definition (ge), networkx (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "bmatching_greedy_upper": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: definition (le), networkx (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: definition (le), networkx (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "bonacich_sna": {
     "kind": "restated",
@@ -1582,7 +1582,7 @@
    },
    "clapprox_mean": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: definition (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "classical_mds_eigenvalues": {
     "kind": "restated",
@@ -1626,15 +1626,15 @@
    },
    "core_periphery_minres_vs_cpnet": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: cpnet (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: cpnet (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "core_periphery_ones_vs_cpnet": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: cpnet (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: cpnet (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "core_periphery_vs_cpnet": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: cpnet (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: cpnet (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "core_periphery_weighted": {
     "kind": "in_house",
@@ -1642,11 +1642,11 @@
    },
    "core_periphery_weighted_vs_cpnet": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: cpnet (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: cpnet (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "core_periphery_zeros_vs_cpnet": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: cpnet (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: cpnet (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "could_be_iso_d_perturbed": {
     "kind": "restated",
@@ -1802,7 +1802,7 @@
    },
    "gen_invalid": {
     "kind": "refusal",
-    "reason": "One line per parameter set the candidate's generators must refuse: inputs outside the documented domain mixed with the candidate's own caps (17 DGM generations, binomial tree order 40, a node limit). Other tools' domains and caps differ (some accept and clamp, some never cap), so no tool or hand answer gives the whole row."
+    "reason": "One line per parameter set a tool's generators must refuse: inputs outside the documented domain mixed with caps an implementation chooses (17 DGM generations, binomial tree order 40, a node limit). Other tools' domains and caps differ (some accept and clamp, some never cap), so no tool or hand answer gives the whole row."
    },
    "gen_triangular_lattice": {
     "kind": "restated",
@@ -1854,11 +1854,11 @@
    },
    "gt_match_half_bound": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: networkx (ge), jgrapht (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: networkx (ge), jgrapht (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "gt_match_upper_bound": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: networkx (le), jgrapht (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: networkx (le), jgrapht (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "gt_plfit_alpha_continuous_small": {
     "kind": "restated",
@@ -1874,11 +1874,11 @@
    },
    "gt_tsp_christofides_ratio": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: definition (le), jgrapht (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: definition (le), jgrapht (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "gt_tsp_heuristics_bound": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: definition (ge), jgrapht (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: definition (ge), jgrapht (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "gt_tsp_nn_tour": {
     "kind": "restated",
@@ -1886,7 +1886,7 @@
    },
    "implicit_invalid": {
     "kind": "refusal",
-    "reason": "One line per parameter set the candidate's implicit (lazily generated) graphs must refuse: inputs outside the documented domain and the candidate's own size limit. Other tools offer no implicit graphs with these parameters and caps, so no tool or hand answer gives the row."
+    "reason": "One line per parameter set a tool's implicit (lazily generated) graphs must refuse: inputs outside the documented domain and a size limit an implementation chooses. Other tools offer no implicit graphs with these parameters and caps, so no tool or hand answer gives the row."
    },
    "infomap_codelength": {
     "kind": "seeded",
@@ -1894,27 +1894,27 @@
    },
    "infomap_native": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: infomap (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: infomap (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "infomap_native_weighted": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: infomap (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: infomap (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "infomap_partition": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: infomap (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: infomap (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "infomap_partition_weighted": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: infomap (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: infomap (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "infomap_quality": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: igraph (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: igraph (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "io_invalid": {
     "kind": "refusal",
-    "reason": "One line per malformed text the candidate's readers must refuse, with the format's name and the words that say why. Readers of other tools accept different malformations (some repair, some skip lines), and the wording of a refusal is the candidate's own, so there is no common answer."
+    "reason": "One line per malformed text a tool's readers must refuse, with the format's name and the words that say why. Readers of other tools accept different malformations (some repair, some skip lines), and the wording of a refusal is each tool's own, so there is no common answer."
    },
    "io_snap": {
     "kind": "restated",
@@ -1930,11 +1930,11 @@
    },
    "layout_stress_vs_kamada_kawai": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: networkx (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: networkx (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "layout_stress_vs_kamada_kawai_weighted": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: networkx (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: networkx (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "lr_qap_exact": {
     "kind": "in_house",
@@ -1962,7 +1962,7 @@
    },
    "nx_naive_greedy_modularity": {
     "kind": "heuristic",
-    "reason": "Naive greedy modularity merges whole communities one pair at a time; NetworkX compares whole-partition modularities summed in set order, so rounding decides exactly tied merges, while the candidate compares gains and takes the first pair. The definition has no value for a heuristic; nx_naive_greedy_exact, the candidate run with NetworkX's sums, is checked against NetworkX and on forced graphs (nx_communities_forced)."
+    "reason": "Naive greedy modularity merges whole communities one pair at a time; NetworkX compares whole-partition modularities summed in set order, so rounding decides exactly tied merges, while comparing the gains exactly and taking the first pair gives another partition. The definition has no value for a heuristic; nx_naive_greedy_exact, the same procedure with NetworkX's sums, is checked against NetworkX and on forced graphs (nx_communities_forced)."
    },
    "nxo_biconnected": {
     "kind": "restated",
@@ -2107,15 +2107,15 @@
    },
    "rst_chi_square": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: definition (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: definition (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "sbm_fit_dc_vs_graphtool": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: graphtool (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: graphtool (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "sbm_fit_vs_graphtool": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: graphtool (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: graphtool (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "spinglass_energy": {
     "kind": "seeded",
@@ -2127,19 +2127,19 @@
    },
    "steiner_bounds_kou": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: definition (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "steiner_bounds_kou_weighted": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: definition (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "steiner_bounds_mehlhorn": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: definition (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "steiner_bounds_mehlhorn_weighted": {
     "kind": "bound",
-    "reason": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on an answer's value, not an answer: definition (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "structural_equivalence_correlation": {
     "kind": "restated",
@@ -2259,8 +2259,8 @@
   "rows_one_source": 4201
  },
  "readings": {
-  "entries": 133,
-  "rows": 3373,
+  "entries": 131,
+  "rows": 3355,
   "by_lineage": {
    "backbone": 7,
    "bct": 8,
@@ -2275,7 +2275,6 @@
    "igraph": 7,
    "infomap": 1,
    "jgrapht": 3,
-   "keyplayer": 2,
    "networkit": 4,
    "networkx": 44,
    "rustworkx": 2,
@@ -36048,8 +36047,8 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "038b182aa25972c4dd59d5393ddf180757f76a6492e7767efa18931df03ebf51",
-   "lines": 47985
+   "sha256": "0faf0203745c116d83c916993db57a8f0579a691cb6d2f34b7c48effe58ddcb4",
+   "lines": 47961
   }
  }
 }

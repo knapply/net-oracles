@@ -1,14 +1,14 @@
 # Graph isomorphism, induced subgraph isomorphism, and monomorphism
 # (VF2++; Juttner and Madarasi 2018), the quick isomorphism checks, and tree
 # isomorphism (Aho, Hopcroft, and Ullman 1974), as NetworkX 3.7 defines
-# them. Format: see ../README.md; runners, derived inputs, and encodings
-# in the candidate's adapter.
+# them. Format: see ../../README.md; runners, derived inputs, and encodings
+# in a candidate's adapter.
 #
 # Every oracle reads a fixture as a NetworkX Graph or DiGraph, or a
 # MultiGraph or MultiDiGraph when it has parallel edges (VF2++ then
-# matches edge multiplicities). Counts of mappings are capped at 5000;
-# the candidate's iterator and its count must agree, and its first mapping
-# must be valid. The order in which mappings come is not compared
+# matches edge multiplicities). Counts of mappings are capped at 5000; an
+# answer's enumeration and its count must agree, and its first mapping must be
+# valid. The order in which mappings come is not compared
 # (NetworkX's depends on Python set order).
 
 vf2pp_iso:
@@ -31,9 +31,9 @@ vf2pp_iso:
       expect: [{values: [1]}]
       differs_when: [null_graph]
       reason: >-
-        Two null graphs: the empty map is an isomorphism, as the definition
-        oracle reports; the candidate reproduces NetworkX's vf2pp_is_isomorphic,
-        which reports none for graphs without nodes.
+        Two null graphs: the empty map is an isomorphism, as the definition oracle reports;
+        NetworkX's vf2pp_is_isomorphic reports none for graphs without nodes, and the entry
+        follows it.
     networkx:
       call: "min(len(list(nx.vf2pp_all_isomorphisms(G, rev(G)))), 5000)"
       expect: [{values: [0]}]
@@ -50,12 +50,12 @@ vf2pp_iso:
         capped at 5000
       undefined_on: [real_small_glottolog_chibchan]
       undefined_reason: >-
-        nauty graphs are simple: parallel edges (edge multiplicities, which the candidate
-        and the definition oracle respect) cannot be represented. glottolog_chibchan: a tree
-        whose nodes have many leaf children (59 nodes), so its automorphism group is the
-        product of the factorials of the numbers of interchangeable leaves, far too large to
-        enumerate. pynauty's search with the exact group order (sympy) or the canonical
-        labelling did not finish within 30 s in a measured run, so it is not computed here.
+        nauty graphs are simple: parallel edges (edge multiplicities, which the definition
+        oracle respects) cannot be represented. glottolog_chibchan: a tree whose nodes have
+        many leaf children (59 nodes), so its automorphism group is the product of the
+        factorials of the numbers of interchangeable leaves, far too large to enumerate.
+        pynauty's search with the exact group order (sympy) or the canonical labelling did
+        not finish within 30 s in a measured run, so it is not computed here.
       undefined_when:
       - multi_edges
     graphtool:
@@ -89,9 +89,9 @@ vf2pp_iso_labels:
       expect: [{values: [1]}]
       differs_when: [null_graph]
       reason: >-
-        Two null graphs: the empty map is an isomorphism, as the definition
-        oracle reports; the candidate reproduces NetworkX's vf2pp_is_isomorphic,
-        which reports none for graphs without nodes.
+        Two null graphs: the empty map is an isomorphism, as the definition oracle reports;
+        NetworkX's vf2pp_is_isomorphic reports none for graphs without nodes, and the entry
+        follows it.
     networkx:
       call: "min(len(list(nx.vf2pp_all_isomorphisms(G, rev(G), node_label = 'label'))), 5000)"
       expect: [{values: [0]}]
@@ -110,8 +110,9 @@ vf2pp_iso_labels:
         90 s in a measured run on this network, so it is not computed here.
     nauty:
       call: as vf2pp_iso with vertex colours v mod 2 (pynauty vertex_coloring), capped at 5000
-      undefined_reason: 'nauty graphs are simple: parallel edges (edge multiplicities, which the
-        candidate and the definition oracle respect) cannot be represented.'
+      undefined_reason: >-
+        nauty graphs are simple: parallel edges (edge multiplicities, which the definition
+        oracle respects) cannot be represented.
       undefined_when:
       - multi_edges
     graphtool:

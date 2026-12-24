@@ -7,8 +7,8 @@
 # maximization (Clauset, Newman, and Moore 2004, `clauset2004finding`),
 # modularity (Newman 2004, `newman2004analysis`), overlapping modularity
 # (Chen, Kuzmin, and Szymanski 2014, `chen2014extension`), and NetworkX's
-# partition counts. Format: see ../README.md; runners, inputs, and
-# encodings in the candidate's adapter.
+# partition counts. Format: see ../../README.md; runners, inputs, and
+# encodings in a candidate's adapter.
 
 nx_girvan_newman:
   params: {fn: cnx_girvan_newman, level: 3}
@@ -33,9 +33,9 @@ nx_edge_betweenness_partition:
       witness: [assort_degree_weighted--networkx--366bdf1d]
       differs_when: [unsorted_edges]
       reason: >-
-        Ties in edge betweenness go to the first edge: in NetworkX's adjacency
-        (insertion) order for the candidate, in sorted order for the definition
-        oracle; the two orders agree when the edge list is sorted.
+        Ties in edge betweenness go to the first edge: in adjacency (insertion) order for
+        NetworkX, in sorted order for the definition oracle; the two orders agree when the
+        edge list is sorted.
     networkx:
       call: "nx.community.edge_betweenness_partition(G, 3) on the simple undirected graph"
       undefined_when: [null_graph, one_node, two_nodes]
@@ -272,7 +272,7 @@ nx_naive_greedy_modularity:
         (the protocol's cell limit; the runner workflow's emit stopped there), against 152 s on
         go_slim, the next largest.
       reason: >-
-        Exactly tied merges: NetworkX compares whole-partition modularities summed in set order, so rounding decides; the candidate compares gains and takes the first pair.
+        Exactly tied merges: NetworkX compares whole-partition modularities summed in set order, so rounding decides which pair merges; comparing the gains exactly and taking the first pair gives another partition, and neither is the only answer.
       everywhere: exactly tied merges occur on any kind of graph, and no fixture tag marks one
       expect: [{property: no_better_merge}]
       differs_when: [directed, undirected]
@@ -481,7 +481,10 @@ nx_naive_greedy_exact:
       call: "no closed form (a heuristic; its ties follow NetworkX's sums)"
       everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
-      undefined_reason: which tied merge NetworkX makes follows its whole-partition modularity sums in Python set order; nx_naive_greedy_modularity checks the candidate's own greedy merging
+      undefined_reason: >-
+        which tied merge NetworkX makes follows its whole-partition modularity sums in
+        Python set order; nx_naive_greedy_modularity checks the greedy merging by its exact
+        gains
     networkx:
       call: "nx.community.naive_greedy_modularity_communities(G) on the simple undirected graph: community index per node in NetworkX's order; without edges NetworkX returns the singletons"
       undefined_on: [real_small_activsg200, real_small_bea_use71, real_small_osm_village,
@@ -504,5 +507,5 @@ nx_naive_greedy_exact:
         answer mapped back, gives another answer, not the same one written in another order
         (scripts/order_dependence.py names the renaming and says how answers are compared),
         so several answers fit the procedure and none may stand as the reference. On the
-        fixtures not listed no renaming changed it. nx_naive_greedy_modularity checks the
-        candidate's own greedy merging.
+        fixtures not listed no renaming changed it. nx_naive_greedy_modularity checks an
+        answer's own greedy merging.

@@ -1,7 +1,7 @@
 # b-matching: a set of edges in which node v has at most b(v) edges. Every
 # fixture uses the capacity b(v) = 1 + v % 3; direction is ignored, parallel
 # edges are separate, self-loops and (weighted) edges of weight zero or less
-# never join a matching. Runners and encodings: the candidate's adapter.
+# never join a matching. Runners and encodings: a candidate's adapter.
 #
 # No NetworkX, igraph, sna or UCINET function computes a b-matching. The
 # definition oracle is the integer program (scipy.optimize.milp, HiGHS, zero
@@ -88,11 +88,10 @@ bmatching_greedy_bsuitor:
       call: "nk.matching.BSuitorMatcher(G, b).run(); the weight of the matched edges (the b-Suitor matching is the greedy one by decreasing weight when no two weights tie)"
       undefined_when: [loops, multi_edges, integer_weights, zero_weights, negative_weights]
       undefined_reason: >-
-        NetworKit does not define the matching where the greedy order is
-        ambiguous or the input leaves its scope: equal weights (integer
-        weights tie) are broken by neighbour order, parallel edges and
-        self-loops are not part of its simple-graph model, and edges of weight
-        zero or less are not excluded as the candidate excludes them.
+        NetworKit does not define the matching where the greedy order is ambiguous or the
+        input leaves its scope: equal weights (integer weights tie) are broken by neighbour
+        order, parallel edges and self-loops are not part of its simple-graph model, and
+        edges of weight zero or less are not excluded as the definition excludes them.
     definition:
       call: "the greedy b-matching: usable edges by decreasing weight, each taken while both ends have capacity; its weight"
       undefined_when: [loops, multi_edges, integer_weights, zero_weights, negative_weights]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for its
-community package (inputs and encodings: the candidate's adapter).
+community package (inputs and encodings: a candidate's adapter).
 
     python3 oracles/community_nx_networkx_oracle.py
 """

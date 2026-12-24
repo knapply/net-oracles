@@ -4,14 +4,14 @@
 # 1967; Matula and Beck 1983; Brelaz 1979), random maximal independent
 # sets, square clustering (Lind, Gonzalez, and Herrmann 2005; Zhang et al.
 # 2008), and generalized degree (Zlatic, Garlaschelli, and Caldarelli
-# 2012), as NetworkX 3.7 defines them. Format: see ../README.md; runners,
-# derived inputs, and encodings in the candidate's adapter.
+# 2012), as NetworkX 3.7 defines them. Format: see ../../README.md; runners,
+# derived inputs, and encodings in a candidate's adapter.
 #
 # Matchings are compared by size, total weight, and validity: when several
-# matchings are optimal NetworkX and the candidate may return different ones.
+# matchings are optimal two tools may return different ones.
 # NetworkX rejects multigraphs for matchings, so its oracle reads the
 # simple graph with the heaviest (for minimum weight, lightest) copy of
-# each pair, which is the candidate's convention. Colourings by largest
+# each pair, the one an optimal matching uses. Colourings by largest
 # first must equal NetworkX's. DSATUR follows Brelaz's rule, which NetworkX
 # changes. The other deterministic strategies, and DSATUR's last tie, are
 # left open: the definition oracle takes the lowest node
@@ -331,10 +331,10 @@ color_smallest_last_valid:
   tolerance: {rel: 0, abs: 0}
   object:
     check: greedy_color_valid
-    lines: "one line per node, its colour (the candidate's smallest-last greedy colouring)"
+    lines: "one line per node, its colour (the answer's smallest-last greedy colouring)"
   oracles:
     definition:
-      call: "the runner's checks of the candidate's colouring (runner/objects.py greedy_color_valid): proper on the simple graph, and at most the degeneracy + 1 colours; the oracle writes 1, 1 (matching_definition_oracle.py)"
+      call: "the runner's checks of the answer's colouring (runner/objects.py greedy_color_valid): proper on the simple graph, and at most the degeneracy + 1 colours; the oracle writes 1, 1 (matching_definition_oracle.py)"
     networkx:
       call: "the same two tests on nx.greedy_color(G, strategy = 'smallest_last') of the loop-free simple graph"
 
@@ -344,10 +344,10 @@ color_independent_set_valid:
   tolerance: {rel: 0, abs: 0}
   object:
     check: greedy_color_valid
-    lines: "one line per node, its colour (the candidate's independent-set greedy colouring)"
+    lines: "one line per node, its colour (the answer's independent-set greedy colouring)"
   oracles:
     definition:
-      call: "the runner's checks of the candidate's colouring (runner/objects.py greedy_color_valid): proper on the simple graph, and at most the largest degree + 1 colours; the oracle writes 1, 1 (matching_definition_oracle.py)"
+      call: "the runner's checks of the answer's colouring (runner/objects.py greedy_color_valid): proper on the simple graph, and at most the largest degree + 1 colours; the oracle writes 1, 1 (matching_definition_oracle.py)"
     networkx:
       call: "the same two tests on nx.greedy_color(G, strategy = 'independent_set') of the loop-free simple graph"
 
@@ -357,10 +357,10 @@ mis_check:
   tolerance: {rel: 0, abs: 0}
   object:
     check: mis_check
-    lines: "one line per node of the candidate's maximal independent set (its index; the start is the first node without a loop)"
+    lines: "one line per node of the answer's maximal independent set (its index; the start is the first node without a loop)"
   oracles:
     definition:
-      call: "the runner's checks of the candidate's set (runner/objects.py mis_check): independent, maximal, and holding the first node without a loop, on the simple graph; the oracle writes 1, 1, 1 (matching_definition_oracle.py)"
+      call: "the runner's checks of the answer's set (runner/objects.py mis_check): independent, maximal, and holding the first node without a loop, on the simple graph; the oracle writes 1, 1, 1 (matching_definition_oracle.py)"
     networkx:
       call: "1, 1, 1 for nx.maximal_independent_set(G, [start], seed = 11), checked the same way"
 
@@ -390,9 +390,9 @@ square_clustering:
       expect: [{same_as: definition/square_clustering_as_graphblas}]
       differs_when: [loops, multi_edges]
       reason: >-
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the candidate counts each edge. It leaves
-        a loop in the matrix, where it adds to the degrees and the triangles; the definition ignores loops.
+        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one
+        (the last weight wins); the definition counts each edge. It leaves a loop in the matrix,
+        where it adds to the degrees and the triangles; the definition ignores loops.
       undefined_when: [directed]
       undefined_reason: >-
         graphblas-algorithms' square_clustering fails on a DiGraph (KeyError
@@ -412,5 +412,5 @@ generalized_degree:
       note: >-
         No difference is declared: on every fixture of the corpus this side agrees with the
         established value, and the fuzz runs looked at show none. What had been declared:
-        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the candidate counts each edge.
+        graphblas-algorithms accepts only Graph and DiGraph, so parallel edges collapse into one
+        (the last weight wins); the definition counts each edge.

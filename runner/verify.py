@@ -26,7 +26,9 @@ canaries (CANARIES) plant faults in real candidate cells of each kind the judge 
 differently (through runner.adapters.fault_proxy): each must come out at the outcome it was
 planted for, or the run fails as harness_hole. With overlay rows in the plan one more canary
 (OVERLAY_CANARY) lands on the first overlay row the run passed, so every run proves the overlay
-path live.
+path live; with rows whose value is not unique, one more (SUBSPACE_CANARY) does the same there. The
+verdict line of a gate names how many rows were compared by value and how many were not, and why:
+a candidate's own declarations (expect/documented.toml, expect/budget.toml) are among the latter.
 
 The candidate never sees the reference tree: every input it loads is a copy under an opaque
 temporary path (stage_inputs), so the path it is handed leads to no golden. And every run with
@@ -126,6 +128,10 @@ OVERLAY_CANARY = "OVL"
 # samples (index 0 of a full golden) moved far past the row's tolerance, a mismatch.value, so every
 # run proves the sized comparison live. See _pick_sized.
 SIZED_CANARY = "SZ"
+# With rows whose value is not unique in the plan (decl "subspace"), one more canary lands on the
+# first such row the run passed: its first value moved far past the scale of the vector, which
+# leaves the subspace or the scale, a mismatch.value. See _pick_subspace.
+SUBSPACE_CANARY = "SUB"
 # The mutation faults (runner.adapters.fault_proxy): every value of every vector, or one per vector.
 MUTATIONS = {"all": "MUT", "one": "MUT1"}
 GROUP_STATUSES = (Status.missing_tool, Status.input_unavailable, Status.wrong_input)
@@ -2054,6 +2060,19 @@ def _pick_sized(rows, jmap, records, blobs, b):
     return None, None
 
 
+def _pick_subspace(rows, jmap, records, blobs, b):
+    """(row, fault options) of the subspace canary: the first row, in plan order, that the run passed
+    by the subspace check. (None, None) when there is none."""
+    for r in rows:
+        m = b.meta.get(r.id)
+        if not m or m.get("decl") != "subspace" or r.canary or r.info.get("class") != SUBSPACE_CHECKED:
+            continue
+        ours = judgemod._values(records[jmap[r.id].subject], blobs)
+        if ours:
+            return r, {"fault": "SET", "index": 0, "value": repr(float(ours[0] + 2 * max(1.0, max(abs(v) for v in ours))))}
+    return None, None
+
+
 def _finite_row(r, jmap, records, blobs):
     _j, ours, ref = _vectors(r, jmap, records, blobs)
     return bool(ours) and ref is not None and all(math.isfinite(v) for v in ours) and \
@@ -2088,14 +2107,18 @@ def run_canaries(cfg, ex, plan, records, blobs, verdict, b, gate=False, pins=Non
     spec_rows = {x["id"]: x for x in b.spec["rows"]}
     has_overlay = any(m.get("overlay") for rid, m in b.meta.items() if rid in jmap)
     has_sized = any(m.get("sized") for rid, m in b.meta.items() if rid in jmap)
+    has_subspace = any(m.get("decl") == "subspace" for rid, m in b.meta.items() if rid in jmap)
     required = [p for p, _, _ in CANARIES] + ([OVERLAY_CANARY] if has_overlay else []) + \
-        ([SIZED_CANARY] if has_sized else [])
+        ([SIZED_CANARY] if has_sized else []) + ([SUBSPACE_CANARY] if has_subspace else [])
     for pid in required:
         if pid == OVERLAY_CANARY:
             pick, want = _pick_overlay(verdict.rows, jmap, records, blobs, b)
             opts, synth = {"fault": "P3"}, None
         elif pid == SIZED_CANARY:
             pick, opts = _pick_sized(verdict.rows, jmap, records, blobs, b)
+            want, synth = Outcome.mismatch_value, None
+        elif pid == SUBSPACE_CANARY:
+            pick, opts = _pick_subspace(verdict.rows, jmap, records, blobs, b)
             want, synth = Outcome.mismatch_value, None
         else:
             kind, want = next((k, w) for p, k, w in CANARIES if p == pid)
@@ -2176,6 +2199,15 @@ def _row_items(verdict, plan, records, blobs, b):
                 it["ours_full"], it["ref_full"] = ours, ref
         items.append(it)
     return items
+
+
+def verdict_scope(classes):
+    """What a verdict rests on, in one phrase beside it: the rows whose value was checked and the rows
+    that were not, by class."""
+    nv = {c: n for c, n in sorted(classes.items()) if c in NOT_VALUE_CHECKED and n}
+    checked = sum(classes.get(c, 0) for c in ("match", OBJECT_CHECKED, SUBSPACE_CHECKED))
+    return f"{checked} rows checked by value, {sum(nv.values())} not" + \
+        (" (" + ", ".join(f"{n} {c}" for c, n in nv.items()) + ")" if nv else "")
 
 
 def summarize(verdict, n_main, t_start, b, pin, extra):
@@ -2440,7 +2472,8 @@ def main(argv=None):
     ok = summary["passed"] and (args.no_canaries or summary["canaries"] > 0)
     if args.gate:
         print("gate " + ("passes" if ok else "fails") + (" (an accepted change to what the gate is held to: "
-                                                           "review the diff above)" if args.accept_expect_change else ""))
+                                                           "review the diff above)" if args.accept_expect_change else "")
+              + f": {verdict_scope(summary['classes'])}")
     else:
         scope = [x for x, on in (("--fixtures", args.fixtures), ("--entries", args.entries),
                                  ("--no-canaries", args.no_canaries), ("--pin", args.pin)) if on]

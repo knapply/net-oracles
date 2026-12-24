@@ -1,14 +1,14 @@
 # Brokerage and positions: Burt's structural holes, Gould-Fernandez
 # brokerage, structural equivalence, and CONCOR. Format: see
-# ../README.md.
+# ../../README.md.
 #
 # Undefined values (NaN, such as the constraint of an isolate) are written
 # as nan, so undefined only matches undefined (reference format 2:
 # ../../README.md, "Reference files").
 #
 # The fixtures have no group attribute, so brokerage uses a deterministic
-# grouping: `groups: mod3` puts node index v (0-based) in group v % 3. The
-# candidate adapter, the definition oracle, and the sna oracle all use it.
+# grouping: `groups: mod3` puts node index v (0-based) in group v % 3. A
+# candidate's adapter, the definition oracle, and the sna oracle all use it.
 
 constraint:
   non_numbers: [nan]
@@ -23,37 +23,34 @@ constraint:
       expect: [{same_as: definition/constraint_as_networkx}]
       differs_when: [loops]
       reason: >-
-        NetworkX keeps self-loops in the adjacency matrix, so a loop adds to
-        the node's total tie volume and lowers every p_ij. Burt's measure
-        concerns ties to others; this candidate and igraph ignore loops. Of a node whose only link is a
-        loop NetworkX gives NaN or 4 with the loop's weight (F171).
+        NetworkX keeps self-loops in the adjacency matrix, so a loop adds to the node's total tie
+        volume and lowers every p_ij. Burt's measure concerns ties to others; the definition and
+        igraph ignore loops. Of a node whose only link is a loop NetworkX gives NaN or 4 with the
+        loop's weight (F171).
     igraph:
       call: "igraph::constraint(g) on a copy without the weight attribute"
       witness: [ged_labels--networkx--f9a8759c]
       expect: [{values: [0]}]
       differs_when: [loops]
       reason: >-
-        A node whose only tie is a self-loop has no neighbours, so Burt's
-        constraint is undefined for the candidate and the definition oracle;
-        igraph reports 0.
+        A node whose only tie is a self-loop has no neighbours, so Burt's constraint is
+        undefined; igraph reports 0.
     pyigraph:
       call: "python-igraph: gu.constraint()"
       witness: [ged_labels--networkx--f9a8759c]
       expect: [{values: [0]}]
       differs_when: [loops]
       reason: >-
-        A node whose only tie is a self-loop has no neighbours, so Burt's
-        constraint is undefined for the candidate and the definition oracle;
-        python-igraph reports 0.
+        A node whose only tie is a self-loop has no neighbours, so Burt's constraint is
+        undefined; python-igraph reports 0.
     manynet:
       call: "manynet::node_constraint(g) (node_by_constraint in newer versions)"
       witness: [ged_labels--networkx--f9a8759c]
       expect: [{values: [0]}]
       differs_when: [isolates]
       reason: >-
-        A node without ties to other nodes (one whose only tie is a self-loop)
-        has undefined constraint for the candidate and the definition oracle;
-        manynet reports 0.
+        A node without ties to other nodes (one whose only tie is a self-loop) has undefined
+        constraint; manynet reports 0.
 
 constraint_weighted:
   params: {fn: constraint, weighted: true}
@@ -91,10 +88,9 @@ constraint_weighted:
         defined (senate_month); the tool's numbers there are not the measure's.
       differs_when: [loops]
       reason: >-
-        A node whose only tie is a self-loop has no neighbours, so Burt's
-        constraint is undefined for the candidate and the definition oracle;
-        NetworkX counts the loop as a tie to itself (4 for one loop of
-        weight 2, NaN at weight 1: F171).
+        A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined;
+        NetworkX counts the loop as a tie to itself (4 for one loop of weight 2, NaN at weight 1:
+        F171).
     igraph:
       call: "igraph::constraint(g, weights = E(g)$weight)"
       undefined_on: [real_small_senate_month]
@@ -110,12 +106,12 @@ constraint_weighted:
       expect: [{ge: true}, {values: [0]}]
       differs_when: [loops]
       reason: >-
-        igraph keeps a neighbour joined only by ties of weight 0 as a contact, which the definition
-        leaves out (its p_ij is 0; see hierarchy_weighted): its squared indirect term is added, so the
-        value is never the smaller. The definition with those contacts kept gives igraph's values on
-        bea_use71 and state_migration (118 and 254 arcs of weight 0) to 4e-16. A node whose only tie is
-        a self-loop has no neighbours, so Burt's constraint is undefined for the candidate and the
-        definition oracle; igraph reports 0.
+        igraph keeps a neighbour joined only by ties of weight 0 as a contact, which the
+        definition leaves out (its p_ij is 0; see hierarchy_weighted): its squared indirect term
+        is added, so the value is never the smaller. The definition with those contacts kept gives
+        igraph's values on bea_use71 and state_migration (118 and 254 arcs of weight 0) to 4e-16.
+        A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined;
+        igraph reports 0.
     pyigraph:
       call: "python-igraph: g.constraint(weights=w)"
       undefined_on: [real_small_senate_month]
@@ -132,11 +128,11 @@ constraint_weighted:
       differs_when: [loops]
       reason: >-
         python-igraph keeps a neighbour joined only by ties of weight 0 as a contact, which the
-        definition leaves out (its p_ij is 0; see hierarchy_weighted): its squared indirect term is
-        added, so the value is never the smaller. The definition with those contacts kept gives
-        python-igraph's values on bea_use71 and state_migration (118 and 254 arcs of weight 0) to 4e-16.
-        A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for
-        the candidate and the definition oracle; python-igraph reports 0.
+        definition leaves out (its p_ij is 0; see hierarchy_weighted): its squared indirect term
+        is added, so the value is never the smaller. The definition with those contacts kept gives
+        python-igraph's values on bea_use71 and state_migration (118 and 254 arcs of weight 0) to
+        4e-16. A node whose only tie is a self-loop has no neighbours, so Burt's constraint is
+        undefined; python-igraph reports 0.
 effective_size:
   non_numbers: [nan]
   params: {fn: effective_size, weighted: false}
@@ -150,16 +146,15 @@ effective_size:
       expect: [{same_as: definition/effective_size_as_networkx}]
       differs_when: [loops]
       reason: >-
-        NetworkX keeps self-loops in the adjacency matrix, so a loop adds to
-        the node's tie volume and can be its strongest tie. This candidate
-        ignores loops.
+        NetworkX keeps self-loops in the adjacency matrix, so a loop adds to the node's tie
+        volume and can be its strongest tie. The definition ignores loops.
     manynet:
       call: "manynet::node_effsize(g) (node_by_effsize in newer versions)"
       differs_when: [directed, loops, multi_edges, edge_case]
       reason: >-
         manynet (netrics) reads the contacts of a node from its outgoing ties alone and applies the
         formula for a binary network, k - 2t / k with k the nodes it sends a tie to and 2t the arcs
-        among them (NaN when it sends none), where the candidate takes Burt's p_ij from the ties in both
+        among them (NaN when it sends none), where the definition takes Burt's p_ij from the ties in both
         directions. That reading gives manynet's values exactly on every directed fixture but
         multi_loops_dir and bea_use71, where loops and parallel edges change its counts further, by a
         rule not established. Simple undirected networks agree.
@@ -222,11 +217,11 @@ efficiency:
       reason: >-
         manynet (netrics) reads the contacts of a node from its outgoing ties alone and applies the
         formula for a binary network, k - 2t / k with k the nodes it sends a tie to and 2t the arcs
-        among them (NaN when it sends none), where the candidate takes Burt's p_ij from the ties in both
+        among them (NaN when it sends none), where the definition takes Burt's p_ij from the ties in both
         directions. That reading gives manynet's values exactly on every directed fixture but
         multi_loops_dir and bea_use71, where loops and parallel edges change its counts further, by a
         rule not established. For the efficiency manynet divides that effective size by the node's in-
-        plus out-degree (1/8 on the complete digraph of 5 nodes against 1/4), the candidate by its
+        plus out-degree (1/8 on the complete digraph of 5 nodes against 1/4), the definition by its
         number of contacts. Simple undirected networks agree.
 brokerage:
   params: {fn: brokerage, groups: mod3}
@@ -257,12 +252,12 @@ structural_equivalence_euclidean:
         The oracle script does not call blockmodeling on a network of one
         node: sedist compares pairs of nodes, and there is no pair.
       reason: >-
-        On a symmetric matrix (every undirected fixture and complete5_dir) blockmodeling::sedist agrees
-        with the candidate. On an asymmetric one it compares full row and column profiles including the
-        entries for the two nodes themselves (k = i, j), where the candidate, like sna::sedist, leaves
-        them out: blockmodeling gives 2 for nodes 0 and 1 of cycle7_dir against sqrt(2), and sqrt(2) on
-        pair against 0. The entries it adds are squares under the root, so its distance is never the
-        smaller.
+        On a symmetric matrix (every undirected fixture and complete5_dir) blockmodeling::sedist
+        agrees with the definition. On an asymmetric one it compares full row and column profiles
+        including the entries for the two nodes themselves (k = i, j), where the definition, like
+        sna::sedist, leaves them out: blockmodeling gives 2 for nodes 0 and 1 of cycle7_dir
+        against sqrt(2), and sqrt(2) on pair against 0. The entries it adds are squares under the
+        root, so its distance is never the smaller.
       expect: [{ge: true}]
       differs_when: [directed]
 
@@ -305,12 +300,12 @@ structural_equivalence_euclidean_weighted:
     blockmodeling:
       call: "blockmodeling::sedist(W, method = 'euclidean')"
       reason: >-
-        On a symmetric matrix (every undirected fixture and complete5_dir) blockmodeling::sedist agrees
-        with the candidate. On an asymmetric one it compares full row and column profiles including the
-        entries for the two nodes themselves (k = i, j), where the candidate, like sna::sedist, leaves
-        them out: blockmodeling gives 2 for nodes 0 and 1 of cycle7_dir against sqrt(2), and sqrt(2) on
-        pair against 0. The entries it adds are squares under the root, so its distance is never the
-        smaller.
+        On a symmetric matrix (every undirected fixture and complete5_dir) blockmodeling::sedist
+        agrees with the definition. On an asymmetric one it compares full row and column profiles
+        including the entries for the two nodes themselves (k = i, j), where the definition, like
+        sna::sedist, leaves them out: blockmodeling gives 2 for nodes 0 and 1 of cycle7_dir
+        against sqrt(2), and sqrt(2) on pair against 0. The entries it adds are squares under the
+        root, so its distance is never the smaller.
       expect: [{ge: true}]
       differs_when: [directed]
 
@@ -401,8 +396,7 @@ concor_depth2:
 
 # CONCOR under the rule of the concorR package for a correlation that does not
 # exist (kept missing; see concor above), so that concorR is compared with a
-# definition of its own rule on every graph. Oracle-only: the candidate has no
-# such option.
+# definition of its own rule on every graph. Oracle-only.
 concor_missing:
   params: {fn: oracle_only, kind: concor, undefined: missing, depth: 1}
   applies_to: any
@@ -410,7 +404,7 @@ concor_missing:
   tolerance: {rel: 0, abs: 0}
   note: >-
     Oracle-only: CONCOR with missing correlations kept missing, the rule of
-    concorR; the candidate's CONCOR (concor) takes them as 0.
+    concorR; the entry concor takes them as 0.
   oracles:
     definition:
       call: "isolates apart; pairwise complete correlations of the profiles (diagonal missing), correlated again until every entry that exists is within 1e-7 of +1 or -1 (at most 50 times); split by the sign of the correlation with the block's first node (positions_definition_oracle.py, concor_missing)"

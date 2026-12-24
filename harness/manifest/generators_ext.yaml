@@ -1,8 +1,7 @@
 # Named graphs, graph complement and products, degree-sequence realization
-# and Pruefer coding (the candidate's documentation, graph_ops.rs,
-# realize.rs and generate_models.rs, C interface the candidate's source):
-# each family on a table of cases (derived/generators_ext.py) against the
-# defining rule and NetworkX. Runners and encodings: the candidate's adapter;
+# and Pruefer coding: each family on a table of cases
+# (derived/generators_ext.py) against the
+# defining rule and NetworkX. Runners and encodings: a candidate's adapter;
 # oracles generators_ext_definition_oracle.py and generators_ext_networkx_oracle.py.
 #
 # The cases do not use the fixture graph, so every entry runs on the fixture
@@ -23,8 +22,8 @@
 # only). The random models of these families are checked in
 # ../generators_check.py.
 #
-# gen_invalid lists parameters outside the domain; the candidate must refuse
-# each with a message that says why (1 = refused with the expected words).
+# gen_invalid lists parameters outside the domain; an answer must refuse each
+# with a message that says why (1 = refused with the expected words).
 
 gen_barbell:
   params: {fn: cat_barbell, family: barbell}

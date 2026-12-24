@@ -10,7 +10,7 @@ Python binding, on the same graph built the same way, with undefined values writ
 each area's markers, as the R oracle writes them. Where the
 two disagree, the difference is in a binding's defaults or argument
 handling, not in the core. Variants whose R call has no Python
-counterpart are left out and noted in docs/drafts/convention_atlas.md.
+counterpart are left out and noted at the end of the variant table below.
 
 A second group of variants has no R call: python-igraph as a second source
 for entries that NetworkX or the definition oracle alone computed
@@ -77,7 +77,7 @@ def spectral_radius_noloops(fx):
 def personalized_pagerank(fx, alpha, weighted):
     """igraph's PRPACK personalized PageRank with restart weights 2 on node 0
     and 1 on node n - 1 (one node: all on it); an undirected self-loop is two
-    arc ends, parallel edges add up, as in the candidate's adjacency matrix."""
+    arc ends, parallel edges add up, as in the adjacency matrix the entries define."""
     if fx.n == 0:
         return None
     g = build(fx, weighted=weighted)
@@ -115,7 +115,7 @@ def edge_betweenness_subset(fx):
     """Edge betweenness over sources v % 2 == 0 and targets v % 3 == 0
     (igraph's sources and targets), on the network with parallel edges
     collapsed and loops dropped; each input edge gets its pair's value split
-    equally among the pair's parallel edges, a loop 0 (the candidate's
+    equally among the pair's parallel edges, a loop 0 (the entry's
     `parallel: collapse`)."""
     if fx.n == 0:
         return []
@@ -607,7 +607,7 @@ def compute(variant: str, spec: dict, fx):
     # power_centrality (R binding only), assortativity_nominal(normalized =
     # False) (python-igraph 1.0.0 raises SystemError on the argument), and
     # eigenvector_centrality(directed = False) on a directed graph (raises
-    # InternalError "Invalid mode"). See docs/drafts/convention_atlas.md.
+    # InternalError "Invalid mode").
     if variant not in table:
         return None
     f = table[variant]

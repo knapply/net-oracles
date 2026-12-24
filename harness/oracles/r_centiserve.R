@@ -5,25 +5,13 @@
 #
 #   Rscript oracles/r_centiserve.R
 #
-# Requires centiserve, igraph, and yaml; exits with status 3 without centiserve.
+# Requires centiserve, igraph, yaml, and expm (for communibet()), all installed from tools/locks/r.txt;
+# exits with status 3 without centiserve or expm.
 # Fixtures are passed as igraph graphs with parallel edges and loops kept;
 # the manifest records where centiserve reads them differently.
 
-# communibet() needs the expm package, which the runner image may lack: try a
-# private library for this run, and leave that measure out when it fails.
-if (!requireNamespace("expm", quietly = TRUE)) {
-  lib <- file.path(tempdir(), "rlib")
-  dir.create(lib, showWarnings = FALSE)
-  tryCatch(utils::install.packages("expm", lib = lib, repos = "https://cloud.r-project.org",
-                                   quiet = TRUE),
-           error = function(err) message("expm: install failed: ", conditionMessage(err)),
-           warning = function(w) message("expm: install warning: ", conditionMessage(w)))
-  .libPaths(c(lib, .libPaths()))
-  if (!requireNamespace("expm", quietly = TRUE)) message("expm is not available")
-}
-
-if (!requireNamespace("centiserve", quietly = TRUE)) {
-  cat("centiserve is not installed; no centiserve golden files written.\n")
+if (!requireNamespace("centiserve", quietly = TRUE) || !requireNamespace("expm", quietly = TRUE)) {
+  cat("centiserve or expm is not installed; no centiserve golden files written.\n")
   quit(status = 3)   # the tool is not installed: run_oracles.py reports the script as skipped
 }
 

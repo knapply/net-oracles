@@ -6,9 +6,8 @@
 # (`chudnovsky2006strong`), AT-free graphs
 # (`lekkerkerker1962representation`), chordal graphs (`tarjan1984simple`;
 # Fulkerson and Gross 1965 for the definition oracle), and minimal
-# triangulations (`berry2004maximum`). Format: see ../README.md; runners,
-# inputs, and encodings in the candidate's adapter. Candidate and oracles
-# read the simple graph with edges sorted by (u, v), whose adjacency is in
+# triangulations (`berry2004maximum`). Format: see ../../README.md; runners,
+# inputs, and encodings in a candidate's adapter. Every tool reads the simple graph with edges sorted by (u, v), whose adjacency is in
 # node order.
 st_dominating:
   params: {fn: st_dominating}
@@ -407,7 +406,7 @@ st_coloring_valid:
     lines: "the five colourings of st_coloring one after another, n values each"
   oracles:
     definition:
-      call: "the runner's checks of the candidate's five colourings (runner/objects.py st_coloring_valid): each proper on the simple graph; the two equitable ones (D + 1 and D + 3 colours, D the largest degree) with every colour in 0 .. k - 1 and the k class sizes differing by at most one; the oracle writes five ones (Hajnal and Szemerédi 1970)"
+      call: "the runner's checks of the answer's five colourings (runner/objects.py st_coloring_valid): each proper on the simple graph; the two equitable ones (D + 1 and D + 3 colours, D the largest degree) with every colour in 0 .. k - 1 and the k class sizes differing by at most one; the oracle writes five ones (Hajnal and Szemerédi 1970)"
     networkx:
       call: "the same checks on NetworkX's colourings"
 
@@ -423,7 +422,11 @@ st_triads:
   oracles:
     definition:
       call: "every triple meeting the subset classified by its mutual, asymmetric and null dyads and their orientation; subsets: all nodes, even nodes, node 0"
-      reason: with a node subset, NetworkX's boundary correction counts a self-loop at a node outside the subset as half of a mutual dyad (the node is in its own pred-and-succ set), so its 102 and 003 counts for the subset are off by one; the candidate reproduces NetworkX
+      reason: >-
+        with a node subset, NetworkX's boundary correction counts a self-loop at a node
+        outside the subset as half of a mutual dyad (the node is in its own pred-and-succ
+        set), so its 102 and 003 counts for the subset are off by one, which the
+        definition's are not
       differs_when: [loops]
     networkx:
       call: "nx.triadic_census(G), (G, even nodes), (G, [0]) on the MultiDiGraph"
@@ -633,9 +636,9 @@ st_junction:
         fixture NetworkX's own procedure, run on the same graph with its nodes renamed and
         its answer mapped back, gives another answer (scripts/order_dependence.py names the
         renaming), so several answers fit the procedure and none may stand as the reference.
-        On the fixtures not listed no renaming changed it. st_junction_valid checks the
-        candidate's junction tree (cliques cover every edge, sepsets are the intersections
-        of their cliques, running intersection).
+        On the fixtures not listed no renaming changed it. st_junction_valid checks an
+        answer's junction tree (cliques cover every edge, sepsets are the intersections of
+        their cliques, running intersection).
 
 st_junction_valid:
   params: {fn: st_junction_valid}

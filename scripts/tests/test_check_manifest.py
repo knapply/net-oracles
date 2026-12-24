@@ -30,6 +30,41 @@ class Manifest(unittest.TestCase):
     def test_the_committed_manifest_is_clean(self):
         self.assertEqual(cm.check(), [])
 
+    def test_a_tolerance_fitted_to_the_differences_is_refused(self):
+        """The plant: a note that sets its tolerance by the largest difference seen."""
+        every = {k: v for es in self.areas.values() for k, v in es.items()}
+        spec = every["birank"]
+        for note in ("the tolerance is about twice the largest difference seen (0.0063).",
+                     "both stop an iterative optimizer (largest difference seen 5.5e-10).",
+                     "within 4.3e-8 relative (largest seen), hence rel 1e-7."):
+            spec["note"] = note
+            got = cm.unbounded_problems(every, cm.load_unbounded())
+            self.assertEqual(["derive the" in p and p.startswith("birank") for p in got], [True], note)
+        spec["note"] = ("three decimals are printed, so half a unit in the last place is 5e-4; "
+                        "largest difference seen 4.8e-4.")
+        self.assertEqual(cm.unbounded_problems(every, cm.load_unbounded()), [])
+
+    def test_the_unbounded_list_only_shrinks(self):
+        every = {k: v for es in self.areas.values() for k, v in es.items()}
+        rows = cm.load_unbounded()
+        self.assertEqual(cm.unbounded_problems(every, rows), [])
+        self.assertTrue(cm.unbounded_problems(every, rows + [("degree_all", "*", "why")]))
+        self.assertTrue(cm.unbounded_problems(every, rows[1:]))
+        gone = [("no_such_entry", "*", "why")] + rows[1:]
+        self.assertTrue(any("no such tolerance" in p for p in cm.unbounded_problems(every, gone)))
+
+    def test_prose_names_no_candidate(self):
+        """The plant: a reason stated relative to one tool under judgement."""
+        area, key = next((a, k) for a, es in self.areas.items() for k, s in es.items()
+                         if any(o.get("reason") for o in s["oracles"].values()))
+        oracle = next(o for o in self.areas[area][key]["oracles"].values() if o.get("reason"))
+        oracle["reason"] = "NetworkX counts a loop once, the candidate twice."
+        self.assertTrue(any("relative to 'the candidate'" in p for p in cm.check()))
+
+    def test_a_citation_of_a_missing_document_is_refused(self):
+        got = cm.prose_problems({}, {"x.yaml": "a\n# see docs/drafts/gone.md\n"}, ROOT)
+        self.assertEqual(got, ["x.yaml:2: cites docs/drafts/gone.md, which does not exist"])
+
     def test_a_misspelt_oracle_tolerance_is_refused(self):
         """The plant: `ab` for `abs` in an oracle's own tolerance (read as an exact comparison)."""
         area, key = next((a, k) for a, es in self.areas.items() for k, s in es.items()

@@ -3,8 +3,8 @@
 # acyclic graphs: topological orders (Kahn 1962; Knuth and Szwarcfiter
 # 1974), transitive closure and reduction, longest paths, dominators
 # (Cooper, Harvey, and Kennedy 2001), and lowest common ancestors. Format:
-# see ../README.md; candidate adapters, derived networks, and encodings in
-# the candidate's adapter.
+# see ../../README.md; runners, derived networks, and encodings in
+# a candidate's adapter.
 #
 # DAG functions run on the DAG derived from each fixture (its arcs a -> b
 # with a < b, in file order); tree lowest common ancestors on the
@@ -82,7 +82,7 @@ tree_mst_edges_kruskal:
   tolerance: {rel: 0, abs: 0}
   oracles:
     networkx:
-      call: "nx.minimum_spanning_edges(M, algorithm = 'kruskal', keys = True) as (u, v, weight); the candidate is given the edges in M.edges() order"
+      call: "nx.minimum_spanning_edges(M, algorithm = 'kruskal', keys = True) as (u, v, weight); the edges are given in M.edges() order"
     definition:
       call: "Kruskal on the multigraph's edges listed node by node (neighbours in insertion order, parallel edges by position), sorted stably by weight, as nx.minimum_spanning_edges documents it (trees_definition_oracle.py, NetworkX not called)"
 
@@ -93,9 +93,9 @@ tree_mst_edges_prim:
   tolerance: {rel: 0, abs: 0}
   oracles:
     networkx:
-      call: "nx.minimum_spanning_edges(M, algorithm = 'kruskal', keys = True): every algorithm of the candidate returns Kruskal's forest"
+      call: "nx.minimum_spanning_edges(M, algorithm = 'kruskal', keys = True): every algorithm must return Kruskal's forest"
     definition:
-      call: "as tree_mst_edges_kruskal (every algorithm of the candidate returns Kruskal's forest) (trees_definition_oracle.py, NetworkX not called)"
+      call: "as tree_mst_edges_kruskal (every algorithm must return Kruskal's forest) (trees_definition_oracle.py, NetworkX not called)"
 
 tree_mst_edges_boruvka:
   params: {fn: spanning_tree, weighted: true, nx_order: true, algorithm: boruvka}
@@ -106,7 +106,7 @@ tree_mst_edges_boruvka:
     networkx:
       call: "nx.minimum_spanning_edges(M, algorithm = 'kruskal', keys = True)"
     definition:
-      call: "as tree_mst_edges_kruskal (every algorithm of the candidate returns Kruskal's forest) (trees_definition_oracle.py, NetworkX not called)"
+      call: "as tree_mst_edges_kruskal (every algorithm must return Kruskal's forest) (trees_definition_oracle.py, NetworkX not called)"
 
 tree_maxst_edges_kruskal:
   params: {fn: spanning_tree, weighted: true, nx_order: true, maximum: true}
@@ -403,7 +403,7 @@ dag_dominance_frontiers:
       call: "nodes y with a predecessor dominated by x, not strictly dominated by x (Cytron et al. 1991)"
       undefined_when: [null_graph]
       undefined_reason: >-
-        The null graph has no start node 0; the candidate rejects the start.
+        The null graph has no start node 0.
     networkx:
       call: "nx.dominance_frontiers(G, 0), one sorted tuple per node, (NA) if unreachable"
     graphtool:
@@ -428,13 +428,11 @@ dag_lca:
       call: "dict(nx.all_pairs_lowest_common_ancestor(D, pairs)) for every pair u <= v, NA if absent"
       expect: [{property: dag_lca_valid}]
       reason: >-
-        When a pair has several lowest common ancestors NetworkX starts its
-        walk from the first common ancestor in Python's set order and the
-        candidate from the one of smallest index, so they can return different,
-        equally valid ancestors (checked pair by pair on the corpus: every
-        differing answer of both is a lowest common ancestor). dag_lca_check
-        confirms every candidate answer. The fixtures listed are those where
-        some pair has several lowest common ancestors (found by the definition).
+        When a pair has several lowest common ancestors NetworkX starts its walk from the first common ancestor in Python's set order, and a walk from the one of smallest index can return a different, equally valid ancestor (checked
+        pair by pair on the corpus: every differing answer is a lowest common ancestor).
+        dag_lca_check checks an answer by the property, whichever ancestor it names. The
+        fixtures listed are those where some pair has several lowest common ancestors (found
+        by the definition).
       differs_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_osm_village, real_small_senate_month, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
 
 dag_lca_check:

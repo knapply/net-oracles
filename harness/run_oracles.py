@@ -51,6 +51,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -78,6 +79,12 @@ ENTRIES_RE = re.compile(r"^#\s*oracle-entries:\s*([A-Za-z0-9_.-]+)(?:\s+in((?:\s
 # (runner/config.toml, [children.thread_vars]).
 ONE_THREAD = {name: "1" for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
                                      "RAYON_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS")}
+# NumPy, SciPy and R's OpenBLAS pick their kernel from the CPU, and hosted runners are not one CPU:
+# the last digits of dense linear algebra then follow the machine. Every script runs on one kernel,
+# which every x86-64 CPU with AVX2 has (other architectures have other kernels and keep theirs).
+KERNEL = {"OPENBLAS_CORETYPE": "Haswell"}
+CPU_KERNEL = KERNEL if platform.machine().lower() in ("x86_64", "amd64") else {}
+SCRIPT_ENV = {**ONE_THREAD, **CPU_KERNEL}
 ENV_RE = re.compile(r"^#\s*oracle-env:\s*([A-Za-z0-9_.-]+)\s*$", re.M)
 
 # Versions of the packages a script uses, read in the interpreter that runs
@@ -92,6 +99,7 @@ R_VERSIONS = ('for (p in commandArgs(TRUE)) cat(p, "==", tryCatch(format(utils::
 PY_IMPORT_RE = re.compile(r"^\s*(?:import|from)\s+([A-Za-z_]\w*)", re.M)
 PKG_FROM_RE = re.compile(r"^\s*from\s+(\.*)([A-Za-z_][\w.]*)?\s+import\s+(\([^)]*\)|[^\n#]+)", re.M)
 PKG_IMPORT_RE = re.compile(r"^\s*import\s+([A-Za-z_]\w*\.[A-Za-z_]\w*)", re.M)
+R_SOURCE_RE = re.compile(r'^\s*source\(file\.path\(root((?:,\s*"[^"]+")+)\)', re.M)
 R_PKG_RE = re.compile(r"([A-Za-z][\w.]*)::|library\(([\w.]+)\)|requireNamespace\(\"([\w.]+)\"")
 LOCAL_MODULES = {"common", "fixtures", "unit"}
 
@@ -179,7 +187,7 @@ def local_modules(script: Path) -> list[Path]:
         path = todo.pop()
         text = path.read_text()
         for name in sorted(set(PY_IMPORT_RE.findall(text))):
-            for d in (ORACLES, HERE):
+            for d in (ORACLES, HERE, HERE / "tools"):
                 p = d / f"{name}.py"
                 if p.is_file() and p != script and p not in found:
                     found[p] = None
@@ -187,6 +195,20 @@ def local_modules(script: Path) -> list[Path]:
                     break
         for p in package_modules(path, text):
             if p != script and p not in found:
+                found[p] = None
+                todo.append(p)
+    return sorted(found)
+
+
+def r_sources(script: Path) -> list[Path]:
+    """The files an R script sources, `source(file.path(root, "oracles", "r_lib", "pair.R"))`, directly
+    or through another, sorted; one that does not exist stops the run."""
+    found: dict[Path, None] = {}
+    todo = [script]
+    while todo:
+        for parts in R_SOURCE_RE.findall(todo.pop().read_text()):
+            p = HERE.joinpath(*re.findall(r'"([^"]+)"', parts))
+            if p not in found:
                 found[p] = None
                 todo.append(p)
     return sorted(found)
@@ -236,8 +258,9 @@ def input_hash(script: Path, cmd: list[str]) -> str:
             add(HERE / "unit.py")       # a unit's loop is the shared one (unify.md)
     if script.suffix == ".R":
         add(HERE / "fixture_edges.R")   # how every R script reads a fixture's weights
-        if 'source(file.path(root, "unit.R"))' in script.read_text():
-            add(HERE / "unit.R")        # the shared loop of the R scripts that source it
+        for p in r_sources(script):
+            if p not in added:
+                add(p)                  # the shared loop (unit.R) and the helpers of oracles/r_lib/
     # Driver sources of a system-tool oracle (oracles/system/<tool>/).
     drivers = ORACLES / "system" / script.stem.removesuffix("_oracle")
     for p in sorted(drivers.rglob("*")) if drivers.is_dir() else []:
@@ -294,6 +317,7 @@ def input_hash(script: Path, cmd: list[str]) -> str:
             of = {v["params"]["of"] for v in specs.values() if v["params"].get("fn") == "reading"}
             h.update(json.dumps([[k, specs[k].get("params")] for k in sorted(of)], sort_keys=True).encode() + b"\0")
     h.update(tool_versions(script, cmd).encode())
+    h.update(json.dumps(KERNEL, sort_keys=True).encode())
     return h.hexdigest()
 
 
@@ -351,7 +375,7 @@ def run(script: Path, force: bool, env: dict[str, str] | None = None,
     limit = float(os.environ.get("NETORACLES_SCRIPT_MAX_MINUTES", "150")) * 60
     try:
         p = subprocess.run(cmd + [str(script)], cwd=ROOT, capture_output=True, text=True,
-                           env=dict(os.environ, **ONE_THREAD, **(env or {})), timeout=limit)
+                           env={**os.environ, **SCRIPT_ENV, **(env or {})}, timeout=limit)
     except subprocess.TimeoutExpired as exc:
         secs = time.monotonic() - t0
         got = exc.stdout if isinstance(exc.stdout, str) else (exc.stdout or b"").decode("utf-8", "replace")

@@ -106,7 +106,7 @@ Measure id: `gb_stoer_wagner`. Original family: Traversal, trees and DAGs.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f112">F112</a></td><td>igraph (Python)</td><td>defect</td><td>mincut_value accepts negative capacities and returns a cut that is not the minimum</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f112">F112</a></td><td>igraph (Python)</td><td>limitation</td><td>mincut_value accepts negative capacities, outside the domain of its method</td></tr></tbody></table></div>
 
 **Tools cited:** [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

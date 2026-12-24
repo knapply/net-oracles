@@ -166,7 +166,12 @@ to twice the pair's tolerance (differs) and to half of it (agree), a zero
 tolerance value moved by one ulp (differs), a dropped value (differs), a
 NaN against a number (differs); and a documented pair whose documenting side is
 given an `expect` its values meet (documented), then one wrong value under that
-expect (differs: declared_canaries). A canary at any other outcome fails the run.
+expect (differs: declared_canaries). The other outcomes have theirs, each on a
+real pair that can take it: a far value under a declaration (documented), under
+a known key (known), on a constant reference (differs: a constant hides no
+difference) and on a one-sided row (bound: never counted as agreement), and
+the difference of a known key taken away (agree). A canary at any other
+outcome fails the run.
 
 Needs PyYAML and zstandard (packs/requirements.txt).
 """
@@ -571,12 +576,12 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                 tol = pair_tol(A["row"], B["row"], precision(spec, a), precision(spec, b))
                 p = {"fixture": g, "entry": e, "a": a, "b": b, "abs": tol["abs"], "rel": tol["rel"],
                      "known": "", "detail": ""}
+                va, vb = A["values"], B["values"]
+                if plant is not None:
+                    va, vb = plant(p, va, vb)
                 if A["row"]["compare"] in BOUNDS or B["row"]["compare"] in BOUNDS:
                     p["outcome"] = "bound"
                 else:
-                    va, vb = A["values"], B["values"]
-                    if plant is not None:
-                        va, vb = plant(p, va, vb)
                     oc, detail = compare_sides(spec, va, vb, A["partial"], B["partial"], tol)
                     p["detail"] = detail
                     if oc == "agree" and all(Path(X["row"]["golden"]).stem in constant for X in (A, B)):
@@ -728,6 +733,44 @@ def run_canaries(refs_dir: str, rows: list[dict], known: dict, library: dict, pa
             break
     pick["drop"] = (pick["ulp"][0], None, "differs")
     pick["nan"] = (pick["ulp"][0], None, "differs")
+    # the outcomes that are neither agree nor differs, each on a real pair that can take it
+    declared = {(r["fixture"], r["entry"], r["oracle"]) for r in rows if r["class"] == "documented"}
+    manifest = {k: s for _f, k, s in refs.load_manifest(refs_dir)}
+    row = {(r["fixture"], r["entry"], r["oracle"]): r for r in rows}
+    cache: dict = {}
+
+    def movable(p) -> bool:
+        """The side a plant moves holds a finite value to move."""
+        r = row[(p["fixture"], p["entry"], p["b"])]
+        vals = side_values(refs_dir, r, manifest[p["entry"]], cache) or []
+        return any(isinstance(v, (int, float)) and math.isfinite(v) for v in vals)
+
+    def free(p) -> bool:
+        """A declared side without an `expect`: a declaration that has one holds the far value to it."""
+        return not any("expect" in (manifest[p["entry"]]["oracles"][x] or {}) for x in (p["a"], p["b"])
+                       if (p["fixture"], p["entry"], x) in declared)
+    for p in pairs:
+        k = (p["fixture"], p["entry"])
+        if p["outcome"] == "bound":
+            pick.setdefault("bound_far", (p, None, "bound"))            # no value is judged there: never agree
+        elif p["outcome"] == "constant":
+            if "constant_far" not in pick and not declared & {(*k, p["a"]), (*k, p["b"])} and movable(p):
+                pick.setdefault("constant_far", (p, None, "differs"))   # a constant reference hides no difference
+        elif p["outcome"] == "known":
+            pick.setdefault("known_same", (p, None, "agree"))           # a known key excuses a difference, it is no label
+        elif p["outcome"] == "agree" and declared & {(*k, p["a"]), (*k, p["b"])}:
+            if "documented_far" not in pick and free(p) and movable(p):
+                pick["documented_far"] = (p, None, "documented")
+        if {"bound_far", "constant_far", "known_same", "documented_far"} <= set(pick):
+            break
+    for p in agreeing:                                                  # a difference under a known key is known
+        sides = (p["a"], p["b"])
+        if any((p["fixture"], p["entry"], x) in declared for x in sides):
+            continue
+        if any("when" not in r and "within" not in r and (r.get("against") is None or y in r["against"])
+               for x, y in (sides, sides[::-1]) for r in known.get((p["entry"], x), [])) and movable(p):
+            pick["known_far"] = (p, None, "known")
+            break
     out = []
     for name, (p0, k, expect) in sorted(pick.items()):
         key = (p0["fixture"], p0["entry"], p0["a"], p0["b"])
@@ -736,6 +779,9 @@ def run_canaries(refs_dir: str, rows: list[dict], known: dict, library: dict, pa
         def plant(p, va, vb, name=name, k=k):
             if (p["fixture"], p["entry"], p["a"], p["b"]) != key:
                 return va, vb
+            if name == "known_same":        # the two sides made equal, whatever they hold
+                state["done"] = True
+                return va, list(va)
             vb = list(vb)
             idx = next((i for i, x in enumerate(vb) if math.isfinite(x)), None)
             if idx is None:
@@ -750,6 +796,8 @@ def run_canaries(refs_dir: str, rows: list[dict], known: dict, library: dict, pa
                 vb[idx] = math.nextafter(vb[idx], math.inf)
             elif name == "drop":
                 vb = vb[:-1]
+            elif name.endswith("_far"):
+                vb[idx] = vb[idx] + 4 * max(1.0, abs(vb[idx])) * (1 + p["rel"]) + 4 * p["abs"]
             elif name == "nan":
                 vb[idx] = math.nan
             state["done"] = True

@@ -18203,10 +18203,10 @@
   "measure": "effective_size",
   "tool": "manynet",
   "state": "checked-convention",
-  "reason": "manynet 2.4.0 was run and its value differs from the reference value by convention (defaults, direction, multi-edges, normalization, self-loops and ties) on inputs tagged directed, edge_case, loops and multi_edges. manynet (netrics) returns a different value from the reference on directed networks, on multigraphs with loops, and on the two-node network (about half the reference value's on a directed cycle and on directed random graphs); the cause was not traced. Simple undirected networks agree. Relation to the reference value: Directed input, multigraphs: the values differ from the reference value's on directed networks and on multigraphs with loops (half the reference value's on a directed cycle), cause not traced; simple undirected networks agree. No mapping that reproduces the tool's value is recorded, so the entry was not compared after mapping. Tolerance before mapping: abs 1e-12, rel 1e-12 (0 means exact equality). 8 comparisons differ and 20 agree. Finding F082 (defect): Effective size and efficiency differ on directed networks and multigraphs with loops.",
-  "short": "Differs by convention (defaults, direction, multi-edges, normalization, self-loops and ties): manynet (netrics) returns a different value from the reference on directed networks, on multigraphs with loops, and on the two-node network (about...",
-  "reason_incomplete": true,
-  "missing": "the cause of the difference is stated in the sources as not identified.",
+  "reason": "manynet 2.4.0 was run and its value differs from the reference value by convention (defaults, direction, multi-edges, normalization, self-loops and ties) on inputs tagged directed, edge_case, loops and multi_edges. manynet (netrics) counts a node's contacts by its outgoing ties: the value is k - t / k for k out-neighbors with t directed ties among them, where the reference takes every contact, in or out, with both directions of a tie added. That formula reproduces the recorded values on every network without parallel edges, self-loops included; with parallel edges the rule is not traced. Simple undirected networks agree. Relation to the reference value: Directed input, multigraphs: contacts are the out-neighbors only (k - t / k, half the reference value on a directed cycle); simple undirected networks agree. No mapping that reproduces the tool's value is recorded, so the entry was not compared after mapping. Tolerance before mapping: abs 1e-12, rel 1e-12 (0 means exact equality). 8 comparisons differ and 20 agree. Finding F082 (convention): Effective size counts outgoing ties only.",
+  "short": "Differs by convention (defaults, direction, multi-edges, normalization, self-loops and ties): contacts are a node's outgoing ties only, k - t / k for k out-neighbors with t directed ties among them.",
+  "reason_incomplete": false,
+  "missing": "",
   "tool_version": "2.4.0",
   "convention": [
    "defaults",
@@ -18216,7 +18216,7 @@
    "self-loops",
    "ties"
   ],
-  "relation": "Directed input, multigraphs: the values differ from the reference value's on directed networks and on multigraphs with loops (half the reference value's on a directed cycle), cause not traced; simple undirected networks agree.",
+  "relation": "Directed input, multigraphs: contacts are the out-neighbors only (k - t / k, half the reference value on a directed cycle); simple undirected networks agree.",
   "inputs": {
    "differs": {
     "tags": [
@@ -18255,7 +18255,7 @@
      "self-loops",
      "ties"
     ],
-    "reason": "manynet (netrics) returns a different value from the reference on directed networks, on multigraphs with loops, and on the two-node network (about half the reference value's on a directed cycle and on directed random graphs); the cause was not traced. Simple undirected networks agree.",
+    "reason": "manynet (netrics) counts a node's contacts by its outgoing ties: the value is k - t / k for k out-neighbors with t directed ties among them, where the reference takes every contact, in or out, with both directions of a tie added. That formula reproduces the recorded values on every network without parallel edges, self-loops included; with parallel edges the rule is not traced. Simple undirected networks agree.",
     "differs_inputs": {
      "tags": [
       "directed",
@@ -18265,7 +18265,7 @@
      ],
      "named": []
     },
-    "relation": "Directed input, multigraphs: the values differ from the reference value's on directed networks and on multigraphs with loops (half the reference value's on a directed cycle), cause not traced; simple undirected networks agree."
+    "relation": "Directed input, multigraphs: contacts are the out-neighbors only (k - t / k, half the reference value on a directed cycle); simple undirected networks agree."
    }
   ]
  },
@@ -18356,10 +18356,10 @@
   "measure": "efficiency",
   "tool": "manynet",
   "state": "checked-convention",
-  "reason": "manynet 2.4.0 was run and its value differs from the reference value by convention (defaults, direction, multi-edges, normalization, self-loops and ties) on inputs tagged directed, edge_case, loops and multi_edges. manynet (netrics) returns a different value from the reference on directed networks, on multigraphs with loops, and on the two-node network (about half the reference value's on a directed cycle and on directed random graphs); the cause was not traced. Simple undirected networks agree. Relation to the reference value: Directed input, multigraphs: the values differ from the reference value's on directed networks and on multigraphs with loops (half the reference value's on a directed cycle), cause not traced; simple undirected networks agree. No mapping that reproduces the tool's value is recorded, so the entry was not compared after mapping. Tolerance before mapping: abs 1e-12, rel 1e-12 (0 means exact equality). 9 comparisons differ and 19 agree.",
-  "short": "Differs by convention (defaults, direction, multi-edges, normalization, self-loops and ties): manynet (netrics) returns a different value from the reference on directed networks, on multigraphs with loops, and on the two-node network (about...",
-  "reason_incomplete": true,
-  "missing": "the cause of the difference is stated in the sources as not identified.",
+  "reason": "manynet 2.4.0 was run and its value differs from the reference value by convention (defaults, direction, multi-edges, normalization, self-loops and ties) on inputs tagged directed, edge_case, loops and multi_edges. manynet (netrics) counts a node's contacts by its outgoing ties: the value is k - t / k for k out-neighbors with t directed ties among them, where the reference takes every contact, in or out, with both directions of a tie added. That formula reproduces the recorded values on every network without parallel edges, self-loops included; with parallel edges the rule is not traced. Its efficiency divides that by the node's total degree, in and out. Simple undirected networks agree. Relation to the reference value: Directed input, multigraphs: contacts are the out-neighbors only (k - t / k, half the reference value on a directed cycle); simple undirected networks agree. No mapping that reproduces the tool's value is recorded, so the entry was not compared after mapping. Tolerance before mapping: abs 1e-12, rel 1e-12 (0 means exact equality). 9 comparisons differ and 19 agree.",
+  "short": "Differs by convention (defaults, direction, multi-edges, normalization, self-loops and ties): contacts are a node's outgoing ties only, k - t / k for k out-neighbors with t directed ties among them.",
+  "reason_incomplete": false,
+  "missing": "",
   "tool_version": "2.4.0",
   "convention": [
    "defaults",
@@ -18369,7 +18369,7 @@
    "self-loops",
    "ties"
   ],
-  "relation": "Directed input, multigraphs: the values differ from the reference value's on directed networks and on multigraphs with loops (half the reference value's on a directed cycle), cause not traced; simple undirected networks agree.",
+  "relation": "Directed input, multigraphs: contacts are the out-neighbors only (k - t / k, half the reference value on a directed cycle); simple undirected networks agree.",
   "inputs": {
    "differs": {
     "tags": [
@@ -18405,7 +18405,7 @@
      "self-loops",
      "ties"
     ],
-    "reason": "manynet (netrics) returns a different value from the reference on directed networks, on multigraphs with loops, and on the two-node network (about half the reference value's on a directed cycle and on directed random graphs); the cause was not traced. Simple undirected networks agree.",
+    "reason": "manynet (netrics) counts a node's contacts by its outgoing ties: the value is k - t / k for k out-neighbors with t directed ties among them, where the reference takes every contact, in or out, with both directions of a tie added. That formula reproduces the recorded values on every network without parallel edges, self-loops included; with parallel edges the rule is not traced. Its efficiency divides that by the node's total degree, in and out. Simple undirected networks agree.",
     "differs_inputs": {
      "tags": [
       "directed",
@@ -18415,7 +18415,7 @@
      ],
      "named": []
     },
-    "relation": "Directed input, multigraphs: the values differ from the reference value's on directed networks and on multigraphs with loops (half the reference value's on a directed cycle), cause not traced; simple undirected networks agree."
+    "relation": "Directed input, multigraphs: contacts are the out-neighbors only (k - t / k, half the reference value on a directed cycle); simple undirected networks agree."
    }
   ]
  },
@@ -21585,87 +21585,23 @@
   "measure": "group:betweenness",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "NetworkX 3.7 was run and its value differs from the reference value by convention (multi-edges and weights) on inputs tagged fractional_weights and multi_edges. group_betweenness: NetworkX counts parallel edges as one path; the reference counts them as distinct shortest paths, as igraph's betweenness does. group_betweenness_raw: NetworkX counts parallel edges as one path. group_betweenness_weighted: NetworkX keeps one edge per pair of nodes; and it compares floating- point path lengths exactly, so with non-integer weights a path can be counted or dropped by rounding (306 against 310 paths on real_weights_dir; 7 against 6 on an 8-node digraph, where integer weights scaled by 1e6 give 6: a NetworkX defect). The definition oracle, in exact arithmetic, agrees with the reference. Mapping: the reference value computed with the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) agrees with the tool within abs 1e-14, rel 1e-12 on all 4 comparisons where the difference occurs. Tolerance before mapping: abs 1e-14, rel 1e-12; abs 1e-12, rel 1e-09 (0 means exact equality). 4 comparisons differ and 53 agree. Finding F001 (defect): group_betweenness_centrality compares float path lengths exactly. Finding F030 (defect): group_betweenness_centrality can vary with PYTHONHASHSEED.",
-  "short": "Differs by convention (multi-edges and weights): NetworkX counts parallel edges as one path.",
-  "reason_incomplete": false,
+  "reason": "NetworkX 3.7 was run and its value differs from the reference value on multi_loops_dir, multi_loops_und and real_small_activsg200, where the manifest documents the difference (reference pack 2026.12.6). NetworkX counts parallel edges as one path; the candidate counts them as distinct shortest paths, as igraph's betweenness does. NetworkX counts parallel edges as one path. NetworkX keeps one edge per pair of nodes; and it compares floating- point path lengths exactly, so with non-integer weights a path can be counted or dropped by rounding (306 against 310 paths on real_weights_dir; 7 against 6 on an 8-node digraph, where integer weights scaled by 1e6 give 6: a NetworkX defect, docs/drafts/correctness_findings.md). The definition oracle, in exact arithmetic, agrees with the candidate. 5 comparisons differ and 72 agree.",
+  "short": "Differs by a documented convention on multi_loops_dir, multi_loops_und and real_small_activsg200.",
+  "reason_incomplete": true,
+  "missing": "the sources do not name the convention class of the difference.",
   "tool_version": "3.7",
-  "convention": [
-   "multi-edges",
-   "weights"
-  ],
-  "mapping": [
+  "variants": [
    {
-    "description": "the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped)",
+    "variant": "group_betweenness",
+    "outcome": "differs",
+    "reason": "NetworkX counts parallel edges as one path; the candidate counts them as distinct shortest paths, as igraph's betweenness does.",
     "tolerance": {
      "abs": 1e-14,
      "rel": 1e-12
     },
-    "variants": [
-     "group_betweenness",
-     "group_betweenness_raw"
-    ]
-   }
-  ],
-  "inputs": {
-   "differs": {
-    "tags": [
-     "fractional_weights",
-     "multi_edges"
-    ],
-    "named": []
-   },
-   "no_value": {
-    "tags": [],
-    "named": [
-     "pair",
-     "real_weights_dir",
-     "real_weights_und",
-     "single_node"
-    ]
-   }
-  },
-  "comparisons": {
-   "agreeing": 72,
-   "differing": 5
-  },
-  "findings": [
-   "F001",
-   "F030"
-  ],
-  "variants": [
-   {
-    "variant": "group_betweenness",
-    "tolerance": {
-     "rel": 1e-12,
-     "abs": 1e-14
-    },
-    "outcome": "differs",
-    "convention": [
-     "multi-edges"
-    ],
-    "reason": "NetworkX counts parallel edges as one path; the reference counts them as distinct shortest paths, as igraph's betweenness does.",
     "differs_inputs": {
-     "tags": [
-      "multi_edges"
-     ],
-     "named": []
-    },
-    "no_value_inputs": {
      "tags": [],
      "named": [
-      "pair",
-      "single_node"
-     ]
-    },
-    "no_value_reason": "NetworkX requires at least two non-members.",
-    "mapping": {
-     "description": "the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped)",
-     "tolerance": {
-      "abs": 1e-14,
-      "rel": 1e-12
-     },
-     "comparisons_agreeing": 2,
-     "inputs": [
       "multi_loops_dir",
       "multi_loops_und"
      ]
@@ -21673,37 +21609,15 @@
    },
    {
     "variant": "group_betweenness_raw",
-    "tolerance": {
-     "rel": 1e-12,
-     "abs": 1e-14
-    },
     "outcome": "differs",
-    "convention": [
-     "multi-edges"
-    ],
     "reason": "NetworkX counts parallel edges as one path.",
-    "differs_inputs": {
-     "tags": [
-      "multi_edges"
-     ],
-     "named": []
+    "tolerance": {
+     "abs": 1e-14,
+     "rel": 1e-12
     },
-    "no_value_inputs": {
+    "differs_inputs": {
      "tags": [],
      "named": [
-      "pair",
-      "single_node"
-     ]
-    },
-    "no_value_reason": "NetworkX requires at least two non-members.",
-    "mapping": {
-     "description": "the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped)",
-     "tolerance": {
-      "abs": 1e-14,
-      "rel": 1e-12
-     },
-     "comparisons_agreeing": 2,
-     "inputs": [
       "multi_loops_dir",
       "multi_loops_und"
      ]
@@ -21711,33 +21625,38 @@
    },
    {
     "variant": "group_betweenness_weighted",
-    "tolerance": {
-     "rel": 1e-09,
-     "abs": 1e-12
-    },
     "outcome": "differs",
-    "convention": [
-     "multi-edges",
-     "weights"
-    ],
-    "reason": "NetworkX keeps one edge per pair of nodes; and it compares floating- point path lengths exactly, so with non-integer weights a path can be counted or dropped by rounding (306 against 310 paths on real_weights_dir; 7 against 6 on an 8-node digraph, where integer weights scaled by 1e6 give 6: a NetworkX defect). The definition oracle, in exact arithmetic, agrees with the reference.",
-    "differs_inputs": {
-     "tags": [
-      "fractional_weights",
-      "multi_edges"
-     ],
-     "named": []
+    "reason": "NetworkX keeps one edge per pair of nodes; and it compares floating- point path lengths exactly, so with non-integer weights a path can be counted or dropped by rounding (306 against 310 paths on real_weights_dir; 7 against 6 on an 8-node digraph, where integer weights scaled by 1e6 give 6: a NetworkX defect, docs/drafts/correctness_findings.md). The definition oracle, in exact arithmetic, agrees with the candidate.",
+    "tolerance": {
+     "abs": 1e-12,
+     "rel": 1e-09
     },
-    "no_value_inputs": {
+    "differs_inputs": {
      "tags": [],
      "named": [
-      "real_weights_dir",
-      "real_weights_und"
+      "real_small_activsg200"
      ]
-    },
-    "no_value_reason": "NetworkX compares floating-point path lengths exactly, so paths whose non-integer lengths are equal in exact arithmetic can compare unequal and be dropped (306 against 310 paths on real_weights_dir). The definition oracle, in exact arithmetic, agrees with the reference there."
+    }
    }
-  ]
+  ],
+  "inputs": {
+   "differs": {
+    "tags": [],
+    "named": [
+     "multi_loops_dir",
+     "multi_loops_und",
+     "real_small_activsg200"
+    ]
+   },
+   "no_value": {
+    "tags": [],
+    "named": []
+   }
+  },
+  "comparisons": {
+   "agreeing": 72,
+   "differing": 5
+  }
  },
  {
   "measure": "group:betweenness",
@@ -22874,7 +22793,7 @@
   "measure": "information_centrality",
   "tool": "sna",
   "state": "checked-convention",
-  "reason": "sna 2.8 was run and its value differs from the reference value by convention (defaults, direction, multi-edges, self-loops, ties and weights) on inputs tagged directed, disconnected, loops and multi_edges. information_centrality: On networks with more than one component sna's results differ from Stephenson and Zelen's formula as evaluated exactly by the definition oracle, which agrees with this reference. sna reads the network as an adjacency matrix, so parallel edges collapse to one tie, while this reference counts each edge. information_centrality_weighted: For valued directed networks sna symmetrizes the tie values differently from this reference, and on disconnected networks its matrix is singular (sna's known behaviour on singular inputs); on connected undirected valued networks the two agree, and the definition oracle agrees with this reference throughout. No mapping that reproduces the tool's value is recorded, so the entry was not compared after mapping. Tolerance before mapping: abs 1e-14, rel 1e-12 (0 means exact equality). 4 comparisons differ and 28 agree. Finding F041 (defect): Information centrality fails on singular inputs.",
+  "reason": "sna 2.8 was run and its value differs from the reference value by convention (defaults, direction, multi-edges, self-loops, ties and weights) on inputs tagged directed, disconnected, loops and multi_edges. information_centrality: On networks with more than one component sna's results differ from Stephenson and Zelen's formula as evaluated exactly by the definition oracle, which agrees with this reference. sna reads the network as an adjacency matrix, so parallel edges collapse to one tie, while this reference counts each edge. information_centrality_weighted: For valued directed networks sna symmetrizes the tie values differently from this reference, and on disconnected networks its matrix is singular (sna's known behaviour on singular inputs); on connected undirected valued networks the two agree, and the definition oracle agrees with this reference throughout. No mapping that reproduces the tool's value is recorded, so the entry was not compared after mapping. Tolerance before mapping: abs 1e-14, rel 1e-12 (0 means exact equality). 4 comparisons differ and 28 agree. Finding F041 (limitation): Information centrality stops on a disconnected network.",
   "short": "Differs by convention (defaults, direction, multi-edges, self-loops, ties and weights): On networks with more than one component sna's results differ from Stephenson and Zelen's formula as evaluated exactly by the definition oracle,...",
   "reason_incomplete": false,
   "tool_version": "2.8",
@@ -23765,10 +23684,10 @@
   "measure": "kpp_single:distance_fragmentation",
   "tool": "keyplayer",
   "state": "checked-convention",
-  "reason": "keyplayer 1.0.4 was run and its value differs from the reference value by convention (defaults, direction and weights) on the fixtures real_weights_und, uniform_weights. keyplayer's weighted distances are not the Dijkstra shortest-path lengths: on a probe graph its closeness-based reach lies 2 to 5 percent below the value from igraph Dijkstra distances with edge values as lengths, and its weighted fragmentation 3 to 14 percent above. The reference equals the definition oracle (exact shortest paths). Unresolved without reading the tool. No mapping that reproduces the tool's value is recorded, so the entry was not compared after mapping. Tolerance before mapping: abs 1e-14, rel 1e-12 (0 means exact equality). No value (kpp_distance_fragmentation_single) on inputs tagged directed and edgeless and the fixtures single_node, star8: keyplayer's fragmentation is not directional, so it is compared on undirected networks only. Its formula divides by the largest inverse distance in the residual network (1 on a binary network with any tie left, which makes it Borgatti's DF), so it is undefined when removing a node leaves no ties (the centre of star8) or no pairs (one node). 2 comparisons differ and 20 agree.",
-  "short": "Differs by convention (defaults, direction and weights): keyplayer's weighted distances are not the Dijkstra shortest-path lengths: on a probe graph its closeness-based reach lies 2 to 5 percent below the...",
-  "reason_incomplete": true,
-  "missing": "the cause of the difference is stated in the sources as not identified.",
+  "reason": "keyplayer 1.0.4 was run and its value differs from the reference value by convention (defaults, direction and weights) on the fixtures real_weights_und, uniform_weights. keyplayer multiplies every reciprocal shortest-path distance by the smallest tie value of the network, which keeps its weighted scores in [0, 1]; dividing by that value gives the reference value (595 of 595 random networks, and every fixture to 2e-15). No mapping that reproduces the tool's value is recorded, so the entry was not compared after mapping. Tolerance before mapping: abs 1e-14, rel 1e-12 (0 means exact equality). No value (kpp_distance_fragmentation_single) on inputs tagged directed and edgeless and the fixtures single_node, star8: keyplayer's fragmentation is not directional, so it is compared on undirected networks only. Its formula divides by the largest inverse distance in the residual network (1 on a binary network with any tie left, which makes it Borgatti's DF), so it is undefined when removing a node leaves no ties (the centre of star8) or no pairs (one node). 2 comparisons differ and 20 agree.",
+  "short": "Differs by convention (defaults, direction and weights): every reciprocal distance is multiplied by the smallest tie value of the network.",
+  "reason_incomplete": false,
+  "missing": "",
   "tool_version": "1.0.4",
   "convention": [
    "defaults",
@@ -23831,7 +23750,7 @@
      "direction",
      "weights"
     ],
-    "reason": "keyplayer's weighted distances are not the Dijkstra shortest-path lengths: on a probe graph its closeness-based reach lies 2 to 5 percent below the value from igraph Dijkstra distances with edge values as lengths, and its weighted fragmentation 3 to 14 percent above. The reference equals the definition oracle (exact shortest paths). Unresolved without reading the tool.",
+    "reason": "keyplayer multiplies every reciprocal shortest-path distance by the smallest tie value of the network, which keeps its weighted scores in [0, 1]; dividing by that value gives the reference value (595 of 595 random networks, and every fixture to 2e-15).",
     "differs_inputs": {
      "tags": [],
      "named": [
@@ -23854,10 +23773,10 @@
   "measure": "kpp_single:distance_reach",
   "tool": "keyplayer",
   "state": "checked-convention",
-  "reason": "keyplayer 1.0.4 was run and its value differs from the reference value by convention (defaults and weights) on the fixtures real_weights_dir, real_weights_und, uniform_weights. keyplayer's weighted distances are not the Dijkstra shortest-path lengths: on a probe graph its closeness-based reach lies 2 to 5 percent below the value from igraph Dijkstra distances with edge values as lengths, and its weighted fragmentation 3 to 14 percent above. The reference equals the definition oracle (exact shortest paths). Unresolved without reading the tool. No mapping that reproduces the tool's value is recorded, so the entry was not compared after mapping. Tolerance before mapping: abs 1e-14, rel 1e-12 (0 means exact equality). No value (kpp_distance_reach_single) on inputs tagged edgeless: keyplayer returns -1 for a network without edges (and for one node), where Borgatti's measures are defined. No value (kpp_distance_reach_single_in) on inputs tagged edgeless: keyplayer returns -1 for a network without edges (and for one node), where Borgatti's measures are defined. 3 comparisons differ and 38 agree. Finding F012 (defect): Weighted distances (binary = FALSE) are not shortest-path lengths.",
-  "short": "Differs by convention (defaults and weights): keyplayer's weighted distances are not the Dijkstra shortest-path lengths: on a probe graph its closeness-based reach lies 2 to 5 percent below the...",
-  "reason_incomplete": true,
-  "missing": "the cause of the difference is stated in the sources as not identified.",
+  "reason": "keyplayer 1.0.4 was run and its value differs from the reference value by convention (defaults and weights) on the fixtures real_weights_dir, real_weights_und, uniform_weights. keyplayer multiplies every reciprocal shortest-path distance by the smallest tie value of the network, which keeps its weighted scores in [0, 1]; dividing by that value gives the reference value (595 of 595 random networks, and every fixture to 2e-15). No mapping that reproduces the tool's value is recorded, so the entry was not compared after mapping. Tolerance before mapping: abs 1e-14, rel 1e-12 (0 means exact equality). No value (kpp_distance_reach_single) on inputs tagged edgeless: keyplayer returns -1 for a network without edges (and for one node), where Borgatti's measures are defined. No value (kpp_distance_reach_single_in) on inputs tagged edgeless: keyplayer returns -1 for a network without edges (and for one node), where Borgatti's measures are defined. 3 comparisons differ and 38 agree. Finding F012 (convention): Weighted scores are taken on distances divided by the smallest tie value.",
+  "short": "Differs by convention (defaults and weights): every reciprocal distance is multiplied by the smallest tie value of the network.",
+  "reason_incomplete": false,
+  "missing": "",
   "tool_version": "1.0.4",
   "convention": [
    "defaults",
@@ -23930,7 +23849,7 @@
      "defaults",
      "weights"
     ],
-    "reason": "keyplayer's weighted distances are not the Dijkstra shortest-path lengths: on a probe graph its closeness-based reach lies 2 to 5 percent below the value from igraph Dijkstra distances with edge values as lengths, and its weighted fragmentation 3 to 14 percent above. The reference equals the definition oracle (exact shortest paths). Unresolved without reading the tool.",
+    "reason": "keyplayer multiplies every reciprocal shortest-path distance by the smallest tie value of the network, which keeps its weighted scores in [0, 1]; dividing by that value gives the reference value (595 of 595 random networks, and every fixture to 2e-15).",
     "differs_inputs": {
      "tags": [],
      "named": [
@@ -27566,7 +27485,7 @@
     "convention": [
      "self-loops"
     ],
-    "reason": "Gephi defect: with self-loops its PageRank scores do not sum to 1 (0.545 and 0.496 on these fixtures); see the small reproduction in docs/drafts/correctness_findings.md. Without loops it matches.",
+    "reason": "Gephi defect: with self-loops its PageRank scores do not sum to 1 (0.545 and 0.496 on these fixtures); finding F017 has a small reproduction. Without loops it matches.",
     "differs_inputs": {
      "tags": [],
      "named": [
@@ -30034,15 +29953,15 @@
   "measure": "saom_sim_mean",
   "tool": "rsiena",
   "state": "checked-convention",
-  "reason": "RSiena 1.6.6 was run and its value differs from the reference value by convention (ties) on the fixtures complete5_dir. From a complete starting network RSiena returns a mean tie count of about 5.0 (the stationary value of the model, 5.4), where the reference value and the exact definition oracle relax from 20 ties to 9.3 within the period. The same network with one tie removed gives 8.9 under RSiena (tools/probe_rsiena.R), in line with the reference, so RSiena treats an all-ones first wave differently; the cause is not identified. Relation to the reference value: Complete first wave: from a complete network the mean tie count is the stationary value (5.0) instead of relaxing to 9.3; one tie removed agrees with the reference; cause not identified. No mapping that reproduces the tool's value is recorded, so the entry was not compared after mapping. Tolerance before mapping: abs 0.5, rel 0.02 (0 means exact equality). 2 comparisons differ and 12 agree. Finding F085 (defect): From a complete first wave the mean tie count stays at 5.0.",
-  "short": "Differs by convention (ties): From a complete starting network RSiena returns a mean tie count of about 5.0 (the stationary value of the model, 5.4), where the reference value...",
-  "reason_incomplete": true,
-  "missing": "the cause of the difference is stated in the sources as not identified.",
+  "reason": "RSiena 1.6.6 was run and its value differs from the reference value by convention (ties) on the fixtures complete5_dir. When every observed wave is symmetric, as on the complete network, RSiena reads the network as undirected and simulates its undirected model: a mean of about 5.0 arcs against 9.3 for the directed model. With one arc of the second wave flipped, which does not enter the simulation, RSiena gives 9.29. Relation to the reference value: Symmetric waves: the undirected model is simulated; with one asymmetric wave the values agree. No mapping that reproduces the tool's value is recorded, so the entry was not compared after mapping. Tolerance before mapping: abs 0.5, rel 0.02 (0 means exact equality). 2 comparisons differ and 12 agree. Finding F085 (convention): When every wave is symmetric the undirected model is simulated without a word.",
+  "short": "Differs by convention (ties): when every observed wave is symmetric RSiena simulates its undirected model.",
+  "reason_incomplete": false,
+  "missing": "",
   "tool_version": "1.6.6",
   "convention": [
    "ties"
   ],
-  "relation": "Complete first wave: from a complete network the mean tie count is the stationary value (5.0) instead of relaxing to 9.3; one tie removed agrees with the reference; cause not identified.",
+  "relation": "Symmetric waves: the undirected model is simulated; with one asymmetric wave the values agree.",
   "inputs": {
    "differs": {
     "tags": [],
@@ -30077,7 +29996,7 @@
     "convention": [
      "ties"
     ],
-    "reason": "From a complete starting network RSiena returns a mean tie count of about 5.0 (the stationary value of the model, 5.4), where the reference value and the exact definition oracle relax from 20 ties to 9.3 within the period. The same network with one tie removed gives 8.9 under RSiena (tools/probe_rsiena.R), in line with the reference, so RSiena treats an all-ones first wave differently; the cause is not identified.",
+    "reason": "When every observed wave is symmetric, as on the complete network, RSiena reads the network as undirected and simulates its undirected model: a mean of about 5.0 arcs against 9.3 for the directed model. With one arc of the second wave flipped, which does not enter the simulation, RSiena gives 9.29.",
     "differs_inputs": {
      "tags": [],
      "named": [
@@ -30093,7 +30012,7 @@
      ]
     },
     "no_value_reason": "RSiena needs at least three actors.",
-    "relation": "Complete first wave: from a complete network the mean tie count is the stationary value (5.0) instead of relaxing to 9.3; one tie removed agrees with the reference; cause not identified."
+    "relation": "Symmetric waves: the undirected model is simulated; with one asymmetric wave the values agree."
    },
    {
     "variant": "saom_sim_reciprocity",
@@ -30105,7 +30024,7 @@
     "convention": [
      "ties"
     ],
-    "reason": "From a complete starting network RSiena returns a mean tie count of about 5.0 (the stationary value of the model, 5.4), where the reference value and the exact definition oracle relax from 20 ties to 9.3 within the period. The same network with one tie removed gives 8.9 under RSiena (tools/probe_rsiena.R), in line with the reference, so RSiena treats an all-ones first wave differently; the cause is not identified.",
+    "reason": "When every observed wave is symmetric, as on the complete network, RSiena reads the network as undirected and simulates its undirected model: a mean of about 5.0 arcs against 9.3 for the directed model. With one arc of the second wave flipped, which does not enter the simulation, RSiena gives 9.29.",
     "differs_inputs": {
      "tags": [],
      "named": [
@@ -30121,7 +30040,7 @@
      ]
     },
     "no_value_reason": "RSiena needs at least three actors.",
-    "relation": "Complete first wave: from a complete network the mean tie count is the stationary value (5.0) instead of relaxing to 9.3; one tie removed agrees with the reference; cause not identified."
+    "relation": "Symmetric waves: the undirected model is simulated; with one asymmetric wave the values agree."
    }
   ]
  },

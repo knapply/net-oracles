@@ -8,6 +8,8 @@ Standard library only.
 """
 import csv, io, json, os, re, sys, statistics, collections, glob, html, hashlib
 
+import reproductions
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
 HARNESS = os.path.join(ROOT, "harness")  # optional; links are emitted only when it exists
@@ -143,6 +145,7 @@ def check_data(d):
         if f["measure"] is not None and f["measure"] not in meas: errs.append("findings: unknown measure " + f["measure"])
         for k in f["references"]:
             if k not in bib: errs.append("findings: missing bib key " + k)
+    errs += ["findings: " + e for e in reproductions.check(d["findings"])]    # a defect without a runnable reproduction is refused
     for r in d["results"]:
         if r["tool"] not in tools: errs.append("benchmarks: unknown tool " + r["tool"])
     for r in d["hosted"]:
@@ -699,14 +702,15 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
     for t in tools:
         if t["role"] == "reference": continue
         cs = caps_by_t.get(t["id"], [])
-        rows.append(["[%s](%s.html)" % (esc(t["name"]), t["id"]), esc(t["language"] or ""), esc(t["version_tested"]), esc(t["license"] or ""), t["role"], len(cs), sum(1 for c in cs if c["state"].startswith("checked")), len(fnd_by_t.get(t["id"], []))])
+        rows.append(["[%s](%s.html)" % (esc(t["name"]), t["id"]), esc(t["language"] or ""), esc(t["version_tested"] or t.get("version_documented", "")), esc(t["license"] or ""), t["role"], len(cs), sum(1 for c in cs if c["state"].startswith("checked")), len(fnd_by_t.get(t["id"], []))])
     body = "# Tools\n\n" + table(["Tool", "Language", "Version tested", "License", "Role", "Measures", "Checked", "Findings"], rows)
     files["tools/index.md"] = page({"title": "Tools", "layout": "default", "nav_order": 4, "has_children": "true", "permalink": "/tools/"}, body)
     for t in tools:
         if t["role"] == "reference": continue
         cs = sorted(caps_by_t.get(t["id"], []), key=lambda r: mkey(r["measure"]))
         cnt = collections.Counter(c["state"] for c in cs)
-        info = [["Identifier", code(t["id"])], ["Language", esc(t["language"] or "")], ["Version tested", esc(t["version_tested"] or "not recorded")],
+        info = [["Identifier", code(t["id"])], ["Language", esc(t["language"] or "")], ["Version tested", esc(t["version_tested"] or "not run" if t["role"] == "documented-only" else t["version_tested"] or "not recorded")],
+                *([["Version documented", esc(t["version_documented"])]] if t.get("version_documented") else []),
                 *([["Version in the pinned reference pack", esc(t["pack_version"])]] if t.get("pack_version") else []),
                 ["License", esc(t["license"] or "not recorded")], ["Homepage", ("<%s>" % t["homepage"]) if t["homepage"] else "none recorded"],
                 ["Role", t["role"]], ["Citation", cite(t["citation_key"], "../") if t["citation_key"] else ""]]
@@ -858,7 +862,7 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
     files["method.md"] = page({"title": yq("How entries are labelled"), "layout": "default", "nav_order": 3, "permalink": "/method.html"}, "# How entries are labelled\n\n" + mtxt)
 
     # findings
-    body = "# Findings\n\nBugs, disagreements and limitations observed in other tools. `kind` is *defect* (wrong under the published definition), *convention* (differs by a convention) or *limitation* (refuses or cannot represent the input). `status` is *reproduced* (minimal reproduction recorded), *observed* (seen on a shared corpus of test graphs) or *reported* (public discussion, not re-measured). Versions are those tested; a finding may not hold in later versions.\n\n"
+    body = "# Findings\n\nBugs, disagreements and limitations observed in other tools. `kind` is *defect* (wrong under the published definition or the tool's own documentation), *convention* (follows another reading) or *limitation* (the input lies outside what the tool or the definition covers). Every defect carries a complete program that shows it and what it prints; the `reproductions` workflow runs them with the tool versions of the locks (`python3 scripts/reproductions.py run --env ENV`). `status` is *reproduced* (such a program is recorded), *observed* (seen on a shared corpus of test graphs) or *reported* (public discussion, not re-measured). Versions are those tested; a finding may not hold in later versions.\n\n"
     body += table(["Id", "Tool", "Version", "Measure", "Kind", "Status", "Title"], [[
         "[%s](#%s)" % (f["id"], f["id"].lower()), esc(tid[f["tool"]]["name"]), esc(f["version"]), mlink(f["measure"], "", esc(mid[f["measure"]]["name"])) if f["measure"] else "", f["kind"], f["status"], esc(f["title"])] for f in d["findings"]]) + "\n"
     for f in d["findings"]:
@@ -872,6 +876,7 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
         if f["expected"]: body += "\n**Expected:** %s\n" % esc(f["expected"])
         if f["reproduction"]:
             body += "\n**Reproduction:**\n\n```\n%s\n```\n" % f["reproduction"].replace("```", "'''")
+            if f.get("reproduction_output"): body += "\nPrints (environment `%s`):\n\n```\n%s\n```\n" % (f["reproduction_env"], f["reproduction_output"])
         if f["evidence"]: body += "\n**Notes:** %s\n" % esc(f["evidence"])
         if f["references"]: body += "\nReferences: " + ", ".join(cite(k, "") for k in f["references"]) + "\n"
     files["findings.md"] = page({"title": "Findings", "layout": "default", "nav_order": 6}, body)
@@ -949,7 +954,7 @@ Source of truth is data/. Pages are generated from it by scripts/build.py (pytho
 
 ## Data files and schemas
 
-- data/tools.json (schema data/schema/tools.schema.json): array of tools. Fields: id, name, language, version_tested (the version its lock installs), pack_version (only where the pinned reference pack was built from another version), license, homepage, citation_key, role (checked | documented-only | benchmarked-only | reference), how_run, api_listing.
+- data/tools.json (schema data/schema/tools.schema.json): array of tools. Fields: id, name, language, version_tested (the version its lock installs; empty for a tool that was not run), version_documented (the version whose documentation was read, for a tool that was not run), pack_version (only where the pinned reference pack was built from another version), license, homepage, citation_key, role (checked | run-not-compared | documented-only | benchmarked-only | reference), how_run, api_listing.
 - data/measures.json (data/schema/measures.schema.json): array of measures (one per tool function or published quantity; the unit all other files refer to). Fields: id, name, family (the original catalogue family; browsing families come from concepts.json), concept (id in concepts.json), variant (short label of this measure within its concept), definition, references (BibTeX keys).
 - data/concepts.json (data/schema/concepts.schema.json): array of concepts. A concept groups measures that are the same quantity, an alternative algorithm for it, a normalization, direction or weighting option of it, or one tool's function for it; measures that compute different quantities are never merged. Fields: id (snake_case), name, family, subfamily, definition, references (BibTeX keys, union of its measures' keys). The grouping rules are in data/README.md.
 - data/aliases.csv (data/schema/aliases.schema.json, generated by scripts/build.py): one row per measure id. Columns: measure, concept, family, subfamily, page (site-relative path of the concept page), anchor (section of that page for this measure). Use it to map an old measure id, or any measure id found in capabilities.csv, conventions.json, findings.json or benchmarks, to its concept page.
@@ -958,7 +963,7 @@ Source of truth is data/. Pages are generated from it by scripts/build.py (pytho
 - data/reasons.json (data/schema/reasons.schema.json): one record per capabilities.csv row whose state is not checked-agrees (join: measure, tool). Fields: measure, tool, state, reason (plain words), short (one sentence), convention, relation, inputs, tolerance, finding, source, why_not_run (reported-in-docs only), reason_incomplete, missing.
 - data/fixtures.json (data/schema/fixtures.schema.json): the input graphs of the comparisons (id, tier, kind, size, direction, weights, source, citation key).
 - data/conventions.json (data/schema/conventions.schema.json): array of records per measure, variant and tool. Fields: measure, variant, manifest, tool, scope (any | directed | undirected), weights_required, call (how the tool was invoked), outcome (agrees | differs | no-value-on-some-inputs | documented), differs_when and undefined_when (structural conditions such as loops, multi_edges, directed, disconnected, ties), only_on, dimensions (normalization, direction, weights, self_loops, multi_edges, ties, defaults), note, tolerance {{abs, rel}} (0 means exact), optional differs_on_inputs, no_value_on_inputs, reference.
-- data/findings.json (data/schema/findings.schema.json): array of findings. Fields: id, tool, version, measure (nullable), kind (defect | convention | limitation), status (reproduced | observed | reported), title, reproduction, observed, expected, evidence, references.
+- data/findings.json (data/schema/findings.schema.json): array of findings. Fields: id, tool, version, measure (nullable), kind (defect | convention | limitation), status (reproduced | observed | reported), title, reproduction (a complete program; every defect has one), reproduction_env, reproduction_output (what it prints), observed, expected, evidence, references.
 - data/benchmarks/results.csv (data/schema/benchmarks-results.schema.json): timing rows of other tools (headline runs). Columns: suite, graph, nodes, edges, measure, tool, tool_version, seconds (empty when over budget), peak_megabytes, threads (what the tool ran with), thread_mode (one, all or default: one thread, every core offered, the tool's own choice), status. Method: data/benchmarks/method.md.
 - data/benchmarks/hosted.csv (data/schema/benchmarks-hosted.schema.json): the same columns and `job` (the workflow job the row was measured in, group/replicate), suite always `hosted`, measured on GitHub-hosted runners; never combined with results.csv. thread_mode is one (one thread, the tool held to one CPU) or all (every core of the runner offered). peak_megabytes is the peak resident memory of the tool's processes during one call above what they held before the graph was read, empty where it was not taken per call. Derived from the timing records bench/results/hosted-cells.jsonl.gz by bench/published.py. data/benchmarks/hosted-environments.json (data/schema/benchmarks-hosted-environments.schema.json): one record per tool and suite with the runner hardware, date and run id.
 - data/definitions/<family-slug>.json (data/schema/definitions.schema.json): one file per family with the precise definitions of its concepts, keyed by concept id. Per concept: status (complete | partial | name_only), note, notation (symbol, meaning), formulas (name, latex, applies_to, where), variants (measure id -> what changes in the formula), edge_cases (case, definition_gives, tools: tool id -> status agrees | differs | no_value | documented | not_recorded, behaviour, source, optional measure and finding), references (BibTeX keys). The edge-case ids and their meaning are in data/definitions/_vocabulary.json. Procedure: data/definitions/README.md.

@@ -1,7 +1,7 @@
 # Graph theory and combinatorics measures called through the registry entry
 # point: completeness and cliques, threshold graphs, feedback sets,
 # approximate matchings, the travelling salesman problem, power-law fits,
-# diversity and graph Voronoi cells. Runners and inputs: the candidate's adapter;
+# diversity and graph Voronoi cells. Runners and inputs: a candidate's adapter;
 # oracles: ../oracles/graph_theory_*_oracle.py.
 #
 # Where a measure has no value an entry says so out of band: undefined
@@ -9,8 +9,8 @@
 # power-law likelihood), NA (no creation sequence of a graph that is not a
 # threshold graph, no center reaching a node for Voronoi cells) or inf (the
 # distance to a center that does not reach the node). The entries of the
-# exact tours still write -1. -2 is where the candidate's exact
-# search is limited (never compared: the oracle entries list those fixtures
+# exact tours still write -1. -2 is where an exact search is
+# limited (never compared: the oracle entries list those fixtures
 # as undefined); diversity uses NaN below two incident edges, as igraph does.
 #
 # References: Chvatal and Hammer 1977 (`chvatal1977aggregation`) for
@@ -100,7 +100,8 @@ gt_threshold_valid:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "1 for a threshold graph (the candidate replays its creation order and compares with the simple graph), NA otherwise (no creation sequence exists)"
+      call: "1 for a threshold graph (checked by replaying its creation order against the simple
+        graph), NA otherwise (no creation sequence exists)"
     networkx:
       call: "networkx.algorithms.threshold.creation_sequence(dict(G.degree()), with_labels=True) replayed with threshold_graph and compared with the simple graph's node and edge sets: 1 if equal, 0 if not, NA if it returns None"
 
@@ -133,14 +134,14 @@ gt_fas_valid:
     lines: "one line per removed edge, its position in the fixture's edge list (0-based)"
   oracles:
     definition:
-      call: "the runner's check of the candidate's set (runner/objects.py feedback_arc_set): distinct edges whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected); the oracle writes 1"
+      call: "the runner's check of the answer's set (runner/objects.py feedback_arc_set): distinct edges whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected); the oracle writes 1"
       undefined_on: [gnp_dir_dense, gnp_dir_sparse, real_small_bea_use71,
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
                      real_small_state_migration, real_weights_dir, weighted_dir]
       undefined_reason: the definition's exact search over node subsets takes 2^n steps and is run up to 22 nodes on a directed graph
     pyigraph:
-      call: "1 when removing g.feedback_arc_set(method = 'ip') leaves no cycle (g.is_dag(); a forest when undirected) and its arcs are distinct: the property asked of the candidate, checked on igraph's set"
+      call: "1 when removing g.feedback_arc_set(method = 'ip') leaves no cycle (g.is_dag(); a forest when undirected) and its arcs are distinct: the property asked of an answer, checked on igraph's set"
       undefined_on: [gnp_dir_dense, gnp_dir_sparse, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_state_migration, real_weights_dir, weighted_dir]
       undefined_reason: as for the definition oracle
 
@@ -153,9 +154,9 @@ gt_fas_eades_valid:
     lines: "one line per removed edge, its position in the fixture's edge list (0-based)"
   oracles:
     definition:
-      call: "the runner's check of the candidate's Eades-Lin-Smyth set (runner/objects.py feedback_arc_set): distinct edges whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected); the oracle writes 1"
+      call: "the runner's check of the answer's Eades-Lin-Smyth set (runner/objects.py feedback_arc_set): distinct edges whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected); the oracle writes 1"
     pyigraph:
-      call: "1 when removing g.feedback_arc_set(method = 'eades') leaves no cycle (g.is_dag(); a forest when undirected): the property asked of the candidate, checked on igraph's set"
+      call: "1 when removing g.feedback_arc_set(method = 'eades') leaves no cycle (g.is_dag(); a forest when undirected): the property asked of an answer, checked on igraph's set"
 
 gt_fas_eades_bound:
   params: {fn: gt_fas_eades_bound}
@@ -163,10 +164,14 @@ gt_fas_eades_bound:
   tolerance: {rel: 0, abs: 0}
   object:
     check: fas_eades_bound
-    lines: "one line per arc the candidate's Eades-Lin-Smyth heuristic removes from the simple digraph without 2-cycles, `source target`"
+    lines: "one line per arc the answer's Eades-Lin-Smyth heuristic removes from the simple digraph without 2-cycles, `source target`"
   oracles:
     definition:
-      call: "1: the heuristic removes at most m / 2 - n / 6 arcs of a digraph without 2-cycles (Eades, Lin and Smyth 1993), n the nodes with an arc, and what it removes leaves no cycle; the runner checks both on the candidate's arcs (runner/objects.py fas_eades_bound), on the simple digraph of the fixture keeping one arc of each antiparallel pair (the bound is false with them: a complete digraph on five nodes needs 10 arcs removed against 9.17)"
+      call: "1: the heuristic removes at most m / 2 - n / 6 arcs of a digraph without 2-cycles
+        (Eades, Lin and Smyth 1993), n the nodes with an arc, and what it removes leaves no cycle;
+        the runner checks both on the answer's arcs (runner/objects.py fas_eades_bound), on the
+        simple digraph of the fixture keeping one arc of each antiparallel pair (the bound is
+        false with them: a complete digraph on five nodes needs 10 arcs removed against 9.17)"
       note: >-
         The bound is proved for connected digraphs, and it fails with n all the nodes of a
         disconnected one: a directed triangle and a node apart need one arc removed, against
@@ -209,7 +214,7 @@ gt_fvs_valid:
     lines: "one line per removed node"
   oracles:
     definition:
-      call: "the runner's check of the candidate's set (runner/objects.py feedback_vertex_set): distinct nodes whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected); the oracle writes 1"
+      call: "the runner's check of the answer's set (runner/objects.py feedback_vertex_set): distinct nodes whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected); the oracle writes 1"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
                      karate, les_miserables, real_small_activsg200, real_small_bea_use71,
                      real_small_borders_africa, real_small_borders_europe,
@@ -219,7 +224,7 @@ gt_fvs_valid:
                      southern_women, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: the definition's exact search over node subsets takes 2^n steps and is run up to 22 nodes
     pyigraph:
-      call: "1 when removing g.feedback_vertex_set() leaves no cycle (g.is_dag(); a forest when undirected) and its members are distinct: the property asked of the candidate, checked on igraph's set"
+      call: "1 when removing g.feedback_vertex_set() leaves no cycle (g.is_dag(); a forest when undirected) and its members are distinct: the property asked of an answer, checked on igraph's set"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: as for the definition oracle
 
@@ -270,7 +275,7 @@ gt_match_half_bound:
   other_side: {abs: 0, rel: 1}
   oracles:
     networkx:
-      call: "the weight of nx.max_weight_matching(G) on the simple graph (heaviest parallel edge, loops dropped, directions ignored), once per method; the candidate value is twice the approximate matching's weight, which is at least the maximum (Preis 1999; Drake and Hougardy 2003)"
+      call: "the weight of nx.max_weight_matching(G) on the simple graph (heaviest parallel edge, loops dropped, directions ignored), once per method; the answer is twice the approximate matching's weight, which is at least the maximum (Preis 1999; Drake and Hougardy 2003)"
     jgrapht:
       call: "JGraphT 1.5.2: the weight of KolmogorovWeightedMatching(g, MAXIMIZE) on the simple graph without loops, directions ignored, parallel edges keeping their largest weight, once per method (oracles/system/jgrapht/Oracle.java)"
 
@@ -634,11 +639,14 @@ gt_plfit_alpha_small:
       undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate, star8]
       undefined_reason: >-
         No degree is above the cut-off 2 on these fixtures: every observation of the tail is the
-        cut-off itself (or there is none), the likelihood grows without bound in the exponent,
-        and no fit exists. A tail of one repeated degree above the cut-off does have a maximum
-        and is compared. On star8 the tail is one observation (7), whose corrected exponent a (n
+        cut-off itself (or there is none), the likelihood grows without bound in the exponent, and
+        no fit exists. A tail of one repeated degree above the cut-off does have a maximum and is
+        compared. On star8 the tail is one observation (7), whose corrected exponent a (n
         - 1) / n + 1 / n is 1, where no power law exists (igraph refuses it).
-      note: "igraph applies the finite-size correction a (n - 1) / n + 1 / n to every fit of under 50 data points (python-igraph passes the positive degrees), which is the candidate's small_sample option; its L-BFGS search matches the exact maximizer to the tolerance"
+      note: >-
+        igraph applies the finite-size correction a (n - 1) / n + 1 / n to every fit of under 50
+        data points (python-igraph passes the positive degrees), which is the entry's small_sample
+        option; its L-BFGS search matches the exact maximizer to the tolerance
 
 gt_plfit_loglik:
   params: {fn: gt_plfit_loglik, xmin: 2.0}
