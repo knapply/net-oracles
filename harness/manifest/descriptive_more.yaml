@@ -136,7 +136,7 @@ krackhardt_lubness:
       reason: >-
         The normalization, the weak-component sum and the NaN rule agree with sna on every
         digraph of 3 and 4 nodes and 1,500 random ones of 5 to 8. The difference is the
-        least upper bound. sna's help page defines it as an upper bound lying on a path from
+        least upper bound (F260). sna's help page defines it as an upper bound lying on a path from
         every upper bound to both nodes, which is the upper bound every other one reaches
         (the definition oracle's rule). The values sna returns follow a different rule, the
         upper bound that reaches every other upper bound (the most distant one): on all

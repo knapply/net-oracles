@@ -1929,7 +1929,7 @@ kpp_single:fragmentation,sna,checked-agrees,,53,0,
 kpp_single:fragmentation,ucinet,reported-in-docs,Key player / group centrality; exhaustivekp,0,0,published documentation
 kpp_single:m_reach,keyplayer,checked-agrees,,37,0,
 krackhardt_dimensions,networkx,checked-agrees,,74,0,
-krackhardt_dimensions,sna,checked-convention,connectedness; lubness,57,17,
+krackhardt_dimensions,sna,checked-defect,connectedness; lubness,57,17,
 krackhardt_dimensions,ucinet,reported-in-docs,"Fragmentation, Krackhardt graph-theoretic dimensions (connectedness, hierarchy, efficiency, LUBness)",0,0,published documentation
 label_propagation,igraph,not-judged,cluster_label_prop,0,0,
 label_propagation,jgrapht,reported-in-docs,LabelPropagationClustering,0,0,API listing

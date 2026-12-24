@@ -491,7 +491,7 @@ kpp_single:distance_reach,pyigraph,checked-agrees,62,0,0,0,0,0,0,0,0,0,0,3,0,0,0
 kpp_single:fragmentation,sna,checked-agrees,53,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 kpp_single:m_reach,keyplayer,checked-agrees,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 krackhardt_dimensions,networkx,checked-agrees,74,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-krackhardt_dimensions,sna,checked-convention,57,17,0,9,0,0,0,0,0,0,0,0,0,0,0
+krackhardt_dimensions,sna,checked-defect,57,17,0,9,0,0,0,0,0,0,0,0,0,0,0
 label_propagation,igraph,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 label_propagation,networkx,not-judged,36,0,0,1,0,0,0,21,0,91,0,6,0,0,0
 label_propagation,pyigraph,checked-convention,52,2,0,16,0,0,0,0,0,0,0,9,0,0,0

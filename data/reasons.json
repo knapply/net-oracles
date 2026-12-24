@@ -14588,8 +14588,8 @@
   "measure": "constraint",
   "tool": "igraph",
   "state": "checked-convention",
-  "reason": "A node whose only tie is a self-loop has no neighbour, so Burt's constraint is not defined there; igraph reports 0. igraph (R) 2.3.4 was run. Of 48 comparisons with the reference value 46 agree and 2 differ, on real_small_bea_use71 and real_small_state_migration.",
-  "short": "Different convention (self-loops): A node whose only tie is a self-loop has no neighbour, so Burt's constraint is not defined there; igraph reports 0.",
+  "reason": "A node whose only tie is a self-loop has no neighbour, so Burt's constraint is not defined there; igraph reports 0. With weights igraph keeps a neighbour joined only by ties of weight 0 as a contact, which the reference value leaves out; with such contacts kept the values are equal. igraph (R) 2.3.4 was run. Of 48 comparisons with the reference value 46 agree and 2 differ, on real_small_bea_use71 and real_small_state_migration.",
+  "short": "Different convention (self-loops and edges of weight 0): A node whose only tie is a self-loop has no neighbour, so Burt's constraint is not defined there; igraph reports 0.",
   "reason_incomplete": false,
   "tool_version": "2.3.4",
   "variants": [
@@ -14627,9 +14627,10 @@
    "agreeing": 46,
    "differing": 2
   },
-  "why": "A node whose only tie is a self-loop has no neighbour, so Burt's constraint is not defined there; igraph reports 0.",
+  "why": "A node whose only tie is a self-loop has no neighbour, so Burt's constraint is not defined there; igraph reports 0. With weights igraph keeps a neighbour joined only by ties of weight 0 as a contact, which the reference value leaves out; with such contacts kept the values are equal.",
   "convention": [
-   "self-loops"
+   "self-loops",
+   "edges of weight 0"
   ]
  },
  {
@@ -14727,8 +14728,8 @@
   "measure": "constraint",
   "tool": "pyigraph",
   "state": "checked-convention",
-  "reason": "A node whose only tie is a self-loop has no neighbour, so Burt's constraint is not defined there; igraph reports 0. igraph (Python) 1.0.0 was run. Of 48 comparisons with the reference value 46 agree and 2 differ, on real_small_bea_use71 and real_small_state_migration.",
-  "short": "Different convention (self-loops): A node whose only tie is a self-loop has no neighbour, so Burt's constraint is not defined there; igraph reports 0.",
+  "reason": "A node whose only tie is a self-loop has no neighbour, so Burt's constraint is not defined there; igraph reports 0. With weights igraph keeps a neighbour joined only by ties of weight 0 as a contact, which the reference value leaves out; with such contacts kept the values are equal. igraph (Python) 1.0.0 was run. Of 48 comparisons with the reference value 46 agree and 2 differ, on real_small_bea_use71 and real_small_state_migration.",
+  "short": "Different convention (self-loops and edges of weight 0): A node whose only tie is a self-loop has no neighbour, so Burt's constraint is not defined there; igraph reports 0.",
   "reason_incomplete": false,
   "tool_version": "1.0.0",
   "variants": [
@@ -14766,9 +14767,10 @@
    "agreeing": 46,
    "differing": 2
   },
-  "why": "A node whose only tie is a self-loop has no neighbour, so Burt's constraint is not defined there; igraph reports 0.",
+  "why": "A node whose only tie is a self-loop has no neighbour, so Burt's constraint is not defined there; igraph reports 0. With weights igraph keeps a neighbour joined only by ties of weight 0 as a contact, which the reference value leaves out; with such contacts kept the values are equal.",
   "convention": [
-   "self-loops"
+   "self-loops",
+   "edges of weight 0"
   ]
  },
  {
@@ -14853,13 +14855,14 @@
   "measure": "core_subset",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "NetworkX's core_number refuses self-loops and parallel edges, so it was run on the simple network; the reference value, like igraph, counts each parallel edge and each loop in the degree. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's where they differ, for core_crust and core_shell. NetworkX 3.7 was run. Of 167 comparisons with the reference value 157 agree and 10 differ.",
-  "short": "Different convention (parallel edges and self-loops): NetworkX's core_number refuses self-loops and parallel edges, so it was run on the simple network; the reference value, like igraph, counts each parallel edge and each loop in the degree.",
+  "reason": "NetworkX's core_number refuses self-loops and parallel edges, so it was run on the simple network; the reference value, like igraph, counts each parallel edge and each loop in the degree. On a directed network NetworkX finds the core by the total degree but then counts outgoing ties only for the k-corona, so it can miss nodes. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's where they differ, for core_crust and core_shell. NetworkX 3.7 was run. Of 167 comparisons with the reference value 157 agree and 10 differ.",
+  "short": "Different convention (parallel edges, self-loops and direction): NetworkX's core_number refuses self-loops and parallel edges, so it was run on the simple network; the reference value, like igraph, counts each parallel edge and each loop in the degree.",
   "reason_incomplete": false,
   "tool_version": "3.7",
   "convention": [
    "parallel edges",
-   "self-loops"
+   "self-loops",
+   "direction"
   ],
   "mapping": [
    {
@@ -15029,7 +15032,7 @@
     }
    }
   ],
-  "why": "NetworkX's core_number refuses self-loops and parallel edges, so it was run on the simple network; the reference value, like igraph, counts each parallel edge and each loop in the degree."
+  "why": "NetworkX's core_number refuses self-loops and parallel edges, so it was run on the simple network; the reference value, like igraph, counts each parallel edge and each loop in the degree. On a directed network NetworkX finds the core by the total degree but then counts outgoing ties only for the k-corona, so it can miss nodes."
  },
  {
   "measure": "coreness",
@@ -18161,8 +18164,8 @@
   "measure": "effective_size",
   "tool": "manynet",
   "state": "checked-convention",
-  "reason": "manynet counts a node's contacts by its outgoing ties only: its value is k - t / k for k out-neighbours with t arcs among them. The reference value takes every contact, in or out, and adds the two directions of a tie. That formula gives manynet's values on every network without parallel edges; with parallel edges its rule was not traced. On undirected simple networks the two agree. manynet 2.5.0 (netrics 1.2.0) was run. Of 37 comparisons with the reference value 23 agree and 14 differ.",
-  "short": "Different convention (direction): manynet counts a node's contacts by its outgoing ties only: its value is k - t / k for k out-neighbours with t arcs among them.",
+  "reason": "manynet takes a node's contacts from its outgoing ties only: its value is k - t / k for k contacts with t arcs among them. The reference value takes every contact, in or out, and adds the two directions of a tie. That formula gives manynet's values on every directed network compared without self-loops and parallel edges; how it treats those is not known. On undirected simple networks the two agree. manynet 2.5.0 (netrics 1.2.0) was run. Of 37 comparisons with the reference value 23 agree and 14 differ.",
+  "short": "Different convention (direction): manynet takes a node's contacts from its outgoing ties only: its value is k - t / k for k contacts with t arcs among them.",
   "reason_incomplete": false,
   "tool_version": "manynet 2.5.0 (netrics 1.2.0)",
   "convention": [
@@ -18211,7 +18214,7 @@
     "relation": "Directed input, multigraphs: contacts are the out-neighbors only (k - t / k, half the reference value on a directed cycle); simple undirected networks agree."
    }
   ],
-  "why": "manynet counts a node's contacts by its outgoing ties only: its value is k - t / k for k out-neighbours with t arcs among them. The reference value takes every contact, in or out, and adds the two directions of a tie. That formula gives manynet's values on every network without parallel edges; with parallel edges its rule was not traced. On undirected simple networks the two agree."
+  "why": "manynet takes a node's contacts from its outgoing ties only: its value is k - t / k for k contacts with t arcs among them. The reference value takes every contact, in or out, and adds the two directions of a tie. That formula gives manynet's values on every directed network compared without self-loops and parallel edges; how it treats those is not known. On undirected simple networks the two agree."
  },
  {
   "measure": "effective_size",
@@ -18307,8 +18310,8 @@
   "measure": "efficiency",
   "tool": "manynet",
   "state": "checked-convention",
-  "reason": "manynet counts a node's contacts by its outgoing ties only: its value is k - t / k for k out-neighbours with t arcs among them. The reference value takes every contact, in or out, and adds the two directions of a tie. That formula gives manynet's values on every network without parallel edges; with parallel edges its rule was not traced. On undirected simple networks the two agree. Its efficiency divides by the total degree, in and out. manynet 2.5.0 (netrics 1.2.0) was run. Of 37 comparisons with the reference value 21 agree and 16 differ.",
-  "short": "Different convention (direction): manynet counts a node's contacts by its outgoing ties only: its value is k - t / k for k out-neighbours with t arcs among them.",
+  "reason": "manynet takes a node's contacts from its outgoing ties only: its value is k - t / k for k contacts with t arcs among them. The reference value takes every contact, in or out, and adds the two directions of a tie. That formula gives manynet's values on every directed network compared without self-loops and parallel edges; how it treats those is not known. On undirected simple networks the two agree. Its efficiency divides by the total degree, in and out, where the reference value divides by the number of contacts. manynet 2.5.0 (netrics 1.2.0) was run. Of 37 comparisons with the reference value 21 agree and 16 differ.",
+  "short": "Different convention (direction): manynet takes a node's contacts from its outgoing ties only: its value is k - t / k for k contacts with t arcs among them.",
   "reason_incomplete": false,
   "tool_version": "manynet 2.5.0 (netrics 1.2.0)",
   "convention": [
@@ -18354,7 +18357,7 @@
     "relation": "Directed input, multigraphs: contacts are the out-neighbors only (k - t / k, half the reference value on a directed cycle); simple undirected networks agree."
    }
   ],
-  "why": "manynet counts a node's contacts by its outgoing ties only: its value is k - t / k for k out-neighbours with t arcs among them. The reference value takes every contact, in or out, and adds the two directions of a tie. That formula gives manynet's values on every network without parallel edges; with parallel edges its rule was not traced. On undirected simple networks the two agree. Its efficiency divides by the total degree, in and out."
+  "why": "manynet takes a node's contacts from its outgoing ties only: its value is k - t / k for k contacts with t arcs among them. The reference value takes every contact, in or out, and adds the two directions of a tie. That formula gives manynet's values on every directed network compared without self-loops and parallel edges; how it treats those is not known. On undirected simple networks the two agree. Its efficiency divides by the total degree, in and out, where the reference value divides by the number of contacts."
  },
  {
   "measure": "efficiency",
@@ -18925,7 +18928,7 @@
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "The leading eigenvector is not unique when several components share the largest eigenvalue: the split between them then depends on where the solver starts. Where the eigenvalue is simple the two agree. igraph (R) 2.3.4 was run. Of 65 comparisons with the reference value 63 agree and 2 differ.",
+   "reason": "The leading eigenvector is not unique when several components share the largest eigenvalue: the split between them then depends on where the solver starts. Where the eigenvalue is simple the two agree, except on a weighted network whose directed cycles make the values alternate, where igraph returns 0 at every node (F104). igraph (R) 2.3.4 was run. Of 65 comparisons with the reference value 63 agree and 2 differ.",
    "short": "Different convention (several valid answers): The leading eigenvector is not unique when several components share the largest eigenvalue: the split between them then depends on where the solver starts.",
    "reason_incomplete": false,
    "tool_version": "2.3.4",
@@ -19038,7 +19041,10 @@
      ]
     }
    ],
-   "why": "The leading eigenvector is not unique when several components share the largest eigenvalue: the split between them then depends on where the solver starts. Where the eigenvalue is simple the two agree."
+   "why": "The leading eigenvector is not unique when several components share the largest eigenvalue: the split between them then depends on where the solver starts. Where the eigenvalue is simple the two agree, except on a weighted network whose directed cycles make the values alternate, where igraph returns 0 at every node (F104).",
+   "findings": [
+    "F104"
+   ]
   }
  },
  {
@@ -20901,8 +20907,8 @@
   "measure": "girth",
   "tool": "pyigraph",
   "state": "checked-convention",
-  "reason": "igraph's girth leaves self-loops and parallel edges out, as its documentation says, so it is the length of a shortest cycle of at least three nodes; the reference value counts a self-loop as a cycle of length 1. igraph (Python) 1.0.0 was run. Of 21 comparisons with the reference value 20 agree and 1 differs, on multi_loops_und.",
-  "short": "Different convention (self-loops and parallel edges): igraph's girth leaves self-loops and parallel edges out, as its documentation says, so it is the length of a shortest cycle of at least three nodes; the reference value counts a self-loop as a cycle of length 1.",
+  "reason": "igraph's girth leaves self-loops and parallel edges out, as its documentation says, so it is the length of a shortest cycle of at least three nodes; the reference value counts a self-loop as a cycle of length 1 and two parallel edges as one of length 2. igraph (Python) 1.0.0 was run. Of 21 comparisons with the reference value 20 agree and 1 differs, on multi_loops_und.",
+  "short": "Different convention (self-loops and parallel edges): igraph's girth leaves self-loops and parallel edges out, as its documentation says, so it is the length of a shortest cycle of at least three nodes.",
   "reason_incomplete": false,
   "tool_version": "1.0.0",
   "variants": [
@@ -20938,7 +20944,7 @@
    "agreeing": 20,
    "differing": 1
   },
-  "why": "igraph's girth leaves self-loops and parallel edges out, as its documentation says, so it is the length of a shortest cycle of at least three nodes; the reference value counts a self-loop as a cycle of length 1.",
+  "why": "igraph's girth leaves self-loops and parallel edges out, as its documentation says, so it is the length of a shortest cycle of at least three nodes; the reference value counts a self-loop as a cycle of length 1 and two parallel edges as one of length 2.",
   "convention": [
    "self-loops",
    "parallel edges"
@@ -22798,13 +22804,14 @@
   "measure": "information_centrality",
   "tool": "sna",
   "state": "checked-convention",
-  "reason": "On networks with more than one component sna's matrix is singular, and its results are not those of Stephenson and Zelen's formula. sna counts parallel edges as one tie, and it makes weighted directed networks symmetric in its own way. On connected undirected networks the two agree. sna 2.8 was run. Of 44 comparisons with the reference value 36 agree and 8 differ.",
-  "short": "Different convention (several components, direction and parallel edges): On networks with more than one component sna's matrix is singular, and its results are not those of Stephenson and Zelen's formula. sna counts parallel edges as one tie, and it makes weighted directed networks symmetric in its own way.",
+  "reason": "On a network with more than one component the matrix of the formula is singular, and sna stops or returns rounding noise (F041). It counts parallel edges as one tie, and on a weighted directed network it uses only which pairs are tied, not the weights. On connected undirected networks the two agree. sna 2.8 was run. Of 44 comparisons with the reference value 36 agree and 8 differ.",
+  "short": "Different convention (several components, direction, weights and parallel edges): On a network with more than one component the matrix of the formula is singular, and sna stops or returns rounding noise (F041).",
   "reason_incomplete": false,
   "tool_version": "2.8",
   "convention": [
    "several components",
    "direction",
+   "weights",
    "parallel edges"
   ],
   "inputs": {
@@ -22877,7 +22884,7 @@
     }
    }
   ],
-  "why": "On networks with more than one component sna's matrix is singular, and its results are not those of Stephenson and Zelen's formula. sna counts parallel edges as one tie, and it makes weighted directed networks symmetric in its own way. On connected undirected networks the two agree."
+  "why": "On a network with more than one component the matrix of the formula is singular, and sna stops or returns rounding noise (F041). It counts parallel edges as one tie, and on a weighted directed network it uses only which pairs are tied, not the weights. On connected undirected networks the two agree."
  },
  {
   "measure": "information_centrality",
@@ -23700,8 +23707,8 @@
   "measure": "kpp_single:distance_fragmentation",
   "tool": "keyplayer",
   "state": "checked-convention",
-  "reason": "keyplayer multiplies every reciprocal distance by the smallest tie value of the network, which keeps its weighted scores between 0 and 1. Divided by that value they equal the reference value. The measure is undefined in keyplayer when the network left after a node is removed has no ties, and it is compared on undirected networks only. keyplayer 1.0.4 was run. Of 25 comparisons with the reference value 22 agree and 3 differ, on real_weights_und and uniform_weights.",
-  "short": "Different convention (normalization and undefined values): keyplayer multiplies every reciprocal distance by the smallest tie value of the network, which keeps its weighted scores between 0 and 1.",
+  "reason": "keyplayer multiplies every reciprocal distance by the smallest tie value of the network, which keeps its weighted scores between 0 and 1 (F012). Divided by that value they equal the reference value. The measure is undefined in keyplayer when the network left after a node is removed has no ties, and it is compared on undirected networks only. keyplayer 1.0.4 was run. Of 25 comparisons with the reference value 22 agree and 3 differ, on real_weights_und and uniform_weights.",
+  "short": "Different convention (normalization and undefined values): keyplayer multiplies every reciprocal distance by the smallest tie value of the network, which keeps its weighted scores between 0 and 1 (F012).",
   "reason_incomplete": false,
   "tool_version": "1.0.4",
   "convention": [
@@ -23776,14 +23783,17 @@
     "no_value_reason": "keyplayer's fragmentation is not directional, so it is compared on undirected networks only; and keyplayer returns -1 for a network without edges, where Borgatti's fragmentation is defined."
    }
   ],
-  "why": "keyplayer multiplies every reciprocal distance by the smallest tie value of the network, which keeps its weighted scores between 0 and 1. Divided by that value they equal the reference value. The measure is undefined in keyplayer when the network left after a node is removed has no ties, and it is compared on undirected networks only."
+  "why": "keyplayer multiplies every reciprocal distance by the smallest tie value of the network, which keeps its weighted scores between 0 and 1 (F012). Divided by that value they equal the reference value. The measure is undefined in keyplayer when the network left after a node is removed has no ties, and it is compared on undirected networks only.",
+  "findings": [
+   "F012"
+  ]
  },
  {
   "measure": "kpp_single:distance_reach",
   "tool": "keyplayer",
   "state": "checked-convention",
-  "reason": "keyplayer multiplies every reciprocal distance by the smallest tie value of the network, which keeps its weighted scores between 0 and 1. Divided by that value they equal the reference value. For a network without edges keyplayer returns -1, where Borgatti's measure is defined. keyplayer 1.0.4 was run. Of 60 comparisons with the reference value 55 agree and 5 differ, on real_weights_dir, real_weights_und and uniform_weights.",
-  "short": "Different convention (normalization and undefined values): keyplayer multiplies every reciprocal distance by the smallest tie value of the network, which keeps its weighted scores between 0 and 1.",
+  "reason": "keyplayer multiplies every reciprocal distance by the smallest tie value of the network, which keeps its weighted scores between 0 and 1 (F012). Divided by that value they equal the reference value. For a network without edges keyplayer returns -1, where Borgatti's measure is defined. keyplayer 1.0.4 was run. Of 60 comparisons with the reference value 55 agree and 5 differ, on real_weights_dir, real_weights_und and uniform_weights.",
+  "short": "Different convention (normalization and undefined values): keyplayer multiplies every reciprocal distance by the smallest tie value of the network, which keeps its weighted scores between 0 and 1 (F012).",
   "reason_incomplete": false,
   "tool_version": "1.0.4",
   "convention": [
@@ -23869,7 +23879,7 @@
     "no_value_reason": "keyplayer returns -1 for a network without edges (and for one node), where Borgatti's measures are defined."
    }
   ],
-  "why": "keyplayer multiplies every reciprocal distance by the smallest tie value of the network, which keeps its weighted scores between 0 and 1. Divided by that value they equal the reference value. For a network without edges keyplayer returns -1, where Borgatti's measure is defined."
+  "why": "keyplayer multiplies every reciprocal distance by the smallest tie value of the network, which keeps its weighted scores between 0 and 1 (F012). Divided by that value they equal the reference value. For a network without edges keyplayer returns -1, where Borgatti's measure is defined."
  },
  {
   "measure": "kpp_single:fragmentation",
@@ -23884,45 +23894,33 @@
  {
   "measure": "krackhardt_dimensions",
   "tool": "sna",
-  "state": "checked-convention",
-  "reason": "Hierarchy: sna documents the share of one-way pairs among the pairs joined in either direction, each counted once; the reference value counts ordered pairs, so a pair joined both ways weighs twice. Efficiency: the two differ when the network has several components. Connectedness of one node: sna gives 1, the reference value NaN. Least upper bound: sna's help page defines it as the bound every other bound reaches, which is the reference value's rule, but sna takes the bound that reaches every other one, and its counts differ from its documented rule on 341 of 5,660 directed networks. sna 2.8 was run. Of 74 comparisons with the reference value 57 agree and 17 differ.",
-  "short": "Different convention (pairs joined both ways, several components and least upper bound): Hierarchy: sna documents the share of one-way pairs among the pairs joined in either direction, each counted once; the reference value counts ordered pairs, so a pair joined both ways weighs twice.",
+  "state": "checked-defect",
+  "reason": "sna gives a wrong result on some inputs. lubness counts pairs that have a least upper bound by its own help page as violations (F260). Each finding has a program that shows it, with what it prints and the versions it was run on. sna 2.8 was run for the comparisons. Of 74 comparisons with the reference value 57 agree and 17 differ.",
+  "short": "Wrong on some inputs: lubness counts pairs that have a least upper bound by its own help page as violations (F260).",
   "reason_incomplete": false,
   "tool_version": "2.8",
-  "convention": [
-   "pairs joined both ways",
-   "several components",
-   "least upper bound"
+  "observed": "F260: 1/3 for the arcs 1 -> 2, 3 -> 1, 4 -> 1.",
+  "expected": "F260: 2/3. The help page calls l a least upper bound of i and j when it lies on a path from every upper bound of the two to each of them. The pair 1, 2 has the upper bounds 1, 3 and 4, and 1 lies on all those paths; only the pair 3, 4 has no upper bound. One violation of at most three gives 2/3.",
+  "findings": [
+   "F260"
   ],
-  "inputs": {
-   "differs": {
-    "tags": [
-     "disconnected",
-     "not_strongly_connected",
-     "one_node",
-     "null_graph"
-    ],
-    "named": []
-   },
-   "no_value": {
-    "tags": [],
-    "named": []
-   }
-  },
   "comparisons": {
    "agreeing": 57,
    "differing": 17
   },
-  "variants": [
-   {
-    "variant": "krackhardt_dimensions",
-    "outcome": "differs",
-    "reason": "Three conventions differ. Hierarchy: sna documents it as the share of asymmetric dyads among the non-null dyads of the reachability graph (each mutual dyad counts once); the reference value counts reachable ordered pairs, so a mutually reachable dyad weighs twice (asymmetric / (asymmetric + 2 mutual) against sna's asymmetric / (asymmetric + mutual)); the two are equal when every dyad is asymmetric or none is, and a strongly connected network gives 0 in both. Efficiency: with more than one weak component (isolated nodes count as components) sna's value differs from the reference value's, which measures the arcs against the n - c an out-forest needs (sna returns NaN on the edgeless network and 0 on two triangles and an isolate, where the reference value gives 1 and 0.789). Connectedness of a single node: sna gives 1, the reference value NaN (no pair to be connected).",
-    "tolerance": {
-     "abs": 1e-12,
-     "rel": 1e-12
-    },
-    "differs_inputs": {
+  "beside": {
+   "state": "checked-convention",
+   "reason": "Connectedness of one node, where there is no pair to be connected: sna gives 1, the reference value NaN. sna reads a weighted network as ties and no ties, so an edge of weight 0 disappears. Its least upper bounds follow another rule than its help page states (F260). sna 2.8 was run. Of 74 comparisons with the reference value 57 agree and 17 differ.",
+   "short": "Differs: Connectedness of one node, where there is no pair to be connected: sna gives 1, the reference value NaN. sna reads a weighted network as ties and no ties, so an edge of weight 0 disappears.",
+   "reason_incomplete": false,
+   "tool_version": "2.8",
+   "convention": [
+    "undefined values",
+    "edges of weight 0",
+    "defect F260"
+   ],
+   "inputs": {
+    "differs": {
      "tags": [
       "disconnected",
       "not_strongly_connected",
@@ -23930,25 +23928,56 @@
       "null_graph"
      ],
      "named": []
-    }
-   },
-   {
-    "variant": "krackhardt_lubness",
-    "outcome": "differs",
-    "reason": "The normalization, the weak-component sum and the NaN rule agree with sna on every digraph of 3 and 4 nodes and 1,500 random ones of 5 to 8. The difference is the least upper bound. sna's help page defines it as an upper bound lying on a path from every upper bound to both nodes, which is the upper bound every other one reaches (the reference value's rule). The values sna returns follow a different rule, the upper bound that reaches every other upper bound (the most distant one): on all 5,660 digraphs that were run its counts equal that rule exactly, and its counts differ from the documented rule on 341. Example: arcs 0 -> 1, 2 -> 0, 3 -> 0 on 4 nodes: the pair (0, 1) has the upper bounds 0, 2 and 3 and 0 is the one all reach; the reference value counts 1 violation (score 2/3), sna 2 (score 1/3). Networks in which every node reaches every other (and every undirected network) are not affected.",
-    "tolerance": {
-     "abs": 1e-12,
-     "rel": 1e-12
     },
-    "differs_inputs": {
-     "tags": [
-      "not_strongly_connected"
-     ],
+    "no_value": {
+     "tags": [],
      "named": []
     }
-   }
-  ],
-  "why": "Hierarchy: sna documents the share of one-way pairs among the pairs joined in either direction, each counted once; the reference value counts ordered pairs, so a pair joined both ways weighs twice. Efficiency: the two differ when the network has several components. Connectedness of one node: sna gives 1, the reference value NaN. Least upper bound: sna's help page defines it as the bound every other bound reaches, which is the reference value's rule, but sna takes the bound that reaches every other one, and its counts differ from its documented rule on 341 of 5,660 directed networks."
+   },
+   "comparisons": {
+    "agreeing": 57,
+    "differing": 17
+   },
+   "variants": [
+    {
+     "variant": "krackhardt_dimensions",
+     "outcome": "differs",
+     "reason": "Three conventions differ. Hierarchy: sna documents it as the share of asymmetric dyads among the non-null dyads of the reachability graph (each mutual dyad counts once); the reference value counts reachable ordered pairs, so a mutually reachable dyad weighs twice (asymmetric / (asymmetric + 2 mutual) against sna's asymmetric / (asymmetric + mutual)); the two are equal when every dyad is asymmetric or none is, and a strongly connected network gives 0 in both. Efficiency: with more than one weak component (isolated nodes count as components) sna's value differs from the reference value's, which measures the arcs against the n - c an out-forest needs (sna returns NaN on the edgeless network and 0 on two triangles and an isolate, where the reference value gives 1 and 0.789). Connectedness of a single node: sna gives 1, the reference value NaN (no pair to be connected).",
+     "tolerance": {
+      "abs": 1e-12,
+      "rel": 1e-12
+     },
+     "differs_inputs": {
+      "tags": [
+       "disconnected",
+       "not_strongly_connected",
+       "one_node",
+       "null_graph"
+      ],
+      "named": []
+     }
+    },
+    {
+     "variant": "krackhardt_lubness",
+     "outcome": "differs",
+     "reason": "The normalization, the weak-component sum and the NaN rule agree with sna on every digraph of 3 and 4 nodes and 1,500 random ones of 5 to 8. The difference is the least upper bound. sna's help page defines it as an upper bound lying on a path from every upper bound to both nodes, which is the upper bound every other one reaches (the reference value's rule). The values sna returns follow a different rule, the upper bound that reaches every other upper bound (the most distant one): on all 5,660 digraphs that were run its counts equal that rule exactly, and its counts differ from the documented rule on 341. Example: arcs 0 -> 1, 2 -> 0, 3 -> 0 on 4 nodes: the pair (0, 1) has the upper bounds 0, 2 and 3 and 0 is the one all reach; the reference value counts 1 violation (score 2/3), sna 2 (score 1/3). Networks in which every node reaches every other (and every undirected network) are not affected.",
+     "tolerance": {
+      "abs": 1e-12,
+      "rel": 1e-12
+     },
+     "differs_inputs": {
+      "tags": [
+       "not_strongly_connected"
+      ],
+      "named": []
+     }
+    }
+   ],
+   "why": "Connectedness of one node, where there is no pair to be connected: sna gives 1, the reference value NaN. sna reads a weighted network as ties and no ties, so an edge of weight 0 disappears. Its least upper bounds follow another rule than its help page states (F260).",
+   "findings": [
+    "F260"
+   ]
+  }
  },
  {
   "measure": "krackhardt_dimensions",
@@ -24516,12 +24545,14 @@
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "Each division follows the signs of an eigenvector, which is not unique, or has entries of 0, on disconnected networks and on networks with nodes in symmetric positions, so the two can split differently. igraph also puts each isolated node in a group of its own, the reference value on one side of each division; this does not change the modularity. igraph (R) 2.3.4 was run. Of 40 comparisons with the reference value 37 agree and 3 differ, on mid_plc_und_5000 and mid_plc_und_real_3000.",
-   "short": "Different convention (several valid answers): Each division follows the signs of an eigenvector, which is not unique, or has entries of 0, on disconnected networks and on networks with nodes in symmetric positions, so the two can split differently. igraph also puts each isolated node...",
+   "reason": "igraph starts from the connected components, the reference value from the whole network as in Newman's method, so an isolated node is a group of its own in igraph only. Each division follows the signs of an eigenvector, which is not unique, or has entries near 0, on some networks. igraph's division also counts a self-loop once, where its own modularity counts it twice. igraph (R) 2.3.4 was run. Of 40 comparisons with the reference value 37 agree and 3 differ, on mid_plc_und_5000 and mid_plc_und_real_3000.",
+   "short": "Different convention (several valid answers, several components and self-loops): igraph starts from the connected components, the reference value from the whole network as in Newman's method, so an isolated node is a group of its own in igraph only.",
    "reason_incomplete": false,
    "tool_version": "2.3.4",
    "convention": [
-    "several valid answers"
+    "several valid answers",
+    "several components",
+    "self-loops"
    ],
    "inputs": {
     "differs": {
@@ -24644,7 +24675,7 @@
      }
     }
    ],
-   "why": "Each division follows the signs of an eigenvector, which is not unique, or has entries of 0, on disconnected networks and on networks with nodes in symmetric positions, so the two can split differently. igraph also puts each isolated node in a group of its own, the reference value on one side of each division; this does not change the modularity."
+   "why": "igraph starts from the connected components, the reference value from the whole network as in Newman's method, so an isolated node is a group of its own in igraph only. Each division follows the signs of an eigenvector, which is not unique, or has entries near 0, on some networks. igraph's division also counts a self-loop once, where its own modularity counts it twice."
   }
  },
  {
@@ -25423,8 +25454,8 @@
   "measure": "lr_qap",
   "tool": "sna",
   "state": "checked-convention",
-  "reason": "For the null hypothesis 'qapy' (permuting the outcome) sna's netlogit returns exactly the p-values it gives for 'qapspp' (permuting the residuals of a predictor) with the same seed, so it reports no test that permutes the outcome; the reference value does. sna 2.8 was run. Of 100 comparisons with the reference value 91 agree and 9 differ, on cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 17 more.",
-  "short": "Different convention (defaults): For the null hypothesis 'qapy' (permuting the outcome) sna's netlogit returns exactly the p-values it gives for 'qapspp' (permuting the residuals of a predictor) with the same seed, so it reports no test that permutes the outcome.",
+  "reason": "Where every pair of nodes is tied, or none is, the likelihood has no finite maximum: the reference value is undefined there, while sna returns p-values all the same. On the other networks the two agree within the error of the 1,000 permutations. sna 2.8 was run. Of 100 comparisons with the reference value 91 agree and 9 differ, on cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 17 more.",
+  "short": "Different convention (undefined values): Where every pair of nodes is tied, or none is, the likelihood has no finite maximum: the reference value is undefined there, while sna returns p-values all the same.",
   "reason_incomplete": false,
   "tool_version": "2.8",
   "inputs": {
@@ -25510,9 +25541,9 @@
     }
    }
   ],
-  "why": "For the null hypothesis 'qapy' (permuting the outcome) sna's netlogit returns exactly the p-values it gives for 'qapspp' (permuting the residuals of a predictor) with the same seed, so it reports no test that permutes the outcome; the reference value does.",
+  "why": "Where every pair of nodes is tied, or none is, the likelihood has no finite maximum: the reference value is undefined there, while sna returns p-values all the same. On the other networks the two agree within the error of the 1,000 permutations.",
   "convention": [
-   "defaults"
+   "undefined values"
   ]
  },
  {
@@ -26308,8 +26339,8 @@
   "measure": "modularity",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "Without edges modularity is 0 / 0: NetworkX returns 0, the reference value NaN. NetworkX 3.7 was run. Of 86 comparisons with the reference value 82 agree and 4 differ.",
-  "short": "Different convention (undefined values): Without edges modularity is 0 / 0: NetworkX returns 0, the reference value NaN.",
+  "reason": "When the weights add up to 0, as without edges, modularity is 0 / 0: NetworkX returns 0, the reference value NaN. NetworkX 3.7 was run. Of 86 comparisons with the reference value 82 agree and 4 differ.",
+  "short": "Different convention (undefined values): When the weights add up to 0, as without edges, modularity is 0 / 0: NetworkX returns 0, the reference value NaN.",
   "reason_incomplete": false,
   "tool_version": "3.7",
   "convention": [
@@ -26382,7 +26413,7 @@
     }
    }
   ],
-  "why": "Without edges modularity is 0 / 0: NetworkX returns 0, the reference value NaN."
+  "why": "When the weights add up to 0, as without edges, modularity is 0 / 0: NetworkX returns 0, the reference value NaN."
  },
  {
   "measure": "modularity",
@@ -26716,12 +26747,13 @@
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge. graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0) was run. Of 21 comparisons with the reference value 16 agree and 5 differ.",
-   "short": "Different convention (parallel edges): graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge.",
+   "reason": "graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge. It also counts a self-loop as the side of a triangle (F106). graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0) was run. Of 21 comparisons with the reference value 16 agree and 5 differ.",
+   "short": "Differs: graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge.",
    "reason_incomplete": false,
    "tool_version": "graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0)",
    "convention": [
-    "parallel edges"
+    "parallel edges",
+    "defect F106"
    ],
    "inputs": {
     "differs": {
@@ -26771,7 +26803,10 @@
      }
     }
    ],
-   "why": "graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge."
+   "why": "graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge. It also counts a self-loop as the side of a triangle (F106).",
+   "findings": [
+    "F106"
+   ]
   }
  },
  {
@@ -28767,8 +28802,8 @@
   "measure": "pn_centrality",
   "tool": "signnet",
   "state": "checked-convention",
-  "reason": "On a directed network signnet does not solve the equations of Everett and Borgatti (2014, eq. 3): on a directed cycle each value depends only on the node's own tie. Undirected networks agree. signnet 1.1.0 was run. Of 88 comparisons with the reference value 49 agree and 39 differ.",
-  "short": "Different convention (direction): On a directed network signnet does not solve the equations of Everett and Borgatti (2014, eq.",
+  "reason": "On a directed network signnet solves another system of equations: a node's value for sent ties is built from the values for received ties of the nodes it sends to, and back (F162). The reference value applies equation 3 of Everett and Borgatti (2014) to the directed matrix. signnet's system gives its values on every directed network compared, and undirected networks agree. signnet 1.1.0 was run. Of 88 comparisons with the reference value 49 agree and 39 differ.",
+  "short": "Different convention (direction): On a directed network signnet solves another system of equations: a node's value for sent ties is built from the values for received ties of the nodes it sends to, and back (F162).",
   "reason_incomplete": false,
   "tool_version": "1.1.0",
   "convention": [
@@ -28839,7 +28874,10 @@
     }
    }
   ],
-  "why": "On a directed network signnet does not solve the equations of Everett and Borgatti (2014, eq. 3): on a directed cycle each value depends only on the node's own tie. Undirected networks agree."
+  "why": "On a directed network signnet solves another system of equations: a node's value for sent ties is built from the values for received ties of the nodes it sends to, and back (F162). The reference value applies equation 3 of Everett and Borgatti (2014) to the directed matrix. signnet's system gives its values on every directed network compared, and undirected networks agree.",
+  "findings": [
+   "F162"
+  ]
  },
  {
   "measure": "pn_centrality",
@@ -29648,11 +29686,12 @@
   "measure": "rem_fit",
   "tool": "remstats",
   "state": "checked-convention",
-  "reason": "The coefficients of remstimate (the package that fits the models of remstats) are up to a few percent away on these networks, while an independent Newton iteration agrees with the reference value to 1e-11; the difference lies in the optimizer of remstimate. Where no maximum likelihood estimate exists, it returns its last step. remstats 4.1.0, remstimate 3.1.0, remify 4.1.0 was run. Of 162 comparisons with the reference value 133 agree and 29 differ, on complete5_dir and gnp_dir_dense.",
-  "short": "Different convention (the optimizer): The coefficients of remstimate (the package that fits the models of remstats) are up to a few percent away on these networks, while an independent Newton iteration agrees with the reference value to 1e-11.",
+  "reason": "Events at the same time enter the likelihood differently: the reference value gives each event a term of its own, remstimate (the package that fits the models of remstats) one term per time point (F093). On a few dense networks the coefficients also differ without simultaneous events, by up to a few percent, because remstimate's optimizer stops early. remstats 4.1.0, remstimate 3.1.0, remify 4.1.0 was run. Of 162 comparisons with the reference value 133 agree and 29 differ, on complete5_dir and gnp_dir_dense.",
+  "short": "Different convention (simultaneous events and the optimizer): Events at the same time enter the likelihood differently: the reference value gives each event a term of its own, remstimate (the package that fits the models of remstats) one term per time point (F093).",
   "reason_incomplete": false,
   "tool_version": "remstats 4.1.0, remstimate 3.1.0, remify 4.1.0",
   "convention": [
+   "simultaneous events",
    "the optimizer"
   ],
   "inputs": {
@@ -29852,7 +29891,10 @@
     }
    }
   ],
-  "why": "The coefficients of remstimate (the package that fits the models of remstats) are up to a few percent away on these networks, while an independent Newton iteration agrees with the reference value to 1e-11; the difference lies in the optimizer of remstimate. Where no maximum likelihood estimate exists, it returns its last step."
+  "why": "Events at the same time enter the likelihood differently: the reference value gives each event a term of its own, remstimate (the package that fits the models of remstats) one term per time point (F093). On a few dense networks the coefficients also differ without simultaneous events, by up to a few percent, because remstimate's optimizer stops early.",
+  "findings": [
+   "F093"
+  ]
  },
  {
   "measure": "rem_statistic",
@@ -30038,8 +30080,8 @@
   "measure": "saom_sim_mean",
   "tool": "rsiena",
   "state": "checked-convention",
-  "reason": "When every observed wave is symmetric RSiena takes the network as undirected and simulates its undirected model, a mean of about 5.0 arcs against 9.3 for the directed one. With one arc of the second wave changed, which does not enter the simulation, the two agree. RSiena 1.6.6 was run. Of 28 comparisons with the reference value 24 agree and 4 differ, on complete5_dir.",
-  "short": "Different convention (direction): When every observed wave is symmetric RSiena takes the network as undirected and simulates its undirected model, a mean of about 5.0 arcs against 9.3 for the directed one.",
+  "reason": "When every observed wave is symmetric RSiena takes the network as undirected and simulates its undirected model (F085), a mean of about 5.0 arcs against 9.3 for the directed one. With one arc of the second wave changed, which does not enter the simulation, the two agree. RSiena 1.6.6 was run. Of 28 comparisons with the reference value 24 agree and 4 differ, on complete5_dir.",
+  "short": "Different convention (direction): When every observed wave is symmetric RSiena takes the network as undirected and simulates its undirected model (F085), a mean of about 5.0 arcs against 9.3 for the directed one.",
   "reason_incomplete": false,
   "tool_version": "1.6.6",
   "convention": [
@@ -30120,7 +30162,7 @@
     "relation": "Symmetric waves: the undirected model is simulated; with one asymmetric wave the values agree."
    }
   ],
-  "why": "When every observed wave is symmetric RSiena takes the network as undirected and simulates its undirected model, a mean of about 5.0 arcs against 9.3 for the directed one. With one arc of the second wave changed, which does not enter the simulation, the two agree."
+  "why": "When every observed wave is symmetric RSiena takes the network as undirected and simulates its undirected model (F085), a mean of about 5.0 arcs against 9.3 for the directed one. With one arc of the second wave changed, which does not enter the simulation, the two agree."
  },
  {
   "measure": "sbm_missing",
@@ -30440,12 +30482,13 @@
   "measure": "square_clustering",
   "tool": "graphblas",
   "state": "checked-convention",
-  "reason": "graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge. graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0) was run. Of 21 comparisons with the reference value 20 agree and 1 differs.",
-  "short": "Different convention (parallel edges): graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge.",
+  "reason": "graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one; the reference value counts each edge. It also counts a self-loop in the degrees and the triangles, where the reference value leaves loops out. graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0) was run. Of 21 comparisons with the reference value 20 agree and 1 differs.",
+  "short": "Different convention (parallel edges and self-loops): graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one; the reference value counts each edge.",
   "reason_incomplete": false,
   "tool_version": "graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0)",
   "convention": [
-   "parallel edges"
+   "parallel edges",
+   "self-loops"
   ],
   "inputs": {
    "differs": {
@@ -30489,7 +30532,7 @@
     "no_value_reason": "graphblas-algorithms' square_clustering fails on a DiGraph (KeyError 'degrees+')."
    }
   ],
-  "why": "graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge."
+  "why": "graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one; the reference value counts each edge. It also counts a self-loop in the degrees and the triangles, where the reference value leaves loops out."
  },
  {
   "measure": "square_clustering",
@@ -32308,12 +32351,15 @@
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "Two pairs of groups can be exactly equally close; the reference value then merges in the order of the group numbers, igraph by a rule it does not document. On some networks, which the record names, igraph also merges a pair that is not the closest, which leads to another result. igraph (R) 2.3.4 was run. Of 98 comparisons with the reference value 72 agree and 26 differ, on mid_dense_und_1000, mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, twomode_weighted and weighted_und.",
-   "short": "Different convention (several valid answers): Two pairs of groups can be exactly equally close; the reference value then merges in the order of the group numbers, igraph by a rule it does not document.",
+   "reason": "Two pairs of groups can be exactly equally close; the reference value then merges in the order of the group numbers, igraph by a rule it does not document. How its random walk treats self-loops and parallel edges is not documented either. On some networks igraph merges a pair that is not the closest (F010). On a disconnected network it returns the components when fewer groups are asked for, where the reference value is undefined. igraph (R) 2.3.4 was run. Of 98 comparisons with the reference value 72 agree and 26 differ, on mid_dense_und_1000, mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, twomode_weighted and weighted_und.",
+   "short": "Differs: Two pairs of groups can be exactly equally close; the reference value then merges in the order of the group numbers, igraph by a rule it does not document.",
    "reason_incomplete": false,
    "tool_version": "2.3.4",
    "convention": [
-    "several valid answers"
+    "several valid answers",
+    "self-loops",
+    "parallel edges",
+    "defect F010"
    ],
    "inputs": {
     "differs": {
@@ -32569,7 +32615,7 @@
      "no_value_reason": "as for walktrap."
     }
    ],
-   "why": "Two pairs of groups can be exactly equally close; the reference value then merges in the order of the group numbers, igraph by a rule it does not document. On some networks, which the record names, igraph also merges a pair that is not the closest, which leads to another result."
+   "why": "Two pairs of groups can be exactly equally close; the reference value then merges in the order of the group numbers, igraph by a rule it does not document. How its random walk treats self-loops and parallel edges is not documented either. On some networks igraph merges a pair that is not the closest (F010). On a disconnected network it returns the components when fewer groups are asked for, where the reference value is undefined."
   }
  },
  {
