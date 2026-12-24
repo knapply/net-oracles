@@ -129,8 +129,9 @@ class CutMeasures(unittest.TestCase):
         # weight 8, and the mixing expansion is the cut over twice the total weight, 1/2
         # (over twice the number of edges it was 8/6)
         fx = graph(4, [(0, 1), (1, 2), (2, 3)], weights=[1.0, 2.0, 5.0])
+        self.assertEqual(cell("cut_measures_definition_oracle", "mixing_expansion_weighted", fx), [0.5])
         got = cell("cut_measures_definition_oracle", "cut_measures_weighted", fx)
-        self.assertEqual((got[0], got[6]), (8.0, 0.5))
+        self.assertEqual((got[0], len(got)), (8.0, 8))
 
 
 class ObjectiveOptima(unittest.TestCase):

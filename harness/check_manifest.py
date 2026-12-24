@@ -461,6 +461,24 @@ def randomized_problems(key, spec) -> list[str]:
     return randomized.spec_problems(key, spec)
 
 
+NOT_COMPUTED = re.compile(r"(?:^|[.:;] )(?:Not computed|Not enumerated|Too large)\b")
+
+
+def not_computed_missing(every: dict, listed: dict) -> list[str]:
+    """Blocks whose undefined_reason says that the search was not run ("Not computed: ...") with a
+    fixture of undefined_on that not_computed.tsv leaves out: without the line the lanes report the
+    fixture as one where the measure has no value."""
+    out = []
+    for key, spec in every.items():
+        for oracle, ospec in ((spec or {}).get("oracles") or {}).items():
+            why = " ".join(str((ospec or {}).get("undefined_reason") or "").split())
+            left = set((ospec or {}).get("undefined_on") or []) - listed.get((key, oracle), set())
+            if left and NOT_COMPUTED.search(why):
+                out.append(f"not_computed.tsv: {key} / {oracle} says the search was not run, and "
+                           f"{', '.join(sorted(left))} is not listed")
+    return out
+
+
 def catalog_problems(every: dict) -> list[str]:
     """Lines of runner/catalog/not_computed.tsv that name no fixture the block declares undefined
     (in its undefined_on, or carrying a tag of its undefined_when), and lines of
@@ -489,6 +507,7 @@ def catalog_problems(every: dict) -> list[str]:
         if loose:
             out.append(f"{name}: {key} / {oracle}: {', '.join(loose)} not declared undefined by the block "
                        "(undefined_on, undefined_when)")
+    out += not_computed_missing(every, verify.load_not_computed())
     both = {(k, g) for k, v in verify.load_not_computed().items() for g in v} & {
         (k, g) for k, v in verify.load_outside_domain().items() for g in v}
     out += [f"outside_domain.tsv: {k[0]} / {k[1]} on {g} is also in not_computed.tsv" for k, g in sorted(both)]

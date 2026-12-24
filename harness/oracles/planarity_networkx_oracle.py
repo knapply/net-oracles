@@ -189,11 +189,10 @@ def _layout(fx, e):
     ok, emb = nx.check_planarity(input_graph(fx))
     if not ok:
         return [NA]
-    rings = rings_of(fx)
     if fx.n < 3:
-        pos = {v: (v, 0) for v in range(fx.n)}
-    else:
-        pos = nx.combinatorial_embedding_to_pos(emb)
+        raise unit.Refused("the grid of the theorem exists from three nodes on")
+    rings = rings_of(fx)
+    pos = nx.combinatorial_embedding_to_pos(emb)
     pts = [tuple(int(c) for c in pos[v]) for v in range(fx.n)]
     return C.check_drawing(fx.n, pts, C.simple_pairs(fx.src, fx.tgt), rings)
 

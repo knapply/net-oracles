@@ -164,8 +164,12 @@ pl_layout_valid:
   oracles:
     definition:
       call: "[1, 1, 1, 1] if planar: integer points within the (2n - 4) by (n - 2) grid, distinct, no two edges crossing or overlapping and no node on another edge (exact integer orientation tests), the angular order of each node's neighbours equals the returned embedding up to a mirror; NA if not planar"
+      undefined_when: [one_node, two_nodes]
+      undefined_reason: The (2n - 4) by (n - 2) grid of the theorem exists from three nodes on, so there is no bound to hold a drawing of one or two nodes to
     networkx:
       call: "the same four checks on nx.combinatorial_embedding_to_pos(check_planarity(G)[1]) (integer grid positions), NA if not planar"
+      undefined_when: [one_node, two_nodes]
+      undefined_reason: The (2n - 4) by (n - 2) grid of the theorem exists from three nodes on, so there is no bound to hold a drawing of one or two nodes to
     boost:
       call: "the first three checks on chrobak_payne_straight_line_drawing after boyer_myrvold, make_biconnected_planar and make_maximal_planar (Boost recomputes its embedding after augmenting, so the angular check reads 1), NA if not planar (oracles/system/boost/planarity.cpp)"
       undefined_when: [one_node, two_nodes]
