@@ -238,6 +238,7 @@ r_roles.R	^refused: 'a' is 0-diml$	no_two_paths	0	sna::infocent drops the isolat
 r_roles.R	^refused: (Lapack routine dgesv: system is exactly singular|system is computationally singular)		0	sna::infocent inverts a matrix that is singular beside an isolate or a cancelling weight
 r_spectral.R	^refused: (Lapack routine dgesv: system is exactly singular|system is computationally singular)		0	sna::bonpow solves I - beta A at beta 1, which is singular where 1 is an eigenvalue of A
 r_spectral.R	^refused: .*(LU factorization of .gCMatrix failed: out of memory or near-singular|'a' is computationally singular)		0	igraph::power_centrality solves I - beta A at beta 1, which is singular where 1 is an eigenvalue of A
+r_resilience.R	^refused: incorrect number of dimensions$		0	keyplayer has no score for a set that leaves at most one node outside it
 bipartite_nx_definition_oracle.py	^declined: every two disjoint edges lie in a perfect matching: a larger k is not searched$		0	sets of three and more edges are searched on the smaller graphs only
 bipartite_nx_definition_oracle.py	^declined: no edges: no perfect matching to extend to$		0	the measure is of what the graph lacks
 bipartite_nx_definition_oracle.py	^declined: no extension is ruled out after 20000 pairs of edges$		0	the largest k is found by trying sets of disjoint edges, up to the limit in the script

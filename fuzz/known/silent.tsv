@@ -8,7 +8,6 @@ backbone	bb_lans_directed	no_two_paths	0	the script or the tool gives no value w
 blockmodeling	block_density	negative_weights	0	the script or the tool gives no value with negative weights
 blockmodeling	block_density	null_graph	0	the script or the tool gives no value on the graph without nodes
 blockmodeling	block_density	one_node	0	the script or the tool gives no value on one node
-blockmodeling	block_density	symmetric_nodes	0	open: only graphs of more than 200 nodes are left, and these have not been run
 blockmodeling	block_density	zero_weights	0	the script or the tool gives no value with weights of 0
 blockmodeling	block_density_loops	negative_weights	0	the script or the tool gives no value with negative weights
 blockmodeling	block_density_loops	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -18,9 +17,7 @@ blockmodeling	block_density_loops	zero_weights	0	the script or the tool gives no
 blockmodeling	block_density_mod2	negative_weights	0	the script or the tool gives no value with negative weights
 blockmodeling	block_density_mod2	null_graph	0	the script or the tool gives no value on the graph without nodes
 blockmodeling	block_density_mod2	one_node	0	the script or the tool gives no value on one node
-blockmodeling	block_density_mod2	symmetric_nodes	0	open: only graphs of more than 200 nodes are left, and these have not been run
 blockmodeling	block_density_mod2	zero_weights	0	the script or the tool gives no value with weights of 0
-blockmodeling	block_density_weighted	weighted	0	open: only graphs of more than 200 nodes are left, and these have not been run
 blockmodeling	structural_equivalence_euclidean	negative_weights	0	the script or the tool gives no value with negative weights
 blockmodeling	structural_equivalence_euclidean	null_graph	0	the script or the tool gives no value on the graph without nodes
 blockmodeling	structural_equivalence_euclidean	one_node	0	the script or the tool gives no value on one node
@@ -36,7 +33,6 @@ cdlib	modularity	edgeless	0	the script or the tool gives no value without edges
 centiserve	harmonic	null_graph	0	the script or the tool gives no value on the graph without nodes
 centiserve	harmonic	one_node	0	the script or the tool gives no value on one node
 centiserve	harmonic_in	no_two_paths	0	the script or the tool gives no value without a connected triple
-centiserve	harmonic_weighted	weighted	0	open: answered with igraph 1.6.0, silent with 2.3.4
 centiserve	katz_igraph		0	open: only graphs of more than 200 nodes are left, and these have not been run
 centiserve	katz_igraph	negative_weights	0	the script or the tool gives no value with negative weights
 centiserve	katz_igraph	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -240,13 +236,8 @@ definition	density		41	the script answers small graphs only: a cap on its size
 definition	density_loops		41	the script answers small graphs only: a cap on its size
 definition	density_simple		41	the script answers small graphs only: a cap on its size
 definition	diameter		41	the script answers small graphs only: a cap on its size
-definition	diameter_all	directed	0	open: a run over the largest graphs has not finished; above 200 nodes the script states its size limit
 definition	diameter_connected		41	the script answers small graphs only: a cap on its size
-definition	diameter_in	directed	0	open: a run over the largest graphs has not finished; above 200 nodes the script states its size limit
-definition	diameter_weighted	weighted	0	open: a run over the largest graphs has not finished; above 200 nodes the script states its size limit
-definition	diameter_weighted_strength	weighted	0	open: a run over the largest graphs has not finished; above 200 nodes the script states its size limit
 definition	distances		41	the script answers small graphs only: a cap on its size
-definition	distances_weighted_strength	weighted	0	open: a run over the largest graphs has not finished; above 200 nodes the script states its size limit
 definition	dm_barycenter		41	the script answers small graphs only: a cap on its size
 definition	dm_center		41	the script answers small graphs only: a cap on its size
 definition	dm_center	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
@@ -261,10 +252,6 @@ definition	dm_periphery_reachable		41	the script answers small graphs only: a ca
 definition	dm_periphery_reachable	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
 definition	dm_wiener		41	the script answers small graphs only: a cap on its size
 definition	eccentricity		41	the script answers small graphs only: a cap on its size
-definition	eccentricity_in	directed	0	open: a run over the largest graphs has not finished; above 200 nodes the script states its size limit
-definition	eccentricity_out	directed	0	open: a run over the largest graphs has not finished; above 200 nodes the script states its size limit
-definition	eccentricity_weighted	weighted	0	open: a run over the largest graphs has not finished; above 200 nodes the script states its size limit
-definition	eccentricity_weighted_strength	weighted	0	open: a run over the largest graphs has not finished; above 200 nodes the script states its size limit
 definition	edge_betweenness		41	the script answers small graphs only: a cap on its size
 definition	edge_betweenness_normalized		41	the script answers small graphs only: a cap on its size
 definition	edge_lengths_lonlat		41	the script answers small graphs only: a cap on its size
@@ -272,21 +259,14 @@ definition	edge_lengths_planar		41	the script answers small graphs only: a cap o
 definition	effective_size		41	the script answers small graphs only: a cap on its size
 definition	efficiency		41	the script answers small graphs only: a cap on its size
 definition	ego_alters		41	the script answers small graphs only: a cap on its size
-definition	ego_alters_order2_out	directed	0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	ego_betweenness		41	the script answers small graphs only: a cap on its size
 definition	ego_betweenness_order2		41	the script answers small graphs only: a cap on its size
-definition	ego_betweenness_out	directed	0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	ego_components		41	the script answers small graphs only: a cap on its size
-definition	ego_components_in	directed	0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	ego_density		41	the script answers small graphs only: a cap on its size
-definition	ego_density_out	directed	0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	ego_size		41	the script answers small graphs only: a cap on its size
-definition	ego_size_in	directed	0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	ego_size_order2		41	the script answers small graphs only: a cap on its size
-definition	ego_size_out	directed	0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	ego_ties		41	the script answers small graphs only: a cap on its size
 definition	ego_ties_order2		41	the script answers small graphs only: a cap on its size
-definition	ego_ties_out	directed	0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	ei_index	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	ei_index_group	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	ei_index_group_homophily	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -333,7 +313,6 @@ definition	gb_edge_disjoint	negative_weights	0	the script or the tool gives no v
 definition	gb_edge_disjoint	zero_weights	0	the script or the tool gives no value with weights of 0
 definition	gb_maxflow	negative_weights	0	the script or the tool gives no value with negative weights
 definition	gb_maxflow	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	gb_mcb_weight	undirected	0	open: too many cycles to list; the script takes the basis from Horton's candidates now
 definition	gb_node_disjoint	negative_weights	0	the script or the tool gives no value with negative weights
 definition	gb_node_disjoint	zero_weights	0	the script or the tool gives no value with weights of 0
 definition	ged	negative_weights	0	the script or the tool gives no value with negative weights
@@ -382,11 +361,6 @@ definition	katz_igraph	null_graph	0	the script or the tool gives no value on the
 definition	katz_igraph	zero_weights	0	the script or the tool gives no value with weights of 0
 definition	kpp_distance_fragmentation_optimum_k2		20	the script answers small graphs only: a cap on its size
 definition	kpp_fragmentation_optimum_k2		20	the script answers small graphs only: a cap on its size
-definition	label_prop_fixed_point	never	0	open: the graph without nodes had no reason; the script gives it one now
-definition	label_prop_fixed_point_fast	never	0	open: the graph without nodes had no reason; the script gives it one now
-definition	label_prop_fixed_point_retention	never	0	open: the graph without nodes had no reason; the script gives it one now
-definition	label_prop_fixed_point_semisync	never	0	open: the graph without nodes had no reason; the script gives it one now
-definition	label_prop_fixed_point_weighted	never	0	open: the graph without nodes had no reason; the script gives it one now
 definition	lp_adamic_adar_all		41	the script answers small graphs only: a cap on its size
 definition	lp_adamic_adar_non_edges		41	the script answers small graphs only: a cap on its size
 definition	lp_cn_sh_all		41	the script answers small graphs only: a cap on its size
@@ -418,11 +392,7 @@ definition	lr_qap_p	zero_weights	0	the script or the tool gives no value with we
 definition	lr_qap_y_p	negative_weights	0	the script or the tool gives no value with negative weights
 definition	lr_qap_y_p	zero_weights	0	the script or the tool gives no value with weights of 0
 definition	mean_distance		41	the script answers small graphs only: a cap on its size
-definition	mean_distance_all	directed	0	open: a run over the largest graphs has not finished; above 200 nodes the script states its size limit
 definition	mean_distance_connected		41	the script answers small graphs only: a cap on its size
-definition	mean_distance_in	directed	0	open: a run over the largest graphs has not finished; above 200 nodes the script states its size limit
-definition	mean_distance_weighted	weighted	0	open: a run over the largest graphs has not finished; above 200 nodes the script states its size limit
-definition	mean_distance_weighted_strength	weighted	0	open: a run over the largest graphs has not finished; above 200 nodes the script states its size limit
 definition	mixing_matrix	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	mixing_matrix_in	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	mixing_matrix_nodes	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -513,73 +483,58 @@ definition	pn_centrality_signed		41	the script answers small graphs only: a cap 
 definition	pn_centrality_signed	negative_weights	0	the script or the tool gives no value with negative weights
 definition	pn_centrality_signed	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	pn_centrality_signed	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	project_first		0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	project_first	negative_weights	0	the script or the tool gives no value with negative weights
 definition	project_first	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	project_first	one_node	0	the script or the tool gives no value on one node
 definition	project_first	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	project_first_correlation		0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	project_first_correlation	negative_weights	0	the script or the tool gives no value with negative weights
 definition	project_first_correlation	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	project_first_correlation	one_node	0	the script or the tool gives no value on one node
 definition	project_first_correlation	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	project_first_cosine		0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	project_first_cosine	negative_weights	0	the script or the tool gives no value with negative weights
 definition	project_first_cosine	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	project_first_cosine	one_node	0	the script or the tool gives no value on one node
 definition	project_first_cosine	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	project_first_covariance		0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	project_first_covariance	negative_weights	0	the script or the tool gives no value with negative weights
 definition	project_first_covariance	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	project_first_covariance	one_node	0	the script or the tool gives no value on one node
 definition	project_first_covariance	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	project_first_jaccard		0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	project_first_jaccard	negative_weights	0	the script or the tool gives no value with negative weights
 definition	project_first_jaccard	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	project_first_jaccard	one_node	0	the script or the tool gives no value on one node
 definition	project_first_jaccard	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	project_first_loops		0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	project_first_loops	negative_weights	0	the script or the tool gives no value with negative weights
 definition	project_first_loops	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	project_first_loops	one_node	0	the script or the tool gives no value on one node
 definition	project_first_loops	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	project_first_newman		0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	project_first_newman	negative_weights	0	the script or the tool gives no value with negative weights
 definition	project_first_newman	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	project_first_newman	one_node	0	the script or the tool gives no value on one node
 definition	project_first_newman	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	project_first_overlap		0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	project_first_overlap	negative_weights	0	the script or the tool gives no value with negative weights
 definition	project_first_overlap	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	project_first_overlap	one_node	0	the script or the tool gives no value on one node
 definition	project_first_overlap	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	project_first_product	weighted	0	open: the script stopped at 200 nodes; its limit is 600 now
-definition	project_second		0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	project_second	negative_weights	0	the script or the tool gives no value with negative weights
 definition	project_second	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	project_second	one_node	0	the script or the tool gives no value on one node
 definition	project_second	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	project_second_correlation		0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	project_second_correlation	negative_weights	0	the script or the tool gives no value with negative weights
 definition	project_second_correlation	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	project_second_correlation	one_node	0	the script or the tool gives no value on one node
 definition	project_second_correlation	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	project_second_cosine		0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	project_second_cosine	negative_weights	0	the script or the tool gives no value with negative weights
 definition	project_second_cosine	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	project_second_cosine	one_node	0	the script or the tool gives no value on one node
 definition	project_second_cosine	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	project_second_covariance_loops		0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	project_second_covariance_loops	negative_weights	0	the script or the tool gives no value with negative weights
 definition	project_second_covariance_loops	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	project_second_covariance_loops	one_node	0	the script or the tool gives no value on one node
 definition	project_second_covariance_loops	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	project_second_newman		0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	project_second_newman	negative_weights	0	the script or the tool gives no value with negative weights
 definition	project_second_newman	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	project_second_newman	one_node	0	the script or the tool gives no value on one node
 definition	project_second_newman	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	project_second_product	weighted	0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	proximity_knn_lonlat		41	the script answers small graphs only: a cap on its size
 definition	proximity_knn_planar		41	the script answers small graphs only: a cap on its size
 definition	proximity_prestige		41	the script answers small graphs only: a cap on its size
@@ -590,8 +545,6 @@ definition	reach_2		41	the script answers small graphs only: a cap on its size
 definition	reach_2_normalized		41	the script answers small graphs only: a cap on its size
 definition	reach_inf		41	the script answers small graphs only: a cap on its size
 definition	reachability		41	the script answers small graphs only: a cap on its size
-definition	reachability_all	directed	0	open: a run over the largest graphs has not finished; above 200 nodes the script states its size limit
-definition	reachability_in	directed	0	open: a run over the largest graphs has not finished; above 200 nodes the script states its size limit
 definition	regular_equivalence		41	the script answers small graphs only: a cap on its size
 definition	regular_equivalence_seed		41	the script answers small graphs only: a cap on its size
 definition	rst_edge_freq_nx_weighted	zero_weights	0	where only edges of weight 0 join two parts every spanning tree has weight 0: no distribution over trees
@@ -645,42 +598,34 @@ definition	structural_equivalence_hamming		41	the script answers small graphs on
 definition	transitivity		41	the script answers small graphs only: a cap on its size
 definition	transitivity_networkx		41	the script answers small graphs only: a cap on its size
 definition	triad_census		41	the script answers small graphs only: a cap on its size
-definition	twomode_betweenness		0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	twomode_betweenness	negative_weights	0	the script or the tool gives no value with negative weights
 definition	twomode_betweenness	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	twomode_betweenness	one_node	0	the script or the tool gives no value on one node
 definition	twomode_betweenness	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	twomode_betweenness_raw		0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	twomode_betweenness_raw	negative_weights	0	the script or the tool gives no value with negative weights
 definition	twomode_betweenness_raw	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	twomode_betweenness_raw	one_node	0	the script or the tool gives no value on one node
 definition	twomode_betweenness_raw	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	twomode_closeness		0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	twomode_closeness	negative_weights	0	the script or the tool gives no value with negative weights
 definition	twomode_closeness	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	twomode_closeness	one_node	0	the script or the tool gives no value on one node
 definition	twomode_closeness	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	twomode_closeness_ignore		0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	twomode_closeness_ignore	negative_weights	0	the script or the tool gives no value with negative weights
 definition	twomode_closeness_ignore	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	twomode_closeness_ignore	one_node	0	the script or the tool gives no value on one node
 definition	twomode_closeness_ignore	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	twomode_closeness_raw		0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	twomode_closeness_raw	negative_weights	0	the script or the tool gives no value with negative weights
 definition	twomode_closeness_raw	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	twomode_closeness_raw	one_node	0	the script or the tool gives no value on one node
 definition	twomode_closeness_raw	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	twomode_degree		0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	twomode_degree	negative_weights	0	the script or the tool gives no value with negative weights
 definition	twomode_degree	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	twomode_degree	one_node	0	the script or the tool gives no value on one node
 definition	twomode_degree	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	twomode_degree_raw		0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	twomode_degree_raw	negative_weights	0	the script or the tool gives no value with negative weights
 definition	twomode_degree_raw	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	twomode_degree_raw	one_node	0	the script or the tool gives no value on one node
 definition	twomode_degree_raw	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	twomode_density		0	open: the script stopped at 200 nodes; its limit is 600 now
 definition	twomode_density	negative_weights	0	the script or the tool gives no value with negative weights
 definition	twomode_density	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	twomode_density	one_node	0	the script or the tool gives no value on one node
@@ -769,7 +714,6 @@ igraph	bonacich_unit	zero_weights	0	the script or the tool gives no value with w
 igraph	bonacich_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
 igraph	bonacich_weighted_negative	null_graph	0	the script or the tool gives no value on the graph without nodes
 igraph	bonacich_weighted_rescale	null_graph	0	the script or the tool gives no value on the graph without nodes
-igraph	bridges		0	open: the script stopped on a weighted graph without edges and gives a reason elsewhere now
 igraph	bridges	negative_weights	0	the script or the tool gives no value with negative weights
 igraph	bridges	zero_weights	0	the script or the tool gives no value with weights of 0
 igraph	canonical_pairs	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -844,39 +788,23 @@ networkit	betweenness	zero_weights	0	the script or the tool gives no value with 
 networkit	betweenness_normalized	negative_weights	0	the script or the tool gives no value with negative weights
 networkit	betweenness_normalized	one_node	0	the script or the tool gives no value on one node
 networkit	betweenness_normalized	zero_weights	0	the script or the tool gives no value with weights of 0
-networkit	bicomponents	directed	0	open: only graphs of more than 200 nodes are left, and these have not been run
-networkit	closeness		0	open: only graphs of more than 200 nodes are left, and these have not been run
 networkit	closeness	negative_weights	0	the script or the tool gives no value with negative weights
 networkit	closeness	one_node	0	the script or the tool gives no value on one node
 networkit	closeness	zero_weights	0	the script or the tool gives no value with weights of 0
-networkit	closeness_all	directed	0	open: only graphs of more than 200 nodes are left, and these have not been run
-networkit	closeness_in	directed	0	open: only graphs of more than 200 nodes are left, and these have not been run
-networkit	closeness_normalized		0	open: only graphs of more than 200 nodes are left, and these have not been run
 networkit	closeness_normalized	negative_weights	0	the script or the tool gives no value with negative weights
 networkit	closeness_normalized	one_node	0	the script or the tool gives no value on one node
 networkit	closeness_normalized	zero_weights	0	the script or the tool gives no value with weights of 0
 networkit	closeness_wf	one_node	0	the script or the tool gives no value on one node
 networkit	closeness_wf_weighted	one_node	0	the script or the tool gives no value on one node
-networkit	coreness_all		0	open: only graphs of more than 200 nodes are left, and these have not been run
 networkit	coreness_all	negative_weights	0	the script or the tool gives no value with negative weights
 networkit	coreness_all	one_node	0	the script or the tool gives no value on one node
 networkit	coreness_all	zero_weights	0	the script or the tool gives no value with weights of 0
-networkit	cx_laplacian_weighted	never	0	open: the script never asked; it does now
 networkit	density_simple	one_node	0	the script or the tool gives no value on one node
-networkit	diameter	directed	0	open: only graphs of more than 200 nodes are left, and these have not been run
-networkit	diameter_weighted	never	0	open: NetworKit cuts the lengths to whole numbers; the script says so now
-networkit	eccentricity	directed	0	open: only graphs of more than 200 nodes are left, and these have not been run
-networkit	eig_adjacency_largest	undirected	0	open: only graphs of more than 200 nodes are left, and these have not been run
-networkit	eig_adjacency_largest_lanczos	undirected	0	open: only graphs of more than 200 nodes are left, and these have not been run
 networkit	eig_adjacency_smallest	edgeless	0	the script or the tool gives no value without edges
-networkit	eig_laplacian_smallest	undirected	0	open: only graphs of more than 200 nodes are left, and these have not been run
-networkit	eig_laplacian_smallest_lanczos	undirected	0	open: only graphs of more than 200 nodes are left, and these have not been run
-networkit	eig_laplacian_weighted	undirected	0	open: only graphs of more than 200 nodes are left, and these have not been run
 networkit	group_degree	loops	0	the script or the tool gives no value with self-loops
 networkit	group_degree	negative_weights	0	the script or the tool gives no value with negative weights
 networkit	group_degree	one_node	0	the script or the tool gives no value on one node
 networkit	group_degree	zero_weights	0	the script or the tool gives no value with weights of 0
-networkit	group_degree_in	directed	0	open: only graphs of more than 200 nodes are left, and these have not been run
 networkit	harmonic	one_node	0	the script or the tool gives no value on one node
 networkit	harmonic_in	one_node	0	the script or the tool gives no value on one node
 networkit	harmonic_normalized	one_node	0	the script or the tool gives no value on one node
@@ -887,11 +815,9 @@ networkit	max_cliques	zero_weights	0	the script or the tool gives no value with 
 networkit	max_cliques_min3	negative_weights	0	the script or the tool gives no value with negative weights
 networkit	max_cliques_min3	one_node	0	the script or the tool gives no value on one node
 networkit	max_cliques_min3	zero_weights	0	the script or the tool gives no value with weights of 0
-networkit	modularity		0	open: only graphs of more than 200 nodes are left, and these have not been run
 networkit	modularity	negative_weights	0	the script or the tool gives no value with negative weights
 networkit	modularity	one_node	0	the script or the tool gives no value on one node
 networkit	modularity	zero_weights	0	the script or the tool gives no value with weights of 0
-networkit	modularity_weighted	weighted	0	open: only graphs of more than 200 nodes are left, and these have not been run
 networkit	pagerank	isolates	0	the script or the tool gives no value with isolated nodes
 networkit	pagerank_networkx	isolates	0	the script or the tool gives no value with isolated nodes
 networkit	pagerank_weighted	isolates	0	the script or the tool gives no value with isolated nodes
@@ -1065,27 +991,8 @@ pyigraph	cyc_girth	never	0	its only script, cycles_pyigraph_oracle.py, does not 
 pyigraph	cyc_simple	never	0	its only script, cycles_pyigraph_oracle.py, does not run on generated graphs
 pyigraph	cyc_simple_bound4	never	0	its only script, cycles_pyigraph_oracle.py, does not run on generated graphs
 pyigraph	distances_weighted	negative_weights	0	the script or the tool gives no value with negative weights
-pyigraph	distances_weighted_strength	weighted	0	open: only graphs of more than 200 nodes are left, and these have not been run
 pyigraph	eigenvector_weighted	negative_weights	0	the script or the tool gives no value with negative weights
-pyigraph	flow_gomory_hu_tree	never	0	open: its script joined the lane; seen to answer up to 200 nodes
-pyigraph	flow_gomory_hu_values	never	0	open: its script joined the lane; seen to answer up to 200 nodes
-pyigraph	flow_max_flow_valid	never	0	open: its script joined the lane; seen to answer up to 200 nodes
-pyigraph	flow_max_flow_valid_multi	never	0	open: its script joined the lane; seen to answer up to 200 nodes
-pyigraph	flow_max_value	never	0	open: its script joined the lane; seen to answer up to 200 nodes
-pyigraph	flow_max_value_multi	never	0	open: its script joined the lane; seen to answer up to 200 nodes
-pyigraph	flow_min_cut_largest	never	0	open: its script joined the lane; seen to answer up to 200 nodes
-pyigraph	flow_min_cut_largest_multi	never	0	open: its script joined the lane; seen to answer up to 200 nodes
-pyigraph	flow_min_cut_smallest	never	0	open: its script joined the lane; seen to answer up to 200 nodes
-pyigraph	flow_min_node_cut	never	0	open: its script joined the lane; seen to answer up to 200 nodes
-pyigraph	flow_min_node_cut_weighted	never	0	open: its script joined the lane; seen to answer up to 200 nodes
 pyigraph	fluid_seeds	never	0	its only script, communities_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	gb_antichain_width	never	0	open: its script joined the lane; seen to answer up to 200 nodes
-pyigraph	gb_edge_disjoint	never	0	open: its script joined the lane; seen to answer up to 200 nodes
-pyigraph	gb_k_edge_subgraphs	never	0	open: its script joined the lane; seen to answer up to 200 nodes
-pyigraph	gb_maxflow	never	0	open: its script joined the lane; seen to answer up to 200 nodes
-pyigraph	gb_mcb_weight	never	0	open: its script joined the lane; seen to answer up to 200 nodes
-pyigraph	gb_node_disjoint	never	0	open: its script joined the lane; seen to answer up to 200 nodes
-pyigraph	gb_stoer_wagner	never	0	open: its script joined the lane; seen to answer up to 200 nodes
 pyigraph	gt_diversity	never	0	its only script, graph_theory_pyigraph_oracle.py, does not run on generated graphs
 pyigraph	gt_diversity_weighted	never	0	its only script, graph_theory_pyigraph_oracle.py, does not run on generated graphs
 pyigraph	gt_fas_eades_bound	never	0	its only script, graph_theory_pyigraph_oracle.py, does not run on generated graphs
@@ -1108,26 +1015,18 @@ pyigraph	harmonic_weighted	zero_weights	0	the script or the tool gives no value 
 pyigraph	kpp_distance_fragmentation_single_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
 pyigraph	kpp_distance_reach_single_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
 pyigraph	leiden_modularity_weighted	edgeless	0	without edges the quality is 0 / 0 and the script declines
-pyigraph	motif_census_4_directed	never	0	open: its script joined the lane; seen to answer up to 200 nodes
 pyigraph	optimal_modularity_resolution		37	the integer program is not run above 36 nodes
-pyigraph	paths_k_shortest_unweighted	never	0	open: its script joined the lane; seen to answer up to 200 nodes
 pyigraph	reciprocity	no_two_paths	0	the script or the tool gives no value without a connected triple
 pyigraph	reciprocity_ratio	no_two_paths	0	the script or the tool gives no value without a connected triple
-pyigraph	small_world_sigma	undirected	0	open: not traced to a property of the graph
 pyigraph	transitivity	no_two_paths	0	the script or the tool gives no value without a connected triple
 pyigraph	voronoi_all_radius1	directed	2	igraph refuses a graph that is not simple, and with directions ignored reciprocal arcs are parallel edges
 pyigraph	voronoi_membership	symmetric_nodes	7	igraph's search for the best radius ends in its own error ("Optimizer did not converge"); seen on trees and cycles of equal nodes
 pyigraph	voronoi_membership_all	directed	2	igraph refuses a graph that is not simple, and with directions ignored reciprocal arcs are parallel edges
-rustworkx	dag_lexicographic	never	0	open: its script joined the lane; seen to answer up to 200 nodes
-rustworkx	dag_longest_length	never	0	open: its script joined the lane; seen to answer up to 200 nodes
-rustworkx	dag_longest_length_weighted	never	0	open: its script joined the lane; seen to answer up to 200 nodes
-rustworkx	eigenvector_networkx		0	open: only graphs of more than 200 nodes are left, and these have not been run
 rustworkx	eigenvector_networkx	negative_weights	0	the script or the tool gives no value with negative weights
 rustworkx	eigenvector_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
 rustworkx	eigenvector_networkx	zero_weights	0	the script or the tool gives no value with weights of 0
 rustworkx	katz	null_graph	0	the script or the tool gives no value on the graph without nodes
 rustworkx	katz_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
-rustworkx	layout_random_properties	never	0	open: its script joined the lane; seen to answer up to 200 nodes
 rustworkx	pagerank_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
 s2	edge_lengths_lonlat	null_graph	0	the script or the tool gives no value on the graph without nodes
 s2	group_geometry_lonlat	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -1212,15 +1111,12 @@ sna	dichotomize_ne	null_graph	0	the script or the tool gives no value on the gra
 sna	distances	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	dyad_census	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	eigenvector_sna	negative_weights	0	the script or the tool gives no value with negative weights
-sna	eigenvector_sna	not_strongly_connected	0	open: only graphs of more than 200 nodes are left, and these have not been run
 sna	eigenvector_sna	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	eigenvector_sna	one_node	0	the script or the tool gives no value on one node
 sna	eigenvector_sna	zero_weights	0	the script or the tool gives no value with weights of 0
 sna	harmonic_normalized	null_graph	0	the script or the tool gives no value on the graph without nodes
-sna	information_centrality	disconnected	0	open: the graph without nodes had no reason; the script gives it one now, large graphs excepted
 sna	information_centrality	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	information_centrality	one_node	0	the script or the tool gives no value on one node
-sna	information_centrality_weighted	weighted	0	open: the graph without nodes had no reason; the script gives it one now, large graphs excepted
 sna	krackhardt_dimensions	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	krackhardt_lubness	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	lr_qap		0	open: the script states its reasons now, but has not been run on these graphs
@@ -1265,7 +1161,6 @@ sna	network_lag_model	one_node	0	the script or the tool gives no value on one no
 sna	network_lag_model	zero_weights	0	the script or the tool gives no value with weights of 0
 sna	network_lag_model_weighted	weighted	0	open: the script states its reasons now, but has not been run on these graphs
 sna	reciprocity	no_two_paths	0	the script or the tool gives no value without a connected triple
-sna	reciprocity_correlation	directed	0	open: the script stopped on a weighted graph without edges and gives a reason elsewhere now
 sna	reciprocity_ratio	no_two_paths	0	the script or the tool gives no value without a connected triple
 sna	regular_equivalence	no_two_paths	0	the script or the tool gives no value without a connected triple
 sna	regular_equivalence_seed	no_two_paths	0	the script or the tool gives no value without a connected triple
