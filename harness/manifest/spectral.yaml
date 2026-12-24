@@ -112,13 +112,11 @@ pagerank_networkx:
     definition:
       call: "as pagerank, with an undirected self-loop counted once"
     networkx:
-      differs_on: [mid_messy_dir_int_2000, mid_plc_dir_4000]
-      reason: >-
-        The tool stops when the L1 change of the iterate falls below n * tol, which leaves
-        an error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
-        solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000
-        NetworkX is off by 3.4e-11 absolute (4.2e-9 relative).
-      call: "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.85, weight = None, tol = 1e-14)"
+      note: >-
+        NetworkX stops once the L1 change of the iterate is below n * tol, so tol is divided by n: the
+        residual of its vector then bounds the error at 5.6e-13 (1.9e-12 at damping 0.95) on the
+        networks of 2,000 and 4,000 nodes, where tol = 1e-14 left up to 2.3e-10 (7.5e-10).
+      call: "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.85, weight = None, tol = 1e-13 / max(n, 10))"
     networkit:
       call: "nk.centrality.PageRank(G, damp = 0.85, tol = 1e-15, distributeSinks = SinkHandling.DISTRIBUTE_SINKS)"
       undefined_on: [gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate]
@@ -193,13 +191,8 @@ pagerank_weighted:
         probabilities, attenuated walks): no value is defined, although the oracle computes
         numbers from them.
     networkx:
-      differs_on: [mid_messy_dir_int_2000, mid_plc_dir_4000]
-      reason: >-
-        The tool stops when the L1 change of the iterate falls below n * tol, which leaves
-        an error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
-        solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000
-        NetworkX is off by 3.4e-11 absolute (4.2e-9 relative).
-      call: "nx.pagerank(G, weight = 'weight', tol = 1e-14)"
+      note: The stopping rule and its bound are those of pagerank_networkx.
+      call: "nx.pagerank(G, weight = 'weight', tol = 1e-13 / max(n, 10))"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
@@ -326,13 +319,8 @@ pagerank_personalized_networkx:
     definition:
       call: "as pagerank_personalized, with an undirected self-loop counted once"
     networkx:
-      differs_on: [mid_messy_dir_int_2000, mid_plc_dir_4000]
-      reason: >-
-        The tool stops when the L1 change of the iterate falls below n * tol, which leaves
-        an error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
-        solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000
-        NetworkX is off by 3.4e-11 absolute (4.2e-9 relative).
-      call: "nx.pagerank(G, personalization = {v: v % 3 + 1}, weight = None, tol = 1e-14)"
+      note: The stopping rule and its bound are those of pagerank_networkx.
+      call: "nx.pagerank(G, personalization = {v: v % 3 + 1}, weight = None, tol = 1e-13 / max(n, 10))"
     rustworkx:
       note: The stopping rule and its bound are those of pagerank (scripts/answer_bounds.py).
       call: "rx.pagerank(G as arcs, alpha = 0.85, personalization = {v: v % 3 + 1}, tol = 1e-13 / n)"
@@ -372,13 +360,8 @@ pagerank_uniform_dangling:
     definition:
       call: "as pagerank_personalized_networkx, dangling nodes jumping uniformly"
     networkx:
-      differs_on: [mid_messy_dir_int_2000, mid_plc_dir_4000]
-      reason: >-
-        The tool stops when the L1 change of the iterate falls below n * tol, which leaves
-        an error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
-        solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000
-        NetworkX is off by 3.4e-11 absolute (4.2e-9 relative).
-      call: "nx.pagerank(G, personalization = {v: v % 3 + 1}, dangling = {v: 1}, weight = None, tol = 1e-14)"
+      note: The stopping rule and its bound are those of pagerank_networkx.
+      call: "nx.pagerank(G, personalization = {v: v % 3 + 1}, dangling = {v: 1}, weight = None, tol = 1e-13 / max(n, 10))"
     rustworkx:
       note: The stopping rule and its bound are those of pagerank (scripts/answer_bounds.py).
       call: "rx.pagerank(G as arcs, alpha = 0.85, personalization = {v: v % 3 + 1}, dangling = {v: 1}, tol = 1e-13 / n)"
@@ -1656,7 +1639,7 @@ pagerank_networkx_damping_050:
     definition:
       call: "as pagerank_networkx, damping 0.5"
     networkx:
-      call: "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.5, weight = None, tol = 1e-14)"
+      call: "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.5, weight = None, tol = 1e-13 / max(n, 10))"
 
 pagerank_networkx_damping_095:
   params: {fn: pagerank, damping: 0.95, loops: once}
@@ -1666,13 +1649,8 @@ pagerank_networkx_damping_095:
     definition:
       call: "as pagerank_networkx, damping 0.95"
     networkx:
-      differs_on: [mid_messy_dir_int_2000, mid_plc_dir_4000]
-      reason: >-
-        The tool stops when the L1 change of the iterate falls below n * tol, which leaves
-        an error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
-        solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000
-        NetworkX is off by 3.4e-11 absolute (4.2e-9 relative).
-      call: "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.95, weight = None, tol = 1e-14)"
+      note: The stopping rule and its bound are those of pagerank_networkx.
+      call: "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.95, weight = None, tol = 1e-13 / max(n, 10))"
 
 pagerank_weighted_networkx_damping_060:
   params: {fn: pagerank, damping: 0.6, weighted: true, loops: once}
@@ -1688,7 +1666,7 @@ pagerank_weighted_networkx_damping_060:
         probabilities, attenuated walks): no value is defined, although the oracle computes
         numbers from them.
     networkx:
-      call: "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.6, weight = 'weight', tol = 1e-14)"
+      call: "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.6, weight = 'weight', tol = 1e-13 / max(n, 10))"
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
@@ -1703,7 +1681,7 @@ pagerank_personalized_networkx_damping_030:
     definition:
       call: "as pagerank_personalized_networkx, damping 0.3"
     networkx:
-      call: "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.3, personalization = mod3plus1, tol = 1e-14)"
+      call: "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.3, personalization = mod3plus1, tol = 1e-13 / max(n, 10))"
 
 katz_alpha_010:
   params: {fn: katz, alpha_fraction: 0.1, mode: in, loops: once, normalized: true}
