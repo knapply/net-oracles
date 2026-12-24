@@ -337,8 +337,6 @@ twomode_closeness_ignore	networkx	tags
 twomode_density	networkx	tags
 twomode_eigenvector	definition	tags
 twomode_eigenvector	igraph	tags
-vf2pp_iso	definition	tags
-vf2pp_iso_labels	definition	tags
 voronoi_membership	pyigraph	fixtures
 voronoi_membership_all	pyigraph	fixtures
 voronoi_modularity	igraph	tags

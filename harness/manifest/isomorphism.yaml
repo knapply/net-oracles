@@ -28,6 +28,7 @@ vf2pp_iso:
                      southern_women, twomode_random, twomode_weighted, uniform_weights,
                      weighted_dir, weighted_und]
       undefined_reason: the definition oracle tries every permutation, so it runs on networks of at most 8 nodes
+      expect: [{values: [1]}]
       differs_when: [null_graph]
       reason: >-
         Two null graphs: the empty map is an isomorphism, as the definition
@@ -75,6 +76,7 @@ vf2pp_iso_labels:
                      southern_women, twomode_random, twomode_weighted, uniform_weights,
                      weighted_dir, weighted_und]
       undefined_reason: the definition oracle tries every permutation, so it runs on networks of at most 8 nodes
+      expect: [{values: [1]}]
       differs_when: [null_graph]
       reason: >-
         Two null graphs: the empty map is an isomorphism, as the definition
