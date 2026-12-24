@@ -6,6 +6,7 @@ not_runnable_cases = 3
 # 22 and 17 on the two branches that met on 24 December 2026; the two louvain_quality_weighted keys (C33, C37) come
 # to the second with one key less for compare_adjusted_rand (C5): 18
 alone_keys = 18
-open_silences = 394
+# 394 to 393: the open silence of sna on network_autocorrelation_correlation left with the entry (a second name of Moran's I)
+open_silences = 393
 # keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)
 toothless_keys = 5
