@@ -1596,24 +1596,6 @@ def settle(meta, ours, ref, tol, pin, reason):
     return raw, detail, str(raw)
 
 
-def first_look(meta, ours, ref, tol, reason):
-    """A row without a pin, outside a gate run: settled as if its pin held the candidate's own value, so
-    whatever can be tested without one still is. A value that fits neither the reference nor the
-    declared difference fails, one that matches or fits a stated form says so, and a row on its
-    author's word stays that. What is left has nothing to be held to: it is `not_judged` (class
-    `unpinned`), neither a failure nor a row that agreed. The gate fails such a row as `unpinned`."""
-    raw, _ = row_raw(meta, ours, ref, tol)
-    out, detail, cls = settle(meta, ours, ref, tol, {"relation": relation(meta, ours, ref, raw), "values": list(ours)},
-                              reason)
-    if cls == "partial":
-        detail = "published entries match; the unpublished ones have no pin"
-    held = (schema.classify(out) != "pass" or (out == Outcome.match and cls != "vacuous") or meta.get("waiver") == "file"
-            or (cls == "documented" and "differs as declared" in detail))
-    if held:
-        return out, detail, cls
-    return Outcome.not_judged, "no value to hold this row to, and no pin (python3 -m runner verify --pin)", UNPINNED
-
-
 def subspace_outcome(meta, ours):
     """(outcome, detail, class) of a row whose value is not unique (decl "subspace": the entry's
     `uniqueness`, runner/hits_spectrum.py): the candidate's vector must lie in the leading singular
@@ -1665,6 +1647,24 @@ def judge_all(plan, records, blobs, cfg, b, pins=None, reasons=None):
     v = judgemod.judge(plan, records, blobs, cfg)
     settle_rows(v.rows, plan, records, blobs, b, pins, reasons)
     return v
+
+
+def first_look(meta, ours, ref, tol, reason):
+    """A row without a pin, outside a gate run: settled as if its pin held the candidate's own value, so
+    whatever can be tested without one still is. A value that fits neither the reference nor the
+    declared difference fails, one that matches or fits a stated form says so, and a row on its
+    author's word stays that. What is left has nothing to be held to: it is `not_judged` (class
+    `unpinned`), neither a failure nor a row that agreed. The gate fails such a row as `unpinned`."""
+    raw, _ = row_raw(meta, ours, ref, tol)
+    out, detail, cls = settle(meta, ours, ref, tol, {"relation": relation(meta, ours, ref, raw), "values": list(ours)},
+                              reason)
+    if cls == "partial":
+        detail = "published entries match; the unpublished ones have no pin"
+    held = (schema.classify(out) != "pass" or (out == Outcome.match and cls != "vacuous") or meta.get("waiver") == "file"
+            or (cls == "documented" and "differs as declared" in detail))
+    if held:
+        return out, detail, cls
+    return Outcome.not_judged, "no value to hold this row to, and no pin (python3 -m runner verify --pin)", UNPINNED
 
 
 def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=None):
