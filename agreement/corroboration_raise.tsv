@@ -37,13 +37,17 @@
 # activsg200 (the definition only) and its merges and two-group cut on senate_month, where igraph's
 # dendrogram differs, and balanced triads on the four networks above 80 nodes, which only the
 # definition counts. The pin still fell (2387 to 2384 after leiden-second-source).
+# Changed by def-fix-4: 13 rows added. core_periphery_correlation on six networks: the R script's own
+# formula was no independent source (agreement/lineage.toml, in_house), so the definition stands alone.
+# ergm_terms_stats_directed_contested on seven: three terms where the definition follows ergm's help
+# pages and ergm 4.12.0 does not (F129), so the two sides are split. 8 rows removed: tie-dependent greedy
+# partitions and colourings on activsg200 and senate_month are declared not uniquely defined, and the
+# diversity of senate_month's negative weights has no value.
 scope	fixture	real_small_
 row	real_small_activsg200	ap_nx_anneal
 row	real_small_activsg200	ap_nx_random
 row	real_small_activsg200	balanced_triads
 row	real_small_activsg200	bb_mlf
-row	real_small_activsg200	color_independent_set
-row	real_small_activsg200	color_smallest_last
 row	real_small_activsg200	concor
 row	real_small_activsg200	concor_depth2
 row	real_small_activsg200	conn_k_components
@@ -52,9 +56,6 @@ row	real_small_activsg200	cx_cfb_approx
 row	real_small_activsg200	cx_reaching_global_weighted
 row	real_small_activsg200	cx_reaching_local_weighted
 row	real_small_activsg200	ergm_terms_stats_undirected
-row	real_small_activsg200	fast_greedy
-row	real_small_activsg200	fast_greedy_membership
-row	real_small_activsg200	fast_greedy_resolution
 row	real_small_activsg200	flow_betweenness
 row	real_small_activsg200	flow_betweenness_all_pairs
 row	real_small_activsg200	flow_betweenness_capacity
@@ -135,6 +136,7 @@ row	real_small_bea_use71	blockmodel_criterion_structural
 row	real_small_bea_use71	concor
 row	real_small_bea_use71	concor_depth2
 row	real_small_bea_use71	constraint_weighted
+row	real_small_bea_use71	core_periphery_correlation
 row	real_small_bea_use71	cx_voterank
 row	real_small_bea_use71	diameter_weighted
 row	real_small_bea_use71	diameter_weighted_strength
@@ -152,6 +154,7 @@ row	real_small_bea_use71	effective_size_weighted
 row	real_small_bea_use71	efficiency
 row	real_small_bea_use71	ei_index_node
 row	real_small_bea_use71	ergm_terms_change_sums_directed
+row	real_small_bea_use71	ergm_terms_stats_directed_contested
 row	real_small_bea_use71	flow_betweenness_capacity
 row	real_small_bea_use71	group_shares
 row	real_small_bea_use71	grpcl_greedy
@@ -262,10 +265,12 @@ row	real_small_borders_africa	concor
 row	real_small_borders_africa	concor_depth2
 row	real_small_borders_africa	conn_edge_cut
 row	real_small_borders_africa	conn_node_cut
+row	real_small_borders_africa	core_periphery_correlation
 row	real_small_borders_africa	core_periphery_minres
 row	real_small_borders_africa	core_periphery_minres_coreness
 row	real_small_borders_africa	ei_index_node
 row	real_small_borders_africa	ergm_terms_change_sums_directed
+row	real_small_borders_africa	ergm_terms_stats_directed_contested
 row	real_small_borders_africa	grpcl_greedy
 row	real_small_borders_africa	gt_match_path_growing
 row	real_small_borders_africa	information_centrality
@@ -314,8 +319,10 @@ row	real_small_borders_africa	voronoi_radius1
 row	real_small_borders_europe	balanced_triads
 row	real_small_borders_europe	concor
 row	real_small_borders_europe	concor_depth2
+row	real_small_borders_europe	core_periphery_correlation
 row	real_small_borders_europe	ei_index_node
 row	real_small_borders_europe	ergm_terms_change_sums_directed
+row	real_small_borders_europe	ergm_terms_stats_directed_contested
 row	real_small_borders_europe	grpcl_greedy
 row	real_small_borders_europe	gt_match_path_growing
 row	real_small_borders_europe	infomap_codelength
@@ -365,11 +372,13 @@ row	real_small_glottolog_chibchan	automorphic_equivalence
 row	real_small_glottolog_chibchan	balanced_triads
 row	real_small_glottolog_chibchan	concor
 row	real_small_glottolog_chibchan	concor_depth2
+row	real_small_glottolog_chibchan	core_periphery_correlation
 row	real_small_glottolog_chibchan	css_consensus_romney_batchelder
 row	real_small_glottolog_chibchan	cyc_girth
 row	real_small_glottolog_chibchan	eigenvector_networkx
 row	real_small_glottolog_chibchan	eigenvector_sna
 row	real_small_glottolog_chibchan	ergm_terms_change_sums_directed
+row	real_small_glottolog_chibchan	ergm_terms_stats_directed_contested
 row	real_small_glottolog_chibchan	grpcl_greedy
 row	real_small_glottolog_chibchan	gt_match_path_growing
 row	real_small_glottolog_chibchan	gt_plfit_alpha_continuous
@@ -445,6 +454,7 @@ row	real_small_go_slim	cyc_girth
 row	real_small_go_slim	eigenvector_networkx
 row	real_small_go_slim	eigenvector_sna
 row	real_small_go_slim	ergm_terms_stats_directed
+row	real_small_go_slim	ergm_terms_stats_directed_contested
 row	real_small_go_slim	flow_betweenness_all_pairs
 row	real_small_go_slim	flow_betweenness_normalized
 row	real_small_go_slim	gm_modularity
@@ -508,6 +518,7 @@ row	real_small_osm_village	css_consensus_romney_batchelder
 row	real_small_osm_village	ei_index_node
 row	real_small_osm_village	eigenvector_sna
 row	real_small_osm_village	ergm_terms_change_sums_directed
+row	real_small_osm_village	ergm_terms_stats_directed_contested
 row	real_small_osm_village	flow_betweenness
 row	real_small_osm_village	flow_betweenness_all_pairs
 row	real_small_osm_village	flow_betweenness_fractional
@@ -576,15 +587,14 @@ row	real_small_senate_month	blockmodel_criterion_generalized
 row	real_small_senate_month	blockmodel_criterion_regular
 row	real_small_senate_month	blockmodel_criterion_structural
 row	real_small_senate_month	color_independent_set
-row	real_small_senate_month	color_smallest_last
 row	real_small_senate_month	concor
 row	real_small_senate_month	concor_depth2
 row	real_small_senate_month	conn_k_components
+row	real_small_senate_month	core_periphery_correlation
 row	real_small_senate_month	cx_cfb_approx
 row	real_small_senate_month	cyc_min_basis_check
 row	real_small_senate_month	dichotomize_density
 row	real_small_senate_month	ergm_terms_change_sums_undirected
-row	real_small_senate_month	fast_greedy_membership
 row	real_small_senate_month	flow_betweenness
 row	real_small_senate_month	flow_betweenness_all_pairs
 row	real_small_senate_month	flow_betweenness_capacity
@@ -593,7 +603,6 @@ row	real_small_senate_month	flow_betweenness_max
 row	real_small_senate_month	flow_betweenness_normalized
 row	real_small_senate_month	gmx_normalized_laplacian_weighted
 row	real_small_senate_month	grpcl_greedy
-row	real_small_senate_month	gt_diversity_weighted
 row	real_small_senate_month	gt_match_path_growing
 row	real_small_senate_month	gt_plfit_xmin
 row	real_small_senate_month	infomap_codelength
@@ -686,6 +695,7 @@ row	real_small_state_migration	blockmodel_criterion_structural
 row	real_small_state_migration	concor
 row	real_small_state_migration	concor_depth2
 row	real_small_state_migration	constraint_weighted
+row	real_small_state_migration	core_periphery_correlation
 row	real_small_state_migration	css_consensus_romney_batchelder
 row	real_small_state_migration	dichotomize_density
 row	real_small_state_migration	dm_global_efficiency_weighted
@@ -694,6 +704,7 @@ row	real_small_state_migration	effective_size_weighted
 row	real_small_state_migration	efficiency
 row	real_small_state_migration	ei_index_node
 row	real_small_state_migration	ergm_terms_change_sums_directed
+row	real_small_state_migration	ergm_terms_stats_directed_contested
 row	real_small_state_migration	group_shares
 row	real_small_state_migration	grpcl_greedy
 row	real_small_state_migration	gt_match_path_growing

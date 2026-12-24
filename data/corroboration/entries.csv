@@ -528,7 +528,7 @@ ergm_terms_change_sums_undirected_contested,ergm,N11b,partial,8,2,0,6,0,answers:
 ergm_terms_operators,ergm,N11b,no-reference,0,0,0,0,0,-,-,-,undefined
 ergm_terms_stats_bipartite,ergm,N11b,corroborated,3,3,0,0,0,definition;ergm,definition;ergm,-,-
 ergm_terms_stats_directed,ergm,N11b,partial,16,14,2,0,0,definition;ergm,definition;ergm,ergm_directed_terms,-
-ergm_terms_stats_directed_contested,ergm,N11b,partial,16,4,1,11,0,answers:ergm_directed_terms_contested;definition;ergm,answers:ergm_directed_terms_contested;definition;ergm,ergm_directed_terms_contested,-
+ergm_terms_stats_directed_contested,ergm,N11b,partial,16,4,0,12,0,answers:ergm_directed_terms_contested;definition;ergm,answers:ergm_directed_terms_contested;definition;ergm,ergm_directed_terms_contested,-
 ergm_terms_stats_undirected,ergm,N11b,partial,21,14,1,6,0,definition;ergm,definition;ergm,-,-
 ergm_terms_tergm_undefined,ergm,N11b,no-reference,0,0,0,0,0,-,-,-,undefined
 ergm_terms_valued_only,ergm,N11b,no-reference,0,0,0,0,0,-,-,-,undefined
@@ -924,7 +924,7 @@ motif_census_4_directed,motifs_directed4,N11d,corroborated,16,16,0,0,0,definitio
 n_clans_2,groups,N11d,corroborated,37,37,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 n_cliques_2,groups,N11d,corroborated,37,37,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 n_cliques_3_min4,groups,N11d,corroborated,37,37,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
-network_autocorrelation_correlation,inference,N11d,partial,37,2,0,35,0,answers:one_node_forced;definition;sna,answers:one_node_forced;definition;sna,one_node_forced,-
+network_autocorrelation_correlation,inference,N11d,corroborated,37,37,0,0,0,answers:one_node_forced;definition;sna,answers:one_node_forced;definition;sna,one_node_forced,-
 network_autocorrelation_covariance,inference,N11d,corroborated,37,37,0,0,0,answers:one_node_forced;definition;sna,answers:one_node_forced;definition;sna,one_node_forced,-
 network_autocorrelation_geary,inference,N11d,corroborated,37,37,0,0,0,answers:one_node_forced;definition;sna,answers:one_node_forced;definition;sna,one_node_forced,-
 network_autocorrelation_geary_exact,inference,N11d,partial,8,7,1,0,0,definition;sna,definition;sna,-,-

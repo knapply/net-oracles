@@ -320,7 +320,6 @@ N11d,inference,lr_qap,lr_qap,partial,31,30,definition;sna,run: stats (already an
 N11d,inference,lr_qap_exact,lr_qap,uncorroborated,3,0,definition,run: sna stats (already an oracle of this measure on other entries); documented: ucinet
 N11d,inference,lr_qap_p,lr_qap,partial,31,30,definition;sna,run: stats (already an oracle of this measure on other entries); documented: ucinet
 N11d,inference,lr_qap_y_exact,lr_qap,uncorroborated,3,0,definition,run: sna stats (already an oracle of this measure on other entries); documented: ucinet
-N11d,inference,network_autocorrelation_correlation,network_autocorrelation,partial,37,2,answers:one_node_forced;definition;sna,documented: ucinet
 N11d,inference,network_autocorrelation_geary_exact,network_autocorrelation,partial,8,7,definition;sna,documented: ucinet
 N11d,inference,network_autocorrelation_moran_exact,network_autocorrelation,partial,8,7,definition;sna,documented: ucinet
 N11d,inference,network_error_model,,partial,34,29,definition;sna,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
