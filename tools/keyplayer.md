@@ -28,5 +28,5 @@ Every state other than checked, agrees has a reason, shown in the last column an
 
 ## Findings
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f012">F012</a></td><td>defect</td><td>Weighted distances (binary = FALSE) are not shortest-path lengths</td></tr><tr><td><a href="../findings.html#f091">F091</a></td><td>defect</td><td>Distance-weighted reach has no value on a network without edges</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f012">F012</a></td><td>convention</td><td>Weighted distances (binary = FALSE) are divided by the smallest edge value of the network</td></tr><tr><td><a href="../findings.html#f091">F091</a></td><td>defect</td><td>Distance-weighted reach has no value on a network without edges</td></tr></tbody></table></div>
 {% endraw %}

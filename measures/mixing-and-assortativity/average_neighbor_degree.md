@@ -80,6 +80,10 @@ Measure id: `avg_nbr_deg`. Original family: Mixing and assortativity.
 
 **Harness files:** [harness/manifest/assortativity.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/assortativity.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
+**Findings**
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f131">F131</a></td><td>NetworkX</td><td>defect</td><td>Weighted average neighbor degree ignores the weights on a multigraph, but divides by them</td></tr></tbody></table></div>
+
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Knn {#cat_knn}

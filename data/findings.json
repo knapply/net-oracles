@@ -160,13 +160,13 @@
   "tool": "keyplayer",
   "version": "1.0.4",
   "measure": "kpp_single:distance_reach",
-  "kind": "defect",
-  "status": "observed",
-  "title": "Weighted distances (binary = FALSE) are not shortest-path lengths",
-  "reproduction": null,
-  "observed": "reach 0.4485 on an 8-node probe",
-  "expected": "0.4655 with exact shortest paths and edge values as lengths",
-  "evidence": "The tool was used as a black box; the cause is unknown.",
+  "kind": "convention",
+  "status": "reproduced",
+  "title": "Weighted distances (binary = FALSE) are divided by the smallest edge value of the network",
+  "reproduction": "keyplayer::kpcent(adjacency, v, 'mreach.closeness', M = Inf, binary = FALSE) and keyplayer::fragment(adjacency, v, binary = FALSE) on a network whose edge values are all 2.5 (fixture uniform_weights) give the values of the unweighted network.",
+  "observed": "reach (1 + m x sum of 1/d) / n and fragmentation 1 - m x sum of 1/d / ((n - 1)(n - 2)) over the nodes left, with d the Dijkstra lengths and m the smallest positive edge value of the whole network; reach 0.4485 on an 8-node probe",
+  "expected": "the sums of 1/d on the lengths as given (0.4655 on the probe); a network whose smallest value is 1 shows no difference",
+  "evidence": "The rule gives keyplayer's committed values on every weighted fixture it runs on to 3e-16 (kpp_distance_reach_single_weighted, kpp_distance_fragmentation_single_weighted; smallest value 0.003 to 2.5). It is the paper's division by the largest 1/d (An and Liu 2016, eq. 7), taken over the whole network and not over the nodes left. The tool was used as a black box.",
   "references": []
  },
  {
@@ -600,7 +600,7 @@
   "reproduction": null,
   "observed": "error or invalid values on disconnected or valued directed networks",
   "expected": "a documented rule for singular matrices",
-  "evidence": null,
+  "evidence": "The directed valued case is no singular matrix: with cmode = 'weak' the tie values are lost, and the scores are Stephenson and Zelen's for the 0/1 network of the pairs joined by a tie of non-zero weight, to 3e-15 on weighted_dir, real_weights_dir, osm_village and state_migration.",
   "references": []
  },
  {
@@ -1829,6 +1829,20 @@
   "observed": "1.7976931348623157e+308 (DBL_MAX) for the unreachable pair",
   "expected": "inf, as the function's documentation states for floating point types ('If there is no path between two vertices, the computed distance will correspond to the maximum value allowed by the value type of dist_map, or inf in case of floating point types') and as the single-source form returns",
   "evidence": "Found by harness/oracles/graphtool_core_oracle.py on every disconnected weighted fixture (distances_weighted, distances_weighted_strength); the script maps the value back to inf before writing, so its reference outputs agree with the definition.",
+  "references": []
+ },
+ {
+  "id": "F131",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "avg_nbr_deg",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "Weighted average neighbor degree ignores the weights on a multigraph, but divides by them",
+  "reproduction": "G = nx.MultiGraph(); G.add_weighted_edges_from([(0, 1, 5), (0, 2, 1), (2, 3, 1)]); nx.average_neighbor_degree(G, weight='weight') gives {0: 0.5, 1: 0.4, 2: 1.5, 3: 2.0}; the same edges in nx.Graph give {0: 1.1667, 1: 2.0, 2: 1.5, 3: 2.0}. nx.average_degree_connectivity(G, weight='weight') gives {2: 0.75, 1: 0.6667} against {2: 1.25, 1: 2.0}.",
+  "observed": "the sum of the neighbours' degrees without weights, divided by the weighted degree",
+  "expected": "the sum over edges of weight x degree of the neighbour, divided by the weighted degree, as on the same network held as a Graph",
+  "evidence": "The weight is looked up in the dictionary from edge key to edge data, not in an edge's data, so the default of 1 is used. The rule gives NetworkX's values on all 12 weighted networks with parallel edges it was tried on (fuzz seed 20261223000).",
   "references": []
  }
 ]
