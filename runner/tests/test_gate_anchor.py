@@ -114,6 +114,9 @@ class BudgetTests(unittest.TestCase):
         self.assertTrue(any("file_waivers = 1" in x and "allows 0" in x for x in bad), bad)
         self.assertTrue(candidate.budget_problems(None, "verify", {}))
         self.assertEqual(candidate.budget_problems(None, "verify", {}, required=False), [])
+        known_only = {"known": {}}                                      # a file with no table for the lane
+        self.assertTrue(candidate.budget_problems(known_only, "verify", {}))
+        self.assertEqual(candidate.budget_problems(known_only, "verify", {"documented": 7}, required=False), [])
 
     def test_the_example_has_a_budget_for_both_lanes(self):
         b = candidate.load_budget(candidate.load(EXAMPLE))

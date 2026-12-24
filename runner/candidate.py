@@ -267,20 +267,21 @@ BUDGET_FILE = "budget.toml"
 
 
 def load_budget(cand):
-    """expect/budget.toml as {lane: {class: count}}, or None when there is none."""
+    """expect/budget.toml as {lane: {class: count}} for the lanes it has a table for, or None when
+    there is no file."""
     b = _toml(cand.expect_path(BUDGET_FILE))
     if b is None:
         return None
-    return {lane: {str(k): int(v) for k, v in (b.get(lane) or {}).items()} for lane in ("verify", "known")}
+    return {lane: {str(k): int(v) for k, v in b[lane].items()} for lane in ("verify", "known") if lane in b}
 
 
 def budget_problems(budget, lane, counts, required=True):
     """The classes of `counts` ({class: n}) over their cap in expect/budget.toml [lane]; a class the
-    budget does not name has a cap of 0. No budget fails when `required`."""
-    if budget is None:
-        return [f"expect/{BUDGET_FILE}: no waiver budget (the most rows of each class the gate allows)"] \
+    budget does not name has a cap of 0. No budget for the lane fails when `required`."""
+    if budget is None or lane not in budget:
+        return [f"expect/{BUDGET_FILE}: no waiver budget for [{lane}] (the most rows of each class the gate allows)"] \
             if required else []
-    caps = budget.get(lane, {})
+    caps = budget[lane]
     return [f"expect/{BUDGET_FILE}: [{lane}] {cls} = {n} rows, the budget allows {caps.get(cls, 0)}"
             for cls, n in sorted(counts.items()) if n > caps.get(cls, 0)]
 

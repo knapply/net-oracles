@@ -111,8 +111,9 @@ betweenness = {fn = "betweenness"}
 you can name are the keys of `harness/manifest/*.yaml`; each says which function and options it means (`params`) and
 how answers are compared (`compare`, values if absent). Start with a few. If your library is imported from the
 adapter's directory, put `sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))` first: the runner starts the
-adapter from its own directory. A measure you cannot compute on some graph should raise
-`runner.adapters.host.Unsupported`; it is reported, not judged.
+adapter from its own directory. Where a measure of yours refuses a graph (negative weights,
+say), raise `runner.adapters.host.Unsupported("why")`: the rows are listed under your reason. They still fail the run,
+because a refusal is no answer.
 
 ## 2. Run it
 
