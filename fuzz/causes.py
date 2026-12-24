@@ -404,6 +404,46 @@ def degree_variance_zero(c) -> bool:
     return _constant_ends(c, d) and _rounding_of_nothing(c)
 
 
+def _even_pairs(c, both) -> list:
+    """(degree at the start, degree at the end) of the arcs that leave an even node; `both`: and end at one."""
+    out, into = [0] * c.n, [0] * c.n
+    for u, v, _w in c.edges:
+        out[u] += 1
+        into[v] += 1
+    if not c.directed:
+        out = into = [x + y for x, y in zip(out, into)]
+    ends = [(u, v) for u, v, _w in c.edges]
+    if not c.directed:
+        ends += [(v, u) for u, v in ends if u != v]
+    return [(out[u], into[v]) for u, v in ends if u % 2 == 0 and not (both and v % 2)]
+
+
+def _correlation(pairs) -> float:
+    """Pearson's, from integer sums; nan where a variance is 0."""
+    m, sx, sy = len(pairs), sum(x for x, _ in pairs), sum(y for _, y in pairs)
+    vx, vy = m * sum(x * x for x, _ in pairs) - sx * sx, m * sum(y * y for _, y in pairs) - sy * sy
+    return (m * sum(x * y for x, y in pairs) - sx * sy) / math.sqrt(vx) / math.sqrt(vy) if vx and vy else math.nan
+
+
+@cause
+def even_ends_variance_zero(c) -> bool:
+    """The arcs between even nodes all start, or all end, at the same degree: their coefficient is 0/0."""
+    pairs = _even_pairs(c, True)
+    return bool(pairs) and math.isnan(_correlation(pairs)) and _rounding_of_nothing(c)
+
+
+@cause
+def even_ends_variance_zero_kept(c) -> bool:
+    """As even_ends_variance_zero, against the entry that counts every arc that leaves an even node: NetworkX keeps
+    those between even nodes alone (F133) and leaves the rounding of their 0/0, and the other side's value is the
+    coefficient of the arcs it counts."""
+    pairs = _even_pairs(c, True)
+    if not pairs or not math.isnan(_correlation(pairs)) or len(c.t) != 1 or len(c.o) != 1:
+        return False
+    x, y, r = c.t[0][0], c.o[0][0], _correlation(_even_pairs(c, False))
+    return (math.isinf(x) or abs(x) <= 1e-6) and (y != y if r != r else abs(y - r) <= 1e-9)
+
+
 @cause
 def strength_variance_zero(c) -> bool:
     """As degree_variance_zero, with the weights."""

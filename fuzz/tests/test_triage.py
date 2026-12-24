@@ -329,6 +329,16 @@ class Cause(unittest.TestCase):
         got = committed("louvain_quality_weighted", {"igraph": [NAN], "networkx": [0.0]}, [(0, 1, 0.0), (1, 2, 1.0)], 3)
         self.assertEqual(set(got.values()), {"unknown"})
 
+    def test_a_subset_without_variance_is_known_only_as_its_rounding(self):
+        """O11: the arcs between even nodes, the ones NetworkX keeps, have no variance; the arcs that leave an even
+        node have one, and the definition's value must be theirs."""
+        name, right = "assort_degree_subset--networkx--87c80be9", -0.27937211830783126
+        kept = {"assort_degree_subset_both_ends": {"definition": [NAN]}}
+        self.assertEqual(self.case(name, {"definition": [right], "networkx": [2.1008682399665165e-08]}, named=kept),
+                         "known")
+        for d, nx in ((right, 0.2), (-0.2, 2.1e-8), (NAN, 2.1e-8)):
+            self.assertEqual(self.case(name, {"definition": [d], "networkx": [nx]}, named=kept), "unknown", (d, nx))
+
     def test_a_division_igraph_leaves_out_is_known_as_what_it_costs(self):
         """O28 with weights: igraph leaves nodes 4 and 8 together, which no tie joins (strength 0.5 each)."""
         edges = [(1, 10, 2.0), (2, 3, 2.0), (3, 5, 1.0), (3, 6, 2.0), (3, 9, 4.0), (4, 6, 0.5), (6, 8, 0.5)]
