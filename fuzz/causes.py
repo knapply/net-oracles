@@ -1,0 +1,1290 @@
+"""The causes a known key can name: rules that say, from the graph and the two values, whether a
+disagreement can come from the defect or convention the key describes.
+
+A key of fuzz/known/*.toml may carry `cause = "<name>"` (or a list, all of which must hold). Its tags
+(`when`) say which graphs may show the defect and its `within` how large the difference may be; neither
+says that this graph shows it, so without a cause a key excuses every wrong value of that size on every
+graph with the tag. A rule here answers for one graph and one pair of values:
+
+    rule(c) -> bool     c.n, c.directed, c.edges [(u, v, w)]; c.t, c.o the rows (tuples) of the
+                        blamed tool and of the other side (for a key of any side, the two sides in
+                        name order); c.same(x, y) agreement within the pair's tolerance
+
+Three kinds: a property of the graph that the defect needs (a tied eigenvalue, a tie of weight 0 that
+alone joins two parts); the places where it can show (`rows`: every other row must agree); and the
+defect's own arithmetic (the tool's value is the stated function of the other side's, or of the graph).
+scripts/key_teeth.py plants wrong values on graphs that carry a key's tags without its cause and holds
+that no key explains them.
+"""
+from __future__ import annotations
+
+import math
+from collections import defaultdict
+from fractions import Fraction
+from functools import cached_property
+
+CAUSES: dict = {}
+
+
+def cause(fn):
+    CAUSES[fn.__name__] = fn
+    return fn
+
+
+class Case:
+    """One graph and the two values of a pair on it."""
+
+    def __init__(self, n, edges, directed, t, o, rel=0.0, abs_=0.0):
+        self.n, self.directed = n, directed
+        self.edges = [(int(u), int(v), float(w)) for u, v, w in edges]
+        self._t = [x if isinstance(x, tuple) else (x,) for x in t]
+        self._o = [x if isinstance(x, tuple) else (x,) for x in o]
+        self.rel, self.abs = rel, abs_
+        self.read, self.allowed = False, None       # what the rule looked at: the values, the rows it lets differ
+
+    @property
+    def t(self) -> list:
+        self.read = True
+        return self._t
+
+    @property
+    def o(self) -> list:
+        self.read = True
+        return self._o
+
+    def same(self, x, y) -> bool:
+        if not (math.isfinite(x) and math.isfinite(y)):
+            return x == y or (x != x and y != y)
+        return abs(x - y) <= self.abs + self.rel * max(abs(x), abs(y))
+
+    def rows(self, allowed) -> bool:
+        """Whether every row outside `allowed` agrees (and the two have the same rows)."""
+        self.allowed = {i for i in allowed if 0 <= i < len(self._o)}
+        return len(self._t) == len(self._o) and all(
+            i in allowed or len(a) == len(b) and all(self.same(x, y) for x, y in zip(a, b))
+            for i, (a, b) in enumerate(zip(self._t, self._o)))
+
+    @cached_property
+    def ties(self) -> list:
+        """The edges that are no loops."""
+        return [(u, v, w) for u, v, w in self.edges if u != v]
+
+    @cached_property
+    def zero(self) -> list:
+        """The ties of weight 0."""
+        return [(u, v) for u, v, w in self.ties if w == 0]
+
+    def nbrs(self, edges, directed=None) -> list[set]:
+        out: list[set] = [set() for _ in range(self.n)]
+        for e in edges:
+            out[e[0]].add(e[1])
+            if not (self.directed if directed is None else directed):
+                out[e[1]].add(e[0])
+        return out
+
+    def reach(self, edges, directed=None) -> list[set]:
+        """For each node, the nodes it reaches (itself included)."""
+        adj, out = self.nbrs(edges, directed), []
+        for s in range(self.n):
+            seen, stack = {s}, [s]
+            while stack:
+                for v in adj[stack.pop()]:
+                    if v not in seen:
+                        seen.add(v)
+                        stack.append(v)
+            out.append(seen)
+        return out
+
+    def flat(self, rows) -> list[float]:
+        return [x for r in rows for x in r]
+
+
+def absent(name: str, n, edges, directed, v, rel=0.0, abs_=0.0) -> bool | None:
+    """Whether the graph lacks the cause, read where the two sides agree on the value `v`: a graph property that
+    does not hold, or no row that may differ. None for a rule that judges the values themselves."""
+    c = Case(n, edges, directed, v, v, rel, abs_)
+    try:
+        r = bool(CAUSES[name](c))
+    except (IndexError, ValueError, OverflowError):
+        return None
+    if c.allowed is not None:
+        return not c.allowed
+    return None if c.read else not r
+
+
+def holds(name: str, n, edges, directed, t, o, rel=0.0, abs_=0.0) -> bool:
+    """Whether the cause `name` holds; a value of another shape than the rule reads is not the defect's."""
+    try:
+        return bool(CAUSES[name](Case(n, edges, directed, t, o, rel, abs_)))
+    except (IndexError, ValueError, OverflowError):
+        return False
+
+
+# ------------------------------------------------------------ no ties, weights that cancel
+
+@cause
+def no_ties(c) -> bool:
+    """No edge but loops."""
+    return not c.ties
+
+
+@cause
+def total_weight_zero(c) -> bool:
+    """The weights add to 0: a modularity is 0/0."""
+    ws = [w for *_e, w in c.edges]
+    return abs(math.fsum(ws)) <= 1e-12 * math.fsum(abs(w) for w in ws)
+
+
+@cause
+def small_blocks(c) -> bool:
+    """Both partitions compared are trivial: every node alone in both (at most three nodes: the
+    blocks v % 3 and the stripes (7 v) % 4)."""
+    return c.n <= 3
+
+
+@cause
+def fewer_than_three_nodes(c) -> bool:
+    """A census of triads on a network without a triad."""
+    return c.n < 3
+
+
+# ------------------------------------------------------------ ties of weight 0
+
+@cause
+def zero_tie_rows(c) -> bool:
+    """Per edge: only the ties of weight 0 differ."""
+    return c.rows({i for i, (_u, _v, w) in enumerate(c.edges) if w == 0})
+
+
+@cause
+def zero_tie_near(c) -> bool:
+    """Per node: only nodes with a tie of weight 0, and the neighbours of such nodes, differ."""
+    ends = {x for e in c.zero for x in e}
+    adj = c.nbrs(c.ties, False)
+    return bool(ends) and c.rows(ends | {v for x in ends for v in adj[x]})
+
+
+@cause
+def zero_tie_reach_rows(c) -> bool:
+    """Per node: only nodes that reach somebody through ties of weight 0 alone differ, and the tool gives
+    them 0 (a node at infinite distance makes the sum infinite)."""
+    a, b = c.reach(c.ties), c.reach([e for e in c.ties if e[2] != 0])
+    far = {v for v in range(c.n) if a[v] != b[v]}
+    return c.rows(far) and all(c.t[i] == (0.0,) for i in far)
+
+
+@cause
+def zero_tie_joins(c) -> bool:
+    """Ties of weight 0 alone join nodes that have no path without them."""
+    return bool(c.zero) and c.reach(c.ties) != c.reach([e for e in c.ties if e[2] != 0])
+
+
+def zero_length_cycle(c) -> bool:
+    """A closed walk of length 0: an undirected tie or a loop of weight 0, or a directed cycle of them (two
+    nodes each other's predecessor on a shortest path)."""
+    zero = [e for e in c.edges if e[2] == 0]
+    if any(u == v for u, v, _w in zero) or zero and not c.directed:
+        return True
+    r = c.reach(zero)
+    return any(u in r[v] for u, v, _w in zero)
+
+
+@cause
+def zero_length_step(c) -> bool:
+    """A closed walk of length 0, or an arc of weight 0 into a node that another arc enters too: the search
+    finishes that node at the distance of the arc's tail, before it has counted all the tail's paths."""
+    into = defaultdict(set)
+    for u, v, _w in c.ties:
+        into[v].add(u)
+    return zero_length_cycle(c) or any(len(into[v]) > 1 for _u, v in c.zero)
+
+
+def zero_length_loop(c) -> bool:
+    """A loop of weight 0."""
+    return any(u == v and w == 0 for u, v, w in c.edges)
+
+
+@cause
+def loop_makes_predecessor(c) -> bool:
+    """One node with a loop of weight 0: the other side lists the node as its own predecessor, the tool
+    returns the same row without it."""
+    return c.n == 1 and zero_length_loop(c) and len(c.t) == len(c.o) == 1 and len(c.o[0]) == len(c.t[0]) + 1 \
+        and set(c.t[0]) == set(c.o[0]) == {0.0}
+
+
+@cause
+def paths_repeated(c) -> bool:
+    """The tool lists paths of the other side's list more than once, and no other path."""
+    return zero_length_cycle(c) and len(c.t) > len(c.o) and set(c.t) == set(c.o)
+
+
+@cause
+def paths_counted_again(c) -> bool:
+    """The tool counts every path at least once: no count below the other side's, none where it has 0."""
+    a, b = c.flat(c.t), c.flat(c.o)
+    joined = {v for e in c.zero for v in e}
+    return zero_length_cycle(c) and len(a) == len(b) and all(x >= y and (x > 0) == (y > 0) for x, y in zip(a, b)) \
+        and (len(a) != c.n or all(x == y for v, (x, y) in enumerate(zip(a, b)) if not c.reach(c.ties)[v] & joined))
+
+
+@cause
+def every_arc_a_tie(c) -> bool:
+    """The tool's count of inconsistencies is that of the network in which every arc is a tie, the other side's
+    that of the arcs of positive weight (harness/oracles/blockmodels_definition_oracle.py, nodes v % 3)."""
+    groups = [g for g in ([v for v in range(c.n) if v % 3 == k] for k in range(3)) if g]
+
+    def count(edges, types):
+        m = {(u, v) for u, v, _w in edges} | (set() if c.directed else {(v, u) for u, v, _w in edges})
+        return sum(min(errors(m, a, b)[t] for t in types) for a in groups for b in groups)
+
+    def errors(m, a, b):
+        size, ties = len(a) * len(b), sum((r, x) in m for r in a for x in b)
+        rows, cols = sum(any((r, x) in m for x in b) for r in a), sum(any((r, x) in m for r in a) for x in b)
+        loops = sum((r, r) in m for r in a) if a is b else 0
+        spare = min(loops, len(a) - loops) if a is b else 0
+        return {"nul": ties - loops + spare, "com": size - (len(a) if a is b else 0) - (ties - loops) + spare,
+                "reg": (len(b) - cols) * len(a) + (len(a) - rows) * cols,
+                "rre": (len(a) - rows) * len(b), "cre": (len(b) - cols) * len(a)}
+    (t,), (o,) = c.t[0], c.o[0]
+    positive = [e for e in c.edges if e[2] > 0]
+    return len(positive) < len(c.edges) and any(
+        t == count(c.edges, k) and o == count(positive, k)
+        for k in (("nul", "com"), ("nul", "reg"), ("nul", "com", "reg", "rre", "cre")))
+
+
+# ------------------------------------------------------------ negative weights
+
+@cause
+def negative_cycle(c) -> bool:
+    """A cycle of negative length (an undirected tie of negative weight is one: back and forth): no shortest
+    distance exists."""
+    if any(w < 0 for _u, _v, w in (c.edges if not c.directed else [e for e in c.edges if e[0] == e[1]])):
+        return True
+    d = [0.0] * c.n
+    for _ in range(c.n + 1):
+        moved = False
+        for u, v, w in c.edges:
+            if d[u] + w < d[v] - 1e-12:
+                d[v], moved = d[u] + w, True
+        if not moved:
+            return False
+    return True
+
+
+@cause
+def both_infinite_rows(c) -> bool:
+    """The rows that differ are infinite on both sides (a ratio with a 0 below: only its sign differs)."""
+    return c.rows({i for i, (a, b) in enumerate(zip(c.t, c.o)) if all(map(math.isinf, a + b))})
+
+
+@cause
+def valued_or_one_way(c) -> bool:
+    """Ties of different weights, or a network in which some node reaches another that does not reach it."""
+    r = c.reach(c.ties)
+    return len({w for *_e, w in c.ties}) > 1 or any(u not in r[v] for u in range(c.n) for v in r[u])
+
+
+@cause
+def zero_strength_rows(c) -> bool:
+    """Per node: only nodes whose tie weights cancel to 0 differ (a ratio over the strength), one side having
+    no number there and the other an infinity or none."""
+    s, a = [0.0] * c.n, [0.0] * c.n
+    for u, v, w in c.ties:
+        for x in (u, v):
+            s[x] += w
+            a[x] += abs(w)
+    odd = {x for x in range(c.n) if a[x] > 0 and abs(s[x]) <= 1e-12 * a[x]}
+    return c.rows(odd) and not any(map(math.isfinite, (y for i in odd if i < len(c.t) for y in c.t[i] + c.o[i])))
+
+
+# ------------------------------------------------------------ loops, parallel edges
+
+def loop_node_rows(c) -> bool:
+    """Per node: only nodes with a loop differ."""
+    return c.rows({u for u, v, _w in c.edges if u == v})
+
+
+@cause
+def loop_rows(c) -> bool:
+    """Per edge: only the loops differ."""
+    return c.rows({i for i, (u, v, _w) in enumerate(c.edges) if u == v})
+
+
+@cause
+def has_loops(c) -> bool:
+    return any(u == v for u, v, _w in c.edges)
+
+
+@cause
+def loops_cost(c) -> bool:
+    """An edit distance off by at most the deletion and the insertion of every loop; on the null graph, whose
+    pair the scripts build with an edge to a node the tool adds, by that node."""
+    k = sum(u == v for u, v, _w in c.edges)
+    return len(c.t) == len(c.o) == 1 and 0 < abs(c.t[0][0] - c.o[0][0]) <= (2 * k if c.n else 1)
+
+
+def _parallel(c) -> set:
+    """The pairs of nodes joined by more than one edge (of one direction, when directed)."""
+    seen, out = set(), set()
+    for u, v, _w in c.ties:
+        k = (u, v) if c.directed else (min(u, v), max(u, v))
+        if k in seen:
+            out.add(k)
+        seen.add(k)
+    return out
+
+
+@cause
+def parallel_end_rows(c) -> bool:
+    """Per edge: only edges that leave the source, or enter the target, of parallel arcs differ."""
+    p = _parallel(c)
+    out, into = {u for u, _v in p}, {v for _u, v in p}
+    return bool(p) and c.rows({i for i, (u, v, _w) in enumerate(c.edges) if u in out or v in into})
+
+
+@cause
+def parallel_chords(c) -> bool:
+    """The tool lists every cycle of the other side and more: cycles with a chord that is a pair of parallel edges."""
+    p, more = _parallel(c), set(c.t) - set(c.o)
+    return bool(more) and set(c.o) <= set(c.t) and all(
+        any(u in r and v in r and abs(r.index(u) - r.index(v)) not in (1, len(r) - 1) for u, v in p) for r in more)
+
+
+@cause
+def parallel_on_cycle(c) -> bool:
+    """Parallel edges between two nodes that a path without them also joins."""
+    for u, v in _parallel(c):
+        if v in c.reach([e for e in c.ties if {e[0], e[1]} != {u, v}], False)[u]:
+            return True
+    return False
+
+
+# ------------------------------------------------------------ variances that are 0
+
+def _constant_ends(c, value) -> bool:
+    ends = [(u, v) for u, v, _w in c.edges]
+    if not c.directed:
+        ends += [(v, u) for u, v in ends]
+    if not ends:
+        return True
+    src, tgt = [value(u, 0) for u, _v in ends], [value(v, 1) for _u, v in ends]
+    return any(max(x) - min(x) <= 1e-12 * max(map(abs, x)) for x in (src, tgt))
+
+
+def _rounding_of_nothing(c) -> bool:
+    """The other side has no number; the tool's is the rounding of 0/0: near 0, or infinite."""
+    a, b = c.flat(c.t), c.flat(c.o)
+    return len(a) == len(b) and all(y != y and (x != x or math.isinf(x) or abs(x) <= 1e-6) for x, y in zip(a, b))
+
+
+@cause
+def degree_variance_zero(c) -> bool:
+    """Every edge starts, or every edge ends, at the same degree: the coefficient is 0/0."""
+    out, into = [0] * c.n, [0] * c.n
+    for u, v, _w in c.edges:
+        out[u] += 1
+        into[v] += 1
+    d = (lambda v, end: (out, into)[end][v]) if c.directed else (lambda v, _end: out[v] + into[v])
+    return _constant_ends(c, d) and _rounding_of_nothing(c)
+
+
+@cause
+def strength_variance_zero(c) -> bool:
+    """As degree_variance_zero, with the weights."""
+    out, into = [0.0] * c.n, [0.0] * c.n
+    for u, v, w in c.edges:
+        out[u] += w
+        into[v] += w
+    d = (lambda v, end: (out, into)[end][v]) if c.directed else (lambda v, _end: out[v] + into[v])
+    return _constant_ends(c, d) and _rounding_of_nothing(c)
+
+
+@cause
+def value_variance_zero(c) -> bool:
+    """Every edge starts, or every edge ends, at the same node value (7 v) % 5: the coefficient is 0/0."""
+    return _constant_ends(c, lambda v, _end: (7 * v) % 5) and _rounding_of_nothing(c)
+
+
+# ------------------------------------------------------------ eigenvalues
+
+def _matrix(c, weighted, loops=True):
+    import numpy as np
+    a = np.zeros((c.n, c.n))
+    for u, v, w in c.edges if loops else c.ties:
+        x = w if weighted else 1.0
+        a[u, v] += x
+        if not c.directed and u != v:
+            a[v, u] += x
+    return a
+
+
+def _leading_modulus_tied(a, tol=1e-9) -> bool:
+    import numpy as np
+    m = np.sort(np.abs(np.linalg.eigvals(a)))[::-1] if len(a) else []
+    return len(m) > 1 and m[0] - m[1] <= tol * m[0]
+
+
+@cause
+def leading_modulus_tied(c) -> bool:
+    """Another eigenvalue of the adjacency matrix has the modulus of the leading one (a digraph of period d has d
+    of them): a power or Arnoldi iteration has no single vector to converge to."""
+    return _leading_modulus_tied(_matrix(c, False))
+
+
+@cause
+def leading_modulus_tied_weighted(c) -> bool:
+    """As leading_modulus_tied, of the weight matrix."""
+    return _leading_modulus_tied(_matrix(c, True))
+
+
+@cause
+def leading_modulus_tied_simple(c) -> bool:
+    """As leading_modulus_tied, of the 0/1 matrix without loops. An eigenvalue repeated in a chain of strongly
+    connected parts is defective: numpy finds it to the square root of its precision."""
+    return _leading_modulus_tied((_matrix(c, False, False) > 0) * 1.0, 1e-5)
+
+
+@cause
+def leading_eigenvalue_near_tie(c) -> bool:
+    """The two largest eigenvalues of the undirected network agree within n rounding units."""
+    import numpy as np
+    if c.directed or c.n < 2:
+        return False
+    v = np.linalg.eigvalsh(_matrix(c, False))
+    return v[-1] - v[-2] <= c.n * 2.3e-16 * max(1.0, abs(v[-1]))
+
+
+@cause
+def no_perron_vector(c) -> bool:
+    """With negative weights: the largest real eigenvalue is not positive, or not the one of largest
+    modulus, so no nonnegative leading vector exists."""
+    import numpy as np
+    v = np.linalg.eigvals(_matrix(c, True)) if c.n else np.zeros(0)
+    if not len(v):
+        return True
+    top = max((x.real for x in v if abs(x.imag) <= 1e-9 * max(1.0, abs(x))), default=0.0)
+    return bool(top <= 1e-12 or top < np.abs(v).max() * (1 - 1e-9))
+
+
+def _eigenvalue_skipped(c, a, k, rev) -> bool:
+    import numpy as np
+    v = np.linalg.eigvalsh(a)
+    v = v[::-1] if rev else v
+    near = lambda x, y: abs(x - y) <= 1e-6 * max(1.0, abs(x))    # noqa: E731
+    if not any(near(v[i], v[i + 1]) for i in range(min(k, len(v) - 1))):
+        return False
+    t = [r[0] for r in c.t[:k]]
+    return len(c.t) == len(c.o) and all(math.isfinite(x) and any(near(x, y) for y in v[:2 * k]) for x in t)
+
+
+@cause
+def adjacency_eigenvalue_repeated(c) -> bool:
+    """One of the three largest eigenvalues is repeated, and the three the tool gives are eigenvalues of the
+    matrix (it returned the next one in place of a copy)."""
+    a = _matrix(c, False)
+    return _eigenvalue_skipped(c, a, min(3, c.n), True)
+
+
+@cause
+def determinant_zero_row(c) -> bool:
+    """Only the last row differs, the log of a determinant that is 0 in exact arithmetic: on both sides the log
+    of a rounding residue."""
+    return c.rows({len(c.t) - 1}) and c.flat(c.t[-1:])[0] < -25 and c.flat(c.o[-1:])[0] < -25
+
+
+# ------------------------------------------------------------ the defect's own arithmetic
+
+@cause
+def quantile_of_all_cells(c) -> bool:
+    """The tool's ties are the cells of the matrix of summed weights (diagonal and absent ties included) above
+    their 0.7 quantile (linear between the order statistics), the other side's the heaviest ones, up to 0.3 of
+    the possible ties."""
+    w: dict = defaultdict(float)
+    for u, v, x in c.edges:
+        w[(u, v)] += x
+        if not c.directed and u != v:
+            w[(v, u)] += x
+    cells = sorted(list(w.values()) + [0.0] * (c.n * c.n - len(w)))
+    if not cells:
+        return False
+    h = (len(cells) - 1) * 0.7
+    k = int(h)
+    q = cells[k] + (h - k) * (cells[min(k + 1, len(cells) - 1)] - cells[k])
+    near = 1e-12 * max(1.0, abs(q))
+    pairs = [(i, j) for i in range(c.n) for j in range(c.n) if c.directed or i <= j]
+    sure = {p for p in pairs if w.get(p, 0.0) > q + near}
+    may = {p for p in pairs if abs(w.get(p, 0.0) - q) <= near}
+    got = set(c.t)
+    return sure <= got <= sure | may and set(c.o) == {tuple(map(float, k)) for k in _heaviest(c, 0.3)}
+
+
+def _heaviest(c, share) -> set:
+    """The ties of the largest summed weights, all of a weight together, up to a share of the possible ones."""
+    w: dict = defaultdict(float)
+    for u, v, x in c.ties:
+        w[(u, v) if c.directed or u <= v else (v, u)] += x
+    limit = math.floor(share * (c.n * (c.n - 1) if c.directed else c.n * (c.n - 1) // 2))
+    kept: set = set()
+    for x in sorted(set(w.values()), reverse=True):
+        group = {k for k, y in w.items() if y == x}
+        if len(kept) + len(group) > limit:
+            break
+        kept |= group
+    return kept
+
+
+def _lengths(c, without=None):
+    """Shortest distances by weight without one node, and the lightest tie, over the matrix that
+    harness/oracles/r_resilience.R fills: a later parallel tie overwrites an earlier one, the cells (from, to)
+    first and, when undirected, the cells (to, from) after them."""
+    d = [[math.inf] * c.n for _ in range(c.n)]
+    w = {(u, v): x for u, v, x in c.ties}
+    if not c.directed:
+        w.update({(v, u): x for u, v, x in c.ties})
+    for (u, v), x in w.items():
+        if without not in (u, v):
+            d[u][v] = x
+    return _closed(d), min(w.values(), default=0.0)
+
+
+def _shortest(c, without=None):
+    """Shortest distances by weight without one node, the lightest of parallel ties counting."""
+    d = [[math.inf] * c.n for _ in range(c.n)]
+    for u, v, x in c.ties:
+        if without not in (u, v):
+            d[u][v] = min(d[u][v], x)
+            if not c.directed:
+                d[v][u] = min(d[v][u], x)
+    return _closed(d)
+
+
+def _closed(d):
+    for v, row in enumerate(d):
+        row[v] = 0.0
+    for k, via in enumerate(d):
+        for row in d:
+            if row[k] < math.inf:
+                for j, y in enumerate(via):
+                    if row[k] + y < row[j]:
+                        row[j] = row[k] + y
+    return d
+
+
+def _is(c, want, rows=None) -> bool:
+    """Whether the tool's value (or the rows given) is `want`, to nine digits."""
+    a = c.flat(c.t if rows is None else rows)
+    return len(a) == len(want) and all(x != x and y != y or abs(x - y) <= 1e-9 * max(1.0, abs(y)) for x, y in zip(a, want))
+
+
+@cause
+def fragmentation_over_largest(c) -> bool:
+    """The tool's value is 1 less the mean inverse distance of the pairs left, divided by the largest inverse
+    distance of the whole network (1 over its lightest tie), no number without ties; the other side's has no
+    such divisor."""
+    want, plain = [], []
+    for v in range(c.n):
+        d, light = _lengths(c, v)
+        if light <= 0 or c.n < 3:
+            want.append(math.nan)
+            continue
+        want.append(1 - _inverse(d, v) * light / ((c.n - 1) * (c.n - 2)))
+    for v in range(c.n):
+        plain.append(1 - _inverse(_shortest(c, v), v) / ((c.n - 1) * (c.n - 2)) if c.n > 2 else math.nan)
+    return _is(c, want) and _is(c, plain, c.o)
+
+
+def _inverse(d, gone) -> float:
+    return math.fsum(1 / x if x else math.inf for i, row in enumerate(d) for j, x in enumerate(row)
+                     if i != j and gone not in (i, j))
+
+
+@cause
+def reach_over_largest(c) -> bool:
+    """The tool's value is the mean over all nodes of the inverse distance divided by the largest one (1 over the
+    lightest tie), the node itself counting 1, no number without ties; the other side's has no such divisor."""
+    d, light = _lengths(c)
+    plain = [(1 + math.fsum(1 / x if x else math.inf for j, x in enumerate(row) if j != i)) / c.n
+             for i, row in enumerate(_shortest(c))]
+    if not _is(c, plain, c.o):
+        return False
+    if light <= 0:
+        return _is(c, [math.nan] * c.n)
+    return _is(c, [(1 + light * math.fsum(1 / x for j, x in enumerate(row) if j != i)) / c.n for i, row in enumerate(d)])
+
+
+@cause
+def walk_counts_lost(c) -> bool:
+    """Some connected pair's walk count (an element of exp(A)) is so small next to the largest that double
+    precision leaves it fewer than nine digits: n u max / min > 1e-9."""
+    import numpy as np
+    if not c.n:
+        return False
+    a = _matrix(c, False, False)
+    term, total = np.eye(c.n), np.eye(c.n)
+    for k in range(1, 200):                     # positive terms: each element keeps its relative precision
+        term = term @ a / k
+        total += term
+        if k >= c.n and term.max() <= 1e-20 * total.max():
+            break
+    low = total[total > 0].min()
+    return bool(c.n * 1.1e-16 * total.max() / low > 1e-9)
+
+
+def _simple(c) -> set:
+    return {(min(u, v), max(u, v)) for u, v, _w in c.ties}
+
+
+def _components(n, edges) -> list[int]:
+    adj: list[list[int]] = [[] for _ in range(n)]
+    for u, v in edges:
+        adj[u].append(v)
+        adj[v].append(u)
+    lab = [-1] * n
+    for s in range(n):
+        if lab[s] < 0:
+            lab[s], stack = s, [s]
+            while stack:
+                for v in adj[stack.pop()]:
+                    if lab[v] < 0:
+                        lab[v] = s
+                        stack.append(v)
+    return lab
+
+
+def _edge_betweenness(n, edges) -> dict:
+    adj: list[list[int]] = [[] for _ in range(n)]
+    for u, v in edges:
+        adj[u].append(v)
+        adj[v].append(u)
+    out = dict.fromkeys(edges, Fraction(0))
+    for s in range(n):
+        dist, sigma, order, back = {s: 0}, defaultdict(int, {s: 1}), [s], defaultdict(list)
+        for u in order:
+            for v in adj[u]:
+                if v not in dist:
+                    dist[v] = dist[u] + 1
+                    order.append(v)
+                if dist[v] == dist[u] + 1:
+                    sigma[v] += sigma[u]
+                    back[v].append(u)
+        dep: dict = defaultdict(Fraction)
+        for v in reversed(order):
+            for u in back[v]:
+                x = Fraction(sigma[u], sigma[v]) * (1 + dep[v])
+                dep[u] += x
+                out[(min(u, v), max(u, v))] += x
+    return out
+
+
+def _removal_tie(c, stop) -> bool:
+    """Whether two edges are equally central, both the most, at some step of the division (edges of largest
+    exact betweenness removed one by one) before `stop(number of components)`."""
+    edges = _simple(c)
+    while edges and not stop(len(set(_components(c.n, edges)))):
+        b = _edge_betweenness(c.n, sorted(edges))
+        top = max(b.values())
+        best = [e for e in edges if b[e] == top]
+        if len(best) > 1:
+            return True
+        edges -= set(best)
+    return False
+
+
+@cause
+def division_tie(c) -> bool:
+    """At some removal two edges share the largest exact edge betweenness: the division goes by edge order."""
+    return _removal_tie(c, lambda _k: False)
+
+
+def _same_group_counts(c) -> bool:
+    if len(c.t) != len(c.o) or any(len(a) != len(b) for a, b in zip(c.t, c.o)):
+        return False
+    return all(len(set(x)) == len(set(y)) for x, y in zip(zip(*c.t), zip(*c.o)))
+
+
+@cause
+def division_tie_three_groups(c) -> bool:
+    """As division_tie, before the network has three parts; both sides give as many groups."""
+    return _same_group_counts(c) and _removal_tie(c, lambda k: k >= 3)
+
+
+@cause
+def division_tie_three_levels(c) -> bool:
+    """As division_tie, before the third split; both sides give as many groups at each level."""
+    k0 = len(set(_components(c.n, _simple(c))))
+    return _same_group_counts(c) and _removal_tie(c, lambda k: k >= k0 + 3)
+
+
+@cause
+def equal_votes(c) -> bool:
+    """Both lists are runs of VoteRank: each node elected has the largest score of its round, or one within
+    rounding of it, and the list stops where no score is left."""
+    return _votes(c, c.t) and _votes(c, c.o)
+
+
+def _votes(c, rows) -> bool:
+    if any(len(r) != 1 or r[0] != int(r[0]) or not 0 <= r[0] < c.n for r in rows) or len(set(rows)) != len(rows):
+        return False
+    m = len(c.edges)
+    if not m or not c.n:
+        return False
+    avg, able, done = Fraction(m if c.directed else 2 * m, c.n), [Fraction(1)] * c.n, set()
+    for pick in [int(r[0]) for r in rows] + [None]:
+        score = [Fraction(0)] * c.n
+        for u, v, _w in c.edges:
+            score[u] += able[v]
+            if not c.directed:
+                score[v] += able[u]
+        top = max((s for v, s in enumerate(score) if v not in done), default=Fraction(0))
+        if pick is None:
+            return top <= Fraction(1, 10 ** 12)
+        if score[pick] < top - Fraction(1, 10 ** 12) or top == 0:
+            return False
+        done.add(pick)
+        able[pick] = Fraction(0)
+        for u, v, _w in c.edges:
+            if u == pick or not c.directed and v == pick:
+                x = v if u == pick else u
+                able[x] = max(able[x] - 1 / avg, Fraction(0))
+    return False
+
+
+@cause
+def least_sum_picks(c) -> bool:
+    """Both lists are runs of the greedy for closeness of a group: each node added gives the least sum of
+    distances to the group, whichever of the nodes that do."""
+    adj = c.nbrs(_simple(c), False)
+    dist = []
+    for s in range(c.n):
+        d, order = {s: 0}, [s]
+        for u in order:
+            for v in adj[u]:
+                if v not in d:
+                    d[v] = d[u] + 1
+                    order.append(v)
+        dist.append([d.get(v, math.inf) for v in range(c.n)])
+
+    def run(rows):
+        picks = [r[0] for r in rows]
+        if any(x != int(x) or not 0 <= x < c.n for x in picks if math.isfinite(x)) or not all(map(math.isfinite, picks)):
+            return False
+        near, taken = [math.inf] * c.n, set()
+        for p in map(int, picks):
+            cost = [sum(map(min, near, dist[v])) if v not in taken else math.inf for v in range(c.n)]
+            if p in taken or cost[p] != min(cost):
+                return False
+            taken.add(p)
+            near = list(map(min, near, dist[p]))
+        return True
+    return len(c.t) == len(c.o) and run(c.t) and run(c.o)
+
+
+def _steiner(c, weighted) -> bool:
+    terms = [v for v in range(c.n) if v % 3 == 0]
+
+    def tree(rows):
+        ids = [r[0] for r in rows]
+        if len(set(ids)) != len(ids) or any(not math.isfinite(x) or x != int(x) or not 0 <= x < len(c.edges) for x in ids):
+            return None
+        es = [c.edges[int(i)] for i in ids]
+        nodes = {x for u, v, _w in es for x in (u, v)} | set(terms[:1])
+        lab = _components(c.n, [(u, v) for u, v, _w in es])
+        if len(es) != len(nodes) - 1 or len({lab[v] for v in terms} | {lab[v] for v in nodes}) > 1:
+            return None
+        return sum(w if weighted else 1.0 for *_e, w in es)
+    a, b = tree(c.t), tree(c.o)
+    bound = 2 * (1 - 1 / max(1, len(terms)))
+    return a is not None and b is not None and a <= bound * b + 1e-9 and b <= bound * a + 1e-9
+
+
+@cause
+def two_steiner_trees(c) -> bool:
+    """Both lists are trees of the network that join its terminals (every third node), neither longer than the
+    method's bound, 2 (1 - 1 / t) times the other's length."""
+    return _steiner(c, False)
+
+
+@cause
+def two_steiner_trees_weighted(c) -> bool:
+    """As two_steiner_trees, by weight."""
+    return _steiner(c, True)
+
+
+def _branchings(c, sign, transform):
+    """(arcs of a largest branching, cheapest weight a branching of k arcs could have, the constant added per
+    arc) under the weights sign * w."""
+    best: dict = {}
+    for u, v, w in c.ties:
+        best[v] = min(best.get(v, math.inf), sign * w)
+    r = c.reach(c.ties)
+    sources = {frozenset(x for x in range(c.n) if x in r[v] and v in r[x]) for v in range(c.n)
+               if all(v in r[x] or x not in {a for a, b, _w in c.ties if b in r[v] and v in r[b]} for x in range(c.n))}
+    low = [0.0]
+    for w in sorted(best.values()):
+        low.append(low[-1] + w)
+    ws = [w for *_e, w in c.edges]
+    return c.n - len(sources), low, transform(min(ws), max(ws))
+
+
+@cause
+def fewer_arcs_weigh_less(c) -> bool:
+    """The tool's branching has fewer arcs than the largest one and scores at least as much under the weights
+    2 max - min + 1 - w it maximizes: with K arcs of weight o the largest, k < K arcs of weight t need
+    k s - t >= K s - o, s = 2 max - min + 1, and t is at least the sum of the k lightest arcs into k nodes."""
+    if not c.ties or not all(map(math.isfinite, c.t[0] + c.o[0])):
+        return False
+    top, low, s = _branchings(c, 1, lambda a, b: 2 * b - a + 1)
+    t, o = c.t[0][0], c.o[0][0]
+    return any(k < len(low) and low[k] - 1e-9 <= t <= o - (top - k) * s + 1e-9 for k in range(top))
+
+
+@cause
+def branching_beats_arborescence(c) -> bool:
+    """A branching that does not span can score as much as the lightest spanning arborescence (weight o) under
+    the tool's weights 2 max - min + 1 - w: the k lightest arcs into k nodes weigh at most o - (n - 1 - k) s."""
+    if not c.ties or not math.isfinite(c.o[0][0]):
+        return False
+    _top, low, s = _branchings(c, 1, lambda a, b: 2 * b - a + 1)
+    return any(k < len(low) and low[k] <= c.o[0][0] - (c.n - 1 - k) * s + 1e-9 for k in range(c.n - 1))
+
+
+@cause
+def branching_beats_arborescence_max(c) -> bool:
+    """As branching_beats_arborescence for the heaviest arborescence, under w - 2 min + max + 1."""
+    if not c.ties or not math.isfinite(c.o[0][0]):
+        return False
+    _top, low, s = _branchings(c, -1, lambda a, b: b - 2 * a + 1)
+    return any(k < len(low) and -low[k] >= c.o[0][0] + (c.n - 1 - k) * s - 1e-9 for k in range(c.n - 1))
+
+
+@cause
+def one_arc_back(c) -> bool:
+    """The digraph of two nodes with the arc 1 -> 0 alone."""
+    return c.directed and c.n == 2 and {(u, v) for u, v, _w in c.edges} == {(1, 0)}
+
+
+def _unlinked_pairs(c):
+    e = _simple(c)
+    deg = [0] * c.n
+    for u, v in e:
+        deg[u] += 1
+        deg[v] += 1
+    return e, deg
+
+
+@cause
+def divided_from_components(c) -> bool:
+    """The tool's modularity is that of Newman's division started from the connected components, the other side's
+    that of the division started from the whole network, whose first split can cut through one."""
+    e, deg = _unlinked_pairs(c)
+    if not e or len(c.t) != 1 or len(c.o) != 1:
+        return False
+    parts = defaultdict(list)
+    for v, x in enumerate(_components(c.n, e)):
+        parts[x].append(v)
+    return len(parts) > 1 and abs(_divided(c.n, e, deg, list(parts.values())) - c.t[0][0]) <= 1e-9 \
+        and abs(_divided(c.n, e, deg, [list(range(c.n))]) - c.o[0][0]) <= 1e-9
+
+
+def _divided(n, e, deg, queue) -> float:
+    """The modularity of Newman's repeated division by the leading eigenvector, started from the groups `queue`."""
+    import numpy as np
+    a, k, m2, done = np.zeros((n, n)), np.array(deg, dtype=float), 2.0 * len(e), []
+    for u, v in e:
+        a[u, v] = a[v, u] = 1.0
+    while queue:
+        g = queue.pop()
+        b = a[np.ix_(g, g)] - np.outer(k[g], k[g]) / m2
+        b -= np.diag(b.sum(axis=1))
+        vals, vecs = np.linalg.eigh(b)
+        scale, u = np.abs(b).sum() / len(g), vecs[:, -1]
+        u = u if u[np.argmax(np.abs(u))] > 0 else -u
+        s = np.where(u > 1e-12 * np.abs(u).max(), 1.0, -1.0)
+        if vals[-1] <= 1e-10 * scale or abs(s.sum()) == len(g) or s @ b @ s <= 1e-10 * scale * len(g):
+            done.append(g)
+        else:
+            queue += [[g[i] for i in range(len(g)) if s[i] == z] for z in (1.0, -1.0)]
+    return math.fsum(a[np.ix_(g, g)].sum() / m2 - (k[g].sum() / m2) ** 2 for g in done)
+
+
+@cause
+def unlinked_pair_cost(c) -> bool:
+    """The tool's modularity is below the other side's by no more than two unlinked nodes left together cost,
+    k_i k_j / (2 m^2)."""
+    e, deg = _unlinked_pairs(c)
+    if not e:
+        return False
+    cost = max((deg[i] * deg[j] for i in range(c.n) for j in range(i) if (j, i) not in e), default=0) / (2 * len(e) ** 2)
+    return 0 < c.o[0][0] - c.t[0][0] <= cost * (1 + 1e-9)
+
+
+@cause
+def unlinked_pair_kept(c) -> bool:
+    """The tool's groups are the other side's, but for groups of two unlinked nodes that the other side splits."""
+    e, _deg = _unlinked_pairs(c)
+    a, b = defaultdict(set), defaultdict(set)
+    if len(c.t) != len(c.o) or len(c.t) != c.n:
+        return False
+    for v in range(c.n):
+        a[c.t[v]].add(v)
+        b[c.o[v]].add(v)
+    ours, theirs = {frozenset(x) for x in a.values()}, {frozenset(x) for x in b.values()}
+    return all(len(g) == 2 and (min(g), max(g)) not in e and all(frozenset({v}) in theirs for v in g)
+               for g in ours - theirs)
+
+
+@cause
+def own_likelihood(c) -> bool:
+    """The tool stopped at another value of the autocorrelation parameter: outside [-1, 1], where the likelihood
+    (rows of the weights scaled to 1) has poles, or short of the maximum. Its coefficients, variance and
+    log-likelihood must be those of the model at the parameter it reports, and inside [-1, 1] its likelihood
+    no higher than the other side's, which must be those of the model at a parameter within [-1, 1]."""
+    return len(c.t) == len(c.o) == 2 and len(c.t[1]) == len(c.o[1]) == 3 and any(
+        _profile(c, c.t, m, 2e-2) and _profile(c, c.o, m, 2e-2) and abs(c.o[1][0]) <= 1 + 1e-9 and (
+            abs(c.t[1][0]) > 1 or c.t[1][2] <= c.o[1][2] + 1e-6 * abs(c.t[1][2])) for m in ("lag", "error"))
+
+
+def _profile(c, rows, model, near) -> bool:
+    """Whether the coefficients, variance and log-likelihood are the model's at the parameter reported."""
+    import numpy as np
+    if c.n < 3 or not all(map(math.isfinite, rows[0] + rows[1])):
+        return False
+    rho, sigma, like = rows[1]
+    y = np.array([(7 * v) % 11 for v in range(c.n)], dtype=float)
+    x = np.column_stack([np.ones(c.n), [(3 * v) % 5 for v in range(c.n)]])
+    for weighted in (False, True):
+        w = np.zeros((c.n, c.n))
+        for u, v, z in c.ties:
+            for i, j in ((u, v),) if c.directed else ((u, v), (v, u)):
+                w[i, j] = w[i, j] + z if weighted else 1.0
+        s = w.sum(axis=1)
+        w[s != 0] /= s[s != 0][:, None]
+        a = np.eye(c.n) - rho * w
+        left, right = (a @ y, x) if model == "lag" else (a @ y, a @ x)
+        beta = np.linalg.lstsq(right, left, rcond=None)[0]
+        res = left - right @ beta
+        var = float(res @ res) / c.n
+        sign, logdet = np.linalg.slogdet(a)
+        if var <= 0:
+            continue
+        ll = logdet - c.n / 2 * (math.log(2 * math.pi * var) + 1)
+        if all(abs(p - q) <= near * max(abs(p), abs(q), 0.01)
+               for p, q in zip([*beta, sigma, like], [*rows[0], math.sqrt(var), ll])):
+            return True
+    return False
+
+
+@cause
+def two_nodes_or_no_ties(c) -> bool:
+    return c.n <= 2 or not c.ties
+
+
+@cause
+def locally_connected_any_length(c) -> bool:
+    """Per edge, for l = 2 and 3: the tool keeps it only where its ends are joined by l edge-disjoint paths of any
+    length in the whole network, and always where l = 2 (for l = 3 it takes shortest paths one after another,
+    which can miss the third). The other side keeps the largest set in which paths of length two or less do it."""
+    edges = sorted({(u, v) for u, v, _w in c.ties} if c.directed else _simple(c))
+    adj = [sorted(a) for a in c.nbrs(edges)]
+    into = [sorted(a) for a in c.nbrs([(v, u) for u, v in edges])]
+
+    def flow(s, t, want):
+        used: set = set()
+        for k in range(want):
+            prev, order = {s: None}, [s]
+            for u in order:
+                for v in adj[u]:
+                    if v not in prev and (u, v) not in used:
+                        prev[v] = u
+                        order.append(v)
+                for v in into[u]:
+                    if v not in prev and (v, u) in used:
+                        prev[v] = u
+                        order.append(v)
+            if t not in prev:
+                return k
+            v = t
+            while prev[v] is not None:
+                u = prev[v]
+                if (v, u) in used:
+                    used.discard((v, u))
+                else:
+                    used.add((u, v))
+                v = u
+        return want
+    if len(c.t) != len(edges):
+        return False
+    for r, (u, v) in zip(c.t, edges):
+        k = flow(u, v, 3)
+        if len(r) != 2 or r[0] != float(k >= 2) or r[1] not in ((0.0, 1.0) if k >= 3 else (0.0,)):
+            return False
+    return len(c.o) == len(edges) and all(
+        [r[i] for r in c.o] == [float(e in kept) for e in edges]
+        for i, kept in enumerate((_locally_connected(c, edges, 1), _locally_connected(c, edges, 2))))
+
+
+def _locally_connected(c, edges, common) -> set:
+    """The largest set of edges whose ends have `common` common neighbours within it (from u, to v)."""
+    kept = set(edges)
+    while True:
+        succ, pred = c.nbrs(kept), c.nbrs([(v, u) for u, v in kept])
+        drop = {(u, v) for u, v in kept if len((succ[u] & pred[v]) - {u, v}) < common}
+        if not drop:
+            return kept
+        kept -= drop
+
+
+@cause
+def fewer_mappings(c) -> bool:
+    """The tool finds some of the mappings of a digraph with loops, never more than there are."""
+    a, b = c.flat(c.t), c.flat(c.o)
+    return c.directed and has_loops(c) and len(a) == len(b) and all(0 <= x <= y for x, y in zip(a, b))
+
+
+@cause
+def long_cycle(c) -> bool:
+    """The network is one cycle of 26 or more nodes."""
+    adj = c.nbrs(_simple(c), False)
+    return c.n >= 26 and len(_simple(c)) == c.n and all(len(a) == 2 for a in adj) and len(c.reach(c.ties, False)[0]) == c.n
+
+
+@cause
+def edit_of_nothing(c) -> bool:
+    """The null graph: the edit distance is 3 where the script's edge to node -1 brings that node, 2 where not."""
+    return c.n == 0 and sorted(c.flat(c.t) + c.flat(c.o)) == [2, 3]
+
+
+# ------------------------------------------------------------ both values from the graph
+
+@cause
+def zero_ties_in_effective_size(c) -> bool:
+    """Burt's effective size on the summed strengths: each side's is the one that counts a contact of strength 0,
+    or the one that does not."""
+    z = [[0.0] * c.n for _ in range(c.n)]
+    linked = c.nbrs(c.ties, False)
+    for u, v, w in c.ties:
+        z[u][v] += w * (1 if c.directed else 2)
+        z[v][u] += w * (1 if c.directed else 2)
+
+    def size(i, contacts):
+        if not contacts:
+            return math.nan
+        total, es = math.fsum(z[i]), 0.0
+        for j in contacts:
+            top = max((z[j][k] for k in range(c.n) if k != j), default=0.0)
+            es += 1 - (math.fsum(z[i][q] / total * z[j][q] / top for q in contacts if q != j) if top and total else 0.0)
+        return es
+    every = [size(i, sorted(linked[i])) for i in range(c.n)]
+    real = [size(i, [j for j in sorted(linked[i]) if z[i][j]]) for i in range(c.n)]
+    return bool(c.zero) and all(_is(c, every, s) or _is(c, real, s) for s in (c.t, c.o))
+
+
+def _backbone(c, edges, model) -> dict:
+    """Edge -> its p-value under the disparity filter or LANS over `edges`, the smaller of its two ends'."""
+    ends: dict = defaultdict(list)
+    for u, v, w in edges:
+        for end in ((u, "out"), (v, "in" if c.directed else "out")):
+            ends[end].append(w)
+    out = {}
+    for u, v, w in edges:
+        best = 1.0
+        for ws in (ends[(u, "out")], ends[(v, "in" if c.directed else "out")]):
+            if model == "lans":
+                best = min(best, sum(x > w for x in ws) / len(ws))
+            elif len(ws) > 1 and math.fsum(ws) > 0:
+                best = min(best, (1 - w / math.fsum(ws)) ** (len(ws) - 1))
+        out[(u, v, w)] = best
+    return out
+
+
+@cause
+def zero_ties_not_tested(c) -> bool:
+    """Backbone p-values (or p < 0.2): the tool's are those of the network without its ties of weight 0, which
+    have none, the other side's those of all ties."""
+    if not c.zero:
+        return False
+    for model in ("disparity", "lans"):
+        some, every = _backbone(c, [e for e in c.ties if e[2] != 0], model), _backbone(c, c.ties, model)
+        a, b = [[p.get(e, math.nan) if e[0] != e[1] else math.nan for e in c.edges] for p in (some, every)]
+        if _is(c, a) and _is(c, b, c.o):
+            return True
+        if _is(c, [float(x < 0.2 - 1e-12) for x in a]) and _is(c, [float(x < 0.2 - 1e-12) for x in b], c.o):
+            return True
+    return False
+
+
+def _current_flow(n, edges):
+    """Current-flow betweenness (not scaled, ends left out) of a connected network of unit resistors."""
+    import numpy as np
+    g = np.zeros((n, n))
+    for u, v in edges:
+        g[u, v] += 1
+        g[v, u] += 1
+    ones = np.full((n, n), 1.0 / n)
+    inv = np.linalg.inv(np.diag(g.sum(1)) - g + ones) - ones
+    out = np.zeros(n)
+    for s in range(n):
+        for t in range(s + 1, n):
+            p = inv[:, s] - inv[:, t]
+            through = 0.5 * (g * np.abs(p[:, None] - p[None, :])).sum(1)
+            through[[s, t]] = 0
+            out += through
+    return out.tolist()
+
+
+@cause
+def parallel_edges_collapsed(c) -> bool:
+    """Current-flow betweenness: the tool's is that of the network with each pair tied once, the other side's
+    counts every parallel edge (nodes with a loop, which NetworkX treats its own way, may be above it)."""
+    if not _parallel(c) or c.n < 3 or len(c.reach(c.ties)[0]) < c.n:
+        return False
+    loops = {u for u, v, _w in c.edges if u == v}
+    want, got = _current_flow(c.n, [e[:2] for e in c.ties]), c.flat(c.o)
+    return _is(c, _current_flow(c.n, _simple(c))) and len(got) == c.n and all(
+        abs(x - y) <= 1e-9 * max(1.0, abs(y)) or v in loops and x > y for v, (x, y) in enumerate(zip(got, want)))
+
+
+@cause
+def loops_only_add(c) -> bool:
+    """Per node: only nodes with a loop differ, and the tool's value is the larger there."""
+    a, b = c.flat(c.t), c.flat(c.o)
+    return loop_node_rows(c) and all(x >= y - 1e-9 * max(1.0, abs(y)) for x, y in zip(a, b))
+
+
+def _communicability(n, edges):
+    """Communicability betweenness of the network without weights."""
+    import numpy as np
+    a = np.zeros((n, n))
+    for u, v in edges:
+        a[u, v] = a[v, u] = 1
+
+    def walks(m):
+        x, q = np.linalg.eigh(m)
+        return (q * np.exp(x)) @ q.T
+    whole, linked, out = walks(a), np.zeros((n, n), dtype=bool), []
+    for v, reached in enumerate(Case(n, [(u, v, 1) for u, v in edges], False, [], []).reach([(u, v) for u, v in edges])):
+        linked[v, sorted(reached)] = True
+    for r in range(n):
+        b = a.copy()
+        b[r, :] = b[:, r] = 0
+        part = linked & ~np.eye(n, dtype=bool)
+        part[r, :] = part[:, r] = False
+        out.append(float(((whole - walks(b))[part] / whole[part]).sum()) / ((n - 1) ** 2 - (n - 1) if n > 2 else 1))
+    return out
+
+
+@cause
+def zero_ties_not_communicating(c) -> bool:
+    """Communicability betweenness: the tool's is that of the network without its edges (loops too) of weight 0,
+    the other side's that of all of them (to six digits)."""
+    if all(w != 0 for *_e, w in c.edges):
+        return False
+    near = [(c.t, [e[:2] for e in c.edges if e[2] != 0]), (c.o, [e[:2] for e in c.edges])]
+    return all(len(rows) == c.n and all(abs(x - y) <= 1e-6 for x, y in zip(c.flat(rows), _communicability(c.n, e)))
+               for rows, e in near)
+
+
+def _path_betweenness(c, own_predecessor):
+    """Weighted betweenness by Brandes's count, edges in the order given. With `own_predecessor` a loop of
+    length 0 doubles its node's paths and makes the node its own predecessor, as in NetworkX."""
+    import heapq
+    adj: list[dict] = [{} for _ in range(c.n)]
+    for u, v, w in c.edges if own_predecessor else c.ties:
+        adj[u][v] = w
+        if not c.directed:
+            adj[v][u] = w
+    out = [0.0] * c.n
+    for s in range(c.n):
+        order, pred, paths = [], [[] for _ in range(c.n)], [0.0] * c.n
+        paths[s] = 1.0
+        done, seen, heap, k = set(), {s: 0.0}, [(0.0, 0, s, s)], 0
+        while heap:
+            d, _k, p, v = heapq.heappop(heap)
+            if v in done:
+                continue
+            paths[v] += paths[p]
+            order.append(v)
+            done.add(v)
+            for x, w in adj[v].items():
+                if x not in done and (x not in seen or d + w < seen[x]):
+                    seen[x] = d + w
+                    k += 1
+                    heapq.heappush(heap, (d + w, k, v, x))
+                    paths[x], pred[x] = 0.0, [v]
+                elif d + w == seen[x]:
+                    paths[x] += paths[v]
+                    pred[x].append(v)
+        gain = [0.0] * c.n
+        for v in reversed(order):
+            for p in pred[v]:
+                gain[p] += paths[p] * (1 + gain[v]) / paths[v]
+            if v != s:
+                out[v] += gain[v]
+    return out if c.directed else [x / 2 for x in out]
+
+
+@cause
+def loop_among_predecessors(c) -> bool:
+    """Weighted betweenness: the tool's is the count in which a loop of length 0 makes its node its own
+    predecessor, the other side's that without loops."""
+    return zero_length_loop(c) and _is(c, _path_betweenness(c, True)) and _is(c, _path_betweenness(c, False), c.o)
+
+
+def _informants(x, p):
+    """One step of the informant model (reports x, informants by dyads; p the chance that each dyad is tied): the
+    log-probabilities of the reports with the dyad tied and not."""
+    import numpy as np
+    eps = 1e-12
+    h = np.clip((x * p).sum(1) / max(p.sum(), eps), eps, 1 - eps)
+    f = np.clip((x * (1 - p)).sum(1) / max((1 - p).sum(), eps), eps, 1 - eps)
+    q = min(max(p.mean(), eps), 1 - eps)
+    return (np.log(q) + (x * np.log(h)[:, None] + (1 - x) * np.log(1 - h)[:, None]).sum(0),
+            np.log(1 - q) + (x * np.log(f)[:, None] + (1 - x) * np.log(1 - f)[:, None]).sum(0))
+
+
+@cause
+def two_consensus_fits(c) -> bool:
+    """The other side's structure is where the informant model's EM leads from the shares of the reports of the
+    harness (informant k turns the dyads with (i + 2 j + 3 k) % 5 = 0, i + j + 3 k undirected); the tool's is
+    another fixed point of the same step, the majority of the reports but for at most two cells, and without a tie
+    only if that, or the network, has none."""
+    import numpy as np
+    if len(c.t) != c.n or len(c.o) != c.n or c.n < 2 or any(len(r) != c.n for r in c.t + c.o):
+        return False
+    a = np.zeros((c.n, c.n), dtype=int)
+    for u, v, _w in c.ties:
+        a[u, v] = 1
+        if not c.directed:
+            a[v, u] = 1
+    i, j = np.indices((c.n, c.n))
+    off = i != j
+    x = np.array([(a ^ (((i + (2 if c.directed else 1) * j + 3 * k) % 5 == 0) & off))[off] for k in range(c.n)], dtype=float)
+    p, last = x.mean(0), None
+    for _ in range(10000):
+        one, none = _informants(x, p)
+        p, last = 1 / (1 + np.exp(np.clip(none - one, -700, 700))), p
+        if np.abs(p - last).max() < 1e-12:
+            break
+    t, o, most = np.array(c.t), np.array(c.o), x.mean(0) > 0.5
+    if t.trace() or o.trace() or not ((p > 0.5) == (o[off] == 1)).all():
+        return False
+    one, none = _informants(x, t[off])
+    return bool(((one > none) == (t[off] == 1)).all()) and (bool(t.any() == most.any()) or not c.ties) \
+        and int((t[off] != most).sum()) <= 2
+
+
+@cause
+def seed_laws_near(c) -> bool:
+    """Two libraries' samples of (modularity, number of groups): at equal ranks at most 0.05 of modularity and
+    two groups apart."""
+    if not c.t or len(c.t) != len(c.o) or any(len(r) != 2 for r in c.t + c.o):
+        return False
+    return all(abs(x - y) <= most for k, most in ((0, 0.05), (1, 2))
+               for x, y in zip(sorted(r[k] for r in c.t), sorted(r[k] for r in c.o)))
+
+
+@cause
+def few_relabelings(c) -> bool:
+    """At most five nodes: 120 relabelings or fewer, so that the ones that tie with the observed statistic, or
+    leave the regression without an estimate, are a visible share of them."""
+    return 2 <= c.n <= 5

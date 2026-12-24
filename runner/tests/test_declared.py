@@ -47,6 +47,10 @@ class Holds(unittest.TestCase):
         self.assertEqual(d.holds([{"le": True}], [1.0, 1.5, 3.0], X, TOL)[0], True)
         self.assertEqual(d.holds([{"le": True}], [1.0, 2.5, 3.0], X, TOL)[0], False)
         self.assertEqual(d.holds([{"ge": True}], [1.0, 2.5, 3.0], X, TOL)[0], True)
+        # a one-sided form holds the range of the measure too, on both sides
+        self.assertEqual(d.holds([{"ge": True}], [1.0, 2.5, 3.0], X, TOL, rng=(0.0, 3.0))[0], True)
+        self.assertEqual(d.holds([{"ge": True}], [1.0, 2.5, 3.5], X, TOL, rng=(0.0, 3.0))[0], False)
+        self.assertEqual(d.holds([{"le": True}], [-1.0, 2.0, 3.0], X, TOL, rng=(0.0, 3.0))[0], False)
 
     def test_permutation(self):
         self.assertEqual(d.holds([{"permutation": True}], [3.0, 1.0, 2.0], X, TOL)[0], True)

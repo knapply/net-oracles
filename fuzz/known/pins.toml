@@ -5,3 +5,5 @@ unstable_cases = 8
 not_runnable_cases = 12
 alone_keys = 22
 open_silences = 475
+# keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)
+toothless_keys = 9

@@ -56,7 +56,12 @@ explains, so that one that grows past the size recorded is no longer known:
 
 `gives`: [c, ...] (optional) is the whole wrong output the key blames the tool for: beside
 `within` it explains the pair only where every value of the tool is one of these constants, so another
-wrong output of the tool is not known.
+wrong output of the tool is not known. `other`: [c, ...] says the same of the side it is compared with.
+`cause` names a rule of fuzz/causes.py (or a list, all of which must hold) that reads the graph and the two
+values and says whether the disagreement can come from what the key describes. Whatever the key, both values
+must lie in the measure's range (harness/value_ranges.tsv, its ends for the graph: runner/ranges.py);
+`outside = true` lets the blamed tool's leave it (either side's for a key of any side).
+scripts/key_teeth.py plants gross errors on every key and holds that none is known through it.
 
 Classes: `oracle_bug` (a tool, or the oracle script
 that feeds it, gives a wrong value), `convention` (the tool follows another
@@ -66,7 +71,7 @@ declare, an input the two scripts build differently).
 
 A disagreement is `known` when one of its sides is the `tool` of a known key of the entry
 whose `against` admits the other side, whose `when` the graph meets and
-whose `within` the two values meet, whose `gives` the tool's values meet, and a third side bears the blame out. Without
+whose `within` the two values meet, whose `gives`, `other` and `cause` they meet, and a third side bears the blame out. Without
 that last condition a key on x would explain a new bug of y, wherever the two are compared: so for the
 pair (x, y) of a key that blames x, the third sides with a value there are asked, the definition oracle
 alone where it answered, else every side that is not of the library of x or y (SAME_LIBRARY):
@@ -136,7 +141,9 @@ sys.path.insert(0, str(HERE))
 from compare import (BOUNDS, LAW_ALPHA, between_of, canonical, compare, conditioned_of, difference,  # noqa: E402
                      documented, power_step_of, power_tol_of, read_edges, read_values, subspace_of, subspace_valid,
                      tolerance, undefined, uniform, weighted_edges)
+import causes as cmod  # noqa: E402
 from runner import declared as dmod  # noqa: E402
+from runner import ranges  # noqa: E402
 
 KNOWN = HERE / "known"
 CASES = HERE / "cases"
@@ -183,18 +190,39 @@ def load_known(kdir: Path = KNOWN, bounded: bool = True) -> dict[tuple[str, str]
             if c is not None and not (isinstance(c, list) and c and r.get("tool") != ANY
                                       and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in c)):
                 raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `gives` is a list of numbers, of one tool")
+            c = r.get("other")
+            if c is not None and not (isinstance(c, list) and c and all(
+                    isinstance(x, (int, float)) and not isinstance(x, bool) for x in c)):
+                raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `other` is a list of numbers")
+            unknown = [x for x in cause_names(r) if x not in cmod.CAUSES]
+            if unknown or "cause" in r and not cause_names(r):
+                raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `cause` names no rule of "
+                                 f"fuzz/causes.py: {', '.join(unknown)}")
+            if r.get("outside", True) is not True:
+                raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `outside` is true or absent")
             r = dict(r, file=p.name)
             out[(r["entry"], r["tool"])].append(r)
     return out
 
 
+def cause_names(r: dict) -> list[str]:
+    c = r.get("cause") or []
+    return c if isinstance(c, list) else [c]
+
+
 def gives(r: dict, values) -> bool:
     """Whether the blamed tool's `values` are the wrong output the key names (its `gives`: every
     value one of the constants, nan matching nan); True for a key without it."""
-    if r.get("gives") is None:
-        return True
-    flat = [x for v in values or [] for x in (v if isinstance(v, tuple) else (v,))]
-    return bool(flat) and all(any(x == c or (x != x and c != c) for c in r["gives"]) for x in flat)
+    return r.get("gives") is None or all_of(r["gives"], values)
+
+
+def flat(values) -> list:
+    return [x for v in values or [] for x in (v if isinstance(v, tuple) else (v,))]
+
+
+def all_of(constants, values) -> bool:
+    xs = flat(values)
+    return bool(xs) and all(any(x == c or (x != x and c != c) for c in constants) for x in xs)
 
 
 def table(path: Path, cols: tuple[str, ...]) -> list[dict]:
@@ -270,7 +298,7 @@ def tags_of(meta: dict) -> set[str]:
 
 
 def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None, cond=None, named=None,
-                 law_alpha=LAW_ALPHA) -> tuple[str, str]:
+                 law_alpha=LAW_ALPHA, rng=None) -> tuple[str, str]:
     """`between`: the graph's components and rounding bound (compare.between_of) for an entry
     that declares `between_components`: an element of two nodes in different components, exactly
     0, is judged against 0 on each side within that bound (fuzz/compare.py). `cond`: for an entry
@@ -278,7 +306,8 @@ def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None, cond=Non
     per-element pair bounds (compare.conditioned_of, None where the graph leaves none); a pair that differs under the
     tolerance agrees when every element lies within it or within its bound (detail
     "conditioned"). `named(name)`: the values of another oracle on the graph, for a documenting
-    side whose `expect` names one (as_declared)."""
+    side whose `expect` names one (as_declared). `rng()`: the measure's (low, high) on the graph, which a
+    one-sided `expect` also holds."""
     mode = spec.get("compare", "values")
     ma, mb = oa.get("compare", mode), ob.get("compare", mode)
     if ma in BOUNDS or mb in BOUNDS:
@@ -296,7 +325,7 @@ def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None, cond=Non
         if ok:
             return "agree", "conditioned"
     if documented(oa, graph, tags) or documented(ob, graph, tags):
-        ok, why = as_declared(spec, (a, oa, va), (b, ob, vb), graph, tags, 2 * max(ra, rb), 2 * max(aa, ab), named)
+        ok, why = as_declared(spec, (a, oa, va), (b, ob, vb), graph, tags, 2 * max(ra, rb), 2 * max(aa, ab), named, rng)
         if ok:
             return "documented", detail
         return "differs", (detail + "; not the declared difference: " + why)[:400]
@@ -320,7 +349,7 @@ def flat_values(values, mode: str):
     return out, shape
 
 
-def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None) -> tuple[bool, str]:
+def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None, rng=None) -> tuple[bool, str]:
     """Whether a pair that differs, with a side whose block documents a difference on the graph,
     differs as that block declares (its `expect`, runner/declared.py; harness/declared.md). A
     documenting side without an `expect` is taken at its word, as before (the blocks without one
@@ -340,22 +369,25 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None) -> tup
     (fa, sa), (fb, sb) = flats[na], flats[nb]
     if any(dmod.stands_in(o["expect"], flats[n][0]) for n, o in docs.items()):
         return True, ""                # before the lengths are compared: it stands in for a list
-    if sa != sb:                       # rows of another shape: no element form can hold
-        fa, fb = fa + [float(len(sa))], fb + [float(len(sb)), 0.0]
+    ends = {na: [], nb: []}
+    if sa != sb:                       # rows of another shape: no element form can hold, `same_as` can
+        ends = {na: lambda s: [float(len(s))], nb: lambda s: [float(len(s)), 0.0]}
+        fa, fb = fa + ends[na](sa), fb + ends[nb](sb)
 
-    def look(o):
+    def look(name, o):
         out = {}
         for nm in dmod.same_as(o["expect"]):
             v = named(nm) if named is not None else None
             f = flat_values(v, base_mode) if isinstance(v, list) else None
-            out[nm] = f[0] if f is not None else None
+            out[nm] = f if f is None else f[0] + (ends[name](f[1]) if ends[name] else [])
         return out
 
     ok, why = dmod.holds_pair(docs[na]["expect"] if na in docs else None, fa,
                               docs[nb]["expect"] if nb in docs else None, fb,
                               {"abs": abs_, "rel": rel},
-                              look(docs[na]) if na in docs else None, look(docs[nb]) if nb in docs else None,
-                              base_mode)
+                              look(na, docs[na]) if na in docs else None, look(nb, docs[nb]) if nb in docs else None,
+                              base_mode, rng() if rng is not None and any(
+                                  dmod.one_sided(o.get("expect")) for o in docs.values()) else None)
     return ok is not False, why
 
 
@@ -532,7 +564,8 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
                     else:
                         outcomes[(a, b)] = pair_outcome(spec, oa, ob, st[a], st[b], g, tags, a, b, between,
                                                         cond_of(gdir / g, meta, spec, blocks),
-                                                        named_fn(vdir, g, entry, st), law_alpha)
+                                                        named_fn(vdir, g, entry, st), law_alpha,
+                                                        range_fn(gdir / g, meta, entry, blocks))
             for (a, b), (oc, detail) in outcomes.items():
                 counts[oc] += 1
                 if oc == "subspace":
@@ -550,7 +583,8 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
                     oa, ob = spec["oracles"][a] or {}, spec["oracles"][b] or {}
                     size = within_fn((a, b), st[a], st[b], spec.get("compare", "values"),
                                      bool(oa.get("partial")), bool(ob.get("partial")), between,
-                                     top_weight(gdir / g, meta, blocks), meta["n"])
+                                     top_weight(gdir / g, meta, blocks), meta["n"],
+                                     lambda: graph_of(gdir / g, meta, blocks), pair_tolerance(spec, oa, ob))
                     status, recs = resolve(known, entry, a, b, outcomes, st, tags, size)
                     row["status"] = status
                     row["class"] = ",".join(sorted({r["class"] for r in recs})) or "-"
@@ -615,6 +649,25 @@ def cond_of(gpath: Path, meta: dict, spec: dict, cache: dict):
     return cond
 
 
+def graph_of(gpath: Path, meta: dict, cache: dict) -> tuple[list, bool]:
+    """(edges with their weights, 1 without; whether directed) of a graph, for a key's cause."""
+    if "graph" not in cache:
+        text = (gpath / "edges.csv").read_text()
+        cache["graph"] = (weighted_edges(text) if meta["weighted"] else [(u, v, 1.0) for u, v in read_edges(text)])
+    return cache["graph"], meta["directed"]
+
+
+def range_fn(gpath: Path, meta: dict, entry: str, cache: dict):
+    """A function giving the (low, high) of the entry's measure on the graph (runner/ranges.py)."""
+    return lambda: ranges.of(entry, meta["n"], [w for *_e, w in graph_of(gpath, meta, cache)[0]])
+
+
+def pair_tolerance(spec, oa, ob) -> tuple[float, float]:
+    """(rel, abs) of a pair: twice the looser of the two sides' tolerances."""
+    (ra, aa), (rb, ab) = tolerance(spec, oa), tolerance(spec, ob)
+    return 2 * max(ra, rb), 2 * max(aa, ab)
+
+
 def top_weight(gpath: Path, meta: dict, cache: dict) -> float:
     """The largest |weight| of the graph, at least 1."""
     if "top" not in cache:
@@ -623,9 +676,31 @@ def top_weight(gpath: Path, meta: dict, cache: dict) -> float:
     return cache["top"]
 
 
-def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=0):
-    """fits(key): whether the two values of the sides `names` differ by no more than the key's `within`."""
+def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=0, graph=None, tol=(0.0, 0.0)):
+    """fits(key): whether the values of the sides `names` are ones the key explains: they differ by no more
+    than its `within`, both lie in the measure's range (a blamed one outside it only under `outside`), the
+    side it does not blame gives its `other`, and its `cause` holds on the graph. `graph`: a function giving
+    (the edges with their weights, whether directed), without which no key with a cause fits; `tol`: the
+    pair's (rel, abs) tolerance."""
     sizes: dict[float, dict] = {}
+
+    def reasons(r: dict) -> bool:
+        i = 0 if r["tool"] == ANY else names.index(r["tool"])
+        t, o = (va, vb) if i == 0 else (vb, va)
+        rng, size = ranges.live().get(r["entry"]), None
+        if rng is not None and graph is not None:
+            size = ranges.size_of(n, [w for *_e, w in graph()[0]])
+        held = (() if r["tool"] == ANY else (o,)) if r.get("outside") else (t, o)
+        if any(ranges.outside(rng, flat(v), size) for v in held):
+            return False
+        if r.get("other") is not None and not all_of(r["other"], o):
+            return False
+        if not cause_names(r):
+            return True
+        if graph is None:
+            return False
+        edges, directed = graph()
+        return all(cmod.holds(c, n, edges, directed, t, o, *tol) for c in cause_names(r))
 
     def fits(r: dict) -> bool:
         w = r["within"]
@@ -642,8 +717,9 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
                 return False
         peak = min(d["peak"]) if blamed is None else d["peak"][1 - blamed]
         unit = top if w.get("weighted") else 1.0
-        return d["excess"] <= (float(w.get("abs", 0)) + float(w.get("pairs", 0)) * n * n) * unit + float(w.get("peak", 0)) * peak
-    return fits
+        most = (float(w.get("abs", 0)) + float(w.get("pairs", 0)) * n * n) * unit + float(w.get("peak", 0)) * peak
+        return d["excess"] <= most
+    return lambda r: fits(r) and reasons(r)
 
 
 def one_library(a: str, b: str) -> bool:

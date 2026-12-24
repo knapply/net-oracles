@@ -14,6 +14,8 @@ element t[i] must equal x[i] within the comparison's tolerance or fit one of the
                           0, nan, inf, -inf, 1, -1, ...)
     ge: true              t[i] >= x[i], both finite (the tool never falls below the value)
     le: true              t[i] <= x[i], both finite
+                          (either one: both also in the measure's range, harness/value_ranges.tsv; a
+                          direction alone admits a modularity of -7)
 
 Vector forms. The whole vector must fit:
 
@@ -33,11 +35,12 @@ oracle did not run on) that form cannot hold, and the judge says so instead of d
 """
 import math
 
-from runner import judge as judgemod
+from runner import judge as judgemod, ranges
 
 ELEMENT = ("scale", "within", "values", "ge", "le")
 VECTOR = ("permutation", "same_as", "instead")
 FORMS = ELEMENT + VECTOR
+ONE_SIDED = ("ge", "le")
 
 
 def _number(x):
@@ -93,6 +96,11 @@ def problems(expect, oracles=(), mode="values") -> list[str]:
     return out
 
 
+def one_sided(expect) -> bool:
+    """Whether an expect list has a form that states a direction alone."""
+    return any(k in ONE_SIDED for f in expect or [] if isinstance(f, dict) for k in f)
+
+
 def same_as(expect) -> list[str]:
     """The names of the `same_as` forms of an expect list."""
     return [f["same_as"] for f in expect or [] if "same_as" in f]
@@ -104,7 +112,7 @@ def stands_in(expect, tool) -> bool:
                for f in expect or [] if "instead" in f)
 
 
-def _fits(t, x, forms, tol) -> bool:
+def _fits(t, x, forms, tol, rng=None) -> bool:
     if judgemod._eq(t, x, tol):
         return True
     for f in forms:
@@ -120,20 +128,22 @@ def _fits(t, x, forms, tol) -> bool:
         elif k == "within":
             if judgemod._eq(t, x, {"abs": _number(v.get("abs", 0)), "rel": _number(v.get("rel", 0))}):
                 return True
-        elif math.isinf(t) or math.isinf(x):
+        elif math.isinf(t) or math.isinf(x) or ranges.outside(rng, (t, x)):
             continue
         elif (k == "ge" and t >= x) or (k == "le" and t <= x):
             return True
     return False
 
 
-def holds(expect, tool, other, tol, named=None, mode="values") -> tuple[bool | None, str]:
+def holds(expect, tool, other, tol, named=None, mode="values", rng=None) -> tuple[bool | None, str]:
     """(verdict, detail) of the tool's flat vector `tool` against the established one `other`
     under the block's `expect`, at the comparison's tolerance `tol` ({abs, rel}).
 
     True: the difference is the declared one (or there is none). False: the value fits neither
     the established value nor the declared convention. None: only a `same_as` form could hold and
-    its output is not at hand (`named`: {name: flat vector or None} for the same_as names)."""
+    its output is not at hand (`named`: {name: flat vector or None} for the same_as names).
+    `rng`: (low, high) of the measure on the graph (runner/ranges.py), which a one-sided form also holds;
+    scripts/declared.py check refuses such a form on a measure without one."""
     tol = dict(judgemod.DEFAULT_TOL, **tol)
     if judgemod._same(tool, other, tol):
         return True, ""
@@ -158,7 +168,7 @@ def holds(expect, tool, other, tol, named=None, mode="values") -> tuple[bool | N
         if len(tool) != len(other):
             why = f"length {len(tool)} against {len(other)}"
         else:
-            bad = [i for i, (t, x) in enumerate(zip(tool, other)) if not _fits(t, x, forms, tol)]
+            bad = [i for i, (t, x) in enumerate(zip(tool, other)) if not _fits(t, x, forms, tol, rng)]
             if not bad:
                 return True, "every element as declared"
             i = bad[0]
@@ -175,7 +185,7 @@ def holds(expect, tool, other, tol, named=None, mode="values") -> tuple[bool | N
     return False, why or "not the declared difference"
 
 
-def holds_pair(ea, a, eb, b, tol, named_a=None, named_b=None, mode="values") -> tuple[bool | None, str]:
+def holds_pair(ea, a, eb, b, tol, named_a=None, named_b=None, mode="values", rng=None) -> tuple[bool | None, str]:
     """holds() for two sides that both declare a difference (`ea`, `eb`: their expect lists, or
     None for a side that declares none or gives no expect). With one expect it is that side's
     holds() against the other. With two, the pair passes when either side's does, or when every
@@ -183,16 +193,16 @@ def holds_pair(ea, a, eb, b, tol, named_a=None, named_b=None, mode="values") -> 
     if ea is None or eb is None:
         if ea is None and eb is None:
             return None, "no expect"
-        return holds(ea, a, b, tol, named_a, mode) if eb is None else holds(eb, b, a, tol, named_b, mode)
-    va, da = holds(ea, a, b, tol, named_a, mode)
-    vb, db = holds(eb, b, a, tol, named_b, mode)
+        return holds(ea, a, b, tol, named_a, mode, rng) if eb is None else holds(eb, b, a, tol, named_b, mode, rng)
+    va, da = holds(ea, a, b, tol, named_a, mode, rng)
+    vb, db = holds(eb, b, a, tol, named_b, mode, rng)
     if va or vb:
         return True, da if va else db
     fa = [f for f in ea if next(iter(f)) in ELEMENT]
     fb = [f for f in eb if next(iter(f)) in ELEMENT]
     full = dict(judgemod.DEFAULT_TOL, **tol)
     if mode == "values" and (fa or fb) and len(a) == len(b) and all(
-            _fits(x, y, fa, full) or _fits(y, x, fb, full) for x, y in zip(a, b)):
+            _fits(x, y, fa, full, rng) or _fits(y, x, fb, full, rng) for x, y in zip(a, b)):
         return True, "every element as one of the two sides declares"
     if va is None or vb is None:
         return None, "; ".join(x for x in (da, db) if x)

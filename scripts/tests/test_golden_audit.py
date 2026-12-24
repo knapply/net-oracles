@@ -328,16 +328,19 @@ class SizedTest(unittest.TestCase):
                 self.pack(root, {"a": why})
                 self.assertEqual(len(ga.sized_problems(root, {})[0]), 1, why)
 
-    def test_a_bare_decline_has_its_reason_where_the_manifest_names_the_network(self):
+    def test_a_bare_decline_needs_its_line_and_the_manifest(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             self.pack(root, {"a": "declined: the oracle script wrote no value for this input"})
-            for block, k in (({"undefined_on": ["mid_x"]}, 0), ({"undefined_on": ["mid_y"]}, 1),
-                             ({"undefined_when": ["directed"]}, 1), ({}, 1)):
-                bad, n = ga.sized_problems(root, {}, {"a": {"oracles": {"t": block}}})
-                self.assertEqual((len(bad), n["plan"]), (k, 1 - k), block)
+            line, named = {("t", "mid_x", "a"): "why"}, {"undefined_on": ["mid_x"]}
+            self.assertEqual(len(ga.sized_problems(root, {}, {"a": {"oracles": {"t": named}}})[0]), 1)     # the manifest's word alone
+            for block, k in ((named, 0), ({"undefined_on": ["mid_y"]}, 1), ({"undefined_when": ["directed"]}, 1), ({}, 1)):
+                bad, n = ga.sized_problems(root, {}, {"a": {"oracles": {"t": block}}}, line)
+                self.assertEqual((len(bad), n["plan"]), (2 * k, 1 - k), block)      # unexplained, and a stale line
             self.pack(root, {"a": "unexplained: the oracle script wrote no value for this input and gave no reason"})
-            self.assertEqual(len(ga.sized_problems(root, {}, {"a": {"oracles": {"t": {"undefined_on": ["mid_x"]}}}})[0]), 1)
+            self.assertEqual(len(ga.sized_problems(root, {}, {"a": {"oracles": {"t": named}}}, line)[0]), 2)
+            self.pack(root, {"a": "not planned: undefined_on lists the input"})
+            self.assertIn("lower BARE_PIN", ga.sized_problems(root, {}, {"a": {"oracles": {"t": named}}}, line)[0][0])
 
     def test_a_kept_value_must_be_listed_and_a_stale_line_goes(self):
         with tempfile.TemporaryDirectory() as d:

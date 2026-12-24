@@ -30,7 +30,9 @@ Plants. After the real pass every block with an `expect` and a compared fixture 
 value (an element moved away from both the established value and every declared form); each must
 be refused. A block whose tags never differ is planted by handing the first differing block the
 established value in place of its own, and a block without `expect` by reading the first listed
-block as not listed. `check` prints "plants N, flagged N" and fails unless the two agree.
+block as not listed. Every block with a one-sided form (`ge`, `le`) also gets a value past the end of
+the measure's range (harness/value_ranges.tsv) that the form's direction leaves open; a block whose
+measure has no such end is a problem. `check` prints "plants N, flagged N" and fails unless the two agree.
 """
 from __future__ import annotations
 
@@ -50,7 +52,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import agreement as agr  # noqa: E402
 import refpack  # noqa: E402
-from runner import declared as dmod, references as refs  # noqa: E402
+from runner import declared as dmod, ranges, references as refs  # noqa: E402
 
 HARNESS = ROOT / "harness"
 LIST = HARNESS / "declared_unchecked.tsv"
@@ -207,11 +209,31 @@ def survey(harness: Path = HARNESS, mutate=None) -> tuple[dict, dict]:
                     named[nm] = None if raw is None else refs.mode_values(raw, (manifest.get(var) or spec).get(
                         "compare", "values"))
             cell["named"] = named
-            verdicts = [dmod.holds(block["expect"], t, others[p], diff[p][0], named, mode) for p in pool]
+            rng = range_on(harness, e, g) if dmod.one_sided(block["expect"]) else None
+            verdicts = [dmod.holds(block["expect"], t, others[p], diff[p][0], named, mode, rng) for p in pool]
             cell["fits"] = (False if any(v is False for v, _d in verdicts)
                             else None if any(v is None for v, _d in verdicts) else True)
             cell["detail"] = "; ".join(f"against {p}: {d}" for p, (v, d) in zip(pool, verdicts) if v is not True)
     return decls, dict(cells)
+
+
+def range_on(harness: Path, entry: str, g: str):
+    n = json.loads((harness / "fixtures" / g / "meta.json").read_text())["n"]
+    return ranges.of(entry, n, ranges.file_weights(harness / "fixtures" / g / "edges.csv"))
+
+
+def range_problems(decls: dict) -> list[str]:
+    """The one-sided blocks whose measure has no range, or none on the side their form admits."""
+    out = []
+    for (e, o), b in sorted(decls.items()):
+        for k in dmod.ONE_SIDED if dmod.one_sided(b.get("expect")) else ():
+            if any(k in f for f in b["expect"]):
+                rng = ranges.live().get(e)
+                end = None if rng is None else rng[1 if k == "ge" else 0]
+                if end is None or isinstance(end, float) and math.isinf(end):
+                    out.append(f"{e}/{o}: expect {k}: true on a measure with no {'high' if k == 'ge' else 'low'} end in "
+                               "harness/value_ranges.tsv: every value of that direction would pass")
+    return out
 
 
 _TAGS: dict = {}
@@ -289,7 +311,7 @@ def problems(decls: dict, cells: dict, listed: dict, pin: int | None, cases: dic
         if not b.get("everywhere"):
             out.append(f"{k[0]}/{k[1]}: undefined_when names both directed and undirected, every fixture: "
                        "say in `everywhere` why the oracle has no value on any graph")
-    return out
+    return out + range_problems(decls)
 
 
 def wrong(t: list, x: list, expect: list):
@@ -310,6 +332,49 @@ def wrong(t: list, x: list, expect: list):
                       {"abs": 0.0, "rel": 1e-9})[0] is False:
             return out
     return None
+
+
+def past_the_range(t: list, x: list, expect: list, rng):
+    """`t` with its first element past the end of the range that the block's one-sided form leaves open, None
+    where the two are not of one length or the end is open on this graph."""
+    k = next(k for f in expect for k in f if k in dmod.ONE_SIDED)
+    end = None if rng is None else rng[1 if k == "ge" else 0]
+    if end is None or math.isinf(end) or len(t) != len(x) or not x or not math.isfinite(x[0]):
+        return None
+    return [end + (1 if k == "ge" else -1) * (3.0 * abs(end) + 7.5), *t[1:]]
+
+
+def range_plants(decls: dict, cells: dict, harness: Path) -> tuple[int, list[str]]:
+    """(planted, the ones not refused): past_the_range for every one-sided block, through the survey on the
+    first fixture it can be planted on, else through its `expect` alone (a block no fixture compares)."""
+    done: dict = {}
+
+    def mutate(e, o, g, t, others):
+        b = decls[(e, o)]
+        if (e, o) in done or not dmod.one_sided(b.get("expect")):
+            return t
+        w = past_the_range(t, next(iter(others.values())), b["expect"], range_on(harness, e, g))
+        if w is not None:
+            done[(e, o)] = g
+        return t if w is None else w
+
+    _d, planted = survey(harness, mutate)
+    missed, n = [], 0
+    for (e, o), b in sorted(decls.items()):
+        if not dmod.one_sided(b.get("expect")):
+            continue
+        n += 1
+        if (e, o) in done:
+            c = next(c for c in planted[(e, o)] if c["fixture"] == done[(e, o)])
+            ok = c["state"] == "differs" and c.get("fits") is False
+        else:
+            rng = ranges.of(e, 6, [1.0] * 8)
+            x = [next(v for v in (1.0, 0.0, 0.5) if rng and rng[0] <= v <= rng[1])] if rng else [1.0]
+            w = past_the_range(x, x, b["expect"], rng)
+            ok = w is not None and dmod.holds(b["expect"], w, x, {"abs": 0.0, "rel": 1e-9}, rng=rng)[0] is False
+        if not ok:
+            missed.append(f"{e}/{o} on {done.get((e, o), 'no fixture')}: a value outside the measure's range was not refused")
+    return n, missed
 
 
 def plants(decls: dict, cells: dict, harness: Path = HARNESS) -> tuple[int, int, list[str]]:
@@ -360,6 +425,8 @@ def plants(decls: dict, cells: dict, harness: Path = HARNESS) -> tuple[int, int,
         if not any(p.startswith(f"{k[0]}/{k[1]}: a declared difference with no expect")
                    for p in problems(decls, cells, less, len(less), cases, {})):
             missed.append(f"{k[0]}/{k[1]}: a declaration with no expect and no line was not refused")
+    k, out = range_plants(decls, cells, harness)
+    n, missed = n + k, missed + out
     return n, n - len(missed), missed
 
 

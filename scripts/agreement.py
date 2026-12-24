@@ -175,6 +175,7 @@ from __future__ import annotations
 import argparse
 import collections
 import csv
+import functools
 import hashlib
 import io
 import json
@@ -190,6 +191,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from runner import declared as dmod  # noqa: E402
 from runner import judge as judgemod  # noqa: E402
+from runner import ranges  # noqa: E402
 from runner import references as refs  # noqa: E402
 from runner.schema import Outcome  # noqa: E402
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -433,18 +435,22 @@ def compare_sides(spec: dict, va, vb, pa: bool, pb: bool, tol: dict) -> tuple[st
 
 
 def known_for(known: dict, entry: str, a: str, b: str, tags: set, values=None, mode: str = "values",
-              graph: tuple[int, float] = (0, 1.0)) -> list[dict]:
+              graph: tuple = (0, 1.0), tol: dict | None = None) -> list[dict]:
     """Known keys explaining a disagreement of sides a and b, by the fuzz triage's rule of `when`, `against`
-    `within` (fuzz/triage.py within_fn) and `gives`: the values (va, vb, pa, pb) lie within the key's bounds,
-    and every value of the tool is one of the constants of `gives`, where the key has it.
-    `graph`: its number of nodes and the largest |weight|, for the bounds given per pair or per weight."""
+    `within` (fuzz/triage.py within_fn, which also reads `cause`, `other` and the measure's range) and `gives`:
+    the values (va, vb, pa, pb) lie within the key's bounds, and every value of the tool is one of the
+    constants of `gives`, where the key has it.
+    `graph`: its number of nodes and the largest |weight|, for the bounds given per pair or per weight, and
+    a function giving its weighted edges and whether it is directed, without which no key with a cause fits.
+    `tol`: the pair's {abs, rel}."""
     fits = None
     if values is not None:
         va, vb, pa, pb = values
-        n, top = graph
+        n, top, *edges = graph
         # a flat vector of groups starts with -inf (runner.references.flatten); one side alone doing so is a value
         rows = unflatten if va[:1] == vb[:1] == [-math.inf] else (lambda v: [(x,) for x in v])
-        fits = fuzz_triage().within_fn((a, b), rows(va), rows(vb), mode, pa, pb, None, top, n)
+        fits = fuzz_triage().within_fn((a, b), rows(va), rows(vb), mode, pa, pb, None, top, n,
+                                       edges[0] if edges else None, ((tol or {}).get("rel", 0.0), (tol or {}).get("abs", 0.0)))
     recs = []
     for i, (side, other) in enumerate(((a, b), (b, a), (ANY, None))):
         for r in known.get((entry, side), []):
@@ -471,19 +477,25 @@ def fuzz_triage():
     return triage
 
 
-def graph_size(refs_dir: str, fixture: str, meta: dict) -> tuple[int, float]:
-    """(nodes, the largest |weight| or 1) of a fixture."""
+def graph_size(refs_dir: str, fixture: str, meta: dict) -> tuple:
+    """(nodes, the largest |weight| or 1, a function giving (the weighted edges, directed)) of a fixture."""
     top = 1.0
     if meta.get("weighted"):
         with open(os.path.join(refs_dir, "fixtures", fixture, "edges.csv"), newline="") as f:
             top = max([1.0, *(abs(float(r["weight"])) for r in csv.DictReader(f))])
-    return int(meta["n"]), top
+
+    @functools.cache
+    def edges():
+        with open(os.path.join(refs_dir, "fixtures", fixture, "edges.csv")) as f:
+            return fuzz_triage().weighted_edges(f.read()) if meta.get("weighted") else [
+                (u, v, 1.0) for u, v in fuzz_triage().read_edges(f.read())], bool(meta["directed"])
+    return int(meta["n"]), top, edges
 
 
 UNDECLARED = "; not the declared difference: "
 
 
-def as_declared(spec: dict, g: str, side_a, side_b, tol: dict, sd: dict, refs_dir: str) -> tuple[bool, str]:
+def as_declared(spec: dict, g: str, side_a, side_b, tol: dict, sd: dict, refs_dir: str, rng=None) -> tuple[bool, str]:
     """Whether a differing pair with a documented side differs as that side's block declares
     (`expect`, runner/declared.py; harness/declared.md). A documented side whose block has no
     `expect` (every block of a pack cut before the key existed; later the blocks of
@@ -517,7 +529,8 @@ def as_declared(spec: dict, g: str, side_a, side_b, tol: dict, sd: dict, refs_di
     (a, _A, va), (b, _B, vb) = side_a, side_b
     ok, why = dmod.holds_pair(docs.get(a), va, docs.get(b), vb, tol,
                               named(docs[a]) if a in docs else None, named(docs[b]) if b in docs else None,
-                              "values" if mode in BOUNDS else mode)
+                              "values" if mode in BOUNDS else mode, rng() if rng is not None and any(
+                                  dmod.one_sided(x) for x in docs.values()) else None)
     return ok is not False, why
 
 
@@ -580,10 +593,11 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                         oc = "constant"
                     if oc == "differs":
                         recs = known_for(known, e, a, b, fixtures[g], (va, vb, A["partial"], B["partial"]),
-                                         spec.get("compare", "values"), size[g])
+                                         spec.get("compare", "values"), size[g], tol)
                         ok, why = True, ""
                         if A["row"]["class"] == "documented" or B["row"]["class"] == "documented":
-                            ok, why = as_declared(spec, g, (a, A, va), (b, B, vb), tol, sd, refs_dir)
+                            ok, why = as_declared(spec, g, (a, A, va), (b, B, vb), tol, sd, refs_dir,
+                                                  lambda: ranges.of(e, size[g][0], [w for *_e, w in size[g][2]()[0]]))
                         if not ok:
                             # the difference is not the one the documenting side declares (its
                             # expect): no waiver, a known key may still explain it

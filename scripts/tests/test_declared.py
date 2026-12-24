@@ -58,8 +58,21 @@ class Declared(unittest.TestCase):
         self.assertIn("drop the witness", probs(w, [cell("differs", fits=True, detail="")],
                                                 cases={"c": {"loops"}})[0])
 
+    def test_a_one_sided_form_needs_the_end_of_the_range_it_leaves_open(self):
+        for e, form, end in (("density", "ge", None), ("e", "ge", "high"), ("e", "le", "low")):
+            got = dc.range_problems({(e, "x"): {"expect": [{form: True}]}})
+            self.assertEqual(len(got), int(end is not None), got)
+            if end:
+                self.assertIn(f"no {end} end", got[0])
+        self.assertEqual(dc.range_problems({K: {"expect": [{"values": [0]}]}}), [])
+
+    def test_the_plant_past_the_range(self):
+        self.assertEqual(dc.past_the_range([0.5, 1.0], [0.2, 1.0], [{"ge": True}], (0.0, 1.0)), [11.5, 1.0])
+        self.assertEqual(dc.past_the_range([0.1], [0.2], [{"le": True}], (0.0, 1.0)), [-7.5])
+        self.assertIsNone(dc.past_the_range([0.1], [0.2], [{"ge": True}], (0.0, float("inf"))))
+
     def test_both_directions_need_a_reason(self):
-        b = {"differs_when": ["directed", "undirected"], "expect": [{"le": True}]}
+        b = {"differs_when": ["directed", "undirected"], "expect": [{"values": [0]}]}
         got = probs(b, [cell("differs", fits=True, detail="")])
         self.assertEqual(len(got), 1)
         self.assertIn("names both directed and undirected", got[0])

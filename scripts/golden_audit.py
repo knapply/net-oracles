@@ -393,26 +393,28 @@ def nonnumber_problems(root: Path, entries: dict, inband: dict) -> list[str]:
 
 
 RANGES = "harness/value_ranges.tsv"
-RANGES_HEADER = "measure\tlow\thigh\twhy"
-RANGE_SLACK = 1e-9      # rounding at the ends of a range; nothing a wrong domain gives is this close
 
 
-def load_ranges(path: Path) -> dict[str, tuple[float, float, str]]:
-    out = {}
-    for line in path.read_text().splitlines():
-        if line.strip() and not line.startswith("#") and line != RANGES_HEADER:
-            k, lo, hi, why = line.split("\t")
-            if k in out:
-                raise ValueError(f"{path}: {k} is listed twice")
-            if not float(lo) < float(hi) or not why.strip():
-                raise ValueError(f"{path}: {k} needs low < high and a reason")
-            out[k] = (float(lo), float(hi), why)
-    return out
+def load_ranges(path: Path) -> dict[str, tuple]:
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from runner import ranges
+    return ranges.load(path)
 
 
 def declared_differs(ospec: dict, fixture: str, meta: dict) -> bool:
     tags = set(meta.get("tags", [])) | {"directed" if meta.get("directed") else "undirected"}
     return fixture in (ospec.get("differs_on") or []) or bool(tags & set(ospec.get("differs_when") or []))
+
+
+def graph_size(root: Path, fixture: str, meta: dict) -> dict | None:
+    """The size a range's ends may name (runner/ranges.py), None where the fixture's edges are not at hand."""
+    from runner import ranges as ranges_mod
+    for sub in ("fixtures", "fixtures-extra"):
+        p = root / "harness" / sub / fixture / "edges.csv"
+        if p.exists():
+            return ranges_mod.size_of(int(meta["n"]), ranges_mod.file_weights(p))
+    return None
 
 
 def range_problems(root: Path, entries: dict, metas: dict[str, dict], ranges: dict) -> list[str]:
@@ -421,7 +423,8 @@ def range_problems(root: Path, entries: dict, metas: dict[str, dict], ranges: di
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
     from runner import cells
-    problems = []
+    from runner import ranges as ranges_mod
+    problems, sizes = [], {}
     for k, (lo, hi, why) in sorted(ranges.items()):
         spec = entries.get(k)
         if not spec:
@@ -437,7 +440,9 @@ def range_problems(root: Path, entries: dict, metas: dict[str, dict], ranges: di
                 rows = cells.parse_text(path.read_text(), cells.FORMAT)
                 nums = [x for v in rows for x in (v if isinstance(v, tuple) else (v,))
                         if isinstance(x, (int, float)) and not math.isnan(x)]
-                bad = [x for x in nums if not lo - RANGE_SLACK <= x <= hi + RANGE_SLACK]
+                if fixture not in sizes:
+                    sizes[fixture] = graph_size(root, fixture, meta)
+                bad = ranges_mod.outside((lo, hi), nums, sizes[fixture])
                 if bad:
                     problems.append(f"harness/golden/{o}/{fixture}/{name}.csv: {len(bad)} of {len(nums)} values "
                                     f"outside [{lo:g}, {hi:g}] (e.g. {bad[0]!r}), the range of {k} ({why}): "
@@ -454,18 +459,22 @@ def _live():
 
 
 CARRIED = "harness/sizes/carried.tsv"
+BARE = "harness/sizes/bare_declines.tsv"
+BARE_PIN = 2            # lines of BARE: lowered as packs are computed again, never raised
 
 
 def sized_problems(root: Path, carried: dict[tuple[str, str, str], str],
-                   entries: dict | None = None) -> tuple[list[str], dict[str, int]]:
+                   entries: dict | None = None, bare: dict | None = None) -> tuple[list[str], dict[str, int]]:
     """(problems, counts) of the sized packs: pairs without a reason, values kept and not listed, stale lines.
-    `entries`: the manifest; a pair it declares undefined for the tool on the network by name (undefined_on)
-    has its reason there, whatever a pack written before the declaration says."""
+    `bare`: the listed pairs whose pack gives no reason, written before the manifest declared the pair undefined
+    for the tool on the network by name (undefined_on of `entries`); a declaration alone excuses no pair, since a
+    script that stopped for another reason would leave the same silence."""
     import gzip
     import json
     sys.path.insert(0, str(ROOT / "harness" / "sizes"))
     import sized
-    bad, seen = [], set()
+    bad, seen, bare = [], set(), bare or {}
+    met = set()
     count = {"values": 0, "size": 0, "tool": 0, "plan": 0, "script": 0}
     for p in sorted((root / "harness" / "golden-sized").glob("*/*.json.gz")):
         pack = json.loads(gzip.decompress(p.read_bytes()))
@@ -474,7 +483,9 @@ def sized_problems(root: Path, carried: dict[tuple[str, str, str], str],
         for key, why in sorted(pack["skipped"].items()):
             state = sized.skip_state(why)
             block = ((entries or {}).get(key) or {}).get("oracles", {}).get(pack["oracle"]) or {}
-            if why == sized.BARE and pack["fixture"] in (block.get("undefined_on") or []):
+            at = (pack["oracle"], pack["fixture"], key)
+            if why == sized.BARE and at in bare and pack["fixture"] in (block.get("undefined_on") or []):
+                met.add(at)
                 state = "plan"
             count[state] += 1
             if state == "plan":
@@ -490,6 +501,8 @@ def sized_problems(root: Path, carried: dict[tuple[str, str, str], str],
                 bad.append(f"{where} {key}: {why}; not listed in {CARRIED}")
     bad += [f"{' '.join(at)}: listed in {CARRIED} and computed by the last update: delete the line"
             for at in sorted(set(carried) - seen)]
+    bad += [f"{' '.join(at)}: listed in {BARE}, and the pack gives a reason or a value by now, or the manifest no "
+            "longer names the network: delete the line and lower BARE_PIN" for at in sorted(set(bare) - met)]
     return bad, count
 
 
@@ -560,12 +573,16 @@ def main(argv: list[str]) -> int:
         return 1 if bad else 0
     if cmd == "sized":
         carried = load_carried(ROOT / CARRIED)
-        bad, n = sized_problems(ROOT, carried, entries)
+        bare = load_carried(ROOT / BARE)
+        bad, n = sized_problems(ROOT, carried, entries, bare)
+        if len(bare) != BARE_PIN:
+            bad.append(f"{BARE}: {len(bare)} lines, BARE_PIN = {BARE_PIN}: " +
+                       ("the list may only shrink" if len(bare) > BARE_PIN else "lower the pin to it"))
         for b in bad[:60]:
             print(b)
         print(f"{n['values']} sized values; without one: {n['tool']} declined or refused with a reason, {n['size']} past "
               f"the time or memory limit, {n['plan']} not planned; {len(carried)} listed values kept without "
-              f"recomputation, {len(bad)} problems")
+              f"recomputation, {len(bare)} declines the manifest alone explains, {len(bad)} problems")
         return 1 if bad else 0
     if cmd == "unwritten":
         sys.path.insert(0, str(ROOT / "scripts"))

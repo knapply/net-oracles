@@ -32,7 +32,8 @@ sum and its projections by less than their bounds. What an agreement here says i
 small corpus; the table counts the two kinds apart (`agree_full`, `agree_summary`).
 
 Outcomes of a pair: agree, vacuous, bound, documented, known (as in agreement.py), explained (a
-difference agreement/sized_explained.toml names, with its reason, for the entry and the tools), and
+difference agreement/sized_explained.toml names, with its reason, for the entry and the tools, no larger than
+its `within` and to the side its `direction` says), and
 differs. `check` fails on any `differs`, and on an explanation that explains nothing.
 
 Outputs: data/agreement/sized.csv, one row per tier, entry and pair of tools with the count of each outcome;
@@ -67,6 +68,7 @@ from runner import sized  # noqa: E402
 
 EXPLAINED = ROOT / "agreement" / "sized_explained.toml"
 OUT = ROOT / "data" / "agreement"
+DIRECTIONS = ("below", "above", "either")
 OUTCOMES = ("agree_full", "agree_summary", "vacuous", "bound", "documented", "known", "explained", "differs")
 
 
@@ -231,16 +233,44 @@ def judge_pair(asset, g, e, spec, a, b, have, known, explained) -> dict:
         return out | {"outcome": "known", "why": ";".join(sorted({f"{r['tool']}:{r['class']}:{r['group']}" for r in recs}))}
     for x in explained:
         if x["entry"] == e and {a, b} & set(x["tools"]) and g in x["fixtures"]:
+            first = a if a in x["tools"] else b
+            t, o = (va, vb) if first == a else (vb, va)
+            why = explains(x, spec, t, o, tol, partial)
+            if why:
+                return out | {"detail": f"{detail}; more than {EXPLAINED.name} explains: {why}"}
             x["used"] = x.get("used", 0) + 1
             return out | {"outcome": "explained", "why": x["class"]}
     return out
 
 
+def numbers(v) -> list[float]:
+    """The numbers of a lookup at fixed places: a full vector, or a summary's sample, sum, extremes and quantiles."""
+    if v[0] == "full":
+        return refs.flatten(v[1])
+    s = v[1]
+    return refs.flatten([*s["val"], *(s[k] for k in ("sum", "min", "max") if s.get(k) is not None), *s.get("q", []), *s.get("top", [])])
+
+
+def explains(x: dict, spec: dict, t, o, tol: dict, partial=(False, False)) -> str:
+    """Why an explanation does not cover the difference between its tool's lookup and the other's, empty when it
+    does: the two within `within`, and the tool's numbers on the side `direction` says."""
+    room = {"abs": float(x["within"].get("abs", 0)), "rel": float(x["within"].get("rel", 0))}
+    oc, detail = compare(spec, t, o, room, partial)
+    if oc == "differs":
+        return f"{detail} is past within {x['within']}"
+    sign = {"below": 1, "above": -1}.get(x["direction"])
+    for p, q in zip(numbers(t), numbers(o)) if sign else ():
+        if sign * (p - q) > tol["abs"] + tol["rel"] * max(abs(p), abs(q)):
+            return f"{p!r} is not {x['direction']} {q!r}"
+    return ""
+
+
 def summary_keys(known: dict, e: str, a: str, b: str, tags: set) -> list[dict]:
     """The known keys of a pair by their `when` and `against` alone (scripts/agreement.py known_for reads
-    the sizes from full vectors). A key with `gives` is left out: a summary does not show every value."""
+    the sizes from full vectors). A key with `gives`, `other` or a `cause` is left out: a
+    summary does not show every value, and the sized lane reads no edges."""
     return [r for side, other in ((a, b), (b, a), (ag.ANY, None)) for r in known.get((e, side), [])
-            if r.get("gives") is None and ("when" not in r or set(r["when"]) & tags)
+            if r.get("gives") is None and not r.get("cause") and r.get("other") is None and ("when" not in r or set(r["when"]) & tags)
             and (r.get("against") is None or other in r["against"])]
 
 
@@ -267,6 +297,13 @@ def load_explained(path: Path = EXPLAINED) -> list[dict]:
             raise SystemExit(f"{path}: {r.get('entry')}: needs entry, tools, fixtures, why and class convention, tool_defect, not_unique or precision")
         if r["class"] == "tool_defect" and not r.get("finding"):
             raise SystemExit(f"{path}: {r['entry']}: a tool_defect names its finding")
+        w = r.get("within")
+        if not isinstance(w, dict) or not w or set(w) - {"abs", "rel"} or \
+                not all(isinstance(v, (int, float)) and 0 < v < math.inf for v in w.values()) or w.get("rel", 0) >= 1:
+            raise SystemExit(f"{path}: {r['entry']}: needs within = {{abs, rel}}, the size of the difference it explains")
+        if r.get("direction") not in DIRECTIONS:
+            raise SystemExit(f"{path}: {r['entry']}: needs direction, one of {', '.join(DIRECTIONS)}: where the first of "
+                             "`tools` lies against the other side")
     return rs
 
 
