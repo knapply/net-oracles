@@ -372,7 +372,9 @@ class ExitStatus(unittest.TestCase):
     def test_sized(self):
         n = {"values": 0, "size": 0, "tool": 0, "plan": 0, "script": 0}
         for bad in ([], ["a planted pair without a reason"]):
-            self.assertEqual(self.status("sized", load_carried=lambda p: {}, sized_problems=lambda *a: (bad, n)), len(bad))
+            self.assertEqual(self.status("sized", load_carried=lambda p: {}, sized_problems=lambda *a: (bad, n), BARE_PIN=0), len(bad))
+        for pin in (1, 2):      # a list shorter than its pin is a problem too
+            self.assertEqual(self.status("sized", load_carried=lambda p: {}, sized_problems=lambda *a: ([], n), BARE_PIN=pin), 1)
 
 
 if __name__ == "__main__":

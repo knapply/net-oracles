@@ -639,3 +639,24 @@ lineage = "signnet"
 entries = ["pn_centrality_coupled", "pn_centrality_signed_coupled", "pn_centrality_signed_in_coupled"]
 why = "the coupled system of sent and received ties is taken from signnet's own code (F162); whether Everett and Borgatti (2014) define the index of a directed graph that way was not checked against the paper"
 corroborated_by = "the paper's own definition for directed graphs, which would settle which of the two systems is the measure, or a second tool that solves the coupled system"
+
+[[restated]]
+area = "traversal_b"
+lineage = "networkx"
+entries = ["gb_dedensify"]
+why = "Maccioni and Abadi (2016) give no count to compare, and the two readings that fix it are NetworkX's: the threshold is on in-degree alone, and a compressor stands for one set of nodes with exactly the same high-degree neighbours, kept where it saves edges"
+corroborated_by = "a second implementation of the paper's dedensification, or a worked example whose compressors the paper counts"
+
+[[restated]]
+area = "topography"
+lineage = "igraph"
+entries = ["centralization_degree"]
+why = "the divisor is igraph's: with a loop allowed at every node it is (n - 1) n on an undirected graph, which the star without loops does not attain (Freeman's is (n - 1)(n - 2)), and 2 (n - 1)^2 for the total degree of a directed one"
+corroborated_by = "a second tool with a loop allowed in the maximum; Freeman's own divisor is held by centralization_degree_ucinet and the sna entries"
+
+[[restated]]
+area = "motifs_directed4"
+lineage = "igraph"
+entries = ["motif_census_4_directed"]
+why = "the counts are independent (every connected set of four nodes, brought to a canonical form), but the order of the 199 classes is igraph's isoclass numbering, read from igraph into the definition: which count belongs to which class rests on igraph alone"
+corroborated_by = "the census keyed by a canonical form of each class (its smallest adjacency code) instead of igraph's number, or a second tool's census mapped by isomorphism"

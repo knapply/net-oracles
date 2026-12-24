@@ -22,9 +22,9 @@ each with every side of the entry present and with the pair alone (nobody to ask
 cause (the null graph), the graphs are ones that show the disagreement itself, and the same plants apply.
 
 fuzz/known/teeth.json holds the graphs and values: for each key the first three graphs of the packs, smallest
-first, those without ties last, that qualify (`build`: no choice by outcome, so a key cannot be shown a graph that suits it), those that
-lack the cause before those whose rule judges the values themselves. A key that
-still explains a plant, or for which no graph of the packs qualifies, is listed with its reason in
+first, those without ties last, that qualify (`build`: no choice by outcome, so a key cannot be shown a
+graph that suits it), those that lack the cause before those whose rule judges the values themselves. A key
+that still explains a plant, or for which no graph of the packs qualifies, is listed with its reason in
 fuzz/known/toothless.tsv (entry, tool, group, reason); the list may only shrink (`toothless_keys` of
 fuzz/known/pins.toml), and a listed key that no longer fails is refused too.
 

@@ -53,7 +53,8 @@ within = {abs = 1.0e-10}
 direction = "either"
 why = """The two largest singular values are 11.539423 and 11.538612, a relative gap of 1.4e-4 between
 their squares. Both tools stop when a step changes the vector by less than 1e-13 in the 1-norm, which leaves
-an error of up to 1e-13 / 1.4e-4 = 7e-10 along the second vector; the tools differ by up to 7.8e-11, and at the sampled nodes each is within 1.4e-11 of the eigenvector ARPACK gives."""
+an error of up to 1e-13 / 1.4e-4 = 7e-10 along the second vector; the tools differ by up to 7.8e-11, and
+at the sampled nodes each is within 1.4e-11 of the eigenvector ARPACK gives."""
 
 [[explained]]
 entry = "hits_hubs_networkx"

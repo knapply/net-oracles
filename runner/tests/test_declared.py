@@ -13,13 +13,13 @@ class Forms(unittest.TestCase):
     def test_well_formed(self):
         for e in ([{"scale": 2}], [{"within": {"rel": 1e-6}}], [{"values": [0, "nan", "inf"]}],
                   [{"ge": True}], [{"le": True}], [{"permutation": True}], [{"same_as": "sna"}],
-                  [{"values": [0]}, {"scale": 0.5}]):
+                  [{"values": [0]}, {"scale": 0.5}], [{"same_as": "2 * sna"}]):
             self.assertEqual(d.problems(e, ("sna",)), [], e)
 
     def test_malformed(self):
         for e in ([], {"scale": 2}, [{"scale": 2, "ge": True}], [{"scale": "two"}], [{"scale": 1}],
                   [{"within": {"tol": 1}}], [{"values": []}], [{"twice": True}], [{"same_as": "nobody"}],
-                  [{"ge": False}]):
+                  [{"ge": False}], [{"same_as": "2 * nobody"}], [{"same_as": "1 * sna"}], [{"same_as": "two * sna"}]):
             self.assertTrue(d.problems(e, ("sna",)), e)
 
 
@@ -66,6 +66,13 @@ class Holds(unittest.TestCase):
 
     def test_length(self):
         self.assertEqual(d.holds([{"scale": 2}], [2.0, 4.0], X, TOL)[0], False)
+
+    def test_same_as_with_a_factor(self):
+        e = [{"same_as": "2 * sna"}]
+        self.assertEqual(d.same_as(e), ["sna"])
+        self.assertTrue(d.holds(e, [2.0, 6.0, 4.0], X, TOL, {"sna": [1.0, 3.0, 2.0]})[0])
+        self.assertIs(d.holds(e, [1.0, 3.0, 2.0], X, TOL, {"sna": [1.0, 3.0, 2.0]})[0], False)
+        self.assertIsNone(d.holds(e, [1.0, 3.0, 2.0], X, TOL)[0])
 
     def test_same_as(self):
         e = [{"same_as": "sna"}]

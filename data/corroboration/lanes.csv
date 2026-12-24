@@ -231,6 +231,7 @@ N11c,traversal,trav_edge_bfs_reverse,trav_edge_bfs,uncorroborated,16,0,networkx,
 N11c,traversal,trav_edge_dfs,trav_edge_dfs,uncorroborated,37,0,networkx,documented: boost graphtool igraph pyigraph rustworkx
 N11c,traversal,trav_edge_dfs_ignore,trav_edge_dfs,uncorroborated,16,0,networkx,documented: boost graphtool igraph pyigraph rustworkx
 N11c,traversal,trav_edge_dfs_reverse,trav_edge_dfs,uncorroborated,16,0,networkx,documented: boost graphtool igraph pyigraph rustworkx
+N11c,traversal_b,gb_dedensify,gb_dedensify,uncorroborated,37,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,traversal_b,gb_mincost,gb_mincost,partial,16,15,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,traversal_b,gb_spanner_ok,gb_spanner_ok,partial,20,19,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,trees,dag_all_topological,all_topological,uncorroborated,37,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
@@ -390,6 +391,7 @@ N11d,io_formats,io_invalid,,uncorroborated,1,0,definition,"known-answer family (
 N11d,io_formats,io_snap,io_snap,uncorroborated,1,0,networkit,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,layout,layout_stress_vs_kamada_kawai,layout_stress_quality,no-reference,0,0,-,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,layout,layout_stress_vs_kamada_kawai_weighted,layout_stress_quality,no-reference,0,0,-,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11d,motifs_directed4,motif_census_4_directed,motif_census,uncorroborated,16,0,igraph,run: networkx sna (already an oracle of this measure on other entries); documented: bct graphtool
 N11d,positions,concor,concor,partial,37,29,answers:concor_star;answers:one_node_forced;concorr;definition,documented: ucinet
 N11d,positions,concor_depth2,concor,partial,35,26,answers:concor_star;answers:one_node_forced;concorr;definition,documented: ucinet
 N11d,positions,concor_missing,,partial,34,5,answers:concor_missing_unsplit;concorr,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
@@ -492,4 +494,5 @@ N11d,subgroups,louvain_modularity_resolution,louvain_modularity,partial,8,7,defi
 N11d,topography,centralization_closeness,centralization:closeness,partial,37,2,igraph;published,run: sna (already an oracle of this measure on other entries); documented: ucinet
 N11d,topography,centralization_closeness_sna,centralization:closeness,uncorroborated,37,0,sna,run: igraph published (already an oracle of this measure on other entries); documented: ucinet
 N11d,topography,centralization_closeness_ucinet_zero,centralization:closeness,partial,37,35,definition;sna,run: igraph published (already an oracle of this measure on other entries); documented: ucinet
+N11d,topography,centralization_degree,centralization:degree,uncorroborated,37,0,igraph,run: published sna (already an oracle of this measure on other entries); documented: ucinet
 N11d,topography,eigenvector_sna,eigenvector,partial,31,30,definition;sna,run: gephi graphblas graphtool igraph networkx pyigraph rustworkx (already an oracle of this measure on other entries); documented: bct jgrapht networkit ucinet

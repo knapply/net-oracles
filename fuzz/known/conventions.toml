@@ -871,19 +871,19 @@ what = "As for leiden_seeds, with the edge weights: on a weighted graph of 126 c
 entry = "girvan_newman_membership"
 tool = "networkx"
 class = "convention"
-group = "C35"
+group = "C36"
 against = ["definition"]
 within = {shape = true, nonfinite = "tool"}
 gives = [nan]
 cause = "no_ties"
 what = "NetworkX's girvan_newman on a network whose only edges are loops, or without any, yields no level (the script writes its no-value), where the definition's division starts, and ends, with every node alone"
 
-# Found when O28 was held to its cause (fuzz.md C36).
+# Found when O28 was held to its cause (fuzz.md C37).
 [[key]]
 entry = "leading_eigen"
 tool = "igraph"
 class = "convention"
-group = "C36"
+group = "C37"
 against = ["definition"]
 when = ["disconnected"]
 within = {abs = 0.5}

@@ -32,7 +32,6 @@ bb_lans_directed	backbone	fixtures
 bb_mlf	backbone	tags
 bb_mlf_directed	backbone	tags
 bcapprox_all_weighted	networkx	tags
-betweenness	bct	tags+fixtures
 betweenness_normalized	networkx	tags
 betweenness_weighted	definition	tags
 betweenness_weighted	networkit	tags

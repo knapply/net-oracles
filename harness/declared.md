@@ -28,7 +28,7 @@ implementation all lanes read). Write t for the block's own value and x for the 
 | `ge: true`, `le: true` | t[i] never below, never above x[i], and both within the measure's range (harness/value_ranges.tsv) | a search that stops early |
 | `permutation: true` | t is x in another order | the same values, listed in the tool's order |
 | `instead: [c, ...]` | t is exactly this whole output, whatever the length of x | a marker the tool's script writes in place of a list (`instead: [-1]` where NetworkX raises) |
-| `same_as: NAME` | t equals another reference output on the fixture | a named alternative oracle: a second tool of another library with the same convention (`same_as: sna`), or the definition evaluated under the tool's convention as another entry (`same_as: definition/density_simple`) |
+| `same_as: NAME` | t equals another reference output on the fixture | a named alternative oracle: a second tool of another library with the same convention (`same_as: sna`), or the definition evaluated under the tool's convention as another entry (`same_as: definition/density_simple`); `2 * networkx` is twice that output, for a tool with two conventions at once |
 
 A one-sided form alone would take a modularity of -7 or a clique of -3 nodes for a search that stopped
 early, so it also holds the range the definition gives the measure, its ends evaluated for the graph

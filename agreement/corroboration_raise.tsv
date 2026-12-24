@@ -37,6 +37,8 @@
 # activsg200 (the definition only) and its merges and two-group cut on senate_month, where igraph's
 # dendrogram differs, and balanced triads on the four networks above 80 nodes, which only the
 # definition counts. The pin still fell (2387 to 2384 after leiden-second-source).
+# Added by key-teeth: gb_dedensify, centralization_degree and motif_census_4_directed restate one tool
+# (agreement/lineage.toml), so their 25 rows on the real small networks rest on one source.
 scope	fixture	real_small_
 scope	entry	nxo_prominent_value_options
 row	real_small_activsg200	nxo_prominent_value_options
@@ -1707,3 +1709,28 @@ row	real_small_senate_month	concor_missing_depth2
 row	real_small_state_migration	pn_centrality_coupled
 row	real_small_state_migration	pn_centrality_signed_coupled
 row	real_small_state_migration	pn_centrality_signed_in_coupled
+row	real_small_activsg200	centralization_degree
+row	real_small_activsg200	gb_dedensify
+row	real_small_bea_use71	centralization_degree
+row	real_small_bea_use71	gb_dedensify
+row	real_small_bea_use71	motif_census_4_directed
+row	real_small_borders_africa	centralization_degree
+row	real_small_borders_africa	gb_dedensify
+row	real_small_borders_africa	motif_census_4_directed
+row	real_small_borders_europe	centralization_degree
+row	real_small_borders_europe	gb_dedensify
+row	real_small_borders_europe	motif_census_4_directed
+row	real_small_glottolog_chibchan	centralization_degree
+row	real_small_glottolog_chibchan	gb_dedensify
+row	real_small_glottolog_chibchan	motif_census_4_directed
+row	real_small_go_slim	centralization_degree
+row	real_small_go_slim	gb_dedensify
+row	real_small_go_slim	motif_census_4_directed
+row	real_small_osm_village	centralization_degree
+row	real_small_osm_village	gb_dedensify
+row	real_small_osm_village	motif_census_4_directed
+row	real_small_senate_month	centralization_degree
+row	real_small_senate_month	gb_dedensify
+row	real_small_state_migration	centralization_degree
+row	real_small_state_migration	gb_dedensify
+row	real_small_state_migration	motif_census_4_directed

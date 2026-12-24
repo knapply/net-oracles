@@ -35,7 +35,9 @@
 # NetworkX's reading so that its declared difference is held to a value (same_as).
 # 151 to 154 (batch-3, merge of corroborate-7): the three pn_centrality*_coupled entries, signnet's own
 # directed system written out from its code ([[restated]]). They are new; no entry lost a source.
-uncorroborated_entries = 154
+# 154 to 157 (key-teeth), a raise: gb_dedensify, centralization_degree and motif_census_4_directed restate one
+# tool by rule 4b of agreement/lineage.toml and had been counted as two sources. No value changed.
+uncorroborated_entries = 157
 no_reference_entries = 37
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
@@ -323,7 +325,8 @@ no_reference_entries = 37
 # concor_depth2 24, balanced_triads 5, girvan_newman_membership 5) and 105 come with five new entries
 # that hold one tool's own rule, written out so that its difference can be tested (concor_missing 29,
 # concor_missing_depth2 28, pn_centrality*_coupled 48; [[restated]]).
-uncorroborated_rows = 5900
+# 5900 to 5990 (key-teeth): the 90 rows of the three entries above (37, 37 and 16).
+uncorroborated_rows = 5990
 unexplained_entries = 0
 # 52 to 54 (def-fix-2): leiden_connected and leiden_connected_cpm, which held one tool's count of pieces
 # as the definition's value, are object checks now (the share of connected groups of the answered

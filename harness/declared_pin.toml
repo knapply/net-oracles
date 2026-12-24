@@ -36,4 +36,5 @@
 # disconnected graph join; NetworkX's side without edges is declared undefined, not NA, and leaves.
 # 301 to 300 (batch-3, merge of r2-fuzz-ci): NetworkX's weighted eigenvector on fem_mesh2d is declared
 # undefined (two leading eigenvalues 8e-7 apart), not different.
-unchecked = 300
+# 300 to 299 (key-teeth): betweenness of bct, twice the value on an undirected network.
+unchecked = 299

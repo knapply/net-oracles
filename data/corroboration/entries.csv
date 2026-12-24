@@ -134,7 +134,7 @@ centralization_closeness,topography,N11d,partial,37,2,2,0,0,0,0,35,0,0,igraph;pu
 centralization_closeness_sna,topography,N11d,uncorroborated,37,0,0,0,0,0,0,37,0,0,sna,-,-,restated
 centralization_closeness_ucinet,topography,N11d,corroborated,37,37,0,23,0,14,0,0,0,0,answers:closeness_centralization_unreachable;answers:no_ties_trivial;definition;sna,answers:closeness_centralization_unreachable;answers:no_ties_trivial;definition;sna,closeness_centralization_unreachable;no_ties_trivial,-
 centralization_closeness_ucinet_zero,topography,N11d,partial,37,35,0,35,0,0,0,2,0,0,definition;sna,definition;sna,-,-
-centralization_degree,topography,N11d,corroborated,37,37,0,37,0,0,0,0,0,0,definition;igraph,definition;igraph,-,-
+centralization_degree,topography,N11d,uncorroborated,37,0,0,0,0,0,0,37,0,0,igraph,-,-,restated
 centralization_degree_in,topography,N11d,corroborated,16,16,0,16,0,0,0,0,0,0,definition;igraph,definition;igraph,-,-
 centralization_degree_sna,topography,N11d,corroborated,37,37,2,35,0,0,0,0,0,0,definition;published;sna,definition;published;sna,-,-
 centralization_degree_ucinet,topography,N11d,corroborated,37,37,0,37,0,0,0,0,0,0,definition;sna,definition;sna,-,-
@@ -576,7 +576,7 @@ gb_broadcast_time,traversal_b,N11c,corroborated,21,21,0,21,0,0,0,0,0,0,definitio
 gb_chain_count,traversal_b,N11c,corroborated,21,21,0,21,0,0,0,0,0,0,definition;networkx,definition;networkx,-,-
 gb_cycle_count,traversal_b,N11c,corroborated,37,37,37,0,0,0,0,0,0,0,definition;ergm;networkx,definition;ergm;networkx,-,-
 gb_d_separated,traversal_b,N11c,corroborated,16,16,0,16,0,0,0,0,0,0,definition;networkx,definition;networkx,-,-
-gb_dedensify,traversal_b,N11c,corroborated,37,37,0,37,0,0,0,0,0,0,definition;networkx,definition;networkx,-,-
+gb_dedensify,traversal_b,N11c,uncorroborated,37,0,0,0,0,0,0,37,0,0,networkx,-,-,restated
 gb_edge_disjoint,traversal_b,N11c,corroborated,34,34,34,0,0,0,0,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 gb_is_eulerian,traversal_b,N11c,corroborated,37,37,0,37,0,0,0,0,0,0,definition;networkx,definition;networkx,-,-
 gb_isolates,traversal_b,N11c,corroborated,37,37,0,37,0,0,0,0,0,0,definition;networkx,definition;networkx,-,-
@@ -929,7 +929,7 @@ modularity_weighted,subgroups,N11d,corroborated,12,12,12,0,0,0,0,0,0,0,definitio
 motif_census_3,descriptive_more,N11d,corroborated,21,21,21,0,0,0,0,0,0,0,definition;igraph;networkx;sna,definition;igraph;networkx;sna,-,-
 motif_census_3_directed,descriptive_more,N11d,corroborated,16,16,16,0,0,0,0,0,0,0,definition;igraph;networkx;sna,definition;igraph;networkx;sna,-,-
 motif_census_4,descriptive_more,N11d,corroborated,21,21,15,6,0,0,0,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
-motif_census_4_directed,motifs_directed4,N11d,corroborated,16,16,0,16,0,0,0,0,0,0,definition;igraph,definition;igraph,-,-
+motif_census_4_directed,motifs_directed4,N11d,uncorroborated,16,0,0,0,0,0,0,16,0,0,igraph,-,-,restated
 n_clans_2,groups,N11d,corroborated,37,37,37,0,0,0,0,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 n_cliques_2,groups,N11d,corroborated,37,37,37,0,0,0,0,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 n_cliques_3_min4,groups,N11d,corroborated,37,37,37,0,0,0,0,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-

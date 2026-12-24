@@ -24,7 +24,9 @@ Vector forms. The whole vector must fit:
                           NAME is an oracle of the entry (a second tool of another library that
                           follows the same convention), or `oracle/entry` (the output of `oracle`
                           for another entry, as the manifest's own oracle keys are written: the
-                          definition evaluated under the tool's convention)
+                          definition evaluated under the tool's convention); `K * NAME` is K times that
+                          output (two conventions at once: parallel edges collapsed as NAME does, and
+                          ordered pairs counted, `2 * networkx`)
 
     instead: [c, ...]     t is exactly this whole output, written in place of an answer that may be
                           of another length (-1 where the tool raises and x is a list)
@@ -87,7 +89,11 @@ def problems(expect, oracles=(), mode="values") -> list[str]:
             elif k == "same_as":
                 if not isinstance(v, str) or not v or v.count("/") > 1:
                     out.append(f"expect same_as {v!r}: an oracle of the entry, or oracle/entry")
-                elif "/" not in v and oracles and v not in oracles:
+                    continue
+                factor, name = _named(v)
+                if not name or not math.isfinite(factor) or ("*" in v and factor in (0.0, 1.0)):
+                    out.append(f"expect same_as {v!r}: K * NAME with a finite factor other than 0 and 1")
+                elif "/" not in name and oracles and name not in oracles:
                     out.append(f"expect same_as {v!r}: not an oracle of the entry")
         except ValueError as e:
             out.append(f"expect {k}: {e}")
@@ -101,9 +107,15 @@ def one_sided(expect) -> bool:
     return any(k in ONE_SIDED for f in expect or [] if isinstance(f, dict) for k in f)
 
 
+def _named(v: str) -> tuple[float, str]:
+    """(factor, name) of a `same_as` value: `NAME` or `K * NAME`."""
+    k, star, name = v.partition("*")
+    return (float(k), name.strip()) if star else (1.0, v)
+
+
 def same_as(expect) -> list[str]:
-    """The names of the `same_as` forms of an expect list."""
-    return [f["same_as"] for f in expect or [] if "same_as" in f]
+    """The names of the `same_as` forms of an expect list, without their factors."""
+    return [_named(f["same_as"])[1] for f in expect or [] if "same_as" in f]
 
 
 def stands_in(expect, tool) -> bool:
@@ -153,10 +165,11 @@ def holds(expect, tool, other, tol, named=None, mode="values", rng=None) -> tupl
     for f in expect:
         (k, v), = f.items()
         if k == "same_as":
-            ref = (named or {}).get(v)
+            factor, name = _named(v)
+            ref = (named or {}).get(name)
             if ref is None:
-                missing.append(v)
-            elif judgemod._same(tool, ref, tol):
+                missing.append(name)
+            elif judgemod._same(tool, ref if factor == 1.0 else [factor * x for x in ref], tol):
                 return True, f"equals {v}"
         elif k == "permutation" and mode == "values":
             key = judgemod._sort_key
@@ -177,7 +190,7 @@ def holds(expect, tool, other, tol, named=None, mode="values", rng=None) -> tupl
                    + (f" ({len(bad)} of {len(tool)} elements)" if len(bad) > 1 else ""))
     if missing:
         return None, "; ".join(x for x in (why, "no output of " + ", ".join(missing) + " to compare with") if x)
-    named_all = [v for v in same_as(expect)]
+    named_all = [f["same_as"] for f in expect if "same_as" in f]
     if named_all and not why:
         why = "differs from " + ", ".join(named_all)
     elif named_all:

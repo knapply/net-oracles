@@ -32,6 +32,7 @@ on:
       - "data/fixtures.json"
       - "harness/golden_orphans.tsv"
       - "harness/golden_missing.tsv"
+      - "harness/value_ranges.tsv"
       - "harness/one_sided_open.tsv"
       - "harness/declared_unchecked.tsv"
       - "harness/declared_pin.toml"
