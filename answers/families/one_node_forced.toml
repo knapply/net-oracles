@@ -17,7 +17,7 @@ correlation are ratios whose denominators vanish with one value."""
 method = """harness/fixtures/single_node: one node, 0, no edge (n = 1). Partitions are compared as
 partitions (harness/manifest: compare = partition), so any one label is the same answer; a list of
 nodes or colours is written by node."""
-verified_by = ["worked by hand from the definitions; compared with the goldens"]
+verified_by = ["worked by hand from the definitions; the derivation is printed with each case"]
 signed_by = []
 
 [[case]]
@@ -224,17 +224,6 @@ value = [0, "nan", "nan", "nan"]
 [[case.plant]]
 why = "0 at a lag with no pairs (sna's convention)"
 value = [0, 0, 0, 0]
-
-[[case]]
-graph = "single_node"
-graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
-entry = "network_autocorrelation_correlation"
-derivation = """Lags 0 to 3: the correlation divides by the variance of one value, 0, so lag 0 is 0 / 0 (nan);
-lags 1 to 3 have no pairs (nan)."""
-value = ["nan", "nan", "nan", "nan"]
-[[case.plant]]
-why = "1 at lag 0 (a variable's correlation with itself)"
-value = [1, "nan", "nan", "nan"]
 
 [[case]]
 graph = "single_node"

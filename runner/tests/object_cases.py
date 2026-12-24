@@ -18,12 +18,13 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HARNESS = os.path.join(REPO, "harness")
 
-ENTRIES = ("mis_check", "color_independent_set_valid", "color_smallest_last_valid", "st_coloring_valid",
+ENTRIES = ("mis_check", "color_independent_set_valid", "color_smallest_last_valid", "color_largest_first_valid",
+           "color_saturation_largest_first_valid", "st_coloring_valid",
            "ap_clique_removal_valid", "label_prop_fixed_point", "label_prop_fixed_point_fast",
            "label_prop_fixed_point_retention", "label_prop_fixed_point_semisync",
            "label_prop_fixed_point_weighted", "gt_fas_valid", "gt_fas_eades_valid", "gt_fas_eades_bound",
            "gt_fvs_valid", "leiden_connected", "leiden_connected_cpm")
-NX_ENTRIES = ENTRIES[:10]
+NX_ENTRIES = ENTRIES[:12]
 
 
 def _fixtures():

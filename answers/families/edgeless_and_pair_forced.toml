@@ -19,7 +19,7 @@ method = """harness/fixtures/empty: nodes 0..4, directed, no arc. harness/fixtur
 one arc 0 -> 1, read as the edge 0-1 by every entry here (simple undirected graph). Both edges.csv
 files are a bare header for empty; pair's has the one line 0,1. Weights of the cover entries follow
 the manifest: vertex cover w(v) = v mod 4 + 1, dominating set w(v) = v mod 3."""
-verified_by = ["worked by hand from the definitions; compared with the goldens"]
+verified_by = ["worked by hand from the definitions; the derivation is printed with each case"]
 signed_by = []
 
 [[case]]

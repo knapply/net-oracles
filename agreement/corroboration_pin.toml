@@ -46,8 +46,15 @@
 # eigenvalues with NetworkX's loops, assortativity_degree_weighted, centralization_degree_in). The other two,
 # gm_normalized_laplacian and its weighted form, keep graspologic on undirected graphs. No value changed.
 # 164 with batch-4 (144 of its own and these 20 of key-teeth); no entry lost a source otherwise.
-uncorroborated_entries = 164
-no_reference_entries = 37
+# 164 to 166 (defs-fix), a raise: krackhardt_dimensions restates sna's documentation (the chapter it
+# cites was not read: agreement/lineage.toml), so its agreement with sna is one source and it had been
+# counted as two; and color_largest_first_successors, new, writes out NetworkX's reading of a digraph
+# (a node avoids its successors' colours only, finding F220) so that the declared difference of
+# color_largest_first is held to a value. No value of krackhardt_dimensions changed.
+uncorroborated_entries = 166
+# 37 to 38 (defs-fix): bcapprox_spread, new, a bound on the spread of the sampled betweenness
+# (agreement/no_second_source.toml, kind bound).
+no_reference_entries = 38
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
 # 5571 to 5568 (fuzz-triage-6): senate_month's one-source rows of cx_laplacian_weighted and
@@ -345,11 +352,17 @@ no_reference_entries = 37
 # cx_second_order (batch-3) is the walk of the paper that names it, no longer one tool's restated: 4 of its rows have
 # two sources where that walk and NetworkX's are the same. NetworkX's walk is a reading (harness/manifest/readings.yaml).
 # 6080 with batch-4: 5583 of its own, 501 of key-teeth, less these 4.
-uncorroborated_rows = 6080
+# 6080 to 6117 (defs-fix), with the raise of the entries above: krackhardt_dimensions 37 rows of one
+# source (36 had counted as corroborated, 1 was a split), color_largest_first_successors 16 new rows on the
+# directed fixtures, and color_largest_first down from 37 to 22: on 15 directed fixtures NetworkX differs
+# from the definition (the underlying undirected graph) as declared, so those rows are not value-checked.
+uncorroborated_rows = 6117
 # 2358 to 2351 (review-evidence): keyplayer's weighted scores are compared without the factor it
 # multiplies them by (F012), and RSiena simulates the directed model on symmetric first waves (F085).
 unexplained_entries = 0
 # 52 to 54 (def-fix-2): leiden_connected and leiden_connected_cpm, which held one tool's count of pieces
 # as the definition's value, are object checks now (the share of connected groups of the answered
 # partition, 1, computed by the runner: harness/constant_references.tsv outcome b).
-constant_entries = 54
+# 54 to 56 (defs-fix): color_largest_first_valid and color_saturation_largest_first_valid, new object checks
+# on every graph (harness/constant_references.tsv outcome b).
+constant_entries = 56

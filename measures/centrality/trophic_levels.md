@@ -56,6 +56,10 @@ Measure id: `cx_trophic`. Original family: Centrality.
 
 **Harness files:** [harness/manifest/centrality_extra.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/centrality_extra.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
+**Findings**
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f221">F221</a></td><td>NetworkX</td><td>defect</td><td>trophic_levels with arcs of weight 0 fails with IndexError, or returns values of the order of 1e16</td></tr></tbody></table></div>
+
 **References:** [johnson2014trophic](../../references.html#johnson2014trophic), [levine1980several](../../references.html#levine1980several), [mones2012hierarchy](../../references.html#mones2012hierarchy), [tarjan1972depth](../../references.html#tarjan1972depth)
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)

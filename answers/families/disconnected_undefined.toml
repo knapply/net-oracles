@@ -16,7 +16,7 @@ which a disconnected graph does not have. The NA encodings are those of the mani
 method = """For each graph, its components read off the edge list (an isolated node is enough). Where two
 nodes lie in different components the defining quantity does not exist: the measure is undefined
 (nan, one per node or edge) or the entry writes NA."""
-verified_by = ["worked by hand from the edge lists; compared with the definition oracle's and NetworkX's goldens"]
+verified_by = ["worked by hand from the edge lists; the derivation is printed with each case; compared with NetworkX's goldens"]
 signed_by = []
 
 [[case]]

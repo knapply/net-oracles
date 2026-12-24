@@ -18,7 +18,7 @@ x_i = (sum over k = 0..n-1 of the product of c a along the first k ties from i) 
 c a over the whole ring). The signs: `signs = weights` takes each tie's weight's sign (unweighted
 fixtures: every tie positive); `signs = rule` (harness/oracles/signed_definition_oracle.py) makes the
 tie u-v negative when u + v is divisible by 3."""
-verified_by = ["solved by hand in exact fractions; compared with the definition oracle's goldens"]
+verified_by = ["solved by hand in exact fractions; the derivation is printed with each case"]
 signed_by = []
 
 [[case]]

@@ -268,9 +268,9 @@ def autocorrelation(dist, y, kind, lag):
         return cross / s0
     if zz == 0:
         return None
-    if kind == "correlation":
-        # the autocovariance at the lag over the autocovariance at lag 0, zz / n: 1 at lag 0 by itself
-        return (cross / s0) / (zz / n)
+    # Moran's I. The network autocorrelation rho = sigma_lag / sigma_0 (the autocovariance at the
+    # lag over the one at lag 0, zz / n) is the same number, (cross / s0) / (zz / n), so the kind
+    # "correlation" is a second name of this one and no entry of its own (manifest/inference.yaml).
     return Fraction(n, s0) * cross / zz
 
 

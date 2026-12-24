@@ -2,21 +2,21 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 164,
-  "no_reference_entries": 37,
-  "uncorroborated_rows": 6080,
+  "uncorroborated_entries": 176,
+  "no_reference_entries": 38,
+  "uncorroborated_rows": 6438,
   "unexplained_entries": 0,
-  "constant_entries": 54
+  "constant_entries": 56
  },
  "pin": {
-  "uncorroborated_entries": 163,
-  "no_reference_entries": 37,
-  "uncorroborated_rows": 6080,
+  "uncorroborated_entries": 176,
+  "no_reference_entries": 38,
+  "uncorroborated_rows": 6438,
   "unexplained_entries": 0,
-  "constant_entries": 54
+  "constant_entries": 56
  },
  "raise": {
-  "rows": 1678,
+  "rows": 1767,
   "entries": 3,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -28,33 +28,31 @@
   ]
  },
  "entries": {
-  "constant": 54,
-  "corroborated": 968,
-  "no-reference": 37,
-  "partial": 296,
-  "reading": 135,
-  "uncorroborated": 164
+  "constant": 56,
+  "corroborated": 959,
+  "no-reference": 38,
+  "partial": 300,
+  "uncorroborated": 176
  },
  "rows": {
-  "constant": 1486,
-  "corroborated": 29443,
-  "reading": 3430,
-  "single": 5596,
-  "split": 484,
-  "unchecked": 7599
+  "constant": 1576,
+  "corroborated": 29512,
+  "single": 5959,
+  "split": 479,
+  "unchecked": 7227
  },
  "corroborated_by": {
-  "value_checked_rows": 35523,
-  "corroborated_rows": 29443,
-  "two_tools": 10298,
-  "definition_tool": 18556,
-  "tool_answer": 299,
-  "definition_answer": 290,
-  "definition_tool_in_tool_area": 2437,
+  "value_checked_rows": 35950,
+  "corroborated_rows": 29512,
+  "two_tools": 10316,
+  "definition_tool": 18600,
+  "tool_answer": 308,
+  "definition_answer": 288,
+  "definition_tool_in_tool_area": 2510,
   "tool_areas": {
    "approximation": {
     "lineage": "networkx",
-    "rows": 42
+    "rows": 21
    },
    "bipartite_nx": {
     "lineage": "networkx",
@@ -62,7 +60,7 @@
    },
    "community_nx": {
     "lineage": "networkx",
-    "rows": 285
+    "rows": 324
    },
    "nx_order": {
     "lineage": "networkx",
@@ -74,11 +72,11 @@
    },
    "nx_shims": {
     "lineage": "networkx",
-    "rows": 976
+    "rows": 1017
    },
    "structure_nx": {
     "lineage": "networkx",
-    "rows": 488
+    "rows": 502
    }
   },
   "meaning": {
@@ -306,6 +304,16 @@
    "entry": "cocitation",
    "a": "definition",
    "b": "igraph",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "color_independent_set_valid",
+   "a": "definition",
+   "b": "networkx",
    "plant": "ulp",
    "expect": "differs",
    "outcome": "differs",
@@ -693,17 +701,7 @@
   },
   {
    "fixture": "complete5_dir",
-   "entry": "matching_check_candidate",
-   "a": "definition",
-   "b": "networkx",
-   "plant": "ulp",
-   "expect": "differs",
-   "outcome": "differs",
-   "ok": true
-  },
-  {
-   "fixture": "complete5_dir",
-   "entry": "network_autocorrelation_correlation",
+   "entry": "network_autocorrelation_covariance",
    "a": "definition",
    "b": "sna",
    "plant": "x2",
@@ -713,7 +711,7 @@
   },
   {
    "fixture": "complete5_dir",
-   "entry": "network_autocorrelation_correlation",
+   "entry": "network_autocorrelation_covariance",
    "a": "definition",
    "b": "sna",
    "plant": "x0.5",
@@ -833,9 +831,9 @@
   },
   {
    "fixture": "complete5_dir",
-   "entry": "pl_kuratowski_valid",
-   "a": "boost",
-   "b": "definition",
+   "entry": "pl_embedding_darts",
+   "a": "definition",
+   "b": "networkx",
    "plant": "ulp",
    "expect": "differs",
    "outcome": "differs",
@@ -953,6 +951,16 @@
   },
   {
    "fixture": "complete5_dir",
+   "entry": "swap_directed",
+   "a": "definition",
+   "b": "networkx",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
    "entry": "temporal_active",
    "a": "definition",
    "b": "tsna",
@@ -1026,26 +1034,6 @@
    "entry": "eig_adjacency_largest",
    "a": "definition",
    "b": "networkit",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "fixture": "complete6",
-   "entry": "rich_club",
-   "a": "definition",
-   "b": "networkx",
-   "plant": "x2",
-   "expect": "differs",
-   "outcome": "differs",
-   "ok": true
-  },
-  {
-   "fixture": "complete6",
-   "entry": "rich_club",
-   "a": "definition",
-   "b": "networkx",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -1133,22 +1121,23 @@
   }
  ],
  "vectors": {
-  "value": 87894,
-  "uncorroborated": 10747,
+  "value": 88657,
+  "uncorroborated": 11442,
   "uncorroborated_by_oracle": {
-   "definition": 5635,
-   "networkx": 4039,
-   "stats": 206,
+   "definition": 5993,
+   "networkx": 4248,
+   "stats": 213,
+   "pyigraph": 210,
    "homophily": 183,
    "igraph": 181,
-   "pyigraph": 181,
-   "sna": 110,
+   "sna": 143,
    "ergm": 96,
+   "concorr": 57,
    "signnet": 48,
    "jgrapht": 37,
-   "infomap": 27,
+   "infomap": 28,
+   "graphblas": 2,
    "backbone": 1,
-   "graphblas": 1,
    "keyplayer": 1,
    "networkit": 1
   }
@@ -1157,12 +1146,12 @@
   "approx_centrality": {
    "constant": 1,
    "corroborated": 6,
-   "no-reference": 2,
+   "no-reference": 3,
    "partial": 1
   },
   "approximation": {
-   "constant": 3,
-   "corroborated": 3,
+   "constant": 4,
+   "corroborated": 2,
    "no-reference": 2,
    "partial": 10,
    "uncorroborated": 1
@@ -1170,7 +1159,7 @@
   "assortativity": {
    "corroborated": 13,
    "partial": 14,
-   "reading": 3
+   "uncorroborated": 3
   },
   "automorphisms": {
    "constant": 3,
@@ -1205,14 +1194,13 @@
   },
   "communities": {
    "constant": 7,
-   "corroborated": 28,
+   "corroborated": 27,
    "no-reference": 5,
-   "partial": 14,
+   "partial": 15,
    "uncorroborated": 3
   },
   "community_nx": {
-   "constant": 1,
-   "corroborated": 7,
+   "corroborated": 8,
    "no-reference": 1,
    "partial": 9,
    "uncorroborated": 2
@@ -1243,8 +1231,8 @@
   },
   "cycles": {
    "corroborated": 9,
-   "partial": 4,
-   "uncorroborated": 3
+   "partial": 3,
+   "uncorroborated": 4
   },
   "descriptive": {
    "corroborated": 34,
@@ -1252,7 +1240,8 @@
   },
   "descriptive_more": {
    "corroborated": 26,
-   "partial": 4
+   "partial": 3,
+   "uncorroborated": 1
   },
   "distance_measures": {
    "corroborated": 21,
@@ -1268,9 +1257,9 @@
    "corroborated": 8
   },
   "ergm": {
-   "corroborated": 19,
+   "corroborated": 18,
    "no-reference": 3,
-   "partial": 12,
+   "partial": 13,
    "uncorroborated": 8
   },
   "flow": {
@@ -1304,7 +1293,7 @@
    "uncorroborated": 1
   },
   "inference": {
-   "corroborated": 9,
+   "corroborated": 8,
    "partial": 6,
    "uncorroborated": 2
   },
@@ -1330,10 +1319,10 @@
    "corroborated": 22
   },
   "matching": {
-   "constant": 3,
+   "constant": 5,
    "corroborated": 9,
    "partial": 1,
-   "uncorroborated": 6
+   "uncorroborated": 7
   },
   "models_fit": {
    "constant": 9,
@@ -1347,8 +1336,7 @@
   "nx_order": {
    "corroborated": 7,
    "partial": 7,
-   "reading": 2,
-   "uncorroborated": 4
+   "uncorroborated": 6
   },
   "nx_power": {
    "corroborated": 3,
@@ -1375,24 +1363,21 @@
   },
   "positions": {
    "corroborated": 5,
-   "partial": 6,
-   "reading": 2,
+   "partial": 8,
    "uncorroborated": 1
   },
   "random_walks": {
    "constant": 3,
-   "corroborated": 5
-  },
-  "readings": {
-   "reading": 128
+   "corroborated": 3,
+   "partial": 2
   },
   "rem": {
    "corroborated": 40,
    "partial": 11
   },
   "resilience": {
-   "corroborated": 15,
-   "partial": 12
+   "corroborated": 14,
+   "partial": 13
   },
   "rewiring": {
    "corroborated": 2,
@@ -1401,8 +1386,8 @@
   },
   "roles": {
    "corroborated": 25,
-   "partial": 12,
-   "uncorroborated": 4
+   "partial": 11,
+   "uncorroborated": 5
   },
   "sbm": {
    "corroborated": 12
@@ -1426,8 +1411,8 @@
    "uncorroborated": 3
   },
   "spectral_matrices": {
-   "corroborated": 9,
-   "partial": 1,
+   "corroborated": 8,
+   "partial": 2,
    "uncorroborated": 12
   },
   "steiner": {
@@ -1453,8 +1438,7 @@
    "uncorroborated": 3
   },
   "traversal": {
-   "partial": 3,
-   "uncorroborated": 16
+   "uncorroborated": 19
   },
   "traversal_b": {
    "corroborated": 25,
@@ -1467,9 +1451,9 @@
   },
   "trees_random": {
    "constant": 1,
-   "corroborated": 4,
+   "corroborated": 2,
    "no-reference": 1,
-   "partial": 3
+   "partial": 5
   },
   "twomode": {
    "corroborated": 40
@@ -1483,17 +1467,17 @@
  },
  "lanes": {
   "N11a": 20,
-  "N11b": 70,
-  "N11c": 152,
-  "N11d": 255
+  "N11b": 76,
+  "N11c": 155,
+  "N11d": 263
  },
  "no_second_source": {
   "kinds": {
-   "contract": "the value is a check of an answer's own output (each property a correct output has, one by construction); no other tool's output is what is checked, so no tool can give it",
-   "refusal": "the value records an answer's refusal of inputs outside its documented domain and its own caps; other tools' domains and caps differ, so there is no common answer to corroborate",
-   "bound": "every side is compared as a bound (compare le or ge): its value limits an answer's and is not an answer of its own, so there is no value to corroborate",
+   "contract": "the value is a check of the candidate's own output (each property a correct output has, one by construction); no other tool's output is what is checked, so no tool can give it",
+   "refusal": "the value records the candidate's refusal of inputs outside its documented domain and its own caps; other tools' domains and caps differ, so there is no common answer to corroborate",
+   "bound": "every side is compared as a bound (compare le or ge): its value limits the candidate's and is not an answer of its own, so there is no value to corroborate",
    "undefined": "no input of the corpus has a value: every side declares the measure undefined on every fixture (the terms cannot run on static binary graphs), so there is nothing to corroborate",
-   "heuristic": "the value is a heuristic's arbitrary choice: the only tool differs by a declared tie rule on every fixture and the definition has no value of its own; an answer's output is checked by its property entries instead",
+   "heuristic": "the value is a heuristic's arbitrary choice: the only tool differs by a declared tie rule on every fixture and the definition has no value of its own; the candidate's output is checked by its property entries instead",
    "seeded": "the value is fixed by one tool's own pseudo-random draws or by a randomized procedure particular to that tool (a rewiring run stopped short of convergence); another implementation draws other values, so no second source can agree except by chance; the reason names the tools tried",
    "tool_domain": "the value is known exactly only on inputs that every tool computing the quantity refuses, and it is a numerical integral with no closed form a hand derivation could check; the reason names the tools and their refusals",
    "tool_order": "the row lists one tool's answer in the order that tool's own search reached it (the path of its branch-and-bound, not a documented ordering), which another implementation reproduces only by copying that search; the value it reports is checked with a second source by the entry named in `values_in`, which must be corroborated or partial",
@@ -1504,15 +1488,23 @@
   "named": {
    "ap_clique_removal": {
     "kind": "heuristic",
-    "reason": "NetworkX's clique_removal recurses on subgraphs whose nodes come in Python set order, so the independent set and cliques it returns follow that order; taking the first node in node order gives others. Both are valid outputs of the same heuristic, declared to differ on every fixture; ap_clique_removal_valid checks an answer's sets (with known answers in approximation_small_graphs)."
+    "reason": "NetworkX's clique_removal recurses on subgraphs whose nodes come in Python set order, so the independent set and cliques it returns follow that order; the candidate takes the first node in node order. Both are valid outputs of the same heuristic, declared to differ on every fixture; ap_clique_removal_valid checks the candidate's sets (with known answers in approximation_small_graphs)."
    },
    "ap_large_clique_size": {
     "kind": "heuristic",
-    "reason": "NetworkX's large_clique_size picks the candidate node of largest degree from a Python set, so ties go to another node than the first in node order, on every fixture with tied degrees; the definition oracle's clique number is a bound on the greedy value (compare le), not the value itself."
+    "reason": "NetworkX's large_clique_size picks the candidate node of largest degree from a Python set, so ties go to another node than the candidate's first in node order, on every fixture with tied degrees; the definition oracle's clique number is a bound on the greedy value (compare le), not the value itself."
    },
    "ap_nx_random": {
     "kind": "seeded",
     "reason": "Five results of NetworkX's randomized approximations with seed 7 (maximal_independent_set, average_clustering with 200 sampled trials, the two-sweep diameter bound from a random start, randomized_partitioning, one_exchange), each a function of the draws of Python's generator in the order NetworkX makes them; even on one node the randomized partition is a draw. igraph, NetworKit, graph-tool and rustworkx have no counterpart that consumes the same draws, and a reimplementation of NetworkX's draw order would be NetworkX's definition copied, not a second source. The properties every such result must have are checked by ap_nx_random_valid against both the definition and NetworkX."
+   },
+   "assort_degree_subset_both_ends": {
+    "kind": "restated",
+    "reason": "NetworkX's reading of a set of nodes, against its own documentation (F133): an edge counts only when both ends are in the set, or when the value at its other end is one the set holds; written out so that the tool's declared difference in the plain entries is held to a value What would corroborate it: nothing needs to: the entries exist to test NetworkX's declared difference, and mixing_degree_subset, assort_degree_subset and assort_numeric_subset are the measures a tool should be held to"
+   },
+   "assort_numeric_subset_set_values": {
+    "kind": "restated",
+    "reason": "NetworkX's reading of a set of nodes, against its own documentation (F133): an edge counts only when both ends are in the set, or when the value at its other end is one the set holds; written out so that the tool's declared difference in the plain entries is held to a value What would corroborate it: nothing needs to: the entries exist to test NetworkX's declared difference, and mixing_degree_subset, assort_degree_subset and assort_numeric_subset are the measures a tool should be held to"
    },
    "assortativity_degree_weighted": {
     "kind": "restated",
@@ -1520,7 +1512,11 @@
    },
    "bcapprox_mean": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: definition (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+   },
+   "bcapprox_spread": {
+    "kind": "bound",
+    "reason": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "bipartite_color": {
     "kind": "restated",
@@ -1528,27 +1524,27 @@
    },
    "blockmodel_search_generalized_k3": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: definition (le), blockmodeling (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: definition (le), blockmodeling (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "blockmodel_search_regular": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: definition (le), blockmodeling (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: definition (le), blockmodeling (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "blockmodel_search_structural": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: definition (le), blockmodeling (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: definition (le), blockmodeling (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "blockmodel_search_structural_k3": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: definition (le), blockmodeling (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: definition (le), blockmodeling (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "bmatching_greedy_half": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: definition (ge), networkx (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: definition (ge), networkx (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "bmatching_greedy_upper": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: definition (le), networkx (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: definition (le), networkx (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "bonacich_sna": {
     "kind": "restated",
@@ -1576,7 +1572,7 @@
    },
    "clapprox_mean": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: definition (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "classical_mds_eigenvalues": {
     "kind": "restated",
@@ -1590,6 +1586,10 @@
     "kind": "restated",
     "reason": "the definition and cmdscale take the eigenvalues from the same LAPACK symmetric routine, the two goodness-of-fit numbers are cmdscale's criteria, and unreachable pairs get the largest finite distance plus one What would corroborate it: the eigenvalues by another route (extended precision, or the characteristic polynomial in exact arithmetic) on the small fixtures, or a second tool's scaling"
    },
+   "classical_mds_stress": {
+    "kind": "restated",
+    "reason": "the definition and cmdscale take the eigenvalues from the same LAPACK symmetric routine, the two goodness-of-fit numbers are cmdscale's criteria, and unreachable pairs get the largest finite distance plus one What would corroborate it: the eigenvalues by another route (extended precision, or the characteristic polynomial in exact arithmetic) on the small fixtures, or a second tool's scaling"
+   },
    "color_connected_sequential_bfs": {
     "kind": "restated",
     "reason": "greedy procedures whose result is fixed by the order used: a maximal matching by NetworkX's edge order, the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition What would corroborate it: a property entry (a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order"
@@ -1599,6 +1599,10 @@
     "reason": "greedy procedures whose result is fixed by the order used: a maximal matching by NetworkX's edge order, the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition What would corroborate it: a property entry (a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order"
    },
    "color_largest_first": {
+    "kind": "restated",
+    "reason": "greedy procedures whose result is fixed by the order used: a maximal matching by NetworkX's edge order, the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition What would corroborate it: a property entry (a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order"
+   },
+   "color_largest_first_successors": {
     "kind": "restated",
     "reason": "greedy procedures whose result is fixed by the order used: a maximal matching by NetworkX's edge order, the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition What would corroborate it: a property entry (a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order"
    },
@@ -1620,15 +1624,15 @@
    },
    "core_periphery_minres_vs_cpnet": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: cpnet (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: cpnet (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "core_periphery_ones_vs_cpnet": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: cpnet (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: cpnet (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "core_periphery_vs_cpnet": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: cpnet (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: cpnet (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "core_periphery_weighted": {
     "kind": "in_house",
@@ -1636,11 +1640,11 @@
    },
    "core_periphery_weighted_vs_cpnet": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: cpnet (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: cpnet (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "core_periphery_zeros_vs_cpnet": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: cpnet (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: cpnet (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "could_be_iso_d_perturbed": {
     "kind": "restated",
@@ -1708,13 +1712,17 @@
    },
    "cx_second_order_weighted": {
     "kind": "restated",
-    "reason": "the walk is the one NetworkX documents for second_order_centrality with weights (each edge with probability w / s_max), which the definition restates; the paper that names the measure (Kermarrec, Le Merrer, Sericola and Tredan 2009, Algorithm 1) has another walk and no weights What would corroborate it: nothing published: the weights are NetworkX's extension, which another tool that offers it, or a published definition with weights, would corroborate"
+    "reason": "the walk is the one NetworkX documents for second_order_centrality (a loop added at every node until its degree is the largest, then a uniform step), which the definition restates; the walk of the paper that names the measure, Kermarrec, Le Merrer, Sericola and Tredan (2011), is described as a Metropolis-Hastings walk and was not read word for word, and the two give different return times (see the entry in harness/manifest/centrality_extra.yaml) What would corroborate it: the transition rule read in the paper itself, then a definition written from it (the present values stand only if it is the 1 / d_max walk), or a value printed in the paper for a named graph"
    },
    "cx_voterank": {
     "kind": "restated",
     "reason": "Zhang et al. (2016) define VoteRank for undirected simple graphs; the directed reading (a node is voted for by its out-neighbours), the double vote of an undirected self-loop and ties going to the first node are NetworkX's, restated What would corroborate it: the rows on undirected simple graphs without a tie at any round, where the paper alone fixes the order, an exact known answer derived by hand on such a graph, or a second tool on those rows"
    },
    "cyc_basis": {
+    "kind": "restated",
+    "reason": "NetworkX's cycle_basis and find_cycle restated: the basis found and the cycle returned depend on its root, stack and edge order What would corroborate it: a property entry (the cycles are independent and span the cycle space; the edges returned close a cycle), the weights of a minimum cycle basis (cyc_min_basis_weights), which are uniquely defined, or a second tool with the same documented order"
+   },
+   "cyc_find_cycle": {
     "kind": "restated",
     "reason": "NetworkX's cycle_basis and find_cycle restated: the basis found and the cycle returned depend on its root, stack and edge order What would corroborate it: a property entry (the cycles are independent and span the cycle space; the edges returned close a cycle), the weights of a minimum cycle basis (cyc_min_basis_weights), which are uniquely defined, or a second tool with the same documented order"
    },
@@ -1812,7 +1820,7 @@
    },
    "gen_invalid": {
     "kind": "refusal",
-    "reason": "One line per parameter set a tool's generators must refuse: inputs outside the documented domain mixed with caps an implementation chooses (17 DGM generations, binomial tree order 40, a node limit). Other tools' domains and caps differ (some accept and clamp, some never cap), so no tool or hand answer gives the whole row."
+    "reason": "One line per parameter set the candidate's generators must refuse: inputs outside the documented domain mixed with the candidate's own caps (17 DGM generations, binomial tree order 40, a node limit). Other tools' domains and caps differ (some accept and clamp, some never cap), so no tool or hand answer gives the whole row."
    },
    "gen_triangular_lattice": {
     "kind": "restated",
@@ -1912,11 +1920,11 @@
    },
    "gt_match_half_bound": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: networkx (ge), jgrapht (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: networkx (ge), jgrapht (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "gt_match_upper_bound": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: networkx (le), jgrapht (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: networkx (le), jgrapht (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "gt_plfit_alpha_continuous_small": {
     "kind": "restated",
@@ -1932,11 +1940,11 @@
    },
    "gt_tsp_christofides_ratio": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: definition (le), jgrapht (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: definition (le), jgrapht (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "gt_tsp_heuristics_bound": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: definition (ge), jgrapht (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: definition (ge), jgrapht (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "gt_tsp_nn_tour": {
     "kind": "restated",
@@ -1944,7 +1952,7 @@
    },
    "implicit_invalid": {
     "kind": "refusal",
-    "reason": "One line per parameter set a tool's implicit (lazily generated) graphs must refuse: inputs outside the documented domain and a size limit an implementation chooses. Other tools offer no implicit graphs with these parameters and caps, so no tool or hand answer gives the row."
+    "reason": "One line per parameter set the candidate's implicit (lazily generated) graphs must refuse: inputs outside the documented domain and the candidate's own size limit. Other tools offer no implicit graphs with these parameters and caps, so no tool or hand answer gives the row."
    },
    "infomap_codelength": {
     "kind": "seeded",
@@ -1952,31 +1960,35 @@
    },
    "infomap_native": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: infomap (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: infomap (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "infomap_native_weighted": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: infomap (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: infomap (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "infomap_partition": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: infomap (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: infomap (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "infomap_partition_weighted": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: infomap (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: infomap (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "infomap_quality": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: igraph (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: igraph (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "io_invalid": {
     "kind": "refusal",
-    "reason": "One line per malformed text a tool's readers must refuse, with the format's name and the words that say why. Readers of other tools accept different malformations (some repair, some skip lines), and the wording of a refusal is each tool's own, so there is no common answer."
+    "reason": "One line per malformed text the candidate's readers must refuse, with the format's name and the words that say why. Readers of other tools accept different malformations (some repair, some skip lines), and the wording of a refusal is the candidate's own, so there is no common answer."
    },
    "io_snap": {
     "kind": "restated",
     "reason": "NetworKit's reader: every file is read as undirected and a pair is kept once, although the header of the collection's files says whether the lines are arcs What would corroborate it: a reader that follows the header, with a directed case, or the collection's own tool on the same file"
+   },
+   "krackhardt_dimensions": {
+    "kind": "restated",
+    "reason": "the three formulas are the ones sna's documentation gives for Krackhardt's (1994) dimensions; the chapter was not read, so the definition oracle restates sna's statement of them, and on an undirected graph it takes sna's reading (an edge as two arcs) where a second reading (an edge once, every tree efficient) exists What would corroborate it: the chapter read and its own worked numbers reproduced, or a tool of another lineage whose documentation derives the formulas from the chapter"
    },
    "latent_posterior_d1": {
     "kind": "tool_domain",
@@ -1988,11 +2000,11 @@
    },
    "layout_stress_vs_kamada_kawai": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: networkx (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: networkx (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "layout_stress_vs_kamada_kawai_weighted": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: networkx (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: networkx (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "lr_qap_exact": {
     "kind": "in_house",
@@ -2010,6 +2022,10 @@
     "kind": "restated",
     "reason": "greedy procedures whose result is fixed by the order used: a maximal matching by NetworkX's edge order, the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition What would corroborate it: a property entry (a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order"
    },
+   "mixing_degree_subset_both_ends": {
+    "kind": "restated",
+    "reason": "NetworkX's reading of a set of nodes, against its own documentation (F133): an edge counts only when both ends are in the set, or when the value at its other end is one the set holds; written out so that the tool's declared difference in the plain entries is held to a value What would corroborate it: nothing needs to: the entries exist to test NetworkX's declared difference, and mixing_degree_subset, assort_degree_subset and assort_numeric_subset are the measures a tool should be held to"
+   },
    "motif_census_4_directed": {
     "kind": "restated",
     "reason": "the counts are independent (every connected set of four nodes, brought to a canonical form), but the order of the 199 classes is igraph's isoclass numbering, read from igraph into the definition: which count belongs to which class rests on igraph alone What would corroborate it: the census keyed by a canonical form of each class (its smallest adjacency code) instead of igraph's number, or a second tool's census mapped by isomorphism"
@@ -2024,15 +2040,23 @@
    },
    "nx_naive_greedy_modularity": {
     "kind": "heuristic",
-    "reason": "Naive greedy modularity merges whole communities one pair at a time; NetworkX compares whole-partition modularities summed in set order, so rounding decides exactly tied merges, while comparing the gains exactly and taking the first pair gives another partition. The definition has no value for a heuristic; nx_naive_greedy_exact, the same procedure with NetworkX's sums, is checked against NetworkX and on forced graphs (nx_communities_forced)."
+    "reason": "Naive greedy modularity merges whole communities one pair at a time; NetworkX compares whole-partition modularities summed in set order, so rounding decides exactly tied merges, while the candidate compares gains and takes the first pair. The definition has no value for a heuristic; nx_naive_greedy_exact, the candidate run with NetworkX's sums, is checked against NetworkX and on forced graphs (nx_communities_forced)."
    },
    "nxo_biconnected": {
     "kind": "restated",
     "reason": "the components are listed in the order NetworkX's own search finds them (the finish order of a search of the reversed graph; the procedure of biconnected_component_edges), which the definition restates What would corroborate it: the same components compared as a set of sets, which every tool with strongly connected and biconnected components can give, or a second tool that documents the same output order"
    },
+   "nxo_harmonic_function_30_steps": {
+    "kind": "restated",
+    "reason": "NetworkX's label spreading as it is written: its answer after a fixed number of steps, where the papers define the limit (F135); written out so that the tool's declared difference in the two plain entries is held to a value What would corroborate it: nothing needs to: the entries exist to test NetworkX's declared difference, and nxo_harmonic_function and nxo_local_global_weighted, solved from the papers' closed forms, are the measures a tool should be held to"
+   },
    "nxo_kosaraju": {
     "kind": "restated",
     "reason": "the components are listed in the order NetworkX's own search finds them (the finish order of a search of the reversed graph; the procedure of biconnected_component_edges), which the definition restates What would corroborate it: the same components compared as a set of sets, which every tool with strongly connected and biconnected components can give, or a second tool that documents the same output order"
+   },
+   "nxo_local_global_weighted_12_steps": {
+    "kind": "restated",
+    "reason": "NetworkX's label spreading as it is written: its answer after a fixed number of steps, where the papers define the limit (F135); written out so that the tool's declared difference in the two plain entries is held to a value What would corroborate it: nothing needs to: the entries exist to test NetworkX's declared difference, and nxo_harmonic_function and nxo_local_global_weighted, solved from the papers' closed forms, are the measures a tool should be held to"
    },
    "nxo_prominent_group_options": {
     "kind": "tool_order",
@@ -2127,11 +2151,23 @@
     "kind": "restated",
     "reason": "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Paton's cycle basis from NetworkX's root and stack order, Johnson's circuits, the Knuth-Szwarcfiter deque, Hierholzer's walk on a copy of the graph, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them What would corroborate it: the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area: the cycles as a set, a basis checked as a basis, a walk checked as an Euler circuit), or a second tool that documents the same output order"
    },
+   "ord_astar": {
+    "kind": "restated",
+    "reason": "a textbook search whose reported sequence (edges, layers, predecessors, the order nodes are settled) is fixed by the order in which NetworkX stores each node's neighbours, which the definition rebuilds: with another neighbour order the same algorithm reports another valid sequence What would corroborate it: the order-free content of each entry (the distances, the set of tree edges up to ties, the layers as sets, the reachable set), which a second tool or the exact distances give; the sequence itself only a second tool with the same documented neighbour order"
+   },
    "ord_bellman_ford": {
     "kind": "restated",
     "reason": "a textbook search whose reported sequence (edges, layers, predecessors, the order nodes are settled) is fixed by the order in which NetworkX stores each node's neighbours, which the definition rebuilds: with another neighbour order the same algorithm reports another valid sequence What would corroborate it: the order-free content of each entry (the distances, the set of tree edges up to ties, the layers as sets, the reachable set), which a second tool or the exact distances give; the sequence itself only a second tool with the same documented neighbour order"
    },
    "ord_bfs_preds": {
+    "kind": "restated",
+    "reason": "a textbook search whose reported sequence (edges, layers, predecessors, the order nodes are settled) is fixed by the order in which NetworkX stores each node's neighbours, which the definition rebuilds: with another neighbour order the same algorithm reports another valid sequence What would corroborate it: the order-free content of each entry (the distances, the set of tree edges up to ties, the layers as sets, the reachable set), which a second tool or the exact distances give; the sequence itself only a second tool with the same documented neighbour order"
+   },
+   "ord_bidir_bfs": {
+    "kind": "restated",
+    "reason": "a textbook search whose reported sequence (edges, layers, predecessors, the order nodes are settled) is fixed by the order in which NetworkX stores each node's neighbours, which the definition rebuilds: with another neighbour order the same algorithm reports another valid sequence What would corroborate it: the order-free content of each entry (the distances, the set of tree edges up to ties, the layers as sets, the reachable set), which a second tool or the exact distances give; the sequence itself only a second tool with the same documented neighbour order"
+   },
+   "ord_bidir_dijkstra": {
     "kind": "restated",
     "reason": "a textbook search whose reported sequence (edges, layers, predecessors, the order nodes are settled) is fixed by the order in which NetworkX stores each node's neighbours, which the definition rebuilds: with another neighbour order the same algorithm reports another valid sequence What would corroborate it: the order-free content of each entry (the distances, the set of tree edges up to ties, the layers as sets, the reachable set), which a second tool or the exact distances give; the sequence itself only a second tool with the same documented neighbour order"
    },
@@ -2169,15 +2205,15 @@
    },
    "rst_chi_square": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: definition (ge). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: definition (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "sbm_fit_dc_vs_graphtool": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: graphtool (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: graphtool (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "sbm_fit_vs_graphtool": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: graphtool (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: graphtool (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "spinglass_energy": {
     "kind": "seeded",
@@ -2189,19 +2225,19 @@
    },
    "steiner_bounds_kou": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: definition (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "steiner_bounds_kou_weighted": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: definition (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "steiner_bounds_mehlhorn": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: definition (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "steiner_bounds_mehlhorn_weighted": {
     "kind": "bound",
-    "reason": "Every side is a bound on an answer's value, not an answer: definition (le). An answer's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+    "reason": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
    "structural_equivalence_correlation": {
     "kind": "restated",
@@ -2311,44 +2347,20 @@
   "unexplained": []
  },
  "restated": {
-  "entries": 189,
+  "entries": 199,
   "by_status": {
    "constant": 1,
    "corroborated": 3,
-   "partial": 37,
-   "uncorroborated": 148
+   "partial": 35,
+   "uncorroborated": 160
   },
-  "rows_one_source": 4690
- },
- "readings": {
-  "entries": 135,
-  "rows": 3430,
-  "by_lineage": {
-   "backbone": 7,
-   "bct": 8,
-   "blockmodeling": 3,
-   "boost": 2,
-   "concorr": 2,
-   "egor": 1,
-   "gephi": 3,
-   "graphblas": 15,
-   "graphtool": 12,
-   "graspologic": 3,
-   "igraph": 7,
-   "infomap": 1,
-   "jgrapht": 3,
-   "networkit": 8,
-   "networkx": 44,
-   "rustworkx": 2,
-   "sknetwork": 6,
-   "sna": 8
-  }
+  "rows_one_source": 5018
  },
  "families": [
   {
    "id": "approximation_small_graphs",
    "measure": "ap_node_connectivity, ap_node_connectivity_any, ap_node_connectivity_any_networkx, ap_local_connectivity, ap_dominating_set, ap_vertex_cover, ap_treewidth, ap_tw_min_degree, ap_tw_min_degree_valid, ap_nx_ramsey, ap_nx_ramsey_valid, ap_clique_removal_valid, ap_nx_random_valid, ap_nx_anneal, ap_nx_anneal_valid, ap_densest (approximation.yaml)",
-   "cases": 84,
+   "cases": 85,
    "path": "answers/families/approximation_small_graphs.toml",
    "graphs": [
     "complete5_dir",
@@ -2368,7 +2380,7 @@
   },
   {
    "id": "asteroidal_free_small_graphs",
-   "measure": "asteroidal triple (the triple, or NA when none exists); junction tree",
+   "measure": "asteroidal triple (the triple, or -1 when none exists); junction tree",
    "cases": 4,
    "path": "answers/families/asteroidal_free_small_graphs.toml",
    "graphs": [
@@ -2410,19 +2422,6 @@
    "signed_by": []
   },
   {
-   "id": "classical_scaling_cycle",
-   "measure": "Kruskal stress-1 of classical scaling in two dimensions (classical_mds_stress)",
-   "cases": 1,
-   "path": "answers/families/classical_scaling_cycle.toml",
-   "graphs": [
-    "cycle7_dir"
-   ],
-   "verified_by": [
-    "worked in closed form (cosines and sines of multiples of 2 pi / 7)"
-   ],
-   "signed_by": []
-  },
-  {
    "id": "closeness_centralization_unreachable",
    "measure": "Freeman's closeness centralization in UCINET's convention (out-closeness, maximum (n - 1)(n - 2)/(2n - 3))",
    "cases": 11,
@@ -2441,7 +2440,7 @@
     "weighted_dir"
    ],
    "verified_by": [
-    "worked by hand from the edge lists; compared with the definition oracle's goldens"
+    "worked by hand from the edge lists; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -2511,10 +2510,11 @@
   {
    "id": "current_flow_partition_forced",
    "measure": "nx_edge_current_flow_partition (community_nx.yaml), compared as partitions",
-   "cases": 2,
+   "cases": 3,
    "path": "answers/families/current_flow_partition_forced.toml",
    "graphs": [
     "empty",
+    "pair",
     "two_triangles_isolate"
    ],
    "verified_by": [
@@ -2603,7 +2603,7 @@
     "weighted_dir"
    ],
    "verified_by": [
-    "witnesses read off the edge lists; compared with the definition oracle's goldens"
+    "witnesses read off the edge lists; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -2619,7 +2619,7 @@
     "two_triangles_isolate"
    ],
    "verified_by": [
-    "worked by hand from the edge lists; compared with the definition oracle's and NetworkX's goldens"
+    "worked by hand from the edge lists; the derivation is printed with each case; compared with NetworkX's goldens"
    ],
    "signed_by": []
   },
@@ -2652,7 +2652,7 @@
     "pair"
    ],
    "verified_by": [
-    "worked by hand from the definitions; compared with the goldens"
+    "worked by hand from the definitions; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -2779,22 +2779,25 @@
     "single_node"
    ],
    "verified_by": [
-    "worked by hand from the definitions, step by step as printed; compared with the definition oracle's goldens"
+    "worked by hand from the definitions, step by step as printed; the derivation is printed with each case"
    ],
    "signed_by": []
   },
   {
    "id": "group_closeness_greedy_traces",
    "measure": "grpcl_greedy: the three nodes in the order the greedy adds them (approx_centrality.yaml)",
-   "cases": 6,
+   "cases": 9,
    "path": "answers/families/group_closeness_greedy_traces.toml",
    "graphs": [
     "complete5_dir",
     "complete6",
     "cycle7_dir",
+    "empty",
     "pair",
     "path10",
-    "star8"
+    "single_node",
+    "star8",
+    "two_triangles_isolate"
    ],
    "verified_by": [
     "worked by hand from the stated rule"
@@ -2873,19 +2876,6 @@
    "signed_by": []
   },
   {
-   "id": "leading_eigen_free_node",
-   "measure": "leading eigenvector communities (leading_eigen)",
-   "cases": 1,
-   "path": "answers/families/leading_eigen_free_node.toml",
-   "graphs": [
-    "two_triangles_isolate"
-   ],
-   "verified_by": [
-    "worked by hand from the definition; the partitions enumerated in runner/tests/test_leading_eigen.py"
-   ],
-   "signed_by": []
-  },
-  {
    "id": "lukes_single_node",
    "measure": "cnx_lukes: (edges kept inside clusters, 1 if every cluster has at most max_size nodes), -1 if not a tree",
    "cases": 1,
@@ -2910,7 +2900,7 @@
     "two_triangles_isolate"
    ],
    "verified_by": [
-    "worked by hand from the formula; compared with the definition oracle's goldens"
+    "worked by hand from the formula; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -2931,8 +2921,8 @@
   },
   {
    "id": "no_edge_forced",
-   "measure": "mixing matrices, k-plexes, node contraction, per-edge betweenness and spanning tree frequencies, planar rotations, label propagation and communities without edges, min-degree tree decomposition, maximum weight clique, clique listing, bipartite mates, raw group betweenness, projection counts, path-growing matching, the walktrap cut, the E-I index, partition coverage and performance, normalized group degree and betweenness",
-   "cases": 55,
+   "measure": "mixing matrices, k-plexes, node contraction, per-edge betweenness and spanning tree frequencies, planar rotations, label propagation and the community entries' mark for a graph without edges, min-degree tree decomposition, maximum weight clique, clique listing, bipartite mates, raw group betweenness, projection counts, path-growing matching, the walktrap cut, the E-I index, partition coverage and performance, normalized group degree and betweenness",
+   "cases": 58,
    "path": "answers/families/no_edge_forced.toml",
    "graphs": [
     "empty",
@@ -2940,13 +2930,13 @@
     "single_node"
    ],
    "verified_by": [
-    "worked by hand from the definitions; compared with the goldens"
+    "worked by hand from the definitions; the derivation is printed with each case"
    ],
    "signed_by": []
   },
   {
    "id": "no_kfactor",
-   "measure": "the k-factor entry for k = 1 and 2 (the factor's edges, or NA when none exists)",
+   "measure": "the k-factor entry for k = 1 and 2 (the factor's edges, or -1 when none exists)",
    "cases": 15,
    "path": "answers/families/no_kfactor.toml",
    "graphs": [
@@ -2972,22 +2962,6 @@
    "signed_by": []
   },
   {
-   "id": "no_path_or_cycle",
-   "measure": "one shortest path between two nodes (ord_astar, ord_bidir_bfs, ord_bidir_dijkstra), one cycle (cyc_find_cycle), the tree of a Pruefer sequence (nxs_from_prufer_edges)",
-   "cases": 6,
-   "path": "answers/families/no_path_or_cycle.toml",
-   "graphs": [
-    "empty",
-    "pair",
-    "path10",
-    "two_triangles_isolate"
-   ],
-   "verified_by": [
-    "read off the graphs"
-   ],
-   "signed_by": []
-  },
-  {
    "id": "no_ties_trivial",
    "measure": "reciprocity (arc, dyad ratio, correlation), mean incoming distance, girth, UCINET closeness and its centralization, information centrality",
    "cases": 12,
@@ -2998,13 +2972,13 @@
     "single_node"
    ],
    "verified_by": [
-    "worked by hand from the definitions; compared with the definition oracle's goldens"
+    "worked by hand from the definitions; the derivation is printed with each case"
    ],
    "signed_by": []
   },
   {
    "id": "nonplanar_embeddings",
-   "measure": "the planar embedding (rotation system) entries, which write NA for a graph that is not planar",
+   "measure": "the planar embedding (rotation system) entries, which write [-1] for a graph that is not planar",
    "cases": 73,
    "path": "answers/families/nonplanar_embeddings.toml",
    "graphs": [
@@ -3095,13 +3069,13 @@
   {
    "id": "one_node_forced",
    "measure": "dominating and vertex covers, connected dominating set, colourings, chordal cliques, community and role partitions, connected pieces, CONCOR, balanced triads, the leading eigenvector, structural equivalence distances, network autocorrelation",
-   "cases": 25,
+   "cases": 24,
    "path": "answers/families/one_node_forced.toml",
    "graphs": [
     "single_node"
    ],
    "verified_by": [
-    "worked by hand from the definitions; compared with the goldens"
+    "worked by hand from the definitions; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -3116,7 +3090,7 @@
     "single_node"
    ],
    "verified_by": [
-    "worked by hand from the definitions; compared with the definition oracle's goldens"
+    "worked by hand from the definitions; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -3173,19 +3147,6 @@
    "signed_by": []
   },
   {
-   "id": "plfit_single_observation",
-   "measure": "Kolmogorov-Smirnov distance of the discrete power-law fit (gt_plfit_distance)",
-   "cases": 1,
-   "path": "answers/families/plfit_single_observation.toml",
-   "graphs": [
-    "star8"
-   ],
-   "verified_by": [
-    "solved with mpmath at 30 digits: a = 1.66575292248207064869721381546"
-   ],
-   "signed_by": []
-  },
-  {
    "id": "pn_centrality_directed",
    "measure": "PN centrality (Everett and Borgatti), sent and received ties, signs from the weights or from the rule",
    "cases": 5,
@@ -3195,7 +3156,7 @@
     "pair"
    ],
    "verified_by": [
-    "solved by hand in exact fractions; compared with the definition oracle's goldens"
+    "solved by hand in exact fractions; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -3248,7 +3209,7 @@
     "single_node"
    ],
    "verified_by": [
-    "worked by hand from the definitions; compared with the definition oracle's goldens"
+    "worked by hand from the definitions; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -3261,7 +3222,7 @@
     "pair"
    ],
    "verified_by": [
-    "worked by hand from the definitions; compared with the definition oracle's goldens"
+    "worked by hand from the definitions; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -3274,7 +3235,7 @@
     "two_triangles_isolate"
    ],
    "verified_by": [
-    "counted by hand from the event table; compared with the definition oracle's goldens"
+    "counted by hand from the event table; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -3314,19 +3275,6 @@
    ],
    "verified_by": [
     "worked by hand from the formulas; compared with the definition oracle (graph-tool is not run on one node)"
-   ],
-   "signed_by": []
-  },
-  {
-   "id": "second_order_kite",
-   "measure": "cx_second_order: the standard deviation of a node's return time in the walk that draws a neighbour and goes there with probability min(1, d_i / d_j) (centrality_extra.yaml)",
-   "cases": 1,
-   "path": "answers/families/second_order_kite.toml",
-   "graphs": [
-    "kite"
-   ],
-   "verified_by": [
-    "ten linear systems solved in exact rationals from the transition matrix, apart from the definition script, which goes through resistance distances"
    ],
    "signed_by": []
   },
@@ -3400,7 +3348,7 @@
     "cycle7_dir"
    ],
    "verified_by": [
-    "worked by hand from the contact table; compared with the definition oracle's goldens"
+    "worked by hand from the contact table; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -3413,7 +3361,7 @@
     "path10"
    ],
    "verified_by": [
-    "worked by hand from the contact table; compared with the definition oracle's goldens"
+    "worked by hand from the contact table; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -3426,7 +3374,7 @@
     "star8"
    ],
    "verified_by": [
-    "worked by hand from the contact table; compared with the definition oracle's goldens"
+    "worked by hand from the contact table; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -3439,7 +3387,7 @@
     "two_triangles_isolate"
    ],
    "verified_by": [
-    "worked by hand from the contact table; compared with the definition oracle's goldens"
+    "worked by hand from the contact table; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -3454,7 +3402,7 @@
     "single_node"
    ],
    "verified_by": [
-    "worked by hand from the definitions; compared with the definition oracle's goldens"
+    "worked by hand from the definitions; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -3487,7 +3435,7 @@
   },
   {
    "id": "unique_kfactor",
-   "measure": "the k-factor entry for k = 1 and 2 (the factor's edge count and edges, or NA when none exists)",
+   "measure": "the k-factor entry for k = 1 and 2 (the factor's edge count and edges, or -1 when none exists)",
    "cases": 2,
    "path": "answers/families/unique_kfactor.toml",
    "graphs": [
@@ -3529,7 +3477,7 @@
     "two_triangles_isolate"
    ],
    "verified_by": [
-    "worked by hand from the definitions, step by step as printed; compared with the definition oracle's goldens"
+    "worked by hand from the definitions, step by step as printed; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -3552,7 +3500,7 @@
     "weighted_dir"
    ],
    "verified_by": [
-    "search paths read off the edge lists; compared with the definition oracle's goldens"
+    "search paths read off the edge lists; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -3567,7 +3515,7 @@
     "single_node"
    ],
    "verified_by": [
-    "worked by hand from the definitions; compared with the definition oracle's goldens"
+    "worked by hand from the definitions; the derivation is printed with each case"
    ],
    "signed_by": []
   }
@@ -4904,24 +4852,6 @@
    "outcome": "agree",
    "positions": 5,
    "of": 5
-  },
-  {
-   "family": "classical_scaling_cycle",
-   "fixture": "cycle7_dir",
-   "entry": "classical_mds_stress",
-   "against": "definition",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "classical_scaling_cycle",
-   "fixture": "cycle7_dir",
-   "entry": "classical_mds_stress",
-   "against": "stats",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
   },
   {
    "family": "cycle_ratio_forced_cycles",
@@ -6409,6 +6339,15 @@
    "of": 3
   },
   {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "empty",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
    "family": "edgeless_and_pair_forced",
    "fixture": "empty",
    "entry": "gt_match_path_growing",
@@ -6650,24 +6589,6 @@
    "outcome": "agree",
    "positions": 0,
    "of": 0
-  },
-  {
-   "family": "no_path_or_cycle",
-   "fixture": "empty",
-   "entry": "nxs_from_prufer_edges",
-   "against": "definition",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "no_path_or_cycle",
-   "fixture": "empty",
-   "entry": "nxs_from_prufer_edges",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
   },
   {
    "family": "orderings_trivial",
@@ -7741,15 +7662,6 @@
    "of": 1
   },
   {
-   "family": "second_order_kite",
-   "fixture": "kite",
-   "entry": "cx_second_order",
-   "against": "definition",
-   "outcome": "agree",
-   "positions": 10,
-   "of": 10
-  },
-  {
    "family": "path_growing_matching",
    "fixture": "kite",
    "entry": "gt_match_path_growing",
@@ -8135,6 +8047,24 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_local_connectivity",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_local_connectivity",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
   },
   {
    "family": "approximation_small_graphs",
@@ -8587,6 +8517,24 @@
    "of": 5
   },
   {
+   "family": "current_flow_partition_forced",
+   "fixture": "pair",
+   "entry": "nx_edge_current_flow_partition",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "current_flow_partition_forced",
+   "fixture": "pair",
+   "entry": "nx_edge_current_flow_partition",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
    "family": "edgeless_and_pair_forced",
    "fixture": "pair",
    "entry": "nx_greedy_modularity",
@@ -8666,24 +8614,6 @@
    "outcome": "agree",
    "positions": 0,
    "of": 0
-  },
-  {
-   "family": "no_path_or_cycle",
-   "fixture": "pair",
-   "entry": "nxs_from_prufer_edges",
-   "against": "definition",
-   "outcome": "agree",
-   "positions": 5,
-   "of": 5
-  },
-  {
-   "family": "no_path_or_cycle",
-   "fixture": "pair",
-   "entry": "nxs_from_prufer_edges",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 5,
-   "of": 5
   },
   {
    "family": "orderings_trivial",
@@ -9917,24 +9847,6 @@
    "outcome": "agree",
    "positions": 29,
    "of": 29
-  },
-  {
-   "family": "no_path_or_cycle",
-   "fixture": "path10",
-   "entry": "cyc_find_cycle",
-   "against": "definition",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "no_path_or_cycle",
-   "fixture": "path10",
-   "entry": "cyc_find_cycle",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
   },
   {
    "family": "dichotomize_small_graphs",
@@ -11602,6 +11514,15 @@
    "of": 1
   },
   {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "single_node",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
    "family": "no_edge_forced",
    "fixture": "single_node",
    "entry": "gt_match_path_growing",
@@ -11766,15 +11687,6 @@
   {
    "family": "one_node_forced",
    "fixture": "single_node",
-   "entry": "network_autocorrelation_correlation",
-   "against": "definition",
-   "outcome": "agree",
-   "positions": 4,
-   "of": 4
-  },
-  {
-   "family": "one_node_forced",
-   "fixture": "single_node",
    "entry": "network_autocorrelation_covariance",
    "against": "definition",
    "outcome": "agree",
@@ -11807,6 +11719,24 @@
    "outcome": "agree",
    "positions": 2,
    "of": 2
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "single_node",
+   "entry": "nx_edge_current_flow_partition",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "single_node",
+   "entry": "nx_edge_current_flow_partition",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "one_node_forced",
@@ -11888,6 +11818,24 @@
    "outcome": "agree",
    "positions": 6,
    "of": 6
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "single_node",
+   "entry": "nxs_contracted_loops_input",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "single_node",
+   "entry": "nxs_contracted_noloops_input",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
   },
   {
    "family": "orderings_trivial",
@@ -13186,15 +13134,6 @@
    "of": 1
   },
   {
-   "family": "plfit_single_observation",
-   "fixture": "star8",
-   "entry": "gt_plfit_distance",
-   "against": "definition",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
    "family": "kplex_and_coreness_small_graphs",
    "fixture": "star8",
    "entry": "k_plexes_2",
@@ -14293,6 +14232,15 @@
    "of": 1
   },
   {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "two_triangles_isolate",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
    "family": "path_growing_matching",
    "fixture": "two_triangles_isolate",
    "entry": "gt_match_path_growing",
@@ -14345,15 +14293,6 @@
    "outcome": "agree",
    "positions": 7,
    "of": 7
-  },
-  {
-   "family": "leading_eigen_free_node",
-   "fixture": "two_triangles_isolate",
-   "entry": "leading_eigen",
-   "against": "definition",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
   },
   {
    "family": "community_quality_forced",
@@ -14561,60 +14500,6 @@
    "outcome": "agree",
    "positions": 20,
    "of": 20
-  },
-  {
-   "family": "no_path_or_cycle",
-   "fixture": "two_triangles_isolate",
-   "entry": "ord_astar",
-   "against": "definition",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "no_path_or_cycle",
-   "fixture": "two_triangles_isolate",
-   "entry": "ord_astar",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "no_path_or_cycle",
-   "fixture": "two_triangles_isolate",
-   "entry": "ord_bidir_bfs",
-   "against": "definition",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "no_path_or_cycle",
-   "fixture": "two_triangles_isolate",
-   "entry": "ord_bidir_bfs",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "no_path_or_cycle",
-   "fixture": "two_triangles_isolate",
-   "entry": "ord_bidir_dijkstra",
-   "against": "definition",
-   "outcome": "agree",
-   "positions": 2,
-   "of": 2
-  },
-  {
-   "family": "no_path_or_cycle",
-   "fixture": "two_triangles_isolate",
-   "entry": "ord_bidir_dijkstra",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 2,
-   "of": 2
   },
   {
    "family": "vertex_orders_small_graphs",
@@ -16142,11 +16027,31 @@
    "fixture": "complete5_dir",
    "entry": "pl_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "complete5_dir",
+   "entry": "pl_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "complete5_dir",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -16200,6 +16105,16 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "one edge dropped (K5 less an edge is planar)"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "complete5_dir",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -17392,11 +17307,31 @@
    "fixture": "complete6",
    "entry": "pl_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "planarity_small_graphs",
+   "fixture": "complete6",
+   "entry": "pl_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an embedding reported for a non-planar graph (node 0 first)"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "complete6",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -17498,6 +17433,16 @@
    "fixture": "complete6",
    "entry": "st_asteroidal",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "asteroidal_free_small_graphs",
+   "fixture": "complete6",
+   "entry": "st_asteroidal",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -17545,6 +17490,16 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "two adjacent nodes given one colour"
+  },
+  {
+   "family": "structure_nx_small_graphs",
+   "fixture": "complete6",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "structure_nx_small_graphs",
@@ -17818,37 +17773,6 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the edges in cycle order with 6-0 last"
-  },
-  {
-   "family": "classical_scaling_cycle",
-   "fixture": "cycle7_dir",
-   "entry": "classical_mds_stress",
-   "against": "definition",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "classical_scaling_cycle",
-   "fixture": "cycle7_dir",
-   "entry": "classical_mds_stress",
-   "against": "definition",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "classical_scaling_cycle",
-   "fixture": "cycle7_dir",
-   "entry": "classical_mds_stress",
-   "against": "definition",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "divided by the sum of the squared input distances instead of the fitted ones"
   },
   {
    "family": "cycle_ratio_forced_cycles",
@@ -18456,7 +18380,7 @@
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "a maximum matching written for k = 1 (three edges) instead of NA"
+   "why": "a maximum matching written for k = 1 (three edges) instead of -1"
   },
   {
    "family": "temporal_contacts",
@@ -19504,11 +19428,31 @@
    "fixture": "davis_twomode",
    "entry": "pl_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "davis_twomode",
+   "entry": "pl_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "davis_twomode",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -19526,11 +19470,31 @@
    "fixture": "davis_twomode",
    "entry": "st_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "davis_twomode",
+   "entry": "st_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "davis_twomode",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "no_kfactor",
@@ -20376,6 +20340,17 @@
    "why": "the expectation taken from the observed graph (no ties): all 0"
   },
   {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "empty",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the greedy run with unreachable nodes ignored: every node ties, 0, 1, 2"
+  },
+  {
    "family": "edgeless_and_pair_forced",
    "fixture": "empty",
    "entry": "gt_match_path_growing",
@@ -20771,7 +20746,7 @@
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "no answer (the harness wrote -1 here until 24 December 2026)"
+   "why": "singletons reported"
   },
   {
    "family": "no_edge_forced",
@@ -20792,7 +20767,7 @@
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "no answer (the harness wrote -1 here until 24 December 2026)"
+   "why": "each node its own community"
   },
   {
    "family": "no_edge_forced",
@@ -20813,7 +20788,7 @@
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "no answer (the harness wrote -1 here until 24 December 2026)"
+   "why": "each node its own community"
   },
   {
    "family": "nx_communities_seeded_forced",
@@ -20857,17 +20832,6 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "a self-loop at the merged node"
-  },
-  {
-   "family": "no_path_or_cycle",
-   "fixture": "empty",
-   "entry": "nxs_from_prufer_edges",
-   "against": "definition",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "a tree without edges"
   },
   {
    "family": "orderings_trivial",
@@ -21176,6 +21140,16 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "not planar"
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "empty",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "no_kfactor",
@@ -21793,6 +21767,16 @@
    "fixture": "florentine",
    "entry": "st_kfactor_edges",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "florentine",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -21825,6 +21809,16 @@
    "fixture": "gnp_dir_dense",
    "entry": "pl_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_dir_dense",
+   "entry": "pl_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -21836,11 +21830,31 @@
    "fixture": "gnp_dir_dense",
    "entry": "pl_embedding_smallest",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_dir_dense",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_dir_dense",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -21901,11 +21915,31 @@
    "fixture": "gnp_dir_sparse",
    "entry": "pl_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_dir_sparse",
+   "entry": "pl_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_dir_sparse",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -21955,11 +21989,31 @@
    "fixture": "gnp_dir_sparse",
    "entry": "st_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_dir_sparse",
+   "entry": "st_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_und_dense",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -21977,11 +22031,31 @@
    "fixture": "gnp_und_dense",
    "entry": "pl_embedding_smallest",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_und_dense",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_und_dense",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -22120,11 +22194,41 @@
    "fixture": "gnp_und_sparse",
    "entry": "gt_tsp_christofides_tour",
    "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "gt_tsp_christofides_tour",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "gt_tsp_christofides_tour",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty answer"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "gt_tsp_heuristics_valid",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "disconnected_undefined",
@@ -22142,11 +22246,31 @@
    "fixture": "gnp_und_sparse",
    "entry": "pl_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_und_sparse",
+   "entry": "pl_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_und_sparse",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -22196,11 +22320,31 @@
    "fixture": "gnp_und_sparse",
    "entry": "st_cds",
    "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "st_cds",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty answer"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "gnp_und_sparse",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -22218,11 +22362,31 @@
    "fixture": "gnp_und_sparse",
    "entry": "st_kfactor_edges",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "gnp_und_sparse",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty factor written with count 0"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "gnp_und_sparse",
+   "entry": "st_tsp",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "disconnected_undefined",
@@ -22240,11 +22404,31 @@
    "fixture": "karate",
    "entry": "pl_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "karate",
+   "entry": "pl_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "karate",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -22262,53 +22446,21 @@
    "fixture": "karate",
    "entry": "st_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "karate",
+   "entry": "st_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
-  },
-  {
-   "family": "second_order_kite",
-   "fixture": "kite",
-   "entry": "cx_second_order",
-   "against": "definition",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "second_order_kite",
-   "fixture": "kite",
-   "entry": "cx_second_order",
-   "against": "definition",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "second_order_kite",
-   "fixture": "kite",
-   "entry": "cx_second_order",
-   "against": "definition",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "the walk with step probability 1 / d_max (NetworkX)"
-  },
-  {
-   "family": "second_order_kite",
-   "fixture": "kite",
-   "entry": "cx_second_order",
-   "against": "definition",
-   "plant": "named2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "the variance instead of its square root"
   },
   {
    "family": "path_growing_matching",
@@ -22452,11 +22604,31 @@
    "fixture": "les_miserables",
    "entry": "pl_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "les_miserables",
+   "entry": "pl_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "les_miserables",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -22474,11 +22646,31 @@
    "fixture": "les_miserables",
    "entry": "st_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "les_miserables",
+   "entry": "st_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "les_miserables",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "no_kfactor",
@@ -22539,11 +22731,31 @@
    "fixture": "multi_loops_dir",
    "entry": "pl_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "multi_loops_dir",
+   "entry": "pl_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "multi_loops_dir",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -22587,6 +22799,16 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the whole reach instead of at most five"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "multi_loops_dir",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -22725,11 +22947,41 @@
    "fixture": "multi_loops_und",
    "entry": "gt_tsp_christofides_tour",
    "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "gt_tsp_christofides_tour",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "gt_tsp_christofides_tour",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty answer"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "gt_tsp_heuristics_valid",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "disconnected_undefined",
@@ -22747,11 +22999,31 @@
    "fixture": "multi_loops_und",
    "entry": "pl_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "multi_loops_und",
+   "entry": "pl_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "multi_loops_und",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -22801,11 +23073,31 @@
    "fixture": "multi_loops_und",
    "entry": "st_cds",
    "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "st_cds",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty answer"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "multi_loops_und",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -22823,11 +23115,31 @@
    "fixture": "multi_loops_und",
    "entry": "st_kfactor_edges",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "multi_loops_und",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty factor written with count 0"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "multi_loops_und",
+   "entry": "st_tsp",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "disconnected_undefined",
@@ -22923,6 +23235,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the node of larger weight"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_local_connectivity",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "pair",
+   "entry": "ap_local_connectivity",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the one edge counted"
   },
   {
    "family": "approximation_small_graphs",
@@ -23848,6 +24181,27 @@
    "why": "l after the move reported for its change"
   },
   {
+   "family": "current_flow_partition_forced",
+   "fixture": "pair",
+   "entry": "nx_edge_current_flow_partition",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "current_flow_partition_forced",
+   "fixture": "pair",
+   "entry": "nx_edge_current_flow_partition",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the two nodes split"
+  },
+  {
    "family": "edgeless_and_pair_forced",
    "fixture": "pair",
    "entry": "nx_greedy_modularity",
@@ -23995,27 +24349,6 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the loop kept"
-  },
-  {
-   "family": "no_path_or_cycle",
-   "fixture": "pair",
-   "entry": "nxs_from_prufer_edges",
-   "against": "definition",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "no_path_or_cycle",
-   "fixture": "pair",
-   "entry": "nxs_from_prufer_edges",
-   "against": "definition",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "no edge, as the harness wrote until 24 December 2026"
   },
   {
    "family": "orderings_trivial",
@@ -26858,17 +27191,6 @@
    "why": "the cutoff ignored"
   },
   {
-   "family": "no_path_or_cycle",
-   "fixture": "path10",
-   "entry": "cyc_find_cycle",
-   "against": "definition",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "the first edge walked forth and back taken for a cycle"
-  },
-  {
    "family": "dichotomize_small_graphs",
    "fixture": "path10",
    "entry": "dichotomize_lt",
@@ -27305,11 +27627,31 @@
    "fixture": "path10",
    "entry": "pl_kuratowski_nx",
    "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "planarity_small_graphs",
+   "fixture": "path10",
+   "entry": "pl_kuratowski_nx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an edge returned for a planar graph"
+  },
+  {
+   "family": "structure_nx_small_graphs",
+   "fixture": "path10",
+   "entry": "st_asteroidal",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "structure_nx_small_graphs",
@@ -27342,6 +27684,16 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "a dominating set that is not connected (1 4 7 and 8)"
+  },
+  {
+   "family": "structure_nx_small_graphs",
+   "fixture": "path10",
+   "entry": "st_counterexample",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "structure_nx_small_graphs",
@@ -27939,11 +28291,31 @@
    "fixture": "real_small_activsg200",
    "entry": "pl_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_activsg200",
+   "entry": "pl_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_activsg200",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -27961,11 +28333,31 @@
    "fixture": "real_small_activsg200",
    "entry": "st_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_activsg200",
+   "entry": "st_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "real_small_activsg200",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "no_kfactor",
@@ -28026,11 +28418,31 @@
    "fixture": "real_small_bea_use71",
    "entry": "pl_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_bea_use71",
+   "entry": "pl_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_bea_use71",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -28074,6 +28486,16 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the whole reach instead of at most five"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_bea_use71",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -28134,11 +28556,31 @@
    "fixture": "real_small_borders_africa",
    "entry": "pl_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_borders_africa",
+   "entry": "pl_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_borders_africa",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -28188,11 +28630,31 @@
    "fixture": "real_small_borders_africa",
    "entry": "st_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_borders_africa",
+   "entry": "st_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "real_small_borders_africa",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "no_kfactor",
@@ -28253,11 +28715,31 @@
    "fixture": "real_small_borders_europe",
    "entry": "pl_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_borders_europe",
+   "entry": "pl_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_borders_europe",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -28307,11 +28789,31 @@
    "fixture": "real_small_borders_europe",
    "entry": "st_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_borders_europe",
+   "entry": "st_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "real_small_borders_europe",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "no_kfactor",
@@ -28383,6 +28885,16 @@
    "fixture": "real_small_glottolog_chibchan",
    "entry": "st_kfactor_edges",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "real_small_glottolog_chibchan",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -28448,6 +28960,16 @@
    "fixture": "real_small_go_slim",
    "entry": "st_kfactor_edges",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "real_small_go_slim",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -28480,11 +29002,31 @@
    "fixture": "real_small_osm_village",
    "entry": "st_kfactor_edges",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "real_small_osm_village",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty factor written with count 0"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_senate_month",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -28502,11 +29044,31 @@
    "fixture": "real_small_senate_month",
    "entry": "pl_embedding_smallest",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_senate_month",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_senate_month",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -28609,6 +29171,16 @@
    "fixture": "real_small_state_migration",
    "entry": "pl_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_state_migration",
+   "entry": "pl_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -28620,11 +29192,31 @@
    "fixture": "real_small_state_migration",
    "entry": "pl_embedding_smallest",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_state_migration",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_small_state_migration",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -28663,11 +29255,31 @@
    "fixture": "real_weights_dir",
    "entry": "pl_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_weights_dir",
+   "entry": "pl_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_weights_dir",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -28685,11 +29297,31 @@
    "fixture": "real_weights_dir",
    "entry": "st_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_weights_dir",
+   "entry": "st_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_weights_und",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -28707,11 +29339,31 @@
    "fixture": "real_weights_und",
    "entry": "pl_embedding_smallest",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_weights_und",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "real_weights_und",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -28771,11 +29423,31 @@
    "fixture": "single_node",
    "entry": "ap_nx_anneal",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "single_node",
+   "entry": "ap_nx_anneal",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "a tour reported"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "single_node",
+   "entry": "ap_nx_anneal_valid",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "approximation_small_graphs",
@@ -29671,6 +30343,17 @@
    "why": "0 for no node reached"
   },
   {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "single_node",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node itself as its group"
+  },
+  {
    "family": "no_edge_forced",
    "fixture": "single_node",
    "entry": "gt_match_path_growing",
@@ -29686,11 +30369,41 @@
    "fixture": "single_node",
    "entry": "gt_tsp_christofides_tour",
    "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "single_node",
+   "entry": "gt_tsp_christofides_tour",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "single_node",
+   "entry": "gt_tsp_christofides_tour",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty answer"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "single_node",
+   "entry": "gt_tsp_heuristics_valid",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "disconnected_undefined",
@@ -30051,17 +30764,6 @@
   {
    "family": "one_node_forced",
    "fixture": "single_node",
-   "entry": "network_autocorrelation_correlation",
-   "against": "definition",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "1 at lag 0 (a variable's correlation with itself)"
-  },
-  {
-   "family": "one_node_forced",
-   "fixture": "single_node",
    "entry": "network_autocorrelation_covariance",
    "against": "definition",
    "plant": "x2",
@@ -30132,6 +30834,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "one listing only"
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "single_node",
+   "entry": "nx_edge_current_flow_partition",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "single_node",
+   "entry": "nx_edge_current_flow_partition",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "no partition (the node left out)"
   },
   {
    "family": "one_node_forced",
@@ -30237,7 +30960,7 @@
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "no answer (the harness wrote -1 here until 24 December 2026)"
+   "why": "one community reported"
   },
   {
    "family": "no_edge_forced",
@@ -30258,7 +30981,7 @@
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "no answer (the harness wrote -1 here until 24 December 2026)"
+   "why": "one community"
   },
   {
    "family": "lukes_single_node",
@@ -30311,7 +31034,7 @@
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "no answer (the harness wrote -1 here until 24 December 2026)"
+   "why": "one community"
   },
   {
    "family": "nx_communities_seeded_forced",
@@ -30333,6 +31056,28 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "fluid communities refused"
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "single_node",
+   "entry": "nxs_contracted_loops_input",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a self-loop at the merged node"
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "single_node",
+   "entry": "nxs_contracted_noloops_input",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a self-loop at the merged node"
   },
   {
    "family": "orderings_trivial",
@@ -31031,6 +31776,16 @@
    "fixture": "single_node",
    "entry": "st_asteroidal",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "asteroidal_free_small_graphs",
+   "fixture": "single_node",
+   "entry": "st_asteroidal",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -31147,6 +31902,16 @@
    "fixture": "single_node",
    "entry": "st_kfactor_edges",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "single_node",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -31173,6 +31938,16 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "a loop taken as a pair"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "single_node",
+   "entry": "st_tsp",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "disconnected_undefined",
@@ -31675,11 +32450,31 @@
    "fixture": "single_node",
    "entry": "walktrap_cut2",
    "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_edge_forced",
+   "fixture": "single_node",
+   "entry": "walktrap_cut2",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "one group returned as the cut into two"
+   "why": "no partition (the node left out)"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "southern_women",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -31697,11 +32492,31 @@
    "fixture": "southern_women",
    "entry": "pl_embedding_smallest",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "southern_women",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "southern_women",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -32417,37 +33232,6 @@
    "why": "the last edge in the file taken on ties"
   },
   {
-   "family": "plfit_single_observation",
-   "fixture": "star8",
-   "entry": "gt_plfit_distance",
-   "against": "definition",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "plfit_single_observation",
-   "fixture": "star8",
-   "entry": "gt_plfit_distance",
-   "against": "definition",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "plfit_single_observation",
-   "fixture": "star8",
-   "entry": "gt_plfit_distance",
-   "against": "definition",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "the gap at the observation alone, the step below it left out"
-  },
-  {
    "family": "kplex_and_coreness_small_graphs",
    "fixture": "star8",
    "entry": "k_plexes_2",
@@ -32955,6 +33739,16 @@
    "fixture": "star8",
    "entry": "st_asteroidal",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "structure_nx_small_graphs",
+   "fixture": "star8",
+   "entry": "st_asteroidal",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -32981,6 +33775,16 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "a leaf added with the centre"
+  },
+  {
+   "family": "structure_nx_small_graphs",
+   "fixture": "star8",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "structure_nx_small_graphs",
@@ -33775,11 +34579,31 @@
    "fixture": "two_triangles_isolate",
    "entry": "ap_nx_anneal",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_nx_anneal",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "a tour reported"
+  },
+  {
+   "family": "approximation_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "ap_nx_anneal_valid",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "approximation_small_graphs",
@@ -34176,6 +35000,17 @@
    "why": "the two-group optimum"
   },
   {
+   "family": "group_closeness_greedy_traces",
+   "fixture": "two_triangles_isolate",
+   "entry": "grpcl_greedy",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the greedy run on the disconnected graph with unreachable nodes ignored (one node per component)"
+  },
+  {
    "family": "path_growing_matching",
    "fixture": "two_triangles_isolate",
    "entry": "gt_match_path_growing",
@@ -34201,11 +35036,41 @@
    "fixture": "two_triangles_isolate",
    "entry": "gt_tsp_christofides_tour",
    "against": "networkx",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "tsp_heuristic_tours",
+   "fixture": "two_triangles_isolate",
+   "entry": "gt_tsp_christofides_tour",
+   "against": "networkx",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "tsp_heuristic_tours",
+   "fixture": "two_triangles_isolate",
+   "entry": "gt_tsp_christofides_tour",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "a tour of the first triangle"
+  },
+  {
+   "family": "tsp_heuristic_tours",
+   "fixture": "two_triangles_isolate",
+   "entry": "gt_tsp_heuristics_valid",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "tsp_heuristic_tours",
@@ -34270,48 +35135,6 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "every node its own community"
-  },
-  {
-   "family": "leading_eigen_free_node",
-   "fixture": "two_triangles_isolate",
-   "entry": "leading_eigen",
-   "against": "definition",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "leading_eigen_free_node",
-   "fixture": "two_triangles_isolate",
-   "entry": "leading_eigen",
-   "against": "definition",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "leading_eigen_free_node",
-   "fixture": "two_triangles_isolate",
-   "entry": "leading_eigen",
-   "against": "definition",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "the network left whole"
-  },
-  {
-   "family": "leading_eigen_free_node",
-   "fixture": "two_triangles_isolate",
-   "entry": "leading_eigen",
-   "against": "definition",
-   "plant": "named2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "one triangle divided again into a node and a pair"
   },
   {
    "family": "community_quality_forced",
@@ -34799,39 +35622,6 @@
    "why": "an edge lost"
   },
   {
-   "family": "no_path_or_cycle",
-   "fixture": "two_triangles_isolate",
-   "entry": "ord_astar",
-   "against": "definition",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "an empty list, as the harness wrote until 24 December 2026"
-  },
-  {
-   "family": "no_path_or_cycle",
-   "fixture": "two_triangles_isolate",
-   "entry": "ord_bidir_bfs",
-   "against": "definition",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "a path of the start alone"
-  },
-  {
-   "family": "no_path_or_cycle",
-   "fixture": "two_triangles_isolate",
-   "entry": "ord_bidir_dijkstra",
-   "against": "definition",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "the distance given as 0"
-  },
-  {
    "family": "vertex_orders_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "ord_degeneracy_order",
@@ -35215,11 +36005,31 @@
    "fixture": "two_triangles_isolate",
    "entry": "st_asteroidal",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "asteroidal_free_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "st_asteroidal",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an independent triple taken as asteroidal without the path condition"
+  },
+  {
+   "family": "disconnected_undefined",
+   "fixture": "two_triangles_isolate",
+   "entry": "st_cds",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "disconnected_undefined",
@@ -35258,11 +36068,31 @@
    "fixture": "two_triangles_isolate",
    "entry": "st_kfactor_edges",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "structure_nx_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "the two triangles offered as a 2-factor, the isolated node ignored"
+  },
+  {
+   "family": "structure_nx_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "st_tsp",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "structure_nx_small_graphs",
@@ -35776,6 +36606,16 @@
    "fixture": "twomode_random",
    "entry": "pl_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "twomode_random",
+   "entry": "pl_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -35787,11 +36627,31 @@
    "fixture": "twomode_random",
    "entry": "pl_embedding_smallest",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "twomode_random",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "twomode_random",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -35809,11 +36669,31 @@
    "fixture": "twomode_random",
    "entry": "st_kfactor_edges",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "twomode_random",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty factor written with count 0"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "twomode_weighted",
+   "entry": "pl_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -35831,6 +36711,16 @@
    "fixture": "twomode_weighted",
    "entry": "pl_embedding_smallest",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "twomode_weighted",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -35842,11 +36732,31 @@
    "fixture": "twomode_weighted",
    "entry": "st_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "twomode_weighted",
+   "entry": "st_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "no_kfactor",
+   "fixture": "twomode_weighted",
+   "entry": "st_kfactor_edges",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "no_kfactor",
@@ -35937,11 +36847,31 @@
    "fixture": "uniform_weights",
    "entry": "pl_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "uniform_weights",
+   "entry": "pl_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "uniform_weights",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -35985,6 +36915,16 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "two classes"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "uniform_weights",
+   "entry": "st_embedding",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -36045,11 +36985,31 @@
    "fixture": "weighted_dir",
    "entry": "pl_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "weighted_dir",
+   "entry": "pl_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "weighted_dir",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -36099,6 +37059,16 @@
    "fixture": "weighted_dir",
    "entry": "st_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "weighted_dir",
+   "entry": "st_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -36142,11 +37112,31 @@
    "fixture": "weighted_und",
    "entry": "pl_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "weighted_und",
+   "entry": "pl_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "weighted_und",
+   "entry": "pl_embedding_smallest",
+   "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
   },
   {
    "family": "nonplanar_embeddings",
@@ -36164,6 +37154,16 @@
    "fixture": "weighted_und",
    "entry": "st_embedding",
    "against": "networkx",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "nonplanar_embeddings",
+   "fixture": "weighted_und",
+   "entry": "st_embedding",
+   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -36173,8 +37173,8 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "66106a13433ad535fdb9891a05a884ace21072e0473e4134e44252aee639483b",
-   "lines": 48038
+   "sha256": "b8788c01dba9a997d8bfd6770e37268a247f4b2616956e0bbe4eeb2875945f82",
+   "lines": 44753
   }
  }
 }

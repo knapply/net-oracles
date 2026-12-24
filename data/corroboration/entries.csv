@@ -97,6 +97,7 @@ bb_mlf_directed_as_backbone,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,backbone,-
 bcapprox_all,approx_centrality,N11d,corroborated,37,37,35,2,0,0,0,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 bcapprox_all_weighted,approx_centrality,N11d,corroborated,9,9,9,0,0,0,0,0,0,0,igraph;networkx,igraph;networkx,-,-
 bcapprox_mean,approx_centrality,N11d,no-reference,0,0,0,0,0,0,0,0,0,0,-,-,-,bound
+bcapprox_spread,approx_centrality,N11d,no-reference,0,0,0,0,0,0,0,0,0,0,-,-,-,bound
 bcapprox_threads,approx_centrality,N11d,constant,0,0,0,0,0,0,0,0,0,37,-,-,-,-
 betweenness,core,N11d,corroborated,37,37,37,0,0,0,0,0,0,0,bct;boost;definition;gephi;graphtool;igraph;jgrapht;netrankr;networkit;networkx;rustworkx;sna,bct;boost;definition;gephi;graphtool;igraph;jgrapht;netrankr;networkit;networkx;rustworkx;sna,-,-
 betweenness_as_bct,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,bct,-,-,-
@@ -201,12 +202,15 @@ cocitation,descriptive_more,N11d,corroborated,37,37,37,0,0,0,0,0,0,0,definition;
 color_connected_sequential_bfs,matching,N11c,uncorroborated,14,0,0,0,0,0,0,14,0,0,networkx,-,-,restated
 color_connected_sequential_dfs,matching,N11c,uncorroborated,14,0,0,0,0,0,0,14,0,0,networkx,-,-,restated
 color_independent_set,matching,N11c,partial,5,2,0,0,0,2,0,3,0,0,answers:greedy_colour_orders;answers:greedy_colour_small_graphs;definition,answers:greedy_colour_orders;answers:greedy_colour_small_graphs;definition,greedy_colour_orders;greedy_colour_small_graphs,-
-color_independent_set_valid,matching,N11c,constant,0,0,0,0,0,0,0,0,0,21,-,-,-,-
-color_largest_first,matching,N11c,uncorroborated,37,0,0,0,0,0,0,37,0,0,networkx,-,-,restated
+color_independent_set_valid,matching,N11c,constant,0,0,0,0,0,0,0,0,0,37,-,-,-,-
+color_largest_first,matching,N11c,uncorroborated,22,0,0,0,0,0,0,22,0,0,networkx,-,-,restated
+color_largest_first_successors,matching,N11c,uncorroborated,16,0,0,0,0,0,0,16,0,0,networkx,-,-,restated
+color_largest_first_valid,matching,N11c,constant,0,0,0,0,0,0,0,0,0,37,-,-,-,-
 color_saturation_largest_first,matching,N11c,corroborated,8,8,0,8,0,0,0,0,0,0,definition;networkx,definition;networkx,-,-
+color_saturation_largest_first_valid,matching,N11c,constant,0,0,0,0,0,0,0,0,0,37,-,-,-,-
 color_saturation_whole_degree,matching,N11c,uncorroborated,37,0,0,0,0,0,0,37,0,0,networkx,-,-,restated
 color_smallest_last,matching,N11c,corroborated,1,1,0,0,0,1,0,0,0,0,answers:greedy_colour_small_graphs;definition,answers:greedy_colour_small_graphs;definition,greedy_colour_small_graphs,-
-color_smallest_last_valid,matching,N11c,constant,0,0,0,0,0,0,0,0,0,21,-,-,-,-
+color_smallest_last_valid,matching,N11c,constant,0,0,0,0,0,0,0,0,0,37,-,-,-,-
 compactness,groups,N11d,corroborated,37,37,37,0,0,0,0,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 compactness_weighted,groups,N11d,corroborated,9,9,9,0,0,0,0,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 compare_adjusted_rand,communities,N11b,partial,37,36,35,1,0,0,0,0,1,0,definition;igraph;scikit-learn,definition;igraph;scikit-learn,-,-
@@ -889,7 +893,7 @@ kpp_fragmentation_single,resilience,N11d,corroborated,37,37,0,37,0,0,0,0,0,0,def
 kpp_fragmentation_single_all,resilience,N11d,corroborated,16,16,0,16,0,0,0,0,0,0,definition;sna,definition;sna,-,-
 kpp_m_reach_optimum_k3,resilience,N11d,partial,37,35,26,9,0,0,0,2,0,0,definition;igraph;keyplayer,definition;igraph;keyplayer,-,-
 kpp_m_reach_single,resilience,N11d,corroborated,37,37,0,37,0,0,0,0,0,0,definition;keyplayer,definition;keyplayer,-,-
-krackhardt_dimensions,descriptive_more,N11d,partial,37,36,0,36,0,0,0,0,1,0,definition;sna,definition;sna,-,-
+krackhardt_dimensions,descriptive_more,N11d,uncorroborated,37,0,0,0,0,0,0,37,0,0,sna,-,-,restated
 krackhardt_lubness,descriptive_more,N11d,corroborated,37,37,32,5,0,0,0,0,0,0,definition;networkx;sna,definition;networkx;sna,-,-
 label_prop_fast_seeds,communities,N11b,corroborated,18,18,16,2,0,0,0,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 label_prop_fixed_point,communities,N11b,constant,0,0,0,0,0,0,0,0,0,21,-,-,-,-
@@ -1024,7 +1028,6 @@ motif_census_4_directed,motifs_directed4,N11d,uncorroborated,16,0,0,0,0,0,0,16,0
 n_clans_2,groups,N11d,corroborated,37,37,37,0,0,0,0,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 n_cliques_2,groups,N11d,corroborated,37,37,37,0,0,0,0,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 n_cliques_3_min4,groups,N11d,corroborated,37,37,37,0,0,0,0,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
-network_autocorrelation_correlation,inference,N11d,corroborated,37,37,0,36,0,1,0,0,0,0,answers:one_node_forced;definition;sna,answers:one_node_forced;definition;sna,one_node_forced,-
 network_autocorrelation_covariance,inference,N11d,corroborated,37,37,0,36,0,1,0,0,0,0,answers:one_node_forced;definition;sna,answers:one_node_forced;definition;sna,one_node_forced,-
 network_autocorrelation_geary,inference,N11d,corroborated,37,37,0,36,0,1,0,0,0,0,answers:one_node_forced;definition;sna,answers:one_node_forced;definition;sna,one_node_forced,-
 network_autocorrelation_geary_exact,inference,N11d,partial,8,7,0,7,0,0,0,1,0,0,definition;sna,definition;sna,-,-

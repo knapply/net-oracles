@@ -29,7 +29,7 @@ of a with teleportation tau = 0.15, and q_i = tau (n - n_i)/n sum_{a in i} p_a +
 sum_{a in i, b not in i} p_a / outdeg_a (teleportation recorded, as in the 2008 supporting
 information). A rate of 0 contributes 0 (0 log 0 = 0). Values are written as closed forms and
 evaluated by the checker."""
-verified_by = ["worked by hand from the formula; compared with the definition oracle's goldens"]
+verified_by = ["worked by hand from the formula; the derivation is printed with each case"]
 signed_by = []
 
 [[case]]

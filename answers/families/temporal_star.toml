@@ -35,7 +35,7 @@ An undirected contact can be crossed either way. Leaves 2 and 6 meet the hub at 
 7 at 1, leaf 4 at 2, leaves 1 and 5 at 3: simultaneous contacts at the hub, which only a wait of
 zero can chain. Matrices are written row by row, row = origin, 64 numbers, inf for
 unreachable; nan marks an undefined value."""
-verified_by = ["worked by hand from the contact table; compared with the definition oracle's goldens"]
+verified_by = ["worked by hand from the contact table; the derivation is printed with each case"]
 signed_by = []
 
 [[case]]

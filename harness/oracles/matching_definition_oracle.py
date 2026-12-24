@@ -61,15 +61,24 @@ def nx_degree(fx, v):
     return sum((a == v) + (b == v) for a, b in zip(fx.src, fx.tgt))
 
 
-def colour(fx, order):
-    succ = {v: set() for v in range(fx.n)}
-    for a, b in zip(fx.src, fx.tgt):
-        succ[a].add(b)
-        if not fx.directed:
-            succ[b].add(a)
+def colour(fx, order, avoid="neighbours"):
+    """Greedy colouring in the given order: each node takes the smallest colour none of its
+    neighbours has. A colouring is one of the underlying undirected graph: two nodes joined by
+    an arc are neighbours whichever way it points, so on a directed network a node avoids the
+    colours of its predecessors as of its successors (loops left out, parallel edges once).
+    With `avoid` "successors" a node avoids the colours of the nodes it points to only: what
+    NetworkX's greedy_color does on a DiGraph, an entry of its own; the result can give both
+    ends of an arc one colour and is then no colouring (finding F220)."""
+    if avoid == "successors" and fx.directed:
+        nb = {v: set() for v in range(fx.n)}
+        for a, b in zip(fx.src, fx.tgt):
+            if a != b:
+                nb[a].add(b)
+    else:
+        nb = simple_adj(fx)
     c = {}
     for u in order:
-        used = {c[v] for v in succ[u] if v in c and v != u}
+        used = {c[v] for v in nb[u] if v in c}
         c[u] = next(k for k in range(fx.n + 1) if k not in used)
     return [c[v] for v in range(fx.n)]
 
@@ -83,31 +92,37 @@ def simple_adj(fx):
     return adj
 
 
-def dsatur(fx, tie=lambda v: v, among="uncoloured"):
+def dsatur(fx, tie=lambda v: v, among="uncoloured", avoid="neighbours"):
     """Brelaz (1979): colour the uncoloured node whose neighbours show the most distinct colours; among
     equals, the one with the most neighbours still uncoloured (its degree in the uncoloured subgraph, on
     the simple graph); among those any one, here the one of least `tie`, the lowest node number unless told
-    otherwise. The paper is on undirected graphs. The directed reading is this harness's: a node avoids the
-    colours of the nodes it points to, and its degree counts neighbours in either direction.
+    otherwise. The paper is on undirected graphs, and a colouring of a directed network is one of its
+    underlying undirected graph: neighbours are the nodes joined by an arc of either direction, for
+    the colours a node avoids, for its saturation and for its degree.
     With `among` "all" the degree is the one in the whole multigraph (parallel edges, and a loop twice),
-    the rule NetworkX documents for its strategy, an entry of its own."""
+    and with `avoid` "successors" a node of a directed network avoids the colours of the nodes it
+    points to only, while its saturation counts the colours of the nodes that point to it: the
+    rules NetworkX follows, an entry of their own (the second can give both ends of an arc one
+    colour, finding F220)."""
     adj = simple_adj(fx)
     whole = [nx_degree(fx, v) for v in range(fx.n)]
-    succ = {v: set() for v in range(fx.n)}
-    for a, b in zip(fx.src, fx.tgt):
-        if a != b:
-            succ[a].add(b)
-            if not fx.directed:
-                succ[b].add(a)
+    if avoid == "successors" and fx.directed:
+        nb = {v: set() for v in range(fx.n)}
+        for a, b in zip(fx.src, fx.tgt):
+            if a != b:
+                nb[a].add(b)
+    else:
+        nb = adj
+    # seen[v]: the colours counted in v's saturation
     seen = {v: set() for v in range(fx.n)}
     c = {}
     while len(c) < fx.n:
         u = max((v for v in range(fx.n) if v not in c),
                 key=lambda v: (len(seen[v]), whole[v] if among == "all" else sum(w not in c for w in adj[v]),
                                -tie(v)))
-        used = {c[v] for v in succ[u] if v in c}
+        used = {c[v] for v in nb[u] if v in c}
         c[u] = next(k for k in range(fx.n + 1) if k not in used)
-        for v in succ[u]:
+        for v in nb[u]:
             seen[v].add(c[u])
     return [c[v] for v in range(fx.n)]
 
@@ -243,10 +258,13 @@ def compute(fx, e):
         return checks(pairs)
     if fn == "greedy_color":
         if e["strategy"] == "saturation_largest_first":
-            return dsatur(fx, among=e.get("among", "uncoloured"))
-        return colour(fx, order_for(fx, e["strategy"]))
+            return dsatur(fx, among=e.get("among", "uncoloured"), avoid=e.get("avoid", "neighbours"))
+        return colour(fx, order_for(fx, e["strategy"]), e.get("avoid", "neighbours"))
     if fn == "greedy_color_valid":
-        colours = colour(fx, order_for(fx, e["strategy"]))
+        if e["strategy"] == "saturation_largest_first":
+            colours = dsatur(fx)
+        else:
+            colours = colour(fx, order_for(fx, e["strategy"]))
         adj = simple_adj(fx)
         proper = all(colours[a] != colours[b] for a in adj for b in adj[a])
         if e["strategy"] == "smallest_last":

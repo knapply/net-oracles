@@ -372,11 +372,66 @@ def centralization(fx, e):
 
 # ---- Eigenvector centrality by dense eigendecomposition ---------------------
 
+def _principal(m, undirected, whole=True):
+    """The eigenvector of the largest eigenvalue of m (x = m x / lambda), any length, or None
+    where there is none (see eigenvector)."""
+    n = m.shape[0]
+    if undirected:
+        vals, vecs = np.linalg.eigh(m)
+    else:
+        vals, vecs = np.linalg.eig(m)
+    order = np.argsort(-vals.real)
+    lead = vals[order[0]].real
+    if lead <= 1e-12:
+        # No positive eigenvalue (an acyclic digraph or a network without ties: the matrix is
+        # nilpotent, its only eigenvalue 0 with multiplicity n). Bonacich's centrality is the
+        # eigenvector of the largest eigenvalue with x = A x / lambda, which needs lambda > 0:
+        # there is no principal eigenvector and no value. (One tool gives 1 to the nodes
+        # without an outgoing tie in the mode's direction and 0 to the rest; the manifest
+        # records it as that tool's rule.)
+        return None
+    if n > 1 and abs(vals[order[1]].real - lead) <= 1e-8 * max(1.0, lead):
+        # The eigenvalue is repeated. A symmetric matrix then has a plane of eigenvectors and
+        # nonnegative ones in it for every component that reaches the eigenvalue: no value.
+        # A nonnegative matrix that is not symmetric can still have one nonnegative
+        # eigenvector only: where the strongly connected classes that reach the eigenvalue
+        # feed one another in a chain, the vector lives on the nodes that receive from the
+        # last of them (perron.py; arcs 0 <-> 1, 1 -> 2, 2 <-> 3: in-scores 0, 0, 1, 1).
+        if undirected or not whole or (m < 0).any():
+            return None
+        import nx_power_definition_oracle as power
+        import perron
+        b = m.T                          # x b = lambda x: scores flow along the arcs of b
+        roots = power.perron_roots(b)
+        top = roots[0][0]
+        tied = [(root, cls) for root, cls in roots if root >= top - 1e-8 * max(1.0, top)]
+        if len(tied) < 2 or any(root < top * (1 - power.SAME) for root, cls in tied):
+            return None                  # not told from a tie, or from equal roots, in double precision
+        final = perron.final_classes(b, [cls for root, cls in tied])
+        if len(final) != 1 or len(final[0][1]) == n:
+            return None
+        support = final[0][1]
+        sub = _principal(m[np.ix_(support, support)], False, whole=False)
+        if sub is None:
+            return None
+        x = np.zeros(n)
+        x[support] = sub
+        return x
+    if n > 1 and not determined(m, vals, vecs, order[0], undirected):
+        return None
+    x = vecs[:, order[0]].real
+    if x.sum() < 0:
+        x = -x
+    x[np.abs(x) < 1e-13] = 0.0
+    return x
+
+
 def eigenvector(fx, e):
     """The principal eigenvector of the matrix whose rows sum the scores a
-    node receives. Returns None when the principal eigenvalue is repeated,
-    since the eigenvector is then not unique and no definition applies, and when
-    double precision does not determine it (determined; fuzz.md, H14)."""
+    node receives. Returns None when the eigenvector of the principal eigenvalue is
+    not unique (for nonnegative weights: more than one nonnegative eigenvector,
+    _principal), since no definition applies then, and when double precision does not
+    determine it (determined; fuzz.md, H14)."""
     n = fx.n
     if n == 0:
         return []
@@ -414,28 +469,9 @@ def eigenvector(fx, e):
             a[s, t] += x
     # Row i of m sums the scores node i receives.
     m = a.T if mode == "in" else a
-    if undirected:
-        vals, vecs = np.linalg.eigh(m)
-    else:
-        vals, vecs = np.linalg.eig(m)
-    order = np.argsort(-vals.real)
-    lead = vals[order[0]].real
-    if lead <= 1e-12:
-        # No positive eigenvalue (an acyclic digraph or a network without ties: the matrix is
-        # nilpotent, its only eigenvalue 0 with multiplicity n). Bonacich's centrality is the
-        # eigenvector of the largest eigenvalue with x = A x / lambda, which needs lambda > 0:
-        # there is no principal eigenvector and no value. (One tool gives 1 to the nodes
-        # without an outgoing tie in the mode's direction and 0 to the rest; the manifest
-        # records it as that tool's rule.)
+    x = _principal(m, undirected)
+    if x is None:
         return None
-    if n > 1 and abs(vals[order[1]].real - lead) <= 1e-8 * max(1.0, lead):
-        return None
-    if n > 1 and not determined(m, vals, vecs, order[0], undirected):
-        return None
-    x = vecs[:, order[0]].real
-    if x.sum() < 0:
-        x = -x
-    x[np.abs(x) < 1e-13] = 0.0
     if e.get("scale", "max") == "max":
         # The largest absolute value is 1, which fixes the sign as well (an eigenvector has none of
         # its own; with negative weights its entries have both signs, and the sum decides nothing).

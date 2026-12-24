@@ -15,7 +15,7 @@ method = """A breadth-first search from node 0 over the arcs (both directions of
 at the fourth node found besides 0 lists the arcs that reach them: node 0 reaches at least five
 nodes, so the value is [1, 5]. Where the search ends earlier, the whole reachable set is listed with
 every arc leaving it, and the value is [1, its size]."""
-verified_by = ["search paths read off the edge lists; compared with the definition oracle's goldens"]
+verified_by = ["search paths read off the edge lists; the derivation is printed with each case"]
 signed_by = []
 
 [[case]]
