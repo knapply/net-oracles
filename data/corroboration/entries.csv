@@ -336,7 +336,8 @@ cx_reaching_local,centrality_extra,N11d,corroborated,37,37,0,37,0,0,0,0,0,0,defi
 cx_reaching_local_weighted,centrality_extra,N11d,partial,4,1,0,0,1,0,0,3,0,0,answers:reaching_uniform_weights;networkx,answers:reaching_uniform_weights;networkx,reaching_uniform_weights,-
 cx_resistance,centrality_extra,N11d,partial,21,18,17,1,0,0,0,3,0,0,definition;netrankr;networkx,definition;netrankr;networkx,-,-
 cx_resistance_weighted,centrality_extra,N11d,corroborated,6,6,0,6,0,0,0,0,0,0,definition;networkx,definition;networkx,-,-
-cx_second_order,centrality_extra,N11d,partial,20,3,0,0,3,0,0,17,0,0,answers:disconnected_undefined;networkx,answers:disconnected_undefined;networkx,disconnected_undefined,-
+cx_second_order,centrality_extra,N11d,partial,20,7,0,3,0,4,0,0,13,0,answers:disconnected_undefined;answers:second_order_kite;definition;networkx,answers:disconnected_undefined;answers:second_order_kite;definition;networkx,disconnected_undefined;second_order_kite,-
+cx_second_order_networkx,centrality_extra,N11d,uncorroborated,20,0,0,0,0,0,0,20,0,0,networkx,-,-,restated
 cx_second_order_weighted,centrality_extra,N11d,uncorroborated,6,0,0,0,0,0,0,6,0,0,networkx,-,-,restated
 cx_trophic_differences,centrality_extra,N11d,partial,16,14,0,14,0,0,0,2,0,0,definition;networkx,definition;networkx,-,-
 cx_trophic_incoherence,centrality_extra,N11d,partial,16,14,0,14,0,0,0,2,0,0,definition;networkx,definition;networkx,-,-

@@ -473,23 +473,16 @@ def networkx_square_clustering(fx, e):
 
 @rule("networkx_second_order")
 def networkx_second_order(fx, e):
-    """NetworkX's second_order_centrality (networkx/algorithms/second_order.py, BSD): the entry's walk,
-    but where a node's degree (its loop once) is below the largest, the loop that evens it
-    replaces the node's own instead of being added to it, and each row is divided by its sum."""
+    """NetworkX's second_order_centrality (networkx/algorithms/second_order.py, BSD): each edge at a node
+    is taken with probability w / d_max, d_max the largest degree (a loop once), by a loop of weight
+    d_max - d_i given to node i. Where d_i < d_max that loop replaces the node's own instead of
+    being added to it, and each row is divided by its sum, d_max less the loop lost."""
     a = centrality_extra_definition_oracle.adjacency(fx, bool(base_params(e).get("weighted")))
     deg = a.sum(axis=1)
     if not deg.all():
         return None                         # a node without a step to take
-    for i in np.nonzero(deg < deg.max())[0]:
-        a[i, i] = deg.max() - deg[i]
-    walk = a / a.sum(axis=1)[:, None]
-    out = []
-    for i in range(fx.n):
-        q = walk.copy()
-        q[:, i] = 0.0
-        times = np.linalg.solve(np.eye(fx.n) - q, np.ones(fx.n))
-        out.append(float(np.sqrt(2 * times.sum() - fx.n * (fx.n + 1))))
-    return out
+    row = [deg.max() - (a[i, i] if deg[i] < deg.max() else 0.0) for i in range(fx.n)]
+    return centrality_extra_definition_oracle.return_deviation(a - np.diag(np.diag(a)), row)
 
 
 @rule("igraph_bonacich")

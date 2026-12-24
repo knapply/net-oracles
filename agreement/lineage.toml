@@ -431,9 +431,9 @@ corroborated_by = "the pair convention stated in the entry (unordered pairs) wit
 [[restated]]
 area = "centrality_extra"
 lineage = "networkx"
-entries = ["cx_second_order", "cx_second_order_weighted"]
-why = "the walk is the one NetworkX documents for second_order_centrality (a loop added at every node until its degree is the largest, then a uniform step), which the definition restates; the walk of the paper that names the measure, Kermarrec, Le Merrer, Sericola and Tredan (2011), is described as a Metropolis-Hastings walk and was not read word for word, and the two give different return times (see the entry in harness/manifest/centrality_extra.yaml)"
-corroborated_by = "the transition rule read in the paper itself, then a definition written from it (the present values stand only if it is the 1 / d_max walk), or a value printed in the paper for a named graph"
+entries = ["cx_second_order_weighted"]
+why = "the walk is the one NetworkX documents for second_order_centrality with weights (each edge with probability w / s_max), which the definition restates; the paper that names the measure (Kermarrec, Le Merrer, Sericola and Tredan 2009, Algorithm 1) has another walk and no weights"
+corroborated_by = "nothing published: the weights are NetworkX's extension, which another tool that offers it, or a published definition with weights, would corroborate"
 
 [[restated]]
 area = "centrality_extra"

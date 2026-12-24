@@ -8227,8 +8227,10 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "nx.second_order_centrality(G)",
-  "outcome": "no-value-on-some-inputs",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "undirected"
+  ],
   "undefined_when": [
    "disconnected",
    "multi_edges"
@@ -8240,7 +8242,7 @@
    "normalization",
    "ties"
   ],
-  "note": "NetworkX defines these measures for connected simple graphs and raises an error otherwise (the reference returns NaN on disconnected networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0 or forms a random walk without steps.",
+  "note": "NetworkX's walk takes each edge with probability 1 / d_max, the walk of Kermarrec et al. (2009) with probability min(1 / d_i, 1 / d_j): the values are the same only where every edge has an end of the largest degree. NetworkX defines these measures for connected simple graphs and raises an error otherwise (the reference returns NaN on disconnected networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0 or forms a random walk without steps.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14

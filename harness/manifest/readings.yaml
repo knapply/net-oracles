@@ -1540,9 +1540,10 @@ cx_second_order_as_networkx:
   oracles:
     definition:
       call: >-
-        NetworkX's second_order_centrality (networkx/algorithms/second_order.py, BSD): the entry's
-        walk, but where a node's degree is below the largest, the loop that evens it replaces the
-        node's own instead of being added to it, and each row is divided by its sum. (entry cx_second_order)
+        NetworkX's second_order_centrality (networkx/algorithms/second_order.py, BSD): each edge at a
+        node with probability 1 / d_max, by a loop of weight d_max - d_i given to node i; where d_i is
+        below the largest that loop replaces the node's own, and each row is divided by its sum. (entry
+        cx_second_order)
       undefined_when: [one_node, disconnected]
       undefined_reason: >-
         The walk needs a connected network of two nodes or more; NetworkX refuses

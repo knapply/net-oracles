@@ -661,31 +661,49 @@ def kemeny(fx, weighted):
     return float(sum(d[i] * d[j] * r[i, j] for i in range(fx.n) for j in range(i)) / d.sum())
 
 
-def second_order(fx, weighted):
-    """The standard deviation of the return time of the walk NetworkX documents for its second
-    order centrality: each edge at a node is taken with probability w / d_max and the walk stays
-    with what is left, 1 - d_i / d_max. The measure is named by Kermarrec, Le Merrer, Sericola
-    and Tredan (2011); whether their walk is this one is open (it is described as a
-    Metropolis-Hastings walk, whose return times differ; see the manifest entry), so this
-    restates the tool's reading. A self-loop of the input is an edge like another (once in its
-    node's degree, a step that stays), so the walk stays at a node with its loop plus what is
-    left: the loop is added to, not replaced."""
-    n = fx.n
-    a = adjacency(fx, weighted)
-    _, k = components(a - np.diag(np.diag(a)))
-    if k > 1:
-        return [UNDEFINED] * n
-    # The walk is reversible and every node weighs d_max in it, so the expected time from s to i is
-    # d_max / 2 sum over k of (R_si + R_ik - R_sk), R the resistance distances (Tetali 1991); over all s != i it
-    # adds up to H_i = d_max (n S_i - K), S_i the sum of row i of R, K the sum over the pairs. The expected return
-    # time is n, and the variance of the return time 2 (H_i + n) - n (n + 1) = 2 H_i - n (n - 1).
-    dmax = a.sum(axis=1).max()
-    c = a - np.diag(np.diag(a))
+def return_deviation(c, m):
+    """The standard deviation of the return time to each node, sqrt(2 sum_s M(s, i) - n (n + 1)) with M the mean
+    first-passage times (formula 1 of Kermarrec, Le Merrer, Sericola and Tredan 2009), of the walk that goes from i
+    to j with probability c_ij / m_i and stays with what is left: c symmetric with a zero diagonal, connected, m the
+    nodes' weights. The walk is reversible, so M(s, i) = 1/2 sum_k m_k (R_si + R_ik - R_sk), R the resistance
+    distances of the conductances c (Tetali 1991), and M(i, i) = sum(m) / m_i."""
+    n = len(m)
+    if n == 1:
+        return [0.0]
     r = laplacian.resistances(c)
     with laplacian.precision(c):
-        s = r.sum(axis=1)
-        hit = [decimal.Decimal(float(dmax)) * (n * x - s.sum() / 2) for x in s]
-        return [float((2 * h - n * (n - 1)).sqrt()) if n > 1 else 0.0 for h in hit]
+        m = [decimal.Decimal(float(x)) for x in m]
+        total = sum(m)
+        by = [sum(m[k] * r[i, k] for k in range(n)) for i in range(n)]
+        out = []
+        for i in range(n):
+            first = sum((total * r[s, i] + by[i] - by[s]) / 2 for s in range(n) if s != i) + total / m[i]
+            var = 2 * first - n * (n + 1)
+            out.append(float(var.sqrt()) if var >= 0 else UNDEFINED)
+        return out
+
+
+def second_order(fx, weighted):
+    """Second-order centrality: the standard deviation of the return time of a walk.
+
+    Without weights the walk of Kermarrec, Le Merrer, Sericola and Tredan (2009), Algorithm 1: at i choose a neighbour j
+    uniformly and go there if a uniform number of [0, 1] is at most d_i / d_j, else stay, so a step from i to j has
+    probability min(1/d_i, 1/d_j) and every node is visited equally often. The paper's network is simple: a
+    neighbour is another node, so loops and the copies of an edge do not count.
+    What NetworkX computes is a reading of its own (readings_definition_oracle.py networkx_second_order).
+    Weighted, the walk NetworkX documents, an extension the paper does not have: each edge with probability w / d_max;
+    a loop of the input is a step that stays."""
+    n = fx.n
+    a = adjacency(fx, weighted)
+    c = a - np.diag(np.diag(a))
+    _, k = components(c)
+    if k > 1:
+        return [UNDEFINED] * n
+    if weighted:
+        return return_deviation(c, [a.sum(axis=1).max()] * n)
+    near = c > 0
+    d = near.sum(axis=1)
+    return return_deviation(np.where(near, 1.0 / np.maximum(np.maximum(d[:, None], d[None, :]), 1), 0.0), [1.0] * n)
 
 
 def binary(fx):

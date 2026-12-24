@@ -6135,17 +6135,17 @@
    ],
    "formulas": [
     {
-     "name": "Second-order centrality (Kermarrec et al. 2011)",
+     "name": "Second-order centrality (Kermarrec et al. 2009)",
      "latex": "C_{\\mathrm{SO}}(v)=\\sqrt{\\mathrm{Var}(T_v)}=\\sqrt{\\mathbb E[T_v^2]-\\mathbb E[T_v]^2}",
      "applies_to": [
       "undirected",
       "connected"
      ],
-     "where": "Standard deviation of the return times of a random walk on the graph (mean return time is \\(1/\\pi_v\\)); low values mean the walk visits \\(v\\) regularly. Computed from the matrix of mean first-passage times."
+     "where": "Standard deviation of the return times of the walk that draws a neighbour \\(j\\) of its node \\(i\\) uniformly and goes there with probability \\(\\min(1,d_i/d_j)\\), else stays (a Metropolis-Hastings walk: every node has \\(\\pi_v=1/n\\)); low values mean the walk visits \\(v\\) regularly. With \\(M\\) the matrix of mean first-passage times it is \\(\\sqrt{2\\sum_i M(i,v)-n(n+1)}\\)."
     }
    ],
    "variants": {
-    "cx_second_order": "The formula above, with unweighted or weighted transition probabilities."
+    "cx_second_order": "The formula above. NetworkX's walk goes along each edge with probability \\(1/d_{\\max}\\), and its extension to weights with \\(w/s_{\\max}\\): other return times unless every edge has an end of the largest degree."
    },
    "edge_cases": [
     {
@@ -6165,7 +6165,7 @@
     },
     {
      "case": "multi_edges",
-     "definition_gives": "Transition probabilities proportional to edge counts; the definition is stated for simple graphs.",
+     "definition_gives": "The definition is stated for simple graphs: the copies of an edge count once.",
      "tools": {
       "networkx": {
        "status": "no_value",
@@ -6176,7 +6176,7 @@
     },
     {
      "case": "weights",
-     "definition_gives": "Transition probabilities proportional to weights."
+     "definition_gives": "The paper has none. NetworkX's extension: each edge with probability \\(w/s_{\\max}\\), \\(s_{\\max}\\) the largest strength."
     },
     {
      "case": "isolates",
@@ -6184,6 +6184,7 @@
     }
    ],
    "references": [
+    "kermarrec2009centralite",
     "kermarrec2011second",
     "levene2002kemeny"
    ]

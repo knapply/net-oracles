@@ -62,6 +62,12 @@ class Teeth(unittest.TestCase):
                 self.assertFalse(kt.same(w, v))
         self.assertEqual(dict(kt.plants([0.5], "values", (0.0, 1.0)))["out"], [1.01])
 
+    def test_a_sample_of_two_columns_has_an_error_planted_in_each(self):
+        v = [(0.5, 2.0), (0.4, 3.0)]
+        wrong = [[any(r[c] != s[c] for r, s in zip(w, v)) for c in (0, 1)] for _n, w in kt.plants(v, "distribution", None)]
+        self.assertIn([True, False], wrong)
+        self.assertIn([False, True], wrong)
+
     def test_a_graph_is_recorded_only_where_the_cause_is_absent_and_the_sides_agree(self):
         with tempfile.TemporaryDirectory() as tmp:
             # the sides agree on a and c, and c has the cause
