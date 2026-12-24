@@ -66,7 +66,8 @@ pagerank:
         rx.pagerank stops when the 1-norm of the step falls below n tol and returns the
         iterate before that step (its source, src/link_analysis.rs), which leaves n tol /
         (1 - d) = 6.7e-13 in the 1-norm at the tol of the call, on every network; with tol =
-        1e-14 it left up to 4.2e-9 of a score on 2 000 to 4 000 nodes. Checked on the returned
+        1e-14 it left up to 1.0e-8 of a score on the networks of a few thousand nodes and
+        2.1e-7 on the largest. Checked on the returned
         scores, |G(x) - x|_1 / (1 - d) (scripts/answer_bounds.py).
       call: "rx.pagerank(G as arcs, alpha = 0.85, tol = 1e-13 / n, max_iter = 100000)"
       differs_when: [loops]
