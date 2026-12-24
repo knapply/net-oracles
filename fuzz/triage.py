@@ -44,7 +44,9 @@ any) and `when`: graph tags of which the graph must carry at least one
 (default any graph). Every key has `within`, the size of the disagreement it
 explains, so that one that grows past the size recorded is no longer known:
 
-    abs        |a - b| <= abs, element by element
+    abs        |a - b| <= abs, element by element; [x, y, ...] bounds column by column rows of that
+               many numbers (a seed sample's quality and number of groups), and no other bound of size
+               stands beside it
     rel        plus rel * max(|a|, |b|) (below 1: at 1 it bounds nothing)
     peak       plus peak * the largest finite magnitude of the side the key does not blame
                (of the smaller side for a key of any side)
@@ -244,7 +246,10 @@ def bad_within(w) -> str:
         return "is missing: the size of the disagreement the key explains"
     if set(w) - {*SIZES, "weighted", "nonfinite", "shape"}:
         return "has an unknown part"
-    nums = [w[k] for k in SIZES if k in w]
+    columns = w.get("abs") if isinstance(w.get("abs"), list) else None
+    if columns is not None and (not columns or "weighted" in w or any(k in w for k in SIZES if k != "abs")):
+        return "has an abs per column that is empty or stands beside another bound of size"
+    nums = [w[k] for k in SIZES if k in w and not (k == "abs" and columns)] + (columns or [])
     if any(isinstance(x, bool) or not isinstance(x, (int, float)) or not 0 <= x < float("inf") for x in nums):
         return "has a bound that is no finite number of at least 0"
     if w.get("rel", 0) >= 1:
@@ -340,9 +345,6 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None) -> tup
     (fa, sa), (fb, sb) = flats[na], flats[nb]
     if any(dmod.stands_in(o["expect"], flats[n][0]) for n, o in docs.items()):
         return True, ""                # before the lengths are compared: it stands in for a list
-    if sa != sb:                       # rows of another shape: no element form can hold
-        fa, fb = fa + [float(len(sa))], fb + [float(len(sb)), 0.0]
-
     def look(o):
         out = {}
         for nm in dmod.same_as(o["expect"]):
@@ -351,6 +353,12 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None) -> tup
             out[nm] = f[0] if f is not None else None
         return out
 
+    if sa != sb:                       # rows of another shape: no element form can hold, but a
+        tol = {"abs": abs_, "rel": rel}   # `same_as` compares the side's whole output with the named one
+        for n, o in docs.items():
+            if any(v is not None and dmod.judgemod._same(flats[n][0], v, tol) for v in look(o).values()):
+                return True, ""
+        fa, fb = fa + [float(len(sa))], fb + [float(len(sb)), 0.0]
     ok, why = dmod.holds_pair(docs[na]["expect"] if na in docs else None, fa,
                               docs[nb]["expect"] if nb in docs else None, fb,
                               {"abs": abs_, "rel": rel},
@@ -640,6 +648,8 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
             side = "any" if blamed is None else "tool" if i == blamed else "other"
             if odd and w.get("nonfinite") not in ("any", side):
                 return False
+        if isinstance(w.get("abs"), list):
+            return len(d["columns"]) == len(w["abs"]) and all(x <= y for x, y in zip(d["columns"], w["abs"]))
         peak = min(d["peak"]) if blamed is None else d["peak"][1 - blamed]
         unit = top if w.get("weighted") else 1.0
         return d["excess"] <= (float(w.get("abs", 0)) + float(w.get("pairs", 0)) * n * n) * unit + float(w.get("peak", 0)) * peak

@@ -9,6 +9,7 @@
     "multi_edges",
     "no_two_paths",
     "onemode",
+    "periodic",
     "two_nodes",
     "unsorted_edges",
     "weighted",

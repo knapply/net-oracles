@@ -764,9 +764,10 @@ tool = "leidenalg"
 class = "convention"
 group = "C34"
 against = ["networkit"]
-# a sample holds (modularity, number of communities) per seed; on the case the two libraries are at most
-# one community and 0.042 of modularity apart, twice that is allowed
-within = {abs = 2.0}
+# a sample holds (modularity, number of communities) per seed. Two seeds of the two libraries are at
+# most 0.042 and 1 apart on the case, and at most 0.082 and 3 on 121 samples of random graphs of 6 to 80
+# nodes (weighted and not) and the 24 samples of the corpus: twice that is allowed, per column
+within = {abs = [0.164, 6.0]}
 what = "The law of the Leiden method's outcome is not unique past its guarantees (connected, node optimal, gamma-separated, dense groups): the refinement picks the part a node merges into differently in each library (python-igraph draws at random, leidenalg takes a neighbouring community that improves the quality, NetworKit the one of largest gain; harness/randomized.md), so two libraries' seed samples may differ beyond chance: on a 12-node random graph (seed 20261223000, s008_gnp_dense) leidenalg and NetworKit reach the same six modularities, the best (0.07012) in 69 and 48 of 200 seeds (chi-square p 3.3e-5)"
 
 # Triaged from hosted fuzz run 51401495935 (fuzz.md C34).
@@ -776,6 +777,21 @@ tool = "leidenalg"
 class = "convention"
 group = "C34"
 against = ["networkit"]
-# as for leiden_seeds: at most two communities apart
-within = {abs = 2.0}
+# as for leiden_seeds, measured together; on the case 0.0008 of modularity and the same 126 communities
+within = {abs = [0.164, 6.0]}
 what = "As for leiden_seeds, with the edge weights: on a weighted graph of 126 components (140 nodes, 18 edges) leidenalg and NetworKit reach the same two modularities, 0.665338 in 123 and 181 of 200 seeds and 0.664541 in 77 and 19 (Kolmogorov-Smirnov 0.29, p 6.4e-8); all 400 partitions are connected, node optimal, gamma-separated and dense"
+
+# Triaged from a local fuzz run (seed 424201, s145_gnm; fuzz.md C35).
+[[key]]
+entry = "eigenvector_sna"
+tool = "sna"
+class = "convention"
+group = "C35"
+against = ["definition"]
+when = ["periodic"]
+# the iterate sna stops at can miss a node's whole score: on a star of n nodes tied both ways it is the
+# uniform start, 1 - sqrt(2 / n) of the centre's score away (0.90 on 200 nodes; at most 0.50 of the largest
+# score on 400 random periodic digraphs of 3 to 60 nodes, 269 of them differing), so the largest score itself
+# is the bound
+within = {peak = 1.0}
+what = "sna's evcent iterates x <- A x from the uniform vector, which alternates on a strongly connected digraph whose cycle lengths share a divisor (a bipartite one among them): that many eigenvalues have the largest modulus. sna warns that the iteration limit was reached without convergence and returns the last iterate (0.6118, 0.6118, 0.2534, 0.4326 on a 4-node digraph with eigenvalues 1.5538 and -1.5538), where the Perron vector is unique (0.5858, 0.6436, 0.2666, 0.4142)"

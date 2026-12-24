@@ -70,7 +70,11 @@ conn_node:
     definition:
       call: "smallest node set whose removal leaves a network that is not strongly connected (n - 1 if complete)"
       undefined_on: *large
-      undefined_reason: as for conn_local_node
+      undefined_when: [null_graph]
+      undefined_reason: >-
+        as for conn_local_node; and a graph without nodes, which has no removal and no complete
+        graph to compare with (n - 1 would be -1, not the size of a set). NetworkX raises an error
+        there; igraph and graph-tool give 0.
     networkx:
       call: "nx.node_connectivity(G)"
     pyigraph:
@@ -197,7 +201,11 @@ conn_node_cut:
     definition:
       call: "[node connectivity by brute force, 1]"
       undefined_on: *large
-      undefined_reason: as for conn_local_node
+      undefined_when: [null_graph]
+      undefined_reason: >-
+        as for conn_local_node; and a graph without nodes, which has no removal and no complete
+        graph to compare with (n - 1 would be -1, not the size of a set). NetworkX raises an error
+        there; igraph and graph-tool give 0.
     networkx:
       call: "[len(nx.minimum_node_cut(G)), 1]"
       undefined_when: [disconnected]
@@ -212,9 +220,9 @@ conn_node_cut:
         loops (parallel edges merged); check: the cut has k nodes and removing them disconnects the
         graph (strongly, when directed) (graphtool_more_oracle.py)
       expect: [{values: [0]}]
-      differs_on: [complete5_dir, complete6, real_small_state_migration]
+      differs_when: [complete, two_nodes]
       reason: >-
-        These networks are complete (every pair joined), so no set of nodes disconnects them:
+        In a complete network (every pair joined; two joined nodes among them), so no set of nodes disconnects them:
         graph-tool returns connectivity n - 1 with an empty cut, which fails the check, where the
         other sources report a cut of n - 1 nodes leaving one node as valid.
 
@@ -238,7 +246,7 @@ conn_node_cut_networkx:
       undefined_reason: >-
         as for NetworkX: the convention has no answer for a network that is not connected
       expect: [{values: [0]}]
-      differs_on: [complete5_dir, complete6, real_small_state_migration]
+      differs_when: [complete, two_nodes]
       reason: >-
         as for conn_node_cut
 

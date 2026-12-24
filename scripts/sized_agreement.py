@@ -249,6 +249,8 @@ def summary_within(r: dict, spec: dict, va, vb, a: str, n: int, partial) -> bool
     (fuzz/triage.py): `peak` reads the summaries' extremes, weights count as 1 (`weighted` can only
     narrow), and a NaN or an infinity on one side alone is never within."""
     w = r.get("within") or {}
+    if isinstance(w.get("abs"), list):          # bounds by column, which a summary does not keep apart
+        return False
     if va[0] != vb[0]:
         return bool(w.get("shape"))
     if va[1]["n"] != vb[1]["n"] or va[1]["kind"] == "tuple" or vb[1]["kind"] == "tuple":
