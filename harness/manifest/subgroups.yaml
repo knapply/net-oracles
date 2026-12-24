@@ -122,7 +122,10 @@ max_cliques:
     jgrapht:
       call: 'JGraphT 1.5.2: new BronKerboschCliqueFinder<>(g) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
       undefined_reason: >-
-        BronKerboschCliqueFinder throws 'Graph must be simple' on loops or parallel edges.
+        BronKerboschCliqueFinder throws 'Graph must be simple' on loops or parallel edges. The four
+        directed real networks listed are not run and no reference output is kept for them: on
+        directed input the finder's collection is not the maximal cliques of the underlying graph
+        (`reason`).
       undefined_when: [loops, multi_edges]
       differs_when: [directed]
       reason: >-
@@ -132,6 +135,8 @@ max_cliques:
         cliques instead of seven edges), so it agrees on complete5_dir and empty only (cycle7_dir:
         six of the seven edges; pair: the edge and a singleton; gnp_dir_dense: 393 sets against
         2357). The definition oracle reads a directed network as its underlying graph.
+      undefined_on: [real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_osm_village]
 
 max_cliques_min3:
   params: {fn: max_cliques, min_size: 3}
@@ -174,7 +179,10 @@ clique_number:
       call: 'JGraphT 1.5.2: size of the largest BronKerboschCliqueFinder clique on a pseudograph
         (oracles/system/jgrapht/Oracle.java)'
       undefined_reason: >-
-        BronKerboschCliqueFinder throws 'Graph must be simple' on loops or parallel edges.
+        BronKerboschCliqueFinder throws 'Graph must be simple' on loops or parallel edges. The four
+        directed real networks listed are not run and no reference output is kept for them: on
+        directed input the finder's collection is not the maximal cliques of the underlying graph
+        (`reason`).
       undefined_when: [loops, multi_edges]
       differs_when: [directed]
       reason: >-
@@ -185,6 +193,8 @@ clique_number:
         against 12), real_weights_dir and weighted_dir (3 against 4) and equal on complete5_dir,
         cycle7_dir, gnp_dir_sparse, pair and empty. The definition oracle reads a directed network
         as its underlying graph.
+      undefined_on: [real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_osm_village]
 
 # Modularity is validated on a fixed, deterministic partition: node v of n
 # goes to group floor(3 v / n). Modularity is undefined for a network with

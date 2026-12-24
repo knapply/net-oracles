@@ -180,6 +180,8 @@ no_reference_entries = 37
 # lineages give are values again and corroborate their rows (walktrap, walktrap_membership,
 # walktrap_cut2, walktrap_merges, gb_chain_count: five rows), and Gephi's eigenvector on
 # two_triangles_isolate, the only side left there on a repeated eigenvalue, is declared undefined.
-uncorroborated_rows = 2352
+# 2352 to 2347: homophily's four entries and RSiena's density on empty, and sna's block_density on
+# pair, are values again where the tools give the definition's answer.
+uncorroborated_rows = 2347
 unexplained_entries = 0
 constant_entries = 52

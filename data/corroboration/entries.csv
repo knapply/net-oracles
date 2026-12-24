@@ -88,7 +88,7 @@ bicomponents,groups,N11d,corroborated,37,37,37,0,0,0,0,0,0,0,igraph;networkit;ne
 bipartite_color,bipartite_nx,N11c,corroborated,37,37,0,37,0,0,37,0,0,0,definition;networkx,definition;networkx,-,-
 bipartite_modularity,bipartite_nx,N11c,corroborated,21,21,0,21,0,0,21,0,0,0,definition;networkx,definition;networkx,-,-
 birank,bipartite_nx,N11c,corroborated,20,20,0,20,0,0,20,0,0,0,definition;networkx,definition;networkx,-,-
-block_density,roles,N11d,partial,37,36,35,1,0,0,0,1,0,0,blockmodeling;definition;sna,blockmodeling;definition;sna,-,-
+block_density,roles,N11d,partial,37,36,36,0,0,0,0,1,0,0,blockmodeling;definition;sna,blockmodeling;definition;sna,-,-
 block_density_loops,roles,N11d,partial,37,36,0,36,0,0,0,1,0,0,blockmodeling;definition,blockmodeling;definition,-,-
 block_density_mod2,roles,N11d,partial,37,36,36,0,0,0,0,1,0,0,blockmodeling;definition;sna,blockmodeling;definition;sna,-,-
 block_density_weighted,roles,N11d,corroborated,12,12,12,0,0,0,0,0,0,0,blockmodeling;definition;sna,blockmodeling;definition;sna,-,-
@@ -660,7 +660,7 @@ group_degree_all,resilience,N11d,corroborated,16,16,0,16,0,0,0,0,0,0,definition;
 group_degree_in,resilience,N11d,corroborated,16,16,13,3,0,0,0,0,0,0,definition;networkit;networkx,definition;networkit;networkx,-,-
 group_geometry_lonlat,roles,N11d,corroborated,37,37,0,37,0,0,0,0,0,0,definition;s2,definition;s2,-,-
 group_geometry_planar,roles,N11d,corroborated,37,37,0,37,0,0,0,0,0,0,definition;sf,definition;sf,-,-
-group_shares,spectral,N11d,partial,37,31,0,31,0,0,0,2,4,0,definition;homophily,definition;homophily,-,-
+group_shares,spectral,N11d,partial,37,32,0,32,0,0,0,1,4,0,definition;homophily,definition;homophily,-,-
 grpcl_greedy,approx_centrality,N11d,partial,37,17,0,9,0,8,0,4,16,0,answers:group_closeness_greedy_traces;definition;networkit,answers:group_closeness_greedy_traces;definition;networkit,group_closeness_greedy_traces,-
 grpcl_value,approx_centrality,N11d,corroborated,21,21,0,21,0,0,0,0,0,0,definition;networkx,definition;networkx,-,-
 gsp_adjacency,spectral_matrices,N11d,corroborated,21,21,0,21,0,0,0,0,0,0,definition;networkx,definition;networkx,-,-
@@ -906,11 +906,11 @@ mixing_degree,assortativity,N11d,corroborated,37,37,0,37,0,0,0,0,0,0,definition;
 mixing_degree_in_out,assortativity,N11d,corroborated,16,16,0,16,0,0,0,0,0,0,definition;networkx,definition;networkx,-,-
 mixing_degree_subset,assortativity,N11d,corroborated,37,37,0,37,0,0,0,0,0,0,definition;networkx,definition;networkx,-,-
 mixing_degree_weighted,assortativity,N11d,corroborated,12,12,0,12,0,0,0,0,0,0,definition;networkx,definition;networkx,-,-
-mixing_matrix,spectral,N11d,partial,37,35,0,35,0,0,0,2,0,0,definition;homophily,definition;homophily,-,-
-mixing_matrix_in,spectral,N11d,partial,16,15,0,15,0,0,0,1,0,0,definition;homophily,definition;homophily,-,-
+mixing_matrix,spectral,N11d,partial,37,36,0,36,0,0,0,1,0,0,definition;homophily,definition;homophily,-,-
+mixing_matrix_in,spectral,N11d,corroborated,16,16,0,16,0,0,0,0,0,0,definition;homophily,definition;homophily,-,-
 mixing_matrix_nodes,spectral,N11d,partial,37,35,0,35,0,0,0,2,0,0,definition;homophily,definition;homophily,-,-
 mixing_matrix_nodes_in,spectral,N11d,partial,16,15,0,15,0,0,0,1,0,0,definition;homophily,definition;homophily,-,-
-mixing_matrix_nodes_out,spectral,N11d,partial,16,15,0,15,0,0,0,1,0,0,definition;homophily,definition;homophily,-,-
+mixing_matrix_nodes_out,spectral,N11d,corroborated,16,16,0,16,0,0,0,0,0,0,definition;homophily,definition;homophily,-,-
 modularity,subgroups,N11d,corroborated,37,37,35,2,0,0,0,0,0,0,cdlib;definition;graspologic;igraph;networkit;networkx;sknetwork,cdlib;definition;graspologic;igraph;networkit;networkx;sknetwork,-,-
 modularity_resolution,subgroups,N11d,corroborated,37,37,35,2,0,0,0,0,0,0,definition;graspologic;igraph;networkx;sknetwork,definition;graspologic;igraph;networkx;sknetwork,-,-
 modularity_weighted,subgroups,N11d,corroborated,12,12,12,0,0,0,0,0,0,0,definition;graspologic;igraph;networkit;networkx;sknetwork,definition;graspologic;igraph;networkit;networkx;sknetwork,-,-
@@ -1244,8 +1244,8 @@ rws_nodes,random_walks,N11b,corroborated,37,37,0,23,0,14,0,0,0,0,answers:walk_sa
 rws_nodes_weighted,random_walks,N11b,constant,0,0,0,0,0,0,0,0,0,10,-,-,-,-
 rws_visits,random_walks,N11b,corroborated,37,37,0,37,0,0,0,0,0,0,definition;networkx,definition;networkx,-,-
 rws_visits_weighted,random_walks,N11b,partial,12,10,0,10,0,0,0,2,0,0,definition;networkx,definition;networkx,-,-
-saom_sim_density,ergm,N11b,partial,16,13,0,12,0,1,0,1,2,0,answers:saom_two_actors;definition;rsiena,answers:saom_two_actors;definition;rsiena,saom_two_actors,-
-saom_sim_reciprocity,ergm,N11b,partial,16,12,0,12,0,0,0,2,2,0,definition;rsiena,definition;rsiena,-,-
+saom_sim_density,ergm,N11b,partial,16,14,0,13,0,1,0,0,2,0,answers:saom_two_actors;definition;rsiena,answers:saom_two_actors;definition;rsiena,saom_two_actors,-
+saom_sim_reciprocity,ergm,N11b,partial,16,12,0,12,0,0,0,1,3,0,definition;rsiena,definition;rsiena,-,-
 sbm_dl_b1,sbm,N11b,corroborated,37,37,0,36,0,1,0,0,0,0,answers:sbm_single_node;definition;graphtool,answers:sbm_single_node;definition;graphtool,sbm_single_node,-
 sbm_dl_b2,sbm,N11b,corroborated,37,37,0,36,0,1,0,0,0,0,answers:sbm_single_node;definition;graphtool,answers:sbm_single_node;definition;graphtool,sbm_single_node,-
 sbm_dl_b3,sbm,N11b,corroborated,37,37,0,36,0,1,0,0,0,0,answers:sbm_single_node;definition;graphtool,answers:sbm_single_node;definition;graphtool,sbm_single_node,-
