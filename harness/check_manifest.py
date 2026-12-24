@@ -70,7 +70,7 @@ ORACLE_KEYS = {"call", "compare", "differs_when", "differs_on", "reason", "undef
                "undefined_when", "undefined_reason", "note", "only_on", "partial",
                "tolerance", "precision", "tool_version", "pending_on", "pending_reason",
                "size_limit", "size_reason", "lines", "other_side", "exact_on", "sampled",
-               "rerun", "rerun_reason", "convention", "power_tol", "power_step",
+               "rerun", "rerun_reason", "convention", "power_tol", "power_step", "distance_offset",
                "expect", "witness", "everywhere"}
 SIZE_LIMIT_KEYS = {"nodes", "edges", "nm", "n_plus_m"}
 ENTRY_KEYS = {"params", "applies_to", "requires_weights", "tolerance", "compare",
@@ -86,11 +86,13 @@ BETWEEN_COMPONENTS = {"exp"}
 # method may leave, from the graph's conditioning (fuzz/compare.py conditioned_bound). The kind
 # names the system and must match the entry's function.
 CONDITIONED = {"bonacich": ("bonacich",), "resistance": ("cx_resistance",), "kirchhoff": ("cx_effective_resistance",),
+               "current_flow": ("cx_current_flow",), "second_order": ("cx_second_order",), "kemeny": ("cx_kemeny",),
                "closeness": ("cx_current_flow_closeness", "information_centrality"),
                "eigenvector": ("eigenvector",), "eigenpairs": ("graph_eigenvectors",), "pagerank": ("walks_ppr", "pagerank"),
                "hits": ("hits",), "group_endpoints": ("group",), "assortativity": ("assortativity_degree",),
                "reciprocal_mean": ("compactness",),
-               "nx_power": ("nxp_pagerank", "nxp_katz", "nxp_eigenvector", "nxp_hits")}
+               "nx_power": ("nxp_pagerank", "nxp_katz", "nxp_eigenvector", "nxp_hits"),
+               "path_sums": ("harmonic", "closeness")}
 # An oracle's `power_tol: t` (on an entry of a sided kind of `conditioned`): the side runs a power
 # iteration that stops when ||x_k - x_{k-1}||_1 < n t (eigenvector: x <- (A + I) x / ||(A + I) x||_2,
 # NetworkX's and rustworkx's eigenvector_centrality; pagerank: NetworkX's pagerank, tol = t), and
@@ -100,6 +102,8 @@ CONDITIONED = {"bonacich": ("bonacich",), "resistance": ("cx_resistance",), "kir
 # On kind nx_power (the exact fixed points of NetworkX's power iterations): `power_tol: t` on the
 # PageRank, Katz and eigenvector entries, `power_step: t` on the HITS entries, for the side that
 # iterates at NetworkX's stopping rule.
+# An oracle's `distance_offset: c` (kind path_sums): the side keeps c + d for every distance d and
+# subtracts c again at the end, so its distances carry the rounding of numbers of the size of c.
 # The non-numbers a reference of the entry may hold (reference format 2, runner/cells.py); none
 # without the key. scripts/golden_audit.py nonnumbers holds every reference to its entry's list.
 NON_NUMBERS = ("nan", "inf", "-inf", "NA")
@@ -642,19 +646,21 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                         or (kind == "eigenpairs" and params.get("kind") not in ("adjacency", "laplacian",
                                                                                  "signless_laplacian"))
                         or (kind == "eigenvector" and (params.get("simple") or params.get("symmetrize")))
-                        or (kind in ("resistance", "kirchhoff") and spec.get("applies_to") != "undirected")
+                        or (kind in ("resistance", "kirchhoff", "current_flow", "second_order", "kemeny") and spec.get("applies_to") != "undirected")
                         or (kind == "hits" and spec.get("uniqueness") != "hits")
                         or (kind == "group_endpoints" and (params.get("measure") != "betweenness"
                                                            or params.get("weighted")))
                         or (kind == "assortativity" and (params.get("weighted")
                                                          or not params.get("normalized", True)))
+                        or (kind == "path_sums" and (not params.get("weighted")
+                                                     or params.get("unreachable", "ignore") != "ignore"))
                         or any("compare" in (o or {}) for o in (spec.get("oracles") or {}).values())):
                     problems.append(f"{p}: conditioned must be one of {sorted(CONDITIONED)} on an entry of its "
                                     "function compared by values (bonacich: an unweighted exponent; the "
                                     "Laplacian kinds: undirected; eigenpairs: the adjacency, Laplacian or "
                                     "signless Laplacian; eigenvector: not simple or symmetrized; hits: with "
                                     "uniqueness hits; group_endpoints: unweighted group betweenness; assortativity: "
-                                    "unweighted and normalized)")
+                                    "unweighted and normalized; path_sums: weighted, unreachable nodes ignored)")
             for oracle, ospec in (spec.get("oracles") or {}).items():
                 t = (ospec or {}).get("power_tol")
                 if t is not None and (spec.get("conditioned") not in ("eigenvector", "eigenpairs", "pagerank", "hits",
@@ -665,6 +671,11 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                     problems.append(f"{p}: oracle {oracle}: power_tol must be a number in (0, 1) on an entry "
                                     "whose conditioned kind is eigenvector, eigenpairs, pagerank, hits or "
                                     "nx_power (there not on HITS, which takes power_step)")
+                t = (ospec or {}).get("distance_offset")
+                if t is not None and (spec.get("conditioned") != "path_sums" or isinstance(t, bool)
+                                      or not isinstance(t, (int, float)) or not 0 < t < float("inf")):
+                    problems.append(f"{p}: oracle {oracle}: distance_offset must be a positive number on an entry "
+                                    "whose conditioned kind is path_sums")
                 t = (ospec or {}).get("power_step")
                 if t is not None and (not (spec.get("conditioned") == "hits"
                                            or (spec.get("conditioned") == "nx_power"

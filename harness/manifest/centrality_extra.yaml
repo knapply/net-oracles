@@ -458,12 +458,12 @@ cx_cfb:
         network without a connected pair. The definition does not choose between the two.
     networkx:
       call: "nx.current_flow_betweenness_centrality(G)"
-      undefined_when: [disconnected, multi_edges]
+      undefined_when: [disconnected, multi_edges, one_node, two_nodes]
       undefined_on: [single_node]
       undefined_reason: >-
         NetworkX defines these measures for connected simple graphs and raises an error
         otherwise (on a disconnected network no current flows between the components, so the
-        sum over all pairs is not defined); on a single node NetworkX divides by (n - 1)(n -
+        sum over all pairs is not defined); on one or two nodes NetworkX divides by (n - 1)(n -
         2) = 0 or forms a random walk without steps.
 
 cx_cfb_raw:
@@ -502,7 +502,9 @@ cx_cfb_raw:
         cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX 4.9e-11. The size allowed is the
         rounding bound of a dense solve, n x 2.2e-16 x the condition number of the Laplacian with one
         node grounded (2874 on activsg200, 591 on senate_month: at most 1.3e-10 relative), and 5e-11 for
-        the value that is 0 but for rounding.
+        the value that is 0 but for rounding. The 5e-11 is measured, not derived: NetworkX subtracts
+        a node index of up to n - 1 = 199 from each sum, so the same bound would allow 1.3e-10 x 199 =
+        2.6e-8 there, which would excuse far more than the solve is seen to do (4.9e-11 at node 34).
     netrankr:
       call: "aggregate_positions(indirect_relations(g, 'depend_curflow'), 'sum')"
       tolerance: {rel: 1.0e-12, abs: 1.0e-9}  # two independent dense solves of the Laplacian: on activsg200 and senate_month (scores up to 4977 and 413) netrankr and NetworkX agree to 4.6e-11 and 2.1e-10 absolute, the rounding of the solve at that scale (at most 5e-13 relative to the largest score)
@@ -519,6 +521,9 @@ cx_cfb_weighted:
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 5.0e-14}
+  # A linear solve or an eigensolver: a pair that differs under the tolerance is judged again within the rounding
+  # the graph's conditioning leaves (fuzz/compare.py _walk_bound)
+  conditioned: current_flow
   oracles:
     definition:
       call: "as cx_cfb with conductances w"
@@ -540,12 +545,12 @@ cx_cfb_weighted:
         measure is at most 1.
     networkx:
       call: "nx.current_flow_betweenness_centrality(G, weight = 'weight')"
-      undefined_when: [disconnected, multi_edges, negative_weights]
+      undefined_when: [disconnected, multi_edges, negative_weights, one_node, two_nodes]
       undefined_on: [single_node]
       undefined_reason: >-
         NetworkX defines these measures for connected simple graphs and raises an error
         otherwise (on a disconnected network no current flows between the components, so the
-        sum over all pairs is not defined); on a single node NetworkX divides by (n - 1)(n -
+        sum over all pairs is not defined); on one or two nodes NetworkX divides by (n - 1)(n -
         2) = 0 or forms a random walk without steps. Negative weights: no current-flow value
         is defined (the definition's reason above).
 
@@ -559,12 +564,12 @@ cx_ecfb:
       call: "the absolute current through the edge, summed over the unordered source-sink pairs (one unit from s to t) and divided by (n - 1)(n - 2). In NetworkX's terms: its documented constant 2 / ((n - 1)(n - 2)) applied to its raw value, which is half the sum over the unordered pairs. Each edge of K3 has 2/3: the sum over the unordered pairs is 4/3 and NetworkX's raw value 2/3 (the sum over ordered pairs is 8/3, and divided by (n - 1)(n - 2) it would be 4/3)"
     networkx:
       call: "nx.edge_current_flow_betweenness_centrality(G)"
-      undefined_when: [disconnected, multi_edges]
+      undefined_when: [disconnected, multi_edges, one_node, two_nodes]
       undefined_on: [single_node]
       undefined_reason: >-
         NetworkX defines these measures for connected simple graphs and raises an error
         otherwise (on a disconnected network no current flows between the components, so the
-        sum over all pairs is not defined); on a single node NetworkX divides by (n - 1)(n -
+        sum over all pairs is not defined); on one or two nodes NetworkX divides by (n - 1)(n -
         2) = 0 or forms a random walk without steps.
 
 cx_ecfb_raw:
@@ -605,12 +610,12 @@ cx_cfb_subset_nx:
   oracles:
     networkx:
       call: "nx.current_flow_betweenness_centrality_subset(G, even, thirds)"
-      undefined_when: [disconnected, multi_edges]
+      undefined_when: [disconnected, multi_edges, one_node, two_nodes]
       undefined_on: [single_node]
       undefined_reason: >-
         NetworkX defines these measures for connected simple graphs and raises an error otherwise
         (on a disconnected network no current flows between the components, so the sum over all
-        pairs is not defined); on a single node NetworkX divides by (n - 1)(n - 2) = 0 or forms a
+        pairs is not defined); on one or two nodes NetworkX divides by (n - 1)(n - 2) = 0 or forms a
         random walk without steps.
       expect: [{within: {rel: 1.7e-11, abs: 1.3e-13}}]
       differs_on: [real_small_senate_month]
@@ -645,12 +650,12 @@ cx_ecfb_subset_nx:
   oracles:
     networkx:
       call: "nx.edge_current_flow_betweenness_centrality_subset(G, even, thirds)"
-      undefined_when: [disconnected, multi_edges]
+      undefined_when: [disconnected, multi_edges, one_node, two_nodes]
       undefined_on: [single_node]
       undefined_reason: >-
         NetworkX defines these measures for connected simple graphs and raises an error
         otherwise (on a disconnected network no current flows between the components, so the
-        sum over all pairs is not defined); on a single node NetworkX divides by (n - 1)(n -
+        sum over all pairs is not defined); on one or two nodes NetworkX divides by (n - 1)(n -
         2) = 0 or forms a random walk without steps.
     definition:
       call: "as cx_ecfb_subset: half the absolute edge current over ordered pairs s in even, t in thirds, s != t, / (n - 1)(n - 2)"
@@ -808,6 +813,9 @@ cx_second_order_weighted:
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  # A linear solve or an eigensolver: a pair that differs under the tolerance is judged again within the rounding
+  # the graph's conditioning leaves (fuzz/compare.py _walk_bound)
+  conditioned: second_order
   oracles:
     definition:
       call: "as cx_second_order with weights"
@@ -1026,6 +1034,9 @@ cx_kemeny_weighted:
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  # A linear solve or an eigensolver: a pair that differs under the tolerance is judged again within the rounding
+  # the graph's conditioning leaves (fuzz/compare.py _walk_bound)
+  conditioned: kemeny
   oracles:
     definition:
       call: "as cx_kemeny with weights"
@@ -1482,10 +1493,10 @@ cx_cfb_subset:
         credits each endpoint 1/2 per pair and subtracts 1 / (n - 2), cx_cfb_subset_nx); the flows
         are NetworkX's own (centrality_extra_networkx_oracle.py)
       undefined_on: [single_node]
-      undefined_when: [disconnected, multi_edges]
+      undefined_when: [disconnected, multi_edges, one_node, two_nodes]
       undefined_reason: >-
         NetworkX defines the measure for connected simple graphs and raises an error otherwise;
-        on a single node it divides by (n - 1)(n - 2) = 0.
+        on one or two nodes it divides by (n - 1)(n - 2) = 0.
       expect: [{within: {rel: 1.7e-11, abs: 5.5e-14}}]
       differs_on: [real_small_senate_month]
       reason: >-
@@ -1513,8 +1524,8 @@ cx_ecfb_subset:
     networkx:
       call: "nx.edge_current_flow_betweenness_centrality_subset(G, even, thirds)"
       undefined_on: [single_node]
-      undefined_when: [disconnected, multi_edges]
+      undefined_when: [disconnected, multi_edges, one_node, two_nodes]
       undefined_reason: >-
         NetworkX defines these measures for connected simple graphs and
-        raises an error otherwise; on a single node it divides by
+        raises an error otherwise; on one or two nodes it divides by
         (n - 1)(n - 2) = 0.

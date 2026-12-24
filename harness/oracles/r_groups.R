@@ -89,6 +89,70 @@ mean_reciprocal <- function(g, weights) {
   mean((1 / d)[row(d) != col(d)])
 }
 
+# igraph's leading-eigenvector division, or the reason (a string) why the method has none on the graph.
+# A division is decided by the signs of the leading eigenvector of a community's modularity matrix B. Where the
+# largest eigenvalue of B is repeated (unlinked nodes of one degree left in a community: 13 components among the
+# 14 nodes at the 18th step on mid_plc_und_real_3000, two eigenvalues of 0.0108997886775665), every vector of a
+# whole subspace is a leading one, and ARPACK returns the one its random start leads to. So the division is made
+# from two starts and their vectors are compared at every step.
+# How far they may differ: ARPACK runs to machine precision (igraph's tol = 0), so each vector has a residual r of
+# a few eps ||B|| and lies within about r / gap of the exact one, gap the distance from the largest eigenvalue to
+# the next. Two starts then differ by d, at most about 2 r / gap: d measures that error. A sign is decided when its
+# entry is well above d. The script divides only while every nonzero entry is more than SIGN_MARGIN times d, which
+# is to say while the gap is more than 2 SIGN_MARGIN r / (the smallest entry): a repeated eigenvalue fails it, and
+# so does one that is simple but too close for the signs to be certain. d is taken as at least 1e-14, since two
+# starts can agree by chance. On the networks of the corpora the smallest entry is 6e6 d or more where the starts
+# agree, and below d where they do not. igraph returns a very small entry as exactly 0 (measured on
+# a 9-node ring: one of 4.8e-10 is, one of 4.8e-8 is not) and puts it on one side whatever the start: its choice,
+# not rounding, so a 0 is not asked for a margin.
+# ARPACK may also not converge from a start (an error); twenty are tried.
+SIGN_MARGIN <- 1000
+divided <- new.env()
+leading_division <- function(g, w) {
+  key <- paste(igraph::vcount(g), paste(igraph::as_edgelist(g, names = FALSE), collapse = " "), paste(w, collapse = " "))
+  if (identical(divided$key, key)) return(divided$value)      # two entries read one division
+  divided$key <- key
+  divided$value <- two_divisions(g, w)
+  divided$value
+}
+two_divisions <- function(g, w) {
+  runs <- list()
+  said_last <- ""
+  for (attempt in 1:20) {
+    set.seed(attempt)
+    steps <- list()
+    cl <- tryCatch(suppressWarnings(igraph::cluster_leading_eigen(
+      g, weights = w, callback = function(membership, community, value, vector, multiplier, extra) {
+        steps[[length(steps) + 1L]] <<- list(community = community, value = value, vector = vector)
+        0
+      })), error = function(err) {
+        said_last <<- conditionMessage(err)
+        NULL
+      })
+    if (!is.null(cl)) runs[[length(runs) + 1L]] <- list(cl = cl, steps = steps)
+    if (length(runs) == 2L) break
+  }
+  if (length(runs) == 0L) stop("no value from 20 starts: ", said_last)
+  if (length(runs) == 1L) return("ARPACK converged from one of 20 random starts only, so nothing shows that the division does not follow the start")
+  a <- runs[[1L]]$steps
+  b <- runs[[2L]]$steps
+  for (k in seq_len(min(length(a), length(b)))) {
+    x <- a[[k]]
+    y <- b[[k]]
+    if (x$value <= 1e-8) next      # the eigenvalue 0 belongs to every such matrix and divides nothing
+    if (length(x$vector) == length(y$vector)) {
+      d <- max(1e-14, min(max(abs(x$vector - y$vector)), max(abs(x$vector + y$vector))))
+      entry <- pmax(abs(x$vector), abs(y$vector))
+      if (min(entry[entry > 0]) > SIGN_MARGIN * d) next
+    }
+    return(paste("the largest eigenvalue of a community's modularity matrix is repeated or too close to the next for",
+                 "the signs of its vector, so the division follows ARPACK's random start (two starts, two vectors)"))
+  }
+  if (!identical(as.integer(igraph::membership(runs[[1L]]$cl)), as.integer(igraph::membership(runs[[2L]]$cl))))
+    return("two random starts of ARPACK give two divisions")
+  runs[[1L]]$cl
+}
+
 # igraph uses an edge attribute called `weight` unless told otherwise, so
 # unweighted variants pass weights = NA explicitly or drop the attribute.
 unweighted <- function(g) {
@@ -148,21 +212,8 @@ igraph_values <- function(spec, g, meta) {
       # routine can pick it up.
       gl <- if (isTRUE(e$weighted)) g else unweighted(g)
       w <- if (isTRUE(e$weighted)) igraph::E(g)$weight else NULL
-      # ARPACK starts from a random vector and on a large network may not converge
-      # from some of them (error: "ARPACK did not converge"). Retry from fixed
-      # seeds, so that a failure of one start does not leave the value unwritten.
-      cl <- NULL
-      said_last <- ""
-      for (attempt in 1:20) {
-        set.seed(attempt)
-        cl <- tryCatch(suppressWarnings(igraph::cluster_leading_eigen(gl, weights = w)),
-                       error = function(err) {
-                         said_last <<- conditionMessage(err)
-                         NULL
-                       })
-        if (!is.null(cl)) break
-      }
-      if (is.null(cl)) stop("no value from 20 starts: ", said_last)
+      cl <- leading_division(gl, w)
+      if (is.character(cl)) return(decline(paste("no one answer:", cl)))    # run_sized.py decline()
       if (identical(e$output, "membership")) {
         as.integer(igraph::membership(cl)) - 1L
       } else {

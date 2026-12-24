@@ -176,7 +176,7 @@ def scripts_for(oracles: set[str] | None, words: list[str]):
             out.append((s, {name}))
     areas = list(common.load_manifest_by_area())
     for s in sorted(ORACLES.glob("*.R")):
-        if script_area(s, areas) is None:
+        if script_areas(s, areas) is None:
             continue    # a script for a particular tool (egor, siena, ...), not an area
         text = s.read_text()
         serves = {o for o in ("igraph", "sna") if re.search(rf"\b{o}\b", text)} & enabled
@@ -271,6 +271,8 @@ class Task:
         self.tool_failures: list[str] = []  # entries whose failure escaped the script (`tool error`)
         self.rejections: list[str] = []     # entries the tool rejected on an input the manifest does not declare
         self.n_runs = 0
+        self.told: int | None = None        # pairs with a value or a reason once the run is folded (pack_task)
+        self.cut = False                    # stopped at the job's deadline, its pairs left for a rerun
         self.source_sha = None              # real networks: sha256 of the pinned source file
         self.tags: set[str] = set()         # the fixture's structure tags (meta.json)
 
@@ -351,15 +353,23 @@ def timed_pairs(path: str) -> set[tuple[str, str, str]]:
     return out
 
 
-def decline(said: str) -> str:
+def decline(said: str, spec: dict | None = None) -> str:
     """The record of a pair the script ran and wrote nothing for: the condition it declined on, as
     oracle_driver.py traced it or the R script gave it (unit.R decline), else unexplained, which is a
-    script error (sized.skip_state) and fails the group."""
+    script error (sized.skip_state) and fails the group. A script that tests on the network itself
+    whether the value is unique says `no one answer: WHY`: a reason, where the entry (`spec`) declares
+    `uniqueness`; anywhere else it is a condition like any other."""
+    if said.startswith("no one answer: ") and (spec or {}).get("uniqueness"):
+        return said
     return f"declined: {said}" if said else sized.UNEXPLAINED
 
 
 def have_golden(task: Task, oracle: str, variant: str) -> bool:
     return (task.dir / "golden" / oracle / task.fixture / f"{variant}.csv").exists()
+
+
+def spec_of(task: Task, entry: str) -> dict:
+    return next((es[entry] for es in task.manifests.values() if entry in es), {})
 
 
 def run_chunk(task: Task, admit: dict[str, list[str]], depth: int = 0) -> None:
@@ -369,6 +379,7 @@ def run_chunk(task: Task, admit: dict[str, list[str]], depth: int = 0) -> None:
         return
     count = sum(len(v) for v in todo.values())
     if time.monotonic() > deadline:
+        task.cut = True
         return
     tag = f"run{task.n_runs}"
     task.n_runs += 1
@@ -398,6 +409,7 @@ def run_chunk(task: Task, admit: dict[str, list[str]], depth: int = 0) -> None:
     collect_times(task)
     shutil.rmtree(task.dir / tag, ignore_errors=True)
     if status == "timeout" and time.monotonic() >= deadline:
+        task.cut = True
         log(f"  {task.id}: {count} pairs stopped at the job's deadline (not recorded; rerun resumes)")
         return
     if status == 3:
@@ -434,7 +446,7 @@ def run_chunk(task: Task, admit: dict[str, list[str]], depth: int = 0) -> None:
         for o, vs in todo.items():
             for v in vs:
                 if not have_golden(task, o, v) and v not in task.skipped[o]:
-                    task.skipped[o][v] = decline(declined.get(v, ""))
+                    task.skipped[o][v] = decline(declined.get(v, ""), spec_of(task, v))
         return
     state, why = failure(status, err) if status != "timeout" else ("size", "")
     if status != "timeout" and STARTED not in err:
@@ -505,11 +517,16 @@ def silence(why: str) -> bool:
     return why.startswith("declined") or why == sized.UNEXPLAINED
 
 
+NO_CASE = "the script has no case for this entry"       # oracle_driver.py _guard
+
+
 def merge_skips(old: dict[str, str], new: dict[str, str]) -> dict[str, str]:
     """The skip records of a pack after one more script ran: the newer reason, but "wrote nothing"
     (silence) never replaces a reason, since several scripts serve one tool and one that has no
-    code for a pair knows nothing about why the other gave none."""
-    return {**old, **{k: v for k, v in new.items() if not silence(v) or silence(old.get(k, "declined"))}}
+    code for a pair knows nothing about why the other gave none; nor does a script without a case
+    for the entry replace the condition the script with one fell on."""
+    return {**old, **{k: v for k, v in new.items()
+                      if k not in old or not silence(v) or silence(old[k]) and NO_CASE not in v}}
 
 
 def silent(oracle: str, fixture: str, entries) -> list[str]:
@@ -523,6 +540,7 @@ def silent(oracle: str, fixture: str, entries) -> list[str]:
 def pack_task(task: Task, modes: dict, tier_meta: dict) -> None:
     """Folds the golden files and skip records of a finished task into the
     packs of its oracles."""
+    task.told = task.told or 0
     # A tool none of whose pairs was started (each is over a time limit learned on a smaller fixture)
     # is no longer in task.wanted, and its reasons are packed all the same.
     left = {o: [] for o, why in task.skipped.items() if why and o not in task.wanted}
@@ -535,6 +553,7 @@ def pack_task(task: Task, modes: dict, tier_meta: dict) -> None:
                 continue
             entries[v] = sized.record(sized.canonical(vals, modes[v]))
             skipped.pop(v, None)
+        task.told += len(entries) + sum(not w.startswith(sized.UNEXPLAINED) for w in skipped.values())
         vf = task.dir / "golden" / oracle / "VERSION"
         version = vf.read_text().strip() if vf.exists() else ""
         with lock:
@@ -784,7 +803,18 @@ def main(argv: list[str]) -> int:
             ran.setdefault((o, t.fixture), set()).update(vs)
     quiet = [] if times_file else [f"{o} {f}: {k}" for (o, f), ks in sorted(ran.items())
                                    for k in silent(o, f, ks)]
-    return verdict(tasks, unavailable, unserved, quiet)
+    return max(verdict(tasks, unavailable, unserved, quiet), 0 if times_file else unreported(tasks))
+
+
+def unreported(tasks: list[Task]) -> int:
+    """1, with one sentence, when fewer script runs reported than the plan started: a run reports when at
+    least one of its pairs has a value or a reason."""
+    lost = [t for t in tasks if not t.told and not t.unavailable and not t.cut]
+    if not lost:
+        return 0
+    log(f"FAILED: {len(tasks)} script runs were planned and {len(tasks) - len(lost)} reported a value or a reason; "
+        f"nothing came from {', '.join(t.id for t in lost[:5])}{' ...' if len(lost) > 5 else ''}")
+    return 1
 
 
 def verdict(tasks: list[Task], unavailable: list[str], unserved: list[str] = (),
@@ -807,8 +837,15 @@ def verdict(tasks: list[Task], unavailable: list[str], unserved: list[str] = (),
     neither a value nor a reason (`quiet`: the scripts ran and wrote nothing for it, 867 pairs of
     the packs before each was answered or declared)."""
     errors = [(t.id, why) for t in tasks for why in t.script_errors]
+    silent: dict[str, list[str]] = {}       # one line a script for the pairs it said nothing of
     for tid, why in errors:
-        log(f"FAILED script error {tid}: {why}")
+        if sized.UNEXPLAINED in why:
+            silent.setdefault(tid.rpartition("/")[2], []).append(f"{tid.rpartition('/')[0]} {why.split(':')[0]}")
+        else:
+            log(f"FAILED script error {tid}: {why}")
+    for script, which in sorted(silent.items()):
+        log(f"FAILED script error {script}: {len(which)} pair(s) {sized.UNEXPLAINED}: "
+            f"{'; '.join(which[:5])}{' ...' if len(which) > 5 else ''}")
     uncaught = [(t.id, why) for t in tasks for why in t.tool_failures]
     for tid, why in uncaught:
         log(f"FAILED uncaught tool failure {tid}: {why}")

@@ -314,6 +314,72 @@ class CurrentFlowCloseness(NeedsNumpy):
         self.assertEqual(outcome("cx_cfc", ex, planted, self.graph, b="networkx")[0], "differs")
 
 
+def saved(name):
+    import json
+    case = ROOT / "fuzz" / "cases" / name
+    meta = json.loads((case / "meta.json").read_text())
+    return meta["n"], compare.weighted_edges((case / "edges.csv").read_text()), meta["directed"]
+
+
+class WalksOnALaplacian(NeedsNumpy):
+    """Current-flow betweenness, second-order centrality and Kemeny's constant on the two graphs of seed 20261230020
+    with weights over many orders of magnitude. EXACT is the definition's (decimal arithmetic: harness/laplacian.py,
+    held to rationals in scripts/tests/test_laplacian.py); the other values are NetworkX's 3.7."""
+    MILD = "rws_nodes_weighted--networkx--a204be14"                  # s025_gnp_dense, weights 4.6e-6 to 1e5
+    HARD = "cx_effective_resistance_weighted--networkx--9309f841"    # s021_cycle, 6.5e-5 to 7.4e5
+    SECOND = ([1644.2359217065894, 548.60511623874208, 548.61217688765998, 553.37010185088286],
+              [1644.2359216974721, 548.60511623880211, 548.61217688772001, 553.370101850943])
+    KEMENY = ([54548828.482509248], [54548827.907255761])
+
+    def judge(self, entry, exact, tool, graph):
+        return outcome(entry, exact, tool, graph, b="networkx")[0]
+
+    def test_the_rounding_of_the_tool_agrees_and_a_fault_past_the_bound_does_not(self):
+        for entry, kind, (exact, tool), name in (
+                ("cx_second_order_weighted", "second_order", self.SECOND, self.MILD),
+                ("cx_kemeny_weighted", "kemeny", self.KEMENY, self.HARD)):
+            graph = saved(name)
+            self.assertEqual(self.judge(entry, exact, tool, graph), "agree")
+            b = compare.conditioned_bound(kind, *graph, manifest()[entry]["params"])
+            for x, y, k in zip(exact, tool, b):
+                self.assertLess(abs(x - y), k)
+                self.assertLess(k, 1e-6 * x)
+            for i, k in enumerate(b):
+                self.assertEqual(self.judge(entry, exact, [x + 2.1 * k * (i == j) for j, x in enumerate(exact)], graph),
+                                 "differs")
+
+    def test_past_the_cap_there_is_a_bound_for_a_key_alone(self):
+        n, edges, directed = saved(self.HARD)
+        for entry, kind in (("cx_cfb_weighted", "current_flow"), ("cx_second_order_weighted", "second_order"),
+                            ("cx_cfc_weighted", "closeness"), ("cx_resistance_weighted", "resistance"),
+                            ("cx_effective_resistance_weighted", "kirchhoff"),
+                            ("information_centrality_weighted", "closeness")):
+            params = manifest()[entry]["params"]
+            self.assertIsNone(compare.conditioned_bound(kind, n, edges, directed, params), entry)
+            self.assertIsNotNone(compare.conditioned_bound(kind, n, edges, directed, params, cap=math.inf), entry)
+
+    def test_a_path_whose_values_are_known(self):
+        """Unit weights on a path: node v carries v (n - 1 - v) of the (n - 1)(n - 2) / 2 pairs."""
+        n = 40
+        edges = [(i, i + 1, 1.0) for i in range(n - 1)]
+        b = compare.conditioned_bound("current_flow", n, edges, False, {"fn": "cx_current_flow", "weighted": True})
+        self.assertLess(max(b), 1e-8)
+        c = np.diag(np.ones(n - 1), 1) + np.diag(np.ones(n - 1), -1)
+        x = np.linalg.inv((np.diag(c.sum(axis=1)) - c)[1:, 1:])
+        x = np.pad(x, ((1, 0), (1, 0)))
+        for v in range(1, n - 1):
+            cur = sum(np.abs((x[v] - x[u])[:, None] - (x[v] - x[u])[None, :]) for u in (v - 1, v + 1)) / 2
+            cur[v, :] = cur[:, v] = 0
+            got = cur.sum() / ((n - 1) * (n - 2))
+            self.assertLessEqual(abs(got - 2 * v * (n - 1 - v) / ((n - 1) * (n - 2))), b[v])
+
+    def test_no_bound_where_the_measure_has_no_value(self):
+        for edges in ([(0, 1, 1.0), (2, 3, 1.0)], [(0, 1, 1.0), (1, 2, 1.0), (2, 3, 0.0)],
+                      [(0, 1, 1.0), (1, 2, -1.0), (2, 3, 1.0)]):
+            for kind in ("current_flow", "second_order", "kemeny"):
+                self.assertIsNone(compare.conditioned_bound(kind, 4, edges, False, {"weighted": True}, cap=math.inf))
+
+
 SIGNLESS = {"fn": "graph_eigenvectors", "kind": "signless_laplacian", "count": 2, "end": "largest"}
 CENTRALITY = {"fn": "eigenvector", "mode": "in", "scale": "max", "loops": "twice"}
 WEIGHTED_UNIT = {"fn": "eigenvector", "mode": "in", "weighted": True, "scale": "unit", "loops": "once"}
@@ -1022,3 +1088,70 @@ class ReciprocalMean(unittest.TestCase):
     def test_no_bound_for_weighted_compactness(self):
         self.assertIsNone(compare.conditioned_bound("reciprocal_mean", 3, [(0, 1, 2.0), (1, 2, 3.0)], False,
                                                     {"fn": "compactness", "weighted": True}))
+
+
+class PathSums(unittest.TestCase):
+    """harmonic_weighted on m007_gnm of seed 20261223000 (graph seed 20261223007, gnm; 104 nodes, directed,
+    lengths from 1e-6 to 7e5): igraph's value at node 7 was 7e-12 from the definition's (fuzz run
+    51434129095). igraph gives, bit for bit, what a search gives that keeps 1 + d for every distance d
+    (the model below, on all 104 nodes), so a short distance has lost its last digits."""
+    graph = property(lambda self: drawn(20261223007, "gnm"))
+
+    def sums(self, start, number=float):
+        """sum of 1 / d from every node, the search starting at `start` in the arithmetic of `number`."""
+        import heapq
+        n, edges, _directed = self.graph
+        out = [[] for _ in range(n)]
+        for a, b, w in edges:
+            out[a].append((b, number(w)))
+        res = []
+        for s in range(n):
+            done, heap, total = set(), [(number(start), s)], number(0)
+            while heap:
+                x, v = heapq.heappop(heap)
+                if v in done:
+                    continue
+                done.add(v)
+                if v != s:
+                    total += 1 / (x - number(start))
+                for t, w in out[v]:
+                    if t not in done:
+                        heapq.heappush(heap, (x + w, t))
+            res.append(float(total))
+        return res
+
+    def bound(self, offset):
+        n, edges, directed = self.graph
+        return compare.conditioned_bound("path_sums", n, edges, directed,
+                                         {"fn": "harmonic", "mode": "out", "weighted": True}, offset=offset)
+
+    def test_each_side_within_its_own_bound_of_the_exact_sums(self):
+        exact = self.sums(0, Fraction)
+        for offset in (0, 1):
+            side, b = self.sums(offset), self.bound(offset)
+            self.assertTrue(all(abs(x - y) <= z for x, y, z in zip(side, exact, b)), offset)
+        self.assertGreater(max(abs(x - y) / y for x, y in zip(self.sums(1), exact) if y), 5e-11)
+        self.assertLess(max(z / y for y, z in zip(exact, self.bound(0)) if y), 1e-14)
+        self.assertLess(max(z / y for y, z in zip(exact, self.bound(1)) if y), 3e-10)
+
+    def test_igraph_agrees_under_the_bound_and_a_planted_error_does_not(self):
+        exact, off = self.sums(0, Fraction), self.sums(1)
+        self.assertEqual(outcome("harmonic_weighted", exact, off, self.graph)[0], "agree")
+        b = self.bound(1)
+        far = max(range(len(exact)), key=lambda i: b[i] / exact[i] if exact[i] else 0)
+        off[far] = exact[far] + 2 * b[far]
+        self.assertEqual(outcome("harmonic_weighted", exact, off, self.graph)[0], "differs")
+
+    def test_the_allowance_is_igraphs_alone(self):
+        self.assertEqual(outcome("harmonic_weighted", self.sums(0, Fraction), self.sums(1), self.graph,
+                                 b="networkx")[0], "differs")
+
+    def test_closeness_and_no_bound_without_lengths(self):
+        p = {"fn": "closeness", "mode": "out", "weighted": True, "normalized": True}
+        path = [(0, 1, 1e-7), (1, 2, 1e-7)]
+        for offset, most in ((0, 1e-14), (1, 1e-7)):
+            b = compare.conditioned_bound("path_sums", 3, path, True, p, offset=offset)
+            side = 2 / sum((offset + d) - offset for d in (1e-7, 2e-7))
+            self.assertLessEqual(abs(side - float(2 / (Fraction(1e-7) * 3))), b[0])
+            self.assertLess(b[0] * 1.5e-7, most)
+        self.assertIsNone(compare.conditioned_bound("path_sums", 3, [(0, 1, 0.0)], True, p))

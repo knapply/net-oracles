@@ -150,6 +150,16 @@ class NotPlanned(unittest.TestCase):
         new = pack("networkx", "real_mid_x", {"nxp_google": REC}, {"pagerank": "tool error: boom"}, sha="aa")
         self.assertEqual(self.guard(old, new), 1)                     # a failure is no plan change
 
+    def test_guard_takes_an_na_for_no_value_where_the_script_now_declines(self):
+        na = {"full": [None]}
+        why = {"nxp_hits": "declined: nx_power_networkx_oracle.py compute: after nx.PowerIterationFailedConvergence"}
+        old = pack("networkx", "real_mid_x", {"nxp_hits": na, "pagerank": REC}, {}, sha="aa")
+        self.assertEqual(self.guard(old, pack("networkx", "real_mid_x", {"pagerank": REC}, why, sha="aa")), 0)
+        self.assertEqual(self.guard(old, pack("networkx", "real_mid_x", {"pagerank": REC}, {}, sha="aa")), 1)   # no reason
+        for held in (REC, {"full": [None, 1.0]}, {"full": []}):
+            old = pack("networkx", "real_mid_x", {"nxp_hits": held, "pagerank": REC}, {}, sha="aa")
+            self.assertEqual(self.guard(old, pack("networkx", "real_mid_x", {"pagerank": REC}, why, sha="aa")), 1)
+
     def test_the_google_matrix_is_planned_to_5000_nodes_only(self):
         sys.path.insert(0, str(ROOT / "harness"))
         sys.path.insert(0, str(ROOT / "harness" / "sizes"))

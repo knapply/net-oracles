@@ -398,30 +398,21 @@ leading_eigen:
 
     igraph:
       call: "modularity of igraph::cluster_leading_eigen(g) with the weight attribute removed"
-      undefined_on: [mid_plc_und_5000, real_mid_clics3, real_mid_string_ecoli]
+      undefined_on: [kite, two_triangles_isolate, mid_islands_3000, mid_plc_und_real_3000,
+        large_gnm_und_300k]
       undefined_when: [loops, multi_edges, edge_case]
       undefined_reason: >-
         igraph's
         ARPACK-based routine is not run on multigraphs, networks with
         self-loops, or trivial networks, where its conventions for loops and
         its convergence are not those documented here.
-        mid_plc_und_5000, real_mid_clics3, real_mid_string_ecoli: the division is decided by the signs of
-        eigenvector entries, and entries below ARPACK's stopping tolerance fall on either side.
-        Two hosted runs of the same script and igraph 2.3.4, with the same seeds, gave modularities
-        0.35687137 and 0.35687147, 0.62189939 and 0.62189964, 0.49702612 (3e-9 apart)
-        (the committed pack and update run 51437316063). One run's division is no reference.
-      differs_on: [mid_plc_und_real_3000]
-      reason: >-
-        On a disconnected network the leading eigenvector of a division's
-        modularity matrix can be degenerate (components with equal
-        eigenvalues, zero components for isolated nodes), and the definition
-        oracle declines; igraph's ARPACK vector and another solver's then split
-        differently. Where it is simple they can still differ: igraph starts from the connected
-        components, Newman's method from the whole network (C36 in fuzz.md).
-        On the sized power-law network the modularities differ by 5e-7
-        (0.356872 against 0.356871): the division is decided by the signs of
-        eigenvector entries, and the entries below the solvers' stopping
-        tolerances are assigned differently (about one low-degree node).
+        Where the largest eigenvalue of a community's modularity matrix is repeated the method has no
+        one division, and the script declines, whatever the network: it divides from two of ARPACK's
+        random starts and compares the leading vectors step by step (r_groups.R, leading_division). On
+        mid_plc_und_real_3000 the 18th community is 14 nodes in 13 components with the eigenvalue
+        0.0108997886775665 twice, and on one machine the starts give 73, 74 and 75 groups.
+        On mid_islands_3000, mid_plc_und_real_3000 and large_gnm_und_300k the starts give different
+        leading vectors, so the values once committed there were one draw each and are withdrawn.
 
 leading_eigen_membership:
   params: {fn: leading_eigen, weighted: false, output: membership}
@@ -450,10 +441,13 @@ leading_eigen_membership:
         as for leading_eigen (the oracle script skips these fixtures; on other
         graphs the tag declarations apply). On kite and two_triangles_isolate the side of a node of
         component zero is not defined (see the definition).
-        mid_plc_und_5000, real_mid_clics3, real_mid_string_ecoli: the division is decided by the signs of
-        eigenvector entries, and entries below ARPACK's stopping tolerance fall on either side.
-        Two hosted runs of the same script and igraph 2.3.4, with the same seeds, gave other groups
-        (the committed pack and update run 51437316063). One run's division is no reference.
+        Where the largest eigenvalue of a community's modularity matrix is repeated the method has no
+        one division, and the script declines, whatever the network: it divides from two of ARPACK's
+        random starts and compares the leading vectors step by step (r_groups.R, leading_division). On
+        mid_plc_und_real_3000 the 18th community is 14 nodes in 13 components with the eigenvalue
+        0.0108997886775665 twice, and on one machine the starts give 73, 74 and 75 groups.
+        On mid_islands_3000, mid_plc_und_real_3000 and large_gnm_und_300k the starts give different
+        leading vectors, so the values once committed there were one draw each and are withdrawn.
       witness: [kpp_distance_fragmentation_single_weighted--keyplayer--0018b0e8]
       differs_when: [disconnected]
       reason: >-
@@ -464,8 +458,8 @@ leading_eigen_membership:
         modularity. On a connected network the two agree up to the side of a node of component
         zero, which the judge accepts on either (runner/leading_eigen.py). Where the leading
         eigenvalue is repeated the definition declines and nothing is compared.
-      undefined_on: [kite, two_triangles_isolate, mid_plc_und_5000, real_mid_clics3,
-        real_mid_string_ecoli]
+      undefined_on: [kite, two_triangles_isolate, mid_islands_3000, mid_plc_und_real_3000,
+        large_gnm_und_300k]
 
 leading_eigen_weighted:
   params: {fn: leading_eigen, weighted: true}
@@ -507,17 +501,19 @@ leading_eigen_weighted:
         igraph's modularity() scores that split 1/6 too; cluster_leading_eigen keeps one group
         (modularity 0), as a diagonal of w would, under which the modularity matrix is zero and no
         split gains.
-      undefined_on: [real_mid_clics3]
+      undefined_on: [mid_gnm_und_int_2500]
       undefined_when: [negative_weights]
       undefined_reason: >-
         igraph's leading eigenvector method refuses a negative weight ('Negative weight in weight
         vector', senate_month, whose votes against are -1): the null model of modularity needs
         non-negative strengths.
-        real_mid_clics3: the division is decided by the signs of eigenvector entries, and entries
-          below ARPACK's stopping tolerance fall on either side. Two hosted runs of the same
-          script and igraph 2.3.4, with the same seeds, gave modularities 0.67625241 and
-          0.67625225 (the committed pack and update run 51437316063). One run's division is no
-          reference.
+        Where the largest eigenvalue of a community's modularity matrix is repeated the method has no
+        one division, and the script declines, whatever the network: it divides from two of ARPACK's
+        random starts and compares the leading vectors step by step (r_groups.R, leading_division). On
+        mid_plc_und_real_3000 the 18th community is 14 nodes in 13 components with the eigenvalue
+        0.0108997886775665 twice, and on one machine the starts give 73, 74 and 75 groups.
+        On mid_gnm_und_int_2500 with its weights the starts give different leading vectors, so the
+        value once committed there was one draw and is withdrawn.
 
 fast_greedy:
   non_numbers: [nan]

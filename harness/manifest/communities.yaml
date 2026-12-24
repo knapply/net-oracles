@@ -1720,12 +1720,12 @@ compare_adjusted_rand:
       undefined_reason: >-
         igraph raises an error for fewer than two nodes, where the measure is 0 / 0.
       reason: >-
-        on two nodes both fixed partitions are all singletons, so the two are identical and Hubert
+        on two and on three nodes (and on no larger number) both fixed partitions are all singletons, so the two are identical and Hubert
         and Arabie's formula is 0/0; the definition oracle reports 1, the value for every other
         pair of identical partitions (as scikit-learn's adjusted_rand_score() does), and igraph
         NaN
       expect: [{values: [nan]}]
-      differs_when: [two_nodes]
+      differs_when: [two_nodes, three_nodes]
       undefined_when: [one_node, null_graph]
     cdlib:
       call: "cdlib.evaluation.adjusted_rand_index(blocks, stripes)"

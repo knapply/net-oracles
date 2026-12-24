@@ -66,11 +66,24 @@ class Pair(unittest.TestCase):
         self.assertEqual(self.judge([1.0, 2.1], compare="ge")["outcome"], "bound")
 
     def test_an_explanation_covers_its_own_network_only(self):
-        ex = {"entry": "e", "tools": ["q"], "fixtures": ["g"], "class": "precision", "why": "w"}
+        ex = {"entry": "e", "tools": ["q"], "fixtures": ["g"], "class": "precision", "why": "w",
+              "within": {"abs": 0.2}, "direction": "above"}
         self.assertEqual(self.judge([1.0, 2.1], explained=[ex])["outcome"], "explained")
         self.assertEqual(ex["used"], 1)
         self.assertEqual(self.judge([1.0, 2.1], explained=[dict(ex, fixtures=["h"])])["outcome"], "differs")
         self.assertEqual(self.judge([1.0, 2.1], explained=[dict(ex, entry="f")])["outcome"], "differs")
+
+    def test_an_explanation_holds_its_size_and_its_direction(self):
+        """The plants: a grossly wrong value, and one to the other side, under an explanation of 0.1."""
+        ex = {"entry": "e", "tools": ["q"], "fixtures": ["g"], "class": "precision", "why": "w",
+              "within": {"abs": 0.2}, "direction": "above"}
+        for b, word in (([1.0, 2000.0], "past within"), ([1.0, 1.9], "is not above"), ([0.9, 2.1], "is not above"), ([1.0], "past within")):
+            got = self.judge(b, explained=[ex])
+            self.assertEqual(got["outcome"], "differs")
+            self.assertIn(word, got["detail"])
+            self.assertNotIn("used", ex)
+        self.assertEqual(self.judge([1.0, 1.9], explained=[dict(ex, direction="below")])["outcome"], "explained")
+        self.assertEqual(self.judge([0.9, 2.1], explained=[dict(ex, direction="either")])["outcome"], "explained")
 
     def test_known_key_within(self):
         key = {"entry": "e", "tool": "q", "class": "harness", "group": "H1", "within": {"rel": 1e-3}}
@@ -84,9 +97,11 @@ class Explanations(unittest.TestCase):
         self.assertTrue(sa.load_explained())
 
     def test_plants(self):
-        good = 'entry = "e"\ntools = ["q"]\nfixtures = ["g"]\nclass = "precision"\nwhy = "w"\n'
+        good = 'entry = "e"\ntools = ["q"]\nfixtures = ["g"]\nclass = "precision"\nwhy = "w"\nwithin = {abs = 0.1}\ndirection = "below"\n'
         for text in (good.replace('why = "w"\n', ""), good.replace('fixtures = ["g"]\n', ""),
-                     good.replace("precision", "tool_defect"), good.replace("precision", "whatever")):
+                     good.replace("precision", "tool_defect"), good.replace("precision", "whatever"),
+                     good.replace("within = {abs = 0.1}\n", ""), good.replace("0.1", "inf"), good.replace("abs", "peak"),
+                     good.replace('direction = "below"\n', ""), good.replace("below", "down")):
             with tempfile.TemporaryDirectory() as t:
                 p = Path(t) / "x.toml"
                 p.write_text("[[explained]]\n" + good)

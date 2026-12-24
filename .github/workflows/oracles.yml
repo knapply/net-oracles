@@ -84,6 +84,8 @@ on:
       - "runner/schema.py"
       - "runner/sized.py"
       - "runner/hits_spectrum.py"
+      - "runner/leading_eigen.py"
+      - "runner/not_unique.py"
       - ".github/workflows/oracles.yml"
   schedule:
     - cron: "23 9 * * 0"

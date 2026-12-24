@@ -53,11 +53,13 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from common import DEFINITION_VERSION  # noqa: E402
+import laplacian  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
 AREA = "roles"
 MAX_NODES = 200
+MAX_NODES_INFORMATION = 600     # information centrality alone (exact_inverse_diagonal), seconds at this size
 ENUM_MAX_STEPS = 2_000_000  # path steps listed_edge_betweenness takes before giving up
 EARTH_RADIUS_M = 6371008.7714
 INF = None
@@ -361,6 +363,45 @@ def proximity_prestige(fx, spec):
 
 # ---- Information centrality and bridging ------------------------------------------
 
+def exact_inverse_diagonal(ties, k):
+    """[the diagonal of (L + J)^-1], as Fractions within 2^-90 of the exact ones relative to its norm, L the
+    Laplacian of `ties` ({(i, j): weight}) on k nodes, connected. A double-precision inverse X is
+    corrected by X (I - (L + J) X), the residual computed in exact integers (L + J is a sum of
+    dyadic numbers), until the residual is below 2^-100: each step squares it, whatever the
+    conditioning, as long as the first one is below 1. None where it is not."""
+    unit = max(Fraction(x).denominator for x in ties.values())        # a power of 2: floats are dyadic
+    w = [(i, j, int(Fraction(x) * unit)) for (i, j), x in ties.items()]
+    a = np.zeros((k, k))
+    for i, j, x in w:
+        a[i, j] = a[j, i] = x / unit
+    try:
+        x0 = np.linalg.inv(np.diag(a.sum(axis=1)) - a + 1.0)
+    except np.linalg.LinAlgError:
+        return None
+    bits = 160
+    x = np.array([[int(Fraction(v) * (1 << bits)) for v in row] for row in x0.tolist()], dtype=object)
+    for _ in range(8):
+        r = np.empty((k, k), dtype=object)
+        r[:] = x.sum(axis=0) * unit                                   # J X
+        for i, j, c in w:                                             # L X
+            d = (x[i] - x[j]) * c
+            r[i] = r[i] + d
+            r[j] = r[j] - d
+        r = -r
+        r[np.diag_indices(k)] = r.diagonal() + (unit << bits)         # I - (L + J) X, times unit 2^bits
+        size = max(max(map(abs, row)) for row in r.tolist())
+        if Fraction(size * k, unit << bits) >= Fraction(1, 2):
+            return None
+        if size * k <= (unit << bits) >> 100:
+            return [Fraction(x[i, i], 1 << bits) for i in range(k)]
+        shift = size.bit_length() - 60                                # the residual's leading bits, as doubles
+        lead = np.array([[float(v >> shift) if shift > 0 else float(v) for v in row] for row in r.tolist()])
+        step = x0 @ lead                                              # times 2^shift / (unit 2^bits)
+        scale = Fraction(1 << max(shift, 0), unit)
+        x = x + np.array([[int(Fraction(v) * scale) for v in row] for row in step.tolist()], dtype=object)
+    return None
+
+
 def information_centrality(fx, weighted):
     n = fx.n
     total = defaultdict(float)
@@ -402,16 +443,24 @@ def information_centrality(fx, weighted):
             out[v] = math.nan
         return out
     k = len(kept)
+    if k > MAX_NODES:
+        # Past the size of the committed fixtures the inverse in double precision is not enough to
+        # judge by: on a 517-node cycle numpy's own rounding is as large as the tools'.
+        diag = exact_inverse_diagonal({(idx[u], idx[v]): x for (u, v), x in ties.items()}, k)
+        if diag is None:
+            return None
+        rest = (sum(diag) - Fraction(2, k)) / k       # every row of (L + J)^-1 sums to 1 / k
+        for v in kept:
+            out[v] = float(1 / (diag[idx[v]] + rest))
+        return out
     a = np.zeros((k, k))
     for (u, v), x in ties.items():
         a[idx[u], idx[v]] = a[idx[v], idx[u]] = x
-    b = np.diag(a.sum(axis=1)) - a + np.ones((k, k))
-    c = np.linalg.inv(b)
-    trace = np.trace(c)
-    row = c.sum(axis=1).mean()
+    # 1 / I_i = C_ii + (T - 2 R) / k with C = (L + J)^-1, T its trace and R its row sum 1 / k, which is S_i / k,
+    # S_i the sum of the resistance distances from i
+    s = laplacian.resistances(a).sum(axis=1)
     for v in kept:
-        i = idx[v]
-        out[v] = 1.0 / (c[i, i] + (trace - 2.0 * row) / k)
+        out[v] = float(k / s[idx[v]])
     return out
 
 
@@ -802,7 +851,7 @@ def version() -> str:
 
 
 def cell(variant, spec, fx):
-    if fx.n > MAX_NODES:
+    if fx.n > (MAX_NODES_INFORMATION if spec["params"]["fn"] == "information_centrality" else MAX_NODES):
         return None
     values = evaluate(fx, spec["params"])
     if values is None:

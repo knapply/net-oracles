@@ -141,6 +141,8 @@ def compute(spec: dict, fx):
                 assert math.isclose(check, mean, rel_tol=1e-12), (check, mean)
             return [mean]
         if fn == "diameter":
+            if not fx.n:
+                return None             # NetworkX refuses a graph without nodes
             longest = float(max(finite, default=0))
             if connected(g) and not weighted:
                 assert nx.diameter(g) == longest

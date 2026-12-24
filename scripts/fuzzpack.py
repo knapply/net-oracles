@@ -545,10 +545,11 @@ def replay(files: dict[str, bytes], cand: Path) -> dict:
                 if rec["outcome"] == "FAIL":
                     meta = json.loads(files[f"graphs/{g}/meta.json"])
                     tags = triage.tags_of(meta)
+                    edges = triage.weighted_edges(files[f"graphs/{g}/edges.csv"].decode())
                     ks = [k for k in known.get((e, o), []) + known.get((e, triage.ANY), [])
-                          if ("when" not in k or set(k["when"]) & tags) and ("cause" not in k or triage.CAUSES[
-                              k["cause"]](meta["n"], bool(meta["directed"]), triage.weighted_edges(
-                                  files[f"graphs/{g}/edges.csv"].decode())))]
+                          if ("when" not in k or set(k["when"]) & tags) and all(triage.cmod.holds(
+                              c, meta["n"], edges, bool(meta["directed"]), theirs, ours, r["rel"], r["abs"])
+                              for c in triage.cause_names(k))]
                     if ks:
                         rec["tool_side"] = ",".join(sorted({k["class"] for k in ks}))
                         rec["group"] = ",".join(sorted({k["group"] for k in ks}))

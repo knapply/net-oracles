@@ -7,14 +7,13 @@
  },
  "fixtures": 37,
  "fixtures_not_judged": [],
- "known_keys_sha256": "979494e2f37810b6c421cfe1764eea2ef44b5e3e05d15c0fb8c6647019c96524",
+ "known_keys_sha256": "468c223ad0b2f261965c670cccb9cdd0531b69704f4fc73f7072f6e199083248",
  "pairs": {
   "agree": 74657,
   "bound": 223,
   "constant": 1451,
-  "differs": 1,
+  "differs": 2,
   "documented": 4238,
-  "known": 1,
   "vacuous": 1537,
   "value_vs_undefined": 183
  },
@@ -54,27 +53,6 @@
  ],
  "canaries": [
   {
-   "canary": "bound_far",
-   "row": "complete5_dir/ap_large_clique_size/definition~networkx",
-   "expect": "bound",
-   "outcome": "bound",
-   "ok": true
-  },
-  {
-   "canary": "constant_far",
-   "row": "complete5_dir/ap_nx_ramsey_valid/definition~networkx",
-   "expect": "differs",
-   "outcome": "differs",
-   "ok": true
-  },
-  {
-   "canary": "documented_far",
-   "row": "complete5_dir/coreness_all/bctpy~rustworkx",
-   "expect": "documented",
-   "outcome": "documented",
-   "ok": true
-  },
-  {
    "canary": "drop",
    "row": "complete5_dir/ap_dominating_set/definition~networkx",
    "expect": "differs",
@@ -86,13 +64,6 @@
    "row": "complete5_dir/ap_densest/definition~networkx",
    "expect": "differs",
    "outcome": "differs",
-   "ok": true
-  },
-  {
-   "canary": "known_same",
-   "row": "real_small_go_slim/hits_authorities_networkx/rustworkx~sknetwork",
-   "expect": "agree",
-   "outcome": "agree",
    "ok": true
   },
   {
@@ -133,7 +104,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "ff52912ead8dc2727e4686282df229f7938ffe56e086d2fab7a424368704c92c",
+   "sha256": "61e4043ee768184232c7453d7c2fa0f2b442d234e74d82db06720a30ab613f7d",
    "lines": 82291
   },
   "units.csv": {

@@ -501,6 +501,8 @@ def main(argv=None) -> int:
                                   if drop else pb["skipped"].get(e, "not computed"))
                         same_input = pa.get("source_sha256") == pb.get("source_sha256")
                         expected = bool(drop) or not same_input or reason.startswith(NOT_PLANNED + ":")
+                        if oracle_jobs.no_value(rec) and pb["skipped"].get(e):
+                            reason, expected = f"held no value (NA), and has none now: {reason}", True
                     skipped_now.append({"file": path, "entry": e, "area": a_, "reason": reason})
                     if not expected:
                         lost.append({"file": path, "entry": e, "reason": reason})

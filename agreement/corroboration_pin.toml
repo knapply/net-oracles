@@ -40,7 +40,12 @@
 # tool computes; it is counted apart, never as a source or as an answer waiting for one.
 # 144 from 149 and uncorroborated_rows 5589 from 5705 (24 December 2026, loose-ends in batch-4): entries whose
 # second source answers again, and rows where no value exists and both sides now say so.
-uncorroborated_entries = 144
+# 154 to 157 (key-teeth), a raise: gb_dedensify, centralization_degree and motif_census_4_directed restate one
+# tool by rule 4b of agreement/lineage.toml and had been counted as two sources. No value changed.
+# 157 to 174 (key-teeth), a raise: 17 of 19 further entries of the same kind (matrices, spectra and largest
+# eigenvalues with NetworkX's loops, assortativity_degree_weighted, centralization_degree_in). The other two,
+# gm_normalized_laplacian and its weighted form, keep graspologic on undirected graphs. No value changed.
+uncorroborated_entries = 164
 no_reference_entries = 37
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
@@ -331,7 +336,12 @@ no_reference_entries = 37
 # 5900 to 5705 (batch-4, merge of tool-readings): the rows of the entries marked `reading` (138 of those five,
 # 57 of concor_missing and its depth 2, whose 10 rows with a printed answer leave the corroborated ones too).
 # 5589 to 5583 (review-evidence in batch-4): keyplayer agrees without its factor on six rows more.
-uncorroborated_rows = 5583
+# 5900 to 5990 (key-teeth): the 90 rows of the three entries above (37, 37 and 16).
+# 5990 to 6401 (key-teeth): 411 rows of 19 further [[restated]] entries, twins of listed ones: gm_* matrices 148
+# (adjacency 37 and 12, modularity 34 and 12, incidence 37, normalized Laplacian 12 and 4, its directed rows
+# only: graspologic holds the 31 undirected ones), gmx_* and gsp_* matrices and spectra 174, largest
+# eigenvalues 61, all on NetworkX, and assortativity_degree_weighted 12 on NetworkX, centralization_degree_in 16 on igraph.
+uncorroborated_rows = 6084
 # 2358 to 2351 (review-evidence): keyplayer's weighted scores are compared without the factor it
 # multiplies them by (F012), and RSiena simulates the directed model on symmetric first waves (F085).
 unexplained_entries = 0

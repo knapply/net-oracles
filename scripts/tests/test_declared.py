@@ -62,8 +62,21 @@ class Declared(unittest.TestCase):
         self.assertIn("drop the witness", probs(w, [cell("differs", fits=True, detail="")],
                                                 cases={"c": {"loops"}})[0])
 
+    def test_a_one_sided_form_needs_the_end_of_the_range_it_leaves_open(self):
+        for e, form, end in (("density_simple", "ge", None), ("e", "ge", "high"), ("e", "le", "low")):
+            got = dc.range_problems({(e, "x"): {"expect": [{form: True}]}})
+            self.assertEqual(len(got), int(end is not None), got)
+            if end:
+                self.assertIn(f"no {end} end", got[0])
+        self.assertEqual(dc.range_problems({K: {"expect": [{"values": [0]}]}}), [])
+
+    def test_the_plant_past_the_range(self):
+        self.assertEqual(dc.past_the_range([0.5, 1.0], [0.2, 1.0], [{"ge": True}], (0.0, 1.0)), [11.5, 1.0])
+        self.assertEqual(dc.past_the_range([0.1], [0.2], [{"le": True}], (0.0, 1.0)), [-7.5])
+        self.assertIsNone(dc.past_the_range([0.1], [0.2], [{"ge": True}], (0.0, float("inf"))))
+
     def test_both_directions_need_a_reason(self):
-        b = {"differs_when": ["directed", "undirected"], "expect": [{"le": True}]}
+        b = {"differs_when": ["directed", "undirected"], "expect": [{"values": [0]}]}
         got = probs(b, [cell("differs", fits=True, detail="")])
         self.assertEqual(len(got), 1)
         self.assertIn("names both directed and undirected", got[0])
@@ -81,7 +94,7 @@ class Plants(unittest.TestCase):
         h = Path(d)
         (h / "manifest").mkdir()
         (h / "manifest" / "area.yaml").write_text(yaml.safe_dump({
-            e: {"params": {"fn": "x"}, "applies_to": "any", "tolerance": {"rel": 0, "abs": 0},
+            e: {"params": {"fn": "x"}, "applies_to": "any", "tolerance": {"rel": 0, "abs": 1e-6},
                 "oracles": {"definition": {"call": "d"},
                             "networkx": {"call": "n", "differs_when": ["loops"], "reason": "r", "expect": x}}}
             for e, x in blocks.items()}))
@@ -98,14 +111,15 @@ class Plants(unittest.TestCase):
     def test_the_tags_plant_takes_a_block_without_a_wrong_value(self):
         """The first block in order can carry a wrong value; the plant of tags that never differ
         would overwrite it, and the wrong value would be reported as missed."""
-        for blocks in ({"a": [{"scale": 2}], "b": [{"values": [4]}]},      # both can: one gives it up
-                       {"a": [{"scale": 2}], "b": [{"ge": True}, {"le": True}]}):   # b admits any number
+        # the count holds one value between one and two tolerances for each block that can carry it
+        for blocks, count in (({"a": [{"scale": 2}], "b": [{"values": [4]}]}, 4),      # both can: one gives it up
+                              ({"a": [{"scale": 2}], "b": [{"within": {"abs": 1e300}}]}, 3)):   # b admits any number
             with tempfile.TemporaryDirectory() as d:
                 h = self.tree(d, blocks)
                 decls, cells = dc.survey(h)
                 self.assertEqual([c["fits"] for cs in cells.values() for c in cs], [True, True])
                 n, flagged, missed = dc.plants(decls, cells, h)
-                self.assertEqual((n, flagged, missed), (2, 2, []))
+                self.assertEqual((n, flagged, missed), (count, count, []))
 
     def test_wrong_values_by_mode(self):
         sets = refs.mode_values([(0.0, 1.0), (2.0,)], "sets")

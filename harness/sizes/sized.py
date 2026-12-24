@@ -107,6 +107,7 @@ SKIP_STATES = (
     ("tool error", "tool"),
     ("script error", "script"),
     ("unexplained", "script"),
+    ("no one answer", "plan"),
     ("not attempted", "plan"),
     ("not planned", "plan"),
     ("not computed on the pinned source file", "plan"),
