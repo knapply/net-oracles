@@ -167,6 +167,108 @@ class FloatVectorsElementwise(unittest.TestCase):
         self.assertFalse(h.summary_agree(y, self.s, 1e-9, 1e-12)[0])
 
 
+class GroupsRowByRow(unittest.TestCase):
+    """A vector of groups above FULL_MAX (a distance matrix by rows, link-prediction rows) is held to
+    its golden in every row: the group sizes by their hash, the members by the hash of the canonical
+    text (whole numbers, infinities spelled out) or by the seeded projections of the members."""
+
+    def setUp(self):
+        self.rng = random.Random(11)
+        self.n = 5000
+        self.rows = [tuple(self.rng.random() * 10 for _ in range(3)) for _ in range(self.n)]
+        self.s = sized.summarize(self.rows)
+        self.free = [i for i in range(self.n) if i not in set(self.s["idx"])]
+
+    def legacy(self, s):
+        return {k: v for k, v in s.items() if k not in ("proj", "nonfin", "lens", "nan", "pinf", "ninf")}
+
+    def test_every_unsampled_row_replaced_with_its_total_kept(self):
+        y = list(self.rows)
+        for i in self.free:
+            t = math.fsum(y[i])
+            a, b = self.rng.random() * t / 2, self.rng.random() * t / 2
+            y[i] = (a, b, t - a - b)
+        self.assertEqual(len(self.free), 4744)
+        for rel, abs_, exact in ((1e-9, 1e-12, False), (0.0, 0.0, False), (0.0, 0.0, True)):
+            self.assertTrue(sized.summary_agree(self.rows, self.s, rel, abs_, exact=exact)[0])
+            self.assertFalse(sized.summary_agree(y, self.s, rel, abs_, exact=exact)[0], (rel, abs_, exact))
+            # what a summary without the binding fields lets through: every one of them
+            self.assertTrue(sized.summary_agree(y, self.legacy(self.s), rel, abs_, exact=exact)[0])
+        self.assertTrue(sized.binds(self.s))
+        self.assertFalse(sized.binds(self.legacy(self.s)))
+
+    def test_a_vector_within_tolerance_passes(self):
+        y = [tuple(v * (1 + 5e-10) for v in r) for r in self.rows]
+        self.assertTrue(sized.summary_agree(y, self.s, 1e-9, 1e-12)[0])
+
+    def test_one_unsampled_member_moved(self):
+        y = list(self.rows)
+        i = self.free[100]
+        y[i] = (y[i][0] + 1e-3,) + y[i][1:]
+        j = self.free[4000]
+        y[j] = (y[j][0] - 1e-3,) + y[j][1:]            # the sum stays within the tolerance
+        ok, why, _shape = sized.summary_agree(y, self.s, 1e-9, 1e-12)
+        self.assertFalse(ok)
+        self.assertIn("element by element", why)
+
+    def test_group_sizes_moved_between_unsampled_rows(self):
+        i, j = self.free[5], self.free[6]
+        y = list(self.rows)
+        y[i], y[j] = y[i] + y[j][:1], y[j][1:]        # the same members in the same order
+        ok, why, _shape = sized.summary_agree(y, self.s, 1e-9, 1e-12)
+        self.assertFalse(ok)
+        self.assertIn("group sizes differ", why)
+        self.assertTrue(sized.summary_agree(y, self.legacy(self.s), 1e-9, 1e-12)[0])
+
+    def test_a_distance_matrix_with_an_unreachable_pair_keeps_its_hash(self):
+        d = [tuple(float(self.rng.randrange(1, 9)) for _ in range(40)) for _ in range(2000)]
+        s_finite = sized.summarize(d)
+        d[7] = (math.inf,) + d[7][1:]
+        s = sized.summarize(d)
+        self.assertIn("sha", s)
+        self.assertNotEqual(s["sha"], s_finite["sha"])
+        self.assertEqual(s["pinf"], 1)
+        free = [i for i in range(2000) if i not in set(s["idx"])]
+        y = list(d)
+        y[free[3]] = (y[free[3]][0] + 1.0,) + y[free[3]][1:]
+        z = list(d)
+        z[free[4]] = (z[free[4]][0] - 1.0,) + z[free[4]][1:]
+        both = list(y)
+        both[free[4]] = z[free[4]]                      # the sum is kept
+        self.assertTrue(sized.summary_agree(d, s, 0.0, 0.0, exact=True)[0])
+        ok, why, _shape = sized.summary_agree(both, s, 0.0, 0.0, exact=True)
+        self.assertFalse(ok)
+        self.assertIn("sha256", why)
+        self.assertFalse(sized.summary_agree(both, s, 1e-9, 0.0)[0])
+
+    def test_an_infinity_at_another_member_fails(self):
+        d = [tuple(float(self.rng.randrange(1, 9)) + 0.5 for _ in range(4)) for _ in range(3000)]
+        free = [i for i in range(3000) if i not in set(sized.sample_indices(3000))]
+        x, y = list(d), list(d)
+        x[free[0]] = (math.inf,) + d[free[0]][1:]
+        y[free[1]] = (math.inf,) + d[free[1]][1:]
+        y[free[1] + 0] = y[free[1]]
+        s = sized.summarize(x)
+        self.assertTrue(sized.summary_agree(x, s, 1.0e-2, 100.0)[0])
+        ok, why, _shape = sized.summary_agree(y, s, 1.0e-2, 100.0)
+        self.assertFalse(ok)
+        self.assertIn("positions of NaN or infinite", why)
+        ok, why, _shape = sized.summary_agree(d, s, 1.0e-2, 100.0)
+        self.assertFalse(ok)
+        self.assertIn("pinf count", why)
+
+    def test_the_generating_copy_agrees(self):
+        h = _harness_sized()
+        self.assertEqual(repr(h.summarize(self.rows)), repr(self.s))
+        y = list(self.rows)
+        i = self.free[9]
+        y[i] = (y[i][1], y[i][0], y[i][2])
+        for rel, abs_, exact in ((1e-9, 1e-12, False), (0.0, 0.0, True)):
+            self.assertFalse(h.summary_agree(y, self.s, rel, abs_, "values", exact)[0])
+            self.assertFalse(sized.summary_agree(y, self.s, rel, abs_, "values", exact)[0])
+            self.assertTrue(h.summary_agree(self.rows, self.s, rel, abs_, "values", exact)[0])
+
+
 class Flat(unittest.TestCase):
     def test_unflatten_round_trip(self):
         for vals, mode in (([3.0, 1.0, 2.0], "values"), ([(1.0, 2.0), (3.0,), ()], "values"),
@@ -384,6 +486,50 @@ class RealNetworks(unittest.TestCase):
         self.meta["size"] = "large"
         self.build()
         self.refused("tier 'large'")
+
+
+
+# Committed summaries that do not hold every row of their vector: no projections, and no hash on a
+# row that is compared exactly. They were written before summaries of groups carried the hash of the
+# group sizes, a hash that survives infinities and the projections of the members; a regeneration
+# of their packs removes them. The number may only fall.
+UNBOUND_MAX = 226
+
+
+class CommittedSummariesBindEveryRow(unittest.TestCase):
+    def test_no_more_unbound_summaries_than_recorded(self):
+        import glob
+        import yaml
+        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        manifest = {}
+        for path in sorted(glob.glob(os.path.join(root, "harness", "manifest", "*.yaml"))):
+            with open(path) as f:
+                manifest.update(yaml.safe_load(f) or {})
+        unbound, seen = [], 0
+        for path in sorted(glob.glob(os.path.join(root, "harness", "golden-sized", "*", "*.json.gz"))):
+            with gzip.open(path) as f:
+                pack = json.loads(f.read())
+            for entry, rec in pack["entries"].items():
+                summary = rec.get("summary")
+                if not summary:
+                    continue
+                seen += 1
+                spec = manifest.get(entry) or {}
+                side = (spec.get("oracles") or {}).get(pack.get("oracle")) or {}
+                exact = bool(spec) and sized.is_exact(side.get("compare", spec.get("compare", "values")),
+                                                      side.get("tolerance", spec.get("tolerance", {})))
+                if not sized.binds(summary, exact):
+                    unbound.append(f"{os.path.relpath(path, root)}: {entry}")
+        self.assertGreater(seen, 5000)
+        self.assertLessEqual(len(unbound), UNBOUND_MAX, "\n".join(unbound[:20]))
+        self.assertEqual(len(unbound), UNBOUND_MAX, "fewer unbound summaries than recorded: lower UNBOUND_MAX")
+
+    def test_binds(self):
+        self.assertTrue(sized.binds({"n": 0}))
+        self.assertTrue(sized.binds({"n": 5, "proj": []}))
+        self.assertTrue(sized.binds({"n": 5, "sha": "x"}, exact=True))
+        self.assertFalse(sized.binds({"n": 5, "sha": "x"}))
+        self.assertFalse(sized.binds({"n": 5, "kind": "tuple", "sum": 1.0}, exact=True))
 
 
 if __name__ == "__main__":

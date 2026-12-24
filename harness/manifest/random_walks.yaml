@@ -8,11 +8,15 @@
 # A sampler is checked by exact invariants and by distribution: each runner
 # returns a statistic of many seeded draws and the oracles return its exact
 # value (the Markov chain of the walk, solved by dense linear algebra) or, for
-# NetworkX, its own sampler's estimate. Tolerances are five to six standard
-# errors of a share estimated from the draws: 20000 independent walks give a
-# standard error of at most 0.0035 (end), and one walk of 200000 moves with
-# restart probability 0.2 (relaxation time about ten moves) at most 0.0035
-# (visits); NetworkX's estimate adds its own 0.0035, so 0.03 there.
+# NetworkX and igraph, their own sampler's estimate. Tolerances are five
+# standard errors of a share estimated from the draws, at the share's worst
+# case of 1/2: 20000 independent walks give a standard error of at most 0.0035
+# (end), so 0.018 against the exact value and, a second estimate of 20000 walks
+# adding its own error, 0.025 against NetworkX's and igraph's
+# (runner/catalog/sampling.toml and its test hold the tolerances to that
+# derivation); one walk of 200000 moves with restart probability 0.2
+# (relaxation time about ten moves) gives at most 0.0035 (visits), held at
+# five to six of them.
 #
 # Candidate options:
 #   fn        random_walk | random_walk_sampling
@@ -61,13 +65,13 @@ rw_valid_weighted:
 rw_end:
   params: {fn: random_walk, stat: end}
   applies_to: any
-  tolerance: {rel: 0, abs: 0.025}
+  tolerance: {rel: 0, abs: 0.018}
   oracles:
     definition:
       call: "e_0 P^4 with P the transition matrix of the arcs (stuck rows absorbing), exact"
     networkx:
       call: "share of the end nodes of nx.generate_random_paths(G, 20000, path_length = 4, source = 0, weight = None, seed = 1)"
-      tolerance: {rel: 0, abs: 0.03}
+      tolerance: {rel: 0, abs: 0.025}
       differs_when: [multi_edges]
       undefined_when: [null_graph, isolates, not_strongly_connected]
       undefined_reason: "NetworkX divides by the zero row sum of a node with no way out (isolated or a sink) and fails"
@@ -80,13 +84,13 @@ rw_end_weighted:
   params: {fn: random_walk, stat: end, weighted: true}
   applies_to: any
   requires_weights: true
-  tolerance: {rel: 0, abs: 0.025}
+  tolerance: {rel: 0, abs: 0.018}
   oracles:
     definition:
       call: "as rw_end with arc weights"
     networkx:
       call: "as rw_end with weight = 'weight', the weight of a pair the sum of its parallel edges' weights (random_walks_networkx_oracle.py)"
-      tolerance: {rel: 0, abs: 0.03}
+      tolerance: {rel: 0, abs: 0.025}
       undefined_when: [null_graph, isolates, not_strongly_connected, negative_weights, zero_weights]
       undefined_reason: "NetworkX fails at a node with no way out, and at negative or zero total weight"
     pyigraph:

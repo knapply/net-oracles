@@ -71,6 +71,29 @@ def main() -> int:
     regrouped = groups[:]
     regrouped[0] = (0, 1, 2)
     expect("one group differs", ok(regrouped, s_g, 0, 0, exact=True), False)
+    # Groups are held row by row: the same members regrouped, a member moved where the sample does
+    # not look, and a distance row with an unreachable pair (the hash survives the infinity).
+    frows = [tuple(rng.random() * 10 for _ in range(3)) for _ in range(3000)]
+    s_r = sized.summarize(frows)
+    free = [i for i in range(3000) if i not in set(s_r["idx"])]
+    moved = frows[:]
+    moved[free[0]] = (moved[free[0]][1], moved[free[0]][0], moved[free[0]][2])
+    expect("equal float groups", ok(frows, s_r), True)
+    expect("two members of an unsampled group exchanged", ok(moved, s_r), False)
+    resized = frows[:]
+    resized[free[1]], resized[free[2]] = resized[free[1]] + resized[free[2]][:1], resized[free[2]][1:]
+    expect("group sizes moved between unsampled groups", ok(resized, s_r), False)
+    dist = [tuple(float(rng.randrange(1, 9)) for _ in range(30)) for _ in range(2000)]
+    dist[5] = (math.inf,) + dist[5][1:]
+    s_d = sized.summarize(dist)
+    expect("groups with an infinity keep their hash", "sha" in s_d, True)
+    dfree = [i for i in range(2000) if i not in set(s_d["idx"])]
+    off = dist[:]
+    off[dfree[0]] = (off[dfree[0]][0] + 1,) + off[dfree[0]][1:]
+    off[dfree[1]] = (off[dfree[1]][0] - 1,) + off[dfree[1]][1:]
+    expect("equal distance rows exact", ok(dist, s_d, 0, 0, exact=True), True)
+    expect("distance rows differing off the sample, sum kept (hash)", ok(off, s_d, 0, 0, exact=True), False)
+    expect("the same with a tolerance (projections)", ok(off, s_d), False)
     expect("ge accepts equal", ok(floats, s_f, mode="ge"), True)
     lowered = [x - 1.0 for x in floats]
     expect("ge rejects lower", ok(lowered, s_f, mode="ge"), False)

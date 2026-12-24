@@ -1,0 +1,22 @@
+# How an entry's answer follows a renaming of the nodes, by the function the manifest entry calls
+# (`params.fn`). The verify lane's renamed-input probe (runner/verify.py, run_relabel) reads this:
+# on a fixture whose node labels a run-seeded permutation has renamed, a `node` entry must give the
+# reference's vector in the renamed order, and a `graph` entry the reference's value unchanged. An
+# entry is probed only where its row holds that shape (one value per node; one value) and none of
+# its parameters names nodes (`excluded_params`). A function not listed is not probed.
+
+[node]
+# one value per node, in node order (or, for a partition, one group label per node)
+fns = ["degree", "strength", "harmonic", "closeness", "betweenness", "pagerank", "eccentricity",
+       "coreness", "clustering", "components"]
+
+[graph]
+# one value of the whole graph
+fns = ["density", "diameter", "radius", "transitivity", "average_clustering", "mean_distance"]
+
+[rules]
+# a parameter whose value is tied to the node numbering: an entry with one is not probed
+excluded_params = ["personalization", "nodes", "source", "target", "sources", "targets", "seeds"]
+# fixtures whose node numbering carries more than the edge list (the two modes of a two-mode
+# network are told by the numbering) are not renamed
+excluded_tags = ["twomode"]
