@@ -8,6 +8,7 @@ not_runnable_cases = 3
 alone_keys = 18
 # 375 to 374: the open silence of sna on network_autocorrelation_correlation left with the entry (a second name of Moran's I)
 # 374 to 309 (the oracle scripts that joined the lane with lane-more): of the 374 and its own 383, what neither had traced
-open_silences = 309
+# 309 to 305 (wrap-fix4): four weighted path entries that asked what paths_sssp_weighted asks left the manifest
+open_silences = 305
 # keys that scripts/key_teeth.py lists as without teeth (toothless.tsv)
 toothless_keys = 5

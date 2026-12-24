@@ -136,6 +136,8 @@ FAMILIES = {
 
 
 def normalize(edges, directed):
+    """The sorted edges of a simple graph: an edge named twice is written once (the families are
+    simple graphs; a realization of a degree sequence never passes through here)."""
     return sorted({(a, b) if directed else (min(a, b), max(a, b)) for a, b in edges})
 
 
@@ -161,6 +163,24 @@ def realization_cases(family):
     if family == "kleitman_wang":
         return [c for c in DIGRAPHICAL if digraphical_reference(*c)]
     return [c for c in BIGRAPHICAL if bigraphical_reference(*c)]
+
+
+def realization_checks(case, nodes, edges, directed):
+    """(every node has its degree, no loop and no repeated edge) of one graph on 0 .. nodes - 1; a
+    directed case is (in-degrees, out-degrees), an arc (source, target)."""
+    edges = [tuple(e) for e in edges]
+    ends = range(nodes)
+    if any(a not in ends or b not in ends for a, b in edges):
+        return 0, 0
+    if directed:
+        want_in, want_out = (list(x) for x in case)
+        met = ([sum(b == v for _, b in edges) for v in ends] == want_in
+               and [sum(a == v for a, _ in edges) for v in ends] == want_out)
+        keys = edges
+    else:
+        met = [sum((a == v) + (b == v) for a, b in edges) for v in ends] == list(case)
+        keys = [(min(e), max(e)) for e in edges]
+    return int(met), int(all(a != b for a, b in edges) and len(set(keys)) == len(keys))
 
 
 def graphical_reference(sequence):

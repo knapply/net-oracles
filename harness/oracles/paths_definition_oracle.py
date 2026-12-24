@@ -235,7 +235,7 @@ def compute(spec, fx):
     # relax gives None where a source reaches a cycle of negative length: no shortest distances
     if n and fn in ("paths_predecessors", "paths_count", "paths_all_shortest") and relax(n, a, [0]) is None:
         return None
-    if fn in ("paths_sssp", "paths_all_pairs", "paths_bidirectional", "paths_astar"):
+    if fn == "paths_sssp":
         rows = [relax(n, a, [s]) for s in range(n)]
         return None if None in rows else [tuple(mark(cut(x)) for x in d) for d in rows]
     if fn == "paths_multi_source":

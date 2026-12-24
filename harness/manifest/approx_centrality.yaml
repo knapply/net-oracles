@@ -176,7 +176,7 @@ cltopk_nodes:
     definition:
       call: "the nodes of the 5 largest exact harmonic closenesses, ties to the smallest id"
     networkx:
-      call: "nx.harmonic_centrality(G) ranked by value rounded to 9 places, then id"
+      call: "nx.harmonic_centrality(G) is NetworkX's; the choice of the 5 nodes is ours: its values rounded to 9 places, the largest first, ties to the smallest id"
 
 grpcl_greedy:
   params: {fn: group_closeness, stat: nodes}
@@ -223,7 +223,7 @@ grpcl_value:
         A node out of reach of the group is at no distance, so the sum has no value on a
         disconnected network; one node leaves none outside the group.
     networkx:
-      call: "nx.group_closeness_centrality(G, S) for the definition oracle's greedy group S"
+      call: "nx.group_closeness_centrality(G, S), NetworkX's number for a group S that is ours: the definition oracle's greedy group (NetworkX has no group closeness maximization)"
       undefined_when: [disconnected, one_node]
       undefined_reason: >-
         A node out of reach of the group is at no distance, so the sum has no value on a

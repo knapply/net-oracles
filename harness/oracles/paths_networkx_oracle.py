@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for
 shortest paths: distances from every source and of every pair, predecessor
-lists, multi-source distances, bidirectional and A* search, Bellman-Ford,
-Goldberg-Radzik, negative cycles, Johnson, Floyd-Warshall, counts and
+lists, multi-source distances, Bellman-Ford, Goldberg-Radzik, negative cycles, Johnson, Floyd-Warshall, counts and
 lists of shortest paths, and k shortest simple paths.
 
 Networks are built as MultiGraph or MultiDiGraph with each edge's length
 in the attribute "len" (NetworkX takes the lightest of parallel edges).
+The distances of every pair come from one search per source; the all-pairs,
+bidirectional, A* and Floyd-Warshall searches answer the same question, so
+they are run beside it and must give the same matrix (`held`).
 The edge lengths repeat a candidate's adapter: unit, the weights,
 strengths 1/w, potential w + (u mod 5) - (v mod 5), and shift w - 1.5 on
 every third edge. Non-numbers (reference format 2): an unreachable node is
@@ -90,6 +92,48 @@ def pair_length(fn):
         return INFINITE
 
 
+def other_searches(g, n, w):
+    """(name, distance matrix) of NetworkX's other searches for the distance of every pair."""
+    if w is None:
+        d = dict(nx.all_pairs_shortest_path_length(g))
+        yield "all_pairs_shortest_path_length", [row(n, d[s]) for s in range(n)]
+        yield "bidirectional_shortest_path", [tuple(
+            pair_length(lambda: len(nx.bidirectional_shortest_path(g, s, t)) - 1) for t in range(n)) for s in range(n)]
+    else:
+        d = dict(nx.all_pairs_dijkstra_path_length(g, weight=w))
+        yield "all_pairs_dijkstra_path_length", [row(n, d[s]) for s in range(n)]
+        yield "bidirectional_dijkstra", [tuple(
+            pair_length(lambda: nx.bidirectional_dijkstra(g, s, t, weight=w)[0]) for t in range(n)) for s in range(n)]
+        d = nx.floyd_warshall(g, weight=w)
+        yield "floyd_warshall", [row(n, d[s]) for s in range(n)]
+    factor = 1.0 if w is None else 0.5
+    rows = [[INFINITE] * n for _ in range(n)]
+    rev = g.reverse(copy=False) if g.is_directed() else g
+    for t in range(n):
+        if w is None:
+            to_t = nx.single_source_shortest_path_length(rev, t)
+        else:
+            to_t = nx.single_source_dijkstra_path_length(rev, t, weight=w)
+
+        def h(u, _t, to_t=to_t):
+            return factor * to_t.get(u, 0.0)
+
+        for s in range(n):
+            rows[s][t] = pair_length(
+                lambda: nx.astar_path_length(g, s, t, heuristic=h, weight=w or (lambda *a: 1)))
+    yield "astar_path_length", rows
+
+
+def held(rows, others):
+    """The searches answer one question: a matrix of another search that is not `rows` stops the cell
+    (an infinity equals the same infinity only; numbers within 1e-12, relative above 1)."""
+    for name, other in others:
+        for s, (mine, its) in enumerate(zip(rows, other, strict=True)):
+            for t, (x, y) in enumerate(zip(mine, its, strict=True)):
+                if x != y and not abs(x - y) <= 1e-12 * max(1.0, abs(x)):
+                    raise AssertionError(f"{name} gives {y} for the distance from {s} to {t}, the search from {s} {x}")
+
+
 def compute(spec, fx):
     e = spec["params"]
     fn = e["fn"]
@@ -105,6 +149,8 @@ def compute(spec, fx):
             else:
                 d = nx.single_source_dijkstra_path_length(g, s, cutoff=cutoff, weight=w)
             rows.append(row(n, d))
+        if cutoff is None and e.get("mode", "out") == "out" and e.get("lengths", "unit") in ("unit", "weights"):
+            held(rows, other_searches(g, n, w))
         return rows
     if fn == "paths_multi_source":
         d = nx.multi_source_dijkstra_path_length(g, {0, n - 1}, weight=w)
@@ -116,40 +162,6 @@ def compute(spec, fx):
             pred = nx.dijkstra_predecessor_and_distance(g, 0, weight=w)[0]
         return [tuple(v * (n + 1) + u for u in pred.get(v, [])) or (v * (n + 1) + n,)
                 for v in range(n)]
-    if fn == "paths_all_pairs":
-        if w is None:
-            d = dict(nx.all_pairs_shortest_path_length(g))
-        else:
-            d = dict(nx.all_pairs_dijkstra_path_length(g, weight=w))
-        return [row(n, d[s]) for s in range(n)]
-    if fn == "paths_bidirectional":
-        rows = []
-        for s in range(n):
-            r = []
-            for t in range(n):
-                if w is None:
-                    r.append(pair_length(lambda: len(nx.bidirectional_shortest_path(g, s, t)) - 1))
-                else:
-                    r.append(pair_length(lambda: nx.bidirectional_dijkstra(g, s, t, weight=w)[0]))
-            rows.append(tuple(r))
-        return rows
-    if fn == "paths_astar":
-        factor = float(e.get("factor", 0.5))
-        rows = [[INFINITE] * n for _ in range(n)]
-        rev = g.reverse(copy=False) if g.is_directed() else g
-        for t in range(n):
-            if w is None:
-                to_t = nx.single_source_shortest_path_length(rev, t)
-            else:
-                to_t = nx.single_source_dijkstra_path_length(rev, t, weight=w)
-
-            def h(u, _t, to_t=to_t):
-                return factor * to_t.get(u, 0.0)
-
-            for s in range(n):
-                rows[s][t] = pair_length(
-                    lambda: nx.astar_path_length(g, s, t, heuristic=h, weight=w or (lambda *a: 1)))
-        return [tuple(r) for r in rows]
     if fn == "paths_negative":
         try:
             if e.get("method", "bellman_ford") == "bellman_ford":
