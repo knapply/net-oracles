@@ -35,9 +35,12 @@ NetworKit and rustworkx tool scripts, and the R scripts but R_SKIP.
 A script is written for the curated corpus and may stop on a generated
 graph (the null graph, negative weights, a division by zero), or take far
 longer on one graph than on the rest. So every script runs once per graph,
-on a fixture directory that holds that graph alone: a failure or a timeout
-(--timeout per graph) costs that graph only, and is recorded with the
-script's last lines of output. Graphs run from the smallest; a script stops
+on a fixture directory that holds that graph alone: a timeout (--timeout per
+graph) or the end of the script costs that graph only, and is recorded with the
+script's last lines of output; an error in one entry (harness/unit.py goes on
+to the next) costs that entry only, and is recorded with it. A cell the manifest
+declares undefined on the graph is not run (NETORACLES_SKIP_DECLARED): the triage
+reads no value there, and it can be the one that does not end. Graphs run from the smallest; a script stops
 starting new graphs once it has used --budget seconds, and the graphs left
 are recorded as timed out. Every
 script runs under an address-space limit (NETORACLES_FUZZ_MEM_MB, default
@@ -46,8 +49,9 @@ script runs under an address-space limit (NETORACLES_FUZZ_MEM_MB, default
 Output of `oracles`: OUT/values/<oracle>/<graph>/<entry>.csv (the golden
 layout; files over MAX_VALUE_BYTES are left out and counted), the VERSION
 file of each oracle, and OUT/status.json (per script: status, seconds,
-errors with the graph and the last lines of output, graphs timed out; and
-`broken`, the scripts that errored on every graph they ran). The exit status
+errors with the graph, the entry when it was one entry's, and the error or the last
+lines of output, graphs timed out; and `broken`, the scripts that errored on every
+graph they ran and wrote nothing). The exit status
 is 2 when a script is broken: its environment, not the graphs, is at fault.
 """
 from __future__ import annotations
@@ -78,6 +82,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(HERE))
 
 from generators import FAMILIES, SMALL_ONLY, TIERS, FuzzGraph, draw  # noqa: E402
+from unit import CELL_ERROR, CELL_ERRORS  # noqa: E402
 
 # Areas whose oracles are stochastic, need derived inputs that do not exist
 # for generated graphs (event streams, contact times, models), or are far too
@@ -269,24 +274,34 @@ def run_bounded(cmd: list[str], env: dict, timeout: float) -> tuple[int | None, 
         return code, out.read()
 
 
-def run_script(script: Path, fixdir: Path, goldir: Path, timeout: float) -> tuple[str, str]:
-    """(status, last lines of output); status ok, timeout, skipped or error."""
+def cell_errors(text: str) -> tuple[list[tuple[str, str]], bool]:
+    """([(entry, its error)], whether the script went on to its end) of a unit's output (harness/unit.py)."""
+    found = [m for m in map(CELL_ERROR.match, text.splitlines()) if m]
+    return [(m.group(1), m.group(3)) for m in found], bool(found) and CELL_ERRORS in text
+
+
+def run_script(script: Path, fixdir: Path, goldir: Path, timeout: float) -> tuple[str, str, list[tuple[str, str]]]:
+    """(status, last lines of output, the entries that ended in an error); status ok, timeout, skipped,
+    cells (it went on to its end past those entries) or error (it stopped)."""
     from run_oracles import interpreter
     cmd, why = interpreter(script)
     if cmd is None:
-        return "skipped", why
+        return "skipped", why, []
     env = dict(os.environ, NETORACLES_FIXTURES_DIR=str(fixdir), NETORACLES_GOLDEN_DIR=str(goldir),
-               PYTHONHASHSEED="0", OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
+               NETORACLES_SKIP_DECLARED="1", PYTHONHASHSEED="0", OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
     env.pop("NETORACLES_MANIFEST_ONLY", None)
     code, text = run_bounded(cmd + [str(script)], env, timeout)
+    cells, ended = cell_errors(text)
     if code is None:
-        return "timeout", ""
+        return "timeout", "", cells
     tail = " | ".join(text.strip().splitlines()[-3:])[-500:]
     if code == 3:
-        return "skipped", tail
+        return "skipped", tail, []
+    if code and ended:
+        return "cells", tail, cells
     if code:
-        return "error", tail or f"exit status {code} without output"
-    return "ok", tail
+        return "error", tail or f"exit status {code} without output", cells
+    return "ok", tail, []
 
 
 def collect(src: Path, dest: Path, too_large: list[str]) -> list[str]:
@@ -335,6 +350,7 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
         f"{budget:.0f}s per script")
     spent: dict[str, float] = {s.name: 0.0 for s in scripts}
     ran: dict[str, int] = {s.name: 0 for s in scripts}    # graphs run to an end (ok or error)
+    fruitless: dict[str, int] = {s.name: 0 for s in scripts}   # of them, with an error and no value
     status = {s.name: {"status": "ok", "secs": 0.0, "errors": [], "timeouts": [], "conflicts": []}
               for s in scripts}
     too_large: list[str] = []
@@ -355,7 +371,7 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
             return
         t0 = time.monotonic()
         dest = work / "out" / script.stem / nm
-        st, tail = run_script(script, work / "in" / nm, dest, max(timeout, TIMEOUT.get(script.name, 0)))
+        st, tail, cells = run_script(script, work / "in" / nm, dest, max(timeout, TIMEOUT.get(script.name, 0)))
         secs = time.monotonic() - t0
         with lock:
             spent[script.name] += secs
@@ -368,8 +384,12 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
             elif st == "error":
                 rec["errors"].append({"graph": nm, "tail": tail})
                 rec["status"] = "partial"
-            if st in ("ok", "error"):
+            if cells:
+                rec["errors"] += [{"graph": nm, "entry": e, "tail": why} for e, why in cells]
+                rec["status"] = "partial"
+            if st in ("ok", "error", "cells"):
                 ran[script.name] += 1
+                fruitless[script.name] += st != "ok" and not any(dest.glob("*/*/*.csv"))
                 # An error on one graph may come after the values it did compute.
                 rec["conflicts"] += collect(dest, out / "values", too_large)
         shutil.rmtree(dest, ignore_errors=True)
@@ -379,11 +399,11 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
     with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
         list(pool.map(one, todo))
     for name, s in sorted(status.items()):
-        s["errors"].sort(key=lambda e: e["graph"])
+        s["errors"].sort(key=lambda e: (e["graph"], e.get("entry", "")))
         s["timeouts"].sort()
         log(f"{name}: {s['status']}, {s['secs']:.0f}s, {len(s['errors'])} errors, "
             f"{len(s['timeouts'])} graphs timed out")
-    bad = broken(status, ran)
+    bad = broken(fruitless, ran)
     for name in bad:
         log(f"::error title=environment broken::{group}: {name} errored on every graph it ran "
             f"({ran[name]}): {status[name]['errors'][0]['tail']}")
@@ -402,10 +422,9 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
 BROKEN_MIN_GRAPHS = 3
 
 
-def broken(status: dict, ran: dict) -> list[str]:
-    """The scripts that errored on every graph they ran (at least BROKEN_MIN_GRAPHS)."""
-    return sorted(k for k, s in status.items()
-                  if ran.get(k, 0) >= BROKEN_MIN_GRAPHS and len(s["errors"]) == ran[k])
+def broken(fruitless: dict, ran: dict) -> list[str]:
+    """The scripts that errored and wrote nothing on every graph they ran (at least BROKEN_MIN_GRAPHS)."""
+    return sorted(k for k, bad in fruitless.items() if ran.get(k, 0) >= BROKEN_MIN_GRAPHS and bad == ran[k])
 
 
 LISTING = "FILES.sha256"

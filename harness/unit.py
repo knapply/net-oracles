@@ -21,8 +21,9 @@ tool has no answer on that input (undefined_on, undefined_when, only_on) and as
 that the manifest does not record yet or an error of the script that looks like
 one (a wrong parameter name, a changed signature); with NETORACLES_UNDECLARED=fail
 in the environment (the hosted oracle jobs: scripts/oracle_jobs.py run --no-skips)
-it fails the run after every cell was tried. Any other exception is an error and ends
-the run. A unit must not depend on which cells ran before it. TIME_LIMIT (seconds), when the
+it fails the run after every cell was tried. Any other exception is an error of that cell alone:
+it is printed (`error: ENTRY on FIXTURE: ...`, the traceback on stderr), the other cells run, and
+the run fails at its end; the hard limit (TimeoutError) ends it at once. A unit must not depend on which cells ran before it. TIME_LIMIT (seconds), when the
 unit names one, is a hard limit on the whole loop.
 
 A tool that is a batch program (a compiled or JVM driver that reads fixture
@@ -55,6 +56,7 @@ import re
 import signal
 import sys
 import tempfile
+import traceback
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -103,6 +105,15 @@ def golden_text(rows) -> str:
             common.GOLDEN = keep
 
 
+CELL_ERROR = re.compile(r"^  error: (\S+) on (\S+): (.*)$")
+CELL_ERRORS = "cell(s) ended in an error"
+
+
+def error_line(variant: str, name: str, exc: BaseException) -> str:
+    """The line of a cell that raised, as CELL_ERROR reads it."""
+    return f"  error: {variant} on {name}: {type(exc).__name__}: {' '.join(str(exc).split())[:300]}"
+
+
 def _alarm(signum, frame):
     raise TimeoutError("the unit ran over its hard limit (TIME_LIMIT seconds)")
 
@@ -112,20 +123,23 @@ def emit(mod) -> int:
     manifest order. common.applies is asked just before a cell and common.write_values called just
     after it, which is what the sized driver times. A cell the manifest declares undefined on one of
     the real small networks is not run (common.declared_skip: there the computation can fail or not
-    end, and the declaration carries the reason); on the older fixtures every cell runs."""
+    end, and the declaration carries the reason); on the older fixtures every cell runs. With
+    NETORACLES_SKIP_DECLARED in the environment (the fuzz lane, whose triage reads no value there) no
+    declared cell runs on any graph."""
     oracle = mod.ORACLE
     limit = getattr(mod, "TIME_LIMIT", None)
     if limit and hasattr(signal, "SIGALRM"):
         signal.signal(signal.SIGALRM, _alarm)
         signal.alarm(int(limit))
     manifest = manifest_of(mod)
-    wrote, declined, skipped, refused = 0, 0, 0, []
+    skip_all = bool(os.environ.get("NETORACLES_SKIP_DECLARED"))
+    wrote, declined, skipped, refused, errors = 0, 0, 0, [], 0
     for name in common.fixture_names():
         fx = common.load_fixture(name)
         for variant, spec in manifest.items():
             if oracle not in spec["oracles"] or not common.applies(spec, fx):
                 continue
-            if common.declared_skip(spec, oracle, fx):
+            if common.declared_skip(spec, oracle, fx) or skip_all and declared_undefined(spec["oracles"][oracle] or {}, fx):
                 skipped += 1
                 continue
             try:
@@ -133,6 +147,13 @@ def emit(mod) -> int:
             except Refused as exc:
                 how = "declared" if declared_undefined(spec["oracles"][oracle], fx) else "undeclared"
                 refused.append((variant, name, how, str(exc)[:200]))
+                continue
+            except TimeoutError:
+                raise
+            except Exception as exc:      # noqa: BLE001 (whatever the tool or the script raised)
+                errors += 1
+                traceback.print_exc()
+                print(error_line(variant, name, exc), flush=True)
                 continue
             if rows is None:
                 declined += 1
@@ -144,11 +165,15 @@ def emit(mod) -> int:
     label = getattr(mod, "AREA", None)
     label = "" if label is None else f" ({label if isinstance(label, str) else ', '.join(label)})"
     print(f"{version}{label}: wrote {wrote} golden files, {declined} cells without a value, "
-          f"{len(refused)} refused, {skipped} declared undefined on the real small networks (not run)")
+          f"{len(refused)} refused, {skipped} declared undefined "
+          f"{'here' if skip_all else 'on the real small networks'} (not run)")
     for variant, name, how, why in refused:
         print(f"  refused ({how}): {variant} on {name}: {why}")
     if hasattr(mod, "finish"):
         mod.finish()
+    if errors:
+        print(f"{oracle}: {errors} {CELL_ERRORS}")
+        return 1
     undeclared = sum(1 for r in refused if r[2] == "undeclared")
     if undeclared and os.environ.get("NETORACLES_UNDECLARED") == "fail":
         print(f"{oracle}: {undeclared} refusal(s) the manifest does not declare (undefined_on, undefined_when "
