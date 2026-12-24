@@ -64,8 +64,11 @@ class IharaBass(unittest.TestCase):
 
     def test_not_simple_is_declined(self):
         import spectral_matrices_definition_oracle as sm
-        self.assertEqual(sm.ihara(graph(2, [(0, 1), (0, 1)], False)), [])
-        self.assertEqual(sm.ihara(graph(1, [(0, 0)], False)), [])
+        import unit
+        with self.assertRaises(unit.Refused):
+            sm.ihara(graph(2, [(0, 1), (0, 1)], False))
+        with self.assertRaises(unit.Refused):
+            sm.ihara(graph(1, [(0, 0)], False))
 
 
 class EulerCircuitOrder(unittest.TestCase):
@@ -511,8 +514,11 @@ class GroupSharesFromMixing(unittest.TestCase):
             rows = read_values(Path(out) / "x" / "g" / "group_shares.csv")
             self.assertEqual([len(x) for x in rows], [5, 5, 5])
             self.assertEqual(rows[0][3:], (1.0, 1 / 3))
-            self.assertEqual(rows[1][3:], (-1.0, 0.0))
-            self.assertEqual(read_values(Path(out) / "x" / "one" / "group_shares.csv"), [(1.0, 0.0, 0.0, -1.0, -1.0)])
+            self.assertTrue(math.isnan(rows[1][3]))        # no tie: the E-I index is 0 / 0
+            self.assertEqual(rows[1][4], 0.0)
+            one = read_values(Path(out) / "x" / "one" / "group_shares.csv")[0]
+            self.assertEqual(one[:3], (1.0, 0.0, 0.0))
+            self.assertTrue(math.isnan(one[3]) and math.isnan(one[4]))
             nan = read_values(Path(out) / "x" / "nan" / "m.csv")[0]
             self.assertEqual(len(nan), 3)
             self.assertTrue(nan[1] != nan[1])
