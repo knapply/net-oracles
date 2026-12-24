@@ -57,7 +57,12 @@ def draw(job):
 def draws(f, g, niter, nrand, seeds):
     """f(g) at the seeds 0 to seeds - 1, over the cores the process may use: a draw depends on its
     seed alone, so the values and their order are those of one core. The first draw runs here, so a
-    network that the tool refuses is refused at once."""
+    network that the tool refuses is refused at once.
+
+    The cost, measured for this whole script on hosted runners of 4 CPUs: 281 s with 10 draws of
+    small_world_omega on one core (16 December 2026), 978 s with 200 draws (run 51607684548), 1,271 s
+    with 160 draws on another runner (run 51620419142). Nearly all of the rise is
+    real_small_senate_month (2,791 edges, about 12 CPU seconds a draw)."""
     first = draw((f, g, niter, nrand, 0))
     jobs = [(f, g, niter, nrand, s) for s in range(1, seeds)]
     cores = len(os.sched_getaffinity(0))
