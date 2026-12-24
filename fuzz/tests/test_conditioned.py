@@ -697,7 +697,7 @@ class HitsPower(NeedsNumpy):
     def test_the_residue_of_h9_on_exact_zeros(self):
         """The two graphs of H9's retired cases, with the values of the hosted fuzz run 50747259911
         (seed 20261221): rustworkx's and NetworkX's residue on exact zeros is what their stopping
-        rule leaves on the graph's gap, so both agree under the bound of the graph (neither side's
+        rule leaves on the graph's gap, so each agrees within the entry's pair tolerance or under the bound of the graph (neither side's
         tolerance for the committed fixtures is read on a fuzz graph), and a fault 1.05 times the bound on the exact zero where rustworkx's residue is largest does not."""
         hubs = (8, [(6, 5), (5, 3), (2, 1), (0, 6), (1, 3), (6, 2), (1, 5), (3, 0), (7, 1), (7, 4), (0, 4),
                     (5, 7), (4, 7)], [0, 0.34729635533386072, 0, 0, 0.12061475842818321, 0.30540728933227862,
@@ -716,7 +716,10 @@ class HitsPower(NeedsNumpy):
         for e, (n, arcs, exact, tools) in (("hits_hubs_networkx", hubs), ("hits_authorities_networkx", auth)):
             graph = (n, [(a, b, 1.0) for a, b in arcs], True)
             for tool, got in tools.items():
-                self.assertEqual(outcome(e, exact, got, graph, b=tool), ("agree", "conditioned"), (e, tool))
+                # NetworkX's 5.7e-14 on the authorities graph is inside the entry's pair tolerance (1e-13)
+                flat = (e, tool) == ("hits_authorities_networkx", "networkx")
+                self.assertEqual(outcome(e, exact, got, graph, b=tool), ("agree", "" if flat else "conditioned"),
+                                 (e, tool))
             spec = manifest()[e]
             o = spec["oracles"]
             k = compare.conditioned_of(spec, n, edges_text(graph[1]), True, (o["definition"], o["rustworkx"]))
