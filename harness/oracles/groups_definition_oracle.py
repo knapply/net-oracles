@@ -20,8 +20,9 @@ How each is computed:
 - Girvan-Newman: edge betweenness from its definition,
   sum over pairs s, t of sigma_st(e) / sigma_st, with sigma counted from
   distance tables, removing the largest (ties within a relative 1e-9 go to
-  the lexicographically first edge: the paper leaves ties open, and this
-  rule is the script's own, agreement/lineage.toml, restated) and
+  the lexicographically first edge: the method's authors pick one of the
+  tied edges at random, so the result is not unique there and this rule,
+  the script's own, is one possible draw; agreement/lineage.toml, restated) and
   keeping the component partition of highest exact modularity.
 - Louvain modularity: the Louvain method as Blondel et al. (2008) state it
   (random node order from Python's random.Random(1), exact gains, aggregation

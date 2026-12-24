@@ -617,7 +617,7 @@ girvan_newman_membership,groups,N11d,uncorroborated,20,0,20,0,0,networkx,-,-,res
 gm_adjacency,graph_matrices,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 gm_adjacency_weighted,graph_matrices,N11c,corroborated,12,12,0,0,0,definition;networkx,definition;networkx,-,-
 gm_aperiodic,graph_matrices,N11c,corroborated,16,16,0,0,0,definition;networkx,definition;networkx,-,-
-gm_bethe_hessian,graph_matrices,N11c,uncorroborated,21,0,21,0,0,networkx,-,-,restated
+gm_bethe_hessian,graph_matrices,N11c,partial,21,20,1,0,0,definition;networkx,definition;networkx,-,-
 gm_bethe_hessian_weighted,graph_matrices,N11c,uncorroborated,7,0,7,0,0,networkx,-,-,restated
 gm_class_matrix,graph_matrices,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 gm_class_matrix_weighted,graph_matrices,N11c,corroborated,12,12,0,0,0,definition;networkx,definition;networkx,-,-

@@ -1879,5 +1879,22 @@
    "zhu2003semi",
    "zhou2004learning"
   ]
+ },
+ {
+  "id": "F128",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "gm_bethe_hessian",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "bethe_hessian_matrix's default regularizer is sum d^2 / sum d - 1, without the square root of the papers it cites",
+  "reproduction": "import networkx as nx\nG = nx.havel_hakimi_graph([3, 2, 2, 1, 0])\nprint(nx.bethe_hessian_matrix(G).toarray()[4, 4])           # 0.5625 = r^2 - 1 at r = 1.25\nd = [k for _, k in G.degree()]\nr = (sum(k * k for k in d) / sum(d) - 1) ** 0.5               # 1.118...\nprint(nx.bethe_hessian_matrix(G, r=r).toarray()[4, 4])      # 0.25 = r^2 - 1",
+  "observed": "with r left out the function takes r = sum d^2 / sum d - 1 (1.25 on the degree sequence 3, 2, 2, 1, 0 of its own documentation: the isolated node's diagonal entry r^2 - 1 is 0.5625), and its documentation gives that ratio as the default 'r_m' with a reference to Le and Levina",
+  "expected": "r_m = sqrt(sum d^2 / sum d - 1) (Le and Levina 2015, section 3.2; Saade, Krzakala and Zdeborova 2014 take the square root of the mean degree of their model): 1.118 there, and 0.25 on that diagonal. The two agree only where sum d^2 / sum d is 1 or 2 (r = 0 or 1: a perfect matching, a 2-regular graph)",
+  "evidence": "NetworkX's source was read (BSD): `r = sum(d**2 ...) / sum(d ...) - 1`. The function does what its documentation says, so a caller who passes r is unaffected; the default is not the regularizer of the references it names, and at it the spectrum does not have the properties those papers prove. The reference outputs pass the papers' r (manifest entries gm_bethe_hessian and gm_bethe_hessian_weighted), where NetworkX's matrix equals the definition's",
+  "references": [
+   "le2015estimating",
+   "saade2014spectral"
+  ]
  }
 ]

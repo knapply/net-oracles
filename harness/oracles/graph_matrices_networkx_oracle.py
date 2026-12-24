@@ -11,6 +11,7 @@ unweighted variant builds the graph without weights).
 
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 
@@ -88,7 +89,13 @@ def compute(fx, e):
     if fn == "gm_bethe_hessian":
         if G.number_of_edges() == 0:
             return [NA]
-        return enc(nx.bethe_hessian_matrix(G).toarray())
+        # r is passed: the papers' regularizer sqrt(sum d^2 / sum d - 1) (Le and Levina 2015). The
+        # function's default leaves the square root out (finding F128), so its default matrix is
+        # the Bethe Hessian at another r, and what NetworkX contributes here is the matrix at the r
+        # the entry names.
+        deg = [d for _v, d in G.degree()]
+        r = math.sqrt(sum(d * d for d in deg) / sum(deg) - 1)
+        return enc(nx.bethe_hessian_matrix(G, r=r).toarray())
     if fn == "gm_modularity":
         with np.errstate(divide="ignore", invalid="ignore"):
             f = nx.directed_modularity_matrix if fx.directed else nx.modularity_matrix

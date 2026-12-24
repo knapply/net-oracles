@@ -2,21 +2,21 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 107,
+  "uncorroborated_entries": 106,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5640,
+  "uncorroborated_rows": 5620,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
-  "uncorroborated_entries": 107,
+  "uncorroborated_entries": 106,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5640,
+  "uncorroborated_rows": 5620,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 1545,
+  "rows": 1543,
   "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -28,22 +28,22 @@
   "constant": 52,
   "corroborated": 945,
   "no-reference": 37,
-  "partial": 365,
-  "uncorroborated": 107
+  "partial": 366,
+  "uncorroborated": 106
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 30738,
-  "single": 5093,
+  "corroborated": 30758,
+  "single": 5073,
   "split": 547,
   "unchecked": 6336
  },
  "vectors": {
   "value": 82468,
-  "uncorroborated": 8747,
+  "uncorroborated": 8707,
   "uncorroborated_by_oracle": {
-   "definition": 4869,
-   "networkx": 3742,
+   "definition": 4849,
+   "networkx": 3722,
    "pyigraph": 64,
    "ergm": 34,
    "igraph": 15,
@@ -185,8 +185,8 @@
   },
   "graph_matrices": {
    "corroborated": 14,
-   "partial": 1,
-   "uncorroborated": 4
+   "partial": 2,
+   "uncorroborated": 3
   },
   "graph_theory": {
    "constant": 4,
@@ -594,11 +594,11 @@
    },
    "fast_greedy_membership": {
     "kind": "restated",
-    "reason": "the papers (Girvan and Newman 2002; Clauset, Newman and Moore 2004) leave ties open; the definition breaks them by a fixed rule (the lexicographically first edge or pair within 1e-9) that no paper gives, so where a tie occurs the membership is one valid answer among several What would corroborate it: the rows without a tie at any step, where the papers fix the membership (the definition can detect ties exactly and decline elsewhere), or the modularity of the result, which a second tool can match where the dendrogram is unique"
+    "reason": "no paper fixes the result where a tie occurs: for tied edges Newman and Girvan remove one chosen at random, and Clauset, Newman and Moore (2004) give no rule for tied merges; the definition breaks ties by a fixed rule (the lexicographically first edge or pair within 1e-9) that no paper gives, so there the membership is one valid answer among several What would corroborate it: the rows without a tie at any step, where the papers fix the membership (the definition can detect ties exactly and decline elsewhere), or the modularity of the result, which a second tool can match where the dendrogram is unique"
    },
    "fast_greedy_resolution": {
     "kind": "restated",
-    "reason": "the papers (Girvan and Newman 2002; Clauset, Newman and Moore 2004) leave ties open; the definition breaks them by a fixed rule (the lexicographically first edge or pair within 1e-9) that no paper gives, so where a tie occurs the membership is one valid answer among several What would corroborate it: the rows without a tie at any step, where the papers fix the membership (the definition can detect ties exactly and decline elsewhere), or the modularity of the result, which a second tool can match where the dendrogram is unique"
+    "reason": "no paper fixes the result where a tie occurs: for tied edges Newman and Girvan remove one chosen at random, and Clauset, Newman and Moore (2004) give no rule for tied merges; the definition breaks ties by a fixed rule (the lexicographically first edge or pair within 1e-9) that no paper gives, so there the membership is one valid answer among several What would corroborate it: the rows without a tie at any step, where the papers fix the membership (the definition can detect ties exactly and decline elsewhere), or the modularity of the result, which a second tool can match where the dendrogram is unique"
    },
    "gen_invalid": {
     "kind": "refusal",
@@ -606,15 +606,11 @@
    },
    "girvan_newman_membership": {
     "kind": "restated",
-    "reason": "the papers (Girvan and Newman 2002; Clauset, Newman and Moore 2004) leave ties open; the definition breaks them by a fixed rule (the lexicographically first edge or pair within 1e-9) that no paper gives, so where a tie occurs the membership is one valid answer among several What would corroborate it: the rows without a tie at any step, where the papers fix the membership (the definition can detect ties exactly and decline elsewhere), or the modularity of the result, which a second tool can match where the dendrogram is unique"
-   },
-   "gm_bethe_hessian": {
-    "kind": "restated",
-    "reason": "the matrix (r^2 - 1) I - r A + D is Saade, Krzakala and Zdeborova's (2014), but the regularizer r = sum d^2 / sum d - 1, taken from unweighted degrees in the weighted entry too, is NetworkX's default, restated; whether the paper's own choice carries a square root has not been checked against the paper What would corroborate it: the regularizer stated as a parameter of the entry and read from the paper itself, after which the matrix is a closed form any tool or a hand evaluation gives; an entry with the paper's r beside this one"
+    "reason": "no paper fixes the result where a tie occurs: for tied edges Newman and Girvan remove one chosen at random, and Clauset, Newman and Moore (2004) give no rule for tied merges; the definition breaks ties by a fixed rule (the lexicographically first edge or pair within 1e-9) that no paper gives, so there the membership is one valid answer among several What would corroborate it: the rows without a tie at any step, where the papers fix the membership (the definition can detect ties exactly and decline elsewhere), or the modularity of the result, which a second tool can match where the dendrogram is unique"
    },
    "gm_bethe_hessian_weighted": {
     "kind": "restated",
-    "reason": "the matrix (r^2 - 1) I - r A + D is Saade, Krzakala and Zdeborova's (2014), but the regularizer r = sum d^2 / sum d - 1, taken from unweighted degrees in the weighted entry too, is NetworkX's default, restated; whether the paper's own choice carries a square root has not been checked against the paper What would corroborate it: the regularizer stated as a parameter of the entry and read from the paper itself, after which the matrix is a closed form any tool or a hand evaluation gives; an entry with the paper's r beside this one"
+    "reason": "the matrix and its regularizer r = sqrt(sum d^2 / sum d - 1) are the papers' (Saade, Krzakala and Zdeborova 2014; Le and Levina 2015), defined there for graphs without weights; putting the weights into A and D while r keeps the unweighted degrees is how NetworkX reads a weighted graph, restated What would corroborate it: a published Bethe Hessian for weighted graphs that says where the weights enter, with a tool that implements it; until then the weighted matrix is one tool's reading (gm_bethe_hessian, without weights, follows the papers)"
    },
    "gm_fiedler_vector": {
     "kind": "restated",
@@ -698,11 +694,11 @@
    },
    "nx_edge_betweenness_partition": {
     "kind": "restated",
-    "reason": "Girvan and Newman (2002) leave ties between equally central edges open; the definition removes the first such edge in NetworkX's edge order, which it rebuilds, so the partition it reports where a tie occurs is NetworkX's choice What would corroborate it: the rows without a tie at any step, where the partition is uniquely defined (the definition can detect ties exactly and decline elsewhere), an exact known answer on a forced case (three complete graphs in a chain), or a second tool on the tie-free rows"
+    "reason": "where several edges tie for the highest betweenness the method's authors remove one of them chosen at random (Newman and Girvan, in the paper that accompanies the method), so the partition is not unique there by their own rule; the definition removes the first such edge in NetworkX's edge order, which it rebuilds, one possible draw and NetworkX's What would corroborate it: the rows without a tie at any step, where the partition is uniquely defined (the definition can detect ties exactly and decline elsewhere), an exact known answer on a forced case (three complete graphs in a chain), or a second tool on the tie-free rows"
    },
    "nx_girvan_newman": {
     "kind": "restated",
-    "reason": "Girvan and Newman (2002) leave ties between equally central edges open; the definition removes the first such edge in NetworkX's edge order, which it rebuilds, so the partition it reports where a tie occurs is NetworkX's choice What would corroborate it: the rows without a tie at any step, where the partition is uniquely defined (the definition can detect ties exactly and decline elsewhere), an exact known answer on a forced case (three complete graphs in a chain), or a second tool on the tie-free rows"
+    "reason": "where several edges tie for the highest betweenness the method's authors remove one of them chosen at random (Newman and Girvan, in the paper that accompanies the method), so the partition is not unique there by their own rule; the definition removes the first such edge in NetworkX's edge order, which it rebuilds, one possible draw and NetworkX's What would corroborate it: the rows without a tie at any step, where the partition is uniquely defined (the definition can detect ties exactly and decline elsewhere), an exact known answer on a forced case (three complete graphs in a chain), or a second tool on the tie-free rows"
    },
    "nx_naive_greedy_modularity": {
     "kind": "heuristic",
@@ -969,12 +965,12 @@
   "unexplained": []
  },
  "restated": {
-  "entries": 113,
+  "entries": 112,
   "by_status": {
    "partial": 14,
-   "uncorroborated": 99
+   "uncorroborated": 98
   },
-  "rows_one_source": 3173
+  "rows_one_source": 3152
  },
  "families": [
   {
@@ -33613,7 +33609,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "9e628f77061a1879774fb8a97a49c82af9b891820b07663217b4f540bc86f6d6",
+   "sha256": "21aa83722feb6a32a7fc3894d5b134639e043047afac050a9cfacdc102c516fd",
    "lines": 44142
   }
  }

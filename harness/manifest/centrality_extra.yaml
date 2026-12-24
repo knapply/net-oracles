@@ -684,7 +684,7 @@ cx_cfc:
   conditioned: closeness
   oracles:
     definition:
-      call: "1 / sum of resistance distances from the Laplacian pseudo-inverse"
+      call: "1 / sum of resistance distances from the Laplacian pseudo-inverse. Brandes and Fleischer (2005, Definition 3) write current-flow closeness with a constant n_C in the numerator; the entry leaves it out, as every tool of the entry does, so its values are the paper's divided by that one constant per graph (the ranking is the same)"
     networkx:
       call: "nx.current_flow_closeness_centrality(G)"
       undefined_when: [disconnected, multi_edges]

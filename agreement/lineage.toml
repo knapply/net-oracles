@@ -123,7 +123,7 @@ corroborated_by = "a validity entry judged by properties (the set is connected a
 area = "community_nx"
 lineage = "networkx"
 entries = ["nx_girvan_newman", "nx_edge_betweenness_partition"]
-why = "Girvan and Newman (2002) leave ties between equally central edges open; the definition removes the first such edge in NetworkX's edge order, which it rebuilds, so the partition it reports where a tie occurs is NetworkX's choice"
+why = "where several edges tie for the highest betweenness the method's authors remove one of them chosen at random (Newman and Girvan, in the paper that accompanies the method), so the partition is not unique there by their own rule; the definition removes the first such edge in NetworkX's edge order, which it rebuilds, one possible draw and NetworkX's"
 corroborated_by = "the rows without a tie at any step, where the partition is uniquely defined (the definition can detect ties exactly and decline elsewhere), an exact known answer on a forced case (three complete graphs in a chain), or a second tool on the tie-free rows"
 
 [[restated]]
@@ -237,7 +237,7 @@ corroborated_by = "a property entry (a proper colouring with at most the strateg
 area = "groups"
 lineage = "networkx"
 entries = ["girvan_newman_membership", "fast_greedy_membership", "fast_greedy_resolution"]
-why = "the papers (Girvan and Newman 2002; Clauset, Newman and Moore 2004) leave ties open; the definition breaks them by a fixed rule (the lexicographically first edge or pair within 1e-9) that no paper gives, so where a tie occurs the membership is one valid answer among several"
+why = "no paper fixes the result where a tie occurs: for tied edges Newman and Girvan remove one chosen at random, and Clauset, Newman and Moore (2004) give no rule for tied merges; the definition breaks ties by a fixed rule (the lexicographically first edge or pair within 1e-9) that no paper gives, so there the membership is one valid answer among several"
 corroborated_by = "the rows without a tie at any step, where the papers fix the membership (the definition can detect ties exactly and decline elsewhere), or the modularity of the result, which a second tool can match where the dendrogram is unique"
 
 [[restated]]
@@ -267,9 +267,9 @@ corroborated_by = "the partition the hash induces (the colour classes after k ro
 [[restated]]
 area = "graph_matrices"
 lineage = "networkx"
-entries = ["gm_bethe_hessian", "gm_bethe_hessian_weighted"]
-why = "the matrix (r^2 - 1) I - r A + D is Saade, Krzakala and Zdeborova's (2014), but the regularizer r = sum d^2 / sum d - 1, taken from unweighted degrees in the weighted entry too, is NetworkX's default, restated; whether the paper's own choice carries a square root has not been checked against the paper"
-corroborated_by = "the regularizer stated as a parameter of the entry and read from the paper itself, after which the matrix is a closed form any tool or a hand evaluation gives; an entry with the paper's r beside this one"
+entries = ["gm_bethe_hessian_weighted"]
+why = "the matrix and its regularizer r = sqrt(sum d^2 / sum d - 1) are the papers' (Saade, Krzakala and Zdeborova 2014; Le and Levina 2015), defined there for graphs without weights; putting the weights into A and D while r keeps the unweighted degrees is how NetworkX reads a weighted graph, restated"
+corroborated_by = "a published Bethe Hessian for weighted graphs that says where the weights enter, with a tool that implements it; until then the weighted matrix is one tool's reading (gm_bethe_hessian, without weights, follows the papers)"
 
 [[restated]]
 area = "graph_matrices"

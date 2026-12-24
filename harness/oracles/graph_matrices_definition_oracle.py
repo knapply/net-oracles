@@ -9,7 +9,7 @@ Laplacian D - A with D the row sums, the normalized Laplacian
 D^-1/2 (D - A) D^-1/2 (0 for zero degrees), the incidence matrix with a
 column per edge (w at both ends, or -w at the source when oriented;
 self-loops empty), the Bethe Hessian (r^2 - 1) I - r A + D with
-r = sum d^2 / sum d - 1 (degrees counting a self-loop twice), and the
+r = sqrt(sum d^2 / sum d - 1) (Le and Levina 2015; degrees counting a self-loop twice), and the
 modularity matrix A - k k'/2m (A - k_out k_in'/m for directed graphs).
 The Fiedler pair comes from NumPy's dense symmetric eigensolver applied to
 the Laplacian of the graph with absolute weights summed over parallel edges
@@ -84,11 +84,15 @@ def bethe(fx, weighted):
     for a, b in zip(fx.src, fx.tgt):
         deg[a] += 1
         deg[b] += 1
-    r = Fraction(sum(x * x for x in deg), sum(deg)) - 1
+    # Le and Levina (2015, section 3.2): r_m = sqrt(sum d^2 / sum d - 1), the square root of the
+    # mean excess degree (Saade, Krzakala and Zdeborova 2014 take sqrt(c) of the mean degree c of
+    # their model). r^2 - 1 is rational and kept exact; r itself is its correctly rounded root.
+    r2 = Fraction(sum(x * x for x in deg), sum(deg)) - 1
+    r = math.sqrt(r2)
     A = adjacency(fx, weighted)
     d = [sum(row) for row in A]
     n = fx.n
-    return flat([[((r * r - 1) + d[i] if i == j else 0) - r * A[i][j] for j in range(n)]
+    return flat([[(float(r2 - 1 + d[i]) if i == j else 0.0) - r * float(A[i][j]) for j in range(n)]
                  for i in range(n)])
 
 

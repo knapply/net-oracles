@@ -50,5 +50,9 @@ Measure id: `gm_bethe_hessian`. Original family: Matrices and spectra.
 
 **Harness files:** [harness/manifest/graph_matrices.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/graph_matrices.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
+**Findings**
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f128">F128</a></td><td>NetworkX</td><td>defect</td><td>bethe_hessian_matrix's default regularizer is sum d^2 / sum d - 1, without the square root of the papers it cites</td></tr></tbody></table></div>
+
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}
