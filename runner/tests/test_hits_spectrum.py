@@ -392,7 +392,10 @@ class Manifest(unittest.TestCase):
         table, whose rows are the classifier's for every loops rule, with the classifier's constants."""
         _harness()
         import check_manifest
-        self.assertEqual(check_manifest.UNIQUENESS_KINDS, hs.KINDS)
+
+        from runner import not_unique
+        self.assertEqual(check_manifest.UNIQUENESS_KINDS, not_unique.KINDS)
+        self.assertEqual(set(hs.KINDS) - set(not_unique.KINDS), set())
         self.assertEqual(check_manifest.UNIQUENESS_SCALES, hs.SCALES)
         table = check_manifest.uniqueness_table()
         for name in sorted(os.listdir(FIXTURES)):
