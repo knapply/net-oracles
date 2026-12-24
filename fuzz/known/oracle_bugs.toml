@@ -353,6 +353,25 @@ within = {nonfinite = "tool"}
 cause = "branching_beats_arborescence_max"
 what = "As for tree_min_arborescence (F114): maximum_spanning_arborescence takes the heaviest branching under w - 2 min + max + 1, which need not span; on arcs 0 -> 3 (3), 1 -> 3 (1), 2 -> 1 (1), 3 -> 0 (1), 3 -> 1 (2) the arborescence 2 -> 1 -> 3 -> 0 (weight 3) ties with the branching 0 -> 3 -> 1, and NetworkX raises 'No maximum spanning arborescence'"
 
+# Triaged from the deep fuzz of seed 20261230525 (s091_clique, m004_clique); fuzz.md, O41.
+[[key]]
+entry = "tree_min_arborescence"
+tool = "networkx"
+class = "oracle_bug"
+group = "O41"
+against = ["definition"]
+within = {derived = "shifted_weight_digits"}
+what = "NetworkX overwrites the weights by 2 max - min + 1 - w and takes the shift off again in the result, in double precision (F270): weights far below the largest come back without their digits. On seven nodes with weights from 1.6e-5 to 8.4e5 the arborescence of weight 0.0076926781 weighs 0.0076926784"
+
+[[key]]
+entry = "tree_max_arborescence"
+tool = "networkx"
+class = "oracle_bug"
+group = "O41"
+against = ["definition"]
+within = {derived = "shifted_weight_digits"}
+what = "As for tree_min_arborescence (F270), with the shift w - 2 min + max + 1: the arcs 0 -> 1 (0.001) and 1 -> 2 (1e12) come back with 0.0009765625 for the first"
+
 # Triaged from fuzz run 50191205342 (seed 20261218000, s014_mutual) and a deep fuzz of seed
 # 20261218101 (s007_gnp_sparse); fuzz.md, O23.
 # Push fuzz 50680185790 (seed 20261220000, s031_mutual); fuzz.md, O23.

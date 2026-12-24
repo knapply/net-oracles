@@ -167,6 +167,16 @@ within = {derived = "chained_root"}
 cause = "chained_root_residual"
 what = "The leading eigenvalue is shared by two parts of a digraph of which one feeds the other, so it is defective and a solver's rounding e moves the vector by the root of e: on 31 nodes, loops at 28 and 26 joined by a path of 18 arcs, both with root 1, python-igraph (ARPACK) gives 3.7e-8 at 28 and along the path, where the one eigenvector is exactly 0; its vector solves x = A x / 1.0000000374 to 1.8e-15"
 
+# The rounding of tree_min_arborescence (O41) on the entry without the requirement to span; fuzz.md, O41.
+[[key]]
+entry = "tree_minimal_branching"
+tool = "networkx"
+class = "harness"
+group = "O41"
+against = ["definition"]
+within = {derived = "shifted_weight_digits"}
+what = "NetworkX's rounding of shifted weights, as for tree_min_arborescence (F270): 0.0076926784 for a branching of weight 0.0076926781 where the largest weight is 8.4e5"
+
 # Triaged from a deep fuzz on a 32-core Linux workstation, main 855fdea8c (seed 20261216505; fuzz.md, H15).
 [[key]]
 entry = "nxo_prominent_value"

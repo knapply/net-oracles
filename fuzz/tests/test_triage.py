@@ -504,6 +504,19 @@ class Cause(unittest.TestCase):
             got = committed(entry, {"definition": [3.0], "networkx": [NAN]}, [(0, 1, 1.0), (1, 2, 2.0)], 3, directed=True)
             self.assertEqual(set(got.values()), {"unknown"})
 
+    def test_the_digits_a_shift_of_the_weights_costs(self):
+        """O41: weights from 1.6e-5 to 8.4e5, so a weight carried through the shift is known to some 1e-10."""
+        name, right = "tree_min_arborescence--networkx--edac07fd", 0.0076926781
+        for tool, want in ((0.007692678365856409, "known"), (right + 1e-7, "unknown"), (right * 1.01, "unknown"), (0.0, "unknown")):
+            self.assertEqual(self.case(name, {"definition": [right], "networkx": [tool]}), want, tool)
+        for entry in ("tree_min_arborescence", "tree_max_arborescence", "tree_minimal_branching"):
+            for top, want in ((1e12, "known"), (1e3, "unknown")):
+                got = committed(entry, {"definition": [top + 0.001], "networkx": [top + 0.0009765625]},
+                                [(0, 1, 0.001), (1, 2, top)], 3, directed=True)
+                self.assertLessEqual(set(got.values()), {want}, (entry, top))      # at 1e12 the sums agree
+            got = committed(entry, {"definition": [0.001], "networkx": [0.0009765625]}, [(0, 1, 0.001), (0, 1, 1e12)], 2, directed=True)
+            self.assertEqual(set(got.values()), {"known"}, entry)
+
     def test_no_number_beside_a_contact_without_strength(self):
         """C22: node 2 is tied to 0 and 4 with weight 0 alone, so python-igraph has no number at 0 and 4."""
         name, right = "constraint_weighted--pyigraph--b1f3a2e2", [5 / 9, 0.625, NAN, 29 / 49, 17 / 32]

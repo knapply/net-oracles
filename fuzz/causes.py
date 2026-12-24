@@ -1738,10 +1738,22 @@ def chained_root(n: int, directed: bool, edges) -> float:
     return float(2 * np.abs(far - near).max() * (e / shift) ** (1 / k))
 
 
+def shifted_weight_digits(n: int, directed: bool, edges) -> float:
+    """What NetworkX's shift of the weights can cost a branching (F270): it replaces w by s - w, s = 2 max - min + 1,
+    or by w + 1 + max - 2 min, and takes the shift off again in the result. Each of the two roundings is at most u
+    times the largest shifted weight x = 2 (max - min) + 1 + max |w|, on each of at most n - 1 arcs; and the branching
+    taken is the best one for weights moved by the first, so at most 2 (n - 1) u x from the best."""
+    ws = [w for *_e, w in edges]
+    if n < 2 or not ws or not all(map(math.isfinite, ws)):
+        return 0.0
+    return 3 * (n - 1) * 2.0 ** -53 * (2 * (max(ws) - min(ws)) + 1 + max(map(abs, ws)))
+
+
 # `within = {derived = NAME}`: the largest error of one side, computed from the graph alone
 DERIVED = {"paths_listed_again": paths_listed_again,
            "communicability_rounding": communicability_rounding,
            "chained_root": chained_root,
+           "shifted_weight_digits": shifted_weight_digits,
            "current_flow_digits": _digits_lost("current_flow", "cx_current_flow"),
            "current_flow_closeness_digits": _digits_lost("closeness", "cx_current_flow_closeness"),
            "information_digits": _digits_lost("closeness", "information_centrality"),
