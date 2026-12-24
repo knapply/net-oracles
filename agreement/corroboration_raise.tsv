@@ -39,6 +39,9 @@
 # definition counts. The pin still fell (2387 to 2384 after leiden-second-source).
 # Added by key-teeth: gb_dedensify, centralization_degree and motif_census_4_directed restate one tool
 # (agreement/lineage.toml), so their 25 rows on the real small networks rest on one source.
+# Two rows of flow_min_node_cut (real_small_senate_month, real_small_state_migration): the terminals are
+# adjacent there, NetworkX answers the empty set for that and for terminals no path joins alike, and the
+# NA counted as its answer was the script's. python-igraph's unbounded flow is the one source left.
 scope	fixture	real_small_
 scope	entry	nxo_prominent_value_options
 row	real_small_activsg200	krackhardt_dimensions
@@ -1674,12 +1677,14 @@ row	real_small_glottolog_chibchan	centralization_degree_in
 row	real_small_go_slim	centralization_degree_in
 row	real_small_osm_village	centralization_degree_in
 row	real_small_state_migration	centralization_degree_in
+row	real_small_state_migration	flow_min_node_cut
 row	real_small_activsg200	eig_modularity_largest
 row	real_small_senate_month	eig_modularity_largest
 row	real_small_activsg200	eig_modularity_largest_lanczos
 row	real_small_senate_month	eig_modularity_largest_lanczos
 row	real_small_activsg200	eig_signless_largest
 row	real_small_senate_month	eig_signless_largest
+row	real_small_senate_month	flow_min_node_cut
 row	real_small_activsg200	gm_adjacency
 row	real_small_bea_use71	gm_adjacency
 row	real_small_borders_africa	gm_adjacency
