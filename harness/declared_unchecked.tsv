@@ -291,7 +291,6 @@ st_embedding	networkx	fixtures
 st_hampath	networkx	fixtures
 st_junction	networkx	fixtures
 st_kfactor_edges	networkx	fixtures
-st_kl	networkx	fixtures
 st_mwm_pairs	networkx	fixtures
 st_triads	definition	tags
 st_tsp	networkx	fixtures
