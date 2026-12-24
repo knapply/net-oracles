@@ -332,6 +332,10 @@ could_be_iso_d_perturbed:
       call: "nx.could_be_isomorphic(G, perturbed(G), properties = 'd')"
       undefined_when: [null_graph]
       undefined_reason: perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither
+    pyigraph:
+      call: "sorted per-node tuples of igraph's degree(mode = all), compared between the fixture and perturbed(fixture)"
+      undefined_when: [null_graph]
+      undefined_reason: perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither
 
 could_be_iso_dt_rev:
   params: {fn: could_be_iso, properties: dt, against: rev}
@@ -360,6 +364,10 @@ could_be_iso_dt_perturbed:
       call: "nx.could_be_isomorphic(G, perturbed(G), properties = 'dt')"
       undefined_when: [directed, null_graph]
       undefined_reason: NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented); perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither
+    pyigraph:
+      call: "sorted per-node tuples of igraph's degree(mode = all), triangles per node (cliques of 3), compared between the fixture and perturbed(fixture)"
+      undefined_when: [directed, null_graph]
+      undefined_reason: NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented); perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither
 
 could_be_iso_dtc_rev:
   params: {fn: could_be_iso, properties: dtc, against: rev}
@@ -386,6 +394,10 @@ could_be_iso_dtc_perturbed:
       undefined_reason: NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented); perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither
     networkx:
       call: "nx.could_be_isomorphic(G, perturbed(G), properties = 'dtc')"
+      undefined_when: [directed, null_graph]
+      undefined_reason: NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented); perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither
+    pyigraph:
+      call: "sorted per-node tuples of igraph's degree(mode = all), triangles per node (cliques of 3), maximal_cliques() per node, compared between the fixture and perturbed(fixture)"
       undefined_when: [directed, null_graph]
       undefined_reason: NetworkX counts triangles and maximal cliques of undirected graphs only (it raises NetworkXNotImplemented); perturbed(fixture) adds an arc from node 0 to node n - 1, and a network without nodes has neither
 

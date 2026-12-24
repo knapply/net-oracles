@@ -24,7 +24,7 @@ Biconnected components. Entries grouped here: Bicomponents; Biconnected.
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#bicomponents">Bicomponents</a></td><td><code>bicomponents</code></td><td>9</td><td>The blocks of the undirected graph as node sets (a cut point is in several blocks).</td></tr><tr><td><a href="#nxo_biconnected">Biconnected</a></td><td><code>nxo_biconnected</code></td><td>1</td><td>The blocks as lists of edges (the edge partition), listed in discovery order of the search; the partition is determined, the order is not.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#bicomponents">Bicomponents</a></td><td><code>bicomponents</code></td><td>9</td><td>The blocks of the undirected graph as node sets (a cut point is in several blocks).</td></tr><tr><td><a href="#nxo_biconnected">Biconnected</a></td><td><code>nxo_biconnected</code></td><td>1</td><td>The blocks as lists of edges (the edge partition), compared as a partition; the order in which a search lists them is not determined and is a separate statement about one tool.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -74,7 +74,7 @@ Measure id: `nxo_biconnected`. Original family: Components and connectivity.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>nxo_biconnected</code></td><td>NetworkX</td><td>undirected</td><td>no-value-on-some-inputs</td><td>(no value) multi_edges</td><td>multi_edges, ties</td><td>abs 0, rel 0</td><td><code>nx.biconnected_component_edges(G), components in order, (parent, child) edges</code></td><td>The backend leaves multigraphs to NetworkX (their adjacency order is not the edge order).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>nxo_biconnected</code></td><td>NetworkX</td><td>undirected</td><td>no-value-on-some-inputs</td><td>(no value) multi_edges</td><td>multi_edges, ties</td><td>abs 0, rel 0</td><td><code>nx.biconnected_component_edges(G), as sets: per edge of the simple graph in increasing order, the number of its component, numbered as they are met (runner/objects.py biconnected_components)</code></td><td>The backend leaves multigraphs to NetworkX (their adjacency order is not the edge order).</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/nx_order.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/nx_order.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 

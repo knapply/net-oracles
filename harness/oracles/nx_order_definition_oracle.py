@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import NA  # noqa: E402  (no value: written NA)
 from common import DEFINITION_VERSION  # noqa: E402
 import unit  # noqa: E402
+from runner import objects  # noqa: E402
 
 ORACLE = "definition"
 AREA = "nx_order"
@@ -721,7 +722,7 @@ def cell(variant, v, fx):
         vals = prominent_group(fx, e.get("k", 2))
     else:
         return None
-    return vals
+    return objects.of_fixture(v, fx, vals) if v.get("object") else vals
 
 
 if __name__ == "__main__":

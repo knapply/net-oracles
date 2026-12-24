@@ -20,7 +20,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Matching. Conce
 
 Maximal matching. Entries grouped here: Maximal matching; Min maximal matching (approximate).
 
-<div class="formula-block"><p class="formula-name"><strong>Maximal matching</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[M\ \text{matching and}\ \forall e\in E\setminus M:\ M\cup\{e\}\ \text{not a matching}\]</div><p class="formula-where">Every edge touches a matched node; \(\tfrac12\nu(G)\le|M|\le\nu(G)\). The smallest maximal matching (minimum maximal matching) is NP-hard.</p></div>
+<div class="formula-block"><p class="formula-name"><strong>Maximal matching</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[M\ \text{matching and}\ \forall e\in E\setminus M:\ M\cup\{e\}\ \text{not a matching}\]</div><p class="formula-where">Every edge touches a matched node; \(\tfrac12\nu(G)\le|M|\le\nu(G)\). A graph usually has many maximal matchings, of different sizes, and any of them is accepted. The smallest maximal matching (minimum maximal matching) is NP-hard.</p></div>
 
 ## Variants {#concept-variants}
 
@@ -46,7 +46,7 @@ Measure id: `maximal_matching`. Original family: Graph theory and combinatorics.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>matching_maximal</code></td><td>NetworkX</td><td>undirected</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>nx.maximal_matching(G)</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>matching_maximal</code></td><td>NetworkX</td><td>undirected</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>the same two tests on nx.maximal_matching(G)</code></td><td></td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/matching.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/matching.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 

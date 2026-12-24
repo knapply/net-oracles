@@ -175,6 +175,19 @@ ord_dijkstra_weighted:
         negative edges (on an undirected network each is a negative cycle)). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
+    graphtool:
+      call: "the vertices graph_tool.search.dijkstra_search(g, w, 0) settles, their distances and the last arc that relaxed each; where all lengths are equal, bfs_search and the number of steps times that length"
+      undefined_on:
+        [les_miserables, real_small_bea_use71, real_small_osm_village,
+        real_small_senate_month, real_small_state_migration, twomode_weighted, weighted_dir,
+        weighted_und]
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        On bea_use71 and senate_month some weights are negative: graph-tool's Dijkstra search
+        refuses a length below 0. On the others two nodes settle at the same distance, and
+        which of them comes first is each heap's choice; the script writes the sequence only
+        where the distances are distinct, or all lengths equal, which makes the search
+        breadth-first.
 
 ord_dijkstra_preds:
   params: {fn: ord_dijkstra, weighted: true, preds: true}
@@ -200,6 +213,19 @@ ord_dijkstra_preds:
         negative edges (on an undirected network each is a negative cycle)). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
+    graphtool:
+      call: "for each vertex dijkstra_search(g, w, 0) discovers, the ends of the arcs it examines that end a shortest path there; bfs_search where all lengths are equal"
+      undefined_on:
+        [les_miserables, real_small_bea_use71, real_small_osm_village,
+        real_small_senate_month, real_small_state_migration, twomode_weighted, weighted_dir,
+        weighted_und]
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        On bea_use71 and senate_month some weights are negative: graph-tool's Dijkstra search
+        refuses a length below 0. On the others two nodes settle at the same distance, and
+        which of them comes first is each heap's choice; the script writes the sequence only
+        where the distances are distinct, or all lengths equal, which makes the search
+        breadth-first.
 
 ord_bfs_preds:
   params: {fn: ord_dijkstra, weighted: false, preds: true}
@@ -237,6 +263,17 @@ ord_bellman_ford:
         negative edges (on an undirected network each is a negative cycle)). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
+    graphtool:
+      call: "where all lengths are equal, the vertices and nearer neighbours of bfs_search(g, 0), the distance as the number of steps times that length"
+      undefined_on:
+        [les_miserables, real_small_activsg200, real_small_bea_use71, real_small_osm_village,
+        real_small_senate_month, real_small_state_migration, real_weights_dir,
+        real_weights_und, twomode_weighted, weighted_dir, weighted_und]
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        The order in which nodes are first reached and re-reached follows each
+        implementation's queue; the script writes it only where all lengths are equal and
+        above 0, where the queue serves the nodes breadth first.
 
 ord_bidir_bfs:
   non_numbers: [NA]
@@ -248,6 +285,17 @@ ord_bidir_bfs:
       call: "textbook search over NetworkX's adjacency order (traversal_definition_oracle.py)"
     networkx:
       call: "nx.bidirectional_shortest_path(M, 0, n - 1); NA when there is no path"
+    graphtool:
+      call: "shortest_path(g, 0, n - 1) where all_shortest_paths lists one path"
+      undefined_on:
+        [davis_twomode, florentine, gnp_dir_sparse, gnp_und_dense, karate, les_miserables,
+        multi_loops_dir, real_small_activsg200, real_small_bea_use71,
+        real_small_borders_africa, real_small_borders_europe, single_node, southern_women,
+        twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: >-
+        Several shortest paths join node 0 to node n - 1 there (or the two are one node), and
+        which one is reported is each tool's choice; the script writes graph-tool's path only
+        where all_shortest_paths lists one.
 
 ord_bidir_dijkstra:
   non_numbers: [inf, NA]
@@ -274,6 +322,19 @@ ord_bidir_dijkstra:
         negative edges (on an undirected network each is a negative cycle)). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
+    graphtool:
+      call: "shortest_path(g, 0, n - 1, w) and shortest_distance, where all_shortest_paths lists one path"
+      undefined_on:
+        [davis_twomode, florentine, gnp_dir_sparse, gnp_und_dense, karate, les_miserables,
+        multi_loops_dir, real_small_bea_use71, real_small_borders_africa,
+        real_small_borders_europe, real_small_senate_month, real_small_state_migration,
+        single_node, southern_women, twomode_random, uniform_weights]
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Several shortest paths join node 0 to node n - 1 there (or the two are one node), and
+        which one is reported is each tool's choice; the script writes graph-tool's path only
+        where all_shortest_paths lists one. bea_use71 and senate_month have negative weights,
+        where a shortest path is not defined or graph-tool refuses the lengths.
 
 ord_astar:
   non_numbers: [NA]
@@ -300,3 +361,16 @@ ord_astar:
         negative edges (on an undirected network each is a negative cycle)). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
+    graphtool:
+      call: "shortest_path(g, 0, n - 1, w) where all_shortest_paths lists one path"
+      undefined_on:
+        [davis_twomode, florentine, gnp_dir_sparse, gnp_und_dense, karate, les_miserables,
+        multi_loops_dir, real_small_bea_use71, real_small_borders_africa,
+        real_small_borders_europe, real_small_senate_month, real_small_state_migration,
+        single_node, southern_women, twomode_random, uniform_weights]
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Several shortest paths join node 0 to node n - 1 there (or the two are one node), and
+        which one is reported is each tool's choice; the script writes graph-tool's path only
+        where all_shortest_paths lists one. bea_use71 and senate_month have negative weights,
+        where a shortest path is not defined or graph-tool refuses the lengths.

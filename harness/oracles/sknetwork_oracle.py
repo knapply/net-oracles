@@ -24,7 +24,7 @@ from sknetwork.path import get_distances
 import sknetwork.ranking as ranking
 from sknetwork.linalg import LanczosSVD, get_laplacian, normalize
 from sknetwork.ranking import HITS, PageRank
-from sknetwork.topology import get_connected_components, get_core_decomposition
+from sknetwork.topology import color_weisfeiler_lehman, get_connected_components, get_core_decomposition
 
 from tool_common import adjacency, cell_of, node_rule
 import unit  # noqa: E402
@@ -143,6 +143,14 @@ def compute(variant: str, spec: dict, fx):
         return None
     if fn == "gm_fiedler":
         return fiedler_vector(fx, wt) if e.get("output") == "vector" and e.get("normalized") else None
+    if fn == "wl_subgraph" and e.get("output") == "classes":
+        a = matrix(fx, simple=True, loops="ignore")
+        a = sparse.csr_matrix(a.maximum(a.T))
+        rounds = []
+        for k in range(1, int(e["iterations"]) + 1):
+            seen: dict = {}
+            rounds.append([float(seen.setdefault(int(c), len(seen))) for c in color_weisfeiler_lehman(a, max_iter=k)])
+        return list(zip(*rounds))
     if fn == "matrix_operators" and e["kind"] == "transition":
         # rows divided by their sums; a row of zeros is left as it is
         return [float(x) for x in normalize(matrix(fx, weighted=wt), p=1).toarray().ravel()]

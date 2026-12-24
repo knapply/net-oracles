@@ -1037,12 +1037,6 @@ def division_tie_three_groups(c) -> bool:
     return _same_group_counts(c) and _removal_tie(c, lambda k: k >= 3)
 
 
-def division_tie_three_levels(c) -> bool:
-    """As division_tie, before the third split; both sides give as many groups at each level."""
-    k0 = len(set(_components(c.n, _simple(c))))
-    return _same_group_counts(c) and _removal_tie(c, lambda k: k >= k0 + 3)
-
-
 @lru_cache(maxsize=64)
 def _divisions(n, edges, parts, budget=400):
     """The outcomes of Girvan and Newman's division (one edge of the largest exact betweenness removed at a time,
@@ -1115,23 +1109,6 @@ def division_into_three(c) -> bool:
     if runs is None:
         return division_tie_three_groups(c)
     return all(_labels(s) in {r[-1] for r in runs} for s in (c.t, c.o))
-
-
-@cause
-def three_levels_of_division(c) -> bool:
-    """As division_of_tied_edges, the first three partitions after the one into components."""
-    e = tuple(sorted(_simple(c)))
-    k = len(set(_components(c.n, e)))
-    runs = _divisions(c.n, e, k + 3)
-    if runs is None:
-        return division_tie_three_levels(c)
-    levels = {tuple(x for p in r[1:4] for x in _labels(p)) for r in runs}
-    return all(_level_labels(c, s) in levels for s in (c.t, c.o))
-
-
-def _level_labels(c, rows) -> tuple:
-    """Rows of nodes with one group a level, level after level."""
-    return tuple(x for level in zip(*rows) for x in _labels(level))
 
 
 @cause

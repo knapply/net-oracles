@@ -221,6 +221,7 @@ steiner_mehlhorn	0	m	numbers of edges
 steiner_mehlhorn_weighted	0	m	numbers of edges
 strength_all	-2*neg	2*s	weights of the edges at a node
 structural_equivalence_correlation	-1	1	a correlation coefficient
+structural_equivalence_correlation_missing	-1	1	a correlation coefficient
 structural_equivalence_euclidean	0	(2*n)**0.5	a distance between two 0/1 rows and columns
 structural_equivalence_euclidean_weighted	0	3*s	a distance between two rows and columns of weights
 symmetrize_strong	0	n	numbers of nodes

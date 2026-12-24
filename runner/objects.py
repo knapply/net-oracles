@@ -30,7 +30,7 @@ import math
 from fractions import Fraction
 from itertools import combinations
 
-from runner import cells
+from runner import cells, layers
 
 
 class ObjectError(ValueError):
@@ -895,40 +895,6 @@ def _planar_embedding(g, params, lines):
     return [1.0, b(len(seen) - len(after) // 2 + faces == 2 * parts)]
 
 
-@check("cycle_basis_valid")
-def _cycle_basis(g, params, lines):
-    """[every line is a simple cycle of the graph (a loop: its node alone), parallel edges as one;
-    m - n + c lines, independent over GF(2)]: a basis of the cycle space of the graph without parallel edges."""
-    adj = g.simple_adj()
-    loops = {a for a, c, _w in g.edges if a == c}
-    bit = {e: i for i, e in enumerate(sorted({(min(a, c), max(a, c)) for a, c, _w in g.edges}))}
-    rows, ok = [], True
-    for ln in lines:
-        cyc = group(ln)
-        s = node_set(g, cyc)
-        if s is None or not s or len(cyc) == 2 or (len(cyc) == 1 and not s <= loops):
-            ok = False
-            continue
-        cyc = [int(x) for x in cyc]
-        steps = list(zip(cyc, cyc[1:] + cyc[:1]))
-        if len(cyc) > 2 and not all(c in adj[a] for a, c in steps):
-            ok = False
-            continue
-        rows.append(sum(1 << bit[(min(a, c), max(a, c))] for a, c in steps))
-    seen, parts = set(), 0
-    for v in adj:
-        if v not in seen:
-            seen |= reached(adj, v)
-            parts += 1
-    top = {}                                   # leading bit -> reduced row
-    for r in rows:
-        while r and r.bit_length() in top:
-            r ^= top[r.bit_length()]
-        if r:
-            top[r.bit_length()] = r
-    return [b(ok), b(len(lines) == len(top) == len(bit) - g.n + parts)]
-
-
 @check("max_weight_clique_valid")
 def _max_weight_clique(g, params, lines):
     """[a clique; of the greatest weight there is] of a clique, node v weighing (7 v) mod 5 - 1: the
@@ -1281,6 +1247,352 @@ def _fluid_group_count(g, params, lines):
     return [float(len(size))]
 
 
+# ------------------------------------------------------------------ objects that are not unique
+
+@check("maximal_matching")
+def _maximal_matching(g, params, lines):
+    """[a matching, maximal] of the candidate's matching of the simple graph (loops dropped): every
+    line is an edge, no two share a node; no edge has both ends free.
+    Object: one line (u, v) per matched edge."""
+    adj, used, ok = g.simple_adj(), set(), True
+    for ln in lines:
+        ends = [node(g, x) for x in group(ln)]
+        if len(ends) != 2:
+            raise ObjectError("an edge is two node numbers")
+        u, v = ends
+        if u is None or v is None or v not in adj[u] or u in used or v in used:
+            ok = False
+        used |= {u, v}
+    free = [v for v in adj if v not in used]
+    return [b(ok), b(ok and not any(u not in used for v in free for u in adj[v]))]
+
+
+@check("two_colouring")
+def _two_colouring(g, params, lines):
+    """[proper, at most two colours] of the candidate's colouring of the nodes; a loop joins a node to
+    itself, so no colouring of a graph with one is proper. Object: one line per node, its colour."""
+    col = labels(g, [x for ln in lines for x in group(ln)])
+    if col is None:
+        raise ObjectError(f"a colour per node is due ({g.n} finite numbers)")
+    return [b(all(col[a] != col[c] for a, c, _w in g.edges)), b(len(set(col)) <= 2)]
+
+
+@check("cycle_basis")
+def _cycle_basis(g, params, lines):
+    """[number of cycles, every line a cycle, rank] of the candidate's cycle basis of the simple graph,
+    with the loops where params order is `input` (cyc_basis) and without them otherwise: a cycle
+    repeats no node and its consecutive nodes, the last and the first too, are joined; the rank is that
+    of the edge sets modulo 2. A basis has m - n + c cycles and that rank.
+    Object: one line per cycle, its nodes in turn (one node for a loop)."""
+    loops = params.get("order") == "input"
+    edges = {frozenset((a, c)) for a, c, _w in g.edges if a != c or loops}
+    place = {e: i for i, e in enumerate(sorted(edges, key=sorted))}
+    good, rows = True, []
+    for ln in lines:
+        c = [node(g, x) for x in group(ln)]
+        steps = [frozenset((c[i], c[(i + 1) % len(c)])) for i in range(len(c))]
+        if (None in c or not c or len(set(c)) != len(c) or len(set(steps)) != len(c)
+                or any(e not in place for e in steps)):
+            good = False                    # two nodes there and back walk one edge twice: no cycle
+            continue
+        rows.append(sum(1 << place[e] for e in steps))
+    top = {}
+    for r in rows:
+        while r and r.bit_length() in top:
+            r ^= top[r.bit_length()]
+        if r:
+            top[r.bit_length()] = r
+    return [float(len(lines)), b(good), float(len(top))]
+
+
+@check("euler_circuit")
+def _euler_circuit(g, params, lines):
+    """[every edge once, connected walk, closed at node 0] of the candidate's Euler circuit of the
+    network in which every edge is there twice (undirected) or with its reverse (directed), which
+    is Eulerian where it is connected. Parallel copies are told apart by the third number, any numbers
+    that differ between the copies, or not at all.
+    Object: one line per step, (from, to) or (from, to, copy)."""
+    left = {}
+    for a, c, _w in g.edges:
+        for e in ((a, c), (c, a)) if g.directed else (tuple(sorted((a, c))),) * 2:
+            left[e] = left.get(e, 0) + 1
+    steps, copies, once = [], set(), True
+    for ln in lines:
+        ln = group(ln)
+        if len(ln) not in (2, 3):
+            raise ObjectError("a step is two node numbers and, if given, the copy of the edge")
+        u, v = node(g, ln[0]), node(g, ln[1])
+        if u is None or v is None:
+            return [0.0, 0.0, 0.0]
+        e = (u, v) if g.directed else tuple(sorted((u, v)))
+        left[e] = left.get(e, 0) - 1
+        if len(ln) == 3:
+            once = once and (e, ln[2]) not in copies
+            copies.add((e, ln[2]))
+        steps.append((u, v))
+    once = once and not any(left.values())
+    chain = all(x[1] == y[0] for x, y in zip(steps, steps[1:]))
+    return [b(once), b(chain), b(not steps or steps[0][0] == 0 == steps[-1][1])]
+
+
+# Work after which the search over tied removals stops undecided: nodes times edges, summed over the
+# edge sets it looks at (about ten seconds).
+GN_WORK = 6_000_000
+
+
+class Undecided(Exception):
+    """The search over the orders of removal was cut short."""
+
+
+def edge_betweenness(adj):
+    """{(u, v), u < v: shortest-path betweenness} of the simple graph, exact (Brandes 2001; both
+    directions of a pair counted, which scales every edge alike)."""
+    out = {(u, v): Fraction(0) for u in adj for v in adj[u] if u < v}
+    for s in adj:
+        dist, paths, order = {s: 0}, {s: 1}, [s]
+        for u in order:
+            for v in adj[u]:
+                if v not in dist:
+                    dist[v], paths[v] = dist[u] + 1, 0
+                    order.append(v)
+                if dist[v] == dist[u] + 1:
+                    paths[v] += paths[u]
+        carried = dict.fromkeys(order, Fraction(0))
+        for v in reversed(order):
+            for u in adj[v]:
+                if dist[u] == dist[v] - 1:
+                    x = Fraction(paths[u], paths[v]) * (1 + carried[v])
+                    carried[u] += x
+                    out[min(u, v), max(u, v)] += x
+    return out
+
+
+def pieces(adj):
+    """The connected components, as a frozenset of frozensets."""
+    seen, out = set(), []
+    for s in adj:
+        if s not in seen:
+            stack, comp = [s], {s}
+            while stack:
+                for v in adj[stack.pop()]:
+                    if v not in comp:
+                        comp.add(v)
+                        stack.append(v)
+            seen |= comp
+            out.append(frozenset(comp))
+    return frozenset(out)
+
+
+def divisions(adj, levels=None, count=None, want=None):
+    """Every outcome of Girvan and Newman's method (2002: remove an edge of largest betweenness,
+    compute it again), each once; where several edges tie the authors remove one of them at
+    random, so every one of them is tried. With `levels` an outcome is the first so many partitions,
+    each with more components than the one before (fewer where the edges run out); with `count`
+    it is the first partition with at least so many components. `want`: only this outcome is looked
+    for. Raises Undecided after GN_WORK."""
+    first = pieces(adj)
+    if count is None:
+        due = min(levels, len(adj) - len(first))
+    stack = [(frozenset((u, v) for u in adj for v in adj[u] if u < v), first, ())]
+    seen, given, work = set(), set(), 0
+    while stack:
+        edges, now, path = stack.pop()
+        if (len(path) == due) if count is None else (len(now) >= count):
+            out = path if count is None else (now,)
+            if out not in given:
+                given.add(out)
+                yield out
+            continue
+        if (edges, path) in seen:
+            continue
+        seen.add((edges, path))
+        work += len(adj) * len(edges)
+        if work > GN_WORK:
+            raise Undecided(f"{len(seen)} edge sets")
+        rows = {v: set() for v in adj}
+        for u, v in edges:
+            rows[u].add(v)
+            rows[v].add(u)
+        eb = edge_betweenness(rows)
+        most = max(eb.values())
+        for (u, v), x in eb.items():
+            if x != most:
+                continue
+            rows[u].discard(v)
+            rows[v].discard(u)
+            after = pieces(rows)
+            rows[u].add(v)
+            rows[v].add(u)
+            longer = path if after == now or count is not None else path + (after,)
+            if want is not None and (longer != want[:len(longer)] if count is None else
+                                     not all(any(c <= a for a in after) for c in want[0])):
+                continue
+            stack.append((edges - {(u, v)}, after, longer))
+
+
+def only_division(adj, levels=None, count=None):
+    """The outcome of the method where every choice among tied edges gives the same one, else None
+    (also where the search is cut short)."""
+    found = None
+    try:
+        for out in divisions(adj, levels, count):
+            if found is not None:
+                return None
+            found = out
+    except Undecided:
+        return None
+    return found
+
+
+@check("girvan_newman")
+def _girvan_newman(g, params, lines):
+    """[a lawful division] of the candidate's partitions of the simple undirected graph: the first
+    `level` partitions, or the first with at least `k` components. Every partition that some choice
+    among tied edges reaches is right.
+    Object: one line per node, its group (at each level: as many levels as removals make)."""
+    adj = g.simple_adj()
+    rows = [group(ln) for ln in lines]
+    if len(rows) != g.n or len({len(r) for r in rows}) > 1:
+        raise ObjectError(f"a line per node is due ({g.n}), each with as many levels")
+    want = []
+    for i in range(len(rows[0]) if rows else 0):
+        members = {}
+        for v, r in enumerate(rows):
+            members.setdefault(r[i], set()).add(v)
+        want.append(frozenset(map(frozenset, members.values())))
+    try:
+        return [b(any(out == tuple(want) for out in
+                      divisions(adj, params.get("level"), params.get("k"), tuple(want) or None)))]
+    except Undecided as exc:
+        raise ObjectError(f"not decided: {exc} of tied removals tried") from None
+
+
+@check("biconnected_components")
+def _biconnected(g, params, lines):
+    """Per edge (u, v), u < v, of the simple graph in increasing order, the number of the group of edges
+    it is in, the groups numbered as they are met: the candidate's biconnected components as sets, its
+    order of the groups and of the ends of an edge left out. An edge in no group or in two, or a code
+    that is no edge, is -1.
+    Object: one line per component, its edges as codes u n + v."""
+    adj, where = g.simple_adj(), {}
+    bad = False
+    for i, ln in enumerate(lines):
+        for x in group(ln):
+            code = index(x, g.n * g.n)
+            u, v = divmod(code, g.n) if code is not None else (0, 0)
+            if v not in adj.get(u, ()):
+                bad = True
+                continue
+            e = (min(u, v), max(u, v))
+            where[e] = -1 if e in where else i
+    number, out = {}, []
+    for e in sorted((u, v) for u in adj for v in adj[u] if u < v):
+        i = where.get(e, -1)
+        out.append(-1.0 if i < 0 or bad else float(number.setdefault(i, len(number))))
+    return out
+
+
+def scaling_distances(adj):
+    """Hop distances of the simple graph; pairs with no path get the largest finite distance and 1 more."""
+    rows = []
+    for s in adj:
+        dist, order = {s: 0}, [s]
+        for u in order:
+            for v in adj[u]:
+                if v not in dist:
+                    dist[v] = dist[u] + 1
+                    order.append(v)
+        rows.append(dist)
+    fill = max((max(r.values()) for r in rows), default=0) + 1
+    return [[r.get(v, fill) for v in adj] for r in rows]
+
+
+@check("classical_scaling")
+def _classical_scaling(g, params, lines):
+    """[(largest eigenvalue, second), (the points span eigenvectors, 0)] of the candidate's
+    k = 2 classical scaling Y (Torgerson 1952, Gower 1966) of the hop distances D, B = -1/2 J D^2 J:
+    Y is right where B Y = Y (Y'Y) and Y'Y has the two largest eigenvalues of B (0 for one that is
+    not positive). Both hold for Y Q, Q any rotation or reflection, and for any basis of the space of
+    an eigenvalue that repeats, and for nothing else; the first line is Y'Y's eigenvalues, held
+    against the reference. No coordinate is compared.
+    Object: one line per node, its one or two coordinates."""
+    n = g.n
+    if n <= params["k"]:
+        return []
+    pts = [group(ln) for ln in lines]
+    if len(pts) != n or len({len(p) for p in pts}) != 1 or len(pts[0]) > 2:
+        raise ObjectError(f"a point per node is due ({n}), of one or two coordinates each")
+    y = [tuple(p) + (0.0,) * (2 - len(p)) for p in pts]
+    if not all(math.isfinite(x) for p in y for x in p):
+        return [(math.nan, math.nan), (0.0, 0.0)]
+    sq = [[x * x for x in row] for row in scaling_distances(g.simple_adj())]
+    mean = [Fraction(sum(row), n) for row in sq]
+    grand = sum(mean) / n
+    bb = [[float(-(sq[i][j] - mean[i] - mean[j] + grand) / 2) for j in range(n)] for i in range(n)]
+    m = [[math.fsum(p[i] * p[j] for p in y) for j in (0, 1)] for i in (0, 1)]
+    half, gap = (m[0][0] + m[1][1]) / 2, math.hypot((m[0][0] - m[1][1]) / 2, m[0][1])
+    top, second = half + gap, half - gap
+    size = max(abs(x) for p in y for x in p)
+    worst = max(abs(math.fsum(bb[i][j] * y[j][c] for j in range(n)) - y[i][0] * m[0][c] - y[i][1] * m[1][c])
+                for i in range(n) for c in (0, 1))
+    return [(top, second), (b(worst <= 1e-9 * max(top, 1e-300) * size or worst == 0), 0.0)]
+
+
+def stated(value, due):
+    """1 where the value a tool states is the one its own answer has, to 1e-9."""
+    return b(math.isfinite(value) and abs(value - due) <= 1e-9 * max(1.0, abs(due)))
+
+
+def value_and_labels(g, lines):
+    if len(lines) != g.n + 1 or any(isinstance(x, tuple) for x in lines):
+        raise ObjectError(f"the value and then a label per node are due ({g.n + 1} lines), {len(lines)} given")
+    return float(lines[0]), list(lines[1:])
+
+
+@check("codelength_of_partition")
+def _codelength_of_partition(g, params, lines):
+    """[the stated codelength is that of the stated partition]: the two-level map equation of Rosvall
+    and Bergstrom (2008), computed from the paper's formula (runner/layers.py). Undirected: visit rates
+    in proportion to the degree, no teleportation, self-links left out. Directed: teleportation 0.15 to
+    nodes, recorded, self-links kept. Weights are not read; parallel edges add up.
+    Object: the codelength in bits, then one label per node."""
+    value, lab = value_and_labels(g, lines)
+    if g.directed:
+        arcs = [(u, v, 1) for u, v, _ in g.edges]
+        flow = layers.teleport_flow(g.n, arcs) if arcs else layers.Flow(g.n, [1 / g.n] * g.n, [1.0] * g.n, [])
+    else:
+        links = [(u, v) for u, v, _ in g.edges if u != v]
+        if not links:
+            raise ObjectError("without an edge the walk of the map equation does not exist")
+        two_m = 2 * len(links)
+        degree = [0] * g.n
+        for x in links:
+            for u in x:
+                degree[u] += 1
+        arcs = [(s, t, Fraction(1, two_m)) for u, v in links for s, t in ((u, v), (v, u))]
+        flow = layers.Flow(g.n, [Fraction(k, two_m) for k in degree], [Fraction(0)] * g.n, arcs)
+    return [stated(value, layers.map_equation_of(flow, lab))]
+
+
+@check("energy_of_partition")
+def _energy_of_partition(g, params, lines):
+    """[the stated energy is that of the stated partition]: the Hamiltonian of Reichardt and Bornholdt
+    (2006), H = -sum over pairs i < j of one group of (A_ij - gamma k_i k_j / 2m), on the simple
+    undirected graph, in exact fractions. Object: the energy, then one label per node."""
+    value, lab = value_and_labels(g, lines)
+    adj = g.simple_adj()
+    two_m = sum(len(x) for x in adj.values())
+    if not two_m:
+        raise ObjectError("without an edge the null model of the Hamiltonian does not exist")
+    gamma = Fraction(params.get("gamma", 1))
+    h = Fraction(0)
+    for i in range(g.n):
+        for j in range(i):
+            if lab[i] == lab[j]:
+                h -= (j in adj[i]) - gamma * len(adj[i]) * len(adj[j]) / two_m
+    return [stated(value, float(h))]
+
+
 # ------------------------------------------------------------------ evaluation
 
 def evaluate(spec, graph, params, flat):
@@ -1290,3 +1602,13 @@ def evaluate(spec, graph, params, flat):
     if fn is None:
         raise ObjectError(f"no object check {spec!r}")
     return fn(graph, params or {}, lines_of(flat))
+
+
+def of_fixture(spec, fx, lines):
+    """The checks of an object an oracle script holds (`lines`, one number or a tuple each) for the
+    entry `spec`: what a tool's side of an object entry writes."""
+    w = fx.weights if fx.weighted else [1.0] * len(fx.src)
+    g = Graph(fx.n, fx.directed, list(zip(fx.src, fx.tgt, w)), fx.weighted)
+    fn = CHECKS[spec["object"]["check"]]
+    plain = [tuple(float(x) for x in ln) if isinstance(ln, (tuple, list)) else float(ln) for ln in lines]
+    return fn(g, spec.get("params") or {}, plain)

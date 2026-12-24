@@ -20,7 +20,7 @@ Family: [Graph theory and combinatorics](index.html). Subfamily: Cycles. Concept
 
 Cycle basis. Entries grouped here: Cycle basis; Basis; Nxs cycle basis.
 
-<div class="formula-block"><p class="formula-name"><strong>Fundamental cycle basis (Paton 1969; Kirchhoff 1847)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\{C_e:\ e\in E\setminus T\},\qquad |\text{basis}|=m-n+c\]</div><p class="formula-where">The cycle space over GF(2) has dimension \(m-n+c\) (cyclomatic number); the cycles closed by the non-tree edges of a spanning forest are a basis. The basis depends on the forest chosen, so the cycles are not unique, only their number.</p></div>
+<div class="formula-block"><p class="formula-name"><strong>Fundamental cycle basis (Paton 1969; Kirchhoff 1847)</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\{C_e:\ e\in E\setminus T\},\qquad |\text{basis}|=m-n+c\]</div><p class="formula-where">The cycle space over GF(2) has dimension \(m-n+c\) (cyclomatic number); the cycles closed by the non-tree edges of a spanning forest are a basis. The basis depends on the forest chosen, so the cycles are not unique, only their number: any set of that many independent cycles is accepted.</p></div>
 
 ## Variants {#concept-variants}
 
@@ -52,7 +52,7 @@ Measure id: `cycle_basis`. Original family: Graph theory and combinatorics.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>cyc_basis</code></td><td>NetworkX</td><td>undirected</td><td>differs</td><td>multi_edges</td><td>multi_edges, self_loops</td><td>abs 0, rel 0</td><td><code>nx.cycle_basis(G), cycle for cycle, in order</code></td><td>NetworkX's simple graph merges parallel edges and repeated loops, whose cycles the reference lists after NetworkX's basis (the basis of the multigraph has m - n + c cycles).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>cyc_basis</code></td><td>NetworkX</td><td>undirected</td><td>differs</td><td>multi_edges</td><td>multi_edges, self_loops</td><td>abs 0, rel 0</td><td><code>the same three values of nx.cycle_basis(G)</code></td><td>NetworkX's simple graph merges parallel edges and repeated loops, whose cycles the reference lists after NetworkX's basis (the basis of the multigraph has m - n + c cycles).</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/cycles.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/cycles.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
@@ -92,7 +92,7 @@ Measure id: `nxs_cycle_basis`. Original family: Graph theory and combinatorics.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>nxs_cycle_basis</code></td><td>NetworkX</td><td>undirected</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>nx.cycle_basis(G) on the simple graph, in its order</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>nxs_cycle_basis</code></td><td>NetworkX</td><td>undirected</td><td>agrees</td><td></td><td></td><td>abs 0, rel 0</td><td><code>the same three values of nx.cycle_basis(G)</code></td><td></td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/nx_shims.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/nx_shims.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 

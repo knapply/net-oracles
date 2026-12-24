@@ -565,7 +565,7 @@
       "connected",
       "undirected"
      ],
-     "where": "Minimizing \\(\\mathcal H\\) is maximizing modularity at \\(\\gamma=1\\); minimized by simulated annealing, so the result is stochastic. Traag and Bruggeman 2009 add negative weights. Stated for connected networks."
+     "where": "Minimizing \\(\\mathcal H\\) is maximizing modularity at \\(\\gamma=1\\); minimized by simulated annealing, so the result is stochastic. Any partition is accepted as long as the energy stated is that of the partition stated; on connected graphs of at most 10 nodes the least energy over all partitions is listed. Traag and Bruggeman 2009 add negative weights. Stated for connected networks."
     }
    ],
    "variants": {
@@ -1017,7 +1017,7 @@
      "applies_to": [
       "undirected"
      ],
-     "where": "Edges between communities carry many shortest paths and are removed first; the removal sequence defines a dendrogram. The level of the dendrogram with highest modularity (Newman and Girvan 2004) or a requested number of groups is reported. Edges of equal betweenness are removed in an order the definition does not fix."
+     "where": "Edges between communities carry many shortest paths and are removed first; the removal sequence defines a dendrogram. The level of the dendrogram with highest modularity (Newman and Girvan 2004) or a requested number of groups is reported. Edges of equal betweenness are removed in an order the definition does not fix, and different orders can give different divisions. The comparison holds a tool to one division only where every order gives the same; elsewhere any division that some lawful sequence of removals gives is accepted."
     },
     {
      "name": "Current-flow variant",
@@ -1171,7 +1171,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6, complete5_dir).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (complete6).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -1219,7 +1219,7 @@
      "applies_to": [
       "any"
      ],
-     "where": "Expected description length per step of a random walk under a two-level code for partition \\(\\mathsf M\\); \\(H(\\mathcal Q)\\) is the entropy of the module-exit rates \\(q_{i\\curvearrowright}/q_\\curvearrowright\\) and \\(H(\\mathcal P^i)\\) that of the module-exit and node rates within module \\(i\\) over \\(p^i_\\circlearrowright\\). The partition minimizing \\(L\\) is reported; the minimization is a stochastic heuristic. Needs a random walk, so at least one edge."
+     "where": "Expected description length per step of a random walk under a two-level code for partition \\(\\mathsf M\\); \\(H(\\mathcal Q)\\) is the entropy of the module-exit rates \\(q_{i\\curvearrowright}/q_\\curvearrowright\\) and \\(H(\\mathcal P^i)\\) that of the module-exit and node rates within module \\(i\\) over \\(p^i_\\circlearrowright\\). The partition minimizing \\(L\\) is reported; the minimization is a stochastic heuristic. The partition a search ends at is its own, so any partition is accepted as long as the codelength stated is that of the partition stated; on graphs of at most 10 nodes the least codelength over all partitions is listed. Needs a random walk, so at least one edge."
     }
    ],
    "variants": {

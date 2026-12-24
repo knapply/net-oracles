@@ -99,7 +99,7 @@ ENTRIES = {"rewiring_networkx_oracle.py": ["rich_club", "swap_connected", "swap_
 # ones take about 10 minutes for a night's 225 graphs on one machine.
 TOOL_SCRIPTS = ["pyigraph_oracle.py", "networkit_oracle.py", "rustworkx_oracle.py", "cdlib_oracle.py",
                 "graphtool_core_oracle.py", "graphtool_more_oracle.py",
-                "graphtool_matrices_oracle.py", "graphtool_search_oracle.py",
+                "graphtool_matrices_oracle.py", "graphtool_search_oracle.py", "relations_pyigraph_oracle.py",
                 "communities_leidenalg_oracle.py", "communities_networkit_oracle.py",
                 "graphblas_oracle.py", "sknetwork_oracle.py", "bctpy_oracle.py",
                 "graspologic_oracle.py", "infomap_oracle.py", "graph_theory_powerlaw_oracle.py",

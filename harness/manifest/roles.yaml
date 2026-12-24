@@ -768,40 +768,38 @@ block_fit:
 
 # ---- Classical scaling -------------------------------------------------------------
 
+# The configuration is unique only up to a rotation or reflection, and where an eigenvalue repeats up to the
+# basis taken in its space, so no coordinate is compared: the runner checks what every right configuration has.
 classical_mds_points:
   params: {fn: classical_mds, k: 2, output: points}
   applies_to: any
-  tolerance: {rel: 1.0e-11, abs: 1.0e-14}
+  tolerance: {rel: 1.0e-10, abs: 1.0e-10}
+  object:
+    check: classical_scaling
+    lines: "one line per node, its coordinates in the two-dimensional configuration (one where a single eigenvalue is positive)"
   oracles:
     definition:
-      call: "eigenvectors of -1/2 J D^2 J by numpy's eigh, scaled by sqrt(eigenvalue), signs fixed so the first non-negligible coordinate is positive"
+      call: "the two largest eigenvalues of B = -1/2 J D^2 J (0 for one that is not positive), then 1, 0. Y is a classical scaling where Y'Y has these eigenvalues and B Y = Y (Y'Y) (Torgerson 1952; Gower 1966), which is what the runner computes from an answer (runner/objects.py classical_scaling); by Jacobi's rotations in extended precision (roles_definition_oracle.py)"
       undefined_when: [null_graph, one_node, two_nodes]
-      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, real_small_state_migration, star8]
       undefined_reason: >-
-        The leading eigenvalues are not distinct (symmetric distance matrices), so the
-        configuration is unique only up to a rotation; eigenvalues and fit are still compared.
         Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
         - 1).
     stats:
-      call: "stats::cmdscale(d, k = 2, eig = TRUE)$points with the same sign rule"
+      call: "the same two checks of stats::cmdscale(d, k = 2, eig = TRUE)$points"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: >-
+        Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
+        - 1).
+    pyigraph:
+      call: "the same two checks of Graph.Full(n).layout_mds(dist = igraph's distances, dim = 2)"
       undefined_when: [null_graph, one_node, two_nodes]
       undefined_on: [complete5_dir, complete6, cycle7_dir, empty, real_small_state_migration, star8]
       undefined_reason: >-
-        The leading eigenvalues of -1/2 J D^2 J are repeated (measured, numpy eigvalsh:
-        complete5_dir, complete6 and empty 0.5 four times; star8 2 four times; cycle7_dir
-        8.3753137451 twice, then 0.4096980661 twice; state_migration, a complete digraph read as
-        undirected, 0.5 fifty-one times), so the two-dimensional configuration is
-        unique only up to a rotation of the eigenspace, and the basis LAPACK returns depends on
-        its version.
+        An eigenvalue among the first three repeats there (cycle7_dir: the first two; the others:
+        four times and more), where python-igraph's axes can have wrong lengths (finding F212), so
+        the script writes nothing.
         Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
         - 1).
-      witness: [eig_adjacency_largest--networkit--8d00cb8c]
-      differs_when: [symmetric_nodes, disconnected]
-      reason: >-
-        The configuration is unique only up to a rotation within an eigenspace of the
-        double-centred distances, and equal eigenvalues come with symmetric positions
-        (disconnected graphs: infinite distances, read as the largest finite one);
-        cmdscale's basis is then one of many.
 
 classical_mds_eigenvalues:
   params: {fn: classical_mds, k: 2, output: eigenvalues}
@@ -809,7 +807,7 @@ classical_mds_eigenvalues:
   tolerance: {rel: 1.0e-11, abs: 1.0e-12}
   oracles:
     definition:
-      call: "all eigenvalues of -1/2 J D^2 J in decreasing order (numpy eigh)"
+      call: "all eigenvalues of -1/2 J D^2 J in decreasing order, by Jacobi's rotations in extended precision (roles_definition_oracle.py)"
       undefined_when: [null_graph, one_node, two_nodes]
       undefined_reason: >-
         Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
@@ -834,7 +832,7 @@ classical_mds_gof:
   tolerance: {rel: 1.0e-9, abs: 1.0e-10}
   oracles:
     definition:
-      call: "sum of the first two eigenvalues over sum |lambda| and over sum max(lambda, 0)"
+      call: "sum of the first two eigenvalues over sum |lambda| and over sum max(lambda, 0) (Mardia, Kent and Bibby 1979, section 14.4)"
       undefined_when: [null_graph, one_node, two_nodes]
       undefined_reason: >-
         Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
@@ -852,28 +850,30 @@ classical_mds_stress:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "Kruskal stress-1 of the two-dimensional configuration against D"
+      call: "Kruskal's stress-1 of the two-dimensional configuration against D"
       undefined_when: [null_graph, one_node, two_nodes]
       undefined_on: [complete5_dir, complete6, empty, real_small_state_migration, star8]
-      undefined_reason: >-
-        The second and third eigenvalues of -1/2 J D^2 J are equal, so which part of the
-        eigenspace is kept, and with it the stress, is not unique. Two equal eigenvalues that are
-        both kept (cycle7_dir: 8.3753137451 twice, then 0.4096980661) leave the configuration
-        free to rotate, which changes no distance and so not the stress: it is compared there.
+      undefined_reason: &mds_cut >-
+        The two dimensions kept cut through a repeated eigenvalue of -1/2 J D^2 J (complete5_dir,
+        complete6 and empty 0.5 four times; star8 2 four times; state_migration 0.5 fifty-one
+        times), so which part of its space is kept, and with it the stress, is not unique
+        (state_migration: 4.4488 and 4.3556 in two runs of R). cycle7_dir keeps the whole space
+        of its first eigenvalue (8.3753137451 twice), where the stress is unique.
         Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
         - 1).
     stats:
       call: "sqrt(sum((dist(X) - D)^2) / sum(dist(X)^2)) over the pairs, X the two-dimensional configuration of stats::cmdscale(D, k = 2)"
       undefined_when: [null_graph, one_node, two_nodes]
       undefined_on: [complete5_dir, complete6, empty, real_small_state_migration, star8]
+      undefined_reason: *mds_cut
+    pyigraph:
+      call: "the same ratio for the points of Graph.Full(n).layout_mds(dist = igraph's distances, dim = 2)"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, real_small_state_migration, star8]
       undefined_reason: >-
-        The two dimensions kept cut through a repeated eigenvalue of -1/2 J D^2 J (measured,
-        numpy eigvalsh: complete5_dir, complete6 and empty 0.5 four times; star8 2 four times;
-        state_migration 0.5 fifty-one times), so which part of the eigenspace is kept, and with
-        it the stress, is not unique (state_migration: 4.4488 committed, 4.3556 in verify run
-        48779367813).
-        cycle7_dir keeps its whole two-dimensional eigenspace (8.3753137451 twice, then
-        0.4096980661), where the stress is unique and stays checked.
+        An eigenvalue among the first three repeats there (cycle7_dir: the first two; the others:
+        four times and more), where python-igraph's axes can have wrong lengths (finding F212), so
+        the script writes nothing.
         Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
         - 1).
 
