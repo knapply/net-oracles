@@ -41,6 +41,7 @@ ORACLE = "definition"
 AREA = "paths"
 MAX_NODES = 200
 MAX_NODES_ENUMERATION = 10
+ENUM_MAX_PATHS = 100_000    # shortest paths listed for one pair of nodes
 ENUM_MAX_STEPS = 2_000_000  # paths listed one by one (count_paths) before giving up
 INFINITE = math.inf      # unreachable: written inf (reference format 2)
 NEGATIVE_CYCLE = NA      # a negative cycle: shortest paths do not exist, no value (written NA)
@@ -229,10 +230,18 @@ def compute(spec, fx):
     def cut(x):
         return None if x is None or (cutoff is not None and x > Fraction(cutoff)) else x
 
+    if n == 0 and fn == "paths_k_shortest":
+        return None                     # no node 0 to start from
+    # relax gives None where a source reaches a cycle of negative length: no shortest distances
+    if n and fn in ("paths_predecessors", "paths_count", "paths_all_shortest") and relax(n, a, [0]) is None:
+        return None
     if fn in ("paths_sssp", "paths_all_pairs", "paths_bidirectional", "paths_astar"):
-        return [tuple(mark(cut(x)) for x in relax(n, a, [s])) for s in range(n)]
+        rows = [relax(n, a, [s]) for s in range(n)]
+        return None if None in rows else [tuple(mark(cut(x)) for x in d) for d in rows]
     if fn == "paths_multi_source":
         d0, d1 = relax(n, a, [0]), relax(n, a, [n - 1])
+        if d0 is None or d1 is None:
+            return None
         return [mark(min((x for x in (p, q) if x is not None), default=None))
                 for p, q in zip(d0, d1)]
     if fn == "paths_predecessors":
@@ -271,7 +280,13 @@ def compute(spec, fx):
         preds = predecessors(n, a, d)
         paths = []
 
+        steps = 0
+
         def back(path):
+            nonlocal steps
+            steps += 1
+            if steps > ENUM_MAX_STEPS or len(paths) > ENUM_MAX_PATHS:
+                return
             v = path[-1]
             if v == 0:
                 paths.append(list(reversed(path)))
@@ -281,6 +296,8 @@ def compute(spec, fx):
                     back(path + [u])
 
         back([n - 1])
+        if steps > ENUM_MAX_STEPS or len(paths) > ENUM_MAX_PATHS:
+            return None                 # edges of length 0 can tie more paths than can be listed
         return [tuple(i * n + v for i, v in enumerate(p)) for p in paths]
     if fn == "paths_k_shortest":
         k = int(e.get("k", 10))

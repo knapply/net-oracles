@@ -438,16 +438,18 @@ def known_for(known: dict, entry: str, a: str, b: str, tags: set, values=None, m
     `within` (fuzz/triage.py within_fn) and `gives`: the values (va, vb, pa, pb) lie within the key's bounds,
     and every value of the tool is one of the constants of `gives`, where the key has it.
     `graph`: its number of nodes and the largest |weight|, for the bounds given per pair or per weight, and
-    has(key), whether it has the key's `cause` (without it a key with a cause explains nothing). A key with
+    has(key), whether it has the key's `cause` (without it a key with a cause explains nothing), and the bounds
+    computed from the graph (fuzz/triage.py derived_fn; the same without it). A key with
     `same_as` explains nothing here: the manifest's own `expect` names the fixtures."""
     fits = None
     if values is not None:
         va, vb, pa, pb = values
         n, top = graph[:2]
+        derived = graph[3] if len(graph) > 3 else None
         has = graph[2] if len(graph) > 2 else (lambda r: r.get("cause") is None)
         # a flat vector of groups starts with -inf (runner.references.flatten); one side alone doing so is a value
         rows = unflatten if va[:1] == vb[:1] == [-math.inf] else (lambda v: [(x,) for x in v])
-        fits = fuzz_triage().within_fn((a, b), rows(va), rows(vb), mode, pa, pb, None, top, n)
+        fits = fuzz_triage().within_fn((a, b), rows(va), rows(vb), mode, pa, pb, None, top, n, derived)
     recs = []
     for i, (side, other) in enumerate(((a, b), (b, a), (ANY, None))):
         for r in known.get((entry, side), []):
@@ -475,12 +477,13 @@ def fuzz_triage():
 
 
 def graph_size(refs_dir: str, fixture: str, meta: dict) -> tuple:
-    """(nodes, the largest |weight| or 1, has(key): fuzz/triage.py cause_fn) of a fixture."""
+    """(nodes, the largest |weight| or 1, fuzz/triage.py cause_fn and derived_fn) of a fixture."""
     top = 1.0
     if meta.get("weighted"):
         with open(os.path.join(refs_dir, "fixtures", fixture, "edges.csv"), newline="") as f:
             top = max([1.0, *(abs(float(r["weight"])) for r in csv.DictReader(f))])
-    return int(meta["n"]), top, fuzz_triage().cause_fn(Path(refs_dir) / "fixtures" / fixture, meta, {})
+    tri, d = fuzz_triage(), Path(refs_dir) / "fixtures" / fixture
+    return int(meta["n"]), top, tri.cause_fn(d, meta, {}), tri.derived_fn(d, meta, {})
 
 
 UNDECLARED = "; not the declared difference: "

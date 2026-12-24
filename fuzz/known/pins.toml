@@ -2,6 +2,6 @@
 # could refute them (fuzz/triage.py excuses, checked by fuzz/tests/test_triage.py). A count above its pin
 # fails; when one falls, its pin is lowered with it, never raised.
 unstable_cases = 8
-not_runnable_cases = 12
-alone_keys = 22
-open_silences = 475
+not_runnable_cases = 3
+alone_keys = 17
+open_silences = 394

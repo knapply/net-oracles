@@ -368,6 +368,7 @@ network_lag_model:
     definition:
       call: "maximum of the likelihood concentrated in rho over (-1 / r, 1 / r): the root of its analytic score, bracketed by the best of 1999 grid points (the bounded minimizer where the maximum is on the boundary), dense log-determinants (inference_definition_oracle.py)"
       undefined_on: [empty, pair, single_node]
+      undefined_when: [null_graph, edgeless, one_node, two_nodes]
       undefined_reason: >-
         The likelihood is flat in rho without ties (empty), and the model
         fits exactly or is not identified on one or two nodes.
@@ -399,6 +400,7 @@ network_error_model:
     definition:
       call: "maximum of the likelihood concentrated in rho over (-1 / r, 1 / r): the root of its analytic score, bracketed by the best of 1999 grid points (the bounded minimizer where the maximum is on the boundary), dense log-determinants (inference_definition_oracle.py)"
       undefined_on: [empty, pair, single_node]
+      undefined_when: [null_graph, edgeless, one_node, two_nodes]
       undefined_reason: >-
         The likelihood is flat in rho without ties (empty), and the model
         fits exactly or is not identified on one or two nodes.
@@ -438,6 +440,10 @@ network_lag_model_weighted:
   oracles:
     definition:
       call: "maximum of the likelihood concentrated in rho over (-1 / r, 1 / r) as for network_lag_model, W of summed weights (inference_definition_oracle.py)"
+      undefined_when: [null_graph, edgeless, one_node, two_nodes]
+      undefined_reason: >-
+        The likelihood is flat in rho without ties, and the model fits exactly or is not
+        identified on one or two nodes.
     sna:
       call: "sna::lnam(y, x = cbind(1, num3), W1 = W) with W the row-normalized summed weights"
       rerun: {abs: 1.0e-7, rel: 1.0e-7}

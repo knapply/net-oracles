@@ -108,8 +108,6 @@ definition	balanced_triads		40	the script answers small graphs only: a cap on it
 definition	betweenness		41	the script answers small graphs only: a cap on its size
 definition	betweenness_networkx		41	the script answers small graphs only: a cap on its size
 definition	betweenness_normalized		41	the script answers small graphs only: a cap on its size
-definition	betweenness_weighted	weighted	0	open: not traced to a property of the graph
-definition	betweenness_weighted_strength	weighted	0	open: not traced to a property of the graph
 definition	birank	one_node	0	the script or the tool gives no value on one node
 definition	block_density		41	the script answers small graphs only: a cap on its size
 definition	block_density_loops		41	the script answers small graphs only: a cap on its size
@@ -179,19 +177,12 @@ definition	closeness_sna		41	the script answers small graphs only: a cap on its 
 definition	closeness_ucinet		41	the script answers small graphs only: a cap on its size
 definition	closeness_ucinet_in	directed	0	open: not traced to a property of the graph
 definition	closeness_weighted	weighted	0	open: not traced to a property of the graph
-definition	closeness_weighted_strength	weighted	0	open: not traced to a property of the graph
 definition	closeness_wf		41	the script answers small graphs only: a cap on its size
 definition	closeness_wf_weighted	weighted	0	open: not traced to a property of the graph
 definition	clustering		41	the script answers small graphs only: a cap on its size
 definition	clustering_barrat	undirected	0	open: not traced to a property of the graph
 definition	clustering_onnela	undirected	0	open: not traced to a property of the graph
 definition	clustering_zero		41	the script answers small graphs only: a cap on its size
-definition	compare_adjusted_rand	never	0	open: answers no generated graph
-definition	compare_ami	never	0	open: answers no generated graph
-definition	compare_nmi	never	0	open: answers no generated graph
-definition	compare_rand	never	0	open: answers no generated graph
-definition	compare_split_join	never	0	open: answers no generated graph
-definition	compare_vi	never	0	open: answers no generated graph
 definition	components_strong		41	the script answers small graphs only: a cap on its size
 definition	components_weak		41	the script answers small graphs only: a cap on its size
 definition	concor		0	open: not traced to a property of the graph
@@ -256,60 +247,21 @@ definition	css_consensus_or_row	zero_weights	0	the script or the tool gives no v
 definition	css_consensus_romney_batchelder	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	cut_points		41	the script answers small graphs only: a cap on its size
 definition	cx_bc_all_distinct		41	the script answers small graphs only: a cap on its size
-definition	cx_bc_all_distinct_weighted	weighted	0	open: not traced to a property of the graph
 definition	cx_bc_sampled		41	the script answers small graphs only: a cap on its size
 definition	cx_bc_sampled_endpoints		41	the script answers small graphs only: a cap on its size
 definition	cx_bc_sampled_raw		41	the script answers small graphs only: a cap on its size
-definition	cx_bc_sampled_weighted	weighted	0	open: not traced to a property of the graph
 definition	cx_bc_subset_nx		41	the script answers small graphs only: a cap on its size
 definition	cx_bc_subset_nx_normalized		41	the script answers small graphs only: a cap on its size
-definition	cx_bc_subset_nx_weighted	weighted	0	open: not traced to a property of the graph
-definition	cx_cbc	undirected	0	open: not traced to a property of the graph
-definition	cx_cfb	undirected	0	open: not traced to a property of the graph
-definition	cx_cfb_approx	undirected	0	open: not traced to a property of the graph
-definition	cx_cfb_raw	undirected	0	open: not traced to a property of the graph
-definition	cx_cfb_subset	undirected	0	open: not traced to a property of the graph
-definition	cx_cfb_subset_nx	undirected	0	open: not traced to a property of the graph
-definition	cx_cfb_weighted	undirected	0	open: not traced to a property of the graph
-definition	cx_cfc	undirected	0	open: not traced to a property of the graph
-definition	cx_cfc_weighted	undirected	0	open: not traced to a property of the graph
-definition	cx_communicability	undirected	0	open: not traced to a property of the graph
-definition	cx_dispersion	undirected	0	open: not traced to a property of the graph
-definition	cx_dispersion_params	undirected	0	open: not traced to a property of the graph
-definition	cx_dispersion_raw	undirected	0	open: not traced to a property of the graph
 definition	cx_ebc_all_distinct		41	the script answers small graphs only: a cap on its size
 definition	cx_ebc_sampled		41	the script answers small graphs only: a cap on its size
 definition	cx_ebc_subset_nx		41	the script answers small graphs only: a cap on its size
-definition	cx_ebc_subset_nx_weighted	weighted	0	open: not traced to a property of the graph
 definition	cx_ebc_subset_proportional		41	the script answers small graphs only: a cap on its size
-definition	cx_ecfb	undirected	0	open: not traced to a property of the graph
-definition	cx_ecfb_raw	undirected	0	open: not traced to a property of the graph
-definition	cx_ecfb_subset	undirected	0	open: not traced to a property of the graph
-definition	cx_ecfb_subset_nx	undirected	0	open: not traced to a property of the graph
-definition	cx_effective_resistance	undirected	0	open: not traced to a property of the graph
-definition	cx_effective_resistance_weighted	undirected	0	open: not traced to a property of the graph
-definition	cx_kemeny	undirected	0	open: not traced to a property of the graph
-definition	cx_kemeny_weighted	undirected	0	open: not traced to a property of the graph
-definition	cx_laplacian	undirected	0	open: not traced to a property of the graph
-definition	cx_laplacian_raw	undirected	0	open: not traced to a property of the graph
-definition	cx_laplacian_weighted	undirected	0	open: not traced to a property of the graph
 definition	cx_load		41	the script answers small graphs only: a cap on its size
 definition	cx_load_cutoff		41	the script answers small graphs only: a cap on its size
 definition	cx_load_normalized		41	the script answers small graphs only: a cap on its size
-definition	cx_load_weighted_definition	weighted	0	open: not traced to a property of the graph
 definition	cx_percolation		41	the script answers small graphs only: a cap on its size
-definition	cx_percolation_weighted	weighted	0	open: not traced to a property of the graph
 definition	cx_reaching_global		41	the script answers small graphs only: a cap on its size
 definition	cx_reaching_local		41	the script answers small graphs only: a cap on its size
-definition	cx_resistance	undirected	0	open: not traced to a property of the graph
-definition	cx_resistance_weighted	undirected	0	open: not traced to a property of the graph
-definition	cx_second_order	undirected	0	open: not traced to a property of the graph
-definition	cx_second_order_weighted	undirected	0	open: not traced to a property of the graph
-definition	cx_trophic_differences	directed	0	open: not traced to a property of the graph
-definition	cx_trophic_incoherence	directed	0	open: not traced to a property of the graph
-definition	cx_trophic_incoherence_cannibalism	directed	0	open: not traced to a property of the graph
-definition	cx_trophic_levels	directed	0	open: not traced to a property of the graph
-definition	cx_trophic_levels_weighted	directed	0	open: not traced to a property of the graph
 definition	cx_voterank		41	the script answers small graphs only: a cap on its size
 definition	cyc_simple		11	the script answers small graphs only: a cap on its size
 definition	dag_lca		0	open: not traced to a property of the graph
@@ -369,7 +321,6 @@ definition	eccentricity_weighted_strength	weighted	0	open: not traced to a prope
 definition	edge_betweenness		41	the script answers small graphs only: a cap on its size
 definition	edge_betweenness_normalized		41	the script answers small graphs only: a cap on its size
 definition	edge_betweenness_weighted	weighted	0	open: not traced to a property of the graph
-definition	edge_betweenness_weighted_strength	weighted	0	open: not traced to a property of the graph
 definition	edge_lengths_lonlat		41	the script answers small graphs only: a cap on its size
 definition	edge_lengths_planar		41	the script answers small graphs only: a cap on its size
 definition	effective_size		41	the script answers small graphs only: a cap on its size
@@ -453,11 +404,9 @@ definition	flow_min_cut_largest_multi		11	the script answers small graphs only: 
 definition	flow_min_cut_smallest		11	the script answers small graphs only: a cap on its size
 definition	flow_min_node_cut		11	the script answers small graphs only: a cap on its size
 definition	flow_min_node_cut_weighted		11	the script answers small graphs only: a cap on its size
-definition	fluid_groups	never	0	open: answers no generated graph
 definition	fragmentation		41	the script answers small graphs only: a cap on its size
 definition	fragmentation_strong	directed	0	open: not traced to a property of the graph
 definition	gb_antichain_width	directed	0	open: not traced to a property of the graph
-definition	gb_aperiodic	directed	0	open: not traced to a property of the graph
 definition	gb_cycle_count	undirected	0	open: not traced to a property of the graph
 definition	gb_edge_disjoint		0	open: not traced to a property of the graph
 definition	gb_edge_disjoint	negative_weights	0	the script or the tool gives no value with negative weights
@@ -491,7 +440,6 @@ definition	harmonic_all_undirected	undirected	0	open: not traced to a property o
 definition	harmonic_in	directed	0	open: not traced to a property of the graph
 definition	harmonic_normalized		41	the script answers small graphs only: a cap on its size
 definition	harmonic_weighted	weighted	0	open: not traced to a property of the graph
-definition	harmonic_weighted_strength	weighted	0	open: not traced to a property of the graph
 definition	hierarchy		41	the script answers small graphs only: a cap on its size
 definition	hierarchy_weighted	weighted	0	open: not traced to a property of the graph
 definition	hits_authorities		0	open: not traced to a property of the graph
@@ -512,7 +460,6 @@ definition	hits_hubs_networkx	null_graph	0	the script or the tool gives no value
 definition	hits_hubs_networkx	zero_weights	0	the script or the tool gives no value with weights of 0
 definition	infomap_codelength	never	0	open: answers no generated graph
 definition	information_centrality		41	the script answers small graphs only: a cap on its size
-definition	information_centrality_weighted	weighted	0	open: not traced to a property of the graph
 definition	k_plexes_2	zero_weights	0	the script or the tool gives no value with weights of 0
 definition	k_plexes_3_min5		12	the script answers small graphs only: a cap on its size
 definition	katz		41	the script answers small graphs only: a cap on its size
@@ -582,8 +529,6 @@ definition	lr_qap_p	zero_weights	0	the script or the tool gives no value with we
 definition	lr_qap_y_p		0	open: not traced to a property of the graph
 definition	lr_qap_y_p	negative_weights	0	the script or the tool gives no value with negative weights
 definition	lr_qap_y_p	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	map_equation	never	0	open: answers no generated graph
-definition	map_equation_weighted	never	0	open: answers no generated graph
 definition	matching_max	undirected	0	open: not traced to a property of the graph
 definition	matching_max_weight	undirected	0	open: not traced to a property of the graph
 definition	matching_max_weight_card	undirected	0	open: not traced to a property of the graph
@@ -600,8 +545,6 @@ definition	mixing_matrix_in	null_graph	0	the script or the tool gives no value o
 definition	mixing_matrix_nodes	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	mixing_matrix_nodes_in	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	mixing_matrix_nodes_out	null_graph	0	the script or the tool gives no value on the graph without nodes
-definition	n_clans_2	undirected	0	open: not traced to a property of the graph
-definition	n_cliques_2	undirected	0	open: not traced to a property of the graph
 definition	n_cliques_3_min4		12	the script answers small graphs only: a cap on its size
 definition	network_autocorrelation_correlation		41	the script answers small graphs only: a cap on its size
 definition	network_autocorrelation_covariance		41	the script answers small graphs only: a cap on its size
@@ -609,9 +552,6 @@ definition	network_autocorrelation_geary		41	the script answers small graphs onl
 definition	network_autocorrelation_geary_total	directed	0	open: not traced to a property of the graph
 definition	network_autocorrelation_moran		41	the script answers small graphs only: a cap on its size
 definition	network_autocorrelation_moran_in	directed	0	open: not traced to a property of the graph
-definition	network_error_model		41	the script answers small graphs only: a cap on its size
-definition	network_lag_model		41	the script answers small graphs only: a cap on its size
-definition	network_lag_model_weighted	weighted	0	open: not traced to a property of the graph
 definition	nx_lukes_partitioning		15	the script answers small graphs only: a cap on its size
 definition	nxo_prominent_greedy		0	open: not traced to a property of the graph
 definition	nxo_prominent_greedy	negative_weights	0	the script or the tool gives no value with negative weights
@@ -904,18 +844,6 @@ definition	vf2pp_iso	zero_weights	0	the script or the tool gives no value with w
 definition	vf2pp_iso_labels		0	open: not traced to a property of the graph
 definition	vf2pp_iso_labels	negative_weights	0	the script or the tool gives no value with negative weights
 definition	vf2pp_iso_labels	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	voronoi_all_radius1	never	0	open: answers no generated graph
-definition	voronoi_membership	never	0	open: answers no generated graph
-definition	voronoi_membership_all	never	0	open: answers no generated graph
-definition	voronoi_modularity	never	0	open: answers no generated graph
-definition	voronoi_radius1	never	0	open: answers no generated graph
-definition	voronoi_weighted	never	0	open: answers no generated graph
-definition	walktrap	never	0	open: answers no generated graph
-definition	walktrap_cut2	never	0	open: answers no generated graph
-definition	walktrap_membership	never	0	open: answers no generated graph
-definition	walktrap_merges	never	0	open: answers no generated graph
-definition	walktrap_steps2	never	0	open: answers no generated graph
-definition	walktrap_weighted	never	0	open: answers no generated graph
 egor	ego_density	null_graph	0	the script or the tool gives no value on the graph without nodes
 egor	ego_density_out	null_graph	0	the script or the tool gives no value on the graph without nodes
 egor	ei_index_node	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -971,7 +899,6 @@ igraph	canonical_pairs_multi	null_graph	0	the script or the tool gives no value 
 igraph	canonical_relabelings	null_graph	0	the script or the tool gives no value on the graph without nodes
 igraph	canonical_relabelings_colored	null_graph	0	the script or the tool gives no value on the graph without nodes
 igraph	canonical_relabelings_multi	null_graph	0	the script or the tool gives no value on the graph without nodes
-igraph	clique_number	directed	0	open: not traced to a property of the graph
 igraph	closeness_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
 igraph	clustering_barrat	multi_edges	0	the script or the tool gives no value with parallel edges
 igraph	compactness_weighted	negative_weights	0	the script or the tool gives no value with negative weights
@@ -990,8 +917,6 @@ igraph	katz_exogenous	null_graph	0	the script or the tool gives no value on the 
 igraph	katz_igraph	null_graph	0	the script or the tool gives no value on the graph without nodes
 igraph	leading_eigen_weighted	negative_weights	0	the script or the tool gives no value with negative weights
 igraph	leiden_quality	edgeless	0	the script or the tool gives no value without edges
-igraph	max_cliques	directed	0	open: not traced to a property of the graph
-igraph	max_cliques_min3	directed	0	open: not traced to a property of the graph
 igraph	mean_distance_weighted	negative_weights	0	the script or the tool gives no value with negative weights
 igraph	modularity	multi_edges	0	the script or the tool gives no value with parallel edges
 igraph	modularity_resolution	multi_edges	0	the script or the tool gives no value with parallel edges
@@ -1012,7 +937,6 @@ igraph	twomode_degree_raw	onemode	0	the measure needs two node sets, and the gra
 igraph	voronoi_modularity		0	open: not traced to a property of the graph
 igraph	voronoi_modularity	zero_weights	0	the script or the tool gives no value with weights of 0
 igraph	walktrap_cut2	edgeless	0	the script or the tool gives no value without edges
-igraph	walktrap_weighted	undirected	0	open: not traced to a property of the graph
 keyplayer	kpp_distance_fragmentation_optimum_k2	undirected	0	open: not traced to a property of the graph
 keyplayer	kpp_distance_fragmentation_single	no_two_paths	0	the script or the tool gives no value without a connected triple
 keyplayer	kpp_distance_fragmentation_single_weighted	undirected	0	open: not traced to a property of the graph
@@ -1033,7 +957,6 @@ netrankr	cx_communicability	no_two_paths	0	the script or the tool gives no value
 netrankr	cx_resistance	no_two_paths	0	the script or the tool gives no value without a connected triple
 netrankr	harmonic	no_two_paths	0	the script or the tool gives no value without a connected triple
 netrankr	information_centrality	no_two_paths	0	the script or the tool gives no value without a connected triple
-networkit	betweenness		0	open: not traced to a property of the graph
 networkit	betweenness	negative_weights	0	the script or the tool gives no value with negative weights
 networkit	betweenness	one_node	0	the script or the tool gives no value on one node
 networkit	betweenness	zero_weights	0	the script or the tool gives no value with weights of 0
@@ -1041,10 +964,8 @@ networkit	betweenness_normalized		0	open: not traced to a property of the graph
 networkit	betweenness_normalized	negative_weights	0	the script or the tool gives no value with negative weights
 networkit	betweenness_normalized	one_node	0	the script or the tool gives no value on one node
 networkit	betweenness_normalized	zero_weights	0	the script or the tool gives no value with weights of 0
-networkit	betweenness_weighted	weighted	0	open: not traced to a property of the graph
 networkit	bicomponents	directed	0	open: not traced to a property of the graph
 networkit	bmatching_greedy_bsuitor	never	0	open: answers no generated graph
-networkit	clique_number	directed	0	open: not traced to a property of the graph
 networkit	closeness		0	open: not traced to a property of the graph
 networkit	closeness	negative_weights	0	the script or the tool gives no value with negative weights
 networkit	closeness	one_node	0	the script or the tool gives no value on one node
@@ -1086,11 +1007,9 @@ networkit	harmonic	one_node	0	the script or the tool gives no value on one node
 networkit	harmonic_in	one_node	0	the script or the tool gives no value on one node
 networkit	harmonic_normalized	one_node	0	the script or the tool gives no value on one node
 networkit	harmonic_weighted	one_node	0	the script or the tool gives no value on one node
-networkit	max_cliques		0	open: not traced to a property of the graph
 networkit	max_cliques	negative_weights	0	the script or the tool gives no value with negative weights
 networkit	max_cliques	one_node	0	the script or the tool gives no value on one node
 networkit	max_cliques	zero_weights	0	the script or the tool gives no value with weights of 0
-networkit	max_cliques_min3		0	open: not traced to a property of the graph
 networkit	max_cliques_min3	negative_weights	0	the script or the tool gives no value with negative weights
 networkit	max_cliques_min3	one_node	0	the script or the tool gives no value on one node
 networkit	max_cliques_min3	zero_weights	0	the script or the tool gives no value with weights of 0
@@ -1104,7 +1023,6 @@ networkit	pagerank_networkx	isolates	0	the script or the tool gives no value wit
 networkit	pagerank_weighted	isolates	0	the script or the tool gives no value with isolated nodes
 networkit	proximity_prestige	one_node	0	the script or the tool gives no value on one node
 networkit	proximity_prestige_weighted	one_node	0	the script or the tool gives no value on one node
-networkit	strength_all	directed	0	open: not traced to a property of the graph
 networkit	transitivity_networkx	no_two_paths	0	the script or the tool gives no value without a connected triple
 networkx	automorphism_count	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	automorphism_count_colored	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -1342,7 +1260,6 @@ pyigraph	paths_k_shortest_unweighted	never	0	open: answers no generated graph
 pyigraph	paths_k_shortest_weighted	never	0	open: answers no generated graph
 pyigraph	reciprocity	no_two_paths	0	the script or the tool gives no value without a connected triple
 pyigraph	reciprocity_ratio	no_two_paths	0	the script or the tool gives no value without a connected triple
-pyigraph	small_world_sigma	undirected	0	open: not traced to a property of the graph
 pyigraph	spinglass_energy	never	0	open: answers no generated graph
 pyigraph	spinglass_energy_simple	never	0	open: answers no generated graph
 pyigraph	transitivity	no_two_paths	0	the script or the tool gives no value without a connected triple
@@ -1523,3 +1440,35 @@ stats	lr_qap_null	zero_weights	0	the script or the tool gives no value with weig
 tnet	betweenness_weighted_strength	no_two_paths	0	the script or the tool gives no value without a connected triple
 tnet	clustering_barrat	undirected	0	open: not traced to a property of the graph
 tnet	strength_all	weighted	0	open: not traced to a property of the graph
+definition	birank	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
+definition	st_tsp_valid	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
+definition	dm_center	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
+definition	dm_center_reachable	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
+definition	dm_periphery	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
+definition	dm_periphery_reachable	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
+definition	network_autocorrelation_correlation	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
+definition	network_autocorrelation_covariance	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
+definition	network_autocorrelation_geary	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
+definition	network_autocorrelation_moran	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
+definition	nxo_flow_hierarchy_weighted	negative_weights	0	the arcs' weights sum to 0 and the measure divides by the total
+definition	nxo_flow_hierarchy_weighted	zero_weights	0	the arcs' weights sum to 0 and the measure divides by the total
+definition	nxo_directed_clustering_weighted	zero_weights	0	every weight is 0, and the measure reads the weights as shares of the largest one
+definition	paths_all_shortest_weighted	zero_weights	12	edges of length 0 tie more shortest paths than can be listed (ENUM_MAX_PATHS)
+definition	rst_edge_freq_weighted	zero_weights	0	where only edges of weight 0 join two parts every spanning tree has weight 0: no distribution over trees
+definition	rst_pair_freq_weighted	zero_weights	0	where only edges of weight 0 join two parts every spanning tree has weight 0: no distribution over trees
+definition	rst_edge_freq_nx_weighted	zero_weights	0	where only edges of weight 0 join two parts every spanning tree has weight 0: no distribution over trees
+networkx	birank	null_graph	0	NetworkX refuses a graph without nodes
+networkx	st_polynomials	null_graph	0	NetworkX refuses a graph without nodes
+networkx	diameter	null_graph	0	NetworkX refuses a graph without nodes
+networkx	diameter_in	null_graph	0	NetworkX refuses a graph without nodes
+networkx	diameter_weighted	null_graph	0	NetworkX refuses a graph without nodes
+networkx	diameter_weighted_strength	null_graph	0	NetworkX refuses a graph without nodes
+sna	bonacich_weighted	fractional_weights	0	sna's solve refuses I - beta W where its reciprocal condition is below 1e-7: weights over 11 orders of magnitude, from 1e-6 to 7e5, leave 4.6e-14, and the definition declines there as well (condition above 1e12)
+sna	bonacich_weighted_negative	fractional_weights	0	sna's solve refuses I - beta W where its reciprocal condition is below 1e-7: weights over 11 orders of magnitude, from 1e-6 to 7e5, leave 4.6e-14, and the definition declines there as well (condition above 1e12)
+sna	bonacich_weighted_rescale	fractional_weights	0	sna's solve refuses I - beta W where its reciprocal condition is below 1e-7: weights over 11 orders of magnitude, from 1e-6 to 7e5, leave 4.6e-14, and the definition declines there as well (condition above 1e12)
+igraph	eigenvector_weighted	negative_weights,not_strongly_connected	30	with a negative weight igraph iterates (ARPACK) on an acyclic network too, whose eigenvalues are all 0, and stops without convergence; python-igraph raises the same error
+definition	network_error_model		0	no maximum of the likelihood: every weight is 0, or the model fits the response exactly, which 3 nodes allow in most networks and 4 in some; above the script's cap of 40 nodes no value is computed
+definition	network_lag_model		0	no maximum of the likelihood: every weight is 0, or the model fits the response exactly, which 3 nodes allow in most networks and 4 in some; above the script's cap of 40 nodes no value is computed
+definition	network_lag_model_weighted		0	no maximum of the likelihood: every weight is 0, or the model fits the response exactly, which 3 nodes allow in most networks and 4 in some; above the script's cap of 40 nodes no value is computed
+definition	walktrap_weighted	zero_weights	0	a node whose edges all weigh 0 has transition probabilities 0 / 0
+igraph	walktrap_weighted	zero_weights	0	a node whose edges all weigh 0 has transition probabilities 0 / 0; igraph refuses it (vertex with zero strength), python-igraph likewise

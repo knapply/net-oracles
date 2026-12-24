@@ -88,6 +88,7 @@ cyc_min_basis_weights_weighted:
     definition:
       call: "weights chosen by Horton's method with exact tie-breaking"
       undefined_on: [real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
         undirected network is a negative cycle (walk along it and back), so shortest paths
@@ -95,6 +96,7 @@ cyc_min_basis_weights_weighted:
     networkx:
       call: "weights of the cycles of nx.minimum_cycle_basis(G, weight = 'weight')"
       undefined_on: [real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
         senate_month: negative weights taken as path lengths. NetworkX's shortest-path
         routines are Dijkstra-based and need non-negative lengths: they raise 'Contradictory

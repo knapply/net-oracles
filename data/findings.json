@@ -2092,5 +2092,19 @@
   "expected": null,
   "evidence": "signnet is MIT licensed and its code was read (R/centrality_indices.R, pn_index: the two matrix expressions for mode in and out). The coupled system written in exact fractions (harness/oracles/signed_definition_oracle.py, system coupled; entries pn_centrality_coupled, pn_centrality_signed_coupled, pn_centrality_signed_in_coupled) gives signnet's values on all 16 directed fixtures of each entry. On an undirected graph A is symmetric and both systems have the same solution. Which system a directed PN centrality should be is a question about Everett and Borgatti (2014), which signnet's documentation cites for it; the harness's pn_centrality keeps eq. 3 on the directed matrix and records signnet's as a convention",
   "references": []
+ },
+ {
+  "id": "F190",
+  "tool": "igraph",
+  "version": "1.6.0",
+  "measure": "harmonic",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "Weighted harmonic centrality and closeness add 1 to every distance and lose the digits of lengths far below 1",
+  "reproduction": "library(igraph)\ng <- make_graph(c(1, 2), directed = FALSE)\nw <- 1e-9\nharmonic_centrality(g, weights = w)[1]      # 999999917.25963581; 1 / w = 1e9\n1 / ((1 + w) - 1)                           # 999999917.25963581\ncloseness(g, weights = w)[1]                # the same\nharmonic_centrality(g, weights = 1e-17)[1]  # Inf; 1e17\ncloseness(g, weights = 1e-17)[1]            # NaN\n\n# python-igraph\nimport igraph\ng = igraph.Graph([(0, 1)])\ng.harmonic_centrality(weights=[1e-9])[0]    # 999999917.2596358\ng.distances(weights=[1e-9])[0][1]           # 1e-09",
+  "observed": "on one edge of length w both functions return 1 / ((1 + w) - 1) bit for bit: 8.3e-8 off (relative) at w = 1e-9, 10% off at 1e-15, and Inf (closeness NaN) at 1e-17, where 1 + w rounds to 1",
+  "expected": "1 / w, which double precision holds to 1.1e-16 at every one of these lengths; python-igraph's own distances() returns w itself",
+  "evidence": "Run as a black box (GPL: igraph's code was not read), R igraph 1.6.0 and python-igraph 1.0.0, which give the same values on lengths 1, 0.1, 1e-3, 1e-6, 1e-9, 1e-15 and 1e-17. R's global_efficiency, and in 1.6.0 its distances, show the same rounding (distances 1.000000082740371e-09 at 1e-9). Scaling every length by one factor should divide harmonic centrality by it and does not: the error is absolute in the added 1. Met by the push fuzz of seed 20261223000 (run 51434129095, R igraph 2.3.4, m007_gnm: 104 nodes, lengths from 1e-6 to 7e5), where igraph's harmonic centrality is up to 6e-11 (relative) from the exact value in rational arithmetic and the definition oracle, NetworkX, NetworKit and centiserve within 6.7e-16. Values for lengths of the size of 1 are right to about 1e-15. The manifest gives both bindings `distance_offset: 1` on harmonic_weighted, closeness_weighted and closeness_weighted_strength, and the comparison allows them what that rounding leaves (fuzz/compare.py, path_sums)",
+  "references": []
  }
 ]

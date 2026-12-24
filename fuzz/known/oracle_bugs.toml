@@ -218,23 +218,13 @@ what = "NetworkX does not recognise a cycle of 26 or more nodes as distance-regu
 
 [[key]]
 entry = "cx_cbc"
-tool = "definition"
-class = "oracle_bug"
-group = "O9"
-against = ["centiserve"]
-alone = ["centiserve"]
-within = {abs = 0.48}
-what = "Communicability betweenness in double precision: on a graph with long shortest paths the walk counts G_pq of distant pairs fall below the rounding error of the matrix exponential, so the ratios (G_pq - G_pq(r)) / G_pq lose their accuracy in every oracle, each in its own way"
-
-[[key]]
-entry = "cx_cbc"
 tool = "networkx"
 class = "oracle_bug"
 group = "O9"
 against = ["definition", "centiserve"]
 alone = ["centiserve"]
-within = {abs = 5.3, nonfinite = "tool"}
-what = "Communicability betweenness in double precision: on a graph with long shortest paths the walk counts G_pq of distant pairs fall below the rounding error of the matrix exponential, so NetworkX's ratios (G_pq - G_pq(r)) / G_pq lose their accuracy; the definition oracle computes at high precision"
+within = {derived = "communicability_rounding", nonfinite = "tool"}
+what = "Communicability betweenness from two matrix exponentials in double precision: on a graph with long shortest paths the walk counts G_pq of distant pairs fall below the rounding error of the exponential, so the tool divides one rounding error by another and its value can be anything (derived bound: fuzz/triage.py communicability_rounding); the definition oracle sums non-negative terms in extended precision"
 
 [[key]]
 entry = "cx_cbc"
@@ -243,8 +233,8 @@ class = "oracle_bug"
 group = "O9"
 against = ["definition", "networkx"]
 alone = ["networkx"]
-within = {abs = 5.3, nonfinite = "other"}
-what = "Communicability betweenness in double precision: on a graph with long shortest paths the walk counts G_pq of distant pairs fall below the rounding error of the matrix exponential, so the ratios (G_pq - G_pq(r)) / G_pq lose their accuracy in every oracle, each in its own way"
+within = {derived = "communicability_rounding", nonfinite = "tool"}
+what = "Communicability betweenness from two matrix exponentials in double precision: on a graph with long shortest paths the walk counts G_pq of distant pairs fall below the rounding error of the exponential, so the tool divides one rounding error by another and its value can be anything (derived bound: fuzz/triage.py communicability_rounding); the definition oracle sums non-negative terms in extended precision"
 
 [[key]]
 entry = "eig_adjacency_largest"

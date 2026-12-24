@@ -258,7 +258,8 @@ def summary_within(r: dict, spec: dict, va, vb, a: str, n: int, partial) -> bool
         return bool(w.get("shape"))
     tops = [max((abs(x) for x in (v[1]["min"], v[1]["max"]) if x is not None), default=0.0) for v in (va, vb)]
     peak = min(tops) if r["tool"] == ag.ANY else tops[1] if r["tool"] == a else tops[0]
-    room = float(w.get("abs", 0)) + float(w.get("pairs", 0)) * n * n + float(w.get("peak", 0)) * peak
+    room = sum(float(w.get(k, 0)) * n ** p for p, k in enumerate(("abs", "nodes", "pairs", "cubes"))) + \
+        float(w.get("peak", 0)) * peak
     return compare(spec, va, vb, {"rel": float(w.get("rel", 0)), "abs": room}, partial)[0] != "differs"
 
 

@@ -1022,3 +1022,70 @@ class ReciprocalMean(unittest.TestCase):
     def test_no_bound_for_weighted_compactness(self):
         self.assertIsNone(compare.conditioned_bound("reciprocal_mean", 3, [(0, 1, 2.0), (1, 2, 3.0)], False,
                                                     {"fn": "compactness", "weighted": True}))
+
+
+class PathSums(unittest.TestCase):
+    """harmonic_weighted on m007_gnm of seed 20261223000 (graph seed 20261223007, gnm; 104 nodes, directed,
+    lengths from 1e-6 to 7e5): igraph's value at node 7 was 7e-12 from the definition's (fuzz run
+    51434129095). igraph gives, bit for bit, what a search gives that keeps 1 + d for every distance d
+    (the model below, on all 104 nodes), so a short distance has lost its last digits."""
+    graph = property(lambda self: drawn(20261223007, "gnm"))
+
+    def sums(self, start, number=float):
+        """sum of 1 / d from every node, the search starting at `start` in the arithmetic of `number`."""
+        import heapq
+        n, edges, _directed = self.graph
+        out = [[] for _ in range(n)]
+        for a, b, w in edges:
+            out[a].append((b, number(w)))
+        res = []
+        for s in range(n):
+            done, heap, total = set(), [(number(start), s)], number(0)
+            while heap:
+                x, v = heapq.heappop(heap)
+                if v in done:
+                    continue
+                done.add(v)
+                if v != s:
+                    total += 1 / (x - number(start))
+                for t, w in out[v]:
+                    if t not in done:
+                        heapq.heappush(heap, (x + w, t))
+            res.append(float(total))
+        return res
+
+    def bound(self, offset):
+        n, edges, directed = self.graph
+        return compare.conditioned_bound("path_sums", n, edges, directed,
+                                         {"fn": "harmonic", "mode": "out", "weighted": True}, offset=offset)
+
+    def test_each_side_within_its_own_bound_of_the_exact_sums(self):
+        exact = self.sums(0, Fraction)
+        for offset in (0, 1):
+            side, b = self.sums(offset), self.bound(offset)
+            self.assertTrue(all(abs(x - y) <= z for x, y, z in zip(side, exact, b)), offset)
+        self.assertGreater(max(abs(x - y) / y for x, y in zip(self.sums(1), exact) if y), 5e-11)
+        self.assertLess(max(z / y for y, z in zip(exact, self.bound(0)) if y), 1e-14)
+        self.assertLess(max(z / y for y, z in zip(exact, self.bound(1)) if y), 3e-10)
+
+    def test_igraph_agrees_under_the_bound_and_a_planted_error_does_not(self):
+        exact, off = self.sums(0, Fraction), self.sums(1)
+        self.assertEqual(outcome("harmonic_weighted", exact, off, self.graph)[0], "agree")
+        b = self.bound(1)
+        far = max(range(len(exact)), key=lambda i: b[i] / exact[i] if exact[i] else 0)
+        off[far] = exact[far] + 2 * b[far]
+        self.assertEqual(outcome("harmonic_weighted", exact, off, self.graph)[0], "differs")
+
+    def test_the_allowance_is_igraphs_alone(self):
+        self.assertEqual(outcome("harmonic_weighted", self.sums(0, Fraction), self.sums(1), self.graph,
+                                 b="networkx")[0], "differs")
+
+    def test_closeness_and_no_bound_without_lengths(self):
+        p = {"fn": "closeness", "mode": "out", "weighted": True, "normalized": True}
+        path = [(0, 1, 1e-7), (1, 2, 1e-7)]
+        for offset, most in ((0, 1e-14), (1, 1e-7)):
+            b = compare.conditioned_bound("path_sums", 3, path, True, p, offset=offset)
+            side = 2 / sum((offset + d) - offset for d in (1e-7, 2e-7))
+            self.assertLessEqual(abs(side - float(2 / (Fraction(1e-7) * 3))), b[0])
+            self.assertLess(b[0] * 1.5e-7, most)
+        self.assertIsNone(compare.conditioned_bound("path_sums", 3, [(0, 1, 0.0)], True, p))

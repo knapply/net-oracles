@@ -448,6 +448,8 @@ def _me_large(n, cover):
 
 @measure("maximal_extendability")
 def _me(fx, e):
+    if fx.n == 0:
+        return None                     # no edges, no perfect matching to extend to
     succ, _ = sets(fx)
     edges = sorted({(min(a, b), max(a, b)) for a in range(fx.n) for b in succ[a]})
     n = 2 * fx.n

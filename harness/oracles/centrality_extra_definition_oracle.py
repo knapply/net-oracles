@@ -572,7 +572,7 @@ def current_flow(fx, e):
     node = np.zeros(n)
     pair_cur = np.zeros((n, n))
     if fn == "cx_current_flow":
-        if n < 3:
+        if n < 3 and (normalized or not edges):
             return [0.0] * (m if edges else n)
         for s, t in itertools.combinations(range(n), 2):
             tau, cur = throughputs(c, lp, s, t)

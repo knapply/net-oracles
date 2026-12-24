@@ -127,6 +127,8 @@ def compute(spec, fx):
             if negative_cycle:
                 return None
             ecc = [max(x for x in d[i] if x is not None) for i in range(n)]
+        if n == 0:
+            return None                 # no least or largest eccentricity
         best = min(ecc) if fn == "dm_center" else max(ecc)
         return [float(v) for v in range(n) if ecc[v] == best]
     if fn == "dm_barycenter":

@@ -67,6 +67,12 @@ class Within(unittest.TestCase):
         self.assertEqual(run({"x": [12.0], "y": [0.0]}, [key]), {("x", "y"): "known"})
         self.assertEqual(run({"x": [13.0], "y": [0.0]}, [key]), {("x", "y"): "unknown"})
 
+    def test_nodes_and_cubes(self):
+        for size, most in (("nodes", 2.0), ("cubes", 8.0)):     # n = 2
+            key = dict(KEY, within={size: 1.0})
+            self.assertEqual(run({"x": [most], "y": [0.0]}, [key]), {("x", "y"): "known"}, size)
+            self.assertEqual(run({"x": [most * 1.1], "y": [0.0]}, [key]), {("x", "y"): "unknown"}, size)
+
     def test_a_planted_nan_of_the_other_tool_is_unknown(self):
         self.assertEqual(run({"x": [NAN], "y": [2.0]}, [KEY]), {("x", "y"): "known"})
         self.assertEqual(run({"x": [2.0], "y": [NAN]}, [KEY]), {("x", "y"): "unknown"})
@@ -242,6 +248,23 @@ class Cause(unittest.TestCase):
         # unequal lengths, no tie at all
         self.assertFalse(triage.lost_ties(12, False, self.PATH))
 
+    def test_communicability_betweenness_is_held_to_its_rounding_bound(self):
+        """O9: the key's bound was the gap of the last run (5.3, then 16). On 12 nodes the exponential
+        determines the value; on 106 the walk counts of distant pairs are far below its rounding."""
+        def ring(n):
+            return [(i, (i + 1) % n, 1.0) for i in range(n)]
+        for tool in ("networkx", "centiserve"):
+            for wrong in (0.25, NAN):
+                st = committed("cx_cbc", {"definition": [0.24002187524565347] * 12, tool: [wrong] * 12}, ring(12), 12)
+                self.assertEqual(set(st.values()), {"unknown"}, (tool, wrong))
+            for wild in (-15.4, NAN):
+                st = committed("cx_cbc", {"definition": [0.24778108881921526] * 106, tool: [wild] * 106}, ring(106), 106)
+                self.assertEqual(set(st.values()), {"known"}, (tool, wild))
+        # NetworkX measured 9.1e-14 and 1.2e-9 from the exact value
+        self.assertTrue(9.1e-14 < triage.communicability_rounding(20, False, ring(20)) < 1e-7)
+        self.assertTrue(1.2e-9 < triage.communicability_rounding(32, False, ring(32)) < 1)
+        self.assertEqual(triage.communicability_rounding(500, False, ring(500)), float("inf"))
+
     def test_a_key_with_an_unknown_cause_is_refused(self):
         for more in ('cause = "weather"\n', 'same_as = "definition"\n'):
             with self.assertRaises(ValueError):
@@ -405,20 +428,6 @@ class CaseOfADeclaredKey(unittest.TestCase):
         self.plants(dict(self.NR), values, {"x": "x 1"}, "not reproduced", "y 'absent'")
         self.plants(dict(self.NR), {"x": [2.0], "y": [2.0]}, ran, "not reproduced")
 
-    def test_an_undetermined_component_is_not_compared_and_the_others_are(self):
-        value = [[0.0, 2.0], [-1.0, None]]
-        good = [(0.0, 2.0), (-1.0, 63.9)]
-        for got, same in ((good, True), ([(0.0, 2.0), (-1.0, 66.8)], True), ([(0.0, 2.5), (-1.0, 63.9)], False),
-                          ([(0.0, 2.0), (-0.5, 63.9)], False), (good[:1], False), (good + [(1.0,)], False),
-                          ([(0.0, 2.0), (-1.0,)], False), ([(0.0, 2.0), (-1.0, 63.9, 1.0)], False)):
-            a, b = triage.determined(got, value)
-            self.assertEqual(triage.compare(a, b, "values", 1e-9, 1e-9, False, False, ("x", "the case"))[0], same, got)
-
-    def test_a_null_needs_its_reason_and_a_number_beside_it(self):
-        for v, why in (([[1.0, None]], ""), ([[1.0, 2.0]], "x"), ([[None, None]], "x"), ([None], "x")):
-            with self.assertRaises(ValueError):
-                self.case({"x": [1.0]}, {"x": {}}, None, **dict(self.NR, value={"e": v}, undetermined=why))
-
     def test_unstable_holds_while_no_other_pair_disagrees(self):
         good = {"definition": [1.0], "x": [1.0], "y": [1.0], "z": [1.0]}
         self.assertTrue(self.plants(self.UN, good, {"x": "x 1"}).startswith("unstable:"))
@@ -488,6 +497,15 @@ class Silence(unittest.TestCase):
         rows, stops, _t = self.judge(self.V, ran, stops=line)
         self.assertEqual((rows[("networkx", "h")], stops), (("stopped", "known"), ["known"]))
         self.assertEqual(self.judge(self.V, ran, stops=line.replace("k ", "j "))[1], ["unknown"])
+
+    def test_a_stop_of_one_entry_covers_that_entry_only(self):
+        line = "a_networkx_oracle.py\tValueError: k \\d\tloops\t0\tk above n\n"
+        for entry, want in (("e", ("stopped", "known")), ("another", ("silent", "unknown"))):
+            ran = dict(self.RAN, **{"a_networkx_oracle.py": {
+                "errors": [{"graph": "h", "entry": entry, "tail": "ValueError: k 3"}]}})
+            rows, stops, _t = self.judge(self.V, ran, stops=line)
+            self.assertEqual((rows[("networkx", "h")], stops), (want, ["known"]), entry)
+        self.assertIn("STOPPED a_networkx_oracle.py on h at another", self.judge(self.V, ran)[2])
 
     def test_a_time_limit_is_a_stop_of_its_own(self):
         ran = dict(self.RAN, **{"a_networkx_oracle.py": {"timeouts": ["h"]}})

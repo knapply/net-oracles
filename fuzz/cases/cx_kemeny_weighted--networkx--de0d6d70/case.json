@@ -1,0 +1,10 @@
+{
+ "also": [
+  "cx_cfc_weighted",
+  "cx_second_order_weighted"
+ ],
+ "class": "convention",
+ "entry": "cx_kemeny_weighted",
+ "group": "C22",
+ "tool": "networkx"
+}

@@ -360,10 +360,41 @@ def lnam_score(w, y, x, model, rho):
     return float(r @ (w @ e)) / var - float(np.trace(np.linalg.solve(a, w)))
 
 
+def exact_fit(w, y, x, model, lo, hi) -> bool:
+    """Whether some rho of [lo, hi] and some beta leave no residual. There the variance is 0 and the
+    likelihood, which grows as -n log(sigma), has no maximum: the model has no estimate, and what a
+    double-precision fit writes for sigma and the log-likelihood is its own rounding.
+
+    The residual (I - rho W) y - X beta (lag) or (I - rho W)(y - X beta) (error) vanishes inside the
+    interval, where I - rho W is non-singular, only if y - X beta does (error, at any rho), or at the
+    one rho that minimizes the quadratic |M y - rho M W y|^2, M the projection off X (lag). At an end
+    of the interval I - rho W can be singular, so both ends are asked too. No residual: at most the
+    backward error of a least-squares solve on these data, 16 n u (|t y| + |t X| |beta|)."""
+    n = len(y)
+    u = np.finfo(float).eps / 2
+
+    def none_left(rho):
+        a = np.eye(n) - rho * w
+        ty, tx = a @ y, (x if model == "lag" else a @ x)
+        beta = np.linalg.lstsq(tx, ty, rcond=None)[0]
+        size = (1 + abs(rho) * np.linalg.norm(w)) * (np.linalg.norm(y) + np.linalg.norm(x) * np.linalg.norm(beta))
+        return np.linalg.norm(ty - tx @ beta) <= 16 * n * u * size
+    ask = [0.0, lo, hi]
+    if model == "lag":
+        def off(v):
+            return v - x @ np.linalg.lstsq(x, v, rcond=None)[0]
+        my, mwy = off(y), off(w @ y)
+        if mwy @ mwy > 0:
+            ask.append(min(max(float(my @ mwy / (mwy @ mwy)), lo), hi))
+    return any(none_left(rho) for rho in ask)
+
+
 def lnam(fx, e):
     from scipy.optimize import brentq, minimize_scalar
     n = fx.n
     w = weight_matrix(fx, bool(e.get("weighted", False)))
+    if not w.any():
+        return None                 # without ties rho is in no term of the model
     y = np.array(num7(n), dtype=float)
     x = np.column_stack([np.ones(n), [(3 * v) % 5 for v in range(n)]])
     model = e.get("model", "lag")
@@ -377,6 +408,8 @@ def lnam(fx, e):
         r = float(np.abs(np.linalg.eigvals(w)).max())
     hi = 1.0 / r if r > 0 else 1.0
     lo = -hi
+    if exact_fit(w, y, x, model, lo, hi):
+        return None
     grid = np.linspace(lo, hi, 2001)[1:-1]
     vals = [lnam_profile(w, y, x, model, r)[0] for r in grid]
     k = int(np.argmax(vals))
