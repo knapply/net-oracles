@@ -2134,5 +2134,19 @@
   "expected": "one value whatever the number of nodes without edges, which are in no triple: 6/7 with the parallel edges counted, 1 on the simple graph",
   "evidence": "The tool was run as a black box. Its values are 3 T over the sum of d (d - 1) / 2, d the degree with parallel edges counted and a loop twice. T counts a triangle once per choice of its parallel edges, but where its node of least degree has a degree below floor(sqrt(n)), the edges opposite that node count once. That formula (the reading jgrapht_transitivity, harness/oracles/readings_definition_oracle.py) gives the tool's value on every committed network and on all of 14000 random pseudographs of up to 45 nodes but the 303 on which two nodes of equal least degree would give different counts, where the tool's choice follows no rule found",
   "references": []
+ },
+ {
+  "id": "F173",
+  "tool": "graphblas",
+  "version": "2023.10.0",
+  "measure": "pagerank",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "Weighted PageRank does not converge where all links out of a node weigh 0: the tool divides by the out-strength 0",
+  "reproduction": "import networkx as nx\nG = nx.Graph()\nG.add_edge(0, 1, weight = 1.0); G.add_edge(1, 2, weight = 0.0)\nnx.pagerank(G)                                               # {0: 0.4651, 1: 0.4651, 2: 0.0698}\nnx.pagerank(G, backend = 'graphblas', max_iter = 10000)     # PowerIterationFailedConvergence",
+  "observed": "PowerIterationFailedConvergence at any number of iterations. On 37 of 37 random and known-case networks without a negative weight where the links out of a node all weigh 0 it fails, and on none of the 93 without such a node",
+  "expected": "Node 2 has no weight to pass on and is dangling, its rank spread by the restart distribution, as NetworkX does: 0.4651, 0.4651, 0.0698. A step of PageRank contracts by the damping factor, so the iteration always converges",
+  "evidence": "graphblas-algorithms' source was read (Apache-2.0, algorithms/link_analysis/pagerank_alg.py): dangling nodes are those without an entry in alpha / row_degrees. The row sum of links that weigh 0 is an entry of value 0, so the node is not taken as dangling and its factor is infinite; the iterates turn infinite and NaN, and the step never falls below the tolerance",
+  "references": []
  }
 ]

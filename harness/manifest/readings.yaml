@@ -608,9 +608,9 @@ nxo_directed_clustering_as_graphblas:
         graphblas-algorithms' clustering_directed (algorithms/cluster.py, Apache-2.0) on a
         DiGraph (the last parallel arc kept): of Fagiolo's triangle products, the ones that
         start from the transposed matrix keep its diagonal, so a loop stands for a side of a
-        triangle (finding F106); the degrees leave loops out. 0 where no triangle is counted; a
-        loop counted at a node without two neighbours is divided by 0 (infinite). (entry
-        nxo_directed_clustering)
+        triangle (finding F106); the degrees leave loops out. 0 where no triangle is counted, one
+        of weight 0 being counted; a loop counted at a node without two neighbours is divided by
+        0 (infinite, or NaN at weight 0). (entry nxo_directed_clustering)
 
 nxo_directed_clustering_weighted_as_graphblas:
   params: {fn: reading, of: nxo_directed_clustering_weighted, tool: graphblas, rule: graphblas_directed_clustering}
@@ -623,9 +623,9 @@ nxo_directed_clustering_weighted_as_graphblas:
         graphblas-algorithms' clustering_directed (algorithms/cluster.py, Apache-2.0) on a
         DiGraph (the last parallel arc kept): of Fagiolo's triangle products, the ones that
         start from the transposed matrix keep its diagonal, so a loop stands for a side of a
-        triangle (finding F106); the degrees leave loops out. 0 where no triangle is counted; a
-        loop counted at a node without two neighbours is divided by 0 (infinite). (entry
-        nxo_directed_clustering_weighted)
+        triangle (finding F106); the degrees leave loops out. 0 where no triangle is counted, one
+        of weight 0 being counted; a loop counted at a node without two neighbours is divided by
+        0 (infinite, or NaN at weight 0). (entry nxo_directed_clustering_weighted)
 
 square_clustering_as_graphblas:
   params: {fn: reading, of: square_clustering, tool: graphblas, rule: graphblas_square_clustering}

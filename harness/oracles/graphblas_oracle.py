@@ -70,7 +70,9 @@ def compute(variant: str, spec: dict, fx):
             kwargs["personalization"] = dict(enumerate(node_rule(e["personalization"], n)))
         if e.get("dangling") == "uniform":
             kwargs["dangling"] = {v: 1.0 for v in range(n)}
-        x = nx.pagerank(simple(fx), alpha=e["damping"], weight=w, tol=1e-14, max_iter=100000,
+        # each step contracts by the damping factor, so 0.85^k falls below tol within 200 steps; more
+        # than that happen only where the tool divides by an out-strength of 0 (F173) and never ends
+        x = nx.pagerank(simple(fx), alpha=e["damping"], weight=w, tol=1e-14, max_iter=1000,
                         **kwargs, **B)
         return ordered(x, n)
     if fn == "hits" and e.get("scale") == "sum":

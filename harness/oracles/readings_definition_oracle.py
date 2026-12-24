@@ -843,8 +843,8 @@ def graphblas_directed_clustering(fx, e):
     """graphblas-algorithms' clustering_directed (algorithms/cluster.py, Apache-2.0) on a DiGraph
     (the last parallel arc kept): of Fagiolo's triangle products, the ones that start from the
     transposed matrix keep its diagonal, so a loop stands for a side of a triangle (finding F106);
-    the degrees leave loops out. 0 where no triangle is counted; a loop
-    counted at a node without two neighbours is divided by 0 (infinite)."""
+    the degrees leave loops out. 0 where no triangle is counted, one of weight 0 being counted; a
+    loop counted at a node without two neighbours is divided by 0 (infinite, or NaN at weight 0)."""
     if not fx.directed:
         return None
     weighted = base_params(e).get("weighted", False)
@@ -858,11 +858,16 @@ def graphblas_directed_clustering(fx, e):
     if weighted and off.any():
         full = np.cbrt(full / full[off].max())
     a, at = np.where(off, full, 0.0), full.T
-    c, d, x = ((m @ r) * a for m, r in ((a, a.T), (at, a.T), (at, at.T)))
-    tri = c.sum(axis=1) + c.sum(axis=0) + d.sum(axis=1) + x.sum(axis=0)
+
+    def triangles(a, at):
+        c, d, x = ((m @ r) * a for m, r in ((a, a.T), (at, a.T), (at, at.T)))
+        return c.sum(axis=1) + c.sum(axis=0) + d.sum(axis=1) + x.sum(axis=0)
+
+    tri, held = triangles(a, at), triangles(off.astype(float), tie.T.astype(float))
     deg = off.sum(axis=0) + off.sum(axis=1)
     pairs = deg * (deg - 1) - 2 * (off & off.T).sum(axis=1)
-    return [0.0 if t == 0 else float(t / k) if k else math.copysign(math.inf, t) for t, k in zip(tri, pairs)]
+    return [0.0 if not h else float(t / k) if k else math.copysign(math.inf, t) if t else math.nan
+            for t, h, k in zip(tri, held, pairs)]
 
 
 @rule("graphblas_square_clustering")

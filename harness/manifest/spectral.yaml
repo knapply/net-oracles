@@ -290,14 +290,12 @@ pagerank_weighted:
       undefined_reason: >-
         As for the definition: a negative weight is no transition probability (the graphblas
         oracle writes no value on bea_use71 and senate_month).
-      differs_when: [edgeless, multi_edges]
+      witness: [cx_cfb--networkx--079b68b6]
+      differs_when: [edgeless, loops, multi_edges]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
         collapse into one (the last weight wins); the candidate counts each edge.
         An undirected loop counts once in its node's degree there, twice in the definition's here.
-        No weighted undirected fixture has a loop, so no tag declares that (on the directed one with
-        loops the two agree); scripts/tests/test_readings.py holds the tool's value and this reading
-        on a small one.
         On a graph without edges graphblas-algorithms returns 0 for every node;
         the PageRank of an edgeless graph is uniform (every node dangles), as
         the candidate and NetworkX return.
@@ -582,14 +580,13 @@ katz_weighted:
     graphblas:
       call: "nx.katz_centrality(G simple, alpha = 0.5 / lambda_max, weight = 'weight', tol = 1e-14, backend = 'graphblas')"
       expect: [{same_as: definition/katz_weighted_as_graphblas}]
-      differs_when: [isolates, multi_edges]
+      witness: [assort_degree_weighted--networkx--85595196]
+      differs_when: [isolates, multi_edges, not_strongly_connected]
       reason: >-
         graphblas-algorithms' katz_centrality drops the beta term for nodes without in-links (see
         katz). It takes Graph and DiGraph only, so of parallel edges the last weight is kept, where
         the definition adds them; alpha is half the reciprocal of the spectral radius of the network
-        as given, with the parallel edges added. A directed network with a node
-        without in-links differs too; no weighted fixture has one, so no tag declares it, and
-        scripts/tests/test_readings.py holds the tool's value and this reading on a small one.
+        as given, with the parallel edges added.
     graphtool:
       call: >-
         gt.katz(g, alpha = 0.5 / lambda_max, weight = g.ep.weight, epsilon = 1e-15, norm = True),

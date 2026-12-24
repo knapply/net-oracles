@@ -919,6 +919,39 @@ definition	walktrap_weighted	never	0	open: answers no generated graph
 egor	ego_density	null_graph	0	the script or the tool gives no value on the graph without nodes
 egor	ego_density_out	null_graph	0	the script or the tool gives no value on the graph without nodes
 egor	ei_index_node	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	average_clustering_zero	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	clustering_zero	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	distances	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	eigenvector_networkx	not_strongly_connected	0	the power iteration does not converge: the matrix of a digraph without a cycle is nilpotent, so the step falls like 1/k and is not below n tol after 100000 iterations
+graphblas	eigenvector_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	eigenvector_weighted_networkx	fractional_weights,undirected	0	the power iteration on A + I does not end in 100000 iterations: the shift of 1 is small against the weights, so 1 + r and 1 - r (r the largest eigenvalue of an undirected component that is nearly bipartite) differ little in modulus (s029_components: 24812.6 and 24810.6)
+graphblas	eigenvector_weighted_networkx	negative_weights	0	the power iteration does not converge: with a negative weight the leading eigenvalue of A + I can be negative or repeated in modulus, and the iterates alternate
+graphblas	eigenvector_weighted_networkx	not_strongly_connected	0	the power iteration does not converge: the matrix of a digraph without a cycle is nilpotent, so the step falls like 1/k and is not below n tol after 100000 iterations
+graphblas	eigenvector_weighted_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	eigenvector_weighted_networkx	zero_weights	0	the power iteration does not converge: without its links of weight 0 a network can have no cycle, and its matrix is then nilpotent (the step falls like 1/k)
+graphblas	generalized_degree	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	hits_authorities_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	hits_hubs_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	katz	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	katz_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	nxo_directed_clustering	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	nxo_directed_clustering_weighted	edgeless	0	the tool scales by the largest weight off the diagonal and fails where there is none (GrB_EMPTY_OBJECT)
+graphblas	nxo_directed_clustering_weighted	loops,no_two_paths	0	the tool scales by the largest weight off the diagonal and fails where there is none (GrB_EMPTY_OBJECT); loops do not count
+graphblas	nxo_directed_clustering_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	nxo_node_reciprocity	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	nxo_triangles	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	pagerank	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	pagerank_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	pagerank_personalized	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	pagerank_personalized_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	pagerank_uniform_dangling	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	pagerank_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	pagerank_weighted	zero_weights	0	F173: a node whose out-links all weigh 0 has an entry of 0 as its out-strength, the tool divides by it, and the iteration runs on infinities without converging
+graphblas	reciprocity	edgeless	0	the tool refuses a graph without arcs ('Not defined for empty graphs')
+graphblas	reciprocity	loops,no_two_paths	0	the tool refuses a graph without arcs ('Not defined for empty graphs'); loops do not count
+graphblas	reciprocity	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	square_clustering	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	transitivity_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
 homophily	assortativity_degree	null_graph	0	the script or the tool gives no value on the graph without nodes
 homophily	assortativity_nominal_undirected	edgeless	0	the script or the tool gives no value without edges
 homophily	assortativity_values	null_graph	0	the script or the tool gives no value on the graph without nodes
