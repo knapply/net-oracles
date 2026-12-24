@@ -1677,6 +1677,13 @@ row	real_small_state_migration	pl_kuratowski_nx
 row	real_small_state_migration	structural_equivalence_correlation
 # batch-3, merge of corroborate-7: concorR's rule for a missing correlation and signnet's coupled system,
 # each written out from the one tool that has it (agreement/lineage.toml, [[restated]]). No measure lost a source.
+# Added by alarms-fix: agreement/lineage.toml now gives rustworkx's eigenvector, Katz and PageRank and
+# graphblas-algorithms' iterative measures NetworkX's lineage (rustworkx's docstrings say its
+# implementation is based on NetworkX's; the backend runs NetworkX's iteration). On empty and
+# single_node the three had been the agreeing sources of eigenvector_networkx against graph-tool,
+# which differs there; they are one source, so the two rows are split. Nothing lost a source: the
+# count was too low before. 42 more rows of the ten entries fall from two outside sources to the
+# definition and one, and stay corroborated.
 row	real_small_activsg200	concor_missing
 row	real_small_activsg200	concor_missing_depth2
 row	real_small_bea_use71	concor_missing
@@ -1840,3 +1847,6 @@ row	real_small_activsg200	gsp_adjacency
 row	real_small_senate_month	gsp_adjacency
 row	real_small_activsg200	gsp_modularity
 row	real_small_senate_month	gsp_modularity
+scope	entry	eigenvector_networkx
+row	empty	eigenvector_networkx
+row	single_node	eigenvector_networkx
