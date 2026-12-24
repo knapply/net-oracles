@@ -99,7 +99,7 @@ sna_values <- function(spec, binary, valued, meta) {
 # concor_missing_depth2 (concorR's own rule written as a definition). concorR
 # warns when a later split repeats an earlier one (no block can be split
 # further) and returns that split: the warning is not an error here. A result
-# that leaves a node without a block (F125) is an error: nothing is written.
+# that leaves a node without a block (F160) is an error: nothing is written.
 concorr_values <- function(spec, name, binary, meta) {
   e <- spec$params
   kind <- if (identical(e$fn, "oracle_only")) e$kind else e$fn

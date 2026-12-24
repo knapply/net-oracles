@@ -26,5 +26,5 @@ Every state other than checked, agrees has a reason, shown in the last column an
 
 ## Findings
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f127">F127</a></td><td>convention</td><td>pn_index on a directed graph couples sent and received ties</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f162">F162</a></td><td>convention</td><td>pn_index on a directed graph couples sent and received ties</td></tr></tbody></table></div>
 {% endraw %}

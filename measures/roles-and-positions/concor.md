@@ -56,7 +56,7 @@ Measure id: `concor`. Original family: Roles and positions.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f125">F125</a></td><td>concorR</td><td>defect</td><td>concor returns no block for the nodes whose correlation with the first node is missing</td></tr><tr><td><a href="../../findings.html#f126">F126</a></td><td>concorR</td><td>convention</td><td>A correlation that does not exist is kept missing and left out of the later correlations; only isolates are set apart</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f160">F160</a></td><td>concorR</td><td>defect</td><td>concor returns no block for the nodes whose correlation with the first node is missing</td></tr><tr><td><a href="../../findings.html#f161">F161</a></td><td>concorR</td><td>convention</td><td>A correlation that does not exist is kept missing and left out of the later correlations; only isolates are set apart</td></tr></tbody></table></div>
 
 **References:** [breiger1975algorithm](../../references.html#breiger1975algorithm), [burt1976positions](../../references.html#burt1976positions), [lorrain1971structural](../../references.html#lorrain1971structural), [wasserman1994social](../../references.html#wasserman1994social)
 

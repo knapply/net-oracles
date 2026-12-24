@@ -28,7 +28,7 @@ pn_centrality:
       call: "signnet::pn_index(g, mode = 'out') on the signed simple graph (E(g)$sign)"
       differs_when: [directed]
       reason: >-
-        Another system on a directed graph (F127). signnet 1.1.0's pn_index
+        Another system on a directed graph (F162). signnet 1.1.0's pn_index
         couples sent and received ties: out = 1 + A in / (2n - 2) and
         in = 1 + A' out / (2n - 2), each node's out value from the in values
         of the nodes it sends to and back, so out = (I - A A' / (2n - 2)^2)^-1
@@ -59,7 +59,7 @@ pn_centrality_signed:
       call: "signnet::pn_index(g, mode = 'out') on the signed simple graph (E(g)$sign by rule)"
       differs_when: [directed]
       reason: >-
-        Another system on a directed graph (F127). signnet 1.1.0's pn_index
+        Another system on a directed graph (F162). signnet 1.1.0's pn_index
         couples sent and received ties: out = 1 + A in / (2n - 2) and
         in = 1 + A' out / (2n - 2), each node's out value from the in values
         of the nodes it sends to and back, so out = (I - A A' / (2n - 2)^2)^-1
@@ -86,7 +86,7 @@ pn_centrality_signed_in:
       call: "signnet::pn_index(g, mode = 'in') on the signed simple graph (E(g)$sign by rule)"
       differs_when: [directed]
       reason: >-
-        Another system on a directed graph (F127). signnet 1.1.0's pn_index
+        Another system on a directed graph (F162). signnet 1.1.0's pn_index
         couples sent and received ties: out = 1 + A in / (2n - 2) and
         in = 1 + A' out / (2n - 2), each node's out value from the in values
         of the nodes it sends to and back, so out = (I - A A' / (2n - 2)^2)^-1

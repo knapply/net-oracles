@@ -35,7 +35,7 @@ Measure id: `pn_centrality`. Original family: Signed and multilayer.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f127">F127</a></td><td>signnet</td><td>convention</td><td>pn_index on a directed graph couples sent and received ties</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f162">F162</a></td><td>signnet</td><td>convention</td><td>pn_index on a directed graph couples sent and received ties</td></tr></tbody></table></div>
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [tool_signnet](../../references.html#tool_signnet)
 {% endraw %}

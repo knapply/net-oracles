@@ -174,7 +174,7 @@ no_reference_entries = 37
 # 2387 to 2326 (corroborate-7): 61 rows gained a second source. positions 80 to 29: concorR
 # (CONCOR's published R implementation, GPL, run as a black box) agrees with the definition's
 # partition on 27 fixtures of concor and 24 of concor_depth2; where a correlation is missing it
-# keeps it missing (F126), and that rule is written out and compared in concor_missing and
+# keeps it missing (F161), and that rule is written out and compared in concor_missing and
 # concor_missing_depth2. groups 106 to 101: igraph's edge-betweenness membership agrees with
 # NetworkX's on the five networks of girvan_newman_membership the definition does not reach.
 # signed 39 to 34: ergm's balance statistic agrees with the definition's balanced_triads on the

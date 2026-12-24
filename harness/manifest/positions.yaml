@@ -287,7 +287,7 @@ concor:
         rounding; the definition declines too); empty and single_node
         (concorR 0.2.1 stops with "'x' is empty" on a network without ties);
         complete5_dir, complete6, pair, star8 and real_small_state_migration
-        (F125: concorR returns no block for the nodes whose correlation with
+        (F160: concorR returns no block for the nodes whose correlation with
         the first node is missing, and stops with "subscript out of bounds"
         at depth 2).
       differs_on: [multi_loops_dir, real_small_glottolog_chibchan]
@@ -371,7 +371,7 @@ concor_missing:
         rounding where the rule gives none (see the definition's reason); it
         is not kept. empty, single_node: concorR 0.2.1 stops with "'x' is
         empty" on a network without ties. complete5_dir, complete6, pair,
-        star8, real_small_state_migration: F125, concorR returns no block for
+        star8, real_small_state_migration: F160, concorR returns no block for
         the nodes whose correlation with the first node is missing (every
         node of a complete network) and stops with "subscript out of bounds"
         at depth 2; its documentation says a group of structurally equivalent
