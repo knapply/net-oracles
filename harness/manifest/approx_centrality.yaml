@@ -50,8 +50,12 @@ bcapprox_all:
       call: "sum over s != v != t of sigma_st(v) / sigma_st from BFS path counts, halved when undirected"
     networkx:
       call: "nx.betweenness_centrality(G, normalized = False)"
+      expect: [{same_as: definition/betweenness_networkx}]
       differs_when: [multi_edges]
-      reason: "NetworkX's simple graph keeps one edge of a parallel pair; the candidate counts the paths through each parallel edge"
+      reason: >-
+        NetworkX's simple graph keeps one edge of a parallel pair; the candidate counts the paths
+        through each parallel edge. The definition with parallel edges counted once is the entry
+        betweenness_networkx.
     pyigraph:
       call: "Graph.betweenness(directed) on the multigraph, unweighted (each parallel edge a path of its own)"
 
@@ -75,7 +79,10 @@ bcapprox_all_weighted:
         (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight edges).
       differs_when: [multi_edges]
       undefined_when: [negative_weights, zero_weights]
-      reason: "as bcapprox_all"
+      reason: >-
+        NetworkX's simple graph keeps one edge of a parallel pair, with the weight of the last one read
+        (not the lightest: on a 6-node digraph of the fuzz run its value is neither the multigraph's nor
+        that of the lightest edges); the candidate counts the paths through each parallel edge.
     pyigraph:
       call: "Graph.betweenness(directed, weights = 'weight') on the multigraph"
       undefined_when: [negative_weights, zero_weights]
