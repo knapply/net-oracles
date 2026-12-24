@@ -311,6 +311,88 @@ class SubspaceCheck(unittest.TestCase):
         self.assertIn("length", self.check(sp, x[:-1])[1])
 
 
+class Pair(unittest.TestCase):
+    """Hubs and authorities are one answer, h a multiple of A a: each vector alone can pass the
+    subspace check with the other taken from another block."""
+    REL, ABS = 5e-11, 2e-12
+
+    def two_arcs(self):
+        return hs.classify(hs.hits_matrix(4, True, [(0, 1), (2, 3)]))
+
+    def test_the_plant_hubs_of_one_arc_with_authorities_of_the_other(self):
+        sp = self.two_arcs()
+        self.assertEqual(sp.cls, "not_unique")
+        h, a = [1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0]
+        self.assertTrue(hs.subspace_check(sp, h, "hubs", "max", self.REL, self.ABS)[0])
+        self.assertTrue(hs.subspace_check(sp, a, "authorities", "max", self.REL, self.ABS)[0])
+        ok, why = hs.pair_check(sp, h, a, self.REL, self.ABS)
+        self.assertFalse(ok)
+        self.assertIn("not one answer", why)
+        self.assertEqual(hs.pair_check(sp, h, [0.0, 1.0, 0.0, 0.0], self.REL, self.ABS), (True, ""))
+        self.assertEqual(hs.pair_check(sp, [1.0, 0.0, 0.25, 0.0], [0.0, 1.0, 0.0, 0.25], self.REL, self.ABS), (True, ""))
+        self.assertFalse(hs.pair_check(sp, [1.0, 0.0, 0.25, 0.0], [0.0, 0.25, 0.0, 1.0], self.REL, self.ABS)[0])
+
+    def test_every_pair_made_from_one_authority_vector_passes_and_a_moved_one_fails(self):
+        sp = path10()
+        a_mat = hs.hits_matrix(10, False, [(i, i + 1) for i in range(9)])
+        rng = random.Random(3)
+        for _ in range(20):
+            a = valid(sp, "authorities", "sum", [rng.random() + 0.1 for _ in sp.cluster])
+            h = a_mat @ a
+            h = h / h.max()
+            self.assertEqual(hs.pair_check(sp, h, a, self.REL, self.ABS), (True, ""))
+            other = valid(sp, "authorities", "sum", [1.0, 0.0])
+            if abs(float(other @ a) / (np.linalg.norm(other) * np.linalg.norm(a))) < 0.99:
+                self.assertFalse(hs.pair_check(sp, h, other, self.REL, self.ABS)[0])
+
+    def test_the_committed_goldens_of_the_tools_that_answer_both_in_one_call_are_pairs(self):
+        """On every fixture without a unique value, the committed hubs of R igraph, Gephi, NetworkX,
+        rustworkx and graphblas-algorithms are a multiple of A times the same tool's authorities.
+        python-igraph and scikit-network are not asserted: their oracle scripts take the two vectors
+        from two separate calls, which on a tie need not return one answer."""
+        man, seen = manifest(), 0
+        for hk, ak in (("hits_hubs", "hits_authorities"), ("hits_hubs_networkx", "hits_authorities_networkx")):
+            for oracle in ("igraph", "gephi", "networkx", "rustworkx", "graphblas"):
+                ospec = man[hk]["oracles"].get(oracle)
+                if ospec is None or oracle not in man[ak]["oracles"]:
+                    continue
+                params = dict(man[hk]["params"], **(ospec.get("convention") or {}))
+                tol = ospec.get("tolerance") or man[hk]["tolerance"]
+                for name in fixtures():
+                    sp = hs.not_unique({"uniqueness": "hits", "params": params}, os.path.join(FIXTURES, name))
+                    ph, pa = (os.path.join(GOLDEN, oracle, name, k + ".csv") for k in (hk, ak))
+                    if sp is None or not (os.path.exists(ph) and os.path.exists(pa)):
+                        continue
+                    h, a = read(ph), read(pa)
+                    if len(h) != sp.n or len(a) != sp.n or any(v != v for v in list(h) + list(a)):
+                        continue
+                    seen += 1
+                    with self.subTest(oracle=oracle, fixture=name):
+                        self.assertEqual(hs.pair_check(sp, h, a, float(tol["rel"]), float(tol["abs"])), (True, ""))
+        self.assertGreaterEqual(seen, 40)
+
+    def test_the_judge_fails_both_rows_of_a_pair_that_is_not_one_answer(self):
+        class Row:
+            def __init__(self):
+                self.outcome, self.detail, self.info = Outcome.match, "", {"class": verify.SUBSPACE_CHECKED}
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "meta.json"), "w") as f:
+                json.dump({"n": 4, "directed": True, "weighted": False, "tags": []}, f)
+            with open(os.path.join(d, "edges.csv"), "w") as f:
+                f.write("from,to\n0,1\n2,3\n")
+
+            def meta(which):
+                return {"params": {"fn": "hits", "which": which, "loops": "twice", "scale": "max"},
+                        "subspace": {"dir": d, "uniqueness": "hits", "rel": self.REL, "abs": self.ABS}}
+            rh, ra = Row(), Row()
+            verify.hits_pair((rh, meta("hubs"), [1.0, 0.0, 0.0, 0.0]), (ra, meta("authorities"), [0.0, 1.0, 0.0, 0.0]))
+            self.assertEqual((rh.outcome, ra.outcome), (Outcome.match, Outcome.match))
+            verify.hits_pair((rh, meta("hubs"), [1.0, 0.0, 0.0, 0.0]), (ra, meta("authorities"), [0.0, 0.0, 0.0, 1.0]))
+            self.assertEqual((rh.outcome, ra.outcome), (Outcome.mismatch_value, Outcome.mismatch_value))
+            self.assertIn("judged as a pair", rh.detail)
+
+
 class VerifyLane(unittest.TestCase):
     def meta(self, which="hubs", scale="max"):
         return {"decl": "subspace", "special": None, "params": {"fn": "hits", "which": which, "loops": "twice",

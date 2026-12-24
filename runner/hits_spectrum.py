@@ -64,6 +64,10 @@ angle times ||x||_2, plus the rounding of the product, n eps ||x||_2. Then x mus
 within the tolerance and carry the scale: max 1, sum 1 or length 1, within the entry's tolerance
 summed over the entries that make it.
 
+Pair (pair_check). Hubs and authorities are two entries, and each vector is judged by the property
+above; where both are answered they must also be one answer, the hubs a multiple of A a. Without that,
+hubs of one block and authorities of another pass.
+
 Where the class is `unique`, values are compared as everywhere else. `wedin_angle` gives the bound
 a solver's stopping residual puts on the vector it returns (residual over the eigen-gap), for a
 tolerance derived from the gap rather than chosen.
@@ -520,6 +524,43 @@ def subspace_check(sp: Spectrum, x, which: str, scale: str, rel: float, abs_: fl
         got, want_tol = norm, math.sqrt(sp.n) * abs_ + rel + extra
     if abs(got - 1.0) > want_tol:
         return False, f"{scale} {got!r}, the convention scales to {scale} 1 (allowed {want_tol:.3g})"
+    return True, ""
+
+
+def pair_check(sp: Spectrum, hubs, authorities, rel: float, abs_: float, residual: float = 0.0) -> tuple[bool, str]:
+    """(True, "") when a hub vector and an authority vector, each valid by subspace_check, are one
+    answer: h = A a / sigma_1 (module docstring), so the hubs must be a multiple of A a. Where the
+    leading singular value is repeated the two are otherwise free of each other, and hubs taken from
+    one block with authorities from another would pass vector by vector: on the arcs 0 -> 1 and
+    2 -> 3 the hubs (1, 0, 0, 0) go with the authorities (0, 1, 0, 0), not with (0, 0, 0, 1), whose
+    hubs are (0, 0, 1, 0).
+
+    A a is formed from the leading cluster's singular triples (a lies in their span), brought to the
+    hubs' own scale by least squares, and compared element by element with twice the allowance of
+    subspace_check: each of the two vectors may be off by its entry's tolerance."""
+    h = np.asarray([float(v) for v in hubs])
+    a = np.asarray([float(v) for v in authorities])
+    if len(h) != sp.n or len(a) != sp.n:
+        return False, f"lengths {len(h)} and {len(a)}, the graph has {sp.n} nodes"
+    e = np.zeros(sp.n)
+    for i, k in sp.cluster:
+        b = sp.blocks[i]
+        e[b.rows] += float(b.s[k]) * b.u[:, k] * float(b.vt[k] @ a[b.cols])
+    ee = float(e @ e)
+    if not ee > 0:
+        return False, "the authorities have no part in the leading singular subspace"
+    e = e * (float(h @ e) / ee)
+    norm = float(np.linalg.norm(h))
+    extra = (2 * sp.angle + sp.n * EPS) * norm
+    if residual > 0:
+        cut = sp.sigma1 ** 2 - sp.next ** 2
+        extra += (residual / cut if cut > 0 else 1.0) * norm
+    allow = 2 * (abs_ + rel * np.maximum(np.abs(h), np.abs(e)) + extra)
+    off = np.abs(h - e) - allow
+    if (off > 0).any():
+        i = int(np.argmax(off))
+        return False, (f"index {i}: hub value {h[i]!r}, but the authorities given have the hubs A a with "
+                       f"{e[i]!r} there (allowed {allow[i]:.3g}): the two vectors are not one answer")
     return True, ""
 
 

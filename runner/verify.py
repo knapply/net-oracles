@@ -1651,6 +1651,7 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
     (the synthetic canaries')."""
     pins, reasons = pins or {}, reasons or {}
     jmap = {j.id: j for j in plan.judgements}
+    hits_sides = {}
     for r in rows:
         m = b.meta.get(r.id)
         r.info["class"] = str(r.outcome)
@@ -1680,6 +1681,28 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
         if needs_pin(m, ours, ref):
             raw, _ = row_raw(m, ours, ref, tol)
             r.info["pin_now"] = {"relation": relation(m, ours, ref, raw), "values": list(ours)}
+        if m.get("decl") == "subspace" and r.info["class"] == SUBSPACE_CHECKED and m["subspace"]["uniqueness"] == "hits":
+            p = m["params"]
+            side = (m["fixture"], m["oracle"], tuple(sorted((k, str(x)) for k, x in p.items() if k != "which")))
+            hits_sides.setdefault(side, {})[p["which"]] = (r, m, ours)
+    for sides in hits_sides.values():
+        if set(sides) == {"hubs", "authorities"}:
+            hits_pair(sides["hubs"], sides["authorities"])
+
+
+def hits_pair(hubs, authorities):
+    """Hub and authority rows of one graph and one reference whose values are not unique, each passed
+    by the subspace check: the two vectors must also be one answer (runner/hits_spectrum.py
+    pair_check). Where they are not, both rows are a mismatch: neither vector is wrong alone."""
+    (rh, mh, h), (ra, ma, a) = hubs, authorities
+    s = mh["subspace"]
+    sp = numod.find({"uniqueness": s["uniqueness"], "params": mh["params"]}, s["dir"])
+    ok, why = hsmod.pair_check(sp, h, a, max(s["rel"], ma["subspace"]["rel"]),
+                                       max(s["abs"], ma["subspace"]["abs"]))
+    if not ok:
+        for r in (rh, ra):
+            r.outcome, r.detail = Outcome.mismatch_value, why + " (hubs and authorities judged as a pair)"
+            r.info["class"] = str(Outcome.mismatch_value)
 
 
 # ------------------------------------------------------------------- the run
