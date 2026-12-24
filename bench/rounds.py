@@ -45,7 +45,9 @@ import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import common  # noqa: E402
 import graphs as G  # noqa: E402
+import reference as REF  # noqa: E402
 import run as R  # noqa: E402
 from session import Session, graph_proof, load_record, quiet_gate, scrubbed_env, thread_env  # noqa: E402
 
@@ -323,6 +325,13 @@ def main():
         for subj in subjects:
             subj.stop()
             subj.failure = None
+        # what the graph itself says the answer must be, for the measures held to it (nothing is timed yet)
+        references = {}
+        for mid in ids:
+            if not (meas["measures"].get(mid, {}).get("work") or {}).get("reference"):
+                continue
+            if any(mid in (s.hello or {}).get("entries", []) and not gated(s, mid, nodes, edges, meas) for s in subjects):
+                references[mid] = REF.betweenness(*common.read_edges(path), common.pick_sources(None, nodes, gname, graph_path=path))
         # the machine must be quiet before the subjects of this graph start (nothing of ours is running now)
         quiet, seen = quiet_gate(a.load_limit, 0 if a.allow_busy else a.quiet_wait)
         gload = {"before_cores": None if seen[-1] is None else round(seen[-1], 3), "windows": len(seen), "quiet": quiet} | load_record()
@@ -343,6 +352,8 @@ def main():
                 continue  # a directed-only measure on an undirected graph: no record
             base = {"schema": SCHEMA, "kind": "cell", "job": job, "mode": mode, "run": a.run_id, "graph": ginfo, "load": gload, "entry": mid,
                     "label": meas["measures"].get(mid, {}).get("label", mid), "host": env.get("cpu", "")}
+            if references.get(mid):
+                base["reference"] = references[mid]
 
             def record(subj, status, **kw):
                 rec = base | {"subject": {"name": subj.name, "adapter": subj.adapter, "role": subj.role,

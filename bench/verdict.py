@@ -29,7 +29,10 @@ Checks per cell (flags; a flagged cell gets no ratio). A timed request is one ca
   (measures.yaml `work`); within a class, digest keys under `check` must agree; a subject outside
   the majority is flagged `unequal-work` (two that disagree with no majority: `digest-disagrees`, both).
   A cell of the measure's default class whose digest holds none of the check keys cannot be held to
-  the others' work: `work-unproven`.
+  the others' work: `work-unproven`. A measure with `work: reference` (betweenness) is held to numbers
+  computed from the graph file (bench/reference.py, in the record as `reference`) in place of the other
+  subjects, in every class: a digest that differs is `unequal-work`, even when every subject has the
+  same wrong one; one that lacks a number is `work-unproven`.
 - samples: fewer than 7 timed samples: `few-samples`.
 - matched threads: the reference of a tool is one that ran the same number of threads (in mode `one`
   always one; in mode `all` tools that used four cores are compared with each other and tools that
@@ -108,6 +111,9 @@ def declared_class(meas, cell):
     if cell.get("work"):
         return cell["work"]
     w = (meas["measures"].get(cell["entry"], {}) or {}).get("work") or {}
+    for key, cls in (w.get("marks") or {}).items():
+        if key in (cell.get("digest") or {}):
+            return cls
     return (w.get("tools") or {}).get(cell["subject"]["adapter"], w.get("default", ""))
 
 
@@ -176,6 +182,25 @@ def close(x, y, rtol):
         return x == y
 
 
+def reference_flag(cell, keys, why=""):
+    """The flag of an ok cell held to its record's `reference` (bench/reference.py), or None. `why`: the
+    reason the subject's tool can give no proof (measures.yaml no_proof)."""
+    dig, ref = cell.get("digest") or {}, cell.get("reference") or {}
+    lack = [k for k in keys if k not in dig]
+    if lack:
+        return f"work-unproven ({why or 'its digest lacks ' + ', '.join(lack)})"
+    if "rtol" not in ref or any(k not in ref for k in keys):
+        return "work-unproven (the record holds no reference)"
+    for k in keys:
+        a, b = (x if isinstance(x, list) else [x] for x in (dig[k], ref[k]))
+        if len(a) != len(b):
+            return f"unequal-work ({k} has {len(a)} values, not {len(b)})"
+        for x, y in zip(a, b):
+            if isinstance(x, bool) or not isinstance(x, (int, float)) or not abs(x - y) <= ref["rtol"] * abs(y):
+                return f"unequal-work ({k} {x} vs {y} from the graph)"
+    return None
+
+
 def work_flags(cells, meas):
     """{id(cell): [flags]} for cells of one (job, graph, entry), by class and check keys."""
     out = collections.defaultdict(list)
@@ -185,6 +210,10 @@ def work_flags(cells, meas):
     for c in cells:
         if c["status"] == "ok":
             by_class[declared_class(meas, c)].append(c)
+            if work.get("reference"):
+                f = reference_flag(c, work["reference"], (work.get("no_proof") or {}).get(c["subject"]["adapter"], ""))
+                if f:
+                    out[id(c)].append(f)
             if chk and declared_class(meas, c) == default and not set(chk) & set(c.get("digest") or {}):
                 out[id(c)].append(f"work-unproven (its digest has none of {', '.join(sorted(chk))})")
     for cls, cs in by_class.items():
@@ -258,13 +287,17 @@ def analyse(jobs, cells, meas):
         wf = work_flags(cs, meas)
         for c in cs:
             c["flags"] += wf.get(id(c), [])
+    def same_program(c):
+        """Fit for the A/A pair: two runs of one program need no proof that they did the same work."""
+        return all(f.startswith("work-unproven") for f in c["flags"])
+
     aa = []
     for (job, mode, g, e), cs in by_cell.items():
         ctl = [c for c in cs if c["subject"]["role"] == "control" and c["status"] == "ok" and len(c["samples"]) >= MIN_SAMPLES
-               and not c["flags"]]
+               and same_program(c)]
         for t in ctl:
             base = next((c for c in cs if c["subject"]["name"] == t["subject"]["adapter"] and c["status"] == "ok"
-                         and len(c["samples"]) >= MIN_SAMPLES and not c["flags"]), None)
+                         and len(c["samples"]) >= MIN_SAMPLES and same_program(c)), None)
             if base:
                 r, lo, hi = ratio_interval(t["samples"], base["samples"])
                 aa.append({"job": job, "mode": mode, "graph": g, "entry": e, "tool": base["subject"]["name"], "ratio": r, "lo": lo, "hi": hi,
@@ -403,12 +436,17 @@ def page(jobs, aa, rows, band, runs, cells=(), refused=()):
           "are compared; flagged cells (clock, threads, load, unequal work) get no ratio. Peak MB: the resident memory of the "
           "tool's process group at its peak during one call, above what it held before the graph was read (the median of the "
           "replicates; empty where the records do not hold it).", ""]
-    unproven = [c for c in cells if c["subject"]["role"] != "candidate" and any(f.startswith("work-unproven") for f in c.get("flags", []))]
-    for name in sorted({c["subject"]["name"] for c in unproven}):
-        mine = [c for c in unproven if c["subject"]["name"] == name]
-        L += [f"{name}: {len(mine)} timed cells ({', '.join(sorted({c['entry'] for c in mine}))}) keep their times and get no ratio "
-              "(`work-unproven`), because their digests hold no count to check against the other tools', so nothing shows that "
-              "the same work was done.", ""]
+    unproven = collections.defaultdict(list)
+    for c in cells:
+        for f in c.get("flags", []):
+            if c["subject"]["role"] == "tool" and f.startswith("work-unproven"):
+                unproven[(c["subject"]["name"], f.partition(" ")[2])].append(c["entry"])
+    if unproven:
+        L += ["Some timed cells keep their times and get no ratio (`work-unproven`): nothing in their records proves that the tool did "
+              "the same work as the others. What each is missing (`digest`: the numbers computed from the result; betweenness is "
+              "held to numbers computed from the graph itself, `bench/reference.py`):", ""]
+        L += [f"- {name}: {len(es)} timed cells, {', '.join(sorted(set(es)))}: {why.strip('()')}" for (name, why), es in sorted(unproven.items())]
+        L += [""]
     grp = collections.defaultdict(list)
     for r in rows:
         if r["role"] == "candidate":

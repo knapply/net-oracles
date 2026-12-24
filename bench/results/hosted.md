@@ -58,73 +58,83 @@ Thread modes are never mixed: in mode `one thread` every subject is offered one 
 
 Per graph group, thread mode and measure: median seconds, and the ratio of each tool's median time to the reference of its work class that ran the same number of threads (above 1: slower), with the 95% bootstrap interval: in mode `all cores` the tools that used every core are compared with each other, and the tools that used one with each other; a verdict never sets several threads against one. With several replicate jobs (separate machines) the ratio is the median of the replicates and the interval spans all of theirs. Only tools declaring the same work are compared; flagged cells (clock, threads, load, unequal work) get no ratio. Peak MB: the resident memory of the tool's process group at its peak during one call, above what it held before the graph was read (the median of the replicates; empty where the records do not hold it).
 
-gapbs: 486 timed cells (bfs, components, triangles) keep their times and get no ratio (`work-unproven`), because their digests hold no count to check against the other tools', so nothing shows that the same work was done.
+Some timed cells keep their times and get no ratio (`work-unproven`): nothing in their records proves that the tool did the same work as the others. What each is missing (`digest`: the numbers computed from the result; betweenness is held to numbers computed from the graph itself, `bench/reference.py`):
+
+- gapbs: 162 timed cells, betweenness: bc draws its own sources and divides its scores by the largest one
+- gapbs: 162 timed cells, triangles: its digest has none of clustering_mean, triangles
+- gapbs: 162 timed cells, components: its digest has none of components
+- gapbs: 162 timed cells, bfs: its digest has none of reached
+- graphtool: 162 timed cells, betweenness: its digest lacks pair_sum, id_sum, at_sources
+- networkit: 162 timed cells, betweenness: EstimateBetweenness draws its own sources and neither takes nor reports them
+- networkx: 90 timed cells, betweenness: its digest lacks pair_sum, id_sum, at_sources
+- nx_parallel: 138 timed cells, betweenness: its digest lacks pair_sum, id_sum, at_sources
+- pyigraph: 162 timed cells, betweenness: its digest lacks pair_sum, id_sum, at_sources
 
 ### d8, one thread: betweenness (16 sources)
 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
-| dgnm10 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.0035 (batched) | 1 |  | 3 | reference | 5 |
-| dgnm10 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.0013 (batched) | 0.381 | [0.347, 0.401] | 3 | faster | 21.2 |
-| dgnm10 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 0.03 (batched) | 8.55 | [8.1, 11] | 3 | slower (wide interval) | 27.5 |
-| dgnm10 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.00121 (batched) | 1 |  | 3 | reference | 20.7 |
-| dgnm10 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.00137 (batched) | 1.08 | [1.06, 1.15] | 3 | unresolved | 12.4 |
+| dgnm10 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.0013 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 21.2 |
+| dgnm10 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.0035 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 5 |
+| dgnm10 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 0.03 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 27.5 |
+| dgnm10 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.00137 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 12.4 |
 | dgnm10 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| dgnm10 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.029 (batched) | 24.1 | [23, 31.5] | 3 | slower (wide interval) | 34.8 |
-| dgnm8 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.000807 (batched) | 1 |  | 3 | reference | 4.8 |
-| dgnm8 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.000364 (batched) | 0.479 | [0.45, 0.502] | 3 | faster | 21.9 |
-| dgnm8 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 0.00539 (batched) | 6.81 | [6.67, 8.38] | 3 | slower (wide interval) | 28.6 |
-| dgnm8 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.000194 (batched) | 1 |  | 3 | reference | 19.3 |
-| dgnm8 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.00026 (batched) | 1.24 | [1.05, 1.67] | 3 | unresolved | 11.8 |
+| dgnm10 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.029 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 34.8 |
+| dgnm10 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.00121 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 20.7 |
+| dgnm8 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.000364 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 21.9 |
+| dgnm8 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.000807 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 4.8 |
+| dgnm8 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 0.00539 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 28.6 |
+| dgnm8 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.00026 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 11.8 |
 | dgnm8 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| dgnm8 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.00524 (batched) | 21.8 | [18.6, 42.7] | 3 | slower (wide interval) | 31.7 |
-| dkron10 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.00275 (batched) | 1 |  | 3 | reference | 5.4 |
-| dkron10 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.00129 (batched) | 0.51 | [0.441, 0.534] | 3 | faster (wide interval) | 21.3 |
-| dkron10 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 0.0285 (batched) | 10.4 | [10.2, 14.1] | 3 | slower (wide interval) | 28.4 |
-| dkron10 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.00117 (batched) | 1 |  | 3 | reference | 21.4 |
-| dkron10 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.00126 (batched) | 1.08 | [1.03, 1.09] | 3 | within band | 12.5 |
+| dgnm8 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.00524 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 31.7 |
+| dgnm8 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.000194 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 19.3 |
+| dkron10 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.00129 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 21.3 |
+| dkron10 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.00275 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 5.4 |
+| dkron10 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 0.0285 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 28.4 |
+| dkron10 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.00126 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 12.5 |
 | dkron10 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| dkron10 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.0288 (batched) | 24.6 | [24.4, 32.4] | 3 | slower (wide interval) | 35.7 |
-| dkron8 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.000656 (batched) | 1 |  | 3 | reference | 4.9 |
-| dkron8 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.000367 (batched) | 0.579 | [0.555, 0.619] | 3 | faster | 21.9 |
-| dkron8 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 0.00489 (batched) | 7.89 | [7.37, 9.36] | 3 | slower (wide interval) | 25.7 |
-| dkron8 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.000146 (batched) | 1 |  | 3 | reference | 19.4 |
-| dkron8 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.000254 (batched) | 1.57 | [1.14, 1.75] | 3 | slower (wide interval) | 11.8 |
+| dkron10 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.0288 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 35.7 |
+| dkron10 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.00117 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 21.4 |
+| dkron8 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.000367 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 21.9 |
+| dkron8 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.000656 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 4.9 |
+| dkron8 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 0.00489 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 25.7 |
+| dkron8 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.000254 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 11.8 |
 | dkron8 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| dkron8 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.00508 (batched) | 34.3 | [19.2, 45.4] | 3 | slower (wide interval) | 31.8 |
+| dkron8 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.00508 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 31.8 |
+| dkron8 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.000146 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 19.4 |
 
 ### d8, all cores: betweenness (16 sources)
 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
-| dgnm10 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.0016 (batched) | 1 |  | 3 | reference | 5.6 |
-| dgnm10 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.00111 (batched) | 0.691 | [0.635, 0.954] | 3 | unresolved | 21 |
-| dgnm10 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.0314 (batched) | 19.7 | [17, 23.6] | 3 | slower (wide interval) | 326.8 |
-| dgnm10 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.000828 (batched) | 1 |  | 3 | reference | 13 |
-| dgnm10 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.00123 (batched) | 1 |  | 3 | reference | 20.7 |
+| dgnm10 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.00111 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 21 |
+| dgnm10 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.0016 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 5.6 |
+| dgnm10 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.0314 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 326.8 |
+| dgnm10 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.000828 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 13 |
 | dgnm10 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| dgnm10 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.029 (batched) | 23.6 | [22.6, 30.5] | 3 | slower (wide interval) | 34.9 |
-| dgnm8 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.000384 (batched) | 1 |  | 3 | reference | 5.1 |
-| dgnm8 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.000511 (batched) | 1.33 | [1.31, 1.72] | 3 | slower (wide interval) | 21.3 |
-| dgnm8 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.0108 (batched) | 28.2 | [27.6, 45.4] | 3 | slower (wide interval) | 315.5 |
-| dgnm8 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.000234 (batched) | 1 |  | 3 | reference | 12 |
-| dgnm8 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.000201 (batched) | 1 |  | 3 | reference | 19.3 |
+| dgnm10 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.029 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 34.9 |
+| dgnm10 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.00123 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 20.7 |
+| dgnm8 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.000511 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 21.3 |
+| dgnm8 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.000384 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 5.1 |
+| dgnm8 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.0108 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 315.5 |
+| dgnm8 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.000234 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 12 |
 | dgnm8 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| dgnm8 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.0052 (batched) | 20.7 | [18, 42.1] | 3 | slower (wide interval) | 31.7 |
-| dkron10 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.00126 (batched) | 1 |  | 3 | reference | 5.8 |
-| dkron10 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.00115 (batched) | 0.906 | [0.828, 1.2] | 3 | unresolved | 21 |
-| dkron10 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.0322 (batched) | 25.2 | [22.4, 35.7] | 3 | slower (wide interval) | 329.7 |
-| dkron10 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.000768 (batched) | 1 |  | 3 | reference | 13.2 |
-| dkron10 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.00119 (batched) | 1 |  | 3 | reference | 21.4 |
+| dgnm8 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.0052 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 31.7 |
+| dgnm8 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.000201 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 19.3 |
+| dkron10 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.00115 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 21 |
+| dkron10 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.00126 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 5.8 |
+| dkron10 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.0322 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 329.7 |
+| dkron10 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.000768 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 13.2 |
 | dkron10 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| dkron10 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.0286 (batched) | 24 | [23.9, 32.5] | 3 | slower (wide interval) | 35.9 |
-| dkron8 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.000309 (batched) | 1 |  | 3 | reference | 5.1 |
-| dkron8 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.000537 (batched) | 1.64 | [1.6, 2.15] | 3 | slower (wide interval) | 21.3 |
-| dkron8 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.0108 (batched) | 35.1 | [32.5, 54] | 3 | slower (wide interval) | 316 |
-| dkron8 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.00022 (batched) | 1 |  | 3 | reference | 12 |
-| dkron8 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.000149 (batched) | 1 |  | 3 | reference | 19.4 |
+| dkron10 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.0286 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 35.9 |
+| dkron10 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.00119 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 21.4 |
+| dkron8 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.000537 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 21.3 |
+| dkron8 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.000309 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 5.1 |
+| dkron8 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.0108 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 316 |
+| dkron8 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.00022 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 12 |
 | dkron8 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| dkron8 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.00511 (batched) | 28.6 | [18.9, 44.2] | 3 | slower (wide interval) | 31.8 |
+| dkron8 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.00511 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 31.8 |
+| dkron8 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.000149 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 19.4 |
 
 ### d8, one thread: bfs
 
@@ -506,95 +516,95 @@ gapbs: 486 timed cells (bfs, components, triangles) keep their times and get no 
 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
-| dgnm12 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.0199 (batched) | 1 |  | 3 | reference | 6.7 |
-| dgnm12 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.00561 (batched) | 0.321 | [0.268, 0.37] | 3 | faster (wide interval) | 21 |
-| dgnm12 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 0.219 | 11.3 | [9.78, 13.8] | 3 | slower (wide interval) | 36.6 |
-| dgnm12 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.00643 (batched) | 1 |  | 3 | reference | 22.9 |
-| dgnm12 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.00879 (batched) | 1.3 | [1.15, 1.41] | 3 | slower (wide interval) | 14.7 |
+| dgnm12 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.00561 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 21 |
+| dgnm12 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.0199 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 6.7 |
+| dgnm12 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 0.219 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 36.6 |
+| dgnm12 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.00879 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 14.7 |
 | dgnm12 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| dgnm12 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.218 | 33.5 | [26.9, 43] | 3 | slower (wide interval) | 44.6 |
-| dkron12 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.015 (batched) | 1 |  | 3 | reference | 7.2 |
-| dkron12 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.00608 (batched) | 0.466 | [0.351, 0.586] | 3 | faster (wide interval) | 21.4 |
-| dkron12 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 0.206 | 13.6 | [11.3, 15.2] | 3 | slower (wide interval) | 39.7 |
-| dkron12 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.00721 (batched) | 1 |  | 3 | reference | 24 |
-| dkron12 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.00893 (batched) | 1.31 | [1.1, 1.32] | 3 | slower | 15.6 |
+| dgnm12 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.218 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 44.6 |
+| dgnm12 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.00643 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 22.9 |
+| dkron12 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.00608 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 21.4 |
+| dkron12 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.015 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 7.2 |
+| dkron12 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 0.206 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 39.7 |
+| dkron12 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.00893 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 15.6 |
 | dkron12 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| dkron12 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.228 | 28.2 | [24.2, 34.4] | 3 | slower (wide interval) | 51.4 |
-| kron12 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.0251 (batched) | 1 |  | 3 | reference | 7.4 |
-| kron12 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.00885 (batched) | 0.401 | [0.329, 0.478] | 3 | faster (wide interval) | 21 |
-| kron12 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 0.33 | 13.2 | [10.6, 14.2] | 3 | slower (wide interval) | 40.9 |
-| kron12 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.00905 (batched) | 1 |  | 3 | reference | 24.6 |
-| kron12 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.0117 (batched) | 1.31 | [1.17, 1.41] | 3 | slower | 16.8 |
+| dkron12 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.228 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 51.4 |
+| dkron12 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.00721 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 24 |
+| kron12 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.00885 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 21 |
+| kron12 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.0251 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 7.4 |
+| kron12 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 0.33 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 40.9 |
+| kron12 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.0117 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 16.8 |
 | kron12 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| kron12 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.317 | 32.1 | [28, 40.3] | 3 | slower (wide interval) | 51.2 |
-| lfr12 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.0334 (batched) | 1 |  | 3 | reference | 6.9 |
-| lfr12 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.00957 (batched) | 0.32 | [0.281, 0.357] | 3 | faster (wide interval) | 20.9 |
-| lfr12 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 0.333 | 9.83 | [9.09, 12] | 3 | slower (wide interval) | 37.7 |
-| lfr12 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0111 (batched) | 1 |  | 3 | reference | 23.8 |
-| lfr12 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.0138 (batched) | 1.28 | [1.1, 1.29] | 3 | unresolved | 16.7 |
+| kron12 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.317 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 51.2 |
+| kron12 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.00905 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 24.6 |
+| lfr12 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.00957 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 20.9 |
+| lfr12 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.0334 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 6.9 |
+| lfr12 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 0.333 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 37.7 |
+| lfr12 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.0138 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 16.7 |
 | lfr12 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| lfr12 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.341 | 28.3 | [26.3, 35.9] | 3 | slower (wide interval) | 48.5 |
-| road12 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.0134 (batched) | 1 |  | 3 | reference | 5.4 |
-| road12 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.00524 (batched) | 0.392 | [0.379, 0.45] | 3 | faster | 20.6 |
-| road12 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 0.154 | 11.1 | [9.88, 13] | 3 | slower (wide interval) | 29.8 |
-| road12 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.00433 (batched) | 1 |  | 3 | reference | 20.9 |
-| road12 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.00446 (batched) | 1.03 | [0.934, 1.04] | 3 | within band | 13.8 |
+| lfr12 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.341 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 48.5 |
+| lfr12 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0111 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 23.8 |
+| road12 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.00524 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 20.6 |
+| road12 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.0134 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 5.4 |
+| road12 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 0.154 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 29.8 |
+| road12 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.00446 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 13.8 |
 | road12 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| road12 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.16 | 33.8 | [28.3, 43.6] | 3 | slower (wide interval) | 36 |
-| urand12 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.0316 (batched) | 1 |  | 3 | reference | 6.6 |
-| urand12 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.00932 (batched) | 0.328 | [0.278, 0.376] | 3 | faster (wide interval) | 20.9 |
-| urand12 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 0.308 | 9.5 | [8.86, 11.7] | 3 | slower (wide interval) | 36.1 |
-| urand12 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0104 (batched) | 1 |  | 3 | reference | 23.7 |
-| urand12 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.0131 (batched) | 1.3 | [1.1, 1.32] | 3 | slower | 16.1 |
+| road12 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.16 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 36 |
+| road12 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.00433 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 20.9 |
+| urand12 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.00932 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 20.9 |
+| urand12 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.0316 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 6.6 |
+| urand12 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 0.308 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 36.1 |
+| urand12 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.0131 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 16.1 |
 | urand12 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| urand12 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.309 | 27.7 | [25.2, 35] | 3 | slower (wide interval) | 45.1 |
+| urand12 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.309 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 45.1 |
+| urand12 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0104 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 23.7 |
 
 ### g12, all cores: betweenness (16 sources)
 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
-| dgnm12 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.00945 (batched) | 1 |  | 3 | reference | 8.4 |
-| dgnm12 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.00409 (batched) | 0.477 | [0.323, 0.602] | 3 | faster (wide interval) | 21 |
-| dgnm12 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.153 | 17.5 | [16.1, 19.4] | 3 | slower | 366.7 |
-| dgnm12 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.00457 (batched) | 1 |  | 3 | reference | 17.1 |
-| dgnm12 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.00657 (batched) | 1 |  | 3 | reference | 23 |
+| dgnm12 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.00409 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 21 |
+| dgnm12 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.00945 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 8.4 |
+| dgnm12 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.153 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 366.7 |
+| dgnm12 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.00457 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 17.1 |
 | dgnm12 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| dgnm12 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.217 | 32.2 | [26.9, 39.5] | 3 | slower (wide interval) | 44.4 |
-| dkron12 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.00748 (batched) | 1 |  | 3 | reference | 9 |
-| dkron12 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.00436 (batched) | 0.643 | [0.457, 0.842] | 3 | faster (wide interval) | 21.3 |
-| dkron12 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.184 | 24.5 | [22.8, 26.9] | 3 | slower | 378.9 |
-| dkron12 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.00451 (batched) | 1 |  | 3 | reference | 18.6 |
-| dkron12 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.00734 (batched) | 1 |  | 3 | reference | 24.1 |
+| dgnm12 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.217 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 44.4 |
+| dgnm12 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.00657 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 23 |
+| dkron12 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.00436 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 21.3 |
+| dkron12 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.00748 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 9 |
+| dkron12 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.184 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 378.9 |
+| dkron12 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.00451 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 18.6 |
 | dkron12 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| dkron12 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.226 | 27.8 | [23.5, 33.8] | 3 | slower (wide interval) | 51.6 |
-| kron12 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.0122 (batched) | 1 |  | 3 | reference | 9.5 |
-| kron12 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.00606 (batched) | 0.549 | [0.386, 0.732] | 3 | faster (wide interval) | 21.1 |
-| kron12 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.222 | 18.1 | [16.7, 21.4] | 3 | slower (wide interval) | 378.5 |
-| kron12 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.00609 (batched) | 1 |  | 3 | reference | 20.5 |
-| kron12 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.00919 (batched) | 1 |  | 3 | reference | 24.5 |
+| dkron12 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.226 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 51.6 |
+| dkron12 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.00734 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 24.1 |
+| kron12 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.00606 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 21.1 |
+| kron12 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.0122 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 9.5 |
+| kron12 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.222 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 378.5 |
+| kron12 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.00609 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 20.5 |
 | kron12 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| kron12 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.316 | 32.1 | [27.8, 41.6] | 3 | slower (wide interval) | 52 |
-| lfr12 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.0152 (batched) | 1 |  | 3 | reference | 9.1 |
-| lfr12 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.00606 (batched) | 0.455 | [0.32, 0.536] | 3 | faster (wide interval) | 20.9 |
-| lfr12 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.222 | 14.5 | [13.1, 15.7] | 3 | slower | 378.3 |
-| lfr12 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.00697 (batched) | 1 |  | 3 | reference | 20.8 |
-| lfr12 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0112 (batched) | 1 |  | 3 | reference | 22.9 |
+| kron12 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.316 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 52 |
+| kron12 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.00919 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 24.5 |
+| lfr12 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.00606 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 20.9 |
+| lfr12 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.0152 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 9.1 |
+| lfr12 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.222 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 378.3 |
+| lfr12 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.00697 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 20.8 |
 | lfr12 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| lfr12 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.354 | 28.2 | [26.2, 35] | 3 | slower (wide interval) | 48.5 |
-| road12 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.00636 (batched) | 1 |  | 3 | reference | 6.8 |
-| road12 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.00953 (batched) | 1.57 | [1.25, 2.17] | 3 | slower (wide interval) | 20.9 |
-| road12 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.0901 | 14.5 | [13.5, 16.9] | 3 | slower (wide interval) | 334.8 |
-| road12 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.00254 (batched) | 1 |  | 3 | reference | 15.3 |
-| road12 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.00444 (batched) | 1 |  | 3 | reference | 20.9 |
+| lfr12 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.354 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 48.5 |
+| lfr12 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0112 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 22.9 |
+| road12 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.00953 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 20.9 |
+| road12 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.00636 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 6.8 |
+| road12 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.0901 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 334.8 |
+| road12 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.00254 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 15.3 |
 | road12 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| road12 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.156 | 31.9 | [27.9, 40.3] | 3 | slower (wide interval) | 36.2 |
-| urand12 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.0145 (batched) | 1 |  | 3 | reference | 8.5 |
-| urand12 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.0057 (batched) | 0.44 | [0.305, 0.524] | 3 | faster (wide interval) | 20.8 |
-| urand12 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.185 | 12.8 | [12.4, 14.6] | 3 | slower | 367.2 |
-| urand12 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.00653 (batched) | 1 |  | 3 | reference | 20.2 |
-| urand12 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0105 (batched) | 1 |  | 3 | reference | 23.6 |
+| road12 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.156 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 36.2 |
+| road12 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.00444 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 20.9 |
+| urand12 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.0057 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 20.8 |
+| urand12 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.0145 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 8.5 |
+| urand12 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.185 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 367.2 |
+| urand12 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.00653 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 20.2 |
 | urand12 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| urand12 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.311 | 27.3 | [25, 33.8] | 3 | slower (wide interval) | 45 |
+| urand12 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.311 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 45 |
+| urand12 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0105 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 23.6 |
 
 ### g12, one thread: bfs
 
@@ -1094,91 +1104,91 @@ gapbs: 486 timed cells (bfs, components, triangles) keep their times and get no 
 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
-| dgnm14 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.0813 | 1 |  | 3 | reference | 12.5 |
-| dgnm14 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.022 (batched) | 0.296 | [0.269, 0.313] | 3 | faster | 28.5 |
-| dgnm14 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 1.23 | 13.4 | [11.8, 15.6] | 3 | slower (wide interval) | 74.7 |
-| dgnm14 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0283 (batched) | 1 |  | 3 | reference | 30.9 |
-| dgnm14 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.0388 (batched) | 1.32 | [1.12, 1.38] | 3 | slower (wide interval) | 24 |
+| dgnm14 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.022 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 28.5 |
+| dgnm14 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.0813 |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 12.5 |
+| dgnm14 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 1.23 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 74.7 |
+| dgnm14 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.0388 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 24 |
 | dgnm14 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| dgnm14 | exact shortest paths from the 16 shared sources | networkx | 1 | 1.24 | 38.7 | [35.9, 44] | 3 | slower (wide interval) | 86.2 |
-| dkron14 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.0517 (batched) | 1 |  | 3 | reference | 16.1 |
-| dkron14 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.0269 (batched) | 0.516 | [0.438, 0.645] | 3 | faster (wide interval) | 30.7 |
-| dkron14 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 0.706 | 13.1 | [11.2, 16.3] | 3 | slower (wide interval) | 102.6 |
-| dkron14 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0293 (batched) | 1 |  | 3 | reference | 37 |
-| dkron14 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.0373 (batched) | 1.27 | [1.1, 1.3] | 3 | slower | 28.7 |
+| dgnm14 | exact shortest paths from the 16 shared sources | networkx | 1 | 1.24 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 86.2 |
+| dgnm14 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0283 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 30.9 |
+| dkron14 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.0269 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 30.7 |
+| dkron14 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.0517 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 16.1 |
+| dkron14 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 0.706 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 102.6 |
+| dkron14 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.0373 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 28.7 |
 | dkron14 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| kron14 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.0945 | 1 |  | 3 | reference | 15.3 |
-| kron14 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.0414 (batched) | 0.438 | [0.383, 0.588] | 3 | faster (wide interval) | 28.7 |
-| kron14 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 1.04 | 11.8 | [10.3, 16.8] | 3 | slower (wide interval) | 96.8 |
-| kron14 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0419 (batched) | 1 |  | 3 | reference | 37.4 |
-| kron14 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.0515 (batched) | 1.23 | [1.16, 1.33] | 3 | slower | 32.2 |
+| dkron14 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0293 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 37 |
+| kron14 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.0414 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 28.7 |
+| kron14 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.0945 |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 15.3 |
+| kron14 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 1.04 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 96.8 |
+| kron14 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.0515 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 32.2 |
 | kron14 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| lfr14 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.143 | 1 |  | 3 | reference | 13.2 |
-| lfr14 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.0447 (batched) | 0.322 | [0.309, 0.337] | 3 | faster | 27.9 |
-| lfr14 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 1.6 | 11.2 | [10.1, 14.5] | 3 | slower (wide interval) | 77.3 |
-| lfr14 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0526 (batched) | 1 |  | 3 | reference | 33.4 |
-| lfr14 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.0625 (batched) | 1.18 | [1.15, 1.2] | 3 | slower | 29.9 |
+| kron14 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0419 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 37.4 |
+| lfr14 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.0447 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 27.9 |
+| lfr14 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.143 |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 13.2 |
+| lfr14 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 1.6 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 77.3 |
+| lfr14 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.0625 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 29.9 |
 | lfr14 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| lfr14 | exact shortest paths from the 16 shared sources | networkx | 1 | 1.66 | 32.1 | [27.6, 42.9] | 3 | slower (wide interval) | 100.3 |
-| road14 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.0523 (batched) | 1 |  | 3 | reference | 8.1 |
-| road14 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.018 (batched) | 0.353 | [0.341, 0.384] | 3 | faster | 25.8 |
-| road14 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 0.503 | 10.3 | [9.48, 12.3] | 3 | slower (wide interval) | 45.7 |
-| road14 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0181 (batched) | 1 |  | 3 | reference | 24.4 |
-| road14 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.02 (batched) | 1.06 | [0.89, 1.11] | 3 | unresolved | 18.5 |
+| lfr14 | exact shortest paths from the 16 shared sources | networkx | 1 | 1.66 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 100.3 |
+| lfr14 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0526 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 33.4 |
+| road14 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.018 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 25.8 |
+| road14 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.0523 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 8.1 |
+| road14 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 0.503 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 45.7 |
+| road14 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.02 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 18.5 |
 | road14 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| road14 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.497 | 27.5 | [25.2, 35.8] | 3 | slower (wide interval) | 50.6 |
-| urand14 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.108 | 1 |  | 3 | reference | 12 |
-| urand14 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.0281 (batched) | 0.277 | [0.259, 0.318] | 3 | faster (wide interval) | 27.4 |
-| urand14 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 1.17 | 11.7 | [10.7, 13] | 3 | slower (wide interval) | 69.9 |
-| urand14 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0391 (batched) | 1 |  | 3 | reference | 31.2 |
-| urand14 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.0496 (batched) | 1.27 | [1.08, 1.28] | 3 | unresolved | 26.4 |
+| road14 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.497 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 50.6 |
+| road14 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0181 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 24.4 |
+| urand14 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.0281 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 27.4 |
+| urand14 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.108 |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 12 |
+| urand14 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 1.17 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 69.9 |
+| urand14 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.0496 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 26.4 |
 | urand14 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| urand14 | exact shortest paths from the 16 shared sources | networkx | 1 | 1.19 | 32.4 | [29.1, 36.8] | 3 | slower (wide interval) | 87.2 |
+| urand14 | exact shortest paths from the 16 shared sources | networkx | 1 | 1.19 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 87.2 |
+| urand14 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0391 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 31.2 |
 
 ### g14, all cores: betweenness (16 sources)
 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
-| dgnm14 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.0357 (batched) | 1 |  | 3 | reference | 18.7 |
-| dgnm14 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.0137 (batched) | 0.378 | [0.282, 0.39] | 3 | faster (wide interval) | 28.6 |
-| dgnm14 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.68 | 17.8 | [16.3, 26.5] | 3 | slower (wide interval) | 550.8 |
-| dgnm14 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.0197 (batched) | 1 |  | 3 | reference | 32.9 |
-| dgnm14 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0286 (batched) | 1 |  | 3 | reference | 30.9 |
+| dgnm14 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.0137 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 28.6 |
+| dgnm14 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.0357 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 18.7 |
+| dgnm14 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.68 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 550.8 |
+| dgnm14 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.0197 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 32.9 |
 | dgnm14 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| dgnm14 | exact shortest paths from the 16 shared sources | networkx | 1 | 1.09 | 40.2 | [36.8, 50.6] | 3 | slower (wide interval) | 85.9 |
-| dkron14 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.0246 (batched) | 1 |  | 3 | reference | 22.5 |
-| dkron14 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.0164 (batched) | 0.613 | [0.413, 0.715] | 3 | faster (wide interval) | 30.8 |
-| dkron14 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.654 | 26.6 | [20.4, 37.1] | 3 | slower (wide interval) | 648.6 |
-| dkron14 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.018 (batched) | 1 |  | 3 | reference | 39.2 |
-| dkron14 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0298 (batched) | 1 |  | 3 | reference | 36.9 |
+| dgnm14 | exact shortest paths from the 16 shared sources | networkx | 1 | 1.09 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 85.9 |
+| dgnm14 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0286 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 30.9 |
+| dkron14 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.0164 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 30.8 |
+| dkron14 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.0246 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 22.5 |
+| dkron14 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.654 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 648.6 |
+| dkron14 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.018 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 39.2 |
 | dkron14 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| kron14 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.0451 (batched) | 1 |  | 3 | reference | 23.4 |
-| kron14 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.0246 (batched) | 0.545 | [0.406, 0.635] | 3 | faster (wide interval) | 28.7 |
-| kron14 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.757 | 17.5 | [15.7, 23.9] | 3 | slower (wide interval) | 616.5 |
-| kron14 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.0273 (batched) | 1 |  | 3 | reference | 46.1 |
-| kron14 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0431 (batched) | 1 |  | 3 | reference | 37.4 |
+| dkron14 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0298 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 36.9 |
+| kron14 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.0246 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 28.7 |
+| kron14 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.0451 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 23.4 |
+| kron14 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.757 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 616.5 |
+| kron14 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.0273 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 46.1 |
 | kron14 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| lfr14 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.0628 (batched) | 1 |  | 3 | reference | 21.5 |
-| lfr14 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.0243 (batched) | 0.368 | [0.297, 0.393] | 3 | faster (wide interval) | 28 |
-| lfr14 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.921 | 14.7 | [12.8, 16.9] | 3 | slower (wide interval) | 569.5 |
-| lfr14 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.0331 (batched) | 1 |  | 3 | reference | 46.6 |
-| lfr14 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0534 (batched) | 1 |  | 3 | reference | 33.3 |
+| kron14 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0431 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 37.4 |
+| lfr14 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.0243 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 28 |
+| lfr14 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.0628 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 21.5 |
+| lfr14 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.921 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 569.5 |
+| lfr14 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.0331 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 46.6 |
 | lfr14 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| lfr14 | exact shortest paths from the 16 shared sources | networkx | 1 | 1.92 | 33.6 | [30.8, 36.2] | 3 | slower | 99.6 |
-| road14 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.0231 (batched) | 1 |  | 3 | reference | 13.8 |
-| road14 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.0253 (batched) | 0.991 | [0.81, 1.11] | 3 | unresolved | 25.9 |
-| road14 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.292 | 13.7 | [12.3, 17.7] | 3 | slower (wide interval) | 414 |
-| road14 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.01 (batched) | 1 |  | 3 | reference | 24.4 |
-| road14 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0185 (batched) | 1 |  | 3 | reference | 24.4 |
+| lfr14 | exact shortest paths from the 16 shared sources | networkx | 1 | 1.92 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 99.6 |
+| lfr14 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0534 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 33.3 |
+| road14 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.0253 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 25.9 |
+| road14 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.0231 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 13.8 |
+| road14 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.292 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 414 |
+| road14 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.01 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 24.4 |
 | road14 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| road14 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.513 | 27.7 | [24.3, 36] | 3 | slower (wide interval) | 50.2 |
-| urand14 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.0473 (batched) | 1 |  | 3 | reference | 19.1 |
-| urand14 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.0182 (batched) | 0.365 | [0.281, 0.387] | 3 | faster (wide interval) | 27.4 |
-| urand14 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.646 | 14.6 | [13.1, 18.9] | 3 | slower (wide interval) | 522.1 |
-| urand14 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.025 (batched) | 1 |  | 3 | reference | 38 |
-| urand14 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0395 (batched) | 1 |  | 3 | reference | 31.1 |
+| road14 | exact shortest paths from the 16 shared sources | networkx | 1 | 0.513 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 50.2 |
+| road14 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0185 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 24.4 |
+| urand14 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.0182 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 27.4 |
+| urand14 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.0473 (batched) |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 19.1 |
+| urand14 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 0.646 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 522.1 |
+| urand14 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.025 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 38 |
 | urand14 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| urand14 | exact shortest paths from the 16 shared sources | networkx | 1 | 1.21 | 32.6 | [30.3, 39.8] | 3 | slower (wide interval) | 87.5 |
+| urand14 | exact shortest paths from the 16 shared sources | networkx | 1 | 1.21 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 87.5 |
+| urand14 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.0395 (batched) |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 31.1 |
 
 ### g14, one thread: bfs
 
@@ -1642,85 +1652,85 @@ gapbs: 486 timed cells (bfs, components, triangles) keep their times and get no 
 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
-| dgnm16 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.523 | 1 |  | 3 | reference | 37.1 |
-| dgnm16 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.126 | 0.219 | [0.171, 0.285] | 3 | faster (wide interval) | 40 |
-| dgnm16 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 9.61 | 18.4 | [14.8, 28] | 3 | slower (wide interval) | 224.7 |
-| dgnm16 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.164 | 1 |  | 3 | reference | 62.2 |
-| dgnm16 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.38 | 2.32 | [1.78, 3.01] | 3 | slower (wide interval) | 59.4 |
+| dgnm16 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.126 |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 40 |
+| dgnm16 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.523 |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 37.1 |
+| dgnm16 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 9.61 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 224.7 |
+| dgnm16 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.38 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 59.4 |
 | dgnm16 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| dkron16 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.254 | 1 |  | 3 | reference | 51.7 |
-| dkron16 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.128 | 0.496 | [0.366, 0.578] | 3 | faster (wide interval) | 49.8 |
-| dkron16 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 4.51 | 17.7 | [12.8, 23.6] | 3 | slower (wide interval) | 333.5 |
-| dkron16 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.185 | 1 |  | 3 | reference | 87.3 |
-| dkron16 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.316 | 1.71 | [1.5, 2.27] | 3 | slower (wide interval) | 80.7 |
+| dgnm16 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.164 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 62.2 |
+| dkron16 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.128 |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 49.8 |
+| dkron16 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.254 |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 51.7 |
+| dkron16 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 4.51 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 333.5 |
+| dkron16 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.316 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 80.7 |
 | dkron16 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| kron16 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.572 | 1 |  | 3 | reference | 48.9 |
-| kron16 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.21 | 0.42 | [0.293, 0.478] | 3 | faster (wide interval) | 41.4 |
-| kron16 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 8.51 | 15.5 | [12.9, 18.2] | 3 | slower (wide interval) | 313 |
-| kron16 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.343 | 1 |  | 3 | reference | 91.2 |
-| kron16 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.554 | 1.56 | [1.4, 1.87] | 3 | slower (wide interval) | 97.6 |
+| dkron16 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.185 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 87.3 |
+| kron16 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.21 |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 41.4 |
+| kron16 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.572 |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 48.9 |
+| kron16 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 8.51 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 313 |
+| kron16 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.554 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 97.6 |
 | kron16 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| lfr16 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.826 | 1 |  | 3 | reference | 39.9 |
-| lfr16 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.193 | 0.222 | [0.163, 0.241] | 3 | faster (wide interval) | 37.7 |
-| lfr16 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 12.2 | 14.7 | [13.8, 18.5] | 3 | slower (wide interval) | 247.9 |
-| lfr16 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.336 | 1 |  | 3 | reference | 71.6 |
-| lfr16 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.55 | 1.68 | [1.46, 1.86] | 3 | slower (wide interval) | 80.3 |
+| kron16 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.343 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 91.2 |
+| lfr16 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.193 |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 37.7 |
+| lfr16 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.826 |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 39.9 |
+| lfr16 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 12.2 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 247.9 |
+| lfr16 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.55 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 80.3 |
 | lfr16 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| road16 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.287 | 1 |  | 3 | reference | 17.8 |
-| road16 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.0963 | 0.336 | [0.216, 0.365] | 3 | faster (wide interval) | 29.2 |
-| road16 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 4.62 | 16.1 | [11, 24] | 3 | slower (wide interval) | 110.2 |
-| road16 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.122 | 1 |  | 3 | reference | 37 |
-| road16 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.154 | 1.16 | [0.874, 1.52] | 3 | unresolved | 36.5 |
+| lfr16 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.336 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 71.6 |
+| road16 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.0963 |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 29.2 |
+| road16 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.287 |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 17.8 |
+| road16 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 4.62 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 110.2 |
+| road16 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.154 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 36.5 |
 | road16 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| road16 | exact shortest paths from the 16 shared sources | networkx | 1 | 4.81 | 44.1 | [34.5, 66.9] | 3 | slower (wide interval) | 115.9 |
-| urand16 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.855 | 1 |  | 3 | reference | 33.6 |
-| urand16 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.203 | 0.219 | [0.161, 0.246] | 3 | faster (wide interval) | 35.6 |
-| urand16 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 13.8 | 14.3 | [13.2, 19.6] | 3 | slower (wide interval) | 211 |
-| urand16 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.331 | 1 |  | 3 | reference | 64.1 |
-| urand16 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.531 | 1.75 | [1.41, 2.58] | 3 | slower (wide interval) | 73.7 |
+| road16 | exact shortest paths from the 16 shared sources | networkx | 1 | 4.81 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 115.9 |
+| road16 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.122 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 37 |
+| urand16 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.203 |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 35.6 |
+| urand16 | 16 sampled sources (not the shared ones) | networkit | 1 | 0.855 |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 33.6 |
+| urand16 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 13.8 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 211 |
+| urand16 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.531 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 73.7 |
 | urand16 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
+| urand16 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.331 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 64.1 |
 
 ### g16, all cores: betweenness (16 sources)
 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
-| dgnm16 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.327 | 1 |  | 3 | reference | 62.7 |
-| dgnm16 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.0494 (batched) | 0.189 | [0.0988, 0.206] | 3 | faster (wide interval) | 40.1 |
-| dgnm16 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 5.02 | 15.7 | [14.9, 20.8] | 3 | slower (wide interval) | 1241 |
-| dgnm16 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.184 | 1 |  | 3 | reference | 95.4 |
-| dgnm16 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.171 | 1 |  | 3 | reference | 62.1 |
+| dgnm16 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.0494 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 40.1 |
+| dgnm16 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.327 |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 62.7 |
+| dgnm16 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 5.02 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 1241 |
+| dgnm16 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.184 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 95.4 |
 | dgnm16 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| dkron16 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.171 | 1 |  | 3 | reference | 77.5 |
-| dkron16 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.0536 (batched) | 0.314 | [0.209, 0.482] | 3 | faster (wide interval) | 50 |
-| dkron16 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 4.45 | 26.3 | [18.9, 38.2] | 3 | slower (wide interval) | 1644 |
-| dkron16 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.153 | 1 |  | 3 | reference | 128.9 |
-| dkron16 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.181 | 1 |  | 3 | reference | 86.7 |
+| dgnm16 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.171 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 62.1 |
+| dkron16 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.0536 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 50 |
+| dkron16 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.171 |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 77.5 |
+| dkron16 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 4.45 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 1644 |
+| dkron16 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.153 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 128.9 |
 | dkron16 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| kron16 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.306 | 1 |  | 3 | reference | 81.6 |
-| kron16 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.087 | 0.284 | [0.218, 0.536] | 3 | faster (wide interval) | 41.6 |
-| kron16 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 5.25 | 17.1 | [12.6, 23.9] | 3 | slower (wide interval) | 1544 |
-| kron16 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.258 | 1 |  | 3 | reference | 172.8 |
-| kron16 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.327 | 1 |  | 3 | reference | 91.1 |
+| dkron16 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.181 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 86.7 |
+| kron16 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.087 |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 41.6 |
+| kron16 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.306 |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 81.6 |
+| kron16 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 5.25 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 1544 |
+| kron16 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.258 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 172.8 |
 | kron16 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| lfr16 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.385 | 1 |  | 3 | reference | 69.7 |
-| lfr16 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.079 | 0.205 | [0.119, 0.232] | 3 | faster (wide interval) | 38.1 |
-| lfr16 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 6.33 | 16.3 | [13.3, 17.3] | 3 | slower (wide interval) | 1337 |
-| lfr16 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.269 | 1 |  | 3 | reference | 139.8 |
-| lfr16 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.327 | 1 |  | 3 | reference | 71.5 |
+| kron16 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.327 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 91.1 |
+| lfr16 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.079 |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 38.1 |
+| lfr16 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.385 |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 69.7 |
+| lfr16 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 6.33 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 1337 |
+| lfr16 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.269 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 139.8 |
 | lfr16 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| road16 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.149 | 1 |  | 3 | reference | 40.2 |
-| road16 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.0646 (batched) | 0.426 | [0.26, 0.496] | 3 | faster (wide interval) | 29.3 |
-| road16 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 2.25 | 13.4 | [11.3, 16.4] | 3 | slower (wide interval) | 731.8 |
-| road16 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.0867 | 1 |  | 3 | reference | 59.9 |
-| road16 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.122 | 1 |  | 3 | reference | 36.1 |
+| lfr16 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.327 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 71.5 |
+| road16 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.0646 (batched) |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 29.3 |
+| road16 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.149 |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 40.2 |
+| road16 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 2.25 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 731.8 |
+| road16 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.0867 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 59.9 |
 | road16 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| road16 | exact shortest paths from the 16 shared sources | networkx | 1 | 4.8 | 41.7 | [33.7, 63.7] | 3 | slower (wide interval) | 115.8 |
-| urand16 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.44 | 1 |  | 3 | reference | 64.9 |
-| urand16 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.0777 | 0.188 | [0.106, 0.229] | 3 | faster (wide interval) | 35.7 |
-| urand16 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 6.09 | 13.8 | [11.9, 17] | 3 | slower (wide interval) | 1196 |
-| urand16 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.257 | 1 |  | 3 | reference | 138.7 |
-| urand16 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.354 | 1 |  | 3 | reference | 64.1 |
+| road16 | exact shortest paths from the 16 shared sources | networkx | 1 | 4.8 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 115.8 |
+| road16 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.122 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 36.1 |
+| urand16 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.0777 |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 35.7 |
+| urand16 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.44 |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 64.9 |
+| urand16 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 6.09 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 1196 |
+| urand16 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.257 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 138.7 |
 | urand16 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
+| urand16 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.354 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 64.1 |
 
 ### g16, one thread: bfs
 
@@ -2128,63 +2138,63 @@ gapbs: 486 timed cells (bfs, components, triangles) keep their times and get no 
 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
-| dgnm18 | 16 sampled sources (not the shared ones) | networkit | 1 | 4.23 | 1 |  | 3 | reference | 138.2 |
-| dgnm18 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.738 | 0.174 | [0.155, 0.186] | 3 | faster | 70 |
-| dgnm18 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 1.22 | 1 |  | 3 | reference | 162.2 |
-| dgnm18 | exact shortest paths from the 16 shared sources | graphtool | 1 | 1.83 | 1.45 | [1.17, 1.71] | 3 | slower (wide interval) | 202.9 |
+| dgnm18 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.738 |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 70 |
+| dgnm18 | 16 sampled sources (not the shared ones) | networkit | 1 | 4.23 |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 138.2 |
+| dgnm18 | exact shortest paths from the 16 shared sources | graphtool | 1 | 1.83 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 202.9 |
 | dgnm18 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| dkron18 | 16 sampled sources (not the shared ones) | networkit | 1 | 1.37 | 1 |  | 3 | reference | 196.6 |
-| dkron18 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.699 | 0.509 | [0.405, 0.661] | 3 | faster (wide interval) | 97.8 |
-| dkron18 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.97 | 1 |  | 3 | reference | 242.5 |
-| dkron18 | exact shortest paths from the 16 shared sources | graphtool | 1 | 1.45 | 1.49 | [1.26, 1.65] | 3 | slower (wide interval) | 283.6 |
+| dgnm18 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 1.22 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 162.2 |
+| dkron18 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.699 |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 97.8 |
+| dkron18 | 16 sampled sources (not the shared ones) | networkit | 1 | 1.37 |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 196.6 |
+| dkron18 | exact shortest paths from the 16 shared sources | graphtool | 1 | 1.45 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 283.6 |
 | dkron18 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| kron18 | 16 sampled sources (not the shared ones) | networkit | 1 | 3.18 | 1 |  | 3 | reference | 148.1 |
-| kron18 | 16 sampled sources (not the shared ones) | gapbs | 1 | 1.3 | 0.409 | [0.25, 0.504] | 3 | faster (wide interval) | 92.3 |
-| kron18 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 1.68 | 1 |  | 3 | reference | 290.4 |
-| kron18 | exact shortest paths from the 16 shared sources | graphtool | 1 | 2.47 | 1.47 | [1.29, 1.62] | 3 | slower (wide interval) | 358.3 |
+| dkron18 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.97 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 242.5 |
+| kron18 | 16 sampled sources (not the shared ones) | gapbs | 1 | 1.3 |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 92.3 |
+| kron18 | 16 sampled sources (not the shared ones) | networkit | 1 | 3.18 |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 148.1 |
+| kron18 | exact shortest paths from the 16 shared sources | graphtool | 1 | 2.47 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 358.3 |
 | kron18 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| road18 | 16 sampled sources (not the shared ones) | networkit | 1 | 2.32 | 1 |  | 3 | reference | 55.5 |
-| road18 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.458 | 0.205 | [0.184, 0.248] | 3 | faster (wide interval) | 43 |
-| road18 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 24.8 | 10.7 | [9.16, 12.2] | 3 | slower (wide interval) | 377.1 |
-| road18 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.585 | 1 |  | 3 | reference | 88.4 |
-| road18 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.92 | 1.4 | [1.04, 1.8] | 3 | unresolved | 106.8 |
+| kron18 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 1.68 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 290.4 |
+| road18 | 16 sampled sources (not the shared ones) | gapbs | 1 | 0.458 |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 43 |
+| road18 | 16 sampled sources (not the shared ones) | networkit | 1 | 2.32 |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 55.5 |
+| road18 | 16 sampled sources (not the shared ones) | nx_parallel | 1 | 24.8 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 377.1 |
+| road18 | exact shortest paths from the 16 shared sources | graphtool | 1 | 0.92 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 106.8 |
 | road18 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| urand18 | 16 sampled sources (not the shared ones) | networkit | 1 | 5.2 | 1 |  | 3 | reference | 107.9 |
-| urand18 | 16 sampled sources (not the shared ones) | gapbs | 1 | 1.08 | 0.208 | [0.186, 0.236] | 3 | faster (wide interval) | 66.1 |
-| urand18 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 1.8 | 1 |  | 3 | reference | 187.2 |
-| urand18 | exact shortest paths from the 16 shared sources | graphtool | 1 | 2.42 | 1.35 | [1.16, 1.63] | 3 | slower (wide interval) | 232.5 |
+| road18 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.585 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 88.4 |
+| urand18 | 16 sampled sources (not the shared ones) | gapbs | 1 | 1.08 |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 66.1 |
+| urand18 | 16 sampled sources (not the shared ones) | networkit | 1 | 5.2 |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 107.9 |
+| urand18 | exact shortest paths from the 16 shared sources | graphtool | 1 | 2.42 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 232.5 |
 | urand18 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
+| urand18 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 1.8 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 187.2 |
 
 ### g18, all cores: betweenness (16 sources)
 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
-| dgnm18 | 16 sampled sources (not the shared ones) | networkit | 4 | 1.73 | 1 |  | 3 | reference | 239 |
-| dgnm18 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.278 | 0.175 | [0.102, 0.186] | 3 | faster (wide interval) | 70.2 |
-| dgnm18 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.917 | 1 |  | 3 | reference | 351.1 |
-| dgnm18 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 1.21 | 1 |  | 3 | reference | 162.1 |
+| dgnm18 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.278 |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 70.2 |
+| dgnm18 | 16 sampled sources (not the shared ones) | networkit | 4 | 1.73 |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 239 |
+| dgnm18 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.917 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 351.1 |
 | dgnm18 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| dkron18 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.862 | 1 |  | 3 | reference | 294.6 |
-| dkron18 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.275 | 0.383 | [0.167, 0.435] | 3 | faster (wide interval) | 98.1 |
-| dkron18 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.764 | 1 |  | 3 | reference | 464.4 |
-| dkron18 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 1.1 | 1 |  | 3 | reference | 242.5 |
+| dgnm18 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 1.21 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 162.1 |
+| dkron18 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.275 |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 98.1 |
+| dkron18 | 16 sampled sources (not the shared ones) | networkit | 4 | 0.862 |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 294.6 |
+| dkron18 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.764 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 464.4 |
 | dkron18 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| kron18 | 16 sampled sources (not the shared ones) | networkit | 4 | 1.56 | 1 |  | 3 | reference | 282.5 |
-| kron18 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.461 | 0.344 | [0.154, 0.494] | 3 | faster (wide interval) | 92.6 |
-| kron18 | exact shortest paths from the 16 shared sources | graphtool | 4 | 1.25 | 1 |  | 3 | reference | 661 |
-| kron18 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 1.68 | 1 |  | 3 | reference | 290.4 |
+| dkron18 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 1.1 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 242.5 |
+| kron18 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.461 |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 92.6 |
+| kron18 | 16 sampled sources (not the shared ones) | networkit | 4 | 1.56 |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 282.5 |
+| kron18 | exact shortest paths from the 16 shared sources | graphtool | 4 | 1.25 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 661 |
 | kron18 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| road18 | 16 sampled sources (not the shared ones) | networkit | 4 | 1.12 | 1 |  | 3 | reference | 144.9 |
-| road18 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.258 | 0.265 | [0.161, 0.346] | 3 | faster (wide interval) | 43 |
-| road18 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 11.4 | 10.2 | [9.35, 12.7] | 3 | slower (wide interval) | 1944 |
-| road18 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.484 | 1 |  | 3 | reference | 198.7 |
-| road18 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.65 | 1 |  | 3 | reference | 88.3 |
+| kron18 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 1.68 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 290.4 |
+| road18 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.258 |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 43 |
+| road18 | 16 sampled sources (not the shared ones) | networkit | 4 | 1.12 |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 144.9 |
+| road18 | 16 sampled sources (not the shared ones) | nx_parallel | 4 | 11.4 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 1944 |
+| road18 | exact shortest paths from the 16 shared sources | graphtool | 4 | 0.484 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 198.7 |
 | road18 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
-| urand18 | 16 sampled sources (not the shared ones) | networkit | 4 | 2.38 | 1 |  | 3 | reference | 223.6 |
-| urand18 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.38 | 0.187 | [0.126, 0.197] | 3 | faster (wide interval) | 66.4 |
-| urand18 | exact shortest paths from the 16 shared sources | graphtool | 4 | 1.25 | 1 |  | 3 | reference | 414.8 |
-| urand18 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 1.92 | 1 |  | 3 | reference | 187.3 |
+| road18 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 0.65 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 88.3 |
+| urand18 | 16 sampled sources (not the shared ones) | gapbs | 4 | 0.38 |  |  | 3 | flagged (work-unproven (bc draws its own sources and divides its scores by the largest one)) | 66.4 |
+| urand18 | 16 sampled sources (not the shared ones) | networkit | 4 | 2.38 |  |  | 3 | flagged (work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them)) | 223.6 |
+| urand18 | exact shortest paths from the 16 shared sources | graphtool | 4 | 1.25 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 414.8 |
 | urand18 | exact shortest paths from the 16 shared sources | igraph |  |  |  |  | 3 | unsupported |  |
+| urand18 | exact shortest paths from the 16 shared sources | pyigraph | 1 | 1.92 |  |  | 3 | flagged (work-unproven (its digest lacks pair_sum, id_sum, at_sources)) | 187.3 |
 
 ### g18, one thread: bfs
 

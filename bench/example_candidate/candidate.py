@@ -273,6 +273,8 @@ def main():
                     d = vec(r) | {"unreached": len(dead), "unreached_id_sum": sum(dead)}
                 elif e == "triad_census":
                     d = {"census": r, "triads": sum(r)}
+                elif e == "betweenness":  # each ordered pair once, not normalized, nothing rounded
+                    d = {"pair_sum": sum(r), "id_sum": sum(v * x for v, x in enumerate(r)), "at_sources": [r[s] for s in g["sources"]]}
                 else:
                     d = vec(r)
                 resp["digest"] = d

@@ -56,7 +56,10 @@ MODE_ORDER = V.MODE_ORDER
 CHANGES = [
     {"date": "2026-12-24", "flag": "work-unproven",
      "change": "A cell whose digest holds none of its measure's check keys gets no ratio: nothing shows that it did the same "
-               "work as the cells it was compared with. Its times stay. Until this date such cells had ratios."},
+               "work as the cells it was compared with. Its times stay. Until this date such cells had ratios. Betweenness is held to "
+               "numbers computed from the graph (bench/reference.py): the sum over the nodes, the sum weighted by node id and the "
+               "values at the shared sources. The records made before that hold a sum rounded to six digits, or a sum from sources "
+               "the tool drew itself, or nothing, so none of their betweenness cells has a ratio."},
 ]
 
 
@@ -140,7 +143,7 @@ def changes(cells):
     for ch in CHANGES:
         n = {}
         for c in cells:
-            if c["subject"]["role"] != "candidate" and any(f.split(" ")[0] == ch["flag"] for f in c.get("flags", [])):
+            if c["subject"]["role"] == "tool" and any(f.split(" ")[0] == ch["flag"] for f in c.get("flags", [])):
                 by = n.setdefault(c["subject"]["name"], {})
                 by[c["entry"]] = by.get(c["entry"], 0) + 1
         out.append(ch | {"cells": {t: dict(sorted(by.items())) for t, by in sorted(n.items())}})

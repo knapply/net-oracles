@@ -51,7 +51,7 @@ class NetworKit(Adapter):
             "components": components,
             "pagerank": pagerank,
             "triangles": triangles,
-            # random pivots: not the same sources as the exact tools
+            # pivots of its own, which it neither takes nor reports: no proof of equal work (measures.yaml no_proof)
             "betweenness": lambda G, c: (lambda r: lambda: {"sum_sampled": sig(sum(r.scores()))})(
                 nk.centrality.EstimateBetweenness(G, len(c.sources), False, True).run()),
             "closeness": closeness,

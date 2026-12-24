@@ -1,7 +1,25 @@
 """NetworkX measure calls, shared by the NetworkX adapters (plain and backends)."""
 import os
+import random
 
-from common import MAN, Adapter, census_digest, closeness_digest, sig, vec
+from common import MAN, Adapter, betweenness_digest, census_digest, closeness_digest, vec
+
+
+class Given(random.Random):
+    """A random state whose sample is the given one: `betweenness_centrality(G, k, seed=...)` takes a
+    `random.Random` as `seed` and draws its k pivots from it, which makes the pivots the shared sources."""
+
+    def __new__(cls, nodes):
+        return super().__new__(cls)
+
+    def __init__(self, nodes):
+        super().__init__(0)
+        self.nodes = list(nodes)
+
+    def sample(self, population, k, **kw):
+        if k != len(self.nodes) or not set(self.nodes) <= set(population):
+            raise ValueError("the shared sources are not a sample of this size of these nodes")
+        return list(self.nodes)
 
 
 class NetworkXBase(Adapter):
@@ -28,10 +46,11 @@ class NetworkXBase(Adapter):
             "pagerank": lambda G, c: (lambda r: lambda: vec(r.values()))(nx.pagerank(G, alpha=0.85, tol=1e-6, max_iter=100, **kw)),
             "triangles": lambda G, c: (lambda r: lambda: {"triangles": sum(r.values()) // 3})(
                 nx.triangles(G.to_undirected(as_view=True) if c.directed else G, **kw)),
-            "betweenness": ((lambda G, c: (lambda r: lambda: {"sum": sig(sum(r.values()))})(nx.betweenness_centrality_subset(G, c.sources, list(G))))
+            "betweenness": ((lambda G, c: (lambda r: lambda: betweenness_digest([r[v] for v in range(c.n)], c, halved=True))(
+                                nx.betweenness_centrality_subset(G, c.sources, list(G))))
                             if not self.backend else
-                            (lambda G, c: (lambda r: lambda: {"sum_sampled": sig(sum(r.values()))})(
-                                nx.betweenness_centrality(G, k=len(c.sources), seed=1, **kw)))),
+                            (lambda G, c: (lambda r: lambda: betweenness_digest([r[v] for v in range(c.n)], c, sampled=True))(
+                                nx.betweenness_centrality(G, k=len(c.sources), seed=Given(c.sources), **kw)))),
             # NetworkX's closeness of u uses the distances towards u (in-arcs) on a directed graph: the reversed
             # view (no copy) gives the distances from u along out-arcs, the direction every tool is pinned to
             "closeness": lambda G, c: (lambda r: lambda: closeness_digest(r[v] for v in range(c.n)))(

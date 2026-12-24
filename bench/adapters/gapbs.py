@@ -67,8 +67,20 @@ OUTSIDE = "the suite reads its serialized graph in every call; its own timer cov
 RESOLUTION = 1e-5  # the suite prints each trial time with five decimals
 
 
-# measure -> (digest key, what the analysis (-a) prints); the counts do not depend on the run. PageRank
-# and betweenness are in work classes with no other subject to prove equal to, and have no entry.
+# measure -> (digest key, what the analysis (-a) prints); the counts do not depend on the run.
+#
+# UNSEEN: these patterns, the verifier's line in `digest_from` and what is said of `bc` below were written
+# from memory of the suite's output, not from a run of it. They stand as unseen until the job
+# `smoke / gapbs` of the bench workflow has run; then this paragraph goes. A pattern that does not match
+# gives no digest, so the cell is flagged `work-unproven` and the smoke test fails: it cannot give a
+# wrong proof.
+#
+# No entry: PageRank, the only subject of its work class, with nothing to be compared with; and
+# betweenness, which cannot be put on the shared work (measures.yaml `no_proof`). `bc` runs a stated
+# number of iterations, each from a source: the suite's own draw, or with -r the same one every time, so
+# never the 16 shared sources in one run. It keeps no scores, and divides them by the largest one
+# before it prints a few, so the sum over the nodes, which is known exactly (bench/reference.py),
+# cannot be recovered from its output, and its scores are in single precision.
 PROOF = {"bfs": ("reached", r"BFS Tree has (\d+) nodes"), "components": ("components", r"There are (\d+) components"),
          "triangles": ("triangles", r"^\s*(\d+) triangles")}
 PROOF_S = 300  # the verifier is a plain serial search: past this many seconds there is no proof
