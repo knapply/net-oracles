@@ -617,9 +617,8 @@ def build(d):
     ncheck_t = sum(1 for t in tools if t["role"] == "checked")
     # a tool is compared when at least one of its entries has a checked state (the agreement lane judged it)
     ncomp_t = len({r["tool"] for r in d["capabilities"] if r["state"].startswith("checked")})
-    npeak = sum(1 for r in d["results"] if r.get("peak_megabytes") not in (None, ""))
     ntools = len(tools) - 1
-    counts = [(ntools, "tools"), (len(meas), "measures"), (len(concepts), "concepts"), (len(d["findings"]), "findings"), (len(d["results"]), "benchmark rows")]
+    counts = [(ntools, "tools"), (len(meas), "measures"), (len(concepts), "concepts"), (len(d["findings"]), "findings"), (len(d["hosted"]), "benchmark rows")]
     hero = ('<section class="hero" aria-labelledby="hero-title">'
             '<canvas id="hero-graph" class="hero-graph" aria-hidden="true"></canvas>'
             '<div class="hero-body"><h1 id="hero-title">net-oracles</h1>'
@@ -630,7 +629,7 @@ def build(d):
              ("matrix.html", "Capability matrix", "Measure by tool, with the state of each entry and the reason for it."),
              ("method.html", "How entries are labelled", "What was compared, how, on which inputs, and what each state means."),
              ("findings.html", "Findings", "%d bugs, disagreements and limitations." % len(d["findings"])),
-             ("benchmarks.html", "Benchmarks", "Method and %d timing rows." % len(d["results"])),
+             ("benchmarks.html", "Benchmarks", "Method and %d timing rows." % len(d["hosted"])),
              ("references.html", "References", "Every cited package and paper."),
              ("data.html", "Data and schemas", "File formats, joins and the state vocabulary."),
              ("platforms.html", "Platforms", "How each tool's outputs differ on Linux, macOS and Windows."),
@@ -640,7 +639,7 @@ def build(d):
 
 A neutral, citable survey of network-analysis software: which tool implements which measure, how their conventions differ, which bugs and disagreements were found, and how the tools were benchmarked. Every claim carries a citation key; every table on these pages is generated from the machine-readable files in [`data/`](https://github.com/knapply/net-oracles/tree/main/data).
 
-**{len(tools) - 1} tools** ({ncheck_t} run, {ncomp_t} of them with at least one entry compared), **{len(meas)} measures** grouped into {len(concepts)} concepts in {len(families)} families, **{len(d['capabilities'])} tool-by-measure entries** ({n_checked} checked by running the tool), **{len(d['findings'])} findings** about other tools' behaviour, and {len(d['results'])} headline benchmark rows ({npeak} of them with peak memory; the machine's load was not recorded for these) beside {len(d['hosted'])} rows from hosted runners, each from one named job in both thread modes.
+**{len(tools) - 1} tools** ({ncheck_t} run, {ncomp_t} of them with at least one entry compared), **{len(meas)} measures** grouped into {len(concepts)} concepts in {len(families)} families, **{len(d['capabilities'])} tool-by-measure entries** ({n_checked} checked by running the tool), **{len(d['findings'])} findings** about other tools' behaviour, and {len(d['hosted'])} benchmark rows from hosted runners, each from one named job in both thread modes.
 
 ## Where to go
 
@@ -668,7 +667,7 @@ A tool marked *documented-only* was never run: its entries come from its documen
         ("fixtures.json", "The input graphs used for the comparisons: id, tier, kind, size, direction, weights, source and citation key."),
         ("conventions.json", "Per measure, variant and tool: scope, call, outcome, differing conditions, normalization/direction/weights/self-loops/ties/defaults dimensions, note, tolerance."),
         ("findings.json", "Bugs, disagreements and limitations in other tools."),
-        ("benchmarks/results.csv", "Timing and memory of other tools (headline runs); method in `data/benchmarks/method.md`."),
+        ("benchmarks/results.csv", "Withdrawn: timing rows that contradict their own repeats (`benchmarks.md` says how). Kept as they were; nothing is built from them."),
         ("benchmarks/hosted.csv", "The same measures run on GitHub-hosted runners (suite `hosted`), per thread mode, each row from one named job; hardware in `benchmarks/hosted-environments.json`. Derived from the timing records `bench/results/hosted-cells.jsonl.gz`."),
         ("definitions/<family-slug>.json", "Precise definitions per concept of a family: notation, LaTeX formulas, variants per measure, edge cases (what the published definition gives and what each tool does). Cases are defined in `definitions/_vocabulary.json`; procedure in `data/definitions/README.md`."),
         ("references.bib", "BibTeX for every cited key.")]]
@@ -890,28 +889,16 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
     TMODE_LABEL = {"one": "one", "all": "all cores", "default": "tool default"}
     method = pipe_tables_to_html(open(os.path.join(DATA, "benchmarks", "method.md"), encoding="utf-8").read().strip())
     method = re.sub(r"^# .*\n", "", method)
-    body = "# Benchmarks\n\nTimings and memory of other tools only. The first tables are the headline runs (dedicated hardware, rows in `data/benchmarks/results.csv`); results from GitHub-hosted runners are in a separate section at the end and are never combined with them. Method:\n\n" + method.replace("\n#", "\n##") + "\n"
-    R = d["results"]
-    grp = collections.defaultdict(list)
-    for r in R: grp[(r["suite"], r["tool"], r["measure"], r["thread_mode"])].append(r)
-    suites = sorted({r["suite"] for r in R})
-    body += "\n## Summary by suite\n\n" + table(["Suite", "Tool", "Rows", "Graphs", "Measures", "Over budget"], [[
-        s, esc(tid[t]["name"]), len(rs), len({r["graph"] for r in rs}), len({r["measure"] for r in rs}), sum(1 for r in rs if r["status"] == "over-budget")]
-        for s in suites for t in sorted({r["tool"] for r in R if r["suite"] == s}) for rs in [[r for r in R if r["suite"] == s and r["tool"] == t]]]) + "\n"
-    for s in suites:
-        body += "\n## Median time per measure: %s\n\nMedian over the graphs on which the tool finished within the budget, per thread mode: one thread, all cores offered, and the tool's own default.\n\n" % s
-        rows = []
-        for (ss, t, me, tm), rs in sorted(grp.items(), key=lambda kv: (kv[0][2].lower(), kv[0][1], TMODE_ORDER.get(kv[0][3], 9))):
-            if ss != s: continue
-            sec = [float(r["seconds"]) for r in rs if r["seconds"]]
-            mb = [float(r["peak_megabytes"]) for r in rs if r["peak_megabytes"]]
-            rows.append([mlink(me, "", esc(me)) if me in mid else esc(me), esc(tid[t]["name"]), TMODE_LABEL[tm], len(rs), len(sec), "%.4g" % statistics.median(sec) if sec else "", "%.4g" % statistics.median(mb) if mb else ""])
-        body += table(["Measure", "Tool", "Threads", "Graphs", "Finished", "Median seconds", "Median peak MB"], rows) + "\n"
-    # Rows measured on GitHub-hosted runners are a different dataset (shared, variable hardware): their own section and tables,
-    # never combined with the headline rows above.
+    changes = load_json("../bench/results/hosted-changes.json") if os.path.exists(os.path.join(ROOT, "bench", "results", "hosted-changes.json")) else []
+    gone = next((c for c in changes if c.get("file") == "data/benchmarks/results.csv"), None)
+    body = "# Benchmarks\n\n"
+    if gone:
+        body += "**Withdrawn: `data/benchmarks/results.csv` (%s).** %s\n\n" % (gone["date"], esc(gone["change"]))
+    body += "Timings and memory of other tools only, from GitHub-hosted runners. Method:\n\n" + method.replace("\n#", "\n##") + "\n"
+    # results.csv is withdrawn (bench/published.py WITHDRAWN): no table, median or count is made from it.
     H = d["hosted"]
     if H:
-        body += "\n## Hosted-runner results\n\nMeasured by the `bench` workflow on GitHub-hosted runners with the shared runner in `bench/`. Hardware is shared and varies between runs, so compare tools within one run, not with the headline tables above. Raw rows: `data/benchmarks/hosted.csv`; hardware per run: `data/benchmarks/hosted-environments.json`; both are derived from the timing records in `bench/results/hosted-cells.jsonl.gz` (`bench/published.py`), and every build checks that they still are.\n\n"
+        body += "\n## Hosted-runner results\n\nMeasured by the `bench` workflow on GitHub-hosted runners with the shared runner in `bench/`. Hardware is shared and varies between runs, so compare tools within one run. Raw rows: `data/benchmarks/hosted.csv`; hardware per run: `data/benchmarks/hosted-environments.json`; both are derived from the timing records in `bench/results/hosted-cells.jsonl.gz` (`bench/published.py`), and every build checks that they still are.\n\n"
         body += table(["Tool", "Suite", "Date", "Runner CPU", "Cores offered", "Memory", "Tool version"], [[
             esc(tid[e["tool"]]["name"] if e["tool"] in tid else e["tool"]), esc(e["suite"]), esc(e["date"][:10]), esc(e["cpu"]), e["cores_offered"], esc(e["memory"]), esc(e.get("tool_version", ""))]
             for e in sorted(d["hosted_env"], key=lambda e: (e["tool"], e["suite"]))]) + "\n"
@@ -921,8 +908,9 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
         for (t, me, tm), rs in sorted(hg.items(), key=lambda kv: (kv[0][1].lower(), kv[0][0], TMODE_ORDER.get(kv[0][2], 9))):
             sec = [float(r["seconds"]) for r in rs if r["seconds"]]
             mb = [float(r["peak_megabytes"]) for r in rs if r["peak_megabytes"]]
-            rows.append([mlink(me, "", esc(me)) if me in mid else esc(me), esc(tid[t]["name"]), TMODE_LABEL.get(tm, tm), len(rs), len(sec), "%.4g" % statistics.median(sec) if sec else "", "%.4g" % statistics.median(mb) if mb else ""])
-        body += "\n### Median time per measure (hosted)\n\nMedian over the graphs on which the tool finished within the budget, per thread mode (one thread each, or every core of the runner offered; never mixed). Peak MB is empty where the records did not take the memory per call.\n\n" + table(["Measure", "Tool", "Threads", "Graphs", "Finished", "Median seconds", "Median peak MB"], rows) + "\n"
+            cu = [float(r["cores_used"]) for r in rs if r["cores_used"]]
+            rows.append([mlink(me, "", esc(me)) if me in mid else esc(me), esc(tid[t]["name"]), TMODE_LABEL.get(tm, tm), "%.1f" % statistics.median(cu) if cu else "", len(rs), len(sec), "%.4g" % statistics.median(sec) if sec else "", "%.4g" % statistics.median(mb) if mb else ""])
+        body += "\n### Median time per measure (hosted)\n\nMedian over the graphs on which the tool finished within the budget, per thread mode (one thread each, or every core of the runner offered; never mixed). Cores used is measured, the CPU time over the wall time of the timed calls (median over the graphs): a tool offered every core that shows 1.0 ran on one. Peak MB is empty where the records did not take the memory per call.\n\n" + table(["Measure", "Tool", "Threads", "Cores used", "Graphs", "Finished", "Median seconds", "Median peak MB"], rows) + "\n"
     files["benchmarks.md"] = page({"title": "Benchmarks", "layout": "default", "nav_order": 7}, body)
 
     # references
@@ -952,7 +940,7 @@ def llms(d, families):
 
 A neutral survey of network-analysis software. It records which tool implements which measure, how conventions differ between tools (normalization, direction, weights, self-loops, ties, defaults, tolerances), bugs and disagreements found in other tools, how tools were benchmarked, and citations. It describes other tools only.
 
-Counts: {len(d['tools'])} tool records, {len(d['measures'])} measures grouped into {len(d['concepts'])} concepts in {len(families)} families, {len(d['capabilities'])} measure-by-tool entries ({n_checked} checked by running the tool), {len(d['conventions'])} convention records, {len(d['findings'])} findings, {len(d['results'])} benchmark rows.
+Counts: {len(d['tools'])} tool records, {len(d['measures'])} measures grouped into {len(d['concepts'])} concepts in {len(families)} families, {len(d['capabilities'])} measure-by-tool entries ({n_checked} checked by running the tool), {len(d['conventions'])} convention records, {len(d['findings'])} findings, {len(d['hosted'])} benchmark rows.
 
 Source of truth is data/. Pages are generated from it by scripts/build.py (python3, standard library only). Raw base: https://raw.githubusercontent.com/knapply/net-oracles/main/ ; site: https://knapply.github.io/net-oracles/
 
@@ -968,8 +956,8 @@ Source of truth is data/. Pages are generated from it by scripts/build.py (pytho
 - data/fixtures.json (data/schema/fixtures.schema.json): the input graphs of the comparisons (id, tier, kind, size, direction, weights, source, citation key).
 - data/conventions.json (data/schema/conventions.schema.json): array of records per measure, variant and tool. Fields: measure, variant, manifest, tool, scope (any | directed | undirected), weights_required, call (how the tool was invoked), outcome (agrees | differs | no-value-on-some-inputs | documented), differs_when and undefined_when (structural conditions such as loops, multi_edges, directed, disconnected, ties), only_on, dimensions (normalization, direction, weights, self_loops, multi_edges, ties, defaults), note, tolerance {{abs, rel}} (0 means exact), optional differs_on_inputs, no_value_on_inputs, reference.
 - data/findings.json (data/schema/findings.schema.json): array of findings. Fields: id, tool, version, measure (nullable), kind (defect | convention | limitation), status (reproduced | observed | reported), title, reproduction, observed, expected, evidence, references.
-- data/benchmarks/results.csv (data/schema/benchmarks-results.schema.json): timing rows of other tools (headline runs). Columns: suite, graph, nodes, edges, measure, tool, tool_version, seconds (empty when over budget), peak_megabytes, threads (what the tool ran with), thread_mode (one, all or default: one thread, every core offered, the tool's own choice), status. Method: data/benchmarks/method.md.
-- data/benchmarks/hosted.csv (data/schema/benchmarks-hosted.schema.json): the same columns and `job` (the workflow job the row was measured in, group/replicate), suite always `hosted`, measured on GitHub-hosted runners; never combined with results.csv. thread_mode is one (one thread, the tool held to one CPU) or all (every core of the runner offered). peak_megabytes is the peak resident memory of the tool's processes during one call above what they held before the graph was read, empty where it was not taken per call. Derived from the timing records bench/results/hosted-cells.jsonl.gz by bench/published.py. data/benchmarks/hosted-environments.json (data/schema/benchmarks-hosted-environments.schema.json): one record per tool and suite with the runner hardware, date and run id.
+- data/benchmarks/results.csv (data/schema/benchmarks-results.schema.json): withdrawn: the rows contradict their own repeats (bench/results/hosted-changes.json); do not use them. Columns: suite, graph, nodes, edges, measure, tool, tool_version, seconds (empty when over budget), peak_megabytes, threads (what the tool ran with), thread_mode (one, all or default: one thread, every core offered, the tool's own choice), status. Method: data/benchmarks/method.md.
+- data/benchmarks/hosted.csv (data/schema/benchmarks-hosted.schema.json): the same columns, `cores_used` (CPU time over wall time of the timed calls, measured) and `job` (the workflow job the row was measured in, group/replicate), suite always `hosted`, measured on GitHub-hosted runners; never combined with results.csv. thread_mode is one (one thread, the tool held to one CPU) or all (every core of the runner offered). peak_megabytes is the peak resident memory of the tool's processes during one call above what they held before the graph was read, empty where it was not taken per call. Derived from the timing records bench/results/hosted-cells.jsonl.gz by bench/published.py. data/benchmarks/hosted-environments.json (data/schema/benchmarks-hosted-environments.schema.json): one record per tool and suite with the runner hardware, date and run id.
 - data/definitions/<family-slug>.json (data/schema/definitions.schema.json): one file per family with the precise definitions of its concepts, keyed by concept id. Per concept: status (complete | partial | name_only), note, notation (symbol, meaning), formulas (name, latex, applies_to, where), variants (measure id -> what changes in the formula), edge_cases (case, definition_gives, tools: tool id -> status agrees | differs | no_value | documented | not_recorded, behaviour, source, optional measure and finding), references (BibTeX keys). The edge-case ids and their meaning are in data/definitions/_vocabulary.json. Procedure: data/definitions/README.md.
 - data/references.bib: BibTeX for every key used above.
 

@@ -1,69 +1,286 @@
-"""The reference that the betweenness of every subject is held to: what a run over the shared sources must
-give, from the graph file and PATH.sources alone, with no tool in between. bench/rounds.py puts it in the
-cell record (`reference`), bench/verdict.py compares the digest with it.
+"""What the answer of every timed measure must be, from the graph file and PATH.sources alone, with no tool in
+between. bench/rounds.py puts it in the cell record (`reference`), bench/verdict.py holds the digest to it.
 
-Betweenness from a set of sources S, each ordered pair once:
+A value per node is held to three numbers, node v having the value x(v):
 
-    B(v) = sum over s in S and t, both different from v, of the share of the shortest s-t paths through v.
+    sum         the sum of x(v)
+    id_sum      the sum of v * x(v): moves when any amount moves from one node to another
+    at_sources  x at the shared sources themselves, in the order of PATH.sources
 
-Every shortest s-t path has d(s, t) - 1 inner nodes, so the shares of one pair add up to d(s, t) - 1 and
+so that zeroing, scaling, exchanging or replacing the values is seen, not only a wrong total. The measures
+(`FORMS` lists the answers each accepts; measures.yaml `work: reference` says who may give which):
 
-    pair_sum = sum over v of B(v) = sum over s in S and reachable t != s of (d(s, t) - 1),
+- bfs: x(v) is the depth of v in the search from the first source, -1 when it is not reached; `reached`.
+- components: x(v) is the smallest node id in the weak component of v (labels differ between tools, the
+  parts do not); `components`, the number of parts. A tool that returns the number alone is held to it.
+- triangles: x(v) is the number of triangles at v, or its local clustering coefficient 2 t / (d (d - 1)),
+  0 below two neighbours: both of the simple undirected skeleton. A tool that returns one total: `triangles`.
+- closeness: from r(v), the number of other nodes v reaches along out-arcs, and s(v), the sum of the
+  distances to them: `reachable` r / s, `wasserman-faust` (r / (n - 1)) (r / s), both 0 where r = 0, and
+  `freeman` (n - 1) / s, 0 for every node when some pair is unreachable. The searches are the same.
+- pagerank: damping 0.85, the mass of nodes without out-arcs spread evenly. `solved` is the fixed point,
+  `iterated` the power iteration from the uniform vector, stopped at the first step whose change (sum of
+  absolute differences) is below n x 1e-6, at most 100 steps: a run with fewer steps gives other values.
+- betweenness from a set of sources S, each ordered pair once: x(v) = the sum over s in S and t, both
+  different from v, of the share of the shortest s-t paths through v. A shortest s-t path has d(s, t) - 1
+  inner nodes, so `sum` is the sum of d(s, t) - 1 over s in S and the nodes t it reaches: a whole number
+  that takes a breadth-first search and nothing else.
+- network_build, network_frame: an edge list: the number of edges, and over the edges (u, v) the sums of
+  u + v and of u * v.
+- triad_census: the 16 counts, from the listed triangles, the arcs at each node and the number of nodes.
 
-a whole number that takes a breadth-first search and nothing else. It shows that all the searches were done,
-from sources that give this sum. It does not see a value booked on the wrong node, so two more numbers go
-with it, from Brandes' accumulation (written here on arrays, level by level):
-
-    id_sum      the sum over v of v * B(v): moves when any amount moves from one node to another
-    at_sources  B at the shared sources themselves, one value each, in the order of PATH.sources
-
-Rounding. Every number is a sum of products and quotients of numbers that are never negative, so nothing
-cancels and each rounding adds at most 2^-53 of relative error. The path counts of a node take at most one
-addition per arc; in the product of quotients along a path the counts of the inner nodes cancel, computed as
-they are, so only those at the two ends stay; the accumulation takes at most one addition per arc and three
-operations per level (no more levels than nodes); the last sum takes one addition per node; and the sources,
-the product with the id and the undone normalization take a few more. That is fewer than 4 (n + arcs + 16)
-roundings on each side: `rtol` is 8 (n + arcs + 16) 2^-53, from 1e-12 on the smallest graphs to 7e-9 on
-kron18. It holds for a tool that computes in double precision. One in single precision misses it, and is not
-the same work.
+Rounding. Whole numbers are compared exactly. The others are sums of products and quotients of numbers that
+are never negative, so nothing cancels, each rounding adds at most 2^-53 of relative error, and `rtol` is a
+bound on their number, for both sides together:
+- betweenness: 8 (n + arcs + 16) 2^-53. The path counts of a node take at most one addition per arc; along a
+  path the counts of the inner nodes cancel, computed as they are, so only those at the two ends stay; the
+  accumulation takes at most one addition per arc and three operations per level (no more levels than
+  nodes); the last sum takes one addition per node.
+- closeness and clustering: 8 (n + 16) 2^-53, a few operations per node and the last sum.
+- iterated PageRank: the bound of betweenness, once per step.
+- solved PageRank: `atol`, because a solver stops at a residual: SOLVED on each value, on the sum, and n
+  times that on id_sum.
+A tool in single precision misses these bounds and is not the same work.
 """
 from __future__ import annotations
 
+import argparse
+import hashlib
+import json
+import os
+import sys
+
 import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import common  # noqa: E402
+
+SOLVED = 1e-8
+DAMPING, TOL, STEPS = 0.85, 1e-6, 100
+# above this many nodes times arcs the distances between all pairs are not computed, and closeness has no reference
+CLOSENESS_MAX = 2e10
+BLOCK = 1 << 20
+
 
 def rounding(n, arcs):
     return 8 * (n + arcs + 16) * 2.0 ** -53
 
 
 def digest(values, sources):
-    """The three numbers of a betweenness vector, node v at values[v], each ordered pair counted once and
-    not normalized: nothing is rounded here, the comparison knows the rounding of the sums."""
-    x = np.asarray(values, dtype=np.float64)
-    return {"pair_sum": float(x.sum()), "id_sum": float((x * np.arange(len(x))).sum()),
-            "at_sources": [float(x[s]) for s in sources]}
+    """The three numbers of a vector, node v at values[v]. Nothing is rounded: the comparison knows the bounds."""
+    x = np.asarray(values)
+    x = x.astype(np.int64 if x.dtype.kind in "iub" else np.float64)
+    ids = np.arange(len(x), dtype=x.dtype)
+    return {"sum": x.sum().item(), "id_sum": (x * ids).sum().item(), "at_sources": [x[s].item() for s in sources]}
 
 
-def _arcs(n, directed, edges):
-    """(first, head): the out-arcs of node u are head[first[u]:first[u + 1]]."""
-    e = np.asarray(edges, dtype=np.int64)
-    if not directed:
-        e = np.concatenate([e, e[:, ::-1]])
-    e = e[np.argsort(e[:, 0], kind="stable")]
-    return np.concatenate([[0], np.cumsum(np.bincount(e[:, 0], minlength=n))]), e[:, 1]
+class Graph:
+    """The arcs of a graph file: the out-arcs of node u are head[first[u]:first[u + 1]], ascending."""
+
+    def __init__(self, n, directed, edges, sources):
+        self.n, self.directed, self.sources = int(n), bool(directed), [int(s) for s in sources]
+        e = np.asarray(edges, dtype=np.int64).reshape(-1, 2)
+        self.edges = e[e[:, 0] != e[:, 1]]
+        self.first, self.head = self._arcs(self.edges if directed else self._both(self.edges))
+
+    @staticmethod
+    def _both(e):
+        return np.concatenate([e, e[:, ::-1]])
+
+    def _arcs(self, e):
+        keys = np.unique(e[:, 0] * self.n + e[:, 1])
+        tail, head = keys // max(self.n, 1), keys % max(self.n, 1)
+        return np.concatenate([[0], np.cumsum(np.bincount(tail, minlength=self.n))]), head
+
+    @property
+    def skeleton(self):
+        """(first, head) of the simple undirected graph."""
+        if not hasattr(self, "_skeleton"):
+            self._skeleton = self._arcs(self._both(self.edges)) if self.directed else (self.first, self.head)
+        return self._skeleton
 
 
-def accumulate(n, first, head, sources):
-    """(B, pairs): Brandes' accumulation from `sources`, and the whole number the distances alone give."""
-    total, pairs = np.zeros(n), 0
-    for s in sources:
-        dist = np.full(n, -1, dtype=np.int64)
-        paths = np.zeros(n)
+def out_of(first, head, nodes):
+    """(tail, head) of the arcs that leave `nodes`."""
+    size = first[nodes + 1] - first[nodes]
+    start = np.repeat(first[nodes] - np.concatenate([[0], np.cumsum(size)[:-1]]), size)
+    return np.repeat(nodes, size), head[start + np.arange(len(start))]
+
+
+# ---- the measures ------------------------------------------------------------------------------
+
+def depths(first, head, s):
+    d = np.full(len(first) - 1, -1, dtype=np.int64)
+    d[s], front, level = 0, np.array([s]), 0
+    while len(front):
+        _, to = out_of(first, head, front)
+        front, level = np.unique(to[d[to] < 0]), level + 1
+        d[front] = level
+    return d
+
+
+def bfs(g):
+    d = depths(g.first, g.head, g.sources[0])
+    return {"depths": {"rtol": 0, "reached": int((d >= 0).sum())} | digest(d, g.sources)}
+
+
+def component_labels(g):
+    first, head = g.skeleton
+    label = np.where(np.diff(first) == 0, np.arange(g.n), -1)
+    for s in np.flatnonzero(label < 0):
+        if label[s] < 0:
+            label[s], front = s, np.array([s])
+            while len(front):
+                _, to = out_of(first, head, front)
+                front = np.unique(to[label[to] < 0])
+                label[front] = s
+    return label
+
+
+def components(g):
+    x = component_labels(g)
+    k = len(np.unique(x))
+    return {"parts": {"rtol": 0, "components": k} | digest(x, g.sources), "number": {"rtol": 0, "components": k}}
+
+
+def listed_triangles(g):
+    """Every triangle of the skeleton once, in blocks of about BLOCK: (u, v, w) arrays."""
+    first, head = g.skeleton
+    deg = np.diff(first)
+    rank = np.empty(g.n, dtype=np.int64)
+    rank[np.lexsort((np.arange(g.n), deg))] = np.arange(g.n)
+    tail = np.repeat(np.arange(g.n), deg)
+    up = rank[tail] < rank[head]  # each edge from its end of lower degree: few arcs leave any node
+    tail, head = tail[up], head[up]
+    first = np.concatenate([[0], np.cumsum(np.bincount(tail, minlength=g.n))])
+    mark = np.zeros(g.n, dtype=bool)
+    kept, size = [], 0
+    for u in np.flatnonzero(np.diff(first) > 1):
+        near = head[first[u]:first[u + 1]]
+        mark[near] = True
+        v, w = out_of(first, head, near)
+        hit = mark[w]
+        if hit.any():
+            kept.append((np.full(int(hit.sum()), u), v[hit], w[hit]))
+            size += len(kept[-1][0])
+        mark[near] = False
+        if size > BLOCK:
+            yield tuple(np.concatenate(x) for x in zip(*kept))
+            kept, size = [], 0
+    if kept:
+        yield tuple(np.concatenate(x) for x in zip(*kept))
+
+
+def triangles(g):
+    t = np.zeros(g.n, dtype=np.int64)
+    for block in listed_triangles(g):
+        for x in block:
+            t += np.bincount(x, minlength=g.n)
+    d = np.diff(g.skeleton[0])
+    c = np.where(d > 1, 2 * t / np.maximum(d * (d - 1), 1), 0.0)
+    return {"counts": {"rtol": 0} | digest(t, g.sources), "clustering": {"rtol": rounding(g.n, 0)} | digest(c, g.sources),
+            "total": {"rtol": 0, "triangles": int(t.sum()) // 3}}
+
+
+def near_blocks(g, size):
+    """The nodes in blocks of at most `size`, each grown from one node along the edges: targets that lie
+    close together are met by a narrow band of nodes at each level of a search."""
+    first, head = g.skeleton
+    free = np.ones(g.n, dtype=bool)
+    block, room = [], size
+    for s in range(g.n):
+        front = np.array([s])[free[s:s + 1]]
+        while len(front):
+            front = front[:room]
+            free[front] = False
+            block.append(front)
+            room -= len(front)
+            if room == 0:
+                yield np.concatenate(block)
+                block, room = [], size
+                break  # what is left near it starts a block of its own
+            _, to = out_of(first, head, front)
+            front = np.unique(to[free[to]])
+    if block:
+        yield np.concatenate(block)
+
+
+def distance_sums(g, words=16):
+    """(r, s): for every node the number of other nodes it reaches along out-arcs and the sum of the
+    distances to them. Searched backwards from 64 x words targets at a time, one bit each."""
+    r, s = np.zeros(g.n, dtype=np.int64), np.zeros(g.n, dtype=np.int64)
+    tail = np.repeat(np.arange(g.n), np.diff(g.first))
+    for t in near_blocks(g, 64 * words):
+        bit = np.arange(len(t))
+        seen = np.zeros((g.n, words), dtype=np.uint64)
+        seen[t, bit // 64] = np.uint64(1) << (bit % 64).astype(np.uint64)
+        nodes, front, level = t, seen[t], 0  # the nodes that hold a new bit, and those bits
+        place = np.full(g.n, -1, dtype=np.int64)
+        while len(nodes):
+            level += 1
+            place[nodes] = np.arange(len(nodes))
+            to = place[g.head]
+            use = to >= 0
+            place[nodes] = -1
+            at, to = tail[use], to[use]
+            if not len(at):
+                break
+            starts = np.flatnonzero(np.diff(at, prepend=-1))
+            at = at[starts]
+            new = np.bitwise_or.reduceat(front[to], starts, axis=0) & ~seen[at]
+            count = np.bitwise_count(new).sum(axis=1, dtype=np.int64)
+            keep = count > 0
+            nodes, front, count = at[keep], new[keep], count[keep]
+            r[nodes] += count
+            s[nodes] += level * count
+            seen[nodes] |= front
+    return r, s
+
+
+def closeness(g):
+    if g.n * len(g.head) > CLOSENESS_MAX:
+        return None
+    r, s = distance_sums(g)
+    some = np.maximum(s, 1)
+    reach = r / some
+    forms = {"reachable": reach, "wasserman-faust": r / max(g.n - 1, 1) * reach,
+             "freeman": (g.n - 1) / some if (r == g.n - 1).all() else np.zeros(g.n)}
+    return {k: {"rtol": rounding(g.n, 0)} | digest(x, g.sources) for k, x in forms.items()}
+
+
+def pagerank(g):
+    out = np.diff(g.first)
+    tail = np.repeat(np.arange(g.n), out)
+    none, n = out == 0, g.n
+
+    def step(x):
+        y = np.bincount(g.head, weights=x[tail] / out[tail], minlength=n)
+        return DAMPING * (y + x[none].sum() / n) + (1 - DAMPING) / n
+    x, steps, found = np.full(n, 1.0 / n), 0, None
+    for steps in range(1, 400):
+        y = step(x)
+        change, x = np.abs(y - x).sum(), y
+        if found is None and change < n * TOL:
+            found = {"rtol": steps * rounding(n, len(g.head)), "steps": steps} | digest(x, g.sources)
+        if steps == STEPS and found is None:
+            found = {}  # the iteration does not converge in the steps allowed: no answer to hold it to
+        if change < 1e-15 and found is not None:
+            break
+    solved = {"rtol": 0, "atol": {"sum": SOLVED, "id_sum": n * SOLVED, "at_sources": SOLVED}} | digest(x, g.sources)
+    return {"solved": solved} | ({"iterated": found} if found else {})
+
+
+def accumulate(g, sources=None):
+    """(values, pairs): Brandes' accumulation from the sources, and the whole number the distances alone give."""
+    total, pairs = np.zeros(g.n), 0
+    for s in g.sources if sources is None else sources:
+        dist = np.full(g.n, -1, dtype=np.int64)
+        paths = np.zeros(g.n)
         dist[s], paths[s] = 0, 1.0
         front, d, levels = np.array([s]), 0, []
         while len(front):
-            size = first[front + 1] - first[front]
-            tail = np.repeat(front, size)
-            to = head[np.repeat(first[front] - np.concatenate([[0], np.cumsum(size)[:-1]]), size) + np.arange(len(tail))]
+            tail, to = out_of(g.first, g.head, front)
             new = to[dist[to] < 0]
             dist[new] = d + 1
             on = dist[to] == d + 1
@@ -72,7 +289,7 @@ def accumulate(n, first, head, sources):
             levels.append((tail, to))
             front, d = np.unique(new), d + 1
             pairs += len(front) * (d - 1)
-        dep = np.zeros(n)
+        dep = np.zeros(g.n)
         for tail, to in reversed(levels):
             np.add.at(dep, tail, paths[tail] / paths[to] * (1 + dep[to]))
         dep[s] = 0
@@ -80,14 +297,139 @@ def accumulate(n, first, head, sources):
     return total, int(pairs)
 
 
-def betweenness(n, directed, edges, sources):
-    """The reference of one graph: the three numbers and `rtol`, or None when there is none (path counts beyond double
-    precision's range, or an accumulation that misses the whole number)."""
-    first, head = _arcs(n, directed, edges)
+def betweenness(g):
+    """None when there is no reference: path counts beyond double precision's range, or an accumulation
+    that misses the whole number."""
     with np.errstate(all="ignore"):
-        values, pairs = accumulate(n, first, head, sources)
-    rtol = rounding(n, len(head))
-    got = digest(values, sources)
-    if not abs(got["pair_sum"] - pairs) <= rtol * pairs:  # also when not a number
+        values, pairs = accumulate(g)
+    rtol = rounding(g.n, len(g.head))
+    got = digest(values, g.sources)
+    if not abs(got["sum"] - pairs) <= rtol * pairs:  # also when not a number
         return None
-    return got | {"pair_sum": pairs, "rtol": rtol}
+    return {"pairs": got | {"sum": pairs, "rtol": rtol}}
+
+
+def triad_census(g):
+    """The 16 counts in MAN order. Closed triads from the list of triangles; open ones (two arms at a
+    centre) from the arcs at each node, less those that a triangle closes; the rest from the dyads."""
+    n = g.n
+    keys = np.repeat(np.arange(n), np.diff(g.first)) * n + g.head
+
+    def arc(u, v):
+        k = u * n + v
+        at = np.minimum(np.searchsorted(keys, k), max(len(keys) - 1, 0))
+        return keys[at] == k if len(keys) else np.zeros(len(k), dtype=bool)
+    # arms seen from a centre: M both arcs, O the centre's own arc, I an arc to the centre
+    names = {("O", "O"): "021D", ("I", "I"): "021U", ("I", "O"): "021C", ("I", "M"): "111D", ("M", "O"): "111U", ("M", "M"): "201"}
+    out, closed = dict.fromkeys(MAN, 0), dict.fromkeys(names, 0)
+    tri = tri_m = 0  # the triangles, and the mutual pairs in them
+    for uvw in listed_triangles(g):
+        a = {(i, j): arc(uvw[i], uvw[j]) for i in range(3) for j in range(3) if i != j}
+        for c in range(3):
+            p, q = (np.where(a[c, x] & a[x, c], "M", np.where(a[c, x], "O", "I")) for x in range(3) if x != c)
+            for (s, t) in names:
+                closed[s, t] += int((((p == s) & (q == t)) | ((p == t) & (q == s))).sum())
+        mutual = sum((a[i, j] & a[j, i]).astype(np.int64) for i, j in ((0, 1), (0, 2), (1, 2)))
+        outs = np.stack([sum(a[i, j].astype(np.int64) for j in range(3) if j != i) for i in range(3)])
+        ins = np.stack([sum(a[j, i].astype(np.int64) for j in range(3) if j != i) for i in range(3)])
+        total = outs.sum(axis=0)
+        ring = (total == 3) & (outs == 1).all(axis=0) & (ins == 1).all(axis=0)
+        four = (total == 4) & (mutual == 1)
+        # the node outside the mutual pair sends two arcs (120D), receives two (120U) or one each (120C)
+        down, up = four & ((outs == 2) & (ins == 0)).any(axis=0), four & ((ins == 2) & (outs == 0)).any(axis=0)
+        for name, which in (("300", total == 6), ("210", total == 5), ("030C", ring), ("030T", (total == 3) & ~ring),
+                            ("120D", down), ("120U", up), ("120C", four & ~down & ~up)):
+            out[name] += int(which.sum())
+        tri += len(total)
+        tri_m += int(mutual.sum())
+    tails = np.repeat(np.arange(n), np.diff(g.first))
+    both = arc(g.head, tails)
+    m = np.bincount(tails[both], minlength=n).astype(object)
+    o = np.bincount(tails[~both], minlength=n).astype(object)
+    i = np.bincount(g.head[~both], minlength=n).astype(object)
+    of = {"M": m, "O": o, "I": i}
+    for (s, t), name in names.items():
+        pairs = (of[s] * (of[s] - 1) // 2 if s == t else of[s] * of[t]).sum()
+        out[name] = int(pairs) - closed[s, t]
+    mut, asym = int(both.sum()) // 2, int((~both).sum())
+    # each dyad with each third node: a triad with k arcs-bearing dyads is met k times
+    out["102"] = mut * (n - 2) - out["111D"] - out["111U"] - 2 * out["201"] - tri_m
+    out["012"] = asym * (n - 2) - 2 * (out["021D"] + out["021U"] + out["021C"]) - out["111D"] - out["111U"] - (3 * tri - tri_m)
+    out["003"] = n * (n - 1) * (n - 2) // 6 - sum(out.values())
+    return {"census": {"rtol": 0, "census": [out[k] for k in MAN]}}
+
+
+def edge_list(g):
+    u, v = g.edges[:, 0], g.edges[:, 1]
+    x = {"rtol": 0, "edges": len(u), "ends_sum": int((u + v).sum()), "ends_product_sum": int((u * v).sum())}
+    return {"network": x | {"nodes": g.n}, "frame": x}
+
+
+MAN = ["003", "012", "102", "021D", "021U", "021C", "111D", "111U", "030T", "030C", "201", "120D", "120U", "120C", "210", "300"]
+MEASURES = {"bfs": bfs, "components": components, "triangles": triangles, "closeness": closeness, "pagerank": pagerank,
+            "betweenness": betweenness, "triad_census": triad_census,
+            "network_build": edge_list, "network_frame": edge_list}
+
+
+def reference(measure, g):
+    """{form: {key: value, ..., rtol, atol}} of one measure on Graph g, or None where there is none."""
+    return MEASURES[measure](g)
+
+
+def of_file(path, sha256, measures):
+    """{measure: reference} of an edge file. Kept in PATH.reference.json, for this file, these sources and this
+    code: a job times the same graph in both thread modes."""
+    n, directed, edges = common.read_edges(path)
+    g = Graph(n, directed, edges, common.pick_sources(None, n, "", graph_path=path))
+    with open(__file__, "rb") as f:
+        key = hashlib.sha256(json.dumps([sha256, g.sources]).encode() + f.read()).hexdigest()
+    kept = path + ".reference.json"
+    try:
+        with open(kept) as f:
+            have = json.load(f)
+    except (OSError, ValueError):
+        have = {}
+    have = have if have.get("key") == key else {"key": key}
+    for m in measures:
+        if m not in have:
+            have[m] = reference(m, g)
+    with open(kept + ".part", "w") as f:
+        json.dump(have, f)
+    os.replace(kept + ".part", kept)
+    return {m: have[m] for m in measures}
+
+
+def main():
+    """Write bench/results/hosted-references.json: the references of the published records that were made
+    before a record held its own, for the measures whose digest in them is whole."""
+    import gzip
+
+    import graphs
+    import yaml
+    ap = argparse.ArgumentParser(description=main.__doc__)
+    ap.add_argument("--records", default=os.path.join(HERE, "results", "hosted-cells.jsonl.gz"))
+    ap.add_argument("--cache", default=os.environ.get("BENCH_CACHE", os.path.expanduser("~/.cache/net-oracles-bench")))
+    ap.add_argument("--out", default=os.path.join(HERE, "results", "hosted-references.json"))
+    a = ap.parse_args()
+    whole = {"components": "components", "triad_census": "census"}  # measure -> the digest key that is all of an answer
+    want = {}
+    with gzip.open(a.records, "rt") as f:
+        for r in map(json.loads, f):
+            if r["kind"] == "cell" and "reference" not in r and whole.get(r["entry"]) in (r.get("digest") or {}):
+                want.setdefault((r["graph"]["name"], r["graph"]["sha256"]), set()).add(r["entry"])
+    with open(os.path.join(HERE, "graphs.yaml")) as f:
+        spec = yaml.safe_load(f)
+    out = {}
+    for (name, sha), measures in sorted(want.items()):
+        path = graphs.materialize(name, spec["graphs"][name], spec["seed"], a.cache)
+        if graphs.sha256(path) != sha:
+            sys.exit(f"{name}: not the graph of the records")
+        out[sha] = of_file(path, sha, sorted(measures))
+        print(name, ", ".join(sorted(measures)), flush=True)
+    with open(a.out, "w") as f:
+        json.dump(out, f, indent=1, sort_keys=True)
+        f.write("\n")
+
+
+if __name__ == "__main__":
+    main()

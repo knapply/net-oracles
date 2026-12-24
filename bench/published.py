@@ -30,8 +30,8 @@ refuse records that do not, so numbers measured without it cannot be published:
 - load: every timed cell has the load before its graph, and the CPU time everything else used during
   each of its timed requests;
 - memory: every timed cell has the memory of its call;
-- matched threads: a cell of mode `one` that gets a verdict ran one thread, and every faster, slower or
-  within-band verdict is between two tools that ran the same number of threads.
+- matched cores: a cell of mode `one` that gets a verdict ran one thread, and every faster, slower or
+  within-band verdict is between two tools that both used one core or both used several, as measured.
 """
 from __future__ import annotations
 
@@ -55,11 +55,27 @@ MODE_ORDER = V.MODE_ORDER
 # carries the change, and what it did. A change stays listed; its cells are counted in the records.
 CHANGES = [
     {"date": "2026-12-24", "flag": "work-unproven",
-     "change": "A cell whose digest holds none of its measure's check keys gets no ratio: nothing shows that it did the same "
-               "work as the cells it was compared with. Its times stay. Until this date such cells had ratios. Betweenness is held to "
-               "numbers computed from the graph (bench/reference.py): the sum over the nodes, the sum weighted by node id and the "
-               "values at the shared sources. The records made before that hold a sum rounded to six digits, or a sum from sources "
-               "the tool drew itself, or nothing, so none of their betweenness cells has a ratio."},
+     "change": "A cell whose digest does not prove the work gets no ratio. Its times stay. Until this date a digest had to agree with "
+               "the other tools' on a count or on a sum rounded to six digits, or on nothing. Now every value a tool returns is held "
+               "to numbers computed from the graph (bench/reference.py): for a value per node its sum, its sum weighted by node id "
+               "and the values at the shared sources. The records made before that hold less, so of their cells only the triad "
+               "census (16 exact counts) and the number of components (where the tool returns nothing else) can be proved."},
+    {"date": "2026-12-24", "flag": "conversion-in-call",
+     "change": "The graphblas times hold a conversion of the graph in every call, because the adapter switched off NetworkX's cache of "
+               "converted graphs, which is on by default. The method page said that the backend left no choice: that was false. The "
+               "times stay, as times of the conversion and the call, and have no ratio to tools that convert once."},
+    {"date": "2026-12-24", "flag": "one-core-used",
+     "change": "In mode all, these cells declare several threads and used one core (CPU time over wall time under 1.5). They were "
+               "published as having used every core, and compared with tools that had. They are now marked as one core used and "
+               "compared, where at all, with tools that used one."},
+]
+# Published files that no page builds on any more, and why.
+WITHDRAWN = [
+    {"date": "2026-12-24", "file": "data/benchmarks/results.csv",
+     "change": "The headline table is withdrawn. The same tool, version and thread count timed twice (thread modes all and default) "
+               "differ by more than 10 times in 56 of 114 GAP rows and by up to 1,440 times; tools that run one thread, said to have "
+               "one value in every mode, differ by up to 149 times. There are no raw records to tell which value is right. The file "
+               "stays as it was; no table, median or claim uses it. A new run under the present protocol will replace it."},
 ]
 
 
@@ -143,11 +159,18 @@ def changes(cells):
     for ch in CHANGES:
         n = {}
         for c in cells:
-            if c["subject"]["role"] == "tool" and any(f.split(" ")[0] == ch["flag"] for f in c.get("flags", [])):
+            if c["subject"]["role"] == "tool" and carries(c, ch["flag"]):
                 by = n.setdefault(c["subject"]["name"], {})
                 by[c["entry"]] = by.get(c["entry"], 0) + 1
         out.append(ch | {"cells": {t: dict(sorted(by.items())) for t, by in sorted(n.items())}})
-    return out
+    return out + WITHDRAWN
+
+
+def carries(cell, flag):
+    if flag == "one-core-used":  # not a flag of the cell: it is compared, with its like
+        return cell["status"] == "ok" and cell["entry"] != "load" and V.mode_of(cell) == "all" \
+            and (cell.get("threads") or 1) > 1 and V.ran_on(cell) == "one"
+    return any(f.split(" ")[0] == flag for f in cell.get("flags", []))
 
 
 def derive_data(records=RECORDS):
@@ -209,12 +232,12 @@ def protocol_problems(recs, rows=None):
           or any(x is None for x in c["foreign"])])
     many("have no memory of their call", [c for c in timed if (c.get("memory") or {}).get("above_preload_mb") is None])
     verdicts = [r for r in rows if r["verdict"].startswith(("faster", "slower", "within band"))]
-    odd = [r for r in verdicts if r.get("threads") is None or r.get("threads") != r.get("reference_threads")
+    odd = [r for r in verdicts if r.get("ran_on") is None or r["ran_on"] != r.get("reference_ran_on")
            or (r["mode"] == "one" and r["threads"] != 1)]
     if odd:
         r = odd[0]
-        out.append(f"{len(odd)} verdicts between unmatched thread counts (the first: {r['job']} mode {r['mode']} {r['graph']} "
-                   f"{r['entry']}: {r['subject']} {r['threads']} against {r['reference']} {r.get('reference_threads')})")
+        out.append(f"{len(odd)} verdicts between one core and several (the first: {r['job']} mode {r['mode']} {r['graph']} "
+                   f"{r['entry']}: {r['subject']} on {r.get('ran_on')} against {r['reference']} on {r.get('reference_ran_on')})")
     return out
 
 

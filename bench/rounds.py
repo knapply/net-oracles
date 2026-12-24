@@ -326,12 +326,10 @@ def main():
             subj.stop()
             subj.failure = None
         # what the graph itself says the answer must be, for the measures held to it (nothing is timed yet)
-        references = {}
-        for mid in ids:
-            if not (meas["measures"].get(mid, {}).get("work") or {}).get("reference"):
-                continue
-            if any(mid in (s.hello or {}).get("entries", []) and not gated(s, mid, nodes, edges, meas) for s in subjects):
-                references[mid] = REF.betweenness(*common.read_edges(path), common.pick_sources(None, nodes, gname, graph_path=path))
+        asked = [mid for mid in ids if (meas["measures"].get(mid, {}).get("work") or {}).get("reference")
+                 and applies(meas, mid, proof["directed"])
+                 and any(mid in (s.hello or {}).get("entries", []) and not gated(s, mid, nodes, edges, meas) for s in subjects)]
+        references = REF.of_file(path, digest_file, asked)
         # the machine must be quiet before the subjects of this graph start (nothing of ours is running now)
         quiet, seen = quiet_gate(a.load_limit, 0 if a.allow_busy else a.quiet_wait)
         gload = {"before_cores": None if seen[-1] is None else round(seen[-1], 3), "windows": len(seen), "quiet": quiet} | load_record()
@@ -352,13 +350,14 @@ def main():
                 continue  # a directed-only measure on an undirected graph: no record
             base = {"schema": SCHEMA, "kind": "cell", "job": job, "mode": mode, "run": a.run_id, "graph": ginfo, "load": gload, "entry": mid,
                     "label": meas["measures"].get(mid, {}).get("label", mid), "host": env.get("cpu", "")}
-            if references.get(mid):
+            if mid in references:
                 base["reference"] = references[mid]
 
             def record(subj, status, **kw):
                 rec = base | {"subject": {"name": subj.name, "adapter": subj.adapter, "role": subj.role,
                                           "version": (subj.hello or {}).get("version", ""),
                                           "outside_clock": (subj.hello or {}).get("outside_clock", ""),
+                                          "conversion": (subj.hello or {}).get("conversion", ""),
                                           "clock_resolution": (subj.hello or {}).get("clock_resolution")},
                               "status": status, "work": subj.work.get(mid, "")} | kw
                 print(json.dumps(rec), file=out, flush=True)

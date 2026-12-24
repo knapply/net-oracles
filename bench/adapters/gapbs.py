@@ -75,6 +75,9 @@ RESOLUTION = 1e-5  # the suite prints each trial time with five decimals
 # gives no digest, so the cell is flagged `work-unproven` and the smoke test fails: it cannot give a
 # wrong proof.
 #
+# The triangle kernel returns one total, a work class of its own (measures.yaml): it is never compared
+# with tools that return the triangles at every node.
+#
 # No entry: PageRank, the only subject of its work class, with nothing to be compared with; and
 # betweenness, which cannot be put on the shared work (measures.yaml `no_proof`). `bc` runs a stated
 # number of iterations, each from a source: the suite's own draw, or with -r the same one every time, so

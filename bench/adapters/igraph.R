@@ -12,17 +12,28 @@ bench_main(
     add_edges(g, ctx$edges + 1L)
   },
   calls = list(
-    bfs = function(G, ctx) list(reached = sum(!is.na(bfs(G, ctx$sources[1] + 1L, mode = "out", unreachable = FALSE)$order))),
-    components = function(G, ctx) list(components = components(G, mode = "weak")$no),
-    pagerank = function(G, ctx) vec(page_rank(G, damping = 0.85)$vector),
-    triangles = function(G, ctx) list(clustering_mean = sig(mean(transitivity(G, type = "local", isolates = "zero")))),
+    # every call returns a function: the digest is computed outside the clock
+    bfs = function(G, ctx) {
+      r <- bfs(G, ctx$sources[1] + 1L, mode = "out", unreachable = FALSE, dist = TRUE)
+      function() {
+        d <- as.numeric(r$dist); d[!is.finite(d) | d < 0] <- -1
+        node_digest(d, ctx, reached = sum(d >= 0))
+      }
+    },
+    components = function(G, ctx) { r <- components(G, mode = "weak"); function() part_digest(r$membership, ctx) },
+    pagerank = function(G, ctx) { r <- page_rank(G, damping = 0.85); function() node_digest(r$vector, ctx, form = "solved") },
+    triangles = function(G, ctx) {
+      r <- transitivity(G, type = "local", isolates = "zero")
+      function() node_digest(r, ctx, form = "clustering")
+    },
     betweenness = function(G, ctx) unsupported("no source subset in the R interface"),
     # mode = "out": the distances from each node along out-arcs (the direction every tool is pinned to)
-    closeness = function(G, ctx) closeness_digest(closeness(G, mode = "out", normalized = TRUE)),
+    closeness = function(G, ctx) { r <- closeness(G, mode = "out", normalized = TRUE); function() closeness_digest(r, ctx, "reachable") },
     # an unnamed vector in MAN order
     triad_census = function(G, ctx) {
       if (!ctx$directed) unsupported("the census is timed on directed graphs only")
-      census_digest(triad_census(G))
+      r <- triad_census(G)
+      function() census_digest(r)
     }
   )
 )

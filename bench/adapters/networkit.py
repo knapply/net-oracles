@@ -7,11 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # An adapter named like its tool (networkx.py) must not shadow the tool itself.
 sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != HERE]
 sys.path.insert(0, os.path.join(HERE, ".."))
-from common import Adapter, closeness_digest, main, sig, vec  # noqa: E402
-
-
-def _mean(xs):
-    return sum(xs) / max(len(xs), 1)
+from common import Adapter, closeness_digest, main, node_digest, part_digest, sig, vec  # noqa: E402
 
 
 class NetworKit(Adapter):
@@ -25,7 +21,7 @@ class NetworKit(Adapter):
         def components(G, c):
             cc = (nk.components.WeaklyConnectedComponents(G) if c.directed else nk.components.ConnectedComponents(G))
             cc.run()
-            return lambda: {"components": cc.numberOfComponents()}
+            return lambda: part_digest(cc.getPartition().getVector(), c)
 
         def pagerank(G, c):
             pr = nk.centrality.PageRank(G, damp=0.85, tol=1e-6)
@@ -38,13 +34,13 @@ class NetworKit(Adapter):
             cv = nk.centrality.ClosenessVariant
             cl = nk.centrality.Closeness(G, False, getattr(cv, "GENERALIZED", None) or cv.Generalized)
             cl.run()  # on a directed graph NetworKit searches from each node along out-arcs
-            return lambda: closeness_digest(cl.scores())
+            return lambda: closeness_digest(cl.scores(), c, "wasserman-faust")
 
         def triangles(G, c):
             if c.directed:
                 raise NotImplementedError("NetworKit's local clustering coefficient is not implemented for directed graphs")
             r = nk.centrality.LocalClusteringCoefficient(G, turbo=True).run()
-            return lambda: {"clustering_mean": sig(_mean(r.scores()))}
+            return lambda: node_digest(r.scores(), c, form="clustering")
 
         self.calls = {
             "bfs": self._bfs,
@@ -60,7 +56,12 @@ class NetworKit(Adapter):
     def _bfs(self, G, c):
         b = self.nk.distance.BFS(G, c.sources[0], storePaths=False)
         b.run()
-        return lambda: {"reached": sum(1 for d in b.getDistances() if d < 1e300)}
+        return lambda: self._depths(b.getDistances(), c)
+
+    @staticmethod
+    def _depths(distances, c):
+        d = [int(x) if x < 1e300 else -1 for x in distances]
+        return node_digest(d, c, reached=sum(1 for x in d if x >= 0))
 
     def version(self):
         return self.nk.__version__

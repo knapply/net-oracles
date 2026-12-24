@@ -29,14 +29,18 @@ Checks per cell (flags; a flagged cell gets no ratio). A timed request is one ca
   (measures.yaml `work`); within a class, digest keys under `check` must agree; a subject outside
   the majority is flagged `unequal-work` (two that disagree with no majority: `digest-disagrees`, both).
   A cell of the measure's default class whose digest holds none of the check keys cannot be held to
-  the others' work: `work-unproven`. A measure with `work: reference` (betweenness) is held to numbers
-  computed from the graph file (bench/reference.py, in the record as `reference`) in place of the other
-  subjects, in every class: a digest that differs is `unequal-work`, even when every subject has the
-  same wrong one; one that lacks a number is `work-unproven`.
+  the others' work: `work-unproven`. A measure with `work: reference` (every one of the graph
+  groups) is held to numbers computed from the graph file (bench/reference.py, in the record as
+  `reference`) in place of the other subjects, in every class: a digest that differs is `unequal-work`,
+  even when every subject has the same wrong one; one that lacks a number is `work-unproven`.
+- conversion: a backend whose adapter made it convert the graph again in every call (measures.yaml
+  `conversion`) is not compared with tools that convert it once: `conversion-in-call`.
 - samples: fewer than 7 timed samples: `few-samples`.
-- matched threads: the reference of a tool is one that ran the same number of threads (in mode `one`
-  always one; in mode `all` tools that used four cores are compared with each other and tools that
-  used one with each other), so no verdict sets four threads against one.
+- matched cores: what counts is the cores a subject used, measured (its CPU time over the wall time of its
+  timed requests), not the threads it declares: under ONE_CORE it ran on one core. The reference of a tool
+  is one of the same kind (in mode `one` always one core), so no verdict sets several cores against one,
+  and a tool with no parallel code for a measure is not compared as if it had used them all. The cores
+  both sides used stand in the table. Too little CPU time to tell: `cores-unmeasured`.
 
 Ratio = median time of the subject / median time of the class reference, from the same job and mode
 (same machine, interleaved rounds), with a 95% bootstrap interval that resamples rounds (paired). The
@@ -72,10 +76,14 @@ RESOLUTION_FACTOR = 20  # a call must take this many steps of the subject's decl
 THREADS_MARGIN = 0.5    # cores above the declared threads
 CHECK_REQ_S = 0.03      # the checks that read 10 ms CPU ticks use requests of at least this wall time,
 CHECK_MIN_S = 0.1       # and need this much of it in a cell
+ONE_CORE = 1.5          # a subject that used less CPU time than this per second ran on one core, whatever it declares
 LOAD_LIMIT = 0.25       # cores of foreign CPU time per second of timed wall time (rounds.py LOAD_LIMIT)
 REFERENCE_PREFERENCE = ["pyigraph", "igraph", "networkx", "networkit", "graphtool", "network", "ergm"]
 MODE_LABEL = {"one": "one thread", "all": "all cores"}
 MODE_ORDER = {"one": 0, "all": 1}
+# what the graphs of the published records say, for records made before rounds.py wrote it into each cell:
+# {sha256 of the graph file: {measure: bench/reference.py reference}} (python3 bench/reference.py)
+REFERENCES = os.path.join(HERE, "results", "hosted-references.json")
 
 
 def mode_of(rec):
@@ -87,6 +95,7 @@ def read_all(paths):
     """({(job, mode): job record}, cells, refused records) of record files (plain or .gz)."""
     import gzip
     jobs, cells, refused = {}, [], []
+    known = json.load(open(REFERENCES)) if os.path.exists(REFERENCES) else {}
     for p in paths:
         with (gzip.open(p, "rt") if str(p).endswith(".gz") else open(p)) as f:
             for ln in f:
@@ -96,6 +105,9 @@ def read_all(paths):
                 if d.get("kind") == "job":
                     jobs[(d["job"], mode_of(d))] = d
                 elif d.get("kind") == "cell":
+                    ref = known.get(d["graph"].get("sha256"), {}).get(d["entry"])
+                    if ref and "reference" not in d:
+                        d["reference"] = ref
                     cells.append(d)
                 elif d.get("kind") == "refused":
                     refused.append(d)
@@ -140,6 +152,15 @@ def cpu_cores(cell):
     return per_second(cell, "cpu")
 
 
+def ran_on(cell):
+    """"one" or "several": the cores the subject used, measured, not declared (mode `one` holds it to one
+    CPU); None where the record cannot say."""
+    if mode_of(cell) == "one":
+        return "one"
+    used = cpu_cores(cell)
+    return None if used is None else "one" if used < ONE_CORE else "several"
+
+
 def timing_flags(cell, job=None):
     """The timing-truth and load flags of one ok cell (see the module text)."""
     if cell["entry"] == "load":
@@ -169,6 +190,8 @@ def timing_flags(cell, job=None):
             flags.append(f"not-one-thread (declares {th})")
         if job.get("pinned_cpus") and (cell.get("cpus_allowed") or 0) != len(job["pinned_cpus"]):
             flags.append(f"not-pinned (its threads may run on {cell.get('cpus_allowed') or 'an unknown number of'} CPUs)")
+    if ran_on(cell) is None and "few-samples" not in flags:
+        flags.append("cores-unmeasured (too little CPU time to tell one core from several)")
     busy = foreign_cores(cell)
     if busy is not None and busy > float(job.get("load_limit") or LOAD_LIMIT):
         flags.append(f"busy-machine ({busy:.2f} cores of other work)")
@@ -182,23 +205,73 @@ def close(x, y, rtol):
         return x == y
 
 
-def reference_flag(cell, keys, why=""):
-    """The flag of an ok cell held to its record's `reference` (bench/reference.py), or None. `why`: the
-    reason the subject's tool can give no proof (measures.yaml no_proof)."""
-    dig, ref = cell.get("digest") or {}, cell.get("reference") or {}
-    lack = [k for k in keys if k not in dig]
-    if lack:
-        return f"work-unproven ({why or 'its digest lacks ' + ', '.join(lack)})"
+def within(a, b, rtol, atol):
+    if isinstance(a, bool) or not isinstance(a, (int, float)):
+        return False
+    return abs(a - b) <= rtol * abs(b) + atol
+
+
+def reference_flag(cell, meas):
+    """The flag of an ok cell held to its record's `reference` (bench/reference.py), or None. The answers its
+    class may give are measures.yaml's `work: reference`."""
+    work = meas["measures"][cell["entry"]]["work"]
+    adapter, cls = cell["subject"]["adapter"], declared_class(meas, cell)
+    if adapter in (work.get("no_proof") or {}):
+        return f"work-unproven ({work['no_proof'][adapter]})"
+    forms = {f: x for f, x in work["reference"].items()
+             if x.get("class", work.get("default")) == cls and adapter in x.get("tools", [adapter])}
+    if not forms:
+        return "work-unproven (nothing to hold its work class to)"
+    dig, named = cell.get("digest") or {}, (cell.get("digest") or {}).get("form")
+    said = (work.get("forms") or {}).get(adapter, named)
+    if named is not None:
+        if named not in forms or named != said:
+            return f"unequal-work (the answer {named!r} is not the one its work class or the tool gives)"
+        forms = {named: forms[named]}
+    whole = [f for f, x in forms.items() if all(k in dig for k in x["keys"])]
+    if not whole:
+        lack = [k for k in min((x["keys"] for x in forms.values()), key=len) if k not in dig]
+        return f"work-unproven (its digest lacks {', '.join(lack)})"
+    if len(whole) > 1:
+        return f"work-unproven (its digest does not say which answer it holds: {', '.join(whole)})"
+    form, keys = whole[0], forms[whole[0]]["keys"]
+    ref = (cell.get("reference") or {}).get(forms[form].get("of", form)) or {}
     if "rtol" not in ref or any(k not in ref for k in keys):
         return "work-unproven (the record holds no reference)"
+    seen = False
     for k in keys:
         a, b = (x if isinstance(x, list) else [x] for x in (dig[k], ref[k]))
         if len(a) != len(b):
             return f"unequal-work ({k} has {len(a)} values, not {len(b)})"
         for x, y in zip(a, b):
-            if isinstance(x, bool) or not isinstance(x, (int, float)) or not abs(x - y) <= ref["rtol"] * abs(y):
+            if not within(x, y, ref["rtol"], (ref.get("atol") or {}).get(k, 0)):
                 return f"unequal-work ({k} {x} vs {y} from the graph)"
-    return None
+            seen = seen or bool(y)
+    return None if seen else "work-unproven (the right answer is 0 throughout on this graph, which shows no work)"
+
+
+def fit_flags(cells, tol):
+    """{id(cell): [flags]} for the fits of one (job, graph, entry): the coefficients of two subjects may
+    differ by `tol` standard errors (the larger of theirs). A fit is held to a tool's, never to another
+    candidate's; one with nothing beside it shows nothing."""
+    def series(c, key):
+        x = (c.get("digest") or {}).get(key)
+        return [] if x is None else x if isinstance(x, list) else [x]
+    out = {}
+    for c in cells:
+        others = [o for o in cells if o["subject"]["role"] == "tool" and o["subject"]["adapter"] != c["subject"]["adapter"]]
+        coef = series(c, "coef")
+        if not coef:
+            out[id(c)] = ["work-unproven (its digest lacks coef)"]
+        elif not others:
+            out[id(c)] = ["work-unproven (no other fit to hold it to)"]
+        else:
+            for o in others:
+                want, ses = series(o, "coef"), [series(c, "se"), series(o, "se")]
+                se = [max([s[i] for s in ses if i < len(s) and isinstance(s[i], (int, float))] or [0]) for i in range(len(want))]
+                if len(want) != len(coef) or not all(s > 0 and within(x, y, 0, tol * s) for x, y, s in zip(coef, want, se)):
+                    out[id(c)] = [f"unequal-work (coefficients more than {tol:g} standard errors from {o['subject']['name']}'s)"]
+    return out
 
 
 def work_flags(cells, meas):
@@ -206,12 +279,14 @@ def work_flags(cells, meas):
     out = collections.defaultdict(list)
     work = (meas["measures"].get(cells[0]["entry"], {}) or {}).get("work") or {}
     chk, default = work.get("check") or {}, work.get("default")
+    if work.get("agreement"):
+        return fit_flags([c for c in cells if c["status"] == "ok"], meas["agreement"][cells[0]["entry"]])
     by_class = collections.defaultdict(list)
     for c in cells:
         if c["status"] == "ok":
             by_class[declared_class(meas, c)].append(c)
             if work.get("reference"):
-                f = reference_flag(c, work["reference"], (work.get("no_proof") or {}).get(c["subject"]["adapter"], ""))
+                f = reference_flag(c, meas)
                 if f:
                     out[id(c)].append(f)
             if chk and declared_class(meas, c) == default and not set(chk) & set(c.get("digest") or {}):
@@ -287,9 +362,12 @@ def analyse(jobs, cells, meas):
         wf = work_flags(cs, meas)
         for c in cs:
             c["flags"] += wf.get(id(c), [])
+            if c["status"] == "ok" and c["entry"] != "load" and c["subject"]["adapter"] in meas.get("conversion", []) \
+                    and c["subject"].get("conversion") != "cached":
+                c["flags"].append("conversion-in-call (its adapter made it convert the graph again in every call)")
     def same_program(c):
         """Fit for the A/A pair: two runs of one program need no proof that they did the same work."""
-        return all(f.startswith("work-unproven") for f in c["flags"])
+        return all(f.startswith(("work-unproven", "conversion-in-call", "cores-unmeasured")) for f in c["flags"])
 
     aa = []
     for (job, mode, g, e), cs in by_cell.items():
@@ -314,8 +392,8 @@ def analyse(jobs, cells, meas):
         classes = collections.defaultdict(list)
         for c in cs:
             if c["subject"]["role"] != "control":
-                classes[(declared_class(meas, c), c.get("threads") if c["status"] == "ok" else None)].append(c)
-        for (cls, _threads), members in classes.items():
+                classes[(declared_class(meas, c), ran_on(c) if c["status"] == "ok" else None)].append(c)
+        for (cls, _cores), members in classes.items():
             usable = [c for c in members if c["status"] == "ok" and not c["flags"]]
             pref = {t: i for i, t in enumerate(REFERENCE_PREFERENCE)}
             usable_tools = sorted([c for c in usable if c["subject"]["role"] == "tool"],
@@ -328,7 +406,9 @@ def analyse(jobs, cells, meas):
                        "status": c["status"], "flags": "; ".join(c["flags"]), "median_seconds": median(c.get("samples") or []) if c["status"] == "ok" else None,
                        "samples": len(c.get("samples") or []), "batched": c.get("batched", False), "threads": c.get("threads"),
                        "reference": ref["subject"]["name"] if ref else "",
-                       "reference_threads": ref.get("threads") if ref else None, "ratio": None, "lo": None, "hi": None, "verdict": "",
+                       "cores": cpu_cores(c) if c["status"] == "ok" else None, "ran_on": ran_on(c) if c["status"] == "ok" else None,
+                       "reference_threads": ref.get("threads") if ref else None, "reference_cores": cpu_cores(ref) if ref else None,
+                       "reference_ran_on": ran_on(ref) if ref else None, "ratio": None, "lo": None, "hi": None, "verdict": "",
                        "band": band[(job, mode)], "foreign_cores": busy, "peak_mb": mem.get("above_preload_mb"),
                        "call_mb": mem.get("call_mb"), "note": c.get("note", "")}
                 if c["status"] != "ok":
@@ -394,21 +474,32 @@ def aa_summary(jobs, cells, aa, band, refused=()):
     return out
 
 
-def page(jobs, aa, rows, band, runs, cells=(), refused=()):
-    """Markdown page: hosted-runner ratios with intervals, never combined with the headline tables."""
+def cores_text(rows, mode):
+    """The cores a tool used in the replicates of one cell, for the page."""
+    used = [r["cores"] for r in rows if r.get("cores") is not None]
+    if not used:
+        return ""
+    on = {r["ran_on"] for r in rows if r.get("ran_on")}
+    text = f"{median(used):.1f}"
+    if mode == "all":
+        text += " (one core used)" if on == {"one"} else " (one or several, by replicate)" if len(on) > 1 else ""
+    return text
+
+
+def page(jobs, aa, rows, band, runs, cells=(), refused=(), meas=None):
+    """Markdown page: hosted-runner ratios with intervals, the only published timings."""
     L = ["---", "title: Hosted comparisons", "layout: default", "parent: Benchmarks", "nav_order: 1", "---", "",
          "{% raw %}", "", "# Hosted comparisons (GitHub-hosted runners)", "",
          "Generated by `bench/verdict.py` from the `bench` workflow" + (f" (runs {', '.join(runs)})" if runs else "") + ". "
          "These are **hosted-runner timings with intervals, not a defended scoreboard**: the machines are shared and vary "
          "between jobs. Within one job every tool ran on the same machine, interleaved in rotated rounds, so ratios between "
-         "tools are meaningful there; absolute seconds are not comparable with the headline tables of the Benchmarks page, "
-         "and the two are never combined in one table. Method: `data/benchmarks/method.md`; protocol: `bench/PROTOCOL.md`. "
+         "tools are meaningful there; absolute seconds are not comparable between jobs. Method: `data/benchmarks/method.md`; protocol: `bench/PROTOCOL.md`. "
          "The records every number here is derived from are `bench/results/hosted-cells.jsonl.gz`; "
          "`python3 bench/published.py check` derives this page from them again and fails on any difference.", ""]
     L += ["## Jobs: machine, load and the A/A control", "",
           "Thread modes are never mixed: in mode `one thread` every subject is offered one thread and its process is held to "
           "one CPU; in mode `all cores` every subject is offered every CPU of the runner, and a tool that runs one thread "
-          "uses one (the Threads column of each table says what a tool ran with). Load before: cores busy with other work "
+          "with no parallel code for a measure uses one (the column Cores used of each table, measured, says so). Load before: cores busy with other work "
           "in the second before a graph's subjects started (the largest over the job's graphs; a graph is refused above the "
           "limit). Busy cells: cells refused a ratio because other work used more than the limit during their timed calls "
           "(of the cells where that was measured). The control tool runs as two separate subjects; their ratio should be 1. "
@@ -429,9 +520,10 @@ def page(jobs, aa, rows, band, runs, cells=(), refused=()):
         L += [f"- {r['job']} ({MODE_LABEL.get(mode_of(r), mode_of(r))}) {r['graph']}: {r['reason']}" for r in refused]
     L += ["", "## Ratios to the class reference", "",
           "Per graph group, thread mode and measure: median seconds, and the ratio of each tool's median time to the reference "
-          "of its work class that ran the same number of threads (above 1: slower), with the 95% bootstrap interval: in mode "
-          "`all cores` the tools that used every core are compared with each other, and the tools that used one with each other; "
-          "a verdict never sets several threads against one. With several replicate jobs (separate machines) "
+          "of its work class (above 1: slower), with the 95% bootstrap interval. Cores used is measured: the tool's CPU time over "
+          f"the wall time of its calls. A tool that used under {ONE_CORE:g} is marked *one core used*, whatever number of threads it "
+          "was offered or declares; in mode `all cores` such tools are compared with each other, and those that used several with "
+          "each other, never one with the other. Several is not every core: read the number beside the ratio. With several replicate jobs (separate machines) "
           "the ratio is the median of the replicates and the interval spans all of theirs. Only tools declaring the same work "
           "are compared; flagged cells (clock, threads, load, unequal work) get no ratio. Peak MB: the resident memory of the "
           "tool's process group at its peak during one call, above what it held before the graph was read (the median of the "
@@ -443,10 +535,23 @@ def page(jobs, aa, rows, band, runs, cells=(), refused=()):
                 unproven[(c["subject"]["name"], f.partition(" ")[2])].append(c["entry"])
     if unproven:
         L += ["Some timed cells keep their times and get no ratio (`work-unproven`): nothing in their records proves that the tool did "
-              "the same work as the others. What each is missing (`digest`: the numbers computed from the result; betweenness is "
-              "held to numbers computed from the graph itself, `bench/reference.py`):", ""]
+              "the same work as the others. Every value a tool returns is held to what the graph itself says "
+              "(`bench/reference.py`); records made before that hold less, a count or a sum rounded to six digits. What each is "
+              "missing (`digest`: the numbers computed from the result):", ""]
         L += [f"- {name}: {len(es)} timed cells, {', '.join(sorted(set(es)))}: {why.strip('()')}" for (name, why), es in sorted(unproven.items())]
         L += [""]
+    again = collections.Counter((c["subject"]["name"], c["entry"]) for c in cells if c["subject"]["role"] == "tool"
+                                and any(f.startswith("conversion-in-call") for f in c.get("flags", [])))
+    if again:
+        L += ["The times of " + ", ".join(f"{name} ({', '.join(sorted(e for t, e in again if t == name))})" for name in sorted({t for t, _ in again}))
+              + " hold a conversion of the graph into the backend's own form in every call (`conversion-in-call`). NetworkX keeps the "
+              "converted graph by default; the adapter that made these records switched that off. No other tool converts the graph "
+              "inside its calls, so these times are not compared with anything. The adapter now leaves the default on: the first "
+              "call converts, before the timed ones, and the record says so.", ""]
+    stated = [(m["label"], m["stated"]) for mid, m in ((meas or {}).get("measures") or {}).items()
+              if m.get("stated") and any(r["entry"] == mid for r in rows)]
+    if stated:
+        L += ["What the tools return where they differ:", ""] + [f"- {label}: {' '.join(text.split())}" for label, text in stated] + [""]
     grp = collections.defaultdict(list)
     for r in rows:
         if r["role"] == "candidate":
@@ -458,13 +563,13 @@ def page(jobs, aa, rows, band, runs, cells=(), refused=()):
     for (gp, mode, e) in sorted(by, key=lambda k: (k[0], k[2], MODE_ORDER.get(k[1], 9), k[1])):
         label = by[(gp, mode, e)][0][3][0]["label"]
         L += [f"### {gp}, {MODE_LABEL.get(mode, mode)}: {label}", "",
-              "| Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |",
+              "| Graph | Work class | Tool | Cores used | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |",
               "|---|---|---|---|---|---|---|---|---|---|"]
         for g, cls, s, rs in sorted(by[(gp, mode, e)], key=lambda x: (x[0], x[1], x[3][0]["verdict"] != "reference", x[2])):
             ok = [r for r in rs if r["ratio"] is not None]
             med = [r["median_seconds"] for r in rs if r["median_seconds"] is not None]
             mem = [r["peak_mb"] for r in rs if r.get("peak_mb") is not None and r["status"] == "ok"]
-            th = ", ".join(str(t) for t in sorted({r["threads"] for r in rs if r["threads"] is not None}))
+            th = cores_text(rs, mode)
             if len({r["reference"] for r in ok}) > 1:
                 rt, iv, v = "", "", "references differ between replicates (" + ", ".join(sorted({r["reference"] for r in ok})) + ")"
             elif ok:
@@ -502,10 +607,10 @@ def write_csv(path, rows, cols):
         f.write(csv_text(rows, cols))
 
 
-RATIO_COLS = ["job", "mode", "group", "graph", "entry", "class", "subject", "role", "version", "status", "samples", "batched", "threads",
-              "median_seconds", "reference", "reference_threads", "ratio", "lo", "hi", "band", "verdict", "flags", "foreign_cores", "peak_mb", "call_mb"]
+RATIO_COLS = ["job", "mode", "group", "graph", "entry", "class", "subject", "role", "version", "status", "samples", "batched", "threads", "cores",
+              "median_seconds", "reference", "reference_threads", "reference_cores", "ratio", "lo", "hi", "band", "verdict", "flags", "foreign_cores", "peak_mb", "call_mb"]
 AA_COLS = ["job", "mode", "graph", "entry", "tool", "median_seconds", "ratio", "lo", "hi", "halfwidth", "batched", "verdict"]
-LEGACY = ["suite", "graph", "nodes", "edges", "measure", "tool", "tool_version", "seconds", "peak_megabytes", "threads", "thread_mode",
+LEGACY = ["suite", "graph", "nodes", "edges", "measure", "tool", "tool_version", "seconds", "peak_megabytes", "threads", "cores_used", "thread_mode",
           "job", "status"]
 TOOL_ID = {"nx_parallel": "nx-parallel"}
 
@@ -535,7 +640,9 @@ def legacy_rows(cells):
                     "tool_version": c["subject"].get("version", ""),
                     "seconds": f"{statistics.median(s):.6g}" if s and c["status"] == "ok" else "",
                     "peak_megabytes": f"{mem:.6g}" if mem is not None and c["status"] == "ok" else "",
-                    "threads": c.get("threads") if c.get("threads") is not None else "", "thread_mode": mode_of(c), "job": c["job"],
+                    "threads": c.get("threads") if c.get("threads") is not None else "",
+                    "cores_used": f"{cpu_cores(c):.3g}" if c["status"] == "ok" and cpu_cores(c) is not None else "",
+                    "thread_mode": mode_of(c), "job": c["job"],
                     "status": st.get(c["status"], "error")})
     return out
 
@@ -549,7 +656,7 @@ def outputs(paths, runs=None):
     aa, rows, band = analyse(jobs, cells, meas)
     if runs is None:
         runs = sorted({str(j["run"]) for j in jobs.values() if j.get("run")})
-    return {"page": page(jobs, aa, rows, band, runs, cells, refused), "ratios": csv_text(sort_ratios(rows), RATIO_COLS),
+    return {"page": page(jobs, aa, rows, band, runs, cells, refused, meas), "ratios": csv_text(sort_ratios(rows), RATIO_COLS),
             "aa": csv_text(sort_aa(aa), AA_COLS), "_": (jobs, cells, refused, aa, rows, band)}
 
 

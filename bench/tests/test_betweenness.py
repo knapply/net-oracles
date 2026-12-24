@@ -21,7 +21,12 @@ import verdict as V  # noqa: E402
 import yaml  # noqa: E402
 
 MEAS = yaml.safe_load(open(os.path.join(BENCH, "measures.yaml")))
-KEYS = MEAS["measures"]["betweenness"]["work"]["reference"]
+KEYS = MEAS["measures"]["betweenness"]["work"]["reference"]["pairs"]["keys"]
+
+
+def held(g):
+    """The reference of betweenness on a graph() tuple."""
+    return reference.betweenness(reference.Graph(*g))
 
 
 def graph(seed, directed, n=60, m=110):
@@ -75,10 +80,10 @@ class Reference(unittest.TestCase):
     def test_it_is_the_definition(self):
         for seed in range(6):
             g = graph(seed, seed % 2 == 1)
-            ref = reference.betweenness(*g)
+            ref = held(g)
             values, pairs = by_paths(*g)
-            self.assertEqual(ref["pair_sum"], pairs)
-            self.assertIsInstance(ref["pair_sum"], int)
+            self.assertEqual(ref["pairs"]["sum"], pairs)
+            self.assertIsInstance(ref["pairs"]["sum"], int)
             self.assertEqual(flag(reference.digest(values, g[3]), ref), "")
 
     def test_no_reference_where_the_accumulation_misses_the_whole_number(self):
@@ -88,7 +93,7 @@ class Reference(unittest.TestCase):
             a, b, c = last + 1, last + 2, last + 3
             edges += [(last, a), (last, b), (a, c), (b, c)]
             last = c
-        self.assertIsNone(reference.betweenness(last + 1, True, np.array(edges, dtype=np.uint32), [0]))
+        self.assertIsNone(held((last + 1, True, np.array(edges, dtype=np.uint32), [0])))
 
 
 class Tools(unittest.TestCase):
@@ -110,7 +115,7 @@ class Tools(unittest.TestCase):
             n, directed, edges, sources = graph(seed, seed % 2 == 1)
             ctx = common.Context(n, directed, edges, sources, 1)
             dig = a.calls["betweenness"](a.load(ctx), ctx)()
-            self.assertEqual(flag(dig, reference.betweenness(n, directed, edges, sources), adapter=module), "", (module, seed))
+            self.assertEqual(flag(dig, held((n, directed, edges, sources)), adapter=module), "", (module, seed))
 
     def test_networkx(self):
         from nxbase import NetworkXBase
@@ -121,7 +126,7 @@ class Tools(unittest.TestCase):
         for seed in range(4):
             n, directed, edges, sources = graph(seed, seed % 2 == 1)
             ctx = common.Context(n, directed, edges, sources, 1)
-            self.assertEqual(flag(a.calls["betweenness"](a.load(ctx), ctx)(), reference.betweenness(n, directed, edges, sources)), "")
+            self.assertEqual(flag(a.calls["betweenness"](a.load(ctx), ctx)(), held((n, directed, edges, sources))), "")
 
     def test_igraph(self):
         self.hold("pyigraph", "PyIgraph")
@@ -148,10 +153,10 @@ class PublishedSums(unittest.TestCase):
                 path = G.materialize(g, spec["graphs"][g], spec["seed"], cache)
                 n, directed, edges = common.read_edges(path)
                 src = common.pick_sources(None, n, g, graph_path=path)
-                ref = reference.betweenness(n, directed, edges, src)
+                ref = held((n, directed, edges, src))["pairs"]
                 k, at = len(src), sum(ref["at_sources"])
-                want = {"networkx": ref["pair_sum"] / (1 if directed else 2),
-                        "graphtool": at / ((k - 1) * (n - 2)) + (ref["pair_sum"] - at) / (k * (n - 2))}
+                want = {"networkx": ref["sum"] / (1 if directed else 2),
+                        "graphtool": at / ((k - 1) * (n - 2)) + (ref["sum"] - at) / (k * (n - 2))}
                 want["pyigraph"] = want["networkx"]
                 for tool, x in want.items():
                     if tool in sums.get(g, {}):
@@ -163,20 +168,20 @@ class PublishedSums(unittest.TestCase):
 class Faults(unittest.TestCase):
     def setUp(self):
         self.g = graph(3, False)
-        self.ref = reference.betweenness(*self.g)
+        self.ref = held(self.g)
         self.x, _ = by_paths(*self.g)
         self.inner = [v for v in range(self.g[0]) if self.x[v] >= 1 and v not in self.g[3]]
 
     def test_a_missing_amount_breaks_the_sum(self):
         self.x[self.inner[0]] -= 1e-6
-        self.assertIn("unequal-work (pair_sum", flag(reference.digest(self.x, self.g[3]), self.ref))
+        self.assertIn("unequal-work (sum", flag(reference.digest(self.x, self.g[3]), self.ref))
 
     def test_a_moved_amount_keeps_the_sum_and_is_seen(self):
         a, b = self.inner[:2]
         self.x[a] -= 0.5
         self.x[b] += 0.5
         dig = reference.digest(self.x, self.g[3])
-        self.assertLessEqual(abs(dig["pair_sum"] - self.ref["pair_sum"]), self.ref["rtol"] * self.ref["pair_sum"])
+        self.assertLessEqual(abs(dig["sum"] - self.ref["pairs"]["sum"]), self.ref["pairs"]["rtol"] * self.ref["pairs"]["sum"])
         self.assertIn("unequal-work (id_sum", flag(dig, self.ref))
 
     def test_an_exchange_that_keeps_both_sums_is_seen_at_the_sources(self):
@@ -189,7 +194,7 @@ class Faults(unittest.TestCase):
     def test_other_sources_are_not_equal_work(self):
         n, directed, edges, sources = self.g
         other = [v for v in range(n) if v not in sources and self.x[v]][:len(sources)]
-        dig = reference.betweenness(n, directed, edges, other)
+        dig = held((n, directed, edges, other))["pairs"]
         self.assertIn("unequal-work", flag({k: dig[k] for k in KEYS}, self.ref))
 
     def test_a_halving_not_undone_is_flagged_even_when_all_subjects_share_it(self):
@@ -203,7 +208,7 @@ class Faults(unittest.TestCase):
         self.assertIn("work-unproven", flag({k: good[k] for k in KEYS[:2]}, self.ref))
         self.assertIn("work-unproven (the record holds no reference", flag(good, None))
         for bad in (float("nan"), float("inf"), None, "1", True):
-            self.assertIn("unequal-work", flag(good | {"pair_sum": bad}, self.ref), bad)
+            self.assertIn("unequal-work", flag(good | {"sum": bad}, self.ref), bad)
         self.assertIn("unequal-work", flag(good | {"at_sources": good["at_sources"][:-1]}, self.ref))
         # in a class of its own a subject is held to the same
         self.assertIn("work-unproven", flag({}, self.ref, work="another method"))
@@ -234,8 +239,8 @@ class Session(unittest.TestCase):
             cs = [c for c in cells if c["graph"]["name"] == g]
             wf = V.work_flags(cs, MEAS)
             got[g] = {c["subject"]["name"]: " ".join("".join(wf.get(id(c), [])).split(" ")[:2]) for c in cs}
-        want = {"networkx": "", "example-candidate": "", "plant_bc_lost": "unequal-work (pair_sum",
-                "plant_bc_moved": "unequal-work (id_sum", "plant_bc_sources": "unequal-work (pair_sum"}
+        want = {"networkx": "", "example-candidate": "", "plant_bc_lost": "unequal-work (sum",
+                "plant_bc_moved": "unequal-work (id_sum", "plant_bc_sources": "unequal-work (sum"}
         self.assertEqual(got, {"dkron8": want, "road8": want})
 
 

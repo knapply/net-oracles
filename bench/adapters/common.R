@@ -30,11 +30,22 @@ peak_above <- function(base, reset) if (isTRUE(reset)) round(max(peak_mb() - bas
 # Digest helpers: numbers rounded to 6 significant digits.
 sig <- function(x) signif(as.numeric(x), 6)
 vec <- function(x) { x <- x[is.finite(x)]; list(sum = sig(sum(x)), max = if (length(x)) sig(max(x)) else 0) }
-# Closeness digest (common.py closeness_digest): vec plus the nodes whose closeness is 0 or undefined
-# (ids from 0), which proves the direction of the search.
-closeness_digest <- function(x) {
-  dead <- which(!is.finite(x) | x == 0) - 1
-  c(vec(x), list(unreached = length(dead), unreached_id_sum = sum(as.numeric(dead))))
+# The digest of a value per node (common.py node_digest): x[i] belongs to node i - 1; nothing is rounded.
+node_digest <- function(x, ctx, ...) {
+  x <- as.numeric(x)
+  c(list(sum = sum(x), id_sum = sum(x * (seq_along(x) - 1)), at_sources = x[ctx$sources + 1L]), list(...))
+}
+# A partition from any labels: every node gets the smallest node id of its part (common.py part_digest).
+part_digest <- function(labels, ctx) {
+  first <- match(labels, labels) - 1
+  node_digest(first, ctx, components = length(unique(first)))
+}
+# Closeness (common.py closeness_digest): undefined values count as 0; the nodes whose closeness is 0 (ids
+# from 0) prove the direction of the search.
+closeness_digest <- function(x, ctx, form) {
+  x[is.nan(x) | is.na(x)] <- 0
+  dead <- which(x == 0) - 1
+  node_digest(x, ctx, form = form, unreached = length(dead), unreached_id_sum = sum(as.numeric(dead)))
 }
 MAN <- c("003", "012", "102", "021D", "021U", "021C", "111D", "111U", "030T", "030C", "201", "120D", "120U", "120C", "210", "300")
 # Triad census digest (common.py census_digest, without the hash): the 16 counts in MAN order and their total.

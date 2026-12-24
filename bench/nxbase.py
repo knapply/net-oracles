@@ -2,7 +2,7 @@
 import os
 import random
 
-from common import MAN, Adapter, betweenness_digest, census_digest, closeness_digest, vec
+from common import MAN, Adapter, betweenness_digest, census_digest, closeness_digest, node_digest
 
 
 class Given(random.Random):
@@ -33,19 +33,20 @@ class NetworkXBase(Adapter):
         self.nx = nx
         kw = {"backend": self.backend} if self.backend else {}
         if self.backend:
-            # the conversion into the backend is part of every call: no converted graph is cached between calls
-            try:
-                nx.config.cache_converted_graphs = False
-            except AttributeError:
-                pass
+            # NetworkX's default: the graph converted for the backend is kept with the graph. The first call (the
+            # warm-up, not timed) converts it, as `load` does for every other tool; the timed calls use it.
+            nx.config.cache_converted_graphs = True
+            nx.config.warnings_to_ignore.add("cache")
+            self.conversion = "cached"
+        self.undirected = None
         # Digests are computed outside the clock (the calls return a function).
         calls = {
-            "bfs": lambda G, c: (lambda r: lambda: {"reached": len(r)})(nx.single_source_shortest_path_length(G, c.sources[0], **kw)),
+            "bfs": lambda G, c: (lambda r: lambda: node_digest([r.get(v, -1) for v in range(c.n)], c, reached=len(r)))(nx.single_source_shortest_path_length(G, c.sources[0], **kw)),
             "components": lambda G, c: (lambda r: lambda: {"components": r})(
                 nx.number_weakly_connected_components(G, **kw) if c.directed else nx.number_connected_components(G, **kw)),
-            "pagerank": lambda G, c: (lambda r: lambda: vec(r.values()))(nx.pagerank(G, alpha=0.85, tol=1e-6, max_iter=100, **kw)),
-            "triangles": lambda G, c: (lambda r: lambda: {"triangles": sum(r.values()) // 3})(
-                nx.triangles(G.to_undirected(as_view=True) if c.directed else G, **kw)),
+            "pagerank": lambda G, c: (lambda r: lambda: node_digest([r[v] for v in range(c.n)], c, form="iterated"))(nx.pagerank(G, alpha=0.85, tol=1e-6, max_iter=100, **kw)),
+            "triangles": lambda G, c: (lambda r: lambda: node_digest([r[v] for v in range(c.n)], c, form="counts"))(
+                nx.triangles(self._skeleton(G) if c.directed else G, **kw)),
             "betweenness": ((lambda G, c: (lambda r: lambda: betweenness_digest([r[v] for v in range(c.n)], c, halved=True))(
                                 nx.betweenness_centrality_subset(G, c.sources, list(G))))
                             if not self.backend else
@@ -53,11 +54,18 @@ class NetworkXBase(Adapter):
                                 nx.betweenness_centrality(G, k=len(c.sources), seed=Given(c.sources), **kw)))),
             # NetworkX's closeness of u uses the distances towards u (in-arcs) on a directed graph: the reversed
             # view (no copy) gives the distances from u along out-arcs, the direction every tool is pinned to
-            "closeness": lambda G, c: (lambda r: lambda: closeness_digest(r[v] for v in range(c.n)))(
+            "closeness": lambda G, c: (lambda r: lambda: closeness_digest([r[v] for v in range(c.n)], c, "wasserman-faust"))(
                 nx.closeness_centrality(nx.reverse_view(G) if c.directed else G, **kw)),
             "triad_census": self._triad_census,
         }
         self.calls = {k: f for k, f in calls.items() if self.measures is None or k in self.measures}
+
+    def _skeleton(self, G):
+        """The undirected view of a directed graph (no copy), one object for all calls: a backend keeps its
+        converted graph with the object it was given."""
+        if self.undirected is None or self.undirected[0] is not G:
+            self.undirected = (G, G.to_undirected(as_view=True))
+        return self.undirected[1]
 
     def _triad_census(self, G, c):
         if not c.directed:

@@ -14,6 +14,7 @@
   "seconds",
   "peak_megabytes",
   "threads",
+  "cores_used",
   "thread_mode",
   "job",
   "status"
@@ -55,6 +56,10 @@
   "threads": {
    "type": "string",
    "pattern": "^[0-9a-z]*$"
+  },
+  "cores_used": {
+   "type": "string",
+   "pattern": "^$|^[0-9.eE+-]+$"
   },
   "thread_mode": {
    "type": "string",

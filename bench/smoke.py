@@ -2,6 +2,7 @@
 """Per-tool smoke test: the tool installs, answers every measure documented for it in measures.yaml,
 and produces valid rows, through both paths (one-shot run.py and the session protocol of rounds.py).
 Exit 1, with a GitHub error annotation per problem, when anything documented does not come out `ok`,
+comes out other than the graph says (`unequal-work`),
 or comes out without the digest that proves equal work (verdict.py `work-unproven`), except where
 measures.yaml says why the tool cannot give one (`no_proof`).
 
@@ -91,10 +92,16 @@ def main():
                 error(a.tool, f"session {mid}: no ok cell ({', '.join(sorted({c['status'] for c in mine})) or 'no cell'}) "
                               f"{' '.join(c.get('note', '') for c in mine)[-200:]}")
                 bad += 1
-            unproven = [c["graph"]["name"] for c in mine if any(f.startswith("work-unproven") for f in c["flags"])]
+            # a right answer of 0 throughout (the triangles of road8) proves nothing and is no fault of the tool
+            unproven = [c["graph"]["name"] for c in mine
+                        if any(f.startswith("work-unproven") and "the right answer is 0" not in f for f in c["flags"])]
+            unequal = [c["graph"]["name"] for c in mine if any(f.startswith("unequal-work") for f in c["flags"])]
+            if unequal:
+                error(a.tool, f"session {mid}: not what the graph says on {', '.join(unequal)}")
+                bad += 1
             why = ((meas["measures"][mid].get("work") or {}).get("no_proof") or {}).get(a.tool)
             if unproven and not why:
-                error(a.tool, f"session {mid}: no proof of equal work on {', '.join(unproven)} (the digest lacks the check key)")
+                error(a.tool, f"session {mid}: no proof of equal work on {', '.join(unproven)} (measures.yaml, `work: reference`)")
                 bad += 1
             for c in mine:
                 if c["flags"]:

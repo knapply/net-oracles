@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # An adapter named like its tool (networkx.py) must not shadow the tool itself.
 sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != HERE]
 sys.path.insert(0, os.path.join(HERE, ".."))
-from common import Adapter, betweenness_digest, closeness_digest, main, sig, vec  # noqa: E402
+from common import Adapter, betweenness_digest, closeness_digest, main, node_digest, part_digest, vec  # noqa: E402
 
 
 class GraphTool(Adapter):
@@ -19,19 +19,24 @@ class GraphTool(Adapter):
         self.gt = gt
 
         def components(G, c):
-            _, hist = gt.label_components(G, directed=False)
-            return lambda: {"components": len(hist)}
+            label, _ = gt.label_components(G, directed=False)
+            return lambda: part_digest(label.a, c)
+
+        def depths(r, c):
+            x = r.a.astype("int64")
+            x[x >= 2**31 - 1] = -1  # its distance to a node it does not reach
+            return node_digest(x, c, reached=int((x >= 0).sum()))
 
         # the calls return a function: the digest is computed outside the clock
         self.calls = {
-            "bfs": lambda G, c: (lambda r: lambda: {"reached": int((r.a < 2**31 - 1).sum())})(gt.shortest_distance(G, source=G.vertex(c.sources[0]))),
+            "bfs": lambda G, c: (lambda r: lambda: depths(r, c))(gt.shortest_distance(G, source=G.vertex(c.sources[0]))),
             "components": components,
             "pagerank": lambda G, c: (lambda r: lambda: vec(r.a))(gt.pagerank(G, damping=0.85, epsilon=1e-6, max_iter=100)),
             "triangles": self._triangles,
             # its default normalization over pivots, as its published sums show it (tests/test_betweenness.py)
             "betweenness": lambda G, c: (lambda r: lambda: betweenness_digest(r[0].a, c, sampled=True))(gt.betweenness(G, pivots=[G.vertex(s) for s in c.sources])),
             # on a directed graph graph-tool's closeness uses the distances from each node along out-arcs
-            "closeness": lambda G, c: (lambda r: lambda: closeness_digest(r.a))(gt.closeness(G)),
+            "closeness": lambda G, c: (lambda r: lambda: closeness_digest(r.a, c, "reachable"))(gt.closeness(G)),
         }
 
     def _triangles(self, G, c):
@@ -41,7 +46,7 @@ class GraphTool(Adapter):
             # in run 48060372888): not the same work
             raise NotImplementedError("local_clustering(undirected=True) counts reciprocal arcs as parallel edges")
         r = self.gt.local_clustering(G, undirected=True)
-        return lambda: {"clustering_mean": sig(float(r.a.mean()))}
+        return lambda: node_digest(r.a, c, form="clustering")
 
     def version(self):
         return self.gt.__version__.split()[0]

@@ -133,25 +133,40 @@ def vec(values):
     return {"sum": sig(sum(vals)), "max": sig(max(vals)) if vals else 0.0}
 
 
-def closeness_digest(values):
-    """vec() plus the proof of the search direction: `unreached`, the number of nodes whose closeness is
-    0 or undefined (nodes that reach no other node: on a directed graph searched along out-arcs, the
-    nodes without out-arcs; isolated nodes when undirected), and `unreached_id_sum`, the sum of their ids."""
-    vals = [float(x) for x in values]
-    dead = [i for i, x in enumerate(vals) if not math.isfinite(x) or x == 0]
-    return vec(vals) | {"unreached": len(dead), "unreached_id_sum": sum(dead)}
+def node_digest(values, ctx, **more):
+    """The digest of a vector with node v at values[v]: `sum`, `id_sum` and `at_sources`, not rounded
+    (bench/reference.py says what they must be). `form` names the answer given where a measure has several."""
+    import reference
+    return reference.digest(values, ctx.sources) | more
+
+
+def part_digest(labels, ctx):
+    """The digest of a partition from any labels: every node gets the smallest node id of its part."""
+    import numpy as np
+    labels = np.asarray(labels)
+    _, first, part = np.unique(labels, return_index=True, return_inverse=True)
+    return node_digest(first[part.ravel()], ctx, components=len(first))
+
+
+def closeness_digest(values, ctx, form):
+    """node_digest of closeness, undefined values counted as 0, with its `form` (the convention for nodes that
+    not every node is reachable from: measures.yaml), and the proof of the search direction that bench/oracle.py
+    reads: `unreached`, the number of nodes whose closeness is 0 or undefined (on a directed graph searched
+    along out-arcs, the nodes without out-arcs), and `unreached_id_sum`, the sum of their ids."""
+    import numpy as np
+    x = np.array(values, dtype=np.float64)
+    x[np.isnan(x)] = 0
+    dead = np.flatnonzero(x == 0)
+    return node_digest(x, ctx, form=form, unreached=len(dead), unreached_id_sum=int(dead.sum()))
 
 
 def betweenness_digest(values, ctx, halved=False, sampled=False):
-    """The digest of a betweenness from the shared sources (bench/reference.py: pair_sum, id_sum,
-    at_sources), node v at values[v], with the tool's documented normalization undone, so that each
-    ordered pair counts once:
+    """node_digest of a betweenness from the shared sources, with the tool's documented normalization undone,
+    so that each ordered pair counts once:
     - `halved`: on an undirected graph the tool counts a pair of nodes once, not once per order;
     - `sampled`: the tool scales a sum over k pivots to a mean. A node that is no pivot is divided by
       k (n - 2); a pivot, which cannot be inside its own pairs, by (k - 1) (n - 2)."""
     import numpy as np
-
-    import reference
     x = np.array(values, dtype=np.float64)
     if halved and not ctx.directed:
         x *= 2
@@ -159,7 +174,7 @@ def betweenness_digest(values, ctx, halved=False, sampled=False):
         k = len(ctx.sources)
         x *= k * (ctx.n - 2)
         x[ctx.sources] *= (k - 1) / k
-    return reference.digest(x, ctx.sources)
+    return node_digest(x, ctx)
 
 
 # Holland and Leinhardt's 16 triad types in MAN order (the order of measures.yaml triad_census).
@@ -250,6 +265,8 @@ def session(cls, stdin=None, stdout=None):
                          "outside_clock": getattr(a, "outside_clock", "")}
                 if getattr(a, "clock_resolution", None):
                     resp["clock_resolution"] = a.clock_resolution
+                if getattr(a, "conversion", ""):
+                    resp["conversion"] = a.conversion
             elif op == "load":
                 used = a.threads(int(req.get("threads") or 0))
                 n, directed, edges = read_edges(req["path"])
