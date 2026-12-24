@@ -140,7 +140,7 @@ sna_values <- function(variant, m, meta) {
     # which sna's closeness(tmaxdev = TRUE) returns for gmode = "graph".
     centralization_degree_ucinet = sna::centralization(
       m, sna::degree, mode = gmode, cmode = if (meta$directed) "outdegree" else "indegree"),
-    centralization_closeness_ucinet = sna::centralization(
+    centralization_closeness_ucinet = , centralization_closeness_ucinet_zero = sna::centralization(
       m, sna::closeness, mode = gmode, cmode = path_mode, normalize = FALSE) /
       sna::closeness(m, gmode = "graph", tmaxdev = TRUE),
     # UCINET's closeness: an unreachable distance counts as the longest

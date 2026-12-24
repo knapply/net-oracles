@@ -44,9 +44,11 @@ applies <- function(spec, meta) {
 read_meta <- function(path) {
   txt <- paste(readLines(path), collapse = "")
   get <- function(key) sub(sprintf('.*"%s": *([^,}]+).*', key), "\\1", txt)
+  tags <- strsplit(sub('.*"tags": *\\[([^]]*)\\].*', "\\1", txt), ",")[[1]]
   list(n = as.integer(get("n")),
        directed = get("directed") == "true",
-       weighted = get("weighted") == "true")
+       weighted = get("weighted") == "true",
+       tags = gsub('[" ]', "", tags))
 }
 
 # The two fixed partitions compared by the comparison measures (1-based
@@ -199,6 +201,9 @@ load_fixture <- function(name) {
 
 run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")), function(variant, spec, fx) {
   if (fx$name %in% unlist(spec$oracles$igraph$undefined_on)) return(NULL)
+  # a merge list has no comparable form on the inputs the manifest names by tag
+  if (identical(spec$params$output, "merges") &&
+        any(fx$meta$tags %in% unlist(spec$oracles$igraph$undefined_when))) return(NULL)
   set.seed(1)    # igraph's iterative solvers start from R's random numbers
   tryCatch(igraph_values(spec, fx$g, fx$gu, fx$meta), error = function(err) NULL)
 })

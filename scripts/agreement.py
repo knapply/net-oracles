@@ -27,10 +27,29 @@ convention); otherwise it is not compared.
 Pairs. Two sides of one (fixture, entry) are compared when both have values
 and their tools belong to different libraries (data/tools.json `library`;
 python-igraph against igraph would compare one library with itself). The
-tolerance of a pair is twice the looser of the two sides' tolerances, abs
-and rel apart: each side's tolerance bounds its distance from the value, so
-two sides within it may lie twice as far apart (the fuzz triage uses the
-same rule). The comparison is runner.judge.compare (NaN matches NaN only,
+tolerance of a pair is the sum of the two sides' tolerances, abs and rel
+apart. Why the sum: a side's tolerance is how far a correct candidate may lie
+from that reference, so two references that a correct candidate matches lie
+within t_a + t_b of each other (the triangle inequality through the
+candidate), and no closer bound holds: two correct deterministic references
+may sit on either side of the value. One tolerance alone (the looser side's,
+once) would call such a pair a disagreement; twice the looser side's, the
+rule until 23 December 2026, is the same bound when the two tolerances are
+equal and too wide when they are not (Gephi's eigenvector, abs 0.02, was held
+to 0.04 against sides exact to 2e-11). Measured on the tree when the rule
+changed: of 78,020 agreeing pairs, 12 agreed only beyond the looser tolerance
+taken once. Six have equal tolerances on both sides and agree under the sum
+as before (cx_cfb_approx, cx_cfb_raw, cx_cfb_subset, cx_cfb_subset_nx and
+cx_ecfb_raw, definition against NetworkX on real_small_senate_month, and
+louvain_quality_weighted, Gephi against igraph on real_small_activsg200; the
+four rows of these that one tolerance alone would leave without a second
+source keep it). Three no longer agree: eigenvector on
+real_small_borders_africa, Gephi against the definition, igraph and
+python-igraph, 0.026 apart, which Gephi's block declares (differs_on). Three
+were HITS authorities on real_small_go_slim, graph-blas against the
+definition, NetworkX and scikit-network, which now agree within graph-blas'
+own tolerance, derived from its stopping rule (harness/check_manifest.py).
+The fuzz triage keeps twice the looser side's for now (fuzz/triage.py). The comparison is runner.judge.compare (NaN matches NaN only,
 equal infinities match); a `partial` side is compared where it publishes a
 value. An entry compared as a distribution (a seed sample, harness/randomized.md) is
 compared by law instead (compare_distribution: two-sample tests per statistic, Holm at the
@@ -333,11 +352,13 @@ def precision(spec: dict, oracle: str) -> dict | None:
 
 
 def pair_tol(a: dict, b: dict, pa: dict | None = None, pb: dict | None = None) -> dict:
-    """Twice the looser of the two sides' tolerances; twice the looser precision when both sides
-    declare one (two exact values are held to what they are exact to, not to a sampling tolerance)."""
+    """The sum of the two sides' tolerances (two references a correct candidate matches lie within
+    t_a + t_b of each other; the module docstring says why not less and not more); the sum of the
+    two precisions when both sides declare one (two exact values are held to what they are exact
+    to, not to a sampling tolerance)."""
     if pa is not None and pb is not None:
         a, b = pa, pb
-    return {"abs": 2 * max(a["abs"], b["abs"]), "rel": 2 * max(a["rel"], b["rel"])}
+    return {"abs": a["abs"] + b["abs"], "rel": a["rel"] + b["rel"]}
 
 
 def compare_values(va, vb, pa: bool, pb: bool, tol: dict) -> tuple[str, str]:

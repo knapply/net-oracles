@@ -409,15 +409,18 @@ information_centrality:
       undefined_reason: "NetworkX refuses graphs that are not connected (an isolate disconnects them) and a one-node graph."
     sna:
       call: "sna::infocent(m, gmode, cmode = 'weak')"
-      undefined_on: [empty, single_node, two_triangles_isolate]
-      undefined_reason: "sna::infocent() fails on networks with no ties, and its linear solve is singular when the network has an isolate."
+      undefined_on: [empty, single_node]
+      undefined_reason: >-
+        sna::infocent() fails on networks with no ties.
       differs_when: [disconnected, loops, multi_edges]
       reason: >-
-        On networks with more than one component sna's results differ from
-        Stephenson and Zelen's formula as evaluated exactly by the
-        definition oracle, which agrees with this candidate. sna reads the
-        network as an adjacency matrix, so parallel edges collapse to one
-        tie, while this candidate counts each edge.
+        On networks with more than one component sna's results differ from Stephenson and Zelen's
+        formula as evaluated exactly by the definition oracle, which agrees with this candidate. sna
+        reads the network as an adjacency matrix, so parallel edges collapse to one tie, while this
+        candidate counts each edge. On two_triangles_isolate its linear system is singular (the
+        isolate) and the solve returns rounding residue, -4.8e-16 for the six triangle nodes and 0
+        for the isolate, where the definition oracle has no value for the triangle nodes (NA) and 0
+        for the isolate.
     netrankr:
       call: "aggregate_positions(indirect_relations(g, 'dist_resist'), 'invsum')"
       undefined_when: [directed, disconnected]
@@ -669,8 +672,10 @@ block_density:
       call: "ties / pairs per ordered pair of blocks, diagonal excluded, exact arithmetic; one row per block, -1 where no pairs"
     sna:
       call: "sna::blockmodel(m, v %% 3, block.content = 'density')$block.model"
-      undefined_on: [pair, single_node]
-      undefined_reason: "sna::blockmodel() needs at least three nodes to form the mod-3 blocks it is given here (the partition has fewer than three blocks and sna indexes them by number)."
+      undefined_on: [single_node]
+      undefined_reason: >-
+        sna::blockmodel() fails on a single node: the mod-3 partition has one block and sna indexes
+        the blocks by number.
     blockmodeling:
       call: "blockmodeling::funByBlocks(m, clu = v %% 3 + 1, ignore.diag = TRUE, FUN = 'mean')"
       undefined_on: [single_node]

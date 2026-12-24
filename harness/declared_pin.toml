@@ -14,4 +14,7 @@
 # each library's own has no form). Three leave it: python-igraph's leiden_modularity_weighted (the
 # outcome most seeds reach is leidenalg's) and symmetrize_strong of igraph and NetworkX (each keeps
 # every edge it is given, so each equals the other: the same ties on 5,000 random graphs too).
-unchecked = 302
+# 302 to 301 (batch-2, merge of review-values): symmetrize_weak of igraph and NetworkX leave the list as
+# symmetrize_strong did; jgrapht's max_cliques on directed input joins it (sets that depend on the
+# finder's own order of nodes: no form, and undefined before).
+unchecked = 301

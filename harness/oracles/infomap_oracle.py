@@ -95,6 +95,8 @@ def compute(variant: str, spec: dict, fx):
     weighted = bool(e.get("weighted", False))
     if fx.n == 0:
         return None
+    if variant == "infomap_codelength" and fx.name in spec["oracles"][ORACLE].get("undefined_on", []):
+        return None    # the search is not settled there (the manifest's reason): no value is written
     if e["fn"] == "map_equation":
         return [fixed_partition_length(fx, weighted)]
     has_links = any(a != b for a, b in zip(fx.src, fx.tgt))

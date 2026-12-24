@@ -653,3 +653,12 @@ class = "convention"
 group = "C34"
 against = ["networkit"]
 what = "The law of the Leiden method's outcome is not unique past its guarantees (connected, node optimal, gamma-separated, dense groups): the refinement picks the part a node merges into differently in each library (python-igraph draws at random, leidenalg takes a neighbouring community that improves the quality, NetworKit the one of largest gain; harness/randomized.md), so two libraries' seed samples may differ beyond chance: on a 12-node random graph (seed 20261223000, s008_gnp_dense) leidenalg and NetworKit reach the same six modularities, the best (0.07012) in 69 and 48 of 200 seeds (chi-square p 3.3e-5)"
+
+# Triaged from hosted fuzz run 51401495935 (fuzz.md C34).
+[[key]]
+entry = "leiden_seeds_weighted"
+tool = "leidenalg"
+class = "convention"
+group = "C34"
+against = ["networkit"]
+what = "As for leiden_seeds, with the edge weights: on a weighted graph of 126 components (140 nodes, 18 edges) leidenalg and NetworKit reach the same two modularities, 0.665338 in 123 and 181 of 200 seeds and 0.664541 in 77 and 19 (Kolmogorov-Smirnov 0.29, p 6.4e-8); all 400 partitions are connected, node optimal, gamma-separated and dense"

@@ -21,6 +21,18 @@
 #    independent of every tool. A second script written here would not be
 #    (owner rule of 10 December 2026): it would be `definition` again.
 #
+# 6. An area that holds one tool's functions, where the definition oracle
+#    evaluates the procedure that tool documents (its order of results, its
+#    iteration, its heuristic) and not a definition published apart from the
+#    tool, is named under [[tool_area]] with that tool's lineage. The rows of
+#    such an area on which the definition agrees with that tool alone are
+#    counted apart (summary.json `corroborated_by`,
+#    `definition_tool_in_tool_area`): the agreement shows that the tool does
+#    what its documentation says, not that two independent readings of a
+#    published definition meet. The count is of whole areas: an entry of such
+#    an area whose definition is published apart from the tool is counted with
+#    it, which can only overstate the weaker class.
+#
 # Corroborated means two or more lineages agree. The definition oracle with one
 # published tool is corroborated; the definition alone, or one tool alone, or
 # two tools of one lineage, are not.
@@ -83,3 +95,38 @@ lineage = "networkx"
 imports = ["networkx"]
 entries = ["cx_cfb_approx"]
 why = "the sampled pairs of the approximate current-flow betweenness come from networkx.utils.reverse_cuthill_mckee_ordering and NetworkX's draw; the other entries of the script do not call NetworkX"
+
+[[tool_area]]
+area = "nx_shims"
+lineage = "networkx"
+why = "routines that reproduce NetworkX's results and their order; the definition is checked against NetworkX for the set of results"
+
+[[tool_area]]
+area = "structure_nx"
+lineage = "networkx"
+why = "NetworkX's structural tests as NetworkX 3.7 computes them"
+
+[[tool_area]]
+area = "bipartite_nx"
+lineage = "networkx"
+why = "NetworkX's bipartite package: the entries take NetworkX's signatures, defaults and conventions"
+
+[[tool_area]]
+area = "community_nx"
+lineage = "networkx"
+why = "NetworkX's community package as NetworkX 3.7 computes it (tie-breaking and order of moves are NetworkX's)"
+
+[[tool_area]]
+area = "nx_power"
+lineage = "networkx"
+why = "NetworkX's power iterations reproduced step for step"
+
+[[tool_area]]
+area = "nx_order"
+lineage = "networkx"
+why = "results in NetworkX's search order and NetworkX's node classification"
+
+[[tool_area]]
+area = "approximation"
+lineage = "networkx"
+why = "NetworkX's approximation package as NetworkX 3.7 computes it: each heuristic's value is the value of NetworkX's procedure"

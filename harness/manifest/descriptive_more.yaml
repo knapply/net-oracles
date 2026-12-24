@@ -300,6 +300,7 @@ symmetrize_weak:
       call: "1 for every pair with either entry non-zero"
     networkx:
       call: "G.to_undirected() on the simple graph, weight 1"
+      expect: [{same_as: igraph}]
       differs_when: [zero_weights, negative_weights]
       reason: >-
         The candidate reads a tie as present when its summed weight is not 0, so
@@ -307,6 +308,7 @@ symmetrize_weak:
         NetworkX keeps every edge it is given.
     igraph:
       call: "igraph::as_undirected(igraph::simplify(g), mode = 'collapse'): the ties, weight 1"
+      expect: [{same_as: networkx}]
       differs_when: [zero_weights, negative_weights]
       reason: >-
         As for NetworkX: igraph keeps every edge it is given, the candidate only ties whose summed

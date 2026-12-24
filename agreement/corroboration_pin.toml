@@ -230,6 +230,15 @@ no_reference_entries = 37
 # outcome is python-igraph's), leiden_modularity real_small_senate_month, leiden_modularity_weighted
 # real_small_activsg200 (NetworKit) and weighted_und (both).
 # 1466 to 1458 (batch-2): recounted on the merge with leiden-more; its 8 rows above fall in full.
-uncorroborated_rows = 1458
+# 2358 to 2352 (review-values): sides that were declared undefined while holding the value the other
+# lineages give are values again and corroborate their rows (walktrap, walktrap_membership,
+# walktrap_cut2, walktrap_merges, gb_chain_count: five rows), and Gephi's eigenvector on
+# two_triangles_isolate, the only side left there on a repeated eigenvalue, is declared undefined.
+# 2352 to 2347: homophily's four entries and RSiena's density on empty, and sna's block_density on
+# pair, are values again where the tools give the definition's answer.
+# 1458 to 1453 (batch-2): recounted on the merge with review-values. Of its 11 rows above, five were not
+# uncorroborated here any more or stay single: walktrap_merges on gnp_und_sparse is again undefined
+# for igraph, whose merge list has no comparable form on a disconnected network.
+uncorroborated_rows = 1453
 unexplained_entries = 0
 constant_entries = 52

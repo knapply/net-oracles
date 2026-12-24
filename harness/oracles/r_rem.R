@@ -360,6 +360,10 @@ run_oracle("remstats", sprintf("remstats %s, remstimate %s, remify %s",
                if (eng$fn == "rem_fit") as.list(rep(UNDEFINED, 2 * length(eng$stats))) else list()
              } else if (eng$fn == "rem_statistic") {
                run_statistic(ev, fx$n, eng)
+             } else if (fx$name %in% unlist(spec$oracles$remstats$undefined_on)) {
+               # no estimate exists there (the manifest's reason): remstimate's last iterate is
+               # not a value, and none is written
+               NULL
              } else {
                run_fit(ev, fx$n, eng)
              }

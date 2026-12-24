@@ -204,6 +204,7 @@ louvain_seeds_resolution	networkx	fixtures
 louvain_seeds_resolution	pyigraph	fixtures
 map_equation	infomap	fixtures
 max_cliques	graphtool	tags
+max_cliques	jgrapht	tags
 max_weight_clique_nodes	networkx	fixtures
 mixing_matrix_nodes	homophily	tags
 modularity	sknetwork	tags
@@ -288,8 +289,6 @@ steiner_mehlhorn_weighted	rustworkx	fixtures
 swap_directed	networkx	fixtures
 symmetrize_max	igraph	tags
 symmetrize_min	igraph	tags
-symmetrize_weak	igraph	tags
-symmetrize_weak	networkx	tags
 transitivity	bct	fixtures
 transitivity	jgrapht	fixtures
 triad_census	igraph	tags

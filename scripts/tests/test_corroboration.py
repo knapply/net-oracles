@@ -41,7 +41,7 @@ m_split:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition: {call: d}
-    networkx: {call: n}
+    networkx: {call: n, differs_on: [g], differs_reason: "counts the loop twice: 2 where the definition gives 1"}
 m_none:
   params: {fn: x}
   applies_to: any
@@ -197,6 +197,96 @@ class Rows(unittest.TestCase):
         self.h.family(family().split("[[case.plant]]")[0])
         with self.assertRaises(SystemExit):
             self.h.build()
+
+
+class Disagreement(unittest.TestCase):
+    """Two reference values of different lineages on one row that differ beyond the pair tolerance
+    fail the check; a declared difference does not; the planted pairs fire."""
+
+    def setUp(self):
+        self.h = Harness()
+
+    def tearDown(self):
+        self.h.close()
+
+    def test_a_declared_difference_is_no_disagreement(self):
+        res = self.h.build()
+        self.assertEqual(res["disagreements"], [])
+        self.assertEqual(res["problems"], [])
+
+    def test_two_values_that_differ_fail(self):
+        m = self.h.harness / "manifest" / "area.yaml"
+        m.write_text(m.read_text().replace(
+            ', differs_on: [g], differs_reason: "counts the loop twice: 2 where the definition gives 1"', ""))
+        res = self.h.build()
+        self.assertEqual([(d["entry"], d["a"], d["b"]) for d in res["disagreements"]],
+                         [("m_split", "definition", "networkx")])
+        self.assertTrue(any(p.startswith("row g/m_split: the reference values of definition and networkx disagree")
+                            for p in res["problems"]))
+        self.assertEqual(status(res, "m_split"), "split")
+
+    def test_a_planted_value_is_caught_and_a_miss_is_reported(self):
+        res = co.build(harness=self.h.harness, adir=self.h.answers, plant=co.parse_plant("g/m_two/networkx:1:5"))
+        self.assertEqual([(d["fixture"], d["entry"]) for d in res["disagreements"]], [("g", "m_two")])
+        self.assertTrue(any("disagree beyond their pair tolerance" in p for p in res["problems"]))
+        res = co.build(harness=self.h.harness, adir=self.h.answers, plant=co.parse_plant("g/m_two/gephi:1:5"))
+        self.assertTrue(any("no side with a value there" in p for p in res["problems"]))
+
+    def test_within_tolerance_agrees_past_it_fails(self):
+        m = self.h.harness / "manifest" / "area.yaml"
+        m.write_text(m.read_text().replace("m_two:\n  params: {fn: x}\n  applies_to: any\n  tolerance: {rel: 0, abs: 0}",
+                                           "m_two:\n  params: {fn: x}\n  applies_to: any\n  tolerance: {rel: 0, abs: 1.0e-3}"))
+        g = self.h.harness / "golden" / "networkx" / "g" / "m_two.csv"
+        g.write_text("value\n1\n2.0015\n3\n")          # within the sum of the two sides' 1e-3
+        self.assertEqual(self.h.build()["disagreements"], [])
+        g.write_text("value\n1\n2.0025\n3\n")          # past it
+        self.assertEqual(len(self.h.build()["disagreements"]), 1)
+
+    def test_pair_plants_fire(self):
+        res = self.h.build()
+        self.assertEqual([(p["entry"], p["plant"], p["outcome"], p["ok"]) for p in res["pair_plants"]],
+                         [("m_two", "ulp", "differs", True)])
+
+    def test_no_pair_plant_is_a_problem(self):
+        (self.h.harness / "golden" / "networkx" / "g" / "m_two.csv").unlink()
+        res = self.h.build()
+        self.assertTrue(any("no pair plant ran" in p for p in res["problems"]))
+
+
+class Basis(unittest.TestCase):
+    def test_basis_of(self):
+        f = co.basis_of
+        self.assertEqual(f({"a": {"definition", "networkx"}}), ("definition_tool", "networkx"))
+        self.assertEqual(f({"a": {"igraph", "networkx"}}), ("two_tools", ""))
+        self.assertEqual(f({"a": {"definition", "igraph", "networkx"}}), ("two_tools", ""))
+        self.assertEqual(f({"a": {"definition", "answers:f"}}), ("definition_answer", ""))
+        self.assertEqual(f({"a": {"networkx", "answers:f"}}), ("tool_answer", ""))
+        # the strongest over the sides: one side's set has two tools
+        self.assertEqual(f({"a": {"definition", "networkx"}, "b": {"igraph", "networkx"}}), ("two_tools", ""))
+        self.assertEqual(f({"a": {"definition", "networkx", "answers:f"}}), ("definition_tool", "networkx"))
+        self.assertEqual(f({"a": {"definition"}}), ("", ""))
+
+    def test_rows_and_tool_areas(self):
+        h = Harness()
+        try:
+            res = h.build()
+            row = next(t for t in res["table"] if t["entry"] == "m_two")
+            self.assertEqual((row["basis"], row["tool_area"]), ("definition_tool", 0))
+            self.assertEqual(res["entries"]["m_two"]["definition_tool_rows"], 1)
+            _f, _t, summary, _p = co.outputs(res, h.dir / "nopin.toml")
+            b = summary["corroborated_by"]
+            self.assertEqual((b["value_checked_rows"], b["corroborated_rows"], b["two_tools"], b["definition_tool"],
+                              b["definition_tool_in_tool_area"]), (4, 1, 0, 1, 0))
+            self.assertEqual(sum(b[k] for k in co.BASES), b["corroborated_rows"])
+        finally:
+            h.close()
+
+    def test_the_tool_areas_are_manifest_areas_of_one_tool(self):
+        lin = co.load_lineage()
+        self.assertEqual(sorted(lin["tool_area"]), ["approximation", "bipartite_nx", "community_nx", "nx_order",
+                                                    "nx_power", "nx_shims", "structure_nx"])
+        for a in lin["tool_area"]:
+            self.assertTrue((co.HARNESS / "manifest" / f"{a}.yaml").exists(), a)
 
 
 class Imports(unittest.TestCase):

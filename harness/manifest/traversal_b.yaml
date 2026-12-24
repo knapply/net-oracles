@@ -370,9 +370,7 @@ gb_chain_count:
     definition:
       call: "cyclomatic number m - n + c (one chain per back edge)"
     networkx:
-      call: "len(list(nx.chain_decomposition(M)))"
-      undefined_when: [multi_edges]
-      undefined_reason: NetworkX's chain_decomposition rejects multigraphs.
+      call: "len(list(nx.chain_decomposition(nx.Graph(M)))): parallel edges merged (NetworkX's chain_decomposition rejects multigraphs), the distinct pairs the definition counts"
 
 gb_broadcast_time:
   non_numbers: [NA]

@@ -99,6 +99,18 @@ def eccentric_nodes(fx, pick):
     return [v for v in range(fx.n) if ecc[v] == best]
 
 
+def eccentric_nodes_weighted(fx, pick):
+    """As eccentric_nodes with the weights as lengths: the largest finite distance from each node in
+    igraph's distances. Two eccentricities within 1e-12 of each other are one (sums of the same
+    lengths added in another order)."""
+    if fx.n == 0:
+        return []
+    d = build(fx, weighted=True).distances(mode="out", weights=list(fx.weights))
+    ecc = [max(x for x in row if x != math.inf) for row in d]
+    best = pick(ecc)
+    return [v for v in range(fx.n) if math.isclose(ecc[v], best, rel_tol=1e-12, abs_tol=1e-12)]
+
+
 def edge_betweenness_subset(fx):
     """Edge betweenness over sources v % 2 == 0 and targets v % 3 == 0
     (igraph's sources and targets), on the network with parallel edges
@@ -565,6 +577,8 @@ def compute(variant: str, spec: dict, fx):
         "walks_ppr_push_weighted": lambda: personalized_pagerank(fx, 0.3, True),
         "dm_center_reachable": lambda: eccentric_nodes(fx, min),
         "dm_periphery_reachable": lambda: eccentric_nodes(fx, max),
+        "dm_center_reachable_weighted": lambda: eccentric_nodes_weighted(fx, min),
+        "dm_periphery_reachable_weighted": lambda: eccentric_nodes_weighted(fx, max),
         "cx_ebc_subset_proportional": lambda: edge_betweenness_subset(fx),
         "automorphic_equivalence": lambda: automorphism_orbits(fx),
         **{name: (lambda: key_player(fx, e)) for name in (

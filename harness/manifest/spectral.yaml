@@ -1100,15 +1100,29 @@ hits_authorities_networkx:
         holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
         judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
         of this oracle passes where its vector passes that check.
-      tolerance: {rel: 2.0e-11, abs: 1.0e-12}
+      tolerance: {rel: 2.0e-11, abs: 2.7e-11}
       note: >-
-          NetworkX's power iteration stops at its own tolerance and leaves
-          rounding residue of about 6e-14 on entries that are exactly zero
-          (the candidate returns 0); the absolute tolerance of 1e-12 for this
-          tool covers it.
+        The absolute tolerance is derived from the stopping rule, not fitted: the iteration stops
+        when the 1-norm of the step falls below tol = 1e-13, which leaves each element within the
+        conditioned bound of fuzz/compare.py (_hits_bound: the residual sigma_1^2 T / sqrt(1 - T)
+        over the gap between the two largest singular values squared), at most 2.69e-11 on
+        real_small_go_slim among the fixtures where this side is a reference value;
+        harness/check_manifest.py recomputes it and holds abs between that and twice it. The residue
+        shows on entries that are exactly 0 (the definition writes 0), where the relative tolerance
+        allows nothing.
     rustworkx:
       call: "rx.hits(G as arcs, max_iter = 1000000, tol = 1e-13)[1]"
       power_step: 1.0e-13  # stops when the 1-norm of the step of a (largest 1) falls below tol (src/link_analysis.rs)
+      tolerance: {rel: 2.0e-11, abs: 2.7e-11}
+      note: >-
+        The absolute tolerance is derived from the stopping rule, not fitted: the iteration stops
+        when the 1-norm of the step falls below tol = 1e-13, which leaves each element within the
+        conditioned bound of fuzz/compare.py (_hits_bound: the residual sigma_1^2 T / sqrt(1 - T)
+        over the gap between the two largest singular values squared), at most 2.69e-11 on
+        real_small_go_slim among the fixtures where this side is a reference value;
+        harness/check_manifest.py recomputes it and holds abs between that and twice it. The residue
+        shows on entries that are exactly 0 (the definition writes 0), where the relative tolerance
+        allows nothing.
       undefined_when: [edgeless]
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
@@ -1154,7 +1168,16 @@ hits_authorities_networkx:
     graphblas:
       call: "nx.hits(G simple, tol = 1e-13, backend = 'graphblas')[1]"
       power_tol: 1.0e-13  # stops when the 1-norm of the step of h (largest 1) falls below n tol (is_converged)
-      tolerance: {rel: 2.0e-11, abs: 2.0e-12}  # as NetworkX's own iteration: on osm_village it stops with a residue of up to 1.3e-12 on entries that are 0 to 1e-14 in the other three sources
+      tolerance: {rel: 2.0e-11, abs: 6.9e-11}
+      note: >-
+        The absolute tolerance is derived from the stopping rule, not fitted: the iteration stops
+        when the 1-norm of the step falls below n tol, tol = 1e-13, which leaves each element within
+        the conditioned bound of fuzz/compare.py (_hits_bound: the residual sigma_1^2 T / sqrt(1 -
+        T) over the gap between the two largest singular values squared), at most 6.88e-11 on
+        real_small_osm_village among the fixtures where this side is a reference value;
+        harness/check_manifest.py recomputes it and holds abs between that and twice it. The residue
+        shows on entries that are exactly 0 (the definition writes 0), where the relative tolerance
+        allows nothing.
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         Not uniquely defined: the largest singular value of A is repeated on every listed
@@ -1222,15 +1245,29 @@ hits_hubs_networkx:
         holds it to; each fixture's certificate in harness/hits_uniqueness.tsv). A candidate is
         judged there by the subspace check (runner/hits_spectrum.py subspace_check), and a rerun
         of this oracle passes where its vector passes that check.
-      tolerance: {rel: 2.0e-11, abs: 1.0e-12}
+      tolerance: {rel: 2.0e-11, abs: 1.6e-12}
       note: >-
-          NetworkX's power iteration stops at its own tolerance and leaves
-          rounding residue of about 6e-14 on entries that are exactly zero
-          (the candidate returns 0); the absolute tolerance of 1e-12 for this
-          tool covers it.
+        The absolute tolerance is derived from the stopping rule, not fitted: the iteration stops
+        when the 1-norm of the step falls below tol = 1e-13, which leaves each element within the
+        conditioned bound of fuzz/compare.py (_hits_bound: the residual sigma_1^2 T / sqrt(1 - T)
+        over the gap between the two largest singular values squared), at most 1.55e-12 on
+        real_small_activsg200 among the fixtures where this side is a reference value;
+        harness/check_manifest.py recomputes it and holds abs between that and twice it. The residue
+        shows on entries that are exactly 0 (the definition writes 0), where the relative tolerance
+        allows nothing.
     rustworkx:
       call: "rx.hits(G as arcs, max_iter = 1000000, tol = 1e-13)[0]"
       power_step: 1.0e-13  # stops when the 1-norm of the step of a (largest 1) falls below tol (src/link_analysis.rs)
+      tolerance: {rel: 2.0e-11, abs: 1.6e-12}
+      note: >-
+        The absolute tolerance is derived from the stopping rule, not fitted: the iteration stops
+        when the 1-norm of the step falls below tol = 1e-13, which leaves each element within the
+        conditioned bound of fuzz/compare.py (_hits_bound: the residual sigma_1^2 T / sqrt(1 - T)
+        over the gap between the two largest singular values squared), at most 1.55e-12 on
+        real_small_activsg200 among the fixtures where this side is a reference value;
+        harness/check_manifest.py recomputes it and holds abs between that and twice it. The residue
+        shows on entries that are exactly 0 (the definition writes 0), where the relative tolerance
+        allows nothing.
       undefined_when: [edgeless]
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
@@ -1276,7 +1313,16 @@ hits_hubs_networkx:
     graphblas:
       call: "nx.hits(G simple, tol = 1e-13, backend = 'graphblas')[0]"
       power_tol: 1.0e-13  # stops when the 1-norm of the step of h (largest 1) falls below n tol (is_converged)
-      tolerance: {rel: 2.0e-11, abs: 2.0e-12}  # as NetworkX's own iteration: on osm_village it stops with a residue of up to 1.3e-12 on entries that are 0 to 1e-14 in the other three sources
+      tolerance: {rel: 2.0e-11, abs: 7.6e-11}
+      note: >-
+        The absolute tolerance is derived from the stopping rule, not fitted: the iteration stops
+        when the 1-norm of the step falls below n tol, tol = 1e-13, which leaves each element within
+        the conditioned bound of fuzz/compare.py (_hits_bound: the residual sigma_1^2 T / sqrt(1 -
+        T) over the gap between the two largest singular values squared), at most 7.57e-11 on
+        real_small_osm_village among the fixtures where this side is a reference value;
+        harness/check_manifest.py recomputes it and holds abs between that and twice it. The residue
+        shows on entries that are exactly 0 (the definition writes 0), where the relative tolerance
+        allows nothing.
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         Not uniquely defined: the largest singular value of A is repeated on every listed
@@ -1622,9 +1668,10 @@ mixing_matrix:
       call: "arc counts by category of v mod 3, folded into the upper triangle for undirected networks"
     homophily:
       call: "homophily::as_mixing_matrix(g, dim1 = 'group')"
-      undefined_on: [empty, single_node]
+      undefined_on: [single_node]
       undefined_reason: >-
-        homophily fails on networks without ties or with a single node.
+        homophily fails on a single node. (On empty, five nodes without ties, it answers and agrees
+        with the definition oracle.)
 
 mixing_matrix_in:
   params: {fn: mixing_matrix, dim1: mod3, direction: in}
@@ -1635,9 +1682,10 @@ mixing_matrix_in:
       call: "transpose of the arc counts by source and target category"
     homophily:
       call: "homophily::as_mixing_matrix(g, dim1 = 'group', direction = 'in')"
-      undefined_on: [empty, single_node]
+      undefined_on: [single_node]
       undefined_reason: >-
-        homophily fails on networks without ties or with a single node.
+        homophily fails on a single node. (On empty, five nodes without ties, it answers and agrees
+        with the definition oracle.)
 
 mixing_matrix_nodes:
   params: {fn: mixing_matrix, dim1: id, dim2: mod3, direction: all}
@@ -1675,9 +1723,10 @@ mixing_matrix_nodes_out:
       call: "for each node, its out-ties to nodes in each category"
     homophily:
       call: "homophily::as_mixing_matrix(g, dim1 = 'name', dim2 = 'group', direction = 'out')"
-      undefined_on: [empty, single_node]
+      undefined_on: [single_node]
       undefined_reason: >-
-        homophily fails on networks without ties or with a single node.
+        homophily fails on a single node. (On empty, five nodes without ties, it answers and agrees
+        with the definition oracle.)
 
 mixing_matrix_nodes_in:
   params: {fn: mixing_matrix, dim1: id, dim2: mod3, direction: in}
@@ -1803,9 +1852,10 @@ group_shares:
       call: "member-side counts of internal and external ties per group, observed share, and (size - 1) / (n - 1)"
     homophily:
       call: "counts from homophily::as_mixing_matrix(g, dim1 = 'group'): the diagonal (twice in a digraph) and the rest of row and column g (halved in a graph); size from v mod 3"
-      undefined_on: [empty, single_node]
+      undefined_on: [single_node]
       undefined_reason: >-
-        homophily fails on networks without ties or with a single node.
+        homophily fails on a single node. (On empty, five nodes without ties, it answers and agrees
+        with the definition oracle.)
       expect: [{ge: true}]
       differs_when: [loops]
       reason: >-

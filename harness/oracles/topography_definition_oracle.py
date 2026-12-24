@@ -343,9 +343,9 @@ def centralization(fx, e):
     elif measure == "betweenness":
         scores = betweenness(fx, simple)
     else:
-        rule = "zero" if conv == "sna" else "ignore"
+        rule = "zero" if conv == "sna" or e.get("unreachable") == "zero" else "ignore"
         d = distances(n, directed_arcs(fx, mode, simple), weighted=False)
-        if conv == "ucinet" and any(x is INF for row in d for x in row):
+        if conv == "ucinet" and rule != "zero" and any(x is INF for row in d for x in row):
             return UNDEFINED
         scores = []
         for i in range(n):
