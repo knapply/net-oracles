@@ -91,6 +91,20 @@ def all_pairs(nodes):
     return [(u, v) for i, u in enumerate(nodes) for v in nodes[i:]]
 
 
+def lowest_common(fx, found) -> bool:
+    """Whether every answer {(u, v): w} is a common ancestor of u and v with no child that is one:
+    ancestor sets along the arcs a -> b, a < b, built here and not by NetworkX."""
+    succ = [set() for _ in range(fx.n)]
+    for a, b in zip(fx.src, fx.tgt):
+        if a < b:
+            succ[a].add(b)
+    anc = [{v} for v in range(fx.n)]
+    for v in range(fx.n):               # the arcs go from smaller to larger ids
+        for w in succ[v]:
+            anc[w] |= anc[v]
+    return all(w in anc[u] & anc[v] and not succ[w] & anc[u] & anc[v] for (u, v), w in found.items())
+
+
 def compute(spec, fx):
     e = spec["params"]
     fn = e["fn"]
@@ -154,7 +168,7 @@ def compute(spec, fx):
         return [found.get(p, MISSING) for p in all_pairs(list(range(n)))]
     if fn == "dag_lca_check":
         found = dict(nx.all_pairs_lowest_common_ancestor(dag(fx), pairs=all_pairs(list(range(n)))))
-        return [len(found), 1.0]
+        return [len(found), float(lowest_common(fx, found))]
     if fn == "tree_lca":
         arcs, nodes = bfs_tree(fx)
         t = nx.DiGraph()

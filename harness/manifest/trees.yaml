@@ -443,7 +443,7 @@ dag_lca_check:
     definition:
       call: "[pairs u <= v with a common ancestor, 1]; the runner checks that each answer is a common ancestor with no child that is one"
     networkx:
-      call: "[number of pairs nx.all_pairs_lowest_common_ancestor(D, pairs) answers, 1]"
+      call: "[number of pairs nx.all_pairs_lowest_common_ancestor(D, pairs) answers, 1 if each answer is a common ancestor with no child that is one (ancestor sets of our own)]"
 
 dag_tree_lca:
   params: {fn: tree_lca}

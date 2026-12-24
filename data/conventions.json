@@ -8499,7 +8499,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "[number of pairs nx.all_pairs_lowest_common_ancestor(D, pairs) answers, 1]",
+  "call": "[number of pairs nx.all_pairs_lowest_common_ancestor(D, pairs) answers, 1 if each answer is a common ancestor with no child that is one (ancestor sets of our own)]",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -22052,7 +22052,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.is_tree, nx.is_forest, nx.is_arborescence, nx.is_branching on the multigraph",
+  "call": "nx.is_tree, nx.is_forest, nx.is_arborescence, nx.is_branching on the multigraph; the last two are NA on an undirected graph, where neither property is defined",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -22072,16 +22072,23 @@
   "scope": "any",
   "weights_required": false,
   "call": "[tuple(T.adj[v]) for v in T] for T = nx.from_prufer_sequence(seq): the neighbour order of each node, which records the order of adding edges",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "edgeless",
+   "one_node"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
-  }
+  },
+  "no_value_on_inputs": [
+   "empty",
+   "single_node"
+  ]
  },
  {
   "measure": "nxs_from_prufer",
@@ -22091,16 +22098,23 @@
   "scope": "any",
   "weights_required": false,
   "call": "sorted (min, max) pairs of nx.from_prufer_sequence(seq).edges()",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "edgeless",
+   "one_node"
+  ],
   "only_on": [],
   "dimensions": [],
   "note": "",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
-  }
+  },
+  "no_value_on_inputs": [
+   "empty",
+   "single_node"
+  ]
  },
  {
   "measure": "nxs_fw_tree",
@@ -22261,7 +22275,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.to_prufer_sequence(T) (nothing below three nodes)",
+  "call": "nx.to_prufer_sequence(T) (empty on two nodes; on one NetworkX raises NetworkXPointlessConcept, read as NA)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -27426,7 +27440,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.transitivity and the mean of nx.shortest_path_length over connected pairs (simple undirected graph)",
+  "call": "nx.transitivity and the mean of nx.shortest_path_length over connected pairs, nan written where there is none (simple undirected graph)",
   "outcome": "differs",
   "differs_when": [
    "no_two_paths"
@@ -27466,7 +27480,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.average_clustering and the mean of nx.shortest_path_length over connected pairs",
+  "call": "nx.average_clustering and the mean of nx.shortest_path_length over connected pairs, nan written where there is none",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],

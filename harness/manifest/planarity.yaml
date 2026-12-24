@@ -116,9 +116,23 @@ pl_kuratowski_valid:
     definition:
       call: "[1, 1] if not planar (path addition): the returned edges are distinct input edges forming exactly a subdivision of K5 or K3,3 (so a minimal non-planar subgraph) and the reported kind agrees; NA if planar"
     networkx:
-      call: "[1, 1] if nx.get_counterexample(G) is exactly a subdivision of K5 or K3,3 (the same checker applied to NetworkX's subgraph), NA if planar"
+      call: "[1, 1] if nx.get_counterexample(G) is exactly a subdivision of K5 or K3,3 (the same checker applied to NetworkX's subgraph) and its edges are distinct input edges (NetworkX reports no kind, so there is none to check), NA if planar"
+
+# Boost gives no value above: kuratowski_subgraph returns a subgraph that can be contracted to K5 or
+# K3,3 (is_kuratowski_subgraph.hpp), with pendant paths and extra chords left in, which is no
+# subdivision of them on most networks. What it does promise is the entry below.
+pl_kuratowski_contained:
+  non_numbers: [NA]
+  params: {fn: pl_kuratowski_contained}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: "[1, 1] if not planar (path addition): the returned edges are distinct input edges, and the subgraph they form contains a subdivision of K5 or K3,3 (Kuratowski 1930: it is not planar), which need not be all of it; NA if planar"
+    networkx:
+      call: "the two checks on the edges of nx.get_counterexample(G) (planarity_check.py; the subdivision found by deleting edges under our path addition test), NA if planar"
     boost:
-      call: "[1, 1] if the kuratowski_subgraph edges of boyer_myrvold_planarity_test form a non-planar subgraph of the input (its isolator does not return a minimal one: pendant paths and extra chords stay), NA if planar (oracles/system/boost/planarity.cpp)"
+      call: "the same two checks on the kuratowski_subgraph edges of boyer_myrvold_planarity_test, NA if planar (oracles/system/boost/planarity.cpp)"
 
 pl_kuratowski_nx:
   non_numbers: [NA]
@@ -171,6 +185,6 @@ pl_layout_valid:
       undefined_when: [one_node, two_nodes]
       undefined_reason: The (2n - 4) by (n - 2) grid of the theorem exists from three nodes on, so there is no bound to hold a drawing of one or two nodes to
     boost:
-      call: "the first three checks on chrobak_payne_straight_line_drawing after boyer_myrvold, make_biconnected_planar and make_maximal_planar (Boost recomputes its embedding after augmenting, so the angular check reads 1), NA if not planar (oracles/system/boost/planarity.cpp)"
+      call: "the same four checks on chrobak_payne_straight_line_drawing after boyer_myrvold, make_biconnected_planar and make_maximal_planar (the angular order against the embedding Boost drew, which it computes again after adding edges; the added edges left out), NA if not planar (oracles/system/boost/planarity.cpp)"
       undefined_when: [one_node, two_nodes]
       undefined_reason: Boost's make_maximal_planar and planar_canonical_ordering need a graph of at least three nodes, so the driver draws none

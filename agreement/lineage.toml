@@ -667,6 +667,22 @@ corroborated_by = "nothing needs to: the entries exist to test NetworkX's declar
 reading = true
 
 [[restated]]
+area = "inference"
+lineage = "sna"
+entries = ["network_autocorrelation_correlation_sna"]
+why = "nacf's type correlation returns 1 at lag 0, 0 at a lag without pairs, and otherwise the autocovariance over the variance with divisor n - 1, found from its outputs; its help page describes another number, which network_autocorrelation_moran holds"
+corroborated_by = "nothing needs to: the entry records what the function reports, and network_autocorrelation_moran and network_autocorrelation_covariance are the measures a tool should be held to"
+reading = true
+
+[[restated]]
+area = "inference"
+lineage = "sna"
+entries = ["lr_qap_p_netlogit", "lr_qap_y_p_netlogit"]
+why = "the p-values netlogit prints, from the same draws as lr_qap_p and lr_qap_y_p, which count them again with ties settled; a second agreement on the same draws is not a second finding"
+corroborated_by = "nothing needs to: lr_qap_p, lr_qap_y_p and the exact entries are the measures a tool should be held to"
+reading = true
+
+[[restated]]
 area = "positions"
 lineage = "concorr"
 entries = ["concor_missing", "concor_missing_depth2"]

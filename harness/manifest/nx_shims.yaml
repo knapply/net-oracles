@@ -54,9 +54,9 @@ nxs_prufer:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "remove the smallest leaf n - 2 times, recording its neighbour"
+      call: "remove the smallest leaf n - 2 times, recording its neighbour; NA on a tree of one node, which no sequence encodes"
     networkx:
-      call: "nx.to_prufer_sequence(T) (empty on two nodes; NA on one, which no sequence encodes)"
+      call: "nx.to_prufer_sequence(T) (empty on two nodes; on one NetworkX raises NetworkXPointlessConcept, read as NA)"
 
 nxs_from_prufer:
   non_numbers: [NA]
@@ -66,8 +66,11 @@ nxs_from_prufer:
   oracles:
     networkx:
       call: "[tuple(T.adj[v]) for v in T] for T = nx.from_prufer_sequence(seq): the neighbour order of each node, which records the order of adding edges"
+      undefined_when: [edgeless, one_node]
+      undefined_reason: >-
+        A tree of one node has no Pruefer sequence, so there is none to hand to NetworkX.
     definition:
-      call: "each node's neighbours in the order the standard decoding adds the edges (the smallest leaf joined to each label, then the last two nodes) (nx_shims_definition_oracle.py, NetworkX not called)"
+      call: "each node's neighbours in the order the standard decoding adds the edges (the smallest leaf joined to each label, then the last two nodes); NA for a tree of one node (nx_shims_definition_oracle.py, NetworkX not called)"
 
 nxs_from_prufer_edges:
   non_numbers: [NA]
@@ -76,9 +79,12 @@ nxs_from_prufer_edges:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the standard decoding (smallest leaf joined to each label), sorted"
+      call: "the standard decoding (smallest leaf joined to each label), sorted; NA for a tree of one node"
     networkx:
       call: "sorted (min, max) pairs of nx.from_prufer_sequence(seq).edges()"
+      undefined_when: [edgeless, one_node]
+      undefined_reason: >-
+        A tree of one node has no Pruefer sequence, so there is none to hand to NetworkX.
 
 nxs_tree_lca:
   params: {fn: nxs_tree_lca, ordered: true}

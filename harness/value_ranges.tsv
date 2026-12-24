@@ -168,8 +168,10 @@ leiden_seeds_weighted	-1	n	a modularity, then the number of groups
 louvain_quality_weighted	-(s/net+(s/net)**2)	s/net+(s/net)**2	the share of the weight within groups less the expected share, both over the total weight
 lr_qap_exact	0	1	p-values: shares of the relabelings
 lr_qap_p	0	1	p-values: shares of the relabelings
+lr_qap_p_netlogit	0	1	p-values: shares of the relabelings
 lr_qap_y_exact	0	1	p-values: shares of the relabelings
 lr_qap_y_p	0	1	p-values: shares of the relabelings
+lr_qap_y_p_netlogit	0	1	p-values: shares of the relabelings
 mean_distance_weighted	-neg	s	the length of a path that repeats no edge
 modularity	-1	1	the share of ties within groups less the expected share
 modularity_resolution	-1	1	the share of ties within groups less the expected share

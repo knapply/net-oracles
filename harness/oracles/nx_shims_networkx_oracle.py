@@ -57,15 +57,16 @@ def tree_centroid(fx):
 
 def prufer(fx):
     t = D.tree_fixture(fx)
-    if t.n < 2:
-        return [NA]    # a sequence encodes a tree of two nodes or more
-    return list(nx.to_prufer_sequence(simple(t)))
+    try:
+        return list(nx.to_prufer_sequence(simple(t)))
+    except nx.NetworkXPointlessConcept:    # NetworkX's answer on a tree of fewer than two nodes
+        return [NA]
 
 
 def from_prufer(fx, ordered):
     k, _ = D.bfs_tree(fx)
     if k < 2:
-        return [NA]    # a sequence encodes a tree of two nodes or more
+        raise unit.Refused("a tree of one node has no sequence to hand to NetworkX")
     t = nx.from_prufer_sequence(D.prufer_sequence(k))
     if ordered:
         return [tuple(t.adj[v]) for v in range(k)]
