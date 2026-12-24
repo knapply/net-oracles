@@ -988,7 +988,7 @@ eigenvector:
         vector (degree-based in igraph's ARPACK call). Graphs where the leading eigenvalue is
         simple must match.
     graphtool:
-      call: "gt.eigenvector(g, epsilon = 1e-15)[1], scaled to largest 1
+      call: "gt.eigenvector(g, epsilon = 1e-15)[1], signed to a positive sum, scaled to largest 1
         (graphtool_core_oracle.py)"
       undefined_on: [two_triangles_isolate]
       undefined_reason: >-
@@ -1008,7 +1008,7 @@ eigenvector:
         dense solver is 6e-9 from it). The tag not_strongly_connected holds wherever either
         applies; on the other such fixtures graph-tool agrees.
     networkit:
-      call: "nk.centrality.EigenvectorCentrality(G, tol = 1e-9), scaled to largest 1"
+      call: "nk.centrality.EigenvectorCentrality(G, tol = 1e-9), in absolute value, scaled to largest 1"
       expect: [{same_as: definition/eigenvector_as_networkit}]
       undefined_when: [directed]
       undefined_reason: >-
@@ -1082,7 +1082,7 @@ eigenvector_networkx:
         (PowerIterationFailedConvergence).
     graphtool:
       call: >-
-        gt.eigenvector(g, epsilon = 1e-15)[1], scaled to unit length (graphtool_core_oracle.py)
+        gt.eigenvector(g, epsilon = 1e-15)[1], signed to a positive sum, scaled to unit length (graphtool_core_oracle.py)
       differs_when: [edgeless, loops, not_strongly_connected]
       reason: >-
         graph-tool's eigenvector of a graph without edges is the zero vector (its documentation says
@@ -1170,7 +1170,7 @@ eigenvector_weighted:
         fixture has such a graph.
     graphtool:
       call: >-
-        gt.eigenvector(g, weight = g.ep.weight, epsilon = 1e-15)[1], scaled to largest 1
+        gt.eigenvector(g, weight = g.ep.weight, epsilon = 1e-15)[1], signed to a positive sum, scaled to largest 1
         (graphtool_core_oracle.py)
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -1194,7 +1194,7 @@ eigenvector_weighted:
         is 6e-9 from it). The tag not_strongly_connected holds wherever either applies; on the
         other such fixtures graph-tool agrees.
     networkit:
-      call: "nk.centrality.EigenvectorCentrality(G_weighted, tol = 1e-9), scaled to largest 1"
+      call: "nk.centrality.EigenvectorCentrality(G_weighted, tol = 1e-9), in absolute value, scaled to largest 1"
       expect: [{same_as: definition/eigenvector_weighted_as_networkit}]
       undefined_when: [directed, negative_weights]
       undefined_reason: >-
@@ -1280,7 +1280,7 @@ eigenvector_weighted_networkx:
         2.77e-10 and 2.58e-10 there, above the pair tolerance.
     graphtool:
       call: >-
-        gt.eigenvector(g, weight = g.ep.weight, epsilon = 1e-15)[1], scaled to unit length
+        gt.eigenvector(g, weight = g.ep.weight, epsilon = 1e-15)[1], signed to a positive sum, scaled to unit length
         (graphtool_core_oracle.py)
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -1357,7 +1357,7 @@ eigenvector_undirected:
         leading eigenvalue; a closer pair is still reported.
     graphtool:
       call: >-
-        gt.eigenvector(g read undirected, epsilon = 1e-15)[1], scaled to largest 1
+        gt.eigenvector(g read undirected, epsilon = 1e-15)[1], signed to a positive sum, scaled to largest 1
         (graphtool_core_oracle.py)
       expect: [{values: [0]}]
       differs_when: [edgeless]
@@ -1386,10 +1386,11 @@ eigenvector_sna:
         rest there (pair, the arc 0 -> 1: 0, 1), a rule of the tool, not a value of the measure.
     sna:
       call: >-
-        sna::evcent(m, gmode = 'digraph', diag = FALSE) for directed networks;
-        sna::evcent(m, gmode = 'graph', diag = FALSE, use.eigen = TRUE) for
-        undirected ones, with the sign chosen so the scores sum to a positive
-        number (sna leaves the sign of the eigenvector arbitrary)
+        sna::evcent(m, gmode = 'digraph', diag = FALSE) for directed
+        networks; sna::evcent(m, gmode = 'graph', diag = FALSE, use.eigen =
+        TRUE) for undirected ones, with the sign chosen so the scores sum to
+        a positive number (sna leaves the sign of the eigenvector
+        arbitrary), at unit length
       undefined_on: [empty, pair, real_small_glottolog_chibchan, real_small_go_slim]
       undefined_reason: >-
         sna returns missing values when the leading eigenvector is

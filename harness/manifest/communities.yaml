@@ -1699,7 +1699,9 @@ compare_vi:
         Two partitions of no nodes: the measure is 0 / 0, undefined, where igraph gives a
         value.
     cdlib:
-      call: "cdlib.evaluation.variation_of_information(blocks, stripes)"
+      call: >-
+        cdlib.evaluation.variation_of_information(blocks, stripes) times ln
+        2 (cdlib takes logarithms to base 2, this entry natural ones)
 
 compare_nmi:
   params: {fn: compare_partitions, method: nmi}

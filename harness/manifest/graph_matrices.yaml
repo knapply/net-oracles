@@ -216,7 +216,10 @@ gm_fiedler_vector:
     definition:
       call: "unit eigenvector of the second smallest eigenvalue, first entry negative"
     networkx:
-      call: "nx.fiedler_vector(G, tol = 1e-12, method = 'tracemin_lu', seed = 1)"
+      call: >-
+        nx.fiedler_vector(G, tol = 1e-12, method = 'tracemin_lu', seed = 1),
+        negated where its sign is not this entry's (the first entry of the
+        exact vector that is not 0 is negative)
       tolerance: {rel: 1.0e-5, abs: 1.0e-6}
       note: >-
         TraceMIN with its direct (LU) inner solve to a residual of 1e-12: the vector lies
@@ -240,7 +243,10 @@ gm_fiedler_vector_normalized:
     definition:
       call: "as gm_fiedler_vector for the normalized Laplacian"
     networkx:
-      call: "nx.fiedler_vector(G, normalized = True, tol = 1e-12, method = 'tracemin_lu', seed = 1)"
+      call: >-
+        nx.fiedler_vector(G, normalized = True, tol = 1e-12, method =
+        'tracemin_lu', seed = 1), negated where its sign is not this entry's
+        (the first entry of the exact vector that is not 0 is negative)
       tolerance: {rel: 1.0e-5, abs: 1.0e-6}
       note: >-
         As gm_fiedler_vector: within 1e-11 of the dense eigenvector on every

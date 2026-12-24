@@ -43,7 +43,7 @@ reach_2_in:
     definition:
       call: "nodes at exact distance <= 2 from the node, over reversed arcs"
     networkx:
-      call: "single_source_shortest_path_length on G.reverse(), cutoff = 2"
+      call: "len(nx.single_source_shortest_path_length(G.reverse(), v, cutoff = 2)) - 1"
     igraph:
       call: "igraph::ego_size(g, order = 2, mode = 'in') - 1"
 
@@ -55,7 +55,7 @@ reach_2_all:
     definition:
       call: "nodes within 2 steps with direction ignored"
     networkx:
-      call: "single_source_shortest_path_length on G.to_undirected(), cutoff = 2"
+      call: "len(nx.single_source_shortest_path_length(G.to_undirected(), v, cutoff = 2)) - 1"
     igraph:
       call: "igraph::ego_size(g, order = 2, mode = 'all') - 1"
 
@@ -421,7 +421,7 @@ information_centrality:
         returns rounding residue, -4.8e-16 for the six triangle nodes and 0 for the isolate, where
         the definition oracle has no value for the triangle nodes (NA) and 0 for the isolate.
     netrankr:
-      call: "aggregate_positions(indirect_relations(g, 'dist_resist'), 'invsum')"
+      call: "vcount(g) * aggregate_positions(indirect_relations(g, 'dist_resist'), 'invsum')"
       undefined_when: [directed, disconnected]
       undefined_on: [single_node]
       undefined_reason: >-
