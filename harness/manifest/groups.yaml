@@ -751,12 +751,16 @@ core_periphery_minres_coreness:
   non_numbers: [nan]
   params: {fn: core_periphery_continuous, fit: minres, output: coreness}
   applies_to: any
-  tolerance: {rel: 0, abs: 2.0e-9}
+  tolerance: {rel: 0, abs: 7.0e-10}
   note: >-
-    The coreness is the minimizer of a smooth objective: both sides stop
-    an iterative optimizer, which leaves them apart by more than rounding
-    (5.5e-10 on these fixtures); no bound is derived yet
-    (tolerance_unbounded.tsv).
+    The coreness c minimizes f = sum (a_ij - c_i c_j)^2. The definition's vector is within 1.4e-12
+    of a minimizer on every network, by the gradient and the Hessian at the vector itself
+    (Newton-Kantorovich; scripts/answer_bounds.py). The tolerance is derived from the objective: an
+    error e of every element of the unit vector raises f by at most half the largest eigenvalue
+    of its Hessian times n |c|^2 e^2, which stays within the rounding of f (u f, u = 2^-53) up to
+    e = 7.3e-10 on the strictest network compared, gnp_und_dense. So every vector within the
+    tolerance has the minimum objective in double precision, and one outside it was left before
+    the minimizer by its own stopping rule.
   oracles:
     definition:
       call: "scipy L-BFGS-B (c >= 0) from 21 starts minimizing sum (a_ij - c_i c_j)^2; unit-norm coreness"

@@ -62,12 +62,13 @@ pagerank:
         graph for the standard closeness), so no value is compared. (the oracle script skips
         these fixtures; on other graphs the tag declarations apply)
     rustworkx:
-      tolerance: {rel: 5.0e-8, abs: 5.0e-11}
       note: >-
-        rx.pagerank stops on its own test of the L1 change, which leaves scores about 6e-9
-        (relative) from NetworkX's on large graphs; no bound is derived yet
-        (tolerance_unbounded.tsv).
-      call: "rx.pagerank(G as arcs, alpha = 0.85, tol = 1e-14, max_iter = 100000)"
+        rx.pagerank stops when the 1-norm of the step falls below n tol and returns the
+        iterate before that step (its source, src/link_analysis.rs), which leaves n tol /
+        (1 - d) = 6.7e-13 in the 1-norm at the tol of the call, on every network; with tol =
+        1e-14 it left up to 4.2e-9 of a score on 2 000 to 4 000 nodes. Checked on the returned
+        scores, |G(x) - x|_1 / (1 - d) (scripts/answer_bounds.py).
+      call: "rx.pagerank(G as arcs, alpha = 0.85, tol = 1e-13 / n, max_iter = 100000)"
       differs_when: [loops]
       reason: >-
         rx.pagerank() takes a directed graph; an undirected fixture enters as
@@ -125,18 +126,8 @@ pagerank_networkx:
         edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
         graph for the standard closeness), so no value is compared.
     rustworkx:
-      tolerance: {rel: 5.0e-8, abs: 5.0e-11}
-      note: >-
-        rx.pagerank stops on its own test of the L1 change, which leaves scores about 6e-9
-        (relative) from NetworkX's on large graphs; no bound is derived yet
-        (tolerance_unbounded.tsv).
-      differs_on: [mid_messy_dir_int_2000, mid_plc_dir_4000]
-      reason: >-
-        The tool stops when the L1 change of the iterate falls below n * tol, which leaves
-        an error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
-        solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000
-        NetworkX is off by 3.4e-11 absolute (4.2e-9 relative).
-      call: "rx.pagerank(G as arcs, alpha = 0.85, tol = 1e-14, max_iter = 100000)"
+      note: The stopping rule and its bound are those of pagerank (scripts/answer_bounds.py).
+      call: "rx.pagerank(G as arcs, alpha = 0.85, tol = 1e-13 / n, max_iter = 100000)"
     sknetwork:
       call: "sknetwork.ranking.PageRank(damping_factor = 0.85, solver = 'piteration', n_iter = 100000, tol = 1e-15).fit_predict(A)"
       differs_on: [gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair, real_small_bea_use71,
@@ -233,12 +224,8 @@ pagerank_weighted:
         The entry counts an undirected self-loop twice (loops: twice);
         NetworKit counts it once.
     rustworkx:
-      tolerance: {rel: 5.0e-8, abs: 5.0e-11}
-      note: >-
-        rx.pagerank stops on its own test of the L1 change, which leaves scores about 6e-9
-        (relative) from NetworkX's on large graphs; no bound is derived yet
-        (tolerance_unbounded.tsv).
-      call: "rx.pagerank(G as arcs, alpha = 0.85, weight_fn = float, tol = 1e-14, max_iter = 100000)"
+      note: The stopping rule and its bound are those of pagerank (scripts/answer_bounds.py).
+      call: "rx.pagerank(G as arcs, alpha = 0.85, weight_fn = float, tol = 1e-13 / n, max_iter = 100000)"
       differs_when: [loops]
       reason: >-
         The entry counts an undirected self-loop twice (loops: twice);
@@ -296,12 +283,8 @@ pagerank_personalized:
     pyigraph:
       call: "python-igraph: g.personalized_pagerank( damping=0.85, weights=None, reset=node_rule(\"mod3plus1\", n))"
     rustworkx:
-      tolerance: {rel: 5.0e-8, abs: 5.0e-11}
-      note: >-
-        rx.pagerank stops on its own test of the L1 change, which leaves scores about 6e-9
-        (relative) from NetworkX's on large graphs; no bound is derived yet
-        (tolerance_unbounded.tsv).
-      call: "rx.pagerank(G as arcs, alpha = 0.85, personalization = {v: v % 3 + 1}, tol = 1e-14)"
+      note: The stopping rule and its bound are those of pagerank (scripts/answer_bounds.py).
+      call: "rx.pagerank(G as arcs, alpha = 0.85, personalization = {v: v % 3 + 1}, tol = 1e-13 / n)"
       differs_when: [loops]
       reason: >-
         A self-loop enters rx.pagerank() as one arc, so it counts once, not
@@ -350,18 +333,8 @@ pagerank_personalized_networkx:
         NetworkX is off by 3.4e-11 absolute (4.2e-9 relative).
       call: "nx.pagerank(G, personalization = {v: v % 3 + 1}, weight = None, tol = 1e-14)"
     rustworkx:
-      tolerance: {rel: 5.0e-8, abs: 5.0e-11}
-      note: >-
-        rx.pagerank stops on its own test of the L1 change, which leaves scores about 6e-9
-        (relative) from NetworkX's on large graphs; no bound is derived yet
-        (tolerance_unbounded.tsv).
-      differs_on: [mid_messy_dir_int_2000, mid_plc_dir_4000]
-      reason: >-
-        The tool stops when the L1 change of the iterate falls below n * tol, which leaves
-        an error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
-        solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000
-        NetworkX is off by 3.4e-11 absolute (4.2e-9 relative).
-      call: "rx.pagerank(G as arcs, alpha = 0.85, personalization = {v: v % 3 + 1}, tol = 1e-14)"
+      note: The stopping rule and its bound are those of pagerank (scripts/answer_bounds.py).
+      call: "rx.pagerank(G as arcs, alpha = 0.85, personalization = {v: v % 3 + 1}, tol = 1e-13 / n)"
     sknetwork:
       call: "sknetwork.ranking.PageRank(...).fit_predict(A, weights = (v % 3 + 1) / sum)"
       differs_on: [gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair, real_small_bea_use71,
@@ -406,18 +379,8 @@ pagerank_uniform_dangling:
         NetworkX is off by 3.4e-11 absolute (4.2e-9 relative).
       call: "nx.pagerank(G, personalization = {v: v % 3 + 1}, dangling = {v: 1}, weight = None, tol = 1e-14)"
     rustworkx:
-      tolerance: {rel: 5.0e-8, abs: 5.0e-11}
-      note: >-
-        rx.pagerank stops on its own test of the L1 change, which leaves scores about 6e-9
-        (relative) from NetworkX's on large graphs; no bound is derived yet
-        (tolerance_unbounded.tsv).
-      differs_on: [mid_messy_dir_int_2000, mid_plc_dir_4000]
-      reason: >-
-        The tool stops when the L1 change of the iterate falls below n * tol, which leaves
-        an error of a few 1e-9 relative on networks of thousands of nodes. Against the exact
-        solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000
-        NetworkX is off by 3.4e-11 absolute (4.2e-9 relative).
-      call: "rx.pagerank(G as arcs, alpha = 0.85, personalization = {v: v % 3 + 1}, dangling = {v: 1}, tol = 1e-14)"
+      note: The stopping rule and its bound are those of pagerank (scripts/answer_bounds.py).
+      call: "rx.pagerank(G as arcs, alpha = 0.85, personalization = {v: v % 3 + 1}, dangling = {v: 1}, tol = 1e-13 / n)"
     graphblas:
       call: "nx.pagerank(G simple, personalization = {v: v % 3 + 1}, dangling = {v: 1}, tol = 1e-14, backend = 'graphblas')"
       differs_when: [multi_edges]

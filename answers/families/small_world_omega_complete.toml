@@ -30,7 +30,7 @@ derivation = """K6: every node has degree 5 and every pair is joined. Shortest p
 pairs adjacent) and average clustering C = 1 (every two neighbours of a node are joined). No
 degree-preserving swap exists (each would create an edge already present), so each random
 reference is K6 with L_r = 1 and each lattice reference is K6 with clustering 1, and C_l =
-max(C, 1) = 1. omega = L_r / L - C / C_l = 1/1 - 1/1 = 0 for every seed; the mean over seeds 0..9
+max(C, 1) = 1. omega = L_r / L - C / C_l = 1/1 - 1/1 = 0 for every seed; the mean over seeds 0..199
 is 0."""
 value = 0
 [[case.plant]]

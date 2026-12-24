@@ -1241,15 +1241,15 @@
   "kind": "convention",
   "status": "reproduced",
   "title": "Effective size counts outgoing ties only",
-  "reproduction": "suppressPackageStartupMessages(library(igraph))\ng <- make_ring(4, directed = TRUE)\nA <- as.matrix(as_adjacency_matrix(g))\nsize <- function(A, i) { j <- which(A[i, ] > 0); length(j) - sum(A[j, j]) / length(j) }\ncat(\"netrics\", as.numeric(netrics::node_by_effsize(g)), \"\\n\")\ncat(\"outgoing ties only\", sapply(1:4, size, A = A), \"\\n\")\ncat(\"both directions\", sapply(1:4, size, A = pmax(A, t(A))), \"\\n\")",
+  "reproduction": "suppressPackageStartupMessages(library(igraph))\ng <- make_ring(4, directed = TRUE)\nA <- as.matrix(as_adjacency_matrix(g))\nsize <- function(A, i) { j <- which(A[i, ] > 0); length(j) - sum(A[j, j]) / length(j) }\ncat(\"netrics\", as.numeric(netrics::node_by_effsize(g)), \"\\n\")\ncat(\"outgoing ties only\", sapply(1:4, size, A = A), \"\\n\")\ncat(\"both directions\", sapply(1:4, size, A = pmax(A, t(A))), \"\\n\")\nh <- make_graph(c(1, 2, 1, 2, 1, 3, 2, 3))         # two ties to node 2, one to node 3, and 2 -> 3\nz <- c(2, 1); d <- c(1, 0)\ncat(\"two parallel ties, node 1:\", sprintf(\"%.6f\", as.numeric(netrics::node_by_effsize(h))[1]), sprintf(\"%.6f\", 2 - sum(z^2 * d) / (sum(z) * max(z))), \"\\n\")",
   "observed": "1 at every node of a directed 4-cycle",
   "expected": "2: Burt's proportional tie strength adds both directions, so each node has two contacts that share no tie",
-  "evidence": "The value is k - t / k for k out-neighbors with t directed ties among them. That formula gives the recorded values on every network without parallel edges, directed or not, self-loops included; with parallel edges the rule is not traced. The efficiency divides the same value by the node's total degree, in and out (recorded as a defect without a cause until 23 December 2026).",
+  "evidence": "The value is k - t / k for k out-neighbors with t directed ties among them. With parallel ties, z_j of them to contact j, it is k - sum_j z_j^2 d_j / (sum_q z_q max_q z_q), d_j the contacts that j has a tie to: a contact is weighed by the tie to it twice, where Burt's marginal strength is that of the tie between the two contacts. The formula gives all 1628 recorded values, self-loops and parallel edges included. The efficiency divides the same value by the node's total degree, in and out (recorded as a defect without a cause until 23 December 2026).",
   "references": [
    "burt1992structural"
   ],
   "reproduction_env": "r",
-  "reproduction_output": "netrics 1 1 1 1 \noutgoing ties only 1 1 1 1 \nboth directions 2 2 2 2"
+  "reproduction_output": "netrics 1 1 1 1 \noutgoing ties only 1 1 1 1 \nboth directions 2 2 2 2\ntwo parallel ties, node 1: 1.333333 1.333333"
  },
  {
   "id": "F083",

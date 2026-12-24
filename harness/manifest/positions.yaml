@@ -107,12 +107,16 @@ effective_size:
       call: "manynet::node_effsize(g) (node_by_effsize in newer versions)"
       differs_when: [directed, loops, multi_edges, edge_case]
       reason: >-
-        manynet (netrics) counts a node's contacts by its outgoing ties: the value is k - t
-        / k for k out-neighbors with t directed ties among them, where the definition takes
-        every contact, in or out, with both directions of a tie added. That formula
-        reproduces the recorded values on every network without parallel edges, self-loops
-        included; with parallel edges the rule is not traced. Simple undirected networks
-        agree.
+        manynet (netrics) counts a node's contacts by its outgoing ties and weighs a
+        contact's redundancy by the tie to that contact twice: with z_j the number of parallel
+        ties from the node to contact j, k contacts and d_j the contacts that j has a tie to,
+        the value is k - sum_j z_j^2 d_j / (sum_q z_q max_q z_q), where Burt's marginal
+        strength m_jq = z_jq / max_k z_jk is that of the tie between the two contacts.
+        Without parallel edges this is k - t / k, t the directed ties among the contacts. The
+        definition takes every contact, in or out, with both directions of a tie added. The
+        formula gives all 1 628 recorded values, self-loops (a loop makes the node its own
+        contact, with no redundancy of its own) and parallel edges included. Simple undirected
+        networks agree.
 
 effective_size_weighted:
   params: {fn: effective_size, weighted: true}
@@ -157,12 +161,16 @@ efficiency:
       call: "manynet::node_efficiency(g) (node_by_efficiency in newer versions)"
       differs_when: [directed, loops, multi_edges, edge_case]
       reason: >-
-        manynet (netrics) counts a node's contacts by its outgoing ties: the value is k - t
-        / k for k out-neighbors with t directed ties among them, where the definition takes
-        every contact, in or out, with both directions of a tie added. That formula
-        reproduces the recorded values on every network without parallel edges, self-loops
-        included; with parallel edges the rule is not traced. Simple undirected networks
-        agree. Its efficiency divides that by the node's total degree, in and out.
+        manynet (netrics) counts a node's contacts by its outgoing ties and weighs a
+        contact's redundancy by the tie to that contact twice: with z_j the number of parallel
+        ties from the node to contact j, k contacts and d_j the contacts that j has a tie to,
+        the value is k - sum_j z_j^2 d_j / (sum_q z_q max_q z_q), where Burt's marginal
+        strength m_jq = z_jq / max_k z_jk is that of the tie between the two contacts.
+        Without parallel edges this is k - t / k, t the directed ties among the contacts. The
+        definition takes every contact, in or out, with both directions of a tie added. The
+        formula gives all 1 628 recorded values, self-loops (a loop makes the node its own
+        contact, with no redundancy of its own) and parallel edges included. Simple undirected
+        networks agree. Its efficiency divides that by the node's total degree, in and out.
 
 brokerage:
   params: {fn: brokerage, groups: mod3}

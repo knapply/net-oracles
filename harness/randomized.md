@@ -242,6 +242,28 @@ networks (mid_dense_und_1000 0.06814 to 0.07184, mid_sbm_und_4000 0.45708 to 0.4
 so the NetworkX side of both entries runs on the small corpus only (size_limit 500 nodes) and the
 sized values leave the packs as not planned.
 
+### The windows on a mean quality
+
+louvain_quality, louvain_quality_weighted, leiden_quality and leiden_cpm_quality still compare means
+over 20 seeds within a flat window (0.02, 0.005, 0.03, 0.015; harness/tolerance_unbounded.tsv). What
+the window adds to layer (c) of the seed entries was measured on the committed samples of 200 seeds
+(python-igraph's, resampled, against both reference samples, each p-value multiplied by 150, more
+than the tests of an entry):
+
+| fault | window, two sides apart | layer (c) |
+|---|---|---|
+| every seed's quality lower by a constant | from the window's width | on every lane network from 0.007 (louvain_quality) and 0.0001 (the other three) |
+| 20 % of the seeds collapse to one group | found in 61 to 100 % of trials | in every trial |
+| 10 % of them | 19 to 92 % | 44 to 58 % |
+| 5 % of them | 3 to 64 % | 1 to 15 % |
+
+So on the lane networks the law is the sharper test of a method that is worse as a whole, by a
+factor of about 3 or more, and the window sees more only of a rare collapse, and reliably at 0.005 alone. A
+window that two samples of one law must pass would be wider still: 3.9 sd sqrt(2 / 20) is 0.028 on
+twomode_random, where one run's quality has a standard deviation of 0.023, against the 0.02 of
+louvain_quality. Outside the lane networks (loops, parallel edges, the sized networks) and for the
+tools without a seed sample (Gephi, NetworkX's Leiden) the window is the only comparison.
+
 ## The candidate
 
 entries.toml maps each entry it implements under `[randomized]`; the call receives the graph and

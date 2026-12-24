@@ -121,7 +121,10 @@ def compute(variant: str, spec: dict, fx):
                 if a != b:
                     arcs.append((b, a, w))
             g = build(fx, directed=True, edges=arcs)
-        x = rx.pagerank(g, alpha=e["damping"], weight_fn=wfn(wt), tol=1e-14,
+        # rx.pagerank stops when the 1-norm of the step falls below n tol and returns the iterate
+        # before that step (src/link_analysis.rs, 0.18.1), which is then within n tol / (1 - d) of
+        # the limit. tol = 1e-13 / n makes that 1e-13 / (1 - d) at every size.
+        x = rx.pagerank(g, alpha=e["damping"], weight_fn=wfn(wt), tol=1e-13 / max(n, 1),
                         max_iter=100000, **kwargs)
         return ordered(x, n)
     if fn == "hits" and e.get("scale") == "sum":

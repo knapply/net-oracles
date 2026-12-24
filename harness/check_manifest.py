@@ -86,7 +86,7 @@ OPEN_SIDES = Path(__file__).resolve().parent / "one_sided_open.tsv"
 OPEN_HEADER = "entry\toracle"
 UNBOUNDED = Path(__file__).resolve().parent / "tolerance_unbounded.tsv"
 UNBOUNDED_HEADER = "entry\toracle\twhy"
-UNBOUNDED_ROWS = 23  # lower it when a bound is derived; never raise it
+UNBOUNDED_ROWS = 6  # lower it when a bound is derived; never raise it
 PROSE = ("reason", "undefined_reason", "note", "size_reason", "pending_reason", "rerun_reason", "sampled", "call")
 # A tolerance set from the disagreement it judges. A published table's rounding is a derived bound
 # (half a unit in the last place) and may report the difference seen beside it.
