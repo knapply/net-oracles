@@ -1476,6 +1476,147 @@ def period_iterate(c) -> bool:
     return min(np.abs(y / np.linalg.norm(y) - t).max() for y in steps) <= 1e-6
 
 
+# ------------------------------------------------------------ Boost, JGraphT, Gephi, python-igraph
+
+def _one_loop(c, costs, slack=0.0) -> bool:
+    """Whether all the cost but `slack` lies on one loop: only then can a cycle's ratio reach the bound, the
+    sum of |cost| over the least time, at which Boost says that there is no cycle (F201)."""
+    loops = (abs(x) for x, (u, v, _w) in zip(costs, c.edges) if u == v)
+    return sum(map(abs, costs)) - max(loops, default=0) <= slack
+
+
+@cause
+def one_loop_all_cost(c) -> bool:
+    """One loop holds all the cost under the costs ((7 e + 3) % 11) - 3 of the cr_* entries (e the arc's
+    position), or every cost is 0."""
+    return _one_loop(c, [((7 * i + 3) % 11) - 3 for i in range(len(c.edges))])
+
+
+@cause
+def one_loop_all_weight(c) -> bool:
+    """As one_loop_all_cost with the weights as costs, up to the 1e-8 by which Boost lowers its bound."""
+    return _one_loop(c, [w for *_e, w in c.edges], 1e-8)
+
+
+def _first_step(c, weighted: bool) -> tuple[list[float], bool, bool]:
+    """(the scores JGraphT's PageRank at damping 0.85 returns where one of its steps divides 0 by 0, whether
+    some node's edges all weigh 0, whether node 0 of an undirected graph has no weight and some node a
+    loop). The iteration ends after its first step from 1 / n; NaN are the heads of the arcs of a node
+    whose arcs weigh 0 in total (F202) and, behind a first node without weight, every node with a loop
+    (F203). Exactly so on 6,000 random graphs of 2 to 9 nodes with weights 0, 1 and 2."""
+    links: list[list] = [[] for _ in range(c.n)]
+    for u, v, w in c.edges:
+        w = w if weighted else 1.0
+        links[u].append((v, w))
+        if not c.directed and u != v:
+            links[v].append((u, w))
+    total = [sum(w for _v, w in out) for out in links]
+    idle = sum(1 for out in links if not out) / c.n
+    score = [(0.15 + 0.85 * idle) / c.n] * c.n
+    for u, out in enumerate(links):
+        for v, w in out:
+            score[v] += 0.85 / c.n * (w / total[u] if total[u] else math.nan)
+    loops = {u for u, v, _w in c.edges if u == v}
+    behind = not c.directed and bool(loops) and total[0] == 0
+    if behind:
+        for u in loops:
+            score[u] = math.nan
+    return score, any(out and not t for out, t in zip(links, total)), behind
+
+
+def _is_first_step(c, score) -> bool:
+    got = c.flat(c.t)
+    return len(got) == len(score) and all(
+        x != x and y != y or abs(x - y) <= 1e-9 for x, y in zip(got, score))
+
+
+@cause
+def weightless_node(c) -> bool:
+    """Some node's edges all weigh 0, and the tool's scores are those of the first step (_first_step)."""
+    score, weightless, _behind = _first_step(c, True)
+    return weightless and _is_first_step(c, score)
+
+
+@cause
+def loop_after_first_without_weight(c) -> bool:
+    """The first node of an undirected graph has no weight and some node a loop, and the tool's scores are
+    those of the first step (_first_step)."""
+    score, _weightless, behind = _first_step(c, True)
+    return behind and _is_first_step(c, score)
+
+
+@cause
+def loop_after_isolated_first(c) -> bool:
+    """As loop_after_first_without_weight with every edge at weight 1."""
+    score, _weightless, behind = _first_step(c, False)
+    return behind and _is_first_step(c, score)
+
+
+def _slow_iteration(n, directed, edges) -> bool:
+    x, early = [1.0] * n, [1.0] * n
+    for step in range(420):
+        y = list(x)
+        for u, v in edges:
+            y[v] += x[u]
+            if not directed and u != v:
+                y[u] += x[v]
+        top = max(y, default=1.0)
+        x = [t / top for t in y]
+        if step == 19:
+            early = x
+    return any(abs(a - b) > 0.02 for a, b in zip(early, x))
+
+
+@cause
+def slow_power_iteration(c) -> bool:
+    """20 steps of x -> A x + x from all ones, scaled to maximum 1, leave the vector more than 0.02 from
+    where 400 more take it: a graph on which an iteration that stops early, as Gephi's eigenvector
+    centrality does (F014), has not converged."""
+    return _slow_iteration(c.n, c.directed, [(u, v) for u, v, _w in c.edges])
+
+
+@cause
+def slow_power_iteration_undirected(c) -> bool:
+    """slow_power_iteration with directions ignored, a pair of opposite arcs one edge."""
+    return _slow_iteration(c.n, False, sorted({(min(u, v), max(u, v)) for u, v, _w in c.edges}))
+
+
+@cause
+def cycle_entered_late(c) -> bool:
+    """The graph is directed and a depth-first walk (from each node in turn that it has not met, to the
+    neighbours in the order of their numbers) meets some cycle first at another node than its smallest:
+    every cycle that python-igraph's simple_cycles leaves out is of this kind (F206), not every cycle of
+    this kind is left out. Two nodes on one closed walk count as on one cycle."""
+    if not c.directed:
+        return False
+    after = c.nbrs(c.edges)
+    before: list[set] = [set() for _ in range(c.n)]
+    for u, v, _w in c.edges:
+        before[v].add(u)
+    met: dict[int, int] = {}
+    for root in range(c.n):
+        if root in met:
+            continue
+        met[root] = len(met)
+        walk = [iter(sorted(after[root]))]
+        while walk:
+            v = next((v for v in walk[-1] if v not in met), None)
+            if v is None:
+                walk.pop()
+            else:
+                met[v] = len(met)
+                walk.append(iter(sorted(after[v])))
+
+    def reached(a: int, step: list[set]) -> set:
+        seen, todo = {a}, [a]
+        while todo:
+            new = {v for v in step[todo.pop()] if met[v] >= met[a]} - seen
+            seen |= new
+            todo += new
+        return seen
+    return any(min(reached(a, after) & reached(a, before)) < a for a in range(c.n))
+
+
 # ------------------------------------------------------------ bounds computed from the graph
 
 def communicability_rounding(n: int, directed: bool, edges: list[tuple[int, int, float]]) -> float:

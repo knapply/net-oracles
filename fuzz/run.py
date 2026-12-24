@@ -88,17 +88,28 @@ from unit import CELL_ERROR, CELL_ERRORS  # noqa: E402
 # Areas whose oracles are stochastic, need derived inputs that do not exist
 # for generated graphs (event streams, contact times, models), or are far too
 # slow to run per graph.
-SKIP_AREAS = {"temporal", "rem", "ergm", "latent", "latent_space", "sbm", "siena", "rewiring",
-              "models"}
+SKIP_AREAS = {"temporal", "rem", "ergm", "latent", "latent_space", "sbm", "siena", "models"}
+# Scripts run for these entries only: the others of the script are sample means of a random search, or
+# (reference_random, reference_lattice) procedures that redraw without an end on some graphs.
+ENTRIES = {"rewiring_networkx_oracle.py": ["rich_club", "swap_connected", "swap_directed", "swap_double"]}
 # Tool scripts (not named after an area) run on generated graphs; cdlib is the
 # second side of the partition comparisons (igraph the first). graph-tool runs
 # its core and its second-source measures (graphtool_core_oracle.py and
 # graphtool_more_oracle.py; not its block-model and epidemic script); the core
 # ones take about 10 minutes for a night's 225 graphs on one machine.
-TOOL_SCRIPTS = ["pyigraph_oracle.py", "communities_pyigraph_oracle.py", "networkit_oracle.py",
-                "rustworkx_oracle.py", "cdlib_oracle.py",
-                "graphtool_core_oracle.py", "graphtool_more_oracle.py", "communities_leidenalg_oracle.py",
-                "communities_networkit_oracle.py", "graphblas_oracle.py", "sknetwork_oracle.py"]
+TOOL_SCRIPTS = ["pyigraph_oracle.py", "networkit_oracle.py", "rustworkx_oracle.py", "cdlib_oracle.py",
+                "graphtool_core_oracle.py", "graphtool_more_oracle.py",
+                "communities_leidenalg_oracle.py", "communities_networkit_oracle.py",
+                "graphblas_oracle.py", "sknetwork_oracle.py", "bctpy_oracle.py",
+                "graspologic_oracle.py", "infomap_oracle.py", "graph_theory_powerlaw_oracle.py",
+                "nx_shims_cdindex_oracle.py", "trees_rustworkx_oracle.py",
+                "bmatching_networkit_oracle.py", "spatial_scipy_oracle.py", "nauty_oracle.py",
+                "automorphisms_nauty_oracle.py", "motifs_directed4_pyigraph_oracle.py",
+                "paths_pyigraph_oracle.py", "traversal_b_pyigraph_oracle.py",
+                "cycles_pyigraph_oracle.py", "flow_pyigraph_oracle.py",
+                "connectivity_pyigraph_oracle.py", "boost_oracle.py", "planarity_boost_oracle.py",
+                "jgrapht_oracle.py", "gephi_oracle.py", "graph_theory_pyigraph_oracle.py",
+                "bct_oracle.py", "communities_pyigraph_oracle.py"]
 R_SKIP = {"r_rem.R", "r_temporal.R", "r_ergm.R", "r_latentnet.R", "r_siena.R"}
 MEM_LIMIT_MB = int(os.environ.get("NETORACLES_FUZZ_MEM_MB", "4096"))
 MAX_VALUE_BYTES = 40_000_000
@@ -305,7 +316,13 @@ def cell_errors(text: str) -> tuple[list[tuple[str, str]], bool]:
     return [(m.group(1), m.group(3)) for m in found], bool(found) and CELL_ERRORS in text
 
 
-def run_script(script: Path, fixdir: Path, goldir: Path, timeout: float) -> tuple[str, str, list[tuple[str, str]]]:
+# A Java machine reserves address space for its whole heap (a quarter of the machine's memory
+# unless told), its classes and its compiled code before it starts, more than MEM_LIMIT_MB allows.
+JAVA = "-Xmx1536m -XX:CompressedClassSpaceSize=128m -XX:ReservedCodeCacheSize=128m -XX:+UseSerialGC"
+
+
+def run_script(script: Path, fixdir: Path, goldir: Path, timeout: float,
+               build: Path | None = None) -> tuple[str, str, list[tuple[str, str]]]:
     """(status, last lines of output, the entries that ended in an error); status ok, timeout, skipped,
     cells (it went on to its end past those entries) or error (it stopped)."""
     from run_oracles import CPU_KERNEL, interpreter
@@ -314,8 +331,12 @@ def run_script(script: Path, fixdir: Path, goldir: Path, timeout: float) -> tupl
         return "skipped", why, []
     env = dict(os.environ, NETORACLES_FIXTURES_DIR=str(fixdir), NETORACLES_GOLDEN_DIR=str(goldir),
                NETORACLES_SKIP_DECLARED="1", PYTHONHASHSEED="0", OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1",
-               **CPU_KERNEL)
+               JAVA_TOOL_OPTIONS=JAVA, **CPU_KERNEL)
+    if build:                                     # compiled drivers are built once per run
+        env["NETORACLES_BUILD_DIR"] = str(build)
     env.pop("NETORACLES_MANIFEST_ONLY", None)
+    if script.name in ENTRIES:
+        env["NETORACLES_MANIFEST_ONLY"] = ",".join(ENTRIES[script.name])
     code, text = run_bounded(cmd + [str(script)], env, timeout)
     cells, ended = cell_errors(text)
     if code is None:
@@ -397,7 +418,8 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
             return
         t0 = time.monotonic()
         dest = work / "out" / script.stem / nm
-        st, tail, cells = run_script(script, work / "in" / nm, dest, max(timeout, TIMEOUT.get(script.name, 0)))
+        st, tail, cells = run_script(script, work / "in" / nm, dest, max(timeout, TIMEOUT.get(script.name, 0)),
+                                     work / "build")
         secs = time.monotonic() - t0
         with lock:
             spent[script.name] += secs

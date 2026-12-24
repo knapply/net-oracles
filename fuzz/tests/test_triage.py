@@ -111,6 +111,38 @@ class Within(unittest.TestCase):
         self.assertEqual(run({"x": [1.0, 2.0], "y": [1.0]}, [dict(KEY, within={"shape": True})]),
                          {("x", "y"): "known"})
 
+    def test_fewer_holds_only_for_a_part_of_the_other_side(self):
+        """A tool that leaves cycles out is known, one that invents or repeats one, or has them all, is not."""
+        truth = [(0.0, 1.0), (1.0, 2.0)]
+        for mine, want in (([(1.0, 2.0)], True), ([], True), (truth, False), ([(0.0, 2.0)], False),
+                           ([(0.0, 2.0), (1.0, 2.0)], False), ([(1.0, 2.0), (1.0, 2.0)], False)):
+            fits = triage.within_fn(("x", "y"), mine, truth, "sets")
+            self.assertEqual(fits(dict(KEY, within={"fewer": True})), want, mine)
+        self.assertFalse(triage.within_fn(("y", "x"), truth, [(1.0, 2.0)], "sets")(
+            dict(KEY, tool="y", within={"fewer": True})))
+        self.assertTrue(triage.bad_within({"fewer": True, "shape": True}))
+
+    def test_jgrapht_scores_of_the_first_step(self):
+        """O34, O35: the values JGraphT 1.5.2 gave (F202, F203); any other score, or a NaN elsewhere, is no
+        known one."""
+        nan, base = float("nan"), 0.05 + 0.85 / 9
+        for name, directed, edges, got in (
+                ("weightless_node", True, [(0, 1, 0.0), (1, 2, 1.0)], [base, nan, base + 0.85 / 3]),
+                ("loop_after_isolated_first", False, [(1, 1, 5.0), (1, 2, 1.0)], [base, nan, base + 0.85 / 6]),
+                ("loop_after_first_without_weight", False, [(0, 2, 0.0), (1, 1, 1.0), (1, 2, 1.0)],
+                 [0.05, nan, nan])):
+            holds = lambda t: triage.cmod.holds(name, 3, edges, directed, t, [0.3] * 3)  # noqa: E731,B023
+            self.assertTrue(holds(got), name)
+            self.assertFalse(holds([got[0] + 1e-6, *got[1:]]), name)
+            self.assertFalse(holds([nan] * 3), name)
+            self.assertFalse(holds([0.3] * 3), name)
+
+    def test_cycle_entered_late(self):
+        for arcs, want in (([(0, 2), (1, 2), (2, 1)], True), ([(1, 2), (2, 1)], False),
+                           ([(0, 1), (1, 2), (2, 1)], False), ([(0, 2), (1, 2)], False)):
+            self.assertEqual(triage.cmod.holds("cycle_entered_late", 3, [(u, v, 1.0) for u, v in arcs], True, [], []), want, arcs)
+        self.assertFalse(triage.cmod.holds("cycle_entered_late", 3, [(0, 2, 1.0), (1, 2, 1.0), (0, 1, 1.0)], False, [], []))
+
     def test_within_absolute(self):
         key = dict(KEY, within={"abs": 1e-6})
         self.assertEqual(run({"x": [0.0], "y": [5e-7]}, [key]), {("x", "y"): "known"})

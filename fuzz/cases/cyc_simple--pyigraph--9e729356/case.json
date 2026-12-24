@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "cyc_simple",
+ "group": "O37",
+ "tool": "pyigraph"
+}

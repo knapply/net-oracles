@@ -612,7 +612,9 @@ gt_plfit_alpha:
         and no fit exists. A tail of one repeated degree above the cut-off does have a maximum
         and is compared.
     powerlaw:
-      call: "powerlaw.Fit(degrees, xmin=2, discrete=True, estimate_discrete=False).alpha"
+      call: >-
+        powerlaw.Fit(degrees, xmin=2, discrete=True, estimate_discrete=False, parameter_ranges={'alpha':
+        [1, 1000]}).power_law.alpha
       undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate]
       undefined_reason: >-
         No degree is above the cut-off 2 on these fixtures: every observation of the tail is the
@@ -662,7 +664,9 @@ gt_plfit_loglik:
         and no fit exists. A tail of one repeated degree above the cut-off does have a maximum
         and is compared.
     powerlaw:
-      call: "sum of F.power_law.loglikelihoods(F.power_law.data) for F = powerlaw.Fit(degrees, xmin=2, discrete=True, estimate_discrete=False)"
+      call: >-
+        sum of law.loglikelihoods(law.data) for law = powerlaw.Fit(degrees, xmin=2, discrete=True,
+        estimate_discrete=False, parameter_ranges={'alpha': [1, 1000]}).power_law
       undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate]
       undefined_reason: >-
         No degree is above the cut-off 2 on these fixtures: every observation of the tail is the
@@ -693,6 +697,11 @@ gt_plfit_loglik_small:
         and no fit exists. A tail of one repeated degree above the cut-off does have a maximum
         and is compared. On star8 the tail is one observation (7), whose corrected exponent a (n
         - 1) / n + 1 / n is 1, where no power law exists (igraph refuses it).
+      # igraph's exponent stops within d = 1e-4 of the maximizer (the tolerance of
+      # gt_plfit_alpha_small, held there; at most 2.4e-5 on 150 degree lists). At the exponent a
+      # corrected by (a - 1) / n the likelihood's slope is about (a - 1) Var(ln x) <= 1 / (a - 1),
+      # so the value moves by at most d / (a - 1), 5e-4 for a >= 1.2.
+      tolerance: {rel: 0, abs: 5.0e-4}
 
 gt_plfit_distance:
   params: {fn: gt_plfit_distance, xmin: 2.0}
@@ -718,7 +727,9 @@ gt_plfit_distance:
         is 1); the definition's value there is held by a known answer
         (answers/families/plfit_single_observation.toml).
     powerlaw:
-      call: "powerlaw.Fit(degrees, xmin=2, discrete=True, estimate_discrete=False).D"
+      call: >-
+        powerlaw.Fit(degrees, xmin=2, discrete=True, estimate_discrete=False, parameter_ranges={'alpha':
+        [1, 1000]}).power_law.D
       undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate, star8]
       undefined_reason: >-
         No degree is above the cut-off 2 on these fixtures: every observation of the tail is the
@@ -766,14 +777,15 @@ gt_plfit_xmin_bounded:
         No cut-off has a tail of two distinct degrees: at every one the likelihood has no
         maximum. On gnp_dir_dense and gnp_und_dense no cut-off's exponent is at most 3.
     powerlaw:
-      call: "powerlaw.Fit(degrees, discrete=True, estimate_discrete=False).xmin"
-      undefined_on: [path10, star8, complete5_dir, complete6, cycle7_dir, empty, pair, real_small_state_migration, single_node, two_triangles_isolate]
+      call: >-
+        powerlaw.Fit(degrees, xmin=(1, inf), discrete=True, estimate_discrete=False,
+        parameter_ranges={'alpha': [1, 3.01]}).xmin; no value where its noise_flag says that no fit is in the
+        range (it turns down a fit within 0.01 of the end); with two distinct degrees the fit at the
+        smaller one
+      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, pair, real_small_state_migration, single_node, two_triangles_isolate, gnp_dir_dense, gnp_und_dense]
       undefined_reason: >-
-        the package warns of fewer than two usable cut-offs and returns no value: these degree
-        sequences have only two distinct values above the cut-off search range. No cut-off has a
-        tail of two distinct degrees: at every one the likelihood has no maximum.
-      differs_on: [gnp_dir_dense, gnp_und_dense]
-      reason: "the package keeps only fits with an exponent in [0, 3]; when no cut-off qualifies it falls back to the smallest distance of its clamped fits, where the definition has no fit"
+        No cut-off has a tail of two distinct degrees, so the package has no fit to search; on
+        gnp_dir_dense and gnp_und_dense its noise_flag says that no fit is in the range.
 
 gt_plfit_alpha_continuous:
   params: {fn: gt_plfit_alpha, xmin: 2.0, discrete: false}
@@ -789,22 +801,15 @@ gt_plfit_alpha_continuous:
         and no fit exists. A tail of one repeated degree above the cut-off does have a maximum
         and is compared.
     powerlaw:
-      call: "powerlaw.Fit(degrees, xmin=2, discrete=False).alpha"
+      call: >-
+        powerlaw.Fit(degrees, xmin=2, discrete=False, parameter_ranges={'alpha': [1,
+        1000]}).power_law.alpha
       undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate]
       undefined_reason: >-
         No degree is above the cut-off 2 on these fixtures: every observation of the tail is the
         cut-off itself (or there is none), the likelihood grows without bound in the exponent,
         and no fit exists. A tail of one repeated degree above the cut-off does have a maximum
         and is compared.
-      expect: [{le: true}]
-      differs_on: [florentine, gnp_und_sparse, real_small_activsg200, real_small_glottolog_chibchan,
-                   real_small_go_slim]
-      reason: >-
-        the package bounds the continuous exponent by 3 (its default parameter range) and returns 3
-        where the maximum-likelihood exponent is larger (3.24 and 3.05 here) On activsg200,
-        glottolog_chibchan and go_slim the exponent is 3.54, 3.02 and 4.19 and the package returns 3.
-        The package's value is the end of its range wherever the maximum lies beyond it, so it is never
-        above the definition's.
 gt_plfit_alpha_continuous_small:
   params: {fn: gt_plfit_alpha, xmin: 2.0, discrete: false, small_sample_below: 50}
   applies_to: any

@@ -63,11 +63,8 @@ degree_all_noloops:
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: degrees_und / degrees_dir (in +
         out), on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
-      expect: [{same_as: sna}]
-      differs_on:
-      - multi_loops_dir
-      - multi_loops_und
-      - real_small_go_slim
+      expect: [{same_as: definition/degree_all_noloops_as_bct}]
+      differs_when: [multi_edges]
       reason: >-
         A bct call takes a binary adjacency matrix, which cannot carry loops or parallel
         edges: the driver keeps one arc per ordered pair and drops loops, while the definition
@@ -102,12 +99,8 @@ degree_out:
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: degrees_dir, on the binary adjacency
         matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
-      expect: [{same_as: sna}]
-      differs_on:
-      - multi_loops_dir
-      - real_small_bea_use71
-      - real_small_go_slim
-      - real_small_state_migration
+      expect: [{same_as: definition/degree_out_as_bct}]
+      differs_when: [loops, multi_edges]
       reason: >-
         A bct call takes a binary adjacency matrix, which cannot carry loops or parallel
         edges: the driver keeps one arc per ordered pair and drops loops, while the definition
@@ -142,12 +135,8 @@ degree_in:
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: degrees_dir, on the binary adjacency
         matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
-      expect: [{same_as: sna}]
-      differs_on:
-      - multi_loops_dir
-      - real_small_bea_use71
-      - real_small_go_slim
-      - real_small_state_migration
+      expect: [{same_as: definition/degree_in_as_bct}]
+      differs_when: [loops, multi_edges]
       reason: >-
         A bct call takes a binary adjacency matrix, which cannot carry loops or parallel
         edges: the driver keeps one arc per ordered pair and drops loops, while the definition
@@ -252,10 +241,7 @@ betweenness:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: betweenness_bin, on the binary adjacency
         matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
       expect: [{same_as: definition/betweenness_as_bct}]
-      differs_on:
-      - multi_loops_dir
-      differs_when:
-      - undirected
+      differs_when: [undirected, multi_edges]
       reason: 'BCT''s betweenness_bin counts ordered pairs, so an undirected network''s value
         is exactly twice the definition''s (checked on every undirected network with a nonzero value);
         a BCT call takes a binary adjacency matrix, which cannot carry loops or parallel edges:
@@ -273,10 +259,8 @@ betweenness_normalized:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance (setNormalized(true)), node column 'betweenesscentrality' (oracles/system/gephi/Oracle.java)"
       expect: [{values: [nan]}]
-      differs_when: [edge_case]
-      reason: >-
-        With fewer than three nodes the normalizing constant is zero. Gephi returns NaN
-        (0/0); NetworkX and the definition give 0, since no node can lie between two others.
+      differs_when: [one_node, two_nodes]
+      reason: "With fewer than three nodes the normalizing constant is zero. Gephi returns NaN (0/0); NetworkX and the definition give 0, since no node can lie between two others."
     definition:
       call: "direct evaluation of the definition (core_definition_oracle.py)"
     networkx:
@@ -322,27 +306,11 @@ betweenness_normalized:
       call: Boost Graph Library brandes_betweenness_centrality + relative_betweenness_centrality
         (oracles/system/boost/oracle.cpp)
       expect: [{scale: 2}, {values: [nan]}]
-      differs_on:
-      - cycle7_dir
-      - gnp_dir_dense
-      - gnp_dir_sparse
-      - multi_loops_dir
-      - pair
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_glottolog_chibchan
-      - real_small_go_slim
-      - real_small_osm_village
-      - real_weights_dir
-      - single_node
-      - weighted_dir
+      differs_when: [directed, one_node, two_nodes]
       reason: >-
-        relative_betweenness_centrality gives exactly twice the definition's normalized value on
-        every directed network (checked on all six directed networks with at least three nodes),
-        and 0/0 = NaN where n < 3 (pair, single_node); undirected networks agree. Measured on the
-        real networks listed: exactly twice Gephi's value, which is the definition's, on every
-        node.
+        relative_betweenness_centrality divides the scores by (n - 1)(n - 2) / 2 whether or not the
+        network is directed, so a directed network's value is exactly twice the definition's; with fewer
+        than three nodes it divides 0 by 0 and gives NaN, where the definition gives 0.
     graphtool:
       call: "gt.betweenness(g, norm = True)[0] (graphtool_core_oracle.py)"
 
@@ -448,8 +416,13 @@ betweenness_weighted:
         16,870.0588, as igraph does.
     bctpy:
       call: "bct.betweenness_wei(L), L = shortest parallel edge as length"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      expect: [{same_as: definition/betweenness_weighted_as_bctpy}]
+      differs_when: [multi_edges, zero_weights]
+      reason: >-
+        BCT works on a connection matrix, so parallel edges collapse to one tie (the shortest one),
+        where the definition counts each edge, and a length of 0 is no connection.
       undefined_when: [negative_weights]
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
         bea_use71, senate_month, state_migration: zero weights taken as path lengths.
         Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
@@ -460,16 +433,10 @@ betweenness_weighted:
         state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
         every input with a negative weight (both small networks that have one are listed), so the
         real networks of the sized tier are covered too.
-      expect: [{same_as: pyigraph/betweenness_networkx_weighted}]
-      differs_when: [multi_edges]
-      reason: >-
-        BCT works on a connection matrix, so parallel edges collapse to one tie (the shortest
-        one); the definition counts each edge. python-igraph's betweenness with parallel edges
-        merged into the lightest (the entry betweenness_networkx_weighted) is the same reading.
     jgrapht:
       call: 'JGraphT 1.5.2: new BetweennessCentrality<>(g_weighted, false) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
+      undefined_when: [negative_weights, zero_weights]
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
-      undefined_when: [negative_weights]
       undefined_reason: >-
         bea_use71, senate_month, state_migration: zero weights taken as path lengths.
         Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
@@ -497,8 +464,14 @@ betweenness_weighted:
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: betweenness_wei (weights as lengths),
         on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      expect: [{same_as: definition/betweenness_weighted_as_bct}]
+      differs_when: [undirected, multi_edges, zero_weights]
+      reason: >-
+        BCT's betweenness_wei counts ordered pairs, so an undirected network's value is exactly twice
+        the definition's (all five weighted undirected networks with a nonzero value); its matrix of
+        lengths holds one of several parallel edges (the shortest), and a length of 0 is no connection.
       undefined_when: [negative_weights]
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
         bea_use71, senate_month, state_migration: zero weights taken as path lengths.
         Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
@@ -509,12 +482,6 @@ betweenness_weighted:
         state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
         every input with a negative weight (both small networks that have one are listed), so the
         real networks of the sized tier are covered too.
-      expect: [{scale: 2}]
-      differs_when:
-      - undirected
-      reason: >-
-        BCT's betweenness_wei counts ordered pairs, so an undirected network's value is exactly
-        twice the definition's (all five weighted undirected networks with a nonzero value).
     graphtool:
       call: "gt.betweenness(g, weight = g.ep.weight, norm = False)[0] (graphtool_core_oracle.py)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]

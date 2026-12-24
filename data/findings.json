@@ -338,7 +338,7 @@
   "reproduction": "import java.util.*;\nimport org.gephi.graph.api.*;\nimport org.gephi.statistics.plugin.*;\n\npublic class Repro {\n    static GraphModel graph(int n, boolean directed, int[][] edges) {\n        GraphModel gm = GraphModel.Factory.newInstance(\n            Configuration.builder().enableParallelEdgesSameType(true).build());\n        Node[] v = new Node[n];\n        for (int i = 0; i < n; i++) { v[i] = gm.factory().newNode(\"\" + i); gm.getGraph().addNode(v[i]); }\n        for (int[] e : edges) gm.getGraph().addEdge(gm.factory().newEdge(v[e[0]], v[e[1]], 0, 1.0, directed));\n        return gm;\n    }\n    static void pagerank(int n, boolean directed, int[][] edges) {\n        GraphModel gm = graph(n, directed, edges);\n        PageRank pr = new PageRank();\n        pr.setDirected(directed); pr.setProbability(0.85); pr.setEpsilon(1e-14);\n        pr.execute(gm);\n        double sum = 0;\n        for (Node v : gm.getGraph().getNodes()) sum += (Double) v.getAttribute(PageRank.PAGERANK);\n        System.out.printf(\"%.6f%n\", sum);\n    }\n    public static void main(String[] a) {\n        pagerank(3, false, new int[][] {{0, 1}, {1, 2}});          // no loop: the scores sum to 1\n        pagerank(3, false, new int[][] {{0, 0}, {0, 1}, {1, 2}});  // with a self-loop they do not\n        pagerank(2, true, new int[][] {{0, 0}, {0, 1}, {1, 0}});\n    }\n}",
   "observed": "undirected edges 0-0, 0-1, 1-2, damping 0.85: scores 0.1375, 0.2058, 0.1375 (sum 0.4807); directed arcs 0>0, 0>1, 1>0: 0.5, 0.2875 (sum 0.7875)",
   "expected": "scores that sum to 1 (they do without the loop)",
-  "evidence": "The scores of a random walk sum to 1. Two larger fixtures with loops sum to 0.545 and 0.496. The same in version 0.11.4; F105 is the same loss at parallel edges.",
+  "evidence": "The scores of a random walk sum to 1. Two larger fixtures with loops sum to 0.545 and 0.496. The scores follow one rule on the graphs of up to 60 nodes of a fuzz run (about 180, no difference above 1e-9): a node's rank goes to each distinct neighbour but itself in shares of 1 / its degree, which counts loops and every parallel edge, and the iteration from 1 / n ends at the first step in which no score grows, so where all fall it ends after one step. The same in version 0.11.4; F105 is the same loss at parallel edges.",
   "references": [],
   "reproduction_env": "gephi",
   "reproduction_output": "1.000000\n0.480707\n0.787500",
@@ -2902,6 +2902,146 @@
    "version": "3.7",
    "date": "2026-12-24"
   }
+ },
+ {
+  "id": "F200",
+  "tool": "bctpy",
+  "version": "0.6.1",
+  "measure": "diameter",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "charpath without infinite distances reports 1e20 as the eccentricity of a node that reaches no other node, and as the diameter",
+  "reproduction": "import numpy as np, bct\ninf = np.inf\nD = np.array([[0, 1, 2, inf], [1, 0, 1, inf], [2, 1, 0, inf], [inf, inf, inf, 0]])   # node 3 reaches nobody\nlam, eff, ecc, radius, diameter = bct.charpath(D, include_infinite=False)\nprint(\"eccentricity\", *(float(x) for x in ecc))\nprint(\"diameter\", float(diameter))",
+  "observed": "node 3 reaches nobody and has the eccentricity 1e20, which is then the diameter; 1e20 is numpy's default fill value of a masked array (np.ma.default_fill_value(1.0)), written where every entry of a node's row was masked out. On two separate pairs, where every node reaches one other, the values are the finite ones",
+  "expected": "no number that can pass for a distance: NaN for node 3, as the toolbox bctpy is ported from gives, and the diameter 2 over the finite distances",
+  "evidence": "measured in process with bctpy 0.6.1; the fuzz lane's graphs with a node that reaches no other show it on every one",
+  "references": [],
+  "last_tested": {
+   "version": "0.6.1",
+   "date": "2026-12-24"
+  },
+  "reproduction_env": "bctpy",
+  "reproduction_output": "eccentricity 2.0 1.0 2.0 1e+20\ndiameter 1e+20"
+ },
+ {
+  "id": "F201",
+  "tool": "boost",
+  "version": "1.92.0",
+  "measure": "cycle_ratio",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "maximum_ and minimum_cycle_mean (and _ratio) say that a network has no cycle where one cycle of a single arc carries all the cost, or every cost is 0",
+  "reproduction": "#include <boost/graph/adjacency_list.hpp>\n#include <boost/graph/howard_cycle_ratio.hpp>\n#include <iostream>\n#include <vector>\nusing namespace boost;\ntypedef adjacency_list<vecS, vecS, directedS, no_property,\n    property<edge_weight_t, double, property<edge_index_t, int>>> G;\n\nstruct Arc { int from, to; double cost; };\n\nvoid means(const char* what, int n, std::vector<Arc> arcs) {\n  G g(n);\n  int i = 0;\n  for (auto a : arcs) add_edge(a.from, a.to, {a.cost, i++}, g);\n  std::cout << what << \": minimum \" << minimum_cycle_mean(g, get(vertex_index, g), get(edge_weight, g), get(edge_index, g))\n            << \", maximum \" << maximum_cycle_mean(g, get(vertex_index, g), get(edge_weight, g), get(edge_index, g)) << \"\\n\";\n}\n\nint main() {\n  means(\"a loop of cost 5\", 1, {{0, 0, 5}});\n  means(\"a loop of cost -5\", 1, {{0, 0, -5}});\n  means(\"a cycle of two arcs of cost 0\", 2, {{0, 1, 0}, {1, 0, 0}});\n  means(\"a cycle of two arcs of cost 1\", 2, {{0, 1, 1}, {1, 0, 1}});   // right\n}",
+  "observed": "infinity, the value documented for a graph without cycles, where maximum_cycle_mean gives 5; with cost -5 maximum_cycle_mean gives -infinity; the two arcs 0 -> 1 -> 0 of cost 0 give infinity and -infinity",
+  "expected": "5, -5 and 0: the mean cost of the only cycle",
+  "evidence": "boost/graph/howard_cycle_ratio.hpp (Boost Software License): ocr_howard compares the ratio it found with the bound (sum of |cost|) / (least time) less 1e-8 and returns infinity where the ratio reaches it, to tell a real ratio from the start value; a cycle that holds all the cost in one arc of the least time, or a total of 0, reaches the bound exactly",
+  "references": [],
+  "last_tested": {
+   "version": "1.92.0",
+   "date": "2026-12-24"
+  },
+  "reproduction_env": "boost",
+  "reproduction_output": "a loop of cost 5: minimum inf, maximum 5\na loop of cost -5: minimum -5, maximum -inf\na cycle of two arcs of cost 0: minimum inf, maximum -inf\na cycle of two arcs of cost 1: minimum 1, maximum 1"
+ },
+ {
+  "id": "F202",
+  "tool": "jgrapht",
+  "version": "1.5.2",
+  "measure": "pagerank",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "PageRank gives NaN on a weighted graph where the edges of some node all weigh 0",
+  "reproduction": "import org.jgrapht.Graph;\nimport org.jgrapht.alg.scoring.PageRank;\nimport org.jgrapht.graph.*;\n\npublic class Repro {\n    static void scores(boolean directed, int n, double[][] edges) {\n        Graph<Integer, DefaultWeightedEdge> g = directed ? new DirectedWeightedPseudograph<>(DefaultWeightedEdge.class)\n                                                         : new WeightedPseudograph<>(DefaultWeightedEdge.class);\n        for (int v = 0; v < n; v++) g.addVertex(v);\n        for (double[] e : edges) g.setEdgeWeight(g.addEdge((int) e[0], (int) e[1]), e[2]);\n        PageRank<Integer, DefaultWeightedEdge> p = new PageRank<>(g, 0.85, 10000, 1e-14);\n        StringBuilder s = new StringBuilder();\n        for (int v = 0; v < n; v++) s.append(String.format(java.util.Locale.ROOT, \"%.4f \", p.getVertexScore(v)));\n        System.out.println(s.toString().trim());\n    }\n    public static void main(String[] a) {\n        scores(true, 3, new double[][] {{0, 1, 0}, {1, 2, 1}});   // the only arc of node 0 weighs 0\n        scores(true, 3, new double[][] {{1, 2, 1}});              // without that arc\n    }\n}",
+  "observed": "0.144, NaN, 0.428: the head of the arc of weight 0 has no score, and the scores of the others are those of the first step",
+  "expected": "0.2597, 0.2597 and 0.4805, as NetworkX has it for a node of total weight 0, which spreads its rank over every node as one without arcs does; or an exception",
+  "evidence": "measured with JGraphT 1.5.2 as a black box: a node whose arcs weigh 0 in total divides 0 by 0 where one without arcs is handled, so the heads of its arcs get NaN and every other node the score of the first step from 1/n; exactly so on 6,000 random graphs of 2 to 9 nodes with weights 0, 1 and 2, and on the graphs of the fuzz lane every weighted graph with such a node shows it, and no other does but by F203",
+  "references": [],
+  "last_tested": {
+   "version": "1.5.2",
+   "date": "2026-12-24"
+  },
+  "reproduction_env": "jgrapht",
+  "reproduction_output": "0.1444 NaN 0.4278\n0.2597 0.2597 0.4805"
+ },
+ {
+  "id": "F203",
+  "tool": "jgrapht",
+  "version": "1.5.2",
+  "measure": "pagerank",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "PageRank gives NaN to a node with a self-loop on an undirected graph whose first node has no edge of positive weight",
+  "reproduction": "import org.jgrapht.Graph;\nimport org.jgrapht.alg.scoring.PageRank;\nimport org.jgrapht.graph.*;\n\npublic class Repro {\n    static void scores(boolean directed, int n, double[][] edges) {\n        Graph<Integer, DefaultWeightedEdge> g = directed ? new DirectedWeightedPseudograph<>(DefaultWeightedEdge.class)\n                                                         : new WeightedPseudograph<>(DefaultWeightedEdge.class);\n        for (int v = 0; v < n; v++) g.addVertex(v);\n        for (double[] e : edges) g.setEdgeWeight(g.addEdge((int) e[0], (int) e[1]), e[2]);\n        PageRank<Integer, DefaultWeightedEdge> p = new PageRank<>(g, 0.85, 10000, 1e-14);\n        StringBuilder s = new StringBuilder();\n        for (int v = 0; v < n; v++) s.append(String.format(java.util.Locale.ROOT, \"%.4f \", p.getVertexScore(v)));\n        System.out.println(s.toString().trim());\n    }\n    public static void main(String[] a) {\n        scores(false, 3, new double[][] {{1, 1, 1}, {1, 2, 1}});  // node 0 isolated, a loop at node 1\n        scores(false, 3, new double[][] {{0, 0, 1}, {0, 1, 1}});  // the same network with the isolated node last\n    }\n}",
+  "observed": "0.144, NaN, 0.286; with the isolated node added last in place of first the scores are the definition's (0.0698 for it, 0.6038 for the node with the loop, 0.3264)",
+  "expected": "scores that do not depend on the order the nodes were added in",
+  "evidence": "measured with JGraphT 1.5.2 as a black box on 6,000 random graphs of 2 to 9 nodes with weights 0, 1 and 2: on an undirected graph whose node 0 has no edge, or edges that all weigh 0, every node with a loop gets NaN and the others the scores of the first step from 1/n (to 1e-12, with the NaN of F202 where that applies too); on no other graph without a node of F202 is there a NaN, and directed graphs are not affected",
+  "references": [],
+  "last_tested": {
+   "version": "1.5.2",
+   "date": "2026-12-24"
+  },
+  "reproduction_env": "jgrapht",
+  "reproduction_output": "0.1444 NaN 0.2861\n0.6038 0.3264 0.0698"
+ },
+ {
+  "id": "F204",
+  "tool": "gephi",
+  "version": "0.11.3",
+  "measure": "clustering",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "Clustering coefficient counts a triangle of one node, its self-loop and one neighbour, for some nodes and not for others",
+  "reproduction": "import java.util.*;\nimport org.gephi.graph.api.*;\nimport org.gephi.statistics.plugin.*;\n\npublic class Repro {\n    public static void main(String[] a) {\n        GraphModel gm = GraphModel.Factory.newInstance();\n        Node[] v = new Node[3];\n        for (int i = 0; i < 3; i++) { v[i] = gm.factory().newNode(\"\" + i); gm.getGraph().addNode(v[i]); }\n        for (int[] e : new int[][] {{0, 0}, {0, 1}, {2, 1}, {2, 2}})       // nodes 0 and 2 are mirror images\n            gm.getGraph().addEdge(gm.factory().newEdge(v[e[0]], v[e[1]], 0, 1.0, true));\n        ClusteringCoefficient c = new ClusteringCoefficient();\n        c.setDirected(false);\n        c.execute(gm);\n        for (Node x : v) System.out.println(\"node \" + x.getId() + \": \" + x.getAttribute(ClusteringCoefficient.CLUSTERING_COEFF));\n    }\n}",
+  "observed": "0, 0, 1: node 2 has a coefficient of 1 with a single neighbour, and node 0, its mirror image, has 0",
+  "expected": "the same value for nodes 0 and 2, which a symmetry of the graph exchanges; 0, since neither has two neighbours",
+  "evidence": "measured with the toolkit as a black box. On the lane's graphs with loops the coefficient of a node with a loop is otherwise its triangles over k (k + 1) / 2 for its k other neighbours (the node counted as its own neighbour); four of the graphs with loops have a node with one or more triangles too many. Without loops every value is the definition's",
+  "references": [],
+  "last_tested": {
+   "version": "0.11.3",
+   "date": "2026-12-24"
+  },
+  "reproduction_env": "gephi",
+  "reproduction_output": "node 0: 0.0\nnode 1: 0.0\nnode 2: 1.0"
+ },
+ {
+  "id": "F205",
+  "tool": "gephi",
+  "version": "0.11.3",
+  "measure": "pagerank",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "PageRank by weights gives NaN beside a node whose edges all weigh 0, and stops at the first step",
+  "reproduction": "import java.util.*;\nimport org.gephi.graph.api.*;\nimport org.gephi.statistics.plugin.*;\n\npublic class Repro {\n    static void scores(double[][] edges) {\n        GraphModel gm = GraphModel.Factory.newInstance();\n        Node[] v = new Node[3];\n        for (int i = 0; i < 3; i++) { v[i] = gm.factory().newNode(\"\" + i); gm.getGraph().addNode(v[i]); }\n        for (double[] e : edges) gm.getGraph().addEdge(gm.factory().newEdge(v[(int) e[0]], v[(int) e[1]], 0, e[2], false));\n        PageRank pr = new PageRank();\n        pr.setDirected(false); pr.setProbability(0.85); pr.setEpsilon(1e-14); pr.setUseEdgeWeight(true);\n        pr.execute(gm);\n        for (Node x : v) System.out.print(x.getAttribute(PageRank.PAGERANK) + \" \");\n        System.out.println();\n    }\n    public static void main(String[] a) {\n        scores(new double[][] {{0, 1, 2}, {0, 2, 0}});   // the only edge of node 2 weighs 0\n        scores(new double[][] {{0, 1, 2}});              // without that edge\n    }\n}",
+  "observed": "NaN, 0.3333, 0.05",
+  "expected": "0.4651, 0.4651, 0.0698: node 2 has no weight to follow, so its rank spreads over all nodes, as NetworkX, igraph and the definition have it",
+  "evidence": "node 0 receives the rank of node 2 times 0 / 0; the other two scores are those of the first step from 1 / n (0.05 + 0.85 / 3 and 0.05 + 0). The reading written from this rule gives the tool's output, NaN included, on every graph of a fuzz run with such a node",
+  "references": [],
+  "last_tested": {
+   "version": "0.11.3",
+   "date": "2026-12-24"
+  },
+  "reproduction_env": "gephi",
+  "reproduction_output": "NaN 0.3333333333333333 0.05000000000000001 \n0.46511627906976666 0.46511627906976666 0.06976744186046664"
+ },
+ {
+  "id": "F206",
+  "tool": "pyigraph",
+  "version": "1.0.0",
+  "measure": "simple_cycles",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "simple_cycles leaves out cycles of some directed graphs",
+  "reproduction": "import igraph, itertools\nfound = lambda n, arcs: igraph.Graph(n, arcs, directed=True).simple_cycles(output=\"vpath\")\nprint(found(3, [(0, 2), (1, 2), (2, 1)]))   # []\nprint(found(3, [(1, 2), (2, 1)]))           # [(1, 2)]\ndef cycles(n, arcs):                        # each cycle from its smallest node, depth first\n    def go(path):\n        for a, b in arcs:\n            if a == path[-1]:\n                if b == path[0]: yield tuple(path)\n                elif b > path[0] and b not in path: yield from go(path + [b])\n    return sum(1 for r in range(n) for _ in go([r]))\nfor n in (3, 4):\n    pairs = [(a, b) for a in range(n) for b in range(n) if a != b]\n    graphs = [g for k in range(len(pairs) + 1) for g in itertools.combinations(pairs, k)]\n    print(n, sum(len(found(n, g)) != cycles(n, g) for g in graphs), len(graphs))",
+  "observed": "[] for the arcs 0 -> 2, 1 -> 2, 2 -> 1, and the cycle 1, 2 once the arc 0 -> 2 is taken away; the count is wrong on 1 of the 64 digraphs on 3 nodes and 63 of the 4096 on 4 (3 1 64, 4 63 4096)",
+  "expected": "the cycle 1 -> 2 -> 1 in both; no digraph with a wrong count",
+  "evidence": "from behaviour alone. Every cycle left out (65 on the digraphs of 3 and 4 nodes, 193 on 12000 random ones of 5 to 7) is one that a depth-first walk over the nodes in the order of their numbers meets first at another node than the cycle's smallest: here 0 leads to 2 before 1. Not every such cycle is left out (about 1 in 80 of the random ones). Numbering the nodes 0 -> 1 -> 2 -> 1 instead gives the cycle; the order of the arcs changes nothing; parallel arcs and loops do not matter; no cycle is ever invented; undirected graphs of up to 5 nodes are all right. A length bound (max = 4) leaves out the same cycle. The R package igraph 2.3.4 gives the same counts, 1 of 64 and 63 of 4096; no entry reads its cycles. Every committed list of python-igraph (51 files) holds all the cycles that NetworkX or the definition lists",
+  "references": [],
+  "last_tested": {
+   "version": "1.0.0",
+   "date": "2026-12-24"
+  },
+  "reproduction_env": "pyigraph",
+  "reproduction_output": "[]\n[(1, 2)]\n3 1 64\n4 63 4096"
  },
  {
   "id": "F220",

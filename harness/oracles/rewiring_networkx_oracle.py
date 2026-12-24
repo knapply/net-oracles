@@ -83,7 +83,8 @@ def compute(fx, e):
                 p = e["procedure"]
                 h = g.copy()
                 if p == "double":
-                    nx.double_edge_swap(h, nswap=10, max_tries=1000, seed=7)
+                    # a dense graph takes about 1 try in 90, so 1000 are too few for 10 swaps
+                    nx.double_edge_swap(h, nswap=10, max_tries=100000, seed=7)
                 elif p == "connected":
                     nx.connected_double_edge_swap(h, nswap=20, seed=7)
                 elif p == "directed":

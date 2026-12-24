@@ -31,12 +31,13 @@ nxo_triangles_sorted:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: ClusteringCoefficient.getTriangesReuslts() (setDirected(false)), sorted: the array is in an internal node order (oracles/system/gephi/Oracle.java)"
-      differs_on: [multi_loops_und]
+      expect: [{within: {abs: 2}}]
+      differs_when: [loops]
       reason: >-
-        Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel
-        edges kept) its coefficients and triangle counts equal the simple-graph definition,
-        which the definition oracle follows; parallel edges do not change them (checked on
-        multi_loops_und and multi_loops_dir).
+        At times Gephi counts a triangle of a node with a self-loop, the node itself and one neighbour,
+        for some of its neighbours and not for others (F204); 2 is the largest difference seen
+        (multi_loops_und). With the loops removed (parallel edges kept) its triangle counts equal the
+        simple-graph definition.
     definition:
       call: "triples of mutually adjacent nodes of the simple graph, sorted"
     networkx:
@@ -237,15 +238,14 @@ nxo_directed_clustering_weighted:
         and values exceed 1 (F106; the reading reproduces bea_use71 and state_migration to
         1e-17).
     bctpy:
-      call: "bct.clustering_coef_wd(W / max(W))"
-      expect: [{ge: true}]
-      differs_on: [real_small_state_migration]
+      call: >-
+        bct.clustering_coef_wd(W / max(weights)), W the first of parallel arcs, loops left out
+      expect: [{same_as: definition/nxo_directed_clustering_weighted_as_bctpy}]
+      differs_when: [zero_weights]
       reason: >-
-        BCT reads a weight matrix in which 0 means no arc, so the arcs of weight 0 (254 on
-        state_migration) leave the degrees and the triangles; Fagiolo's formula on the arcs of non-zero
-        summed weight reproduces BCT to 1e-17. An arc of weight 0 adds nothing to the weighted triangles
-        and only raises the number of possible ones, so BCT's value is never the smaller.
-      undefined_on: [real_small_bea_use71]
+        BCT reads a matrix of weights in which 0 means no arc, so the arcs of weight 0 (254 on
+        state_migration) leave the degrees and the triangles.
+      undefined_when: [negative_weights]
       undefined_reason: >-
         As for the definition: the cube root of a negative weight (bea_use71's -156) is not
         part of Fagiolo's coefficient; BCT takes the real root and returns numbers.

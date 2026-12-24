@@ -127,9 +127,10 @@ class Basis(unittest.TestCase):
     """Where each rule comes from (readings_definition_oracle.BASIS). The rules fitted to a tool's
     output are listed here, and each says so in its own text and in the `call` of every entry that
     uses it: a reader of the manifest must not take such a rule for the tool's documented behaviour."""
-    FITTED = ["bct_assortativity", "bct_assortativity_weighted", "bct_betweenness", "graphtool_float_ties",
-              "graspologic_modularity", "igraph_pairs_whole", "igraph_symmetrize", "jgrapht_clustering", "jgrapht_transitivity",
-              "networkit_diameter", "no_single_nodes"]
+    FITTED = ["bct_assortativity", "bct_assortativity_weighted", "bct_betweenness", "bct_directed_clustering",
+              "bctpy_charpath", "gephi_pagerank", "graphtool_float_ties", "graspologic_modularity",
+              "igraph_pairs_whole", "igraph_symmetrize", "infomap_fixed_partition", "jgrapht_clustering",
+              "jgrapht_transitivity", "networkit_diameter", "no_single_nodes"]
 
     def test_every_rule_has_a_basis_and_the_fitted_ones_are_these(self):
         self.assertEqual(set(r.BASIS), set(r.RULES))
@@ -157,6 +158,15 @@ class Basis(unittest.TestCase):
 
 class ToolsAsCalled(unittest.TestCase):
     """Readings of what a tool returns as the oracle script calls it."""
+    def test_gephi_pagerank_ends_where_rounding_keeps_a_score_moving(self):
+        """On senate_month one score moves by 1.4e-14 of itself for ever, above the 1e-14 of the rule
+        (Gephi itself did not end there within 300 s)."""
+        fx = common.load_fixture("real_small_senate_month")
+        got = r.gephi_pagerank(fx, common.load_manifest()["pagerank_as_gephi"]["params"])
+        want = common.read_values("definition", "real_small_senate_month", "pagerank_as_gephi")
+        self.assertEqual(len(got), len(want))
+        self.assertLess(max(abs(x - float(y)) for x, y in zip(got, want)), 1e-12)
+
     def test_bct_weighted_assortativity_reads_the_matrix_without_its_diagonal(self):
         """The oracle script removes the diagonal before bct.assortativity_wei (BCT's documentation:
         the main diagonal should be empty), so a loop changes nothing: bctpy gave

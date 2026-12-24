@@ -59,6 +59,8 @@ explains, so that one that grows past the size recorded is no longer known:
     nonfinite  the side that may have a NaN, NA or infinity where the other has none:
                "tool" (the blamed one), "other" or "any"
     shape      true: lists of another length, or labels and groups, whose difference has no size
+    fewer      true (alone, on a key with a `tool`): the tool's list or collection of sets leaves out
+               some of the other side's and holds nothing that is not there
 
 `gives`: [c, ...] (optional) is the whole wrong output the key blames the tool for: beside
 `within` it explains the pair only where every value of the tool is one of these constants, so another
@@ -149,7 +151,7 @@ import json
 import re
 import sys
 import tomllib
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -291,8 +293,10 @@ def bad_within(w) -> str:
     """What is wrong with a key's `within`, empty when it bounds the disagreement."""
     if not isinstance(w, dict) or not w:
         return "is missing: the size of the disagreement the key explains"
-    if set(w) - {*SIZES, "derived", "weighted", "nonfinite", "shape"}:
+    if set(w) - {*SIZES, "derived", "weighted", "nonfinite", "shape", "fewer"}:
         return "has an unknown part"
+    if "fewer" in w and w != {"fewer": True}:
+        return "has fewer that is not true, or stands beside another bound"
     if "derived" in w and (w["derived"] not in cmod.DERIVED or any(k in w for k in (*SIZES, "weighted", "shape"))):
         return f"has a derived bound that is not one of {sorted(cmod.DERIVED)} or stands beside another bound of size"
     columns = w.get("abs") if isinstance(w.get("abs"), list) else None
@@ -779,6 +783,14 @@ def equals_fn(named, spec: dict):
     return equals
 
 
+def left_out(tool, other, mode: str) -> bool:
+    """Whether the tool's rows (sets in mode `sets`) are all rows of the other side, as often at most."""
+    base = "values" if mode in BOUNDS else mode
+    mine, theirs = (Counter(v if isinstance(v, tuple) else (v,) for v in canonical(uniform(x, base), base))
+                    for x in (tool, other))
+    return mode != "partition" and mine < theirs
+
+
 def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=0, graph=None, tol=(0.0, 0.0),
               equals=None):
     """fits(key): whether the values of the sides `names` are ones the key explains: they differ by no more
@@ -810,6 +822,8 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
 
     def fits(r: dict) -> bool:
         w = r["within"]
+        if w.get("fewer"):
+            return r["tool"] != ANY and left_out(*((va, vb) if names.index(r["tool"]) == 0 else (vb, va)), mode)
         rel = float(w.get("rel", 0))
         if rel not in sizes:
             sizes[rel] = difference(va, vb, mode, pa, pb, between, rel)

@@ -1,0 +1,12 @@
+{
+  "n": 3,
+  "directed": true,
+  "weighted": false,
+  "tags": [
+    "bipartite",
+    "not_strongly_connected",
+    "onemode",
+    "three_nodes"
+  ],
+  "source": "the smallest digraph on which python-igraph leaves out a cycle (F206)"
+}

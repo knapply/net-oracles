@@ -77,7 +77,6 @@ row	real_small_activsg200	flow_betweenness_normalized
 row	real_small_activsg200	group_betweenness_weighted
 row	real_small_activsg200	grpcl_greedy
 row	real_small_activsg200	gt_match_path_growing
-row	real_small_activsg200	gt_plfit_alpha_continuous
 row	real_small_activsg200	gt_tsp_heuristics_valid
 row	real_small_activsg200	k_plexes_2
 row	real_small_activsg200	kpp_distance_fragmentation_optimum_k2
@@ -238,7 +237,6 @@ row	real_small_glottolog_chibchan	css_consensus_romney_batchelder
 row	real_small_glottolog_chibchan	ergm_terms_change_sums_directed
 row	real_small_glottolog_chibchan	grpcl_greedy
 row	real_small_glottolog_chibchan	gt_match_path_growing
-row	real_small_glottolog_chibchan	gt_plfit_alpha_continuous
 row	real_small_glottolog_chibchan	infomap_codelength
 row	real_small_glottolog_chibchan	k_plexes_2
 row	real_small_glottolog_chibchan	k_plexes_3_min5
@@ -273,7 +271,6 @@ row	real_small_go_slim	flow_betweenness_normalized
 row	real_small_go_slim	gm_modularity
 row	real_small_go_slim	gmx_modularity
 row	real_small_go_slim	gt_match_path_growing
-row	real_small_go_slim	gt_plfit_alpha_continuous
 row	real_small_go_slim	infomap_codelength
 row	real_small_go_slim	information_centrality
 row	real_small_go_slim	k_plexes_2

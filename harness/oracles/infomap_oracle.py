@@ -99,7 +99,9 @@ def compute(variant: str, spec: dict, fx):
         return None    # the search is not settled there (the manifest's reason): no value is written
     if e["fn"] == "map_equation":
         return [fixed_partition_length(fx, weighted)]
-    has_links = any(a != b for a, b in zip(fx.src, fx.tgt))
+    # an undirected network whose links all weigh 0 has no random walk either
+    has_links = any(a != b and (fx.directed or not weighted or fx.weights[i] != 0)
+                    for i, (a, b) in enumerate(zip(fx.src, fx.tgt)))
     if variant == "infomap_codelength" and fx.directed:
         length, membership = directed_search(fx, weighted)
         exact = defn.map_equation(fx, membership, weighted)

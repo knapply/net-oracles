@@ -29,19 +29,20 @@ pagerank:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: PageRank (setProbability(0.85), setEpsilon(1e-14), setUseEdgeWeight(false)), node column 'pageranks' (oracles/system/gephi/Oracle.java)"
-      differs_on: [multi_loops_dir, multi_loops_und, real_small_bea_use71, real_small_go_slim,
-                   real_small_state_migration]
+      expect: [{same_as: definition/pagerank_as_gephi}]
+      differs_when: [loops, multi_edges]
       reason: >-
-        Gephi defect: with self-loops its PageRank scores do not sum to 1 (0.545 and 0.496
-        on these fixtures) (finding F017). Without loops it matches. The two real networks
-        with self-loops (64 on bea_use71, 52 on state_migration) show the same defect:
-        scores sum to 0.926 and 0.984. On go_slim (no loops) Gephi loses mass at its two
-        parallel arcs instead (F105; sum 0.986).
+        Gephi defects F017 and F105: rank goes to each distinct neighbour but the node itself in shares
+        of 1 / its degree, which counts loops and every parallel edge, so with them the shares of the
+        rest are lost and the scores do not sum to 1; the iteration ends at the first step in which no
+        score grows, after one step where all fall. The reading gives the tool's scores on every fixture
+        and on the graphs of up to 60 nodes of a fuzz run (about 180).
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         real_small_senate_month: the toolkit's PageRank (epsilon 1e-14) did not end within 300 s on this
-        network of 130 nodes and 2 791 edges (measured, recorded in golden/gephi/ERRORS.tsv); a cost
-        skip, not a refusal of the input.
+        network of 130 nodes and 2 791 edges (measured, recorded in golden/gephi/ERRORS.tsv); no
+        refusal of the input. Likely its stopping rule never holds: the reading pagerank_as_gephi, in
+        double precision, moves one score by 1.4e-14 of itself at every step there, for ever.
     definition:
       call: "solution of x = d P^T x + (d s + 1 - d) p by dense linear algebra (spectral_definition_oracle.py)"
     igraph:
@@ -172,12 +173,12 @@ pagerank_weighted:
     gephi:
       call: "Gephi toolkit 0.11.3: PageRank (setProbability(0.85), setEpsilon(1e-14), setUseEdgeWeight(true)), node column 'pageranks' (oracles/system/gephi/Oracle.java)"
       expect: [{same_as: definition/pagerank_weighted_as_gephi}]
-      differs_on: [real_small_state_migration]
+      differs_when: [loops, zero_weights]
       reason: >-
-        With edge weights Gephi leaves self-loops out of the walk (the definition keeps a loop
-        as a step back to the node): PageRank on the weights without the 52 loops of
-        state_migration reproduces Gephi to 1e-16. Unlike the unweighted PageRank (F017), no
-        rank is lost.
+        Gephi's PageRank by weights leaves a self-loop out of the shares, loses the rank of a node with
+        loops alone (F017) and divides 0 by 0 at a node whose edges to others weigh 0 in total: the
+        nodes they lead to get NaN and the iteration stops (F205). The reading gives the tool's scores
+        on every fixture and on every graph of a fuzz run it was tried on.
       undefined_when: [negative_weights]
       undefined_reason: >-
         As for the definition: a negative weight is no transition probability. Measured on
@@ -279,6 +280,11 @@ pagerank_weighted:
         uniform (every node dangles), as the definition and NetworkX return.
     jgrapht:
       call: 'JGraphT 1.5.2: new PageRank<>(g_weighted, 0.85, 10000, 1e-14) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
+      expect: [{same_as: definition/pagerank_weighted_as_jgrapht}]
+      witness: [cx_cfb--networkx--079b68b6]
+      differs_when: [loops]
+      reason: >-
+        The entry counts an undirected self-loop twice (loops: twice); JGraphT counts it once.
       undefined_when: [negative_weights]
       undefined_reason: >-
         As for the definition: a negative weight is no transition probability. Measured on
@@ -423,21 +429,13 @@ pagerank_undirected:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: PageRank (setProbability(0.85), setEpsilon(1e-14), setDirected(false)), node column 'pageranks' (oracles/system/gephi/Oracle.java)"
-      differs_on: [gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_bea_use71,
-                   real_small_borders_africa, real_small_borders_europe, real_small_go_slim,
-                   real_small_osm_village, real_small_state_migration, real_weights_dir,
-                   weighted_dir]
+      expect: [{same_as: definition/pagerank_undirected_as_gephi}]
+      differs_when: [directed]
       reason: >-
-        Gephi's undirected view of a directed network merges a pair of opposite arcs into
-        one edge (PageRank on the union graph reproduces it to 1e-16); the definition's
-        undirected reading counts each arc. The symmetric reading reproduces Gephi
-        (convention check) except on multi_loops_dir, which also has the loop defect of
-        pagerank. On bea_use71 and state_migration the self-loops add the pagerank defect
-        (sums 0.943 and 0.968); on state_migration the loop-free undirected PageRank
-        rescaled to Gephi's sum reproduces it exactly. borders_africa, borders_europe and
-        osm_village are directed with every border both ways: PageRank on the union graph
-        reproduces Gephi within 1.3e-14. On go_slim Gephi loses mass at its two parallel
-        arcs (F105; sum 0.949).
+        Gephi's undirected view of a directed network merges a pair of opposite arcs into one edge,
+        where the entry's undirected reading counts each arc; and with loops or parallel arcs rank is
+        lost, as for pagerank (F017, F105). The reading gives the tool's scores on every fixture and on
+        all graphs of a fuzz run it was tried on.
     definition:
       call: "as pagerank on the network with directions ignored"
     igraph:
@@ -1414,27 +1412,7 @@ assortativity_degree:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: assortativity_bin(A, 0 | 1), on
         the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
       expect: [{same_as: definition/assortativity_degree_as_bct}]
-      differs_on:
-      - complete5_dir
-      - complete6
-      - cycle7_dir
-      - empty
-      - gnp_dir_dense
-      - gnp_dir_sparse
-      - multi_loops_dir
-      - multi_loops_und
-      - pair
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_glottolog_chibchan
-      - real_small_go_slim
-      - real_small_osm_village
-      - real_small_state_migration
-      - real_weights_dir
-      - single_node
-      - two_triangles_isolate
-      - weighted_dir
+      differs_when: [directed, loops, multi_edges]
       reason: >-
         BCT returns NaN where the degree variance is zero (regular networks, a single node), where
         the correlation is undefined. On directed networks BCT's assortativity_bin(A, 1) is close

@@ -26,6 +26,7 @@ except ImportError:  # the tool is not installed here
     sys.exit(3)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import common  # noqa: E402
 from common import applies  # noqa: E402
 import unit  # noqa: E402
 
@@ -42,14 +43,43 @@ def canonical(cycle, directed):
     return tuple(float(v) for v in c)
 
 
+MOST = 500_000     # simple cycles a generated graph may have, by the bounds of `at_most`
+
+
+EDGES = 2_500      # edges of a generated graph for the cycles of at most 4 nodes: two opposite
+                   # edges fix such a cycle, so their number grows as the square of the edges
+
+
+def at_most(g):
+    """A bound on the number of simple cycles of g, the lesser of two. Distinct cycles are distinct
+    nonzero elements of the cycle space, whose dimension is m - n + c (edges, nodes, components):
+    at most 2^(m - n + c) - 1. Without parallel edges a cycle is a cyclic order of its k nodes:
+    at most n! / (n - k)! / k of each length."""
+    n = g.vcount()
+    bound = 2 ** (g.ecount() - n + len(g.connected_components(mode="weak"))) - 1
+    if not g.has_multiple():
+        bound = min(bound, sum(math.perm(n, k) // k for k in range(1, n + 1)))
+    return bound
+
+
+def every_cycle(g):
+    """All simple cycles. igraph lists them in one call whatever their number, which grows
+    exponentially (4 GB were not enough on graphs of 12 nodes), so a generated graph that may have
+    more than MOST is not run. The committed fixtures with too many are in the entry's `skip`."""
+    if common.FIXTURES != common.HERE / "fixtures" and at_most(g) > MOST:
+        raise unit.Refused(f"may have more than {MOST} simple cycles")
+    return g.simple_cycles(output="vpath")
+
+
 def compute(e, fx):
     fn = e["fn"]
     g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=fx.directed)
     if fn == "simple_cycles":
-        kw = {"output": "vpath"}
-        if e.get("length_bound"):
-            kw["max"] = e["length_bound"]
-        return sorted({canonical(c, fx.directed) for c in g.simple_cycles(**kw)})
+        bound = e.get("length_bound")
+        if bound and common.FIXTURES != common.HERE / "fixtures" and g.ecount() > EDGES:
+            raise unit.Refused(f"more than {EDGES} edges: too many cycles of at most {bound} nodes to list")
+        found = g.simple_cycles(max=bound, output="vpath") if bound else every_cycle(g)
+        return sorted({canonical(c, fx.directed) for c in found})
     if fn == "girth":
         gi = g.girth()
         return [-2.0 if gi == 0 or math.isinf(gi) else float(gi)]

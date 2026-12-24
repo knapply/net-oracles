@@ -1369,7 +1369,7 @@ cx_voterank,networkx,checked-convention,voterank,33,2,
 cycle_basis,jgrapht,reported-in-docs,PatonCycleBase; QueueBFSFundamentalCycleBasis; StackBFSFundamentalCycleBasis,0,0,API listing
 cycle_basis,networkx,not-judged,cycle_basis,18,0,
 cycle_basis,rustworkx,reported-in-docs,cycle_basis,0,0,API listing
-cycle_ratio,boost,checked-agrees,howard_cycle_ratio; maximum_cycle_ratio; minimum_cycle_ratio,74,0,
+cycle_ratio,boost,checked-defect,howard_cycle_ratio; maximum_cycle_ratio; minimum_cycle_ratio,74,0,
 cycle_ratio,jgrapht,reported-in-docs,HowardMinimumMeanCycle,0,0,API listing
 cycle_ratio,networkx,checked-agrees,,16,0,
 dag_lca,networkx,not-judged,lowest_common_ancestor; tree_all_pairs_lowest_common_ancestor,50,0,
@@ -1408,7 +1408,7 @@ deterministic_generators,pyigraph,reported-in-docs,Full; Full_Bipartite; Hypercu
 deterministic_generators,rustworkx,reported-in-docs,complete_graph; cycle_graph; directed_complete_graph; directed_cycle_graph; directed_empty_graph; directed_path_graph; directed_star_graph; empty_graph; full_rary_tree; path_graph; star_graph,0,0,API listing
 deterministic_generators,ucinet,reported-in-docs,cycle; makeclique; path; star,0,0,API listing
 diameter,bct,checked-convention,charpath,35,2,
-diameter,bctpy,checked-convention,,31,1,
+diameter,bctpy,checked-defect,,31,1,
 diameter,boost,checked-convention,,24,13,
 diameter,gephi,checked-agrees,,53,0,
 diameter,graphtool,reported-in-docs,pseudo_diameter,0,0,API listing
@@ -2398,7 +2398,7 @@ simple_cycles,graphtool,reported-in-docs,all_circuits,0,0,API listing
 simple_cycles,igraph,reported-in-docs,simple_cycles,0,0,API listing
 simple_cycles,jgrapht,reported-in-docs,DirectedSimpleCycles; HawickJamesSimpleCycles; JohnsonSimpleCycles; SzwarcfiterLauerSimpleCycles; TarjanSimpleCycles; TiernanSimpleCycles,0,0,API listing
 simple_cycles,networkx,checked-agrees,minimum_cycle_basis; recursive_simple_cycles; simple_cycles,73,0,
-simple_cycles,pyigraph,checked-agrees,fundamental_cycles; minimum_cycle_basis; simple_cycles,36,0,
+simple_cycles,pyigraph,checked-defect,fundamental_cycles; minimum_cycle_basis; simple_cycles,36,0,
 simple_cycles,rustworkx,reported-in-docs,simple_cycles,0,0,API listing
 simrank,networkx,checked-agrees,simrank_similarity,121,0,
 small_world,networkx,checked-agrees,omega; sigma,7,0,

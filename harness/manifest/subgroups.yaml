@@ -50,12 +50,12 @@ coreness_all:
         edge, and a loop twice.
     bctpy:
       call: "bct.kcoreness_centrality_bu(A binary)[0]"
-      expect: [{same_as: rustworkx}]
-      differs_when: [directed, multi_edges]
+      expect: [{same_as: definition/coreness_all_as_bctpy}]
+      differs_when: [directed, loops, multi_edges]
       reason: >-
-        kcoreness_centrality_bu() takes a binary undirected matrix: a directed fixture
-        enters symmetrized, so a reciprocated pair is one tie, and parallel edges collapse;
-        the definition's mode 'all' counts in- plus out-degree with every edge (igraph's
+        kcoreness_centrality_bu() takes a binary undirected matrix without a diagonal: a directed
+        fixture enters symmetrized, so a reciprocated pair is one tie, parallel edges collapse and loops
+        are left out; the definition's mode 'all' counts in- plus out-degree with every edge (igraph's
         convention).
     jgrapht:
       call: 'JGraphT 1.5.2: new Coreness<>(g).getScores() on a pseudograph (oracles/system/jgrapht/Oracle.java)'
@@ -68,16 +68,14 @@ coreness_all:
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: kcoreness_centrality_bu, on the
         binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
-      expect: [{same_as: networkx}]
-      differs_on:
-      - multi_loops_und
-      reason: >-
-        A bct call takes a binary adjacency matrix, which cannot carry loops or parallel
-        edges: the driver keeps one arc per ordered pair and drops loops, while the
-        definition counts every edge.
-      undefined_reason: kcoreness_centrality_bu is defined for undirected matrices only.
+      expect: [{same_as: definition/coreness_all_as_bctpy}]
+      differs_when: [loops, multi_edges]
+      reason: 'A bct call takes a binary adjacency matrix, which cannot carry loops or parallel
+        edges: the driver keeps one arc per ordered pair and drops loops, while the definition counts
+        every edge.'
       undefined_when:
       - directed
+      undefined_reason: kcoreness_centrality_bu is defined for undirected matrices only.
     graphtool:
       call: "gt.kcore_decomposition(g, mode = 'total') (graphtool_core_oracle.py)"
 
@@ -275,14 +273,14 @@ modularity:
       expect: [{le: true}]
       differs_when: [loops]
       reason: >-
-        graspologic-native adds an undirected self-loop's weight once to the community's internal
-        weight but twice to the node's degree (exact rational evaluation of that convention
-        reproduces -0.090567 on multi_loops_und); the definition, igraph and NetworkX count it
-        twice in both. Only the internal weight loses, so its value is never above.
-      undefined_when: [directed]
+        graspologic-native adds an undirected self-loop's weight once to the community's internal weight
+        but twice to the node's degree (exact rational evaluation of that convention reproduces
+        -0.090567 on multi_loops_und); the definition, igraph and NetworkX count it twice in both. Only
+        the internal weight loses, so its value is never above.
+      undefined_when: [directed, edgeless]
       undefined_reason: >-
-        graspologic's modularity is for undirected graphs.
-      undefined_on: [single_node]
+        graspologic's modularity is for undirected graphs. On a graph without edges it raises ValueError
+        (weight_attribute weight not found on every edge).
     graphtool:
       call: "gt.modularity(g, b = blocks3, gamma = 1) (graphtool_core_oracle.py)"
       expect: [{le: true}]
@@ -324,10 +322,10 @@ modularity_resolution:
       reason: >-
         A self-loop counts once in the internal weight and twice in the degree in graspologic-native
         (see modularity). Only the internal weight loses, so its value is never above.
-      undefined_when: [directed]
+      undefined_when: [directed, edgeless]
       undefined_reason: >-
-        graspologic's modularity is for undirected graphs.
-      undefined_on: [single_node]
+        graspologic's modularity is for undirected graphs. On a graph without edges it raises ValueError
+        (weight_attribute weight not found on every edge).
     graphtool:
       call: "gt.modularity(g, b = blocks3, gamma = 0.5) (graphtool_core_oracle.py)"
       expect: [{le: true}]
@@ -407,9 +405,10 @@ modularity_weighted:
       reason: >-
         A self-loop counts once in the internal weight and twice in the degree
         in graspologic-native (see modularity).
-      undefined_when: [directed]
+      undefined_when: [directed, edgeless]
       undefined_reason: >-
-        graspologic's modularity is for undirected graphs.
+        graspologic's modularity is for undirected graphs. On a graph without edges it raises ValueError
+        (weight_attribute weight not found on every edge).
     graphtool:
       call: >-
         gt.modularity(g, b = blocks3, gamma = 1, weight = g.ep.weight) (graphtool_core_oracle.py)
@@ -519,10 +518,8 @@ louvain_quality:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: mean over 20 runs, on the main thread of a fresh JVM, of Modularity (setRandom(false), setUseWeight(false), setResolution(1.0)).getModularity() (oracles/system/gephi/Oracle.java, Louvain20.java); an unseeded draw, fixed by the run order (see louvain_quality_weighted)"
-      differs_on: [multi_loops_und]
-      reason: >-
-        With self-loops Gephi's modularity changes (mean of 20 runs 0.249 with the loops,
-        0.321 with the loops removed and parallel edges kept); NetworkX and igraph count a loop as degree 2, the standard modularity of a multigraph.
+      differs_when: [loops]
+      reason: "With self-loops Gephi's modularity changes (mean of 20 runs 0.249 with the loops, 0.321 with the loops removed and parallel edges kept); NetworkX, igraph and the definition count a loop as degree 2, the standard modularity of a multigraph."
     networkx:
       seed_sample: louvain_seeds/networkx
       call: "mean over seeds 1..20 of modularity(G, louvain_communities(G, weight = None, seed = s))"

@@ -25,7 +25,7 @@ class Listed(unittest.TestCase):
 
     def test_a_missing_line_is_seen(self):
         text = (ROOT / "fuzz.md").read_text(encoding="utf-8")
-        cut = re.sub(r"^- .*`jgrapht_oracle.py`.*\n", "", text, flags=re.M)
+        cut = re.sub(r"^- .*`cpnet_oracle.py`.*\n", "", text, flags=re.M)
         self.assertNotEqual(sorted(listed(cut)), left_out())
 
 

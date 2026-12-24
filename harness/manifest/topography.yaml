@@ -82,6 +82,12 @@ density:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDensity.getDensity() (setDirected as the network) (oracles/system/gephi/Oracle.java)"
+      expect: [{values: [inf]}]
+      witness: [kpp_distance_reach_single--keyplayer--737241fd]
+      differs_when: [one_node]
+      reason: >-
+        Gephi divides the edges by n (n - 1): infinity for one node with a loop, where the definition
+        has no value.
     definition:
       call: "edges / possible edges, counted directly (density_definition_oracle.py)"
     networkx:
@@ -161,19 +167,13 @@ density_simple:
         convention for the undefined value).
     bctpy:
       call: "bct.density_und(A binary) (density_dir when directed)"
-      undefined_on: [single_node]
+      undefined_when: [one_node]
       undefined_reason: >-
         density_und() divides by n (n - 1) / 2 = 0 for one node
         (ZeroDivisionError).
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: density_und / density_dir, on the
         binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
-      expect: [{values: [nan]}]
-      differs_on:
-      - single_node
-      reason: >-
-        The density of a one-node network is undefined (0/0): BCT returns NaN, the entry's
-        undefined marker is -1.
 
 components_weak:
   params: {fn: components, kind: weak}
@@ -302,55 +302,21 @@ closeness:
     jgrapht:
       call: 'JGraphT 1.5.2: new ClosenessCentrality<>(g, false, false) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
       expect: [{values: [0, inf]}]
-      differs_on:
-      - empty
-      - gnp_dir_sparse
-      - gnp_und_sparse
-      - multi_loops_dir
-      - multi_loops_und
-      - pair
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_glottolog_chibchan
-      - real_small_go_slim
-      - single_node
-      - two_triangles_isolate
-      - weighted_dir
+      differs_when: [disconnected, not_strongly_connected, one_node]
       reason: >-
-        JGraphT's closeness is exactly 0 for a node that does not reach every other node,
-        and Infinity for the lone node of a one-node network (checked on all 1534 node
-        values of the corpus); the definition uses the reachable nodes only (unreachable:
-        ignore) and marks a node reaching no other as undefined. Fixtures listed are those
-        with such nodes. The real networks listed were checked by re-running that reading
-        over breadth-first distances: it gives the tool's values exactly (within 1e-12).
+        JGraphT's closeness is exactly 0 for a node that does not reach every other node, and the lone
+        node of a one-node network gets Infinity (1 / 0); the definition uses the reachable nodes only
+        (unreachable: ignore) and marks a node that reaches no other as undefined.
     boost:
       call: 'Boost Graph Library all_closeness_centralities over Floyd-Warshall distances: 1 /
         (sum of distances) (oracles/system/boost/oracle.cpp)'
-      expect: [{same_as: jgrapht}]
-      differs_on:
-      - empty
-      - gnp_dir_sparse
-      - gnp_und_sparse
-      - multi_loops_dir
-      - multi_loops_und
-      - pair
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_glottolog_chibchan
-      - real_small_go_slim
-      - single_node
-      - two_triangles_isolate
-      - weighted_dir
+      expect: [{values: [0, inf]}]
+      differs_when: [disconnected, not_strongly_connected, one_node]
       reason: >-
-        BGL's closeness is 1 / (sum of distances) with DBL_MAX standing in for an unreachable
-        distance, so a node that cannot reach every other node gets about 5.6e-309 (effectively
-        0), and the lone node of a one-node network gets Infinity (1/0); the definition uses the
-        reachable nodes only (unreachable: ignore) and marks a node reaching no other as
-        undefined. Listed fixtures contain such nodes. The real networks listed were checked by
-        re-running that reading over breadth-first
-        distances: it gives the tool's values exactly (within 1e-12).
+        BGL's closeness is 1 / (sum of distances) with DBL_MAX standing in for an unreachable distance,
+        so a node that cannot reach every other node gets about 5.6e-309 (effectively 0), and the lone
+        node of a one-node network gets Infinity (1 / 0); the definition uses the reachable nodes only
+        (unreachable: ignore) and marks a node that reaches no other as undefined.
     graphtool:
       call: "gt.closeness(g, norm = False) (graphtool_core_oracle.py)"
       expect: [{values: [inf]}]
@@ -372,10 +338,7 @@ closeness_normalized:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance, node column 'closnesscentrality' (identical with setNormalized(true) or (false)) (oracles/system/gephi/Oracle.java)"
       expect: [{values: [0]}]
-      differs_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair,
-                   real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-                   real_small_glottolog_chibchan, real_small_go_slim, single_node,
-                   two_triangles_isolate, weighted_dir]
+      differs_when: [isolates, not_strongly_connected]
       reason: >-
         Gephi's closeness is (nodes reached) / (sum of distances to them), the entry's
         unreachable: ignore reading, but it gives 0 to a node that reaches no other node
@@ -420,28 +383,12 @@ closeness_normalized:
       undefined_reason: the literature tables cover only the classic networks
     jgrapht:
       call: 'JGraphT 1.5.2: new ClosenessCentrality<>(g, false, true) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
-      expect: [{values: [0, inf]}]
-      differs_on:
-      - empty
-      - gnp_dir_sparse
-      - gnp_und_sparse
-      - multi_loops_dir
-      - multi_loops_und
-      - pair
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_glottolog_chibchan
-      - real_small_go_slim
-      - two_triangles_isolate
-      - weighted_dir
+      expect: [{values: [0, nan]}]
+      differs_when: [disconnected, not_strongly_connected, one_node]
       reason: >-
-        JGraphT's closeness is exactly 0 for a node that does not reach every other node, and
-        Infinity for the lone node of a one-node network (checked on all 1534 node values of the
-        corpus); the definition uses the reachable nodes only (unreachable: ignore) and marks a
-        node reaching no other as undefined. Fixtures listed are those with such nodes. The real
-        networks listed were checked by re-running that reading over breadth-first distances: it
-        gives the tool's values exactly (within 1e-12).
+        JGraphT's closeness is exactly 0 for a node that does not reach every other node, and the lone
+        node of a one-node network gets NaN (0 / 0, normalized by n - 1); the definition uses the
+        reachable nodes only (unreachable: ignore) and marks a node that reaches no other as undefined.
     graphtool:
       call: "gt.closeness(g, norm = True) (graphtool_core_oracle.py)"
 
@@ -466,25 +413,12 @@ closeness_in:
         has no distances.
     jgrapht:
       call: 'JGraphT 1.5.2: new ClosenessCentrality<>(g, true, true) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
-      expect: [{values: [0, inf]}]
-      differs_on:
-      - empty
-      - gnp_dir_sparse
-      - multi_loops_dir
-      - pair
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_glottolog_chibchan
-      - real_small_go_slim
-      - weighted_dir
+      expect: [{values: [0, nan]}]
+      differs_when: [not_strongly_connected, one_node]
       reason: >-
-        JGraphT's closeness is exactly 0 for a node that does not reach every other node, and
-        Infinity for the lone node of a one-node network (checked on all 1534 node values of the
-        corpus); the definition uses the reachable nodes only (unreachable: ignore) and marks a
-        node reaching no other as undefined. Fixtures listed are those with such nodes. The real
-        networks listed were checked by re-running that reading over breadth-first distances: it
-        gives the tool's values exactly (within 1e-12).
+        JGraphT's closeness is exactly 0 for a node that does not reach every other node, and the lone
+        node of a one-node network gets NaN (0 / 0, normalized by n - 1); the definition uses the
+        reachable nodes only (unreachable: ignore) and marks a node that reaches no other as undefined.
     graphtool:
       call: "gt.closeness(g with arcs reversed, norm = True) (graphtool_core_oracle.py)"
 
@@ -497,7 +431,7 @@ closeness_all:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance (setNormalized(true), setDirected(false)), node column 'closnesscentrality' (oracles/system/gephi/Oracle.java)"
       expect: [{values: [0]}]
-      differs_on: [empty, real_small_borders_africa, real_small_go_slim]
+      differs_when: [isolates]
       reason: >-
         Gephi gives 0 to a node that reaches no other node; closeness is undefined there
         (-1). The real networks listed were checked by re-running that reading over
@@ -635,8 +569,14 @@ closeness_weighted:
     jgrapht:
       call: 'JGraphT 1.5.2: new ClosenessCentrality<>(g_weighted, false, true) on a pseudograph
         (oracles/system/jgrapht/Oracle.java)'
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      expect: [{values: [0, nan]}]
+      differs_when: [disconnected, not_strongly_connected, one_node]
+      reason: >-
+        JGraphT's closeness is exactly 0 for a node that does not reach every other node, and the lone
+        node of a one-node network gets NaN (0 / 0, normalized by n - 1); the definition uses the
+        reachable nodes only (unreachable: ignore) and marks a node that reaches no other as undefined.
       undefined_when: [negative_weights]
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
         bea_use71, senate_month, state_migration: zero weights taken as path lengths.
         Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
@@ -647,13 +587,6 @@ closeness_weighted:
         state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
         every input with a negative weight (both small networks that have one are listed), so the
         real networks of the sized tier are covered too.
-      expect: [{values: [0, inf]}]
-      differs_on:
-      - weighted_dir
-      reason: 'JGraphT''s closeness is exactly 0 for a node that does not reach every other node,
-        and Infinity for the lone node of a one-node network (checked on all 1534 node values
-        of the corpus); the definition uses the reachable nodes only (unreachable: ignore) and marks
-        a node reaching no other as undefined. Fixtures listed are those with such nodes.'
     graphtool:
       call: "gt.closeness(g, weight = g.ep.weight, norm = True) (graphtool_core_oracle.py)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
@@ -810,9 +743,7 @@ harmonic_normalized:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance, node column 'harmonicclosnesscentrality' (identical with setNormalized(true) or (false)) (oracles/system/gephi/Oracle.java)"
       expect: [{ge: true}]
-      differs_on: [gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und,
-                   real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-                   real_small_glottolog_chibchan, real_small_go_slim, two_triangles_isolate]
+      differs_when: [disconnected, not_strongly_connected]
       reason: >-
         Gephi divides the sum of 1/d by the number of nodes the node reaches (0 if none), the
         definition by n - 1 (the standard normalization); the two agree when every node reaches
@@ -986,31 +917,32 @@ eigenvector:
     gephi:
       call: "Gephi toolkit 0.11.3: EigenvectorCentrality (setNumRuns(1000000)), node column 'eigencentrality' (oracles/system/gephi/Oracle.java)"
       tolerance: {"rel": 0, "abs": 0.02}
+      expect: [{same_as: definition/eigenvector_as_gephi}]
+      differs_when: [edgeless, loops]
+      reason: >-
+        Gephi counts an undirected self-loop once in the adjacency matrix, where the entry counts it
+        twice, and on a network without edges it returns 0, where the entry's definition has no value:
+        the reading gives both, within the 0.02 of its iteration, which runs a fixed number of steps
+        (setNumRuns, here 10^6) without a convergence test and is not the converged eigenvector (about
+        1e-3 away on most of the corpus, 1.3e-2 on les_miserables; F014).
       undefined_on: [two_triangles_isolate]
       undefined_reason: >-
-        The largest eigenvalue of the adjacency matrix is repeated (2 and 2: the two triangles are
-        identical components), so the principal eigenvector is not unique, as the definition, igraph
-        and python-igraph declare. Gephi's iterate from all ones gives 1 to the six triangle nodes
-        and 0 to the isolate, one of the leading eigenvectors; igraph's and python-igraph's are
-        others.
-      differs_when: [edgeless]
-      differs_on: [multi_loops_und, real_small_activsg200, real_small_borders_africa,
-                   real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village]
-      reason: >-
-        Gephi runs a fixed number of power-iteration steps (setNumRuns, here 10^6) without a
-        convergence test, and its result is not the converged eigenvector (about 1e-3 away on most
-        of the corpus, 1.3e-2 on les_miserables), so it is compared to 0.02 (finding F014). On a
-        network without edges Gephi returns 0 where igraph gives the all-ones vector (any vector
-        is an eigenvector of the zero matrix). Gephi counts an undirected self-loop once in the
-        adjacency matrix; the definition counts it twice (counted once, the eigenvector is Gephi's
-        to 1.3e-3 on multi_loops_und). On the real networks listed Gephi's vector is 0.026
-        (borders_africa) to 0.5 (activsg200) from the converged one that igraph, python-igraph and
-        the definition share to 1e-14 (F014). On the directed three it lies closest (0.003 to
-        0.15) to the power iterate from all ones after 6 to 14 steps, so it is an unconverged
-        iterate; its stopping rule is not identified. go_slim is acyclic (every eigenvalue 0, so
-        no principal eigenvector: the definition has no value): igraph and python-igraph give 1 to
-        the 92 nodes without an outgoing tie in the mode's direction and 0 to the rest, while
-        Gephi's iterate has decayed to near 0 there.
+        two_triangles_isolate: the largest eigenvalue of the adjacency matrix is repeated (2 and 2: the
+        two triangles are identical components), so the principal eigenvector is not unique, as the
+        definition, igraph and python-igraph declare; Gephi's iterate from all ones gives 1 to the six
+        triangle nodes and 0 to the isolate, one of the leading eigenvectors; igraph's and
+        python-igraph's are others.
+      pending_on: [real_small_activsg200, real_small_borders_africa, real_small_glottolog_chibchan,
+                   real_small_go_slim, real_small_osm_village]
+      pending_reason: >-
+        Defect F014: the tool's value here is an iterate that has not converged, and nothing in its
+        output says so: 0.026 (borders_africa), 0.42 (osm_village) and 0.50 (activsg200) from the vector
+        that igraph, python-igraph and the definition share to 1e-14. On the directed three it lies
+        closest (0.003 to 0.15) to the power iterate from all ones after 6 to 14 steps; its stopping
+        rule is not identified. go_slim is acyclic (every eigenvalue 0, so no principal eigenvector: the
+        definition has no value): igraph and python-igraph give 1 to the 92 nodes without an outgoing
+        tie in the mode's direction and 0 to the rest, while Gephi's iterate has decayed to near 0
+        there.
     definition:
       call: "dense eigendecomposition of the adjacency matrix with numpy (eigenvector_definition_oracle.py); no value without a positive eigenvalue, nor where the eigenvalue is repeated and its nonnegative eigenvector is not unique (unique still where the classes that reach it feed one another in a chain, harness/perron.py)"
       undefined_on: [two_triangles_isolate, pair, real_small_glottolog_chibchan, real_small_go_slim]
@@ -1385,24 +1317,21 @@ eigenvector_undirected:
     gephi:
       call: "Gephi toolkit 0.11.3: EigenvectorCentrality (setNumRuns(1000000), setDirected(false)), node column 'eigencentrality' (oracles/system/gephi/Oracle.java)"
       tolerance: {"rel": 0, "abs": 0.02}
-      differs_when: [edgeless]
-      differs_on: [gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_bea_use71,
-                   real_small_borders_africa, real_small_borders_europe,
-                   real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-                   real_weights_dir, weighted_dir]
+      expect: [{same_as: definition/eigenvector_undirected_as_gephi}]
+      differs_when: [directed]
       reason: >-
-        Gephi's undirected view of a directed network merges a pair of opposite arcs into
-        one edge; the definition's undirected reading counts each arc (the symmetric reading
-        reproduces Gephi, a convention check, except on multi_loops_dir, where Gephi also
-        counts the loops once). The iteration is not converged (see eigenvector), so values
-        are compared to 0.02; on a network without edges Gephi returns 0, igraph the
-        all-ones vector. Real networks: on bea_use71 the power iteration on the union graph
-        with each self-loop counted once reproduces Gephi exactly (the definition counts a
-        loop twice). On borders_africa, borders_europe, glottolog_chibchan (a tree:
-        bipartite, so the plain iteration never settles) and osm_village Gephi lies 0.021 to
-        0.86 from the union graph's eigenvector, beyond the 0.02 allowance: an unconverged
-        iterate (F014). On go_slim it gives 0.040 to node 13, where igraph and the
-        definition give 0 (node 13 is outside the component of the leading eigenvalue).
+        Gephi's undirected view of a directed network merges a pair of opposite arcs into one edge and
+        counts a self-loop once, where the entry's undirected reading counts each arc and a loop twice;
+        without edges it returns 0. The reading gives the tool's vector within 0.002 on every fixture
+        not declared below.
+      pending_on: [real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
+                   real_small_go_slim, real_small_osm_village]
+      pending_reason: >-
+        Defect F014: the tool's value here is an iterate that has not converged (see eigenvector), and
+        nothing in its output says so. Its distance from the vector of the network it reads is 0.021 on
+        borders_africa, 0.040 on go_slim (node 13, outside the component of the leading eigenvalue),
+        0.050 on glottolog_chibchan (a tree: bipartite, so the plain iteration never settles), 0.078 on
+        borders_europe and 0.86 on osm_village.
     definition:
       call: "dense eigendecomposition of A + A^T; no value without a positive eigenvalue"
       undefined_when: [edgeless]

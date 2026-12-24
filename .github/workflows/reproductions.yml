@@ -2,8 +2,8 @@ name: reproductions
 
 # Every reproduction of data/findings.json, run with the tool versions of the locks: a finding of
 # kind defect stands only while its program prints what it records (scripts/reproductions.py). One
-# job per environment: the main interpreter, each isolated Python environment, graph-tool, R
-# and the JVM tools.
+# job per environment: the main interpreter, each isolated Python environment, graph-tool, R,
+# the JVM tools and Boost.
 on:
   workflow_dispatch:
   push:
@@ -56,7 +56,7 @@ jobs:
         if: ${{ matrix.env == 'main' }}
         run: python harness/tools/pip_lock.py install harness/tools/locks/main.txt
       - name: Install (isolated Python environment)
-        if: ${{ !contains(fromJSON('["main", "r", "gephi", "jgrapht", "graph-tool"]'), matrix.env) }}
+        if: ${{ !contains(fromJSON('["main", "r", "gephi", "jgrapht", "boost", "graph-tool"]'), matrix.env) }}
         run: bash harness/tools/oracle_envs.sh "${{ matrix.env }}"
       # graph-tool from its explicit conda lock, as in the oracles workflow.
       - name: Install (graph-tool, explicit conda lock)
@@ -71,9 +71,10 @@ jobs:
       - name: Install (R from the lock)
         if: ${{ matrix.env == 'r' }}
         uses: ./.github/actions/r-lock
-      # the same conda lock as the oracles workflow: its OpenJDK runs the Gephi toolkit and JGraphT there
+      # the same conda lock as the oracles workflow: its OpenJDK runs the Gephi toolkit and JGraphT there,
+      # and its headers are the Boost of the boost oracle
       - name: Install (native tools)
-        if: ${{ matrix.env == 'gephi' || matrix.env == 'jgrapht' }}
+        if: ${{ matrix.env == 'gephi' || matrix.env == 'jgrapht' || matrix.env == 'boost' }}
         run: |
           source harness/tools/oracle_env.sh
           command -v java | xargs dirname >> "$GITHUB_PATH"
