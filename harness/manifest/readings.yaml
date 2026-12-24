@@ -360,11 +360,13 @@ constraint_as_networkx:
         NetworkX's constraint and effective_size (their source, BSD): Burt's formulas on z = A +
         A^T with its diagonal kept, so a self-loop is a tie of the node to itself. It enters the
         node's total, the largest tie its neighbours' redundancy is measured by, and the sums. A
-        holds an undirected loop once and parallel edges by their total weight. NaN for a node
-        whose only ties are loops. For effective_size the oracle script hands NetworkX the graph
-        of z itself, with a loop at its own weight and not doubled, and every neighbour is a
-        contact, one of weight 0 too. Efficiency is that effective size over the number of other
-        neighbours. (entry constraint)
+        holds an undirected loop once and parallel edges by their total weight. The constraint
+        is NaN where the node's total equals twice its loop's share of it (NetworkX tests for a
+        node with loops alone after dividing by the total: a loop of weight 1 gives NaN, a
+        heavier one 4), the effective size where the node has loops alone. For effective_size
+        the oracle script hands NetworkX the graph of z itself, with a loop at its own weight
+        and not doubled, and every neighbour is a contact, one of weight 0 too. Efficiency is
+        that effective size over the number of other neighbours. (entry constraint)
 
 constraint_weighted_as_networkx:
   params: {fn: reading, of: constraint_weighted, tool: networkx, rule: networkx_holes}
@@ -377,11 +379,13 @@ constraint_weighted_as_networkx:
         NetworkX's constraint and effective_size (their source, BSD): Burt's formulas on z = A +
         A^T with its diagonal kept, so a self-loop is a tie of the node to itself. It enters the
         node's total, the largest tie its neighbours' redundancy is measured by, and the sums. A
-        holds an undirected loop once and parallel edges by their total weight. NaN for a node
-        whose only ties are loops. For effective_size the oracle script hands NetworkX the graph
-        of z itself, with a loop at its own weight and not doubled, and every neighbour is a
-        contact, one of weight 0 too. Efficiency is that effective size over the number of other
-        neighbours. (entry constraint_weighted)
+        holds an undirected loop once and parallel edges by their total weight. The constraint
+        is NaN where the node's total equals twice its loop's share of it (NetworkX tests for a
+        node with loops alone after dividing by the total: a loop of weight 1 gives NaN, a
+        heavier one 4), the effective size where the node has loops alone. For effective_size
+        the oracle script hands NetworkX the graph of z itself, with a loop at its own weight
+        and not doubled, and every neighbour is a contact, one of weight 0 too. Efficiency is
+        that effective size over the number of other neighbours. (entry constraint_weighted)
       undefined_on: [real_small_senate_month]
       undefined_reason: As for the definition of constraint_weighted, whose undefined_reason says why.
 
@@ -396,11 +400,13 @@ effective_size_as_networkx:
         NetworkX's constraint and effective_size (their source, BSD): Burt's formulas on z = A +
         A^T with its diagonal kept, so a self-loop is a tie of the node to itself. It enters the
         node's total, the largest tie its neighbours' redundancy is measured by, and the sums. A
-        holds an undirected loop once and parallel edges by their total weight. NaN for a node
-        whose only ties are loops. For effective_size the oracle script hands NetworkX the graph
-        of z itself, with a loop at its own weight and not doubled, and every neighbour is a
-        contact, one of weight 0 too. Efficiency is that effective size over the number of other
-        neighbours. (entry effective_size)
+        holds an undirected loop once and parallel edges by their total weight. The constraint
+        is NaN where the node's total equals twice its loop's share of it (NetworkX tests for a
+        node with loops alone after dividing by the total: a loop of weight 1 gives NaN, a
+        heavier one 4), the effective size where the node has loops alone. For effective_size
+        the oracle script hands NetworkX the graph of z itself, with a loop at its own weight
+        and not doubled, and every neighbour is a contact, one of weight 0 too. Efficiency is
+        that effective size over the number of other neighbours. (entry effective_size)
 
 effective_size_weighted_as_networkx:
   params: {fn: reading, of: effective_size_weighted, tool: networkx, rule: networkx_holes}
@@ -413,11 +419,13 @@ effective_size_weighted_as_networkx:
         NetworkX's constraint and effective_size (their source, BSD): Burt's formulas on z = A +
         A^T with its diagonal kept, so a self-loop is a tie of the node to itself. It enters the
         node's total, the largest tie its neighbours' redundancy is measured by, and the sums. A
-        holds an undirected loop once and parallel edges by their total weight. NaN for a node
-        whose only ties are loops. For effective_size the oracle script hands NetworkX the graph
-        of z itself, with a loop at its own weight and not doubled, and every neighbour is a
-        contact, one of weight 0 too. Efficiency is that effective size over the number of other
-        neighbours. (entry effective_size_weighted)
+        holds an undirected loop once and parallel edges by their total weight. The constraint
+        is NaN where the node's total equals twice its loop's share of it (NetworkX tests for a
+        node with loops alone after dividing by the total: a loop of weight 1 gives NaN, a
+        heavier one 4), the effective size where the node has loops alone. For effective_size
+        the oracle script hands NetworkX the graph of z itself, with a loop at its own weight
+        and not doubled, and every neighbour is a contact, one of weight 0 too. Efficiency is
+        that effective size over the number of other neighbours. (entry effective_size_weighted)
       undefined_on: [real_small_senate_month]
       undefined_reason: As for the definition of effective_size_weighted, whose undefined_reason says why.
 
@@ -432,11 +440,13 @@ efficiency_as_networkx:
         NetworkX's constraint and effective_size (their source, BSD): Burt's formulas on z = A +
         A^T with its diagonal kept, so a self-loop is a tie of the node to itself. It enters the
         node's total, the largest tie its neighbours' redundancy is measured by, and the sums. A
-        holds an undirected loop once and parallel edges by their total weight. NaN for a node
-        whose only ties are loops. For effective_size the oracle script hands NetworkX the graph
-        of z itself, with a loop at its own weight and not doubled, and every neighbour is a
-        contact, one of weight 0 too. Efficiency is that effective size over the number of other
-        neighbours. (entry efficiency)
+        holds an undirected loop once and parallel edges by their total weight. The constraint
+        is NaN where the node's total equals twice its loop's share of it (NetworkX tests for a
+        node with loops alone after dividing by the total: a loop of weight 1 gives NaN, a
+        heavier one 4), the effective size where the node has loops alone. For effective_size
+        the oracle script hands NetworkX the graph of z itself, with a loop at its own weight
+        and not doubled, and every neighbour is a contact, one of weight 0 too. Efficiency is
+        that effective size over the number of other neighbours. (entry efficiency)
 
 katz_as_graphblas:
   params: {fn: reading, of: katz, tool: graphblas, rule: graphblas_katz}
@@ -598,8 +608,9 @@ nxo_directed_clustering_as_graphblas:
         graphblas-algorithms' clustering_directed (algorithms/cluster.py, Apache-2.0) on a
         DiGraph (the last parallel arc kept): of Fagiolo's triangle products, the ones that
         start from the transposed matrix keep its diagonal, so a loop stands for a side of a
-        triangle (finding F106); the degrees leave loops out. 0 where no triangle is counted.
-        (entry nxo_directed_clustering)
+        triangle (finding F106); the degrees leave loops out. 0 where no triangle is counted; a
+        loop counted at a node without two neighbours is divided by 0 (infinite). (entry
+        nxo_directed_clustering)
 
 nxo_directed_clustering_weighted_as_graphblas:
   params: {fn: reading, of: nxo_directed_clustering_weighted, tool: graphblas, rule: graphblas_directed_clustering}
@@ -612,8 +623,9 @@ nxo_directed_clustering_weighted_as_graphblas:
         graphblas-algorithms' clustering_directed (algorithms/cluster.py, Apache-2.0) on a
         DiGraph (the last parallel arc kept): of Fagiolo's triangle products, the ones that
         start from the transposed matrix keep its diagonal, so a loop stands for a side of a
-        triangle (finding F106); the degrees leave loops out. 0 where no triangle is counted.
-        (entry nxo_directed_clustering_weighted)
+        triangle (finding F106); the degrees leave loops out. 0 where no triangle is counted; a
+        loop counted at a node without two neighbours is divided by 0 (infinite). (entry
+        nxo_directed_clustering_weighted)
 
 square_clustering_as_graphblas:
   params: {fn: reading, of: square_clustering, tool: graphblas, rule: graphblas_square_clustering}
@@ -914,7 +926,7 @@ cyc_min_basis_weights_as_networkx:
       undefined_reason: As for the definition of cyc_min_basis_weights, whose undefined_reason says why.
 
 cyc_min_basis_weights_weighted_as_networkx:
-  params: {fn: reading, of: cyc_min_basis_weights_weighted, tool: networkx, graph: [last_edge]}
+  params: {fn: reading, of: cyc_min_basis_weights_weighted, tool: networkx, graph: [least_edge]}
   applies_to: undirected
   requires_weights: true
   compare: sorted
@@ -923,7 +935,7 @@ cyc_min_basis_weights_weighted_as_networkx:
     definition:
       call: >-
         the definition of cyc_min_basis_weights_weighted on the network as networkx reads it:
-        parallel edges as one, with the weight of the last
+        parallel edges as one, with the least weight
       undefined_when: [negative_weights]
       undefined_reason: >-
         A negative edge of an undirected network is a negative cycle (walk along it and back),

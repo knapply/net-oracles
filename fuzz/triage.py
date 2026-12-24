@@ -235,18 +235,18 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None) -> tup
     if sa != sb:                       # rows of another shape: no element form can hold
         fa, fb = fa + [float(len(sa))], fb + [float(len(sb)), 0.0]
 
-    def look(o):
+    def look(o, *tail):                # a named output of the same rows gets the same ending as its side
         out = {}
         for nm in dmod.same_as(o["expect"]):
             v = named(nm) if named is not None else None
             f = flat_values(v, base_mode) if isinstance(v, list) else None
-            out[nm] = f[0] if f is not None else None
+            out[nm] = None if f is None else f[0] + [float(len(f[1])), *tail] if sa != sb else f[0]
         return out
 
     ok, why = dmod.holds_pair(docs[na]["expect"] if na in docs else None, fa,
                               docs[nb]["expect"] if nb in docs else None, fb,
                               {"abs": abs_, "rel": rel},
-                              look(docs[na]) if na in docs else None, look(docs[nb]) if nb in docs else None,
+                              look(docs[na]) if na in docs else None, look(docs[nb], 0.0) if nb in docs else None,
                               base_mode)
     return ok is not False, why
 

@@ -161,6 +161,7 @@ def half_loops(fx):
 STEPS = {
     "one_edge": lambda fx: merged(fx, lambda ws: ws[0]),       # parallel edges once
     "last_edge": lambda fx: merged(fx, lambda ws: ws[-1]),     # parallel edges once, the last weight
+    "least_edge": lambda fx: merged(fx, min),                  # parallel edges once, the least weight
     "sum_edges": lambda fx: merged(fx, math.fsum),             # parallel edges once, weights summed
     "no_loops": lambda fx: with_edges(fx, [e for e in edges_of(fx) if e[0] != e[1]]),
     "no_zero_weights": lambda fx: with_edges(fx, [e for e in edges_of(fx) if e[2] != 0]),
@@ -282,8 +283,10 @@ def networkx_holes(fx, e):
     """NetworkX's constraint and effective_size (their source, BSD): Burt's formulas on
     z = A + A^T with its diagonal kept, so a self-loop is a tie of the node to itself. It enters
     the node's total, the largest tie its neighbours' redundancy is measured by, and the sums.
-    A holds an undirected loop once and parallel edges by their total weight. NaN for a node whose
-    only ties are loops. For effective_size the oracle script hands NetworkX the graph of z itself,
+    A holds an undirected loop once and parallel edges by their total weight. The constraint is NaN
+    where the node's total equals twice its loop's share of it (NetworkX tests for a node with
+    loops alone after dividing by the total: a loop of weight 1 gives NaN, a heavier one 4), the
+    effective size where the node has loops alone. For effective_size the oracle script hands NetworkX the graph of z itself,
     with a loop at its own weight and not doubled, and every neighbour is a contact, one of weight
     0 too. Efficiency is that effective size over the number of other neighbours."""
     p = base_params(e)
@@ -304,7 +307,7 @@ def networkx_holes(fx, e):
     for i in range(n):
         ties = sorted(joined[i])
         others = [j for j in ties if j != i]
-        if not others or (not holes and total[i] == z[i][i]):
+        if (not others) if holes else (total[i] == 0 or total[i] ** 2 == 2 * z[i][i]):
             out.append(math.nan)
             continue
         share = {q: z[i][q] / total[i] for q in ties if z[i][q] != 0}
@@ -613,7 +616,8 @@ def graphblas_directed_clustering(fx, e):
     """graphblas-algorithms' clustering_directed (algorithms/cluster.py, Apache-2.0) on a DiGraph
     (the last parallel arc kept): of Fagiolo's triangle products, the ones that start from the
     transposed matrix keep its diagonal, so a loop stands for a side of a triangle (finding F106);
-    the degrees leave loops out. 0 where no triangle is counted."""
+    the degrees leave loops out. 0 where no triangle is counted; a loop
+    counted at a node without two neighbours is divided by 0 (infinite)."""
     if not fx.directed:
         return None
     weighted = base_params(e).get("weighted", False)
@@ -631,7 +635,7 @@ def graphblas_directed_clustering(fx, e):
     tri = c.sum(axis=1) + c.sum(axis=0) + d.sum(axis=1) + x.sum(axis=0)
     deg = off.sum(axis=0) + off.sum(axis=1)
     pairs = deg * (deg - 1) - 2 * (off & off.T).sum(axis=1)
-    return [float(t / k) if t and k else 0.0 for t, k in zip(tri, pairs)]
+    return [0.0 if t == 0 else float(t / k) if k else math.copysign(math.inf, t) for t, k in zip(tri, pairs)]
 
 
 @rule("graphblas_square_clustering")
