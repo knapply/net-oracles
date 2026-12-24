@@ -462,6 +462,19 @@ against = ["definition"]
 within = {shape = true}
 cause = "unlinked_pair_kept"
 what = "As for leading_eigen (F110): igraph keeps two unlinked nodes in one community where Newman's method divides it, one node in a different group of the 15"
+
+# a local run of random weighted networks (branch eigen-start); before, the tag disconnected hid it
+[[key]]
+entry = "leading_eigen_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O28"
+against = ["definition"]
+# as for leading_eigen, with strengths for degrees: at most 1/8
+within = {abs = 0.125}
+cause = "unlinked_pair_cost_weighted"
+what = "As for leading_eigen (F110): igraph leaves a community of two unlinked nodes undivided although its largest eigenvalue is positive, which costs s_i s_j / (2 m^2) of modularity (s the strengths, m the total weight)"
+
 [[key]]
 entry = "assort_numeric_subset"
 tool = "networkx"

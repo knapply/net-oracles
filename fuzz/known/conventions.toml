@@ -889,18 +889,6 @@ gives = [nan]
 cause = "no_ties"
 what = "NetworkX's girvan_newman on a network whose only edges are loops, or without any, yields no level (the script writes its no-value), where the definition's division starts, and ends, with every node alone"
 
-# Triaged from the push fuzz of batch-1 (run 51487411147, s007_gnp_sparse; fuzz.md C36).
-[[key]]
-entry = "leading_eigen"
-tool = "igraph"
-class = "convention"
-group = "C36"
-against = ["definition"]
-when = ["disconnected"]
-within = {abs = 0.13}
-cause = "divided_from_components"
-what = "igraph's leading-eigenvector division starts from the connected components, Newman's (2006) from the whole network: on a disconnected network the two can divide differently, with the higher modularity on either side (0.2531 against 0.1790 on s007_gnp_sparse). Called with start = one community igraph gives the definition's value. The bound is the largest difference on 2,273 random disconnected graphs of 4 to 16 nodes, 0.12"
-
 # Triaged from the push fuzz of batch-1 (run 51487411147, case-st_kl--networkx--9830a4fb; fuzz.md C37).
 [[key]]
 entry = "louvain_quality_weighted"

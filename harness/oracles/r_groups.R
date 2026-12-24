@@ -108,22 +108,34 @@ mean_reciprocal <- function(g, weights) {
 # not rounding, so a 0 is not asked for a margin.
 # ARPACK may also not converge from a start (an error); twenty are tried.
 SIGN_MARGIN <- 1000
+# Where the division starts. Newman's method divides the whole network first; igraph's default starts from the
+# connected components (its first step already has them as communities), which is another procedure on a disconnected
+# network: other divisions, and a group of its own for every node without ties. The entries are Newman's method, so
+# igraph is told to start from one community; what its default gives instead is in the manifest and is shown by
+# scripts/tests/test_leading_division.py, which asks for it with start = NULL.
+# Without any weight there is no modularity matrix and nothing to divide (asked to, igraph divides by a vector of
+# NaN): the default stands, and the modularity is NaN.
+one_community <- function(g, w) {
+  total <- if (is.null(w)) igraph::ecount(g) else sum(w)
+  if (total > 0) rep(1, igraph::vcount(g))
+}
 divided <- new.env()
-leading_division <- function(g, w) {
-  key <- paste(igraph::vcount(g), paste(igraph::as_edgelist(g, names = FALSE), collapse = " "), paste(w, collapse = " "))
+leading_division <- function(g, w, start = one_community(g, w)) {
+  key <- paste(igraph::vcount(g), paste(igraph::as_edgelist(g, names = FALSE), collapse = " "),
+               paste(w, collapse = " "), paste(start, collapse = " "))
   if (identical(divided$key, key)) return(divided$value)      # two entries read one division
   divided$key <- key
-  divided$value <- two_divisions(g, w)
+  divided$value <- two_divisions(g, w, start)
   divided$value
 }
-two_divisions <- function(g, w) {
+two_divisions <- function(g, w, start) {
   runs <- list()
   said_last <- ""
   for (attempt in 1:20) {
     set.seed(attempt)
     steps <- list()
     cl <- tryCatch(suppressWarnings(igraph::cluster_leading_eigen(
-      g, weights = w, callback = function(membership, community, value, vector, multiplier, extra) {
+      g, weights = w, start = start, callback = function(membership, community, value, vector, multiplier, extra) {
         steps[[length(steps) + 1L]] <<- list(community = community, value = value, vector = vector)
         0
       })), error = function(err) {

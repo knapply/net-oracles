@@ -329,10 +329,13 @@ class Cause(unittest.TestCase):
         got = committed("louvain_quality_weighted", {"igraph": [NAN], "networkx": [0.0]}, [(0, 1, 0.0), (1, 2, 1.0)], 3)
         self.assertEqual(set(got.values()), {"unknown"})
 
-    def test_igraphs_division_from_the_components_is_known_as_its_value(self):
-        name = "leading_eigen--igraph--f09c48fe"
-        for ig, d, want in ((41 / 162, 29 / 162, "known"), (0.27, 29 / 162, "unknown"), (41 / 162, 0.2, "unknown")):
-            self.assertEqual(self.case(name, {"definition": [d], "igraph": [ig]}), want)
+    def test_a_division_igraph_leaves_out_is_known_as_what_it_costs(self):
+        """O28 with weights: igraph leaves nodes 4 and 8 together, which no tie joins (strength 0.5 each)."""
+        edges = [(1, 10, 2.0), (2, 3, 2.0), (3, 5, 1.0), (3, 6, 2.0), (3, 9, 4.0), (4, 6, 0.5), (6, 8, 0.5)]
+        right, wrong = 0.2612847222222222, 0.260416666666667        # 0.5 * 0.5 / (2 * 12^2) apart
+        for ig, d, want in ((wrong, right, "known"), (right, wrong, "unknown"), (right - 0.01, right, "unknown")):
+            got = committed("leading_eigen_weighted", {"definition": [d], "igraph": [ig]}, edges, 11)
+            self.assertEqual(set(got.values()), {want}, ig)
 
     def test_a_network_joined_by_a_weight_of_0_is_known_only_where_the_definition_has_no_value(self):
         d = ROOT / "fuzz" / "cases" / "cx_kemeny_weighted--networkx--de0d6d70"

@@ -413,7 +413,15 @@ leading_eigen:
         and the division, are not unique
 
     igraph:
-      call: "modularity of igraph::cluster_leading_eigen(g) with the weight attribute removed"
+      call: "modularity of igraph::cluster_leading_eigen(g, start = rep(1, n)) with the weight attribute removed"
+      note: >-
+        igraph's default is another procedure on a disconnected network. Without `start` igraph begins
+        from the connected components, where Newman (2006) divides the whole network first; `start` puts
+        every node in one community, so the two sides run one method. A call with the default can end in
+        another division, of higher or lower modularity: 0.2531 against 0.1790 on the 8 nodes 0-3, 0-5,
+        0-6, 1-2, 3-4, 3-5, 3-6, 4-6, 5-7, and it puts each node without ties in a group of its own (14
+        groups against 9 on gnp_und_sparse, the modularity the same). On a connected network the two
+        starts are one. scripts/tests/test_leading_division.py holds both statements.
       undefined_on: [kite, two_triangles_isolate]
       undefined_when: [loops, multi_edges, edge_case]
       undefined_reason: >-
@@ -449,7 +457,15 @@ leading_eigen_membership:
         and the division, are not unique
 
     igraph:
-      call: "igraph::membership(cluster_leading_eigen(g)) with the weight attribute removed"
+      call: "igraph::membership(cluster_leading_eigen(g, start = rep(1, n))) with the weight attribute removed"
+      note: >-
+        igraph's default is another procedure on a disconnected network. Without `start` igraph begins
+        from the connected components, where Newman (2006) divides the whole network first; `start` puts
+        every node in one community, so the two sides run one method. A call with the default can end in
+        another division, of higher or lower modularity: 0.2531 against 0.1790 on the 8 nodes 0-3, 0-5,
+        0-6, 1-2, 3-4, 3-5, 3-6, 4-6, 5-7, and it puts each node without ties in a group of its own (14
+        groups against 9 on gnp_und_sparse, the modularity the same). On a connected network the two
+        starts are one. scripts/tests/test_leading_division.py holds both statements.
       undefined_when: [loops, multi_edges, edge_case]
       undefined_reason: >-
         as for leading_eigen (the oracle script skips these fixtures; on other
@@ -460,19 +476,16 @@ leading_eigen_membership:
         random starts and compares the leading vectors step by step (r_groups.R, leading_division). On
         mid_plc_und_real_3000 the 18th community is 14 nodes in 13 components with the eigenvalue
         0.0108997886775665 twice, and on one machine the starts give 73, 74 and 75 groups.
-      witness: [kpp_distance_fragmentation_single_weighted--keyplayer--0018b0e8]
-      differs_when: [disconnected, symmetric_nodes]
+      witness: [nxo_prominent_greedy--networkx--a862c0aa]
+      differs_when: [isolates, symmetric_nodes]
       reason: >-
-        igraph puts each isolated node in a group of its own; the definition
-        leaves isolated nodes, whose eigenvector components are zero, on the
-        non-positive side of each division. Isolated nodes add nothing to
+        An isolated node has component zero in every eigenvector, and igraph
+        and the definition can put it on different sides of a division (the
+        definition on the non-positive one). Isolated nodes add nothing to
         modularity, so the modularity of the two partitions is the same
         (checked by leading_eigen). With symmetric positions the leading
         eigenvector of a division can be repeated or have zero components,
-        which the two place differently. On any disconnected network igraph
-        also starts from the connected components where Newman's method starts
-        from the whole network, so the divisions themselves can differ (C36 in
-        fuzz.md).
+        which the two place differently.
       undefined_on: [gnp_und_sparse, multi_loops_und, kite, two_triangles_isolate]
 
 leading_eigen_weighted:
@@ -491,15 +504,19 @@ leading_eigen_weighted:
       # oracle on all five).
 
     igraph:
-      call: "modularity of igraph::cluster_leading_eigen(g, weights = E(g)$weight)"
-      differs_when: [disconnected, loops]
+      call: "modularity of igraph::cluster_leading_eigen(g, start = rep(1, n), weights = E(g)$weight)"
+      note: >-
+        igraph's default is another procedure on a disconnected network. Without `start` igraph begins
+        from the connected components, where Newman (2006) divides the whole network first; `start` puts
+        every node in one community, so the two sides run one method. A call with the default can end in
+        another division, of higher or lower modularity: 0.2531 against 0.1790 on the 8 nodes 0-3, 0-5,
+        0-6, 1-2, 3-4, 3-5, 3-6, 4-6, 5-7, and it puts each node without ties in a group of its own (14
+        groups against 9 on gnp_und_sparse, the modularity the same). On a connected network the two
+        starts are one. scripts/tests/test_leading_division.py holds both statements.
+      differs_when: [loops]
       differs_on: [les_miserables, real_small_activsg200]
       reason: >-
-        On a disconnected network the leading eigenvector of a division's modularity matrix can be
-        degenerate (components with equal eigenvalues, zero components for isolated nodes), and the
-        definition oracle declines; igraph's ARPACK vector and another solver's then split
-        differently. Where it is simple they can still differ: igraph starts from the connected
-        components, Newman's method from the whole network (C36 in fuzz.md). On les_miserables igraph's ARPACK eigenvector (default tolerance) places a node
+        On les_miserables igraph's ARPACK eigenvector (default tolerance) places a node
         whose component is near zero on the other side, giving a slightly lower modularity
         (0.5404499 against the exact eigenvector's 0.5404514). On the other weighted fixtures igraph
         agrees with the definition oracle to 1e-15. On activsg200 igraph leaves the unlinked nodes 3

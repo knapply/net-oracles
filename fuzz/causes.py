@@ -19,6 +19,7 @@ that no key explains them.
 from __future__ import annotations
 
 import math
+from bisect import bisect_left
 from collections import defaultdict
 from fractions import Fraction
 from functools import cached_property, lru_cache
@@ -876,49 +877,35 @@ def _unlinked_pairs(c):
 
 
 @cause
-def divided_from_components(c) -> bool:
-    """The tool's modularity is that of Newman's division started from the connected components, the other side's
-    that of the division started from the whole network, whose first split can cut through one."""
-    e, deg = _unlinked_pairs(c)
-    if not e or len(c.t) != 1 or len(c.o) != 1:
-        return False
-    parts = defaultdict(list)
-    for v, x in enumerate(_components(c.n, e)):
-        parts[x].append(v)
-    return len(parts) > 1 and abs(_divided(c.n, e, deg, list(parts.values())) - c.t[0][0]) <= 1e-9 \
-        and abs(_divided(c.n, e, deg, [list(range(c.n))]) - c.o[0][0]) <= 1e-9
-
-
-def _divided(n, e, deg, queue) -> float:
-    """The modularity of Newman's repeated division by the leading eigenvector, started from the groups `queue`."""
-    import numpy as np
-    a, k, m2, done = np.zeros((n, n)), np.array(deg, dtype=float), 2.0 * len(e), []
-    for u, v in e:
-        a[u, v] = a[v, u] = 1.0
-    while queue:
-        g = queue.pop()
-        b = a[np.ix_(g, g)] - np.outer(k[g], k[g]) / m2
-        b -= np.diag(b.sum(axis=1))
-        vals, vecs = np.linalg.eigh(b)
-        scale, u = np.abs(b).sum() / len(g), vecs[:, -1]
-        u = u if u[np.argmax(np.abs(u))] > 0 else -u
-        s = np.where(u > 1e-12 * np.abs(u).max(), 1.0, -1.0)
-        if vals[-1] <= 1e-10 * scale or abs(s.sum()) == len(g) or s @ b @ s <= 1e-10 * scale * len(g):
-            done.append(g)
-        else:
-            queue += [[g[i] for i in range(len(g)) if s[i] == z] for z in (1.0, -1.0)]
-    return math.fsum(a[np.ix_(g, g)].sum() / m2 - (k[g].sum() / m2) ** 2 for g in done)
+def unlinked_pair_cost(c) -> bool:
+    """The tool's modularity is below the other side's by what one pair of unlinked nodes left together costs, or
+    two such pairs: k_i k_j / (2 m^2) each."""
+    e, _deg = _unlinked_pairs(c)
+    return _pairs_cost(c, [(u, v, 1.0) for u, v in e])
 
 
 @cause
-def unlinked_pair_cost(c) -> bool:
-    """The tool's modularity is below the other side's by no more than two unlinked nodes left together cost,
-    k_i k_j / (2 m^2)."""
-    e, deg = _unlinked_pairs(c)
-    if not e:
+def unlinked_pair_cost_weighted(c) -> bool:
+    """As unlinked_pair_cost with the weights: strengths for degrees, and the total weight for m."""
+    return _pairs_cost(c, c.edges)
+
+
+def _pairs_cost(c, ties) -> bool:
+    m = math.fsum(w for _u, _v, w in ties)
+    if m <= 0 or len(c.t) != 1 or len(c.o) != 1:
         return False
-    cost = max((deg[i] * deg[j] for i in range(c.n) for j in range(i) if (j, i) not in e), default=0) / (2 * len(e) ** 2)
-    return 0 < c.o[0][0] - c.t[0][0] <= cost * (1 + 1e-9)
+    s, e, near = [0.0] * c.n, _simple(c), 1e-12
+    for u, v, w in ties:
+        s[u] += w
+        s[v] += w
+    costs = sorted({s[i] * s[j] / (2 * m * m) for i in range(c.n) for j in range(i)
+                    if s[i] and s[j] and (j, i) not in e})
+
+    def is_cost(x) -> bool:
+        k = bisect_left(costs, x - near)
+        return k < len(costs) and costs[k] <= x + near
+    gap = c.o[0][0] - c.t[0][0]
+    return gap > near and (is_cost(gap) or any(is_cost(gap - x) for x in costs))
 
 
 @cause
