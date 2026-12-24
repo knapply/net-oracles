@@ -85,7 +85,12 @@ kpp_distance_fragmentation_single_weighted:
       call: "keyplayer::fragment(weighted adjacency, v, binary = FALSE) for each node v (edge values read as distances)"
       differs_on: [real_small_activsg200, real_weights_und, uniform_weights]
       reason: >-
-        keyplayer's weighted distances are not the Dijkstra shortest-path lengths: on a probe graph its closeness-based reach lies 2 to 5 percent below the value from igraph Dijkstra distances with edge values as lengths, and its weighted fragmentation 3 to 14 percent above. The candidate equals the definition oracle (exact shortest paths). Unresolved without reading the tool; see docs/drafts/correctness_findings.md.
+        keyplayer divides the edge values by the smallest positive one of the network before it takes
+        distances, so its distances are the Dijkstra lengths over m, the smallest of them: its
+        fragmentation is 1 - m x sum of 1/d / ((n - 1)(n - 2)) over the n - 1 nodes left, with m of the
+        whole network (to 3e-16 on every weighted fixture it runs on; finding F012). Networks whose
+        smallest weight is 1 agree. The candidate equals the definition oracle (exact shortest paths on
+        the weights as given).
       undefined_when: [directed, edgeless, negative_weights]
       undefined_reason: >-
         keyplayer's fragmentation is not directional, so it is compared on
@@ -154,7 +159,11 @@ kpp_distance_reach_single_weighted:
       call: "as kpp_distance_reach_single on the weighted adjacency matrix with binary = FALSE (edge values read as distances)"
       differs_on: [real_small_activsg200, real_weights_dir, real_weights_und, uniform_weights]
       reason: >-
-        keyplayer's weighted distances are not the Dijkstra shortest-path lengths: on a probe graph its closeness-based reach lies 2 to 5 percent below the value from igraph Dijkstra distances with edge values as lengths, and its weighted fragmentation 3 to 14 percent above. The candidate equals the definition oracle (exact shortest paths). Unresolved without reading the tool; see docs/drafts/correctness_findings.md.
+        keyplayer divides the edge values by the smallest positive one of the network before it takes
+        distances, so its distances are the Dijkstra lengths over m, the smallest of them: its reach is
+        (1 + m x sum of 1/d) / n (to 3e-16 on every weighted fixture it runs on; finding F012). Networks
+        whose smallest weight is 1 agree. The candidate equals the definition oracle (exact shortest
+        paths on the weights as given).
       undefined_when: [edgeless, negative_weights]
       undefined_reason: >-
         keyplayer returns -1 for a network without edges (and for one node),
