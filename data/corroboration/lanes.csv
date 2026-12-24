@@ -271,8 +271,7 @@ N11d,groups,girvan_newman_membership,girvan_newman,partial,20,14,definition;netw
 N11d,groups,k_plexes_2,k_plexes,partial,33,9,answers:kplex_and_coreness_small_graphs;answers:no_edge_forced;definition,documented: ucinet
 N11d,groups,k_plexes_3_min5,k_plexes,partial,30,9,answers:kplex_and_coreness_small_graphs;answers:no_edge_forced;definition,documented: ucinet
 N11d,groups,lambda_sets,lambda_sets,partial,37,36,definition;networkx,documented: ucinet
-N11d,groups,leading_eigen,leading_eigen,partial,21,18,answers:leading_eigen_free_node;definition;igraph,documented: ucinet
-N11d,groups,leading_eigen_membership,leading_eigen,partial,18,17,answers:one_node_forced;definition;igraph,documented: ucinet
+N11d,groups,leading_eigen,leading_eigen,partial,21,19,answers:leading_eigen_free_node;definition;igraph,documented: ucinet
 N11d,groups,leading_eigen_weighted,leading_eigen,partial,7,4,definition;igraph,documented: ucinet
 N11d,implicit,implicit_invalid,,uncorroborated,1,0,definition,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,inference,lr_qap,lr_qap,partial,31,30,definition;sna,run: stats (already an oracle of this measure on other entries); documented: ucinet

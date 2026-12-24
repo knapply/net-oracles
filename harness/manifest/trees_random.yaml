@@ -153,7 +153,6 @@ rst_pair_freq_weighted:
         definition, to 2.32 by NetworkX, which differ besides)
 
 rst_chi_square:
-  non_numbers: [NA]
   params: {fn: random_spanning_tree, stat: chi_square, draws: 100000}
   applies_to: undirected
   # The candidate side is the p-value of Pearson's goodness-of-fit test of
@@ -164,7 +163,16 @@ rst_chi_square:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "1e-4, the level of Pearson's goodness-of-fit test over all enumerated trees (2 to 3000 trees; NA elsewhere: with one tree or none there is nothing to test, and larger sets are not enumerated)"
+      call: "1e-4, the level of Pearson's goodness-of-fit test over all enumerated trees (2 to 3000 trees)"
+      undefined_when: [disconnected, one_node]
+      undefined_on: [davis_twomode, gnp_und_dense, karate, les_miserables, path10,
+                     real_small_activsg200, real_small_senate_month,
+                     real_weights_und, southern_women, star8, twomode_random,
+                     twomode_weighted, uniform_weights, weighted_und]
+      undefined_reason: >-
+        The test compares drawn trees with all enumerated trees. A disconnected network has none; one
+        node, path10 and star8 have one tree, so nothing is random; the others have more than 3000,
+        which are not enumerated. A bound is written only where there is a test.
       # open side: a p-value is at most 1, and the reference is the level 1e-4
       other_side: {abs: 0.9999}
 

@@ -408,11 +408,14 @@ leading_eigen_membership:
       undefined_reason: >-
         as for leading_eigen (the oracle script skips these fixtures; on other
         graphs the tag declarations apply).
-      note: >-
-        igraph puts each isolated node in a group of its own, the definition leaves them on the
-        non-positive side: their components are zero, so either is an answer and the judge accepts it
-        (runner/leading_eigen.py), as it does any side of another node with component zero. Where the
-        leading eigenvalue is repeated the definition declines and nothing is compared.
+      differs_when: [isolates]
+      reason: >-
+        igraph puts each isolated node in a group of its own; Newman's division leaves it in a group
+        with other nodes, on either side (its component is zero, and the definition takes the
+        non-positive side). Isolated nodes add nothing to modularity, so the modularity of the two
+        partitions is the same (checked by leading_eigen). Any side of another node with component
+        zero is an answer and the judge accepts it (runner/leading_eigen.py). Where the leading
+        eigenvalue is repeated the definition declines and nothing is compared.
       undefined_on: [kite, two_triangles_isolate]
 
 leading_eigen_weighted:
@@ -828,7 +831,6 @@ core_periphery_correlation:
 # where the exhaustive definition oracle stops.
 
 core_periphery_vs_cpnet:
-  non_numbers: [nan]
   params: {fn: core_periphery, links: missing}
   applies_to: any
   compare: ge
@@ -836,12 +838,16 @@ core_periphery_vs_cpnet:
   oracles:
     cpnet:
       call: "correlation, links 'missing', of the core set of cpnet.BE().detect(G) (undirected, unweighted, no loops)"
+      undefined_when: [null_graph, one_node, two_nodes, edgeless]
+      undefined_on: [complete5_dir, complete6, real_small_state_migration]
+      undefined_reason: >-
+        The observed values do not vary (no edge, or every pair tied) or too few nodes leave every ideal
+        pattern constant: the definition has no value there, so there is nothing to bound.
       # open side: a Pearson correlation is at most 1, and 1 <= reference + 1 + |reference|
       # for any reference
       other_side: {abs: 1, rel: 1}
 
 core_periphery_ones_vs_cpnet:
-  non_numbers: [nan]
   params: {fn: core_periphery, links: ones}
   applies_to: any
   compare: ge
@@ -849,12 +855,16 @@ core_periphery_ones_vs_cpnet:
   oracles:
     cpnet:
       call: "correlation, core-periphery pairs expected tied, of the core set of cpnet.BE().detect(G)"
+      undefined_when: [null_graph, one_node, two_nodes, edgeless]
+      undefined_on: [complete5_dir, complete6, real_small_state_migration]
+      undefined_reason: >-
+        The observed values do not vary (no edge, or every pair tied) or too few nodes leave every ideal
+        pattern constant: the definition has no value there, so there is nothing to bound.
       # open side: a Pearson correlation is at most 1, and 1 <= reference + 1 + |reference|
       # for any reference
       other_side: {abs: 1, rel: 1}
 
 core_periphery_zeros_vs_cpnet:
-  non_numbers: [nan]
   params: {fn: core_periphery, links: zeros}
   applies_to: any
   compare: ge
@@ -862,17 +872,19 @@ core_periphery_zeros_vs_cpnet:
   oracles:
     cpnet:
       call: "correlation, core-periphery pairs expected untied, of the core set of cpnet.BE().detect(G)"
-      undefined_on: [les_miserables]
+      undefined_when: [null_graph, one_node, two_nodes, edgeless]
+      undefined_on: [complete5_dir, complete6, real_small_state_migration, les_miserables]
       undefined_reason: >-
         On les_miserables the core set cpnet returns makes the ideal pattern constant, so it has
         no correlation and bounds nothing; the script wrote -1, which every candidate passes,
         until 24 December 2026.
+        The observed values do not vary (no edge, or every pair tied) or too few nodes leave every ideal
+        pattern constant: the definition has no value there, so there is nothing to bound.
       # open side: a Pearson correlation is at most 1, and 1 <= reference + 1 + |reference|
       # for any reference
       other_side: {abs: 1, rel: 1}
 
 core_periphery_weighted_vs_cpnet:
-  non_numbers: [nan]
   params: {fn: core_periphery, links: missing, weighted: true}
   applies_to: any
   requires_weights: true
@@ -881,17 +893,19 @@ core_periphery_weighted_vs_cpnet:
   oracles:
     cpnet:
       call: "correlation with weighted values of the core set of cpnet.BE().detect(G) (unweighted)"
+      undefined_when: [null_graph, one_node, two_nodes, edgeless]
       undefined_on: [les_miserables]
       undefined_reason: >-
         On les_miserables the core set cpnet returns makes the ideal pattern constant, so it has
         no correlation and bounds nothing; the script wrote -1, which every candidate passes,
         until 24 December 2026.
+        The observed values do not vary (no edge, or every pair tied) or too few nodes leave every ideal
+        pattern constant: the definition has no value there, so there is nothing to bound.
       # open side: a Pearson correlation is at most 1, and 1 <= reference + 1 + |reference|
       # for any reference
       other_side: {abs: 1, rel: 1}
 
 core_periphery_minres_vs_cpnet:
-  non_numbers: [nan]
   params: {fn: core_periphery_continuous, fit: minres, output: residual}
   applies_to: any
   compare: le
@@ -899,6 +913,11 @@ core_periphery_minres_vs_cpnet:
   oracles:
     cpnet:
       call: "smallest residual sum of squares sum (a_ij - c_i c_j)^2 over the coreness vectors of cpnet.MINRES, Rombach and Rossa (those installed)"
+      undefined_when: [null_graph, one_node, edgeless]
+      undefined_on: [complete5_dir, complete6, real_small_state_migration]
+      undefined_reason: >-
+        The observed values do not vary (no edge, or every pair tied) or too few nodes leave every ideal
+        pattern constant: the definition has no value there, so there is nothing to bound.
       # open side: a residual sum of squares is never negative
       other_side: {abs: 0, rel: 1}
 

@@ -158,8 +158,6 @@ def compute(fx, spec):
     if not connected(fx):
         if fn == "rst_valid":
             return [NA, NA]
-        if fn == "rst_chi_square":
-            return [NA]
         raise unit.Refused("a disconnected network has no spanning tree")
     if fn == "rst_valid":
         return [1, 1]
@@ -172,7 +170,9 @@ def compute(fx, spec):
     if fn == "rst_chi_square":
         # The candidate's draws must pass Pearson's test at level 1e-4: its
         # p-value at least this (compare: ge).
-        return [1e-4 if fx.n >= 2 and enumerable(fx) else NA]
+        if fx.n < 2 or not enumerable(fx):
+            raise unit.Refused("one spanning tree, or more than 3000: no test over the enumerated trees")
+        return [1e-4]
     raise ValueError(fn)
 
 

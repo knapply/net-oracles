@@ -21,9 +21,10 @@ objective:
   among them is written. The candidate's residual must be at most that.
 
 Where the observed values do not vary (or fewer than three nodes leave every
-ideal pattern constant) no core set has a correlation and the value is nan, as
-the definition oracle's. Where only cpnet's own core set makes the ideal
-pattern constant, that answer bounds nothing: the cell is declined.
+ideal pattern constant) no core set has a correlation: the definition oracle's
+value is nan and there is nothing to bound. Where only cpnet's own core set
+makes the ideal pattern constant, that answer bounds nothing either. Both
+cells are declined.
 
     ~/oracle-envs/cpnet/bin/python oracles/cpnet_oracle.py
 """
@@ -31,7 +32,6 @@ pattern constant, that answer bounds nothing: the cell is declined.
 from __future__ import annotations
 
 import importlib.metadata
-import math
 import sys
 
 import cpnet
@@ -44,6 +44,7 @@ import unit  # noqa: E402
 
 ORACLE = "cpnet"
 AREA = None
+NO_VARIANCE = "the observed values do not vary: the definition has no value here, so there is nothing to bound"
 
 
 def plain_graph(fx):
@@ -63,7 +64,7 @@ def be_core(fx):
 def correlation(fx, core, links, weighted):
     a, mask = defn.value_matrix(fx, weighted)
     if fx.n < 3 or np.var(a[mask]) == 0:
-        return math.nan      # no core set gives a correlation: undefined, as in the definition
+        raise unit.Refused(NO_VARIANCE)
     both = np.outer(core, core)
     neither = np.outer(~core, ~core)
     if links == "missing":
@@ -110,14 +111,14 @@ def compute(variant: str, spec: dict, fx):
     e = spec["params"]
     weighted = bool(e.get("weighted", False))
     if fx.n < 2:
-        return [math.nan]
+        raise unit.Refused(NO_VARIANCE)
     if e["fn"] == "core_periphery":
         if not any(a != b for a, b in zip(fx.src, fx.tgt)):
-            return [math.nan]
+            raise unit.Refused(NO_VARIANCE)
         return [correlation(fx, be_core(fx), e.get("links", "missing"), weighted)]
     a, mask = defn.value_matrix(fx, weighted)
     if np.var(a[mask]) == 0:
-        return [math.nan]
+        raise unit.Refused(NO_VARIANCE)
     best = [residual(fx, c, weighted) for c in coreness_vectors(fx)]
     return [min(best)] if best else None
 

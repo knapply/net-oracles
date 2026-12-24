@@ -209,6 +209,6 @@ no_reference_entries = 37
 # 1568 to 1539: recounted on the merge with real-data-13c (its 3 and 26 rows above).
 # 1539 to 1531 (batch-1): recounted on the merge with graphtool-core; its 8 rows above are none of
 # corroborate-6's 819, so both falls hold in full (2358 less 8 less 819).
-uncorroborated_rows = 1502
+uncorroborated_rows = 1500
 unexplained_entries = 0
 constant_entries = 52

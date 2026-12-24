@@ -182,6 +182,7 @@ label_prop_fixed_point_retention	definition	tags
 label_prop_fixed_point_semisync	definition	tags
 label_prop_fixed_point_weighted	definition	tags
 label_prop_semisync	networkx	tags+fixtures
+leading_eigen_membership	igraph	tags
 leading_eigen	igraph	fixtures
 leading_eigen_weighted	igraph	tags+fixtures
 leiden_cpm	pyigraph	fixtures

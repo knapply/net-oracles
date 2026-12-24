@@ -33,7 +33,7 @@ Two uses, one per kind of variant:
   node's flow, where the definition counts a loop twice (its degree).
 
 Ten trials, seed 1 on Infomap's side too. A network without edges has no
-random walk and no codelength: NA (infomap_codelength still writes -1).
+random walk and no codelength, so no bound is written (infomap_codelength still writes -1).
 
     ~/oracle-envs/infomap/bin/python oracles/infomap_oracle.py
 """
@@ -47,7 +47,6 @@ from infomap import Infomap
 
 import map_equation as defn
 from tool_common import cell_of
-from common import NA  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "infomap"
@@ -109,7 +108,9 @@ def compute(variant: str, spec: dict, fx):
         if fx.directed:
             return None
         if not has_links:
-            return [-1.0 if variant == "infomap_codelength" else NA]
+            if variant == "infomap_codelength":
+                return [-1.0]
+            raise unit.Refused("no link, no random walk: there is no codelength to stay under")
         length, membership = infomap_run(fx, weighted, False)
         links = [i for i, (a, b) in enumerate(zip(fx.src, fx.tgt)) if a != b]
         loopless = type(fx)(fx.name, fx.n, fx.directed, fx.weighted, fx.tags,
@@ -124,7 +125,9 @@ def compute(variant: str, spec: dict, fx):
     else:
         _, membership = infomap_run(fx, weighted, fx.directed)
     value = defn.map_equation(fx, membership, weighted)
-    return [NA if value is None else float(value)]
+    if value is None:
+        raise unit.Refused("no link, no random walk: there is no codelength to stay under")
+    return [float(value)]
 
 
 def version() -> str:

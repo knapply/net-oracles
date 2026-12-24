@@ -830,8 +830,8 @@ layout_stress_value,layout,N11d,corroborated,37,37,0,0,0,definition;networkx,def
 layout_stress_value_weighted,layout,N11d,corroborated,9,9,0,0,0,definition;networkx,definition;networkx,-,-
 layout_stress_vs_kamada_kawai,layout,N11d,no-reference,0,0,0,0,0,-,-,-,bound
 layout_stress_vs_kamada_kawai_weighted,layout,N11d,no-reference,0,0,0,0,0,-,-,-,bound
-leading_eigen,groups,N11d,partial,21,18,3,0,0,answers:leading_eigen_free_node;definition;igraph,answers:leading_eigen_free_node;definition;igraph,leading_eigen_free_node,-
-leading_eigen_membership,groups,N11d,partial,18,17,1,0,0,answers:one_node_forced;definition;igraph,answers:one_node_forced;definition;igraph,one_node_forced,-
+leading_eigen,groups,N11d,partial,21,19,2,0,0,answers:leading_eigen_free_node;definition;igraph,answers:leading_eigen_free_node;definition;igraph,leading_eigen_free_node,-
+leading_eigen_membership,groups,N11d,corroborated,17,17,0,0,0,answers:one_node_forced;definition;igraph,answers:one_node_forced;definition;igraph,one_node_forced,-
 leading_eigen_weighted,groups,N11d,partial,7,4,1,2,0,definition;igraph,definition;igraph,-,-
 leiden_connected,communities,N11b,partial,19,4,15,0,0,answers:community_quality_forced;answers:one_node_forced;definition,answers:community_quality_forced;answers:one_node_forced;definition,community_quality_forced;one_node_forced,-
 leiden_connected_cpm,communities,N11b,partial,19,4,15,0,0,answers:community_quality_forced;answers:one_node_forced;definition,answers:community_quality_forced;answers:one_node_forced;definition,community_quality_forced;one_node_forced,-

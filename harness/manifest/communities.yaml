@@ -444,7 +444,6 @@ infomap_codelength:
 # differences in directed flow conventions.
 
 infomap_native:
-  non_numbers: [NA]
   randomized: {returns: value}
   params: {fn: infomap, trials: 10, seed: 1}
   applies_to: undirected
@@ -452,14 +451,15 @@ infomap_native:
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     infomap:
-      call: "Infomap(two_level = True, directed = False, num_trials = 10, seed = 1) on the links without loops; its codelength; NA without links (no random walk)"
+      call: "Infomap(two_level = True, directed = False, num_trials = 10, seed = 1) on the links without loops; its codelength"
       # open side: a codelength is a weighted sum of entropies, never negative
       other_side: {abs: 0, rel: 1}
-      undefined_when: [loops]
-      undefined_reason: Infomap leaves self-links out unless asked; the candidate's flow counts them
+      undefined_when: [edgeless, loops]
+      undefined_reason: >-
+        Infomap leaves self-links out unless asked; the candidate's flow counts them.
+        Without a link there is no random walk and no codelength, so there is nothing to bound.
 
 infomap_native_weighted:
-  non_numbers: [NA]
   randomized: {returns: value}
   params: {fn: infomap, trials: 10, seed: 1, weighted: true}
   applies_to: undirected
@@ -471,15 +471,15 @@ infomap_native_weighted:
       call: "as infomap_native with link weights"
       # open side: a codelength is a weighted sum of entropies, never negative
       other_side: {abs: 0, rel: 1}
-      undefined_when: [loops, negative_weights]
+      undefined_when: [edgeless, loops, negative_weights]
       undefined_reason: >-
         Infomap leaves self-links out unless asked; the candidate's flow counts them. A negative
         link weight is no transition rate: the random walk of the map equation is not defined
         (Infomap refuses: "Link weight must be finite and non-negative, got -1 for link (8, 102)"
         on senate_month)
+        Without a link there is no random walk and no codelength, so there is nothing to bound.
 
 infomap_partition:
-  non_numbers: [NA]
   randomized: {returns: value}
   params: {fn: infomap, trials: 10, seed: 1}
   applies_to: any
@@ -487,9 +487,11 @@ infomap_partition:
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     infomap:
-      call: "map equation (definition oracle, tau = 0.15) of the partition Infomap(two_level = True, num_trials = 10, seed = 1) finds; NA for an undirected network without links (no random walk)"
+      call: "map equation (definition oracle, tau = 0.15) of the partition Infomap(two_level = True, num_trials = 10, seed = 1) finds"
       # open side: a codelength is a weighted sum of entropies, never negative
       other_side: {abs: 0, rel: 1}
+      undefined_when: [edgeless]
+      undefined_reason: Without a link there is no random walk and no codelength, so there is nothing to bound.
 
 infomap_partition_weighted:
   randomized: {returns: value}
@@ -503,11 +505,12 @@ infomap_partition_weighted:
       call: "as infomap_partition with link weights"
       # open side: a codelength is a weighted sum of entropies, never negative
       other_side: {abs: 0, rel: 1}
-      undefined_when: [negative_weights]
+      undefined_when: [edgeless, negative_weights]
       undefined_reason: >-
         a negative link weight is no transition rate: the random walk of the map equation is not
         defined (Infomap refuses: "Link weight must be finite and non-negative, got -1 for link (8, 102)"
         on senate_month, -156 on bea_use71)
+        Without a link there is no random walk and no codelength, so there is nothing to bound.
 
 infomap_quality:
   params: {fn: infomap, trials: 10, output: quality, seeds: 5, as_directed: true}
