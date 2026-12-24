@@ -92,6 +92,57 @@ mean_reciprocal <- function(g, weights) {
 
 # igraph uses an edge attribute called `weight` unless told otherwise, so
 # unweighted variants pass weights = NA explicitly or drop the attribute.
+# igraph's leading-eigenvector division, or the reason (a string) why the method has none on the graph.
+# A division is decided by the signs of the leading eigenvector of a community's modularity matrix. Where that
+# matrix's largest eigenvalue is repeated (unlinked nodes of one degree left in a community: 13 components
+# among the 14 nodes at the 18th step on mid_plc_und_real_3000, two eigenvalues of 0.0108997886775665), every
+# vector of a whole subspace is a leading one, and ARPACK returns the one its random start leads to. So the
+# division is made from two starts and the vectors are compared step by step: a simple eigenvalue gives one
+# vector (up to its sign) from any start, a repeated one another from each. ARPACK may also not converge from a
+# start (an error); twenty are tried.
+divided <- new.env()
+leading_division <- function(g, w) {
+  key <- paste(igraph::vcount(g), paste(igraph::as_edgelist(g, names = FALSE), collapse = " "), paste(w, collapse = " "))
+  if (identical(divided$key, key)) return(divided$value)      # two entries read one division
+  divided$key <- key
+  divided$value <- two_divisions(g, w)
+  divided$value
+}
+two_divisions <- function(g, w) {
+  runs <- list()
+  said_last <- ""
+  for (attempt in 1:20) {
+    set.seed(attempt)
+    steps <- list()
+    cl <- tryCatch(suppressWarnings(igraph::cluster_leading_eigen(
+      g, weights = w, callback = function(membership, community, value, vector, multiplier, extra) {
+        steps[[length(steps) + 1L]] <<- list(community = community, value = value, vector = vector)
+        0
+      })), error = function(err) {
+        said_last <<- conditionMessage(err)
+        NULL
+      })
+    if (!is.null(cl)) runs[[length(runs) + 1L]] <- list(cl = cl, steps = steps)
+    if (length(runs) == 2L) break
+  }
+  if (length(runs) == 0L) stop("no value from 20 starts: ", said_last)
+  if (length(runs) == 1L) return("ARPACK converged from one of 20 random starts only, so nothing shows that the division does not follow the start")
+  a <- runs[[1L]]$steps
+  b <- runs[[2L]]$steps
+  for (k in seq_len(min(length(a), length(b)))) {
+    x <- a[[k]]
+    y <- b[[k]]
+    # the eigenvalue 0 belongs to every such matrix and divides nothing
+    if (x$value > 1e-8 && (length(x$vector) != length(y$vector) ||
+        min(max(abs(x$vector - y$vector)), max(abs(x$vector + y$vector))) > 1e-3))
+      return(paste("the largest eigenvalue of a community's modularity matrix is repeated, so its leading eigenvector",
+                   "and the division follow ARPACK's random start (two starts, two vectors)"))
+  }
+  if (!identical(as.integer(igraph::membership(runs[[1L]]$cl)), as.integer(igraph::membership(runs[[2L]]$cl))))
+    return("two random starts of ARPACK give two divisions")
+  runs[[1L]]$cl
+}
+
 unweighted <- function(g) {
   if ("weight" %in% igraph::edge_attr_names(g)) g <- igraph::delete_edge_attr(g, "weight")
   g
@@ -149,21 +200,8 @@ igraph_values <- function(spec, g, meta) {
       # routine can pick it up.
       gl <- if (isTRUE(e$weighted)) g else unweighted(g)
       w <- if (isTRUE(e$weighted)) igraph::E(g)$weight else NULL
-      # ARPACK starts from a random vector and on a large network may not converge
-      # from some of them (error: "ARPACK did not converge"). Retry from fixed
-      # seeds, so that a failure of one start does not leave the value unwritten.
-      cl <- NULL
-      said_last <- ""
-      for (attempt in 1:20) {
-        set.seed(attempt)
-        cl <- tryCatch(suppressWarnings(igraph::cluster_leading_eigen(gl, weights = w)),
-                       error = function(err) {
-                         said_last <<- conditionMessage(err)
-                         NULL
-                       })
-        if (!is.null(cl)) break
-      }
-      if (is.null(cl)) stop("no value from 20 starts: ", said_last)
+      cl <- leading_division(gl, w)
+      if (is.character(cl)) return(decline(cl))
       if (identical(e$output, "membership")) {
         as.integer(igraph::membership(cl)) - 1L
       } else {
