@@ -170,6 +170,7 @@ transitivity:
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: transitivity_bu / transitivity_bd,
         on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
+      expect: [{same_as: definition/transitivity_as_bct}]
       differs_on:
       - gnp_dir_dense
       - gnp_dir_sparse
@@ -296,6 +297,7 @@ clustering_zero:
       call: "bct.clustering_coef_bu(A binary, no diagonal)"
     jgrapht:
       call: 'JGraphT 1.5.2: new ClusteringCoefficient<>(g).getScores() on a pseudograph (oracles/system/jgrapht/Oracle.java)'
+      expect: [{same_as: definition/clustering_zero_as_jgrapht}]
       differs_on:
       - gnp_dir_dense
       - gnp_dir_sparse
@@ -410,6 +412,7 @@ average_clustering_zero:
     jgrapht:
       call: 'JGraphT 1.5.2: new ClusteringCoefficient<>(g).getAverageClusteringCoefficient() on
         a pseudograph (oracles/system/jgrapht/Oracle.java)'
+      expect: [{same_as: definition/average_clustering_zero_as_jgrapht}]
       differs_on:
       - gnp_dir_dense
       - gnp_dir_sparse
@@ -446,6 +449,7 @@ average_clustering_zero:
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: mean(clustering_coef_bu / _bd),
         on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
+      expect: [{same_as: definition/average_clustering_zero_as_bct}]
       differs_on:
       - gnp_dir_dense
       - gnp_dir_sparse
@@ -519,6 +523,7 @@ clustering_onnela:
       call: "Onnela et al. (2005): sum over ordered neighbor pairs of the cube root of the product of the three normalized weights, over k_i (k_i - 1); 0 below two neighbors"
     networkx:
       call: "nx.clustering(G, weight = 'weight')"
+      expect: [{same_as: definition/clustering_onnela_as_networkx}]
       undefined_when: [multi_edges]
       differs_when: [loops]
       reason: >-
@@ -555,6 +560,7 @@ average_clustering_onnela:
       call: "mean of the Onnela coefficients, 0 below two neighbors"
     networkx:
       call: "nx.average_clustering(G, weight = 'weight')"
+      expect: [{same_as: definition/average_clustering_onnela_as_networkx}]
       undefined_when: [multi_edges]
       differs_when: [loops]
       reason: >-
@@ -1289,6 +1295,7 @@ eccentricity:
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: charpath eccentricity, on the binary
         adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
+      expect: [{same_as: definition/eccentricity_as_bct}]
       differs_on:
       - cycle7_dir
       - empty
@@ -1473,6 +1480,7 @@ radius:
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: charpath radius, on the binary adjacency
         matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
+      expect: [{same_as: definition/radius_as_bct}]
       differs_on:
       - cycle7_dir
       - empty
@@ -1602,6 +1610,7 @@ bridges:
         not compared there.
     rustworkx:
       call: "rx.bridges(G)"
+      expect: [{same_as: definition/bridges_as_rustworkx}]
       undefined_when: [directed]
       undefined_reason: >-
         rx.bridges() accepts only an undirected PyGraph.

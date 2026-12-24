@@ -77,6 +77,7 @@ pagerank:
         pagerank_networkx.
     sknetwork:
       call: "sknetwork.ranking.PageRank(damping_factor = 0.85, solver = 'piteration', n_iter = 100000, tol = 1e-15).fit_predict(A)"
+      expect: [{same_as: definition/pagerank_as_sknetwork}]
       differs_on: [gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair, real_small_bea_use71,
                    real_small_borders_africa, real_small_borders_europe,
                    real_small_glottolog_chibchan, real_small_go_slim, two_triangles_isolate,
@@ -94,6 +95,7 @@ pagerank:
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
     graphblas:
       call: "nx.pagerank(G simple, alpha = 0.85, tol = 1e-14, max_iter = 100000, backend = 'graphblas')"
+      expect: [{same_as: definition/pagerank_as_graphblas}]
       differs_when: [multi_edges]
       differs_on: [empty, single_node]
       reason: >-
@@ -146,6 +148,7 @@ pagerank_networkx:
       call: "rx.pagerank(G as arcs, alpha = 0.85, tol = 1e-14, max_iter = 100000)"
     sknetwork:
       call: "sknetwork.ranking.PageRank(damping_factor = 0.85, solver = 'piteration', n_iter = 100000, tol = 1e-15).fit_predict(A)"
+      expect: [{same_as: definition/pagerank_networkx_as_sknetwork}]
       differs_on: [gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair, real_small_bea_use71,
                    real_small_borders_africa, real_small_borders_europe,
                    real_small_glottolog_chibchan, real_small_go_slim, two_triangles_isolate,
@@ -163,6 +166,7 @@ pagerank_networkx:
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
     graphblas:
       call: "nx.pagerank(G simple, alpha = 0.85, tol = 1e-14, max_iter = 100000, backend = 'graphblas')"
+      expect: [{same_as: definition/pagerank_networkx_as_graphblas}]
       differs_when: [multi_edges]
       differs_on: [empty, single_node]
       reason: >-
@@ -192,6 +196,7 @@ pagerank_weighted:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: PageRank (setProbability(0.85), setEpsilon(1e-14), setUseEdgeWeight(true)), node column 'pageranks' (oracles/system/gephi/Oracle.java)"
+      expect: [{same_as: definition/pagerank_weighted_as_gephi}]
       differs_on: [real_small_state_migration]
       reason: >-
         With edge weights Gephi leaves self-loops out of the walk (the definition keeps a loop
@@ -245,6 +250,7 @@ pagerank_weighted:
         the oracle computes numbers from them.
     networkit:
       call: "nk.centrality.PageRank(G_weighted, damp = 0.85, tol = 1e-15, distributeSinks = SinkHandling.DISTRIBUTE_SINKS)"
+      expect: [{same_as: definition/pagerank_weighted_as_networkit}]
       undefined_when: [zero_weights, negative_weights]
       undefined_reason: >-
         NetworKit returns no value when an edge weight is zero or negative.
@@ -253,6 +259,7 @@ pagerank_weighted:
         The entry counts an undirected self-loop twice (loops: twice);
         NetworKit counts it once.
     rustworkx:
+      expect: [{same_as: definition/pagerank_weighted_as_rustworkx}]
       tolerance: {rel: 5.0e-8, abs: 5.0e-11}  # rx.pagerank stops on its own L1 test: on the 97k-node ukwiki fixture its top scores sit 6e-9 (relative) from the candidate and NetworkX, which agree to 1e-9; twice the spread of the sized tier, 3.5e-12 on the small corpus
       call: "rx.pagerank(G as arcs, alpha = 0.85, weight_fn = float, tol = 1e-14, max_iter = 100000)"
       witness: [cx_cfb--networkx--079b68b6]
@@ -267,6 +274,7 @@ pagerank_weighted:
         the oracle computes numbers from them.
     sknetwork:
       call: "sknetwork.ranking.PageRank(damping_factor = 0.85, solver = 'piteration', n_iter = 100000, tol = 1e-15).fit_predict(W)"
+      expect: [{same_as: definition/pagerank_weighted_as_sknetwork}]
       undefined_when: [negative_weights]
       undefined_reason: >-
         As for the definition: a negative weight is no transition probability. Measured on
@@ -282,6 +290,7 @@ pagerank_weighted:
         matrix the candidate and NetworkX use. Elsewhere the two agree.
     graphblas:
       call: "nx.pagerank(G simple, weight = 'weight', tol = 1e-14, backend = 'graphblas')"
+      expect: [{same_as: definition/pagerank_weighted_as_graphblas}]
       undefined_when: [negative_weights]
       undefined_reason: >-
         As for the definition: a negative weight is no transition probability (the graphblas
@@ -332,6 +341,7 @@ pagerank_personalized:
         pagerank_personalized_networkx.
     sknetwork:
       call: "sknetwork.ranking.PageRank(...).fit_predict(A, weights = (v % 3 + 1) / sum)"
+      expect: [{same_as: definition/pagerank_personalized_as_sknetwork}]
       differs_on: [gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair, real_small_bea_use71,
                    real_small_borders_africa, real_small_borders_europe,
                    real_small_glottolog_chibchan, real_small_go_slim, two_triangles_isolate,
@@ -349,6 +359,7 @@ pagerank_personalized:
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
     graphblas:
       call: "nx.pagerank(G simple, personalization = {v: v % 3 + 1}, tol = 1e-14, backend = 'graphblas')"
+      expect: [{same_as: definition/pagerank_personalized_as_graphblas}]
       differs_when: [multi_edges]
       differs_on: [empty, single_node]
       reason: >-
@@ -395,6 +406,7 @@ pagerank_personalized_networkx:
       call: "rx.pagerank(G as arcs, alpha = 0.85, personalization = {v: v % 3 + 1}, tol = 1e-14)"
     sknetwork:
       call: "sknetwork.ranking.PageRank(...).fit_predict(A, weights = (v % 3 + 1) / sum)"
+      expect: [{same_as: definition/pagerank_personalized_networkx_as_sknetwork}]
       differs_on: [gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair, real_small_bea_use71,
                    real_small_borders_africa, real_small_borders_europe,
                    real_small_glottolog_chibchan, real_small_go_slim, two_triangles_isolate,
@@ -412,6 +424,7 @@ pagerank_personalized_networkx:
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
     graphblas:
       call: "nx.pagerank(G simple, personalization = {v: v % 3 + 1}, tol = 1e-14, backend = 'graphblas')"
+      expect: [{same_as: definition/pagerank_personalized_networkx_as_graphblas}]
       differs_when: [multi_edges]
       differs_on: [empty, single_node]
       reason: >-
@@ -466,6 +479,7 @@ pagerank_uniform_dangling:
       call: "rx.pagerank(G as arcs, alpha = 0.85, personalization = {v: v % 3 + 1}, dangling = {v: 1}, tol = 1e-14)"
     graphblas:
       call: "nx.pagerank(G simple, personalization = {v: v % 3 + 1}, dangling = {v: 1}, tol = 1e-14, backend = 'graphblas')"
+      expect: [{same_as: definition/pagerank_uniform_dangling_as_graphblas}]
       differs_when: [multi_edges]
       differs_on: [empty, single_node]
       reason: >-
@@ -521,6 +535,7 @@ katz:
       call: "rx.katz_centrality(G, alpha = 0.5 / lambda_max, beta = 1, max_iter = 100000, tol = 1e-14)"
     graphblas:
       call: "nx.katz_centrality(G simple, alpha = 0.5 / lambda_max, beta = 1, tol = 1e-14, backend = 'graphblas')"
+      expect: [{same_as: definition/katz_as_graphblas}]
       differs_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair,
                    real_small_borders_africa, real_small_borders_europe,
                    real_small_glottolog_chibchan, single_node, two_triangles_isolate]
@@ -539,6 +554,7 @@ katz:
       call: >-
         gt.katz(g, alpha = 0.5 / lambda_max, epsilon = 1e-15, norm = True), lambda_max of
         gt.adjacency(g) (graphtool_core_oracle.py)
+      expect: [{same_as: definition/katz_as_graphtool}]
       differs_when: [loops]
       reason: >-
         The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts
@@ -578,6 +594,7 @@ katz_weighted:
         tier are covered too.
     graphblas:
       call: "nx.katz_centrality(G simple, alpha = 0.5 / lambda_max, weight = 'weight', tol = 1e-14, backend = 'graphblas')"
+      expect: [{same_as: definition/katz_weighted_as_graphblas}]
       differs_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair, single_node, two_triangles_isolate]
       reason: >-
         graphblas-algorithms' katz_centrality drops the beta term for nodes
@@ -586,6 +603,7 @@ katz_weighted:
       call: >-
         gt.katz(g, alpha = 0.5 / lambda_max, weight = g.ep.weight, epsilon = 1e-15, norm = True),
         lambda_max of gt.adjacency(g, weight) (graphtool_core_oracle.py)
+      expect: [{same_as: definition/katz_weighted_as_graphtool}]
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (no transition probability or attenuated
@@ -794,6 +812,7 @@ bonacich_weighted:
         the oracle computes numbers from them.
     igraph:
       call: "igraph::power_centrality(g, exponent = 0.5 / lambda_max(W)) on the graph with its weight attribute"
+      expect: [{same_as: definition/bonacich_weighted_as_igraph}]
       differs_when: [weighted]
       reason: >-
         igraph::power_centrality has no weights argument and reads the graph
@@ -823,6 +842,7 @@ bonacich_weighted_negative:
         the oracle computes numbers from them.
     igraph:
       call: "igraph::power_centrality(g, exponent = -0.5 / lambda_max(W)) on the graph with its weight attribute"
+      expect: [{same_as: definition/bonacich_weighted_negative_as_igraph}]
       differs_when: [weighted]
       reason: >-
         igraph::power_centrality has no weights argument and reads the graph
@@ -852,6 +872,7 @@ bonacich_weighted_rescale:
         the oracle computes numbers from them.
     igraph:
       call: "igraph::power_centrality(g, exponent = 0.5 / lambda_max(W), rescale = TRUE) on the graph with its weight attribute"
+      expect: [{same_as: definition/bonacich_weighted_rescale_as_igraph}]
       differs_when: [weighted]
       reason: >-
         igraph::power_centrality has no weights argument and reads the graph
@@ -876,6 +897,7 @@ hits_authorities:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: Hits (setEpsilon(1e-14)), node column 'authority' (oracles/system/gephi/Oracle.java)"
+      expect: [{same_as: definition/hits_authorities_as_gephi}]
       convention: {loops: ignore, scale: unit}
       everywhere: the scaling differs on every graph that has an edge
       differs_when: [directed, undirected]
@@ -971,6 +993,7 @@ hits_hubs:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: Hits (setEpsilon(1e-14)), node column 'hub' (oracles/system/gephi/Oracle.java)"
+      expect: [{same_as: definition/hits_hubs_as_gephi}]
       convention: {loops: ignore, scale: unit}
       everywhere: the scaling differs on every graph that has an edge
       differs_when: [directed, undirected]
@@ -1153,6 +1176,7 @@ hits_authorities_networkx:
         118 calls in 300 (hubs, authorities) returned a vector off the leading subspace.
     graphblas:
       call: "nx.hits(G simple, tol = 1e-13, backend = 'graphblas')[1]"
+      expect: [{same_as: definition/hits_authorities_networkx_as_graphblas}]
       power_tol: 1.0e-13  # stops when the 1-norm of the step of h (largest 1) falls below n tol (is_converged)
       tolerance: {rel: 2.0e-11, abs: 2.0e-12}  # as NetworkX's own iteration: on osm_village it stops with a residue of up to 1.3e-12 on entries that are 0 to 1e-14 in the other three sources
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
@@ -1275,6 +1299,7 @@ hits_hubs_networkx:
         118 calls in 300 (hubs, authorities) returned a vector off the leading subspace.
     graphblas:
       call: "nx.hits(G simple, tol = 1e-13, backend = 'graphblas')[0]"
+      expect: [{same_as: definition/hits_hubs_networkx_as_graphblas}]
       power_tol: 1.0e-13  # stops when the 1-norm of the step of h (largest 1) falls below n tol (is_converged)
       tolerance: {rel: 2.0e-11, abs: 2.0e-12}  # as NetworkX's own iteration: on osm_village it stops with a residue of up to 1.3e-12 on entries that are 0 to 1e-14 in the other three sources
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
@@ -1344,6 +1369,7 @@ assortativity_degree:
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: assortativity_bin(A, 0 | 1), on
         the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
+      expect: [{same_as: definition/assortativity_degree_as_bct}]
       differs_on:
       - complete5_dir
       - complete6
@@ -1758,6 +1784,7 @@ ei_index_node:
       call: "each node's ties to its own group (I) and to others (E), sent and received; a self-loop is one internal tie"
     egor:
       call: "egor::comp_ei(egor object, alt.attr = 'group', ego.attr = 'group')"
+      expect: [{same_as: definition/ei_index_node_as_egor}]
       differs_when: [directed, multi_edges, isolates, loops]
       reason: >-
         egor's comp_ei() counts alters, each neighbour once whatever the
@@ -1830,6 +1857,7 @@ pagerank_networkx_damping_050:
       call: "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.5, weight = None, tol = 1e-14)"
     graphtool:
       call: "gt.pagerank(g, damping = 0.5, epsilon = 1e-15) (graphtool_core_oracle.py)"
+      expect: [{same_as: definition/pagerank_networkx_damping_050_as_graphtool}]
       differs_when: [loops]
       reason: >-
         The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts
@@ -1858,6 +1886,7 @@ pagerank_networkx_damping_095:
       call: "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.95, weight = None, tol = 1e-14)"
     graphtool:
       call: "gt.pagerank(g, damping = 0.95, epsilon = 1e-15) (graphtool_core_oracle.py)"
+      expect: [{same_as: definition/pagerank_networkx_damping_095_as_graphtool}]
       differs_when: [loops]
       reason: >-
         The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts
@@ -1890,6 +1919,7 @@ pagerank_weighted_networkx_damping_060:
       call: >-
         gt.pagerank(g, damping = 0.6, weight = g.ep.weight, epsilon = 1e-15)
         (graphtool_core_oracle.py)
+      expect: [{same_as: definition/pagerank_weighted_networkx_damping_060_as_graphtool}]
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (no transition probability or attenuated
@@ -1916,6 +1946,7 @@ pagerank_personalized_networkx_damping_030:
       call: >-
         gt.pagerank(g, damping = 0.3, pers = mod3plus1 / sum, epsilon = 1e-15)
         (graphtool_core_oracle.py)
+      expect: [{same_as: definition/pagerank_personalized_networkx_damping_030_as_graphtool}]
       differs_when: [loops]
       reason: >-
         The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts
@@ -1939,6 +1970,7 @@ katz_alpha_010:
       call: >-
         gt.katz(g, alpha = 0.1 / lambda_max, epsilon = 1e-15, norm = True), lambda_max of
         gt.adjacency(g) (graphtool_core_oracle.py)
+      expect: [{same_as: definition/katz_alpha_010_as_graphtool}]
       differs_when: [loops]
       reason: >-
         The entry counts an undirected self-loop once (loops: once); graph-tool's adjacency counts
@@ -1971,6 +2003,7 @@ katz_alpha_080_weighted:
       call: >-
         gt.katz(g, alpha = 0.8 / lambda_max, weight = g.ep.weight, epsilon = 1e-15, norm = True)
         (graphtool_core_oracle.py)
+      expect: [{same_as: definition/katz_alpha_080_weighted_as_graphtool}]
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (no transition probability or attenuated

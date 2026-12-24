@@ -43,6 +43,9 @@ being exact, agrees with a side within that side's own tolerance. The row's
     single         one lineage has a value
     split          two or more lineages have values and none agree (documented
                    conventions, or a difference the agreement lane reports)
+    reading        the entry computes a tool's own reading (harness/manifest/readings.yaml): the
+                   definition oracle restates that tool there, so the row checks the tool against
+                   its documentation and establishes no value
     constant       every side's reference is one constant on every fixture: no
                    value check (counted apart, never corroborated)
 
@@ -134,6 +137,7 @@ REASONS = ROOT / "agreement" / "no_second_source.toml"
 LANES_MD = ROOT / "answers" / "lanes.md"
 ANSWERS = ROOT / "answers" / "families"
 DEFINITION = "definition"
+READINGS = "readings"          # the area whose entries compute a tool's own reading (agreement/lineage.toml, rule 6)
 VALUED = ("value", "documented")
 
 # Second-source lanes of the lock plan, by manifest area. N11a and N11b are named
@@ -199,8 +203,12 @@ def _covers(entries, e: str) -> bool:
     return entries == "*" or e in entries
 
 
-def lineage_of(lin: dict, oracle: str, entry: str, area: str) -> str:
+def lineage_of(lin: dict, oracle: str, entry: str, area: str, reads: str | None = None) -> str:
+    """`reads`: the tool whose reading the entry computes (params.tool of an entry of READINGS): the
+    definition oracle restates that tool there and is its lineage."""
     tool = agr.base(oracle)
+    if reads and tool == DEFINITION:
+        tool = agr.base(reads)
     if tool == DEFINITION:
         for s in lin["shared"]:
             if s["area"] == area and s["oracle"] == DEFINITION and _covers(s["entries"], entry):
@@ -421,6 +429,11 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS):
     problems = []
     constant = set(refs.classed_constant(str(harness)))
 
+    reads = {e: s["params"]["tool"] for e, s in manifest.items() if area[e] == READINGS}
+    for e in sorted(reads):
+        extra = sorted(o for o in manifest[e].get("oracles") or {} if agr.base(o) != DEFINITION)
+        if extra:
+            problems.append(f"{READINGS}.yaml: {e} restates {reads[e]}; it takes no other oracle ({', '.join(extra)})")
     areas_tools = collections.defaultdict(set)
     for e, s in manifest.items():
         for o in s.get("oracles") or {}:
@@ -466,7 +479,7 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS):
             v = agr.side_values(str(harness), r, spec, cache)
             if r["class"] in VALUED and v is not None and r["compare"] not in agr.BOUNDS:
                 sides[o] = {"row": r, "values": v, "raw": cache[os.path.join(str(harness), r["golden"])],
-                            "lin": lineage_of(lin, o, e, area[e]),
+                            "lin": lineage_of(lin, o, e, area[e], reads.get(e)),
                             "partial": "partial" in r["flags"].split(";")}
         agrees = {o: {s["lin"]} for o, s in sides.items()}
         names = sorted(sides)
@@ -542,6 +555,8 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS):
         agreeing = max((len(a) for a in agrees.values()), default=0)
         if not valued:
             status = "unchecked"
+        elif e in reads:
+            status = "reading"
         elif all(Path(s["row"]["golden"]).stem in constant for s in sides.values()):
             status = "constant"
         elif agreeing >= 2:
@@ -550,7 +565,7 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS):
             status = "single"
         else:
             status = "split"
-        for o in (valued if status != "constant" else []):
+        for o in (valued if status not in ("constant", "reading") else []):
             tool = agr.base(o)
             vec_count[tool] += 1
             if len(agrees[o]) < 2:
@@ -568,7 +583,9 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS):
         d = ent[t["entry"]]
         if t["status"] == "constant":
             d["constant_rows"] += 1
-        if t["status"] in ("unchecked", "constant"):
+        if t["status"] == "reading":
+            d["lineages"] |= set(t["lineages"].split(";")) - {""}
+        if t["status"] in ("unchecked", "constant", "reading"):
             continue
         d["rows"] += 1
         d[{"corroborated": "corroborated_rows", "single": "single_rows", "split": "split_rows"}[t["status"]]] += 1
@@ -580,7 +597,7 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS):
             if c["entry"] in ent:
                 ent[c["entry"]]["answers"].add(f["id"])
     for d in ent.values():
-        d["status"] = (("constant" if d["constant_rows"] else "no-reference") if d["rows"] == 0
+        d["status"] = "reading" if d["entry"] in reads else (("constant" if d["constant_rows"] else "no-reference") if d["rows"] == 0
                        else "corroborated" if d["corroborated_rows"] == d["rows"]
                        else "partial" if d["corroborated_rows"] else "uncorroborated")
 
@@ -614,7 +631,7 @@ def lane_rows(ent: dict, manifest: dict, lin: dict, area: dict) -> list[dict]:
             runs[m].add(t)
     out = []
     for e, d in sorted(ent.items(), key=lambda kv: (lane_of(kv[1]["area"]), kv[1]["area"], kv[0])):
-        if d["status"] in ("corroborated", "constant"):
+        if d["status"] in ("corroborated", "constant", "reading"):
             continue
         have = d["lineages"] | {lineage_of(lin, o, e, d["area"]) for o in manifest[e].get("oracles") or {}}
         m = entry_measure.get(e, "")

@@ -47,6 +47,7 @@ coreness_all:
         degree with every edge, a loop twice (igraph's convention).
     sknetwork:
       call: "sknetwork.topology.get_core_decomposition(A simple symmetrized)"
+      expect: [{same_as: definition/coreness_all_as_sknetwork}]
       differs_when: [directed, multi_edges]
       reason: >-
         get_core_decomposition() peels by the row (out-) neighbours of the
@@ -141,6 +142,7 @@ max_cliques:
       - multi_edges
     graphtool:
       call: "gt.maximal_cliques(g) on the simple undirected reading (graphtool_core_oracle.py)"
+      expect: [{same_as: definition/max_cliques_as_graphtool}]
       differs_when: [isolates]
       reason: >-
         gt.maximal_cliques leaves out the cliques of one node, that is the isolated nodes of the
@@ -239,6 +241,7 @@ modularity:
         formula, so the script runs it on undirected input only.
     sknetwork:
       call: "sknetwork.clustering.get_modularity(A, blocks3 labels)"
+      expect: [{same_as: definition/modularity_as_sknetwork}]
       differs_when: [loops]
       reason: >-
         scikit-network reads the adjacency matrix, where an undirected
@@ -305,6 +308,7 @@ modularity_resolution:
       call: "python-igraph: [g.modularity(blocks, weights=None, resolution=0.5, directed=True)]"
     sknetwork:
       call: "sknetwork.clustering.get_modularity(A, blocks3 labels, resolution = 0.5)"
+      expect: [{same_as: definition/modularity_resolution_as_sknetwork}]
       differs_when: [loops]
       reason: >-
         An undirected self-loop counts once on the diagonal and in the degree
@@ -395,6 +399,7 @@ modularity_weighted:
         with positive sum').
     graspologic:
       call: "graspologic.partition.modularity(G summed weights, blocks3, weight_attribute = 'weight')"
+      expect: [{same_as: definition/modularity_weighted_as_graspologic}]
       differs_when: [loops]
       reason: >-
         A self-loop counts once in the internal weight and twice in the degree

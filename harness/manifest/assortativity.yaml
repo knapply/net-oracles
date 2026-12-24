@@ -91,6 +91,7 @@ assort_degree:
         this tool only.
     bctpy:
       call: "bct.assortativity_bin(A binary, flag = 0)"
+      expect: [{same_as: definition/assort_degree_as_bctpy}]
       differs_when: [multi_edges]
       reason: >-
         BCT works on the binary matrix, so parallel edges collapse and degrees
@@ -158,6 +159,7 @@ assort_degree_weighted:
         this tool only.
     bctpy:
       call: "bct.assortativity_wei(W summed, flag = 0)"
+      expect: [{same_as: definition/assort_degree_weighted_as_bctpy}]
       differs_on: [real_small_senate_month]
       reason: >-
         On a signed network BCT pairs strengths only along the ties of positive weight, while

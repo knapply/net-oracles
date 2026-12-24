@@ -145,6 +145,24 @@ class Rows(unittest.TestCase):
         self.assertEqual(res["entries"]["m_lone"]["status"], "uncorroborated")
         self.assertEqual(res["vec_lone"]["definition"], 2)       # m_lone and m_split
 
+    def test_a_reading_is_no_source_of_a_value(self):
+        """An entry of readings.yaml carries the lineage of the tool it restates, is counted apart,
+        and takes no other oracle (the tool beside its own reading would corroborate itself)."""
+        text = ("m_read:\n  params: {fn: reading, of: m_split, tool: networkx, graph: [one_edge]}\n"
+                "  applies_to: any\n  tolerance: {rel: 0, abs: 0}\n  oracles:\n    definition: {call: d}\n")
+        before = self.h.build()
+        (self.h.harness / "manifest" / "readings.yaml").write_text(text)
+        (self.h.harness / "golden" / "definition" / "g" / "m_read.csv").write_text("value\n2\n")
+        res = self.h.build()
+        row = next(t for t in res["table"] if t["entry"] == "m_read")
+        self.assertEqual((row["status"], row["lineages"]), ("reading", "networkx"))
+        self.assertEqual(res["entries"]["m_read"]["status"], "reading")
+        self.assertEqual((res["vec_count"], res["vec_lone"]), (before["vec_count"], before["vec_lone"]))
+        self.assertNotIn("m_read", {r["entry"] for r in res["lanes"]})
+        self.assertEqual(res["problems"], [])
+        (self.h.harness / "manifest" / "readings.yaml").write_text(text + "    igraph: {call: i}\n")
+        self.assertTrue(any("takes no other oracle (igraph)" in p for p in self.h.build()["problems"]))
+
     def test_case_corroborates_and_plants_fire(self):
         self.h.family(family())
         res = self.h.build()

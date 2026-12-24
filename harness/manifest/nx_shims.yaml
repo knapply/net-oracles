@@ -405,6 +405,7 @@ nxs_cd_index_delta1:
       call: "Graph.cdindex(v, delta) of the cdindex package, every node added with its publication time and every arc j -> i as a citation of i by j; NaN where it answers None (0 / 0)"
     networkx:
       call: "nx.cd_index(G, v, time_delta = 1, time = 'time'), nan if it raises (0 / 0)"
+      expect: [{same_as: definition/nxs_cd_index_delta1_as_networkx}]
       differs_when: [directed]
       reason: >-
         NetworkX sums over every citer published up to the end of the window,
@@ -431,6 +432,7 @@ nxs_cd_index_delta3_weighted:
       call: "as nxs_cd_index_delta1 with each term divided by the citer's weight"
     networkx:
       call: "nx.cd_index(G, v, time_delta = 3, time = 'time', weight = 'w')"
+      expect: [{same_as: definition/nxs_cd_index_delta3_weighted_as_networkx}]
       differs_when: [directed]
       reason: >-
         NetworkX sums over every citer published up to the end of the window,
@@ -459,6 +461,7 @@ nxs_cd_index_delta0:
       call: "Graph.cdindex(v, delta) of the cdindex package, every node added with its publication time and every arc j -> i as a citation of i by j; NaN where it answers None (0 / 0)"
     networkx:
       call: "nx.cd_index(G, v, time_delta = 0, time = 'time')"
+      expect: [{same_as: definition/nxs_cd_index_delta0_as_networkx}]
       differs_when: [directed]
       reason: >-
         NetworkX sums over every citer published up to the end of the window,

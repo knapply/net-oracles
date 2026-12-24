@@ -37,6 +37,7 @@ from __future__ import annotations
 import argparse
 import collections
 import csv
+import itertools
 import json
 import math
 import os
@@ -50,7 +51,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import agreement as agr  # noqa: E402
 import refpack  # noqa: E402
-from runner import declared as dmod, references as refs  # noqa: E402
+from runner import declared as dmod, judge as judgemod, objects as objmod, references as refs  # noqa: E402
 
 HARNESS = ROOT / "harness"
 LIST = HARNESS / "declared_unchecked.tsv"
@@ -131,8 +132,9 @@ def case_tags(cases: Path = CASES) -> dict:
 
 def survey(harness: Path = HARNESS, mutate=None) -> tuple[dict, dict]:
     """(declarations, cells). cells: {(entry, oracle): [cell]}, one per covered fixture: fixture,
-    how (tags | fixtures), state (differs | agrees | no_comparator | no_output | bound), and where
-    it differs: `fits` (True | False | None, runner.declared.holds; absent without an expect),
+    how (tags | fixtures), state (differs | agrees | no_comparator | no_output | bound | property:
+    no established value, and the block's `property` form judges the output on its own), and where
+    it differs or is judged on its own: `fits` (True | False | None, runner.declared.holds; absent without an expect),
     detail, and the vectors (tool, others) for the plants. `mutate(entry, oracle, fixture, tool,
     others)` may return another tool vector (the plants)."""
     tree = Tree(harness)
@@ -177,12 +179,18 @@ def survey(harness: Path = HARNESS, mutate=None) -> tuple[dict, dict]:
                     and q["compare"] not in agr.BOUNDS and value(p) is not None]
             if agr.DEFINITION in pool:
                 pool = [agr.DEFINITION]
-            if not pool:
-                cell["state"] = "no_comparator"
-                continue
             others = {p: value(p) for p in pool}
             if mutate is not None:
                 t = mutate(e, o, g, t, others)
+            check = dmod.property_of(block.get("expect"))
+            graph = graph_of(tree, g) if check else None
+            if not pool:
+                cell["state"] = "no_comparator"
+                if check:
+                    fits, detail = dmod.has_property(check, graph, spec.get("params"), t)
+                    cell.update(state="property", tool=t, others={}, mode=mode, named={}, fits=fits,
+                                detail="" if fits else detail)
+                continue
             part = "partial" in r["flags"].split(";")
             diff = {}
             for p in pool:
@@ -207,11 +215,17 @@ def survey(harness: Path = HARNESS, mutate=None) -> tuple[dict, dict]:
                     named[nm] = None if raw is None else refs.mode_values(raw, (manifest.get(var) or spec).get(
                         "compare", "values"))
             cell["named"] = named
-            verdicts = [dmod.holds(block["expect"], t, others[p], diff[p][0], named, mode) for p in pool]
+            verdicts = [dmod.holds(block["expect"], t, others[p], diff[p][0], named, mode, graph,
+                                   spec.get("params")) for p in pool]
             cell["fits"] = (False if any(v is False for v, _d in verdicts)
                             else None if any(v is None for v, _d in verdicts) else True)
             cell["detail"] = "; ".join(f"against {p}: {d}" for p, (v, d) in zip(pool, verdicts) if v is not True)
     return decls, dict(cells)
+
+
+def graph_of(tree, g: str) -> objmod.Graph:
+    m = json.loads(tree[f"fixtures/{g}/meta.json"])
+    return objmod.Graph.from_csv(str(tree.base / "fixtures" / g / "edges.csv"), m["n"], m["directed"], m["weighted"])
 
 
 _TAGS: dict = {}
@@ -236,6 +250,9 @@ def undefined_everywhere(harness: Path = HARNESS) -> dict:
     return out
 
 
+PLANT_TOL = {"abs": 0.0, "rel": 1e-9}
+
+
 def problems(decls: dict, cells: dict, listed: dict, pin: int | None, cases: dict, undefined: dict) -> list[str]:
     out = []
     unchecked = {k for k, b in decls.items() if "expect" not in b}
@@ -258,7 +275,7 @@ def problems(decls: dict, cells: dict, listed: dict, pin: int | None, cases: dic
         q = f"{k[0]}/{k[1]}"
         cs = cells.get(k, [])
         for c in cs:
-            if c["state"] == "differs" and c.get("fits") is False:
+            if c["state"] in ("differs", "property") and c.get("fits") is False:
                 out.append(f"{q} on {c['fixture']}: not the declared difference ({dmod.text(b['expect'])}): "
                            f"{c['detail']}")
             if c["state"] == "differs" and "fits" in c and c["fits"] is None:
@@ -292,36 +309,69 @@ def problems(decls: dict, cells: dict, listed: dict, pin: int | None, cases: dic
     return out
 
 
-def wrong(t: list, x: list, expect: list):
-    """`t` with one element moved away from x and from every element form of `expect`, or None
-    (no element can be moved: an empty vector, or forms that admit any number)."""
-    forms = {next(iter(f)) for f in expect}
-    if "ge" in forms and "le" in forms:
-        return None
-    for i, b in enumerate(x):
-        if math.isfinite(b):
-            step = 3.0 * abs(b) + 7.5
-            v = b - step if "ge" in forms else b + step
+def moved(t: list, x: list | None, forms: set, mode: str):
+    """Vectors of the entry's comparison mode that are near t and may be wrong: one element, label or
+    group changed."""
+    if mode in dmod.GROUPS:
+        lines = objmod.lines_of(t) if mode == "sets" else list(t)
+        if mode == "sets":
+            groups = [objmod.group(ln) for ln in lines]
+            every = tuple(sorted({v for g in groups for v in g} | {v for g in dmod.groups_of(x or [], mode) for v in g}))
+            tries = [groups + [every + (max(every, default=0.0) + 1.0,)], groups[1:], [every]]
+        else:
+            tries = [[0.0] * len(lines), [float(i) for i in range(len(lines))]]
+            tries += [lines[:i] + [v] + lines[i + 1:] for i in range(len(lines)) for v in (-1.0, *sorted(set(lines)))]
+        for g in tries:
+            yield refs.mode_values(g, mode)
+        return
+    if x is None or "property" in forms:       # judged by a property alone: another value of the answer, or none
+        for i in range(len(t)):
+            for v in [*sorted(set(t[max(0, i - 3):i + 4]) - {t[i]}), t[i] + 1.0, 7.5]:
+                yield t[:i] + [v] + t[i + 1:]
+    if x is None or len(t) != len(x):
+        return
+    for i in reversed(range(len(x))) if mode == "sorted" else range(len(x)):
+        if math.isfinite(x[i]):
+            step = 3.0 * abs(x[i]) + 7.5
+            v = x[i] - step if "ge" in forms else x[i] + step
         else:
             v = 7.5 + i                        # the established value is no number here: any number is wrong
-        out = list(t)
-        out[i] = v
-        if dmod.holds([f for f in expect if next(iter(f)) != "same_as"] or [{"values": [v + 1.0]}], out, x,
-                      {"abs": 0.0, "rel": 1e-9})[0] is False:
+        yield t[:i] + [v] + t[i + 1:]
+
+
+def wrong(t: list, x: list | None, expect: list, mode: str = "values", graph=None, params=None):
+    """`t` with one element (label, group) moved away from x and from every form of `expect` but
+    same_as, or None (nothing can be moved: an empty vector, or forms that admit any number)."""
+    forms = [f for f in expect if next(iter(f)) != "same_as"]
+    kinds = {next(iter(f)) for f in forms}
+    if "ge" in kinds and "le" in kinds:
+        return None
+    check = dmod.property_of(expect)
+    for out in itertools.islice(moved(list(t), x, kinds, mode), 2000):
+        if x is None:
+            if not dmod.has_property(check, graph, params, out)[0]:
+                return out
+        elif not judgemod._same(out, x, PLANT_TOL) and not (
+                forms and dmod.holds(forms, out, x, PLANT_TOL, None, mode, graph, params)[0]):
             return out
     return None
 
 
 def plants(decls: dict, cells: dict, harness: Path = HARNESS) -> tuple[int, int, list[str]]:
-    """(planted, flagged, the plants that were not refused)."""
-    target, tagless = {}, None
+    """(planted, flagged, the plants that were not refused): a wrong value in every block it can be
+    planted in, tags that never differ in one block, and one unlisted declaration with no expect.
+    The tags plant takes a block without a wrong value, because one block carries one plant."""
+    target, tagless, spare = {}, None, None
+    tree = Tree(harness)
+    params = {e: s.get("params") for _f, e, s in refpack.manifest(tree)}
     for k, b in sorted(decls.items()):
         if "expect" not in b:
             continue
         for c in cells.get(k, []):
-            if c["state"] == "differs" and c.get("fits") is True and c["mode"] == "values":
-                x = next(iter(c["others"].values()))
-                w = wrong(c["tool"], x, b["expect"]) if len(c["tool"]) == len(x) else None
+            if c["state"] in ("differs", "property") and c.get("fits") is True:
+                graph = graph_of(tree, c["fixture"]) if dmod.property_of(b["expect"]) else None
+                w = wrong(c["tool"], next(iter(c["others"].values()), None), b["expect"], c["mode"], graph,
+                          params.get(k[0]))
                 if w is not None:
                     target[k] = (c["fixture"], w)
                     break
@@ -329,13 +379,18 @@ def plants(decls: dict, cells: dict, harness: Path = HARNESS) -> tuple[int, int,
         cs = cells.get(k, [])
         if b.get("differs_when") and not b.get("witness") and any(
                 c["state"] == "differs" and c["how"] == "tags" for c in cs):
-            tagless = k
-            break
+            if k not in target:
+                tagless = k
+                break
+            spare = spare or k
+    if tagless is None and spare is not None:      # every such block has a wrong value planted: one gives it up
+        tagless = spare
+        del target[spare]
 
     def mutate(e, o, g, t, others):
         if (e, o) in target and target[(e, o)][0] == g:
             return target[(e, o)][1]
-        if (e, o) == tagless:
+        if (e, o) == tagless and others:
             return next(iter(others.values()))
         return t
 
@@ -344,7 +399,7 @@ def plants(decls: dict, cells: dict, harness: Path = HARNESS) -> tuple[int, int,
     for k, (g, _w) in sorted(target.items()):
         n += 1
         c = next(c for c in planted[k] if c["fixture"] == g)
-        if not (c["state"] == "differs" and c.get("fits") is False):
+        if not (c["state"] in ("differs", "property") and c.get("fits") is False):
             missed.append(f"{k[0]}/{k[1]} on {g}: a wrong value under its expect was not refused")
     listed = {k: scope_of(b) for k, b in decls.items() if "expect" not in b}
     cases = case_tags()
@@ -372,7 +427,9 @@ def counts(decls: dict, cells: dict) -> dict:
     for k, cs in cells.items():
         for x in cs:
             c["cells"] += 1
-            if x["state"] == "differs":
+            if x["state"] == "property":
+                c["cells_property_holds" if x["fits"] else "cells_property_refused"] += 1
+            elif x["state"] == "differs":
                 c["cells_differs_as_declared" if x.get("fits") is True else
                   "cells_differs_unchecked" if "fits" not in x else "cells_differs_refused"] += 1
             else:

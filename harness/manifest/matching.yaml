@@ -185,6 +185,7 @@ color_connected_sequential_bfs:
       call: "the connected_sequential_bfs order with the candidate's documented tie-breaking, then smallest free colours (matching_definition_oracle.py)"
     networkx:
       call: "nx.greedy_color(G, strategy = 'connected_sequential_bfs')"
+      expect: [{property: greedy_color_valid}]
       reason: >-
         NetworkX visits the neighbours of a node in the order its edges were
         added, and starts each component from the first node of its Python set
@@ -203,6 +204,7 @@ color_connected_sequential_dfs:
       call: "the connected_sequential_dfs order with the candidate's documented tie-breaking, then smallest free colours (matching_definition_oracle.py)"
     networkx:
       call: "nx.greedy_color(G, strategy = 'connected_sequential_dfs')"
+      expect: [{property: greedy_color_valid}]
       reason: >-
         NetworkX visits the neighbours of a node in the order its edges were
         added, and starts each component from the first node of its Python set
@@ -273,6 +275,7 @@ square_clustering:
         directed values are not a reference.
     graphblas:
       call: "nx.square_clustering(G simple, backend = 'graphblas')"
+      expect: [{same_as: definition/square_clustering_as_graphblas}]
       differs_when: [multi_edges]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges

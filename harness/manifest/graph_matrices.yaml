@@ -62,6 +62,7 @@ gm_normalized_laplacian:
       call: "nx.normalized_laplacian_matrix(G, weight = None).toarray()"
     graspologic:
       call: "graspologic.utils.to_laplacian(A, form = 'I-DAD')"
+      expect: [{same_as: definition/gm_normalized_laplacian_as_graspologic}]
       differs_when: [directed]
       reason: >-
         For a directed graph graspologic's 'I-DAD' form is D_in^-1/2 (D_in - A)
@@ -92,6 +93,7 @@ gm_normalized_laplacian_weighted:
         entries instead.
     graspologic:
       call: "graspologic.utils.to_laplacian(W, form = 'I-DAD')"
+      expect: [{same_as: definition/gm_normalized_laplacian_weighted_as_graspologic}]
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         As for the definition (a weighted degree that is not positive has no real D^(-1/2));

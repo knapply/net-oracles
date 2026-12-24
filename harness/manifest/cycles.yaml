@@ -70,6 +70,7 @@ cyc_min_basis_weights:
         not finish within 90 s in a measured run on either side, so it is not computed here.
     networkx:
       call: "weights of the cycles of nx.minimum_cycle_basis(G)"
+      expect: [{same_as: definition/cyc_min_basis_weights_as_networkx}]
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: 2,791 edges on 130 nodes. A minimum cycle basis of a graph this size
@@ -94,6 +95,7 @@ cyc_min_basis_weights_weighted:
         with the weights as lengths are not defined: relaxation never settles on a minimum.
     networkx:
       call: "weights of the cycles of nx.minimum_cycle_basis(G, weight = 'weight')"
+      expect: [{same_as: definition/cyc_min_basis_weights_weighted_as_networkx}]
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: negative weights taken as path lengths. NetworkX's shortest-path

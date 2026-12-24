@@ -352,6 +352,7 @@ st_coloring:
       undefined_reason: which proper colouring is returned is defined by NetworkX's procedure
     networkx:
       call: "colours per node from greedy_color(G, 'largest_first'), (G, 'largest_first', interchange=True), (G, 'DSATUR'), equitable_color(G, D + 1), equitable_color(G, D + 3) on the simple undirected graph"
+      expect: [{property: st_coloring_valid}]
       differs_on: [cycle7_dir, davis_twomode, empty, florentine, gnp_dir_dense, gnp_dir_sparse,
         gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
         multi_loops_und, path10, real_small_activsg200, real_small_bea_use71,
@@ -487,6 +488,7 @@ st_asteroidal:
       undefined_reason: which asteroidal triple is found first follows NetworkX's iteration over Python sets
     networkx:
       call: "nx.find_asteroidal_triple(G): the triple, or [-1]"
+      expect: [{property: asteroidal_triple_valid}]
       differs_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
         les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, southern_women,
         twomode_random, twomode_weighted, uniform_weights, weighted_und]

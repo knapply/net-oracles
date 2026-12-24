@@ -183,6 +183,7 @@ symmetrize_max:
       call: "the matrix of summed parallel weights (loops dropped, absent = 0); a tie {i, j} (i < j) takes the method's value of the two entries a = W[i][j], b = W[j][i]; a result of 0 is no tie"
     igraph:
       call: "igraph::as_undirected(igraph::graph_from_adjacency_matrix(W, mode = 'directed', weighted = TRUE), mode = 'collapse', edge.attr.comb = list(weight = 'max')): the ties with their combined weight, weight 0 dropped"
+      expect: [{same_as: definition/symmetrize_max_as_igraph}]
       differs_when: [zero_weights, negative_weights]
       reason: >-
         O2: the script hands igraph the weight matrix without the diagonal, where an absent arc
@@ -200,6 +201,7 @@ symmetrize_min:
     definition: *symmetrize_definition
     igraph:
       call: "igraph::as_undirected(igraph::graph_from_adjacency_matrix(W, mode = 'directed', weighted = TRUE), mode = 'mutual', edge.attr.comb = list(weight = 'min')): the ties with their combined weight, weight 0 dropped"
+      expect: [{same_as: definition/symmetrize_min_as_igraph}]
       note: >-
         The candidate reads an absent direction as 0, so min(a, 0) leaves no tie where one
         direction is missing (a > 0); igraph's mutual mode keeps exactly the pairs with both
@@ -272,6 +274,7 @@ symmetrize_strong:
       call: "1 for every pair with both entries non-zero"
     networkx:
       call: "G.to_undirected(reciprocal=True) on the simple graph, weight 1"
+      expect: [{same_as: definition/symmetrize_strong_as_networkx}]
       differs_when: [zero_weights, negative_weights]
       reason: >-
         The candidate reads a tie as present when its summed weight is not 0, so
@@ -279,6 +282,7 @@ symmetrize_strong:
         NetworkX keeps every edge it is given.
     igraph:
       call: "igraph::as_undirected(igraph::simplify(g), mode = 'mutual'): the ties, weight 1"
+      expect: [{same_as: definition/symmetrize_strong_as_igraph}]
       differs_when: [zero_weights, negative_weights]
       reason: >-
         As for NetworkX: igraph keeps every edge it is given, the candidate only ties whose summed
@@ -298,6 +302,7 @@ symmetrize_weak:
       call: "1 for every pair with either entry non-zero"
     networkx:
       call: "G.to_undirected() on the simple graph, weight 1"
+      expect: [{same_as: definition/symmetrize_weak_as_networkx}]
       differs_when: [zero_weights, negative_weights]
       reason: >-
         The candidate reads a tie as present when its summed weight is not 0, so
@@ -305,6 +310,7 @@ symmetrize_weak:
         NetworkX keeps every edge it is given.
     igraph:
       call: "igraph::as_undirected(igraph::simplify(g), mode = 'collapse'): the ties, weight 1"
+      expect: [{same_as: definition/symmetrize_weak_as_igraph}]
       differs_when: [zero_weights, negative_weights]
       reason: >-
         As for NetworkX: igraph keeps every edge it is given, the candidate only ties whose summed
@@ -358,6 +364,7 @@ dichotomize_density:
       call: "distinct weights taken from the largest down, all ties of a weight together, while the count of ties (loops excluded) stays within floor(0.3 x possible ties)"
     sna:
       call: "sna::event2dichot(W, method = 'quantile', thresh = 0.7, leq = FALSE) on the matrix of summed weights, diagonal kept: the cells set to 1 (i <= j when undirected)"
+      expect: [{same_as: definition/dichotomize_density_as_sna}]
       differs_on: [multi_loops_dir, multi_loops_und, pair, real_small_bea_use71, real_small_senate_month,
                    real_small_state_migration]
       reason: >-

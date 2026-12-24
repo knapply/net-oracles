@@ -20,6 +20,7 @@ constraint:
       call: "Burt's formula term by term in exact arithmetic (oracles/positions_definition_oracle.py)"
     networkx:
       call: "nx.constraint(MultiGraph | MultiDiGraph)"
+      expect: [{same_as: definition/constraint_as_networkx}]
       differs_when: [loops]
       reason: >-
         NetworkX keeps self-loops in the adjacency matrix, so a loop adds to
@@ -70,6 +71,7 @@ constraint_weighted:
         defined on this network (the definition oracle writes no value).
     networkx:
       call: "nx.constraint(G, weight = 'weight')"
+      expect: [{same_as: definition/constraint_weighted_as_networkx}]
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         As for the definition: with ties summing to zero or less Burt's proportions are not
@@ -120,6 +122,7 @@ effective_size:
       call: "Burt's formula term by term in exact arithmetic (oracles/positions_definition_oracle.py)"
     networkx:
       call: "nx.effective_size(MultiGraph | MultiDiGraph)"
+      expect: [{same_as: definition/effective_size_as_networkx}]
       differs_when: [loops]
       reason: >-
         NetworkX keeps self-loops in the adjacency matrix, so a loop adds to
@@ -152,6 +155,7 @@ effective_size_weighted:
         oracle writes no value).
     networkx:
       call: "nx.effective_size(G, weight = 'weight')"
+      expect: [{same_as: definition/effective_size_weighted_as_networkx}]
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         As for the definition: with ties summing to zero or less Burt's proportions are not
@@ -172,6 +176,7 @@ efficiency:
       call: "effective size divided by the number of contacts, exact arithmetic"
     networkx:
       call: "nx.effective_size(G) / number of distinct neighbours other than the node"
+      expect: [{same_as: definition/efficiency_as_networkx}]
       differs_when: [loops]
       reason: NetworkX keeps self-loops in the effective size (see effective_size).
     manynet:

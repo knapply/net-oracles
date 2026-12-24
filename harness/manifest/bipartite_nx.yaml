@@ -258,6 +258,7 @@ nx_hk_mates:
       undefined_reason: the matching is defined by NetworkX's procedure over its Python set of top nodes
     networkx:
       call: "nx.bipartite.hopcroft_karp_matching(G, top_nodes = top): each node's mate, -1 if unmatched; [-1] if top is not a side"
+      expect: [{property: bipartite_matching_maximum}]
       differs_on: [davis_twomode, real_small_senate_month, twomode_random, twomode_weighted]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
@@ -283,6 +284,7 @@ nx_eppstein:
       undefined_reason: the matching is defined by NetworkX's procedure over its Python set of top nodes
     networkx:
       call: "nx.bipartite.eppstein_matching(G, top_nodes = top): the dictionary's (key, value) pairs in order; [-1] if top is not a side"
+      expect: [{property: bipartite_matching_maximum}]
       differs_on: [davis_twomode, real_small_senate_month, twomode_random, twomode_weighted]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in

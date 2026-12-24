@@ -20,6 +20,7 @@ core_k2:
       call: "nodes with core number at least 2, core numbers by repeated deletion of nodes below degree k (cores_definition_oracle.py)"
     networkx:
       call: "nx.k_core(G, k = 2) on nx.Graph or nx.DiGraph without self-loops, its nodes sorted"
+      expect: [{same_as: definition/core_k2_as_networkx}]
       differs_when: [loops, multi_edges]
       reason: >-
         nx.core_number rejects self-loops and multigraphs, so the oracle
@@ -35,6 +36,7 @@ core_shell:
       call: "nodes with the largest core number, core numbers by repeated deletion of nodes below degree k (cores_definition_oracle.py)"
     networkx:
       call: "nx.k_shell(G) on nx.Graph or nx.DiGraph without self-loops, its nodes sorted"
+      expect: [{same_as: definition/core_shell_as_networkx}]
       differs_when: [loops, multi_edges]
       reason: >-
         nx.core_number rejects self-loops and multigraphs, so the oracle
@@ -50,6 +52,7 @@ core_shell_k1:
       call: "nodes with core number 1, core numbers by repeated deletion of nodes below degree k (cores_definition_oracle.py)"
     networkx:
       call: "nx.k_shell(G, k = 1) on nx.Graph or nx.DiGraph without self-loops, its nodes sorted"
+      expect: [{same_as: definition/core_shell_k1_as_networkx}]
       differs_when: [loops, multi_edges]
       reason: >-
         nx.core_number rejects self-loops and multigraphs, so the oracle
@@ -65,6 +68,7 @@ core_crust:
       call: "nodes with core number below the largest, core numbers by repeated deletion of nodes below degree k (cores_definition_oracle.py)"
     networkx:
       call: "nx.k_crust(G) on nx.Graph or nx.DiGraph without self-loops, its nodes sorted"
+      expect: [{same_as: definition/core_crust_as_networkx}]
       differs_when: [loops, multi_edges]
       reason: >-
         nx.core_number rejects self-loops and multigraphs, so the oracle
@@ -80,6 +84,7 @@ core_crust_k1:
       call: "nodes with core number at most 1, core numbers by repeated deletion of nodes below degree k (cores_definition_oracle.py)"
     networkx:
       call: "nx.k_crust(G, k = 1) on nx.Graph or nx.DiGraph without self-loops, its nodes sorted"
+      expect: [{same_as: definition/core_crust_k1_as_networkx}]
       differs_when: [loops, multi_edges]
       reason: >-
         nx.core_number rejects self-loops and multigraphs, so the oracle
@@ -95,6 +100,7 @@ core_corona_k1:
       call: "1-shell nodes with exactly 1 distinct neighbour (successor if directed) in the 1-core, core numbers by repeated deletion of nodes below degree k (cores_definition_oracle.py)"
     networkx:
       call: "nx.k_corona(G, k = 1) on nx.Graph or nx.DiGraph without self-loops, its nodes sorted"
+      expect: [{same_as: definition/core_corona_k1_as_networkx}]
       differs_when: [loops, multi_edges]
       reason: >-
         nx.core_number rejects self-loops and multigraphs, so the oracle
@@ -110,6 +116,7 @@ core_corona_k2:
       call: "2-shell nodes with exactly 2 distinct neighbours (successors if directed) in the 2-core, core numbers by repeated deletion of nodes below degree k (cores_definition_oracle.py)"
     networkx:
       call: "nx.k_corona(G, k = 2) on nx.Graph or nx.DiGraph without self-loops, its nodes sorted"
+      expect: [{same_as: definition/core_corona_k2_as_networkx}]
       witness: [betweenness_networkx_weighted--networkx--2e57bd00]
       differs_when: [loops, multi_edges]
       reason: >-

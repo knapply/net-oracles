@@ -216,6 +216,7 @@ edge_betweenness:
       call: "sum over pairs of sigma_su sigma_vt / sigma_st for arcs (u, v) on shortest paths, exact arithmetic"
     networkx:
       call: "nx.edge_betweenness_centrality(MultiGraph/MultiDiGraph, normalized = False)"
+      expect: [{same_as: definition/edge_betweenness_as_networkx}]
       differs_when: [multi_edges]
       reason: >-
         NetworkX counts shortest paths per neighbour, not per parallel edge,
@@ -253,6 +254,7 @@ edge_betweenness_normalized:
         reports NaN for a loop's value, the definition oracle writes none.
     networkx:
       call: "nx.edge_betweenness_centrality(G, normalized = True)"
+      expect: [{same_as: definition/edge_betweenness_normalized_as_networkx}]
       differs_when: [multi_edges]
       reason: "As for edge_betweenness: NetworkX over-credits parallel edges."
       undefined_reason: "NetworkX leaves a one-node graph's values unscaled (0) where the candidate reports NaN."
@@ -455,6 +457,7 @@ information_centrality_weighted:
       undefined_reason: "NetworkX refuses graphs that are not connected. Negative weights: as for the definition."
     sna:
       call: "sna::infocent(valued matrix, gmode, cmode = 'weak')"
+      expect: [{same_as: definition/information_centrality_weighted_as_sna}]
       undefined_when: [negative_weights]
       undefined_reason: "Negative weights: as for the definition."
       differs_when: [directed, disconnected]
@@ -490,6 +493,7 @@ bridging_centrality:
       call: "exact unnormalized betweenness times the bridging coefficient"
     networkx:
       call: "nx.betweenness_centrality(simple G, normalized = False) times the NetworkX bridging coefficient"
+      expect: [{same_as: definition/bridging_centrality_as_networkx}]
       differs_when: [multi_edges]
       reason: >-
         NetworkX counts a pair of adjacent nodes once however many parallel

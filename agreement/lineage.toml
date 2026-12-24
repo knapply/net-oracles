@@ -20,6 +20,10 @@
 #    `answers:FAMILY`: a value derived by hand with the derivation printed,
 #    independent of every tool. A second script written here would not be
 #    (owner rule of 10 December 2026): it would be `definition` again.
+# 6. An entry of harness/manifest/readings.yaml computes one tool's own reading of
+#    a measure (`params.tool`): there the definition oracle restates that tool
+#    and is its lineage, the entry takes no other oracle, and its rows are
+#    counted apart (`reading`), never as a source of a value.
 #
 # Corroborated means two or more lineages agree. The definition oracle with one
 # published tool is corroborated; the definition alone, or one tool alone, or

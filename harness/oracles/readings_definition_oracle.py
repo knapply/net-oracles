@@ -42,35 +42,61 @@ import unit  # noqa: E402
 from common import DEFINITION_VERSION  # noqa: E402
 # The definition oracles the readings evaluate. Imported by name, so that a change of one of them
 # reruns this script (run_oracles.py local_modules).
+import approx_centrality_definition_oracle  # noqa: E402
+import assortativity_definition_oracle  # noqa: E402
+import backbone_definition_oracle  # noqa: E402
+import blockmodels_definition_oracle  # noqa: E402
 import centrality_extra_definition_oracle  # noqa: E402
+import communities_definition_oracle  # noqa: E402
 import core_definition_oracle  # noqa: E402
 import cores_definition_oracle  # noqa: E402
+import cycles_definition_oracle  # noqa: E402
 import descriptive_definition_oracle  # noqa: E402
+import descriptive_more_definition_oracle  # noqa: E402
+import eigenvectors_definition_oracle  # noqa: E402
+import graph_matrices_definition_oracle  # noqa: E402
 import groups_definition_oracle  # noqa: E402
+import matching_definition_oracle  # noqa: E402
+import nx_order_definition_oracle  # noqa: E402
 import nx_shims_definition_oracle  # noqa: E402
 import positions_definition_oracle  # noqa: E402
+import random_walks_definition_oracle  # noqa: E402
 import resilience_definition_oracle  # noqa: E402
 import roles_definition_oracle  # noqa: E402
 import spectral_definition_oracle  # noqa: E402
 import subgroups_definition_oracle  # noqa: E402
 import topography_definition_oracle  # noqa: E402
+import trees_definition_oracle  # noqa: E402
 
 ORACLE = "definition"
 AREA = "readings"
 
 UNITS = {
+    "approx_centrality": approx_centrality_definition_oracle,
+    "assortativity": assortativity_definition_oracle,
+    "backbone": backbone_definition_oracle,
+    "blockmodels": blockmodels_definition_oracle,
     "centrality_extra": centrality_extra_definition_oracle,
+    "communities": communities_definition_oracle,
     "core": core_definition_oracle,
     "cores": cores_definition_oracle,
+    "cycles": cycles_definition_oracle,
     "descriptive": descriptive_definition_oracle,
+    "descriptive_more": descriptive_more_definition_oracle,
+    "eigenvectors": eigenvectors_definition_oracle,
+    "graph_matrices": graph_matrices_definition_oracle,
     "groups": groups_definition_oracle,
+    "matching": matching_definition_oracle,
+    "nx_order": nx_order_definition_oracle,
     "nx_shims": nx_shims_definition_oracle,
     "positions": positions_definition_oracle,
+    "random_walks": random_walks_definition_oracle,
     "resilience": resilience_definition_oracle,
     "roles": roles_definition_oracle,
     "spectral": spectral_definition_oracle,
     "subgroups": subgroups_definition_oracle,
     "topography": topography_definition_oracle,
+    "trees": trees_definition_oracle,
 }
 
 
@@ -116,6 +142,14 @@ def over_smallest(fx):
     return with_edges(fx, [(a, b, w / m) for a, b, w in edges_of(fx)])
 
 
+def half_loops(fx):
+    """An undirected loop once in the degree and in the total, where a definition written for loops
+    that count twice reads weights: every edge at its weight (1 when unweighted), a loop at half; a
+    directed loop is one arc either way."""
+    ws = [w / 2 if a == b and not fx.directed else float(w) for a, b, w in edges_of(fx)]
+    return replace(fx, name=fx.name + "'", weights=ws, weighted=True)
+
+
 STEPS = {
     "one_edge": lambda fx: merged(fx, lambda ws: ws[0]),       # parallel edges once
     "last_edge": lambda fx: merged(fx, lambda ws: ws[-1]),     # parallel edges once, the last weight
@@ -126,6 +160,7 @@ STEPS = {
     "union": union,
     "reversed": lambda fx: with_edges(fx, [(b, a, w) for a, b, w in edges_of(fx)]),
     "over_smallest_weight": over_smallest,
+    "half_loops": half_loops,                                  # use with weighted: true
 }
 
 
@@ -143,12 +178,29 @@ def entry_of(name: str):
 def evaluated(fx, e):
     """The definition of entry `of` on the network after the steps of `graph`, under `with`."""
     area, spec = entry_of(e["of"])
+    given = fx
     for step in e.get("graph", []):
         fx = STEPS[step](fx)
     spec = dict(spec, params=dict(spec["params"], **e.get("with", {})))
     if not common.applies(spec, fx):
         return None
-    return UNITS[area].cell(e["of"], spec, fx)
+    values = UNITS[area].cell(e["of"], spec, fx)
+    if values is None or "edges" not in e:
+        return values
+    return per_edge(given, fx, values, e["edges"], e.get("absent", math.nan))
+
+
+def pair(fx, a, b):
+    return (a, b) if fx.directed or a <= b else (b, a)
+
+
+def per_edge(given, fx, values, how, absent):
+    """An edge measure of the network `fx` (one edge per pair) on the edges of the network as given:
+    every parallel edge gets its pair's value (`each`) or an equal share of it (`share`); an edge
+    whose pair the reading drops has the value `absent`."""
+    at = {pair(fx, a, b): v for a, b, v in zip(fx.src, fx.tgt, values)}
+    keys = [pair(given, a, b) for a, b in zip(given.src, given.tgt)]
+    return [at.get(k, absent) / (keys.count(k) if how == "share" else 1) for k in keys]
 
 
 # ------------------------------------------------------------ the tools' own formulas
@@ -435,6 +487,172 @@ def fagiolo(fx, e):
         return [float(Fraction(int(tri.sum()), 2 * total)) if total else math.nan]
     vals = [Fraction(int(t), 2 * int(q)) if q and t else Fraction(0) for t, q in zip(tri, pairs)]
     return [float(sum(vals) / len(vals))]
+
+
+@rule("bct_assortativity")
+def bct_assortativity(fx, e):
+    """BCT's assortativity_bin on the binary matrix without loops: Newman's (2002) undirected
+    formula over the ties, (E[jk] - E[(j + k) / 2]^2) / (E[(j^2 + k^2) / 2] - E[(j + k) / 2]^2),
+    with j the out-degree at the source and k the in-degree at the target when directed (one mean
+    and one variance for both, where a correlation keeps them apart; finding F058). NaN without
+    ties or without variance."""
+    g = STEPS["one_edge"](STEPS["no_loops"](fx))
+    out, inc, _total = spectral_definition_oracle.degrees(g, False)
+    pairs = [(out[a], inc[b]) for a, b in zip(g.src, g.tgt)]
+    return [newman(pairs)]
+
+
+def newman(pairs):
+    m = len(pairs)
+    if not m:
+        return math.nan
+    mean = sum((j + k for j, k in pairs), Fraction(0)) / (2 * m)
+    top = sum((j * k for j, k in pairs), Fraction(0)) / m - mean ** 2
+    var = sum((j * j + k * k for j, k in pairs), Fraction(0)) / (2 * m) - mean ** 2
+    return float(top / var) if var else math.nan
+
+
+@rule("bct_assortativity_weighted")
+def bct_assortativity_weighted(fx, e):
+    """BCT's assortativity_wei on the matrix of summed weights: Newman's formula of the strengths
+    (every tie counted) over the ties of positive weight only."""
+    g = STEPS["sum_edges"](fx)
+    strength = spectral_definition_oracle.adjacency(g, True, "once").sum(axis=1)
+    return [newman([(Fraction(float(strength[a])), Fraction(float(strength[b])))
+                    for a, b, w in edges_of(g) if w > 0])]
+
+
+@rule("graspologic_laplacian")
+def graspologic_laplacian(fx, e):
+    """graspologic's to_laplacian, form I-DAD (graspologic/utils/utils.py, MIT): D^-1/2 (D - A) D^-1/2
+    with D the in-degrees (column sums) also on a digraph, 1 / sqrt(0) read as 0."""
+    a = spectral_definition_oracle.adjacency(fx, base_params(e).get("weighted", False), "once")
+    d = a.sum(axis=0)
+    if (d < 0).any():
+        return None
+    h = np.array([1.0 / math.sqrt(x) if x > 0 else 0.0 for x in d])
+    return [float(x) for x in (h[:, None] * (np.diag(d) - a) * h[None, :]).ravel()]
+
+
+@rule("jgrapht_clustering")
+def jgrapht_clustering(fx, e):
+    """JGraphT's ClusteringCoefficient (finding F051; the tool as a black box): the neighbours of a
+    node are its in- and out-neighbours, and the node itself when it has a loop; the distinct arcs
+    among them, loops included (an undirected edge is two arcs, a loop one), over k (k - 1); 0
+    below two neighbours."""
+    arcs = set(zip(fx.src, fx.tgt)) | (set() if fx.directed else set(zip(fx.tgt, fx.src)))
+    near = [set() for _ in range(fx.n)]
+    for a, b in arcs:
+        near[a].add(b)
+        near[b].add(a)
+    out = []
+    for k in near:
+        m = sum(1 for a, b in arcs if a in k and b in k)
+        out.append(Fraction(m, len(k) * (len(k) - 1)) if len(k) > 1 else Fraction(0))
+    if base_params(e)["fn"] == "average_clustering":
+        return [float(sum(out) / len(out))]
+    return [float(x) for x in out]
+
+
+@rule("networkx_onnela")
+def networkx_onnela(fx, e):
+    """NetworkX divides the weights by the largest of the network, a self-loop's included (its
+    documentation): the coefficient over ties, times their largest weight over that one."""
+    x = evaluated(fx, {"of": e["of"]})
+    ties = [w for a, b, w in edges_of(fx) if a != b]
+    every = max((w for _a, _b, w in edges_of(fx)), default=0.0)
+    return x if x is None or not ties or every <= 0 else [v * (max(ties) / every) for v in x]
+
+
+@rule("igraph_symmetrize")
+def igraph_symmetrize(fx, e):
+    """igraph's as_undirected on the matrix of summed weights without its diagonal: only arcs that
+    are present (weight not 0) are combined. `max` keeps a pair with either arc at the larger weight
+    present, `min` (mode mutual) a pair with both arcs at the smaller."""
+    method = base_params(e)["method"]
+    a = spectral_definition_oracle.adjacency(fx, True, "ignore")
+    out = []
+    for i in range(fx.n):
+        for j in range(i + 1, fx.n):
+            ws = [float(x) for x in (a[i, j], a[j, i]) if x != 0]
+            if len(ws) == 2 or (ws and method == "max"):
+                out.append((i, j, max(ws) if method == "max" else min(ws)))
+    return out
+
+
+@rule("no_single_nodes")
+def no_single_nodes(fx, e):
+    """The sets of the entry without those of one node."""
+    x = evaluated(fx, {"of": e["of"]})
+    return None if x is None else [s for s in x if len(s) > 1]
+
+
+@rule("graspologic_modularity")
+def graspologic_modularity(fx, e):
+    """graspologic-native adds an undirected loop's weight once to its group's internal weight and
+    twice to the node's degree: modularity less the loops' share w / 2m of the internal weight."""
+    x = evaluated(fx, {"of": e["of"]})
+    total = 2 * math.fsum(w for _a, _b, w in edges_of(fx))
+    if x is None or not total or fx.directed:
+        return x
+    return [float(x[0]) - math.fsum(w for a, b, w in edges_of(fx) if a == b) / total]
+
+
+@rule("graphblas_directed_clustering")
+def graphblas_directed_clustering(fx, e):
+    """graphblas-algorithms' clustering_directed (algorithms/cluster.py, Apache-2.0) on a DiGraph
+    (the last parallel arc kept): of Fagiolo's triangle products, the ones that start from the
+    transposed matrix keep its diagonal, so a loop stands for a side of a triangle (finding F106);
+    the degrees leave loops out. 0 where no triangle is counted."""
+    if not fx.directed:
+        return None
+    weighted = base_params(e).get("weighted", False)
+    g = STEPS["last_edge"](fx)
+    n = g.n
+    full, tie = np.zeros((n, n)), np.zeros((n, n), dtype=bool)
+    for a, b, w in edges_of(g):
+        full[a, b] = w if weighted else 1.0
+        tie[a, b] = True
+    off = tie & ~np.eye(n, dtype=bool)
+    if weighted and off.any():
+        full = np.cbrt(full / full[off].max())
+    a, at = np.where(off, full, 0.0), full.T
+    c, d, x = ((m @ r) * a for m, r in ((a, a.T), (at, a.T), (at, at.T)))
+    tri = c.sum(axis=1) + c.sum(axis=0) + d.sum(axis=1) + x.sum(axis=0)
+    deg = off.sum(axis=0) + off.sum(axis=1)
+    pairs = deg * (deg - 1) - 2 * (off & off.T).sum(axis=1)
+    return [float(t / k) if t and k else 0.0 for t, k in zip(tri, pairs)]
+
+
+@rule("graphblas_square_clustering")
+def graphblas_square_clustering(fx, e):
+    """graphblas-algorithms' square_clustering (algorithms/cluster.py, Apache-2.0) on the simple graph
+    with its loops, which the tool leaves in the matrix and in the degrees: squares over
+    sum of the neighbours' degrees * (d - 1) - d (d - 1) - triangles - squares."""
+    if fx.directed:
+        return None
+    n = fx.n
+    a = np.zeros((n, n), dtype=np.int64)
+    for s, t in zip(fx.src, fx.tgt):
+        a[s, t] = a[t, s] = 1
+    deg = a.sum(axis=1)
+    p2 = a @ a
+    np.fill_diagonal(p2, 0)
+    squares = (p2 * (p2 - 1)).sum(axis=1) // 2
+    under = (a @ deg) * (deg - 1) - deg * (deg - 1) - (p2 * a).sum(axis=1) - squares
+    return [float(Fraction(int(q), int(u))) if q and u else 0.0 for q, u in zip(squares, under)]
+
+
+@rule("sna_quantile")
+def sna_quantile(fx, e):
+    """sna's event2dichot(method = "quantile", leq = FALSE) on the matrix of summed weights: the cells
+    strictly above the (1 - value) quantile of every cell, the diagonal and the absent ties
+    included; R's default quantile (linear interpolation)."""
+    m = spectral_definition_oracle.adjacency(fx, fx.weighted, "once")
+    if not m.size:
+        return None
+    cut = np.quantile(m, 1 - base_params(e)["value"])
+    return [(i, j) for i in range(fx.n) for j in range(0 if fx.directed else i, fx.n) if m[i, j] > cut]
 
 
 def version() -> str:

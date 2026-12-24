@@ -223,6 +223,90 @@ class Planted(unittest.TestCase):
         self.assertEqual(run("label_prop_fixed_point", w, lab, {"weighted": True}), [1.0])
 
 
+class ToolAnswers(unittest.TestCase):
+    """The checks that judge a tool's own answer (`expect: [{property: ...}]`): the committed output of
+    the tool passes, and each fault gives the zero of the test it breaks."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.common = _harness()
+
+    def tool(self, oracle, entry, fixture):
+        path = os.path.join(str(self.common.GOLDEN), oracle, fixture, f"{entry}.csv")
+        return graph_of(self.common.load_fixture(fixture)), list(refs.parse_golden(path))
+
+    def test_seeded_labels(self):
+        g, good = self.tool("networkx", "nx_seeded_labels", "karate")
+        self.assertEqual(run("seeded_labels_fixed", g, good), [1.0, 1.0, 1.0])
+        for k in range(3):
+            bad = [list(x) for x in good]
+            bad[0][k] = 99.0                                # a label no neighbour carries
+            got = run("seeded_labels_fixed", g, [tuple(x) for x in bad])
+            self.assertEqual(got[k], 0.0)
+            self.assertEqual([got[i] for i in range(3) if i != k], [1.0, 1.0])
+        with self.assertRaises(objects.ObjectError):
+            run("seeded_labels_fixed", g, good[1:])
+
+    def test_bipartite_matching(self):
+        g, good = self.tool("networkx", "nx_hk_mates", "davis_twomode")
+        self.assertEqual(run("bipartite_matching_maximum", g, good), [1.0, 1.0])
+        v = next(i for i, x in enumerate(good) if x != -1)
+        smaller = [-1.0 if i in (v, int(good[v])) else x for i, x in enumerate(good)]
+        self.assertEqual(run("bipartite_matching_maximum", g, smaller), [1.0, 0.0])        # one pair fewer
+        one_sided = [-1.0 if i == v else x for i, x in enumerate(good)]
+        self.assertEqual(run("bipartite_matching_maximum", g, one_sided), [0.0, 0.0])
+        pairs = self.tool("networkx", "nx_eppstein", "davis_twomode")[1]
+        self.assertEqual(run("bipartite_matching_maximum", g, pairs), [1.0, 1.0])
+        self.assertEqual(run("bipartite_matching_maximum", g, pairs + [pairs[0]]), [0.0, 0.0])
+        triangle = objects.Graph(3, False, [(0, 1, 1.0), (1, 2, 1.0), (0, 2, 1.0)])
+        self.assertEqual(run("bipartite_matching_maximum", triangle, [1.0, 0.0, -1.0]), [1.0, 0.0])
+
+    def test_lowest_common_ancestors(self):
+        # 0 -> 1, 0 -> 2, 1 -> 3, 2 -> 3, and 4 alone; pairs u <= v, u-major
+        g = objects.Graph(5, True, [(0, 1, 1.0), (0, 2, 1.0), (1, 3, 1.0), (2, 3, 1.0)])
+        good = [0, 0, 0, 0, -1, 1, 0, 1, -1, 2, 2, -1, 3, -1, 4]
+        self.assertEqual(run("dag_lca_valid", g, [float(x) for x in good]), [1.0])
+        for k, x in ((7, 0), (4, 0), (0, -1), (14, 9)):     # an ancestor above, an invented one, none, no node
+            bad = list(good)
+            bad[k] = x
+            self.assertEqual(run("dag_lca_valid", g, [float(x) for x in bad]), [0.0], (k, x))
+
+    def test_maximal_cliques(self):
+        g, good = self.tool("networkx", "nx_cliques_order", "karate")
+        self.assertEqual(run("maximal_cliques_twice", g, good), [1.0])
+        self.assertEqual(run("maximal_cliques_twice", g, good[1:]), [0.0])                 # one left out
+        self.assertEqual(run("maximal_cliques_twice", g, [good[1]] + good[1:]), [0.0])     # one repeated
+        self.assertEqual(run("maximal_cliques_twice", g, [good[0][:-1]] + good[1:]), [0.0])   # not maximal
+
+    def test_asteroidal_triple(self):
+        # a claw with every edge subdivided: its three ends are the one asteroidal triple
+        g = objects.Graph(7, False, [(0, 1, 1.0), (0, 2, 1.0), (0, 3, 1.0), (1, 4, 1.0), (2, 5, 1.0), (3, 6, 1.0)])
+        self.assertEqual(run("asteroidal_triple_valid", g, [4.0, 5.0, 6.0]), [1.0])
+        self.assertEqual(run("asteroidal_triple_valid", g, [4.0, 5.0, 3.0]), [0.0])
+        self.assertEqual(run("asteroidal_triple_valid", g, [-1.0]), [0.0])                 # it has one
+        path = objects.Graph(3, False, [(0, 1, 1.0), (1, 2, 1.0)])
+        self.assertEqual(run("asteroidal_triple_valid", path, [-1.0]), [1.0])
+
+    def test_greedy_group_closeness(self):
+        g, good = self.tool("networkit", "grpcl_greedy", "karate")
+        self.assertEqual(run("group_closeness_greedy", g, good), [1.0])
+        self.assertEqual(run("group_closeness_greedy", g, [good[1], good[0], good[2]]), [0.0])
+        self.assertEqual(run("group_closeness_greedy", g, good[:2]), [0.0])
+        # NetworKit's first node on borders_europe is no least-sum choice (pending in the manifest)
+        g, t = self.tool("networkit", "grpcl_greedy", "real_small_borders_europe")
+        self.assertEqual(run("group_closeness_greedy", g, t), [0.0])
+
+    def test_steiner_tree(self):
+        g, good = self.tool("rustworkx", "steiner_mehlhorn", "karate")
+        self.assertEqual(run("steiner_mehlhorn_valid", g, good), [1.0, 1.0])
+        self.assertEqual(run("steiner_mehlhorn_valid", g, good[1:])[0], 0.0)               # an edge left out
+        # terminals 0 and 3 at distance 1, joined the long way round
+        ring = objects.Graph(4, False, [(0, 1, 1.0), (1, 2, 1.0), (2, 3, 1.0), (3, 0, 1.0)])
+        self.assertEqual(run("steiner_mehlhorn_valid", ring, [3.0]), [1.0, 1.0])
+        self.assertEqual(run("steiner_mehlhorn_valid", ring, [0.0, 1.0, 2.0]), [1.0, 0.0])
+        self.assertEqual(run("steiner_mehlhorn_valid", ring, [3.0, 0.0]), [0.0, 0.0])      # a leaf that is none
+
+
 class Decoding(unittest.TestCase):
     def test_lines_round_trip_through_the_flat_vector(self):
         for lines, want in (([1.0, 2.0], [1.0, 2.0]), ([(1.0,), (2.0,)], [1.0, 2.0]),

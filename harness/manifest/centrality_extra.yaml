@@ -84,6 +84,7 @@ cx_ebc_all_distinct:
       call: "sum over pairs of sigma_su sigma_vt / sigma_st for each shortest parallel edge"
     networkx:
       call: "nx.edge_betweenness_centrality(G, normalized = False)"
+      expect: [{same_as: definition/edge_betweenness_as_networkx}]
       differs_when: [multi_edges]
       reason: >-
         NetworkX counts parallel edges as one path and shares the pair's

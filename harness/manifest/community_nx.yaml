@@ -96,6 +96,7 @@ nx_label_propagation:
       undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
     networkx:
       call: "nx.community.label_propagation_communities(G) on the simple undirected graph"
+      expect: [{property: label_prop_fixed_point}]
       differs_on: [cycle7_dir, davis_twomode, florentine, gnp_dir_sparse, gnp_und_sparse,
         karate, les_miserables, multi_loops_dir, multi_loops_und, path10, real_small_activsg200,
         real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
@@ -280,6 +281,7 @@ nx_seeded_labels:
       undefined_reason: the labels are defined by the draws of NetworkX's Python generator; nx_seeded_labels_valid checks their defining properties
     networkx:
       call: "per node: community index under asyn_lpa_communities and fast_label_propagation_communities (simple graph), and asyn_fluidc(k = min(3, n)) on the simple undirected graph (-1 if not connected), each with seed=random.Random(7)"
+      expect: [{property: seeded_labels_fixed}]
       differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, florentine,
         gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite,
         les_miserables, multi_loops_dir, multi_loops_und, path10, real_small_activsg200,
