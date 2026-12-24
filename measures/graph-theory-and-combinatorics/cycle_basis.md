@@ -46,7 +46,7 @@ Measure id: `cycle_basis`. Original family: Graph theory and combinatorics.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cycle_basis-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. The manifest documents a difference on multi\_loops\_und/cyc\_basis, and no other side judges it there; no other tool or definition oracle has a value on complete6/cyc\_basis, davis\_twomode/cyc\_basis, florentine/cyc\_basis, gnp\_und\_dense/cyc\_basis, gnp\_und\_sparse/cyc\_basis, karate/cyc\_basis and 13 more.
+- <a id="why-cycle_basis-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on multi\_loops\_und/cyc\_basis, and no other side judges it there; it agrees on 18 units.
 - <a id="why-cycle_basis-rustworkx"></a>**[rustworkx](../../tools/rustworkx.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run for this measure. rustworkx 0.18.1 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (rustworkx public functions and generators); API names: cycle\_basis.
 - <a id="why-cycle_basis-jgrapht"></a>**[JGraphT](../../tools/jgrapht.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not run for this measure. JGraphT 1.5.2 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.\*)); API names: PatonCycleBase; QueueBFSFundamentalCycleBasis; StackBFSFundamentalCycleBasis.
 
@@ -88,11 +88,7 @@ Measure id: `nxs_cycle_basis`. Original family: Graph theory and combinatorics.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: no independent value to agree with on the pack's fixtures. <a href="#why-nxs_cycle_basis-networkx">details</a></td><td></td><td></td></tr></tbody></table></div>
-
-**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
-
-- <a id="why-nxs_cycle_basis-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. No other tool or definition oracle has a value on complete6/nxs\_cycle\_basis, davis\_twomode/nxs\_cycle\_basis, florentine/nxs\_cycle\_basis, gnp\_und\_dense/nxs\_cycle\_basis, gnp\_und\_sparse/nxs\_cycle\_basis, karate/nxs\_cycle\_basis and 13 more.
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
