@@ -103,6 +103,7 @@ CLAIMS: dict[str, list[tuple[str, str, str]]] = {
     "signnet": [("signnet", "r", "signnet")],
     "sknetwork": [("scikit-network", "env:sknetwork", "scikit-network")],
     "sna": [("sna", "r", "sna")],
+    "psych": [("psych", "r", "psych")],
     "stats": [("R", "r", "R")],
     "survival": [("R", "r", "R"), ("remstats", "r", "remstats"), ("remify", "r", "remify")],
     "tnet": [("tnet", "r", "tnet")],

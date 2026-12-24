@@ -68,8 +68,6 @@ core_corona_k2	networkx	tags
 core_crust	networkx	tags
 core_crust_k1	networkx	tags
 core_k2	networkx	tags
-core_periphery_minres	definition	tags
-core_periphery_minres_coreness	definition	tags
 core_shell	networkx	tags
 core_shell_k1	networkx	tags
 coreness_all	sknetwork	tags
@@ -215,7 +213,6 @@ network_error_model	sna	fixtures
 network_lag_model	sna	fixtures
 nx_cliques_order	networkx	fixtures
 nx_edge_betweenness_partition	definition	tags
-nx_edge_current_flow_partition	networkx	fixtures
 nx_eppstein	networkx	fixtures
 nx_greedy_modularity	networkx	fixtures
 nx_greedy_modularity_res	networkx	fixtures

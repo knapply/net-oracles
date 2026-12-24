@@ -20,4 +20,7 @@
 # 300 to 299 (batch-3, merge of def-fix-3): NetworkX's directed swap has a form (the marker -1 in place
 # of the contract where its search gives up); the new declarations (parallel edges in flows and cuts,
 # zero-length arcs among the predecessors) come with theirs.
-unchecked = 299
+# 299 to 296 (batch-3, merge of corroborate-8): NetworkX's current-flow division has a definition to
+# meet, and the two MINRES core-periphery declarations are gone (psych, the second source, agrees on
+# every tagged fixture; on two nodes the coreness is undefined).
+unchecked = 296

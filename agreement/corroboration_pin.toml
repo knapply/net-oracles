@@ -241,6 +241,18 @@ no_reference_entries = 37
 # the false "definition" source, and core_corona_k1, core_corona_k2 and cut_measures_overlap stand on the
 # definition alone on directed networks, where NetworkX reads them its own way (13 rows of the real
 # small networks added to corroboration_raise.tsv, 37 removed).
+# 2358 to 2300 (corroborate-8, 23 December 2026): 58 rows. psych's minimum residual factor analysis
+# (fa, fm = "minres", one factor; a second lineage, hosted run 51420119246) answers
+# core_periphery_minres and core_periphery_minres_coreness on 26 rows that only the definition
+# had; igraph's pairwise edge connectivities give lambda_sets on senate_month (1); the definition
+# of nx_edge_current_flow_partition, followed through every exactly tied choice, is unique and
+# equal to NetworkX's on 19 rows, and NetworkX's row on glottolog_chibchan, one of two outcomes
+# there, is declared not unique (1); clique percolation from k-clique adjacency answers
+# nx_k_clique_communities on bea_use71 and state_migration (2); k_plexes_2 and k_plexes_3_min5
+# have forced answers on 7 rows (answers/families/kplex_and_coreness_small_graphs.toml: no node,
+# one node, a pair, and a directed 7-cycle hold no k-plex of the asked size); the definition of
+# nxs_euler_circuit declines borders_africa and go_slim, which are not connected (2, its walk
+# covered only node 0's component on go_slim).
 uncorroborated_rows = 1458
 unexplained_entries = 0
 # 52 to 54 (def-fix-2): leiden_connected and leiden_connected_cpm, which held one tool's count of pieces

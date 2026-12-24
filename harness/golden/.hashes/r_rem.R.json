@@ -1,7 +1,6 @@
 {
- "inputs": "33daf61b563d904de971854289be267458fe5539b4992bb25eb41355d9d85320",
+ "inputs": "5b817844167dd19b549908d4f70ef2ea582cbe9535a2a73b0f72a93d07f03dcc",
  "oracles": [
-  "remstats",
-  "survival"
+  "remstats"
  ]
 }
