@@ -48,6 +48,8 @@ def pvalues(fx, model: str):
     if model == "mlf" and any(w.denominator != 1 for w in ws):
         return None
     total = sum(ws[i] for i in range(len(ws)) if fx.src[i] != fx.tgt[i])
+    if model == "mlf" and total <= 0 and any(a != b for a, b in zip(fx.src, fx.tgt)):
+        return None                     # no draws: T counts them, and s_u s_v / T^2 is a share of them
     out = []
     for i in range(len(fx.src)):
         if fx.src[i] == fx.tgt[i]:

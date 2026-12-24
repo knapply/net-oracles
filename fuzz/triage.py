@@ -50,8 +50,12 @@ explains, so that one that grows past the size recorded is no longer known:
     rel        plus rel * max(|a|, |b|) (below 1: at 1 it bounds nothing)
     peak       plus peak * the largest finite magnitude of the side the key does not blame
                (of the smaller side for a key of any side)
+    nodes      plus nodes * n
     pairs      plus pairs * n^2 (a raw count of paths or flows, whose other side may be 0)
-    weighted   true: abs and pairs are multiples of the largest |weight| of the graph (at least 1)
+    cubes      plus cubes * n^3 (a sum over pairs of a resistance or a length, itself up to n)
+    derived    in place of a size, a bound of fuzz/causes.py (DERIVED) on one side's error, computed
+               from the graph: the two values differ by twice it at most
+    weighted   true: abs, nodes, pairs and cubes are multiples of the largest |weight| of the graph (at least 1)
     nonfinite  the side that may have a NaN, NA or infinity where the other has none:
                "tool" (the blamed one), "other" or "any"
     shape      true: lists of another length, or labels and groups, whose difference has no size
@@ -91,8 +95,8 @@ alone where it answered, else every side that is not of the library of x or y (S
 contradicted, `known` when one stands, else `unknown`: a disagreement nobody has triaged.
 
 Silence. A tool that writes nothing on a graph disagrees with nobody, so it has rows of its own:
-`stopped` (an oracle script ended in an error or at its time limit there, scripts.json or status.json of the
-run; known by a line of fuzz/known/stops.tsv: script, a pattern of its last output, tags, reason) and `silent` (a tool
+`stopped` (an oracle script ended in an error or at its time limit there, or this entry of it ended in an error,
+scripts.json or status.json of the run; known by a line of fuzz/known/stops.tsv: script, a pattern of its last output, tags, reason) and `silent` (a tool
 that answers the entry on some graph of the run wrote nothing on this one, though no script of it
 stopped there and the manifest declares nothing; known by fuzz/known/silent.tsv: tool, entry, and the
 tags or the size on which it has none). An unlisted one is `unknown`, like an untriaged disagreement.
@@ -105,8 +109,7 @@ case of a `*` key: any two sides), or documented by that tool's own
 manifest block (a key the manifest declares as well). A case
 may instead carry a reason it cannot be compared between tools:
 `not_runnable` passes when the tool is the only side with a value (the
-others decline the input) and that value is the case's `value` (a component given as null is not
-compared, for the reason in `undetermined`); `unstable` when every side
+others decline the input) and that value is the case's `value`; `unstable` when every side
 has a value and no other two sides, nor the tool beyond its key's `within`, disagree (the
 value is not unique, or the tool's answer is not reproducible, so the tools may or may not differ from run to run);
 `not_unique` when the entry declares `uniqueness` and every pair of sides on the
@@ -144,7 +147,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
 from compare import (BOUNDS, LAW_ALPHA, between_of, canonical, compare, conditioned_of, difference,  # noqa: E402
-                     documented, power_step_of, power_tol_of, read_edges, read_values, subspace_of, subspace_valid,
+                     documented, offset_of, power_step_of, power_tol_of, read_edges, read_values, subspace_of, subspace_valid,
                      tolerance, undefined, uniform, weighted_edges)
 import causes as cmod  # noqa: E402
 from runner import declared as dmod  # noqa: E402
@@ -159,7 +162,7 @@ DEFINITION = "definition"
 SAME_LIBRARY = ({"igraph", "pyigraph"},)
 SIDES = ("tool", "other", "any")
 PYTHON_SIDES = (DEFINITION, "networkx", "networkit", "rustworkx", "pyigraph", "cdlib")     # no R script writes them
-SIZES = ("abs", "rel", "peak", "pairs")
+SIZES = ("abs", "rel", "peak", "nodes", "pairs", "cubes")
 
 
 def load_manifest(mdir: Path) -> dict:
@@ -278,8 +281,10 @@ def bad_within(w) -> str:
     """What is wrong with a key's `within`, empty when it bounds the disagreement."""
     if not isinstance(w, dict) or not w:
         return "is missing: the size of the disagreement the key explains"
-    if set(w) - {*SIZES, "weighted", "nonfinite", "shape"}:
+    if set(w) - {*SIZES, "derived", "weighted", "nonfinite", "shape"}:
         return "has an unknown part"
+    if "derived" in w and (w["derived"] not in cmod.DERIVED or any(k in w for k in (*SIZES, "weighted", "shape"))):
+        return f"has a derived bound that is not one of {sorted(cmod.DERIVED)} or stands beside another bound of size"
     columns = w.get("abs") if isinstance(w.get("abs"), list) else None
     if columns is not None and (not columns or "weighted" in w or any(k in w for k in SIZES if k != "abs")):
         return "has an abs per column that is empty or stands beside another bound of size"
@@ -476,18 +481,19 @@ def scripts_of(oracle: str, area: str | None, ran: dict, here: set) -> list[str]
 
 
 def stop_rows(ran: dict, metas: dict, stops: list[dict]) -> list[dict]:
-    """One row per script and graph on which the script ended in an error or at its time limit."""
+    """One row per script and graph on which the script ended in an error or at its time limit (entry "-"),
+    and one per entry of it that ended in an error while the others ran."""
     out = []
     for s, rec in sorted(ran.items()):
-        ends = [(e["graph"], e["tail"]) for e in rec.get("errors", [])]
-        ends += [(g, TIME_LIMIT) for g in rec.get("timeouts", [])]
-        for g, tail in ends:
+        ends = [(e["graph"], e.get("entry", "-"), e["tail"]) for e in rec.get("errors", [])]
+        ends += [(g, "-", TIME_LIMIT) for g in rec.get("timeouts", [])]
+        for g, entry, tail in ends:
             if g not in metas:
                 continue
             tags, n = tags_of(metas[g]), metas[g]["n"]
             hit = [r for r in stops if r["script"] in (s, ANY) and meets(r, tags, n)
                    and (r["output"].pattern == TIME_LIMIT) == (tail == TIME_LIMIT) and r["output"].search(tail)]
-            out.append({"graph": g, "script": s, "output": tail[-200:],
+            out.append({"graph": g, "script": s, "entry": entry, "output": tail[-200:],
                         "status": "known" if hit else "unknown"})
     return out
 
@@ -502,7 +508,7 @@ def silence_rows(quiet: list[tuple], wrote: set, metas: dict, silent: dict, stop
         mine = scripts_of(o, areas.get(e), ran, here)
         if not mine:
             continue            # no script of the tool runs in the fuzz (run.py SKIP_AREAS)
-        at = [stopped[(s, g)] for s in mine if (s, g) in stopped]
+        at = [stopped[(s, g, x)] for s in mine for x in ("-", e) if (s, g, x) in stopped]
         if at:
             how, status = "stopped", "known" if "unknown" not in at else "unknown"
         elif f"{o}/{g}/{e}.csv" in too_large:
@@ -631,7 +637,7 @@ def silence(quiet, wrote, metas, silences, ran, areas, too_large, here) -> dict:
         return {"silent_rows": [], "stops": [], "silences": []}
     stops, silent = silences
     srows = stop_rows(ran, metas, stops)
-    stopped = {(r["script"], r["graph"]): r["status"] for r in srows}
+    stopped = {(r["script"], r["graph"], r["entry"]): r["status"] for r in srows}
     qrows = silence_rows(quiet, wrote, metas, silent, stopped, ran, areas, too_large, here)
     keys: dict[tuple, dict] = {}
     for r in qrows:
@@ -646,13 +652,13 @@ def silence(quiet, wrote, metas, silences, ran, areas, too_large, here) -> dict:
 
 def cond_of(gpath: Path, meta: dict, spec: dict, cache: dict):
     """None for an entry without `conditioned`, else a function giving compare.conditioned_of of the
-    graph, computed once per graph, kind, parameters and the sides' power_tol and power_step (only when a pair
+    graph, computed once per graph, kind, parameters and the sides' power_tol, power_step and distance_offset (only when a pair
     differs under the tolerance)."""
     if not spec.get("conditioned"):
         return None
 
     def cond(oa=None, ob=None):
-        tols = (power_tol_of(oa), power_tol_of(ob), power_step_of(oa), power_step_of(ob))
+        tols = tuple(f(o) for f in (power_tol_of, power_step_of, offset_of) for o in (oa, ob))
         k = ("conditioned", spec["conditioned"], json.dumps(spec.get("params") or {}, sort_keys=True), tols)
         if k not in cache:
             cache[k] = conditioned_of(spec, meta["n"], (gpath / "edges.csv").read_text(), meta["directed"],
@@ -738,16 +744,23 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
         if d["shape"]:
             return bool(w.get("shape"))
         blamed = None if r["tool"] == ANY else names.index(r["tool"])
+        room = None
+        if "derived" in w:
+            room = cmod.derived(w["derived"], n, *graph()) if graph else 0.0
+            if any(d["nonfinite"]) and room < float("inf"):
+                return False        # rounding leaves every ratio a number there
         for i, odd in enumerate(d["nonfinite"]):
             side = "any" if blamed is None else "tool" if i == blamed else "other"
             if odd and w.get("nonfinite") not in ("any", side):
                 return False
+        if room is not None:
+            return d["excess"] <= 2 * room      # each side within it
         if isinstance(w.get("abs"), list):
             return len(d["columns"]) == len(w["abs"]) and all(x <= y for x, y in zip(d["columns"], w["abs"]))
         peak = min(d["peak"]) if blamed is None else d["peak"][1 - blamed]
         unit = top if w.get("weighted") else 1.0
-        most = (float(w.get("abs", 0)) + float(w.get("pairs", 0)) * n * n) * unit + float(w.get("peak", 0)) * peak
-        return d["excess"] <= most
+        flat = sum(float(w.get(k, 0)) * n ** p for p, k in enumerate(("abs", "nodes", "pairs", "cubes")))
+        return d["excess"] <= flat * unit + float(w.get("peak", 0)) * peak
     return lambda r: fits(r) and reasons(r)
 
 
@@ -841,23 +854,6 @@ def versions_moved(case: dict, versions: dict) -> str:
                      for t, v in sorted(case.get("versions", {}).items()) if versions.get(t) != v)
 
 
-def determined(got: list, value: list) -> tuple[list, list]:
-    """The tool's values and the case's, without the components the case gives as null (`undetermined`
-    says why). A value of another shape is left whole, so it compares as different."""
-    a, b = [], []
-    for i, w in enumerate(value):
-        g = got[i] if i < len(got) else None
-        if isinstance(w, list):
-            keep = [j for j, x in enumerate(w) if x is not None]
-            w = tuple(float(w[j]) for j in keep) if isinstance(g, tuple) and len(g) == len(w) else (float("nan"),)
-            g = tuple(g[j] for j in keep) if isinstance(g, tuple) and keep and len(g) > keep[-1] else g
-            b.append(w)
-        else:
-            b.append(float(w))
-        a.append(g)
-    return a[:len(got)] + list(got[len(value):]), b
-
-
 def excused(case: dict, entry: str, sides: dict, rows: list[dict], versions: dict, tol: tuple[float, float]) -> str | None:
     """The result of an unstable or not runnable case that did not reproduce, None when neither reason holds.
     `sides`: {oracle: its values, or why it has none}; `rows`: every disagreement of the entry on the graph."""
@@ -865,8 +861,8 @@ def excused(case: dict, entry: str, sides: dict, rows: list[dict], versions: dic
     if case.get("not_runnable") and isinstance(sides.get(case["tool"]), list) \
             and others and not any(isinstance(s, list) for s in others.values()):
         kind, why = "not runnable", case["not_runnable"]
-        got, want = determined(sides[case["tool"]], case["value"][entry])
-        ok, detail = compare(got, want, "values", *tol, False, False, (case["tool"], "the case"))
+        want = [tuple(map(float, x)) if isinstance(x, list) else float(x) for x in case["value"][entry]]
+        ok, detail = compare(sides[case["tool"]], want, "values", *tol, False, False, (case["tool"], "the case"))
         if not ok:
             return f"not reproduced: {case['tool']} no longer gives the case's value: {detail}"
     elif case.get("unstable") and sides and all(isinstance(s, list) for s in sides.values()):
@@ -892,9 +888,6 @@ def load_case(path: Path) -> dict:
             raise ValueError(f"{path.parent.name}: unstable or not runnable without `versions`")
     if case.get("not_runnable") and set(case.get("value", {})) != set(entries):
         raise ValueError(f"{path.parent.name}: not runnable without the `value` the tool gives on {entries}")
-    vals = [x if isinstance(x, list) else [x] for v in case.get("value", {}).values() for x in v]
-    if any(x is None for v in vals for x in v) != bool(case.get("undetermined")) or any(set(v) == {None} for v in vals):
-        raise ValueError(f"{path.parent.name}: a null in `value` needs `undetermined`, the reason, and a number beside it")
     return case
 
 
@@ -1025,7 +1018,8 @@ def summary(res: dict) -> str:
                  + f"; script stops {len(res['stops'])}")
     for r in res["stops"]:
         if r["status"] != "known":
-            lines.append(f"STOPPED {r['script']} on {r['graph']}: {r['output'][-160:]}")
+            at = "" if r["entry"] == "-" else f" at {r['entry']}"
+            lines.append(f"STOPPED {r['script']} on {r['graph']}{at}: {r['output'][-160:]}")
     for s in res["silences"]:
         if s["status"] != "known" and s["how"] != "stopped":
             lines.append(f"SILENT {s['entry']} | {s['tool']} x{s['count']} ({s['how']}; e.g. {s['graphs'][0]})")

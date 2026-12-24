@@ -57,6 +57,7 @@ LIST (default: the last CPU this process may use).
 
 from __future__ import annotations
 
+import ast
 import json
 import os
 import re
@@ -87,7 +88,7 @@ WORK = HARNESS / "golden-sized-work"
 # `  refused (declared|undeclared): ENTRY on FIXTURE: why` (unit.py) and
 # `  declined: ENTRY on FIXTURE: the condition` (oracle_driver.py, unit.R decline).
 REJECT = re.compile(r"^\s+(?:(refused) \([a-z]+\): |(declined): )?(\S+) on (\S+): (.*)$")
-AREA_RE = re.compile(r"^AREA\s*=\s*[\"']([a-z0-9_]+)[\"']", re.M)
+AREA_RE = re.compile(r"^AREA\s*=\s*([\"'][a-z0-9_]+[\"']|\([^)]*\))", re.M)
 MEM_GB = float(os.environ.get("SIZES_MEM_GB", "10"))
 # oracle_driver.py and r_timed.R print this line to stderr when the script first asks
 # applies() and gets TRUE, that is when it starts computing an entry. A failure
@@ -176,7 +177,7 @@ def scripts_for(oracles: set[str] | None, words: list[str]):
             out.append((s, {name}))
     areas = list(common.load_manifest_by_area())
     for s in sorted(ORACLES.glob("*.R")):
-        if script_area(s, areas) is None:
+        if script_areas(s, areas) is None:
             continue    # a script for a particular tool (egor, siena, ...), not an area
         text = s.read_text()
         serves = {o for o in ("igraph", "sna") if re.search(rf"\b{o}\b", text)} & enabled
@@ -188,27 +189,33 @@ def scripts_for(oracles: set[str] | None, words: list[str]):
     return out
 
 
-def script_area(script: Path, areas: list[str]) -> str | None:
-    """The one area a script is named after or names in its AREA, if any (`core_networkx_oracle.py`,
-    `r_core.R`); tool scripts such as networkit_oracle.py serve every area."""
+def script_areas(script: Path, areas: list[str]) -> frozenset[str] | None:
+    """The areas a script serves: the one it is named after (`core_networkx_oracle.py`, `r_core.R`) or
+    those its AREA names, one or several (graphtool_core_oracle.py; harness/unit.py manifest_of). None
+    for a tool script such as networkit_oracle.py, which serves every area. The scripts of one tool that
+    name their areas are each planned on their own only: asked for another's entry, a script writes
+    nothing and has no reason to give."""
     stem = script.stem.removeprefix("r_").removesuffix("_oracle")
     stem = stem.removesuffix("_networkx").removesuffix("_definition")
     if stem in areas:
-        return stem
+        return frozenset({stem})
     # a second script of an area (layout_random_networkx_oracle.py) names it in its AREA
     named = AREA_RE.search(script.read_text()) if script.suffix == ".py" else None
-    return named.group(1) if named and named.group(1) in areas else None
+    if not named:
+        return None
+    given = ast.literal_eval(named.group(1))
+    return (frozenset({given} if isinstance(given, str) else given) & frozenset(areas)) or None
 
 
 def pairs(manifest: dict, areas_of: dict, meta: dict, name: str, fx, serves: set[str],
-          area: str | None, area_filter: list[str]) -> dict[str, list[str]]:
+          own: frozenset[str] | None, area_filter: list[str]) -> dict[str, list[str]]:
     """{oracle: [entry]} admitted for the fixture, for the oracles a script
-    serves (and its area)."""
+    serves (and its `own` areas: script_areas)."""
     n, m, tier = meta["n"], meta["m"], meta["size"]
     tags = set(meta["tags"]) | {"directed" if meta["directed"] else "undirected"}
     out: dict[str, list[str]] = {o: [] for o in serves}
     for key, spec in manifest.items():
-        if area and areas_of[key] != area:
+        if own and areas_of[key] not in own:
             continue
         if area_filter and areas_of[key] not in area_filter:
             continue
@@ -241,6 +248,8 @@ class Task:
         self.tool_failures: list[str] = []  # entries whose failure escaped the script (`tool error`)
         self.rejections: list[str] = []     # entries the tool rejected on an input the manifest does not declare
         self.n_runs = 0
+        self.told: int | None = None        # pairs with a value or a reason once the run is folded (pack_task)
+        self.cut = False                    # stopped at the job's deadline, its pairs left for a rerun
         self.source_sha = None              # real networks: sha256 of the pinned source file
         self.tags: set[str] = set()         # the fixture's structure tags (meta.json)
 
@@ -339,6 +348,7 @@ def run_chunk(task: Task, admit: dict[str, list[str]], depth: int = 0) -> None:
         return
     count = sum(len(v) for v in todo.values())
     if time.monotonic() > deadline:
+        task.cut = True
         return
     tag = f"run{task.n_runs}"
     task.n_runs += 1
@@ -368,6 +378,7 @@ def run_chunk(task: Task, admit: dict[str, list[str]], depth: int = 0) -> None:
     collect_times(task)
     shutil.rmtree(task.dir / tag, ignore_errors=True)
     if status == "timeout" and time.monotonic() >= deadline:
+        task.cut = True
         log(f"  {task.id}: {count} pairs stopped at the job's deadline (not recorded; rerun resumes)")
         return
     if status == 3:
@@ -471,9 +482,19 @@ def still_planned(oracle: str, entry: str, name: str, meta: dict) -> bool:
                 or ("only_on" in ospec and name not in ospec["only_on"]))
 
 
+NO_CASE = "the script has no case for this entry"       # oracle_driver.py _guard
+
+
+def merge_skipped(old: dict[str, str], new: dict[str, str]) -> dict[str, str]:
+    """The reasons of two scripts of one tool on one network: the later one, but that a script has no case
+    for an entry never replaces what the script that has one said of it."""
+    return {**old, **{k: v for k, v in new.items() if k not in old or NO_CASE not in v}}
+
+
 def pack_task(task: Task, modes: dict, tier_meta: dict) -> None:
     """Folds the golden files and skip records of a finished task into the
     packs of its oracles."""
+    task.told = task.told or 0
     for oracle, variants in task.wanted.items():
         gdir = task.dir / "golden" / oracle / task.fixture
         entries, skipped = {}, dict(task.skipped[oracle])
@@ -483,6 +504,7 @@ def pack_task(task: Task, modes: dict, tier_meta: dict) -> None:
                 continue
             entries[v] = sized.record(sized.canonical(vals, modes[v]))
             skipped.pop(v, None)
+        task.told += len(entries) + sum(not w.startswith(sized.UNEXPLAINED) for w in skipped.values())
         vf = task.dir / "golden" / oracle / "VERSION"
         version = vf.read_text().strip() if vf.exists() else ""
         with lock:
@@ -491,7 +513,7 @@ def pack_task(task: Task, modes: dict, tier_meta: dict) -> None:
             if sized.stale(old, task.source_sha):
                 old = {"entries": {}, "skipped": {}}
             merged_entries = {**old["entries"], **entries}
-            merged_skipped = {k: v for k, v in {**old["skipped"], **skipped}.items()
+            merged_skipped = {k: v for k, v in merge_skipped(old["skipped"], skipped).items()
                               if k not in merged_entries}
             if entries or skipped or old["entries"]:
                 sized.write_pack(oracle, task.fixture, version or old.get("version") or "unknown",
@@ -596,10 +618,10 @@ def main(argv: list[str]) -> int:
                             meta["tags"], [], [], [0.0] if meta["weighted"] else None)
         per = timeout or (120 if meta["size"] == "mid" else 600)
         for script, serves in scripts:
-            area = script_area(script, area_names)
-            if areas and area is not None and area not in areas:
+            own = script_areas(script, area_names)
+            if areas and own is not None and not own & set(areas):
                 continue
-            wanted = pairs(manifest, areas_of, meta, name, fx, serves, area, areas)
+            wanted = pairs(manifest, areas_of, meta, name, fx, serves, own, areas)
             admitted += sum(len(v) for v in wanted.values())
             if times_file:
                 wanted = {o: [v for v in vs if (o, v, name) not in done]
@@ -614,7 +636,7 @@ def main(argv: list[str]) -> int:
                 wanted = {o: v for o, v in wanted.items() if v}
             if not wanted:
                 continue
-            ms = {a: e for a, e in manifests.items() if not area or a == area}
+            ms = {a: e for a, e in manifests.items() if not own or a in own}
             tasks.append(Task(script, name, meta["size"], wanted, per, ms, meta["n"], meta["m"]))
             tasks[-1].source_sha = meta.get("source_sha256")
             tasks[-1].tags = set(meta.get("tags", []))
@@ -720,7 +742,18 @@ def main(argv: list[str]) -> int:
     for (o, r), c in sorted(why.items(), key=lambda kv: -kv[1])[:40]:
         log(f"skipped {c:>4} {o}: {r}")
     log(f"done in {(time.monotonic() - t0) / 60:.1f} min")
-    return verdict(tasks, unavailable)
+    return max(verdict(tasks, unavailable), 0 if times_file else unreported(tasks))
+
+
+def unreported(tasks: list[Task]) -> int:
+    """1, with one sentence, when fewer script runs reported than the plan started: a run reports when at
+    least one of its pairs has a value or a reason."""
+    lost = [t for t in tasks if not t.told and not t.unavailable and not t.cut]
+    if not lost:
+        return 0
+    log(f"FAILED: {len(tasks)} script runs were planned and {len(tasks) - len(lost)} reported a value or a reason; "
+        f"nothing came from {', '.join(t.id for t in lost[:5])}{' ...' if len(lost) > 5 else ''}")
+    return 1
 
 
 def verdict(tasks: list[Task], unavailable: list[str]) -> int:
@@ -739,8 +772,15 @@ def verdict(tasks: list[Task], unavailable: list[str]) -> int:
     clustering, one ARPACK run that did not converge) until each was declared. The skip is
     recorded either way. A size limit (time, memory) is recorded and does not fail."""
     errors = [(t.id, why) for t in tasks for why in t.script_errors]
+    silent: dict[str, list[str]] = {}       # one line a script for the pairs it said nothing of
     for tid, why in errors:
-        log(f"FAILED script error {tid}: {why}")
+        if sized.UNEXPLAINED in why:
+            silent.setdefault(tid.rpartition("/")[2], []).append(f"{tid.rpartition('/')[0]} {why.split(':')[0]}")
+        else:
+            log(f"FAILED script error {tid}: {why}")
+    for script, which in sorted(silent.items()):
+        log(f"FAILED script error {script}: {len(which)} pair(s) {sized.UNEXPLAINED}: "
+            f"{'; '.join(which[:5])}{' ...' if len(which) > 5 else ''}")
     uncaught = [(t.id, why) for t in tasks for why in t.tool_failures]
     for tid, why in uncaught:
         log(f"FAILED uncaught tool failure {tid}: {why}")

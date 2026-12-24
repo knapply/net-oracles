@@ -437,7 +437,13 @@ def eigenvector(fx, e):
         x = -x
     x[np.abs(x) < 1e-13] = 0.0
     if e.get("scale", "max") == "max":
-        x = x / x.max()
+        # The largest absolute value is 1, which fixes the sign as well (an eigenvector has none of
+        # its own; with negative weights its entries have both signs, and the sum decides nothing).
+        # Where the largest absolute value is reached with both signs, nothing fixes it: no value.
+        top = np.abs(x).max()
+        if (x > top * (1 - 1e-9)).any() and (x < -top * (1 - 1e-9)).any():
+            return None
+        x = x / x[int(np.argmax(np.abs(x)))]
     else:
         x = x / np.linalg.norm(x)
     return [float(v) for v in x]

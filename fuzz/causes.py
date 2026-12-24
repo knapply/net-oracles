@@ -633,24 +633,6 @@ def reach_over_largest(c) -> bool:
     return _is(c, [(1 + light * math.fsum(1 / x for j, x in enumerate(row) if j != i)) / c.n for i, row in enumerate(d)])
 
 
-@cause
-def walk_counts_lost(c) -> bool:
-    """Some connected pair's walk count (an element of exp(A)) is so small next to the largest that double
-    precision leaves it fewer than nine digits: n u max / min > 1e-9."""
-    import numpy as np
-    if not c.n:
-        return False
-    a = _matrix(c, False, False)
-    term, total = np.eye(c.n), np.eye(c.n)
-    for k in range(1, 200):                     # positive terms: each element keeps its relative precision
-        term = term @ a / k
-        total += term
-        if k >= c.n and term.max() <= 1e-20 * total.max():
-            break
-    low = total[total > 0].min()
-    return bool(c.n * 1.1e-16 * total.max() / low > 1e-9)
-
-
 def _simple(c) -> set:
     return {(min(u, v), max(u, v)) for u, v, _w in c.ties}
 
@@ -1407,3 +1389,62 @@ def period_iterate(c) -> bool:
         power /= max(power.max(), 1e-300)
     steps = [x, a @ x, a @ (a @ x)]
     return min(np.abs(y / np.linalg.norm(y) - t).max() for y in steps) <= 1e-6
+
+
+# ------------------------------------------------------------ bounds computed from the graph
+
+def communicability_rounding(n: int, directed: bool, edges: list[tuple[int, int, float]]) -> float:
+    """How far communicability betweenness computed from two matrix exponentials in double precision may lie
+    from its exact value on any node, infinite where nothing holds it.
+
+    The measure averages 1 - H_pq / G_pq over the pairs, G = e^A and H the same without the node's edges. The
+    exponential of a symmetric A has condition number ||A||_2 in the 2-norm (Higham 2008, Functions of
+    Matrices, chapter 10), so a backward stable method leaves eta = n u max(1, ||A||_2) ||e^A||_2 on every element
+    of either (||H|| <= ||G||), and the term of a pair moves by at most 2 eta / (G_pq - eta). Where eta reaches
+    G_pq, which falls like 1 / d! with the distance d, the tool divides one rounding error by another: its
+    value can be anything. G is summed here as a series of non-negative terms, each element accurate."""
+    import numpy as np
+    a = np.zeros((n, n))
+    for u, v, _w in edges:
+        if u != v:
+            a[u, v] = a[v, u] = 1.0
+    if n < 3 or not a.any():
+        return 0.0
+    norm = float(np.linalg.norm(a, 2))
+    if norm > 700:
+        return float("inf")         # e^A overflows
+    eta = n * 2.0 ** -53 * max(1.0, norm) * math.exp(norm)      # ||e^A||_2 = e^||A||_2: A has no negative element
+    joined = a > 0
+    while True:
+        wider = joined | (joined.astype(float) @ joined > 0)
+        if (wider == joined).all():
+            break
+        joined = wider
+    np.fill_diagonal(joined, False)
+    g, term, k = np.eye(n), np.eye(n), 0
+    while (joined & (g == 0)).any() or (term > 2.0 ** -53 * g).any():
+        k += 1
+        term = term @ a / k
+        g += term
+        # the terms left add at most norm^(k + 1) / (k + 1)! (1 + norm / (k + 2) + ...) to any element
+        if k > 2 * norm and (joined & (g == 0)).any() and \
+                math.exp((k + 1) * math.log(norm) - math.lgamma(k + 2)) * 2 <= eta:
+            return float("inf")
+    pairs = g[joined]
+    if pairs.min() <= eta:
+        return float("inf")
+    return float((2 * eta / (pairs - eta)).sum()) / ((n - 1) * (n - 2))
+
+
+# `within = {derived = NAME}`: the largest error of one side, computed from the graph alone
+DERIVED = {"communicability_rounding": communicability_rounding}
+
+
+@lru_cache(maxsize=256)
+def _derived(name: str, n: int, directed: bool, edges: tuple) -> float:
+    return DERIVED[name](n, directed, edges)
+
+
+def derived(name: str, n: int, edges, directed: bool) -> float:
+    """The bound DERIVED[name] gives on the graph, computed once a graph."""
+    return _derived(name, n, directed, tuple(edges))

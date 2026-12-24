@@ -4,6 +4,7 @@
     python3 scripts/key_teeth.py check                 # fail on a key that explains a planted gross error, unless listed
     python3 scripts/key_teeth.py survey [--known DIR]  # every key: its graphs, its plants, the ones it explained
     python3 scripts/key_teeth.py build DIR...          # rewrite fuzz/known/teeth.json from extracted fuzz packs
+                                                       # --add: only the keys that have no graph yet
 
 A known key (fuzz/known/*.toml) excuses a disagreement. What it must not excuse is a new error of the tool it
 blames, or of the side it does not blame, on a graph that only looks like the ones it was written for. So
@@ -78,12 +79,17 @@ def same(a: list, b: list) -> bool:
     return len(a) == len(b) and len(x) == len(y) and all(p == q or (p != p and q != q) for p, q in zip(x, y))
 
 
-def allowed(r: dict, n: int, top: float, peak: float) -> float:
+def allowed(r: dict, g: "Graph", top: float, peak: float) -> float:
     """The distance the key's `within` allows an element of magnitude `peak` (fuzz/triage.py, Keys)."""
-    w = r["within"]
+    w, n = r["within"], g.meta["n"]
+    if "derived" in w:
+        room = causes.derived(w["derived"], n, *g.edges())
+        return 2 * room if math.isfinite(room) else 0.0
     unit = max(1.0, top) if w.get("weighted") else 1.0
     most = w.get("abs", 0.0)            # a bound per column: the widest
-    return unit * ((max(most) if isinstance(most, list) else most) + w.get("pairs", 0.0) * n * n) + (w.get("peak", 0.0) + w.get("rel", 0.0)) * peak
+    flat = max(most) if isinstance(most, list) else most
+    flat += sum(w.get(k, 0.0) * n ** p for p, k in enumerate(("nodes", "pairs", "cubes"), 1))
+    return unit * flat + (w.get("peak", 0.0) + w.get("rel", 0.0)) * peak
 
 
 def plants(v: list, mode: str, rng, size=0.0) -> list[tuple[str, list]]:
@@ -165,7 +171,7 @@ def bites(r: dict, spec: dict, g: Graph, sides: dict, x: str, o: str) -> tuple[i
     for side, who in ((x, "tool"), (o, "other")):
         peak = max((abs(y) for y in triage.flat(sides[side]) if math.isfinite(y)), default=0.0)
         for name, w in plants(sides[side], spec.get("compare", "values"), g.range(r["entry"]),
-                              allowed(r, g.meta["n"], top, peak)):
+                              allowed(r, g, top, peak)):
             for left, how in ((sides, "all"), ({x: sides[x], o: sides[o]}, "pair")):
                 if how == "pair" and len(sides) == 2:
                     continue
@@ -202,8 +208,11 @@ def decode(v: list) -> list:
 
 
 def lacks_cause(r: dict, g: Graph, v: list) -> bool | None:
-    """Whether the graph lacks the key's cause; None where the key names none, or a rule that judges the values."""
+    """Whether the graph lacks the key's cause, or bounds its error; None where the key names none, or a rule that
+    judges the values."""
     edges, directed = g.edges()
+    if "derived" in r["within"]:
+        return math.isfinite(causes.derived(r["within"]["derived"], g.meta["n"], edges, directed))
     said = [causes.absent(c, g.meta["n"], edges, directed, v) for c in triage.cause_names(r)]
     return True if True in said else None if None in said or not said else False
 
@@ -358,11 +367,30 @@ def main(argv=None) -> int:
     s.add_argument("--known", type=Path, default=KNOWN)
     b = sub.add_parser("build")
     b.add_argument("packs", nargs="+", type=Path)
+    b.add_argument("--add", action="store_true", help="keep the recorded graphs and seek some only for the keys that "
+                   "have none by the check")
     a = ap.parse_args(argv)
     manifest = manifest_of()
     known = triage.load_known(a.known if a.cmd == "survey" else KNOWN)
     if a.cmd == "build":
-        TEETH.write_text(text_of(build(a.packs, known, manifest)))
+        teeth = {"graphs": {}, "values": {}, "keys": {}}
+        if a.add:
+            teeth = json.loads(TEETH.read_text())
+            bare = {r["key"] for r in survey(known, manifest, teeth) if not r["plants"]}
+            found = build(a.packs, {k: [r for r in rs if key_id(r) in bare] for k, rs in known.items()}, manifest)
+            ids = {key_id(r) for rs in known.values() for r in rs}
+            teeth["keys"] = {k: v for k, v in teeth["keys"].items() if k in ids and k not in found["keys"]} | found["keys"]
+            for g, rec in found["graphs"].items():
+                teeth["graphs"][g] = rec
+                teeth["values"][g] = teeth["values"].get(g, {}) | found["values"][g]
+            # what no key refers to any more
+            used = {(g, k.split("/")[0]) for k, v in teeth["keys"].items() for g, *_ in v}
+            teeth["values"] = {g: w for g, v in teeth["values"].items() if (w := {e: x for e, x in v.items() if (g, e) in used})}
+            teeth["graphs"] = {g: r for g, r in teeth["graphs"].items() if g in teeth["values"]}
+            teeth = {k: dict(sorted(v.items())) for k, v in teeth.items()}
+        else:
+            teeth = build(a.packs, known, manifest)
+        TEETH.write_text(text_of(teeth))
         return 0
     teeth = json.loads(TEETH.read_text())
     rows = survey(known, manifest, teeth)

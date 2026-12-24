@@ -91,6 +91,8 @@ def flow_hierarchy(fx, weighted):
         total += w
         if reach[a][b] and reach[b][a]:
             inner += w
+    if total == 0:
+        return None                     # the arcs' weights sum to 0: a share of nothing
     return [float(1 - inner / total)]
 
 
@@ -104,6 +106,8 @@ def directed_clustering(fx, weighted):
             succ[a][b] = w
             pred[b][a] = w
     top = max(fx.weights) if weighted and fx.src else 1.0
+    if top == 0:
+        return None                     # the weights are read as shares of the largest one
 
     def wt(u, v):
         return succ[u][v] / top

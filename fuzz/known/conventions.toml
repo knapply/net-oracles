@@ -125,7 +125,7 @@ class = "convention"
 group = "C6"
 against = ["definition"]
 when = ["loops"]
-within = {abs = 8.0}
+within = {abs = 3.0, nodes = 0.333334}
 cause = "loops_only_add"
 outside = true
 what = "A self-loop carries current in NetworkX's current-flow measures"
@@ -148,10 +148,10 @@ class = "convention"
 group = "C6"
 against = ["definition", "netrankr"]
 alone = ["netrankr"]
-within = {pairs = 2.0}
+within = {cubes = 0.166667}
 cause = "loops_only_add"
 outside = true
-what = "A self-loop carries current in NetworkX's current-flow measures"
+what = "A self-loop carries current in NetworkX's current-flow measures: at a node with a loop the sum over the pairs s, t of |C_vs - C_vt| more, C the inverse of the Laplacian with one node grounded, at most the sum of the resistances R_st, which a path has the largest of, (n^3 - n) / 6"
 
 [[key]]
 entry = "cx_cfb_weighted"
@@ -172,7 +172,7 @@ class = "convention"
 group = "C6"
 against = ["definition"]
 when = ["loops"]
-within = {abs = 4.0}
+within = {abs = 1.5, nodes = 0.166667}
 cause = "loop_rows"
 outside = true
 what = "A self-loop carries current in NetworkX's current-flow measures"
@@ -184,7 +184,7 @@ class = "convention"
 group = "C6"
 against = ["definition"]
 when = ["loops"]
-within = {peak = 7.8}
+within = {cubes = 0.083334}
 cause = "loop_rows"
 outside = true
 what = "A self-loop carries current in NetworkX's current-flow measures"
@@ -405,39 +405,6 @@ cause = "own_likelihood"
 what = "sna's lnam optimizer leaves the parameter space"
 
 [[key]]
-entry = "network_error_model"
-tool = "definition"
-class = "convention"
-group = "C20"
-against = ["sna"]
-alone = ["sna"]
-within = {peak = 2.3}
-cause = "two_nodes_or_no_ties"
-what = "Network autocorrelation models are not identified on two nodes or without ties"
-
-[[key]]
-entry = "network_lag_model"
-tool = "definition"
-class = "convention"
-group = "C20"
-against = ["sna"]
-alone = ["sna"]
-within = {peak = 1.3}
-cause = "two_nodes_or_no_ties"
-what = "Network autocorrelation models are not identified on two nodes or without ties"
-
-[[key]]
-entry = "network_lag_model_weighted"
-tool = "definition"
-class = "convention"
-group = "C20"
-against = ["sna"]
-alone = ["sna"]
-within = {peak = 0.59}
-cause = "two_nodes_or_no_ties"
-what = "Network autocorrelation models are not identified on two nodes or without ties"
-
-[[key]]
 entry = "distances_weighted"
 tool = "*"
 class = "convention"
@@ -564,7 +531,7 @@ tool = "networkx"
 class = "convention"
 group = "C6"
 when = ["loops"]
-within = {abs = 1.5}
+within = {abs = 0.751, nodes = 0.083334}
 cause = "loops_only_add"
 outside = true
 what = "A self-loop carries current in NetworkX's current-flow measures"
@@ -575,7 +542,7 @@ tool = "networkx"
 class = "convention"
 group = "C6"
 when = ["loops"]
-within = {abs = 1.5}
+within = {abs = 0.751, nodes = 0.083334}
 cause = "loops_only_add"
 outside = true
 what = "A self-loop carries current in NetworkX's current-flow measures"
@@ -586,7 +553,7 @@ tool = "networkx"
 class = "convention"
 group = "C6"
 when = ["loops"]
-within = {abs = 0.75}
+within = {abs = 0.3751, nodes = 0.041667}
 cause = "loop_rows"
 outside = true
 what = "A self-loop carries current in NetworkX's current-flow measures"
@@ -597,7 +564,7 @@ tool = "networkx"
 class = "convention"
 group = "C6"
 when = ["loops"]
-within = {abs = 0.75}
+within = {abs = 0.3751, nodes = 0.041667}
 cause = "loop_rows"
 outside = true
 what = "A self-loop carries current in NetworkX's current-flow measures"
@@ -947,3 +914,36 @@ gives = [0.04375]
 cause = "best_division_missed"
 within = {abs = 0.011}
 what = "The mean of 20 seeded Louvain runs is a draw: on the 4-cycle with weights 8, 1, 2, 5 four of the 24 visiting orders end in one community (modularity 0), the others in the best division (7/128), and NetworkX's 20 seeds meet the first 4 times, igraph's never; over 200 and 2,000 seeds both tools have the same law (0 in 21.5% and 15.7%, 4/24 = 16.7%). The key holds for this value alone"
+
+[[key]]
+entry = "cx_kemeny_weighted"
+tool = "networkx"
+class = "convention"
+group = "C22"
+when = ["zero_weights"]
+other = [nan]
+cause = "zero_tie_joins"
+within = {abs = 0.0, nonfinite = "any"}
+what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
+
+[[key]]
+entry = "cx_cfc_weighted"
+tool = "networkx"
+class = "convention"
+group = "C22"
+when = ["zero_weights"]
+other = [nan]
+cause = "zero_tie_joins"
+within = {abs = 0.0, nonfinite = "other"}
+what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
+
+[[key]]
+entry = "cx_second_order_weighted"
+tool = "networkx"
+class = "convention"
+group = "C22"
+when = ["zero_weights"]
+other = [nan]
+cause = "zero_tie_joins"
+within = {abs = 0.0, nonfinite = "other"}
+what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
