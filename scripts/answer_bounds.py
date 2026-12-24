@@ -70,10 +70,16 @@ from tool_common import node_rule  # noqa: E402
 U = 2.0 ** -53
 # A side that maximizes another likelihood than the entry's, by its own convention (the entry
 # declares it as differing everywhere): bounded on its own likelihood, except on the networks
-# named, where it stops outside its tolerance of that maximum too. remstimate gives the
-# simultaneous events of a time point one normalizer (findings F093).
-OWN = {("rem_fit_ties", "remstats"): ("complete5_dir", "complete6", "gnp_dir_dense",
-                                      "real_small_bea_use71", "real_small_state_migration")}
+# named, where it is outside its tolerance of that maximum too. remstimate gives the simultaneous
+# events of a time point one normalizer (findings F093). With k events to one normalizer that is no
+# probability, and it need not be bounded: it grows without end along a direction d where sum over
+# the events of d'x exceeds sum over the time points of the largest d'x of the risk set. Each
+# network carries the direction that shows this (own_slope), or EARLY where the maximum exists and
+# the tool stops short of it (own_maximum; findings F220).
+EARLY = None
+OWN = {("rem_fit_ties", "remstats"): {
+    "complete5_dir": (0, 1, 1), "real_small_bea_use71": (0, 1, 1), "real_small_state_migration": (0, 1, 1),
+    "complete6": EARLY, "gnp_dir_dense": EARLY}}
 # entry -> (kind, the sides whose returned values are bounded). Every side is held to its own
 # tolerance.
 ROWS = {
@@ -190,6 +196,76 @@ def rem_bounds(fx, spec, points, sides):
             return 2 * math.sqrt(max(float(np.einsum("ij,jk,ik->i", d, inv, d).max()) for d in devs))
         out.append(concave_bound(g, U * (size + m * np.abs(g)), info, diameter))
     return out
+
+
+def own_events(fx, spec):
+    """The sum of the seen rows, and per time point the distinct rows of its risk set with counts."""
+    total, points = np.zeros(len(spec["stats"])), []
+    for X, seen, new in rem_events(fx, spec):
+        total += seen
+        if new:
+            points.append(distinct(X))
+    return total, points
+
+
+def own_slope(fx, spec, d):
+    """How fast the one-normalizer likelihood grows far out along d: sum over the events of d'x minus
+    sum over the time points of the largest d'x. Positive: it has no maximum. The statistics are
+    counts and d is whole, so the value is exact."""
+    total, points = own_events(fx, spec)
+    d = np.array(d, dtype=float)
+    if any(np.any(X != np.rint(X)) for X, _ in points):
+        raise ValueError(f"{fx.name}: a statistic that is no count")
+    return float(total @ d) - sum(float((X @ d).max()) for X, _ in points)
+
+
+def own_maximum(fx, spec, start):
+    """(coefficients, how far the maximum may lie from them) of the one-normalizer likelihood, by
+    Newton steps, halved while it falls, from `start`; the second is inf where none is found."""
+    total, points = own_events(fx, spec)
+
+    def at(b):
+        value, info = float(total @ b), np.zeros((len(b), len(b)))
+        g = total.copy()
+        for X, count in points:
+            eta = X @ b
+            w = count * np.exp(eta - eta.max())
+            value -= float(eta.max()) + math.log(w.sum())
+            w /= w.sum()
+            mean = w @ X
+            g -= mean
+            info += (w[:, None] * (X - mean)).T @ (X - mean)
+        return value, g, info
+
+    b = np.array(start, dtype=float)
+    value, g, info = at(b)
+    for _ in range(50):
+        try:
+            step = np.linalg.solve(info, g)
+        except np.linalg.LinAlgError:
+            break
+        t = 1.0
+        while t > 1e-6 and not at(b + t * step)[0] >= value - 1e-12 * abs(value):
+            t /= 2
+        b = b + t * step
+        value, g, info = at(b)
+        if np.abs(t * step).max() < 1e-11 or np.abs(b).max() > 1e4:
+            break
+    return b, rem_bounds(fx, spec, [b], ["remstats"])[0]
+
+
+def own_problem(entry, side, fx, spec, v, tol):
+    """What is wrong with the reason OWN gives for this network, or None."""
+    d = OWN[entry, side][fx.name]
+    if d is not EARLY:
+        slope = own_slope(fx, spec, d)
+        return None if slope > 0 else f"its own likelihood does not grow along {d} (slope {slope:.3g})"
+    best, bound = own_maximum(fx, spec, v)
+    if not bound.max() < 1e-8:
+        return "no maximum of its own likelihood was found, so it is not shown to stop early"
+    if np.all(np.abs(v - best) - bound <= tol[1] + tol[0] * np.abs(v)):
+        return "it is within its tolerance of the maximum of its own likelihood"
+    return None
 
 
 def logit_bounds(fx, spec, points, sides):
@@ -361,6 +437,11 @@ def problems(entries=None):
         if ratio <= 1 and (state == "own far" or state == "differs" and side != "definition" and fixture in (
                 man[entry]["oracles"][side].get("differs_on") or [])):
             out.append(f"{at}: declared as differing, but within the tolerance of the exact values")
+        if state == "own far":
+            why = own_problem(entry, side, common.load_fixture(fixture), man[entry]["params"], v,
+                              tolerance(man[entry], side))
+            if why:
+                out.append(f"{at}: {why}")
         if ROWS[entry][0] == "minres" and state == "compared":
             window = objective_window(common.load_fixture(fixture), man[entry]["params"], v)
             if tolerance(man[entry], side)[1] > window:

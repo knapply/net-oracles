@@ -1427,7 +1427,7 @@
   "reproduction": null,
   "observed": "With events in simultaneous pairs, remstimate(method = \"MLE\") on inertia, reciprocity and otp returns coefficients that are a stationary point of the likelihood whose time point m contributes sum over its events of eta_e - log sum over the risk set of exp(eta): largest gradient component 0.014 or less on the 15 fixtures where it converges (hosted run 48789087007; manifest entry rem_fit_ties), for example 1.185, 0.778, 1.616 on complete6 where the definition gives -0.488, -0.892, -0.012.",
   "expected": "Breslow's handling of ties in the partial likelihood (Butts 2008's ordinal model with a shared risk set): each event of a time point contributes eta_e - log sum exp(eta), so a time point of k events subtracts the log-sum k times; the definition oracle maximizes this one.",
-  "evidence": "At remstimate's coefficients the gradient of the per-event likelihood has largest component 5.0 to 1108 on the same fixtures; the statistics themselves agree (rem_reciprocity_ties, rem_transitive_ties).",
+  "evidence": "At remstimate's coefficients the gradient of the per-event likelihood has largest component 5.0 to 1108 on the same fixtures; the statistics themselves agree (rem_reciprocity_ties, rem_transitive_ties). With several events to one normalizer the expression is no probability and need not be bounded: on complete5_dir, bea_use71 and state_migration it grows without end along equal weights on reciprocity and otp (by 24, 48,080 and 29,066 per unit, exact counts; scripts/answer_bounds.py own_slope), so no estimate exists there and the coefficients returned are an arbitrary last iterate; on complete5_dir its logarithm at them is +156.9, where that of a probability is at most 0.",
   "references": [
    "butts2008relational"
   ]
@@ -1902,5 +1902,21 @@
   "expected": "hubs (0, 1) and authorities (1, 0): A = [[0, 0], [1, 0]] has the single nonzero singular value 1, left vector e_1 (the hub, node 1) and right vector e_0 (the authority, node 0); the value is unique (runner/hits_spectrum.py: unique, gap 1)",
   "evidence": "Run as black boxes (GPL: igraph's code was not read). The fuzz triage of run 50747857120 met it on the two-node case effective_size_weighted--any--0c6c6dc7 (the arc 1 -> 0 of weight 0, read unweighted by HITS) once the igraph and python-igraph blocks of the HITS entries stopped waiving bipartite, symmetric_nodes and not_strongly_connected graphs, which had hidden it. Known keys O27 (fuzz.md), case hits_hubs--pyigraph--bf63f8ee",
   "references": []
+ },
+ {
+  "id": "F220",
+  "tool": "remstats",
+  "version": "remstimate 3.1.0 (remstats 4.1.0, remify 4.1.0)",
+  "measure": "rem_fit",
+  "kind": "limitation",
+  "status": "observed",
+  "title": "remstimate stops short of the maximum of its own likelihood on some event streams",
+  "reproduction": null,
+  "observed": "With simultaneous events (manifest entry rem_fit_ties), remstimate(method = \"MLE\") on gnp_dir_dense returns 1.163, 0.887, 0.934 for inertia, reciprocity and otp; the likelihood it maximizes (F093) has its maximum at 1.400, 1.010, 1.102, 36.5 higher in log likelihood, and at the returned point its gradient has a component of 397. On complete6 it stops 3.2e-3 short. With single events, where its likelihood is the ordinary partial likelihood, it stops up to 6.6e-4 short on complete5_dir and 2.7e-4 on gnp_dir_dense (rem_fit_basic), where on the other networks compared it is within 6.6e-5.",
+  "expected": "The maximum: the function is concave, and on both networks its information matrix is well conditioned (smallest eigenvalue 321 on gnp_dir_dense and 2.1 on complete6), so there is neither a flat direction nor a second maximum; undamped Newton steps from 0 reach it within 6 iterations.",
+  "evidence": "scripts/answer_bounds.py own_maximum finds the maximum from the returned coefficients and bounds what is left at 4e-13; it uses the network and the returned values only. Seen in the committed reference outputs. Not recorded: whether remstimate reports its convergence state on these streams. Recorded as a limitation until a run of the tool reproduces it on its own.",
+  "references": [
+   "butts2008relational"
+  ]
  }
 ]

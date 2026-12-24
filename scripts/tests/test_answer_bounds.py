@@ -55,6 +55,43 @@ class Likelihood(unittest.TestCase):
         self.assertTrue(math.isinf(ab.logit_bounds(fx, spec, [np.full(3, 40.0)], ["ergm"])[0].max()))
 
 
+class OwnLikelihood(unittest.TestCase):
+    """The one-normalizer likelihood of rem_fit_ties' remstats side: where it has no maximum, and
+    where the tool stops short of one."""
+    entry, side = "rem_fit_ties", "remstats"
+
+    def problem(self, fixture, reason):
+        man = common.load_manifest()[self.entry]
+        fx = common.load_fixture(fixture)
+        v = ab.returned("rem", man["params"], self.side, fixture, self.entry, fx.n)
+        old = dict(ab.OWN[self.entry, self.side])
+        ab.OWN[self.entry, self.side][fixture] = reason
+        try:
+            return ab.own_problem(self.entry, self.side, fx, man["params"], v, ab.tolerance(man, self.side))
+        finally:
+            ab.OWN[self.entry, self.side] = old
+
+    def test_the_reasons_hold(self):
+        self.assertIsNone(self.problem("complete5_dir", (0, 1, 1)))
+        self.assertIsNone(self.problem("complete6", ab.EARLY))
+
+    def test_a_wrong_reason_is_refused(self):
+        self.assertIn("does not grow", self.problem("complete6", (0, 1, 1)))        # it has a maximum
+        self.assertIn("no maximum", self.problem("complete5_dir", ab.EARLY))        # it has none
+        self.assertIn("within its tolerance", self.problem("kite", ab.EARLY))       # the tool reaches it
+
+    def test_the_slope_is_the_growth(self):
+        fx = common.load_fixture("complete5_dir")
+        spec = common.load_manifest()[self.entry]["params"]
+        total, points = ab.own_events(fx, spec)
+        d = np.array([0.0, 1.0, 1.0])
+
+        def value(t):
+            return t * float(total @ d) - sum(
+                float((t * X @ d).max()) + math.log(float(c @ np.exp(t * (X @ d - (X @ d).max())))) for X, c in points)
+        self.assertAlmostEqual((value(200.0) - value(100.0)) / 100, ab.own_slope(fx, spec, d), places=9)
+
+
 class PageRank(unittest.TestCase):
     def test_the_bound_holds_the_exact_vector(self):
         man = common.load_manifest()

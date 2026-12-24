@@ -878,9 +878,13 @@ rem_fit_ties:
         simultaneous pairs, for which remstimate maximizes another likelihood (reason below), so its
         distance is bounded from the maximum of that one, at its own coefficients
         (scripts/answer_bounds.py): at most 4.1e-4 on a coefficient of 2.2 (two_triangles_isolate) on
-        19 of the 24 networks. On complete6 the bound is 3.2e-3, 12 times the tolerance, and on
-        complete5_dir, gnp_dir_dense, bea_use71 and state_migration there is none: it stops
-        away from either maximum there.
+        19 of the 24 networks. The other five, each reason checked by the same script: on
+        complete5_dir, bea_use71 and state_migration that likelihood has no maximum. One normalizer
+        for two events is no probability, and along equal weights on reciprocity and otp it grows
+        by 24, 48 080 and 29 066 per unit without end, so what remstimate returns is where it gave up.
+        On complete6 and gnp_dir_dense the maximum exists and remstimate stops short of it, by up to
+        3.2e-3 and 0.24 (1.163, 0.887, 0.934 against 1.400, 1.010, 1.102; the largest gradient
+        component is 397 there): findings F220.
       undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10,
                      real_small_glottolog_chibchan, real_small_senate_month, southern_women, star8,
                      twomode_random, twomode_weighted]
@@ -903,11 +907,11 @@ rem_fit_ties:
         coefficients are a stationary point of that one-normalizer likelihood (largest
         gradient component 0.014 or less on the 15 fixtures where it converges, hosted run
         48789087007) and not of the definition's (largest component 5.0 to 1108 on the same
-        fixtures). On complete5_dir and gnp_dir_dense remstimate also stops far from either
-        optimum, as in rem_fit_basic, and on complete6 within 3.2e-3 of the optimum of its own. Findings F093. Checked on the real networks listed
+        fixtures). Where remstimate is not at the maximum of its own likelihood, the note says why.
+        Findings F093. Checked on the real networks listed
         with the definition's design: at remstimate's coefficients the largest gradient
         component of the one-normalizer likelihood is 0.0061 or less on activsg200,
         borders_africa, borders_europe, go_slim and osm_village (of the definition's Breslow
         likelihood 37.6 to 506), and at the definition's coefficients the Breslow gradient
-        is below 2e-10; on bea_use71 and state_migration remstimate stops far from either
-        optimum (largest components 5.8e4 and 3.8e4 of the one-normalizer gradient).
+        is below 2e-10; on bea_use71 and state_migration, where the one-normalizer likelihood has no
+        maximum, its gradient has largest components 5.8e4 and 3.8e4 at remstimate's coefficients.
