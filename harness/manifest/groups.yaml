@@ -770,7 +770,7 @@ core_periphery_minres:
         ways (dividing the ties by k divides the minimizing c by sqrt(k)); psych, written for
         correlation matrices, stops short of the minimum when a coreness is near or above 1
         (karate: 53.5099 at k = 1, 53.5052 at k = 2). On the fixtures below, the two
-        declared differences apart, psych's smallest residual is within 2e-11 (relative) of
+        declared differences apart, psych's smallest residual is within 3e-11 (relative) of
         the definition's.
       only_on: [cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse,
         gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
@@ -837,7 +837,7 @@ core_periphery_minres_coreness:
       note: >-
         psych's optimizer stops at its own default tolerance, so its coreness agrees with
         the definition's to four or five digits, not to rounding: the largest difference
-        seen on the fixtures is 1.5e-5 (osm_village; a unit-length vector, entries up to
+        seen on the fixtures is 1.6e-5 (osm_village; a unit-length vector, entries up to
         0.6), and the tolerance of this side is about three times that. A wrong objective
         moves the vector far more (the correlation fit's coreness differs from this one in
         the first digit).
