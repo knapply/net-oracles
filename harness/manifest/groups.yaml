@@ -421,7 +421,10 @@ leading_eigen_membership:
         modularity, so the modularity of the two partitions is the same
         (checked by leading_eigen). With symmetric positions the leading
         eigenvector of a division can be repeated or have zero components,
-        which the two place differently.
+        which the two place differently. On any disconnected network igraph
+        also starts from the connected components where Newman's method starts
+        from the whole network, so the divisions themselves can differ (C36 in
+        fuzz.md).
       undefined_on: [kite, two_triangles_isolate]
 
 leading_eigen_weighted:
@@ -447,7 +450,8 @@ leading_eigen_weighted:
         On a disconnected network the leading eigenvector of a division's modularity matrix can be
         degenerate (components with equal eigenvalues, zero components for isolated nodes), and the
         definition oracle declines; igraph's ARPACK vector and the candidate's then split
-        differently. On les_miserables igraph's ARPACK eigenvector (default tolerance) places a node
+        differently. Where it is simple they can still differ: igraph starts from the connected
+        components, Newman's method from the whole network (C36 in fuzz.md). On les_miserables igraph's ARPACK eigenvector (default tolerance) places a node
         whose component is near zero on the other side, giving a slightly lower modularity
         (0.5404499 against the exact eigenvector's 0.5404514). On the other weighted fixtures igraph
         agrees with the definition oracle to 1e-15. On activsg200 igraph leaves the unlinked nodes 3

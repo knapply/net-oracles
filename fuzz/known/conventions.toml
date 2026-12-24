@@ -695,3 +695,14 @@ against = ["definition"]
 when = ["disconnected"]
 within = {abs = 0.13}
 what = "igraph's leading-eigenvector division starts from the connected components, Newman's (2006) from the whole network: on a disconnected network the two can divide differently, with the higher modularity on either side (0.2531 against 0.1790 on s007_gnp_sparse). Called with start = one community igraph gives the definition's value. The bound is the largest difference on 2,273 random disconnected graphs of 4 to 16 nodes, 0.12"
+
+# Triaged from the push fuzz of batch-1 (run 51487411147, case-st_kl--networkx--9830a4fb; fuzz.md C37).
+[[key]]
+entry = "louvain_quality_weighted"
+tool = "networkx"
+class = "convention"
+group = "C37"
+against = ["igraph"]
+gives = [0.04375]
+within = {abs = 0.011}
+what = "The mean of 20 seeded Louvain runs is a draw: on the 4-cycle with weights 8, 1, 2, 5 four of the 24 visiting orders end in one community (modularity 0), the others in the best division (7/128), and NetworkX's 20 seeds meet the first 4 times, igraph's never; over 200 and 2,000 seeds both tools have the same law (0 in 21.5% and 15.7%, 4/24 = 16.7%). The key holds for this value alone"
