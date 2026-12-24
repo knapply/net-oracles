@@ -162,6 +162,18 @@ def pin_cpus(a):
     return {max(os.sched_getaffinity(0))}
 
 
+NO_SECONDS = "the answer to a call holds no seconds: a number, or a list of one number per repeat (bench/PROTOCOL.md)"
+
+
+def seconds_of(ans):
+    """The `seconds` of an answer as a list: the protocol takes one number per repeat, or one number, the
+    mean of a batch. [] where it holds neither."""
+    s = ans.get("seconds")
+    s = s if isinstance(s, list) else [s]
+    good = s and all(isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) and x >= 0 for x in s)
+    return [float(x) for x in s] if good else []
+
+
 def batch_repeats(inner):
     """Repeats per request for a call that took `inner` seconds on its warm-up."""
     return 1 if inner >= BATCH_S else min(BATCH_MAX, max(1, math.ceil(BATCH_S / max(inner, 1e-6))))
@@ -362,7 +374,7 @@ def main():
                 for subj in parts:  # the load is timed once per session start; repeated loads are fresh sessions
                     ld = subj.loaded
                     mem = cell_memory(subj.preload_mb, subj.preload_mb, subj.loaded_mb, 1, "resident after the load")
-                    record(subj, "ok", samples=ld.get("seconds", []), outer=[ld["outer"]], cpu=[], threads=ld.get("threads"),
+                    record(subj, "ok", samples=seconds_of(ld), outer=[ld["outer"]], cpu=[], threads=ld.get("threads"),
                            repeats=1, digest={k: ld[k] for k in ("n", "m", "deg_sq") if k in ld},
                            memory=mem, memory_mb=mem["above_preload_mb"] if mem else None, graph_megabytes=ld.get("graph_megabytes"),
                            note="one load per session start; not interleaved")
@@ -385,13 +397,18 @@ def main():
                     record(subj, ans.get("status") or "error", note=str(ans.get("note", ""))[-300:])
                     parts.remove(subj)
                     continue
+                secs = seconds_of(ans)
+                if not secs:
+                    record(subj, "error", note=NO_SECONDS)
+                    parts.remove(subj)
+                    continue
                 peak, method = subj.s.memory_peak()  # before the fetch: the call and its kept result only
                 mem = cell_memory(subj.preload_mb, mem_base, peak, subj.s.watch_procs, method)
                 dg = {}
                 if ans.get("handle") is not None:
                     f, _, _ = subj.s.request({"op": "fetch", "handle": ans["handle"]}, 8 * a.budget)
                     dg = (f or {}).get("digest") or {}
-                inner = sum(ans["seconds"]) / max(len(ans["seconds"]), 1)
+                inner = sum(secs) / len(secs)
                 reps = batch_repeats(inner)
                 if inner * a.rounds > a.cell_budget:
                     record(subj, "over-budget", samples=[inner], outer=[outer], cpu=[cpu], digest=dg, memory=mem,
@@ -404,9 +421,10 @@ def main():
                     if reps >= BATCH_MAX or (reps == 1 and inner >= 1.0):
                         break
                     trial, _, _ = subj.s.request(req | {"repeats": reps, "keep": False}, a.budget * reps)
-                    if trial is None or trial.get("status") != "ok" or not trial.get("seconds"):
+                    secs = seconds_of(trial) if trial and trial.get("status") == "ok" else []
+                    if not secs:
                         break  # the rounds below record the failure
-                    need = batch_repeats(sum(trial["seconds"]) / len(trial["seconds"]))
+                    need = batch_repeats(sum(secs) / len(secs))
                     if need <= reps:
                         break
                     reps = need
@@ -433,7 +451,10 @@ def main():
                         if ans is None:
                             subj.stop()
                         continue
-                    secs = ans["seconds"]
+                    secs = seconds_of(ans)
+                    if not secs:
+                        w["fail"] = ("error", NO_SECONDS)
+                        continue
                     w["inner"].append(sum(secs) / len(secs))
                     w["outer"].append(outer / w["reps"])
                     w["cpu"].append(cpu / w["reps"])

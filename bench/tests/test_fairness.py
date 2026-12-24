@@ -53,6 +53,22 @@ def flags(c, job=None):
     return [f.split(" ")[0] for f in V.timing_flags(c, job)]
 
 
+class Answers(unittest.TestCase):
+    def test_seconds_is_a_list_or_one_number(self):
+        self.assertEqual(rounds.seconds_of({"seconds": [0.5, 1]}), [0.5, 1.0])
+        self.assertEqual(rounds.seconds_of({"seconds": 0.25}), [0.25])       # the mean of a batch
+        self.assertEqual(rounds.seconds_of({"seconds": 0}), [0.0])
+        for bad in ({}, {"seconds": []}, {"seconds": None}, {"seconds": "1"}, {"seconds": [None]}, {"seconds": -1},
+                    {"seconds": float("nan")}, {"seconds": True}):
+            self.assertEqual(rounds.seconds_of(bad), [], bad)
+
+    def test_a_digest_without_the_check_key_is_flagged(self):
+        good, bad, own = cell("a"), cell("b", digest={"sum": 4}), cell("c", digest={}, work="another method")
+        flags = V.work_flags([good, bad, own], MEAS)
+        self.assertEqual({k: [x.split(" ")[0] for x in v] for k, v in flags.items()}, {id(bad): ["work-unproven"]})
+        self.assertFalse(V.work_flags([good, bad], MEAS | {"no_digest": {"b": "why"}}))      # declared
+
+
 class MachineLoad(unittest.TestCase):
     def test_busy_time_of_proc_stat(self):
         text = "cpu  100 5 30 1000 40 2 3 7 9 1\ncpu0 1 1 1 1 1 1 1 1 1 1\n"

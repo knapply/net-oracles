@@ -28,6 +28,8 @@ Checks per cell (flags; a flagged cell gets no ratio). A timed request is one ca
 - equal work: subjects are compared only within one thread mode and one declared work class
   (measures.yaml `work`); within a class, digest keys under `check` must agree; a subject outside
   the majority is flagged `unequal-work` (two that disagree with no majority: `digest-disagrees`, both).
+  A cell of the measure's default class whose digest holds none of the check keys cannot be held to
+  the others' work: `work-unproven`, unless measures.yaml `no_digest` names its adapter with a reason.
 - samples: fewer than 7 timed samples: `few-samples`.
 - matched threads: the reference of a tool is one that ran the same number of threads (in mode `one`
   always one; in mode `all` tools that used four cores are compared with each other and tools that
@@ -177,11 +179,15 @@ def close(x, y, rtol):
 def work_flags(cells, meas):
     """{id(cell): [flags]} for cells of one (job, graph, entry), by class and check keys."""
     out = collections.defaultdict(list)
-    chk = ((meas["measures"].get(cells[0]["entry"], {}) or {}).get("work") or {}).get("check") or {}
+    work = (meas["measures"].get(cells[0]["entry"], {}) or {}).get("work") or {}
+    chk, default = work.get("check") or {}, work.get("default")
     by_class = collections.defaultdict(list)
     for c in cells:
         if c["status"] == "ok":
             by_class[declared_class(meas, c)].append(c)
+            if chk and c["subject"]["adapter"] not in (meas.get("no_digest") or {}) \
+                    and declared_class(meas, c) == default and not set(chk) & set(c.get("digest") or {}):
+                out[id(c)].append(f"work-unproven (its digest has none of {', '.join(sorted(chk))})")
     for cls, cs in by_class.items():
         for key, rtol in chk.items():
             have = [c for c in cs if key in (c.get("digest") or {})]
