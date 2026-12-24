@@ -174,7 +174,9 @@ def cell(variant, v, fx):
         # stable labelling likewise), so the fraction of such nodes in an answer is 1. The runner
         # computes that fraction from the candidate's own labels (the entry's `object`); this is
         # the value it must equal (harness/constant_references.tsv), on a graph with a node.
-        return [1.0] if fx.n else None
+        if not fx.n:
+            raise unit.Declined("no nodes")
+        return [1.0]
     values = partitions_exact.compute(e, fx)
     if values is None:
         raise unit.Declined("no partition to score: no edges, or none that the search may list")

@@ -66,8 +66,6 @@ paths_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative w
 positions_definition_oracle.py	ZeroDivisionError: Fraction\(.*, .*\)	negative_weights	0	an entry of the script divides by zero with negative weights
 positions_networkx_oracle.py	NetworkXError: Graph has no nodes or edges	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 pyigraph_oracle.py	Extension modules|(?:networkit|igraph)[.]|_yaml	null_graph	0	the tool ends the process on the graph without nodes instead of refusing the graph
-r_descriptive.R	No\ edge\ attribute	edgeless	0	the script stops at the first call that has no answer without edges
-r_descriptive_more.R	No\ edge\ attribute	edgeless	0	the script stops at the first call that has no answer without edges
 r_resilience.R	An irrecoverable exception occurred. R is aborting	null_graph	0	the tool ends the process on the graph without nodes instead of refusing the graph
 resilience_networkx_oracle.py	NetworkXError: The node .* is not in the digraph\.	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 resilience_networkx_oracle.py	NetworkXError: The node .* is not in the graph\.	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
@@ -220,9 +218,30 @@ resilience_networkx_oracle.py	ZeroDivisionError: float division by zero	two_node
 roles_networkx_oracle.py	ZeroDivisionError: float division by zero|ValueError: math domain error	negative_weights	0	Burt's hierarchy takes the logarithm of constraint shares and divides by their sum, which negative weights make 0 or negative
 twomode_networkx_oracle.py	IndexError: too many indices for array: array is 0-dimensional	two_nodes	0	numpy's covariance of a single node is a number, not a matrix, and the script reads its diagonal
 roles_networkx_oracle.py	RuntimeError: Factor is exactly singular	negative_weights	0	negative weights cancel in the weighted Laplacian, which is then singular
+nx_shims_networkx_oracle.py	^refused: NetworkXError: G is not Eulerian	disconnected	0	NetworkX asks for a connected graph: the doubled edges of two components have no circuit through both
+nx_shims_networkx_oracle.py	^refused: ValueError: more than 5000 orders		0	the orders are listed one by one to be compared as a set, up to the limit in the script
+spectral_matrices_networkx_oracle.py	^refused: MemoryError$	directed	0	the non-backtracking matrix has a row for each arc and is made dense: beyond the 4 GB of a script on thousands of arcs
+networkit_oracle.py	^refused: RuntimeError: Error: the standard definition of closeness is not defined on disconnected graphs		0	the tool's closeness refuses a graph that is not (strongly) connected
+networkit_oracle.py	^refused: TypeError: Cannot use scipy.linalg.eigh for sparse A with k >= N	undirected	0	NetworKit asks SciPy's sparse solver for as many eigenvalues as a graph of three nodes has
+networkit_oracle.py	^refused: scipy.sparse.linalg._eigen.arpack.arpack.ArpackError: ARPACK error -9: Starting vector is zero	undirected	0	the matrix is 0 on what ARPACK starts from: a Laplacian whose weights cancel or are 0
+networkit_oracle.py	^refused: RuntimeError: Group degree does not support graphs with self loops	loops	0	the tool's group degree refuses loops
+networkit_oracle.py	^refused: RuntimeError: k must be between 1 and n$	null_graph	0	no group in a graph without nodes
+networkit_oracle.py	^refused: ZeroDivisionError: division by zero$	one_node	0	group degree divides by the nodes outside the group, of which there are none
+networkit_oracle.py	^refused: ValueError: Coverage is undefined for graphs without edges		0	NetworKit takes the modularity from the coverage, a share of the total weight: no edges, or weights that sum to 0
+pyigraph_oracle.py	^refused: igraph._igraph.InternalError: Error at src/paths/\S+: Negative cycle\b	negative_weights	0	no shortest distances along a cycle of negative length
+rustworkx_oracle.py	^refused: rustworkx.FailedToConverge: Function failed to converge		0	the power iteration does not settle: a directed graph without a cycle, or two eigenvalues of one size
+r_backbone.R	^refused: The entries of `W` must represent edge weights$		0	backbone refuses a matrix of 0 and 1 alone as one without weights: no tie left, or every weight 1
+r_backbone.R	^refused: ('x' must be nonnegative and integer|'p' must be a single number between 0 and 1|'n' must be a positive integer >= 'x')$	negative_weights	0	the marginal likelihood filter tests counts of unit weights, which a negative weight is not
+r_centiserve.R	^refused: Valid alpha is between 0.0-0.2$		0	centiserve::katzcent accepts alpha up to 0.2 only, and the entry's 0.5 / lambda is larger on a sparse graph
+r_centiserve.R	^refused: invalid comparison with complex values$	directed	0	centiserve::katzcent compares the eigenvalues, which are complex on some directed graphs
+r_roles.R	^refused: 'a' is 0-diml$	no_two_paths	0	sna::infocent drops the isolates and has no matrix left to invert: no tie between two nodes
+r_roles.R	^refused: (Lapack routine dgesv: system is exactly singular|system is computationally singular)		0	sna::infocent inverts a matrix that is singular beside an isolate or a cancelling weight
+r_spectral.R	^refused: (Lapack routine dgesv: system is exactly singular|system is computationally singular)		0	sna::bonpow solves I - beta A at beta 1, which is singular where 1 is an eigenvalue of A
+r_spectral.R	^refused: .*(LU factorization of .gCMatrix failed: out of memory or near-singular|'a' is computationally singular)		0	igraph::power_centrality solves I - beta A at beta 1, which is singular where 1 is an eigenvalue of A
 bipartite_nx_definition_oracle.py	^declined: every two disjoint edges lie in a perfect matching: a larger k is not searched$		0	sets of three and more edges are searched on the smaller graphs only
 bipartite_nx_definition_oracle.py	^declined: no edges: no perfect matching to extend to$		0	the measure is of what the graph lacks
 bipartite_nx_definition_oracle.py	^declined: no extension is ruled out after 20000 pairs of edges$		0	the largest k is found by trying sets of disjoint edges, up to the limit in the script
+communities_definition_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
 communities_definition_oracle.py	^declined: no partition to score: no edges, or none that the search may list$		0	the measure is of what the graph lacks
 connectivity_definition_oracle.py	^declined: more than 10 nodes$		11	size limit of the script: cohesive blocks: every set of nodes is tried as a cut
 connectivity_definition_oracle.py	^declined: more than 12 nodes$		13	size limit of the script: a separator is searched for between each pair of nodes
@@ -260,6 +279,7 @@ isomorphism_definition_oracle.py	^declined: more than 8 nodes$		9	size limit of 
 isomorphism_definition_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
 matching_definition_oracle.py	^declined: more than 16 nodes$		17	size limit of the script: every subset of the nodes is a state of the search
 networkit_oracle.py	^declined: NetworKit counts loops or parallel edges otherwise here$		0	the tool answers another question there
+networkit_oracle.py	^declined: NetworKit cuts a weighted diameter to a whole number$		0	the tool answers another question there
 networkit_oracle.py	^declined: NetworKit has no undirected reading of a directed graph here$		0	the tool answers another question there
 networkit_oracle.py	^declined: NetworKit spreads the rank of an isolated node of an undirected graph otherwise$		0	the tool answers another question there
 networkit_oracle.py	^declined: NetworKit takes an undirected graph here$		0	the tool answers another question there
@@ -291,11 +311,14 @@ r_backbone.R	^declined: the marginal likelihood filter counts unit weights: a fr
 r_blockmodeling.R	^declined: fewer nodes than groups$		0	the measure is of what the graph lacks
 r_blockmodeling.R	^declined: fewer than two nodes$		0	the measure is of what the graph lacks
 r_centiserve.R	^declined: fewer than two nodes$		0	the measure is of what the graph lacks
+r_core.R	^declined: no nodes$		0	the measure is of what the graph lacks
 r_css.R	^declined: fewer than two nodes$		0	the measure is of what the graph lacks
 r_descriptive.R	^declined: no connected triple$		0	the measure is of what the graph lacks
+r_descriptive.R	^declined: no nodes$		0	the measure is of what the graph lacks
 r_descriptive.R	^declined: no tie or every tie present: a correlation of 0 / 0$		0	a quotient 0 / 0
 r_descriptive.R	^declined: no ties$		0	the measure is of what the graph lacks
 r_descriptive.R	^declined: parallel edges in the undirected reading, on which bridges are not compared$		0	the tool takes no such input
+r_descriptive_more.R	^declined: no nodes$		0	the measure is of what the graph lacks
 r_groups.R	^declined: more than 130 nodes$		131	size limit of the script: 30 starts of a search whose every step is over all pairs (78 s on 130 nodes)
 r_inference.R	^declined: fewer than two nodes$		0	the measure is of what the graph lacks
 r_inference.R	^declined: the logistic likelihood has no maximum: separated or collinear covariates$		0	the estimate is at infinity: every fit ends where its iteration stops
@@ -308,6 +331,7 @@ r_tnet.R	^declined: fewer than two nodes$		0	the measure is of what the graph la
 r_tnet.R	^declined: no ties of a weight other than 0$		0	the measure is of what the graph lacks
 r_tnet.R	^declined: tnet takes an undirected network here$		0	the tool takes no such input
 r_topography.R	^declined: fewer than two nodes$		0	the measure is of what the graph lacks
+r_topography.R	^declined: no nodes$		0	the measure is of what the graph lacks
 r_topography.R	^declined: sna gives NA or zeros: no leading eigenvector$		0	the tool has no value
 r_twomode.R	^declined: the measure needs two node sets, and the graph has no node types$		0	the entry is of networks with two node sets, and most graphs of the lane have one
 resilience_definition_oracle.py	^declined: a weight of 0 or below is no length here$		0	the formula divides by the value or takes a shortest path that does not exist
@@ -340,7 +364,9 @@ topography_definition_oracle.py	^declined: the largest eigenvalue is repeated, o
 topography_networkx_oracle.py	^declined: ARPACK found no eigenvector$		0	the refusal is the tool's own
 topography_networkx_oracle.py	^declined: NetworkX counts a loop once in the adjacency matrix, the entry twice$		0	another convention: the comparison is of graphs without loops
 topography_networkx_oracle.py	^declined: NetworkX refuses a graph that is not \(strongly\) connected, or too small for ARPACK$		0	the refusal is the tool's own
+traversal_b_definition_oracle.py	^declined: a negative weight: no shortest-path tree$		0	the formula divides by the value or takes a shortest path that does not exist
+traversal_b_definition_oracle.py	^declined: more than 1000000 cycles$		0	every cycle is listed to be counted, up to the limit in the script
 traversal_b_definition_oracle.py	^declined: more than 12 nodes$		13	size limit of the script: every cycle is listed
 trees_definition_oracle.py	^declined: a pair of nodes with several lowest common ancestors$		0	the definition leaves several answers, and the tools choose by their own order
 twomode_definition_oracle.py	^declined: a network of one node set$		0	the entry is of networks with two node sets, and most graphs of the lane have one
-twomode_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script: a value for each pair of nodes, each a sum over all the others
+twomode_definition_oracle.py	^declined: more than 600 nodes$		601	size limit of the script: a value for each pair of nodes, each a sum over all the others

@@ -104,9 +104,12 @@ def components(n, adj):
     return comps
 
 
-def cycles_of(fx, limit=10 ** 6):
+MAX_CYCLES = 10 ** 6
+
+
+def cycles_of(fx, limit=MAX_CYCLES):
     """Simple cycles as node tuples (from their least node), NetworkX's
-    conventions for loops and parallel edges."""
+    conventions for loops and parallel edges; None beyond `limit` of them."""
     n = fx.n
     out = []
     loops = sorted({a for a, b in zip(fx.src, fx.tgt) if a == b})
@@ -125,17 +128,20 @@ def cycles_of(fx, limit=10 ** 6):
             if w == start and (fx.directed or len(path) >= 3):
                 if fx.directed or path[1] < path[-1]:
                     out.append(tuple(path))
+                    if len(out) > limit:
+                        return False        # stopped early: the list is incomplete
             elif w > start and w not in on:
                 on.add(w)
                 path.append(w)
-                dfs(start, w, path, on)
+                if not dfs(start, w, path, on):
+                    return False
                 path.pop()
                 on.discard(w)
+        return True
 
     for s in range(n):
-        dfs(s, s, [s], {s})
-        if len(out) > limit:
-            return None  # stopped early: the list is incomplete
+        if not dfs(s, s, [s], {s}):
+            return None
     return out
 
 
@@ -200,13 +206,13 @@ def horton_mcb(fx, w):
     these cycles contain a minimum cycle basis; the basis is then taken greedily by weight,
     independence over GF(2), as for every simple cycle below. The graph is NetworkX's simple
     graph (the last parallel weight wins), a loop a cycle of its own; weights exact rationals.
-    None when a weight is negative (no shortest-path tree)."""
+    Declined when a weight is negative (no shortest-path tree)."""
     n = fx.n
     best = {}
     for a, b, x in zip(fx.src, fx.tgt, w):
         best[(min(a, b), max(a, b))] = Fraction(x)
     if any(x < 0 for x in best.values()):
-        return None
+        raise unit.Declined("a negative weight: no shortest-path tree")
     edge_ix = {e: i for i, e in enumerate(best)}
     weight_of = {i: best[e] for e, i in edge_ix.items()}
     nbr = [[] for _ in range(n)]
@@ -428,14 +434,16 @@ def compute(spec, fx):
         if n > spec["params"].get("max_nodes", 12):
             return NONE
         every = cycles_of(fx)
-        return None if every is None else [float(len(every))]
+        if every is None:
+            raise unit.Declined(f"more than {MAX_CYCLES} cycles")
+        return [float(len(every))]
     if fn == "gb_mcb_weight":
         # The greedy choice is exact only over every simple cycle: when cycles_of
         # stops at its limit the candidates are incomplete and the total can
-        # miss the minimum.
+        # miss the minimum. Horton's candidates suffice then.
         every = cycles_of(fx)
         if every is None:
-            return None
+            return horton_mcb(fx, w)
         best = {}
         for a, b, x in zip(fx.src, fx.tgt, w):
             best[(min(a, b), max(a, b))] = x

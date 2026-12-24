@@ -60,3 +60,9 @@ declined_line <- function(oracle, variant, name) {
   if (!is.null(said$why)) message(sprintf("  declined [%s]: %s on %s: %s", oracle, variant, name, said$why))
   said$why <- NULL
 }
+
+# The graph without its weights. A weighted network without edges has no weight attribute to delete,
+# which igraph refuses with an error.
+without_weight <- function(g) {
+  if ("weight" %in% igraph::edge_attr_names(g)) igraph::delete_edge_attr(g, "weight") else g
+}

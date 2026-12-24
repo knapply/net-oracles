@@ -220,6 +220,14 @@ class CycleEnumerationLimit(unittest.TestCase):
     def test_cycle_count(self):
         self.assertTrue(no_value(lambda: self.tb.compute(self.manifest["gb_cycle_count"], self.complete(False))))
 
+    def test_basis_from_hortons_candidates(self):
+        """gb_mcb_weight had no value where the list stopped early; Horton's cycles hold a minimum basis."""
+        g = self.complete(False)
+        g.weighted, g.weights = True, [1.0, 3.0, 2.0, 7.0, 1.0, 4.0, 2.0, 5.0, 1.0, 2.0]
+        early = self.tb.compute(self.manifest["gb_mcb_weight"], g)
+        self.tb.cycles_of.__defaults__ = self.saved
+        self.assertEqual(early, self.tb.compute(self.manifest["gb_mcb_weight"], g))
+
     def test_aperiodic(self):
         # Cycles of lengths 2 and 3: aperiodic, read from closed walks once cycles_of stops.
         self.assertEqual(self.tb.compute(self.manifest["gb_aperiodic"], self.complete(True)), [1.0])
@@ -1118,6 +1126,58 @@ class SmallCapacityBesideALargeOne(unittest.TestCase):
     def test_an_arc_that_carries_nothing_stays_open(self):
         for largest in (1.0, 7e5, 1e12):
             self.assertEqual(self.side(largest, "smallest"), [1.0, 1.0, 1.0, 0.0], largest)
+
+
+class WeightedWithoutEdges(unittest.TestCase):
+    """r_descriptive.R and r_descriptive_more.R deleted the weights of every weighted network, which igraph
+    refuses where no edge has one: both scripts stopped, and every answer on such a graph was lost."""
+
+    def test_the_weights_of_no_edge(self):
+        lib = ROOT / "harness" / "oracles" / "r_lib" / "declared.R"
+        code = textwrap.dedent(f"""
+            if (!requireNamespace("igraph", quietly = TRUE)) quit(status = 9)
+            source("{lib}")
+            g <- igraph::make_empty_graph(3)
+            igraph::E(g)$weight <- numeric(0)
+            h <- igraph::make_ring(3)
+            igraph::E(h)$weight <- 1:3
+            cat(igraph::vcount(without_weight(g)), length(igraph::edge_attr_names(without_weight(h))))
+        """)
+        try:
+            r = subprocess.run(["Rscript", "-e", code], capture_output=True, text=True)
+        except FileNotFoundError:
+            self.skipTest("R")
+        if r.returncode == 9:
+            self.skipTest("igraph for R")
+        self.assertEqual((r.returncode, r.stdout), (0, "3 0"), r.stderr)
+        for s in ("r_descriptive.R", "r_descriptive_more.R"):
+            self.assertNotIn("delete_edge_attr(", (ROOT / "harness" / "oracles" / s).read_text(encoding="utf-8"))
+
+
+class TiesOfStrengthZero(unittest.TestCase):
+    """pyigraph_oracle.py divided by the weight to get a length and so had no value on any graph with a tie of
+    weight 0 (79 of the graphs of one night, and state_migration). Such a tie is infinitely long: no shortest
+    path takes it, and without it python-igraph gives the definition's values."""
+
+    def test_as_the_definitions(self):
+        try:
+            import pyigraph_oracle as py
+        except ImportError:
+            self.skipTest("python-igraph")
+        import common
+        import core_definition_oracle as core
+        import descriptive_definition_oracle as desc
+        import topography_definition_oracle as topo
+        manifest = common.load_manifest()
+        flat = [x for row in ([0, 1], [1, 2], [0, 2], [2, 3]) for x in row]
+        g = weighted(4, list(zip(flat[::2], flat[1::2])), [2.0, 4.0, 0.0, 0.0])
+        g.tags, g.name = [], "strength 0"
+        for e, mod in (("betweenness_weighted_strength", core), ("distances_weighted_strength", desc),
+                       ("closeness_weighted_strength", topo)):
+            a, b = (m.cell(e, manifest[e], g) for m in (py, mod))
+            a, b = ([float(x) for r in v for x in (r if isinstance(r, (list, tuple)) else [r])] for v in (a, b))
+            self.assertEqual([round(x, 12) if math.isfinite(x) else repr(x) for x in a],
+                             [round(x, 12) if math.isfinite(x) else repr(x) for x in b], e)
 
 
 class LongestPathByEnd(unittest.TestCase):

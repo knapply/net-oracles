@@ -450,6 +450,13 @@ def compute(variant: str, spec: dict, fx):
     g = build(fx)
     gu = build(fx, weighted=False)
     w = "weight" if fx.weighted else None
+    strong, lengths = g, None
+    if e.get("weights_as") == "strength":
+        # Lengths are 1 / weight: a tie of strength 0 is infinitely long, so no shortest path takes it.
+        # igraph counts a path of infinite length as one, so the tie is left out.
+        strong = g.copy()
+        strong.delete_edges([k for k, x in enumerate(g.es["weight"]) if x == 0])
+        lengths = [1 / x for x in strong.es["weight"]]
     su = simple_undirected(fx)
     simple = build(fx, weighted=False).simplify()
     everything = max(n, 1)
@@ -464,8 +471,8 @@ def compute(variant: str, spec: dict, fx):
         "strength_all": lambda: g.strength(mode="all", loops=True, weights=w),
         "betweenness": lambda: gu.betweenness(directed=d),
         "betweenness_weighted": lambda: g.betweenness(directed=d, weights=w),
-        "betweenness_weighted_strength": lambda: g.betweenness(
-            directed=d, weights=[1 / x for x in g.es["weight"]]),
+        "betweenness_weighted_strength": lambda: strong.betweenness(
+            directed=d, weights=lengths),
         "triad_census": lambda: list(g.triad_census()),
         # descriptive (r_descriptive.R)
         "reciprocity": lambda: [simple.reciprocity(mode="default")] if simple.ecount() else None,
@@ -481,8 +488,8 @@ def compute(variant: str, spec: dict, fx):
         "distances_in": lambda: flat(gu.distances(mode="in")),
         "distances_all": lambda: flat(gu.distances(mode="all")),
         "distances_weighted": lambda: flat(g.distances(mode="out", weights=w)),
-        "distances_weighted_strength": lambda: flat(g.distances(
-            mode="out", weights=[1 / x for x in g.es["weight"]])),
+        "distances_weighted_strength": lambda: flat(strong.distances(
+            mode="out", weights=lengths)),
         "mean_distance": lambda: [gu.average_path_length(directed=True, unconn=True)],
         "mean_distance_all": lambda: [gu.average_path_length(directed=False, unconn=True)],
         "mean_distance_connected": lambda: [gu.average_path_length(directed=True, unconn=False)],
@@ -511,8 +518,8 @@ def compute(variant: str, spec: dict, fx):
         "closeness_in": lambda: g.closeness(mode="in", weights=None, normalized=True),
         "closeness_all": lambda: g.closeness(mode="all", weights=None, normalized=True),
         "closeness_weighted": lambda: g.closeness(mode="out", weights=w, normalized=True),
-        "closeness_weighted_strength": lambda: g.closeness(
-            mode="out", weights=[1 / x for x in g.es["weight"]], normalized=True),
+        "closeness_weighted_strength": lambda: strong.closeness(
+            mode="out", weights=lengths, normalized=True),
         "harmonic": lambda: g.harmonic_centrality(mode="out", weights=None, normalized=False),
         "harmonic_normalized": lambda: g.harmonic_centrality(mode="out", weights=None,
                                                              normalized=True),

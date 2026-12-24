@@ -183,8 +183,9 @@ def compute(variant: str, spec: dict, fx):
         raise unit.Declined("NetworKit spreads the rank of an isolated node of an undirected graph otherwise")
     if fn in ("density", "closeness", "harmonic") and n < 2:
         raise unit.Declined("fewer than two nodes")
-    if (fn == "diameter" or fn == "cx_laplacian") and wt:
-        return None
+    if fn == "diameter" and wt:
+        # the path 0 - 1 - 2 of lengths 1.5 and 0.25 has diameter (1, 0) by nk.distance.Diameter
+        raise unit.Declined("NetworKit cuts a weighted diameter to a whole number")
     if fn == "degree":
         g = build(fx)
         mode = e["mode"]

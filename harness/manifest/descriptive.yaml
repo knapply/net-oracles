@@ -730,11 +730,11 @@ distances_weighted_strength:
         shortest paths are not defined (as for the definition); igraph refuses ('Undirected graph
         with negative weight. Negative loop detected while calculating shortest paths').
     pyigraph:
-      call: "python-igraph: flat(g.distances( mode=\"out\", weights=[1 / x for x in g.es[\"weight\"]]))"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      call: "python-igraph: flat(g.distances( mode=\"out\", weights=[1 / x for x in g.es[\"weight\"]])), without the ties of weight 0 (infinitely long)"
+      undefined_on: [real_small_senate_month]
       undefined_reason: >-
-        On bea_use71, senate_month and state_migration: zero weights read as strengths are lengths
-        1/0, where the script divides by zero.
+        senate_month: negative weights read as strengths are negative lengths 1/w, and a negative
+        edge of an undirected network is a negative cycle, which igraph refuses.
 mean_distance:
   non_numbers: [nan]
   params: {fn: mean_distance, mode: out, unconnected: true}

@@ -167,7 +167,7 @@ load_fixture <- function(name) {
   }
   # The same network without weights, for unweighted measures, so that no
   # igraph function picks up the weight attribute on its own.
-  gu <- if (meta$weighted) igraph::delete_edge_attr(g, "weight") else g
+  gu <- without_weight(g)
   fx <- list2env(list(name = name, n = meta$n, directed = meta$directed, weighted = meta$weighted,
                        from = e$from, to = e$to, weight = if (meta$weighted) e$weight else rep(1, nrow(e)),
                        meta = meta, g = g, gu = gu), parent = environment())
@@ -192,4 +192,5 @@ run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")),
              igraph_values(variant, fx$g, fx$gu, fx$meta)
            })
 run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")),
-           function(variant, spec, fx) if (fx$n > 0) sna_values(variant, fx$m0, fx$msym))
+           function(variant, spec, fx) if (fx$n > 0) sna_values(variant, fx$m0, fx$msym) else
+             decline("no nodes"))

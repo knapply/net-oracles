@@ -190,4 +190,5 @@ run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")),
              igraph_values(variant, fx$g, fx$meta)
            })
 run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")),
-           function(variant, spec, fx) if (fx$n > 0) sna_values(variant, fx$m, fx$meta))
+           function(variant, spec, fx) if (fx$n > 0) sna_values(variant, fx$m, fx$meta) else
+             decline("no nodes"))

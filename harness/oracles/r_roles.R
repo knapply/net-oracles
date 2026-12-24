@@ -374,7 +374,7 @@ run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")), func
   igraph_values(variant, spec, fx$g, fx$meta)
 })
 run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")), function(variant, spec, fx) {
-  if (fx$n > 0) sna_values(variant, spec, fx$binary, fx$valued, fx$meta)
+  if (fx$n > 0) sna_values(variant, spec, fx$binary, fx$valued, fx$meta) else decline("no nodes")
 })
 run_oracle("stats", sprintf("R %s stats::cmdscale stats::glm.fit stats::cor", getRversion()),
            function(variant, spec, fx) stats_values(variant, spec, fx$g, fx$meta))

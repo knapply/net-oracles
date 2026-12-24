@@ -1190,15 +1190,10 @@ cx_laplacian_weighted:
         weights sum to 0 and it reads that as a network without edges. No value is unique.
     networkit:
       call: "nk.centrality.LaplacianCentrality(G_weighted, normalized = True)"
-      undefined_on: [les_miserables, real_weights_und, twomode_weighted, uniform_weights, weighted_und,
-        real_small_activsg200, real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
-        Real small networks: the script runs NetworKit's LaplacianCentrality unweighted only, as on
-        the other weighted fixtures listed.
+        The measure is defined for tie strengths that are not negative (Qi et al. 2012), as stated for
+        the definition; with a negative weight no value is unique.
 
 cx_trophic_levels:
   non_numbers: [nan]
