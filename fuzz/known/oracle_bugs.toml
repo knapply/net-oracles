@@ -509,6 +509,7 @@ tool = "igraph"
 class = "oracle_bug"
 group = "O28"
 against = ["definition"]
+within = {abs = 0.01}
 what = "igraph's leading-eigenvector division leaves a community of two unlinked nodes undivided although the leading eigenvalue of its generalized modularity matrix, k_i k_j / m, is positive (F110): on m008_power_law nodes 116 and 124 (degree 2 each, no common edge) stay together, modularity 0.4163224 against Newman's 0.4163416 (the definition oracle, which splits them); every other community agrees"
 
 [[key]]

@@ -91,8 +91,9 @@ entry = "compare_adjusted_rand"
 tool = "igraph"
 class = "convention"
 group = "C5"
-against = ["cdlib"]
-what = "igraph's adjusted Rand index is NaN for two trivial partitions"
+against = ["cdlib", "definition"]
+when = ["two_nodes", "three_nodes"]
+what = "igraph's adjusted Rand index is NaN for two partitions into singletons, 0/0: both fixed partitions are that on two and on three nodes and on no larger graph (the manifest declares it by the same tags)"
 
 [[key]]
 entry = "cx_cfb"
@@ -645,6 +646,17 @@ group = "C33"
 when = ["zero_weights", "negative_weights"]
 what = "NetworkX's modularity returns 0 where the total weight is 0 (its code: if m == 0: return 0), where modularity is 0/0: the definition oracle and igraph give NaN; with edges a total of 0 needs ties of weight 0 or weights that cancel, so the key is scoped to zero_weights and negative_weights (no tag marks a total weight of 0)"
 
+# Triaged from the push fuzz of batch-1 (run 51487411147; fuzz.md C33).
+[[key]]
+entry = "louvain_quality_weighted"
+tool = "networkx"
+class = "convention"
+group = "C33"
+against = ["igraph"]
+when = ["zero_weights"]
+gives = [0.0]
+what = "NetworkX's modularity of its Louvain partition is 0 where the total weight is 0, 0/0, for which igraph gives NaN: on every graph with edges where the two differ so, all weights are 0 (without edges the manifest declares it, igraph takes no negative weight)"
+
 # Triaged from a local fuzz run of the Leiden scripts (seed 20261223000; fuzz.md C34).
 [[key]]
 entry = "leiden_seeds"
@@ -672,3 +684,14 @@ group = "C35"
 against = ["definition"]
 when = ["periodic"]
 what = "sna's evcent iterates x <- A x from the uniform vector, which alternates on a strongly connected digraph whose cycle lengths share a divisor (a bipartite one among them): that many eigenvalues have the largest modulus. sna warns that the iteration limit was reached without convergence and returns the last iterate (0.6118, 0.6118, 0.2534, 0.4326 on a 4-node digraph with eigenvalues 1.5538 and -1.5538), where the Perron vector is unique (0.5858, 0.6436, 0.2666, 0.4142)"
+
+# Triaged from the push fuzz of batch-1 (run 51487411147, s007_gnp_sparse; fuzz.md C36).
+[[key]]
+entry = "leading_eigen"
+tool = "igraph"
+class = "convention"
+group = "C36"
+against = ["definition"]
+when = ["disconnected"]
+within = {abs = 0.13}
+what = "igraph's leading-eigenvector division starts from the connected components, Newman's (2006) from the whole network: on a disconnected network the two can divide differently, with the higher modularity on either side (0.2531 against 0.1790 on s007_gnp_sparse). Called with start = one community igraph gives the definition's value. The bound is the largest difference on 2,273 random disconnected graphs of 4 to 16 nodes, 0.12"
