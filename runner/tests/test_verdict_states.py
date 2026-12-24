@@ -245,6 +245,12 @@ class Cells(unittest.TestCase):
         nan = float("nan")
         self.assertEqual(self.state(self.und("undefined", [nan, nan])), "no_value")
         self.assertEqual(self.state(self.und("undefined", [])), "no_value")
+        # a graph the stated domain leaves out: the domain is no evidence that "no value" is right
+        self.assertEqual(self.state(self.und(verify.OUTSIDE_DOMAIN, [nan])), "not_judged:outside_domain")
+        self.assertEqual(self.state(self.und(verify.OUTSIDE_DOMAIN, [nan]), self.und("undefined", [nan])),
+                         "not_judged:outside_domain")
+        self.assertEqual(verify.undefined_why({}, "real_small_state_migration", "closeness_weighted", "definition"),
+                         verify.OUTSIDE_DOMAIN)
         # a search that was not run has a value: NaN is no certificate there
         self.assertEqual(self.state(self.und(verify.NOT_COMPUTED, [nan])), "not_judged:not_computed")
 

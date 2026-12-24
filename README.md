@@ -231,7 +231,9 @@ its author's word, E not judged", then the same by cell (fixture, measure). A
 row is not judged where no reference holds the value: the side belongs to
 other fixtures (`only_on`), the measure or the tool has no answer there, the
 value exists and the reference side does not give it, its search not run at
-that size or the tool not taking the input (`runner/catalog/not_computed.tsv`), the row is a bound with an open side
+that size or the tool not taking the input (`runner/catalog/not_computed.tsv`), the stated domain of the measure leaves the
+graph out and nothing shows the measure has no value there
+(`runner/catalog/outside_domain.tsv`), the row is a bound with an open side
 (only the rows of `runner/catalog/bounds_proven.tsv` are held on both sides),
 or its tolerance exceeds its reference's spread, so that a constant matches it
 too (`cannot_tell`). A candidate's own declaration (`expect/documented.toml`)

@@ -24,7 +24,10 @@ optimum) are listed in runner/catalog/bounds_proven.tsv, and only those are
 reported as held on both sides. A block that writes no value on a fixture only
 because its search is not run at that size is listed, per fixture, in
 runner/catalog/not_computed.tsv: the measure has a value there, so the lanes
-report the side as not computed, never as undefined. Both lists are held to
+report the side as not computed, never as undefined. A side whose stated
+domain leaves the graph out, where nothing shows the measure has no value, is
+listed in runner/catalog/outside_domain.tsv with whose choice the domain is,
+and is reported as outside the stated domain. The lists are held to
 the manifest here (catalog_problems); they are not manifest keys because an
 oracle script's inputs include its manifest blocks, and a note about a row is
 no reason to run it again.
@@ -346,16 +349,23 @@ def catalog_problems(every: dict) -> list[str]:
         if (d / "meta.json").exists():
             m = json.loads((d / "meta.json").read_text())
             tags[d.name] = set(m.get("tags", [])) | {"directed" if m["directed"] else "undirected"}
-    for (key, oracle), fixtures in sorted(verify.load_not_computed().items()):
+    listed = [("not_computed.tsv", k, set(v)) for k, v in sorted(verify.load_not_computed().items())]
+    listed += [("outside_domain.tsv", k, set(v)) for k, v in sorted(verify.load_outside_domain().items())]
+    for name, (key, oracle), fixtures in listed:
         ospec = ((every.get(key) or {}).get("oracles") or {}).get(oracle)
         if not isinstance(ospec, dict):
-            out.append(f"not_computed.tsv: {key} / {oracle} is no oracle block of the manifest")
+            out.append(f"{name}: {key} / {oracle} is no oracle block of the manifest")
             continue
         when = set(ospec.get("undefined_when") or [])
-        loose = sorted(g for g in set(fixtures) - set(ospec.get("undefined_on") or []) if not tags.get(g, set()) & when)
+        loose = sorted(g for g in fixtures - set(ospec.get("undefined_on") or []) if not tags.get(g, set()) & when)
         if loose:
-            out.append(f"not_computed.tsv: {key} / {oracle}: {', '.join(loose)} not declared undefined by the block "
+            out.append(f"{name}: {key} / {oracle}: {', '.join(loose)} not declared undefined by the block "
                        "(undefined_on, undefined_when)")
+    both = {(k, g) for k, v in verify.load_not_computed().items() for g in v} & {
+        (k, g) for k, v in verify.load_outside_domain().items() for g in v}
+    out += [f"outside_domain.tsv: {k[0]} / {k[1]} on {g} is also in not_computed.tsv" for k, g in sorted(both)]
+    out += [f"outside_domain.tsv: {k[0]} / {k[1]} on {g} does not say whose choice the domain is"
+            for k, v in sorted(verify.load_outside_domain().items()) for g, w in sorted(v.items()) if not w.strip()]
     for (key, oracle), why in sorted(verify.load_bounds_proven().items()):
         spec = every.get(key) or {}
         ospec = (spec.get("oracles") or {}).get(oracle)

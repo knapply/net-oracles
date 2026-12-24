@@ -81,6 +81,8 @@ on their author's word is not called a pass, and a gate of such a run exits 3 (e
 what holds them (cell_states): a cell that no row holds to a value is not judged, by its reason
 (only_on: the side belongs to other fixtures; undefined: the measure or the tool has no answer;
 not_computed: the value exists and the search was not run, runner/catalog/not_computed.tsv;
+outside_domain: the stated domain leaves the graph out and nothing shows the measure has no value
+there, runner/catalog/outside_domain.tsv;
 one_sided; cannot_tell; a declaration held by its pin). Beside it the run prints the share of the
 manifest the candidate maps, by area (mapped_share), and the budget, pins, declarations and base it
 is held to with their sha256 and whose they are (held_to).
@@ -597,6 +599,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
 
 NOT_COMPUTED = "not_computed"
 ONLY_ON = "only_on"
+OUTSIDE_DOMAIN = "outside_domain"
 
 
 CATALOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "catalog")
@@ -621,6 +624,16 @@ def load_not_computed():
     return out
 
 
+def load_outside_domain():
+    """{(entry, oracle): {fixture: whose choice}} of runner/catalog/outside_domain.tsv: the sides that
+    write no value on a fixture because the stated domain leaves the graph out, where nothing shows
+    that the measure has no value there."""
+    out = {}
+    for entry, oracle, fixture, whose in _table("outside_domain.tsv"):
+        out.setdefault((entry, oracle), {})[fixture] = whose
+    return out
+
+
 def load_bounds_proven():
     """{(entry, oracle): theorem} of runner/catalog/bounds_proven.tsv: the one-sided rows whose other
     side a theorem about the answer bounds."""
@@ -634,10 +647,14 @@ def undefined_why(os_, gid, key=None, oracle=None):
         not_computed   the value exists, and the side does not give it: its search is not run at
                        this size, or the tool does not take the input
                        (runner/catalog/not_computed.tsv)
+        outside_domain the stated domain of the measure leaves the graph out, and nothing shows
+                       that the measure has no value here (runner/catalog/outside_domain.tsv)
         undefined      the block says the measure has no answer here
     """
     if gid in load_not_computed().get((key, oracle), ()):
         return NOT_COMPUTED
+    if gid in load_outside_domain().get((key, oracle), ()):
+        return OUTSIDE_DOMAIN
     if "only_on" in os_ and gid not in os_["only_on"]:
         return ONLY_ON
     return "undefined"
@@ -2457,7 +2474,7 @@ def verdict_groups(verdict, b):
 # says. A cell that no row holds to a value is not judged, whatever its rows' outcomes, and the first
 # reason of NOT_JUDGED_ORDER that one of its rows gives is the cell's.
 CELL_HELD = ("value", "reading", "bounded", "no_value")
-NOT_JUDGED_ORDER = ("own_untested", "pinned", "direction", "pending", CANNOT_TELL, ONE_SIDED, NOT_COMPUTED, "undefined", ONLY_ON,
+NOT_JUDGED_ORDER = ("own_untested", "pinned", "direction", "pending", CANNOT_TELL, ONE_SIDED, NOT_COMPUTED, OUTSIDE_DOMAIN, "undefined", ONLY_ON,
                     "vacuous", SIZE_LIMITED)
 
 
