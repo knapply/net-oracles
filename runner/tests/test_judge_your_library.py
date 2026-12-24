@@ -8,7 +8,7 @@ import tempfile
 import tomllib
 import unittest
 
-from runner import config, references as refs, verify
+from runner import config, known_run, references as refs, verify
 
 PAGE = os.path.join(config.REPO, "runner", "JUDGE_YOUR_LIBRARY.md")
 GRAPHS = "karate,kite,les_miserables,gnp_dir_sparse,multi_loops_und,multi_loops_dir,two_triangles_isolate"
@@ -72,6 +72,20 @@ class Page(unittest.TestCase):
         self.assertEqual([int(c) for c, _ in codes],
                          [verify.EXIT_PASS, verify.EXIT_FAIL, verify.EXIT_INFRA, verify.EXIT_UNVERIFIED])
         self.assertIn("author's word alone", codes[3][1])
+
+    def test_the_known_answer_lane_runs_with_the_additions_printed(self):
+        os.makedirs(os.path.join(self.lib, "expect"))
+        for _lang, body in blocks():
+            m = re.match(r"# add to: (\S+)\n", body)
+            if m:
+                with open(os.path.join(self.lib, m[1]), "a") as f:
+                    f.write("\n" + body)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(known_run.main(["--candidate", self.lib, "--write-expect"]), 0)
+            rc = known_run.main(["--candidate", self.lib, "--tools", "", "--out", self.out])
+        self.assertEqual(rc, 0, out.getvalue())
+        self.assertRegex(out.getvalue(), r"candidate: \d+ match\n")
 
     def test_the_declaration_printed_is_one_the_run_writes(self):
         shown = next(tomllib.loads(b)["documented"][0] for _l, b in blocks() if b.startswith("[[documented]]"))

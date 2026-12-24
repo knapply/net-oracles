@@ -181,16 +181,37 @@ that gives no reading rests on your word.
 ## 5. Small graphs with exact answers
 
 These need no other tool: paths, cycles, stars, grids and the like, and directed graphs made to trip a common mistake
-in strong components, each with its answer worked out by hand (`runner/catalog/known.toml`). Name what you have under
-`[known]` in `entries.toml`, with the calls your `measure` needs, and put `build = "..."` (any id of this build of
-your library) in `candidate.toml`:
+in strong components, each with its answer worked out by hand (`runner/catalog/known.toml`, whose `entry` and
+`settings` are the names to answer to; components are answered as their sizes, largest first). This lane is always
+strict, so it asks for more: a build id that your adapter reports and `candidate.toml` repeats, and two files under
+`mylib/expect/` that say how many rows there are and how many may be waived (none).
 
-```sh
-python3 -m runner known --candidate mylib --tools "" --out mylib-known
+```python
+# add to: adapter.py
+def hello():                             # takes the place of version(): the id changes with every build of yours
+    return {"tool": NAME, "version": version(), "build": "b1"}
 ```
 
-The names and settings are those of `runner/catalog/known.toml`; components are answered as their sizes, largest
-first.
+```toml
+# add to: candidate.toml
+build = "b1"
+```
+
+```toml
+# add to: entries.toml
+[known]
+degree = {fn = "degree"}
+```
+
+```toml
+# add to: expect/budget.toml
+[known]
+```
+
+```sh
+python3 -m runner known --candidate mylib --write-expect
+python3 -m runner known --candidate mylib --tools "" --out mylib-known
+```
 
 ## 6. Time it
 
