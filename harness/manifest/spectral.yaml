@@ -49,19 +49,14 @@ pagerank:
     pyigraph:
       call: "python-igraph: g.pagerank(damping=0.85, weights=None)"
     networkit:
-      call: "nk.centrality.PageRank(G, damp = 0.85, tol = 1e-15, distributeSinks = SinkHandling.DISTRIBUTE_SINKS)"
-      witness: [betweenness_networkx_weighted--networkx--2e57bd00]
-      differs_when: [loops, multi_edges, isolates, disconnected, edge_case]
+      call: "nk.centrality.PageRank(G, damp = 0.85, tol = 1e-15, distributeSinks =
+        SinkHandling.DISTRIBUTE_SINKS); an undirected network with a node without edges enters as
+        its arcs (sinks are distributed on directed graphs only)"
+      expect: [{same_as: definition/pagerank_networkx}]
+      differs_when: [loops]
       reason: >-
-        NetworKit 11 reads self-loops, parallel edges and nodes without out- links
-        differently, so on graphs with any of them, and on graphs too small for its
-        conventions, its scores differ.
-      undefined_on: [gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel
-        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
-        graph for the standard closeness), so no value is compared. (the oracle script skips
-        these fixtures; on other graphs the tag declarations apply)
+        The entry counts an undirected self-loop twice (loops: twice); NetworKit counts it once
+        (pagerank_networkx, which counts it once, agrees with NetworKit on such networks).
     rustworkx:
       tolerance: {rel: 5.0e-8, abs: 5.0e-11}
       note: >-
@@ -123,12 +118,7 @@ pagerank_networkx:
         d) = 2.3e-10 at n = 4000, tol = 1e-14, d = 0.85.
       call: "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.85, weight = None, tol = 1e-14)"
     networkit:
-      call: "nk.centrality.PageRank(G, damp = 0.85, tol = 1e-15, distributeSinks = SinkHandling.DISTRIBUTE_SINKS)"
-      undefined_on: [gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel
-        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
-        graph for the standard closeness), so no value is compared.
+      call: "nk.centrality.PageRank(G, damp = 0.85, tol = 1e-15, distributeSinks = SinkHandling.DISTRIBUTE_SINKS); an undirected network with a node without edges enters as its arcs (sinks are distributed on directed graphs only)"
     rustworkx:
       tolerance: {rel: 5.0e-8, abs: 5.0e-11}
       note: >-
@@ -244,7 +234,7 @@ pagerank_weighted:
         probabilities, attenuated walks): no value is defined, although the oracle computes
         numbers from them.
     networkit:
-      call: "nk.centrality.PageRank(G_weighted, damp = 0.85, tol = 1e-15, distributeSinks = SinkHandling.DISTRIBUTE_SINKS)"
+      call: "nk.centrality.PageRank(G_weighted, damp = 0.85, tol = 1e-15, distributeSinks = SinkHandling.DISTRIBUTE_SINKS); an undirected network with a node without edges enters as its arcs (sinks are distributed on directed graphs only)"
       expect: [{same_as: definition/pagerank_weighted_as_networkit}]
       undefined_when: [zero_weights, negative_weights]
       undefined_reason: >-

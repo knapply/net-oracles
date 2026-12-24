@@ -44,4 +44,5 @@
 # with loops, and Boost's clustering coefficient.
 # 134 to 133 (loose-ends in batch-4): one declaration now has a form or no longer applies.
 # 133 to 131 (review-evidence in batch-4): RSiena simulates the directed model, so its two SAOM rows declare nothing.
-unchecked = 131
+# 131 to 130 (declined-reasons in batch-4): NetworKit's PageRank with loops is held to pagerank_networkx.
+unchecked = 130

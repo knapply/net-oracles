@@ -22,18 +22,13 @@ coreness_all:
     pyigraph:
       call: "python-igraph: g.coreness(mode=\"all\")"
     networkit:
-      call: "nk.centrality.CoreDecomposition(G simple undirected)"
-      undefined_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, pair, real_weights_dir, weighted_dir,
-        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-        real_small_state_migration]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel
-        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
-        graph for the standard closeness), so no value is compared. Real small networks:
-        these seven are directed; the script runs NetworKit's CoreDecomposition on
-        undirected input only (it crashes on a directed graph in NetworKit 11), and the
-        entry's mode all counts in- plus out-degree with every edge.
+      call: "nk.centrality.CoreDecomposition(undirected graph with one edge per edge or arc, without loops)"
+      expect: [{same_as: definition/coreness_all_as_networkit}]
+      differs_when: [loops]
+      reason: >-
+        CoreDecomposition's documentation allows no self-loops, so they are left out; the definition
+        and igraph count a loop in the node's degree (2 in undirected networks, 1 in and 1 out in
+        directed networks).
     rustworkx:
       call: "rx.core_number(G simple undirected)"
       expect: [{same_as: bctpy}]
@@ -248,16 +243,19 @@ modularity:
       call: "python-igraph: [g.modularity(blocks, weights=None, resolution=1.0, directed=True)]"
     networkit:
       call: "nk.community.Modularity().getQuality(blocks3 partition, G)"
-      undefined_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, pair, real_weights_dir, single_node, weighted_dir,
-        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-        real_small_state_migration]
+      undefined_when: [directed, edgeless]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel
-        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
-        graph for the standard closeness), so no value is compared. Real small networks:
-        these seven are directed; NetworKit's Modularity is the undirected formula, so the
-        script runs it on undirected input only.
+        NetworKit documents Newman's undirected formula (the squared volume of a group over 4 m^2)
+        and evaluates it on a directed graph too, with out-degrees for volumes, which is the
+        modularity of neither the directed nor the undirected reading (a directed cycle of 7 nodes:
+        0.4847, where the directed modularity is 0.2245). Without edges it raises ('Coverage is
+        undefined for graphs without edges').
+      expect: [{same_as: definition/modularity_as_networkit}]
+      differs_when: [loops]
+      reason: >-
+        With several loops at one node NetworKit counts only the first of them twice in the node's
+        degree (F174): one node with two loops has modularity 0, NetworKit gives 0.4375. With at
+        most one loop per node the values agree, parallel edges included.
     sknetwork:
       call: "sknetwork.clustering.get_modularity(A, blocks3 labels)"
       note: >-
@@ -389,14 +387,19 @@ modularity_weighted:
         covered too.
     networkit:
       call: "nk.community.Modularity().getQuality(blocks3 partition, G_weighted)"
-      undefined_on: [real_weights_dir, weighted_dir,
-        real_small_bea_use71, real_small_osm_village, real_small_state_migration]
+      undefined_when: [directed, edgeless]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel
-        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
-        graph for the standard closeness), so no value is compared. Real small networks:
-        these three are directed; NetworKit's Modularity is the undirected formula, so the
-        script runs it on undirected input only.
+        NetworKit documents Newman's undirected formula (the squared volume of a group over 4 m^2)
+        and evaluates it on a directed graph too, with out-degrees for volumes, which is the
+        modularity of neither the directed nor the undirected reading (a directed cycle of 7 nodes:
+        0.4847, where the directed modularity is 0.2245). Without edges it raises ('Coverage is
+        undefined for graphs without edges').
+      expect: [{same_as: definition/modularity_weighted_as_networkit}]
+      differs_when: [loops]
+      reason: >-
+        With several loops at one node NetworKit counts only the first of them twice in the node's
+        degree (F174): one node with two loops has modularity 0, NetworKit gives 0.4375. With at
+        most one loop per node the values agree, parallel edges included.
     sknetwork:
       call: "sknetwork.clustering.get_modularity(W, blocks3 labels)"
       undefined_on: [real_small_senate_month]

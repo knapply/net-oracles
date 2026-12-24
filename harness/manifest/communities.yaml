@@ -56,6 +56,14 @@ walktrap:
         igraph's treatment of them in the walk is not documented and its result is its own, which
         on multi_loops_und is the definition's partition (best level of modularity 0.35388, the
         same two groups at the cut)
+      undefined_on: [large_gnm_und_300k, large_plc_und_300k]
+      undefined_reason: >-
+        The tool fails, the measure is defined: on large_gnm_und_300k and large_plc_und_300k igraph runs out
+        of the 7 GB a sized job has. Its memory grows with the density of the walks' probability
+        vectors: python-igraph 1.0.0 took 483 and 1,521 MB on G(n, 5n) at 8,000 and 16,000 nodes and
+        387 and 1,165 MB on preferential attachment graphs (3 edges per node), which at the same
+        growth is about 14 GB at gnm's 60,000 nodes and 21 GB at plc's 100,000. large_sbm_und_500k,
+        whose walks stay within its blocks, has a value.
 
 walktrap_membership:
   params: {fn: walktrap, steps: 4, output: membership}
@@ -70,6 +78,9 @@ walktrap_membership:
       differs_when: *walktrap_ties
       differs_on: [mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
       reason: *walktrap_tie_reason
+      undefined_on: [large_gnm_und_300k, large_plc_und_300k]
+      undefined_reason: >-
+        As for walktrap (memory).
 
 walktrap_merges:
   params: {fn: walktrap, steps: 4, output: merges}
@@ -94,7 +105,7 @@ walktrap_merges:
         once, so however ties are broken the merge lists hold the same group
         numbers in another order.
       undefined_when: [loops, multi_edges, disconnected]
-      undefined_on: [les_miserables, real_small_activsg200]
+      undefined_on: [les_miserables, real_small_activsg200, large_plc_und_300k]
       undefined_reason: >-
         Not run on these two (no reference output is kept): on les_miserables the merge sequence is not unique: in exact arithmetic
         24 of its 76 merges have several pairs at the smallest delta sigma (twin vertices, delta
@@ -112,6 +123,7 @@ walktrap_merges:
         of the groups formed differ and the two lists are neither equal nor a reordering of each
         other (on two_triangles_isolate 3 with 4 first, where the definition merges 0 with 1; on
         gnp_und_sparse the two lists of 74 merges are the same).
+        On large_plc_und_300k igraph runs out of memory (see walktrap).
 walktrap_steps2:
   non_numbers: [nan]
   params: {fn: walktrap, steps: 2}
@@ -177,9 +189,10 @@ walktrap_cut2:
         groups: igraph's cut_at() returns the fewest groups the merges reach,
         the components (six on gnp_und_sparse, three on two_triangles_isolate),
         where the definition writes NA for every node
-      undefined_on: [single_node]
+      undefined_on: [single_node, large_plc_und_300k]
       undefined_reason: >-
-        igraph's cut_at() raises an error when asked for two groups of a single node
+        igraph's cut_at() raises an error when asked for two groups of a single node; on
+        large_plc_und_300k igraph runs out of memory (see walktrap)
 
 girvan_newman_cut3:
   params: {fn: girvan_newman_cut, groups: 3}
@@ -609,6 +622,14 @@ leiden_modularity:
         uniform_weights (platforms run 49483039874). Settled where the manifest still compares:
         davis_twomode and southern_women 74 against 43 (p 0.003), multi_loops_und 185 of 200. No
         reference output is kept on these fixtures: the oracle does not run them.
+      size_limit: {nodes: 500}
+      size_reason: >-
+        not unique on the sized tier, so the outcome most of 200 seeds reach is chance:
+        python-igraph 1.0.0 leaves the most frequent outcome unsettled (binomial p of its lead 0.05
+        or more) on 16 of the 18 undirected mid networks: on 15 of them at most 2 of 200 seeds reach
+        the same modularity, on real_mid_house_session 15 against 14 (settled only on
+        mid_islands_3000, 167 against 13, and mid_sbm_und_4000, 67 against 43). leiden_quality
+        compares the seeds' mean instead
     leidenalg:
       call: "leidenalg.find_partition(g, ModularityVertexPartition, n_iterations = -1, seed = s) for s = 0..199; its quality() (the modularity) of the outcome most seeds reach (communities_leidenalg_oracle.py)"
       only_on: [complete6, florentine, karate, kite, les_miserables, path10, real_small_senate_month, real_weights_und, star8, two_triangles_isolate, twomode_random, twomode_weighted]
@@ -668,6 +689,11 @@ leiden_modularity_weighted:
       reason: >-
         As for leiden_modularity: weighted_und 0.42504 in 80 of 200 seeds against the scored
         partition's 0.42562 in 15.
+      size_limit: {nodes: 500}
+      size_reason: >-
+        not unique on the sized tier, so the outcome most of 200 seeds reach is chance:
+        python-igraph 1.0.0 leaves the most frequent outcome unsettled on all five undirected
+        weighted mid networks without negative weights (at most 2 of 200 seeds alike)
     leidenalg:
       call: "as for leiden_modularity, with weights = the edge weights"
       only_on: [les_miserables, twomode_weighted, weighted_und]
@@ -730,6 +756,13 @@ leiden_cpm:
         weighted_und 25 against 15 (0.077). Settled where the manifest still compares:
         real_weights_und 57 against 39 (p 0.041); the others by wider leads. No reference output is
         kept on these fixtures: the oracle does not run them.
+      size_limit: {nodes: 500}
+      size_reason: >-
+        not unique on the sized tier, so the outcome most of 200 seeds reach is chance:
+        python-igraph 1.0.0 leaves the most frequent outcome unsettled (binomial p of its lead 0.05
+        or more) on 17 of the 18 undirected mid networks (at most 17 of 200 seeds alike; settled
+        only on real_mid_house_session, where all 200 agree). leiden_cpm_quality compares the seeds'
+        mean instead
     leidenalg:
       call: "leidenalg.find_partition(g, CPMVertexPartition, resolution_parameter = 0.1, n_iterations = -1, seed = s) for s = 0..199; (quality() - 0.1 n) / 2m, python-igraph's (1/2m) sum_ij (A_ij - 0.1) delta, of the outcome most seeds reach (communities_leidenalg_oracle.py)"
       only_on: [complete6, davis_twomode, florentine, gnp_und_dense, karate, kite, les_miserables, path10, real_small_senate_month, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights]

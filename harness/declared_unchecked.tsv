@@ -12,7 +12,7 @@ average_clustering	gephi	fixtures
 bb_disparity	networkit	tags
 bcapprox_all_weighted	networkx	tags
 betweenness_weighted	definition	tags
-betweenness_weighted	networkit	tags
+betweenness_weighted	networkit	tags+fixtures
 betweenness_weighted	networkx	tags
 betweenness_weighted_strength	tnet	tags
 centralization_eigenvector	igraph	tags
@@ -115,7 +115,6 @@ nxo_prominent_group_members	networkx	tags
 nxo_prominent_value_options	networkx	tags
 nxo_triangles_sorted	gephi	fixtures
 pagerank	gephi	fixtures
-pagerank	networkit	tags
 pagerank_undirected	gephi	fixtures
 paths_goldberg_radzik_shift	networkx	tags
 rem_fit_activity	remstats	fixtures

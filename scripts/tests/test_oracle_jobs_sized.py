@@ -33,7 +33,7 @@ def pack(oracle, fixture, entries, skipped, sha=None):
 class CarryOver(unittest.TestCase):
     areas = {"clique_number": "subgroups", "betweenness": "paths", "triad_census": "core"}
 
-    def test_definition_subgroups_declined_are_kept(self):
+    def test_declined_values_of_a_kept_area_are_kept(self):
         old = pack("definition", "mid_x", {"clique_number": REC, "betweenness": REC}, {})
         new = pack("definition", "mid_x", {}, {"clique_number": DECLINED, "betweenness": DECLINED})
         self.assertEqual(oracle_jobs.carry_over(old, new, self.areas), ["clique_number"])
@@ -44,8 +44,8 @@ class CarryOver(unittest.TestCase):
         self.assertIn("not recomputed: its script stays with the candidates", new["carried"]["clique_number"])
 
     def test_a_value_the_script_computed_is_not_replaced(self):
-        old = pack("networkx", "mid_x", {"clique_number": REC}, {})
-        new = pack("networkx", "mid_x", {"clique_number": {"full": [2.0]}}, {})
+        old = pack("definition", "mid_x", {"clique_number": REC}, {})
+        new = pack("definition", "mid_x", {"clique_number": {"full": [2.0]}}, {})
         self.assertEqual(oracle_jobs.carry_over(old, new, self.areas), [])
         self.assertEqual(new["entries"]["clique_number"], {"full": [2.0]})
         self.assertNotIn("carried", new)
@@ -61,8 +61,8 @@ class CarryOver(unittest.TestCase):
         self.assertIn("triad_census", new["skipped"])
 
     def test_a_tool_failure_is_not_kept(self):
-        old = pack("networkx", "mid_x", {"clique_number": REC}, {})
-        new = pack("networkx", "mid_x", {}, {"clique_number": "tool error: boom"})
+        old = pack("definition", "mid_x", {"clique_number": REC}, {})
+        new = pack("definition", "mid_x", {}, {"clique_number": "tool error: boom"})
         self.assertEqual(oracle_jobs.carry_over(old, new, self.areas), [])
 
     def test_nothing_is_carried_from_another_source_file(self):

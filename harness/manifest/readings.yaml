@@ -1043,6 +1043,52 @@ eig_adjacency_smallest_as_networkit:
         the definition of eig_adjacency_smallest on the network as networkit reads it: parallel
         edges as one, with the weight of the last
 
+coreness_all_as_networkit:
+  params: {fn: reading, of: coreness_all, tool: networkit, graph: [no_loops]}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        the definition of coreness_all on the network as networkit is given it: without loops
+
+modularity_as_networkit:
+  non_numbers: [nan]
+  params: {fn: reading, of: modularity, tool: networkit, rule: networkit_modularity}
+  applies_to: undirected
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        NetworKit counts every undirected loop once in the total and in the internal weight, and
+        adds to a node's degree, where each loop counts once, the weight of its first loop: with
+        several loops at a node the others count once only (F174). (entry modularity)
+
+modularity_weighted_as_networkit:
+  non_numbers: [nan]
+  params: {fn: reading, of: modularity_weighted, tool: networkit, rule: networkit_modularity}
+  applies_to: undirected
+  requires_weights: true
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        NetworKit counts every undirected loop once in the total and in the internal weight, and
+        adds to a node's degree, where each loop counts once, the weight of its first loop: with
+        several loops at a node the others count once only (F174). (entry modularity_weighted)
+
+diameter_weighted_as_networkit:
+  params: {fn: reading, of: diameter_weighted, tool: networkit, rule: networkit_diameter}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-12, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        the exact weighted diameter cut to a whole number (F140). (entry diameter_weighted)
+      undefined_when: [negative_weights]
+      undefined_reason: As for the definition of diameter_weighted, whose undefined_reason says why.
+
 pagerank_weighted_as_networkit:
   params: {fn: reading, of: pagerank_weighted, tool: networkit, with: {loops: once}}
   applies_to: any

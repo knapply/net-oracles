@@ -67,7 +67,7 @@ Measure id: `modularity`. Original family: Communities.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f035">F035</a></td><td>NetworkX</td><td>convention</td><td>Returns 0 for modularity, Louvain, density and nominal assortativity on edgeless input</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f035">F035</a></td><td>NetworkX</td><td>convention</td><td>Returns 0 for modularity, Louvain, density and nominal assortativity on edgeless input</td></tr><tr><td><a href="../../findings.html#f174">F174</a></td><td>NetworKit</td><td>defect</td><td>Modularity counts only one of several loops at a node twice</td></tr></tbody></table></div>
 
 **Tools cited:** [bastian2009gephi](../../references.html#bastian2009gephi), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [rubinov2010complex](../../references.html#rubinov2010complex), [staudt2016networkit](../../references.html#staudt2016networkit), [tool_cdlib](../../references.html#tool_cdlib), [tool_graspologic](../../references.html#tool_graspologic), [tool_sknetwork](../../references.html#tool_sknetwork)
 

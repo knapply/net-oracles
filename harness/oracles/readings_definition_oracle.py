@@ -802,6 +802,37 @@ def graspologic_modularity(fx, e):
     return [float(x[0]) - math.fsum(w for a, b, w in edges_of(fx) if a == b) / total]
 
 
+@rule("networkit_modularity")
+def networkit_modularity(fx, e):
+    """NetworKit counts every undirected loop once in the total and in the internal weight, and adds
+    to a node's degree, where each loop counts once, the weight of its first loop: with one loop
+    per node that is Newman's degree, with several the others count once only."""
+    p = base_params(e)
+    edges = edges_of(fx) if p.get("weighted") else [(a, b, 1.0) for a, b, _w in edges_of(fx)]
+    total = math.fsum(w for _a, _b, w in edges)
+    if fx.directed:
+        return None
+    if not total:
+        return [math.nan]
+    label = [3 * v // fx.n for v in range(fx.n)]          # partition blocks3
+    volume, first = [[] for _ in range(3)], set()
+    for a, b, w in edges:
+        volume[label[a]].append(w)
+        if a != b or a not in first:
+            volume[label[b]].append(w)
+        if a == b:
+            first.add(a)
+    inside = math.fsum(w for a, b, w in edges if label[a] == label[b])
+    return [inside / total - math.fsum((math.fsum(v) / (2 * total)) ** 2 for v in volume)]
+
+
+@rule("networkit_diameter")
+def networkit_diameter(fx, e):
+    """The exact weighted diameter cut to a whole number (F140)."""
+    x = evaluated(fx, {"of": e["of"]})
+    return x if not x else [float(math.floor(v * (1 + 1e-12))) if math.isfinite(v) else v for v in x]
+
+
 @rule("graphblas_directed_clustering")
 def graphblas_directed_clustering(fx, e):
     """graphblas-algorithms' clustering_directed (algorithms/cluster.py, Apache-2.0) on a DiGraph

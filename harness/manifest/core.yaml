@@ -29,12 +29,7 @@ degree_all:
     pyigraph:
       call: "python-igraph: g.degree(mode=\"all\", loops=True)"
     networkit:
-      call: "G.degree(v) (undirected) or G.degreeIn(v) + G.degreeOut(v), fixture edges added one by one"
-      undefined_on: [multi_loops_und]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel
-        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
-        graph for the standard closeness), so no value is compared.
+      call: "G.weightedDegree(v, countSelfLoopsTwice = True) on the unweighted graph (undirected; G.degree(v) counts a self-loop once) or G.degreeIn(v) + G.degreeOut(v), fixture edges added one by one"
     published:
       call: 'degree column of the table (kite: Krackhardt 1990; karate: Zachary 1977; Florentine:
         Padgett and Ansell 1993)'
@@ -64,12 +59,7 @@ degree_all_noloops:
     pyigraph:
       call: "python-igraph: g.degree(mode=\"all\", loops=False)"
     networkit:
-      call: "G.removeSelfLoops(); G.degree(v) or G.degreeIn(v) + G.degreeOut(v)"
-      undefined_on: [multi_loops_und]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel
-        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
-        graph for the standard closeness), so no value is compared.
+      call: "G.removeSelfLoops(); G.weightedDegree(v) on the unweighted graph or G.degreeIn(v) + G.degreeOut(v)"
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: degrees_und / degrees_dir (in +
         out), on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
@@ -242,6 +232,9 @@ betweenness:
         oracle halves netrankr's sum over ordered pairs.
     networkit:
       call: "nk.centrality.Betweenness(G, normalized = False)"
+      undefined_when: [null_graph]
+      undefined_reason: >-
+        On a graph without nodes NetworKit stops the process ("node not in the graph").
     rustworkx:
       call: "rx.betweenness_centrality(G, normalized = False) on a multigraph"
     bctpy:
@@ -301,13 +294,10 @@ betweenness_normalized:
         others.
     networkit:
       call: "nk.centrality.Betweenness(G, normalized = True)"
-      undefined_on: [pair, single_node]
+      undefined_when: [null_graph, one_node, two_nodes]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel
-        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
-        graph for the standard closeness), so no value is compared. Normalized betweenness
-        divides by (n - 1)(n - 2), which is 0 on fewer than three nodes; the script writes
-        no value there.
+        With fewer than three nodes the normalization divides by (n - 1)(n - 2) = 0, and on a graph
+        without nodes NetworKit stops the process ("node not in the graph").
     rustworkx:
       call: "rx.betweenness_centrality(G, normalized = True) on a multigraph"
     published:
@@ -448,10 +438,14 @@ betweenness_weighted:
         every input with a negative weight (both small networks that have one are listed), so the
         real networks of the sized tier are covered too.
       differs_when: [zero_weights]
+      differs_on: [real_mid_activsg2000]
       reason: >-
-        O7: shortest paths through an edge of length 0: the tool counts paths at tied
-        distances, so the two ends of the edge are each other's predecessors and a
-        node is credited with paths it is not on (fuzz.md).
+        O7: shortest paths through an edge of length 0: the tool counts paths at tied distances, so
+        the two ends of the edge are each other's predecessors and a node is credited with paths it
+        is not on (fuzz.md). On activsg2000 NetworKit compares path lengths as floating-point sums,
+        so paths of equal decimal length (weights with up to five decimals) added in another order
+        do not tie: 16,870.5294 at one node, where path counting in exact integer lengths gives
+        16,870.0588, as igraph does.
     bctpy:
       call: "bct.betweenness_wei(L), L = shortest parallel edge as length"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]

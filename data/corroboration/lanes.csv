@@ -319,7 +319,7 @@ N11d,css,css_consensus_las_union,css_accuracy,partial,37,36,definition;sna,docum
 N11d,css,css_consensus_or_col,css_accuracy,partial,37,36,definition;sna,documented: ucinet
 N11d,css,css_consensus_or_row,css_accuracy,partial,37,36,definition;sna,documented: ucinet
 N11d,css,css_consensus_romney_batchelder,,partial,36,29,definition;sna,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11d,descriptive,diameter_weighted,diameter,partial,11,10,bct;definition;graphtool;igraph;networkx,run: boost gephi jgrapht published (already an oracle of this measure on other entries); documented: ucinet
+N11d,descriptive,diameter_weighted,diameter,partial,11,10,bct;definition;graphtool;igraph;networkit;networkx,run: boost gephi jgrapht published (already an oracle of this measure on other entries); documented: ucinet
 N11d,descriptive,diameter_weighted_strength,diameter,partial,11,10,definition;graphtool;networkx,run: bct bctpy boost gephi igraph jgrapht networkit published pyigraph (already an oracle of this measure on other entries); documented: ucinet
 N11d,descriptive,eccentricity_weighted,eccentricity,partial,11,10,definition;graphtool;networkx,run: bct bctpy boost gephi igraph jgrapht networkit pyigraph (already an oracle of this measure on other entries); documented: ucinet
 N11d,descriptive,eccentricity_weighted_strength,eccentricity,partial,11,10,definition;graphtool;networkx,run: bct bctpy boost gephi igraph jgrapht networkit pyigraph (already an oracle of this measure on other entries); documented: ucinet

@@ -68,6 +68,59 @@ def labels(groups, n):
     return out
 
 
+DENSE_LIMIT = 10000     # nodes: numpy's dense eigenvalues need 8 n^2 bytes and more, 6 GB at 27,275 nodes
+
+
+def perron_root(fx, weighted) -> float:
+    """The largest eigenvalue of the summed adjacency matrix (a self-loop once), for nonnegative
+    weights, without forming the matrix. The eigenvalues of a digraph are those of its strong
+    components, and on each the shifted matrix B + s I is primitive, so x <- (B + s I) x turns to
+    the Perron vector while min and max of (B x)_i / x_i enclose the root (Collatz and Wielandt).
+    The iteration ends when the two are within 1e-12 of each other, relatively."""
+    src, tgt = np.array(fx.src, dtype=np.int64), np.array(fx.tgt, dtype=np.int64)
+    w = np.array(weights(fx), dtype=float) if weighted else np.ones(len(src))
+    if (w < 0).any():
+        raise ValueError("perron_root needs nonnegative weights")
+    keep = w > 0
+    src, tgt, w = src[keep], tgt[keep], w[keep]
+    if not fx.directed:
+        off = src != tgt
+        src, tgt, w = (np.concatenate([src, tgt[off]]), np.concatenate([tgt, src[off]]),
+                       np.concatenate([w, w[off]]))
+    g = rx.PyDiGraph(multigraph=True)
+    g.add_nodes_from(list(range(fx.n)))
+    g.add_edges_from_no_data(list(zip(src.tolist(), tgt.tolist())))
+    comp = np.empty(fx.n, dtype=np.int64)
+    for k, members in enumerate(rx.strongly_connected_components(g)):
+        comp[members] = k
+    inside = comp[src] == comp[tgt]
+    src, tgt, w = src[inside], tgt[inside], w[inside]
+    order = np.argsort(comp[src], kind="stable")
+    src, tgt, w = src[order], tgt[order], w[order]
+    cuts = np.flatnonzero(np.diff(comp[src])) + 1
+    best = 0.0
+    for part in sorted(np.split(np.arange(len(src)), cuts), key=len, reverse=True):
+        if not len(part):
+            continue
+        nodes, at = np.unique(np.concatenate([src[part], tgt[part]]), return_inverse=True)
+        a, b, c = at[:len(part)], at[len(part):], w[part]
+        x = np.ones(len(nodes))
+        for _ in range(100000):
+            y = np.bincount(a, weights=c * x[b], minlength=len(nodes))
+            ratio = y / x
+            low, high = ratio.min(), ratio.max()
+            if high <= best:
+                break
+            if high - low <= 1e-12 * high:
+                best = max(best, float(low + high) / 2)
+                break
+            x = y + 0.1 * high * x
+            x /= x.max()
+        else:
+            raise ArithmeticError("the largest eigenvalue was not enclosed within 100000 steps")
+    return best
+
+
 def steiner_edges(fx, e):
     """Edge positions of rx.steiner_tree (Mehlhorn's 2-approximation) on the
     simple reading, terminals every third node; nothing where the steiner
@@ -109,11 +162,14 @@ def compute(variant: str, spec: dict, fx):
     if fn == "eigenvector" and e.get("scale") == "unit" \
             and e.get("mode", "in") == "in":
         g = build(fx)
-        x = rx.eigenvector_centrality(g, weight_fn=wfn(wt), max_iter=100000, tol=1e-14)
+        # 300,000 steps on the Minnesota road network, whose two largest eigenvalues are 3.23240, 3.23194
+        x = rx.eigenvector_centrality(g, weight_fn=wfn(wt), max_iter=1000000, tol=1e-14)
         return ordered(x, n)
     if fn == "katz" and e.get("normalized") and n >= 1:
-        a = np.array(adjacency(fx, weighted=wt, loops="once"))
-        lam = max(abs(np.linalg.eigvals(a))) if n else 0.0
+        if n > DENSE_LIMIT:
+            lam = perron_root(fx, wt)
+        else:
+            lam = max(abs(np.linalg.eigvals(np.array(adjacency(fx, weighted=wt, loops="once")))))
         alpha = e["alpha_fraction"] / lam if lam > 0 else e["alpha_fraction"]
         g = build(fx)
         x = rx.katz_centrality(g, alpha=float(alpha), beta=1.0, weight_fn=wfn(wt),

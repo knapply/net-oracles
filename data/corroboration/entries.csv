@@ -297,6 +297,7 @@ core_shell_as_networkx,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,networkx,-,-,-
 core_shell_k1,cores,N11d,corroborated,37,37,36,1,0,0,0,0,0,0,definition;graphtool;networkx,definition;graphtool;networkx,-,-
 core_shell_k1_as_networkx,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,networkx,-,-,-
 coreness_all,subgroups,N11d,corroborated,37,37,37,0,0,0,0,0,0,0,bct;definition;graphtool;igraph;jgrapht;networkit;networkx;rustworkx;sknetwork,bct;definition;graphtool;igraph;jgrapht;networkit;networkx;rustworkx;sknetwork,-,-
+coreness_all_as_networkit,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,networkit,-,-,-
 coreness_all_as_sknetwork,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,sknetwork,-,-,-
 coreness_in,subgroups,N11d,corroborated,16,16,16,0,0,0,0,0,0,0,definition;graphtool;igraph,definition;graphtool;igraph,-,-
 coreness_out,subgroups,N11d,corroborated,16,16,16,0,0,0,0,0,0,0,definition;graphtool;igraph,definition;graphtool;igraph,-,-
@@ -443,7 +444,8 @@ diameter,descriptive,N11d,corroborated,37,37,37,0,0,0,0,0,0,0,bct;boost;definiti
 diameter_all,descriptive,N11d,corroborated,16,16,16,0,0,0,0,0,0,0,definition;gephi;graphtool;igraph,definition;gephi;graphtool;igraph,-,-
 diameter_connected,descriptive,N11d,corroborated,37,37,37,0,0,0,0,0,0,0,definition;graphtool;igraph,definition;graphtool;igraph,-,-
 diameter_in,descriptive,N11d,corroborated,16,16,16,0,0,0,0,0,0,0,definition;graphtool;networkx,definition;graphtool;networkx,-,-
-diameter_weighted,descriptive,N11d,partial,11,10,10,0,0,0,0,1,0,0,bct;definition;graphtool;igraph;networkx,bct;definition;graphtool;igraph;networkx,-,-
+diameter_weighted,descriptive,N11d,partial,11,10,10,0,0,0,0,1,0,0,bct;definition;graphtool;igraph;networkit;networkx,bct;definition;graphtool;igraph;networkit;networkx,-,-
+diameter_weighted_as_networkit,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,networkit,-,-,-
 diameter_weighted_strength,descriptive,N11d,partial,11,10,10,0,0,0,0,1,0,0,definition;graphtool;networkx,definition;graphtool;networkx,-,-
 dichotomize_density,descriptive_more,N11d,partial,37,31,0,31,0,0,0,0,6,0,definition;sna,definition;sna,-,-
 dichotomize_density_as_sna,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,sna,-,-,-
@@ -1010,9 +1012,11 @@ mixing_matrix_nodes,spectral,N11d,partial,37,2,0,0,2,0,0,35,0,0,answers:no_edge_
 mixing_matrix_nodes_in,spectral,N11d,partial,16,1,0,0,1,0,0,15,0,0,answers:no_edge_forced;homophily,answers:no_edge_forced;homophily,no_edge_forced,-
 mixing_matrix_nodes_out,spectral,N11d,partial,16,1,0,0,1,0,0,15,0,0,answers:no_edge_forced;homophily,answers:no_edge_forced;homophily,no_edge_forced,-
 modularity,subgroups,N11d,corroborated,37,37,37,0,0,0,0,0,0,0,cdlib;definition;graphtool;graspologic;igraph;networkit;networkx;sknetwork,cdlib;definition;graphtool;graspologic;igraph;networkit;networkx;sknetwork,-,-
+modularity_as_networkit,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,networkit,-,-,-
 modularity_resolution,subgroups,N11d,corroborated,37,37,37,0,0,0,0,0,0,0,definition;graphtool;graspologic;igraph;networkx;sknetwork,definition;graphtool;graspologic;igraph;networkx;sknetwork,-,-
 modularity_weighted,subgroups,N11d,corroborated,12,12,12,0,0,0,0,0,0,0,definition;graphtool;graspologic;igraph;networkit;networkx;sknetwork,definition;graphtool;graspologic;igraph;networkit;networkx;sknetwork,-,-
 modularity_weighted_as_graspologic,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,graspologic,-,-,-
+modularity_weighted_as_networkit,readings,N11d,reading,0,0,0,0,0,0,0,0,0,0,networkit,-,-,-
 motif_census_3,descriptive_more,N11d,corroborated,21,21,21,0,0,0,0,0,0,0,definition;igraph;networkx;sna,definition;igraph;networkx;sna,-,-
 motif_census_3_directed,descriptive_more,N11d,corroborated,16,16,16,0,0,0,0,0,0,0,definition;igraph;networkx;sna,definition;igraph;networkx;sna,-,-
 motif_census_4,descriptive_more,N11d,corroborated,21,21,15,6,0,0,0,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-

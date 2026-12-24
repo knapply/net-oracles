@@ -67,7 +67,7 @@ Measure id: `diameter`. Original family: Paths and distances.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f067">F067</a></td><td>NetworKit</td><td>defect</td><td>Exact diameter of a weighted graph is cut to a whole number</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f067">F067</a></td><td>NetworKit</td><td>defect</td><td>Exact diameter of a weighted graph is cut to a whole number</td></tr><tr><td><a href="../../findings.html#f140">F140</a></td><td>NetworKit</td><td>defect</td><td>The exact weighted diameter is cut to a whole number</td></tr></tbody></table></div>
 
 **References:** [barrat2004architecture](../../references.html#barrat2004architecture), [chiba1985arboricity](../../references.html#chiba1985arboricity), [dial1969algorithm](../../references.html#dial1969algorithm), [dijkstra1959note](../../references.html#dijkstra1959note), [garlaschelli2004patterns](../../references.html#garlaschelli2004patterns), [hage1995eccentricity](../../references.html#hage1995eccentricity), [hopcroft1973algorithm](../../references.html#hopcroft1973algorithm), [kaiser2008mean](../../references.html#kaiser2008mean)
 

@@ -294,25 +294,11 @@ closeness:
       differs_when: [disconnected]
     networkit:
       call: "nk.centrality.Closeness(G, True, ClosenessVariant.STANDARD) divided by n - 1 (NetworKit 11 returns the normalized value whatever the flag says)"
-      undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair,
-        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-        real_small_glottolog_chibchan, real_small_go_slim, single_node,
-        two_triangles_isolate, weighted_dir, mid_gnm_dir_3000, mid_gnm_dir_real_2500,
-        mid_gnm_und_int_2500, mid_islands_3000, mid_messy_dir_int_2000, mid_messy_und_2000,
-        mid_plc_dir_4000, mid_sbm_dir_3000, mid_twomode_2500, real_mid_biogrid_pombe,
-        real_mid_clics3, real_mid_commuting_counties, real_mid_copenhagen,
-        real_mid_glottolog_full, real_mid_hemibrain_mb, real_mid_minnesota,
-        real_mid_openflights_routes, real_mid_osm_town, real_mid_us_counties]
+      undefined_when: [disconnected, not_strongly_connected, null_graph, one_node]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
-        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
-        standard closeness), so no value is compared. On the real small networks named here
-        NetworKit refuses the graph as disconnected ('the standard definition of closeness is not
-        defined on disconnected graphs'): borders_africa and go_slim (directed) have several weak
-        components, and bea_use71, borders_europe and glottolog_chibchan are weakly but not
-        strongly connected. The sized networks named here have an unreachable pair, and NetworKit
-        refuses them: 'the standard definition of closeness is not defined on disconnected graphs'
-        (sized run 51437316063).
+        NetworKit's standard closeness refuses a graph that is not (strongly) connected ('the
+        standard definition of closeness is not defined on disconnected graphs'), and a single node
+        has no distances.
     jgrapht:
       call: 'JGraphT 1.5.2: new ClosenessCentrality<>(g, false, false) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
       expect: [{values: [0, inf]}]
@@ -405,25 +391,11 @@ closeness_normalized:
       call: "python-igraph: g.closeness(mode=\"out\", weights=None, normalized=True)"
     networkit:
       call: "nk.centrality.Closeness(G, True, ClosenessVariant.STANDARD)"
-      undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair,
-        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-        real_small_glottolog_chibchan, real_small_go_slim, single_node,
-        two_triangles_isolate, weighted_dir, mid_gnm_dir_3000, mid_gnm_dir_real_2500,
-        mid_gnm_und_int_2500, mid_islands_3000, mid_messy_dir_int_2000, mid_messy_und_2000,
-        mid_plc_dir_4000, mid_sbm_dir_3000, mid_twomode_2500, real_mid_biogrid_pombe,
-        real_mid_clics3, real_mid_commuting_counties, real_mid_copenhagen,
-        real_mid_glottolog_full, real_mid_hemibrain_mb, real_mid_minnesota,
-        real_mid_openflights_routes, real_mid_osm_town, real_mid_us_counties]
+      undefined_when: [disconnected, not_strongly_connected, null_graph, one_node]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
-        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
-        standard closeness), so no value is compared. On the real small networks named here
-        NetworKit refuses the graph as disconnected ('the standard definition of closeness is not
-        defined on disconnected graphs'): borders_africa and go_slim (directed) have several weak
-        components, and bea_use71, borders_europe and glottolog_chibchan are weakly but not
-        strongly connected. The sized networks named here have an unreachable pair, and NetworKit
-        refuses them: 'the standard definition of closeness is not defined on disconnected graphs'
-        (sized run 51437316063).
+        NetworKit's standard closeness refuses a graph that is not (strongly) connected ('the
+        standard definition of closeness is not defined on disconnected graphs'), and a single node
+        has no distances.
     sknetwork:
       call: "sknetwork.ranking.Closeness(method = 'exact').fit_predict(A simple)"
       expect: [{values: [0]}]
@@ -487,22 +459,11 @@ closeness_in:
       call: "python-igraph: g.closeness(mode=\"in\", weights=None, normalized=True)"
     networkit:
       call: "nk.centrality.Closeness(reversed G, True, ClosenessVariant.STANDARD)"
-      undefined_on: [empty, gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71,
-        real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
-        real_small_go_slim, weighted_dir, mid_gnm_dir_3000, mid_gnm_dir_real_2500,
-        mid_messy_dir_int_2000, mid_plc_dir_4000, mid_sbm_dir_3000,
-        real_mid_commuting_counties, real_mid_copenhagen, real_mid_glottolog_full,
-        real_mid_hemibrain_mb, real_mid_openflights_routes, real_mid_osm_town]
+      undefined_when: [disconnected, not_strongly_connected, null_graph, one_node]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
-        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
-        standard closeness), so no value is compared. On the real small networks named here
-        NetworKit refuses the graph as disconnected ('the standard definition of closeness is not
-        defined on disconnected graphs'): borders_africa and go_slim (directed) have several weak
-        components, and bea_use71, borders_europe and glottolog_chibchan are weakly but not
-        strongly connected. The sized networks named here have an unreachable pair, and NetworKit
-        refuses them: 'the standard definition of closeness is not defined on disconnected graphs'
-        (sized run 51437316063).
+        NetworKit's standard closeness refuses a graph that is not (strongly) connected ('the
+        standard definition of closeness is not defined on disconnected graphs'), and a single node
+        has no distances.
     jgrapht:
       call: 'JGraphT 1.5.2: new ClosenessCentrality<>(g, true, true) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
       expect: [{values: [0, inf]}]
@@ -549,19 +510,11 @@ closeness_all:
       call: "python-igraph: g.closeness(mode=\"all\", weights=None, normalized=True)"
     networkit:
       call: "nk.centrality.Closeness(undirected G, True, ClosenessVariant.STANDARD)"
-      undefined_on: [empty, real_small_borders_africa, real_small_go_slim, real_mid_copenhagen,
-        real_mid_glottolog_full, real_mid_hemibrain_mb, real_mid_openflights_routes,
-        real_mid_osm_town]
+      undefined_when: [disconnected, null_graph, one_node]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
-        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
-        standard closeness), so no value is compared. On the real small networks named here
-        NetworKit refuses the graph as disconnected ('the standard definition of closeness is not
-        defined on disconnected graphs'): borders_africa and go_slim (directed) have several weak
-        components, and bea_use71, borders_europe and glottolog_chibchan are weakly but not
-        strongly connected. The sized networks named here have an unreachable pair, and NetworKit
-        refuses them: 'the standard definition of closeness is not defined on disconnected graphs'
-        (sized run 51437316063).
+        NetworKit's standard closeness refuses a disconnected graph ('the standard definition of
+        closeness is not defined on disconnected graphs'), here the undirected reading, and a single
+        node has no distances.
     graphtool:
       call: "gt.closeness(g read undirected, norm = True) (graphtool_core_oracle.py)"
 
@@ -671,26 +624,16 @@ closeness_weighted:
         real networks of the sized tier are covered too.
     networkit:
       call: "nk.centrality.Closeness(G_weighted, True, ClosenessVariant.STANDARD)"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration,
-        weighted_dir, mid_gnm_dir_real_2500, mid_gnm_und_int_2500, mid_messy_dir_int_2000,
-        real_mid_clics3, real_mid_commuting_counties, real_mid_hemibrain_mb,
-        real_mid_osm_town]
-      undefined_when: [negative_weights]
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_when: [disconnected, not_strongly_connected, negative_weights, null_graph, one_node]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel
-        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
-        graph for the standard closeness), so no value is compared. bea_use71, senate_month,
-        state_migration: zero weights taken as path lengths. Counting shortest paths (Brandes) and
-          the closeness and harmonic sums need strictly positive lengths, and igraph refuses zero
-          or negative ones ('Weight vector must be positive'): zero-length arcs make the number of
-          shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
-          shortest walks) and put two distinct nodes at distance 0 (bea_use71 has 118,
-          senate_month has 70, state_migration has 254 zero-weight edges). The tag
-          negative_weights declares the same on every input with a negative weight (both small
-          networks that have one are listed), so the real networks of the sized tier are covered
-          too. The sized networks named here have an unreachable pair, and NetworKit refuses them:
-          'the standard definition of closeness is not defined on disconnected graphs' (sized run
-          51437316063).
+        NetworKit's standard closeness refuses a graph that is not (strongly) connected ('the
+        standard definition of closeness is not defined on disconnected graphs'), and a single node
+        has no distances. bea_use71, senate_month, state_migration: zero weights taken as path
+        lengths. The closeness sums need strictly positive lengths, and igraph refuses zero or
+        negative ones ('Weight vector must be positive'): zero-length arcs put two distinct nodes at
+        distance 0 (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges).
     jgrapht:
       call: 'JGraphT 1.5.2: new ClosenessCentrality<>(g_weighted, false, true) on a pseudograph
         (oracles/system/jgrapht/Oracle.java)'
@@ -1162,32 +1105,25 @@ eigenvector_networkx:
         igraph gives 1 to the nodes without an outgoing tie in the mode's direction and 0 to the
         rest there (pair, the arc 0 -> 1: 0, 1), a rule of the tool, not a value of the measure.
     networkx:
-      call: "nx.eigenvector_centrality_numpy(G); it refuses graphs that are not (strongly) connected, which are then not run"
-      undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair, single_node, two_triangles_isolate, weighted_dir,
-        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-        real_small_glottolog_chibchan, real_small_go_slim]
+      call: "nx.eigenvector_centrality_numpy(G, max_iter = 100000, tol = 0)"
+      undefined_when: [disconnected, not_strongly_connected, one_node]
       undefined_reason: >-
-        NetworkX raises an error: its power iteration does not converge on
-        these networks (disconnected, or without a unique leading
-        eigenvector).
-        Real small networks: bea_use71, borders_africa, borders_europe, glottolog_chibchan and
-        go_slim are not strongly connected, and nx.eigenvector_centrality_numpy raises
-        AmbiguousSolution ('does not give consistent results for disconnected graphs'): the leading
-        eigenvector of a reducible matrix need not be unique or positive.
+        NetworkX refuses a graph that is not (strongly) connected, where the leading eigenvector
+        need not be unique (AmbiguousSolution: 'does not give consistent results for disconnected
+        graphs'), and on one node ARPACK is given no room for a vector (TypeError).
     rustworkx:
-      call: "rx.eigenvector_centrality(G, max_iter = 100000, tol = 1e-14)"
+      call: "rx.eigenvector_centrality(G, max_iter = 1000000, tol = 1e-14)"
       power_tol: 1.0e-14
-      undefined_on: [pair, real_small_glottolog_chibchan, real_small_go_slim, real_mid_copenhagen,
-        real_mid_glottolog_full, real_mid_house_session, real_mid_minnesota]
+      undefined_on: [pair, real_small_glottolog_chibchan, real_small_go_slim, real_mid_glottolog_full, real_mid_copenhagen, real_mid_house_session]
       undefined_reason: >-
-        The pair fixture is one arc, so A is nilpotent and rustworkx's shifted power iteration x <-
-        x + A^T x (rustworkx-core centrality.rs) converges only like 1/k; at tol = 1e-14 it raises
-        FailedToConverge after max_iter = 100000 steps. On glottolog_chibchan and go_slim
-        rustworkx's power iteration does not converge in 100000 iterations (FailedToConverge).
-        On copenhagen, glottolog_full, house_session and minnesota the script's stopping rule, tol =
-        1e-14 within 100000 steps, is not met either (FailedToConverge, sized run 51437316063). That is
-        the rule of the script, not a vector left undefined: rustworkx converges on copenhagen and
-        glottolog_full at tol = 1e-13 and on house_session at 1e-12.
+        rustworkx raises FailedToConverge. Without a directed cycle (pair, one arc;
+        glottolog_chibchan, go_slim, glottolog_full) A is nilpotent and the shifted power iteration
+        x <- x + A^T x (rustworkx-core centrality.rs) converges only like 1/k. On copenhagen
+        (parallel contacts, eigenvalues 1440.419 and -1440.307) and house_session (bipartite, 553.09
+        and -553.09) the step stops shrinking at the rounding of sums of that size, above the
+        threshold n 1e-14: a numpy copy of the iteration stays at a step of 1.1e-10 on house_session
+        from 9,000 to 60,000 steps, against a threshold of 1.1e-11, and rustworkx ends on copenhagen
+        at tol 1e-13 but not at 3e-14.
     graphblas:
       call: "nx.eigenvector_centrality(G simple, tol = 1e-14, backend = 'graphblas')"
       expect: [{same_as: definition/eigenvector_networkx_as_graphblas}]
@@ -1337,20 +1273,19 @@ eigenvector_weighted_networkx:
     networkx:
       call: "nx.eigenvector_centrality_numpy(G, weight = 'weight')"
       tolerance: {rel: 1.0e-9, abs: 5.0e-10}  # activsg200's weighted matrix has eigenvalues 2.36399 and -2.36399: ARPACK's vector there is 2.8e-10 (absolute) from the one rustworkx and graphblas-algorithms agree on to 1e-19; it is theirs that is off (see rustworkx)
-      undefined_on: [weighted_dir, real_small_bea_use71, real_mid_fem_mesh2d]
+      undefined_on: [real_mid_fem_mesh2d]
+      undefined_when: [disconnected, not_strongly_connected, one_node]
       undefined_reason: >-
-        weighted_dir: NetworkX's power iteration does not converge on this network.
-        Real small networks: bea_use71 is not strongly connected, and
-        nx.eigenvector_centrality_numpy raises AmbiguousSolution ('does not give consistent results
-        for disconnected graphs'): the leading eigenvector of a reducible matrix need not be unique
-        or positive.
+        As for eigenvector_networkx: NetworkX refuses a graph that is not (strongly) connected,
+        where the leading eigenvector need not be unique (AmbiguousSolution: 'does not give
+        consistent results for disconnected graphs').
         real_mid_fem_mesh2d: the two leading eigenvalues lie 8e-7 apart (4.5101517 and 4.5101510,
         inverse iteration on the factored matrix), and nx.eigenvector_centrality_numpy calls ARPACK
         from a random start vector, so the vector it returns is another mixture in every run: two
         hosted runs of the same script differed by 2.8e-5 where the largest entry is 0.020 (396
         summary cells, scheduled verify run 50643147449). One run's vector is no reference.
     rustworkx:
-      call: "rx.eigenvector_centrality(G, weight_fn = float, max_iter = 100000, tol = 1e-14)"
+      call: "rx.eigenvector_centrality(G, weight_fn = float, max_iter = 1000000, tol = 1e-14)"
       power_tol: 1.0e-14
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
