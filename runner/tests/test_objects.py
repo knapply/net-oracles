@@ -7,7 +7,7 @@ import os
 import sys
 import unittest
 
-from runner import config, objects, references as refs
+from runner import cells, config, objects, references as refs
 
 HARNESS = os.path.join(config.REPO, "harness")
 CASES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "object_cases.json")
@@ -142,6 +142,18 @@ class Planted(unittest.TestCase):
         with self.assertRaises(objects.ObjectError):
             run("greedy_color_valid", self.karate, [1.0, 1.0], p)          # the constant: not a colouring
 
+    def test_greedy_colour_on_a_directed_graph(self):
+        """The planted mistake of F220: colours chosen against a node's successors only. On the
+        directed cycle of 7 nodes that gives 0, 0, 0, 0, 0, 0, 1 by largest first (5 arcs inside
+        one colour); the check reads an arc as an edge of the simple graph and answers 0."""
+        cycle = graph_of(self.common.load_fixture("cycle7_dir"))
+        p = {"strategy": "largest_first"}
+        self.assertEqual(run("greedy_color_valid", cycle, [0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 2.0], p), [1.0, 1.0])
+        self.assertEqual(run("greedy_color_valid", cycle, [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0], p)[0], 0.0)
+        pair = graph_of(self.common.load_fixture("pair"))
+        self.assertEqual(run("greedy_color_valid", pair, [0.0, 0.0], p)[0], 0.0)
+        self.assertEqual(run("greedy_color_valid", pair, [0.0, 1.0], p), [1.0, 1.0])
+
     def test_st_colouring(self):
         good = self.case("st_coloring_valid")
         self.assertEqual(run("st_coloring_valid", self.karate, good), [1.0] * 5)
@@ -186,6 +198,18 @@ class Planted(unittest.TestCase):
         with self.assertRaises(objects.ObjectError):
             run("fas_eades_bound", g, [1.0])                                   # the constant: not an arc
 
+    def test_eades_bound_of_a_disconnected_digraph(self):
+        """The bound counts the nodes with an arc: a directed triangle needs one arc removed, which
+        3/2 - 3/6 allows and 3/2 - 4/6, with a node apart, would not."""
+        tri = [(0, 1), (1, 2), (2, 0)]
+        for n in (3, 4, 9):
+            g = graph_of(self.common.Fixture("t", n, True, False, [], [a for a, _ in tri], [b for _, b in tri], None))
+            self.assertEqual(run("fas_eades_bound", g, [(2.0, 0.0)]), [1.0])
+            self.assertEqual(run("fas_eades_bound", g, [(2.0, 0.0), (0.0, 1.0)]), [0.0])   # above it
+            self.assertEqual(run("fas_eades_bound", g, []), [0.0])
+        none = graph_of(self.common.Fixture("e", 5, True, False, [], [], [], None))
+        self.assertEqual(run("fas_eades_bound", none, []), [1.0])
+
     def test_clique_removal(self):
         good = self.case("ap_clique_removal_valid")
         self.assertEqual(run("clique_removal_valid", self.karate, good), [1.0, 1.0])
@@ -221,6 +245,211 @@ class Planted(unittest.TestCase):
         w = graph_of(self.common.load_fixture("weighted_und"))
         lab = self.case("label_prop_fixed_point_weighted", "weighted_und")
         self.assertEqual(run("label_prop_fixed_point", w, lab, {"weighted": True}), [1.0])
+
+    def test_groups_connected(self):
+        good = self.case("leiden_connected")
+        self.assertEqual(run("groups_connected", self.karate, good), [1.0])
+        adj = self.karate.simple_adj()
+        bad = list(good)
+        # a node moved into a group it has no edge to: that group is no longer connected
+        lone = next(v for v in range(self.karate.n)
+                    if not any(good[u] == good[0] for u in adj[v]) and good[v] != good[0])
+        bad[lone] = good[0]
+        share = run("groups_connected", self.karate, bad)[0]
+        self.assertLess(share, 1.0)
+        self.assertGreater(share, 0.0)
+        self.assertEqual(run("groups_connected", self.karate, [0.0] * self.karate.n), [1.0])   # karate is connected
+        two = graph_of(self.common.load_fixture("two_triangles_isolate"))
+        self.assertEqual(run("groups_connected", two, [0.0] * 7), [0.0])           # one group, three pieces
+        self.assertEqual(run("groups_connected", two, [0.0, 0, 0, 1, 1, 1, 1]), [0.5])
+        with self.assertRaises(objects.ObjectError):
+            run("groups_connected", self.karate, [1.0])                              # the constant
+
+
+class ToolAnswers(unittest.TestCase):
+    """The checks that judge a tool's own answer (`expect: [{property: ...}]`): the committed output of
+    the tool passes, and each fault gives the zero of the test it breaks."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.common = _harness()
+
+    def tool(self, oracle, entry, fixture):
+        path = os.path.join(str(self.common.GOLDEN), oracle, fixture, f"{entry}.csv")
+        return graph_of(self.common.load_fixture(fixture)), list(refs.parse_golden(path))
+
+    def test_seeded_labels(self):
+        g, good = self.tool("networkx", "nx_seeded_labels", "karate")
+        self.assertEqual(run("seeded_labels_fixed", g, good), [1.0, 1.0, 1.0])
+        for k in range(3):
+            bad = [list(x) for x in good]
+            bad[0][k] = 99.0                                # a label no neighbour carries
+            got = run("seeded_labels_fixed", g, [tuple(x) for x in bad])
+            self.assertEqual(got[k], 0.0)
+            self.assertEqual([got[i] for i in range(3) if i != k], [1.0, 1.0])
+        with self.assertRaises(objects.ObjectError):
+            run("seeded_labels_fixed", g, good[1:])
+
+    def test_bipartite_matching(self):
+        g, good = self.tool("networkx", "nx_hk_mates", "davis_twomode")
+        self.assertEqual(run("bipartite_matching_maximum", g, good), [1.0, 1.0])
+        v = next(i for i, x in enumerate(good) if x == x)
+        smaller = [cells.NA if i in (v, int(good[v])) else x for i, x in enumerate(good)]
+        self.assertEqual(run("bipartite_matching_maximum", g, smaller), [1.0, 0.0])        # one pair fewer
+        one_sided = [cells.NA if i == v else x for i, x in enumerate(good)]
+        self.assertEqual(run("bipartite_matching_maximum", g, one_sided), [0.0, 0.0])
+        pairs = self.tool("networkx", "nx_eppstein", "davis_twomode")[1]
+        self.assertEqual(run("bipartite_matching_maximum", g, pairs), [1.0, 1.0])
+        self.assertEqual(run("bipartite_matching_maximum", g, pairs + [pairs[0]]), [0.0, 0.0])
+        triangle = objects.Graph(3, False, [(0, 1, 1.0), (1, 2, 1.0), (0, 2, 1.0)])
+        self.assertEqual(run("bipartite_matching_maximum", triangle, [1.0, 0.0, cells.NA]), [1.0, 0.0])
+        # -1 and NaN are no way to write "no mate" (reference format 2)
+        for x in (-1.0, float("nan")):
+            self.assertEqual(run("bipartite_matching_maximum", triangle, [1.0, 0.0, x]), [0.0, 0.0])
+
+    def test_lowest_common_ancestors(self):
+        # 0 -> 1, 0 -> 2, 1 -> 3, 2 -> 3, and 4 alone; pairs u <= v, u-major
+        g = objects.Graph(5, True, [(0, 1, 1.0), (0, 2, 1.0), (1, 3, 1.0), (2, 3, 1.0)])
+        NA = cells.NA
+        good = [0, 0, 0, 0, NA, 1, 0, 1, NA, 2, 2, NA, 3, NA, 4]
+        self.assertEqual(run("dag_lca_valid", g, [float(x) for x in good]), [1.0])
+        # an ancestor above, an invented one, none, no node, and -1, which is no way to write none
+        for k, x in ((7, 0), (4, 0), (0, NA), (14, 9), (4, -1)):
+            bad = list(good)
+            bad[k] = x
+            self.assertEqual(run("dag_lca_valid", g, [float(x) for x in bad]), [0.0], (k, x))
+
+    def test_maximal_cliques(self):
+        g, good = self.tool("networkx", "nx_cliques_order", "karate")
+        self.assertEqual(run("maximal_cliques_twice", g, good), [1.0])
+        self.assertEqual(run("maximal_cliques_twice", g, good[1:]), [0.0])                 # one left out
+        self.assertEqual(run("maximal_cliques_twice", g, [good[1]] + good[1:]), [0.0])     # one repeated
+        self.assertEqual(run("maximal_cliques_twice", g, [good[0][:-1]] + good[1:]), [0.0])   # not maximal
+
+    def test_asteroidal_triple(self):
+        # a claw with every edge subdivided: its three ends are the one asteroidal triple
+        g = objects.Graph(7, False, [(0, 1, 1.0), (0, 2, 1.0), (0, 3, 1.0), (1, 4, 1.0), (2, 5, 1.0), (3, 6, 1.0)])
+        self.assertEqual(run("asteroidal_triple_valid", g, [4.0, 5.0, 6.0]), [1.0])
+        self.assertEqual(run("asteroidal_triple_valid", g, [4.0, 5.0, 3.0]), [0.0])
+        self.assertEqual(run("asteroidal_triple_valid", g, [cells.NA]), [0.0])             # it has one
+        path = objects.Graph(3, False, [(0, 1, 1.0), (1, 2, 1.0)])
+        self.assertEqual(run("asteroidal_triple_valid", path, [cells.NA]), [1.0])
+        self.assertEqual(run("asteroidal_triple_valid", path, [-1.0]), [0.0])              # -1 is no node
+
+    def test_greedy_group_closeness(self):
+        g, good = self.tool("networkit", "grpcl_greedy", "karate")
+        self.assertEqual(run("group_closeness_greedy", g, good), [1.0])
+        self.assertEqual(run("group_closeness_greedy", g, [good[1], good[0], good[2]]), [0.0])
+        self.assertEqual(run("group_closeness_greedy", g, good[:2]), [0.0])
+        # NetworKit's first node on borders_europe is no least-sum choice; its search bound is (F170)
+        g, t = self.tool("networkit", "grpcl_greedy", "real_small_borders_europe")
+        self.assertEqual(run("group_closeness_greedy", g, t), [0.0])
+        self.assertEqual(run("group_closeness_cut", g, t), [1.0])
+        self.assertEqual(run("group_closeness_cut", g, [t[0], t[2], t[1]]), [0.0])         # the later steps are the greedy's
+
+    def test_group_closeness_cut(self):
+        # distance sums 15 10 10 9 10 15 11: node 3 is the least. The bound of node 2 at level 2 is
+        # (3 * 1 + 2 * 2) + 4 * 1 - 2 = 9 as well (nodes 0 and 4 at distance 2, 5 beyond, node 4 with
+        # two further links); no other node has a bound of 9
+        e = [(0, 1), (1, 2), (1, 3), (2, 3), (2, 6), (3, 4), (4, 5), (4, 6)]
+        g = objects.Graph(7, False, [(a, b, 1.0) for a, b in e])
+        ok = {v for v in range(7) if any(run("group_closeness_cut", g, [v, a, b]) == [1.0]
+                                         for a in range(7) for b in range(7) if len({v, a, b}) == 3)}
+        self.assertEqual(ok, {2, 3})
+
+    def test_steiner_tree(self):
+        g, good = self.tool("rustworkx", "steiner_mehlhorn", "karate")
+        self.assertEqual(run("steiner_mehlhorn_valid", g, good), [1.0, 1.0])
+        self.assertEqual(run("steiner_mehlhorn_valid", g, good[1:])[0], 0.0)               # an edge left out
+        # terminals 0 and 3 at distance 1, joined the long way round
+        ring = objects.Graph(4, False, [(0, 1, 1.0), (1, 2, 1.0), (2, 3, 1.0), (3, 0, 1.0)])
+        self.assertEqual(run("steiner_mehlhorn_valid", ring, [3.0]), [1.0, 1.0])
+        self.assertEqual(run("steiner_mehlhorn_valid", ring, [0.0, 1.0, 2.0]), [1.0, 0.0])
+        self.assertEqual(run("steiner_mehlhorn_valid", ring, [3.0, 0.0]), [0.0, 0.0])      # a leaf that is none
+
+
+    def test_merge_optimum(self):
+        # two triangles joined by an edge: the triangles are the optimum; a split one can be merged
+        g = objects.Graph(6, False, [(0, 1, 1.0), (1, 2, 1.0), (0, 2, 1.0), (2, 3, 1.0),
+                                     (3, 4, 1.0), (4, 5, 1.0), (3, 5, 1.0)])
+        self.assertEqual(run("no_better_merge", g, [0.0] * 3 + [1.0] * 3), [1.0])
+        self.assertEqual(run("no_better_merge", g, [0.0, 0.0, 2.0] + [1.0] * 3), [0.0])
+        self.assertEqual(run("no_better_merge", g, [0.0] * 3 + [1.0] * 3, {"resolution": 0.1}), [0.0])
+        cols = [(0.0, 0.0)] * 3 + [(1.0, 1.0)] * 3
+        self.assertEqual(run("no_better_merge_arcs", g, cols), [1.0, 1.0])
+        cols[2] = (0.0, 2.0)
+        self.assertEqual(run("no_better_merge_arcs", g, cols), [1.0, 0.0])
+        cols[2] = (2.0, 0.0)
+        self.assertEqual(run("no_better_merge_arcs", g, cols), [1.0, 1.0])      # a lone node: gain 2 - 1 * 2
+        # one arc: joining its ends gains 1 - 1 = 0 in a directed graph, 1 / 2 in an undirected one
+        self.assertEqual(run("no_better_merge_arcs", objects.Graph(2, True, [(0, 1, 1.0)]), [0.0, 1.0]), [1.0])
+        self.assertEqual(run("no_better_merge", objects.Graph(2, True, [(0, 1, 1.0)]), [0.0, 1.0]), [0.0])
+        for e, c in (("nx_naive_greedy_exact", "no_better_merge"), ("nx_louvain_seeded", "no_better_merge_arcs")):
+            g, good = self.tool("networkx", e, "karate")
+            self.assertEqual(run(c, g, good), [1.0])
+            alone = list(good)
+            alone[11] = 99.0                                                    # its one neighbour is node 0
+            self.assertEqual(run(c, g, alone), [0.0])
+
+    def test_tree_decompositions(self):
+        g, good = self.tool("networkx", "ap_tw_min_degree", "kite")
+        self.assertEqual(run("tree_decomposition_valid", g, good), [1.0, 1.0])
+        self.assertEqual(run("tree_decomposition_valid", g, [4.0] + good[1:]), [1.0, 0.0])     # the width
+        self.assertEqual(run("tree_decomposition_valid", g, good[:-1]), [0.0, 1.0])            # a link left out
+        self.assertEqual(run("tree_decomposition_valid", g, good + [good[-1]]), [0.0, 1.0])    # a cycle
+        g, good = self.tool("networkx", "st_junction", "kite")
+        self.assertEqual(run("junction_tree_valid", g, good), [1.0, 1.0])
+        self.assertEqual(run("junction_tree_valid", g, good[:-1])[0], 0.0)
+        at = good.index((1.0, 7.0))
+        self.assertEqual(run("junction_tree_valid", g, good[:at] + [(1.0, 6.0)] + good[at + 1:])[1], 0.0)
+        g, good = self.tool("networkx", "st_chordal_order", "kite")
+        self.assertEqual(run("chordal_cliques_valid", g, good), [1.0])
+        self.assertEqual(run("chordal_cliques_valid", g, good[1:]), [0.0])
+        self.assertEqual(run("chordal_cliques_valid", g, good + [(1.0, 3.0)]), [0.0])          # not maximal
+        ring = objects.Graph(4, False, [(0, 1, 1.0), (1, 2, 1.0), (2, 3, 1.0), (3, 0, 1.0)])
+        self.assertEqual(run("chordal_cliques_valid", ring, [(0.0, 1.0), (1.0, 2.0), (2.0, 3.0), (0.0, 3.0)]), [0.0])
+
+    def test_planar_embedding(self):
+        g, good = self.tool("networkx", "st_embedding", "kite")
+        self.assertEqual(run("planar_embedding_valid", g, good), [1.0, 1.0])
+        swapped = list(good)
+        swapped[1], swapped[2] = swapped[2], swapped[1]                 # another rotation at node 0
+        self.assertEqual(run("planar_embedding_valid", g, swapped), [1.0, 0.0])
+        other = list(good)
+        other[1] = 9.0                                                  # no neighbour of node 0
+        self.assertEqual(run("planar_embedding_valid", g, other), [0.0, 0.0])
+        with self.assertRaises(objects.ObjectError):
+            run("planar_embedding_valid", g, [cells.NA])
+
+    def test_cycle_basis(self):
+        g, good = self.tool("networkx", "cyc_basis", "multi_loops_und")
+        self.assertEqual(run("cycle_basis_valid", g, good), [1.0, 1.0])
+        self.assertEqual(run("cycle_basis_valid", g, good[1:]), [1.0, 0.0])                    # one short
+        self.assertEqual(run("cycle_basis_valid", g, good[1:] + [good[1]]), [1.0, 0.0])        # dependent
+        self.assertEqual(run("cycle_basis_valid", g, [(0.0, 1.0, 2.0)] + good[1:])[0], 0.0)    # no cycle
+
+    def test_max_weight_clique(self):
+        g, good = self.tool("networkx", "max_weight_clique_nodes", "karate")
+        self.assertEqual(run("max_weight_clique_valid", g, good), [1.0, 1.0])
+        self.assertEqual(run("max_weight_clique_valid", g, good[1:]), [1.0, 0.0])
+        self.assertEqual(run("max_weight_clique_valid", g, [float(v) for v in range(g.n)])[0], 0.0)
+
+    def test_tours(self):
+        g, good = self.tool("networkx", "gt_tsp_christofides_tour", "karate")
+        self.assertEqual(run("christofides_tour_valid", g, good), [1.0, 1.0, 1.0])
+        self.assertEqual(run("christofides_tour_valid", g, [good[0] + 1] + good[1:]), [1.0, 0.0, 1.0])
+        self.assertEqual(run("christofides_tour_valid", g, good[:-1]), [0.0, 0.0, 0.0])
+        # a path of eight nodes: twice its tree is 14, the tour that jumps about is longer
+        path = objects.Graph(8, False, [(i, i + 1, 1.0) for i in range(7)])
+        jump = [0.0, 7.0, 1.0, 6.0, 2.0, 5.0, 3.0, 4.0, 0.0]
+        self.assertEqual(run("christofides_tour_valid", path, [32.0] + jump), [1.0, 1.0, 0.0])
+        g, good = self.tool("networkx", "st_tsp", "kite")
+        self.assertEqual(run("tour_walks_valid", g, good), [1.0] * 4)
+        for i, k in ((0, 0), (1, int(good[0]) + 1), (2, int(good[0] + good[int(good[0]) + 1]) + 2)):
+            bad = list(good)
+            bad[k + 1] = 9.0 if bad[k + 1] != 9.0 else 0.0              # node 9 hangs on node 8 alone
+            got = run("tour_walks_valid", g, bad)
+            self.assertEqual((got[i], sum(got[:3])), (0.0, 2.0), i)
 
 
 class Decoding(unittest.TestCase):

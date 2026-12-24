@@ -1,14 +1,16 @@
 # Graph theory and combinatorics measures called through the registry entry
 # point: completeness and cliques, threshold graphs, feedback sets,
 # approximate matchings, the travelling salesman problem, power-law fits,
-# diversity and graph Voronoi cells. Runners and inputs: the candidate's adapter;
+# diversity and graph Voronoi cells. Runners and inputs: a candidate's adapter;
 # oracles: ../oracles/graph_theory_*_oracle.py.
 #
-# Markers: -1 where the measure is undefined for the fixture (disconnected
-# graph or fewer than three nodes for tours, fewer than two distinct values in
-# the tail of a power-law fit, not a threshold graph for creation sequences,
-# no center reaching a node for Voronoi cells); -2 where the candidate's exact
-# search is limited (never compared: the oracle entries list those fixtures
+# Where a measure has no value an entry says so out of band: undefined
+# (disconnected graph or fewer than three nodes for tours, no maximum of a
+# power-law likelihood), NA (no creation sequence of a graph that is not a
+# threshold graph, no center reaching a node for Voronoi cells) or inf (the
+# distance to a center that does not reach the node). The entries of the
+# exact tours still write -1. -2 is where an exact search is
+# limited (never compared: the oracle entries list those fixtures
 # as undefined); diversity uses NaN below two incident edges, as igraph does.
 #
 # References: Chvatal and Hammer 1977 (`chvatal1977aggregation`) for
@@ -80,25 +82,28 @@ gt_threshold_is:
       call: "networkx.algorithms.threshold.is_threshold_graph(G) on the simple undirected Graph"
 
 gt_threshold_types:
+  non_numbers: [NA]
   params: {fn: gt_threshold_types}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "a node isolated or dominating among those left is peeled off until none remain; the types in creation order (the first is dominating); [-1] if the peeling gets stuck"
+      call: "a node isolated or dominating among those left is peeled off until none remain; the types in creation order (the first is dominating); NA if the peeling gets stuck (no creation sequence exists)"
       note: the type of each position is unique, so the node order is checked by gt_threshold_valid
     networkx:
-      call: "networkx.algorithms.threshold.creation_sequence(dict(G.degree())) as 1 for 'd' and 0 for 'i', [-1] if it returns None"
+      call: "networkx.algorithms.threshold.creation_sequence(dict(G.degree())) as 1 for 'd' and 0 for 'i', NA if it returns None"
 
 gt_threshold_valid:
+  non_numbers: [NA]
   params: {fn: gt_threshold_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "1 for a threshold graph (the candidate replays its creation order and compares with the simple graph), -1 otherwise"
+      call: "1 for a threshold graph (checked by replaying its creation order against the simple
+        graph), NA otherwise (no creation sequence exists)"
     networkx:
-      call: "networkx.algorithms.threshold.creation_sequence(dict(G.degree()), with_labels=True) replayed with threshold_graph and compared with the simple graph's node and edge sets: 1 if equal, -1 otherwise or if it returns None"
+      call: "networkx.algorithms.threshold.creation_sequence(dict(G.degree()), with_labels=True) replayed with threshold_graph and compared with the simple graph's node and edge sets: 1 if equal, 0 if not, NA if it returns None"
 
 gt_fas_size:
   params: {fn: gt_fas_size}
@@ -111,14 +116,14 @@ gt_fas_size:
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
                      real_small_state_migration, real_weights_dir, weighted_dir]
-      undefined_reason: the candidate's exact search is limited to 22 nodes on a directed graph
+      undefined_reason: the definition's exact search over node subsets takes 2^n steps and is run up to 22 nodes on a directed graph
     pyigraph:
       call: "len(g.feedback_arc_set(algo='ip'))"
       undefined_on: [gnp_dir_dense, gnp_dir_sparse, real_small_bea_use71,
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
                      real_small_state_migration, real_weights_dir, weighted_dir]
-      undefined_reason: the candidate's exact search is limited to 22 nodes on a directed graph
+      undefined_reason: compared where the definition runs (its exact search is run up to 22 nodes on a directed graph)
 
 gt_fas_valid:
   params: {fn: gt_fas_valid}
@@ -129,14 +134,14 @@ gt_fas_valid:
     lines: "one line per removed edge, its position in the fixture's edge list (0-based)"
   oracles:
     definition:
-      call: "the runner's check of the candidate's set (runner/objects.py feedback_arc_set): distinct edges whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected); the oracle writes 1"
+      call: "the runner's check of the answer's set (runner/objects.py feedback_arc_set): distinct edges whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected); the oracle writes 1"
       undefined_on: [gnp_dir_dense, gnp_dir_sparse, real_small_bea_use71,
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
                      real_small_state_migration, real_weights_dir, weighted_dir]
-      undefined_reason: the candidate's exact search is limited to 22 nodes on a directed graph
+      undefined_reason: the definition's exact search over node subsets takes 2^n steps and is run up to 22 nodes on a directed graph
     pyigraph:
-      call: "1 when removing g.feedback_arc_set(method = 'ip') leaves no cycle (g.is_dag(); a forest when undirected) and its arcs are distinct: the property asked of the candidate, checked on igraph's set"
+      call: "1 when removing g.feedback_arc_set(method = 'ip') leaves no cycle (g.is_dag(); a forest when undirected) and its arcs are distinct: the property asked of an answer, checked on igraph's set"
       undefined_on: [gnp_dir_dense, gnp_dir_sparse, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_state_migration, real_weights_dir, weighted_dir]
       undefined_reason: as for the definition oracle
 
@@ -149,9 +154,9 @@ gt_fas_eades_valid:
     lines: "one line per removed edge, its position in the fixture's edge list (0-based)"
   oracles:
     definition:
-      call: "the runner's check of the candidate's Eades-Lin-Smyth set (runner/objects.py feedback_arc_set): distinct edges whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected); the oracle writes 1"
+      call: "the runner's check of the answer's Eades-Lin-Smyth set (runner/objects.py feedback_arc_set): distinct edges whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected); the oracle writes 1"
     pyigraph:
-      call: "1 when removing g.feedback_arc_set(method = 'eades') leaves no cycle (g.is_dag(); a forest when undirected): the property asked of the candidate, checked on igraph's set"
+      call: "1 when removing g.feedback_arc_set(method = 'eades') leaves no cycle (g.is_dag(); a forest when undirected): the property asked of an answer, checked on igraph's set"
 
 gt_fas_eades_bound:
   params: {fn: gt_fas_eades_bound}
@@ -159,18 +164,26 @@ gt_fas_eades_bound:
   tolerance: {rel: 0, abs: 0}
   object:
     check: fas_eades_bound
-    lines: "one line per arc the candidate's Eades-Lin-Smyth heuristic removes from the simple digraph without 2-cycles, `source target`"
+    lines: "one line per arc the answer's Eades-Lin-Smyth heuristic removes from the simple digraph without 2-cycles, `source target`"
   oracles:
     definition:
-      call: "1: the heuristic removes at most m / 2 - n / 6 arcs of a digraph without 2-cycles (Eades, Lin and Smyth 1993), and what it removes leaves no cycle; the runner checks both on the candidate's arcs (runner/objects.py fas_eades_bound), on the simple digraph of the fixture keeping one arc of each antiparallel pair (the bound is false with them: a complete digraph on five nodes needs 10 arcs removed against 9.17)"
+      call: "1: the heuristic removes at most m / 2 - n / 6 arcs of a digraph without 2-cycles
+        (Eades, Lin and Smyth 1993), n the nodes with an arc, and what it removes leaves no cycle;
+        the runner checks both on the answer's arcs (runner/objects.py fas_eades_bound), on the
+        simple digraph of the fixture keeping one arc of each antiparallel pair (the bound is
+        false with them: a complete digraph on five nodes needs 10 arcs removed against 9.17)"
       note: >-
-        The bound is stated for connected digraphs. On the edgeless digraph
-        (empty: five nodes, no arc) m / 2 - n / 6 = -5/6, below every set's
-        size, so the literal inequality fails while nothing needs removing;
-        the 1 there stands for the empty set, which the check accepts (the
-        igraph side, checked literally first, reported 0 there).
+        The bound is proved for connected digraphs, and it fails with n all the nodes of a
+        disconnected one: a directed triangle and a node apart need one arc removed, against
+        3/2 - 4/6. It holds in each weak component with an arc: the heuristic takes sinks and
+        sources first and else the node of largest out-degree less in-degree, so the nodes of one
+        component are taken in an order it could take on that component alone. The sum is
+        m / 2 - n / 6 with n the nodes that have an arc, 0 without arcs. Tried over every order of
+        ties on all digraphs without 2-cycles of 3 and 4 nodes, and on 60,000 random ones of 3 to 10
+        nodes: never passed, and met with equality; with n all the nodes it is passed on 22 of the
+        756 and on 6,438 of the random ones.
     pyigraph:
-      call: "1 when g.feedback_arc_set(method = 'eades') on the simple digraph keeping one arc of each antiparallel pair (the one from the smaller node) has at most m / 2 - n / 6 arcs or none: the bound checked on igraph's set"
+      call: "1 when g.feedback_arc_set(method = 'eades') on the simple digraph keeping one arc of each antiparallel pair (the one from the smaller node) has at most m / 2 - n / 6 arcs, n the nodes with an arc: the bound checked on igraph's set"
 
 gt_fvs_size:
   params: {fn: gt_fvs_size}
@@ -186,7 +199,7 @@ gt_fvs_size:
                      real_small_senate_month, real_small_state_migration,
                      real_weights_dir, real_weights_und,
                      southern_women, uniform_weights, weighted_dir, weighted_und]
-      undefined_reason: the candidate's exact search is limited to 22 nodes
+      undefined_reason: the definition's exact search over node subsets takes 2^n steps and is run up to 22 nodes
     pyigraph:
       call: "len(g.feedback_vertex_set()) (exact)"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, uniform_weights, weighted_dir, weighted_und]
@@ -201,7 +214,7 @@ gt_fvs_valid:
     lines: "one line per removed node"
   oracles:
     definition:
-      call: "the runner's check of the candidate's set (runner/objects.py feedback_vertex_set): distinct nodes whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected); the oracle writes 1"
+      call: "the runner's check of the answer's set (runner/objects.py feedback_vertex_set): distinct nodes whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected); the oracle writes 1"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
                      karate, les_miserables, real_small_activsg200, real_small_bea_use71,
                      real_small_borders_africa, real_small_borders_europe,
@@ -209,9 +222,9 @@ gt_fvs_valid:
                      real_small_senate_month, real_small_state_migration,
                      real_weights_dir, real_weights_und,
                      southern_women, uniform_weights, weighted_dir, weighted_und]
-      undefined_reason: the candidate's exact search is limited to 22 nodes
+      undefined_reason: the definition's exact search over node subsets takes 2^n steps and is run up to 22 nodes
     pyigraph:
-      call: "1 when removing g.feedback_vertex_set() leaves no cycle (g.is_dag(); a forest when undirected) and its members are distinct: the property asked of the candidate, checked on igraph's set"
+      call: "1 when removing g.feedback_vertex_set() leaves no cycle (g.is_dag(); a forest when undirected) and its members are distinct: the property asked of an answer, checked on igraph's set"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: as for the definition oracle
 
@@ -262,7 +275,7 @@ gt_match_half_bound:
   other_side: {abs: 0, rel: 1}
   oracles:
     networkx:
-      call: "the weight of nx.max_weight_matching(G) on the simple graph (heaviest parallel edge, loops dropped, directions ignored), once per method; the candidate value is twice the approximate matching's weight, which is at least the maximum (Preis 1999; Drake and Hougardy 2003)"
+      call: "the weight of nx.max_weight_matching(G) on the simple graph (heaviest parallel edge, loops dropped, directions ignored), once per method; the answer is twice the approximate matching's weight, which is at least the maximum (Preis 1999; Drake and Hougardy 2003)"
     jgrapht:
       call: "JGraphT 1.5.2: the weight of KolmogorovWeightedMatching(g, MAXIMIZE) on the simple graph without loops, directions ignored, parallel edges keeping their largest weight, once per method (oracles/system/jgrapht/Oracle.java)"
 
@@ -301,7 +314,12 @@ gt_diversity_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "-sum p ln p / ln k over the k incident edges with shares p of the node's strength; NaN for k < 2; loops ignored"
+      call: "-sum p ln p / ln k over the k incident edges with shares p of the node's strength (Eagle, Macy and Claxton 2010), in [0, 1]; NaN for k < 2; loops ignored"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Shares of a strength are proportions only when no weight is negative: on senate_month
+        (836 negative edges) the formula gave 82 of the 92 nodes with a value more than 1, up to
+        3.838, which no normalized entropy reaches, and 38 nodes no value.
     pyigraph:
       call: "g.diversity(weights='weight'), as NaN for nodes with under two edges (igraph returns 0.0 for one edge; the normalized entropy of one share is 0 / 0)"
       undefined_on: [real_small_senate_month]
@@ -310,22 +328,23 @@ gt_diversity_weighted:
         edges). On senate_month, which has 836 negative edges, it refuses the
         weights ('Weight vector must be non-negative'): the entropy of the shares
         of negative weights is not defined.
-      undefined_when: [multi_edges, loops]
+      undefined_when: [negative_weights, multi_edges, loops]
 
 gt_voronoi_distance:
+  non_numbers: [inf]
   params: {fn: gt_voronoi_distance}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "least over the centers [0, n // 2] of the shortest-path distance (Floyd-Warshall on the fixture's edges, directions kept, hop count unless weighted); -1 if unreachable"
+      call: "least over the centers [0, n // 2] of the shortest-path distance (Floyd-Warshall on the fixture's edges, directions kept, hop count unless weighted); inf if unreachable"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
         undirected network is a negative cycle (walk along it and back), so shortest paths
         with the weights as lengths are not defined: relaxation never settles on a minimum.
     networkx:
-      call: "nx.voronoi_cells(G, centers, weight='weight') on the MultiGraph or MultiDiGraph of the fixture, then the distance from each node to its cell's center; -1 for the 'unreachable' cell"
+      call: "nx.voronoi_cells(G, centers, weight='weight') on the MultiGraph or MultiDiGraph of the fixture, then the distance from each node to its cell's center; inf for the 'unreachable' cell"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -338,12 +357,13 @@ gt_voronoi_distance:
         networks that have one are listed), so the real networks of the sized tier are covered too.
 
 gt_voronoi_cells:
+  non_numbers: [NA]
   params: {fn: gt_voronoi_cells}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "index in [0, n // 2] of the center with the smallest (distance, index); -1 if unreachable"
+      call: "index in [0, n // 2] of the center with the smallest (distance, index); NA if unreachable"
       note: networkx.voronoi_cells assigns equally near nodes by queue order, so ties follow this stated rule
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
@@ -362,12 +382,13 @@ gt_voronoi_cells:
         the sized tier are covered too.
 
 gt_tsp_exact_length:
+  non_numbers: [NA]
   params: {fn: gt_tsp_exact_length}
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
-      call: "length of a shortest closed tour of the metric closure of the simple weighted graph: all permutations for at most 10 nodes, a bitmask recurrence over subsets for 11 to 18; [-1] if disconnected or under three nodes"
+      call: "length of a shortest closed tour of the metric closure of the weighted graph (the lightest of parallel edges, loops dropped): all permutations for at most 10 nodes, a bitmask recurrence over subsets for 11 to 18; NA (no tour) if disconnected or under three nodes"
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables,
                      multi_loops_und, real_small_activsg200, real_small_bea_use71,
                      real_small_borders_africa, real_small_borders_europe,
@@ -377,13 +398,13 @@ gt_tsp_exact_length:
                      twomode_random, uniform_weights, weighted_und]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        The candidate's exact search is limited to 18 nodes.
+        The definition's recurrence over node subsets takes n^2 2^n steps and is run up to 18 nodes.
         Negative weights: on an undirected network an edge of negative weight is a cycle of
         negative length (walked along and back), so no closure distance, tour or tour length
         exists, and Floyd-Warshall's numbers follow its order of updates (the definition's
         nearest-neighbour tour on senate_month had length -2.1e23).
     jgrapht:
-      call: "JGraphT 1.5.2: new HeldKarpTSP<>().getTour(C).getWeight(), C the complete graph of FloydWarshallShortestPaths distances of the simple weighted graph; [-1] if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
+      call: "JGraphT 1.5.2: new HeldKarpTSP<>().getTour(C).getWeight(), C the complete graph of FloydWarshallShortestPaths distances of the weighted graph (the lightest of parallel edges, loops dropped); NA (no tour) if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_und]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -394,12 +415,13 @@ gt_tsp_exact_length:
         nearest-neighbour tour on senate_month had length -2.1e23).
 
 gt_tsp_exact_valid:
+  non_numbers: [NA]
   params: {fn: gt_tsp_exact_valid}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "1 when the tour is a Hamiltonian cycle from node 0 back to node 0; [-1] if disconnected or under three nodes"
+      call: "1 when the tour is a Hamiltonian cycle from node 0 back to node 0; NA (no tour) if disconnected or under three nodes"
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables,
                      multi_loops_und, real_small_activsg200, real_small_bea_use71,
                      real_small_borders_africa, real_small_borders_europe,
@@ -409,13 +431,13 @@ gt_tsp_exact_valid:
                      twomode_random, uniform_weights, weighted_und]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        The candidate's exact search is limited to 18 nodes.
+        The definition's recurrence over node subsets takes n^2 2^n steps and is run up to 18 nodes.
         Negative weights: on an undirected network an edge of negative weight is a cycle of
         negative length (walked along and back), so no closure distance, tour or tour length
         exists, and Floyd-Warshall's numbers follow its order of updates (the definition's
         nearest-neighbour tour on senate_month had length -2.1e23).
     jgrapht:
-      call: "JGraphT 1.5.2: 1 when the HeldKarpTSP tour of the same closure visits every node once from node 0 back to node 0 and its weight is the sum of its closure distances; [-1] if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
+      call: "JGraphT 1.5.2: 1 when the HeldKarpTSP tour of the same closure visits every node once from node 0 back to node 0 and its weight is the sum of its closure distances; NA (no tour) if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_und]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -426,12 +448,13 @@ gt_tsp_exact_valid:
         nearest-neighbour tour on senate_month had length -2.1e23).
 
 gt_tsp_nn_tour:
+  non_numbers: [NA]
   params: {fn: gt_tsp_nn_tour}
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     networkx:
-      call: "the complete graph of shortest-path distances as traveling_salesman_problem builds it, nx.approximation.greedy_tsp(GG, weight='weight', source=0): its length, then the tour; [-1] if disconnected or under three nodes"
+      call: "the complete graph of shortest-path distances as traveling_salesman_problem builds it, nx.approximation.greedy_tsp(GG, weight='weight', source=0): its length, then the tour; NA (no tour) if disconnected or under three nodes"
       undefined_on: [real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -442,7 +465,7 @@ gt_tsp_nn_tour:
         cycle)). The tag negative_weights declares the
         same on every input with a negative weight.
     definition:
-      call: "NetworkX's greedy_tsp restated on the Floyd-Warshall closure of the simple weighted graph: from node 0 the nearest unvisited node next, equally near nodes to the smallest id; its length, then the tour; [-1] if disconnected or under three nodes (graph_theory_definition_oracle.py, NetworkX not called)"
+      call: "NetworkX's greedy_tsp restated on the Floyd-Warshall closure of the weighted graph (the lightest of parallel edges, loops dropped): from node 0 the nearest unvisited node next, equally near nodes to the smallest id; its length, then the tour; NA (no tour) if disconnected or under three nodes (graph_theory_definition_oracle.py, NetworkX not called)"
       note: JGraphT's NearestNeighborHeuristicTSP breaks equal distances differently (it agrees where the closure distances from each node are distinct, as on real_weights_und), so it is not a source for this tie rule
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -452,12 +475,13 @@ gt_tsp_nn_tour:
         nearest-neighbour tour on senate_month had length -2.1e23).
 
 gt_tsp_christofides_tour:
+  non_numbers: [NA]
   params: {fn: gt_tsp_christofides_tour}
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     networkx:
-      call: "nx.approximation.christofides(GG, weight='weight') on the same complete graph, rotated to start at node 0: its length, then the tour; [-1] if disconnected or under three nodes"
+      call: "nx.approximation.christofides(GG, weight='weight') on the same complete graph, rotated to start at node 0: its length, then the tour; NA (no tour) if disconnected or under three nodes"
       undefined_on: [real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -467,14 +491,30 @@ gt_tsp_christofides_tour:
         (senate_month has 836 negative edges (on an undirected network each is a negative
         cycle)). The tag negative_weights declares the
         same on every input with a negative weight.
+      expect: [{property: christofides_tour_valid}]
+      differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, karate, kite,
+        les_miserables, real_small_activsg200, real_weights_und, southern_women, star8,
+        twomode_random, twomode_weighted, uniform_weights, weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
+        which Python iterates the nodes (set and dict order), which decides its ties and
+        starting points and which NetworkX does not document. On each listed fixture
+        NetworkX's own procedure, run on the same graph with its nodes renamed and its
+        answer mapped back, gives another answer, not the same one written in another order
+        (scripts/order_dependence.py names the renaming and says how answers are compared),
+        so several answers fit the procedure and none may stand as the reference. On the
+        fixtures not listed no renaming changed it. gt_tsp_heuristics_valid checks that a
+        candidate's tour is a tour, and gt_tsp_christofides_ratio and
+        gt_tsp_heuristics_bound its length against the optimum.
 
 gt_tsp_heuristics_valid:
+  non_numbers: [NA]
   params: {fn: gt_tsp_heuristics_valid}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "[1, 1, 1, 1, 1]: greedy edge, 2-opt, annealing (seed 7), nearest neighbour and Christofides give Hamiltonian cycles from node 0 whose length equals the sum of closure distances (Floyd-Warshall in the runner); [-1] if disconnected or under three nodes"
+      call: "[1, 1, 1, 1, 1]: greedy edge, 2-opt, annealing (seed 7), nearest neighbour and Christofides give Hamiltonian cycles from node 0 whose length equals the sum of closure distances (Floyd-Warshall in the runner); NA (no tour) if disconnected or under three nodes"
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights: on an undirected network an edge of negative weight is a cycle of
@@ -483,6 +523,7 @@ gt_tsp_heuristics_valid:
         nearest-neighbour tour on senate_month had length -2.1e23).
 
 gt_tsp_heuristics_bound:
+  non_numbers: [NA]
   params: {fn: gt_tsp_heuristics_bound}
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
@@ -504,13 +545,13 @@ gt_tsp_heuristics_bound:
                      twomode_random, uniform_weights, weighted_und]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        The candidate's exact search is limited to 18 nodes.
+        The definition's recurrence over node subsets takes n^2 2^n steps and is run up to 18 nodes.
         Negative weights: on an undirected network an edge of negative weight is a cycle of
         negative length (walked along and back), so no closure distance, tour or tour length
         exists, and Floyd-Warshall's numbers follow its order of updates (the definition's
         nearest-neighbour tour on senate_month had length -2.1e23).
     jgrapht:
-      call: "JGraphT 1.5.2: the length of new HeldKarpTSP<>().getTour(C), five times, C the complete graph of FloydWarshallShortestPaths distances of the simple weighted graph; [-1] if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
+      call: "JGraphT 1.5.2: the length of new HeldKarpTSP<>().getTour(C), five times, C the complete graph of FloydWarshallShortestPaths distances of the weighted graph (the lightest of parallel edges, loops dropped); NA (no tour) if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_und]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -521,6 +562,7 @@ gt_tsp_heuristics_bound:
         nearest-neighbour tour on senate_month had length -2.1e23).
 
 gt_tsp_christofides_ratio:
+  non_numbers: [NA]
   params: {fn: gt_tsp_christofides_ratio}
   applies_to: undirected
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
@@ -540,13 +582,13 @@ gt_tsp_christofides_ratio:
                      twomode_random, uniform_weights, weighted_und]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        The candidate's exact search is limited to 18 nodes.
+        The definition's recurrence over node subsets takes n^2 2^n steps and is run up to 18 nodes.
         Negative weights: on an undirected network an edge of negative weight is a cycle of
         negative length (walked along and back), so no closure distance, tour or tour length
         exists, and Floyd-Warshall's numbers follow its order of updates (the definition's
         nearest-neighbour tour on senate_month had length -2.1e23).
     jgrapht:
-      call: "JGraphT 1.5.2: 3/2 of the length of new HeldKarpTSP<>().getTour(C), C the complete graph of FloydWarshallShortestPaths distances of the simple weighted graph; [-1] if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
+      call: "JGraphT 1.5.2: 3/2 of the length of new HeldKarpTSP<>().getTour(C), C the complete graph of FloydWarshallShortestPaths distances of the weighted graph (the lightest of parallel edges, loops dropped); NA (no tour) if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_und]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -562,9 +604,21 @@ gt_plfit_alpha:
   tolerance: {rel: 1.0e-4, abs: 1.0e-4}
   oracles:
     definition:
-      call: "maximizer of the discrete power-law log-likelihood over the degrees at or above 2 (Hurwitz zeta by Euler-Maclaurin, bisection on the slope in the oracle); [-1] if the tail has under two distinct values"
+      call: "maximizer of the discrete power-law log-likelihood over the degrees at or above 2 (Hurwitz zeta by Euler-Maclaurin, bisection on the slope in the oracle)"
+      undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate]
+      undefined_reason: >-
+        No degree is above the cut-off 2 on these fixtures: every observation of the tail is the
+        cut-off itself (or there is none), the likelihood grows without bound in the exponent,
+        and no fit exists. A tail of one repeated degree above the cut-off does have a maximum
+        and is compared.
     powerlaw:
       call: "powerlaw.Fit(degrees, xmin=2, discrete=True, estimate_discrete=False).alpha"
+      undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate]
+      undefined_reason: >-
+        No degree is above the cut-off 2 on these fixtures: every observation of the tail is the
+        cut-off itself (or there is none), the likelihood grows without bound in the exponent,
+        and no fit exists. A tail of one repeated degree above the cut-off does have a maximum
+        and is compared.
 
 gt_plfit_alpha_small:
   params: {fn: gt_plfit_alpha, xmin: 2.0, small_sample_below: 50}
@@ -573,9 +627,26 @@ gt_plfit_alpha_small:
   oracles:
     definition:
       call: "the maximizing exponent a, corrected to a (n - 1) / n + 1 / n for a tail of n observations when fewer than 50 nodes have a positive degree; uncorrected otherwise"
+      undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate, star8]
+      undefined_reason: >-
+        No degree is above the cut-off 2 on these fixtures: every observation of the tail is the
+        cut-off itself (or there is none), the likelihood grows without bound in the exponent,
+        and no fit exists. A tail of one repeated degree above the cut-off does have a maximum
+        and is compared. On star8 the tail is one observation (7), whose corrected exponent a (n
+        - 1) / n + 1 / n is 1, where no power law exists (igraph refuses it).
     pyigraph:
       call: "ig.power_law_fit(degrees, xmin=2, method='discrete').alpha"
-      note: "igraph applies the finite-size correction a (n - 1) / n + 1 / n to every fit of under 50 data points (python-igraph passes the positive degrees), which is the candidate's small_sample option; its L-BFGS search matches the exact maximizer to the tolerance"
+      undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate, star8]
+      undefined_reason: >-
+        No degree is above the cut-off 2 on these fixtures: every observation of the tail is the
+        cut-off itself (or there is none), the likelihood grows without bound in the exponent, and
+        no fit exists. A tail of one repeated degree above the cut-off does have a maximum and is
+        compared. On star8 the tail is one observation (7), whose corrected exponent a (n
+        - 1) / n + 1 / n is 1, where no power law exists (igraph refuses it).
+      note: >-
+        igraph applies the finite-size correction a (n - 1) / n + 1 / n to every fit of under 50
+        data points (python-igraph passes the positive degrees), which is the entry's small_sample
+        option; its L-BFGS search matches the exact maximizer to the tolerance
 
 gt_plfit_loglik:
   params: {fn: gt_plfit_loglik, xmin: 2.0}
@@ -584,8 +655,20 @@ gt_plfit_loglik:
   oracles:
     definition:
       call: "the discrete power-law log-likelihood of the tail at the maximizing exponent"
+      undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate]
+      undefined_reason: >-
+        No degree is above the cut-off 2 on these fixtures: every observation of the tail is the
+        cut-off itself (or there is none), the likelihood grows without bound in the exponent,
+        and no fit exists. A tail of one repeated degree above the cut-off does have a maximum
+        and is compared.
     powerlaw:
       call: "sum of F.power_law.loglikelihoods(F.power_law.data) for F = powerlaw.Fit(degrees, xmin=2, discrete=True, estimate_discrete=False)"
+      undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate]
+      undefined_reason: >-
+        No degree is above the cut-off 2 on these fixtures: every observation of the tail is the
+        cut-off itself (or there is none), the likelihood grows without bound in the exponent,
+        and no fit exists. A tail of one repeated degree above the cut-off does have a maximum
+        and is compared.
 
 gt_plfit_loglik_small:
   params: {fn: gt_plfit_loglik, xmin: 2.0, small_sample_below: 50}
@@ -594,8 +677,22 @@ gt_plfit_loglik_small:
   oracles:
     definition:
       call: "the discrete power-law log-likelihood of the tail at the small-sample corrected exponent (see gt_plfit_alpha_small)"
+      undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate, star8]
+      undefined_reason: >-
+        No degree is above the cut-off 2 on these fixtures: every observation of the tail is the
+        cut-off itself (or there is none), the likelihood grows without bound in the exponent,
+        and no fit exists. A tail of one repeated degree above the cut-off does have a maximum
+        and is compared. On star8 the tail is one observation (7), whose corrected exponent a (n
+        - 1) / n + 1 / n is 1, where no power law exists (igraph refuses it).
     pyigraph:
       call: "ig.power_law_fit(degrees, xmin=2, method='discrete').L"
+      undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate, star8]
+      undefined_reason: >-
+        No degree is above the cut-off 2 on these fixtures: every observation of the tail is the
+        cut-off itself (or there is none), the likelihood grows without bound in the exponent,
+        and no fit exists. A tail of one repeated degree above the cut-off does have a maximum
+        and is compared. On star8 the tail is one observation (7), whose corrected exponent a (n
+        - 1) / n + 1 / n is 1, where no power law exists (igraph refuses it).
 
 gt_plfit_distance:
   params: {fn: gt_plfit_distance, xmin: 2.0}
@@ -604,10 +701,32 @@ gt_plfit_distance:
   oracles:
     definition:
       call: "largest gap between the empirical and the fitted distribution function over every integer at or above the cut-off (at each observed value after its step, and just below it)"
+      undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate]
+      undefined_reason: >-
+        No degree is above the cut-off 2 on these fixtures: every observation of the tail is the
+        cut-off itself (or there is none), the likelihood grows without bound in the exponent,
+        and no fit exists. A tail of one repeated degree above the cut-off does have a maximum
+        and is compared.
     pyigraph:
       call: "ig.power_law_fit(degrees, xmin=2, method='discrete').D"
+      undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate, star8]
+      undefined_reason: >-
+        No degree is above the cut-off 2 on these fixtures: every observation of the tail is the
+        cut-off itself (or there is none), the likelihood grows without bound in the exponent,
+        and no fit exists. A tail of one repeated degree above the cut-off does have a maximum
+        and is compared. igraph refuses star8, a tail of one observation (its corrected exponent
+        is 1); the definition's value there is held by a known answer
+        (answers/families/plfit_single_observation.toml).
     powerlaw:
       call: "powerlaw.Fit(degrees, xmin=2, discrete=True, estimate_discrete=False).D"
+      undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate, star8]
+      undefined_reason: >-
+        No degree is above the cut-off 2 on these fixtures: every observation of the tail is the
+        cut-off itself (or there is none), the likelihood grows without bound in the exponent,
+        and no fit exists. A tail of one repeated degree above the cut-off does have a maximum
+        and is compared. On star8, a tail of one observation, the package returns no distance
+        (nan); the definition's value there is held by a known answer
+        (answers/families/plfit_single_observation.toml).
 
 gt_plfit_xmin:
   params: {fn: gt_plfit_xmin}
@@ -616,8 +735,16 @@ gt_plfit_xmin:
   oracles:
     definition:
       call: "the distinct degree whose tail (at least two observations, two distinct values) has the smallest distance, ties to the smaller"
+      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, pair, real_small_state_migration, single_node, two_triangles_isolate]
+      undefined_reason: >-
+        No cut-off has a tail of two distinct degrees: at every one the likelihood has no
+        maximum.
     pyigraph:
       call: "ig.power_law_fit(degrees, method='discrete').xmin"
+      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, pair, real_small_state_migration, single_node, two_triangles_isolate]
+      undefined_reason: >-
+        No cut-off has a tail of two distinct degrees: at every one the likelihood has no
+        maximum.
       differs_on: [davis_twomode, real_small_osm_village, real_small_senate_month, southern_women]
       reason: >-
         igraph measures the gap only just below each observed value and misses the gap at the
@@ -633,13 +760,20 @@ gt_plfit_xmin_bounded:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "as gt_plfit_xmin among the cut-offs whose maximum-likelihood exponent is at most 3; [-1] if there is none"
+      call: "as gt_plfit_xmin among the cut-offs whose maximum-likelihood exponent is at most 3"
+      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, pair, real_small_state_migration, single_node, two_triangles_isolate, gnp_dir_dense, gnp_und_dense]
+      undefined_reason: >-
+        No cut-off has a tail of two distinct degrees: at every one the likelihood has no
+        maximum. On gnp_dir_dense and gnp_und_dense no cut-off's exponent is at most 3.
     powerlaw:
       call: "powerlaw.Fit(degrees, discrete=True, estimate_discrete=False).xmin"
-      undefined_on: [path10, star8]
-      undefined_reason: "the package warns of fewer than two usable cut-offs and returns no value: these degree sequences have only two distinct values above the cut-off search range"
+      undefined_on: [path10, star8, complete5_dir, complete6, cycle7_dir, empty, pair, real_small_state_migration, single_node, two_triangles_isolate]
+      undefined_reason: >-
+        the package warns of fewer than two usable cut-offs and returns no value: these degree
+        sequences have only two distinct values above the cut-off search range. No cut-off has a
+        tail of two distinct degrees: at every one the likelihood has no maximum.
       differs_on: [gnp_dir_dense, gnp_und_dense]
-      reason: "the package keeps only fits with an exponent in [0, 3]; when no cut-off qualifies it falls back to the smallest distance of its clamped fits, where the candidate has no fit and reports -1"
+      reason: "the package keeps only fits with an exponent in [0, 3]; when no cut-off qualifies it falls back to the smallest distance of its clamped fits, where the definition has no fit"
 
 gt_plfit_alpha_continuous:
   params: {fn: gt_plfit_alpha, xmin: 2.0, discrete: false}
@@ -648,16 +782,29 @@ gt_plfit_alpha_continuous:
   oracles:
     definition:
       call: "1 + n / sum ln(x / xmin) over the degrees at or above 2"
+      undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate]
+      undefined_reason: >-
+        No degree is above the cut-off 2 on these fixtures: every observation of the tail is the
+        cut-off itself (or there is none), the likelihood grows without bound in the exponent,
+        and no fit exists. A tail of one repeated degree above the cut-off does have a maximum
+        and is compared.
     powerlaw:
       call: "powerlaw.Fit(degrees, xmin=2, discrete=False).alpha"
+      undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate]
+      undefined_reason: >-
+        No degree is above the cut-off 2 on these fixtures: every observation of the tail is the
+        cut-off itself (or there is none), the likelihood grows without bound in the exponent,
+        and no fit exists. A tail of one repeated degree above the cut-off does have a maximum
+        and is compared.
+      expect: [{le: true}]
       differs_on: [florentine, gnp_und_sparse, real_small_activsg200, real_small_glottolog_chibchan,
                    real_small_go_slim]
       reason: >-
         the package bounds the continuous exponent by 3 (its default parameter range) and returns 3
         where the maximum-likelihood exponent is larger (3.24 and 3.05 here) On activsg200,
-        glottolog_chibchan and go_slim the exponent is 3.54, 3.02 and 4.19 and the package returns
-        3.
-
+        glottolog_chibchan and go_slim the exponent is 3.54, 3.02 and 4.19 and the package returns 3.
+        The package's value is the end of its range wherever the maximum lies beyond it, so it is never
+        above the definition's.
 gt_plfit_alpha_continuous_small:
   params: {fn: gt_plfit_alpha, xmin: 2.0, discrete: false, small_sample_below: 50}
   applies_to: any
@@ -665,5 +812,19 @@ gt_plfit_alpha_continuous_small:
   oracles:
     definition:
       call: "1 + n / sum ln(x / xmin) over the degrees at or above 2, corrected to a (n - 1) / n + 1 / n when fewer than 50 nodes have a positive degree"
+      undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate, star8]
+      undefined_reason: >-
+        No degree is above the cut-off 2 on these fixtures: every observation of the tail is the
+        cut-off itself (or there is none), the likelihood grows without bound in the exponent,
+        and no fit exists. A tail of one repeated degree above the cut-off does have a maximum
+        and is compared. On star8 the tail is one observation (7), whose corrected exponent a (n
+        - 1) / n + 1 / n is 1, where no power law exists (igraph refuses it).
     pyigraph:
       call: "ig.power_law_fit(degrees, xmin=2, method='continuous').alpha"
+      undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate, star8]
+      undefined_reason: >-
+        No degree is above the cut-off 2 on these fixtures: every observation of the tail is the
+        cut-off itself (or there is none), the likelihood grows without bound in the exponent,
+        and no fit exists. A tail of one repeated degree above the cut-off does have a maximum
+        and is compared. On star8 the tail is one observation (7), whose corrected exponent a (n
+        - 1) / n + 1 / n is 1, where no power law exists (igraph refuses it).

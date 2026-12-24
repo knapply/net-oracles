@@ -88,5 +88,9 @@ Measure id: `mixing`. Original family: Mixing and assortativity.
 
 **Harness files:** [harness/manifest/assortativity.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/assortativity.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
+**Findings**
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f133">F133</a></td><td>NetworkX</td><td>defect</td><td>With nodes= the degree mixing functions keep an edge only when both ends are in the set, and numeric assortativity drops edges to values the set does not hold; the attribute functions keep every edge that leaves the set</td></tr></tbody></table></div>
+
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

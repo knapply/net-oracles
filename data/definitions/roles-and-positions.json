@@ -977,7 +977,7 @@
       },
       "manynet": {
        "status": "differs",
-       "behaviour": "manynet (netrics) returns a different value from the reference on directed networks, on multigraphs with loops, and on the two-node network (about half the reference value's on a directed cycle and on directed random graphs);",
+       "behaviour": "manynet (netrics) counts a node's contacts by its outgoing ties: the value is k - t / k for k out-neighbors with t directed ties among them, where the reference takes every contact, in or out, with both directions of a tie added. That formula reproduces the recorded values on every network without parallel edges, self-loops included; with parallel edges the rule is not traced. Simple undirected networks agree.",
        "source": "conventions.json effective_size / effective_size",
        "measure": "effective_size",
        "finding": "F082"
@@ -990,7 +990,7 @@
      "tools": {
       "manynet": {
        "status": "differs",
-       "behaviour": "manynet (netrics) returns a different value from the reference on directed networks, on multigraphs with loops, and on the two-node network (about half the reference value's on a directed cycle and on directed random graphs);",
+       "behaviour": "manynet (netrics) counts a node's contacts by its outgoing ties: the value is k - t / k for k out-neighbors with t directed ties among them, where the reference takes every contact, in or out, with both directions of a tie added. That formula reproduces the recorded values on every network without parallel edges, self-loops included; with parallel edges the rule is not traced. Simple undirected networks agree.",
        "source": "conventions.json effective_size / effective_size",
        "measure": "effective_size",
        "finding": "F082"
@@ -1003,7 +1003,7 @@
      "tools": {
       "manynet": {
        "status": "differs",
-       "behaviour": "manynet (netrics) returns a different value from the reference on directed networks, on multigraphs with loops, and on the two-node network (about half the reference value's on a directed cycle and on directed random graphs); Simple undirected networks agree.",
+       "behaviour": "manynet (netrics) counts a node's contacts by its outgoing ties: the value is k - t / k for k out-neighbors with t directed ties among them, where the reference takes every contact, in or out, with both directions of a tie added. That formula reproduces the recorded values on every network without parallel edges, self-loops included; with parallel edges the rule is not traced. Simple undirected networks agree.",
        "source": "conventions.json effective_size / effective_size",
        "measure": "effective_size",
        "finding": "F082"
@@ -1074,7 +1074,7 @@
       },
       "manynet": {
        "status": "differs",
-       "behaviour": "manynet (netrics) returns a different value from the reference on directed networks, on multigraphs with loops, and on the two-node network (about half the reference value's on a directed cycle and on directed random graphs);",
+       "behaviour": "manynet (netrics) counts a node's contacts by its outgoing ties: the value is k - t / k for k out-neighbors with t directed ties among them, where the reference takes every contact, in or out, with both directions of a tie added. That formula reproduces the recorded values on every network without parallel edges, self-loops included; with parallel edges the rule is not traced. Simple undirected networks agree.",
        "source": "conventions.json efficiency / efficiency",
        "measure": "efficiency"
       }
@@ -1086,7 +1086,7 @@
      "tools": {
       "manynet": {
        "status": "differs",
-       "behaviour": "manynet (netrics) returns a different value from the reference on directed networks, on multigraphs with loops, and on the two-node network (about half the reference value's on a directed cycle and on directed random graphs);",
+       "behaviour": "manynet (netrics) counts a node's contacts by its outgoing ties: the value is k - t / k for k out-neighbors with t directed ties among them, where the reference takes every contact, in or out, with both directions of a tie added. That formula reproduces the recorded values on every network without parallel edges, self-loops included; with parallel edges the rule is not traced. Simple undirected networks agree.",
        "source": "conventions.json efficiency / efficiency",
        "measure": "efficiency"
       }
@@ -1098,7 +1098,7 @@
      "tools": {
       "manynet": {
        "status": "differs",
-       "behaviour": "manynet (netrics) returns a different value from the reference on directed networks, on multigraphs with loops, and on the two-node network (about half the reference value's on a directed cycle and on directed random graphs); Simple undirected networks agree.",
+       "behaviour": "manynet (netrics) counts a node's contacts by its outgoing ties: the value is k - t / k for k out-neighbors with t directed ties among them, where the reference takes every contact, in or out, with both directions of a tie added. That formula reproduces the recorded values on every network without parallel edges, self-loops included; with parallel edges the rule is not traced. Simple undirected networks agree.",
        "source": "conventions.json efficiency / efficiency",
        "measure": "efficiency"
       }

@@ -1,0 +1,4 @@
+# Sized pairs whose pack says only that the script wrote nothing, and whose reason is the manifest's undefined_on,
+# declared after the pack was written (scripts/golden_audit.py sized). The list may only shrink (BARE_PIN there): the
+# next update of the pack plans the pair as undefined, and its line goes.
+oracle	fixture	measure	reason

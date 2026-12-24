@@ -1,0 +1,81 @@
+# Differences between two tools on the mid-size networks (scripts/sized_agreement.py) that no
+# declaration of the manifest and no known key explains, each with its reason. class: convention,
+# tool_defect (with its finding), not_unique (the measure has no single value there) or precision (both
+# within what their stopping rule or conditioning allows). within = {abs, rel}: the size of the difference
+# it explains, which the two sides must meet; direction: where the values of the first of `tools` lie against
+# the other side's (below, above or either). A larger difference, or one to the other side, is unexplained
+# again, and an explanation without the two is refused, as is one that meets no difference.
+
+[[explained]]
+entry = "betweenness_networkx_weighted"
+tools = ["networkx"]
+fixtures = ["real_mid_activsg2000"]
+class = "tool_defect"
+# the largest seen is 22.75 (node 743 is 22.5 below); the sum over all nodes is 88.75 below
+within = {abs = 25.0}
+direction = "either"
+finding = "F137"
+why = """The line lengths are decimals of at most five digits with many equal sums. Read as whole
+numbers of 1e-5 they give, by NetworkX's own algorithm and by python-igraph, 548175.5 at node 743;
+NetworkX on the floating-point weights gives 548153, because it compares path lengths with == and the
+sum of one path rounds differently from its two ends. python-igraph agrees with the exact value at every
+sampled node."""
+
+[[explained]]
+entry = "hits_authorities_networkx"
+tools = ["networkx", "rustworkx"]
+fixtures = ["mid_twomode_2500"]
+class = "not_unique"
+# the largest seen is 2.4e-4, on vectors whose largest entries are 1.16e-3 and 1.37e-3
+within = {abs = 3.0e-4}
+direction = "either"
+why = """The network is bipartite, so the largest singular value of its adjacency matrix is
+repeated (eigenvalues 8.477424 and -8.477424): every mixture of the two vectors is a leading pair, and each
+tool's answer follows from its start. NetworkX's authorities are rustworkx's hubs."""
+
+[[explained]]
+entry = "hits_hubs_networkx"
+tools = ["networkx", "rustworkx"]
+fixtures = ["mid_twomode_2500"]
+class = "not_unique"
+# the largest seen is 2.4e-4, on vectors whose largest entries are 1.16e-3 and 1.37e-3
+within = {abs = 3.0e-4}
+direction = "either"
+why = "As hits_authorities_networkx: the largest singular value is repeated on a bipartite network."
+
+[[explained]]
+entry = "hits_authorities_networkx"
+tools = ["networkx", "rustworkx"]
+fixtures = ["real_mid_activsg2000"]
+class = "precision"
+# the largest seen is 7.8e-11
+within = {abs = 1.0e-10}
+direction = "either"
+why = """The two largest singular values are 11.539423 and 11.538612, a relative gap of 1.4e-4 between
+their squares. Both tools stop when a step changes the vector by less than 1e-13 in the 1-norm, which leaves
+an error of up to 1e-13 / 1.4e-4 = 7e-10 along the second vector; the tools differ by up to 7.8e-11, and
+at the sampled nodes each is within 1.4e-11 of the eigenvector ARPACK gives."""
+
+[[explained]]
+entry = "hits_hubs_networkx"
+tools = ["networkx", "rustworkx"]
+fixtures = ["real_mid_activsg2000"]
+class = "precision"
+# the largest seen is 7.8e-11
+within = {abs = 1.0e-10}
+direction = "either"
+why = "As hits_authorities_networkx on this network: the stopping rule over a gap of 1.4e-4."
+
+[[explained]]
+entry = "leiden_cpm_quality"
+tools = ["networkx"]
+fixtures = ["real_mid_activsg2000"]
+class = "not_unique"
+# the difference is 0.0594
+within = {abs = 0.06}
+direction = "below"
+why = """Both values are the mean quality that a seeded heuristic reaches, over 20 seeds, not the
+optimum, so neither is the answer. NetworkX's Leiden stops at a lower quality than igraph's, which runs until no
+move helps (n_iterations = -1): its mean lies below igraph's on every one of the 16 networks both
+answer, by 0.00008 to 0.043 elsewhere and by 0.0594 here (0.4385 against 0.4979), past the 0.055 that the
+two sides' tolerances add up to."""

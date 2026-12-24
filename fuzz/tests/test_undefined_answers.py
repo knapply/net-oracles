@@ -46,8 +46,10 @@ class ZeroStrength(NeedsNumpy):
 
     def test_a_node_whose_edges_all_weigh_0_has_no_walk(self):
         import partitions_exact as pe
+        import unit
         edges = [(0, 1), (1, 2), (2, 3)]
-        self.assertIsNone(pe.walktrap(graph(4, edges, weights=[1.0, 1.0, 0.0]), 4, True))
+        with self.assertRaises(unit.Refused):            # no value, with its reason
+            pe.walktrap(graph(4, edges, weights=[1.0, 1.0, 0.0]), 4, True)
         self.assertIsNotNone(pe.walktrap(graph(4, edges, weights=[1.0, 0.0, 1.0]), 4, True))
         self.assertIsNotNone(pe.walktrap(graph(4, edges, weights=[1.0, 1.0, 0.0]), 4, False))
 
@@ -133,7 +135,7 @@ class SmallestGraphs(NeedsNumpy):
     def test_the_empty_graph_is_its_own_k_factor(self):
         import structure_nx_definition_oracle as sn
         self.assertEqual(sn._kfactor(graph(0, []), {}), [0, 0, 0])
-        self.assertEqual(sn._kfactor(graph(1, []), {}), [-1, -1, -1])
+        self.assertTrue(all(x != x for x in sn._kfactor(graph(1, []), {})))       # none exists: nan, three times
 
 
 class NothingToDivideBy(NeedsNumpy):
@@ -151,7 +153,8 @@ class NothingToDivideBy(NeedsNumpy):
     def test_two_nodes_at_distance_0(self):
         import distance_measures_definition_oracle as dm
         g = graph(3, [(0, 1), (1, 2)], weights=[0.0, 1.0], name="zero length")
-        self.assertTrue(no_value(dm.compute, {"params": {"fn": "dm_index", "index": "global_efficiency", "weighted": True}}, g))
+        self.assertEqual(dm.compute({"params": {"fn": "dm_index", "index": "global_efficiency", "weighted": True}}, g),
+                         [dm.UNDEFINED])
 
     def test_no_nodes(self):
         import distance_measures_definition_oracle as dm
@@ -178,6 +181,24 @@ class EigenvectorSign(NeedsNumpy):
         import topography_definition_oracle as td
         self.assertIsNone(td.eigenvector(graph(2, [(0, 1)], weights=[-1.0]), self.P))
         self.assertEqual([round(v, 12) for v in td.eigenvector(graph(2, [(0, 1)], weights=[1.0]), self.P)], [1, 1])
+
+
+    def test_both_rules_on_one_graph(self):
+        """No value without a positive eigenvalue (scripts/tests/test_definition_domains.py), and none where
+        both signs reach the largest absolute value. Two nodes with loops of weight l and a tie of weight w have the
+        eigenvalues 2 l + w, vector (1, 1), and 2 l - w, vector (1, -1)."""
+        import topography_definition_oracle as td
+
+        def value(loop, tie, other=None):
+            return td.eigenvector(graph(2, [(0, 0), (1, 1), (0, 1)], weights=[loop, other or loop, tie]), self.P)
+        self.assertIsNone(value(-1.0, -0.5))            # both: largest eigenvalue -1.5, its vector (1, -1)
+        self.assertIsNone(value(1.0, -0.5))             # the signs alone: 2.5, (1, -1)
+        self.assertIsNone(value(-1.0, 0.5))             # the eigenvalue alone: -1.5, (1, 1)
+        self.assertEqual([round(v, 12) for v in value(1.0, 0.5)], [1, 1])
+        # neither: a largest eigenvalue above 0 whose vector has both signs and one largest element
+        x = value(1.0, -0.5, 0.5)
+        self.assertEqual(max(x), 1)
+        self.assertTrue(-1 < min(x) < 0, x)
 
 
 class InformationCentralityOnALongPath(NeedsNumpy):

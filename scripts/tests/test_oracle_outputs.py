@@ -190,5 +190,25 @@ class Repo(unittest.TestCase):
             oo.stage(rec, root=self.root)
 
 
+class Workflow(unittest.TestCase):
+    """Every job of the oracles workflow that puts a run's outputs into the tree does it through
+    `apply` and `stage`: the reproduce job unpacked the archives by hand until 23 December 2026."""
+
+    WF = Path(__file__).resolve().parent.parent.parent / ".github" / "workflows" / "oracles.yml"
+
+    def by_hand(self, text: str) -> list[str]:
+        return [ln.strip() for ln in text.splitlines()
+                if "outputs-" in ln and ("tar " in ln or "unzip" in ln) and not ln.lstrip().startswith("#")]
+
+    def test_no_job_unpacks_an_outputs_archive_by_hand(self):
+        text = self.WF.read_text()
+        self.assertEqual(self.by_hand(text), [])
+        self.assertEqual(text.count("oracle_outputs.py apply "), 2, "the update job and the reproduce job")
+        self.assertEqual(text.count("oracle_outputs.py stage "), 2)
+        # the plant: the reproduce job's loop as it was
+        self.assertEqual(self.by_hand('  [ -f "$d/outputs-$g.tar.gz" ] && tar -xzf "$d/outputs-$g.tar.gz"\n'),
+                         ['[ -f "$d/outputs-$g.tar.gz" ] && tar -xzf "$d/outputs-$g.tar.gz"'])
+
+
 if __name__ == "__main__":
     unittest.main()

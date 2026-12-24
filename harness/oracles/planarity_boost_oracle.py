@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import planarity_check as C  # noqa: E402
 import system_run as sr  # noqa: E402
-from common import fixture_names, load_fixture  # noqa: E402
+from common import NA, fixture_names, load_fixture  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "boost"
@@ -107,8 +107,8 @@ def _values(fx) -> dict:
             elif fx.n >= 3:
                 print(f"   {name}: no drawing ({res['error']})", file=sys.stderr)
         else:
-            values["pl_embedding_valid"] = [-1]
-            values["pl_layout_valid"] = [-1]
+            values["pl_embedding_valid"] = [NA]
+            values["pl_layout_valid"] = [NA]
             # Boost's isolator returns a non-planar subgraph that need not
             # be minimal (pendant paths, extra chords): check that it is
             # a non-planar subgraph of the input.
@@ -119,7 +119,7 @@ def _values(fx) -> dict:
             if not good:
                 print(f"   {name}: Boost's Kuratowski edges are planar or not input edges", file=sys.stderr)
         if planar == 1:
-            values["pl_kuratowski_valid"] = [-1]
+            values["pl_kuratowski_valid"] = [NA]
     _VALUES[name] = values
     return values
 

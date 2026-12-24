@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Golden values for shortest paths computed directly from the definitions.
 
-This oracle shares no code or algorithmic strategy with the candidate:
+How each is computed:
 - distances come from rounds of relaxing every arc (the Bellman-Ford
   recurrence) in exact rational arithmetic, from every source separately;
   a change in round n means a negative cycle reachable from the source
-  (the candidate uses breadth-first search, Dijkstra's algorithm with a heap,
-  a FIFO label-correcting queue, Goldberg-Radzik scans, Johnson
-  reweighting, or Floyd-Warshall, in floating point);
-- predecessors are the arcs u -> v with d(u) + len(u, v) = d(v) exactly;
+  (no breadth-first search, Dijkstra's algorithm, label-correcting queue,
+  Goldberg-Radzik scans, Johnson reweighting or Floyd-Warshall in floating
+  point);
+- u precedes v when some shortest path to v ends with the arc u -> v: the
+  arcs with d(u) + len(u, v) = d(v) exactly whose tail has a shortest path
+  that avoids v (every such arc when lengths are positive);
 - numbers of shortest paths come from the recurrence
   sigma(v) = sum of sigma(u) over predecessors u in a topological order of
   the predecessor arcs, or, where those arcs hold a cycle (a zero-length
@@ -17,7 +19,7 @@ This oracle shares no code or algorithmic strategy with the candidate:
 - k shortest simple paths come from enumerating every simple path
   (networks with at most 10 nodes).
 
-The edge lengths repeat the candidate's adapter. Non-numbers (reference
+The edge lengths are those manifest/paths.yaml names. Non-numbers (reference
 format 2): an unreachable node is inf, a negative cycle NA (no value).
 
     python3 oracles/paths_definition_oracle.py
@@ -111,6 +113,33 @@ def predecessors(n, arc_list, d):
         if u != v and d[u] is not None and d[v] is not None and d[u] + length == d[v]:
             preds[v].add(u)
     return preds
+
+
+def on_path_predecessors(n, preds, source):
+    """u precedes v when some shortest path from `source` to v ends with the arc u -> v. A path
+    visits no node twice, so the tight arc u -> v (d(u) + len = d(v)) counts only when a shortest
+    path to u avoids v: u is reached from the source along tight arcs with v taken out. With
+    positive lengths every tight arc qualifies (a shortest path to u cannot pass the farther v);
+    with a zero-length edge a tight arc can lie on no shortest path (an undirected edge u - v of
+    length 0 is tight both ways, but only the end nearer the source precedes the other; an arc
+    of length 0 into the source, or a loop, precedes nothing)."""
+    succ = [[] for _ in range(n)]
+    for v in range(n):
+        for u in preds[v]:
+            succ[u].append(v)
+    out = [set() for _ in range(n)]
+    for v in range(n):
+        if v == source or not preds[v]:
+            continue
+        seen, stack = {source}, [source]
+        while stack:
+            x = stack.pop()
+            for y in succ[x]:
+                if y != v and y not in seen:
+                    seen.add(y)
+                    stack.append(y)
+        out[v] = {u for u in preds[v] if u in seen}
+    return out
 
 
 def count_paths(n, preds, source):
@@ -223,14 +252,18 @@ def compute(spec, fx):
                 for p, q in zip(d0, d1)]
     if fn == "paths_predecessors":
         d = relax(n, a, [0])
-        preds = predecessors(n, a, d)
-        # the relation as stated: a loop of length 0 at a reached node v gives d(v) + 0 = d(v),
-        # so v precedes itself (NetworkX's Dijkstra and Bellman-Ford, and the ordering oracle's
-        # rule for ord_bellman_ford, likewise); it is on no path, so the counts and lists of
-        # shortest paths above leave it out
-        for u, v, length in a:
-            if u == v and d[u] is not None and length == 0:
-                preds[v].add(u)
+        tight = predecessors(n, a, d)
+        if e.get("relation") != "tight":
+            preds = on_path_predecessors(n, tight, 0)
+        else:
+            # the bare relation d(u) + len(u, v) = d(v), two tools' reading: a loop of length 0 at a
+            # reached node v gives d(v) + 0 = d(v), so v precedes itself
+            preds = tight
+            for u, v, length in a:
+                if u == v and d[u] is not None and length == 0:
+                    preds[v].add(u)
+            if n and e.get("source_predecessors", True) is False:
+                preds[0] = set()          # the shortest path to the source is the one of no edge
         return [tuple(v * (n + 1) + u for u in sorted(preds[v])) or (v * (n + 1) + n,)
                 for v in range(n)]
     if fn == "paths_negative":

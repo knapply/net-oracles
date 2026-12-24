@@ -52,6 +52,12 @@ PYTHONHASHSEED = "0"
 PYTHONDONTWRITEBYTECODE = "1"
 PYTHONUNBUFFERED = "1"
 
+# On x86-64 as well: one OpenBLAS kernel, whatever the CPU, so that the last digits of dense linear
+# algebra do not follow the machine (every CPU with AVX2 has it). The reference scripts run on the
+# same one (KERNEL of harness/run_oracles.py). Speed is measured elsewhere (bench/), without it.
+[children.env_x86_64]
+OPENBLAS_CORETYPE = "Haswell"
+
 [children.thread_vars]
 names = ["OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "RAYON_NUM_THREADS",
          "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"]

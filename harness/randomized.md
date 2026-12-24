@@ -10,8 +10,8 @@ a list of seeds.
 | layer | what is checked | on |
 |---|---|---|
 | (a) recompute | the quality the candidate reports equals the exact quality of the partition it returns (rational arithmetic, within `tol`, default 1e-12) | every seed, every fixture |
-| (b) properties | the answer is a partition, and the exact properties every correct result of the method has: `connected` groups, `node_optimal` (no single move gains), `merge_optimal` (no merge of two groups gains), `dominant` (each node's label is one of the heaviest among its neighbours), `groups_k` (k groups), `dense` (each group of at most 12 nodes has a merge tree of well-connected parts: the Leiden refinement, below) | every seed, every fixture |
-| (c) distribution | over `seeds` seeds, the law of each statistic (`quality`, `groups`) is indistinguishable from each reference tool's golden seed sample: two-sample Kolmogorov-Smirnov for a statistic with many values, chi-square homogeneity (outcomes under 10 counts pooled) for few, Holm step-down over all tests of one entry at family-wise `alpha` (0.001) | per (fixture, reference) |
+| (b) properties | the answer is a partition, and the exact properties every correct result of the method has: `connected` groups, `node_optimal` (no single move gains), `merge_optimal` (no merge of two groups gains), `dominant` (each node's label is one of the heaviest among its neighbours), `groups_k` (k groups), `dense` (each group has a merge tree of well-connected parts: the Leiden refinement, below; a group the exact search cannot settle is reported as not decided) | every seed, every fixture |
+| (c) distribution | over `seeds` seeds, the law of each statistic (`quality`, `groups`) is indistinguishable from each reference tool's golden seed sample: two-sample Kolmogorov-Smirnov for a statistic with many values, chi-square homogeneity (outcomes under 10 counts pooled) for few, Holm step-down over all tests of one entry at family-wise `alpha` (0.001): the entry's whole family, every lane fixture and reference the manifest does not declare away, whichever of them a run selects | per (fixture, reference) |
 | (d) determinism | the same seeds and inputs give bit-identical output: a repeat in a fresh process, a run at T threads (T = max(2, usable cores)), and the digest pinned in the candidate's expect/randomized.tsv from an earlier run (so a different platform must reproduce it) | per fixture |
 
 Same-seed replay of a candidate's random stream is never used: matching a tool seed for seed is
@@ -35,6 +35,7 @@ louvain_seeds:
     statistics: [quality, groups]
     seeds: 200
     alpha: 0.001
+    screen_blocks: 2             # fresh blocks of `seeds` seeds after the reference sample (below)
 ```
 
 Each oracle writes its golden seed sample for seeds 0..seeds-1 (one line per seed, the statistics
@@ -42,6 +43,40 @@ of that seed's answer); the lane draws the candidate's seeds from 10001 on, so a
 its seed is not matched by accident. A reference tool's law that differs for a known reason is
 declared on its oracle side (`differs_on`/`differs_when` with the reason) and reported as
 `documented`; a declaration the samples no longer support fails as stale (`--references`).
+
+The family of layer (c) is fixed by the manifest: Holm runs over two tests per statistic for every
+lane fixture and reference of the entry that is not declared away (`family_size`), also when a run
+selects some fixtures only (`--fixtures`). Tests that were not run count as not rejected, so a run
+of a part rejects only what the whole run rejects, and its passing rows read `partial family`: the
+whole run may still reject them. Before this the family was the run's own tests, and one sample
+failed in a two-fixture run (threshold 0.001 / 8) and passed in the whole run (0.001 / 128).
+
+### The screen
+
+Two reference tools are admitted as one law on a fixture only after a screen on fresh draws
+(`python3 -m runner randomized --references`, `reference_rows`). After its reference sample each
+oracle writes `screen_blocks` further blocks of `seeds` seeds each (seeds 200..399 and 400..599,
+the same call; on the fixtures of the committed corpus only), from which no candidate verdict is
+read. Block k of one side is tested against block k of the other with the lane's tests, and a
+pair whose smallest p-value is under 0.01 in both fresh blocks differs, as does a pair whose
+reference samples differ (Holm at `alpha` over the pair's tests). Two tools of one law are flagged
+with probability at most (4 x 0.01) squared, 1.6e-3, a pair with two statistics (four tests), so
+about 0.3 of the pairs screened here by chance: the screen errs towards declaring a difference,
+which only takes the fixture out of what a candidate is held to against that reference, where
+admitting a pair that differs fails a correct candidate. The check fails on a pair
+that differs and is not declared, on a pair that is not declared and lacks the fresh blocks on
+either side (it is not admitted unscreened), and on a declaration that neither the reference
+samples nor the fresh blocks support.
+
+One block cannot do this. python-igraph's and NetworkX's Louvain samples on twomode_weighted pass
+the pair test of the reference samples (p 3.2e-4 against the threshold 0.001 / 4), yet 25 fresh
+blocks of NetworkX against python-igraph's reference sample gave p-values between 2.8e-10 and
+6.0e-4, and 12 of them fell under the lane's first Holm threshold (7.8e-6): a candidate that is
+NetworkX failed against the other source in about half of all draws, and its published match
+rested on the seeds of one block. The pair is now declared (below), and every other pair is held
+to the screen. runner/tests/test_reference_screen.py plants each case: two fresh blocks that
+differ, a pair without fresh blocks, a stale declaration, the twomode_weighted declaration taken
+out, and a sample whose verdict changed with the fixtures selected.
 
 Fixtures with loops, parallel edges, zero or negative weights, or no edge are left out: the
 objectives are defined on the simple graph and the tools disagree on those cases by convention.
@@ -54,16 +89,16 @@ library and the definition oracle) whose samples agree by law on the lane fixtur
 
 | entry | sources | where a law differs, and why |
 |---|---|---|
-| louvain_seeds | python-igraph, NetworkX | florentine, twomode_random: tie and visit order, documented by neither tool |
+| louvain_seeds | python-igraph, NetworkX | florentine, twomode_random, twomode_weighted (by the screen): tie and visit order, documented by neither tool |
 | louvain_seeds_weighted | python-igraph, NetworkX | none (all 6 weighted lane fixtures; NetworKit 11.3's PLM shares the law too) |
 | louvain_seeds_resolution (0.5) | python-igraph, NetworkX | florentine: tie and visit order, as for louvain_seeds (NetworKit's PLM has python-igraph's law there) |
 | label_prop_seeds (dominance) | python-igraph, definition | none |
 | label_prop_retention_seeds | NetworkX, python-igraph, definition | none |
 | label_prop_fast_seeds | NetworkX, definition | python-igraph: its queue starts in node order, not a random one (below) |
 | fluid_seeds (k = 3) | python-igraph, NetworkX | none (connected fixtures only: the method needs a connected network); layer (b) checks exactly k groups, which need not be connected |
-| leiden_seeds | python-igraph, leidenalg | real_small_activsg200, real_weights_und, twomode_weighted: the refinement's choice of merge, documented differently by the two libraries (below) |
-| leiden_seeds_weighted | python-igraph, leidenalg | real_small_activsg200, real_weights_und, weighted_und: as for leiden_seeds |
-| leiden_seeds_cpm (0.1) | python-igraph, leidenalg | real_small_activsg200 (the number of groups; the CPM quality agrees): as for leiden_seeds |
+| leiden_seeds | python-igraph, leidenalg, NetworKit | davis_twomode, florentine, real_small_activsg200, real_weights_und, southern_women, twomode_random, twomode_weighted, and by the screen uniform_weights and weighted_und: the refinement's choice of merge, made differently by the three libraries; listed when any two differ (below) |
+| leiden_seeds_weighted | python-igraph, leidenalg, NetworKit | real_small_activsg200, real_weights_und, weighted_und, and by the screen uniform_weights: as for leiden_seeds |
+| leiden_seeds_cpm (0.1) | python-igraph, leidenalg | real_small_activsg200 (the number of groups; the CPM quality agrees), and by the screen gnp_und_sparse, les_miserables and twomode_random: as for leiden_seeds |
 
 The definition oracle (harness/oracles/communities_definition_oracle.py) runs each label
 propagation rule as its paper states it, with Python's own generator, in exact arithmetic, and
@@ -84,31 +119,43 @@ Entries checked without a reference law (no `statistics`, so no layer (c)):
 | spinglass_quality | (a) the reported energy is the partition's Hamiltonian, (b) partition, (d) | simulated annealing guarantees no other property; one library (below) |
 | infomap_quality | (a) the reported codelength is the partition's map equation (both-ways flow with teleportation), (b) merge optimal, (d) | no second library shares igraph's law (below) |
 | louvain_modularity, _resolution | (a) the reported modularity, (b) merge optimal, (d), on the seeds of the lane | the law is judged in the louvain_seeds entries; the seed-1 value is held to references only where it is unique (below) |
-| the communities entries that fix a seed (Leiden, spinglass, fluid, Infomap: `randomized: {returns: value}`) | (d) | the answer of one seed, compared value by value in the verify lane; the Leiden law is judged in leiden_seeds, _weighted and _cpm |
+| the communities entries that fix a seed (Leiden, spinglass, fluid, Infomap: `randomized: {returns: value}`) | (d) | the answer of one seed, compared value by value in the verify lane; the Leiden law is judged in leiden_seeds, _weighted and _cpm, and the seed-1 Leiden values are held to each library's most frequent outcome where it is settled (below) |
 
-### Leiden: two sources, judged on the guarantees and the objective
+### Leiden: three sources, judged on the guarantees and the objective
 
 The Leiden method iterated until an iteration changes nothing has three implementations whose
-every answer meets what Traag, Waltman and van Eck (2019) guarantee for a stable iteration, and
-two of them, python-igraph 1.0.0's `community_leiden(n_iterations = -1)` and leidenalg 0.12.0 (the
-authors' own library; GPL, run as a black box), are the sources of leiden_seeds, _weighted and
-_cpm. The tools are judged against each other on the objective and the guarantees, never on
+every answer meets what Traag, Waltman and van Eck (2019) guarantee for a stable iteration:
+python-igraph 1.0.0's `community_leiden(n_iterations = -1)`, leidenalg 0.12.0 (the authors' own
+library; GPL, run as a black box) and NetworKit 11.3's `ParallelLeiden` (one thread, up to 100
+iterations, which a stable partition ends; MIT). All three are the sources of leiden_seeds and
+leiden_seeds_weighted, the first two of leiden_seeds_cpm (ParallelLeiden has no constant Potts
+model). The tools are judged against each other on the objective and the guarantees, never on
 labels:
 
 - the guarantees, layer (b) on every seed: connected groups; node optimality (no node gains by
   moving, to another group or a new one); gamma-separation, E(C, D) <= gamma ||C|| ||D|| for every
   two groups, which is `merge_optimal`; and `dense`, below. On the 18 unweighted lane fixtures
-  (modularity, and CPM at 0.1) and the 6 weighted ones, 200 seeds each, every partition of
-  python-igraph, leidenalg and NetworKit 11.3's ParallelLeiden (one thread, iterations until
-  stable) holds all four (harness/tools/seed_laws.py with `connected,node_optimal,merge_optimal,dense
+  (modularity, and CPM at 0.1) and the 6 weighted ones, 200 seeds each, every partition of the
+  three libraries holds all four (harness/tools/seed_laws.py with `connected,node_optimal,merge_optimal,dense
   1e-10`; runner/tests/test_layers.py, ReferencePartitions, on 20 seeds of the first two and 10 of NetworKit);
 - the objective, layers (a) and (c): the quality each reports is the exact quality of its
   partition, and the law of the quality and of the number of groups over 200 seeds agrees by the
-  lane's tests (Holm at 0.001 over the pair's four tests, as the agreement and corroboration lanes
-  judge two reference samples) on 15 of 18 fixtures (modularity), 3 of 6 (weighted) and 17 of 18
-  (CPM). Where it does not, the two libraries reach the same outcomes with other frequencies,
-  and the best quality of 200 seeds is the same in 6 of the 7 (fixture, entry) pairs (CPM on
-  real_small_activsg200: 0.49102 and 0.49020).
+  lane's tests (Holm at 0.001 over a pair's four tests, as the agreement and corroboration lanes
+  judge two reference samples) for every pair of libraries on 11 of 18 fixtures (modularity),
+  3 of 6 (weighted) and 17 of 18 (CPM, two libraries); the screen on two fresh blocks (above)
+  admits 9, 2 and 14 of those. Where a pair does not, the libraries reach
+  the same outcomes with other frequencies, and the best quality of 200 seeds is the same except
+  on davis_twomode and southern_women (NetworKit's 200 seeds stop at 0.33449, the other two reach
+  0.33601) and under CPM on real_small_activsg200 (0.49102 and 0.49020).
+
+A fixture where any two of the libraries differ is listed in `differs_on` on every side: the law
+is not uniquely defined there, so no candidate is held to any one library's law on it (a
+candidate with NetworKit's rule would be failed on davis_twomode against the other two, and one
+with theirs against NetworKit). `python3 -m runner randomized --references` reports every pair: a
+pair that differs on a listed fixture is documented, a pair that agrees there says that the
+fixture is listed for another pair, a listed fixture where no pair differs fails as a stale
+declaration, and a pair that differs on a fixture nobody lists fails
+(runner/tests/test_reference_pairs.py plants each).
 
 `dense` is what the refinement phase builds. A part X merges into a refined part T of its
 community C only when both are well connected to C, E(X, C - X) >= gamma ||X|| (||C|| - ||X||) and
@@ -117,28 +164,72 @@ parts are the next level's nodes, and an iteration ends when every community is 
 node. So a group of a stable iteration has a binary merge tree all of whose merges pass the three
 tests (the paper's subpartition gamma-density). ||S|| is the number of nodes with CPM; with
 modularity at resolution r it is the strength K_S, and gamma is r / 2m. runner/layers.py decides
-whether such a tree exists exactly (integer arithmetic, dynamic programming over the subsets of a
-group: 3^k pairs), for groups of at most 12 nodes; a larger group is reported as not decided, never
-passed as decided. On the lane fixtures that decides 81% of python-igraph's and leidenalg's groups
-under modularity and 91 to 92% under CPM at 0.1 (40 seeds of each; gnp_und_dense at CPM 0.1 has
-only larger groups). Its evidence: hand-worked cases (a 3-path in one group is dense at CPM 1/2 and
-not above; the 4-cycle at CPM 0.6 is connected and node optimal yet not dense, and python-igraph's
-Leiden never returns it there, 200 seeds), a second implementation read top down from the
-definition (400 random small graphs and partitions, both answers), and what it rejects: the 4-cycle
-and 5-cycle groups above pass every other property, and on the lane fixtures it rejects partitions
-of NetworkX's Leiden and Louvain, scikit-network's Leiden and python-igraph's Louvain
-(twomode_random: 9 to 17 of 40 seeds each), though each of those also fails node optimality, so
-on these tools' outputs it adds no rejection the other properties miss.
+whether such a tree exists exactly, in integers, by two methods:
+
+- the subsets: dynamic programming over every subset of the group (3^k pairs), the definition
+  read bottom up, for groups of at most 12 nodes;
+- the search: the dense parts themselves, built from the single nodes by merging. A part is kept
+  when it is well connected, two kept parts merge when the merge does not lower the quality, and
+  the group is dense exactly when the whole group is reached; when the parts run out first, no
+  tree exists. Only dense parts are built and only pairs joined by an edge are tried (two parts
+  without an edge cannot pass the merge test once gamma ||X|| ||T|| is above the slack, which is
+  checked first; otherwise the search steps aside), so the work follows the number of dense parts
+  of the group, not 2^k. A node that is not well connected on its own settles the answer at once.
+  The search has a budget (60000 merges tried, or 150 times as many kept parts looked at: under
+  a second); past it the group is decided by the subsets when it has at most 12 nodes and is
+  otherwise reported as not decided, never passed as decided. The lane's row then reads, for
+  example, `200 answers; 3 of them with a reservation, the first: seed 7: not decided on 1
+  group(s) of 30 to 30 nodes`.
+
+On the lane fixtures the subsets alone decided 81% of python-igraph's and leidenalg's groups
+under modularity, 77% weighted and 91 to 92% under CPM at 0.1 (40 seeds of each; gnp_und_dense at
+CPM 0.1 has only larger groups); with the search every group of the three libraries is decided,
+and dense, each in under 0.1 s (harness/tools/dense_coverage.py: 3372, 3371 and 3324 groups
+under modularity, 1675, 1700 and 1678 weighted, 4983 and 5021 under CPM). What stays not decided
+is a group with very many dense parts and no easy tree: two cliques of 15 nodes joined by one
+edge, in one group at CPM 0.3, hold tens of thousands of dense parts and end the budget
+(runner/tests/test_layers.py).
+
+The evidence for the search: it gives the subsets' answer wherever both decide (1500 random graphs
+of 2 to 11 nodes with random groups, weighted and not, both objectives and both answers; groups of
+13 and 14 nodes with the subsets run past their limit), under any budget (a search cut short says
+not decided, never the other answer); every tree it finds is returned and checked by a separate
+reading of the definition in rational arithmetic (layers.dense_tree_problem, which rejects a tree
+that misses a node, repeats one, lowers the quality at a merge or holds a part that is not well
+connected); and on cycles of 3 to 40 nodes its answer is the one worked out by hand on arcs, both
+answers past 12 nodes (a ring of 13 at CPM 0.1 is not dense: an arc of two nodes has 2 edges out
+against 0.1 * 2 * 11; the subsets could not say). The evidence for the property itself: hand-worked
+cases (a 3-path in one group is dense at CPM 1/2 and not above; the 4-cycle at CPM 0.6 is
+connected and node optimal yet not dense, and python-igraph's Leiden never returns it there, 200
+seeds), a second implementation of the subsets read top down from the definition (400 random
+small graphs and partitions, both answers), and what it rejects: the 4-cycle and 5-cycle groups
+above pass every other property, and on the lane fixtures it rejects partitions of NetworkX's
+Leiden and Louvain, scikit-network's Leiden and python-igraph's Louvain (22 to 37 of 720
+partitions each under modularity, 40 seeds a fixture, groups of more than 12 nodes among them;
+NetworkX's Leiden 96 of 720 under CPM), though each of those also fails node optimality, so on
+these tools' outputs it adds no rejection the other properties miss.
 
 Why the laws part: past the guarantees, the outcome depends on which merge the refinement picks
-among those that do not lower the quality, which the two libraries document differently:
+among those that do not lower the quality, which the three libraries do differently:
 python-igraph draws at random (its `beta`, 0.01, the "parameter affecting the randomness in the
 Leiden algorithm. This affects only the refinement step of the algorithm"); leidenalg merges a
 node into one of its neighbouring communities that improves the quality
 (`Optimiser.merge_nodes_constrained`, `refine_consider_comms` ALL_NEIGH_COMMS) and documents no
-draw. So the law is not uniquely defined beyond the guarantees, and where it differs the manifest
-declares it (differs_on, with the p-values); the candidate's own sample is judged against each
-reference on the other fixtures, and its every answer against the guarantees everywhere.
+draw; NetworKit's source moves a singleton to the neighbouring subcommunity of largest gain
+(greedy), after its own well-connectedness tests. So the law is not uniquely defined beyond the
+guarantees, and where it differs the manifest declares it (differs_on, with the p-values of each
+pair); the candidate's own sample is judged against each reference on the other fixtures, and its
+every answer against the guarantees everywhere.
+
+The seed-1 entries (leiden_modularity, leiden_modularity_weighted, leiden_cpm) hold a candidate's
+one answer to the outcome most of 200 seeds reach, which is a reference only where it is settled:
+its lead over the next outcome has a one-sided binomial probability below 0.05 if the two were
+equally likely. python-igraph's side declares where it is not (undefined_on); leidenalg's and
+NetworKit's sides (modularity only) are held on the fixtures where their own outcome is settled
+(only_on), simple graphs only, and wherever two libraries are held their outcomes are the same
+value. harness/tools/leiden_modes.py prints every count. Elsewhere the seed-1 value has no
+established answer: the most frequent outcomes are draws themselves (on davis_twomode the three
+libraries' are 0.33601, 0.33449 and 0.32016 under modularity, only the first settled).
 
 Libraries that are no source:
 
@@ -146,7 +237,6 @@ Libraries that are no source:
 |---|---|---|
 | NetworkX 3.7 `leiden_communities` | not node-optimal (karate: 125 of 200 seeds leave a node whose move gains) | stops when an iteration gains at most 1e-7 and returns its refined partition |
 | scikit-network 0.33.5 `Leiden` (tolerances 0) | not node-optimal (karate: 26 of 40 seeds) | stops on a tolerance and does not iterate to a stable iteration |
-| NetworKit 11.3 `ParallelLeiden` | all hold (200 seeds, every lane fixture) | a third library with the guarantees, kept out of the entries: modularity only (no CPM), and its law differs from python-igraph's on davis_twomode and southern_women (p 3e-19), florentine (p 8e-9), real_weights_und (p 2e-4) and, weighted, real_small_activsg200 (p 1.6e-19): its source moves a singleton to the neighbouring subcommunity of largest gain (greedy), after its own well-connectedness tests |
 
 ### The map equation
 

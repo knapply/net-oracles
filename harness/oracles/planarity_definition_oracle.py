@@ -2,14 +2,13 @@
 """Definition oracle for the planarity measures: planarity by path addition
 (Demoucron, Malgrange and Pertuiset 1964) on each biconnected block of the
 simple undirected graph underlying the fixture (code shared with
-structure_nx_definition_oracle.py, which has no code in common with the
-candidate), outerplanarity by the apex graph (Chartrand and Harary 1967: G is
+structure_nx_definition_oracle.py), outerplanarity by the apex graph (Chartrand and Harary 1967: G is
 outerplanar exactly when G plus a node joined to every node is planar),
 NetworkX's Kuratowski subgraph by its edge-deletion order (the edges left
 depend on the order alone, not on the planarity test), and the properties every correct embedding, Kuratowski certificate and drawing
 has (expected values of the validity entries; the checkers themselves are
 in ../planarity_check.py and are run on NetworkX's and Boost's results by
-the other oracles). Inputs and encodings: the candidate's adapter.
+the other oracles). Inputs and encodings: manifest/planarity.yaml.
 
     python3 oracles/planarity_definition_oracle.py
 """
@@ -21,7 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION  # noqa: E402
+from common import DEFINITION_VERSION, NA  # noqa: E402
 import unit  # noqa: E402
 from structure_nx_definition_oracle import block_planar, blocks, kuratowski_by_deletion  # noqa: E402
 
@@ -67,17 +66,17 @@ def _planar(fx, e):
 
 @measure("pl_embedding_valid")
 def _valid(fx, e):
-    return [1 if planar(fx.n, pairs_of(fx)) else -1]
+    return [1 if planar(fx.n, pairs_of(fx)) else NA]
 
 
 @measure("pl_embedding_darts")
 def _darts(fx, e):
-    return [1, 1, 1] if planar(fx.n, pairs_of(fx)) else [-1]
+    return [1, 1, 1] if planar(fx.n, pairs_of(fx)) else [NA]
 
 
 @measure("pl_kuratowski_valid")
 def _kuratowski(fx, e):
-    return [-1] if planar(fx.n, pairs_of(fx)) else [1, 1]
+    return [NA] if planar(fx.n, pairs_of(fx)) else [1, 1]
 
 
 @measure("pl_kuratowski_nx")
@@ -93,7 +92,7 @@ def _kuratowski_nx(fx, e):
             nbrs[b].append(a)
     order = [(u, v) for u in range(fx.n) for v in nbrs[u] if v > u]
     k = kuratowski_by_deletion(fx.n, order)
-    return [-1] if k is None else [x for p in k for x in p]
+    return [NA] if k is None else [x for p in k for x in p]
 
 
 @measure("pl_outerplanar")
@@ -103,12 +102,12 @@ def _outerplanar(fx, e):
 
 @measure("pl_outerplanar_valid")
 def _outer_valid(fx, e):
-    return [-1] if planar(fx.n, pairs_of(fx), apex=True) else [1]
+    return [NA] if planar(fx.n, pairs_of(fx), apex=True) else [1]
 
 
 @measure("pl_layout_valid")
 def _layout(fx, e):
-    return [1, 1, 1, 1] if planar(fx.n, pairs_of(fx)) else [-1]
+    return [1, 1, 1, 1] if planar(fx.n, pairs_of(fx)) else [NA]
 
 
 def _rows(values):

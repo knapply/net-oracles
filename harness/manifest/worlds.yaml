@@ -2,9 +2,15 @@
 # (possible-world semantics, Potamias et al. 2010, `potamias2010nearest`;
 # robustness to missing ties, Frantz, Cataldo and Carley 2009,
 # `frantz2009robustness`, Smith and Moody 2013, `smith2013structural`).
-# Format: see ../README.md; runner in the candidate's adapter, definition
+# Format: see ../../README.md; runner in a candidate's adapter, definition
 # oracle worlds_definition_oracle.py, NetworkX oracle
 # worlds_networkx_oracle.py.
+#
+# The worlds are an input shared by every source, in effect a fixture: no
+# paper fixes which tie exists in which world for a seed, so the sampling
+# scheme (worlds_definition_oracle.py states it in full) is this harness's,
+# and every oracle computes on the same rebuilt worlds. The entries
+# corroborate the per-world values, not the sampling.
 #
 # Exactness. The worlds are a function of the seed only (Philox4x32-10
 # draws keyed by edge and world word, an exact Bernoulli comparison with

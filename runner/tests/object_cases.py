@@ -1,8 +1,9 @@
 """Objects of other lineages for the object checks (runner/objects.py), one per (entry, fixture) of
 the corpus where the entry has a reference: NetworkX's maximal independent sets, greedy and
 equitable colourings, clique_removal sets and label propagation partitions, and igraph's
-feedback arc and vertex sets, each built exactly as the entry's own oracle builds the object it
-checks (harness/oracles/*_networkx_oracle.py, graph_theory_pyigraph_oracle.py).
+feedback arc and vertex sets and Leiden partitions, each built exactly as the entry's own oracle
+builds the object it checks (harness/oracles/*_networkx_oracle.py,
+graph_theory_pyigraph_oracle.py; the Leiden call is communities_pyigraph_oracle.py's).
 
     python3 -m runner.tests.object_cases > runner/tests/data/object_cases.json
 
@@ -17,12 +18,13 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HARNESS = os.path.join(REPO, "harness")
 
-ENTRIES = ("mis_check", "color_independent_set_valid", "color_smallest_last_valid", "st_coloring_valid",
+ENTRIES = ("mis_check", "color_independent_set_valid", "color_smallest_last_valid", "color_largest_first_valid",
+           "color_saturation_largest_first_valid", "st_coloring_valid",
            "ap_clique_removal_valid", "label_prop_fixed_point", "label_prop_fixed_point_fast",
            "label_prop_fixed_point_retention", "label_prop_fixed_point_semisync",
            "label_prop_fixed_point_weighted", "gt_fas_valid", "gt_fas_eades_valid", "gt_fas_eades_bound",
-           "gt_fvs_valid")
-NX_ENTRIES = ENTRIES[:10]
+           "gt_fvs_valid", "leiden_connected", "leiden_connected_cpm")
+NX_ENTRIES = ENTRIES[:12]
 
 
 def _fixtures():
@@ -104,6 +106,18 @@ def ig_object(entry, fx):
             return g.feedback_arc_set(method=method)
         except TypeError:
             return g.feedback_arc_set(algo=method)
+    if entry.startswith("leiden_connected"):
+        # igraph's Leiden partition, called as communities_pyigraph_oracle.py calls it (seed 1)
+        import random
+        if fx.n == 0:
+            return None
+        h = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=False)
+        random.seed(1)
+        if entry.endswith("_cpm"):
+            cl = h.community_leiden(objective_function="CPM", n_iterations=-1, resolution=0.05)
+        else:
+            cl = h.community_leiden(objective_function="modularity", n_iterations=-1)
+        return list(cl.membership)
     g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=fx.directed)
     if entry == "gt_fas_valid":
         return sorted(fas(g, "ip"))

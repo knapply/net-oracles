@@ -1,0 +1,53 @@
+# Rows whose statistic is a share estimated from independent draws: the share of walks that end at
+# a node, the share of drawn trees that hold an edge (or a pair of edges), the mean share of nodes
+# in a compartment over runs. The variance of one draw of a share with mean p is at most p (1 - p)
+# (exactly for a yes-or-no draw; Bhatia and Davis for a share in [0, 1]), at most 1/4, so the
+# standard error of an estimate from N draws is at most 0.5 / sqrt(N).
+#
+# Two rules read this file:
+#
+# - a row's tolerance is derived, not chosen: runner/tests/test_sampling_catalog.py holds every row
+#   listed here to abs <= z * 0.5 * sqrt(1/draws + 1/reference draws), rounded up to three decimals,
+#   and rel = 0 (an exact reference adds no term). A tolerance may be tighter than its derivation,
+#   never wider;
+# - the judge fails a candidate vector with no variation against a reference with variation
+#   (runner/judge.py flat_against_varied). The variation of an exact reference is real. A reference
+#   that is itself an estimate varies by its own sampling error even where the truth is flat, so for
+#   the sources listed under `references` variation counts only beyond the spread that their error
+#   can produce: 2 z sqrt(v / N), v the largest p (1 - p) + 1/N over the reference's values.
+#   A sampled source that is not listed here gets no such allowance.
+#
+# `draws` is the candidate's number of draws (the entry's params where it has one); `references`
+# gives the draws behind each sampled source, and every source not named is exact.
+z = 5
+
+[[share]]
+entries = ["rw_end", "rw_end_weighted"]
+draws = 20000
+references = {networkx = 20000, pyigraph = 20000}
+
+[[share]]
+entries = ["rst_edge_freq", "rst_edge_freq_weighted", "rst_pair_freq", "rst_pair_freq_weighted"]
+draws = 20000
+references = {}
+
+[[share]]
+entries = ["rst_edge_freq_nx", "rst_edge_freq_nx_weighted"]
+draws = 20000
+references = {networkx = 2000}
+
+[[share]]
+entries = ["epi_sir_discrete", "epi_sis_discrete", "epi_si_discrete", "epi_sirs_discrete", "epi_sis_spontaneous",
+           "epi_seir_discrete"]
+draws = 4000
+references = {definition = 40000, graphtool = 10000}
+
+[[share]]
+entries = ["epi_sir_continuous"]
+draws = 4000
+references = {definition = 40000, eon = 10000, igraph = 10000}
+
+[[share]]
+entries = ["epi_sis_continuous"]
+draws = 4000
+references = {definition = 40000, eon = 10000}

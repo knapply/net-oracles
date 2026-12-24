@@ -3,16 +3,14 @@
 harmonic centrality, centralization, and eigenvector centrality, computed
 directly from their definitions.
 
-This oracle shares no code or algorithmic strategy with the candidate. All
-distances come from the Floyd-Warshall recurrence in exact rational
-arithmetic (the candidate uses breadth-first search, Dial's buckets, or
-Dijkstra's algorithm in floating point); components and fragmentation come
-from the boolean transitive closure (the candidate uses Tarjan's algorithm and
-breadth-first search); betweenness counts shortest paths pair by pair with
+All distances come from the Floyd-Warshall recurrence in exact rational
+arithmetic (no breadth-first search, bucket queue or Dijkstra's algorithm in
+floating point); components and fragmentation come from the boolean
+transitive closure; betweenness counts shortest paths pair by pair with
 exact integers; eigenvectors come from a dense eigendecomposition with
-numpy (the candidate uses power iteration).
+numpy (no power iteration).
 
-Undefined values (NaN) are written as -1, as the candidate adapter does.
+Undefined values (NaN) are written as -1.
 With the weights as lengths, a cycle of negative length (a negative loop, or a node
 whose distance to itself comes out negative; an undirected edge of negative length is
 one, walked along and back) leaves no shortest distance between the nodes whose walks
@@ -311,8 +309,16 @@ def betweenness(fx, simple):
 
 
 def freeman_max(n, directed, measure, mode, loops, convention):
-    """Largest possible sum of differences from the maximum, from each
-    tool's documentation (see the candidate's documentation)."""
+    """The divisor of the centralization index. Undirected, it is Freeman's (1979) largest
+    possible sum of differences, attained by the star: (n - 1)(n - 2) for degree,
+    (n - 1)^2 (n - 2) / 2 for betweenness, (n - 1)(n - 2) / (2n - 3) for closeness (the index
+    is 1 at the star and never above it over every graph on 4 and 5 nodes:
+    scripts/tests/test_centralization_maxima.py). Directed, the degree and betweenness
+    divisors are the directed star's sums. The directed closeness divisors are each tool's own
+    and are not maxima of the index they divide: over every digraph on 4 nodes the index
+    reaches 4/3 with sna's (n - 1)^2 / n (the out-star), 7/6 with the undirected divisor
+    UCINET's convention keeps, and at most 0.622 with igraph's (n - 1)^2 / n. Those rows are
+    the tools' indices, stated as such in the manifest, not Freeman's."""
     mode = mode if directed else "all"
     loops = loops and convention == "igraph"
     if measure == "degree":
@@ -343,9 +349,9 @@ def centralization(fx, e):
     elif measure == "betweenness":
         scores = betweenness(fx, simple)
     else:
-        rule = "zero" if conv == "sna" else "ignore"
+        rule = "zero" if conv == "sna" or e.get("unreachable") == "zero" else "ignore"
         d = distances(n, directed_arcs(fx, mode, simple), weighted=False)
-        if conv == "ucinet" and any(x is INF for row in d for x in row):
+        if conv == "ucinet" and rule != "zero" and any(x is INF for row in d for x in row):
             return UNDEFINED
         scores = []
         for i in range(n):
@@ -366,10 +372,66 @@ def centralization(fx, e):
 
 # ---- Eigenvector centrality by dense eigendecomposition ---------------------
 
+def _principal(m, undirected, whole=True):
+    """The eigenvector of the largest eigenvalue of m (x = m x / lambda), any length, or None
+    where there is none (see eigenvector)."""
+    n = m.shape[0]
+    if undirected:
+        vals, vecs = np.linalg.eigh(m)
+    else:
+        vals, vecs = np.linalg.eig(m)
+    order = np.argsort(-vals.real)
+    lead = vals[order[0]].real
+    if lead <= 1e-12:
+        # No positive eigenvalue (an acyclic digraph or a network without ties: the matrix is
+        # nilpotent, its only eigenvalue 0 with multiplicity n). Bonacich's centrality is the
+        # eigenvector of the largest eigenvalue with x = A x / lambda, which needs lambda > 0:
+        # there is no principal eigenvector and no value. (One tool gives 1 to the nodes
+        # without an outgoing tie in the mode's direction and 0 to the rest; the manifest
+        # records it as that tool's rule.)
+        return None
+    if n > 1 and abs(vals[order[1]].real - lead) <= 1e-8 * max(1.0, lead):
+        # The eigenvalue is repeated. A symmetric matrix then has a plane of eigenvectors and
+        # nonnegative ones in it for every component that reaches the eigenvalue: no value.
+        # A nonnegative matrix that is not symmetric can still have one nonnegative
+        # eigenvector only: where the strongly connected classes that reach the eigenvalue
+        # feed one another in a chain, the vector lives on the nodes that receive from the
+        # last of them (perron.py; arcs 0 <-> 1, 1 -> 2, 2 <-> 3: in-scores 0, 0, 1, 1).
+        if undirected or not whole or (m < 0).any():
+            return None
+        import nx_power_definition_oracle as power
+        import perron
+        b = m.T                          # x b = lambda x: scores flow along the arcs of b
+        roots = power.perron_roots(b)
+        top = roots[0][0]
+        tied = [(root, cls) for root, cls in roots if root >= top - 1e-8 * max(1.0, top)]
+        if len(tied) < 2 or any(root < top * (1 - power.SAME) for root, cls in tied):
+            return None                  # not told from a tie, or from equal roots, in double precision
+        final = perron.final_classes(b, [cls for root, cls in tied])
+        if len(final) != 1 or len(final[0][1]) == n:
+            return None
+        support = final[0][1]
+        sub = _principal(m[np.ix_(support, support)], False, whole=False)
+        if sub is None:
+            return None
+        x = np.zeros(n)
+        x[support] = sub
+        return x
+    if n > 1 and not determined(m, vals, vecs, order[0], undirected):
+        return None
+    x = vecs[:, order[0]].real
+    if x.sum() < 0:
+        x = -x
+    x[np.abs(x) < 1e-13] = 0.0
+    return x
+
+
 def eigenvector(fx, e):
     """The principal eigenvector of the matrix whose rows sum the scores a
-    node receives. Returns None when the principal eigenvalue is repeated,
-    since the eigenvector is then not unique and no definition applies."""
+    node receives. Returns None when the eigenvector of the principal eigenvalue is
+    not unique (for nonnegative weights: more than one nonnegative eigenvector,
+    _principal), since no definition applies then, and when double precision does not
+    determine it (determined; fuzz.md, H14)."""
     n = fx.n
     if n == 0:
         return []
@@ -407,24 +469,9 @@ def eigenvector(fx, e):
             a[s, t] += x
     # Row i of m sums the scores node i receives.
     m = a.T if mode == "in" else a
-    if undirected:
-        vals, vecs = np.linalg.eigh(m)
-    else:
-        vals, vecs = np.linalg.eig(m)
-    order = np.argsort(-vals.real)
-    lead = vals[order[0]].real
-    if lead <= 1e-12:
-        # Every eigenvalue is 0 (no cycles): following igraph, nodes with no
-        # outgoing ties in the direction of the mode score 1, others 0.
-        has_out = (np.abs(m) > 0).any(axis=0)
-        x = np.where(has_out, 0.0, 1.0)
-    else:
-        if n > 1 and abs(vals[order[1]].real - lead) <= 1e-8 * max(1.0, lead):
-            return None
-        x = vecs[:, order[0]].real
-        if x.sum() < 0:
-            x = -x
-        x[np.abs(x) < 1e-13] = 0.0
+    x = _principal(m, undirected)
+    if x is None:
+        return None
     if e.get("scale", "max") == "max":
         # The largest absolute value is 1, which fixes the sign as well (an eigenvector has none of
         # its own; with negative weights its entries have both signs, and the sum decides nothing).
@@ -436,6 +483,42 @@ def eigenvector(fx, e):
     else:
         x = x / np.linalg.norm(x)
     return [float(v) for v in x]
+
+
+# The largest angle (normwise) a backward-stable eigensolver may leave between the leading
+# eigenvector it returns and the exact one, above which double precision does not determine the
+# vector and the oracle declines, as for HITS (runner/hits_spectrum.py, DETERMINED). A solver
+# returns the exact eigenvector of A + E, ||E||_2 <= n u ||A||_2; to first order the vector moves
+# by S E x, S the group inverse of A - lambda I (the reduced resolvent; for a symmetric A,
+# ||S||_2 = 1 / delta, delta the distance from lambda to the rest of the spectrum). Over 1e-5 the
+# conditioned bounds of fuzz/compare.py give no bound either.
+DETERMINED = 1e-5
+
+
+def determined(m, vals, vecs, k, symmetric):
+    """Whether double precision determines the eigenvector k of m (eigenpairs vals, vecs) to an
+    angle of DETERMINED: n u ||m||_2 ||S||_2 <= DETERMINED, S the group inverse of m - lambda I."""
+    n = m.shape[0]
+    u = 2.0 ** -53
+    norm = float(np.linalg.norm(m, 2))
+    lam = vals[k]
+    if symmetric:
+        rest = np.abs(np.delete(vals, k) - lam)
+        s_norm = 1.0 / float(rest.min()) if rest.min() > 0 else math.inf
+    else:
+        x = vecs[:, k]
+        wl, yl = np.linalg.eig(m.T)
+        y = yl[:, int(np.argmin(np.abs(wl - lam)))]
+        yx = complex(y @ x)
+        if abs(yx) == 0:
+            return False
+        p = np.outer(x, y) / yx
+        try:
+            s = np.linalg.inv(m - lam * np.eye(n) + p) - p
+        except np.linalg.LinAlgError:
+            return False
+        s_norm = float(np.linalg.norm(s, 2))
+    return n * u * norm * s_norm <= DETERMINED
 
 
 # ---- Driver --------------------------------------------------------------------

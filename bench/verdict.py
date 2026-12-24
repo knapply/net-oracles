@@ -29,6 +29,9 @@ Checks per cell (flags; a flagged cell gets no ratio). A timed request is one ca
   (measures.yaml `work`); within a class, digest keys under `check` must agree; a subject outside
   the majority is flagged `unequal-work` (two that disagree with no majority: `digest-disagrees`, both).
 - samples: fewer than 7 timed samples: `few-samples`.
+- matched threads: the reference of a tool is one that ran the same number of threads (in mode `one`
+  always one; in mode `all` tools that used four cores are compared with each other and tools that
+  used one with each other), so no verdict sets four threads against one.
 
 Ratio = median time of the subject / median time of the class reference, from the same job and mode
 (same machine, interleaved rounds), with a 95% bootstrap interval that resamples rounds (paired). The
@@ -273,8 +276,8 @@ def analyse(jobs, cells, meas):
         classes = collections.defaultdict(list)
         for c in cs:
             if c["subject"]["role"] != "control":
-                classes[declared_class(meas, c)].append(c)
-        for cls, members in classes.items():
+                classes[(declared_class(meas, c), c.get("threads") if c["status"] == "ok" else None)].append(c)
+        for (cls, _threads), members in classes.items():
             usable = [c for c in members if c["status"] == "ok" and not c["flags"]]
             pref = {t: i for i, t in enumerate(REFERENCE_PREFERENCE)}
             usable_tools = sorted([c for c in usable if c["subject"]["role"] == "tool"],
@@ -286,7 +289,8 @@ def analyse(jobs, cells, meas):
                        "subject": c["subject"]["name"], "role": c["subject"]["role"], "version": c["subject"].get("version", ""),
                        "status": c["status"], "flags": "; ".join(c["flags"]), "median_seconds": median(c.get("samples") or []) if c["status"] == "ok" else None,
                        "samples": len(c.get("samples") or []), "batched": c.get("batched", False), "threads": c.get("threads"),
-                       "reference": ref["subject"]["name"] if ref else "", "ratio": None, "lo": None, "hi": None, "verdict": "",
+                       "reference": ref["subject"]["name"] if ref else "",
+                       "reference_threads": ref.get("threads") if ref else None, "ratio": None, "lo": None, "hi": None, "verdict": "",
                        "band": band[(job, mode)], "foreign_cores": busy, "peak_mb": mem.get("above_preload_mb"),
                        "call_mb": mem.get("call_mb"), "note": c.get("note", "")}
                 if c["status"] != "ok":
@@ -387,7 +391,9 @@ def page(jobs, aa, rows, band, runs, cells=(), refused=()):
         L += [f"- {r['job']} ({MODE_LABEL.get(mode_of(r), mode_of(r))}) {r['graph']}: {r['reason']}" for r in refused]
     L += ["", "## Ratios to the class reference", "",
           "Per graph group, thread mode and measure: median seconds, and the ratio of each tool's median time to the reference "
-          "of its work class (above 1: slower), with the 95% bootstrap interval. With several replicate jobs (separate machines) "
+          "of its work class that ran the same number of threads (above 1: slower), with the 95% bootstrap interval: in mode "
+          "`all cores` the tools that used every core are compared with each other, and the tools that used one with each other; "
+          "a verdict never sets several threads against one. With several replicate jobs (separate machines) "
           "the ratio is the median of the replicates and the interval spans all of theirs. Only tools declaring the same work "
           "are compared; flagged cells (clock, threads, load, unequal work) get no ratio. Peak MB: the resident memory of the "
           "tool's process group at its peak during one call, above what it held before the graph was read (the median of the "
@@ -410,7 +416,9 @@ def page(jobs, aa, rows, band, runs, cells=(), refused=()):
             med = [r["median_seconds"] for r in rs if r["median_seconds"] is not None]
             mem = [r["peak_mb"] for r in rs if r.get("peak_mb") is not None and r["status"] == "ok"]
             th = ", ".join(str(t) for t in sorted({r["threads"] for r in rs if r["threads"] is not None}))
-            if ok:
+            if len({r["reference"] for r in ok}) > 1:
+                rt, iv, v = "", "", "references differ between replicates (" + ", ".join(sorted({r["reference"] for r in ok})) + ")"
+            elif ok:
                 ratio = median([r["ratio"] for r in ok])
                 lo, hi = min(r["lo"] for r in ok), max(r["hi"] for r in ok)
                 b = max(r["band"] for r in ok)
@@ -446,7 +454,7 @@ def write_csv(path, rows, cols):
 
 
 RATIO_COLS = ["job", "mode", "group", "graph", "entry", "class", "subject", "role", "version", "status", "samples", "batched", "threads",
-              "median_seconds", "reference", "ratio", "lo", "hi", "band", "verdict", "flags", "foreign_cores", "peak_mb", "call_mb"]
+              "median_seconds", "reference", "reference_threads", "ratio", "lo", "hi", "band", "verdict", "flags", "foreign_cores", "peak_mb", "call_mb"]
 AA_COLS = ["job", "mode", "graph", "entry", "tool", "median_seconds", "ratio", "lo", "hi", "halfwidth", "batched", "verdict"]
 LEGACY = ["suite", "graph", "nodes", "edges", "measure", "tool", "tool_version", "seconds", "peak_megabytes", "threads", "thread_mode",
           "job", "status"]

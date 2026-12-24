@@ -1,5 +1,5 @@
 # Cohesive subgroups: cores, cliques, and communities.
-# Format: see ../README.md.
+# Format: see ../../README.md.
 
 coreness_all:
   params: {fn: coreness, mode: all}
@@ -10,55 +10,53 @@ coreness_all:
       call: "repeated deletion of nodes below degree k (oracles/subgroups_definition_oracle.py)"
     networkx:
       call: "nx.core_number(nx.Graph(G) | nx.DiGraph(G)) after removing self-loops"
+      expect: [{le: true}]
       differs_when: [loops, multi_edges]
       reason: >-
-        nx.core_number rejects self-loops and multigraphs, so it is run on
-        the simple graph without loops. igraph and this candidate count each
-        parallel edge and count a loop in a node's degree (2 in undirected
-        networks, 1 in and 1 out in directed networks).
+        nx.core_number rejects self-loops and multigraphs, so it is run on the simple graph
+        without loops. igraph and the definition count each parallel edge and count a loop in a
+        node's degree (2 in undirected networks, 1 in and 1 out in directed networks). Taking
+        edges out of a network never raises a core number.
     igraph:
       call: "igraph::coreness(g, mode = 'all')"
     pyigraph:
       call: "python-igraph: g.coreness(mode=\"all\")"
     networkit:
-      call: "nk.centrality.CoreDecomposition(G simple undirected)"
-      undefined_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, pair, real_weights_dir, weighted_dir,
-        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-        real_small_state_migration]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
-        Real small networks: these seven are directed; the script runs NetworKit's CoreDecomposition
-        on undirected input only (it crashes on a directed graph in NetworKit 11), and the entry's
-        mode all counts in- plus out-degree with every edge.
+      call: "nk.centrality.CoreDecomposition(undirected graph with one edge per edge or arc, without loops)"
+      expect: [{same_as: definition/coreness_all_as_networkit}]
+      differs_when: [loops]
+      reason: >-
+        CoreDecomposition's documentation allows no self-loops, so they are left out; the definition
+        and igraph count a loop in the node's degree (2 in undirected networks, 1 in and 1 out in
+        directed networks).
     rustworkx:
       call: "rx.core_number(G simple undirected)"
+      expect: [{same_as: bctpy}]
       differs_when: [directed, multi_edges, loops]
       reason: >-
-        rx.core_number() counts distinct neighbours and drops self-loops:
-        given the fixture's multigraph it counts parallel edges once and
-        ignores loops, and it reads a directed graph's in- and out-neighbours
-        as one neighbourhood; the candidate's mode 'all' counts in- plus out-
-        degree with every edge, a loop twice (igraph's convention).
+        rx.core_number() counts distinct neighbours and drops self-loops: given the
+        fixture's multigraph it counts parallel edges once and ignores loops, and it reads a
+        directed graph's in- and out-neighbours as one neighbourhood; the definition's mode
+        'all' counts in- plus out-degree with every edge, a loop twice (igraph's
+        convention).
     sknetwork:
-      call: "sknetwork.topology.get_core_decomposition(A simple symmetrized)"
-      differs_when: [directed, multi_edges]
+      call: "sknetwork.topology.get_core_decomposition(A)"
+      expect: [{same_as: definition/coreness_all_as_sknetwork}]
+      differs_when: [directed, loops, multi_edges]
       reason: >-
-        get_core_decomposition() peels by the row (out-) neighbours of the
-        sparse matrix (topology/core.pyx), and a sparse matrix holds one entry
-        per pair, so parallel edges count once; the candidate's mode 'all' counts
-        in- plus out-degree with every edge.
+        get_core_decomposition() peels by the row (out-) neighbours of the sparse matrix
+        (topology/core.pyx), and a sparse matrix holds one entry per pair, so parallel edges count
+        once and so does a loop; the definition's mode 'all' counts in- plus out-degree with every
+        edge, and a loop twice.
     bctpy:
       call: "bct.kcoreness_centrality_bu(A binary)[0]"
+      expect: [{same_as: rustworkx}]
       differs_when: [directed, multi_edges]
       reason: >-
-        kcoreness_centrality_bu() takes a binary undirected matrix: a directed
-        fixture enters symmetrized, so a reciprocated pair is one tie, and
-        parallel edges collapse; the candidate's mode 'all' counts in- plus
-        out-degree with every edge (igraph's convention).
+        kcoreness_centrality_bu() takes a binary undirected matrix: a directed fixture
+        enters symmetrized, so a reciprocated pair is one tie, and parallel edges collapse;
+        the definition's mode 'all' counts in- plus out-degree with every edge (igraph's
+        convention).
     jgrapht:
       call: 'JGraphT 1.5.2: new Coreness<>(g).getScores() on a pseudograph (oracles/system/jgrapht/Oracle.java)'
       undefined_reason: Coreness throws 'Graph must be undirected' on a directed graph and 'Graph
@@ -70,14 +68,18 @@ coreness_all:
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: kcoreness_centrality_bu, on the
         binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
+      expect: [{same_as: networkx}]
       differs_on:
       - multi_loops_und
-      reason: 'A bct call takes a binary adjacency matrix, which cannot carry loops or parallel
-        edges: the driver keeps one arc per ordered pair and drops loops, while the candidate counts
-        every edge.'
+      reason: >-
+        A bct call takes a binary adjacency matrix, which cannot carry loops or parallel
+        edges: the driver keeps one arc per ordered pair and drops loops, while the
+        definition counts every edge.
       undefined_reason: kcoreness_centrality_bu is defined for undirected matrices only.
       undefined_when:
       - directed
+    graphtool:
+      call: "gt.kcore_decomposition(g, mode = 'total') (graphtool_core_oracle.py)"
 
 coreness_out:
   params: {fn: coreness, mode: out}
@@ -90,6 +92,8 @@ coreness_out:
       call: "igraph::coreness(g, mode = 'out')"
     pyigraph:
       call: "python-igraph: g.coreness(mode=\"out\")"
+    graphtool:
+      call: "gt.kcore_decomposition(g, mode = 'out') (graphtool_core_oracle.py)"
 
 coreness_in:
   params: {fn: coreness, mode: in}
@@ -102,6 +106,8 @@ coreness_in:
       call: "igraph::coreness(g, mode = 'in')"
     pyigraph:
       call: "python-igraph: g.coreness(mode=\"in\")"
+    graphtool:
+      call: "gt.kcore_decomposition(g, mode = 'in') (graphtool_core_oracle.py)"
 
 max_cliques:
   params: {fn: max_cliques, min_size: 0}
@@ -121,14 +127,31 @@ max_cliques:
       call: "nk.clique.MaximalCliques(G simple undirected).getCliques()"
     jgrapht:
       call: 'JGraphT 1.5.2: new BronKerboschCliqueFinder<>(g) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
-      undefined_reason: BronKerboschCliqueFinder throws 'Graph must be simple' on loops or parallel
-        edges; on directed input it does not error but returns a collection that is not the maximal
-        cliques of the underlying graph (pair 0->1 gives two singletons, cycle7_dir six cliques
-        instead of seven edges), so it is not compared.
-      undefined_when:
-      - directed
-      - loops
-      - multi_edges
+      undefined_reason: >-
+        BronKerboschCliqueFinder throws 'Graph must be simple' on loops or parallel edges. The four
+        directed real networks listed are not run and no reference output is kept for them: on
+        directed input the finder's collection is not the maximal cliques of the underlying graph
+        (`reason`).
+      undefined_when: [loops, multi_edges]
+      differs_when: [directed]
+      reason: >-
+        BronKerboschCliqueFinder is written for undirected graphs: on directed input it does not
+        error but returns a collection that is not the maximal cliques of the underlying graph (it
+        reads the arcs by direction: pair 0->1 gives the edge and a singleton, cycle7_dir six
+        cliques instead of seven edges), so it agrees on complete5_dir and empty only (cycle7_dir:
+        six of the seven edges; pair: the edge and a singleton; gnp_dir_dense: 393 sets against
+        2357). The definition oracle reads a directed network as its underlying graph.
+      undefined_on: [real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_osm_village]
+    graphtool:
+      call: "gt.maximal_cliques(g) on the simple undirected reading (graphtool_core_oracle.py)"
+      expect: [{same_as: definition/max_cliques_as_graphtool}]
+      differs_when: [isolates]
+      reason: >-
+        gt.maximal_cliques leaves out the cliques of one node, that is the isolated nodes of the
+        simple undirected reading; the entry lists each as a maximal clique. Checked on the seven
+        fixtures with isolates: the cliques missing are exactly the singletons, and nothing else
+        differs.
 
 max_cliques_min3:
   params: {fn: max_cliques, min_size: 3}
@@ -146,6 +169,10 @@ max_cliques_min3:
       call: "python-igraph: [tuple(sorted(c)) for c in g.maximal_cliques(min=3)]"
     networkit:
       call: "nk.clique.MaximalCliques(G simple undirected).getCliques(), size >= 3"
+    graphtool:
+      call: >-
+        gt.maximal_cliques(g) on the simple undirected reading, those of 3 or more nodes
+        (graphtool_core_oracle.py)
 
 clique_number:
   params: {fn: clique_number}
@@ -170,18 +197,30 @@ clique_number:
     jgrapht:
       call: 'JGraphT 1.5.2: size of the largest BronKerboschCliqueFinder clique on a pseudograph
         (oracles/system/jgrapht/Oracle.java)'
-      undefined_reason: BronKerboschCliqueFinder throws 'Graph must be simple' on loops or parallel
-        edges; on directed input it does not error but returns a collection that is not the maximal
-        cliques of the underlying graph (pair 0->1 gives two singletons, cycle7_dir six cliques
-        instead of seven edges), so it is not compared.
-      undefined_when:
-      - directed
-      - loops
-      - multi_edges
+      undefined_reason: >-
+        BronKerboschCliqueFinder throws 'Graph must be simple' on loops or parallel edges. The four
+        directed real networks listed are not run and no reference output is kept for them: on
+        directed input the finder's collection is not the maximal cliques of the underlying graph
+        (`reason`).
+      undefined_when: [loops, multi_edges]
+      expect: [{le: true}]
+      differs_when: [directed]
+      reason: >-
+        BronKerboschCliqueFinder is written for undirected graphs: on directed input it does not
+        error but returns a collection that is not the maximal cliques of the underlying graph (it
+        reads the arcs by direction: pair 0->1 gives the edge and a singleton, cycle7_dir six
+        cliques instead of seven edges), so its largest clique is smaller on gnp_dir_dense (7
+        against 12), real_weights_dir and weighted_dir (3 against 4) and equal on complete5_dir,
+        cycle7_dir, gnp_dir_sparse, pair and empty. The definition oracle reads a directed network
+        as its underlying graph.
+      undefined_on: [real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_osm_village]
+    graphtool:
+      call: "gt.clique_number(g) on the simple undirected reading (graphtool_core_oracle.py)"
 
 # Modularity is validated on a fixed, deterministic partition: node v of n
 # goes to group floor(3 v / n). Modularity is undefined for a network with
-# no edges: this candidate, igraph, and the definition oracle return NaN and
+# no edges: igraph and the definition oracle return NaN and
 # NetworkX returns 0 (compare.py matches NaN with NaN only).
 modularity:
   non_numbers: [nan]
@@ -193,46 +232,48 @@ modularity:
       call: "exact double sum over node pairs of [A_ij - k_i k_j / 2m] (Leicht-Newman form for directed)"
     networkx:
       call: "nx.community.modularity(G, blocks, weight = None) on the multigraph"
+      expect: [{values: [0]}]
       differs_when: [edge_case]
-      reason: NetworkX returns 0 for a network without edges; this candidate and igraph return NaN.
+      reason: >-
+        NetworkX returns 0 for a network without edges, where modularity is 0 / 0; igraph
+        returns NaN.
     igraph:
       call: "igraph::modularity(g, blocks, weights = rep(1, m), directed = TRUE)"
     pyigraph:
       call: "python-igraph: [g.modularity(blocks, weights=None, resolution=1.0, directed=True)]"
     networkit:
       call: "nk.community.Modularity().getQuality(blocks3 partition, G)"
-      undefined_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, pair, real_weights_dir, single_node, weighted_dir,
-        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-        real_small_state_migration]
+      undefined_when: [directed, edgeless]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
-        Real small networks: these seven are directed; NetworKit's Modularity is the undirected
-        formula, so the script runs it on undirected input only.
-    sknetwork:
-      call: "sknetwork.clustering.get_modularity(A, blocks3 labels)"
+        NetworKit documents Newman's undirected formula (the squared volume of a group over 4 m^2)
+        and evaluates it on a directed graph too, with out-degrees for volumes, which is the
+        modularity of neither the directed nor the undirected reading (a directed cycle of 7 nodes:
+        0.4847, where the directed modularity is 0.2245). Without edges it raises ('Coverage is
+        undefined for graphs without edges').
+      expect: [{same_as: definition/modularity_as_networkit}]
       differs_when: [loops]
       reason: >-
-        scikit-network reads the adjacency matrix, where an undirected
-        self-loop is 1 on the diagonal and adds 1 to the degree; the candidate,
-        like igraph and NetworkX, counts it twice in both (exact rational
-        evaluation of both conventions reproduces each tool's value on
-        multi_loops_und).
-      undefined_on: [empty, single_node]
+        With several loops at one node NetworKit counts only the first of them twice in the node's
+        degree (F174): one node with two loops has modularity 0, NetworKit gives 0.4375. With at
+        most one loop per node the values agree, parallel edges included.
+    sknetwork:
+      call: "sknetwork.clustering.get_modularity(A, blocks3 labels)"
+      note: >-
+        The matrix holds an undirected loop as 2 on the diagonal, as scikit-network's own
+        from_edge_list builds it. With 1 there, as this oracle once passed it, a loop counts once.
+      undefined_when: [edgeless]
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
     cdlib:
       call: "cdlib.evaluation.newman_girvan_modularity(MultiGraph, blocks3)"
+      expect: [{le: true}]
       differs_when: [multi_edges]
       reason: >-
-        cdlib's newman_girvan_modularity counts the parallel edges inside a
-        community once while the edge total and the degrees count every copy (a
-        triangle with one doubled edge, communities {0, 1} and {2}: cdlib
-        -0.375, NetworkX and the candidate -0.125); with loops but no parallel
-        edges it agrees.
+        cdlib's newman_girvan_modularity counts the parallel edges inside a community once while
+        the edge total and the degrees count every copy (a triangle with one doubled edge,
+        communities {0, 1} and {2}: cdlib -0.375, NetworkX and the definition -0.125); with loops
+        but no parallel edges it agrees. Only the internal ties lose copies, so cdlib's value is
+        never above.
       undefined_when: [directed]
       undefined_reason: >-
         newman_girvan_modularity is the undirected measure; directed fixtures
@@ -240,18 +281,27 @@ modularity:
       undefined_on: [single_node]
     graspologic:
       call: "graspologic.partition.modularity(G summed, blocks3, weight_attribute = 'weight')"
+      expect: [{le: true}]
       differs_when: [loops]
       reason: >-
-        graspologic-native adds an undirected self-loop's weight once to the
-        community's internal weight but twice to the node's degree (exact
-        rational evaluation of that convention reproduces -0.090567 on
-        multi_loops_und); the candidate, igraph and NetworkX count it twice in
-        both.
+        graspologic-native adds an undirected self-loop's weight once to the community's internal
+        weight but twice to the node's degree (exact rational evaluation of that convention
+        reproduces -0.090567 on multi_loops_und); the definition, igraph and NetworkX count it
+        twice in both. Only the internal weight loses, so its value is never above.
       undefined_when: [directed]
       undefined_reason: >-
         graspologic's modularity is for undirected graphs.
       undefined_on: [single_node]
-
+    graphtool:
+      call: "gt.modularity(g, b = blocks3, gamma = 1) (graphtool_core_oracle.py)"
+      expect: [{le: true}]
+      differs_when: [directed]
+      reason: >-
+        gt.modularity evaluates Newman's undirected formula whatever the graph's direction (e_r^2 / 2E
+        in its documentation): on every directed fixture its value equals NetworkX's modularity of the
+        same multigraph read without direction (to 1e-16), while the entry takes the directed modularity
+        (out-degree times in-degree over m). The directed formula less the undirected one is resolution
+        x the sum over groups of ((out - in) / 2m)^2, so graph-tool's value is never above the entry's.
 modularity_resolution:
   non_numbers: [nan]
   params: {fn: modularity, partition: blocks3, resolution: 0.5, weighted: false}
@@ -262,32 +312,41 @@ modularity_resolution:
       call: "exact double sum with resolution 1/2"
     networkx:
       call: "nx.community.modularity(G, blocks, weight = None, resolution = 0.5)"
+      expect: [{values: [0]}]
       differs_when: [edge_case]
-      reason: NetworkX returns 0 for a network without edges; this candidate and igraph return NaN.
+      reason: >-
+        NetworkX returns 0 for a network without edges, where modularity is 0 / 0; igraph
+        returns NaN.
     igraph:
       call: "igraph::modularity(g, blocks, weights = rep(1, m), resolution = 0.5)"
     pyigraph:
       call: "python-igraph: [g.modularity(blocks, weights=None, resolution=0.5, directed=True)]"
     sknetwork:
       call: "sknetwork.clustering.get_modularity(A, blocks3 labels, resolution = 0.5)"
-      differs_when: [loops]
-      reason: >-
-        An undirected self-loop counts once on the diagonal and in the degree
-        in scikit-network, twice in the candidate (see modularity).
-      undefined_on: [empty, single_node]
+      undefined_when: [edgeless]
       undefined_reason: >-
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
     graspologic:
       call: "graspologic.partition.modularity(G summed, blocks3, resolution = 0.5)"
+      expect: [{le: true}]
       differs_when: [loops]
       reason: >-
-        A self-loop counts once in the internal weight and twice in the degree
-        in graspologic-native (see modularity).
+        A self-loop counts once in the internal weight and twice in the degree in graspologic-native
+        (see modularity). Only the internal weight loses, so its value is never above.
       undefined_when: [directed]
       undefined_reason: >-
         graspologic's modularity is for undirected graphs.
       undefined_on: [single_node]
-
+    graphtool:
+      call: "gt.modularity(g, b = blocks3, gamma = 0.5) (graphtool_core_oracle.py)"
+      expect: [{le: true}]
+      differs_when: [directed]
+      reason: >-
+        gt.modularity evaluates Newman's undirected formula whatever the graph's direction: on every
+        directed fixture its value equals NetworkX's modularity (resolution 0.5) of the same multigraph
+        read without direction (to 1e-16), while the entry takes the directed modularity. The directed
+        formula less the undirected one is resolution x the sum over groups of ((out - in) / 2m)^2, so
+        graph-tool's value is never above the entry's.
 modularity_weighted:
   params: {fn: modularity, partition: blocks3, resolution: 1.0, weighted: true}
   applies_to: any
@@ -298,12 +357,13 @@ modularity_weighted:
       call: "exact double sum with weights as exact rationals"
     networkx:
       call: "nx.community.modularity(G, blocks, weight = 'weight')"
+      expect: [{values: [0]}]
       differs_when: [edgeless]
       reason: >-
-        Without edges modularity is 0 / 0; NetworkX returns 0, the candidate NaN. The same holds
-        for any total weight of 0 (ties of weight 0 only, or weights that cancel), where NetworkX's
-        modularity returns 0 by its own code (`if m == 0: return 0`); no fixture has one and no tag
-        marks it, so the fuzz lane carries it as a known convention (fuzz.md C33).
+        Without edges modularity is 0 / 0; NetworkX returns 0. The same holds for any total
+        weight of 0 (ties of weight 0 only, or weights that cancel), where NetworkX's
+        modularity returns 0 by its own code (`if m == 0: return 0`); no fixture has one and
+        no tag marks it, so the fuzz lane carries it as a known convention (fuzz.md C33).
     igraph:
       call: "igraph::modularity(g, blocks, weights = E(g)$weight)"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
@@ -327,27 +387,30 @@ modularity_weighted:
         covered too.
     networkit:
       call: "nk.community.Modularity().getQuality(blocks3 partition, G_weighted)"
-      undefined_on: [real_weights_dir, weighted_dir,
-        real_small_bea_use71, real_small_osm_village, real_small_state_migration]
+      undefined_when: [directed, edgeless]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
-        Real small networks: these three are directed; NetworKit's Modularity is the undirected
-        formula, so the script runs it on undirected input only.
-    sknetwork:
-      call: "sknetwork.clustering.get_modularity(W, blocks3 labels)"
+        NetworKit documents Newman's undirected formula (the squared volume of a group over 4 m^2)
+        and evaluates it on a directed graph too, with out-degrees for volumes, which is the
+        modularity of neither the directed nor the undirected reading (a directed cycle of 7 nodes:
+        0.4847, where the directed modularity is 0.2245). Without edges it raises ('Coverage is
+        undefined for graphs without edges').
+      expect: [{same_as: definition/modularity_weighted_as_networkit}]
       differs_when: [loops]
       reason: >-
-        An undirected self-loop counts once on the diagonal and in the degree
-        in scikit-network, twice in the candidate (see modularity).
+        With several loops at one node NetworKit counts only the first of them twice in the node's
+        degree (F174): one node with two loops has modularity 0, NetworKit gives 0.4375. With at
+        most one loop per node the values agree, parallel edges included.
+    sknetwork:
+      call: "sknetwork.clustering.get_modularity(W, blocks3 labels)"
       undefined_on: [real_small_senate_month]
+      undefined_when: [edgeless]
       undefined_reason: >-
-        On senate_month scikit-network refuses negative weights ('Node weights must be non-negative
-        with positive sum').
+        scikit-network refuses a node whose weights sum to less than 0 ('Node weights must be
+        non-negative with positive sum', on senate_month) and a matrix without entries ('The input
+        matrix is empty').
     graspologic:
       call: "graspologic.partition.modularity(G summed weights, blocks3, weight_attribute = 'weight')"
+      expect: [{same_as: definition/modularity_weighted_as_graspologic}]
       differs_when: [loops]
       reason: >-
         A self-loop counts once in the internal weight and twice in the degree
@@ -355,11 +418,24 @@ modularity_weighted:
       undefined_when: [directed]
       undefined_reason: >-
         graspologic's modularity is for undirected graphs.
-
+    graphtool:
+      call: >-
+        gt.modularity(g, b = blocks3, gamma = 1, weight = g.ep.weight) (graphtool_core_oracle.py)
+      expect: [{le: true}, {values: [-inf]}]
+      differs_when: [directed, negative_weights]
+      reason: >-
+        gt.modularity evaluates Newman's undirected formula whatever the graph's direction: on every
+        directed weighted fixture its value equals NetworkX's weighted modularity of the same multigraph
+        read without direction (to 5e-16), while the entry takes the directed modularity. With negative
+        weights the total weight can be 0 (a 9-node graph of the fuzz run with weights 3, -2, -2, ...: 0
+        / 0), where the entry writes nan and graph-tool -inf. The directed formula less the undirected
+        one is resolution x the sum over groups of ((out - in) / 2m)^2, so graph-tool's value is never
+        above the entry's.
 # Louvain partitions legitimately differ between implementations (and between seeds of one), so a
 # tool's seed-1 modularity is a reference only where every outcome of the method has one
-# modularity. The randomized lane (harness/randomized.md) judges the candidate's own partitions
-# seed by seed: (a) the modularity it reports is the exact modularity of the partition it returns,
+# modularity. The randomized lane (harness/randomized.md) judges an answer's
+# own partitions seed by seed: (a) the modularity it reports is the exact
+# modularity of the partition it returns,
 # (b) no merge of two groups gains more than 1e-7 (the Louvain method ends when no aggregated node
 # gains by moving; NetworkX's stopping threshold), (d) the same bytes again; the law of its
 # partitions is judged in louvain_seeds, louvain_seeds_weighted and louvain_seeds_resolution. The
@@ -368,8 +444,9 @@ modularity_weighted:
 # NetworkX's louvain_communities (communities_networkx_oracle.py), on the fixture's network with
 # loops and parallel edges kept. Each side is held where the value is unique (100 seeds each of
 # NetworkX and python-igraph, and 30 of the definition, reach one modularity there) and declared
-# elsewhere. The files once held the modularity of the candidate's own seed-1 partition, written
-# by no script (harness/randomized.md, "Louvain modularity").
+# elsewhere. The files once held the modularity of one tool's seed-1
+# partition, written by no script (harness/randomized.md, "Louvain
+# modularity").
 louvain_modularity:
   non_numbers: [nan]
   params: {fn: louvain_modularity, resolution: 1.0, weighted: false, seed: 1}
@@ -388,17 +465,18 @@ louvain_modularity:
       call: "exact modularity of the definition's Louvain partition (Blondel et al. 2008, random.Random(1), exact gains) of the fixture's network, a loop adding 2 to its node's degree (groups_definition_oracle.py); NaN without edges"
       only_on: &louvain_unique [complete6, kite, single_node, star8, two_triangles_isolate]
       undefined_reason: &louvain_own_reason >-
-        Not unique elsewhere: on every other network the Louvain method's outcomes have several
-        modularities (100 seeds each of NetworkX 3.7 and python-igraph 1.0.0 reach more than one on
-        each of the other fixtures, and 30 of the definition's), so the value of a seed-1 partition
-        is one draw of one implementation's random stream and the candidate's a draw of its own.
-        Where it is unique (only_on) the seed-1 value is the reference. The candidate's reported
-        modularity is recomputed from its own partition by layer (a) of the randomized lane, for
-        every seed, and its law is judged in louvain_seeds.
+        Not unique elsewhere: on every other network the Louvain method's outcomes have
+        several modularities (100 seeds each of NetworkX 3.7 and python-igraph 1.0.0 reach
+        more than one on each of the other fixtures, and 30 of the definition's), so the
+        value of a seed-1 partition is one draw of one implementation's random stream. Where
+        it is unique (only_on) the seed-1 value is the reference. The modularity an answer
+        reports is recomputed from its own partition by layer (a) of the randomized lane,
+        for every seed, and its law is judged in louvain_seeds.
     networkx:
       call: "nx.community.modularity(G, louvain_communities(G, weight = None, seed = 1)) on the fixture's network (communities_networkx_oracle.py); 0 without edges"
       only_on: *louvain_unique
       undefined_reason: *louvain_own_reason
+      expect: [{values: [0]}]
       differs_on: [single_node]
       reason: &louvain_nx_reason >-
         NetworkX returns 0 for a network without edges, where the modularity is 0 / 0 (NaN).
@@ -423,6 +501,7 @@ louvain_modularity_resolution:
       call: "nx.community.modularity(G, louvain_communities(G, weight = None, resolution = 0.5, seed = 1), resolution = 0.5) (communities_networkx_oracle.py); 0 without edges"
       only_on: *louvain_unique_half
       undefined_reason: *louvain_own_reason
+      expect: [{values: [0]}]
       differs_on: [single_node]
       reason: *louvain_nx_reason
       size_limit: {nodes: 500}
@@ -433,9 +512,8 @@ louvain_modularity_resolution:
 # network) is compared. Implementations visit nodes in different orders
 # and reach different local optima, so the means are not expected to be
 # equal: the tolerance of 0.02 in absolute modularity only asserts that
-# neither is meaningfully better than the other. Against NetworkX 3.7 the
-# largest observed gap is 0.007 (real_weights_und, unweighted), with the
-# candidate ahead on some fixtures and behind on others. These windows remain
+# neither is meaningfully better than the other, and is not a derived bound
+# (../tolerance_unbounded.tsv). These windows remain
 # for Gephi, whose statistic takes no seed, so no seed sample of it can be
 # drawn; the law of the seeded libraries' outcomes (python-igraph, NetworkX)
 # is judged in louvain_seeds and louvain_seeds_weighted (communities.yaml), and
@@ -450,15 +528,20 @@ louvain_quality:
     gephi:
       call: "Gephi toolkit 0.11.3: mean over 20 runs, on the main thread of a fresh JVM, of Modularity (setRandom(false), setUseWeight(false), setResolution(1.0)).getModularity() (oracles/system/gephi/Oracle.java, Louvain20.java); an unseeded draw, fixed by the run order (see louvain_quality_weighted)"
       differs_on: [multi_loops_und]
-      reason: "With self-loops Gephi's modularity changes (mean of 20 runs 0.249 with the loops, 0.321 with the loops removed and parallel edges kept); the candidate and the definition oracle count a loop as degree 2, the standard modularity of a multigraph."
+      reason: >-
+        With self-loops Gephi's modularity changes (mean of 20 runs 0.249 with the loops,
+        0.321 with the loops removed and parallel edges kept); NetworkX and igraph count a loop as degree 2, the standard modularity of a multigraph.
     networkx:
       call: "mean over seeds 1..20 of modularity(G, louvain_communities(G, weight = None, seed = s))"
+      expect: [{values: [0]}]
       differs_when: [edge_case]
-      reason: NetworkX returns 0 for a network without edges; this candidate returns NaN.
+      reason: >-
+        NetworkX returns 0 for a network without edges, where modularity is 0 / 0.
     igraph:
       call: "mean over set.seed(1..20) of modularity(g, cluster_louvain(g, weights = NA))"
-      differs_when: [directed, undirected]
-      reason: >-
+      note: >-
+        No difference is declared: on every fixture of the corpus this side agrees with the
+        established value, and the fuzz runs looked at show none. What had been declared:
         Two different randomized procedures: the mean modularity over 20 seeds
         agrees within the tolerance on the corpus, but on small graphs the
         spread between runs exceeds it (0.219 against 0.187 on 7 nodes); the
@@ -470,26 +553,35 @@ louvain_quality_weighted:
   requires_weights: true
   tolerance: {rel: 0, abs: 0.005}
   note: >-
-    The seeds of this candidate, NetworkX and igraph are fixed, so their side is
-    repeatable. Gephi has no seed: its statistic still follows the identity
-    hash order of the objects it creates (also with setRandom(false)), so its
-    runs differ from each other (20-run means spread by about 0.005 when the
-    runs shared a JVM with other work). The oracle fixes the sequence by
-    running the 20 runs on the main thread of a fresh JVM, which makes the
-    committed golden reproducible on the same JDK; it is one fixed draw of a
-    random quantity, not a value Gephi guarantees. The tolerance (was 0.02) is
-    about twice the largest difference seen against the other tools (0.0018).
+    The seeds of NetworkX and igraph are fixed, so their side is repeatable. Gephi has no seed:
+    its statistic still follows the identity hash order of the objects it creates (also with
+    setRandom(false)), so its runs differ from each other (20-run means spread by about 0.005
+    when the runs shared a JVM with other work). The oracle fixes the sequence by running the 20
+    runs on the main thread of a fresh JVM, which makes the committed golden reproducible on the
+    same JDK; it is one fixed draw of a random quantity, not a value Gephi guarantees. The
+    tolerance is a window on the means of two heuristics, not a derived bound: no law of the
+    difference is known (tolerance_unbounded.tsv).
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: mean over 20 runs, on the main thread of a fresh JVM, of Modularity (setRandom(false), setUseWeight(true), setResolution(1.0)).getModularity() (oracles/system/gephi/Oracle.java, Louvain20.java)"
+      expect: [{le: true}]
+      differs_on: [real_small_activsg200]
+      reason: >-
+        Gephi's search stops at a poorer partition of this network. All 20 of its runs (setRandom(false),
+        so the nodes in order) end at the same partition, 0.85877, against a mean of 0.86576 for NetworkX
+        (2,000 seeds: 0.86374 to 0.86625, never as low) and 0.86585 for igraph. It is the partition and
+        not the scale: the modularity of Gephi's own partitions, evaluated directly, is what Gephi
+        reports (to 4.2e-9, 80 runs). With setRandom(true) 40 runs spread from 0.85790 to 0.86431,
+        mean 0.86067, still lower.
     networkx:
       call: "mean over seeds 1..20 of modularity(G, louvain_communities(G, weight = 'weight', seed = s), weight = 'weight')"
-      differs_when: [directed, edgeless, undirected]
+      expect: [{values: [0]}]
+      differs_when: [edgeless]
       reason: >-
-        Two different randomized procedures: the mean modularity over the
-        seeds agrees within the tolerance on the corpus but not on every
-        graph; the comparison is statistical, not per run (and without edges
-        modularity is 0 / 0: the candidate NaN, the tools 0).
+        Two different randomized procedures: the mean modularity over the seeds agrees
+        within the tolerance on the corpus but not on every graph; the comparison is
+        statistical, not per run (and without edges modularity is 0 / 0, where the tools
+        return 0).
     igraph:
       call: "mean over set.seed(1..20) of modularity(g, cluster_louvain(g, weights = E(g)$weight), weights = E(g)$weight)"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
@@ -502,10 +594,10 @@ louvain_quality_weighted:
         formula. The tag negative_weights declares the same on every input with a negative weight
         (both small networks that have one are listed), so the real networks of the sized tier are
         covered too.
-      differs_when: [directed, undirected]
-      reason: >-
-        Two different randomized procedures: the mean modularity over the
-        seeds agrees within the tolerance on the corpus but not on every
-        graph; the comparison is statistical, not per run (and without edges
-        modularity is 0 / 0: the candidate NaN, the tools 0).
+      note: >-
+        No difference is declared: on every fixture of the corpus this side agrees with the
+        established value, and the fuzz runs looked at show none. What had been declared: Two
+        different randomized procedures: the mean modularity over the seeds agrees within the
+        tolerance on the corpus but not on every graph; the comparison is statistical, not per run
+        (and without edges modularity is 0 / 0, where the tools return 0).
 

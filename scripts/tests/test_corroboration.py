@@ -41,7 +41,7 @@ m_split:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition: {call: d}
-    networkx: {call: n}
+    networkx: {call: n, differs_on: [g], differs_reason: "counts the loop twice: 2 where the definition gives 1"}
 m_none:
   params: {fn: x}
   applies_to: any
@@ -145,6 +145,24 @@ class Rows(unittest.TestCase):
         self.assertEqual(res["entries"]["m_lone"]["status"], "uncorroborated")
         self.assertEqual(res["vec_lone"]["definition"], 2)       # m_lone and m_split
 
+    def test_a_reading_is_no_source_of_a_value(self):
+        """An entry of readings.yaml carries the lineage of the tool it restates, is counted apart,
+        and takes no other oracle (the tool beside its own reading would corroborate itself)."""
+        text = ("m_read:\n  params: {fn: reading, of: m_split, tool: networkx, graph: [one_edge]}\n"
+                "  applies_to: any\n  tolerance: {rel: 0, abs: 0}\n  oracles:\n    definition: {call: d}\n")
+        before = self.h.build()
+        (self.h.harness / "manifest" / "readings.yaml").write_text(text)
+        (self.h.harness / "golden" / "definition" / "g" / "m_read.csv").write_text("value\n2\n")
+        res = self.h.build()
+        row = next(t for t in res["table"] if t["entry"] == "m_read")
+        self.assertEqual((row["status"], row["lineages"]), ("reading", "networkx"))
+        self.assertEqual(res["entries"]["m_read"]["status"], "reading")
+        self.assertEqual((res["vec_count"], res["vec_lone"]), (before["vec_count"], before["vec_lone"]))
+        self.assertNotIn("m_read", {r["entry"] for r in res["lanes"]})
+        self.assertEqual(res["problems"], [])
+        (self.h.harness / "manifest" / "readings.yaml").write_text(text + "    igraph: {call: i}\n")
+        self.assertTrue(any("takes no other oracle (igraph)" in p for p in self.h.build()["problems"]))
+
     def test_case_corroborates_and_plants_fire(self):
         self.h.family(family())
         res = self.h.build()
@@ -199,6 +217,96 @@ class Rows(unittest.TestCase):
             self.h.build()
 
 
+class Disagreement(unittest.TestCase):
+    """Two reference values of different lineages on one row that differ beyond the pair tolerance
+    fail the check; a declared difference does not; the planted pairs fire."""
+
+    def setUp(self):
+        self.h = Harness()
+
+    def tearDown(self):
+        self.h.close()
+
+    def test_a_declared_difference_is_no_disagreement(self):
+        res = self.h.build()
+        self.assertEqual(res["disagreements"], [])
+        self.assertEqual(res["problems"], [])
+
+    def test_two_values_that_differ_fail(self):
+        m = self.h.harness / "manifest" / "area.yaml"
+        m.write_text(m.read_text().replace(
+            ', differs_on: [g], differs_reason: "counts the loop twice: 2 where the definition gives 1"', ""))
+        res = self.h.build()
+        self.assertEqual([(d["entry"], d["a"], d["b"]) for d in res["disagreements"]],
+                         [("m_split", "definition", "networkx")])
+        self.assertTrue(any(p.startswith("row g/m_split: the reference values of definition and networkx disagree")
+                            for p in res["problems"]))
+        self.assertEqual(status(res, "m_split"), "split")
+
+    def test_a_planted_value_is_caught_and_a_miss_is_reported(self):
+        res = co.build(harness=self.h.harness, adir=self.h.answers, plant=co.parse_plant("g/m_two/networkx:1:5"))
+        self.assertEqual([(d["fixture"], d["entry"]) for d in res["disagreements"]], [("g", "m_two")])
+        self.assertTrue(any("disagree beyond their pair tolerance" in p for p in res["problems"]))
+        res = co.build(harness=self.h.harness, adir=self.h.answers, plant=co.parse_plant("g/m_two/gephi:1:5"))
+        self.assertTrue(any("no side with a value there" in p for p in res["problems"]))
+
+    def test_within_tolerance_agrees_past_it_fails(self):
+        m = self.h.harness / "manifest" / "area.yaml"
+        m.write_text(m.read_text().replace("m_two:\n  params: {fn: x}\n  applies_to: any\n  tolerance: {rel: 0, abs: 0}",
+                                           "m_two:\n  params: {fn: x}\n  applies_to: any\n  tolerance: {rel: 0, abs: 1.0e-3}"))
+        g = self.h.harness / "golden" / "networkx" / "g" / "m_two.csv"
+        g.write_text("value\n1\n2.0015\n3\n")          # within the sum of the two sides' 1e-3
+        self.assertEqual(self.h.build()["disagreements"], [])
+        g.write_text("value\n1\n2.0025\n3\n")          # past it
+        self.assertEqual(len(self.h.build()["disagreements"]), 1)
+
+    def test_pair_plants_fire(self):
+        res = self.h.build()
+        self.assertEqual([(p["entry"], p["plant"], p["outcome"], p["ok"]) for p in res["pair_plants"]],
+                         [("m_two", "ulp", "differs", True)])
+
+    def test_no_pair_plant_is_a_problem(self):
+        (self.h.harness / "golden" / "networkx" / "g" / "m_two.csv").unlink()
+        res = self.h.build()
+        self.assertTrue(any("no pair plant ran" in p for p in res["problems"]))
+
+
+class Basis(unittest.TestCase):
+    def test_basis_of(self):
+        f = co.basis_of
+        self.assertEqual(f({"a": {"definition", "networkx"}}), ("definition_tool", "networkx"))
+        self.assertEqual(f({"a": {"igraph", "networkx"}}), ("two_tools", ""))
+        self.assertEqual(f({"a": {"definition", "igraph", "networkx"}}), ("two_tools", ""))
+        self.assertEqual(f({"a": {"definition", "answers:f"}}), ("definition_answer", ""))
+        self.assertEqual(f({"a": {"networkx", "answers:f"}}), ("tool_answer", ""))
+        # the strongest over the sides: one side's set has two tools
+        self.assertEqual(f({"a": {"definition", "networkx"}, "b": {"igraph", "networkx"}}), ("two_tools", ""))
+        self.assertEqual(f({"a": {"definition", "networkx", "answers:f"}}), ("definition_tool", "networkx"))
+        self.assertEqual(f({"a": {"definition"}}), ("", ""))
+
+    def test_rows_and_tool_areas(self):
+        h = Harness()
+        try:
+            res = h.build()
+            row = next(t for t in res["table"] if t["entry"] == "m_two")
+            self.assertEqual((row["basis"], row["tool_area"]), ("definition_tool", 0))
+            self.assertEqual(res["entries"]["m_two"]["definition_tool_rows"], 1)
+            _f, _t, summary, _p = co.outputs(res, h.dir / "nopin.toml")
+            b = summary["corroborated_by"]
+            self.assertEqual((b["value_checked_rows"], b["corroborated_rows"], b["two_tools"], b["definition_tool"],
+                              b["definition_tool_in_tool_area"]), (4, 1, 0, 1, 0))
+            self.assertEqual(sum(b[k] for k in co.BASES), b["corroborated_rows"])
+        finally:
+            h.close()
+
+    def test_the_tool_areas_are_manifest_areas_of_one_tool(self):
+        lin = co.load_lineage()
+        self.assertEqual(sorted(lin["tool_area"]), ["approximation", "bipartite_nx", "community_nx", "nx_order",
+                                                    "nx_power", "nx_shims", "structure_nx"])
+        for a in lin["tool_area"]:
+            self.assertTrue((co.HARNESS / "manifest" / f"{a}.yaml").exists(), a)
+
+
 class Imports(unittest.TestCase):
     def test_unreviewed_import_fails(self):
         h = Harness(definition_imports="import networkx as nx")
@@ -214,6 +322,43 @@ class Imports(unittest.TestCase):
             self.assertEqual(h.build()["problems"], [])
         finally:
             h.close()
+
+
+class InHouse(unittest.TestCase):
+    LIN = {"library": {"stats": "r-stats", "sna": "sna"}, "wrapper": [], "shared": [], "reviewed": [],
+           "in_house": [], "computes": [], "general": {"stats"}}
+
+    def review(self, call, oracle="sna", spec=None, **lin):
+        return co.in_house_review({**self.LIN, **lin}, {"m": {"oracles": {oracle: {"call": call, **(spec or {})}}}},
+                                  {"m": "area"})
+
+    def test_a_search_of_our_own_may_not_carry_the_lineage_of_a_tool(self):
+        """The plant: an exhaustive search written in the oracle script, counted as the library it calls
+        for a correlation."""
+        for call in ("largest cor over every partition into 2 groups", "stats::optim BFGS from 30 starts",
+                     "every labelling enumerated in R", "the likelihood maximized by Newton's method"):
+            self.assertTrue(any("search of our own" in p for p in self.review(call)), call)
+        self.assertEqual(self.review("sna::betweenness(m)"), [])
+        self.assertEqual(self.review("list(nx.enumerate_all_cliques(G))"), [])
+        listed = [{"oracle": "sna", "entries": ["m"], "why": "the script searches"}]
+        self.assertEqual(self.review("cor over every partition", in_house=listed), [])
+        self.assertEqual(self.review("exact by enumeration", spec={"exact_on": ["g"]}), [])
+
+    def test_a_general_library_names_the_function_that_returns_the_value(self):
+        self.assertTrue(any("general library" in p for p in self.review("a sum of cor()", "stats")))
+        line = {"oracle": "stats", "entries": ["m"], "function": "stats::cmdscale", "why": "the points it returns"}
+        self.assertEqual(self.review("stats::cmdscale(d)$points", "stats", computes=[line]), [])
+        self.assertTrue(any("does not name it" in p for p in self.review("our own loop", "stats", computes=[line])))
+        self.assertTrue(any("listed twice" in p for p in self.review(
+            "stats::cmdscale", "stats", computes=[line], in_house=[{k: v for k, v in line.items() if k != "function"}])))
+
+    def test_lineage_of_in_house_values(self):
+        lin = {**self.LIN, "in_house": [{"oracle": "stats", "entries": ["m"], "why": "w"}]}
+        self.assertEqual(co.lineage_of(lin, "stats", "m", "area"), "definition")
+        self.assertEqual(co.lineage_of(lin, "stats", "other", "area"), "r-stats")
+        spec = {"exact_on": ["g"]}
+        self.assertEqual(co.lineage_of(lin, "sna", "m", "area", "g", spec), "definition")
+        self.assertEqual(co.lineage_of(lin, "sna", "m", "area", "h", spec), "sna")
 
 
 class Pin(unittest.TestCase):
@@ -342,6 +487,126 @@ class NamedReasons(unittest.TestCase):
     def test_unknown_entry_fails(self):
         probs = self.problems(reasons_text("m_lone", "m_split", "m_one_lineage", "m_none", "nowhere"), 0)
         self.assertTrue(any("nowhere is not a manifest entry" in p for p in probs), probs)
+
+
+WHY = "the definition is the tool's procedure written out again step by step, in its own order of output"
+BY = "the same result compared as a set, which a second tool can give, or an exact known answer on a forced case"
+
+
+def restated(entries=("m_two",), lineage="networkx", area="area", **extra):
+    return dict({"area": area, "lineage": lineage, "entries": list(entries), "why": WHY, "corroborated_by": BY}, **extra)
+
+
+class Restated(unittest.TestCase):
+    """agreement/lineage.toml [[restated]]: a definition that restates a tool's procedure is that
+    tool's lineage, so the pair is one source; the tables are reviewed, and the entry names what
+    would corroborate it."""
+
+    def setUp(self):
+        self.h = Harness()
+        self.real = co.load_lineage
+
+    def tearDown(self):
+        co.load_lineage = self.real
+        self.h.close()
+
+    def plant(self, *tables):
+        lin = dict(self.real(), restated=list(tables))
+        co.load_lineage = lambda *a, **k: lin
+        return lin
+
+    @staticmethod
+    def problems(res):
+        """Without the restated pair this small harness has no two sides left to plant a disagreement
+        between, which the build reports; the repository has them, and that check is tested elsewhere."""
+        return [p for p in res["problems"] if not p.startswith("no pair plant ran")]
+
+    def test_lineage_rule(self):
+        lin = self.plant(restated())
+        self.assertEqual(co.lineage_of(lin, "definition", "m_two", "area"), "networkx")
+        self.assertEqual(co.lineage_of(lin, "definition", "m_split", "area"), "definition")
+        self.assertEqual(co.lineage_of(lin, "definition", "m_two", "elsewhere"), "definition")
+
+    def test_agreeing_pair_becomes_one_source(self):
+        before = self.h.build()
+        self.assertEqual(status(before, "m_two"), "corroborated")
+        self.plant(restated())
+        res = self.h.build()
+        self.assertEqual(self.problems(res), [])
+        self.assertEqual(status(res, "m_two"), "single")
+        self.assertEqual(res["entries"]["m_two"]["status"], "uncorroborated")
+        pin, reasons = self.h.dir / "pin.toml", self.h.dir / "reasons.toml"
+        reasons.write_text(reasons_text("m_lone", "m_split", "m_one_lineage", "m_none"))
+        pin.write_text("uncorroborated_entries = 4\nno_reference_entries = 1\nuncorroborated_rows = 4\n"
+                       "constant_entries = 0\nunexplained_entries = 0\n")
+        _t, _e, summary, problems = co.outputs(dict(res, problems=self.problems(res)), pin, reasons)[:4]
+        self.assertEqual(problems, [])
+        self.assertEqual(summary["restated"], {"entries": 1, "by_status": {"uncorroborated": 1}, "rows_one_source": 1})
+        named = summary["no_second_source"]["named"]["m_two"]
+        self.assertEqual(named["kind"], "restated")
+        self.assertIn("What would corroborate it: " + BY, named["reason"])
+        self.assertEqual(summary["no_second_source"]["unexplained"], [])
+        # the pin that held before the table was written is exceeded: the rise is not silent
+        pin.write_text("uncorroborated_entries = 3\nno_reference_entries = 1\nuncorroborated_rows = 3\n"
+                       "constant_entries = 0\nunexplained_entries = 0\n")
+        problems = co.outputs(res, pin, reasons)[3]
+        self.assertTrue(any(p.startswith("uncorroborated_entries rose to 4") for p in problems), problems)
+
+    def test_a_reason_elsewhere_for_a_restated_entry_fails(self):
+        self.plant(restated())
+        res = self.h.build()
+        pin, reasons = self.h.dir / "pin.toml", self.h.dir / "reasons.toml"
+        reasons.write_text(reasons_text("m_two", "m_lone", "m_split", "m_one_lineage", "m_none"))
+        pin.write_text("uncorroborated_entries = 4\nno_reference_entries = 1\nuncorroborated_rows = 4\n"
+                       "constant_entries = 0\nunexplained_entries = 0\n")
+        problems = co.outputs(res, pin, reasons)[3]
+        self.assertTrue(any("m_two is [[restated]]" in p for p in problems), problems)
+        reasons.write_text(reasons_text("m_lone", kind="restated"))
+        self.assertTrue(any("a restated entry is named in agreement/lineage.toml" in p
+                            for p in co.load_reasons(reasons)[1]))
+
+    def review(self, *tables):
+        self.plant(*tables)
+        return self.problems(self.h.build())
+
+    def test_review_of_the_tables(self):
+        self.assertEqual(self.review(restated()), [])
+        self.assertTrue(any("takes exactly" in p for p in self.review(restated(note="x"))))
+        self.assertTrue(any("why must say it" in p for p in self.review(dict(restated(), why="it copies"))))
+        self.assertTrue(any("corroborated_by must say it" in p
+                            for p in self.review(dict(restated(), corroborated_by="a second tool"))))
+        self.assertTrue(any("m_lone has no oracle of lineage networkx" in p for p in self.review(restated(["m_lone"]))))
+        self.assertTrue(any("m_one_lineage has no definition oracle" in p
+                            for p in self.review(restated(["m_one_lineage"], lineage="igraph"))))
+        self.assertTrue(any("m_missing is not a manifest entry of area area" in p
+                            for p in self.review(restated(["m_missing"]))))
+        self.assertTrue(any("m_two is also listed" in p for p in self.review(restated(), restated())))
+        self.assertTrue(any("entries must be a list" in p for p in self.review(dict(restated(), entries="*"))))
+
+    def test_a_marked_table_is_counted_apart(self):
+        """`reading = true` beside the tool itself: no source, no lane, and no side of another lineage."""
+        self.plant(restated(reading=True))
+        res = self.h.build()
+        self.assertEqual(self.problems(res), [])
+        self.assertEqual((status(res, "m_two"), res["entries"]["m_two"]["status"]), ("reading", "reading"))
+        self.assertNotIn("m_two", {r["entry"] for r in res["lanes"]})
+        self.assertTrue(any("m_two is a reading of igraph and has a side of another lineage (networkx)" in p
+                            for p in self.review(restated(lineage="igraph", reading=True))))
+        self.assertTrue(any("takes exactly" in p for p in self.review(restated(reading="yes"))))
+
+    def test_a_reading_in_no_table_fails(self):
+        (self.h.harness / "manifest" / "readings.yaml").write_text(
+            "m_read:\n  params: {fn: reading, of: m_split, tool: networkx, graph: [one_edge]}\n"
+            "  applies_to: any\n  tolerance: {rel: 0, abs: 0}\n  oracles:\n    definition: {call: d}\n")
+        self.assertTrue(any("m_read computes a tool's reading and is in no [[restated]] table" in p
+                            for p in self.review()))
+
+    def test_the_repository_tables_hold(self):
+        lin = self.real()
+        self.assertGreater(len(lin["restated"]), 0)
+        for r in lin["restated"]:
+            self.assertEqual(set(r) - {"reading"}, {"area", "lineage", "entries", "why", "corroborated_by"})
+            self.assertGreaterEqual(len(r["corroborated_by"].split()), co.MIN_RESTATED_WORDS)
 
 
 class ClosedForm(unittest.TestCase):

@@ -1,0 +1,106 @@
+{
+ "schema": 1,
+ "assets": {
+  "mid": {
+   "tag": "2026.12.6",
+   "commit": "e630b27c6c107d185e9b75221d23719c0abcd288",
+   "sha256": "787ca6ba3e31597b3c647ffc52a32dcc56940822e7ababb4484186fb948930d7"
+  },
+  "large": {
+   "tag": "2026.12.6",
+   "commit": "e630b27c6c107d185e9b75221d23719c0abcd288",
+   "sha256": "c5a308db68c1ac4be038f7cfeaf321f0ebaa7f56373148ffc8558b7af093d8ab"
+  }
+ },
+ "tiers": {
+  "mid": {
+   "networks": 29,
+   "entries": 102,
+   "sides": {
+    "alone": 4325,
+    "bound": 29,
+    "compared": 4694,
+    "documented": 493,
+    "not_in_manifest": 18,
+    "skipped": 845,
+    "value": 8497
+   },
+   "pairs": {
+    "agree_full": 1373,
+    "agree_summary": 3052,
+    "vacuous": 75,
+    "bound": 16,
+    "documented": 241,
+    "explained": 6
+   }
+  },
+  "large": {
+   "networks": 10,
+   "entries": 26,
+   "sides": {
+    "alone": 558,
+    "bound": 1,
+    "compared": 562,
+    "documented": 68,
+    "not_in_manifest": 6,
+    "skipped": 130,
+    "value": 1051
+   },
+   "pairs": {
+    "agree_full": 89,
+    "agree_summary": 326,
+    "vacuous": 3,
+    "documented": 20
+   }
+  }
+ },
+ "known_keys_sha256": "23cf22933c7da96ffe4a1e33de72124de9f09d5ecbbf27f9a259ba4f17f08e33",
+ "plants": [
+  {
+   "plant": "full far",
+   "row": "mid_dense_und_1000/average_clustering_zero/igraph~networkit",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "plant": "full near",
+   "row": "mid_dense_und_1000/average_clustering_zero/igraph~networkit",
+   "expect": "agree_full",
+   "outcome": "agree_full",
+   "ok": true
+  },
+  {
+   "plant": "sampled position far",
+   "row": "mid_dense_und_1000/edge_betweenness/igraph~networkit",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "plant": "sampled position near",
+   "row": "mid_dense_und_1000/edge_betweenness/igraph~networkit",
+   "expect": "agree_summary",
+   "outcome": "agree_summary",
+   "ok": true
+  },
+  {
+   "plant": "unsampled values swapped",
+   "row": "mid_dense_und_1000/edge_betweenness/igraph~networkit",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "plant": "whole-number vector changed",
+   "row": "mid_gnm_dir_3000/components_strong/igraph~networkit",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  }
+ ],
+ "table": {
+  "sha256": "58c8c4c8cecfde65c580fbf3f9e69cc465e8d2c9540c095c9e35ee077d62218d",
+  "lines": 5201
+ }
+}

@@ -26,7 +26,18 @@ canaries (CANARIES) plant faults in real candidate cells of each kind the judge 
 differently (through runner.adapters.fault_proxy): each must come out at the outcome it was
 planted for, or the run fails as harness_hole. With overlay rows in the plan one more canary
 (OVERLAY_CANARY) lands on the first overlay row the run passed, so every run proves the overlay
-path live.
+path live; with rows whose value is not unique, one more (SUBSPACE_CANARY) does the same there. The
+verdict line of a gate names how many rows were compared by value and how many were not, and why:
+a candidate's own declarations (expect/documented.toml, expect/budget.toml) are among the latter.
+
+The candidate never sees the reference tree: every input it loads is a copy under an opaque
+temporary path (stage_inputs), so the path it is handed leads to no golden. And every run with
+canaries renames the nodes of up to RELABEL_FIXTURES fixtures by a permutation drawn from the run's
+seed (--relabel-seed, else fresh; printed and in summary.json) and asks the candidate again
+(run_relabel): an entry declared node-indexed (runner/catalog/relabel.toml) must give the reference's
+vector in the renamed order, a graph-level one the same value. A candidate that looks its answers up
+(by the fixture's name, the file's checksum, or a table of the public pack) gives the old order and
+fails; the rows are written to relabel.jsonl and a failure is a problem of the run.
 
 `--gate` is the form a release gate runs: it reads a pack only, held to the candidate's pin.toml
 (the archive's sha256, PACK.json's tag and harness commit; a pack without PACK.json and
@@ -77,13 +88,18 @@ import hashlib
 import json
 import math
 import os
+import random
+import secrets
+import shutil
 import sys
+import tempfile
 import time
 import tomllib
 
 from runner import hits_spectrum as hsmod  # noqa: E402
-from runner import candidate as candmod, cells, config, judge as judgemod, objects as objmod, plan as planmod, \
-    references as refs, portable, run as runmod, schema, sized as sizedmod
+from runner import not_unique as numod  # noqa: E402
+from runner import candidate as candmod, cells, config, declared as declmod, judge as judgemod, objects as objmod, plan as planmod, \
+    ranges, references as refs, portable, run as runmod, schema, sized as sizedmod
 from runner.schema import Outcome, Status
 
 # Each canary plants one fault in a real candidate cell of one kind of row and names the outcome the
@@ -112,6 +128,10 @@ OVERLAY_CANARY = "OVL"
 # samples (index 0 of a full golden) moved far past the row's tolerance, a mismatch.value, so every
 # run proves the sized comparison live. See _pick_sized.
 SIZED_CANARY = "SZ"
+# With rows whose value is not unique in the plan (decl "subspace"), one more canary lands on the
+# first such row the run passed: its first value moved far past the scale of the vector, which
+# leaves the subspace or the scale, a mismatch.value. See _pick_subspace.
+SUBSPACE_CANARY = "SUB"
 # The mutation faults (runner.adapters.fault_proxy): every value of every vector, or one per vector.
 MUTATIONS = {"all": "MUT", "one": "MUT1"}
 GROUP_STATUSES = (Status.missing_tool, Status.input_unavailable, Status.wrong_input)
@@ -196,6 +216,7 @@ class Built:
         self.sized_tiers = set()   # the tiers of the sized directories loaded (stale_pins: which pins the run can judge)
         self.constant = {}         # golden name -> (body, files): a constant reference (refs.constant_references)
         self.object_graphs = {}    # fixture -> objects.Graph, read once for the object checks
+        self.sources = {}          # fixture -> its file in the reference tree, once the candidate's copy is staged
 
 
 def tools_spec(cand, canaries=None, build=None, mutate=False):
@@ -349,6 +370,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
             continue
         b.spec["graphs"][gid] = {k: v for k, v in g.items() if k not in ("meta_sha256", "tags")}
     golden_cache = {}
+    sampling = load_sampling()
     n_unavail = 0
     declared = load_declared(cand.expect_path("documented.toml"))
     b.declared = declared
@@ -386,10 +408,10 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                 if (gid in os_.get("undefined_on", []) or tags & set(os_.get("undefined_when", []))
                         or ("only_on" in os_ and gid not in os_["only_on"])):
                     decl, reason = "undefined", os_.get("undefined_reason", "")
-                subspace = hsmod.not_unique(spec, os.path.dirname(g["path"])) if decl == "undefined" else None
+                subspace = numod.find(spec, os.path.dirname(g["path"])) if decl == "undefined" else None
                 if subspace is not None:
-                    # the value is not unique (runner/hits_spectrum.py): no golden is compared, the
-                    # candidate's vector is judged by the subspace check (settle)
+                    # the value is not unique (runner/not_unique.py): no golden is compared, the
+                    # candidate's value is judged by the kind's own check (settle)
                     decl, reason = "subspace", "not uniquely defined: " + subspace.summary()
                 src, gvar = refs.golden_source(oracle, key)
                 path = refs.golden_path(refs_dir, src, gid, gvar)
@@ -467,10 +489,17 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                 b.meta[rid] = {"fixture": gid, "entry": key, "oracle": oracle, "ref": ref, "decl": decl,
                                "decl_reason": reason if decl == "undefined" else "",
                                "special": special, "area": area, "mode": mode, "waiver": waiver,
+                               # what the manifest block says the tool returns where it differs
+                               # (runner/declared.py): the candidate's value on a waived row is
+                               # held to it (settle)
+                               "expect": os_.get("expect") if waiver in ("tag", "cell") and decl == "differs" else None,
+                               "range": None if not declmod.one_sided(os_.get("expect")) else ranges.of(
+                                   key, int(g["n"]), ranges.file_weights(g["path"])),
                                "overlay": area == refs.OVERLAY_AREA,
                                "has_golden": raw is not None, "pin_id": rid,
                                "constant": gvar in b.constant, "object": spec.get("object"),
                                "params": spec.get("params") or {},
+                               "sampled_reference": sampling_of(sampling, gvar, src),
                                "subspace": None if decl != "subspace" else {
                                    "dir": os.path.dirname(g["path"]), "uniqueness": spec["uniqueness"],
                                    "rel": rel, "abs": abs_, "golden_cell": golden_cell},
@@ -762,6 +791,187 @@ def pool_problems(cfg):
     return []
 
 
+# ------------------------------------------------------- what the candidate is handed
+
+def stage_inputs(graphs, dest):
+    """Copy every graph file of the plan into `dest` under an opaque name and point the plan at the
+    copies: the path a candidate is handed then says nothing of the reference tree (no fixture name,
+    no golden/ beside it). Returns {graph id: the file in the reference tree}. The copy is held to
+    the catalog's sha256 when its session opens (SessionExecutor._open), like the original was."""
+    sources = {}
+    for gid in sorted(graphs):
+        g = graphs[gid]
+        if not g.get("path"):
+            continue
+        new = os.path.join(dest, secrets.token_hex(12) + ".csv")
+        shutil.copyfile(g["path"], new)
+        os.chmod(new, 0o444)
+        sources[gid] = g["path"]
+        g["path"] = new
+    return sources
+
+
+RELABEL_CATALOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "catalog", "relabel.toml")
+RELABEL_FIXTURES = 3          # fixtures renamed per run
+RELABEL_TRIES = 64            # permutations drawn until one moves a node-indexed reference
+
+
+def load_relabel(path=RELABEL_CATALOG):
+    with open(path, "rb") as f:
+        t = tomllib.load(f)
+    return {"node": frozenset(t["node"]["fns"]), "graph": frozenset(t["graph"]["fns"]),
+            "excluded_params": frozenset(t["rules"]["excluded_params"]),
+            "excluded_tags": frozenset(t["rules"]["excluded_tags"])}
+
+
+def relabel_kind(rules, r, m, g, ours, ref, tol):
+    """"node" or "graph" when the row can be asked again on a renamed input, else None: a plain
+    value-checked row (no declaration, no special rule, not sized, not an overlay or object row, not
+    a constant reference) whose entry calls a declared function with no parameter that names nodes,
+    whose vectors have the declared shape, and whose tolerance can absorb another summation order
+    (a zero tolerance is kept only for whole numbers)."""
+    if not _plain(r, m) or m.get("overlay") or m.get("object") or m.get("constant") or r.canary:
+        return None
+    p = m.get("params") or {}
+    if set(p) & rules["excluded_params"] or set(g.get("tags") or ()) & rules["excluded_tags"]:
+        return None
+    kind = "node" if p.get("fn") in rules["node"] else "graph" if p.get("fn") in rules["graph"] else None
+    if kind is None or ours is None or ref is None or len(ours) != len(ref):
+        return None
+    if m["mode"] not in (("values", "partition") if kind == "node" else ("values",)):
+        return None
+    if len(ref) != (g["n"] if kind == "node" else 1) or g["n"] < 3:
+        return None
+    if tol["abs"] == 0 and tol["rel"] == 0 and not all(v != v or math.isinf(v) or float(v).is_integer() for v in ref):
+        return None
+    return kind
+
+
+def renamed(vals, perm, mode):
+    """The node-indexed vector `vals` after node i is renamed perm[i] (a partition's labels are
+    renumbered by first appearance again, as the mode reads them)."""
+    out = [0.0] * len(vals)
+    for i, v in enumerate(vals):
+        out[perm[i]] = v
+    return refs.mode_values(out, "partition") if mode == "partition" else out
+
+
+def write_renamed(src, dest, perm):
+    """The edge list `src` with both endpoints of every row renamed by `perm`: the rows in the
+    same order, every other column byte for byte. Returns the rows as (from, to[, weight text])."""
+    rows = []
+    with open(src, newline="") as f, open(dest, "w", newline="") as out:
+        out.write(f.readline())
+        for line in f:
+            if not line.strip():
+                out.write(line)
+                continue
+            body, end = line.rstrip("\r\n"), line[len(line.rstrip("\r\n")):]
+            p = body.split(",")
+            p[0], p[1] = str(perm[int(p[0])]), str(perm[int(p[1])])
+            rows.append(p)
+            out.write(",".join(p) + end)
+    os.chmod(dest, 0o444)
+    return rows
+
+
+def run_relabel(cfg, ex, plan, records, blobs, verdict, b, stage, seed, gate=False, build_id=None):
+    """Ask the candidate again on renamed inputs (module doc). Returns (items, info, problems): one
+    item per probed row with its outcome against the renamed reference at the row's own tolerance;
+    info counts them (`moved`: node rows whose renamed reference differs from the reference, the
+    rows a looked-up answer cannot pass); a failing row is a problem, and so is, under --gate, a plan
+    with node-indexed rows none of which could be probed."""
+    from runner import known
+    rules = load_relabel()
+    rng = random.Random("relabel:" + seed)
+    jmap = {j.id: j for j in plan.judgements}
+    spec_rows = {x["id"]: x for x in b.spec["rows"]}
+    by_fx = {}
+    for r in verdict.rows:
+        m = b.meta.get(r.id)
+        if m is None or r.id not in jmap or r.id not in spec_rows:
+            continue
+        g = b.spec["graphs"][m["fixture"]]
+        if r.info.get("class") != "match":
+            continue
+        j, ours, ref = _vectors(r, jmap, records, blobs)
+        tol = dict(judgemod.DEFAULT_TOL, **_tol(j.tol))
+        kind = relabel_kind(rules, r, m, g, ours, ref, tol)
+        if kind:
+            by_fx.setdefault(m["fixture"], []).append((r, kind, ref, tol))
+
+    def moves(rows, perm):
+        return [r.id for r, kind, ref, tol in rows
+                if kind == "node" and not judgemod._same(renamed(ref, perm, b.meta[r.id]["mode"]), ref, tol)]
+
+    # a fixture can be renamed usefully when some permutation moves one of its node-indexed references
+    chosen = []
+    for gid in rng.sample(sorted(by_fx), len(by_fx)):
+        n = b.spec["graphs"][gid]["n"]
+        perm = list(range(n))
+        for _ in range(RELABEL_TRIES):
+            rng.shuffle(perm)
+            moved = moves(by_fx[gid], perm)
+            if moved:
+                chosen.append((gid, list(perm), set(moved)))
+                break
+        if len(chosen) == RELABEL_FIXTURES:
+            break
+    graphs, rows_spec, expect = {}, [], {}
+    for gid, perm, moved in chosen:
+        g = b.spec["graphs"][gid]
+        new = os.path.join(stage, secrets.token_hex(12) + ".csv")
+        rows = write_renamed(b.sources.get(gid, g["path"]), new, perm)
+        edges = [(int(p[0]), int(p[1])) + ((float(p[2]),) if g["weighted"] else ()) for p in rows]
+        rid_g = gid + "~renamed"
+        graphs[rid_g] = dict(g, path=new, sha256=_sha(new),
+                             degree_digest=known.degree_digest(g["n"], [e[:2] for e in edges]),
+                             edge_digest=runmod.graphio.edge_digest(edges, g["directed"], g["weighted"]))
+        for r, kind, ref, tol in by_fx[gid]:
+            pid = "relabel/" + r.id
+            m = b.meta[r.id]
+            expect[pid] = {"orig": r.id, "kind": kind, "tol": tol, "moved": r.id in moved, "fixture": gid,
+                           "entry": m["entry"], "oracle": m["oracle"],
+                           "want": renamed(ref, perm, m["mode"]) if kind == "node" else list(ref)}
+            rows_spec.append(dict(spec_rows[r.id], id=pid, graph=rid_g, lane="plant"))
+    items, problems = [], []
+    if rows_spec:
+        cspec = {"tools": tools_spec(b.cand, None, build_id), "graphs": graphs, "rows": rows_spec}
+        cplan = planmod.expand(cspec, planmod.host_context(cfg))
+        crecs = ex.run_cells(cplan.cells)
+        records.update(crecs)
+        for j in cplan.judgements:
+            e = expect[j.id]
+            rec = crecs.get(j.subject)
+            if rec is None or rec["status"] != Status.ok:
+                outcome = Outcome.missing if rec is None else schema.blocked(rec["status"])
+                detail = "" if rec is None else str(rec.get("detail", ""))[:200]
+            else:
+                ours = judgemod._values(rec, blobs)
+                if ours is None:
+                    outcome, detail = schema.blocked(Status.garbage), "value blob missing or corrupt"
+                else:
+                    outcome, detail = judgemod.compare(ours, e["want"], [], e["tol"])
+            items.append({"id": j.id, "row": e["orig"], "fixture": e["fixture"], "entry": e["entry"],
+                          "oracle": e["oracle"], "kind": e["kind"], "moved": e["moved"],
+                          "outcome": str(outcome), "detail": detail[:300]})
+            if outcome != Outcome.match:
+                what = "the reference in the renamed order" if e["kind"] == "node" else "the same value"
+                problems.append(f"relabel: {e['orig']}: {outcome} on the input with its nodes renamed, where "
+                                f"{what} is the answer" + (f" ({detail[:160]})" if detail else ""))
+    n_moved = sum(1 for it in items if it["moved"])
+    info = {"seed": seed, "fixtures": [gid for gid, _p, _m in chosen],
+            "permutations": {gid: perm for gid, perm, _m in chosen if len(perm) <= 64}, "rows": len(items),
+            "node_rows": sum(1 for it in items if it["kind"] == "node"),
+            "graph_rows": sum(1 for it in items if it["kind"] == "graph"), "moved": n_moved,
+            "failed": [it["row"] for it in items if it["outcome"] != str(Outcome.match)],
+            "eligible_fixtures": len(by_fx)}
+    if gate and by_fx and not n_moved:
+        problems.append("relabel: the plan has node-indexed rows, but no renamed input could be asked "
+                        "(no permutation moved a reference)")
+    return items, info, problems
+
+
 # ----------------------------------------------------------------- the executor
 
 class SessionExecutor(runmod.Executor):
@@ -1011,8 +1221,60 @@ def sized_outcome(meta, ours, tol):
 def row_raw(meta, ours, ref, tol):
     """The comparison of a row's two vectors by its rule (a summary golden: sized_outcome)."""
     if meta.get("summary") is not None:
-        return sized_outcome(meta, ours, tol)
-    return raw_outcome(meta["special"], ours, ref, tol, meta.get("other_side"))
+        out = sized_outcome(meta, ours, tol)
+        s = meta["summary"]
+        lo, hi = (s.get("min"), s.get("max")) if s.get("kind") != "tuple" else (None, None)
+    else:
+        out = raw_outcome(meta["special"], ours, ref, tol, meta.get("other_side"))
+        fin = [v for v in ref if math.isfinite(v)]
+        lo, hi = (min(fin), max(fin)) if fin else (None, None)
+    if out[0] == Outcome.match and meta["special"] is None and meta.get("mode", "values") in ("values", "sorted"):
+        # a match of a vector with no variation against a reference with variation is no match
+        why = judgemod.flat_against_varied(ours, lo, hi, reference_noise(meta.get("sampled_reference"), ref))
+        if why:
+            return Outcome.mismatch_value, why
+    return out
+
+
+SAMPLING_CATALOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "catalog", "sampling.toml")
+
+
+def load_sampling(path=SAMPLING_CATALOG):
+    """{(entry, source): {"draws", "reference", "z"}} of runner/catalog/sampling.toml: the candidate's
+    draws and the draws behind the source (0: exact) of every row whose statistic is a share."""
+    with open(path, "rb") as f:
+        t = tomllib.load(f)
+    out = {}
+    for block in t["share"]:
+        for e in block["entries"]:
+            if (e, None) in out:
+                raise ValueError(f"{path}: {e} is listed twice")
+            out[(e, None)] = {"draws": int(block["draws"]), "reference": 0, "z": float(t["z"])}
+            for src, n in block["references"].items():
+                out[(e, src)] = {"draws": int(block["draws"]), "reference": int(n), "z": float(t["z"])}
+    return out
+
+
+def sampling_of(catalog, entry, source):
+    """The catalog's record of one row (a source it does not name is exact), or None."""
+    return catalog.get((entry, source), catalog.get((entry, None)))
+
+
+def derived_tolerance(rec):
+    """z worst-case standard errors of the difference of two shares, rounded up to three decimals."""
+    var = 1.0 / rec["draws"] + (1.0 / rec["reference"] if rec["reference"] else 0.0)
+    return math.ceil(rec["z"] * 0.5 * math.sqrt(var) * 1000 - 1e-9) / 1000
+
+
+def reference_noise(rec, ref):
+    """The spread that the sampling error of a reference estimated from rec["reference"] draws can
+    produce where the truth is flat: 2 z sqrt(v / N), v the largest p (1 - p) + 1/N over its values
+    (0.0 for an exact reference or a row the catalog does not hold)."""
+    if not rec or not rec["reference"] or not ref:
+        return 0.0
+    n = rec["reference"]
+    v = max((min(max(p, 0.0), 1.0) * (1.0 - min(max(p, 0.0), 1.0)) for p in ref if math.isfinite(p)), default=0.25)
+    return 2.0 * rec["z"] * math.sqrt((v + 1.0 / n) / n)
 
 
 def is_vacuous(special, ours, ref):
@@ -1233,9 +1495,9 @@ MATCH_CONSTANT = "match_constant"
 # a match of the checks the runner computed from the candidate's returned object (runner/objects.py,
 # the entry's `object` declaration): the candidate's object was checked, not its claim
 OBJECT_CHECKED = "object_checked"
-# a match of a value that is not unique (the entry's `uniqueness`): the candidate's vector lies in the
-# leading singular subspace with the convention's sign and scale (runner/hits_spectrum.py), a check of
-# the value itself, never a comparison with one tool's choice
+# a match of a value that is not unique (the entry's `uniqueness`, runner/not_unique.py): the
+# candidate's vector lies in the leading singular subspace with the convention's sign and scale (HITS),
+# or its partition is one the free nodes allow (leading eigenvector), a check of the value itself, never a comparison with one tool's choice
 SUBSPACE_CHECKED = "subspace_checked"
 NOT_VALUE_CHECKED = ("one_sided", "partial", "vacuous", "undefined", "documented", "waived_match", SIZE_LIMITED,
                      MATCH_CONSTANT)
@@ -1302,6 +1564,19 @@ def settle(meta, ours, ref, tol, pin, reason):
                     return Outcome.match, "the manifest waives this cell, but it matches (pinned)", "waived_match"
                 return Outcome.match, "", "vacuous" if rel == "vacuous" else (
                     ONE_SIDED if special in ("ge", "le") else "partial" if special == "partial" else "match")
+            if meta.get("expect") and special is None and meta.get("summary") is None:
+                # the reference is the tool's value under its convention, and its block says how
+                # that differs from the established value (expect): a candidate that carries the
+                # established value stands in that relation to the reference; one that fits
+                # neither the reference nor the relation is wrong, pinned or not
+                fits, why = declmod.holds_for_row(meta["expect"], ref, ours, tol, None, meta.get("mode", "values"),
+                                                  rng=meta.get("range"))
+                if fits is False:
+                    return Outcome.mismatch_value, (
+                        f"fits neither the reference nor its declared difference ({declmod.text(meta['expect'])}): "
+                        f"{why}"), str(Outcome.mismatch_value)
+                if fits:
+                    return Outcome.documented, f"{raw} ({detail}); differs as declared: {why}", "documented"
             return Outcome.documented, f"{raw} ({detail}); value held by its pin", "documented"
         if rel == "vacuous":
             return Outcome.match, "no published entry; value held by its pin", "vacuous"
@@ -1317,18 +1592,20 @@ def settle(meta, ours, ref, tol, pin, reason):
 
 def subspace_outcome(meta, ours):
     """(outcome, detail, class) of a row whose value is not unique (decl "subspace": the entry's
-    `uniqueness`, runner/hits_spectrum.py): the candidate's vector must lie in the leading singular
-    subspace, nonnegative and with the entry's scale, within the row's tolerance (subspace_check).
-    No golden is compared and no pin is needed: the check is a check of the value itself. NaN at
-    every index (a refusal) is no answer: the value is defined there."""
+    `uniqueness`, runner/not_unique.py): the candidate's value must be one of the valid answers. A HITS
+    vector must lie in the leading singular subspace, nonnegative and with the entry's scale, within the
+    row's tolerance; a leading-eigenvector partition must be one the free nodes allow. No golden is
+    compared and no pin is needed: the check is a check of the value itself. NaN at every index (a
+    refusal) is no answer: the value is defined there."""
     s, p = meta["subspace"], meta["params"]
-    sp = hsmod.not_unique({"uniqueness": s["uniqueness"], "params": p}, s["dir"])
-    n = sp.n
-    if len(ours) != n:
-        return Outcome.mismatch_shape, f"length {len(ours)}, the graph has {n} nodes", str(Outcome.mismatch_shape)
-    ok, why = hsmod.subspace_check(sp, ours, p["which"], p["scale"], s["rel"], s["abs"])
+    spec = {"uniqueness": s["uniqueness"], "params": p}
+    sp = numod.find(spec, s["dir"])
+    if len(ours) != numod.length(spec, sp):
+        return (Outcome.mismatch_shape, f"length {len(ours)}, the graph has {sp.n} nodes",
+                str(Outcome.mismatch_shape))
+    ok, why = numod.check(spec, sp, ours, s["rel"], s["abs"])
     if ok:
-        return Outcome.match, "not uniquely defined: in the leading singular subspace", SUBSPACE_CHECKED
+        return Outcome.match, "not uniquely defined: " + numod.PASSED[s["uniqueness"]], SUBSPACE_CHECKED
     return Outcome.mismatch_value, why + f" (not uniquely defined: {sp.summary()})", str(Outcome.mismatch_value)
 
 
@@ -1350,7 +1627,9 @@ def object_checks(b, meta, ours):
     g = b.object_graphs.get(gid)
     if g is None:
         spec = b.spec["graphs"][gid]
-        g = b.object_graphs[gid] = objmod.Graph.from_csv(spec["path"], spec["n"], spec["directed"], spec["weighted"])
+        # read from the reference tree, never from the copy the candidate was handed
+        g = b.object_graphs[gid] = objmod.Graph.from_csv(b.sources.get(gid, spec["path"]), spec["n"],
+                                                         spec["directed"], spec["weighted"])
     try:
         lines = objmod.evaluate(meta["object"], g, meta.get("params"), ours)
     except objmod.ObjectError as exc:
@@ -1423,10 +1702,12 @@ def _write_jsonl(path, items):
 
 
 def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canaries=True, emit=print,
-               gate=False, pin_mode=False, build_id=None, mutate=False, sized=None):
+               gate=False, pin_mode=False, build_id=None, mutate=False, sized=None, relabel_seed=None):
     """Plan, run and judge. Returns (verdict, rows, summary dict). The verdict's `required` counts
     the planned rows (size_limited sized rows included); the canaries are rows of the verdict but
-    are counted apart (summary). `sized`: the sized directories (build_sized)."""
+    are counted apart (summary). `sized`: the sized directories (build_sized). The candidate loads
+    opaque copies of the inputs (stage_inputs); with canaries it is also asked again on renamed
+    inputs (run_relabel; `relabel_seed` repeats a run's permutations)."""
     t_start = time.time()
     bad = refs.check_dir(refs_dir)
     if bad:
@@ -1434,11 +1715,13 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
     pin = refs.label(refs_dir)
     os.makedirs(out_dir, exist_ok=True)
     ex = SessionExecutor(cfg, None, out_dir=out_dir, emit=lambda s: print(s, file=sys.stderr, flush=True))
+    stage = tempfile.mkdtemp(prefix="runner-in-")
     try:
         # the vectors held on disk (out_dir/held) are removed however the run ends
         run = {"id": ex.run_id, "commit": ex.commit, "started": runmod._now_iso(), "cache": "miss", "origin_run": None}
         b = build(cand, refs_dir, pin, dict(ex.host, calib=None), run, fixtures, entries, build_id=build_id,
                   mutate=mutate, sized=sized)
+        b.sources = stage_inputs(b.spec["graphs"], stage)
         ex.sized_graphs = set(b.sized_graphs)
         plan = make_plan(b, planmod.host_context(cfg))
         emit(f"[verify] references {pin}; {len(b.spec['graphs'])} graphs, {len(plan.cells)} candidate cells, "
@@ -1485,11 +1768,20 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
             canary_rows, not_planted = run_canaries(cfg, ex, plan, records, blobs, run_rows, b, gate, pins, reasons,
                                                     build_id)
             rows += canary_rows
+        relabel_items, relabel_info, relabel_problems = [], None, []
+        if canaries and not mutate:
+            relabel_items, relabel_info, relabel_problems = run_relabel(
+                cfg, ex, plan, records, blobs, run_rows, b, stage, relabel_seed or secrets.token_hex(8), gate,
+                build_id)
+            _write_jsonl(os.path.join(out_dir, "relabel.jsonl"), relabel_items)
+            emit(f"[verify] renamed inputs (seed {relabel_info['seed']}): {relabel_info['rows']} rows asked again on "
+                 f"{len(relabel_info['fixtures'])} fixtures, {relabel_info['moved']} of them node-indexed rows whose "
+                 f"reference the renaming moves; {len(relabel_info['failed'])} failed")
         final = judgemod.Verdict(rows, verdict.required, verdict.judged)
         items = _row_items(final, plan, records, blobs, b)
         _write_jsonl(os.path.join(out_dir, "rows.jsonl"), items)
         ex._write_records(list(records.values()))
-        problems = list(b.declared_problems)
+        problems = list(b.declared_problems) + relabel_problems
         problems += ["entries.toml: " + k + " is not in the manifest" for k in b.counts["entries_not_in_manifest"]]
         problems += stale_declarations(b.declared, items, planned)
         problems += ["expect/reasons.toml: " + x for x in declared_problems(reasons, b.manifest, b.catalog)]
@@ -1527,6 +1819,7 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
                                 "(blocked or missing); a mutation run must judge every row")
         summary = summarize(final, n_main, t_start, b, pin, {"not_planted": not_planted, "problems": problems})
         summary["platform"] = {"os": portable.OS, "limitations": portable.limitations()}
+        summary["relabel"] = relabel_info
         summary["sized"] = {"sources": list(b.sized_labels), "rows": b.counts["sized_rows"] + len(b.size_limited),
                             "size_limited": len(b.size_limited), "refused": list(b.sized_refused),
                             "refused_in_assets": list(b.sized_stale), "pins_unchecked": len(unchecked_pins),
@@ -1544,6 +1837,7 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
         return final, items, summary
     finally:
         ex.drop_held()
+        shutil.rmtree(stage, ignore_errors=True)
 
 
 def with_size_limited(verdict, b):
@@ -1769,6 +2063,19 @@ def _pick_sized(rows, jmap, records, blobs, b):
     return None, None
 
 
+def _pick_subspace(rows, jmap, records, blobs, b):
+    """(row, fault options) of the subspace canary: the first row, in plan order, that the run passed
+    by the subspace check. (None, None) when there is none."""
+    for r in rows:
+        m = b.meta.get(r.id)
+        if not m or m.get("decl") != "subspace" or r.canary or r.info.get("class") != SUBSPACE_CHECKED:
+            continue
+        ours = judgemod._values(records[jmap[r.id].subject], blobs)
+        if ours:
+            return r, {"fault": "SET", "index": 0, "value": repr(float(ours[0] + 2 * max(1.0, max(abs(v) for v in ours))))}
+    return None, None
+
+
 def _finite_row(r, jmap, records, blobs):
     _j, ours, ref = _vectors(r, jmap, records, blobs)
     return bool(ours) and ref is not None and all(math.isfinite(v) for v in ours) and \
@@ -1803,14 +2110,18 @@ def run_canaries(cfg, ex, plan, records, blobs, verdict, b, gate=False, pins=Non
     spec_rows = {x["id"]: x for x in b.spec["rows"]}
     has_overlay = any(m.get("overlay") for rid, m in b.meta.items() if rid in jmap)
     has_sized = any(m.get("sized") for rid, m in b.meta.items() if rid in jmap)
+    has_subspace = any(m.get("decl") == "subspace" for rid, m in b.meta.items() if rid in jmap)
     required = [p for p, _, _ in CANARIES] + ([OVERLAY_CANARY] if has_overlay else []) + \
-        ([SIZED_CANARY] if has_sized else [])
+        ([SIZED_CANARY] if has_sized else []) + ([SUBSPACE_CANARY] if has_subspace else [])
     for pid in required:
         if pid == OVERLAY_CANARY:
             pick, want = _pick_overlay(verdict.rows, jmap, records, blobs, b)
             opts, synth = {"fault": "P3"}, None
         elif pid == SIZED_CANARY:
             pick, opts = _pick_sized(verdict.rows, jmap, records, blobs, b)
+            want, synth = Outcome.mismatch_value, None
+        elif pid == SUBSPACE_CANARY:
+            pick, opts = _pick_subspace(verdict.rows, jmap, records, blobs, b)
             want, synth = Outcome.mismatch_value, None
         else:
             kind, want = next((k, w) for p, k, w in CANARIES if p == pid)
@@ -1893,6 +2204,15 @@ def _row_items(verdict, plan, records, blobs, b):
     return items
 
 
+def verdict_scope(classes):
+    """What a verdict rests on, in one phrase beside it: the rows whose value was checked and the rows
+    that were not, by class."""
+    nv = {c: n for c, n in sorted(classes.items()) if c in NOT_VALUE_CHECKED and n}
+    checked = sum(classes.get(c, 0) for c in ("match", OBJECT_CHECKED, SUBSPACE_CHECKED))
+    return f"{checked} rows checked by value, {sum(nv.values())} not" + \
+        (" (" + ", ".join(f"{n} {c}" for c, n in nv.items()) + ")" if nv else "")
+
+
 def summarize(verdict, n_main, t_start, b, pin, extra):
     counts, classes = {}, {}
     main_rows = [r for r in verdict.rows if not r.canary]
@@ -1964,6 +2284,8 @@ def main(argv=None):
     ap.add_argument("--sized-jobs", type=int, default=0,
                     help="sessions on sized fixtures at once (default: config pool.sized_jobs); within --jobs")
     ap.add_argument("--no-canaries", action="store_true")
+    ap.add_argument("--relabel-seed", default=None, metavar="SEED",
+                    help="the seed of the renamed-input probe (default: fresh each run; a run prints its own)")
     ap.add_argument("--write-expect", action="store_true",
                     help="regenerate the candidate's expect/rows.toml from the plan (no run) and stop")
     ap.add_argument("--tree-plan", default=None, metavar="DIR",
@@ -2093,7 +2415,7 @@ def main(argv=None):
                                              set(args.fixtures.split(",")) if args.fixtures else None,
                                              args.entries or None, canaries=not (args.no_canaries or args.mutate),
                                              gate=args.gate, pin_mode=args.pin, build_id=args.build,
-                                             mutate=args.mutate, sized=sized_dirs)
+                                             mutate=args.mutate, sized=sized_dirs, relabel_seed=args.relabel_seed)
     except (RuntimeError, refs.ReferenceError_, sizedmod.SizedError) as e:
         print(f"INFRA verify: {e}")
         return 2
@@ -2144,11 +2466,17 @@ def main(argv=None):
     print(f"canaries at their planted outcome {summary['canaries_expected']} of {summary['canaries']}"
           + (f"; not planted (no row of their kind in this selection): {', '.join(summary['canaries_not_planted'])}"
              if summary["canaries_not_planted"] and not args.gate else ""))
+    rl = summary.get("relabel")
+    if rl:
+        print(f"renamed inputs (seed {rl['seed']}): {rl['rows']} rows asked again on {len(rl['fixtures'])} fixtures "
+              f"({rl['node_rows']} node-indexed, {rl['moved']} of them with a reference the renaming moves; "
+              f"{rl['graph_rows']} graph-level), {len(rl['failed'])} failed")
     print(f"required {verdict.required}, judged {verdict.judged} (canaries apart)")
     ok = summary["passed"] and (args.no_canaries or summary["canaries"] > 0)
     if args.gate:
         print("gate " + ("passes" if ok else "fails") + (" (an accepted change to what the gate is held to: "
-                                                           "review the diff above)" if args.accept_expect_change else ""))
+                                                           "review the diff above)" if args.accept_expect_change else "")
+              + f": {verdict_scope(summary['classes'])}")
     else:
         scope = [x for x, on in (("--fixtures", args.fixtures), ("--entries", args.entries),
                                  ("--no-canaries", args.no_canaries), ("--pin", args.pin)) if on]

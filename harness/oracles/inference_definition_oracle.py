@@ -15,8 +15,7 @@ conventions).
   at lags 0 to 3 in exact rational arithmetic, from breadth-first geodesic
   distances; exact p-values over all n! relabelings of y.
 
-This oracle shares no code or algorithmic idea with the candidate: it is
-deliberately slow and simple. Each fit has a hard time limit of 300 seconds
+This oracle is deliberately slow and simple. Each fit has a hard time limit of 300 seconds
 (cell_limit.py, on every platform) and Newton's method at most 100 iterations.
 
     python3 oracles/inference_definition_oracle.py
@@ -269,8 +268,9 @@ def autocorrelation(dist, y, kind, lag):
         return cross / s0
     if zz == 0:
         return None
-    if kind == "correlation":
-        return Fraction(1) if lag == 0 else (cross / s0) / (zz / (n - 1))
+    # Moran's I. The network autocorrelation rho = sigma_lag / sigma_0 (the autocovariance at the
+    # lag over the one at lag 0, zz / n) is the same number, (cross / s0) / (zz / n), so the kind
+    # "correlation" is a second name of this one and no entry of its own (manifest/inference.yaml).
     return Fraction(n, s0) * cross / zz
 
 

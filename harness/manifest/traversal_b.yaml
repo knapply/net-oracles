@@ -1,13 +1,14 @@
 # DAG orders, Euler tests, spanning trees and branchings, NetworkX-order
 # flows, cycle searches, disjoint paths, global cuts, d-separation and
-# small structural routines (the candidate side of NetworkX's group B
-# functions). Format: see ../README.md; runners in
-# the candidate's adapter.
+# small structural routines (NetworkX functions). Format: see ../../README.md;
+# runners in
+# a candidate's adapter.
 #
 # NetworkX runs on the fixture's multigraph (nodes 0..n - 1, then the edges
 # in file order keyed by position, weights as "weight"), or on the simple
 # graph NetworkX builds from it where a function rejects multigraphs. The
-# candidate reads the same adjacency order. Unweighted fixtures use weight 1.
+# order-dependent entries ask for the same adjacency order. Unweighted
+# fixtures use weight 1.
 #
 # Encodings (one value per line):
 #   gb_topo_levels       topological generation index per node; NA if the
@@ -27,8 +28,7 @@
 #                        simplex, infinite capacities); NA if infeasible and
 #                        on fixtures with non-integer weights, where
 #                        NetworkX's network simplex never stops (rounding
-#                        keeps reduced costs below zero; the candidate stops
-#                        with an error after a pivot limit)
+#                        keeps reduced costs below zero)
 #   gb_cycle_count       number of simple cycles (fixtures of at most 12
 #                        nodes; NA beyond)
 #   gb_mcb_weight        total weight of a minimum cycle basis
@@ -140,7 +140,7 @@ gb_spanning_trees:
       call: "Kirchhoff's matrix-tree theorem, exact rational determinant"
       undefined_when: [null_graph]
       undefined_reason: >-
-        The candidate rejects a network without nodes.
+        A network without nodes has no spanning tree to count.
     networkx:
       call: "nx.number_of_spanning_trees(M)"
 
@@ -171,7 +171,7 @@ gb_maxflow:
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
   oracles:
     definition:
-      call: "minimum cut capacity over all node bipartitions"
+      call: "minimum cut capacity over all node bipartitions of the multigraph (Ford and Fulkerson 1956): parallel edges add their capacities"
       undefined_on: &bigcut [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse,
                              gnp_und_dense, gnp_und_sparse, karate, les_miserables,
                              multi_loops_dir, multi_loops_und, real_small_activsg200,
@@ -185,6 +185,12 @@ gb_maxflow:
         nodes.
     networkx:
       call: "nx.maximum_flow_value(D, 0, n - 1, flow_func=edmonds_karp), D the simple graph with capacity = weight"
+      expect: [{le: true}]
+      differs_when: [multi_edges]
+      reason: >-
+        The function takes no multigraph, so the script hands it the simple graph, which keeps
+        the last of parallel edges: two arcs 0 -> 1 of capacity 2 and 3 give 3 where the
+        multigraph carries 5 (the definition). Without parallel edges the two are the same graph.
       undefined_when: [negative_weights]
       undefined_reason: >-
         A capacity cannot be negative: with an edge of capacity -1 (senate_month's votes against;
@@ -193,6 +199,12 @@ gb_maxflow:
         as for flow_max_value (flow.yaml).
     pyigraph:
       call: "g.maxflow_value(0, n - 1, capacity = weight) on the simple digraph (parallel edges keep the last weight, an undirected edge an arc each way) (traversal_b_pyigraph_oracle.py)"
+      expect: [{le: true}]
+      differs_when: [multi_edges]
+      reason: >-
+        The script hands it, as it hands NetworkX, the simple graph, which keeps
+        the last of parallel edges: two arcs 0 -> 1 of capacity 2 and 3 give 3 where the
+        multigraph carries 5 (the definition). Without parallel edges the two are the same graph.
       undefined_when: [negative_weights]
       undefined_reason: >-
         A capacity cannot be negative: with an edge of capacity -1 (senate_month's votes against;
@@ -207,9 +219,14 @@ gb_mincost:
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
   oracles:
     definition:
-      call: "shortest path weight from 0 to n - 1 (Bellman-Ford), since capacities are infinite"
+      call: "cost of sending one unit from 0 to n - 1 with infinite capacities: the shortest path weight (Bellman-Ford in exact rationals); no value where n - 1 is not reached or a cycle of negative cost exists (unbounded)"
     networkx:
       call: "nx.network_simplex(M) with demand -1 at 0 and 1 at n - 1"
+      undefined_when: [fractional_weights]
+      undefined_reason: >-
+        NetworkX's network simplex is documented for integer weights and does not stop on some
+        fractional ones (rounding), so the script does not call it there and writes no value;
+        the cost exists (real_weights_dir: 2.412137, the definition).
 
 gb_cycle_count:
   non_numbers: [NA]
@@ -218,7 +235,7 @@ gb_cycle_count:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "depth-first enumeration of cycles from their least node"
+      call: "number of simple cycles as cyclic sequences of distinct nodes (depth-first enumeration from the least node): a loop is one, two nodes joined by parallel undirected edges are one whatever the multiplicity, and parallel edges do not multiply longer cycles"
     networkx:
       call: "len(list(nx.simple_cycles(M)))"
     ergm:
@@ -233,9 +250,13 @@ gb_mcb_weight:
     definition:
       call: "greedy independent set (over GF(2)) of all simple cycles by weight; above 12 nodes of Horton's candidate cycles (one shortest-path tree per node, each non-tree edge closing a cycle), which contain a minimum cycle basis (traversal_b_definition_oracle.py)"
       undefined_on: [real_small_senate_month]
+      undefined_when: [multi_edges]
       undefined_reason: >-
         senate_month has negative weights: no shortest-path tree, so no Horton candidates
-        (and the minimum over every simple cycle is not run above 12 nodes).
+        (and the minimum over every simple cycle is not run above 12 nodes). With parallel
+        edges the cycle space is the multigraph's (each parallel edge closes a cycle of its own,
+        m - n + c basis cycles); the routines here work on a simple graph, whose basis is not
+        that object, so there is no value, as for NetworkX (which refuses multigraphs).
     networkx:
       call: "total weight of nx.minimum_cycle_basis(G, weight)"
       undefined_on: [real_small_senate_month]
@@ -258,15 +279,26 @@ gb_edge_disjoint:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "minimum edge cut between 0 and n - 1 over all bipartitions (Menger)"
+      call: "minimum edge cut between 0 and n - 1 over all bipartitions of the multigraph (Menger 1927): each parallel edge is an edge of its own"
       undefined_on: *bigcut
       undefined_reason: >-
         Enumerating bipartitions is not run on fixtures of more than 12
         nodes.
     networkx:
       call: "len(list(nx.edge_disjoint_paths(M, 0, n - 1)))"
+      expect: [{le: true}]
+      differs_when: [multi_edges]
+      reason: >-
+        NetworkX builds its unit-capacity network from the neighbour sets, so parallel edges
+        count as one: two parallel edges 0 - 1 give 1 path where they are two edge-disjoint
+        paths (the definition: 2). Without parallel edges the counts agree.
     pyigraph:
       call: "g.maxflow_value(0, n - 1) with unit capacities on the simple graph (an undirected edge an arc each way) (traversal_b_pyigraph_oracle.py)"
+      expect: [{le: true}]
+      differs_when: [multi_edges]
+      reason: >-
+        The script hands igraph the simple graph, so parallel edges count as one: two parallel
+        edges 0 - 1 give 1 where they are two edge-disjoint paths (the definition: 2).
 
 gb_node_disjoint:
   non_numbers: [NA]
@@ -292,31 +324,41 @@ gb_stoer_wagner:
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
   oracles:
     definition:
-      call: "minimum cut weight over all bipartitions"
+      call: "minimum cut weight over all bipartitions of the multigraph: a cut severs every parallel edge, so their weights add"
       undefined_on: *bigcut
       undefined_reason: >-
         Enumerating bipartitions is not run on fixtures of more than 12
         nodes.
     networkx:
       call: "nx.stoer_wagner(nx.Graph(M))"
+      expect: [{le: true}]
+      differs_when: [multi_edges]
+      reason: >-
+        Run on the simple graph, which keeps the last of parallel edges: two edges 0 - 1 of
+        weight 2 and 3 give a cut of 3 where the multigraph's is 5 (the definition).
       undefined_when: [negative_weights]
       undefined_reason: >-
         Stoer and Wagner's maximum-adjacency ordering finds a minimum cut only for nonnegative
         weights; with negative weights (senate_month's votes against, -1) the least cut over all
         bipartitions is still defined but is a maximum-cut problem in disguise, NP-hard, and
         no source computes it: NetworkX's stoer_wagner refuses ("graph has a negative-weighted
-        edge"; the oracle writes -1), python-igraph's mincut_value answers -450 on senate_month, not
+        edge"; the oracle writes NA), python-igraph's mincut_value answers -450 on senate_month, not
         a minimum in general (F112: 0 on the path 0-1-2 with capacities -1, 1, whose least cut is
         -1), and no source enumerates the 2^129 bipartitions.
     pyigraph:
-      call: "g.mincut_value(capacity = weight) on the simple graph (parallel edges keep the last weight); -1 if disconnected or under two nodes, where NetworkX's stoer_wagner refuses (traversal_b_pyigraph_oracle.py)"
+      call: "g.mincut_value(capacity = weight) on the simple graph (parallel edges keep the last weight); NA if disconnected or under two nodes, where NetworkX's stoer_wagner refuses (traversal_b_pyigraph_oracle.py)"
+      expect: [{le: true}]
+      differs_when: [multi_edges]
+      reason: >-
+        Run on the simple graph, which keeps the last of parallel edges: two edges 0 - 1 of
+        weight 2 and 3 give a cut of 3 where the multigraph's is 5 (the definition).
       undefined_when: [negative_weights]
       undefined_reason: >-
         Stoer and Wagner's maximum-adjacency ordering finds a minimum cut only for nonnegative
         weights; with negative weights (senate_month's votes against, -1) the least cut over all
         bipartitions is still defined but is a maximum-cut problem in disguise, NP-hard, and
         no source computes it: NetworkX's stoer_wagner refuses ("graph has a negative-weighted
-        edge"; the oracle writes -1), python-igraph's mincut_value answers -450 on senate_month, not
+        edge"; the oracle writes NA), python-igraph's mincut_value answers -450 on senate_month, not
         a minimum in general (F112: 0 on the path 0-1-2 with capacities -1, 1, whose least cut is
         -1), and no source enumerates the 2^129 bipartitions.
 
@@ -370,9 +412,7 @@ gb_chain_count:
     definition:
       call: "cyclomatic number m - n + c (one chain per back edge)"
     networkx:
-      call: "len(list(nx.chain_decomposition(M)))"
-      undefined_when: [multi_edges]
-      undefined_reason: NetworkX's chain_decomposition rejects multigraphs.
+      call: "len(list(nx.chain_decomposition(nx.Graph(M)))): parallel edges merged (NetworkX's chain_decomposition rejects multigraphs), the distinct pairs the definition counts"
 
 gb_broadcast_time:
   non_numbers: [NA]
@@ -414,7 +454,7 @@ gb_dedensify:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "groups of nodes with the same high-degree neighbours where compression saves edges"
+      call: "number of compressor nodes of Maccioni and Abadi (2016) at threshold 2: sets of nodes with the same set h of neighbours of in-degree above the threshold, counted where a compressor saves edges (|h| |set| > |h| + |set|); the threshold on in-degree and the set-by-set grouping are NetworkX's reading of the paper, which gives no count to compare (K3,4: 2)"
     networkx:
       call: "len(nx.dedensify(M, 2)[1])"
 

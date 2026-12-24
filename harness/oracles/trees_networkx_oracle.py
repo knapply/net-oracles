@@ -22,11 +22,12 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "trees"
-MISSING = -1.0
+MISSING = NA             # a result that does not exist: no value (written NA)
 
 
 def weights_of(fx, weighted):

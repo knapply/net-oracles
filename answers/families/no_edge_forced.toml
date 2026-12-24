@@ -1,0 +1,600 @@
+# Known answers: values forced where there is no edge to count, list or merge (five isolated nodes,
+# one node) and where a set needs more members than the network has.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "no_edge_forced"
+title = "Values forced without edges"
+area = "spectral"
+measure = "mixing matrices, k-plexes, node contraction, per-edge betweenness and spanning tree frequencies, planar rotations, label propagation and communities without edges, min-degree tree decomposition, maximum weight clique, clique listing, bipartite mates, raw group betweenness, projection counts, path-growing matching, the walktrap cut, the E-I index, partition coverage and performance, normalized group degree and betweenness"
+covers = ["no tie", "one node", "a list with one line per edge is empty", "a set needing more members than there are",
+          "0 / 0 undefined (nan)", "directed input"]
+source = """Each entry's own definition (harness/manifest), applied where it leaves one possible value: a
+count of ties is 0 and a list with one line per edge, per pair of edges or per two-step pair is
+empty when there is no tie; a k-plex of s members needs each member tied to at least s - k others
+(Seidman and Foster 1978); a graph without edges is planar with empty rotations; a tree
+decomposition of one node is one bag of width 0; in label propagation a node without neighbours
+keeps its label (Raghavan, Albert and Kumara 2007); the E-I index (Krackhardt and Stern 1988),
+coverage and the normalized group measures (Everett and Borgatti 1999) are ratios whose
+denominators vanish. No published example is needed."""
+method = """harness/fixtures/empty: nodes 0..4, directed, no arc. harness/fixtures/single_node: node 0, no
+arc (the two edges.csv files are the same bare header, hence one sha256). harness/fixtures/pair:
+nodes 0 and 1, one arc 0 -> 1. Categories are v mod 3. An empty value is a file with no
+line; NA says that no result exists."""
+verified_by = ["worked by hand from the definitions; the derivation is printed with each case"]
+signed_by = []
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "mixing_matrix"
+derivation = """No arc, so every count of arcs by the categories of their ends is 0. The categories v mod 3 are 0
+(nodes 0 and 3), 1 (nodes 1 and 4) and 2 (node 2): a 3 x 3 table of zeros."""
+value = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
+[[case.plant]]
+why = "the ordered pairs of distinct nodes counted, tied or not"
+value = [[2, 4, 2], [4, 2, 2], [2, 2, 0]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "mixing_matrix_in"
+derivation = """The transpose of a table of zeros (no arc): 3 x 3 zeros."""
+value = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
+[[case.plant]]
+why = "the ordered pairs of distinct nodes counted, tied or not"
+value = [[2, 4, 2], [4, 2, 2], [2, 2, 0]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "mixing_matrix_nodes"
+derivation = """No node has a tie, so each of the five nodes has 0 ties to each of the three categories: 5 rows of 3
+zeros."""
+value = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]
+[[case.plant]]
+why = "the other nodes of each category counted, tied or not"
+value = [[1, 2, 1], [2, 1, 1], [2, 2, 0], [1, 2, 1], [2, 1, 1]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "mixing_matrix_nodes_in"
+derivation = """Rows are the sender's category, columns the receiving node; no arc is sent: 3 rows of 5 zeros."""
+value = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
+[[case.plant]]
+why = "the other nodes of each category counted, tied or not"
+value = [[1, 2, 2, 1, 2], [2, 1, 2, 2, 1], [1, 1, 0, 1, 1]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "mixing_matrix_nodes_out"
+derivation = """No node sends an arc: 5 rows of 3 zeros."""
+value = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]
+[[case.plant]]
+why = "the other nodes of each category counted, tied or not"
+value = [[1, 2, 1], [2, 1, 1], [2, 2, 0], [1, 2, 1], [2, 1, 1]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "k_plexes_2"
+derivation = """In a 2-plex of s members each member has at least s - 2 neighbours inside; the entry keeps those of
+at least 3 members, where each member needs a neighbour. No node has one: no 2-plex is listed."""
+value = []
+[[case.plant]]
+why = "three nodes without ties taken for a 2-plex"
+value = [[0, 1, 2]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "k_plexes_3_min5"
+derivation = """A 3-plex of 5 members needs each member to have at least 5 - 3 = 2 neighbours inside; no node has
+any: none."""
+value = []
+[[case.plant]]
+why = "the five nodes taken for a 3-plex"
+value = [[0, 1, 2, 3, 4]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "nxs_contracted_loops_input"
+derivation = """Contracting node 4 into node 0 renames the edges of node 4; there is no edge to keep or rename: the
+empty list."""
+value = []
+[[case.plant]]
+why = "a self-loop at the merged node"
+value = [[0, 0]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "nxs_contracted_noloops_input"
+derivation = """As nxs_contracted_loops_input: no edge, the empty list."""
+value = []
+[[case.plant]]
+why = "a self-loop at the merged node"
+value = [[0, 0]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "cx_ebc_subset_proportional"
+derivation = """The entry writes one value per edge; there is no edge: the empty list."""
+value = []
+[[case.plant]]
+why = "one zero for the network"
+value = [0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "pl_embedding"
+derivation = """A network without edges is planar, and each node's rotation is empty: for each of the five nodes the
+count 0 and no neighbour."""
+value = [0, 0, 0, 0, 0]
+[[case.plant]]
+why = "not planar"
+value = ["NA"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "pl_embedding_smallest"
+derivation = """A network without edges is planar, and each node's rotation is empty: for each of the five nodes the
+count 0 and no neighbour."""
+value = [0, 0, 0, 0, 0]
+[[case.plant]]
+why = "not planar"
+value = ["NA"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "st_embedding"
+derivation = """A network without edges is planar, and each node's rotation is empty: for each of the five nodes the
+count 0 and no neighbour."""
+value = [0, 0, 0, 0, 0]
+[[case.plant]]
+why = "not planar"
+value = ["NA"]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "nx_label_propagation"
+derivation = """A node takes the label most frequent among its neighbours; a node without neighbours keeps its own.
+Five isolated nodes: five communities of one node (compared as a partition)."""
+value = [0, 1, 2, 3, 4]
+[[case.plant]]
+why = "one community of all five"
+value = [0, 0, 0, 0, 0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "nx_louvain_seeded"
+derivation = """No edge: no move can gain modularity, so the Louvain method (Blondel et al. 2008) returns its start,
+each node its own community (NetworkX returns it at once for an empty graph): 5 communities in node order."""
+value = [0, 1, 2, 3, 4]
+[[case.plant]]
+why = "no answer (the harness wrote -1 here until 24 December 2026)"
+value = [-1, -1, -1, -1, -1]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "nx_naive_greedy_exact"
+derivation = """The greedy method starts from the singletons and merges while modularity rises; without an edge
+nothing rises, and NetworkX returns the singletons: 5 communities in node order."""
+value = [0, 1, 2, 3, 4]
+[[case.plant]]
+why = "no answer (the harness wrote -1 here until 24 December 2026)"
+value = [-1, -1, -1, -1, -1]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ap_tw_min_degree"
+derivation = """One node: the decomposition is the single bag {0}, of width |bag| - 1 = 0, and its tree has no edge.
+The width, then the bag."""
+value = [0, [0]]
+[[case.plant]]
+why = "the bag's size taken for the width"
+value = [1, [0]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "max_weight_clique_nodes"
+derivation = """Node 0 weighs (7 * 0 mod 5) - 1 = -1. The cliques are the empty one (weight 0) and {0} (weight -1):
+the heaviest is empty."""
+value = []
+[[case.plant]]
+why = "the node taken although its weight is negative"
+value = [0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "nx_cliques_order"
+derivation = """The only maximal clique is {0}; the entry lists the cliques of find_cliques and then those of
+find_cliques_recursive: [0] twice."""
+value = [[0], [0]]
+[[case.plant]]
+why = "one listing only"
+value = [[0]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "nx_hk_mates"
+derivation = """Node 0 is the top side and there is no edge: the maximum matching is empty and node 0 has no mate,
+written NA."""
+value = ["NA"]
+[[case.plant]]
+why = "the node matched with itself"
+value = [0]
+[[case.plant]]
+why = "the -1 the entry wrote for an unmatched node until 23 December 2026"
+value = [-1]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "nx_louvain_seeded"
+derivation = """No edge: no move can gain modularity, so the Louvain method (Blondel et al. 2008) returns its start,
+each node its own community (NetworkX returns it at once for an empty graph): 1 community in node order."""
+value = [0]
+[[case.plant]]
+why = "no answer (the harness wrote -1 here until 24 December 2026)"
+value = [-1]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "nx_naive_greedy_exact"
+derivation = """The greedy method starts from the singletons and merges while modularity rises; without an edge
+nothing rises, and NetworkX returns the singletons: 1 community in node order."""
+value = [0]
+[[case.plant]]
+why = "no answer (the harness wrote -1 here until 24 December 2026)"
+value = [-1]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "mixing_matrix"
+derivation = """One node, of category 0, and no arc: the 1 x 1 table holds 0."""
+value = [[0]]
+[[case.plant]]
+why = "the node counted as tied to itself"
+value = [[1]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "mixing_matrix_nodes"
+derivation = """Node 0 has no tie to the one category present: 0."""
+value = [[0]]
+[[case.plant]]
+why = "the node counted as tied to itself"
+value = [[1]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "group_betweenness_raw"
+derivation = """The sum runs over pairs of nodes outside the group; with one node there is no such pair: 0."""
+value = [0]
+[[case.plant]]
+why = "the node counted as on its own path"
+value = [1]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "rst_edge_freq"
+derivation = """One value per edge; no edge: the empty list."""
+value = []
+[[case.plant]]
+why = "one zero for the network"
+value = [0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "rst_edge_freq_nx"
+derivation = """One value per edge; no edge: the empty list."""
+value = []
+[[case.plant]]
+why = "one zero for the network"
+value = [0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "rst_pair_freq"
+derivation = """One value per pair among the first eight edges; no edge: the empty list."""
+value = []
+[[case.plant]]
+why = "one zero for the network"
+value = [0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "projection_count"
+derivation = """One line per node v != u two steps from u; there is no other node: the empty list."""
+value = []
+[[case.plant]]
+why = "the node paired with itself"
+value = [[0, 0, 0]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "gt_match_path_growing"
+derivation = """No edge, so both matchings of the path-growing procedure are empty: the empty list."""
+value = []
+[[case.plant]]
+why = "the node matched with itself"
+value = [[0, 0]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "cx_ecfb"
+derivation = """The entry writes one value per edge; there is no edge: the empty list."""
+value = []
+[[case.plant]]
+why = "one zero for the network"
+value = [0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "cx_ecfb_raw"
+derivation = """The entry writes one value per edge; there is no edge: the empty list."""
+value = []
+[[case.plant]]
+why = "one zero for the network"
+value = [0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "cx_ecfb_subset"
+derivation = """The entry writes one value per edge; there is no edge: the empty list."""
+value = []
+[[case.plant]]
+why = "one zero for the network"
+value = [0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "cx_ebc_subset_proportional"
+derivation = """The entry writes one value per edge; there is no edge: the empty list."""
+value = []
+[[case.plant]]
+why = "one zero for the network"
+value = [0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "walktrap_cut2"
+derivation = """One node: the dendrogram has no merge and one group at its only level, so no level has two groups:
+NA for the node."""
+value = ["NA"]
+[[case.plant]]
+why = "one group returned as the cut into two"
+value = [0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "k_plexes_2"
+derivation = """The entry keeps 2-plexes of at least 3 members; there is one node: none."""
+value = []
+[[case.plant]]
+why = "the node alone"
+value = [[0]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "k_plexes_3_min5"
+derivation = """The entry keeps 3-plexes of at least 5 members; there is one node: none."""
+value = []
+[[case.plant]]
+why = "the node alone"
+value = [[0]]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "pl_embedding"
+derivation = """One node without edges is planar and its rotation is empty: the count 0."""
+value = [0]
+[[case.plant]]
+why = "not planar"
+value = ["NA"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "pl_embedding_smallest"
+derivation = """One node without edges is planar and its rotation is empty: the count 0."""
+value = [0]
+[[case.plant]]
+why = "not planar"
+value = ["NA"]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "st_embedding"
+derivation = """One node without edges is planar and its rotation is empty: the count 0."""
+value = [0]
+[[case.plant]]
+why = "not planar"
+value = ["NA"]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "k_plexes_2"
+derivation = """The entry keeps 2-plexes of at least 3 members; the network has two nodes: none."""
+value = []
+[[case.plant]]
+why = "the tied pair listed"
+value = [[0, 1]]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "k_plexes_3_min5"
+derivation = """The entry keeps 3-plexes of at least 5 members; the network has two nodes: none."""
+value = []
+[[case.plant]]
+why = "the tied pair listed"
+value = [[0, 1]]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ei_index"
+derivation = """No tie: E = I = 0 and (E - I) / (E + I) = 0 / 0, undefined (nan)."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for no difference between E and I"
+value = [0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ei_index"
+derivation = """No tie: E = I = 0 and (E - I) / (E + I) = 0 / 0, undefined (nan)."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for no difference between E and I"
+value = [0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ei_index_group"
+derivation = """Each of the three groups (v mod 3) has I_g = E_g = 0: 0 / 0, undefined (nan), three times."""
+value = ["nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for no difference between E and I"
+value = [0, 0, 0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ei_index_group"
+derivation = """The one group, {0}, has I_g = E_g = 0: 0 / 0, undefined (nan)."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for no difference between E and I"
+value = [0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ei_index_group_homophily"
+derivation = """The mixing matrix is all zeros (no tie), so its diagonal gives I_g = 0 and its row g gives E_g = 0
+for each of the three groups: 0 / 0, undefined (nan), three times."""
+value = ["nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for no difference between E and I"
+value = [0, 0, 0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ei_index_group_homophily"
+derivation = """The 1 x 1 mixing matrix holds 0: I_g = E_g = 0 and 0 / 0 is undefined (nan)."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for no difference between E and I"
+value = [0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ei_index_group_out"
+derivation = """No arc is sent: I_g = E_g = 0 for each of the three groups: 0 / 0, undefined (nan), three times."""
+value = ["nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for no difference between E and I"
+value = [0, 0, 0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ei_index_node_homophily"
+derivation = """Each of the five nodes has no tie: E = I = 0 and 0 / 0 is undefined (nan), five times."""
+value = ["nan", "nan", "nan", "nan", "nan"]
+[[case.plant]]
+why = "0 for no difference between E and I"
+value = [0, 0, 0, 0, 0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "ei_index_node_homophily"
+derivation = """Node 0 has no tie: E = I = 0 and 0 / 0 is undefined (nan)."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for no difference between E and I"
+value = [0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "partition_quality"
+derivation = """Blocks v mod 3: {0, 3}, {1, 4}, {2}. Coverage = ties inside a block / ties = 0 / 0, undefined (nan).
+Performance, over the 5 * 4 = 20 ordered pairs: no pair is tied, so the count is the untied pairs
+across blocks, 20 less the ordered pairs inside a block (2 + 2 + 0 = 4): 16 / 20 = 4/5."""
+value = ["nan", "4/5"]
+[[case.plant]]
+why = "performance over unordered pairs across blocks only, 8 of 8"
+value = ["nan", 1]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "partition_quality"
+derivation = """No tie: coverage is 0 / 0. One node has no pair: performance is 0 / 0. Both undefined (nan)."""
+value = ["nan", "nan"]
+[[case.plant]]
+why = "a perfect partition, 1 and 1"
+value = [1, 1]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "group_degree"
+derivation = """The group holds the only node, so there is no non-member: 0 non-members reached over n - k = 0,
+undefined (nan)."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for no node reached"
+value = [0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "group_betweenness"
+derivation = """There is no pair of non-members: a sum over no pairs, 0, over their number, 0: undefined (nan)."""
+value = ["nan"]
+[[case.plant]]
+why = "0 for no path"
+value = [0]

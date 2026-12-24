@@ -9,7 +9,9 @@ tool = "networkx"
 against = ["definition"]
 class = "harness"
 group = "H1"
-within = {abs = 3.2e-11, nonfinite = "any"}
+# the bound: the measure's relative tolerance, 1e-9, on the coefficient's own scale of 1 (60 times the
+# largest seen, 1.6e-11); a coefficient further off is not this cancellation
+within = {abs = 1.0e-9}
 what = "NetworkX sums in floating point: on a coefficient near 0 the cancellation leaves it 1.6e-11 from the exact value, over the comparison's absolute tolerance"
 
 [[key]]
@@ -18,7 +20,9 @@ tool = "networkx"
 against = ["definition"]
 class = "harness"
 group = "H1"
-within = {abs = 3.2e-11}
+# the bound: the measure's relative tolerance, 1e-9, on the coefficient's own scale of 1 (60 times the
+# largest seen, 1.6e-11); a coefficient further off is not this cancellation
+within = {abs = 1.0e-9}
 what = "NetworkX sums in floating point: on a coefficient near 0 the cancellation leaves it 1.6e-11 from the exact value, over the comparison's absolute tolerance"
 
 [[key]]
@@ -27,7 +31,9 @@ tool = "networkx"
 against = ["definition"]
 class = "harness"
 group = "H1"
-within = {abs = 3.2e-11}
+# the bound: the measure's relative tolerance, 1e-9, on the coefficient's own scale of 1 (60 times the
+# largest seen, 1.6e-11); a coefficient further off is not this cancellation
+within = {abs = 1.0e-9}
 what = "NetworkX sums in floating point: on a coefficient near 0 the cancellation leaves it 1.6e-11 from the exact value, over the comparison's absolute tolerance"
 
 [[key]]
@@ -37,6 +43,8 @@ class = "harness"
 group = "H2"
 when = ["null_graph"]
 within = {nonfinite = "other"}
+gives = [0]
+other = [nan]
 what = "On the null graph python-igraph returns 0 like igraph, which the manifest declares undefined there; the python-igraph side lacks that declaration"
 
 [[key]]
@@ -45,7 +53,8 @@ tool = "*"
 class = "harness"
 group = "H3"
 when = ["null_graph"]
-within = {abs = 2.0}
+within = {abs = 1.0}
+cause = "edit_of_nothing"
 what = "On the null graph the scripts' second graph of the pair is degenerate (an edge to node -1): NetworkX adds that node, the definition oracle does not"
 
 [[key]]
@@ -54,7 +63,8 @@ tool = "*"
 class = "harness"
 group = "H3"
 when = ["null_graph"]
-within = {abs = 2.0}
+within = {abs = 1.0}
+cause = "edit_of_nothing"
 what = "On the null graph the scripts' second graph of the pair is degenerate (an edge to node -1): NetworkX adds that node, the definition oracle does not"
 
 [[key]]
@@ -64,30 +74,25 @@ class = "harness"
 group = "H4"
 against = ["igraph"]
 when = ["symmetric_nodes"]
+# the bound: n differences, each within the measure's relative tolerance 1e-12 of an eigenvector entry
+# of at most 1, for the n of at most 100 the definition oracle runs on (largest seen 1.2e-13)
+within = {abs = 1.0e-10}
 alone = ["igraph"]
-within = {abs = 2.4e-13}
 what = "A centralization that is exactly 0 (a regular graph) computed from an eigenvector in floating point: on a 60-node cycle the definition oracle's sum of n differences leaves 3.8e-14, over the absolute tolerance of 1e-14"
 
 # Triaged from fuzz run 48888001837 (seed 20261211000; fuzz.md, groups below). H5
 # (cx_communicability between components) retired 18 December 2026: the comparison judges those
 # entries against 0 at the rounding scale of exp(A) (manifest `between_components`).
 [[key]]
-entry = "eigenvector_ucinet"
-tool = "sna"
-class = "harness"
-group = "H7"
-against = ["definition"]
-when = ["loops"]
-within = {abs = 1.5}
-what = "With loops ignored a network whose only edges are loops has the zero matrix, every vector is a leading eigenvector (sna a basis vector, the definition the uniform one); sna declares this undefined on edgeless networks, but such a network is not tagged edgeless"
-
-[[key]]
 entry = "gmx_ihara_bass"
 tool = "*"
 class = "harness"
 group = "H8"
 when = ["symmetric_nodes"]
-within = {abs = 2.5}
+# the bound: both values are logs of the rounding residue of a determinant that is exactly 0; residues
+# within three orders of magnitude of each other differ by at most ln 1000 = 6.9 (largest seen 1.22)
+within = {abs = 7.0}
+cause = "determinant_zero_row"
 what = "At a zero of the Ihara-Bass determinant (u = 0.2 = 1/(k - 1) on a 6-regular network, K7) log |det| is -inf, and each side's value is rounding noise (-35.07 against -36.11)"
 
 [[key]]
@@ -106,6 +111,8 @@ group = "H11"
 against = ["definition", "pyigraph"]
 when = ["loops"]
 within = {nonfinite = "tool"}
+gives = [nan]
+cause = "no_ties"
 what = "On a network whose only edges are loops keyplayer's fragmentation divides by the largest inverse distance, 0, and the oracle writes its no-value -1; keyplayer is declared undefined on edgeless networks, but such a network is not tagged edgeless"
 
 [[key]]
@@ -121,7 +128,9 @@ entry = "css_consensus_romney_batchelder"
 tool = "sna"
 class = "harness"
 group = "H13"
+against = ["definition"]
 within = {abs = 2.0}
+cause = "two_consensus_fits"
 what = "The informant reports the harness builds flip dyads by residue class mod 5, so informants k and k + 5 report alike and share their errors; the likelihood then has a higher maximum at such a shared report (those informants fitted as perfect) than at the network, which the definition oracle's EM reaches and sna's IPF fit, staying at the majority structure, does not"
 
 [[key]]
@@ -131,6 +140,8 @@ class = "harness"
 group = "H14"
 when = ["multi_edges", "loops"]
 within = {abs = 1.4}
+cause = "leading_eigenvalue_near_tie"
+outside = true
 what = "The leading eigenvalue is simple but separated from the next by less than double precision resolves: on a 165-node path whose doubled edges (at positions 38-39 and 106-107) each hold a state of eigenvalue 2.5, the two largest eigenvalues differ by 1.6e-17 (mpmath, 60 digits), so every double-precision tool returns a mixture of the two set by its start and stopping rule; for HITS (A^T A = A^2) the two states of eigenvalue -2.5 join them, four eigenvalues of A^2 within double precision of 6.25; NetworkX and rustworkx differ by 4% on eigenvector (node 3: 1.99e-7 and 2.07e-7, the exact value 2.92e-7) and by 2.5e-10 relative on HITS (node 61: 0.031249999996 and 0.031250000004), and neither eigenvector is the exact one"
 
 [[key]]
@@ -141,6 +152,8 @@ group = "H11"
 against = ["definition", "pyigraph"]
 when = ["loops"]
 within = {nonfinite = "tool"}
+gives = [nan]
+cause = "no_ties"
 what = "On a network whose only edges are loops, removing any pair leaves no tie: keyplayer's fragmentation divides by the largest inverse distance, 0, and gives no number, where the definition and python-igraph give 1; keyplayer is declared undefined on edgeless networks, but such a network is not tagged edgeless"
 
 # Triaged from a deep fuzz on a 32-core Linux workstation, main 855fdea8c (seed 20261216505; fuzz.md, H15).
@@ -151,6 +164,14 @@ class = "harness"
 group = "H15"
 within = {abs = 0.0100000001}
 what = "A group betweenness exactly halfway between two hundredths: NetworkX rounds its floating-point sum with Python's round, so the half goes by binary error and round-half-even (29/40 = 0.725 to 0.73, 5/8 = 0.625 to 0.62); the definition rounds the exact fraction, a half up"
+
+[[key]]
+entry = "nxo_prominent_group_members"
+tool = "networkx"
+class = "harness"
+group = "H15"
+within = {abs = 0.0100000001}
+what = "As for nxo_prominent_value, whose value this entry repeats before the members: an exact half rounded to even by NetworkX and up by the definition; the bound is on every element, so the members must be the same"
 
 [[key]]
 entry = "nxo_prominent_value_options"
@@ -168,4 +189,22 @@ group = "H15"
 within = {abs = 0.0100000001}
 what = "As for nxo_prominent_value, for the greedy group: NetworkX formats its floating-point value with two decimals, so an exact half goes to even (on s079_sbm of seed 20261224404, undirected, its group [2, 9, 8] is the definition's and has exactly 5/8 = 0.625, which NetworkX holds exactly and reports as 0.62); the definition rounds the exact fraction, a half up (0.63)"
 
-# Triaged from fuzz runs of seeds 20261216303 and 20261216505 (fuzz.md).
+# Found when the keys of the same entries were held to their causes (fuzz.md H1, H12).
+[[key]]
+entry = "assortativity_degree_networkx"
+tool = "networkx"
+against = ["definition", "graphtool"]
+class = "harness"
+group = "H1"
+# twice the largest seen, 1.6e-11
+within = {abs = 3.2e-11}
+what = "NetworkX sums in floating point: on a coefficient near 0 the cancellation leaves it 1.6e-11 from the exact value, over the comparison's absolute tolerance (as for assort_degree; the O1 key of this entry is for a variance of 0)"
+
+[[key]]
+entry = "cx_cfb_raw"
+tool = "*"
+class = "harness"
+group = "H12"
+# four times the largest seen, 5.5e-8 at a largest value of 45369
+within = {peak = 5.0e-12}
+what = "On the 427-node path of H12 the two solves of L + J, of condition number 7.9e6, leave NetworkX and netrankr up to 1.2e-12 of the largest value apart (41647.99999995 and 41648), over the pair tolerance; no loop is there for C6"

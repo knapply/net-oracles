@@ -1,7 +1,7 @@
 # Graph matrices (adjacency, Laplacian, normalized Laplacian, incidence,
 # Bethe Hessian, modularity), the Fiedler pair, and aperiodicity, with the
-# conventions of NetworkX 3.7's linalg package. Format: see ../README.md;
-# runners and encodings in the candidate's adapter.
+# conventions of NetworkX 3.7's linalg package. Format: see ../../README.md;
+# runners and encodings in a candidate's adapter.
 #
 # Oracles: `definition` is graph_matrices_definition_oracle.py (exact
 # fractions for the matrices, NumPy's dense eigensolver for the Fiedler
@@ -62,13 +62,13 @@ gm_normalized_laplacian:
       call: "nx.normalized_laplacian_matrix(G, weight = None).toarray()"
     graspologic:
       call: "graspologic.utils.to_laplacian(A, form = 'I-DAD')"
+      expect: [{same_as: definition/gm_normalized_laplacian_as_graspologic}]
       differs_when: [directed]
       reason: >-
-        For a directed graph graspologic's 'I-DAD' form is D_in^-1/2 (D_in - A)
-        D_in^-1/2 with in-degrees (graspologic/utils/utils.py, to_laplacian),
-        and a node without in-links gets 0 on the diagonal; the candidate, like
-        NetworkX's normalized_laplacian_matrix, normalizes by out-degrees.
-        Undirected fixtures agree.
+        For a directed graph graspologic's 'I-DAD' form is D_in^-1/2 (D_in - A) D_in^-1/2
+        with in-degrees (graspologic/utils/utils.py, to_laplacian), and a node without
+        in-links gets 0 on the diagonal; the definition, like NetworkX's
+        normalized_laplacian_matrix, normalizes by out-degrees. Undirected fixtures agree.
 
 gm_normalized_laplacian_weighted:
   params: {fn: gm_laplacian, normalized: true, weighted: true}
@@ -77,33 +77,40 @@ gm_normalized_laplacian_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "D^-1/2 (D - A) D^-1/2 with weights"
-      undefined_on: [real_small_senate_month]
+      call: "D^-1/2 (D - A) D^-1/2 with weights (Chung 1997), 0 for zero degrees; no value with a negative weight"
+      undefined_when: [negative_weights]
       undefined_reason: >-
-        senate_month: negative weights. The normalized Laplacian takes D^(-1/2) of the
-        weighted degrees, and the weighted degree of some node is not positive, so the
-        matrix has no real value.
+        Chung (1997, section 1.4) defines the weighted normalized Laplacian for weights
+        w(u, v) >= 0. With a negative weight a weighted degree can be negative (one edge
+        of weight -1: both degrees -1; senate_month: 33 of its 130 nodes), D^(-1/2) is
+        then not real and the matrix has no real value. The rule covers every input with
+        a negative weight, bea_use71 included, whose weighted degrees happen to be all
+        non-negative.
     networkx:
       call: "nx.normalized_laplacian_matrix(G, weight = 'weight').toarray()"
-      undefined_on: [real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
-        As for the definition (a weighted degree that is not positive has no real D^(-1/2));
-        NetworkX and graspologic return matrices with NaN in 1,825 and 7,491 of the 16,900
-        entries instead.
+        Outside the definition's domain (weights >= 0, see the definition). The tool returns a
+        matrix all the same: with NaN where a weighted degree is not positive (senate_month:
+        NetworkX in 1,825 and graspologic in 7,491 of the 16,900 entries), and on bea_use71,
+        whose weighted degrees are all positive, the formula's real matrix. Neither is a value
+        of the measure.
     graspologic:
       call: "graspologic.utils.to_laplacian(W, form = 'I-DAD')"
-      undefined_on: [real_small_senate_month]
+      expect: [{same_as: definition/gm_normalized_laplacian_weighted_as_graspologic}]
+      undefined_when: [negative_weights]
       undefined_reason: >-
-        As for the definition (a weighted degree that is not positive has no real D^(-1/2));
-        NetworkX and graspologic return matrices with NaN in 1,825 and 7,491 of the 16,900
-        entries instead.
+        Outside the definition's domain (weights >= 0, see the definition). The tool returns a
+        matrix all the same: with NaN where a weighted degree is not positive (senate_month:
+        NetworkX in 1,825 and graspologic in 7,491 of the 16,900 entries), and on bea_use71,
+        whose weighted degrees are all positive, the formula's real matrix. Neither is a value
+        of the measure.
       differs_when: [directed]
       reason: >-
-        For a directed graph graspologic's 'I-DAD' form is D_in^-1/2 (D_in - A)
-        D_in^-1/2 with in-degrees (graspologic/utils/utils.py, to_laplacian),
-        and a node without in-links gets 0 on the diagonal; the candidate, like
-        NetworkX's normalized_laplacian_matrix, normalizes by out-degrees.
-        Undirected fixtures agree.
+        For a directed graph graspologic's 'I-DAD' form is D_in^-1/2 (D_in - A) D_in^-1/2
+        with in-degrees (graspologic/utils/utils.py, to_laplacian), and a node without
+        in-links gets 0 on the diagonal; the definition, like NetworkX's
+        normalized_laplacian_matrix, normalizes by out-degrees. Undirected fixtures agree.
 
 gm_incidence:
   params: {fn: gm_incidence}
@@ -133,9 +140,9 @@ gm_bethe_hessian:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "(r^2 - 1) I - r A + D, r = sum d^2 / sum d - 1"
+      call: "(r^2 - 1) I - r A + D (Saade, Krzakala and Zdeborova 2014) at r = sqrt(sum d^2 / sum d - 1), the regularizer of Le and Levina (2015, section 3.2); degrees count a self-loop twice"
     networkx:
-      call: "nx.bethe_hessian_matrix(G).toarray() (graph built without weights)"
+      call: "nx.bethe_hessian_matrix(G, r = sqrt(sum d^2 / sum d - 1)).toarray() (graph built without weights); r is passed because the default, sum d^2 / sum d - 1, leaves out the square root of the papers NetworkX cites (finding F136)"
       undefined_when: [multi_edges]
       undefined_reason: NetworkX does not implement the Bethe Hessian for multigraphs.
 
@@ -146,9 +153,9 @@ gm_bethe_hessian_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "(r^2 - 1) I - r A + D with weighted A and D, r from unweighted degrees"
+      call: "(r^2 - 1) I - r A + D with weighted A and D, r = sqrt(sum d^2 / sum d - 1) from the unweighted degrees (the papers define r for graphs without weights; reading the weights into A and D only is NetworkX's)"
     networkx:
-      call: "nx.bethe_hessian_matrix(G).toarray() (it reads the attribute 'weight')"
+      call: "nx.bethe_hessian_matrix(G, r = sqrt(sum d^2 / sum d - 1)).toarray() (it reads the attribute 'weight' into A and D; r from the unweighted degrees, passed as in gm_bethe_hessian)"
       undefined_when: [multi_edges]
       undefined_reason: NetworkX does not implement the Bethe Hessian for multigraphs.
 
@@ -212,17 +219,16 @@ gm_fiedler_vector:
       call: "nx.fiedler_vector(G, tol = 1e-12, method = 'tracemin_lu', seed = 1)"
       tolerance: {rel: 1.0e-5, abs: 1.0e-6}
       note: >-
-        TraceMIN with its direct (LU) inner solve to a residual of 1e-12: the
-        vector lies within 1e-11 of the dense eigenvector on every fixture
-        (7.1e-12 the largest seen). The default tracemin_pcg stops at a
-        residual of 1e-8, which left entries up to 2e-6 from the eigenvector
-        and, its iterates following the BLAS kernel, reruns on two runner CPUs
-        3e-4 apart (relative) from the same seed. The side's tolerance is
-        unchanged; the candidate agrees with the definition oracle to 1e-11.
+        TraceMIN with its direct (LU) inner solve to a residual of 1e-12: the vector lies
+        within 1e-11 of the dense eigenvector on every fixture (7.1e-12 the largest seen).
+        The default tracemin_pcg stops at a residual of 1e-8, which left entries up to 2e-6
+        from the eigenvector and, its iterates following the BLAS kernel, reruns on two
+        runner CPUs 3e-4 apart (relative) from the same seed. The side's tolerance is
+        unchanged.
       reason: >-
-        For two nodes NetworkX returns [1, -1] without solving; the candidate
-        returns the unit vector with its first entry negative (the backend
-        returns NetworkX's [1, -1]).
+        For two nodes NetworkX returns [1, -1] without solving; the definition
+        gives the unit vector with its first entry negative.
+      expect: [{values: [1, -1]}]
       differs_when: [two_nodes]
 
 gm_fiedler_vector_normalized:
@@ -243,8 +249,9 @@ gm_fiedler_vector_normalized:
         until the LU solve replaced it) and reran 6.5e-6 apart (relative) on
         two runner CPUs.
       reason: >-
-        For two nodes NetworkX returns [1, -1] without solving; the candidate
-        returns the unit vector with its first entry negative.
+        For two nodes NetworkX returns [1, -1] without solving; the definition returns the unit
+        vector with its first entry negative.
+      expect: [{values: [1, -1]}]
       differs_when: [two_nodes]
 
 gm_aperiodic:

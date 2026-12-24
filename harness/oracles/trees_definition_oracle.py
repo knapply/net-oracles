@@ -2,8 +2,7 @@
 """Definition oracle for spanning trees, branchings and arborescences, and
 directed acyclic graphs.
 
-Independent evaluations of the definitions, sharing no code with the
-candidate: spanning-forest weights by Jarnik's (Prim's) algorithm on a dense
+Independent evaluations of the definitions: spanning-forest weights by Jarnik's (Prim's) algorithm on a dense
 matrix of the lightest (or heaviest) edge between each pair; optimum
 branchings and arborescences by trying every choice of at most one
 incoming arc per node on small networks and by Chu-Liu/Edmonds (checked
@@ -14,7 +13,7 @@ reachability; longest paths by enumerating every path; dominators from
 the definition (d dominates v when v is unreachable from the start once d
 is removed) and dominance frontiers from theirs (Cytron et al. 1991);
 lowest common ancestors from ancestor sets. Derived networks and
-encodings follow the candidate's adapter.
+encodings: manifest/trees.yaml.
 
     python3 oracles/trees_definition_oracle.py
 """
@@ -22,18 +21,19 @@ encodings follow the candidate's adapter.
 from __future__ import annotations
 
 import itertools
+from fractions import Fraction
 import math
 import sys
 from collections import deque
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION, applies  # noqa: E402
+from common import DEFINITION_VERSION, NA, applies  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
 AREA = "trees"
-MISSING = -1.0
+MISSING = NA             # a result that does not exist: no value (written NA)
 BRANCHING_MAX_CHOICES = 300_000
 
 
@@ -88,11 +88,7 @@ def branching_weight(fx, w, kind):
         choices *= len(c)
     if choices > BRANCHING_MAX_CHOICES:
         return None
-    if kind == "minimal" and w:
-        hi, lo = max(w), min(w)
-        score = [2 * hi - lo + 1 - x for x in w]
-    else:
-        score = w
+    score = w
     best = None
     for pick in itertools.product(*arcs_in):
         roots = sum(1 for p in pick if p is None)
@@ -114,7 +110,11 @@ def branching_weight(fx, w, kind):
             continue
         s = sum(score[p] for p in pick if p is not None)
         real = sum(w[p] for p in pick if p is not None)
-        if kind in ("min_branching", "min_arborescence"):
+        if kind == "minimal":
+            # the lightest among the branchings with the most arcs: arcs first, then weight
+            s = (roots, s)
+            better = best is None or s < best[0]
+        elif kind in ("min_branching", "min_arborescence"):
             better = best is None or s < best[0]
         else:
             better = best is None or s > best[0]
@@ -183,14 +183,23 @@ def branching_weight_edmonds(fx, w, kind):
     (the weight of the arcs found, in the fixture's weights): a branching is
     an arborescence from an added node joined to every node by an arc of
     score 0 (arcs of score 0 or less never help); a spanning arborescence is
-    the best over every root. Minimum problems negate the score; `minimal`
-    maximizes (2 max - min + 1) - w."""
+    the best over every root. Minimum problems negate the score. `minimal`
+    (the lightest among the branchings with the most arcs) maximizes M - w in
+    exact rationals with M = max + (n - 1) (max - min) + 1: a branching has at
+    most n - 1 arcs, and k arcs then score more than k - 1 arcs whatever their
+    weights (k (M - max) > (k - 1) (M - min)), so the heaviest branching under
+    the scores has the most arcs and, among those, the least weight."""
     n = fx.n
-    if kind == "minimal" and w:
-        hi, lo = max(w), min(w)
-        score = [2 * hi - lo + 1 - x for x in w]
-    else:
-        score = list(w)
+    if kind == "minimal":
+        if not w:
+            return 0.0
+        fw = [Fraction(x) for x in w]
+        hi, lo = max(fw), min(fw)
+        big = hi + (n - 1) * (hi - lo) + 1
+        exact = [(a, b, big - fw[k], k) for k, (a, b) in enumerate(zip(fx.src, fx.tgt)) if a != b]
+        ids = chu_liu_edmonds(n + 1, exact + [(n, v, Fraction(0), -1 - v) for v in range(n)], n)[1]
+        return float(sum(fw[k] for k in ids if k >= 0))
+    score = list(w)
     sign = -1.0 if kind in ("min_branching", "min_arborescence") else 1.0
     arcs = [(a, b, sign * score[k], k) for k, (a, b) in enumerate(zip(fx.src, fx.tgt)) if a != b]
     if kind in ("max_arborescence", "min_arborescence"):
@@ -215,7 +224,7 @@ def dag_succ(fx):
 def dag_lca(fx):
     """Per pair u <= v (u-major), the lowest common ancestor in the DAG of the
     arcs a -> b with a < b (a node is its own ancestor): the common ancestor
-    none of whose proper descendants is one; -1 when there is no common
+    none of whose proper descendants is one; NA when there is no common
     ancestor. None (undefined) when some pair has two or more lowest common
     ancestors, so that the answer is not unique."""
     n = fx.n

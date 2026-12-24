@@ -1,0 +1,9 @@
+{
+ "also": [
+  "leading_eigen_membership"
+ ],
+ "class": "oracle_bug",
+ "entry": "leading_eigen",
+ "group": "O28",
+ "tool": "igraph"
+}

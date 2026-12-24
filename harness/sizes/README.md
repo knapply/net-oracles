@@ -240,7 +240,9 @@ without a reason and the small corpus are never held. The hold could go when all
 
 Run 51437316063 (update, all 21 `sized-` groups) regenerated every pack and reported 9 differences, all of igraph
 on 4 networks: the leading eigenvector divisions of mid_plc_und_5000, real_mid_clics3 and real_mid_string_ecoli,
-decided by rounding and now declared in the manifest, and HITS on real_mid_house_session, an undirected bipartite
+where the largest eigenvalue of a community's modularity matrix is repeated, so the division follows ARPACK's
+random start (the script declines such a network by that rule: `leading_division` in `harness/oracles/r_groups.R`),
+and HITS on real_mid_house_session, an undirected bipartite
 network, where no entry of HITS has one answer (`sized.no_one_answer`; such pairs are no longer planned).
 
 A difference found after that is handled as in 3, and never by putting the file back without a reason that

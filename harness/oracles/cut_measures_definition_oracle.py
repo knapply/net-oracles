@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Definition oracle for cut measures: every formula evaluated over the
 fixture's edge list in exact fractions, with IEEE results where a
-denominator is zero. Shares no code with the candidate.
+denominator is zero.
 
     python3 oracles/cut_measures_definition_oracle.py
 """
@@ -41,14 +41,9 @@ def compute(fx, e):
     vol = {"S": Fraction(0), "T": Fraction(0)}
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
         w = Fraction(fx.weights[i]) if weighted else Fraction(1)
-        if fx.directed:
-            # Arcs S -> T and T -> S, each read as NetworkX's edge_boundary
-            # reads the out-edges of its first set.
-            if a in S and (b in T or (b in S and a in T)):
-                cut += w
-            if a in T and (b in S or (b in T and a in S)):
-                cut += w
-        elif (a in S and b in T) or (b in S and a in T):
+        # the cut: the edges with one end in S and the other in T (arcs from S to T and from T
+        # to S when directed), each edge once, also where the two sets overlap
+        if (a in S and b in T) or (b in S and a in T):
             cut += w
         for key, X in (("S", S), ("T", T)):
             if a in X:
@@ -62,13 +57,16 @@ def compute(fx, e):
         if not fx.directed and b in S:
             nb.add(a)
     vs, vt = vol["S"], vol["T"]
+    # mixing expansion: the cut over twice the edges of the graph, each edge with its weight in
+    # both (an edge of weight 2 is two parallel edges: the cut and the total count them alike)
+    total = sum((Fraction(x) for x in fx.weights), Fraction(0)) if weighted else len(fx.src)
     inv = lambda x: math.inf if x == 0 else 1 / Fraction(x)  # noqa: E731
     if vs == 0 or vt == 0:
         ncut = math.nan if cut == 0 else math.inf
     else:
         ncut = float(cut * (inv(vs) + inv(vt)))
     vals = [float(cut), float(vs), float(vt), ncut, div(cut, min(vs, vt)),
-            div(cut, min(len(S), len(T))), div(cut, 2 * len(fx.src)),
+            div(cut, min(len(S), len(T))), div(cut, 2 * total),
             div(len(nb), len(S)), div(len(nb - S), len(S))]
     return [encode(x) for x in vals]
 

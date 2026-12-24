@@ -8,7 +8,7 @@ parent: Tools
 
 # DeepWalk
 
-<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Identifier</td><td><code>deepwalk</code></td></tr><tr><td>Language</td><td>Python</td></tr><tr><td>Version tested</td><td>not recorded</td></tr><tr><td>License</td><td>GPL-3.0</td></tr><tr><td>Homepage</td><td><https://github.com/phanein/deepwalk></td></tr><tr><td>Role</td><td>documented-only</td></tr><tr><td>Citation</td><td><a href="../references.html#tool_deepwalk">tool_deepwalk</a></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Identifier</td><td><code>deepwalk</code></td></tr><tr><td>Language</td><td>Python</td></tr><tr><td>Version tested</td><td>not run</td></tr><tr><td>License</td><td>GPL-3.0</td></tr><tr><td>Homepage</td><td><https://github.com/phanein/deepwalk></td></tr><tr><td>Role</td><td>documented-only</td></tr><tr><td>Citation</td><td><a href="../references.html#tool_deepwalk">tool_deepwalk</a></td></tr></tbody></table></div>
 
 ## How it was run
 

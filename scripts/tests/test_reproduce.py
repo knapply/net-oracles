@@ -113,3 +113,35 @@ class Causes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GroupSummaries(unittest.TestCase):
+    """A summary of groups written before it held every row has no hash of the group sizes, no counts
+    of NaN and infinite members, no projections and, with an infinity in it, no hash: the fields a
+    regeneration adds are not differences, and every field both sides hold still is compared."""
+
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "harness" / "sizes"))
+        import sized as hsized
+        self.rows = [(float(i % 7), float("inf") if i == 3 else float(i % 5)) for i in range(1500)]
+        self.new = hsized.summarize(self.rows)
+        self.old = {k: v for k, v in self.new.items() if k not in reproduce.GROUP_BINDING + ("proj",)}
+        self.hsized = hsized
+
+    def cells(self, a, b):
+        return reproduce.compare_record({"summary": a}, {"summary": b}, reproduce.Tally(1e-9), "x")
+
+    def test_added_fields_are_not_differences(self):
+        self.assertIn("sha", self.new)
+        self.assertEqual(self.cells(self.old, self.new), [])
+
+    def test_fields_both_hold_are_compared(self):
+        other = list(self.rows)
+        other[0] = (5.0, 0.0)
+        self.assertTrue(self.cells(self.old, self.hsized.summarize(other)))
+        moved = list(self.rows)
+        moved[1], moved[2] = moved[1] + moved[2][:1], moved[2][1:]
+        out = self.cells(self.new, self.hsized.summarize(moved))
+        self.assertTrue(any(w.endswith(" lens") for w, _a, _b in out), out)
+        # a summary that already binds its rows cannot lose a field
+        self.assertTrue(self.cells(self.new, self.old))

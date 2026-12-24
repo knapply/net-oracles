@@ -96,6 +96,7 @@ definition	balanced_triads		40	the script answers small graphs only: a cap on it
 definition	betweenness		41	the script answers small graphs only: a cap on its size
 definition	betweenness_networkx		41	the script answers small graphs only: a cap on its size
 definition	betweenness_normalized		41	the script answers small graphs only: a cap on its size
+definition	birank	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
 definition	birank	one_node	0	the script or the tool gives no value on one node
 definition	block_density		41	the script answers small graphs only: a cap on its size
 definition	block_density_loops		41	the script answers small graphs only: a cap on its size
@@ -248,12 +249,16 @@ definition	distances		41	the script answers small graphs only: a cap on its size
 definition	distances_weighted_strength	weighted	0	open: a run over the largest graphs has not finished; above 200 nodes the script states its size limit
 definition	dm_barycenter		41	the script answers small graphs only: a cap on its size
 definition	dm_center		41	the script answers small graphs only: a cap on its size
+definition	dm_center	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
 definition	dm_center_reachable		41	the script answers small graphs only: a cap on its size
+definition	dm_center_reachable	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
 definition	dm_closeness_vitality		41	the script answers small graphs only: a cap on its size
 definition	dm_global_efficiency		41	the script answers small graphs only: a cap on its size
 definition	dm_harmonic_diameter		41	the script answers small graphs only: a cap on its size
 definition	dm_periphery		41	the script answers small graphs only: a cap on its size
+definition	dm_periphery	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
 definition	dm_periphery_reachable		41	the script answers small graphs only: a cap on its size
+definition	dm_periphery_reachable	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
 definition	dm_wiener		41	the script answers small graphs only: a cap on its size
 definition	eccentricity		41	the script answers small graphs only: a cap on its size
 definition	eccentricity_in	directed	0	open: a run over the largest graphs has not finished; above 200 nodes the script states its size limit
@@ -424,11 +429,19 @@ definition	mixing_matrix_nodes	null_graph	0	the script or the tool gives no valu
 definition	mixing_matrix_nodes_in	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	mixing_matrix_nodes_out	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	n_cliques_3_min4		12	the script answers small graphs only: a cap on its size
-definition	network_autocorrelation_correlation		41	the script answers small graphs only: a cap on its size
 definition	network_autocorrelation_covariance		41	the script answers small graphs only: a cap on its size
+definition	network_autocorrelation_covariance	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
 definition	network_autocorrelation_geary		41	the script answers small graphs only: a cap on its size
+definition	network_autocorrelation_geary	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
 definition	network_autocorrelation_moran		41	the script answers small graphs only: a cap on its size
+definition	network_autocorrelation_moran	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
+definition	network_error_model		0	no maximum of the likelihood: every weight is 0, or the model fits the response exactly, which 3 nodes allow in most networks and 4 in some; above the script's cap of 40 nodes no value is computed
+definition	network_lag_model		0	no maximum of the likelihood: every weight is 0, or the model fits the response exactly, which 3 nodes allow in most networks and 4 in some; above the script's cap of 40 nodes no value is computed
+definition	network_lag_model_weighted		0	no maximum of the likelihood: every weight is 0, or the model fits the response exactly, which 3 nodes allow in most networks and 4 in some; above the script's cap of 40 nodes no value is computed
 definition	nx_lukes_partitioning		15	the script answers small graphs only: a cap on its size
+definition	nxo_directed_clustering_weighted	zero_weights	0	every weight is 0, and the measure reads the weights as shares of the largest one
+definition	nxo_flow_hierarchy_weighted	negative_weights	0	the arcs' weights sum to 0 and the measure divides by the total
+definition	nxo_flow_hierarchy_weighted	zero_weights	0	the arcs' weights sum to 0 and the measure divides by the total
 definition	nxo_prominent_greedy	negative_weights	0	the script or the tool gives no value with negative weights
 definition	nxo_prominent_greedy	zero_weights	0	the script or the tool gives no value with weights of 0
 definition	nxp_eigenvector	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -477,6 +490,7 @@ definition	pagerank_uniform_dangling	null_graph	0	the script or the tool gives n
 definition	pagerank_uniform_dangling	zero_weights	0	the script or the tool gives no value with weights of 0
 definition	paths_all_pairs_unweighted		41	the script answers small graphs only: a cap on its size
 definition	paths_all_shortest_unweighted		41	the script answers small graphs only: a cap on its size
+definition	paths_all_shortest_weighted	zero_weights	12	edges of length 0 tie more shortest paths than can be listed (ENUM_MAX_PATHS)
 definition	paths_astar_exact		41	the script answers small graphs only: a cap on its size
 definition	paths_bellman_ford_shift		41	the script answers small graphs only: a cap on its size
 definition	paths_bidirectional_unweighted		41	the script answers small graphs only: a cap on its size
@@ -580,6 +594,9 @@ definition	reachability_all	directed	0	open: a run over the largest graphs has n
 definition	reachability_in	directed	0	open: a run over the largest graphs has not finished; above 200 nodes the script states its size limit
 definition	regular_equivalence		41	the script answers small graphs only: a cap on its size
 definition	regular_equivalence_seed		41	the script answers small graphs only: a cap on its size
+definition	rst_edge_freq_nx_weighted	zero_weights	0	where only edges of weight 0 join two parts every spanning tree has weight 0: no distribution over trees
+definition	rst_edge_freq_weighted	zero_weights	0	where only edges of weight 0 join two parts every spanning tree has weight 0: no distribution over trees
+definition	rst_pair_freq_weighted	zero_weights	0	where only edges of weight 0 join two parts every spanning tree has weight 0: no distribution over trees
 definition	spatial_edge_lengths_c1		41	the script answers small graphs only: a cap on its size
 definition	spatial_edge_lengths_c2_p1		41	the script answers small graphs only: a cap on its size
 definition	spatial_edge_lengths_c2_p1_5		41	the script answers small graphs only: a cap on its size
@@ -621,6 +638,7 @@ definition	spatial_within_ll3_chord		41	the script answers small graphs only: a 
 definition	spatial_within_ll3_surface		41	the script answers small graphs only: a cap on its size
 definition	spatial_within_ll3_surface_tie		41	the script answers small graphs only: a cap on its size
 definition	spatial_within_pl3		41	the script answers small graphs only: a cap on its size
+definition	st_tsp_valid	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
 definition	structural_equivalence_correlation		41	the script answers small graphs only: a cap on its size
 definition	structural_equivalence_euclidean		41	the script answers small graphs only: a cap on its size
 definition	structural_equivalence_hamming		41	the script answers small graphs only: a cap on its size
@@ -672,9 +690,43 @@ definition	vf2pp_iso	negative_weights	0	the script or the tool gives no value wi
 definition	vf2pp_iso	zero_weights	0	the script or the tool gives no value with weights of 0
 definition	vf2pp_iso_labels	negative_weights	0	the script or the tool gives no value with negative weights
 definition	vf2pp_iso_labels	zero_weights	0	the script or the tool gives no value with weights of 0
+definition	walktrap_weighted	zero_weights	0	a node whose edges all weigh 0 has transition probabilities 0 / 0
 egor	ego_density	null_graph	0	the script or the tool gives no value on the graph without nodes
 egor	ego_density_out	null_graph	0	the script or the tool gives no value on the graph without nodes
 egor	ei_index_node	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	average_clustering_zero	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	clustering_zero	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	distances	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	eigenvector_networkx	not_strongly_connected	0	the power iteration does not converge: the matrix of a digraph without a cycle is nilpotent, so the step falls like 1/k and is not below n tol after 100000 iterations
+graphblas	eigenvector_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	eigenvector_weighted_networkx	fractional_weights,undirected	0	the power iteration on A + I does not end in 100000 iterations: the shift of 1 is small against the weights, so 1 + r and 1 - r (r the largest eigenvalue of an undirected component that is nearly bipartite) differ little in modulus (s029_components: 24812.6 and 24810.6)
+graphblas	eigenvector_weighted_networkx	negative_weights	0	the power iteration does not converge: with a negative weight the leading eigenvalue of A + I can be negative or repeated in modulus, and the iterates alternate
+graphblas	eigenvector_weighted_networkx	not_strongly_connected	0	the power iteration does not converge: the matrix of a digraph without a cycle is nilpotent, so the step falls like 1/k and is not below n tol after 100000 iterations
+graphblas	eigenvector_weighted_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	eigenvector_weighted_networkx	zero_weights	0	the power iteration does not converge: without its links of weight 0 a network can have no cycle, and its matrix is then nilpotent (the step falls like 1/k)
+graphblas	generalized_degree	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	hits_authorities_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	hits_hubs_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	katz	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	katz_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	nxo_directed_clustering	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	nxo_directed_clustering_weighted	edgeless	0	the tool scales by the largest weight off the diagonal and fails where there is none (GrB_EMPTY_OBJECT)
+graphblas	nxo_directed_clustering_weighted	loops,no_two_paths	0	the tool scales by the largest weight off the diagonal and fails where there is none (GrB_EMPTY_OBJECT); loops do not count
+graphblas	nxo_directed_clustering_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	nxo_node_reciprocity	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	nxo_triangles	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	pagerank	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	pagerank_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	pagerank_personalized	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	pagerank_personalized_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	pagerank_uniform_dangling	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	pagerank_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	pagerank_weighted	zero_weights	0	F173: a node whose out-links all weigh 0 has an entry of 0 as its out-strength, the tool divides by it, and the iteration runs on infinities without converging
+graphblas	reciprocity	edgeless	0	the tool refuses a graph without arcs ('Not defined for empty graphs')
+graphblas	reciprocity	loops,no_two_paths	0	the tool refuses a graph without arcs ('Not defined for empty graphs'); loops do not count
+graphblas	reciprocity	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	square_clustering	null_graph	0	the script or the tool gives no value on the graph without nodes
+graphblas	transitivity_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
 homophily	assortativity_degree	null_graph	0	the script or the tool gives no value on the graph without nodes
 homophily	assortativity_nominal_undirected	edgeless	0	the script or the tool gives no value without edges
 homophily	assortativity_values	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -736,6 +788,7 @@ igraph	diameter_weighted	negative_weights	0	the script or the tool gives no valu
 igraph	distances_weighted	negative_weights	0	the script or the tool gives no value with negative weights
 igraph	distances_weighted_strength	negative_weights	0	the script or the tool gives no value with negative weights
 igraph	edge_betweenness_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
+igraph	eigenvector_weighted	negative_weights,not_strongly_connected	30	with a negative weight igraph iterates (ARPACK) on an acyclic network too, whose eigenvalues are all 0, and stops without convergence; python-igraph raises the same error
 igraph	fast_greedy_weighted	edgeless	0	the script or the tool gives no value without edges
 igraph	harmonic_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
 igraph	hits_authorities	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -764,6 +817,7 @@ igraph	twomode_degree_raw	onemode	0	the measure needs two node sets, and the gra
 igraph	voronoi_modularity		0	open: behind the exact modularity in the same script from 24 nodes on; two smaller graphs have no cause yet
 igraph	voronoi_modularity	zero_weights	0	the script or the tool gives no value with weights of 0
 igraph	walktrap_cut2	edgeless	0	the script or the tool gives no value without edges
+igraph	walktrap_weighted	zero_weights	0	a node whose edges all weigh 0 has transition probabilities 0 / 0; igraph refuses it (vertex with zero strength), python-igraph likewise
 keyplayer	kpp_distance_fragmentation_optimum_k2	undirected	0	open: the script states its reasons now, but has not been run on these graphs
 keyplayer	kpp_distance_fragmentation_single	no_two_paths	0	the script or the tool gives no value without a connected triple
 keyplayer	kpp_distance_fragmentation_single_weighted	undirected	0	open: the script states its reasons now, but has not been run on these graphs
@@ -855,12 +909,17 @@ networkx	automorphism_order	null_graph	0	the script or the tool gives no value o
 networkx	automorphism_order_colored	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	automorphism_order_multi	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	birank	isolates	0	the script or the tool gives no value with isolated nodes
+networkx	birank	null_graph	0	NetworkX refuses a graph without nodes
 networkx	canonical_pairs	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	canonical_pairs_colored	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	canonical_pairs_multi	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	canonical_relabelings	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	canonical_relabelings_colored	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	canonical_relabelings_multi	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	diameter	null_graph	0	NetworkX refuses a graph without nodes
+networkx	diameter_in	null_graph	0	NetworkX refuses a graph without nodes
+networkx	diameter_weighted	null_graph	0	NetworkX refuses a graph without nodes
+networkx	diameter_weighted_strength	null_graph	0	NetworkX refuses a graph without nodes
 networkx	eigenvector_networkx	negative_weights	0	the script or the tool gives no value with negative weights
 networkx	eigenvector_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	eigenvector_networkx	one_node	0	the script or the tool gives no value on one node
@@ -972,6 +1031,7 @@ networkx	rst_valid_weighted	no_two_paths	0	the script or the tool gives no value
 networkx	rw_valid_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
 networkx	rws_nodes_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
 networkx	st_kl		13	the script answers small graphs only: a cap on its size
+networkx	st_polynomials	null_graph	0	NetworkX refuses a graph without nodes
 networkx	twomode_betweenness	onemode	0	the measure needs two node sets, and the graph has no node types
 networkx	twomode_betweenness_raw	onemode	0	the measure needs two node sets, and the graph has no node types
 networkx	twomode_closeness	onemode	0	the measure needs two node sets, and the graph has no node types
@@ -1047,31 +1107,17 @@ pyigraph	gt_plfit_xmin	never	0	its only script, graph_theory_pyigraph_oracle.py,
 pyigraph	harmonic_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
 pyigraph	kpp_distance_fragmentation_single_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
 pyigraph	kpp_distance_reach_single_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
-pyigraph	label_prop_fast_seeds	never	0	its only script, communities_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	label_prop_retention_seeds	never	0	its only script, communities_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	label_prop_seeds	never	0	its only script, communities_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	leiden_cpm	never	0	its only script, communities_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	leiden_modularity	never	0	its only script, communities_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	leiden_modularity_weighted	never	0	its only script, communities_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	leiden_seeds	never	0	its only script, communities_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	leiden_seeds_cpm	never	0	its only script, communities_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	leiden_seeds_weighted	never	0	its only script, communities_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	louvain_seeds	never	0	its only script, communities_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	louvain_seeds_resolution	never	0	its only script, communities_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	louvain_seeds_weighted	never	0	its only script, communities_pyigraph_oracle.py, does not run on generated graphs
+pyigraph	leiden_modularity_weighted	edgeless	0	without edges the quality is 0 / 0 and the script declines
 pyigraph	motif_census_4_directed	never	0	open: its script joined the lane; seen to answer up to 200 nodes
-pyigraph	optimal_modularity_resolution	never	0	its only script, communities_pyigraph_oracle.py, does not run on generated graphs
+pyigraph	optimal_modularity_resolution		37	the integer program is not run above 36 nodes
 pyigraph	paths_k_shortest_unweighted	never	0	open: its script joined the lane; seen to answer up to 200 nodes
 pyigraph	reciprocity	no_two_paths	0	the script or the tool gives no value without a connected triple
 pyigraph	reciprocity_ratio	no_two_paths	0	the script or the tool gives no value without a connected triple
-pyigraph	spinglass_energy	never	0	its only script, communities_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	spinglass_energy_simple	never	0	its only script, communities_pyigraph_oracle.py, does not run on generated graphs
+pyigraph	small_world_sigma	undirected	0	open: not traced to a property of the graph
 pyigraph	transitivity	no_two_paths	0	the script or the tool gives no value without a connected triple
-pyigraph	voronoi_all_radius1	never	0	its only script, communities_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	voronoi_membership	never	0	its only script, communities_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	voronoi_membership_all	never	0	its only script, communities_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	voronoi_radius1	never	0	its only script, communities_pyigraph_oracle.py, does not run on generated graphs
-pyigraph	voronoi_weighted	never	0	its only script, communities_pyigraph_oracle.py, does not run on generated graphs
+pyigraph	voronoi_all_radius1	directed	2	igraph refuses a graph that is not simple, and with directions ignored reciprocal arcs are parallel edges
+pyigraph	voronoi_membership	symmetric_nodes	7	igraph's search for the best radius ends in its own error ("Optimizer did not converge"); seen on trees and cycles of equal nodes
+pyigraph	voronoi_membership_all	directed	2	igraph refuses a graph that is not simple, and with directions ignored reciprocal arcs are parallel edges
 rustworkx	dag_lexicographic	never	0	open: its script joined the lane; seen to answer up to 200 nodes
 rustworkx	dag_longest_length	never	0	open: its script joined the lane; seen to answer up to 200 nodes
 rustworkx	dag_longest_length_weighted	never	0	open: its script joined the lane; seen to answer up to 200 nodes
@@ -1094,6 +1140,15 @@ sf	proximity_within_planar	null_graph	0	the script or the tool gives no value on
 signnet	pn_centrality	no_two_paths	0	the script or the tool gives no value without a connected triple
 signnet	pn_centrality_signed	null_graph	0	the script or the tool gives no value on the graph without nodes
 signnet	pn_centrality_signed_in	no_two_paths	0	the script or the tool gives no value without a connected triple
+sknetwork	coreness_all	null_graph	0	the script or the tool gives no value on the graph without nodes
+sknetwork	distances	null_graph	0	the script or the tool gives no value on the graph without nodes
+sknetwork	distances_all	null_graph	0	the script or the tool gives no value on the graph without nodes
+sknetwork	eig_normalized_embedding	null_graph	0	the script or the tool gives no value on the graph without nodes
+sknetwork	eig_normalized_embedding	three_nodes	0	Spectral returns at most n - 2 components, on three nodes one, and the entry needs two
+sknetwork	eig_normalized_embedding	two_nodes	0	two nodes have one eigenpair past the trivial one, the entry needs two
+sknetwork	modularity_weighted	negative_weights	0	the tool refuses a node whose weights add to less than 0 ('Node weights must be non-negative with positive sum')
+sknetwork	modularity_weighted	zero_weights	0	the tool refuses a matrix whose entries are all 0 ('The input matrix is empty')
+sknetwork	pagerank_weighted	zero_weights	0	the tool refuses a matrix whose entries are all 0 ('The input matrix is empty')
 sna	betweenness	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	betweenness_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	block_density	no_two_paths	0	the script or the tool gives no value without a connected triple
@@ -1103,8 +1158,11 @@ sna	block_fit	no_two_paths	0	the script or the tool gives no value without a con
 sna	bonacich_sna	negative_weights	0	the script or the tool gives no value with negative weights
 sna	bonacich_sna	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	bonacich_sna	zero_weights	0	the script or the tool gives no value with weights of 0
+sna	bonacich_weighted	fractional_weights	0	sna's solve refuses I - beta W where its reciprocal condition is below 1e-7: weights over 11 orders of magnitude, from 1e-6 to 7e5, leave 4.6e-14, and the definition declines there as well (condition above 1e12)
 sna	bonacich_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	bonacich_weighted_negative	fractional_weights	0	sna's solve refuses I - beta W where its reciprocal condition is below 1e-7: weights over 11 orders of magnitude, from 1e-6 to 7e5, leave 4.6e-14, and the definition declines there as well (condition above 1e12)
 sna	bonacich_weighted_negative	null_graph	0	the script or the tool gives no value on the graph without nodes
+sna	bonacich_weighted_rescale	fractional_weights	0	sna's solve refuses I - beta W where its reciprocal condition is below 1e-7: weights over 11 orders of magnitude, from 1e-6 to 7e5, leave 4.6e-14, and the definition declines there as well (condition above 1e12)
 sna	bonacich_weighted_rescale	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	brokerage	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	centralization_betweenness	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -1181,10 +1239,6 @@ sna	lr_qap_y_p	null_graph	0	the script or the tool gives no value on the graph w
 sna	lr_qap_y_p	one_node	0	the script or the tool gives no value on one node
 sna	lr_qap_y_p	zero_weights	0	the script or the tool gives no value with weights of 0
 sna	motif_census_3	null_graph	0	the script or the tool gives no value on the graph without nodes
-sna	network_autocorrelation_correlation		0	open: the script states its reasons now, but has not been run on these graphs
-sna	network_autocorrelation_correlation	negative_weights	0	the script or the tool gives no value with negative weights
-sna	network_autocorrelation_correlation	null_graph	0	the script or the tool gives no value on the graph without nodes
-sna	network_autocorrelation_correlation	zero_weights	0	the script or the tool gives no value with weights of 0
 sna	network_autocorrelation_covariance		0	open: the script states its reasons now, but has not been run on these graphs
 sna	network_autocorrelation_covariance	negative_weights	0	the script or the tool gives no value with negative weights
 sna	network_autocorrelation_covariance	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -1240,35 +1294,3 @@ stats	lr_qap_null	null_graph	0	the script or the tool gives no value on the grap
 stats	lr_qap_null	one_node	0	the script or the tool gives no value on one node
 stats	lr_qap_null	zero_weights	0	the script or the tool gives no value with weights of 0
 tnet	betweenness_weighted_strength	no_two_paths	0	the script or the tool gives no value without a connected triple
-definition	birank	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
-definition	st_tsp_valid	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
-definition	dm_center	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
-definition	dm_center_reachable	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
-definition	dm_periphery	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
-definition	dm_periphery_reachable	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
-definition	network_autocorrelation_correlation	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
-definition	network_autocorrelation_covariance	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
-definition	network_autocorrelation_geary	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
-definition	network_autocorrelation_moran	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
-definition	nxo_flow_hierarchy_weighted	negative_weights	0	the arcs' weights sum to 0 and the measure divides by the total
-definition	nxo_flow_hierarchy_weighted	zero_weights	0	the arcs' weights sum to 0 and the measure divides by the total
-definition	nxo_directed_clustering_weighted	zero_weights	0	every weight is 0, and the measure reads the weights as shares of the largest one
-definition	paths_all_shortest_weighted	zero_weights	12	edges of length 0 tie more shortest paths than can be listed (ENUM_MAX_PATHS)
-definition	rst_edge_freq_weighted	zero_weights	0	where only edges of weight 0 join two parts every spanning tree has weight 0: no distribution over trees
-definition	rst_pair_freq_weighted	zero_weights	0	where only edges of weight 0 join two parts every spanning tree has weight 0: no distribution over trees
-definition	rst_edge_freq_nx_weighted	zero_weights	0	where only edges of weight 0 join two parts every spanning tree has weight 0: no distribution over trees
-networkx	birank	null_graph	0	NetworkX refuses a graph without nodes
-networkx	st_polynomials	null_graph	0	NetworkX refuses a graph without nodes
-networkx	diameter	null_graph	0	NetworkX refuses a graph without nodes
-networkx	diameter_in	null_graph	0	NetworkX refuses a graph without nodes
-networkx	diameter_weighted	null_graph	0	NetworkX refuses a graph without nodes
-networkx	diameter_weighted_strength	null_graph	0	NetworkX refuses a graph without nodes
-sna	bonacich_weighted	fractional_weights	0	sna's solve refuses I - beta W where its reciprocal condition is below 1e-7: weights over 11 orders of magnitude, from 1e-6 to 7e5, leave 4.6e-14, and the definition declines there as well (condition above 1e12)
-sna	bonacich_weighted_negative	fractional_weights	0	sna's solve refuses I - beta W where its reciprocal condition is below 1e-7: weights over 11 orders of magnitude, from 1e-6 to 7e5, leave 4.6e-14, and the definition declines there as well (condition above 1e12)
-sna	bonacich_weighted_rescale	fractional_weights	0	sna's solve refuses I - beta W where its reciprocal condition is below 1e-7: weights over 11 orders of magnitude, from 1e-6 to 7e5, leave 4.6e-14, and the definition declines there as well (condition above 1e12)
-igraph	eigenvector_weighted	negative_weights,not_strongly_connected	30	with a negative weight igraph iterates (ARPACK) on an acyclic network too, whose eigenvalues are all 0, and stops without convergence; python-igraph raises the same error
-definition	network_error_model		0	no maximum of the likelihood: every weight is 0, or the model fits the response exactly, which 3 nodes allow in most networks and 4 in some; above the script's cap of 40 nodes no value is computed
-definition	network_lag_model		0	no maximum of the likelihood: every weight is 0, or the model fits the response exactly, which 3 nodes allow in most networks and 4 in some; above the script's cap of 40 nodes no value is computed
-definition	network_lag_model_weighted		0	no maximum of the likelihood: every weight is 0, or the model fits the response exactly, which 3 nodes allow in most networks and 4 in some; above the script's cap of 40 nodes no value is computed
-definition	walktrap_weighted	zero_weights	0	a node whose edges all weigh 0 has transition probabilities 0 / 0
-igraph	walktrap_weighted	zero_weights	0	a node whose edges all weigh 0 has transition probabilities 0 / 0; igraph refuses it (vertex with zero strength), python-igraph likewise

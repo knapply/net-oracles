@@ -7,8 +7,8 @@
 # maximization (Clauset, Newman, and Moore 2004, `clauset2004finding`),
 # modularity (Newman 2004, `newman2004analysis`), overlapping modularity
 # (Chen, Kuzmin, and Szymanski 2014, `chen2014extension`), and NetworkX's
-# partition counts. Format: see ../README.md; runners, inputs, and
-# encodings in the candidate's adapter.
+# partition counts. Format: see ../../README.md; runners, inputs, and
+# encodings in a candidate's adapter.
 
 nx_girvan_newman:
   params: {fn: cnx_girvan_newman, level: 3}
@@ -27,13 +27,20 @@ nx_edge_betweenness_partition:
   oracles:
     definition:
       call: "remove edges of largest exact betweenness (first in edge order on ties) until 3 components"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: >-
+        There is no partition of fewer than 3 nodes into 3 sets (NetworkX raises).
+      witness: [assort_degree_weighted--networkx--366bdf1d]
       differs_when: [unsorted_edges]
       reason: >-
-        Ties in edge betweenness go to the first edge: in NetworkX's adjacency
-        (insertion) order for the candidate, in sorted order for the definition
-        oracle; the two orders agree when the edge list is sorted.
+        Ties in edge betweenness go to the first edge: in adjacency (insertion) order for
+        NetworkX, in sorted order for the definition oracle; the two orders agree when the
+        edge list is sorted.
     networkx:
-      call: "nx.community.edge_betweenness_partition(G, 3) on the simple undirected graph (-1 when n < 3)"
+      call: "nx.community.edge_betweenness_partition(G, 3) on the simple undirected graph"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: >-
+        There is no partition of fewer than 3 nodes into 3 sets (NetworkX raises).
 
 nx_k_clique_communities:
   params: {fn: cnx_k_clique, k: 3}
@@ -42,14 +49,7 @@ nx_k_clique_communities:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "unions of maximal cliques of at least 3 nodes chained by sharing 2 nodes, cliques enumerated by growth"
-      undefined_on: [real_small_bea_use71, real_small_state_migration]
-      undefined_reason: >-
-        bea_use71 (71 nodes; 94% of all pairs are tied) and state_migration (52 nodes, every pair
-        tied: a complete graph): the definition enumerates every clique, not only the maximal
-        ones, and compares the maximal cliques of size k or more in pairs. A complete graph
-        on 52 nodes has 2^52 cliques, and bea_use71 is nearly as dense: the enumeration used
-        up 3 GB of memory without finishing in a measured run.
+      call: "clique percolation (Palla et al. 2005): the unions of the triangles of each class of triangles chained by sharing 2 nodes, every triangle enumerated"
     networkx:
       call: "nx.community.k_clique_communities(G, 3) on the simple undirected graph"
 
@@ -62,11 +62,35 @@ nx_kernighan_lin:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (a heuristic)"
+      call: "no value: the entry is NetworkX's own variant of the Kernighan-Lin sweep, with its tie order"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
-      undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
+      undefined_reason: >-
+        Kernighan and Lin (1970) exchange the pair of nodes of largest gain and do not say which of
+        two pairs of equal gain goes first. NetworkX's kernighan_lin_bisection is, in its own
+        words, a modified form: it moves single nodes, alternating between the sides, each taken
+        from a binary heap of move costs, so equal costs are served in the heap's order. The
+        bisection it returns is that implementation's trace (which side comes first changed in
+        NetworkX 3.7), and no definition gives it. The forced cases, where every order ends at the
+        same bisection, are known answers (answers/families/nx_communities_seeded_forced.toml).
     networkx:
       call: "nx.community.kernighan_lin_bisection(G_sorted, (first half, rest), max_iter = 10, weight = 'weight' if weighted)"
+      differs_on: [florentine, gnp_und_sparse, les_miserables, multi_loops_und,
+        real_small_senate_month, twomode_weighted, uniform_weights, weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
+        which Python iterates the nodes (set and dict order), which decides its ties and
+        starting points and which NetworkX does not document. On each listed fixture
+        NetworkX's own procedure, run on the same graph with its nodes renamed and its
+        answer mapped back, gives another answer, not the same one written in another order
+        (scripts/order_dependence.py names the renaming and says how answers are compared),
+        so several answers fit the procedure and none may stand as the reference. On the
+        fixtures not listed no renaming changed it. The renamings keep each node in its half
+        of the starting bisection (the first half of the names and the rest), which the
+        entry reads from the names. No property entry checks a candidate's bisection here.
+      undefined_when: [null_graph, one_node]
+      undefined_reason: >-
+        Fewer than two nodes have no bisection.
 
 nx_label_propagation:
   params: {fn: cnx_label_propagation}
@@ -75,11 +99,38 @@ nx_label_propagation:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (a heuristic)"
+      call: "no value: the partition follows the node colouring, which the method leaves to the implementation"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
-      undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
+      undefined_reason: >-
+        Semi-synchronous label propagation (Cordasco and Gargano 2010) updates the nodes one colour
+        class of a proper colouring at a time, with the Prec-Max rule on equal label counts; it
+        works with any proper colouring and fixes none. NetworkX colours by its greedy_color
+        default (largest first), and the partition follows the colouring: NetworkX's own procedure
+        with its smallest_last colouring in its place gives another partition on 17 of the 36
+        fixtures of at most 140 nodes (measured, NetworkX 3.7; 11 with DSATUR, 19 with
+        connected_sequential_bfs). The row is NetworkX's trace, and no definition gives it. What
+        every such partition has, each node holding a label most frequent among its neighbours, is
+        judged on the answered partition by label_prop_fixed_point_semisync (communities.yaml); the
+        forced cases are known answers (answers/families/nx_communities_forced.toml).
     networkx:
       call: "nx.community.label_propagation_communities(G) on the simple undirected graph"
+      expect: [{property: label_prop_fixed_point}]
+      differs_on: [cycle7_dir, davis_twomode, florentine, gnp_dir_sparse, gnp_und_sparse,
+        karate, les_miserables, multi_loops_dir, multi_loops_und, path10, real_small_activsg200,
+        real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
+        real_small_go_slim, real_small_osm_village, real_weights_und, southern_women,
+        twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
+        which Python iterates the nodes (set and dict order), which decides its ties and
+        starting points and which NetworkX does not document. On each listed fixture
+        NetworkX's own procedure, run on the same graph with its nodes renamed and its
+        answer mapped back, gives another answer (scripts/order_dependence.py names the
+        renaming), so several answers fit the procedure and none may stand as the reference.
+        On the fixtures not listed no renaming changed it. label_prop_fixed_point_semisync
+        (communities.yaml) checks, on undirected networks, the share of nodes that hold a
+        dominant label in a candidate's partition.
 
 nx_greedy_modularity:
   params: {fn: cnx_greedy_modularity, resolution: 1.0}
@@ -88,11 +139,39 @@ nx_greedy_modularity:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (a heuristic)"
+      call: "no value: equal gains, met on every fixture with two edges, are merged in the implementation's order"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
-      undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
+      undefined_reason: >-
+        Clauset, Newman and Moore (2004) merge the two connected communities whose union raises
+        modularity most and do not say which of two merges of equal gain goes first, or whether a
+        merge of gain 0 is made. Gains tie exactly all the time on unweighted graphs (two edges whose
+        end degrees have the same product): on every one of the 34 fixtures with two or more
+        edges two different merges tie exactly within the first seven steps of the exact
+        procedure, at the first step on 21 of them (measured in rational arithmetic; resolution 0.6
+        the same). The partition is then the trace of an implementation's order of pairs,
+        NetworkX's here, and no definition gives it.
+        The forced cases are known answers (answers/families/nx_communities_forced.toml,
+        edgeless_and_pair_forced.toml, one_node_forced.toml).
     networkx:
       call: "nx.community.greedy_modularity_communities(G) on the simple undirected graph"
+      expect: [{property: no_better_merge}]
+      differs_on: [cycle7_dir, davis_twomode, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
+        kite, multi_loops_und, path10, real_small_activsg200, real_small_bea_use71,
+        real_small_borders_africa, real_small_borders_europe, real_small_osm_village,
+        real_small_senate_month, real_weights_dir, real_weights_und, southern_women,
+        twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
+        which Python iterates the nodes (set and dict order), which decides its ties and
+        starting points and which NetworkX does not document. On each listed fixture
+        NetworkX's own procedure, run on the same graph with its nodes renamed and its
+        answer mapped back, gives another answer (scripts/order_dependence.py names the
+        renaming), so several answers fit the procedure and none may stand as the reference.
+        On the fixtures not listed no renaming changed it. No property entry checks a
+        candidate's partition here; fast_greedy (groups.yaml) compares the modularity that
+        the greedy merging reaches (NetworkX, igraph and the definition under a stated tie
+        rule), and nx_modularity_nx checks the modularity of a given partition.
 
 nx_greedy_modularity_res:
   params: {fn: cnx_greedy_modularity, resolution: 0.6}
@@ -101,11 +180,36 @@ nx_greedy_modularity_res:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (a heuristic)"
+      call: "no value: as nx_greedy_modularity"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
-      undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
+      undefined_reason: >-
+        Clauset, Newman and Moore (2004) merge the two connected communities whose union raises
+        modularity most and do not say which of two merges of equal gain goes first, or whether a
+        merge of gain 0 is made. Gains tie exactly all the time on unweighted graphs (two edges whose
+        end degrees have the same product): on every one of the 34 fixtures with two or more
+        edges two different merges tie exactly within the first seven steps of the exact
+        procedure, at the first step on 21 of them (measured in rational arithmetic; resolution 0.6
+        the same). The partition is then the trace of an implementation's order of pairs,
+        NetworkX's here, and no definition gives it.
+        The forced cases are known answers, as for nx_greedy_modularity.
     networkx:
       call: "nx.community.greedy_modularity_communities(G, resolution = 0.6) on the simple undirected graph"
+      expect: [{property: no_better_merge}]
+      differs_on: [cycle7_dir, gnp_dir_sparse, gnp_und_sparse, path10, real_small_activsg200,
+        real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
+        real_small_osm_village, real_weights_und, uniform_weights, weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
+        which Python iterates the nodes (set and dict order), which decides its ties and
+        starting points and which NetworkX does not document. On each listed fixture
+        NetworkX's own procedure, run on the same graph with its nodes renamed and its
+        answer mapped back, gives another answer (scripts/order_dependence.py names the
+        renaming), so several answers fit the procedure and none may stand as the reference.
+        On the fixtures not listed no renaming changed it. No property entry checks a
+        candidate's partition here; fast_greedy_resolution (groups.yaml) compares the
+        modularity that the greedy merging reaches with a resolution (NetworkX and the
+        definition), and nx_modularity_nx checks the modularity of a given partition.
 
 nx_modularity_nx:
   params: {fn: cnx_modularity_nx}
@@ -135,7 +239,7 @@ nx_partition_counts:
     definition:
       call: "(edges inside blocks, distinct pairs between blocks, non-adjacent pairs between blocks) by enumeration"
     networkx:
-      call: "(quality.intra_community_edges, quality.inter_community_edges, quality.inter_community_non_edges) of blocks on G_natural"
+      call: "(quality.intra_community_edges, quality.inter_community_edges, quality.inter_community_non_edges) of blocks on G_natural (inter_community_non_edges, which refuses a multigraph, on its simple graph: parallel edges join the same pair)"
 
 nx_naive_greedy_modularity:
   params: {fn: cnx_naive_greedy}
@@ -144,9 +248,21 @@ nx_naive_greedy_modularity:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (a heuristic)"
+      call: "no value: as nx_greedy_modularity (the same greedy merging, every pair scored by the whole partition's modularity)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
-      undefined_reason: a heuristic's result has no definition to evaluate independently; NetworkX's own implementation is the reference
+      undefined_reason: >-
+        Clauset, Newman and Moore (2004) merge the two connected communities whose union raises
+        modularity most and do not say which of two merges of equal gain goes first, or whether a
+        merge of gain 0 is made. Gains tie exactly all the time on unweighted graphs (two edges whose
+        end degrees have the same product): on every one of the 34 fixtures with two or more
+        edges two different merges tie exactly within the first seven steps of the exact
+        procedure, at the first step on 21 of them (measured in rational arithmetic; resolution 0.6
+        the same). The partition is then the trace of an implementation's order of pairs,
+        NetworkX's here, and no definition gives it.
+        NetworkX's naive version breaks an exact tie by the smaller community index and, comparing
+        whole-partition modularities summed in floating point, lets rounding decide some of them;
+        nx_naive_greedy_exact holds that trace.
     networkx:
       call: "nx.community.naive_greedy_modularity_communities(G) on the simple undirected graph"
       undefined_on: [real_small_activsg200, real_small_senate_month]
@@ -156,18 +272,21 @@ nx_naive_greedy_modularity:
         (the protocol's cell limit; the runner workflow's emit stopped there), against 152 s on
         go_slim, the next largest.
       reason: >-
-        Exactly tied merges: NetworkX compares whole-partition modularities summed in set order, so rounding decides; the candidate compares gains and takes the first pair.
+        Exactly tied merges: NetworkX compares whole-partition modularities summed in set order, so rounding decides which pair merges; comparing the gains exactly and taking the first pair gives another partition, and neither is the only answer.
+      everywhere: exactly tied merges occur on any kind of graph, and no fixture tag marks one
+      expect: [{property: no_better_merge}]
       differs_when: [directed, undirected]
 
 nx_lukes_partitioning:
+  non_numbers: [NA]
   params: {fn: cnx_lukes, max_size: 3}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "(largest number of tree edges kept with every component of at most 3 nodes, by enumeration over edge subsets, 1); -1 if not a tree"
+      call: "(largest number of tree edges kept with every component of at most 3 nodes, 1): by enumeration over edge subsets on a tree of at most 20 edges, and on a larger tree by a recursion over subtrees (the most edges kept for each size of the root's component; checked against the enumeration on random trees by scripts/tests/test_lukes_sizes.py); NA if not a tree"
     networkx:
-      call: "nx.community.lukes_partitioning(G, 3): (edges inside clusters, 1 if every cluster has at most 3 nodes); -1 if not a tree"
+      call: "nx.community.lukes_partitioning(G, 3): (edges inside clusters, 1 if every cluster has at most 3 nodes); NA if not a tree"
       undefined_on: [single_node]
       undefined_reason: NetworkX 3.7 fails with a KeyError on a tree of one node
 
@@ -178,49 +297,97 @@ nx_edge_current_flow_partition:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "see nx_edge_betweenness_partition; current-flow ties have no exact rational reference here"
-      undefined_when: [directed, undirected]
-      undefined_reason: the definition oracle has no exact current-flow betweenness; NetworkX is the reference
-    networkx:
-      call: "nx.community.edge_current_flow_betweenness_partition(G, 3) on the simple undirected graph (-1 when n < 3)"
-      reason: >-
-        Edges whose current-flow betweenness ties in exact arithmetic (symmetric positions) differ in the last digits; NetworkX removes the one its rounding and dict order rank first, the candidate the first in edge order.
-        Declared on the fixtures tagged symmetric_nodes but empty, pair and two_triangles_isolate, where
-        the components already give the three sets, so no edge is removed by a tie and NetworkX's partition
-        is the only one (known answers: current_flow_partition_forced).
-      differs_on: [complete5_dir, complete6, davis_twomode, gnp_und_sparse, karate, kite, les_miserables,
-        path10, southern_women, star8, twomode_random]
-      undefined_on: [cycle7_dir, real_small_state_migration]
+      call: "the divisive scheme on the simple undirected graph followed through every choice among exactly tied edges: from the components, an edge of largest current-flow betweenness (half the sum over pairs s < t of the current through the edge, each component on its own) removed while there are fewer than 3 components; the partition when every choice ends at the same one; ties decided in exact integer arithmetic (community_nx_definition_oracle.py, NetworkX not called)"
+      undefined_on: [complete5_dir, complete6, cycle7_dir, path10, star8, real_small_glottolog_chibchan,
+        real_small_bea_use71, real_small_state_migration]
+      undefined_when: [null_graph, one_node, two_nodes]
       undefined_reason: >-
-        The partition is not unique where current-flow betweenness ties exactly. On cycle7_dir: as a
-        simple undirected graph it is the 7-cycle, whose 7 edges tie exactly in current-flow
-        betweenness, and the path left after the first removal has two middle edges that tie exactly
-        again; the computed values differ only in the last bits (a spread of 1.1e-16 on Linux), so
-        which edge is removed follows the platform's linear algebra rounding (macOS removes another
-        edge than Linux with the same NetworkX). On state_migration: read as a simple undirected
-        graph it is complete (52 nodes), so every edge has the same current-flow betweenness and the
-        edges removed first are picked by rounding and dict order: the committed golden splits off
-        nodes 28 and 42, verify run 48779367813 nodes 34 and 36 (measured).
+        Fewer than 3 nodes have no partition into 3 sets. Elsewhere not uniquely defined, or not decided. On complete5_dir, complete6, cycle7_dir, path10, star8
+        and glottolog_chibchan edges tie exactly for the largest current-flow betweenness
+        (compared as integers) and the choices end at different partitions: the search stops at
+        the second partition it reaches, so no partition is the answer of the scheme there
+        (path10: the two middle edges of a path left by the first removal; glottolog_chibchan,
+        a tree: one exact tie, two partitions). On bea_use71 and state_migration the search over
+        tied choices is cut short by its limits (5000 edge sets, or the allowance of its exact
+        comparisons, counted in operations): bea_use71 (71 nodes, 94% of all pairs tied) meets
+        near-equal scores that need an exact comparison at step after step, and
+        state_migration is a complete graph, where every edge ties (not unique by symmetry:
+        any relabelling of the nodes maps one answer to another).
+      size_limit: {nodes: 200}
+      size_reason: >-
+        Every removal inverts the Laplacian of a component and sorts one row per edge, and an
+        exact tie inverts it again in integers; the limits of the search are set for graphs up
+        to the largest fixture (activsg200, 200 nodes), and the script writes no value above
+        200 nodes.
+    networkx:
+      call: "nx.community.edge_current_flow_betweenness_partition(G, 3) on the simple undirected graph"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_on: [complete5_dir, complete6, cycle7_dir, path10, star8, real_small_glottolog_chibchan,
+        real_small_state_migration]
+      undefined_reason: >-
+        There is no partition of fewer than 3 nodes into 3 sets (NetworkX raises). The partition is not unique where edges tie exactly for the largest current-flow
+        betweenness and the choices end at different partitions; NetworkX then removes the edge
+        its floating-point rounding and dict order rank first, and its partition is one of
+        several that fit the scheme. Shown exactly by the definition oracle, which follows every
+        tied choice, on complete5_dir, complete6, cycle7_dir, path10, star8 and
+        glottolog_chibchan (NetworkX's partition is one of those it reaches). On cycle7_dir: as
+        a simple undirected graph it is the 7-cycle, whose 7 edges tie exactly, and the path
+        left after the first removal has two middle edges that tie exactly again; the computed
+        values differ only in the last bits (a spread of 1.1e-16 on Linux), so which edge is
+        removed follows the platform's linear algebra rounding (macOS removes another edge than
+        Linux with the same NetworkX). On state_migration: read as a simple undirected graph it
+        is complete (52 nodes), so every edge has the same current-flow betweenness and the
+        edges removed first are picked by rounding and dict order: the committed golden splits
+        off nodes 28 and 42, verify run 48779367813 nodes 34 and 36 (measured).
+      note: >-
+        On davis_twomode, karate, kite, les_miserables, southern_women and twomode_random edges
+        tie exactly too, but every choice ends at the same partition (the definition oracle
+        follows them all), so the partition is unique there and NetworkX's is it; so too on
+        senate_month, where 58 steps need an exact comparison and the scheme ends by
+        splitting off nodes 73 and 90. On bea_use71 NetworkX's partition is the only
+        reference: the definition's search over the tied choices is cut short there, so
+        whether another choice ends elsewhere is not decided.
 
 nx_seeded_labels:
+  non_numbers: [NA]
   params: {fn: cnx_seeded_labels}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "no closed form (the labels are defined by NetworkX's draws)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: the labels are defined by the draws of NetworkX's Python generator; nx_seeded_labels_valid checks their defining properties
     networkx:
-      call: "per node: community index under asyn_lpa_communities and fast_label_propagation_communities (simple graph), and asyn_fluidc(k = min(3, n)) on the simple undirected graph (-1 if not connected), each with seed=random.Random(7)"
+      call: "per node: community index under asyn_lpa_communities and fast_label_propagation_communities (simple graph), and asyn_fluidc(k = min(3, n)) on the simple undirected graph (NA if not connected, where NetworkX raises), each with seed=random.Random(7)"
+      expect: [{property: seeded_labels_fixed}]
+      differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, florentine,
+        gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite,
+        les_miserables, multi_loops_dir, multi_loops_und, path10, real_small_activsg200,
+        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+        real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und,
+        southern_women, star8, twomode_random, twomode_weighted, uniform_weights, weighted_dir,
+        weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of
+        Python's generator, applied to the nodes in the order in which NetworkX iterates
+        them (set and dict order), which NetworkX does not document. On each listed fixture
+        NetworkX's own procedure, run on the same graph with its nodes renamed and its
+        answer mapped back, gives another answer (scripts/order_dependence.py names the
+        renaming), so several answers fit the procedure and none may stand as the reference.
+        On the fixtures not listed no renaming changed it. nx_seeded_labels_valid checks the
+        properties every answer has.
 
 nx_seeded_labels_valid:
+  non_numbers: [NA]
   params: {fn: cnx_seeded_labels_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "(1, 1, 1 if connected else -1): asynchronous and fast label propagation end with every node holding a most frequent neighbour label; fluid communities give k non-empty communities"
+      call: "(1, 1, 1 if connected else NA): asynchronous and fast label propagation end with every node holding a most frequent neighbour label; fluid communities give k non-empty communities"
     networkx:
       call: "the same checks on NetworkX's communities"
 
@@ -231,18 +398,37 @@ nx_louvain_seeded:
   oracles:
     definition:
       call: "no closed form (the partition is defined by NetworkX's draws)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: the partition follows the draws of NetworkX's Python generator; nx_louvain_seeded_valid checks its defining properties
     networkx:
-      call: "per node: community index under nx.community.louvain_communities(simple graph, seed=random.Random(7)); -1 for a graph without edges"
+      call: "per node: community index under nx.community.louvain_communities(simple graph, seed=random.Random(7)); without edges NetworkX returns the singletons"
+      expect: [{property: no_better_merge_arcs}]
+      differs_on: [cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse,
+        gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
+        multi_loops_und, path10, real_small_activsg200, real_small_bea_use71,
+        real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
+        real_small_go_slim, real_small_osm_village, real_small_senate_month, real_weights_dir,
+        real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights,
+        weighted_dir, weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of
+        Python's generator, applied to the nodes in the order in which NetworkX iterates
+        them (set and dict order), which NetworkX does not document. On each listed fixture
+        NetworkX's own procedure, run on the same graph with its nodes renamed and its
+        answer mapped back, gives another answer (scripts/order_dependence.py names the
+        renaming), so several answers fit the procedure and none may stand as the reference.
+        On the fixtures not listed no renaming changed it. nx_louvain_seeded_valid checks
+        the properties every answer has.
 
 nx_louvain_seeded_valid:
+  non_numbers: [NA]
   params: {fn: cnx_louvain_seeded_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "(1, 1): the communities partition the nodes and their modularity is at least the singletons'; (-1, -1) without edges"
+      call: "(1, 1): the communities partition the nodes and their modularity is at least the singletons'; without edges they are the singletons and modularity is 0 / 0: (1, NA)"
     networkx:
       call: "the same checks on NetworkX's communities"
 
@@ -253,10 +439,28 @@ nx_leiden_seeded:
   oracles:
     definition:
       call: "no closed form (the partition is defined by NetworkX's draws)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: the partition follows the draws of NetworkX's Python generator; nx_leiden_seeded_valid checks its defining properties
     networkx:
-      call: "per node: community index under nx.community.leiden_communities(simple graph, seed=random.Random(7)) with metric 'cpm' and 'modularity' (NetworkX 3.7); -1 without edges"
+      call: "per node: community index under nx.community.leiden_communities(simple graph, seed=random.Random(7)) with metric 'cpm' and 'modularity' (NetworkX 3.7); without edges NetworkX returns the singletons"
+      expect: [{property: no_better_merge_arcs}]
+      differs_on: [cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse,
+        gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
+        multi_loops_und, path10, real_small_activsg200, real_small_bea_use71,
+        real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
+        real_small_osm_village, real_small_senate_month, real_weights_dir, real_weights_und,
+        southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir,
+        weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of
+        Python's generator, applied to the nodes in the order in which NetworkX iterates
+        them (set and dict order), which NetworkX does not document. On each listed fixture
+        NetworkX's own procedure, run on the same graph with its nodes renamed and its
+        answer mapped back, gives another answer (scripts/order_dependence.py names the
+        renaming), so several answers fit the procedure and none may stand as the reference.
+        On the fixtures not listed no renaming changed it. nx_leiden_seeded_valid checks the
+        properties every answer has.
 
 nx_leiden_seeded_valid:
   params: {fn: cnx_leiden_seeded_valid}
@@ -264,7 +468,7 @@ nx_leiden_seeded_valid:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "(1, 1) per metric: the communities partition the nodes and each induces a connected subgraph; -1 without edges"
+      call: "(1, 1) per metric: the communities partition the nodes and each induces a connected subgraph; without edges they are the singletons"
     networkx:
       call: "the same checks on NetworkX's communities"
 
@@ -275,10 +479,14 @@ nx_naive_greedy_exact:
   oracles:
     definition:
       call: "no closed form (a heuristic; its ties follow NetworkX's sums)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
-      undefined_reason: which tied merge NetworkX makes follows its whole-partition modularity sums in Python set order; nx_naive_greedy_modularity checks the candidate's own greedy merging
+      undefined_reason: >-
+        which tied merge NetworkX makes follows its whole-partition modularity sums in
+        Python set order; nx_naive_greedy_modularity checks the greedy merging by its exact
+        gains
     networkx:
-      call: "nx.community.naive_greedy_modularity_communities(G) on the simple undirected graph: community index per node in NetworkX's order; -1 without edges"
+      call: "nx.community.naive_greedy_modularity_communities(G) on the simple undirected graph: community index per node in NetworkX's order; without edges NetworkX returns the singletons"
       undefined_on: [real_small_activsg200, real_small_bea_use71, real_small_osm_village,
                      real_small_senate_month]
       undefined_reason: >-
@@ -286,3 +494,18 @@ nx_naive_greedy_exact:
         (106 nodes, 220 edges), senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows
         exponentially or with a high power of the size), and it did not finish within 90 s
         in a measured run on these networks, so it is not computed here.
+      expect: [{property: no_better_merge}]
+      differs_on: [cycle7_dir, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
+        gnp_und_sparse, kite, multi_loops_und, path10, real_small_borders_africa,
+        real_small_borders_europe, real_weights_dir, real_weights_und, southern_women,
+        twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
+        which Python iterates the nodes (set and dict order), which decides its ties and
+        starting points and which NetworkX does not document. On each listed fixture
+        NetworkX's own procedure, run on the same graph with its nodes renamed and its
+        answer mapped back, gives another answer, not the same one written in another order
+        (scripts/order_dependence.py names the renaming and says how answers are compared),
+        so several answers fit the procedure and none may stand as the reference. On the
+        fixtures not listed no renaming changed it. nx_naive_greedy_modularity checks an
+        answer's own greedy merging.

@@ -222,13 +222,17 @@ Measure id: `paths_negative`. Original family: Paths and distances.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-paths_negative-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. The manifest documents a difference on multi\_loops\_dir/paths\_goldberg\_radzik\_shift and multi\_loops\_und/paths\_goldberg\_radzik\_shift, and no other side judges it there; it agrees on 74 units.
+- <a id="why-paths_negative-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. The manifest documents a difference on multi\_loops\_dir/paths\_goldberg\_radzik\_shift, multi\_loops\_und/paths\_goldberg\_radzik\_shift and real\_small\_state\_migration/paths\_goldberg\_radzik\_shift, and no other side judges it there; it agrees on 100 units.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>paths_bellman_ford_potential</code></td><td>NetworkX</td><td>directed</td><td>agrees</td><td></td><td></td><td>abs 1e-12, rel 1e-12</td><td><code>nx.single_source_bellman_ford_path_length(G, 0, weight = 'len')</code></td><td></td></tr><tr><td><code>paths_bellman_ford_shift</code></td><td>NetworkX</td><td>any</td><td>agrees</td><td></td><td></td><td>abs 1e-12, rel 1e-12</td><td><code>nx.single_source_bellman_ford_path_length(G, 0, weight = 'len'); NetworkXUnbounded is a negative cycle</code></td><td></td></tr><tr><td><code>paths_goldberg_radzik_potential</code></td><td>NetworkX</td><td>directed</td><td>agrees</td><td></td><td></td><td>abs 1e-12, rel 1e-12</td><td><code>nx.goldberg_radzik(G, 0, weight = 'len')[1]</code></td><td></td></tr><tr><td><code>paths_goldberg_radzik_shift</code></td><td>NetworkX</td><td>any</td><td>differs</td><td>loops</td><td>defaults, self_loops</td><td>abs 1e-12, rel 1e-12</td><td><code>nx.goldberg_radzik(G, 0, weight = 'len')[1]; NetworkXUnbounded is a negative cycle</code></td><td>NetworkX raises NetworkXUnbounded for any negative self-loop, reachable from the source or not (checked with nx.goldberg_radzik and bellman_ford_predecessor_and_distance); the reference and the definition oracle report the unreachable node and no negative cycle.</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/paths.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/paths.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Findings**
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f125">F125</a></td><td>graph-tool</td><td>defect</td><td>Bellman-Ford search reports an undirected graph with a negative edge as minimized</td></tr></tbody></table></div>
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 

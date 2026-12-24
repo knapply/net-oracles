@@ -6,14 +6,17 @@ id = "core_periphery_minres_small_graphs"
 title = "MINRES core-periphery residual on small graphs"
 area = "groups"
 measure = "core_periphery_minres (the least residual), core_periphery_minres_coreness (unit-norm coreness) (groups.yaml)"
-covers = ["directed", "undirected", "a proved minimum", "flat patterns reported as nan (undefined)"]
+covers = ["directed", "undirected", "a proved minimum", "flat patterns (every pair tied, or none): residual 0"]
 source = """Borgatti and Everett (2000), Models of core/periphery structures, Social Networks 21 (the
 continuous model a_ij ~ c_i c_j), and Boyd, Fitzgerald and Beck (2006), Computing core/periphery structures
 and permutation tests for social relations data, Social Networks 28 (MINRES: least squares off the
 diagonal). No published example covers these graphs; the minima are proved here."""
 method = """Residual sum over pairs i != j of (a_ij - c_i c_j)^2 with c >= 0: ordered pairs for a directed graph, unordered
 pairs for an undirected one; the entry is its least value. The minimum is found by a lower bound that a
-feasible c attains."""
+feasible c attains. A flat pattern (every pair tied, or no pair tied) is no exception: the sum is a sum of
+squares, so it is at least 0, and it is 0 at c = 1 (every pair tied) or c = 0 (none); a network with one
+node has no pair, and the empty sum is 0. The coreness is the minimizer scaled to unit norm, a known answer
+only where the minimizer is unique."""
 verified_by = ["worked by hand"]
 signed_by = []
 
@@ -57,94 +60,82 @@ value = [6]
 graph = "empty"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "core_periphery_minres"
-derivation = """The residual compares the observed pairs with c_i c_j; when every pair has the same observed value (no
-ties at all, or every pair tied) or there are fewer than two nodes, there is no pattern to fit and the
-entry reports nan (undefined). Five nodes with no arcs: every ordered pair is 0."""
-value = ["nan"]
-[[case.plant]]
-why = "a residual of 0 reported"
+derivation = """Five nodes with no arcs: every ordered pair has a_ij = 0. Each term (0 - c_i c_j)^2 is a square, so the
+residual is at least 0, and c = 0 makes every term 0: the least value is 0."""
 value = [0]
-
-[[case]]
-graph = "empty"
-graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
-entry = "core_periphery_minres_coreness"
-derivation = """The residual compares the observed pairs with c_i c_j; when every pair has the same observed value (no
-ties at all, or every pair tied) or there are fewer than two nodes, there is no pattern to fit and the
-entry reports nan (undefined). Five nodes with no arcs: every ordered pair is 0: nan for each of the 5 node(s)."""
-value = ["nan", "nan", "nan", "nan", "nan"]
 [[case.plant]]
-why = "a unit coreness reported"
-value = ["1/sqrt(5)", "1/sqrt(5)", "1/sqrt(5)", "1/sqrt(5)", "1/sqrt(5)"]
-
-[[case]]
-graph = "single_node"
-graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
-entry = "core_periphery_minres"
-derivation = """The residual compares the observed pairs with c_i c_j; when every pair has the same observed value (no
-ties at all, or every pair tied) or there are fewer than two nodes, there is no pattern to fit and the
-entry reports nan (undefined). One node: no pairs."""
+why = "the flat pattern reported as undefined (nan), though the sum has a least value"
 value = ["nan"]
 [[case.plant]]
-why = "a residual of 0 reported"
-value = [0]
-
-[[case]]
-graph = "single_node"
-graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
-entry = "core_periphery_minres_coreness"
-derivation = """The residual compares the observed pairs with c_i c_j; when every pair has the same observed value (no
-ties at all, or every pair tied) or there are fewer than two nodes, there is no pattern to fit and the
-entry reports nan (undefined). One node: no pairs: nan for each of the 1 node(s)."""
-value = ["nan"]
-[[case.plant]]
-why = "a unit coreness reported"
+why = "one term of 1 left over"
 value = [1]
 
 [[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "core_periphery_minres"
+derivation = """One node: there is no pair i != j, so the residual is the empty sum, 0, for every c."""
+value = [0]
+[[case.plant]]
+why = "the flat pattern reported as undefined (nan), though the sum has a least value"
+value = ["nan"]
+
+[[case]]
 graph = "complete6"
 graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
 entry = "core_periphery_minres"
-derivation = """The residual compares the observed pairs with c_i c_j; when every pair has the same observed value (no
-ties at all, or every pair tied) or there are fewer than two nodes, there is no pattern to fit and the
-entry reports nan (undefined). Every unordered pair is 1."""
+derivation = """Every one of the 15 unordered pairs has a_ij = 1. Each term (1 - c_i c_j)^2 is a square, so the residual is at
+least 0, and c = (1, ..., 1) makes every term 0: the least value is 0."""
+value = [0]
+[[case.plant]]
+why = "the flat pattern reported as undefined (nan), though the sum has a least value"
 value = ["nan"]
 [[case.plant]]
-why = "a residual of 0 reported"
-value = [0]
+why = "c = 0: every one of the 15 pairs left over"
+value = [15]
 
 [[case]]
 graph = "complete6"
 graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
 entry = "core_periphery_minres_coreness"
-derivation = """The residual compares the observed pairs with c_i c_j; when every pair has the same observed value (no
-ties at all, or every pair tied) or there are fewer than two nodes, there is no pattern to fit and the
-entry reports nan (undefined). Every unordered pair is 1: nan for each of the 6 node(s)."""
+derivation = """The least residual is 0 (the residual case), reached only where c_i c_j = 1 for every pair. For three nodes
+i, j, k that gives c_i c_j = c_i c_k with c_i > 0, so c_j = c_k: all six are equal, and c_i^2 = 1 with c >= 0
+gives c = (1, ..., 1), the only minimizer. Its norm is sqrt(6): the unit-norm coreness is 1/sqrt(6) for each
+node."""
+value = ["1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)"]
+[[case.plant]]
+why = "the flat pattern reported as undefined (nan), though the minimizer is unique"
 value = ["nan", "nan", "nan", "nan", "nan", "nan"]
 [[case.plant]]
-why = "a unit coreness reported"
-value = ["1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)", "1/sqrt(6)"]
+why = "the minimizer not scaled to unit norm"
+value = [1, 1, 1, 1, 1, 1]
 
 [[case]]
 graph = "complete5_dir"
 graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
 entry = "core_periphery_minres"
-derivation = """The residual compares the observed pairs with c_i c_j; when every pair has the same observed value (no
-ties at all, or every pair tied) or there are fewer than two nodes, there is no pattern to fit and the
-entry reports nan (undefined). Every ordered pair is 1."""
+derivation = """Every one of the 20 ordered pairs has a_ij = 1. Each term (1 - c_i c_j)^2 is a square, so the residual is at
+least 0, and c = (1, ..., 1) makes every term 0: the least value is 0."""
+value = [0]
+[[case.plant]]
+why = "the flat pattern reported as undefined (nan), though the sum has a least value"
 value = ["nan"]
 [[case.plant]]
-why = "a residual of 0 reported"
-value = [0]
+why = "c = 0: every one of the 20 ordered pairs left over"
+value = [20]
 
 [[case]]
 graph = "complete5_dir"
 graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
 entry = "core_periphery_minres_coreness"
-derivation = """The residual compares the observed pairs with c_i c_j; when every pair has the same observed value (no
-ties at all, or every pair tied) or there are fewer than two nodes, there is no pattern to fit and the
-entry reports nan (undefined). Every ordered pair is 1: nan for each of the 5 node(s)."""
+derivation = """The least residual is 0 (the residual case), reached only where c_i c_j = 1 for every pair. For three nodes
+i, j, k that gives c_i c_j = c_i c_k with c_i > 0, so c_j = c_k: all five are equal, and c_i^2 = 1 with c >= 0
+gives c = (1, ..., 1), the only minimizer. Its norm is sqrt(5): the unit-norm coreness is 1/sqrt(5) for each
+node."""
+value = ["1/sqrt(5)", "1/sqrt(5)", "1/sqrt(5)", "1/sqrt(5)", "1/sqrt(5)"]
+[[case.plant]]
+why = "the flat pattern reported as undefined (nan), though the minimizer is unique"
 value = ["nan", "nan", "nan", "nan", "nan"]
 [[case.plant]]
-why = "a unit coreness reported"
-value = ["1/sqrt(5)", "1/sqrt(5)", "1/sqrt(5)", "1/sqrt(5)", "1/sqrt(5)"]
+why = "the minimizer not scaled to unit norm"
+value = [1, 1, 1, 1, 1]

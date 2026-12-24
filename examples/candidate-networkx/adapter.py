@@ -12,7 +12,7 @@ import struct
 
 import networkx as nx
 
-from runner import graphio, references
+from runner import cells, graphio, references
 from runner.adapters import networkx as known_adapter
 
 BUILD = "example-1"
@@ -95,6 +95,8 @@ def _fixture_values(call, h):
         if h.directed and call["mode"] == "out":
             g = g.reverse(copy=True)                   # NetworkX measures paths into a node
         dist = "weight" if call.get("weighted") else None
+        if dist and any(w < 0 for w in h.w):
+            return [cells.NA] * h.n                    # no value: shortest paths need non-negative lengths
         if fn == "harmonic":
             x = nx.harmonic_centrality(g, distance=dist)
         else:

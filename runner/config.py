@@ -6,6 +6,7 @@ the environment: `child_env()` builds theirs from the config.
 """
 import copy
 import os
+import platform
 import tomllib
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -51,10 +52,12 @@ def commit():
 
 def child_env(cfg, threads=None, extra=None):
     """The scrubbed environment of a child: PATH, the config's constants, the
-    thread pins for the declared thread count, PYTHONPATH, and `extra` (the
+    thread pins for the declared thread count, the BLAS kernel on x86-64, PYTHONPATH, and `extra` (the
     variables the tool's catalog entry names)."""
     e = {"PATH": env("PATH") or "/usr/local/bin:/usr/bin:/bin"}
     e.update({k: str(v) for k, v in cfg.get("children", {}).get("env", {}).items()})
+    if platform.machine().lower() in ("x86_64", "amd64"):
+        e.update({k: str(v) for k, v in cfg.get("children", {}).get("env_x86_64", {}).items()})
     if threads is not None:
         for name in cfg["children"]["thread_vars"]["names"]:
             e[name] = str(int(threads))

@@ -71,7 +71,6 @@ resilience_networkx_oracle.py	NetworkXError: The node .* is not in the digraph\.
 resilience_networkx_oracle.py	NetworkXError: The node .* is not in the graph\.	null_graph	0	an entry of the script has no answer, and ends in an error, on the graph without nodes
 resilience_networkx_oracle.py	ValueError: \('Contradictory paths found:', 'negative weights\?'\)	negative_weights	0	NetworkX's Dijkstra refuses a graph on which negative weights shorten a finished path
 resilience_networkx_oracle.py	ZeroDivisionError: division by zero	one_node	0	an entry of the script divides by zero on one node
-resilience_networkx_oracle.py	ZeroDivisionError: float division by zero	two_nodes	0	an entry of the script divides by zero on two nodes
 roles_definition_oracle.py	IndexError: index .* is out of bounds for axis .* with size .*	one_node	0	an entry of the script has no answer, and ends in an error, on one node
 roles_definition_oracle.py	ValueError: math domain error	negative_weights	0	an entry of the script has no answer, and ends in an error, with negative weights
 roles_definition_oracle.py	ZeroDivisionError: Fraction\(.*, .*\)	negative_weights	0	an entry of the script divides by zero with negative weights
@@ -121,6 +120,7 @@ centrality_extra_definition_oracle.py	time limit		38	the time limit of one graph
 centrality_extra_networkx_oracle.py	time limit		63	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 combinatorial_definition_oracle.py	time limit		102	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 communities_networkx_oracle.py	time limit		95	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+communities_pyigraph_oracle.py	time limit		100	the spinglass annealing of 50 seeds takes about a minute at 100 nodes and grows with the graph (fuzz/run.py --timeout, --budget)
 community_nx_definition_oracle.py	time limit		35	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 community_nx_networkx_oracle.py	time limit		35	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 connectivity_networkx_oracle.py	time limit		41	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
@@ -256,7 +256,6 @@ descriptive_more_networkx_oracle.py	^declined: no edges: no quality$		0	the meas
 distance_measures_definition_oracle.py	^declined: a cycle of negative length: no shortest distances$		0	the formula divides by the value or takes a shortest path that does not exist
 distance_measures_definition_oracle.py	^declined: more than 200 nodes$		201	size limit of the script: distances over all triples of nodes, written for clarity and not for speed
 distance_measures_definition_oracle.py	^declined: no nodes: no least or largest eccentricity$		0	the measure is of what the graph lacks
-distance_measures_definition_oracle.py	^declined: two nodes at distance 0: 1 / d has no value$		0	the formula divides by the value or takes a shortest path that does not exist
 eigenvectors_definition_oracle.py	^declined: more than 400 nodes$		401	size limit of the script: the dense eigenproblem
 flow_definition_oracle.py	^declined: more than 20 nodes$		21	size limit of the script: the tree is checked against a maximum flow for each pair of nodes
 groups_definition_oracle.py	^declined: a constant matrix: no correlation$		0	a quotient 0 / 0
@@ -279,11 +278,10 @@ isomorphism_definition_oracle.py	^declined: more than 8 nodes$		9	size limit of 
 isomorphism_definition_oracle.py	^declined: no nodes$		0	the measure is of what the graph lacks
 matching_definition_oracle.py	^declined: more than 16 nodes$		17	size limit of the script: every subset of the nodes is a state of the search
 networkit_oracle.py	^declined: NetworKit counts loops or parallel edges otherwise here$		0	the tool answers another question there
-networkit_oracle.py	^declined: NetworKit cuts a weighted diameter to a whole number$		0	the tool answers another question there
 networkit_oracle.py	^declined: NetworKit has no undirected reading of a directed graph here$		0	the tool answers another question there
-networkit_oracle.py	^declined: NetworKit spreads the rank of an isolated node of an undirected graph otherwise$		0	the tool answers another question there
 networkit_oracle.py	^declined: NetworKit takes an undirected graph here$		0	the tool answers another question there
 networkit_oracle.py	^declined: NetworKit's group closeness needs a connected graph$		0	the tool answers another question there
+networkit_oracle.py	^declined: a negative length, on which NetworKit's search does not end$		0	the formula divides by the value or takes a shortest path that does not exist
 networkit_oracle.py	^declined: edge ids are ambiguous with parallel edges or loops$		0	the tool answers another question there
 networkit_oracle.py	^declined: fewer than three nodes: no pair to normalize by$		0	the measure is of what the graph lacks
 networkit_oracle.py	^declined: fewer than two nodes$		0	the measure is of what the graph lacks
@@ -317,7 +315,6 @@ r_descriptive.R	^declined: no connected triple$		0	the measure is of what the gr
 r_descriptive.R	^declined: no nodes$		0	the measure is of what the graph lacks
 r_descriptive.R	^declined: no tie or every tie present: a correlation of 0 / 0$		0	a quotient 0 / 0
 r_descriptive.R	^declined: no ties$		0	the measure is of what the graph lacks
-r_descriptive.R	^declined: parallel edges in the undirected reading, on which bridges are not compared$		0	the tool takes no such input
 r_descriptive_more.R	^declined: no nodes$		0	the measure is of what the graph lacks
 r_groups.R	^declined: more than 130 nodes$		131	size limit of the script: 30 starts of a search whose every step is over all pairs (78 s on 130 nodes)
 r_inference.R	^declined: fewer than two nodes$		0	the measure is of what the graph lacks
@@ -367,6 +364,7 @@ topography_networkx_oracle.py	^declined: NetworkX refuses a graph that is not \(
 traversal_b_definition_oracle.py	^declined: a negative weight: no shortest-path tree$		0	the formula divides by the value or takes a shortest path that does not exist
 traversal_b_definition_oracle.py	^declined: more than 1000000 cycles$		0	every cycle is listed to be counted, up to the limit in the script
 traversal_b_definition_oracle.py	^declined: more than 12 nodes$		13	size limit of the script: every cycle is listed
+traversal_b_definition_oracle.py	^declined: parallel edges: the basis is taken on a simple graph$		0	the measure is of what the graph lacks
 trees_definition_oracle.py	^declined: a pair of nodes with several lowest common ancestors$		0	the definition leaves several answers, and the tools choose by their own order
 twomode_definition_oracle.py	^declined: a network of one node set$		0	the entry is of networks with two node sets, and most graphs of the lane have one
 twomode_definition_oracle.py	^declined: more than 600 nodes$		601	size limit of the script: a value for each pair of nodes, each a sum over all the others

@@ -5,7 +5,9 @@
 are written as sparse-matrix computations on the adjacency matrix.
 
 The adjacency matrix is built from the fixture with parallel edges summed
-and a self-loop counted once on the diagonal (rows are sources). Calls
+(rows are sources). An undirected self-loop is 2 on the diagonal, as
+scikit-network's own from_edge_list builds it (the matrix plus its transpose),
+except where the entry says that a loop counts once (`loops: once`). Calls
 are recorded in the manifest's `call` entries.
 
     ~/oracle-envs/sknetwork/bin/python oracles/sknetwork_oracle.py
@@ -48,6 +50,11 @@ class PinnedStart(LanczosSVD):
 def matrix(fx, *, weighted=False, loops="once", simple=False):
     return sparse.csr_matrix(np.array(adjacency(fx, weighted=weighted, loops=loops,
                                                 simple=simple), dtype=float))
+
+
+def loops_of(e: dict) -> str:
+    """How the entry counts an undirected loop: twice in the degree unless its params say once."""
+    return e.get("loops", "twice")
 
 
 def spectral_pairs(e: dict, fx):
@@ -96,7 +103,7 @@ def compute(variant: str, spec: dict, fx):
         return spectral_pairs(e, fx)
     if fn == "pagerank" and e.get("directed", True) \
             and not e.get("dangling"):
-        a = matrix(fx, weighted=wt)
+        a = matrix(fx, weighted=wt, loops=loops_of(e))
         pr = PageRank(damping_factor=e["damping"], solver="piteration", n_iter=100000,
                       tol=1e-15)
         kwargs = {}
@@ -116,11 +123,11 @@ def compute(variant: str, spec: dict, fx):
         a = matrix(fx, simple=True, loops="ignore")
         return [float(v) for v in ranking.Closeness(method="exact").fit_predict(a)]
     if fn == "modularity" and e.get("partition") == "blocks3":
-        a = matrix(fx, weighted=wt)
+        a = matrix(fx, weighted=wt, loops=loops_of(e))
         labels = np.array(node_rule("blocks3", n), dtype=int)
         return [float(get_modularity(a, labels, resolution=e.get("resolution", 1.0)))]
     if fn == "coreness" and e["mode"] == "all":
-        a = matrix(fx, loops="ignore")
+        a = matrix(fx)
         return [float(v) for v in get_core_decomposition(a)]
     if fn == "components":
         a = matrix(fx)

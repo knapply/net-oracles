@@ -47,7 +47,7 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
-      - run: python -m pip install -q -r harness/tools/locks/main.txt
+      - run: python harness/tools/pip_lock.py install harness/tools/locks/main.txt
       - name: Source files of an evidence run
         if: ${{ github.event.inputs.evidence_run != '' }}
         env:

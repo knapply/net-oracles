@@ -150,27 +150,38 @@ def components_and_scale(n: int, edges, iterations: int = 300) -> tuple[list[int
 # singular to working precision (its smallest singular value or Laplacian eigenvalue below its
 # own rounding) gets no bound, nor does one whose bound exceeds CONDITIONED_MAX of the values'
 # scale: no digits are left to judge.
-CONDITIONED = ("bonacich", "resistance", "kirchhoff", "closeness", "eigenvector", "eigenpairs", "pagerank", "hits",
-               "group_endpoints", "assortativity", "path_sums")
+CONDITIONED = ("bonacich", "resistance", "kirchhoff", "closeness", "current_flow", "second_order", "kemeny", "eigenvector", "eigenpairs", "pagerank", "hits",
+               "group_endpoints", "assortativity", "reciprocal_mean", "nx_power",
+               "path_sums")
 # The kinds whose bound depends on how each side computes it: an oracle that declares
 # `power_tol: t` stops a power iteration when the 1-norm of its step falls below n t, one that
 # declares `power_step: t` when it falls below t (see _eigen_bound, _hits_bound); every other side
-# is a dense (or Krylov to machine precision) eigensolver or SVD.
-SIDED = ("eigenvector", "eigenpairs", "pagerank", "hits")
+# is a dense (or Krylov to machine precision) eigensolver or SVD. On kind nx_power (the fixed
+# points NetworkX iterates to at its default tolerances; _nx_power_bound) a side with either key
+# is held to what its stopping rule leaves of the exact fixed point, and the definition, which
+# solves for the fixed point, to nothing beyond the flat tolerance.
+SIDED = ("eigenvector", "eigenpairs", "pagerank", "hits", "nx_power")
+NX_POWER_MAX_NODES = 400
+NX_POWER_TOL = {"nxp_pagerank": 1e-6, "nxp_katz": 1e-6, "nxp_eigenvector": 1e-6, "nxp_hits": 1e-8}
 # The kind whose bound depends on the number a side adds to every distance (its `distance_offset`).
 PATH_SUMS = "path_sums"
 CONDITIONED_MAX = 1e-6
 # The eigen kinds' cap. The definition oracles call an eigenvalue simple once its gap exceeds 1e-8
 # of the matrix's scale, and at that gap the rotation r / delta a dense solver may leave (r = n u
 # ||A||_2) is n 1.1e-8, up to 4.4e-6 at their 400 nodes: a cap of 1e-6 would leave a band of
-# vectors the definition calls unique but no bound could judge, and 1e-5 closes it.
+# vectors the definition calls unique but no bound could judge, and 1e-5 closes it: the next power of
+# ten above 4.4e-6. A cap decides which graphs get a bound, never how wide a bound is.
 CONDITIONED_MAX_EIGEN = 1e-5
 EIGEN_MAX_NODES = 2500
 U = EPS / 2
 
 
-# The multiple of u allowed below 32 unknowns: on graphs of 3 and 4 nodes LAPACK's dsyevr (SciPy's
-# eigh, driver evr) left eigenvectors 14 u from the exact ones, beyond n u (fuzz.md).
+# The multiple of u allowed below 32 unknowns. This constant is calibrated, not derived: on graphs of 3
+# and 4 nodes LAPACK's dsyevr (SciPy's eigh, driver evr) left eigenvectors 14 u from the exact ones,
+# beyond n u, and 32 was chosen after seeing that (fuzz.md). What is proved is looser: the backward
+# error of a dense symmetric eigensolver is bounded by c n^2 u with a small c that no reference
+# fixes (Higham 2002, section 19.3, for the Householder reductions it is made of), so n u, and 32 u
+# below 32 nodes, are what the methods are held to in practice, not a guarantee.
 TAU_FLOOR = 32
 
 
@@ -196,21 +207,26 @@ def weighted_edges(text: str) -> list[tuple[int, int, float]]:
 
 def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | None = None,
                       power_tol: float | None = None, candidate: bool = False, power_step: float | None = None,
-                      offset: float = 0.0):
+                      offset: float = 0.0, cap: float = CONDITIONED_MAX):
     """Per-element bounds, shaped as the entry's values (a list of numbers, or of tuples for a
     node-by-node matrix), on how far one correct double-precision side may lie from the exact
     value; None where the graph leaves no such bound. edges: (from, to, weight) triples.
     power_tol: for the eigen kinds, the stopping tolerance of a side that runs a power iteration
     (None: a dense eigensolver). candidate: the side is the candidate of a replay, held to the
-    method the entry's parameters name (kind pagerank). power_step: for kind hits, the threshold
-    on the 1-norm of the step itself (NetworkX's and rustworkx's rule; power_tol is n t). offset:
-    for kind path_sums, the number the side adds to every distance."""
+    method the entry's parameters name (kind pagerank; kind nx_power: the iteration at the entry's
+    `tol`, or the function's default). power_step: for kinds hits and nx_power (HITS), the
+    threshold on the 1-norm of the step itself (NetworkX's and rustworkx's rule; power_tol is n t). offset:
+    for kind path_sums, the number the side adds to every distance. cap: for the kinds of the Laplacian, the
+    largest bound relative to the measure's scale that is given (infinite: whatever the size, for a known key that
+    names the lost digits: fuzz/causes.py)."""
     if kind not in CONDITIONED:
         raise ValueError(f"unknown conditioned kind {kind!r}")
     params = params or {}
     try:
         if kind == "pagerank":
             return _pagerank_bound(n, edges, directed, params, power_tol, candidate)
+        if kind == "nx_power":
+            return _nx_power_bound(n, edges, directed, params, power_tol, power_step, candidate)
         if kind == "hits":
             step = power_step if power_step is not None else (
                 None if power_tol is None else n * float(power_tol))
@@ -223,9 +239,13 @@ def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | N
             return _group_endpoints_bound(n, edges, directed, params)
         if kind == "assortativity":
             return _assortativity_bound(n, edges, directed, params)
+        if kind == "reciprocal_mean":
+            return _reciprocal_mean_bound(n, edges, directed, params)
         if kind == PATH_SUMS:
             return _path_sums_bound(n, edges, directed, params, offset)
-        return _laplacian_bound(kind, n, edges, directed, params)
+        if kind in ("current_flow", "second_order", "kemeny"):
+            return _walk_bound(kind, n, edges, directed, params, cap)
+        return _laplacian_bound(kind, n, edges, directed, params, cap)
     except (ArithmeticError, ValueError):
         return None
 
@@ -289,6 +309,54 @@ def _bonacich_bound(n, edges, directed, params):
     if not out.max() <= CONDITIONED_MAX * math.sqrt(n):
         return None
     return [float(v) for v in out]
+
+
+def _reciprocal_mean_bound(n, edges, directed, params):
+    """Compactness (fn compactness, unweighted): the mean of 1 / d(i, j) over the N = n (n - 1)
+    ordered pairs, d the hop distance (mode out; 1 / d = 0 for a pair not reached). Every term is
+    positive and at most 1, so no cancellation: a side that rounds each 1 / d (u), adds the terms
+    one after another in double precision in any order (recursive summation, relative error at
+    most (N - 1) u / (1 - (N - 1) u) of the sum of positive terms: Higham 2002, Accuracy and
+    Stability of Numerical Algorithms, section 4.2)
+    and divides by N (u) is within (N + 1) u / (1 - (N + 1) u) of the exact mean, relative. The
+    exact mean is computed here from the graph (breadth-first search, terms summed with math.fsum);
+    the bound is that mean times the factor. A side in exact arithmetic (the definition oracle)
+    is within u, which the factor covers. Weighted compactness gets no bound: its distances are
+    sums of weights, rounded before the reciprocal."""
+    if params.get("weighted") or n < 2:
+        return None
+    mode = params.get("mode", "out")
+    adj = [set() for _ in range(n)]
+    for a, b, _w in edges:
+        a, b = int(a), int(b)
+        if a == b:
+            continue
+        if not directed or mode == "all":
+            adj[a].add(b)
+            adj[b].add(a)
+        elif mode == "in":
+            adj[b].add(a)
+        else:
+            adj[a].add(b)
+    terms = []
+    for s in range(n):
+        dist = {s: 0}
+        frontier = [s]
+        while frontier:
+            nxt = []
+            for v in frontier:
+                for w in adj[v]:
+                    if w not in dist:
+                        dist[w] = dist[v] + 1
+                        nxt.append(w)
+            frontier = nxt
+        terms.extend(1.0 / d for d in dist.values() if d > 0)
+    pairs = n * (n - 1)
+    mean = math.fsum(terms) / pairs
+    k = (pairs + 1) * U
+    if not k < 0.01:
+        return None
+    return [mean * k / (1 - k) + U * mean]
 
 
 PATH_SUMS_STEPS = 50_000_000      # sources times arcs a bound may relax
@@ -370,10 +438,12 @@ def _pagerank_bound(n, edges, directed, params, power_tol, candidate):
     most eps sum_u max(d(u), 1). Each side is also allowed the rounding of a solve of (I - d M) x
     = (1 - d) p, whose 1-norm condition number is at most (1 + d) / (1 - d): TAU (1 + d) / (1 - d).
     An oracle with no documented stopping rule (PRPACK, a black box) is allowed nothing beyond the
-    flat tolerance. Negative weights give no bound."""
-    if n < 1 or "alpha" not in params:
+    flat tolerance. Negative weights give no bound. PageRank (fn pagerank: the damping d itself,
+    jumps and dangling nodes following the uniform or a personalized p) is the same iteration and
+    takes the same bounds."""
+    if n < 1 or ("alpha" not in params and "damping" not in params):
         return None
-    d = 1.0 - float(params["alpha"])
+    d = 1.0 - float(params["alpha"]) if "alpha" in params else float(params["damping"])
     if not 0 <= d < 1:
         return None
     weighted = bool(params.get("weighted"))
@@ -393,6 +463,134 @@ def _pagerank_bound(n, edges, directed, params, power_tol, candidate):
         if not directed:
             out[b] += x
     return [float(params["eps"]) * sum(max(v, 1.0) for v in out) + rounding] * n
+
+
+def _nx_power_bound(n, edges, directed, params, power_tol, power_step, candidate):
+    """The fixed points NetworkX's power iterations converge to (PageRank, Katz centrality,
+    eigenvector centrality, HITS; the nx_power entries), an absolute bound on every element of
+    what a side that iterates and stops by NetworkX's rule returns, measured from the exact fixed
+    point. A is the adjacency matrix (parallel edges summed, an undirected loop once), T the
+    threshold on the 1-norm of the last step d = x_k - x_(k-1): n t for PageRank, Katz and
+    eigenvector centrality (t = `power_tol`), t itself for HITS (`power_step`). A side with
+    neither key that is not the candidate solves for the fixed point (the definition) and is
+    allowed nothing here; the candidate is held to the rule at the entry's `tol` (default: the
+    function's own). Every bound follows from the rule and the graph alone, never from the values.
+
+    PageRank (x <- alpha (x P + dangling mass p) + (1 - alpha) p). The map contracts the 1-norm
+    by alpha, so ||x_k - x*||_1 <= alpha ||x_(k-1) - x*||_1 <= alpha (T + ||x_k - x*||_1): every
+    element of the returned x_k is within alpha T / (1 - alpha), as in _pagerank_bound.
+
+    Katz centrality (x <- alpha A'x + 1 from zeros, where alpha rho(A) < 1). x* - x_k = sum_(j >=
+    1) (alpha A')^j d = G d, G = (I - alpha A')^-1 alpha A', exactly: |x* - x_k|_i <= T max_j
+    |G_ij|, and ||x* - x_k||_2 <= T max_j ||column j of G||_2 = E. Normalized to unit length, z =
+    x* / ||x*||: (e_i + z_i E) / (||x*|| - E).
+
+    Eigenvector centrality (x <- (I + A') x / ||(I + A') x||_2, where the left Perron vector v of
+    A is unique: one class reaches rho > 0). M = I + A', lambda = 1 + rho, u the right Perron
+    vector (A u = rho u), Q = I - v u' / u'v the projector onto the invariant complement of v, S
+    the inverse of M - lambda I on that complement (the reduced resolvent). Write the last iterate
+    but one as w = c v + g, Q g = g, and mu = ||M w||_2 <= ||M||_2. The step d = M w / mu - w has
+    Q d = (M - mu I) g / mu, and the returned x_k = M w / mu has complement part g' = (M - mu I)^-1
+    M Q d on the complement, = S (I - (mu - lambda) S)^-1 M Q d. u'M w = lambda u'w and u'w = c u'v
+    give |mu - lambda| <= mu |u'd| / (c u'v). Under the guard 4 ||M||_2 ||S||_2 ||Q||_2 T <= 1
+    (||Q||_2 = ||u||_2 / u'v with v of unit length), and c >= 1/2 (which the guard gives through
+    ||g||_2 <= 1/2, to first order: this step is a continuity argument, not a proof, for a matrix
+    that is not symmetric), ||(I - (mu - lambda) S)^-1||_2 <= 2 and |g'_i| <= ||row i of S||_2 2
+    ||M||_2 ||Q||_2 T, ||g'||_2 <= ||S||_2 2 ||M||_2 ||Q||_2 T = E. x_k and v have unit length, so
+    x_k = c'v + g' with |c' - 1| <= E: the bound is |g'_i| + E v_i. No bound where the guard fails
+    (the rule does not determine the vector on that graph at that tolerance), where the Perron
+    vector is not unique, or with a negative weight.
+
+    HITS (h <- A A'h / max, stopped when ||d||_1 < T; hubs then authorities, each summing to 1 or
+    with largest element 1): _hits_bound for each vector, a dense SVD's for a side that does not
+    iterate.
+
+    The rounding of the iterations themselves (n u per product) is added as TAU times the same
+    sensitivities. Graphs above NX_POWER_MAX_NODES have no bound (the definition answers up to
+    there)."""
+    import numpy as np
+    fn = params.get("fn")
+    if n < 1 or n > NX_POWER_MAX_NODES or fn not in NX_POWER_TOL:
+        return None
+    weighted = bool(params.get("weighted"))
+    if weighted and any(w < 0 for _a, _b, w in edges):
+        return None
+    iterates = candidate or power_tol is not None or power_step is not None
+    if fn == "nxp_hits":
+        step = None
+        if iterates:
+            step = float(power_step) if power_step is not None else (
+                n * float(power_tol) if power_tol is not None else float(params.get("tol", NX_POWER_TOL[fn])))
+        scale = "sum" if params.get("normalized", True) else "max"
+        out = []
+        for which in ("hubs", "authorities"):
+            b = _hits_bound(n, edges, directed, {"fn": "hits", "which": which, "scale": scale, "loops": "once",
+                                                 "weighted": weighted}, step)
+            if b is None:
+                return None
+            out += b
+        return out
+    if not iterates:
+        return [0.0] * n
+    t = float(power_tol) if power_tol is not None else float(params.get("tol", NX_POWER_TOL[fn]))
+    big = n * t
+    if fn == "nxp_pagerank":
+        alpha = float(params.get("alpha", 0.85))
+        if not 0 <= alpha < 1:
+            return None
+        return [alpha * big / (1 - alpha) + tau(n) * (1 + alpha) / (1 - alpha)] * n
+    a = np.zeros((n, n))
+    for f, g, w in edges:
+        x = float(w) if weighted else 1.0
+        a[f, g] += x
+        if not directed and f != g:
+            a[g, f] += x
+    eye = np.eye(n)
+    if fn == "nxp_katz":
+        alpha = float(params.get("alpha", 0.1))
+        if not alpha * float(np.abs(np.linalg.eigvals(a)).max(initial=0.0)) < 1 - 1e-8:
+            return None
+        inv = np.linalg.inv(eye - alpha * a.T)
+        gain = inv @ (alpha * a.T)
+        exact = inv @ np.ones(n)
+        rounding = tau(n) * np.abs(inv).sum(axis=1) * float(np.abs(exact).max())
+        e = big * np.abs(gain).max(axis=1) + rounding
+        if not params.get("normalized", True):
+            return [float(v) for v in e]
+        size = float(np.linalg.norm(exact))
+        total = big * float(np.sqrt((gain ** 2).sum(axis=0)).max()) + float(np.linalg.norm(rounding))
+        if not size > 2 * total:
+            return None
+        z = np.abs(exact) / size
+        return [float(v) for v in (e + z * total) / (size - total) + (n + 2) * U * z]
+    vals, vecs = np.linalg.eig(a.T)
+    k = int(np.argmax(vals.real))
+    rho = float(vals[k].real)
+    others = np.delete(vals, k)
+    if not rho > 0 or abs(vals[k].imag) > 1e-9 * rho or (len(others) and float(np.abs(others - rho).min()) <= 1e-8 * rho):
+        return None
+    v = np.abs(vecs[:, k].real)
+    v = v / np.linalg.norm(v)
+    rvals, rvecs = np.linalg.eig(a)
+    u = np.abs(rvecs[:, int(np.argmax(rvals.real))].real)
+    uv = float(u @ v)
+    if not uv > 0:
+        return None
+    m = eye + a.T
+    proj = eye - np.outer(v, u) / uv
+    try:
+        s = np.linalg.inv(m - (1 + rho) * eye + np.outer(v, u) / uv) @ proj
+    except np.linalg.LinAlgError:
+        return None
+    m2 = float(np.linalg.norm(m, 2))
+    q = float(np.linalg.norm(u)) / uv
+    s2 = float(np.linalg.norm(s, 2))
+    step = big + tau(n)
+    if not np.isfinite(s2) or not 4 * m2 * s2 * q * step <= 1:
+        return None
+    rows = np.sqrt((s ** 2).sum(axis=1))
+    total = 2 * m2 * q * step * s2
+    return [float(x) for x in 2 * m2 * q * step * rows + total * v + (n + 2) * U * v]
 
 
 def _eigen_matrix(kind, n, edges, directed, params):
@@ -563,7 +761,8 @@ def _group_endpoints_bound(n, edges, directed, params):
     the pair tolerance of 2e-12: 3.75e-13 absolute, 6.6 units in the last place of 966 halved, where
     the bound is 8.7e-12 per side. An exact side (the definition oracle's rationals) is far inside it.
     Weighted group betweenness is not bounded here: NetworkX compares floating-point path lengths
-    exactly, which is a convention difference (differs_when: fractional_weights), not rounding."""
+    exactly, so a path can be counted or dropped: a defect (finding F001; declared by differs_when:
+    fractional_weights), whose size is a whole path share, not rounding a bound could cover."""
     if params.get("fn") != "group" or params.get("measure") != "betweenness" or params.get("weighted"):
         return None
     c = group_members(n)
@@ -688,7 +887,7 @@ def _assortativity_bound(n, edges, directed, params):
     return [bound]
 
 
-def _laplacian_bound(kind, n, edges, directed, params):
+def _laplacian_bound(kind, n, edges, directed, params, cap):
     """Resistance distances R_ij = (e_i - e_j)^T L^+ (e_i - e_j) per connected component (kind
     resistance, row i element j; infinite between components, judged exactly), and the
     Kirchhoff index (effective graph resistance) sum_{i<j} R_ij (kind kirchhoff, one number,
@@ -777,7 +976,7 @@ def _laplacian_bound(kind, n, edges, directed, params):
                 ssum = r.sum(axis=1)
                 gm = m * U / (1 - m * U)
                 ds = (b.sum(axis=1) + 2 * gm * ssum) * pad
-                if not np.all(ds <= CONDITIONED_MAX * ssum):
+                if not np.all(ds <= cap * ssum):
                     return None
                 scale = float(m) if params.get("fn") == "information_centrality" else 1.0
                 val = scale / ssum
@@ -785,7 +984,7 @@ def _laplacian_bound(kind, n, edges, directed, params):
                 close[nodes] = np.maximum(close[nodes], bc)
                 continue
             if kind == "resistance":
-                if not (b.max() <= CONDITIONED_MAX * max(rmax, 1e-300)):
+                if not (b.max() <= cap * max(rmax, 1e-300)):
                     return None
                 idx = np.ix_(nodes, nodes)
                 out[idx] = np.maximum(out[idx], b)
@@ -796,7 +995,7 @@ def _laplacian_bound(kind, n, edges, directed, params):
                 npairs = m * (m - 1) // 2
                 gam = npairs * U / (1 - npairs * U)
                 kf_bound = (m * t * lmax * (fyp * fy + 1) + gam * kf + float(np.sum(np.triu(form, 1)))) * pad
-                if not kf_bound <= CONDITIONED_MAX * kf:
+                if not kf_bound <= cap * kf:
                     return None
         total = max(total, kf_bound)
     if kind == "kirchhoff":
@@ -804,6 +1003,95 @@ def _laplacian_bound(kind, n, edges, directed, params):
     if kind == "closeness":
         return [float(v) for v in close]
     return [tuple(float(v) for v in row) for row in out]
+
+
+def _walk_bound(kind, n, edges, directed, params, cap):
+    """Current-flow betweenness, normalized (kind current_flow), the standard deviation of the return time (kind
+    second_order) and Kemeny's constant (kind kemeny) of a connected undirected network of m = n nodes with weights as
+    conductances, computed in double precision by the methods of NetworkX 3.7 (BSD, read) or a better one. L is the
+    Laplacian, lam_max its largest eigenvalue, d its diagonal, R the resistance distances, g_k = k u / (1 - k u).
+
+    Current flow. One node is grounded and L_1, the rest, inverted. The factors of L_1 satisfy L_1 + E, ||E|| <= t
+    lam_max. For a source s the potentials are at most max R, so ||x_s|| <= sqrt(m) max R, and E moves the current
+    through an edge e by c_e |b_e' G E x_s| <= sqrt(m) t lam_max ||x_s||, since every c_e |b_e' G e_k| is the current
+    a unit from k to the ground sends through e, at most 1. L_1 is a diagonally dominant M-matrix: its factors have
+    no positive element off the diagonal, so the solves with a unit vector add numbers of one sign and are exact to
+    g_4m of each element, which c_e (x_u - x_v) carries as 2 c_e max R g_4m. The error of one source is then eps = m
+    t lam_max max R + 2 c_max max R g_(4m + 4), of a pair of sources 2 eps, of the current through v (half the sum over its
+    q_v edges) q_v eps, and of the measure, the mean over the pairs without v times m / (m - 2) at most, q_v eps m /
+    (m - 2). Its sums, q_v m terms of at most m, round by 2 q_v g_(q_v m + 4) m^2 / ((m - 1) (m - 2)).
+
+    Second order. The walk is on weights raised to d_max at every node by self-loops, P its matrix; for each i the
+    times h_i solve (I - P_i) h_i = 1, P_i being P with column i zero, and the variance is 2 sum_s h_i(s) - m (m +
+    1). The forming and the solve leave (I - P_i + E) h = 1 with |E| <= 2 t as a norm (||I - P_i|| <= 2). The
+    transpose maps 1 to the row of column sums, sum_s (I - P_i)^-1_sk, and the inverse of a reversible walk with
+    equal node weights has those equal to h_i(k) + 1 for k != i (one visit to k before the walk from i returns), and
+    1 for k = i, less than h_i(i) = m. So the sum moves by at most 2 t ||h_i + 1|| ||h_i||, over 1 - 2 t ||(I - P_i)^-1|| for the higher orders, that norm being at most sqrt(m) max h
+    (its row sums are h_i). h_i(s) = d_max / 2 (m R_si + S_i - S_s), S the row sums of R. A square root moves by the
+    variance's error over the root.
+
+    Kemeny's constant is the sum of 1 / mu over the nonzero eigenvalues mu of I - H, H = D^-1/2 A D^-1/2 of norm 1
+    (loops in A once): a symmetric eigensolver moves each by t, forming H and 1 - lambda by 5 u. The mu used here
+    have that error themselves, so mu - 2 (t + 5 u) stands for them, and the constant moves by at most the sum of (t
+    + 5 u) / (mu (mu - t - 5 u)), and g_m of itself."""
+    import numpy as np
+    if directed or n < 2:
+        return None
+    c = _closeness_conductances(n, edges, directed, params)
+    if c is None or max(_labels(c)) != 0:
+        return None
+    t = tau(n)
+    a = c.copy()
+    for u, v, w in edges:
+        if u == v:
+            a[u, u] += w if params.get("weighted") else 1.0
+    if kind == "kemeny":
+        s = 1 / np.sqrt(a.sum(axis=1))
+        e = t + 5 * U
+        mu = 1 - np.linalg.eigvalsh(s[:, None] * a * s[None, :])[:-1] - 2 * e
+        if not mu.min() > 2 * e:
+            return None
+        k = float((1 / mu).sum())
+        b = float((e / (mu * (mu - e))).sum()) + n * U / (1 - n * U) * k
+        return [b] if b <= cap * k else None
+    d = c.sum(axis=1)
+    lap = np.diag(d) - c
+    lam = np.linalg.eigvalsh(lap)
+    lmax = lam[-1] * (1 + n * EPS)
+    lam2 = lam[1] - n * EPS * lam[-1]
+    if not lam2 > 0 or t * lmax / lam2 >= 0.5:
+        return None
+    pad = 1 / (1 - t * lmax / lam2)
+    y = np.linalg.inv(lap + 1.0 / n) - 1.0 / n
+    dy = np.abs(np.diag(y))
+    r = np.maximum(dy[:, None] + dy[None, :] - y - y.T, 0.0)
+    rmax = float(r.max())
+
+    def g(k):
+        return k * U / (1 - k * U)
+    if kind == "current_flow":
+        if n < 3:
+            return [0.0] * n
+        q = (c > 0).sum(axis=1)
+        eps = (n * t * lmax * rmax + 2 * float(c.max()) * rmax * g(4 * n + 4)) * pad
+        b = [float(k) * (eps * n / (n - 2) + 2 * g(int(k) * n + 4) * n * n / ((n - 1) * (n - 2))) for k in q]
+        return b if max(b) <= cap else None
+    sums = r.sum(axis=1)
+    dmax = float(a.sum(axis=1).max())
+    out = []
+    for i in range(n):
+        h = np.maximum(dmax / 2 * (n * r[:, i] + sums[i] - sums), 0.0)
+        h[i] = n
+        var = 2 * float(h.sum()) - n * (n + 1)
+        big = 2 * t * math.sqrt(n) * float(h.max())
+        if big >= 0.5 or not var > 0:
+            return None
+        dv = (4 * t * float((h + 1) @ (h + 1)) / (1 - big) + 2 * g(n + 4) * float(h.sum())) * pad
+        b = dv / math.sqrt(var) + 2 * U * math.sqrt(var)
+        if not b <= cap * math.sqrt(var):
+            return None
+        out.append(b)
+    return out
 
 
 def _closeness_conductances(n, edges, directed, params):
@@ -1063,8 +1351,13 @@ def _hits_bound(n, edges, directed, params, step):
 
 
 def tolerance(spec: dict, ospec: dict) -> tuple[float, float]:
-    """(rel, abs) of an oracle: its own tolerance, else the entry's."""
-    t = ospec.get("tolerance") if "tolerance" in ospec else spec.get("tolerance") or {}
+    """(rel, abs) of an oracle: its own tolerance, else the entry's. A power-iteration side
+    (`power_step`, `power_tol`) of a `conditioned` entry takes the entry's: its own tolerance is the
+    largest that its stopping rule leaves on the committed fixtures (harness/check_manifest.py
+    power_tolerance_problems), which the reference outputs need and a fuzz graph does not, since
+    the bound of the graph itself is computed here (conditioned_bound) for a pair that differs."""
+    own = "tolerance" in ospec and not (spec.get("conditioned") and ("power_step" in ospec or "power_tol" in ospec))
+    t = ospec.get("tolerance") if own else spec.get("tolerance") or {}
     t = t or {}
     return float(t.get("rel", 0)), float(t.get("abs", 0))
 
@@ -1129,14 +1422,19 @@ def between_of(spec: dict, n: int, edges, directed: bool):
     return components_and_scale(n, edges)
 
 
-def subspace_of(spec: dict, n: int, edges, directed: bool, params: dict | None = None):
-    """The graph's runner.hits_spectrum Spectrum when the entry declares `uniqueness` and the value is
-    not unique on this graph (its leading singular value is repeated, or tied within double
-    precision), else None. `params` overrides the entry's (an oracle's own `convention`)."""
+def subspace_of(spec: dict, n: int, edges, directed: bool, params: dict | None = None, weights=None):
+    """The freedom of the entry's value on this graph when the entry declares `uniqueness` and the value
+    is not unique there, else None: a runner.hits_spectrum Spectrum (its leading singular value is
+    repeated, or tied within double precision), or runner.leading_eigen Divisions (a node of component
+    zero; `weights` are the edges', read by a weighted entry). `params` overrides the entry's (an
+    oracle's own `convention`)."""
     kind = spec.get("uniqueness")
     if kind is None:
         return None
-    from runner import hits_spectrum
+    from runner import hits_spectrum, leading_eigen
+    if kind == leading_eigen.KIND:
+        return leading_eigen.of_graph(dict(spec.get("params") or {}, **(params or {})), n, list(edges), weights,
+                                      directed)
     if kind not in hits_spectrum.KINDS:
         raise ValueError(f"unknown uniqueness {kind!r}")
     sp = hits_spectrum.spectrum_of(n, directed, list(edges), dict(spec.get("params") or {}, **(params or {})))
@@ -1145,11 +1443,14 @@ def subspace_of(spec: dict, n: int, edges, directed: bool, params: dict | None =
 
 def subspace_valid(spec: dict, ospec: dict, sp, values) -> tuple[bool, str]:
     """(True, "") when an oracle's values on a graph whose value is not unique (subspace_of) are a
-    valid vector of the oracle's convention: in the leading singular subspace, nonnegative, with its
-    scale, within the oracle's tolerance (runner.hits_spectrum.subspace_check)."""
-    from runner import hits_spectrum
+    valid answer: a vector of the oracle's convention in the leading singular subspace, nonnegative,
+    with its scale, within the oracle's tolerance (runner.hits_spectrum.subspace_check), or a division
+    the nodes of zero component allow (runner.leading_eigen.check)."""
+    from runner import hits_spectrum, leading_eigen
     params = dict(spec.get("params") or {}, **(ospec.get("convention") or {}))
     rel, abs_ = tolerance(spec, ospec)
+    if spec["uniqueness"] == leading_eigen.KIND:
+        return leading_eigen.check(sp, params, values, rel, abs_)
     flat = [v[0] if isinstance(v, tuple) and len(v) == 1 else v for v in values]
     if any(isinstance(v, tuple) for v in flat):
         return False, "not a vector"
@@ -1242,13 +1543,15 @@ def same_law(a, b, alpha: float = LAW_ALPHA) -> tuple[bool, str]:
 
 
 def compare(a, b, mode: str, rel: float, abs_: float, partial_a: bool = False, partial_b: bool = False,
-            names: tuple[str, str] = ("a", "b"), between=None, cond=None) -> tuple[bool, str]:
+            names: tuple[str, str] = ("a", "b"), between=None, cond=None,
+            law_alpha: float = LAW_ALPHA) -> tuple[bool, str]:
     """(agree, detail) of the values a and b under mode and tolerance; a side
     marked partial is compared only where it has a value (not NaN). `between`: see agree (mode
     values, no partial side). `cond`: per-element conditioned bounds (mode values), see agree. A
-    seed sample (mode distribution) is judged by its law (same_law), never value by value."""
+    seed sample (mode distribution) is judged by its law (same_law at law_alpha), never value by
+    value."""
     if mode == "distribution":
-        return same_law(a, b)
+        return same_law(a, b, law_alpha)
     base = "values" if mode in BOUNDS else mode
     a, b = uniform(a, base), uniform(b, base)
     try:
@@ -1278,6 +1581,7 @@ def difference(a, b, mode: str, partial_a: bool = False, partial_b: bool = False
     """How far apart the values a and b are, for the bounds of a known key (fuzz/triage.py, `within`):
 
     excess     the largest |a_i - b_i| - rel * max(|a_i|, |b_i|) over the elements finite on both sides
+    columns    the same by column of the rows, empty where the rows are of more than one length
     peak       the largest finite magnitude of each side, a then b
     nonfinite  per side, whether it has a NaN, NA or infinity where the other side has not the same
     shape      whether the two are no lists of numbers in the same places: another length, or labels
@@ -1288,12 +1592,14 @@ def difference(a, b, mode: str, partial_a: bool = False, partial_b: bool = False
     base = "values" if mode in BOUNDS or mode == "distribution" else mode
     a, b = canonical(uniform(a, base), base), canonical(uniform(b, base), base)
     ta, tb = [v if isinstance(v, tuple) else (v,) for v in a], [v if isinstance(v, tuple) else (v,) for v in b]
-    out = {"excess": 0.0, "peak": (_peak(ta), _peak(tb)), "nonfinite": (False, False), "shape": False}
+    out = {"excess": 0.0, "peak": (_peak(ta), _peak(tb)), "nonfinite": (False, False), "shape": False, "columns": []}
     if mode in ("partition", "sets") or len(ta) != len(tb) or any(len(x) != len(y) for x, y in zip(ta, tb)):
         return dict(out, shape=True)
     if mode != "values" or partial_a or partial_b:
         between = None
     odd_a = odd_b = False
+    if len({len(x) for x in ta}) == 1:
+        out["columns"] = [0.0] * len(ta[0])
     for i, (x, y) in enumerate(zip(ta, tb)):
         for j, (p, q) in enumerate(zip(x, y)):
             if partial_a and p != p or partial_b and q != q:
@@ -1302,7 +1608,10 @@ def difference(a, b, mode: str, partial_a: bool = False, partial_b: bool = False
                     and between[0][i] != between[0][j] and near_zero(p, between[1]) and near_zero(q, between[1]):
                 continue
             if math.isfinite(p) and math.isfinite(q):
-                out["excess"] = max(out["excess"], abs(p - q) - rel * max(abs(p), abs(q)))
+                gap = abs(p - q) - rel * max(abs(p), abs(q))
+                out["excess"] = max(out["excess"], gap)
+                if out["columns"]:
+                    out["columns"][j] = max(out["columns"][j], gap)
             elif not close(p, q, 0.0, 0.0):
                 odd_a, odd_b = odd_a or not math.isfinite(p), odd_b or not math.isfinite(q)
     return dict(out, nonfinite=(odd_a, odd_b))

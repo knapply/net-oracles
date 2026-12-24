@@ -29,6 +29,24 @@ only fixtures without edges), read from hits_uniqueness.tsv, the classifier's ev
 which must be current (recomputed here where NumPy is installed, and by runner/tests). An oracle of such an entry whose values follow another convention than the entry's (Gephi's
 unit length, loops ignored) says so in `convention: {loops, scale}`, read when its own values are
 checked against the leading singular subspace (scripts/oracle_jobs.py compare).
+On an entry with `conditioned: hits`, a side that runs a power iteration (`power_step`, `power_tol`)
+stops short of the exact vector by what its stopping rule leaves, which depends on the graph's
+singular gap; its absolute tolerance is derived from that rule, not fitted to the differences seen:
+it must lie between B and 2 B, B the largest element of the side's conditioned bound
+(fuzz/compare.py conditioned_bound, computed from the graph and the side's rule alone) over the
+fixtures where the side is a reference value and the bound exists (power_tolerance_problems;
+recomputed where NumPy is installed).
+A side declared undefined (`undefined_on`, `undefined_when`, outside `only_on`) says the measure
+has no answer there. It is refused where its reference output holds a finite value and a side of
+another lineage (agreement/lineage.toml) has a value on the same fixture: the row then has an
+answer, and the tool's value either is it (no declaration is needed), differs from it by a
+convention (`differs_on`/`differs_when`, the reason naming the value) or is a defect (a finding);
+a tool with no answer writes none (undefined_valued, below).
+A tolerance is derived from the method and the graph, or its row is in tolerance_unbounded.tsv
+(entry, oracle or `*` for the entry's own, why), a list pinned at UNBOUNDED_ROWS that may only
+shrink; prose that sets a tolerance by the largest difference seen is refused on any other row.
+The prose names no tool under judgement (there is none: any tool may be judged) and cites only
+documentation files that exist.
 The `oracles` workflow runs it before any group.
 
     python3 check_manifest.py        # from harness/
@@ -36,6 +54,7 @@ The `oracles` workflow runs it before any group.
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -43,12 +62,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import (COMPARE_MODES, TAGS, fixture_names, golden_source,  # noqa: E402
                     load_manifest_by_area, manifest_files)
 
+sys.path.insert(1, str(Path(__file__).resolve().parent.parent))
+from runner import declared  # noqa: E402
+
 APPLIES = {"any", "directed", "undirected"}
 ORACLE_KEYS = {"call", "compare", "differs_when", "differs_on", "reason", "undefined_on",
                "undefined_when", "undefined_reason", "note", "only_on", "partial",
                "tolerance", "precision", "tool_version", "pending_on", "pending_reason",
                "size_limit", "size_reason", "lines", "other_side", "exact_on", "sampled",
-               "rerun", "rerun_reason", "convention", "power_tol", "power_step", "distance_offset"}
+               "rerun", "rerun_reason", "convention", "power_tol", "power_step", "distance_offset",
+               "expect", "witness", "everywhere"}
 SIZE_LIMIT_KEYS = {"nodes", "edges", "nm", "n_plus_m"}
 ENTRY_KEYS = {"params", "applies_to", "requires_weights", "tolerance", "compare",
               "oracles", "note", "other_side", "object", "non_numbers", "randomized",
@@ -63,9 +86,12 @@ BETWEEN_COMPONENTS = {"exp"}
 # method may leave, from the graph's conditioning (fuzz/compare.py conditioned_bound). The kind
 # names the system and must match the entry's function.
 CONDITIONED = {"bonacich": ("bonacich",), "resistance": ("cx_resistance",), "kirchhoff": ("cx_effective_resistance",),
+               "current_flow": ("cx_current_flow",), "second_order": ("cx_second_order",), "kemeny": ("cx_kemeny",),
                "closeness": ("cx_current_flow_closeness", "information_centrality"),
-               "eigenvector": ("eigenvector",), "eigenpairs": ("graph_eigenvectors",), "pagerank": ("walks_ppr",),
+               "eigenvector": ("eigenvector",), "eigenpairs": ("graph_eigenvectors",), "pagerank": ("walks_ppr", "pagerank"),
                "hits": ("hits",), "group_endpoints": ("group",), "assortativity": ("assortativity_degree",),
+               "reciprocal_mean": ("compactness",),
+               "nx_power": ("nxp_pagerank", "nxp_katz", "nxp_eigenvector", "nxp_hits"),
                "path_sums": ("harmonic", "closeness")}
 # An oracle's `power_tol: t` (on an entry of a sided kind of `conditioned`): the side runs a power
 # iteration that stops when ||x_k - x_{k-1}||_1 < n t (eigenvector: x <- (A + I) x / ||(A + I) x||_2,
@@ -73,6 +99,9 @@ CONDITIONED = {"bonacich": ("bonacich",), "resistance": ("cx_resistance",), "kir
 # its conditioned bound is what that rule leaves instead of a dense solver's rounding.
 # On kind hits (with `uniqueness: hits`): `power_tol: t` stops when the step's 1-norm falls below
 # n t (graphblas-algorithms), `power_step: t` when it falls below t (NetworkX's and rustworkx's hits).
+# On kind nx_power (the exact fixed points of NetworkX's power iterations): `power_tol: t` on the
+# PageRank, Katz and eigenvector entries, `power_step: t` on the HITS entries, for the side that
+# iterates at NetworkX's stopping rule.
 # An oracle's `distance_offset: c` (kind path_sums): the side keeps c + d for every distance d and
 # subtracts c again at the end, so its distances carry the rounding of numbers of the size of c.
 # The non-numbers a reference of the entry may hold (reference format 2, runner/cells.py); none
@@ -81,6 +110,19 @@ NON_NUMBERS = ("nan", "inf", "-inf", "NA")
 OBJECT_KEYS = {"check", "lines"}
 OPEN_SIDES = Path(__file__).resolve().parent / "one_sided_open.tsv"
 OPEN_HEADER = "entry\toracle"
+UNBOUNDED = Path(__file__).resolve().parent / "tolerance_unbounded.tsv"
+UNBOUNDED_HEADER = "entry\toracle\twhy"
+UNBOUNDED_ROWS = 23  # lower it when a bound is derived; never raise it
+PROSE = ("reason", "undefined_reason", "note", "size_reason", "pending_reason", "rerun_reason", "sampled", "call")
+# A tolerance set from the disagreement it judges. A published table's rounding is a derived bound
+# (half a unit in the last place) and may report the difference seen beside it.
+FITTED = re.compile(r"(?:twice|\d times|hence|about)\b[^.;]{0,60}\b(?:largest|widest|greatest)\b[^.;]{0,30}"
+                    r"\b(?:difference|gap|spread|error|seen|observed)"
+                    r"|\b(?:largest|widest|greatest)\s+(?:observed\s+)?(?:difference|gap|spread)\b[^.;]{0,40}"
+                    r"\b(?:seen|observed|corpus)\b|\(largest\s+seen\)", re.I)
+ROUNDING = re.compile(r"half a unit in the last place", re.I)
+NAMED_CANDIDATE = re.compile(r"\b(?:the|this|our)\s+candidate(?:'s)?\b(?!\s+(?:pairs|node|set|cycle|value of|of largest))", re.I)
+DOC_PATH = re.compile(r"(?<![\w/.])(docs/[\w./-]*\w)")
 
 
 def bound_problem(value, keys: set[str], exact: bool) -> str:
@@ -101,6 +143,61 @@ def load_open_sides(path: Path = OPEN_SIDES) -> set[tuple[str, str]]:
             if line.strip() and not line.startswith("#") and line != OPEN_HEADER:
                 entry, oracle = (line.split("\t") + [""])[:2]
                 out.add((entry, oracle))
+    return out
+
+
+def load_unbounded(path: Path = UNBOUNDED) -> list[tuple[str, str, str]]:
+    return [tuple((line.split("\t") + ["", ""])[:3]) for line in path.read_text().splitlines()
+            if line.strip() and not line.startswith("#") and line != UNBOUNDED_HEADER]
+
+
+def unbounded_problems(every: dict, rows: list[tuple[str, str, str]], pin: int = UNBOUNDED_ROWS) -> list[str]:
+    """Problems of the list of tolerances with no derived bound, and every other row whose prose
+    fits its tolerance to the disagreement it judges."""
+    out, name = [], UNBOUNDED.name
+    listed = {(e, o) for e, o, _ in rows}
+    if len(listed) != len(rows):
+        out.append(f"{name}: a row is listed twice")
+    if len(rows) != pin:
+        out.append(f"{name}: {len(rows)} rows, pinned at {pin} (lower UNBOUNDED_ROWS when a bound is derived; "
+                   "never raise it)")
+    for e, o, why in rows:
+        spec = every.get(e) or {}
+        held = spec.get("tolerance") if o == "*" else ((spec.get("oracles") or {}).get(o) or {}).get("tolerance")
+        if not held:
+            out.append(f"{name}: {e} {o}: no such tolerance in the manifest; remove the line")
+        if not why.strip():
+            out.append(f"{name}: {e} {o}: says no reason")
+    for e, spec in every.items():
+        if not isinstance(spec, dict):
+            continue
+        for o, block in [("*", spec)] + list((spec.get("oracles") or {}).items()):
+            note = " ".join(str((block or {}).get("note") or "").split())
+            # An oracle's note may speak of its own tolerance or, when it has none, the entry's.
+            if note and FITTED.search(note) and not ROUNDING.search(note) and not {(e, o), (e, "*")} & listed:
+                out.append(f"{e}: oracle {o}: the note sets a tolerance by the largest difference seen; derive the "
+                           f"bound from the method and the graph")
+    return out
+
+
+def prose_problems(every: dict, files: dict[str, str], root: Path) -> list[str]:
+    """Prose that names a tool under judgement, and citations of documentation that does not
+    exist (in values and comments of the manifest files, `files`: name -> text)."""
+    out = []
+    for e, spec in every.items():
+        if not isinstance(spec, dict):
+            continue
+        for o, block in [("*", spec)] + list((spec.get("oracles") or {}).items()):
+            for k in PROSE:
+                text = " ".join(str((block or {}).get(k) or "").split())
+                m = NAMED_CANDIDATE.search(text)
+                if m:
+                    out.append(f"{e}: oracle {o}: {k} is stated relative to {m.group()!r}; state it relative to the "
+                               "established answer and the tool it describes")
+    for name, text in files.items():
+        for m in DOC_PATH.finditer(text):
+            if not (root / m.group(1)).exists():
+                out.append(f"{name}:{text.count(chr(10), 0, m.start()) + 1}: cites {m.group(1)}, which does not exist")
     return out
 
 
@@ -164,6 +261,26 @@ def duplicate_keys() -> list[str]:
     return found
 
 
+def lines_problem(lines, source: str, gvariant: str, only_on=None) -> str:
+    """Why an oracle block's `lines` (the lines of the reference output its row compares, counted
+    from 0 after the header) cannot be read as written, or "": a list of distinct line numbers,
+    none negative (Python would count a negative one from the end), each present in every
+    committed file the row reads (those of `only_on` when the block has it)."""
+    if (not isinstance(lines, list) or not lines
+            or not all(isinstance(i, int) and not isinstance(i, bool) and i >= 0 for i in lines)):
+        return "must be a non-empty list of line numbers, 0 or more"
+    if len(set(lines)) != len(lines):
+        return "names a line twice"
+    import common
+    for path in sorted(common.GOLDEN.glob(f"{source}/*/{gvariant}.csv")):
+        if only_on is not None and path.parent.name not in only_on:
+            continue
+        n = sum(1 for _ in path.open()) - 1
+        if max(lines) >= n:
+            return f"asks for line {max(lines)} and {path.parent.name}/{path.name} has {n}"
+    return ""
+
+
 def object_problems(p: str, spec: dict) -> list[str]:
     """An `object` declaration (the candidate answers with its object, the runner computes the
     entry's checks from it: runner/objects.py) names a check the runner has and describes the
@@ -186,7 +303,7 @@ def object_problems(p: str, spec: dict) -> list[str]:
 
 
 UNIQUENESS_TABLE = Path(__file__).resolve().parent / "hits_uniqueness.tsv"
-UNIQUENESS_KINDS = ("hits",)                 # runner/hits_spectrum.py KINDS
+UNIQUENESS_KINDS = ("hits", "leading_eigen")   # runner/not_unique.py KINDS
 UNIQUENESS_SCALES = ("max", "sum", "unit")   # runner/hits_spectrum.py SCALES
 
 
@@ -205,14 +322,21 @@ def uniqueness_problems(p: str, spec: dict) -> list[str]:
     """An entry with `uniqueness: hits` (runner/hits_spectrum.py) reads A by its params (which,
     loops, scale), and every oracle of it declares undefined exactly the corpus fixtures whose
     leading singular value the classifier finds not simple: each of them (in undefined_on, or by a
-    tag of undefined_when), and beyond them only fixtures without edges (no answer at all). The list
+    tag of undefined_when), and beyond them only fixtures without edges (no answer at all). A sized
+    network has no verdict of the classifier here, so none may be named: a tool that gives nothing
+    there has failed, and that is no property of the measure. The list
     is the classifier's, never a hand choice: a fixture added to the corpus, or a change of the
-    classifier, shows up here."""
+    classifier, shows up here. An entry with `uniqueness: leading_eigen` (runner/leading_eigen.py) reads
+    the graph by its fn and is undirected; its list needs an eigensolver and is held to the classifier by
+    runner/tests/test_leading_eigen.py."""
     from common import fixture_names, load_fixture
     kind = spec["uniqueness"]
     if kind not in UNIQUENESS_KINDS:
         return [f"{p}: uniqueness must be one of {list(UNIQUENESS_KINDS)}"]
     params = spec.get("params") or {}
+    if kind == "leading_eigen":
+        return ([] if params.get("fn") == "leading_eigen" and spec.get("applies_to") == "undirected" else
+                [f"{p}: uniqueness: leading_eigen needs fn leading_eigen on undirected graphs"])
     if (params.get("which") not in ("hubs", "authorities") or params.get("loops", "twice") not in
             ("twice", "once", "ignore") or params.get("scale") not in UNIQUENESS_SCALES):
         return [f"{p}: uniqueness: hits needs params which (hubs, authorities), loops and scale "
@@ -274,6 +398,185 @@ def randomized_problems(key, spec) -> list[str]:
     return randomized.spec_problems(key, spec)
 
 
+def side_class(spec: dict, oracle: str, ospec: dict, fixture: str, tags: set) -> str:
+    """undefined | documented | bound | value of one oracle side on one fixture, as the reference
+    packs class it (scripts/refpack.py rows; scripts/tests/test_check_manifest.py holds the two equal)."""
+    if (fixture in ospec.get("undefined_on", []) or tags & set(ospec.get("undefined_when", []))
+            or ("only_on" in ospec and fixture not in ospec["only_on"])):
+        return "undefined"
+    if (fixture in ospec.get("pending_on", []) or fixture in ospec.get("differs_on", [])
+            or tags & set(ospec.get("differs_when", []))):
+        return "documented"
+    return "bound" if ospec.get("compare", spec.get("compare", "values")) in ("ge", "le") else "value"
+
+
+def load_lineages(root: Path):
+    """oracle -> lineage for an entry of an area, by the rule of agreement/lineage.toml (the tool's
+    library in data/tools.json, [[source]], [[wrapper]], [[shared]]); None where either file is not
+    checked out."""
+    import json
+    import tomllib
+    lin, tools = root / "agreement" / "lineage.toml", root / "data" / "tools.json"
+    if not lin.exists() or not tools.exists():
+        return None
+    d = tomllib.loads(lin.read_text())
+    library = {t["id"]: t["library"] for t in json.loads(tools.read_text())}
+    library.update({s["id"]: s["lineage"] for s in d.get("source", [])})
+
+    def covers(entries, e):
+        return entries == "*" or e in entries
+
+    def of(oracle: str, entry: str, area: str) -> str:
+        tool = oracle.split("/", 1)[0]
+        if tool == "definition":
+            return next((s["lineage"] for s in d.get("shared", []) if s["area"] == area
+                         and s["oracle"] == "definition" and covers(s["entries"], entry)), "definition")
+        for w in d.get("wrapper", []):
+            if w["tool"] == tool and covers(w["entries"], entry):
+                return w["lineage"]
+        return library.get(tool, tool)
+    return of
+
+
+def undefined_valued(areas: dict, harness: Path | None = None, lineage=None) -> list[tuple]:
+    """(area, entry, oracle, fixture, other) for every side declared undefined whose reference output
+    holds a finite value while `other`, a side of class value and of another lineage, has a reference
+    output on the same fixture. `areas`: the manifest by area; the fixtures and reference outputs are
+    those of `harness` (this directory)."""
+    import json
+    import math
+    harness = harness or Path(__file__).resolve().parent
+    root = str(harness.parent)
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from runner import references as refs
+    lineage = lineage or load_lineages(harness.parent) or (lambda oracle, _entry, _area: oracle.split("/", 1)[0])
+    metas = {}
+    for g in sorted(p.name for p in (harness / "fixtures").iterdir() if (p / "meta.json").exists()):
+        m = json.loads((harness / "fixtures" / g / "meta.json").read_text())
+        metas[g] = (m, set(m.get("tags", [])) | {"directed" if m["directed"] else "undirected"})
+    cache = {}
+
+    def values(oracle, entry, g, spec, ospec):
+        src, var = golden_source(oracle, entry)
+        path = str(harness / "golden" / src / g / f"{var}.csv")
+        if path not in cache:
+            cache[path] = refs.parse_golden(path)
+        raw = cache[path]
+        if raw is None:
+            return None
+        vals = refs.lines_of(raw, ospec["lines"]) if "lines" in ospec else raw
+        return refs.mode_values(vals, spec.get("compare", "values"))
+
+    out = []
+    for area, entries in sorted(areas.items()):
+        for key, spec in (entries or {}).items():
+            if not isinstance(spec, dict) or not isinstance(spec.get("oracles"), dict):
+                continue
+            oracles = {o: (s or {}) for o, s in spec["oracles"].items()}
+            if not any("undefined_on" in s or "undefined_when" in s or "only_on" in s for s in oracles.values()):
+                continue
+            for g, (meta, tags) in metas.items():
+                kind = spec.get("applies_to", "any")
+                if ((kind == "directed" and not meta["directed"]) or (kind == "undirected" and meta["directed"])
+                        or (spec.get("requires_weights") and not meta["weighted"])):
+                    continue
+                live = {o: s for o, s in oracles.items() if "/" not in o or g in s.get("only_on", [])}
+                klass = {o: side_class(spec, o, s, g, tags) for o, s in live.items()}
+                for o in sorted(live):
+                    if klass[o] != "undefined":
+                        continue
+                    v = values(o, key, g, spec, live[o])
+                    if not v or not any(math.isfinite(x) for x in v):
+                        continue
+                    mine = lineage(o, key, area)
+                    other = next((b for b in sorted(live) if klass[b] == "value" and lineage(b, key, area) != mine
+                                  and values(b, key, g, spec, live[b]) is not None), None)
+                    if other is not None:
+                        out.append((area, key, o, g, other))
+    return out
+
+
+def undefined_valued_problems(areas: dict, harness: Path | None = None, lineage=None) -> list[str]:
+    by = {}
+    for area, key, o, g, other in undefined_valued(areas, harness, lineage):
+        by.setdefault((area, key, o), []).append((g, other))
+    return [f"manifest/{area}.yaml: {key}: oracle {o}: declared undefined on {', '.join(g for g, _b in hits)}, "
+            f"where its reference output holds a finite value and another lineage has a value "
+            f"({', '.join(sorted({b for _g, b in hits}))}): the row has an answer, so declare the tool's value a "
+            f"convention (differs_on or differs_when, the reason naming the value), report it as a finding, or "
+            f"have the oracle write no value there"
+            for (area, key, o), hits in sorted(by.items())]
+
+
+_POWER_BOUNDS: dict = {}
+
+
+def power_bounds(areas: dict, harness: Path | None = None) -> dict:
+    """{(area, entry, oracle): (B, fixture)} for every power-iteration side (`power_step` or
+    `power_tol`) of an entry with `conditioned: hits`: B is the largest element of the side's
+    conditioned bound over the fixtures where the side is of class value and the graph has a bound,
+    and `fixture` the one that reaches it. The bound is what the side's stopping rule can leave on
+    that graph (fuzz/compare.py _hits_bound): nothing of the reference outputs enters it."""
+    import json
+    harness = harness or Path(__file__).resolve().parent
+    for d in (harness.parent, harness.parent / "fuzz"):
+        if str(d) not in sys.path:
+            sys.path.insert(0, str(d))
+    import compare as fuzz_compare
+    out = {}
+    graphs = {}
+    for area, entries in sorted(areas.items()):
+        for key, spec in (entries or {}).items():
+            if not isinstance(spec, dict) or spec.get("conditioned") != "hits":
+                continue
+            for oracle, ospec in (spec.get("oracles") or {}).items():
+                ospec = ospec or {}
+                if "power_step" not in ospec and "power_tol" not in ospec:
+                    continue
+                best = (0.0, None)
+                for g in sorted(p.name for p in (harness / "fixtures").iterdir() if (p / "meta.json").exists()):
+                    if g not in graphs:
+                        meta = json.loads((harness / "fixtures" / g / "meta.json").read_text())
+                        graphs[g] = (meta, set(meta.get("tags", [])) | {"directed" if meta["directed"] else "undirected"},
+                                     fuzz_compare.weighted_edges((harness / "fixtures" / g / "edges.csv").read_text()))
+                    meta, tags, edges = graphs[g]
+                    kind = spec.get("applies_to", "any")
+                    if ((kind == "directed" and not meta["directed"]) or (kind == "undirected" and meta["directed"])
+                            or (spec.get("requires_weights") and not meta["weighted"])
+                            or side_class(spec, oracle, ospec, g, tags) != "value"):
+                        continue
+                    params = dict(spec.get("params") or {}, **(ospec.get("convention") or {}))
+                    rule = (fuzz_compare.power_tol_of(ospec), fuzz_compare.power_step_of(ospec))
+                    memo = (str(harness), g, repr(sorted(params.items())), rule)
+                    if memo not in _POWER_BOUNDS:      # a function of the graph and the rule alone
+                        b = fuzz_compare.conditioned_bound("hits", meta["n"], edges, meta["directed"], params,
+                                                           rule[0], False, rule[1])
+                        _POWER_BOUNDS[memo] = max(b) if b else None
+                    if _POWER_BOUNDS[memo] is not None and _POWER_BOUNDS[memo] > best[0]:
+                        best = (_POWER_BOUNDS[memo], g)
+                out[(area, key, oracle)] = best
+    return out
+
+
+def power_tolerance_problems(areas: dict, harness: Path | None = None) -> list[str]:
+    """A power-iteration side of a `conditioned: hits` entry declares the absolute tolerance its
+    stopping rule leaves: between B and 2 B (power_bounds)."""
+    out = []
+    for (area, key, oracle), (bound, g) in sorted(power_bounds(areas, harness).items()):
+        spec = areas[area][key]
+        tol = (spec["oracles"][oracle] or {}).get("tolerance", spec.get("tolerance")) or {}
+        try:
+            have = float(tol.get("abs", 0))
+        except (TypeError, ValueError, AttributeError):
+            continue                 # its shape is reported by the tolerance check
+        if g is not None and not bound <= have <= 2 * bound:
+            out.append(f"manifest/{area}.yaml: {key}: oracle {oracle}: tolerance abs {have:g} is not what its stopping "
+                       f"rule leaves: the conditioned bound reaches {bound:.3g} on {g}, so abs must lie between "
+                       f"{bound:.3g} and {2 * bound:.3g} (derived from the graph and the rule, not fitted)")
+    return out
+
+
 def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
     problems = duplicate_keys()
     fixtures = set(fixture_names()) | sized_names()
@@ -282,6 +585,9 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
     except ValueError as e:
         return [str(e)]
     every = {k: v for entries in areas.values() for k, v in entries.items()}
+    problems += unbounded_problems(every, load_unbounded())
+    problems += prose_problems(every, {f"manifest/{p.name}": p.read_text() for p in manifest_files()},
+                               Path(__file__).resolve().parents[1])
 
     for area, entries in areas.items():
         where = f"manifest/{area}.yaml"
@@ -334,13 +640,15 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
             if "conditioned" in spec:
                 kind = spec["conditioned"]
                 params = spec.get("params") or {}
+                if params.get("fn") == "reading":          # the measure is the one it reads
+                    params = (every.get(params.get("of")) or {}).get("params") or {}
                 if (kind not in CONDITIONED or params.get("fn") not in CONDITIONED[kind]
                         or spec.get("compare", "values") != "values"
                         or (kind == "bonacich" and ("exponent" not in params or params.get("weighted")))
                         or (kind == "eigenpairs" and params.get("kind") not in ("adjacency", "laplacian",
                                                                                  "signless_laplacian"))
                         or (kind == "eigenvector" and (params.get("simple") or params.get("symmetrize")))
-                        or (kind in ("resistance", "kirchhoff") and spec.get("applies_to") != "undirected")
+                        or (kind in ("resistance", "kirchhoff", "current_flow", "second_order", "kemeny") and spec.get("applies_to") != "undirected")
                         or (kind == "hits" and spec.get("uniqueness") != "hits")
                         or (kind == "group_endpoints" and (params.get("measure") != "betweenness"
                                                            or params.get("weighted")))
@@ -357,20 +665,27 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                                     "unweighted and normalized; path_sums: weighted, unreachable nodes ignored)")
             for oracle, ospec in (spec.get("oracles") or {}).items():
                 t = (ospec or {}).get("power_tol")
-                if t is not None and (spec.get("conditioned") not in ("eigenvector", "eigenpairs", "pagerank", "hits")
+                if t is not None and (spec.get("conditioned") not in ("eigenvector", "eigenpairs", "pagerank", "hits",
+                                                                      "nx_power")
+                                      or (spec.get("conditioned") == "nx_power"
+                                          and (spec.get("params") or {}).get("fn") == "nxp_hits")
                                       or isinstance(t, bool) or not isinstance(t, (int, float)) or not 0 < t < 1):
                     problems.append(f"{p}: oracle {oracle}: power_tol must be a number in (0, 1) on an entry "
-                                    "whose conditioned kind is eigenvector, eigenpairs, pagerank or hits")
+                                    "whose conditioned kind is eigenvector, eigenpairs, pagerank, hits or "
+                                    "nx_power (there not on HITS, which takes power_step)")
                 t = (ospec or {}).get("distance_offset")
                 if t is not None and (spec.get("conditioned") != "path_sums" or isinstance(t, bool)
                                       or not isinstance(t, (int, float)) or not 0 < t < float("inf")):
                     problems.append(f"{p}: oracle {oracle}: distance_offset must be a positive number on an entry "
                                     "whose conditioned kind is path_sums")
                 t = (ospec or {}).get("power_step")
-                if t is not None and (spec.get("conditioned") != "hits" or "power_tol" in (ospec or {})
+                if t is not None and (not (spec.get("conditioned") == "hits"
+                                           or (spec.get("conditioned") == "nx_power"
+                                               and (spec.get("params") or {}).get("fn") == "nxp_hits"))
+                                      or "power_tol" in (ospec or {})
                                       or isinstance(t, bool) or not isinstance(t, (int, float)) or not 0 < t < 1):
                     problems.append(f"{p}: oracle {oracle}: power_step must be a number in (0, 1), without "
-                                    "power_tol, on an entry whose conditioned kind is hits")
+                                    "power_tol, on an entry whose conditioned kind is hits (or nx_power, on HITS)")
             if spec.get("compare", "values") not in COMPARE_MODES:
                 problems.append(f"{p}: compare must be one of {sorted(COMPARE_MODES)}")
             if "other_side" in spec:
@@ -419,6 +734,10 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                     elif mode not in ("ge", "le"):
                         problems.append(f"{q}: other_side on a row that is not one-sided (compare: {mode})")
                 source, gvariant = golden_source(oracle, key)
+                if "lines" in ospec:
+                    why = lines_problem(ospec["lines"], source, gvariant, ospec.get("only_on"))
+                    if why:
+                        problems.append(f"{q}: lines {why}")
                 if source != oracle:
                     # A convention check reads another entry's golden files:
                     # that entry must list the oracle, and the check must say
@@ -436,6 +755,28 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                     problems.append(f"{q}: differs_when/differs_on needs a reason")
                 if "reason" in ospec and "differs_when" not in ospec and "differs_on" not in ospec:
                     problems.append(f"{q}: reason without differs_when or differs_on")
+                # expect: what the tool returns under its convention, in a form the judges test
+                # (runner/declared.py, harness/declared.md); held to the reference outputs by
+                # scripts/declared.py check
+                if "expect" in ospec:
+                    if "differs_when" not in ospec and "differs_on" not in ospec:
+                        problems.append(f"{q}: expect without differs_when or differs_on")
+                    for why in declared.problems(ospec["expect"], set(spec["oracles"]),
+                                                 spec.get("compare", "values")):
+                        problems.append(f"{q}: {why}")
+                    for nm in declared.same_as(ospec["expect"]) if isinstance(ospec["expect"], list) else []:
+                        if not isinstance(nm, str):
+                            continue
+                        src, var = golden_source(nm, key)
+                        if nm == oracle or src not in every.get(var, {}).get("oracles", {}):
+                            problems.append(f"{q}: expect same_as {nm!r}: no other oracle {src!r} of entry {var!r}")
+                if "witness" in ospec and not (
+                        isinstance(ospec["witness"], list) and ospec["witness"]
+                        and all(isinstance(w, str) and w for w in ospec["witness"])):
+                    problems.append(f"{q}: witness is a non-empty list of fuzz/cases/ names")
+                if "everywhere" in ospec and not (isinstance(ospec["everywhere"], str)
+                                                  and len(ospec["everywhere"].split()) >= 4):
+                    problems.append(f"{q}: everywhere is a sentence saying why every fixture is covered")
                 if (("undefined_on" in ospec or "undefined_when" in ospec)
                         and not ospec.get("undefined_reason")):
                     problems.append(f"{q}: undefined_on/undefined_when needs an undefined_reason")
@@ -495,6 +836,11 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
         else:
             from common import FIXTURES
             problems += hits_spectrum.table_problems(FIXTURES, UNIQUENESS_TABLE)
+            try:
+                problems += power_tolerance_problems(areas)
+            except ImportError as e:  # a checkout without fuzz/
+                print(f"note: the power-iteration tolerances are not recomputed here ({e}); "
+                      "scripts/tests/test_check_manifest.py holds them")
     allowed = load_open_sides() if allowed_open is None else allowed_open
     found = open_sides(every)
     for key, oracle in sorted(found - allowed):
@@ -503,6 +849,7 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
     for key, oracle in sorted(allowed - found):
         problems.append(f"{OPEN_SIDES.name}: {key} / {oracle} is not a one-sided row without other_side "
                         "any more; remove the line")
+    problems += undefined_valued_problems(areas)
     problems += check_sizes(every)
     return problems
 
@@ -521,7 +868,9 @@ def check_sizes(every: dict) -> list[str]:
         if fn not in fns:
             problems.append(f"sizes/limits.yaml: fn {fn!r} is in no manifest entry")
     for v in lim.get("variants", []):
-        if v["class"] not in classes or v["match"].get("fn") not in fns:
+        used = any(all(s["params"].get(k) == val for k, val in v["match"].items())
+                   for s in every.values() if isinstance(s.get("params"), dict))
+        if (v["class"] is not None and v["class"] not in classes) or not v["match"] or not used:
             problems.append(f"sizes/limits.yaml: bad variant {v}")
     for o, cfg in lim["oracles"].items():
         if set(cfg["budget"]) != classes or not set(cfg["tiers"]) <= {"mid", "large"}:

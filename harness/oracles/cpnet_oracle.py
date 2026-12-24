@@ -5,7 +5,7 @@
 run as a black box, scored with the definition oracle's objectives.
 
 cpnet's algorithms are heuristics, so each one gives a feasible solution,
-not the optimum, and the candidate must do at least as well on the candidate's own
+not the optimum, and an answer must do at least as well on the entry's
 objective:
 
 - `core_periphery*_vs_cpnet`: Borgatti and Everett's (2000) discrete
@@ -13,26 +13,36 @@ objective:
   loop-free network) is scored by the correlation between the observed
   values and the ideal pattern, for the link convention of the entry
   (missing | ones | zeros) and the observed values it uses (weighted or
-  not). The candidate's best correlation must be at least that.
+  not). An answer's best correlation must be at least that.
 - `core_periphery_minres_vs_cpnet`: the least residual sum of squares
   sum (a_ij - c_i c_j)^2 over non-negative coreness vectors. The coreness
   vectors of cpnet's continuous algorithms (MINRES, Rombach, Rossa; those
   the installed version provides) are feasible, and the smallest residual
-  among them is written. The candidate's residual must be at most that.
+  among them is written. An answer's residual must be at most that.
 
-A value of -1 means no defined correlation (fewer than two pairs, or an
-observed or ideal pattern that does not vary), as the candidate reports it.
+cpnet's searches draw from NumPy's global generator, inside numba-compiled code (which keeps
+a state of its own that only compiled code can seed) and outside it. The script seeds both before
+every detect call (SEED), so a rerun returns the same core set and the same coreness vectors:
+unseeded, two runs of one commit gave correlations up to 2.0 apart (relative) and residuals up to
+0.32 apart.
+
+Where the observed values do not vary (or fewer than three nodes leave every
+ideal pattern constant) no core set has a correlation: the definition oracle's
+value is nan and there is nothing to bound. Where only cpnet's own core set
+makes the ideal pattern constant, that answer bounds nothing either. Both
+cells are declined.
 
     ~/oracle-envs/cpnet/bin/python oracles/cpnet_oracle.py
 """
 
 from __future__ import annotations
 
-import sys
 import importlib.metadata
+import sys
 
 import cpnet
 import networkx as nx
+import numba
 import numpy as np
 
 import groups_definition_oracle as defn
@@ -41,6 +51,22 @@ import unit  # noqa: E402
 
 ORACLE = "cpnet"
 AREA = None
+NO_VARIANCE = "the observed values do not vary: the definition has no value here, so there is nothing to bound"
+
+
+SEED = 20261223
+
+
+@numba.njit
+def _seed_compiled(s):
+    np.random.seed(s)
+
+
+def seed():
+    """The same draws for every detect call: numba's generator (seeded from compiled code only)
+    and NumPy's global one."""
+    _seed_compiled(SEED)
+    np.random.seed(SEED)
 
 
 def plain_graph(fx):
@@ -52,6 +78,7 @@ def plain_graph(fx):
 
 def be_core(fx):
     alg = cpnet.BE()
+    seed()
     alg.detect(plain_graph(fx))
     x = alg.get_coreness()
     return np.array([x[v] >= 0.5 for v in range(fx.n)])
@@ -59,8 +86,8 @@ def be_core(fx):
 
 def correlation(fx, core, links, weighted):
     a, mask = defn.value_matrix(fx, weighted)
-    if fx.n < 2 or np.var(a[mask]) == 0:
-        return -1.0
+    if fx.n < 3 or np.var(a[mask]) == 0:
+        raise unit.Refused(NO_VARIANCE)
     both = np.outer(core, core)
     neither = np.outer(~core, ~core)
     if links == "missing":
@@ -74,7 +101,7 @@ def correlation(fx, core, links, weighted):
         d = both[keep].astype(float)
     x = a[keep]
     if len(x) < 2 or np.var(x) == 0 or np.var(d) == 0:
-        return -1.0
+        raise unit.Refused("the ideal pattern of cpnet's core set is constant: it scores no correlation, so it bounds nothing")
     return float(np.corrcoef(x, d)[0, 1])
 
 
@@ -87,6 +114,7 @@ def coreness_vectors(fx):
             continue
         try:
             alg = cls()
+            seed()
             alg.detect(g)
             x = alg.get_coreness()
             c = np.array([float(x[v]) for v in range(fx.n)])
@@ -107,14 +135,14 @@ def compute(variant: str, spec: dict, fx):
     e = spec["params"]
     weighted = bool(e.get("weighted", False))
     if fx.n < 2:
-        return [-1.0]
+        raise unit.Refused(NO_VARIANCE)
     if e["fn"] == "core_periphery":
         if not any(a != b for a, b in zip(fx.src, fx.tgt)):
-            return [-1.0]
+            raise unit.Refused(NO_VARIANCE)
         return [correlation(fx, be_core(fx), e.get("links", "missing"), weighted)]
     a, mask = defn.value_matrix(fx, weighted)
     if np.var(a[mask]) == 0:
-        return [-1.0]
+        raise unit.Refused(NO_VARIANCE)
     best = [residual(fx, c, weighted) for c in coreness_vectors(fx)]
     return [min(best)] if best else None
 

@@ -73,8 +73,11 @@ class IharaBass(unittest.TestCase):
 
     def test_not_simple_is_declined(self):
         import spectral_matrices_definition_oracle as sm
-        self.assertEqual(sm.ihara(graph(2, [(0, 1), (0, 1)], False)), [])
-        self.assertEqual(sm.ihara(graph(1, [(0, 0)], False)), [])
+        import unit
+        with self.assertRaises(unit.Refused):
+            sm.ihara(graph(2, [(0, 1), (0, 1)], False))
+        with self.assertRaises(unit.Refused):
+            sm.ihara(graph(1, [(0, 0)], False))
 
 
 class EulerCircuitOrder(unittest.TestCase):
@@ -528,8 +531,11 @@ class GroupSharesFromMixing(unittest.TestCase):
             rows = read_values(Path(out) / "x" / "g" / "group_shares.csv")
             self.assertEqual([len(x) for x in rows], [5, 5, 5])
             self.assertEqual(rows[0][3:], (1.0, 1 / 3))
-            self.assertEqual(rows[1][3:], (-1.0, 0.0))
-            self.assertEqual(read_values(Path(out) / "x" / "one" / "group_shares.csv"), [(1.0, 0.0, 0.0, -1.0, -1.0)])
+            self.assertTrue(math.isnan(rows[1][3]))        # no tie: the E-I index is 0 / 0
+            self.assertEqual(rows[1][4], 0.0)
+            one = read_values(Path(out) / "x" / "one" / "group_shares.csv")[0]
+            self.assertEqual(one[:3], (1.0, 0.0, 0.0))
+            self.assertTrue(math.isnan(one[3]) and math.isnan(one[4]))
             nan = read_values(Path(out) / "x" / "nan" / "m.csv")[0]
             self.assertEqual(len(nan), 3)
             self.assertTrue(nan[1] != nan[1])
@@ -633,11 +639,15 @@ class ZeroLengthShortestPaths(unittest.TestCase):
             self.assertEqual(ro.edge_betweenness(weighted(n, edges, w, directed), True, False, False),
                              want, (edges, w, directed))
 
-    def test_zero_loop_precedes_its_node(self):
+    def test_a_zero_loop_precedes_its_node_only_in_the_bare_relation(self):
         import paths_definition_oracle as pd
         spec = {"params": {"fn": "paths_predecessors", "lengths": "weights"}}
-        # one node with two loops of weight 0: d(0) + 0 = d(0), as NetworkX's Dijkstra says
-        self.assertEqual(pd.compute(spec, weighted(1, [(0, 0), (0, 0)], [0, 0])), [(0,)])
+        g = weighted(1, [(0, 0), (0, 0)], [0, 0])
+        # one node with two loops of weight 0: d(0) + 0 = d(0), as NetworkX's Dijkstra says, but no
+        # path visits a node twice, so the loop precedes nothing on a shortest path. A record is
+        # v (n + 1) + u for each predecessor u of v, and u = n where v has none
+        tight = {"params": dict(spec["params"], relation="tight")}
+        self.assertEqual([pd.compute(tight, g), pd.compute(spec, g)], [[(0,)], [(1,)]])
 
 
 class ZeroWeightTieInInformationCentrality(unittest.TestCase):
@@ -980,12 +990,14 @@ class FloydWarshallOraclesOnANegativeCycle(unittest.TestCase):
         # and twomode's distances count hops, so no negative cycle reaches their numbers
         import resilience_definition_oracle as rd
         import steiner_definition_oracle as sd
+        import unit
         g = weighted(*self.PATH)
         for entry in ("kpp_distance_fragmentation_single_weighted", "kpp_distance_reach_single_weighted",
                       "group_closeness_weighted", "group_betweenness_weighted"):
             g.name = "path"
             self.assertTrue(no_value(lambda: rd.cell(entry, self.manifest[entry], g)), entry)
-        self.assertEqual(sd.compute(g, self.manifest["steiner_bounds_kou_weighted"]["params"]), [])
+        with self.assertRaises(unit.Refused):
+            sd.compute(g, self.manifest["steiner_bounds_kou_weighted"]["params"])
 
 
 class TrophicLevelsOnNegativeWeights(unittest.TestCase):

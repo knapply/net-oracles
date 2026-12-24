@@ -3,10 +3,11 @@
 directly from the definitions in manifest/css.yaml: the
 informant reports by rule, the consensus structures dyad by dyad, and each
 informant's agreement, hit rate and false alarm rate with exact fractions;
-the Romney-Batchelder consensus by maximum likelihood (EM) of the informant
-model with response bias.
+the Romney-Batchelder consensus as the fixed point EM reaches from the informants'
+report shares in the informant model with response bias (a stated procedure: the
+likelihood has several maxima and this one is not always the highest).
 
-This oracle shares no code or algorithmic idea with the candidate. Each fixture
+Each fixture
 has a hard time limit of 300 seconds (cell_limit.py, on every platform).
 
     python3 oracles/css_definition_oracle.py
@@ -93,9 +94,19 @@ def romney_batchelder(rep, tol=1e-12, max_iter=100000):
     """The consensus of the Batchelder-Romney informant model with response bias (Batchelder
     and Romney 1988): each dyad is a true tie with probability pi; informant k reports a true
     tie with probability h_k (hit rate) and a true non-tie with probability f_k (false alarm
-    rate), independently. Maximum likelihood by EM (Dempster, Laird and Rubin 1977) from the
-    share of informants reporting each dyad, until no posterior moves by more than `tol`; the
-    consensus holds the dyads whose posterior probability of a tie exceeds 1/2."""
+    rate), independently. Fitted by EM (Dempster, Laird and Rubin 1977) started from the share
+    of informants reporting each dyad (the start of Dawid and Skene 1979), until no posterior
+    moves by more than `tol`; the consensus holds the dyads whose posterior probability of a tie
+    exceeds 1/2.
+
+    This is the fixed point that start leads to, a stationary point of the likelihood and not
+    always its maximum: the likelihood has several maxima (and the mirror of each, ties and
+    non-ties exchanged with every h_k and f_k, has the same value), and no method here finds
+    the highest. On star8 with the reports of `reports` this start stops at a log-likelihood
+    of -251.375 while 165 of 300 uniform random starts reach -247.734 (10 of 56 dyads
+    differ), a fit of less able informants (mean h - f 0.37 against 0.61); on kite, path10
+    and florentine none of 300 random starts passes it. The entry is this procedure, with
+    its start, and sna's own fit (iterative, capped at 30 steps) is its second source."""
     import numpy as np
     r = np.array(rep, dtype=float)
     n = r.shape[1]

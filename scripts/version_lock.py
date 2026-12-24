@@ -8,7 +8,8 @@ version its lock installs (the lock that produced harness/golden/<tool>/VERSION)
 pinned reference pack (agreement/pin.toml, whose [tool_versions] holds the pack's PACK.json
 tool_versions, checked by scripts/agreement.py when it opens the pack) was built from another
 version, `pack_version` records that version; it is absent where the pack's version is the locked
-one. A tool whose role is `checked` must have reference outputs.
+one. A tool whose role is `checked` must have reference outputs and be named by a manifest entry; one
+that was only read about (`documented-only`) carries `version_documented`, never `version_tested`.
 
 A reference output names the tool that computed it in harness/golden/<tool>/VERSION, and each sized
 pack (harness/golden-sized/<tool>/*.json.gz) in its `version` field. The workflows install every tool
@@ -64,6 +65,7 @@ CLAIMS: dict[str, list[tuple[str, str, str]]] = {
     "cdindex": [("cdindex", "env:cdindex", "cdindex")],
     "cdlib": [("cdlib", "env:cdlib", "cdlib")],
     "centiserve": [("centiserve", "r", "centiserve")],
+    "concorr": [("concorR", "r", "concorR")],
     "cpnet": [("cpnet", "env:cpnet", "cpnet")],
     "definition": [],
     "egor": [("egor", "r", "egor")],
@@ -103,7 +105,9 @@ CLAIMS: dict[str, list[tuple[str, str, str]]] = {
     "signnet": [("signnet", "r", "signnet")],
     "sknetwork": [("scikit-network", "env:sknetwork", "scikit-network")],
     "sna": [("sna", "r", "sna")],
+    "psych": [("psych", "r", "psych")],
     "stats": [("R", "r", "R")],
+    "survival": [("R", "r", "R"), ("remstats", "r", "remstats"), ("remify", "r", "remify")],
     "tnet": [("tnet", "r", "tnet")],
     "tsna": [("tsna", "r", "tsna"), ("networkDynamic", "r", "networkDynamic")],
 }
@@ -112,6 +116,8 @@ CLAIMS: dict[str, list[tuple[str, str, str]]] = {
 UNLOCKED = {
     ("nauty", "nauty"): "the nauty release bundled in the pinned pynauty wheel (held through pynauty)",
     ("definition", "definition"): "direct evaluation in the repository's own code: no tool",
+    ("survival", "survival"): "the recommended package installed with the R release the lock names (R's own "
+                              "binaries carry it), not a line of the lock's snapshot",
     ("published", "published"): "published tables: no tool",
 }
 
@@ -374,6 +380,23 @@ def read_pin_versions(root: Path = ROOT) -> dict[str, str]:
     return dict(tomllib.loads(pin.read_text()).get("tool_versions", {})) if pin.exists() else {}
 
 
+def manifest_oracles(root: Path = ROOT) -> set[str]:
+    """The tools the manifest's entries name (a key of six spaces' depth or less under `oracles:`, read
+    without a YAML parser: this file needs the standard library only), `tool@variant` as `tool`."""
+    out: set[str] = set()
+    for p in sorted((root / "harness" / "manifest").glob("*.yaml")):
+        inside = False
+        for line in p.read_text().splitlines():
+            if re.match(r"^  \S", line):
+                inside = line.startswith("  oracles:")
+                out |= set(re.findall(r"[{,]\s*([A-Za-z][\w-]*)(?:@[\w.-]+)?\s*:\s*\{", line)) if inside else set()
+            elif inside:
+                m = re.match(r"^    ([A-Za-z][\w-]*)(?:@[\w.-]+)?:", line)
+                if m:
+                    out.add(m.group(1))
+    return out
+
+
 def check_tools(root: Path = ROOT, claims: dict | None = None, tools: list | None = None,
                 pack: dict[str, str] | None = None) -> list[str]:
     """data/tools.json's version_tested against the locks, and pack_version against the pinned pack."""
@@ -387,9 +410,16 @@ def check_tools(root: Path = ROOT, claims: dict | None = None, tools: list | Non
     errors = []
     if not pack:
         errors.append("agreement/pin.toml: no [tool_versions] (the pinned pack's PACK.json tool_versions)")
+    named = manifest_oracles(root)
     for t in tools:
         tid, text = t["id"], str(t.get("version_tested", ""))
         cl = claims.get(tid, [])
+        if named and t.get("role") == "checked" and tid not in named:
+            errors.append(f"tools.json {tid}: role checked, but no manifest entry names it: nothing of it is compared")
+        if t.get("role") in ("run-not-compared", "documented-only", "benchmarked-only") and tid in named:
+            errors.append(f"tools.json {tid}: role {t['role']}, but a manifest entry names it: it is run and compared")
+        if t.get("role") == "documented-only" and text:
+            errors.append(f"tools.json {tid}: a version_tested for a tool that was not run (version_documented holds it)")
         if tid not in claims:
             if t.get("role") == "checked":
                 errors.append(f"tools.json {tid}: role checked, but there is no harness/golden/{tid} "

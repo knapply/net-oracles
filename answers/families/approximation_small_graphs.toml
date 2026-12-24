@@ -308,16 +308,6 @@ why = "-1 for disconnected endpoints"
 value = [-1, -1]
 
 [[case]]
-graph = "pair"
-graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
-entry = "ap_local_connectivity"
-derivation = """Fewer than three nodes: the entry's encoding -1, -1."""
-value = [-1, -1]
-[[case.plant]]
-why = "the one edge counted"
-value = [1, 1]
-
-[[case]]
 graph = "path10"
 graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
 entry = "ap_dominating_set"
@@ -812,8 +802,8 @@ value = [9, 0, 2, 1, 3, 4, 5, 6, 7, 0, 9, 0, 1, 2, 3, 4, 5, 6, 7, 0, 9, 0, 1, 2,
 graph = "single_node"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "ap_nx_anneal"
-derivation = """The oracle writes [-1] when the graph is disconnected or has fewer than three nodes: one node, under three."""
-value = [-1]
+derivation = """The entry is NA (no tour) when the graph is disconnected or has fewer than three nodes: one node, under three."""
+value = "NA"
 [[case.plant]]
 why = "a tour reported"
 value = [2, 0, 0]
@@ -822,8 +812,8 @@ value = [2, 0, 0]
 graph = "two_triangles_isolate"
 graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
 entry = "ap_nx_anneal"
-derivation = """The oracle writes [-1] when the graph is disconnected or has fewer than three nodes: disconnected (the isolated node 6)."""
-value = [-1]
+derivation = """The entry is NA (no tour) when the graph is disconnected or has fewer than three nodes: disconnected (the isolated node 6)."""
+value = "NA"
 [[case.plant]]
 why = "a tour reported"
 value = [2, 0, 0]
@@ -865,8 +855,8 @@ value = [1, 1, 0, 1]
 graph = "single_node"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "ap_nx_anneal_valid"
-derivation = """No tours (one node, or disconnected), written [-1] as under ap_nx_anneal."""
-value = [-1]
+derivation = """No tours (one node, or disconnected), written NA as under ap_nx_anneal."""
+value = "NA"
 [[case.plant]]
 why = "four tours checked"
 value = [1, 1, 1, 1]
@@ -875,8 +865,8 @@ value = [1, 1, 1, 1]
 graph = "two_triangles_isolate"
 graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
 entry = "ap_nx_anneal_valid"
-derivation = """No tours (one node, or disconnected), written [-1] as under ap_nx_anneal."""
-value = [-1]
+derivation = """No tours (one node, or disconnected), written NA as under ap_nx_anneal."""
+value = "NA"
 [[case.plant]]
 why = "four tours checked"
 value = [1, 1, 1, 1]
@@ -960,7 +950,7 @@ graph = "single_node"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "ap_nx_random_valid"
 derivation = """Checks on NetworkX's seeded results: [maximal_independent_set is independent and maximal,
-0 <= closed pairs <= 200, the approximate diameter is -1 exactly when disconnected and otherwise at most the
+0 <= closed pairs <= 200, the approximate diameter is NA exactly when disconnected and otherwise at most the
 diameter, randomized_partitioning's cut value is the cut size of its set, the same for one_exchange]. Both
 procedures return (nx.cut_size(G, S), (S, rest)) for the set S they end with. One node: the only maximal independent set is {0};
 the one node has clustering 0, so every trial counts 0 closed pairs; the graph is connected and both
@@ -976,7 +966,7 @@ graph = "complete6"
 graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
 entry = "ap_nx_random_valid"
 derivation = """Checks on NetworkX's seeded results: [maximal_independent_set is independent and maximal,
-0 <= closed pairs <= 200, the approximate diameter is -1 exactly when disconnected and otherwise at most the
+0 <= closed pairs <= 200, the approximate diameter is NA exactly when disconnected and otherwise at most the
 diameter, randomized_partitioning's cut value is the cut size of its set, the same for one_exchange]. Both
 procedures return (nx.cut_size(G, S), (S, rest)) for the set S they end with. K6: any maximal independent set is one
 node; every node has clustering 1, so all 200 trials close (200); the two-sweep lower bound is 1, the

@@ -26,7 +26,7 @@ exactly) is a cell.
 A numeric cell is within the tolerance when |a - b| <= tol or
 |a - b| <= tol * max(|a|, |b|) (NaN matches NaN, an infinity only itself); any
 other cell must be equal as text. Every cell outside it is listed with its
-file and the cause the manifest gives: a one-sided bound (`ge`, `le`), a
+file and the cause the manifest gives: a one-sided bound (`ge`, `le`) of a `sampled` side, a
 documented input (the oracle's own `undefined_on` / `undefined_when`), within a sampled
 side's tolerance (only an oracle side marked `sampled` in the manifest: twice its tolerance, the
 bound two samples within it of the reference can be apart; a deterministic or seeded side has no
@@ -214,7 +214,11 @@ def compare_small(path: str, ref: bytes, new: bytes, t: Tally):
 
 # --------------------------------------------------------------- sized tier
 
-SUMMARY_EXACT = ("n", "kind", "nan", "pinf", "ninf", "members", "idx", "len", "sha", "nonfin")
+SUMMARY_EXACT = ("n", "kind", "nan", "pinf", "ninf", "members", "idx", "len", "sha", "nonfin", "lens")
+# What a summary of groups (kind "tuple") gained when it began to hold every row (sized.py: the hash
+# of the group sizes, the counts of NaN and infinite members, the hash where a group holds an
+# infinity, the projections of the members): a summary from before has none of them.
+GROUP_BINDING = ("lens", "nan", "pinf", "ninf", "sha", "nonfin")
 
 
 def compare_record(ra: dict, rb: dict, t: Tally, where: str):
@@ -236,6 +240,8 @@ def compare_record(ra: dict, rb: dict, t: Tally, where: str):
             continue
         if k == "nonfin" and (k not in sa or k not in sb) and "proj" not in sa:
             continue
+        if sa.get("kind") == "tuple" and "lens" not in sa and k in GROUP_BINDING and k not in sa:
+            continue    # the regeneration adds it; nothing committed to compare it with
         if k in SUMMARY_EXACT:
             if not t.text(sa.get(k), sb.get(k)):
                 out.append((f"{where} {k}", sa.get(k), sb.get(k)))
@@ -248,8 +254,8 @@ def compare_record(ra: dict, rb: dict, t: Tally, where: str):
 
 def cause_small(path: str, outside: list) -> str:
     tol, mode, differs_when, undefined = oracle_jobs.entry_rules(golden_rel(path))
-    if mode in ("ge", "le"):
-        return f"bound: compare {mode} (a heuristic's value; one-sided)"
+    if mode in ("ge", "le") and oracle_jobs.sampled(golden_rel(path)):
+        return f"bound: compare {mode} (a sampled heuristic's value; one-sided)"
     if oracle_jobs.documented_input(golden_rel(path)):
         return "documented input (the oracle's own undefined_on / undefined_when)"
     within = True
@@ -339,8 +345,8 @@ def cause_sized(oracle: str, fixture: str, entry: str, outside: list,
     oe = (e.get("oracles") or {}).get(oracle) or {}
     oe = oe if isinstance(oe, dict) else {}
     mode = str(oe.get("compare") or e.get("compare") or "")
-    if mode in ("ge", "le"):
-        return f"bound: compare {mode} (a heuristic's value; one-sided)"
+    if mode in ("ge", "le") and oracle_jobs.rerun_tolerance(e, oracle)[1]:
+        return f"bound: compare {mode} (a sampled heuristic's value; one-sided)"
     tags = sized_tags(fixture)
     if fixture in (oe.get("undefined_on") or []) or tags & set(oe.get("undefined_when") or []):
         return "documented input (the oracle's own undefined_on / undefined_when: no unique answer)"
@@ -495,6 +501,8 @@ def main(argv=None) -> int:
                                   if drop else pb["skipped"].get(e, "not computed"))
                         same_input = pa.get("source_sha256") == pb.get("source_sha256")
                         expected = bool(drop) or not same_input or reason.startswith(NOT_PLANNED + ":")
+                        if oracle_jobs.no_value(rec) and pb["skipped"].get(e):
+                            reason, expected = f"held no value (NA), and has none now: {reason}", True
                     skipped_now.append({"file": path, "entry": e, "area": a_, "reason": reason})
                     if not expected:
                         lost.append({"file": path, "entry": e, "reason": reason})

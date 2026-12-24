@@ -16,7 +16,7 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import FIXTURES  # noqa: E402
+from common import FIXTURES, NA  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "networkx"
@@ -45,12 +45,15 @@ def top(fx):
     return list(range(0, fx.n, 2))
 
 
+NOT_SPLIT = "an edge joins two nodes of one side of the split: not a bipartition"
+
+
 @measure("bipartite_color")
 def _bc(fx, e):
     try:
         c = nx.bipartite.color(simple(fx))
-    except nx.NetworkXError:
-        return [-1] * fx.n
+    except nx.NetworkXError as exc:
+        raise unit.Refused(f"NetworkXError: {exc}") from None
     return [c[v] for v in range(fx.n)]
 
 
@@ -81,8 +84,8 @@ def _lat(fx, e):
     g = simple(fx)
     try:
         c = nx.bipartite.latapy_clustering(g, mode=e["mode"])
-    except nx.NetworkXError:
-        return [-1] * fx.n
+    except nx.NetworkXError as exc:
+        raise unit.Refused(f"NetworkXError: {exc}") from None
     return [c[v] for v in range(fx.n)]
 
 
@@ -102,7 +105,7 @@ def _nr(fx, e):
     g = simple(fx)
     good = [v for v in g if len(g[v]) >= 2]
     r = nx.bipartite.node_redundancy(g, good)
-    return [r.get(v, -1.0) for v in range(fx.n)]
+    return [r.get(v, NA) for v in range(fx.n)]     # NetworkX raises on a node of degree below 2
 
 
 @measure("spectral_bipartivity")
@@ -140,7 +143,7 @@ def _vc(fx, e):
     g = simple(fx)
     t = set(top(fx))
     if any((a in t) == (b in t) for a, b in g.edges()):
-        return [-1]
+        raise unit.Refused(NOT_SPLIT)
     m = nx.bipartite.hopcroft_karp_matching(g, top_nodes=t)
     c = nx.bipartite.to_vertex_cover(g, m, top_nodes=t)
     return [(len(c), int(all(a in c or b in c for a, b in g.edges())))]
@@ -154,8 +157,9 @@ def _me(fx, e):
         h.add_edges_from([(2 * a, 2 * b + 1), (2 * b, 2 * a + 1)])
     try:
         return [nx.bipartite.maximal_extendability(h)]
-    except nx.NetworkXError:
-        return [-1]
+    except nx.NetworkXError as exc:
+        # also where the extendability is 0 ("The residual graph of G is not strongly connected")
+        raise unit.Refused(f"NetworkXError: {exc}") from None
 
 
 def _bipartition(fx, g):
@@ -168,7 +172,7 @@ def _hk(fx, e):
     g = simple(fx)
     t = _bipartition(fx, g)
     if t is None:
-        return [-1]
+        raise unit.Refused(NOT_SPLIT)
     m = nx.bipartite.hopcroft_karp_matching(g, top_nodes=t)
     pairs = {frozenset(p) for p in m.items()}
     return [(len(pairs), int(nx.is_matching(g, {tuple(p) for p in pairs})))]
@@ -179,13 +183,13 @@ def _mwfm(fx, e):
     g = simple(fx)
     t = _bipartition(fx, g)
     if t is None:
-        return [-1]
+        raise unit.Refused(NOT_SPLIT)
     for a, b in g.edges():
         g[a][b]["weight"] = float((min(a, b) + 2 * max(a, b)) % 7 + 1)
     try:
         m = nx.bipartite.minimum_weight_full_matching(g, top_nodes=t)
-    except ValueError:
-        return [-1]
+    except ValueError as exc:
+        raise unit.Refused(f"ValueError: {exc}") from None
     pairs = {frozenset(p) for p in m.items()}
     small = min(len(t), fx.n - len(t))
     total = sum(g[a][b]["weight"] for a, b in (tuple(p) for p in pairs))
@@ -197,9 +201,9 @@ def _hk_mates(fx, e):
     g = simple(fx)
     t = set(top(fx))
     if any((a in t) == (b in t) for a, b in g.edges()):
-        return [-1]
+        raise unit.Refused(NOT_SPLIT)
     m = nx.bipartite.hopcroft_karp_matching(g, top_nodes=top(fx))
-    return [m.get(v, -1) for v in range(fx.n)]
+    return [m.get(v, NA) for v in range(fx.n)]
 
 
 
@@ -214,14 +218,16 @@ def _eppstein(fx):
 @measure("nx_eppstein")
 def _epp(fx, e):
     m = _eppstein(fx)
-    return [-1] if m is None else (m or [(-2, -2)])
+    if m is None:
+        raise unit.Refused(NOT_SPLIT)
+    return m or [(-2, -2)]
 
 
 @measure("nx_eppstein_size")
 def _epp_size(fx, e):
     m = _eppstein(fx)
     if m is None:
-        return [-1]
+        raise unit.Refused(NOT_SPLIT)
     g = simple(fx)
     mate = dict(m)
     ok = all(g.has_edge(a, b) and mate.get(b) == a for a, b in m)

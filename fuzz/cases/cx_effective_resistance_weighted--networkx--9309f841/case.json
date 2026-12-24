@@ -1,0 +1,13 @@
+{
+ "also": [
+  "cx_cfb_weighted",
+  "cx_cfc_weighted",
+  "cx_resistance_weighted",
+  "cx_second_order_weighted",
+  "information_centrality_weighted"
+ ],
+ "class": "oracle_bug",
+ "entry": "cx_effective_resistance_weighted",
+ "group": "O30",
+ "tool": "networkx"
+}

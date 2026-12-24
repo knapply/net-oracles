@@ -10,7 +10,7 @@ Python binding, on the same graph built the same way, with undefined values writ
 each area's markers, as the R oracle writes them. Where the
 two disagree, the difference is in a binding's defaults or argument
 handling, not in the core. Variants whose R call has no Python
-counterpart are left out and noted in docs/drafts/convention_atlas.md.
+counterpart are left out and noted at the end of the variant table below.
 
 A second group of variants has no R call: python-igraph as a second source
 for entries that NetworkX or the definition oracle alone computed
@@ -77,7 +77,7 @@ def spectral_radius_noloops(fx):
 def personalized_pagerank(fx, alpha, weighted):
     """igraph's PRPACK personalized PageRank with restart weights 2 on node 0
     and 1 on node n - 1 (one node: all on it); an undirected self-loop is two
-    arc ends, parallel edges add up, as in the candidate's adjacency matrix."""
+    arc ends, parallel edges add up, as in the adjacency matrix the entries define."""
     if fx.n == 0:
         raise unit.Declined("no nodes")
     g = build(fx, weighted=weighted)
@@ -99,11 +99,23 @@ def eccentric_nodes(fx, pick):
     return [v for v in range(fx.n) if ecc[v] == best]
 
 
+def eccentric_nodes_weighted(fx, pick):
+    """As eccentric_nodes with the weights as lengths: the largest finite distance from each node in
+    igraph's distances. Two eccentricities within 1e-12 of each other are one (sums of the same
+    lengths added in another order)."""
+    if fx.n == 0:
+        return []
+    d = build(fx, weighted=True).distances(mode="out", weights=list(fx.weights))
+    ecc = [max(x for x in row if x != math.inf) for row in d]
+    best = pick(ecc)
+    return [v for v in range(fx.n) if math.isclose(ecc[v], best, rel_tol=1e-12, abs_tol=1e-12)]
+
+
 def edge_betweenness_subset(fx):
     """Edge betweenness over sources v % 2 == 0 and targets v % 3 == 0
     (igraph's sources and targets), on the network with parallel edges
     collapsed and loops dropped; each input edge gets its pair's value split
-    equally among the pair's parallel edges, a loop 0 (the candidate's
+    equally among the pair's parallel edges, a loop 0 (the entry's
     `parallel: collapse`)."""
     if fx.n == 0:
         return []
@@ -223,8 +235,8 @@ def flow_table(fx, use_weights):
             for v in range(n)]
     largest = max(raw, default=0.0)
     table = {"raw": raw, "fractional": frac, "normalized": norm,
-             "all_pairs": [x / total if total > 0 else 0.0 for x in raw],
-             "max": [x / largest if largest > 0 else 0.0 for x in raw]}
+             "all_pairs": [x / total if total > 0 else math.nan for x in raw],
+             "max": [x / largest if largest > 0 else math.nan for x in raw]}
     _FLOW_TABLES[key] = table
     return table
 
@@ -340,7 +352,7 @@ def rich_club(g):
 def rich_club_normalized(fx, e):
     """The rich-club coefficient over its mean on n_samples degree-preserving
     rewirings (Graph.rewire with q * m trials each, igraph's generator seeded
-    by random.seed(7)); -1 where a mean is 0."""
+    by random.seed(7)); declined where a mean is 0."""
     import random
     g = simple_undirected(fx)
     rc = rich_club(g)
@@ -353,7 +365,7 @@ def rich_club_normalized(fx, e):
             total[k] += x
     mean = [t / int(e["n_samples"]) for t in total]
     if any(x == 0 for x in mean):
-        return [-1.0]
+        raise unit.Refused("a mean of 0 over the rewired graphs: no ratio")
     return [a / b for a, b in zip(rc, mean)]
 
 
@@ -371,12 +383,12 @@ def connected_reference(g, niter):
 def small_world_sigma(fx, e):
     """sigma = (C / C_r) / (L / L_r), C the transitivity and L the mean
     distance, C_r and L_r means over nrand connected rewirings; the mean of
-    sigma over seeds 0 .. seeds - 1 (random.seed); -1 for a disconnected
-    network, NaN when C_r is 0."""
+    sigma over seeds 0 .. seeds - 1 (random.seed); declined for a disconnected
+    network (no mean distance), NaN when C_r is 0."""
     import random
     g = simple_undirected(fx)
     if g.vcount() < 2 or not g.is_connected():
-        return [-1.0]
+        raise unit.Refused("disconnected or one node: no mean distance")
     c, ell = g.transitivity_undirected(), g.average_path_length()
     vals = []
     for seed in range(int(e["seeds"])):
@@ -572,6 +584,8 @@ def compute(variant: str, spec: dict, fx):
         "walks_ppr_push_weighted": lambda: personalized_pagerank(fx, 0.3, True),
         "dm_center_reachable": lambda: eccentric_nodes(fx, min),
         "dm_periphery_reachable": lambda: eccentric_nodes(fx, max),
+        "dm_center_reachable_weighted": lambda: eccentric_nodes_weighted(fx, min),
+        "dm_periphery_reachable_weighted": lambda: eccentric_nodes_weighted(fx, max),
         "cx_ebc_subset_proportional": lambda: edge_betweenness_subset(fx),
         "automorphic_equivalence": lambda: automorphism_orbits(fx),
         **{name: (lambda: key_player(fx, e)) for name in (
@@ -600,7 +614,7 @@ def compute(variant: str, spec: dict, fx):
     # power_centrality (R binding only), assortativity_nominal(normalized =
     # False) (python-igraph 1.0.0 raises SystemError on the argument), and
     # eigenvector_centrality(directed = False) on a directed graph (raises
-    # InternalError "Invalid mode"). See docs/drafts/convention_atlas.md.
+    # InternalError "Invalid mode").
     if variant not in table:
         return None
     f = table[variant]

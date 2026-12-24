@@ -258,6 +258,7 @@ Every cited package and paper. Keys match `data/references.bib`.
 - <a id="kavitha2009cycle"></a>`kavitha2009cycle` Kavitha, T.; Liebchen, C.; Mehlhorn, K.; Michail, D.; Rizzi, R.; Ueckerdt, T. et al. (2009) Cycle Bases in Graphs: Characterization, Algorithms, Complexity, and Applications. \*Computer Science Review\*, 3(4), 199–243. doi:10.1016/j.cosrev.2009.08.001
 - <a id="kemeny1960finite"></a>`kemeny1960finite` Kemeny, J.G.; Snell, J.L. (1960) Finite Markov Chains.
 - <a id="kempe2002connectivity"></a>`kempe2002connectivity` Kempe, D.; Kleinberg, J.; Kumar, A. (2002) Connectivity and Inference Problems for Temporal Networks. \*Journal of Computer and System Sciences\*, 64(4), 820–842. doi:10.1006/jcss.2002.1829
+- <a id="kermarrec2009centralite"></a>`kermarrec2009centralite` Kermarrec, A.M.; Le Merrer, E.; Sericola, B.; Trédan, G. (2009) Centralité du second ordre : calcul distribué de l'importance de noeuds. \*AlgoTel\*. https://hal.inria.fr/inria-00384426
 - <a id="kermarrec2011second"></a>`kermarrec2011second` Kermarrec, A.M.; Le Merrer, E.; Sericola, B.; Trédan, G. (2011) Second Order Centrality: Distributed Assessment of Nodes Criticity in Complex Networks. \*Computer Communications\*, 34(5), 619–628. doi:10.1016/j.comcom.2010.06.007
 - <a id="kernighan1970efficient"></a>`kernighan1970efficient` Kernighan, B.W.; Lin, S. (1970) An Efficient Heuristic Procedure for Partitioning Graphs. \*The Bell System Technical Journal\*, 49(2), 291–307. doi:10.1002/j.1538-7305.1970.tb01770.x
 - <a id="kierstead2010fast"></a>`kierstead2010fast` Kierstead, H.A.; Kostochka, A.V.; Mydlarz, M.; Szemerédi, E. (2010) A Fast Algorithm for Equitable Coloring. \*Combinatorica\*, 30(2), 217–224. doi:10.1007/s00493-010-2483-5
@@ -290,6 +291,7 @@ Every cited package and paper. Keys match `data/references.bib`.
 - <a id="latapy2008triangles"></a>`latapy2008triangles` Latapy, M. (2008) Main-Memory Triangle Computations for Very Large (Sparse (Power-Law)) Graphs. \*Theoretical Computer Science\*, 407(1–3), 458–473. doi:10.1016/j.tcs.2008.07.017
 - <a id="latora2001efficient"></a>`latora2001efficient` Latora, V.; Marchiori, M. (2001) Efficient Behavior of Small-World Networks. \*Physical Review Letters\*, 87(19), 198701. doi:10.1103/PhysRevLett.87.198701
 - <a id="lauritzen1988local"></a>`lauritzen1988local` Lauritzen, S.L.; Spiegelhalter, D.J. (1988) Local Computations with Probabilities on Graphical Structures and Their Application to Expert Systems. \*Journal of the Royal Statistical Society: Series B (Methodological)\*, 50(2), 157–224. doi:10.1111/j.2517-6161.1988.tb01721.x
+- <a id="le2015estimating"></a>`le2015estimating` Le, C.M.; Levina, E. (2015) Estimating the Number of Communities in Networks by Spectral Methods. \*arXiv preprint arXiv:1507.00827\*.
 - <a id="leicht2008community"></a>`leicht2008community` Leicht, E.A.; Newman, M.E.J. (2008) Community Structure in Directed Networks. \*Physical Review Letters\*, 100(11), 118703. doi:10.1103/PhysRevLett.100.118703
 - <a id="lekkerkerker1962representation"></a>`lekkerkerker1962representation` Lekkerkerker, C.G.; Boland, J.C. (1962) Representation of a Finite Graph by a Set of Intervals on the Real Line. \*Fundamenta Mathematicae\*, 51(1), 45–64. doi:10.4064/fm-51-1-45-64
 - <a id="lempel2001salsa"></a>`lempel2001salsa` Lempel, R.; Moran, S. (2001) SALSA: The Stochastic Approach for Link-Structure Analysis. \*ACM Transactions on Information Systems\*, 19(2), 131–160.
@@ -427,6 +429,7 @@ Every cited package and paper. Keys match `data/references.bib`.
 - <a id="tong2006fast"></a>`tong2006fast` Tong, H.; Faloutsos, C.; Pan, J.Y. (2006) Fast Random Walk with Restart and Its Applications. \*Sixth International Conference on Data Mining\*, 613–622. doi:10.1109/ICDM.2006.70
 - <a id="tool_backbone"></a>`tool_backbone` (n.d.) backbone: Extracts the Backbone from Graphs. https://cran.r-project.org/package=backbone
 - <a id="tool_cdlib"></a>`tool_cdlib` (n.d.) CDlib: Community Discovery Library. https://github.com/GiulioRossetti/cdlib
+- <a id="tool_concorr"></a>`tool_concorr` (n.d.) concorR: CONCOR and Supplemental Functions. https://cran.r-project.org/package=concorR
 - <a id="tool_cpnet"></a>`tool_cpnet` (n.d.) cpnet: Core-periphery detection in networks. https://pypi.org/project/cpnet/
 - <a id="tool_deepwalk"></a>`tool_deepwalk` (n.d.) DeepWalk: Online learning of social representations. https://github.com/phanein/deepwalk
 - <a id="tool_egor"></a>`tool_egor` (n.d.) egor: Import and Analyse Ego-Centered Network Data. https://cran.r-project.org/package=egor

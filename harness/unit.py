@@ -105,6 +105,20 @@ def declared_undefined(ospec: dict, fx) -> bool:
             or ("only_on" in ospec and fx.name not in ospec["only_on"]))
 
 
+def sample_params(spec: dict, fx) -> dict:
+    """The params of a seed-sample entry as its oracle draws them on this fixture: `seeds` is the
+    number of lines to write. On a fixture of the committed corpus that is the entry's reference
+    sample (seeds 0..seeds-1) followed by `randomized.screen_blocks` further blocks of as many
+    seeds each: fresh draws no verdict is read from, on which every pair of reference tools is
+    screened before it is admitted as one law (harness/randomized.md, "The screen"). A generated
+    graph (the fuzz lane) or a sized one has no screen: the reference sample only."""
+    e = dict(spec["params"])
+    extra = int((spec.get("randomized") or {}).get("screen_blocks", 0))
+    if extra and (HERE / "fixtures" / fx.name / "meta.json").exists():
+        e["seeds"] = int(e["seeds"]) * (1 + extra)
+    return e
+
+
 def golden_text(rows) -> str:
     """The body of the golden file write_values writes for these rows (the one codec)."""
     keep = common.GOLDEN

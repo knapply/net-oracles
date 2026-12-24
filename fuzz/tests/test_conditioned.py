@@ -314,6 +314,72 @@ class CurrentFlowCloseness(NeedsNumpy):
         self.assertEqual(outcome("cx_cfc", ex, planted, self.graph, b="networkx")[0], "differs")
 
 
+def saved(name):
+    import json
+    case = ROOT / "fuzz" / "cases" / name
+    meta = json.loads((case / "meta.json").read_text())
+    return meta["n"], compare.weighted_edges((case / "edges.csv").read_text()), meta["directed"]
+
+
+class WalksOnALaplacian(NeedsNumpy):
+    """Current-flow betweenness, second-order centrality and Kemeny's constant on the two graphs of seed 20261230020
+    with weights over many orders of magnitude. EXACT is the definition's (decimal arithmetic: harness/laplacian.py,
+    held to rationals in scripts/tests/test_laplacian.py); the other values are NetworkX's 3.7."""
+    MILD = "rws_nodes_weighted--networkx--a204be14"                  # s025_gnp_dense, weights 4.6e-6 to 1e5
+    HARD = "cx_effective_resistance_weighted--networkx--9309f841"    # s021_cycle, 6.5e-5 to 7.4e5
+    SECOND = ([1644.2359217065894, 548.60511623874208, 548.61217688765998, 553.37010185088286],
+              [1644.2359216974721, 548.60511623880211, 548.61217688772001, 553.370101850943])
+    KEMENY = ([54548828.482509248], [54548827.907255761])
+
+    def judge(self, entry, exact, tool, graph):
+        return outcome(entry, exact, tool, graph, b="networkx")[0]
+
+    def test_the_rounding_of_the_tool_agrees_and_a_fault_past_the_bound_does_not(self):
+        for entry, kind, (exact, tool), name in (
+                ("cx_second_order_weighted", "second_order", self.SECOND, self.MILD),
+                ("cx_kemeny_weighted", "kemeny", self.KEMENY, self.HARD)):
+            graph = saved(name)
+            self.assertEqual(self.judge(entry, exact, tool, graph), "agree")
+            b = compare.conditioned_bound(kind, *graph, manifest()[entry]["params"])
+            for x, y, k in zip(exact, tool, b):
+                self.assertLess(abs(x - y), k)
+                self.assertLess(k, 1e-6 * x)
+            for i, k in enumerate(b):
+                self.assertEqual(self.judge(entry, exact, [x + 2.1 * k * (i == j) for j, x in enumerate(exact)], graph),
+                                 "differs")
+
+    def test_past_the_cap_there_is_a_bound_for_a_key_alone(self):
+        n, edges, directed = saved(self.HARD)
+        for entry, kind in (("cx_cfb_weighted", "current_flow"), ("cx_second_order_weighted", "second_order"),
+                            ("cx_cfc_weighted", "closeness"), ("cx_resistance_weighted", "resistance"),
+                            ("cx_effective_resistance_weighted", "kirchhoff"),
+                            ("information_centrality_weighted", "closeness")):
+            params = manifest()[entry]["params"]
+            self.assertIsNone(compare.conditioned_bound(kind, n, edges, directed, params), entry)
+            self.assertIsNotNone(compare.conditioned_bound(kind, n, edges, directed, params, cap=math.inf), entry)
+
+    def test_a_path_whose_values_are_known(self):
+        """Unit weights on a path: node v carries v (n - 1 - v) of the (n - 1)(n - 2) / 2 pairs."""
+        n = 40
+        edges = [(i, i + 1, 1.0) for i in range(n - 1)]
+        b = compare.conditioned_bound("current_flow", n, edges, False, {"fn": "cx_current_flow", "weighted": True})
+        self.assertLess(max(b), 1e-8)
+        c = np.diag(np.ones(n - 1), 1) + np.diag(np.ones(n - 1), -1)
+        x = np.linalg.inv((np.diag(c.sum(axis=1)) - c)[1:, 1:])
+        x = np.pad(x, ((1, 0), (1, 0)))
+        for v in range(1, n - 1):
+            cur = sum(np.abs((x[v] - x[u])[:, None] - (x[v] - x[u])[None, :]) for u in (v - 1, v + 1)) / 2
+            cur[v, :] = cur[:, v] = 0
+            got = cur.sum() / ((n - 1) * (n - 2))
+            self.assertLessEqual(abs(got - 2 * v * (n - 1 - v) / ((n - 1) * (n - 2))), b[v])
+
+    def test_no_bound_where_the_measure_has_no_value(self):
+        for edges in ([(0, 1, 1.0), (2, 3, 1.0)], [(0, 1, 1.0), (1, 2, 1.0), (2, 3, 0.0)],
+                      [(0, 1, 1.0), (1, 2, -1.0), (2, 3, 1.0)]):
+            for kind in ("current_flow", "second_order", "kemeny"):
+                self.assertIsNone(compare.conditioned_bound(kind, 4, edges, False, {"weighted": True}, cap=math.inf))
+
+
 SIGNLESS = {"fn": "graph_eigenvectors", "kind": "signless_laplacian", "count": 2, "end": "largest"}
 CENTRALITY = {"fn": "eigenvector", "mode": "in", "scale": "max", "loops": "twice"}
 WEIGHTED_UNIT = {"fn": "eigenvector", "mode": "in", "weighted": True, "scale": "unit", "loops": "once"}
@@ -697,8 +763,8 @@ class HitsPower(NeedsNumpy):
     def test_the_residue_of_h9_on_exact_zeros(self):
         """The two graphs of H9's retired cases, with the values of the hosted fuzz run 50747259911
         (seed 20261221): rustworkx's and NetworkX's residue on exact zeros is what their stopping
-        rule leaves on the graph's gap, so rustworkx agrees under the bound (NetworkX within its own
-        1e-12), and a fault 1.05 times the bound on the exact zero where rustworkx's residue is largest does not."""
+        rule leaves on the graph's gap, so each agrees within the entry's pair tolerance or under the bound of the graph (neither side's
+        tolerance for the committed fixtures is read on a fuzz graph), and a fault 1.05 times the bound on the exact zero where rustworkx's residue is largest does not."""
         hubs = (8, [(6, 5), (5, 3), (2, 1), (0, 6), (1, 3), (6, 2), (1, 5), (3, 0), (7, 1), (7, 4), (0, 4),
                     (5, 7), (4, 7)], [0, 0.34729635533386072, 0, 0, 0.12061475842818321, 0.30540728933227862,
                                       0.22668159690567749, 0],
@@ -716,8 +782,10 @@ class HitsPower(NeedsNumpy):
         for e, (n, arcs, exact, tools) in (("hits_hubs_networkx", hubs), ("hits_authorities_networkx", auth)):
             graph = (n, [(a, b, 1.0) for a, b in arcs], True)
             for tool, got in tools.items():
-                want = ("agree", "conditioned") if tool == "rustworkx" else ("agree", "")   # NetworkX: its 1e-12
-                self.assertEqual(outcome(e, exact, got, graph, b=tool), want, (e, tool))
+                # NetworkX's 5.7e-14 on the authorities graph is inside the entry's pair tolerance (1e-13)
+                flat = (e, tool) == ("hits_authorities_networkx", "networkx")
+                self.assertEqual(outcome(e, exact, got, graph, b=tool), ("agree", "" if flat else "conditioned"),
+                                 (e, tool))
             spec = manifest()[e]
             o = spec["oracles"]
             k = compare.conditioned_of(spec, n, edges_text(graph[1]), True, (o["definition"], o["rustworkx"]))
@@ -961,6 +1029,65 @@ class Assortativity(unittest.TestCase):
         p = {"fn": "assortativity_degree", "directed": True, "loops": "twice"}
         self.assertIsNone(compare.conditioned_bound("assortativity", 6, star, True, p))
         self.assertIsNone(compare.conditioned_bound("assortativity", 6, star, False, dict(p, weighted=True)))
+
+
+class ReciprocalMean(unittest.TestCase):
+    """compactness (unweighted): deep fuzz of seed 20261228404 met m008_power_law (graph seed
+    20261228412: 198 nodes, 382 edges, undirected; its weights, some negative, play no part),
+    the definition oracle (exact) 0.32862294689705857 against NetworkX's global_efficiency
+    0.32862294689713023, 2.2e-13 relative, above the flat 1e-13. NetworkX adds the 39006 positive
+    terms 1 / d in double precision (in its breadth-first order the plain float sum is its value bit
+    for bit), and (N + 1) u of the mean bounds such a sum in any order."""
+
+    def graph(self):
+        g = generators.draw(20261228412, "medium", "power_law")
+        w = g.weights or [1.0] * len(g.edges)
+        return g.n, [(a, b, x) for (a, b), x in zip(g.edges, w)], g.directed
+
+    def exact_and_float(self):
+        n, edges, _ = self.graph()
+        adj = defaultdict(set)
+        for a, b, _w in edges:
+            if a != b:
+                adj[a].add(b)
+                adj[b].add(a)
+        total, naive = Fraction(0), 0.0
+        for s in range(n):
+            dist, frontier = {s: 0}, [s]
+            while frontier:
+                nxt = []
+                for v in frontier:
+                    for w in sorted(adj[v]):
+                        if w not in dist:
+                            dist[w] = dist[v] + 1
+                            nxt.append(w)
+                frontier = nxt
+            for t, d in dist.items():
+                if d:
+                    total += Fraction(1, d)
+                    naive += 1 / d
+        pairs = n * (n - 1)
+        return float(total / pairs), naive / pairs
+
+    def test_the_definition_is_exact_and_the_float_sum_within_the_bound(self):
+        exact, naive = self.exact_and_float()
+        self.assertEqual(exact, 0.32862294689705857)
+        n, edges, directed = self.graph()
+        spec = manifest()["compactness"]
+        b = compare.conditioned_bound("reciprocal_mean", n, edges, directed, spec["params"])
+        err = abs(0.32862294689713023 - exact)
+        self.assertLessEqual(abs(naive - exact), b[0])
+        self.assertLessEqual(err, b[0])
+        graph = (n, edges, directed)
+        self.assertEqual(outcome("compactness", [exact], [0.32862294689713023], graph, b="networkx"),
+                         ("agree", "conditioned"))
+        k = compare.conditioned_of(spec, n, edges_text(edges), directed)
+        self.assertEqual(outcome("compactness", [exact], [exact + 1.05 * k[0]], graph, b="networkx")[0], "differs")
+        self.assertEqual(outcome("compactness", [exact], [exact - 0.95 * k[0]], graph, b="networkx")[0], "agree")
+
+    def test_no_bound_for_weighted_compactness(self):
+        self.assertIsNone(compare.conditioned_bound("reciprocal_mean", 3, [(0, 1, 2.0), (1, 2, 3.0)], False,
+                                                    {"fn": "compactness", "weighted": True}))
 
 
 class PathSums(unittest.TestCase):

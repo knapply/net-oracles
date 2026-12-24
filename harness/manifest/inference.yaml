@@ -1,7 +1,7 @@
 # Dyadic and node-level inference on a network: logistic regression QAP
 # (LR-QAP; sna's netlogit, UCINET's LR-QAP) and network autocorrelation
-# (sna's nacf; Moran 1950, Geary 1954). Format: see ../README.md; runners
-# in the candidate's adapter.
+# (sna's nacf; Moran 1950, Geary 1954). Format: see ../../README.md; runners
+# in a candidate's adapter.
 #
 # Inputs derived from the node index (0-based v, i, j), shared by the
 # runner and every oracle: the node attribute num7 = (7 v) % 11; dyadic
@@ -18,8 +18,8 @@
 # reports the deviance of the model with every coefficient 0 (2 N ln 2:
 # netlogit passes the intercept to glm as a column). The p-value entries hold Pr(z <= observed), Pr(z >= observed) and
 # Pr(|z| >= |observed|) per coefficient, over the permutation draws only
-# (sna's convention). sna's permutations come from R's generator and the
-# candidate's from its own counter-based streams, so the Monte Carlo p-values
+# (sna's convention). sna's permutations come from R's generator and another
+# tool's from its own, so the Monte Carlo p-values
 # are compared within a binomial band: with 1000 draws on each side the
 # standard deviation of a difference of two estimates of one p is at most
 # sqrt(2 * 0.25 / 1000) = 0.022, and abs 0.1 is about 4.5 of them. The
@@ -35,8 +35,8 @@
 # neighbourhood: W_ij = 1 when the geodesic distance from i to j is
 # exactly k (out), from j to i (in), or in the undirected reading (total);
 # lag 0 is the identity. With S0 = sum W and z = y - mean(y):
-# covariance (1 / S0) z' W z, correlation the covariance over z'z / (n - 1)
-# (1 at lag 0; sna's convention),
+# covariance (1 / S0) z' W z, correlation the covariance at lag k
+# over the covariance at lag 0, z'z / n (1 at lag 0),
 # Moran's I (n / S0) z' W z / z'z, Geary's C ((n - 1) / (2 S0))
 # sum_ij W_ij (y_i - y_j)^2 / z'z. NaN where a lag has no pairs or y is
 # constant. Lines are lags 0 to 3. The exhaustive entries hold
@@ -48,12 +48,10 @@ lr_qap:
   applies_to: any
   tolerance: {rel: 2.0e-4, abs: 1.0e-8}
   note: >-
-    rel 2e-4: glm stops when the relative change of the deviance falls
-    below 1e-8 and takes the standard errors from the working weights of
-    its last iteration, one step before the coefficients it reports; the
-    candidate iterates until every Newton step is below 1e-10 relative to its
-    coefficient and takes the information at the estimate. The
-    coefficients and deviances agree to about 1e-8; the standard errors
+    rel 2e-4: glm stops when the relative change of the deviance falls below 1e-8 and takes the
+    standard errors from the working weights of its last iteration, one step before the
+    coefficients it reports; the definition oracle iterates to the estimate and takes the
+    information there. The coefficients and deviances agree to about 1e-8; the standard errors
     and z-values differ by up to 1e-4 (gnp_dir_sparse, cycle7_dir).
   oracles:
     definition:
@@ -191,17 +189,26 @@ network_autocorrelation_moran:
   params: {fn: network_autocorrelation, kind: moran, neighborhood: out, lag_max: 3}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  note: >-
+    Also the network autocorrelation (network_autocorrelation_correlation, kind: correlation): the
+    help page of sna's nacf defines it as rho_k = sigma_k / sigma_0, the autocovariance at lag k
+    (the mean product of deviations over the S0 pairs at that distance) over the autocovariance at
+    lag 0 (the sum of squared deviations over n), which is (n / S0) (sum of products) / (sum of
+    squares), Moran's I term by term. It was an entry of its own until it was seen to be this
+    one; as a second entry it counted one agreement twice, so it is a name of this entry now and
+    adds no row. What nacf(type = 'correlation') itself returns is neither: 1 at lag 0 and, at
+    every other lag, the autocovariance (divisor: the pairs) over var(num7) (divisor: n - 1),
+    which is (n - 1) / n times Moran's I (path of 7 nodes, lag 1: -0.41879 against -0.48858).
   oracles:
     definition:
       call: "Moran's I of num7 at lags 0 to 3, exact rationals (inference_definition_oracle.py)"
     sna:
       call: "sna::nacf(m, num7, lag.max = 3, type = 'moran', neighborhood.type = 'out', mode = mode); a lag with no pairs at that distance NaN"
       note: >-
-        A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense
-        or small network) has no value: S0 = 0. The candidate and the
-        definition oracle give NaN; sna's nacf reports 0 there, so the oracle
-        script writes NaN at a lag where sna::neighborhood (nacf's own pairs:
-        partial, the same neighbourhood type and mode) has none.
+        A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense or small
+        network) has no value: S0 = 0. The definition oracle gives NaN; sna's nacf reports 0
+        there, so the oracle script writes NaN at a lag where sna::neighborhood (nacf's own
+        pairs: partial, the same neighbourhood type and mode) has none.
       undefined_when: [one_node]
       undefined_reason: >-
         The oracle script does not call sna on a network of one node.
@@ -217,31 +224,10 @@ network_autocorrelation_geary:
     sna:
       call: "sna::nacf(m, num7, lag.max = 3, type = 'geary', neighborhood.type = 'out', mode = mode); a lag with no pairs at that distance NaN"
       note: >-
-        A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense
-        or small network) has no value: S0 = 0. The candidate and the
-        definition oracle give NaN; sna's nacf reports 0 there, so the oracle
-        script writes NaN at a lag where sna::neighborhood (nacf's own pairs:
-        partial, the same neighbourhood type and mode) has none.
-      undefined_when: [one_node]
-      undefined_reason: >-
-        The oracle script does not call sna on a network of one node.
-
-network_autocorrelation_correlation:
-  non_numbers: [nan]
-  params: {fn: network_autocorrelation, kind: correlation, neighborhood: out, lag_max: 3}
-  applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
-  oracles:
-    definition:
-      call: "network autocorrelation of num7 at lags 0 to 3, exact rationals (inference_definition_oracle.py)"
-    sna:
-      call: "sna::nacf(m, num7, lag.max = 3, type = 'correlation', neighborhood.type = 'out', mode = mode); a lag with no pairs at that distance NaN"
-      note: >-
-        A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense
-        or small network) has no value: S0 = 0. The candidate and the
-        definition oracle give NaN; sna's nacf reports 0 there, so the oracle
-        script writes NaN at a lag where sna::neighborhood (nacf's own pairs:
-        partial, the same neighbourhood type and mode) has none.
+        A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense or small
+        network) has no value: S0 = 0. The definition oracle gives NaN; sna's nacf reports 0
+        there, so the oracle script writes NaN at a lag where sna::neighborhood (nacf's own
+        pairs: partial, the same neighbourhood type and mode) has none.
       undefined_when: [one_node]
       undefined_reason: >-
         The oracle script does not call sna on a network of one node.
@@ -257,11 +243,10 @@ network_autocorrelation_covariance:
     sna:
       call: "sna::nacf(m, num7, lag.max = 3, type = 'covariance', neighborhood.type = 'out', mode = mode); a lag with no pairs at that distance NaN"
       note: >-
-        A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense
-        or small network) has no value: S0 = 0. The candidate and the
-        definition oracle give NaN; sna's nacf reports 0 there, so the oracle
-        script writes NaN at a lag where sna::neighborhood (nacf's own pairs:
-        partial, the same neighbourhood type and mode) has none.
+        A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense or small
+        network) has no value: S0 = 0. The definition oracle gives NaN; sna's nacf reports 0
+        there, so the oracle script writes NaN at a lag where sna::neighborhood (nacf's own
+        pairs: partial, the same neighbourhood type and mode) has none.
       undefined_when: [one_node]
       undefined_reason: >-
         The oracle script does not call sna on a network of one node.
@@ -277,11 +262,10 @@ network_autocorrelation_moran_in:
     sna:
       call: "sna::nacf(m, num7, lag.max = 3, type = 'moran', neighborhood.type = 'in', mode = 'digraph'); a lag with no pairs at that distance NaN"
       note: >-
-        A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense
-        or small network) has no value: S0 = 0. The candidate and the
-        definition oracle give NaN; sna's nacf reports 0 there, so the oracle
-        script writes NaN at a lag where sna::neighborhood (nacf's own pairs:
-        partial, the same neighbourhood type and mode) has none.
+        A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense or small
+        network) has no value: S0 = 0. The definition oracle gives NaN; sna's nacf reports 0
+        there, so the oracle script writes NaN at a lag where sna::neighborhood (nacf's own
+        pairs: partial, the same neighbourhood type and mode) has none.
       undefined_when: [one_node]
       undefined_reason: >-
         The oracle script does not call sna on a network of one node.
@@ -297,11 +281,10 @@ network_autocorrelation_geary_total:
     sna:
       call: "sna::nacf(m, num7, lag.max = 3, type = 'geary', neighborhood.type = 'total', mode = 'digraph'); a lag with no pairs at that distance NaN"
       note: >-
-        A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense
-        or small network) has no value: S0 = 0. The candidate and the
-        definition oracle give NaN; sna's nacf reports 0 there, so the oracle
-        script writes NaN at a lag where sna::neighborhood (nacf's own pairs:
-        partial, the same neighbourhood type and mode) has none.
+        A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense or small
+        network) has no value: S0 = 0. The definition oracle gives NaN; sna's nacf reports 0
+        there, so the oracle script writes NaN at a lag where sna::neighborhood (nacf's own
+        pairs: partial, the same neighbourhood type and mode) has none.
       undefined_when: [one_node]
       undefined_reason: >-
         The oracle script does not call sna on a network of one node.
@@ -345,8 +328,8 @@ network_autocorrelation_geary_exact:
 # (rho, sigma, log-likelihood). rel 5e-4: sna maximizes the full likelihood
 # with optim's BFGS, stopping on a relative change of 1e-10 in the
 # likelihood, where the likelihood is flat in rho: the log-likelihoods
-# agree to 1e-11 and rho and beta to about 3e-4 (uniform_weights); the candidate and the
-# definition oracle maximize the likelihood concentrated in rho over
+# agree to 1e-11 and rho and beta to about 3e-4 (uniform_weights); the
+# definition oracle maximizes the likelihood concentrated in rho over
 # (-1 / r, 1 / r), r the largest absolute row sum of W, which bounds its
 # spectral radius ((-1, 1) for a row-normalized W, the usual parameter
 # space of the model; Anselin 1988). Where the likelihood still rises at an
@@ -373,9 +356,9 @@ network_lag_model:
       rerun_reason: as network_error_model
       differs_on: [gnp_dir_dense]
       reason: >-
-        The likelihood still rises at rho = -1, the end of the parameter
-        space of a row-normalized W; the candidate stops there, sna's
-        unconstrained BFGS goes beyond it.
+        The likelihood still rises at rho = -1, the end of the parameter space of a
+        row-normalized W; the definition stops there, sna's unconstrained BFGS goes beyond
+        it.
       undefined_on: [complete5_dir, complete6, empty, pair, single_node, real_small_state_migration]
       undefined_reason: >-
         The likelihood is flat in rho without ties (empty), and the model
@@ -413,9 +396,9 @@ network_error_model:
         would replace sna's answer with the definition oracle's.
       differs_on: [gnp_dir_dense, two_triangles_isolate]
       reason: >-
-        The likelihood still rises at an end of the parameter space
-        (-1, 1) of a row-normalized W; the candidate stops there, sna's
-        unconstrained BFGS goes beyond it.
+        The likelihood still rises at an end of the parameter space (-1, 1) of a
+        row-normalized W; the definition stops there, sna's unconstrained BFGS goes beyond
+        it.
       undefined_on: [complete5_dir, complete6, empty, pair, single_node, real_small_state_migration]
       undefined_reason: >-
         The likelihood is flat in rho without ties (empty), and the model

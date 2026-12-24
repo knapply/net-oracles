@@ -1,0 +1,5 @@
+{
+ "class": "convention",
+ "entry": "dm_barycenter_weighted",
+ "tool": "networkx"
+}

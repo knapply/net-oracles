@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "gmx_modularity_weighted",
+ "group": "C33",
+ "tool": "networkx"
+}

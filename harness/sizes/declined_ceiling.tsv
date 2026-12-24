@@ -1,0 +1,9 @@
+# Sized pairs a script ran and wrote no value for (`declined: ...`, with the condition the script fell
+# on, in a pack of harness/golden-sized/), per oracle, among the pairs the manifest still plans: a pair it
+# declares undefined for the tool, or puts over the tool's size limit, leaves its pack at the next
+# regeneration and is not counted. A script's condition is no declared reason: a run that ends with such
+# a pair fails (run_sized.verdict), so a new one cannot enter a pack unseen; this file holds the committed
+# packs to the same rule (scripts/tests/test_run_sized_states.py). A line may only fall, and an oracle
+# without a line has none. Of 867 such pairs (networkx 310, networkit 284, igraph 192, pyigraph 58,
+# rustworkx 23) each has been given a value, a declaration or a size limit (harness/review_status.md, B7).
+oracle	declined

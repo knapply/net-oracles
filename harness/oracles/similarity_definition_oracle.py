@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Definition oracle for Weisfeiler-Lehman hashes, SimRank, Panther, and
-graph edit distance. Shares no code with the candidate:
+graph edit distance:
 
 - hashes: the relabelling written out from Shervashidze et al. (2011) and
   NetworkX's documentation (label + sorted neighbour labels, BLAKE2b from
   Python's hashlib, the graph hash over the tuple of sorted label counts);
-- SimRank: Jeh and Widom's pairwise formula over in-neighbour pairs
-  (math.fsum), iterated with the stopping rule of each variant; the
-  fixed point by dense iteration to 1e-15;
+- SimRank: the fixed point of Jeh and Widom's (2002) equations, by dense
+  iteration until no entry moves by 1e-15 (within 9e-15 of the fixed point);
+  a tool's stopping tolerance is no part of the value;
 - Panther: the exact probability that a random path visits both nodes,
   by dynamic programming over (node, seen source, seen target);
 - edit distance: the minimum over every partial injective node mapping.
@@ -26,7 +26,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION, applies  # noqa: E402
+from common import DEFINITION_VERSION, NA, applies  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -113,52 +113,31 @@ def in_neighbours(fx, weighted):
 
 
 def simrank(fx, e):
+    """SimRank (Jeh and Widom 2002): the fixed point of S = max(C W' S W, I), W the adjacency
+    with its columns normalized (in-neighbour shares), C = 0.9. The map is a contraction of
+    factor C in the largest absolute entry (the columns of W are nonnegative and sum to at most
+    1), so the iteration from I converges to the one fixed point, and an iterate whose last
+    step moved no entry by more than d is within C d / (1 - C) of it: stopped at d < 1e-15,
+    within 9e-15. A tool's `tolerance` and stopping rule (the entry's `stop`) are its own, and
+    no part of the value."""
     n = fx.n
-    weighted = bool(e.get("weighted"))
-    tol = float(e.get("tolerance", 1e-4))
-    inw = in_neighbours(fx, weighted)
-    if tol < 1e-11:
-        w = np.zeros((n, n))
-        for t in range(n):
-            for s, x in inw[t].items():
-                w[s, t] = x
-        col = w.sum(axis=0)
-        col[col == 0] = 1
-        w = w / col
-        s = np.eye(n)
-        for _ in range(100000):
-            new = C * (w.T @ s @ w)
-            np.fill_diagonal(new, 1.0)
-            if np.max(np.abs(new - s), initial=0) < 1e-15:
-                s = new
-                break
-            s = new
-        return [float(s[u, v]) for u in range(n) for v in range(n)]
-    tot = [sum(inw[v].values()) for v in range(n)]
-    s = [[1.0 if u == v else 0.0 for v in range(n)] for u in range(n)]
-    relative = e.get("stop", "allclose") == "relative"
-    for _ in range(1000):
-        new = [[1.0] * n for _ in range(n)]
-        for u in range(n):
-            for v in range(n):
-                if u == v:
-                    continue
-                if not inw[u] or not inw[v]:
-                    new[u][v] = 0.0
-                    continue
-                total = math.fsum(xa * xb * s[a][b] for a, xa in inw[u].items()
-                                  for b, xb in inw[v].items())
-                new[u][v] = C * total / (tot[u] * tot[v])
-        if relative:
-            close = all(abs(new[u][v] - s[u][v]) <= tol * (1 + abs(s[u][v]))
-                        for u in range(n) for v in range(n))
-        else:
-            close = all(abs(s[u][v] - new[u][v]) <= tol + 1e-5 * abs(new[u][v])
-                        for u in range(n) for v in range(n))
+    inw = in_neighbours(fx, bool(e.get("weighted")))
+    w = np.zeros((n, n))
+    for t in range(n):
+        for s, x in inw[t].items():
+            w[s, t] = x
+    col = w.sum(axis=0)
+    col[col == 0] = 1
+    w = w / col
+    s = np.eye(n)
+    for _ in range(100000):
+        new = C * (w.T @ s @ w)
+        np.fill_diagonal(new, 1.0)
+        done = np.max(np.abs(new - s), initial=0) < 1e-15
         s = new
-        if close:
-            break
-    return [s[u][v] for u in range(n) for v in range(n)]
+        if done:
+            return [float(s[u, v]) for u in range(n) for v in range(n)]
+    raise RuntimeError("SimRank's iteration did not reach its fixed point")
 
 
 def hub(fx):
@@ -177,7 +156,7 @@ def panther(fx, steps=5):
         nb[b].add(a)
     kept = [v for v in range(fx.n) if nb[v]]
     s = hub(fx)
-    out = [-1.0] * fx.n
+    out = [NA] * fx.n      # the source itself and the isolated nodes have no similarity
     for t in kept:
         if t == s:
             continue

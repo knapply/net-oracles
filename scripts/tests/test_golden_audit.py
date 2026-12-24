@@ -95,6 +95,25 @@ class Audit(unittest.TestCase):
         self.assertEqual(len(stale), 1)
         self.assertIn("remove the line", stale[0])
 
+    def test_a_value_outside_the_range_of_its_measure_is_refused(self):
+        """The plant: a normalized diversity of 3.8 from a negative weight, committed and read by nobody
+        until a reader noticed."""
+        entries = {"diversity": {"oracles": {"definition": {}, "igraph": {"differs_on": ["path5"]}}}}
+        ranges = {"diversity": (0.0, 1.0, "a normalized entropy")}
+        for o in ("definition", "igraph"):
+            for f in self.METAS:
+                self.put(o, f, "diversity.csv")
+        bad = self.root / "harness/golden/definition/karate/diversity.csv"
+        bad.write_text("value\n0.5\nnan\n1\n")
+        self.assertEqual(ga.range_problems(self.root, entries, self.METAS, ranges), [])
+        bad.write_text("value\n0.5\n3.8\n-2\n")
+        out = ga.range_problems(self.root, entries, self.METAS, ranges)
+        self.assertEqual(len(out), 1)
+        self.assertIn("definition/karate/diversity.csv: 2 of 3 values outside [0, 1]", out[0])
+        entries["diversity"]["oracles"]["definition"] = {"undefined_on": ["karate"]}
+        self.assertEqual(ga.range_problems(self.root, entries, self.METAS, ranges), [])
+        self.assertIn("no measure gone", ga.range_problems(self.root, entries, self.METAS, {"gone": (0, 1, "r")})[0])
+
     def test_a_real_small_network_over_an_oracle_size_limit_is_not_planned(self):
         """size_limit keeps an oracle off a real small network over it (harness/common.py
         size_skip); a network under it, and an older fixture of any size, stay planned."""
@@ -251,6 +270,15 @@ class NonNumbers(unittest.TestCase):
             self.assertIn(p, bad[0])
             self.assertIn("in-band marker", bad[0])
 
+    def test_a_reference_of_nothing_but_minus_ones_must_say_what_it_is(self):
+        """The plant: a script that writes -1 for "no answer", in one cell or one per node."""
+        for body in ("-1\n", "-1\n-1\n-1\n", "-1 -1\n"):
+            p = self.put("networkx", "plain", body)
+            bad = self.problems()
+            self.assertEqual(len(bad), 1, body)
+            self.assertIn(p, bad[0])
+        self.assertEqual(self.problems({("networkx", "plain", -1.0): ("a correlation", "not a marker")}), [])
+
     def test_a_listed_marker_passes_and_a_stale_line_fails(self):
         self.put("networkx", "plain", "-999\n")
         listed = {("networkx", "plain", -999.0): ("NaN", "not migrated")}
@@ -309,6 +337,20 @@ class SizedTest(unittest.TestCase):
                 self.pack(root, {"a": why})
                 self.assertEqual(len(ga.sized_problems(root, {})[0]), 1, why)
 
+    def test_a_bare_decline_needs_its_line_and_the_manifest(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.pack(root, {"a": "declined: the oracle script wrote no value for this input"})
+            line, named = {("t", "mid_x", "a"): "why"}, {"undefined_on": ["mid_x"]}
+            self.assertEqual(len(ga.sized_problems(root, {}, {"a": {"oracles": {"t": named}}})[0]), 1)     # the manifest's word alone
+            for block, k in ((named, 0), ({"undefined_on": ["mid_y"]}, 1), ({"undefined_when": ["directed"]}, 1), ({}, 1)):
+                bad, n = ga.sized_problems(root, {}, {"a": {"oracles": {"t": block}}}, line)
+                self.assertEqual((len(bad), n["plan"]), (2 * k, 1 - k), block)      # unexplained, and a stale line
+            self.pack(root, {"a": "unexplained: the oracle script wrote no value for this input and gave no reason"})
+            self.assertEqual(len(ga.sized_problems(root, {}, {"a": {"oracles": {"t": named}}}, line)[0]), 2)
+            self.pack(root, {"a": "not planned: undefined_on lists the input"})
+            self.assertIn("lower BARE_PIN", ga.sized_problems(root, {}, {"a": {"oracles": {"t": named}}}, line)[0][0])
+
     def test_a_kept_value_must_be_listed_and_a_stale_line_goes(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
@@ -318,6 +360,30 @@ class SizedTest(unittest.TestCase):
             self.assertEqual(ga.sized_problems(root, listed)[0], [])
             self.pack(root, {})
             self.assertIn("delete the line", ga.sized_problems(root, listed)[0][0])
+
+
+class ExitStatus(unittest.TestCase):
+    """The command's status is its own finding: 0 without a problem, 1 with one (a branch that falls
+    through to the usage text ends with 2, which reads as a wrong call)."""
+
+    def status(self, cmd: str, **found) -> int:
+        import contextlib
+        import io
+        from unittest import mock
+        with mock.patch.multiple(ga, _live=lambda: (None, {"e": {}}, {}), small_metas=lambda root: {}, **found), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return ga.main([cmd])
+
+    def test_ranges(self):
+        for bad in ([], ["a planted value outside its range"]):
+            self.assertEqual(self.status("ranges", load_ranges=lambda p: {}, range_problems=lambda *a: bad), len(bad))
+
+    def test_sized(self):
+        n = {"values": 0, "size": 0, "tool": 0, "plan": 0, "script": 0}
+        for bad in ([], ["a planted pair without a reason"]):
+            self.assertEqual(self.status("sized", load_carried=lambda p: {}, sized_problems=lambda *a: (bad, n), BARE_PIN=0), len(bad))
+        for pin in (1, 2):      # a list shorter than its pin is a problem too
+            self.assertEqual(self.status("sized", load_carried=lambda p: {}, sized_problems=lambda *a: ([], n), BARE_PIN=pin), 1)
 
 
 if __name__ == "__main__":

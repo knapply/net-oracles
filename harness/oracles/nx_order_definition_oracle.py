@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Definition oracle for group C's NetworkX-ordered results (see
-the candidate's adapter): triangles by enumerating node triples of the
+"""Definition oracle for group C's NetworkX-ordered results (encodings:
+manifest/nx_order.yaml): triangles by enumerating node triples of the
 simple undirected graph, and flow hierarchy from strongly connected
 components found by mutual reachability; the prominent group's value
 by exhaustive search over the groups (unweighted: breadth-first path counts;
 weighted, with endpoints and not normalized: exact integer path lengths and
-inclusion-exclusion over the group's members); the greedy prominent group by
+inclusion-exclusion over the group's members), and the group itself where one group alone
+reaches it, its members by decreasing betweenness; the greedy prominent group by
 adding, k times, the node of largest exact group betweenness with endpoints,
 declining where two nodes tie. The ordered results (Kosaraju,
 biconnected component edges, label spreading) are compared with NetworkX
@@ -154,59 +155,49 @@ def node_reciprocity(fx):
     return out
 
 
+_BEST = {"key": None, "value": None}
+
+
+def _best_groups(fx, k):
+    """(the largest group betweenness without endpoints over all k-node groups, the groups
+    that reach it), in exact fractions; kept for the fixture just computed, so that the value
+    and the group entries search once."""
+    key = (fx.name, fx.n, fx.directed, tuple(fx.src), tuple(fx.tgt), k)
+    if _BEST["key"] != key:
+        adj, searches = _path_counts(fx)
+        best, arg = None, []
+        for group in itertools.combinations(range(fx.n), k):
+            through, _ = _group_betweenness(adj, searches, set(group))
+            if best is None or through > best:
+                best, arg = through, [group]
+            elif through == best:
+                arg.append(group)
+        _BEST["key"], _BEST["value"] = key, (best, arg, adj, searches)
+    return _BEST["value"]
+
+
 def prominent_value(fx, k):
     """Largest normalized group betweenness over all k-node groups, from
     shortest-path counts (breadth-first; parallel arcs and loops do not
     change them) with exact fractions."""
     if prominent_undefined(fx, k):
         return [NA]
+    best, _, _, _ = _best_groups(fx, k)
     n = fx.n
-    adj = [[] for _ in range(n)]
-    for a, b in zip(fx.src, fx.tgt):
-        if a == b:
-            continue
-        adj[a].append(b)
-        if not fx.directed:
-            adj[b].append(a)
-    adj = [sorted(set(r)) for r in adj]
-    searches = []
-    for s in range(n):
-        dist = {s: 0}
-        order = [s]
-        for v in order:
-            for w in adj[v]:
-                if w not in dist:
-                    dist[w] = dist[v] + 1
-                    order.append(w)
-        sigma = dict.fromkeys(order, 0)
-        sigma[s] = 1
-        for v in order:
-            for w in adj[v]:
-                if dist[w] == dist[v] + 1:
-                    sigma[w] += sigma[v]
-        searches.append((dist, order, sigma))
-    best = Fraction(0)
-    for group in itertools.combinations(range(n), k):
-        inside = set(group)
-        total = Fraction(0)
-        for s in range(n):
-            if s in inside:
-                continue
-            dist, order, sigma = searches[s]
-            avoid = dict.fromkeys(order, 0)
-            avoid[s] = 1
-            for v in order:
-                if v in inside:
-                    continue
-                for w in adj[v]:
-                    if dist[w] == dist[v] + 1:
-                        avoid[w] += avoid[v]
-            for t in order:
-                if t != s and t not in inside:
-                    total += Fraction(sigma[t] - avoid[t], sigma[t])
-        best = max(best, total)
-    value = best / ((n - k) * (n - k - 1))
-    return [two_decimals(value)]
+    return [two_decimals(best / ((n - k) * (n - k - 1)))]
+
+
+def prominent_group(fx, k):
+    """The value of prominent_value, then the one group that reaches it, its members in
+    increasing order (a group is a set: the order NetworkX lists it in is that of its
+    search). None where several groups reach the largest value in exact arithmetic."""
+    if prominent_undefined(fx, k):
+        return [NA]
+    best, arg, adj, searches = _best_groups(fx, k)
+    if len(arg) != 1:
+        return None
+    n = fx.n
+    return [two_decimals(best / ((n - k) * (n - k - 1))), tuple(sorted(arg[0]))]
 
 
 def _path_counts(fx):
@@ -413,50 +404,151 @@ def biconnected_order(fx):
 
 
 def label_spreading(fx, e, rel=1e-9):
-    """The published label propagation F <- P F + B from F = 0, run max_iter
-    times; seeds are the nodes v % 4 == 0 with class (v // 4) % 3. Harmonic:
-    P = D^-1 A with the seed rows zeroed and B = 1 at each seed's class, in
-    exact rational arithmetic. Local and global consistency: P = alpha
-    D^-1/2 A D^-1/2 and B = 1 - alpha at each seed's class. A is the summed
-    adjacency (a self-loop once on the diagonal), degrees are its column sums
-    (0 read as 1). Each node takes the class of its largest score, the first
-    class if all are zero, and -1 where another class is within rel of it."""
+    """Semi-supervised node classes from the closed forms of the two papers; seeds are the
+    nodes v % 4 == 0 with class (v // 4) % 3, and W is the summed adjacency.
+
+    Harmonic function (Zhu, Ghahramani and Lafferty 2003): the scores f are harmonic on the
+    unlabelled nodes, (D_uu - W_uu) f_u = W_ul f_l, with f_l the seeds' indicator rows; solved
+    in exact integer arithmetic (fraction-free elimination of the grounded Laplacian, which is
+    positive definite on the nodes joined to a seed, so no pivot is zero). A self-loop cancels
+    in D - W. A node that no path joins to a seed has no harmonic value.
+
+    Local and global consistency (Zhou, Bousquet, Lal, Weston and Scholkopf 2004): F* = (I -
+    alpha S)^-1 Y, S = D^-1/2 W D^-1/2 with W_ii = 0 as the paper sets it and Y the seeds'
+    indicator rows; a dense solve, checked by its residual (the eigenvalues of S lie in [-1,
+    1], so every score is within err = the residual over 1 - alpha of the exact one). No value
+    with a negative weight (D^-1/2 is not real).
+
+    Each node takes the class of its largest score, and -1 where no class is singled out:
+    another class within rel of the largest (and, for the dense solve, within 2 err: closer
+    than the solve can tell apart), or every score 0 (no seed reaches the node). An
+    iteration count (`max_iter`) is a tool's own cap and no part of the value."""
     from fractions import Fraction
     n = fx.n
-    exact = e.get("method") != "consistency"
-    zero = Fraction(0) if exact else 0.0
-    A = [[zero] * n for _ in range(n)]
-    for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
-        w = fx.weights[i] if e.get("weighted") and fx.weights else 1
-        w = Fraction(w) if exact else float(w)
-        A[a][b] += w
-        if a != b:
-            A[b][a] += w
-    deg = [sum(A[i][j] for i in range(n)) or (Fraction(1) if exact else 1.0) for j in range(n)]
     seeds = {v: (v // 4) % 3 for v in range(0, n, 4)}
     classes = sorted(set(seeds.values()))
     k = len(classes)
-    B = [[zero] * k for _ in range(n)]
-    if exact:
-        P = [[A[i][j] / deg[i] for j in range(n)] for i in range(n)]
+    err = 0
+    if e.get("method") != "consistency":
+        A = [[0] * n for _ in range(n)]
+        for a, b in zip(fx.src, fx.tgt):
+            if a != b:
+                A[a][b] += 1
+                A[b][a] += 1
+        # the unlabelled nodes joined to a seed
+        seen = set(seeds)
+        frontier = list(seeds)
+        while frontier:
+            v = frontier.pop()
+            for w in range(n):
+                if A[v][w] and w not in seen:
+                    seen.add(w)
+                    frontier.append(w)
+        unknown = [v for v in range(n) if v in seen and v not in seeds]
+        pos = {v: i for i, v in enumerate(unknown)}
+        m = len(unknown)
+        M = [[0] * (m + k) for _ in range(m)]
+        for v in unknown:
+            row = M[pos[v]]
+            row[pos[v]] = sum(A[v])
+            for w in range(n):
+                if not A[v][w]:
+                    continue
+                if w in pos:
+                    row[pos[w]] -= A[v][w]
+                else:
+                    row[m + classes.index(seeds[w])] += A[v][w]
+        prev = 1
+        for c in range(m):                       # Bareiss: every division is exact
+            piv = M[c][c]
+            if piv == 0:
+                raise RuntimeError("zero pivot in a grounded Laplacian")
+            for r in range(c + 1, m):
+                f = M[r][c]
+                if f or prev != 1 or piv != 1:
+                    Mr, Mc = M[r], M[c]
+                    M[r] = [0] * (c + 1) + [(Mr[j] * piv - f * Mc[j]) // prev for j in range(c + 1, m + k)]
+            prev = piv
+        F = [[Fraction(0)] * k for _ in range(n)]
         for v, c in seeds.items():
-            P[v] = [zero] * n
-            B[v][classes.index(c)] = Fraction(1)
+            F[v][classes.index(c)] = Fraction(1)
+        sol = [[Fraction(0)] * k for _ in range(m)]
+        for r in range(m - 1, -1, -1):
+            for c in range(k):
+                acc = Fraction(M[r][m + c]) - sum(M[r][j] * sol[j][c] for j in range(r + 1, m) if M[r][j])
+                sol[r][c] = acc / M[r][r]
+        for v in unknown:
+            F[v] = sol[pos[v]]
     else:
+        import numpy as np
+        if e.get("weighted") and fx.weights and any(w < 0 for w in fx.weights):
+            return None
         alpha = e.get("alpha", 0.99)
-        P = [[alpha * A[i][j] / math.sqrt(deg[i]) / math.sqrt(deg[j]) for j in range(n)] for i in range(n)]
+        W = np.zeros((n, n))
+        for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+            if a != b:
+                w = float(fx.weights[i]) if e.get("weighted") and fx.weights else 1.0
+                W[a, b] += w
+                W[b, a] += w
+        deg = W.sum(axis=1)
+        scale = np.where(deg > 0, 1.0 / np.sqrt(np.where(deg > 0, deg, 1.0)), 0.0)
+        system = np.eye(n) - alpha * (W * scale[:, None] * scale[None, :])
+        Y = np.zeros((n, k))
         for v, c in seeds.items():
-            B[v][classes.index(c)] = 1 - alpha
-    F = [[zero] * k for _ in range(n)]
-    for _ in range(e.get("max_iter", 30)):
-        F = [[sum(P[i][j] * F[j][c] for j in range(n) if P[i][j]) + B[i][c] for c in range(k)]
-             for i in range(n)]
+            Y[v, classes.index(c)] = 1.0
+        X = np.linalg.solve(system, Y)
+        X = X + np.linalg.solve(system, Y - system @ X)
+        resid = float(np.linalg.norm(Y - system @ X)) + 4 * n * 2.0 ** -52 * (
+            float(np.linalg.norm(X)) * float(np.linalg.norm(system)) + float(np.linalg.norm(Y)))
+        err = resid / (1 - alpha)
+        if not err <= 1e-9:
+            raise RuntimeError("the consistency system is not solved to 1e-9")
+        F = [[float(x) for x in row] for row in X]
     out = []
     for v in range(n):
         top = max(F[v])
-        best = F[v].index(top)
-        tied = top > 0 and sum(1 for x in F[v] if abs(x - top) <= rel * top) > 1
-        out.append(-1.0 if tied else float(classes[best]))
+        shared = top <= err or sum(1 for x in F[v] if abs(x - top) <= rel * top + 2 * err) > 1
+        out.append(-1.0 if shared else float(classes[F[v].index(top)]))
+    return out
+
+
+def label_spreading_steps(fx, e, rel=1e-9):
+    """NetworkX's documented procedure for the same two methods, not their papers' value: `steps`
+    times F <- P F + B from F = 0 (harmonic: P = D^-1 W with the seeds' rows 0 and B their
+    indicators; consistency: P = alpha S and B = (1 - alpha) Y; W the summed adjacency as an edge
+    list gives it, a loop once, S scaled by its column sums), then the class of the largest score,
+    the first class where every score is still 0, and -1 where another class is within rel of a
+    positive largest score."""
+    n = fx.n
+    seeds = {v: (v // 4) % 3 for v in range(0, n, 4)}
+    classes = sorted(set(seeds.values()))
+    weighted = e.get("weighted") and fx.weights
+    if weighted and any(w < 0 for w in fx.weights):
+        return None
+    W = [{} for _ in range(n)]
+    for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+        w = float(fx.weights[i]) if weighted else 1.0
+        W[a][b] = W[a].get(b, 0.0) + w
+        if a != b:
+            W[b][a] = W[b].get(a, 0.0) + w
+    deg = [math.fsum(row.values()) or 1.0 for row in W]
+    alpha = e.get("alpha", 0.99)
+    consistency = e.get("method") == "consistency"
+    P, B = [], []
+    for v in range(n):
+        if consistency:
+            P.append([(u, alpha * w / math.sqrt(deg[u] * deg[v])) for u, w in W[v].items()])
+        else:
+            P.append([] if v in seeds else [(u, w / deg[v]) for u, w in W[v].items()])
+        B.append([(1 - alpha if consistency else 1.0) if seeds.get(v) == c else 0.0 for c in classes])
+    F = [[0.0] * len(classes) for _ in range(n)]
+    for _ in range(e["steps"]):
+        F = [[math.fsum([B[v][c]] + [p * F[u][c] for u, p in P[v]]) for c in range(len(classes))] for v in range(n)]
+    out = []
+    for row in F:
+        top = max(row)
+        shared = top > 0 and sum(1 for x in row if abs(x - top) <= rel * top) > 1
+        out.append(-1.0 if shared else float(classes[row.index(top)]))
     return out
 
 
@@ -614,6 +706,8 @@ def version() -> str:
 
 def cell(variant, v, fx):
     e, why = v["params"], ""
+    if e["fn"] == "oracle_only":
+        e = dict(e, fn=e.get("kind"))
     if e["fn"] == "nxo_triangles":
         vals = triangles(fx)
     elif e["fn"] == "nxo_flow_hierarchy":
@@ -633,7 +727,7 @@ def cell(variant, v, fx):
             return None  # undefined_when multi_edges, as for NetworkX
         vals = (kosaraju_order if e["fn"] == "nxo_kosaraju" else biconnected_order)(fx)
     elif e["fn"] == "nxo_label_spreading":
-        vals = label_spreading(fx, e)
+        vals = label_spreading_steps(fx, e) if "steps" in e else label_spreading(fx, e)
     elif e["fn"] == "nxo_prominent" and e.get("weighted"):
         if not (e.get("value_only") and e.get("endpoints") and e.get("normalized") is False):
             return None  # the weighted search is written for this one set of options
@@ -642,8 +736,10 @@ def cell(variant, v, fx):
     elif e["fn"] == "nxo_prominent" and e.get("greedy"):
         vals = prominent_greedy(fx, e.get("k", 2))
         why = "two groups tie for a step of the greedy choice"
-    elif e["fn"] == "nxo_prominent":
+    elif e["fn"] == "nxo_prominent" and e.get("value_only"):
         vals = prominent_value(fx, e.get("k", 2))
+    elif e["fn"] == "nxo_prominent" and e.get("members") == "sorted":
+        vals = prominent_group(fx, e.get("k", 2))
     else:
         return None
     if vals is None and why:

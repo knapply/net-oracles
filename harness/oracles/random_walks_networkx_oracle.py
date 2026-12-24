@@ -73,6 +73,20 @@ VALID_MOVES = 6
 TARGET = 5
 
 
+# The walks of the sample may leave a reachable node out where the way to it has a small weight (fuzz seed
+# 20261230020, s025_gnp_dense: node 3 is entered from node 1 with probability 0.003 a move, and no walk of the
+# 200 entered it, an event of probability 0.16). They then show fewer nodes than `want`, and that is NetworkX's
+# law, not a fault, while the exact probability that every walk stays among the nodes seen is at least this.
+MISSED = 1e-6
+
+
+def stays_in(g, nodes):
+    """The probability that a walk of VALID_MOVES moves from node 0 stays within `nodes`."""
+    p = nx.to_numpy_array(g, nodelist=list(g), weight="weight")
+    p = (p / p.sum(axis=1, keepdims=True))[np.ix_(nodes, nodes)]
+    return float(np.linalg.matrix_power(p, VALID_MOVES)[nodes.index(0)].sum())
+
+
 def properties(g, stat):
     def draw():
         return [list(p) for p in nx.generate_random_paths(g, VALID_PATHS, path_length=VALID_MOVES,
@@ -97,7 +111,8 @@ def properties(g, stat):
             if v not in order:
                 order.append(v)
     order = order[:want]
-    ok = (len(order) == want and order[0] == 0 and len(set(order)) == len(order)
+    ok = ((len(order) == want or stays_in(g, order) ** VALID_PATHS >= MISSED)
+          and order[0] == 0 and len(set(order)) == len(order)
           and all(any(arc(u, v) for u in order[:k]) for k, v in enumerate(order) if k > 0))
     return [int(ok and same), want]
 

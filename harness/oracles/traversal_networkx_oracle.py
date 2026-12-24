@@ -18,6 +18,7 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "networkx"
@@ -71,7 +72,7 @@ def compute(spec, fx):
             pred, _ = nx.dijkstra_predecessor_and_distance(M, 0, weight=w)
             return [tuple([float(v)] + [float(p) for p in ps]) for v, ps in pred.items()]
         dist, paths = nx.single_source_dijkstra(M, 0, weight=w)
-        return [(float(v), float(d), float(paths[v][-2]) if len(paths[v]) > 1 else -1.0)
+        return [(float(v), float(d), float(paths[v][-2]) if len(paths[v]) > 1 else NA)
                 for v, d in dist.items()]
     if fn == "ord_bellman_ford":
         pred, dist = nx.bellman_ford_predecessor_and_distance(M, 0, weight=w)
@@ -80,18 +81,18 @@ def compute(spec, fx):
         try:
             return [float(v) for v in nx.bidirectional_shortest_path(M, 0, last)]
         except nx.NetworkXNoPath:
-            return []
+            return [NA]
     if fn == "ord_bidir_dijkstra":
         try:
             length, path = nx.bidirectional_dijkstra(M, 0, last, weight=w)
         except nx.NetworkXNoPath:
-            return []
+            return [NA, float("inf")]
         return [float(v) for v in path] + [float(length)]
     if fn == "ord_astar":
         try:
             return [float(v) for v in nx.astar_path(M, 0, last, weight=w)]
         except nx.NetworkXNoPath:
-            return []
+            return [NA]
     raise ValueError(fn)
 
 

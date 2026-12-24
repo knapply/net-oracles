@@ -6,6 +6,7 @@
     python3 scripts/golden_audit.py constant           # fail on a measure whose every golden is one constant, unless listed
     python3 scripts/golden_audit.py nonnumbers         # fail on a cell format 2 does not spell, an undeclared
                                                        # non-number, or an in-band marker not listed
+    python3 scripts/golden_audit.py ranges             # fail on a reference value outside its measure's range
     python3 scripts/golden_audit.py sized              # fail on a sized pair without a value or a reason, or a
                                                        # value kept without recomputation that is not listed
     python3 scripts/golden_audit.py list               # every orphan with its reason (the allow-list's lines)
@@ -56,10 +57,18 @@ that the file's manifest entry does not list in `non_numbers` fails (NaN, an inf
 an answer only where the entry says so); and a cell holding one of the in-band markers of format 1
 that no committed reference holds as a genuine value (-999, -1000, -1001, -1e9, -2e9: LEGACY below) fails
 unless harness/inband_markers.tsv lists the (oracle, entry, marker) as not migrated yet. That list
-may only shrink: a line whose marker no reference of the pair holds any more fails. A marker -1 is
-listed there too where a script still writes it for a non-number: -1 is a genuine value of many
-measures, so it cannot be found by its value, and its lines are checked only for being stale.
+may only shrink: a line whose marker no reference of the pair holds any more fails. -1 is a genuine
+value of many measures, so it cannot be found by its value alone; a reference output whose every cell is
+-1 has the shape of a marker, and fails unless the list says what the -1 is: a value of the measure, or
+a marker still to be migrated.
 
+`ranges` holds the reference values of a measure whose definition bounds it (a normalized entropy,
+a share, a correlation, a p-value) to that range: harness/value_ranges.tsv lists the measure, the
+bounds and why they hold on every input the measure is defined on. A reference that is not declared
+to differ from the definition (`differs_on`, `differs_when`) and holds a number outside the range,
+beyond rounding, is not a value of the measure: the script answered on an input outside its domain,
+and the manifest must decline it there. Every side can agree on such a number, or stand alone with
+it, so no comparison finds it. A side declared to differ may leave the range: that is its reason.
 `sized` reads the packs of the sized tier (harness/golden-sized/). A pair without a value must say why: the
 condition the script declined on, the tool's own message, the time or memory limit, or the plan
 (harness/sizes/sized.py SKIP_STATES); one without a reason, and one lost to an error of the script or an
@@ -375,12 +384,74 @@ def nonnumber_problems(root: Path, entries: dict, inband: dict) -> list[str]:
                     problems.append(f"{path}: holds {m:g}, an in-band marker of reference format 1; write "
                                     f"the non-number as nan, inf, -inf or NA (runner/cells.py), or list "
                                     f"({oracle}, {name}, {m:g}) in {INBAND}")
+        if flat == {-1.0} and (oracle, name, -1.0) not in inband:
+            problems.append(f"{path}: every cell is -1, the shape of a marker for \"no answer\"; write NA, nan or "
+                            f"no file (undefined_when, undefined_on), or list ({oracle}, {name}, -1) in {INBAND} "
+                            "with what the -1 is")
     for key, (meaning, why) in sorted(inband.items()):
         if key[0] == "?":
             problems.append(f"{INBAND}: {key[1]!r}: {why}")
         elif key not in seen:
             problems.append(f"{INBAND}: ({key[0]}, {key[1]}, {key[2]:g}) is listed but no reference of the "
                             f"pair holds the marker any more; remove the line")
+    return problems
+
+
+RANGES = "harness/value_ranges.tsv"
+
+
+def load_ranges(path: Path) -> dict[str, tuple]:
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from runner import ranges
+    return ranges.load(path)
+
+
+def declared_differs(ospec: dict, fixture: str, meta: dict) -> bool:
+    tags = set(meta.get("tags", [])) | {"directed" if meta.get("directed") else "undirected"}
+    return fixture in (ospec.get("differs_on") or []) or bool(tags & set(ospec.get("differs_when") or []))
+
+
+def graph_size(root: Path, fixture: str, meta: dict) -> dict | None:
+    """The size a range's ends may name (runner/ranges.py), None where the fixture's edges are not at hand."""
+    from runner import ranges as ranges_mod
+    for sub in ("fixtures", "fixtures-extra"):
+        p = root / "harness" / sub / fixture / "edges.csv"
+        if p.exists():
+            return ranges_mod.size_of(int(meta["n"]), ranges_mod.file_weights(p))
+    return None
+
+
+def range_problems(root: Path, entries: dict, metas: dict[str, dict], ranges: dict) -> list[str]:
+    """Reference numbers outside the range of their measure, on the planned rows of the small corpus."""
+    import math
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from runner import cells
+    from runner import ranges as ranges_mod
+    problems, sizes = [], {}
+    for k, (lo, hi, why) in sorted(ranges.items()):
+        spec = entries.get(k)
+        if not spec:
+            problems.append(f"{RANGES}: no measure {k} in the manifest; remove the line")
+            continue
+        for oracle, ospec in (spec.get("oracles") or {}).items():
+            o, name = oracle.split("/", 1) if "/" in oracle else (oracle, k)
+            for fixture, meta in metas.items():
+                path = root / "harness" / "golden" / o / fixture / f"{name}.csv"
+                if (not planned(spec, ospec or {}, fixture, meta) or not path.exists()
+                        or declared_differs(ospec or {}, fixture, meta)):
+                    continue
+                rows = cells.parse_text(path.read_text(), cells.FORMAT)
+                nums = [x for v in rows for x in (v if isinstance(v, tuple) else (v,))
+                        if isinstance(x, (int, float)) and not math.isnan(x)]
+                if fixture not in sizes:
+                    sizes[fixture] = graph_size(root, fixture, meta)
+                bad = ranges_mod.outside((lo, hi), nums, sizes[fixture])
+                if bad:
+                    problems.append(f"harness/golden/{o}/{fixture}/{name}.csv: {len(bad)} of {len(nums)} values "
+                                    f"outside [{lo:g}, {hi:g}] (e.g. {bad[0]!r}), the range of {k} ({why}): "
+                                    f"decline the input in the manifest, or correct the script")
     return problems
 
 
@@ -393,15 +464,22 @@ def _live():
 
 
 CARRIED = "harness/sizes/carried.tsv"
+BARE = "harness/sizes/bare_declines.tsv"
+BARE_PIN = 0            # lines of BARE: lowered as packs are computed again, never raised
 
 
-def sized_problems(root: Path, carried: dict[tuple[str, str, str], str]) -> tuple[list[str], dict[str, int]]:
-    """(problems, counts) of the sized packs: pairs without a reason, values kept and not listed, stale lines."""
+def sized_problems(root: Path, carried: dict[tuple[str, str, str], str],
+                   entries: dict | None = None, bare: dict | None = None) -> tuple[list[str], dict[str, int]]:
+    """(problems, counts) of the sized packs: pairs without a reason, values kept and not listed, stale lines.
+    `bare`: the listed pairs whose pack gives no reason, written before the manifest declared the pair undefined
+    for the tool on the network by name (undefined_on of `entries`); a declaration alone excuses no pair, since a
+    script that stopped for another reason would leave the same silence."""
     import gzip
     import json
     sys.path.insert(0, str(ROOT / "harness" / "sizes"))
     import sized
-    bad, seen = [], set()
+    bad, seen, bare = [], set(), bare or {}
+    met = set()
     count = {"values": 0, "size": 0, "tool": 0, "plan": 0, "script": 0}
     for p in sorted((root / "harness" / "golden-sized").glob("*/*.json.gz")):
         pack = json.loads(gzip.decompress(p.read_bytes()))
@@ -409,7 +487,14 @@ def sized_problems(root: Path, carried: dict[tuple[str, str, str], str]) -> tupl
         count["values"] += len(pack["entries"])
         for key, why in sorted(pack["skipped"].items()):
             state = sized.skip_state(why)
+            block = ((entries or {}).get(key) or {}).get("oracles", {}).get(pack["oracle"]) or {}
+            at = (pack["oracle"], pack["fixture"], key)
+            if why == sized.BARE and at in bare and pack["fixture"] in (block.get("undefined_on") or []):
+                met.add(at)
+                state = "plan"
             count[state] += 1
+            if state == "plan":
+                continue
             if state == "script" or why.startswith("tool error"):
                 bad.append(f"{where} {key}: no value: {why}")
             elif why in ("declined", sized.BARE) or not why.partition(":")[2].strip() and state == "tool":
@@ -421,6 +506,8 @@ def sized_problems(root: Path, carried: dict[tuple[str, str, str], str]) -> tupl
                 bad.append(f"{where} {key}: {why}; not listed in {CARRIED}")
     bad += [f"{' '.join(at)}: listed in {CARRIED} and computed by the last update: delete the line"
             for at in sorted(set(carried) - seen)]
+    bad += [f"{' '.join(at)}: listed in {BARE}, and the pack gives a reason or a value by now, or the manifest no "
+            "longer names the network: delete the line and lower BARE_PIN" for at in sorted(set(bare) - met)]
     return bad, count
 
 
@@ -482,14 +569,25 @@ def main(argv: list[str]) -> int:
             print(b)
         print(f"{len(inband)} listed in-band markers not migrated, {len(bad)} problems")
         return 1 if bad else 0
+    if cmd == "ranges":
+        ranges = load_ranges(ROOT / RANGES)
+        bad = range_problems(ROOT, entries, small_metas(ROOT), ranges)
+        for b in bad:
+            print(b)
+        print(f"{len(ranges)} measures with a stated range, {len(bad)} problems")
+        return 1 if bad else 0
     if cmd == "sized":
         carried = load_carried(ROOT / CARRIED)
-        bad, n = sized_problems(ROOT, carried)
+        bare = load_carried(ROOT / BARE)
+        bad, n = sized_problems(ROOT, carried, entries, bare)
+        if len(bare) != BARE_PIN:
+            bad.append(f"{BARE}: {len(bare)} lines, BARE_PIN = {BARE_PIN}: " +
+                       ("the list may only shrink" if len(bare) > BARE_PIN else "lower the pin to it"))
         for b in bad[:60]:
             print(b)
         print(f"{n['values']} sized values; without one: {n['tool']} declined or refused with a reason, {n['size']} past "
               f"the time or memory limit, {n['plan']} not planned; {len(carried)} listed values kept without "
-              f"recomputation, {len(bad)} problems")
+              f"recomputation, {len(bare)} declines the manifest alone explains, {len(bad)} problems")
         return 1 if bad else 0
     if cmd == "unwritten":
         sys.path.insert(0, str(ROOT / "scripts"))

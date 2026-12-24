@@ -1053,11 +1053,11 @@
     },
     {
      "name": "DSATUR (Brelaz 1979)",
-     "latex": "\\sigma_t=\\arg\\max_{v\\ \\text{uncoloured}}\\bigl(\\ |\\{c(u):u\\in N(v)\\}|,\\ \\deg v\\bigr)",
+     "latex": "\\sigma_t=\\arg\\max_{v\\ \\text{uncoloured}}\\bigl(\\ |\\{c(u):u\\in N(v)\\}|,\\ \\deg_U v\\bigr)",
      "applies_to": [
       "undirected"
      ],
-     "where": "Next node: most distinct neighbour colours (saturation), ties by degree; exact on bipartite graphs."
+     "where": "Next node: most distinct neighbour colours (saturation), ties by the degree \\(\\deg_U v\\) in the subgraph of the uncoloured nodes, then any; exact on bipartite graphs."
     },
     {
      "name": "Equitable colouring (Kierstead et al. 2010)",

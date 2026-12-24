@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Definition oracle for the communities area: seed samples of label propagation (the randomized
 lane, harness/randomized.md), each rule run as its paper states it, in exact arithmetic, with
-Python's own generator (random.Random(seed)) for every draw. Shares no code with the candidate or
+Python's own generator (random.Random(seed)) for every draw. Shares no code with any tool or with
 the other oracles; no network library is imported.
 
 - Dominance rule (Raghavan, Albert and Kumara 2007, section III): every node starts with a label
@@ -27,8 +27,13 @@ weights and an edge (the lane's inputs, as the manifest declares).
 The deterministic measures of the area (Walktrap, Voronoi communities, the map equation of a fixed
 partition, exact maximum modularity, the number of fluid communities, partition comparison) are
 computed from their definitions in partitions_exact.py. The label propagation fixed-point entries
-get the value every stopped label propagation has, 1 (the runner computes the fraction from the
-candidate's own labels).
+get the value every stopped label propagation has, 1, and the Leiden connectedness entries the
+value every Leiden partition has, 1 (the runner computes the share from the labels a tool answers
+with). The entries that report the value of one seeded heuristic run (Leiden's modularity and CPM
+quality, the spinglass energy, Infomap's codelength) have no value of that run here: the
+definition writes the exact optimum of the objective over every partition on the small graphs
+where every partition can be listed (partitions_exact.objective_optimum), which the manifest
+compares as a bound on any tool's answer.
 
     python3 oracles/communities_definition_oracle.py
 """
@@ -43,7 +48,7 @@ from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION, applies  # noqa: E402
+from common import DEFINITION_VERSION, NA, applies  # noqa: E402
 import unit  # noqa: E402
 import partitions_exact  # noqa: E402  (Walktrap, Voronoi, exact modularity, comparison)
 
@@ -163,16 +168,24 @@ def cell(variant, v, fx):
         return None
     tags = set(fx.tags) | {"directed" if fx.directed else "undirected"}
     if not applies(v, fx) or fx.name in ospec.get("undefined_on", []) \
-            or tags & set(ospec.get("undefined_when", [])):
+            or tags & set(ospec.get("undefined_when", [])) \
+            or ("only_on" in ospec and fx.name not in ospec["only_on"]):
         return None
+    if e.get("fn") == "leiden" and e.get("output") == "membership":
+        # The guarantee, not a value of any partition: every group of a partition the Leiden
+        # method returns is connected (Traag, Waltman and van Eck 2019, the refinement phase), so
+        # the share of connected groups in an answer is 1. The runner computes that share from
+        # the labels a tool answers with (the entry's `object`); this is the value it must equal
+        # (harness/constant_references.tsv), on a graph with a node.
+        return [1.0] if fx.n else None
     if e.get("fn") == "label_propagation" and e.get("output") == "seed_sample":
-        return seed_sample(e, fx)
+        return seed_sample(unit.sample_params(v, fx), fx)
     if e.get("fn") == "label_propagation" and e.get("output") == "fixed_point":
         # The fixed-point property, not a value of any partition: label propagation stops only
         # when every node's label is of largest weight among its neighbours' (Raghavan et al. 2007;
         # the fast variant's empty queue, Traag and Subelj 2023, and the semi-synchronous rule's
         # stable labelling likewise), so the fraction of such nodes in an answer is 1. The runner
-        # computes that fraction from the candidate's own labels (the entry's `object`); this is
+        # computes that fraction from the labels of the tool judged (the entry's `object`); this is
         # the value it must equal (harness/constant_references.tsv), on a graph with a node.
         if not fx.n:
             raise unit.Declined("no nodes")
@@ -180,8 +193,12 @@ def cell(variant, v, fx):
     values = partitions_exact.compute(e, fx)
     if values is None:
         raise unit.Declined("no partition to score: no edges, or none that the search may list")
-    # a value that is not defined: the entry's non-number where it declares one, else -1
-    undefined = math.nan if "nan" in v.get("non_numbers", []) else -1.0
+    # a value that is not defined: the entry's non-number where it declares one; an entry that
+    # declares none is undefined on this input (undefined_when), and the cell is declined
+    declared = v.get("non_numbers", [])
+    if None in values and not declared:
+        raise unit.Refused("the measure has no value on this input")
+    undefined = math.nan if "nan" in declared else NA
     return [undefined if x is None else x for x in values]
 
 

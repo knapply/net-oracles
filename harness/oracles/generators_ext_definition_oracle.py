@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from the definitions for manifest/generators_ext.yaml
-(encodings in the candidate's adapter, case tables and node numbering in
+(which gives the encodings; case tables and node numbering in
 derived/generators_ext.py): each family's edge set from its defining rule on
 node pairs, the textbook Pruefer coding, exhaustive search for graphicality,
 and independent implementations of the documented realization rules whose

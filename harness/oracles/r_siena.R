@@ -7,7 +7,7 @@
 # list a `rsiena` oracle. RSiena is run as a black box through its documented
 # interface (siena07 with simOnly = TRUE and returnDeps = TRUE); its source is
 # not read. The simulated networks are returned by the tool, and the
-# statistics below are computed here from them, in the candidate's terms:
+# statistics below are computed here from them, in the entries' terms:
 # the mean over runs of the sum over actors of each effect's statistic at the
 # end of the period, then the mean number of changed ties.
 #
@@ -204,7 +204,12 @@ simulate_stats <- function(spec, fx) {
   n <- fx$n
   if (n < 3) stop("RSiena needs at least three actors")
   a0 <- adjacency(fx, simple = TRUE, loops = FALSE)
-  arr <- array(c(a0, a0), dim = c(n, n, 2))
+  # When every wave is symmetric RSiena reads the network as undirected and simulates the undirected
+  # model (finding F085). The second wave does not enter a simulation with fixed parameters, so one
+  # arc of it is flipped there to ask for the directed model the entries describe.
+  a1 <- a0
+  if (isSymmetric(a0)) a1[1, 2] <- 1 - a1[1, 2]
+  arr <- array(c(a0, a1), dim = c(n, n, 2))
   net <- sienaNet(arr, allowOnly = FALSE)
   data <- sienaDataCreate(net)
   eff <- getEffects(data)

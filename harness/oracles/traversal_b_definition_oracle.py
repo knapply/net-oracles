@@ -108,8 +108,10 @@ MAX_CYCLES = 10 ** 6
 
 
 def cycles_of(fx, limit=MAX_CYCLES):
-    """Simple cycles as node tuples (from their least node), NetworkX's
-    conventions for loops and parallel edges; None beyond `limit` of them."""
+    """Simple cycles as cyclic sequences of distinct nodes (node tuples from their least
+    node): a loop is a cycle of one node, two nodes joined by parallel edges of an undirected
+    network a cycle of two, counted once whatever the multiplicity, and a longer cycle is
+    counted once however many parallel edges could carry it. None beyond `limit` of them."""
     n = fx.n
     out = []
     loops = sorted({a for a, b in zip(fx.src, fx.tgt) if a == b})
@@ -204,8 +206,8 @@ def horton_mcb(fx, w):
     a shortest-path tree T_r, and for every edge xy not in T_r the cycle T_r(x) + xy + T_r(y)
     (with the common part of the two tree paths cancelled, a simple cycle). Horton showed
     these cycles contain a minimum cycle basis; the basis is then taken greedily by weight,
-    independence over GF(2), as for every simple cycle below. The graph is NetworkX's simple
-    graph (the last parallel weight wins), a loop a cycle of its own; weights exact rationals.
+    independence over GF(2), as for every simple cycle below. The graph has no parallel edges
+    (compute gives no value otherwise), a loop is a cycle of its own; weights exact rationals.
     Declined when a weight is negative (no shortest-path tree)."""
     n = fx.n
     best = {}
@@ -280,6 +282,16 @@ def compute(spec, fx):
     w = weights(fx)
     if fn == "gb_aperiodic":
         return aperiodic(fx)
+    if fn == "gb_mcb_weight":
+        # On a multigraph each parallel edge closes a cycle of its own and the basis has
+        # m - n + c members; the routines here work on the simple graph, which is not that
+        # object, so with parallel edges there is no value (undefined_when: [multi_edges]).
+        seen_pairs = set()
+        for a, b in zip(fx.src, fx.tgt):
+            key = (min(a, b), max(a, b))
+            if key in seen_pairs:
+                raise unit.Declined("parallel edges: the basis is taken on a simple graph")
+            seen_pairs.add(key)
     if fn == "gb_mcb_weight" and n > spec["params"].get("max_nodes", ENUM_MAX_NODES):
         return horton_mcb(fx, w)
     if fn in ENUMERATING:
@@ -406,30 +418,32 @@ def compute(spec, fx):
             if a == b:
                 continue
             key = (a, b) if fx.directed else (min(a, b), max(a, b))
-            cap[key] = x  # the last parallel edge, as NetworkX's simple graph keeps it
+            cap[key] = cap.get(key, 0.0) + x  # parallel edges carry flow side by side
         return [min_cut(n, cap, 0, n - 1, fx.directed)]
     if fn == "gb_mincost":
-        if n < 2 or (fx.weighted and any(x != int(x) for x in fx.weights)):
+        if n < 2:
             return NONE
         # With infinite capacities a cycle of negative cost anywhere (a loop
         # included) can carry any amount of flow, so the minimum is unbounded
-        # and there is no value (NetworkX raises NetworkXUnbounded).
-        if any(a == b and x < 0 for a, b, x in zip(fx.src, fx.tgt, w)):
+        # and there is no value (NetworkX raises NetworkXUnbounded). Costs are
+        # exact rationals, so a cycle of cost 0 is never taken for a negative one.
+        cost = [Fraction(x) for x in w]
+        if any(a == b and x < 0 for a, b, x in zip(fx.src, fx.tgt, cost)):
             return NONE
-        pot = [0.0] * n
+        pot = [Fraction(0)] * n
         for _ in range(n):
-            for a, b, x in zip(fx.src, fx.tgt, w):
+            for a, b, x in zip(fx.src, fx.tgt, cost):
                 if a != b and pot[a] + x < pot[b]:
                     pot[b] = pot[a] + x
-        if any(a != b and pot[a] + x < pot[b] for a, b, x in zip(fx.src, fx.tgt, w)):
+        if any(a != b and pot[a] + x < pot[b] for a, b, x in zip(fx.src, fx.tgt, cost)):
             return NONE
-        dist = [float("inf")] * n
-        dist[0] = 0.0
+        dist = [None] * n
+        dist[0] = Fraction(0)
         for _ in range(n):
-            for a, b, x in zip(fx.src, fx.tgt, w):
-                if a != b and dist[a] + x < dist[b]:
+            for a, b, x in zip(fx.src, fx.tgt, cost):
+                if a != b and dist[a] is not None and (dist[b] is None or dist[a] + x < dist[b]):
                     dist[b] = dist[a] + x
-        return NONE if dist[n - 1] == float("inf") else [dist[n - 1]]
+        return NONE if dist[n - 1] is None else [rounded(dist[n - 1])]
     if fn == "gb_cycle_count":
         if n > spec["params"].get("max_nodes", 12):
             return NONE
@@ -483,7 +497,8 @@ def compute(spec, fx):
             for a, b in zip(fx.src, fx.tgt):
                 if a == b:
                     continue
-                cap[(a, b) if fx.directed else (min(a, b), max(a, b))] = 1.0
+                key = (a, b) if fx.directed else (min(a, b), max(a, b))
+                cap[key] = cap.get(key, 0.0) + 1.0  # each parallel edge is a path of its own
             return [min_cut(n, cap, s, t, fx.directed)]
         adj = succ_sets(fx)
         direct = t in adj[s]
@@ -509,7 +524,8 @@ def compute(spec, fx):
         cap = {}
         for a, b, x in zip(fx.src, fx.tgt, w):
             if a != b:
-                cap[(min(a, b), max(a, b))] = x
+                key = (min(a, b), max(a, b))
+                cap[key] = cap.get(key, 0.0) + x  # a cut severs every parallel edge
         adj = succ_sets(fx)
         if n < 2 or len(reach(adj, 0)) != n:
             return NONE

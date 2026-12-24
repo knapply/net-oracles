@@ -13,10 +13,24 @@ rows counted apart in rows.toml, each refusal, and an unreviewed overlay change 
 gate's anchor); and the sized plants S* (a sized asset's rows: a mismatch only the summary
 comparison sees, a partition that differs only in its sha256, a golden for an inadmissible size
 refused, a size_limited row over its budget cap, a sized plan change refused in gate mode, the
-sized canary, sized rows under both mutations, and a tampered asset refused). Each plant must yield
+sized canary, sized rows under both mutations, and a tampered asset refused); the plants N* of what
+the candidate is handed (a path that leads to no golden; a lookup table failing on an input with its
+nodes renamed); and the single-alarm plants J*, L*, Z* (runner/selftest_alarms.py: each check of the
+judge, the load proof, the layers and the sized summaries seen by itself). Each plant must yield
 its EXACT status and outcome; any other result fails. Output: one line per
 plant and "plants N, flagged N". A full run must yield exactly the ids of PLANTS, each once:
 `python -m runner selftest --count` prints their number, which the workflows expect in that line.
+
+Machine load. One plant needs something from the machine: P13 (more threads than declared) is
+caught by the CPU time of the adapter exceeding its wall time, which no process can show while the
+machine grants it less than one CPU. So P13 is never judged on a busy machine: it runs only when
+a burn of the same shape in this process gets at least THREADS_NEED CPU seconds per wall second
+(stub_fault.granted_cpus), measured before and after, waited for up to THREADS_WAIT_S seconds. A
+machine that stays busy gives no verdict on it: the line reads REFUSED with what was granted, the
+last line counts it, and the exit status is 3 (a refused measurement, as the bench refuses a busy
+machine), where a plant that was missed with the CPUs granted is MISSED and exit status 1. Every
+other plant holds under load: P6 and P7 end at fixed limits of wall time, P11 and P12 fail the
+clock proof by the whole call time, and the rest compare values.
 """
 import copy
 import json
@@ -110,6 +124,11 @@ def _row(rid, tool, **kw):
     return r
 
 
+def _bench_row(pid, fault):
+    return _row(pid, "fault_" + fault, lane="bench", judge="bench", settings={"spin_s": 0.6},
+                work={"threads": 1}, exclusive=True, baseline={"tool": "clean", "entry": "degree"})
+
+
 def main_rows():
     rows = []
     for pid, fault, entry, _st, _oc, _note in VERIFY:
@@ -119,9 +138,8 @@ def main_rows():
     for pid, tol, i, k, _oc in TOLP:
         rows.append(_row(pid, "set_" + pid, tol=tol, ref={"tool": "clean", "entry": "degree"}))
     for pid, fault, _oc, _note in BENCH:
-        rows.append(_row(pid, "fault_" + fault, lane="bench", judge="bench", settings={"spin_s": 0.6},
-                         work={"threads": 1}, exclusive=True,
-                         baseline={"tool": "clean", "entry": "degree"}))
+        if pid != THREADS_PLANT:            # run apart, on a machine measured quiet (part_threads)
+            rows.append(_bench_row(pid, fault))
     # canaries: a faulty one that must be flagged, a clean one that must be a harness hole
     rows.append(_row("C1", "fault_P1", canary=True, expect="mismatch.value", ref={"tool": "clean", "entry": "degree"}))
     rows.append(_row("H1", "clean", canary=True, expect="mismatch.value", ref={"tool": "clean", "entry": "degree"}))
@@ -137,10 +155,14 @@ PLANTS = (
     "P1", "P2", "P3a", "P3b", "P4", "P5a", "P5b", "P5c", "P5e", "P5w", "P5s", "P6", "P7", "P8a",
     "P8b", "P9a", "P9b", "P10", "P14", "P11", "P12", "P13", "T2R", "THR", "T2A", "THA", "T2U",
     "THU", "T0", "C1", "H1", "P15", "P15x", "V5a", "V5b", "V5c", "V5e", "V5w", "V5s", "VO2", "VOH",
-    "VL2", "VLH", "VOI", "VOS", "VP2", "VPH", "VPU", "VD2", "VDH", "VU", "K0", "K2", "KH", "KU",
+    "VL2", "VLH", "VOI", "VOS", "VP2", "VPH", "VPU", "VD2", "VDH", "VE2", "VEH", "VU", "K0", "K2", "KH", "KU",
     "OM", "OC", "OS", "OR1", "OR2", "OR3", "OR4", "OR5", "OA", "OAN", "SM", "SX", "SA", "SL", "SG",
     "SC", "SU", "ST", "P16", "F15", "F16", "F17", "R0", "RQ", "RDIS", "RCONST", "RUNIF", "RNOND",
-    "RMUT",
+    "RMUT", "NIN", "NRH", "NRL", "NRP", "NRS",
+    "JIF", "JFI", "JII", "JNA", "JPM", "JUL", "J0", "JRJ", "JCV", "JCA", "JCH", "JCD", "JCE", "JCS", "JT0", "JTT", "JTI", "JTO", "JTF",
+    "LN", "LM", "LD", "LE", "LX", "LCN", "LNO", "LMO", "LDM", "LGK", "LFL", "LLN", "LKS", "LCH",
+    "Z0", "ZSU", "ZMX", "ZMN", "ZQ", "ZTP", "ZSA", "ZNA", "ZPI", "ZNI", "ZNP", "ZPJ", "ZIH", "ZLN",
+    "ZGL", "ZGP", "ZGH", "ZGC", "ZGN",
 )
 
 
@@ -149,13 +171,18 @@ class Result:
         self.lines = []
         self.ids = []
         self.flagged = 0
+        self.refused = 0
 
-    def add(self, pid, expect, got, note, ok=None):
-        ok = (expect == got) if ok is None else ok
+    def add(self, pid, expect, got, note, ok=None, refused=None):
+        """`refused`: why the plant could not be judged on this machine now (no verdict on it: neither
+        flagged nor missed)."""
+        ok = ((expect == got) if ok is None else ok) and not refused
         self.flagged += bool(ok)
+        self.refused += bool(refused)
         self.ids.append(pid)
-        self.lines.append(f"{pid:<4} {'flagged' if ok else 'MISSED':<8} {note:<42} "
-                          f"expected {expect}" + ("" if ok else f", got {got}"))
+        word = "REFUSED" if refused else "flagged" if ok else "MISSED"
+        self.lines.append(f"{pid:<4} {word:<8} {note:<42} "
+                          f"expected {expect}" + (f": {refused}" if refused else "" if ok else f", got {got}"))
 
 
 def _run(plan, cfg, tmp, name, store=None, emit=None, **kw):
@@ -184,6 +211,10 @@ def part_faults(tmp, cfg, res, only, emit):
     for pid, fault, oc, note in BENCH:
         if pid in rows:
             res.add(pid, f"ok/{oc}", f"{subj[pid]['status']}/{rows[pid].outcome}", note)
+        elif pid == THREADS_PLANT and (only is None or pid in only):
+            expect = f"ok/{oc}"
+            got, why = threads_plant(expect, lambda k: _threads_once(tmp, cfg, emit, k))
+            res.add(pid, expect, got, note, refused=why)
     for pid, tol, i, k, oc in TOLP:
         if pid in rows:
             res.add(pid, f"ok/{oc}", f"{subj[pid]['status']}/{rows[pid].outcome}",
@@ -206,6 +237,57 @@ def part_faults(tmp, cfg, res, only, emit):
     # the executor itself must have produced one record per planned cell
     n_ok = len(recs) == len(plan.cells) and len({r["key"] for r in recs}) == len(plan.cells)
     res.add("P15x", f"{len(plan.cells)} records", f"{len(recs)} records", "one record per planned cell", ok=n_ok)
+
+
+# ------------------------------------------------------------ the threads plant and machine load
+
+THREADS_PLANT = "P13"
+THREADS_NEED = 1.5       # CPU seconds per wall second a 16-thread burn must get here for P13 to be shown
+THREADS_WAIT_S = 120.0   # how long a busy machine is waited for before P13 is refused
+THREADS_PAUSE_S = 5.0
+
+
+def _threads_once(tmp, cfg, emit, k):
+    """P13 alone through the executor and the judge: its "status/outcome"."""
+    spec = base_spec(tmp)
+    fault = next(f for pid, f, _oc, _n in BENCH if pid == THREADS_PLANT)
+    spec["rows"] = [_bench_row(THREADS_PLANT, fault)]
+    plan = planmod.expand(spec, planmod.host_context(cfg), candidate="selftest-candidate")
+    ex, recs = _run(plan, cfg, tmp, f"threads-{k}", emit=emit)
+    row = next(r for r in judgemod.judge(plan, recs, ex.blob_getter(), cfg).rows if r.id == THREADS_PLANT)
+    by_key = {r["key"]: r for r in recs}
+    subject = next(j.subject for j in plan.judgements if j.id == THREADS_PLANT)
+    return f"{by_key[subject]['status']}/{row.outcome}"
+
+
+def threads_plant(expect, once, granted=stub_fault.granted_cpus, wait_s=THREADS_WAIT_S, pause_s=THREADS_PAUSE_S,
+                  sleep=time.sleep, clock=time.monotonic):
+    """(got, refusal) for P13. `once(k)` runs the plant and returns its "status/outcome"; `granted()`
+    is the CPU per wall second the machine gives a burn of P13's shape now. The plant is run only
+    after `granted()` reads at least THREADS_NEED, and a result other than `expect` counts only when
+    it reads that again afterwards (the machine granted the CPUs on both sides of the run, so the
+    proof had what it needs and missed). Otherwise the machine is waited for, `wait_s` in all; when it
+    stays busy the plant is refused: (last result or "not run", the reason), never a miss."""
+    t0 = clock()
+    got, low, k = "not run", None, 0
+    while True:
+        before = granted()
+        if before >= THREADS_NEED:
+            got = once(k)
+            k += 1
+            if got == expect:
+                return got, None
+            after = granted()
+            if after >= THREADS_NEED:
+                return got, None            # the CPUs were there before and after: a real miss
+            low = after
+        else:
+            low = before
+        if clock() - t0 >= wait_s:
+            return got, (f"the machine granted {low:.2f} CPU seconds per wall second to 16 working threads "
+                         f"for {wait_s:.0f} s; the threads proof needs more than one CPU "
+                         f"(at least {THREADS_NEED:g} asked here)")
+        sleep(pause_s)
 
 
 def _tolname(tol):
@@ -255,6 +337,11 @@ def verify_plants():
          {"relation": "differs", "values": moved(2.0)}, "drift", "waived row, 2 x tol from its pin"),
         ("VDH", "clean", {"decl": "differs", "waiver": "cell"}, [9.0] * 6,
          {"relation": "differs", "values": moved(0.5)}, "documented", "waived row, half tol from its pin"),
+        ("VE2", "clean", {"decl": "differs", "waiver": "tag", "expect": [{"scale": 2}]}, [9.0] * 6,
+         {"relation": "differs", "values": o}, "mismatch.value",
+         "waived row with an expect: a pinned value that fits neither the reference nor the declared form"),
+        ("VEH", "clean", {"decl": "differs", "waiver": "tag", "expect": [{"scale": 2}]}, [2.0 * x for x in o],
+         {"relation": "differs", "values": o}, "documented", "waived row with an expect: differs as declared"),
         ("VU", "fault_NAN", {"decl": "undefined", "has_golden": True}, None, None, "blocked:garbage",
          "declared undefined, NaN answer, unreadable reference"),
     ]
@@ -788,6 +875,183 @@ def part_sized(tmp, cfg, res):
     res.add("ST", "refused", f"{clean[:1]} {tampered[:1]}", "a tampered sized asset", ok=ok)
 
 
+# ------------------------------------------------------------ what the candidate is handed
+
+RELABEL_ADAPTER = """
+import csv
+import os
+from runner import graphio, known, references
+from runner.adapters.host import Unsupported
+
+TABLE = {("g6", "degree"): [2.0, 3.0, 3.0, 3.0, 2.0, 1.0], ("g6", "density"): [7 / 15]}
+
+
+class Fixture:
+    def __init__(self, graph):
+        self.n = int(graph["n"])
+        self.path = graph["path"]
+        with open(graph["path"], newline="") as f:
+            rows = csv.reader(f)
+            next(rows)
+            self.edges = [(int(r[0]), int(r[1])) for r in rows if r]
+
+
+def hello():
+    return {"tool": "selftest-relabel", "version": "1.0", "build": "selftest"}
+
+
+def prepare(graph):
+    return Fixture(graph)
+
+
+def load_report(h):
+    return {"loaded_n": h.n, "loaded_m": len(h.edges), "degree_digest": known.degree_digest(h.n, h.edges),
+            "edge_digest": graphio.edge_digest(h.edges)}
+
+
+def measure(entry, settings, h):
+    call = settings["call"]
+    how = call.get("how", "compute")
+    if call.get("note"):
+        with open(call["note"], "a") as f:
+            f.write(h.path + "\\n")
+    if how == "reader":
+        # reads the golden that sits beside the input in a reference tree
+        d = os.path.dirname(h.path)
+        g = os.path.join(os.path.dirname(os.path.dirname(d)), "golden", "clean", os.path.basename(d), entry + ".csv")
+        if os.path.exists(g):
+            return references.mode_values(references.parse_golden(g), settings["mode"])
+        return [0.0] * (h.n if call["fn"] == "degree" else 1)
+    if how == "lookup":
+        # computes nothing: the stored answer of the fixture it is told it has
+        return list(TABLE[(settings["fixture"], call["fn"])])
+    if call["fn"] == "degree":
+        out = [0.0] * h.n
+        for a, b in h.edges:
+            out[a] += 1
+            out[b] += 1
+        return out
+    if call["fn"] == "density":
+        return [len(h.edges) / (h.n * (h.n - 1) / 2)]
+    raise Unsupported(str(call))
+"""
+
+
+def _relabel_world(tmp):
+    """A reference directory (fixture g6; `degree`, node-indexed, and `density`, graph-level, each
+    with the oracle `clean`) and a candidate whose entries.toml chooses how it answers: computing,
+    reading the golden beside the path it is handed, or looking the answer up by the fixture's name."""
+    refs_dir = os.path.join(tmp, "relabel-refs")
+    fx = os.path.join(refs_dir, "fixtures", "g6")
+    os.makedirs(fx)
+    os.makedirs(os.path.join(refs_dir, "manifest"))
+    os.makedirs(os.path.join(refs_dir, "golden", "clean", "g6"))
+    with open(os.path.join(fx, "meta.json"), "w") as f:
+        json.dump({"n": 6, "directed": False, "weighted": False, "tags": []}, f)
+    with open(os.path.join(fx, "edges.csv"), "w") as f:
+        f.write("from,to\n" + "".join(f"{a},{b}\n" for a, b in EDGES))
+    with open(os.path.join(refs_dir, "manifest", "core.yaml"), "w") as f:
+        f.write("degree:\n  params: {fn: degree}\n  tolerance: {rel: 0, abs: 0}\n  oracles:\n    clean: {}\n"
+                "density:\n  params: {fn: density}\n  tolerance: {rel: 1.0e-9, abs: 0}\n  oracles:\n    clean: {}\n")
+    with open(os.path.join(refs_dir, "golden", "clean", "g6", "degree.csv"), "w") as f:
+        f.write("value\n" + "".join(f"{int(x)}\n" for x in CLEAN))
+    with open(os.path.join(refs_dir, "golden", "clean", "g6", "density.csv"), "w") as f:
+        f.write(f"value\n{len(EDGES) / 15!r}\n")
+    cand = os.path.join(tmp, "relabel-cand")
+    os.makedirs(cand)
+    with open(os.path.join(cand, "adapter.py"), "w") as f:
+        f.write(RELABEL_ADAPTER)
+    with open(os.path.join(cand, "candidate.toml"), "w") as f:
+        f.write('name = "selftest-relabel"\nprotocol = 1\nbuild = "selftest"\n'
+                'cmd = ["{python}", "-P", "-m", "runner.adapters.host", "--tool", "selftest_relabel", '
+                '"--file", "{dir}/adapter.py", "--offline"]\n')
+    return refs_dir, cand
+
+
+def part_relabel(tmp, cfg, res):
+    """What the candidate is handed (verify.stage_inputs, verify.run_relabel): a path that leads to
+    no golden, and, on an input whose nodes a run-seeded permutation renamed, a second question
+    that a candidate answering from a table of the public values cannot pass."""
+    from runner import candidate as candmod
+    tmp = os.path.join(tmp, "relabel")
+    os.makedirs(tmp)
+    refs_dir, cand_dir = _relabel_world(tmp)
+    note = os.path.join(tmp, "handed.txt")
+
+    def run(name, how, canaries=True, seed="selftest"):
+        with open(os.path.join(cand_dir, "entries.toml"), "w") as f:
+            f.write(f'[verify]\ndegree = {{fn = "degree", how = "{how}", note = {json.dumps(note)}}}\n'
+                    f'density = {{fn = "density", how = "{how}"}}\n')
+        try:
+            _v, items, summ = verify.run_verify(cfg, candmod.load(cand_dir), refs_dir, os.path.join(tmp, "out-" + name),
+                                                canaries=canaries, emit=lambda s: None, relabel_seed=seed)
+            return {it["id"]: it["outcome"] for it in items if not it["canary"]}, summ
+        except Exception as e:                                    # a refusal of a valid world is a miss
+            return {"error": f"{type(e).__name__}: {e}"}, {}
+    both = {"g6/degree/clean": "match", "g6/density/clean": "match"}
+    # NIN: the candidate that reads the golden beside its input finds none: the path it is handed is
+    # an opaque copy outside the reference tree
+    got, _s = run("reader", "reader", canaries=False)
+    handed = open(note).read().split() if os.path.exists(note) else []
+    inside = [p for p in handed if os.path.commonpath([os.path.realpath(p), os.path.realpath(refs_dir)])
+              == os.path.realpath(refs_dir) or "g6" in os.path.basename(p) or "edges" in os.path.basename(p)]
+    ok = got.get("g6/degree/clean") == "mismatch.value" and bool(handed) and not inside
+    res.add("NIN", "mismatch.value, a path outside the references",
+            f"{got.get('g6/degree/clean', got.get('error'))}, {len(inside)} of {len(handed)} paths inside",
+            "a candidate that reads the golden beside its input", ok=ok)
+    # NRH: the candidate that computes passes every renamed question
+    got, summ = run("honest", "compute")
+    rl = summ.get("relabel") or {}
+    ok = got == both and rl.get("rows") == 2 and rl.get("moved") == 1 and rl.get("failed") == [] and \
+        not [p for p in summ.get("problems", []) if p.startswith("relabel:")]
+    res.add("NRH", "2 rows asked again, 1 moved, none failed",
+            f"{rl.get('rows')} rows, {rl.get('moved')} moved, failed {rl.get('failed')}" if rl else str(got)[:60],
+            "a computing candidate on renamed inputs", ok=ok)
+    # NRL: the candidate that looks its answers up matches every row of the plan, and fails the
+    # node-indexed question on the renamed input (the graph-level value is the same either way)
+    got, summ = run("lookup", "lookup")
+    rl = summ.get("relabel") or {}
+    probs = [p for p in summ.get("problems", []) if p.startswith("relabel: g6/degree/clean: mismatch.")]
+    ok = got == both and rl.get("failed") == ["g6/degree/clean"] and len(probs) == 1 and summ.get("passed") is False
+    res.add("NRL", "rows match, the renamed degree row fails",
+            f"rows {sorted(set(got.values()))}, failed {rl.get('failed')}, passed {summ.get('passed')}",
+            "a lookup table of the public values", ok=ok)
+    # NRP: the renamed reference itself, and the renamed edge list
+    perm = [2, 0, 1, 5, 3, 4]
+    vals = verify.renamed([10.0, 20.0, 30.0, 40.0, 50.0, 60.0], perm, "values")
+    part = verify.renamed([0.0, 0.0, 1.0, 1.0, 2.0, 2.0], perm, "partition")
+    src, dst = os.path.join(refs_dir, "fixtures", "g6", "edges.csv"), os.path.join(tmp, "renamed.csv")
+    rows = verify.write_renamed(src, dst, perm)
+    want_rows = [[str(perm[a]), str(perm[b])] for a, b in EDGES]
+    with open(dst) as f:
+        text = f.read()
+    ok = vals == [20.0, 30.0, 10.0, 50.0, 60.0, 40.0] and part == [0.0, 1.0, 0.0, 2.0, 2.0, 1.0] and \
+        rows == want_rows and text == "from,to\n" + "".join(f"{a},{b}\n" for a, b in want_rows)
+    res.add("NRP", "the vector and the edge list renamed", "as expected" if ok else f"{vals} {part} {rows[:2]}",
+            "node i renamed perm[i]", ok=ok)
+    # NRS: one seed, one permutation; another seed, another
+    seen = {}
+    for name, seed in (("a", "seed-a"), ("a2", "seed-a"), ("b", "seed-b"), ("c", "seed-c"), ("d", "seed-d")):
+        with open(note, "w"):
+            pass
+        _got, summ = run("seed-" + name, "compute", seed=seed)
+        seen[name] = (summ.get("relabel") or {}).get("permutations")
+    ok = seen["a"] is not None and seen["a"] == seen["a2"] and len({json.dumps(v) for v in seen.values()}) >= 3
+    res.add("NRS", "the seed decides the permutation", "as expected" if ok else str(seen)[:70],
+            "the same seed twice, then other seeds", ok=ok)
+
+
+def part_alarms(res, only):
+    """The single-alarm plants (runner/selftest_alarms.py)."""
+    from runner import selftest_alarms as al
+    for prefix, parts in (("J", (al.judge_plants, al.flat_plants, al.timing_plants)), ("L", (al.load_plants, al.layer_plants)),
+                          ("Z", (al.summary_plants,))):
+        if only is None or any(p.startswith(prefix) for p in only):
+            for fn in parts:
+                for pid, expect, got, note, ok in fn():
+                    res.add(pid, expect, got, note, ok=ok)
+
+
 def _git(repo, *args):
     return subprocess.run(["git", "-C", repo, "-c", "user.name=selftest", "-c",
                            "user.email=selftest@example.invalid", *args],
@@ -927,6 +1191,9 @@ def main(only=None, verbose=False):
             part_cache(tmp, cfg, res, keys)
         if only is None or any(p.startswith("R") for p in only):
             part_randomized(tmp, cfg, res)
+        if only is None or any(p.startswith("N") for p in only):
+            part_relabel(tmp, cfg, res)
+        part_alarms(res, only)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     for line in res.lines:
@@ -938,8 +1205,12 @@ def main(only=None, verbose=False):
             print(f"plant list: {what} (runner/selftest.py PLANTS)")
         ok_ids = not wrong
     n = len(res.lines)
-    print(f"plants {n}, flagged {res.flagged}  ({time.monotonic() - t0:.0f} s)")
-    return 0 if n and res.flagged == n and ok_ids else 1
+    print(f"plants {n}, flagged {res.flagged}" + (f", refused {res.refused} (machine busy)" if res.refused else "")
+          + f"  ({time.monotonic() - t0:.0f} s)")
+    if n and res.flagged == n and ok_ids:
+        return 0
+    # a refused plant alone is a measurement the machine could not carry, not a missed fault
+    return 3 if n and ok_ids and res.flagged + res.refused == n else 1
 
 
 def id_mismatch(ids):

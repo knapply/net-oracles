@@ -1,5 +1,12 @@
 # python: 3.12
 # Every package pinned to the version the 30 November 2026 baseline ran (tools/runner_pins.sh dump);
 # an upgrade is a deliberate, dated change that remeasures or revalidates the tool (direction.md).
-pynauty==2.8.8.1
-PyYAML==6.0.4
+pynauty==2.8.8.1 \
+    --hash=sha256:2d9c7e23000137434dc8a0301779d891868f76c17bcbcafd2b5cc27a9636ab32
+PyYAML==6.0.4 \
+    --hash=sha256:1088ad740f50c13178dad16fbc2fa1f634c791d42c7009fdb390e38e5b90b788 \
+    --hash=sha256:131d11bd9b60d705a6388366d77ed67850995a4d2be85fe149785a257c17e531 \
+    --hash=sha256:45e37dd647db9d67b757444c74060c064ace5fdaa08f42bf4fda3812275d423e \
+    --hash=sha256:4d30c2f186612bd2f9f07c08a4c96721af59cfc8da3ec7cb27dfa2834e8bb019 \
+    --hash=sha256:69380d4bae12aab2a2c9532deff6a2841bc9fda47c333691bd2368b696301768 \
+    --hash=sha256:93bfb2459195406a518e2f487a9bbf01df240175f31e06f5a252ac6734c7bbf0

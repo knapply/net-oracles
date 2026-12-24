@@ -387,12 +387,27 @@ class Manifest(unittest.TestCase):
         problems = check_manifest.uniqueness_problems("hits_hubs", bad)
         self.assertEqual(len(problems), 2, problems)
 
+    def test_a_sized_network_needs_the_verdict_of_the_classifier(self):
+        """Planted: a sized network named in an undefined_on list, where the leading singular value is
+        simple and only the tool's own stopping rule had failed."""
+        _harness()
+        import check_manifest
+        spec = json.loads(json.dumps(manifest()["hits_hubs_networkx"]))
+        self.assertEqual(check_manifest.uniqueness_problems("hits_hubs_networkx", spec), [])
+        spec["oracles"]["rustworkx"]["undefined_on"].append("large_messy_und_int_200k")
+        problems = check_manifest.uniqueness_problems("hits_hubs_networkx", spec)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("large_messy_und_int_200k", problems[0])
+
     def test_the_check_reads_the_committed_table_with_the_classifier_constants(self):
         """check_manifest runs where only PyYAML is installed: it reads the classes from the committed
         table, whose rows are the classifier's for every loops rule, with the classifier's constants."""
         _harness()
         import check_manifest
-        self.assertEqual(check_manifest.UNIQUENESS_KINDS, hs.KINDS)
+
+        from runner import not_unique
+        self.assertEqual(check_manifest.UNIQUENESS_KINDS, not_unique.KINDS)
+        self.assertEqual(set(hs.KINDS) - set(not_unique.KINDS), set())
         self.assertEqual(check_manifest.UNIQUENESS_SCALES, hs.SCALES)
         table = check_manifest.uniqueness_table()
         for name in sorted(os.listdir(FIXTURES)):

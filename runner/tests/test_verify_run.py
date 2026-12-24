@@ -154,7 +154,8 @@ class RunTests(unittest.TestCase):
                 out = tempfile.mkdtemp()
                 _v, items, summary = verify.run_verify(config.load(), candidate.load(EXAMPLE), REFS, out,
                                                        fixtures={"karate", "les_miserables", "multi_loops_dir"},
-                                                       entries="^(degree|closeness|betweenness)", emit=lambda s: None)
+                                                       entries="^(degree|closeness|betweenness)", emit=lambda s: None,
+                                                       relabel_seed="held")   # the same renamed inputs both times
                 self.assertFalse(os.path.exists(os.path.join(out, "held")))   # scratch, removed at the end
                 summary.pop("seconds")
                 return items, summary, sorted(held)

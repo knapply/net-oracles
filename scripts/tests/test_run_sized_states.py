@@ -84,12 +84,16 @@ emit(oracle_driver.explain(mod))
 class Planted(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
-        self.saved = (run_sized.WORK, run_sized.deadline)
+        import common
+        # run_sized.main points common.FIXTURES at the sized fixtures: put back, or every test
+        # that runs after this file in the same process reads the wrong directory
+        self.saved = (run_sized.WORK, run_sized.deadline, common.FIXTURES)
         run_sized.WORK = self.tmp / "work"
         run_sized.deadline = float("inf")
 
     def tearDown(self):
-        run_sized.WORK, run_sized.deadline = self.saved
+        import common
+        run_sized.WORK, run_sized.deadline, common.FIXTURES = self.saved
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def run_script(self, body: str, header: str = ""):
@@ -125,8 +129,14 @@ class Planted(unittest.TestCase):
         self.assertEqual(said["c"], "rejected by the tool: not defined on a planted graph")
         self.assertEqual(said["d"], sized.UNEXPLAINED)
         self.assertEqual(self.states(task), {"b": "tool", "c": "tool", "d": "script"})
-        self.assertEqual(run_sized.verdict([task], []), 1)      # d alone fails the group
-        self.assertEqual([x[:11] for x in task.script_errors], ["networkx d:"])
+        # neither the condition a script fell on nor no word at all is a declared reason
+        saved = sized.GOLDEN_SIZED
+        sized.GOLDEN_SIZED = self.tmp / "packs"
+        try:
+            run_sized.pack_task(task, {v: "values" for v in ENTRIES}, {})
+            self.assertEqual(run_sized.silent("networkx", "fx_planted", ENTRIES), ["b", "d"])
+        finally:
+            sized.GOLDEN_SIZED = saved
 
     def test_a_none_from_an_except_clause_or_a_lookup_names_it(self):
         import oracle_driver
@@ -146,9 +156,80 @@ class Planted(unittest.TestCase):
         NetworkX pair and recorded 99 values of other scripts as declined."""
         areas = ["layout", "core"]
         f = HARNESS / "oracles" / "layout_random_networkx_oracle.py"
-        self.assertEqual(run_sized.script_area(f, areas), "layout")
-        self.assertEqual(run_sized.script_area(HARNESS / "oracles" / "core_networkx_oracle.py", areas), "core")
-        self.assertIsNone(run_sized.script_area(HARNESS / "oracles" / "networkit_oracle.py", areas))
+        self.assertEqual(run_sized.script_areas(f, areas), {"layout"})
+        self.assertEqual(run_sized.script_areas(HARNESS / "oracles" / "core_networkx_oracle.py", areas), {"core"})
+        self.assertIsNone(run_sized.script_areas(HARNESS / "oracles" / "networkit_oracle.py", areas))
+        for text, want in (('AREA = ("layout", "core")\n', {"layout", "core"}),
+                           ("# oracle-entries: networkx in core layout\n", {"core", "layout"}),
+                           ("# oracle-entries: networkx\n", None)):
+            planted = self.tmp / "planted_oracle.py"
+            planted.write_text(text)
+            self.assertEqual(run_sized.script_areas(planted, areas), want, text)
+
+    def test_a_tool_with_several_scripts_plans_each_entry_for_the_script_that_has_it(self):
+        """Run 51556570230: the three graph-tool scripts name several areas each, which was read as none,
+        so each was asked for the entries of all three and 4578 pairs came back without a reason."""
+        import common
+        by_area = common.load_manifest_by_area()
+        named = [run_sized.script_areas(s, list(by_area)) for s, _o in run_sized.scripts_for({"graphtool"}, [])]
+        self.assertGreater(len(named), 2)
+        self.assertNotIn(None, named)
+        self.assertEqual(sum(map(len, named)), len(frozenset().union(*named)), "two scripts share an area")
+
+    def test_every_sized_entry_is_planned_for_a_script(self):
+        """An entry in an area no script of its tool names would leave the plan without a word."""
+        import common
+        by_area = common.load_manifest_by_area()
+        served: dict = {}
+        for s, oracles in run_sized.scripts_for(None, []):
+            own = run_sized.script_areas(s, list(by_area))
+            for o in oracles:
+                served.setdefault(o, set()).update(by_area if own is None else own)
+        lost = sorted((o, a) for a, entries in by_area.items() for spec in entries.values()
+                      for o in spec["oracles"] if o in served and sized.cost_class(spec["params"]) and a not in served[o])
+        self.assertEqual(sorted(set(lost)), [])
+
+    def test_two_scripts_of_one_tool_keep_their_values_and_reasons(self):
+        saved, sized.GOLDEN_SIZED = sized.GOLDEN_SIZED, self.tmp / "packs"
+        try:
+            tasks = []
+            for name, value, declined in (("one", "a", "b"), ("two", "c", "d")):
+                task = run_sized.Task(self.tmp / f"{name}_oracle.py", "fx_planted", "mid",
+                                      {"networkx": list(ENTRIES)}, 30, {}, 10, 10)
+                g = task.dir / "golden" / "networkx" / "fx_planted"
+                g.mkdir(parents=True)
+                (g / f"{value}.csv").write_text("value\n1.0\n")
+                task.skipped["networkx"] = {v: f"declined: {name}_oracle.py cell: {run_sized.NO_CASE} on this input"
+                                            for v in ENTRIES if v != value}
+                task.skipped["networkx"][declined] = f"declined: {name}_oracle.py cell: if fx.directed"
+                run_sized.pack_task(task, dict.fromkeys(ENTRIES, "values"), {})
+                tasks.append(task)
+            pack = sized.read_pack("networkx", "fx_planted", self.tmp / "packs")
+        finally:
+            sized.GOLDEN_SIZED = saved
+        self.assertEqual(sorted(pack["entries"]), ["a", "c"])
+        self.assertEqual(pack["skipped"], {"b": "declined: one_oracle.py cell: if fx.directed",
+                                           "d": "declined: two_oracle.py cell: if fx.directed"})
+        self.assertEqual(run_sized.unreported(tasks), 0)
+
+    def test_a_script_run_that_reports_nothing_fails_with_one_sentence(self):
+        said = []
+        saved, run_sized.log = run_sized.log, said.append
+        try:
+            tasks = []
+            for i in range(3):
+                task = run_sized.Task(self.tmp / "p_oracle.py", f"fx{i}", "mid", {"networkx": ENTRIES}, 30, {}, 10, 10)
+                task.told = 4 if i else 0
+                task.script_errors = [] if i else [f"networkx {v}: {sized.UNEXPLAINED}" for v in ENTRIES]
+                tasks.append(task)
+            self.assertEqual(run_sized.unreported(tasks), 1)
+            self.assertEqual(said, ["FAILED: 3 script runs were planned and 2 reported a value or a reason; "
+                                    "nothing came from fx0/p_oracle"])
+            self.assertEqual(run_sized.unreported(tasks[1:]), 0)
+            self.assertEqual(run_sized.verdict(tasks, []), 1)
+            self.assertEqual(len(said), 3, "one line for the script and the count, not one a pair")
+        finally:
+            run_sized.log = saved
 
     def test_hits_is_not_planned_on_an_undirected_bipartite_network(self):
         """Its leading singular value is repeated: igraph's vector on real_mid_house_session moved by 254 cells
@@ -177,13 +258,26 @@ class Planted(unittest.TestCase):
         self.assertEqual(len(task.tool_failures), 1)
         self.assertEqual(run_sized.verdict([task], []), 1)
 
-    def test_a_rejection_the_script_reports_is_the_tools_and_does_not_fail(self):
+    def test_a_rejection_the_script_reports_is_recorded_as_the_tools_and_fails_as_undeclared(self):
+        """The plant: a tool that refuses an input the plan admitted. The plan leaves out every pair
+        the manifest declares undefined for the tool, so the refusal is undeclared: it is recorded
+        as the tool's, with its message, and the group fails until the manifest declares the input
+        (it passed before, and 16 such refusals sat in the committed packs with no declaration)."""
         caught = LOOP.replace('raise ValueError("planted failure of the tool on entry c")',
                               'print("  c on fx_planted: planted refusal of the tool"); continue')
         task = self.run_script(caught)
         self.assertEqual(self.states(task), {"c": "tool"})
         self.assertTrue(task.skipped["networkx"]["c"].startswith("rejected by the tool: planted refusal"))
         self.assertEqual(task.tool_failures, [])
+        self.assertEqual(task.rejections, ["networkx c: planted refusal of the tool"])
+        self.assertEqual(run_sized.verdict([task], []), 1)
+
+    def test_a_rejection_for_memory_is_a_size_limit_and_does_not_fail(self):
+        caught = LOOP.replace('raise ValueError("planted failure of the tool on entry c")',
+                              'print("  c on fx_planted: cannot allocate vector of size 12.0 Gb"); continue')
+        task = self.run_script(caught)
+        self.assertEqual(self.states(task), {"c": "size"})
+        self.assertEqual(task.rejections, [])
         self.assertEqual(run_sized.verdict([task], []), 0)
 
     def test_a_timeout_on_negative_weights_stops_no_larger_fixture(self):
@@ -264,6 +358,196 @@ class Plan(unittest.TestCase):
         self.assertEqual(bad, [])
         self.assertEqual(sized.skip_state("a reason of a new shape"), "script")
 
+    def declined(self, manifest) -> dict[str, int]:
+        """The pairs per oracle the committed packs record as declined and the manifest still plans:
+        neither declared undefined for the tool on the fixture nor over the tool's size limit."""
+        import gen
+        size = {s.name: s for s in gen.SPECS}
+        out: dict[str, int] = {}
+        for p in sorted((HARNESS / "golden-sized").glob("*/*.json.gz")):
+            pack = json.loads(gzip.decompress(p.read_bytes()))
+            o, f, tags, n = pack["oracle"], pack["fixture"], None, None
+            for k, why in pack["skipped"].items():
+                if not run_sized.silence(why):
+                    continue
+                block = (manifest.get(k) or {"oracles": {}})["oracles"].get(o)
+                if block is None or f in (block.get("undefined_on") or []):
+                    continue
+                if tags is None:
+                    tags, n = sized_fixture_tags(f), sized_fixture_nodes(f, size)
+                if tags & set(block.get("undefined_when") or []):
+                    continue
+                if n > (block.get("size_limit") or {}).get("nodes", float("inf")):
+                    continue
+                out[o] = out.get(o, 0) + 1
+        return out
+
+    def test_pairs_a_script_declined_without_a_reason_do_not_grow(self):
+        """A pair the script ran and wrote nothing for carries no reason. Each was given a value, a
+        declaration or a size limit (867 before); what the committed packs still hold may not rise
+        (harness/sizes/declined_ceiling.tsv)."""
+        import common
+        manifest = common.load_manifest()
+        rows = [ln.split("\t") for ln in (HARNESS / "sizes" / "declined_ceiling.tsv").read_text().splitlines()
+                if ln and not ln.startswith("#")][1:]
+        ceiling = {o: int(n) for o, n in rows}
+
+        def over(found):
+            return {o: (n, ceiling.get(o, 0)) for o, n in found.items() if n > ceiling.get(o, 0)}
+        got = self.declined(manifest)
+        self.assertEqual(over(got), {}, "declined pairs above the ceiling (oracle: found, allowed)")
+        self.assertEqual({o: n for o, n in ceiling.items() if n > got.get(o, 0)}, {},
+                         "the ceiling is above what the packs hold: lower it")
+        # the plants: an oracle with no line, and one more pair than the packs hold
+        self.assertEqual(over({"a_new_tool": 1}), {"a_new_tool": (1, 0)})
+        o = "igraph"
+        self.assertEqual(over({o: ceiling.get(o, 0) + 1}), {o: (ceiling.get(o, 0) + 1, ceiling.get(o, 0))})
+
+    def silent_task(self, body: str):
+        """A planted script run through the whole path: chunks, pack, and the check for silence."""
+        case = Planted("run_script")
+        case.setUp()
+        saved = sized.GOLDEN_SIZED
+        sized.GOLDEN_SIZED = case.tmp / "packs"
+        try:
+            task = case.run_script(body)
+            task.failed = False
+            run_sized.pack_task(task, {v: "values" for v in ENTRIES}, {})
+            return task, run_sized.silent("networkx", "fx_planted", ENTRIES)
+        finally:
+            sized.GOLDEN_SIZED = saved
+            case.tearDown()
+
+    def test_a_newly_silent_pair_fails_the_group(self):
+        """The plant: a script that skips one entry without a word. It ends without a reason, and the
+        run fails and names it; a script that says why ends as the tool's rejection instead."""
+        quiet = LOOP.replace('raise ValueError("planted failure of the tool on entry c")', "continue")
+        task, found = self.silent_task(quiet)
+        self.assertEqual(found, ["c"])
+        self.assertEqual(task.skipped["networkx"], {"c": sized.UNEXPLAINED})
+        self.assertEqual(run_sized.verdict([task], []), 0, "nothing else fails this run")
+        self.assertEqual(run_sized.verdict([task], [], (), ["networkx fx_planted: c"]), 1)
+        _, found = self.silent_task(LOOP.replace("if entry ==", "if entry == 'none' and"))
+        self.assertEqual(found, [])
+
+    def test_a_pair_left_out_after_a_timeout_elsewhere_keeps_its_reason(self):
+        """Run 51539633606: sna's weighted load timed out on one network, so it was not started on two
+        larger ones; it was the only pair of its script there, and the packs held neither a value
+        nor a reason. The plant: a task whose only tool has nothing left to run."""
+        case = Planted("run_script")
+        case.setUp()
+        saved = sized.GOLDEN_SIZED
+        sized.GOLDEN_SIZED = case.tmp / "packs"
+        try:
+            task = run_sized.Task(case.tmp / "planted_oracle.py", "fx_planted", "mid", {"networkx": ["a"]}, 30, {}, 10, 10)
+            why = "no result within the time limit on a smaller fixture (not run here)"
+            task.wanted = {}
+            self.assertEqual(run_sized.silent("networkx", "fx_planted", task.planned["networkx"]), ["a"],
+                             "a pair with no record at all is silent too")
+            task.skipped["networkx"]["a"] = why
+            run_sized.pack_task(task, {"a": "values"}, {})
+            self.assertEqual(sized.read_pack("networkx", "fx_planted", sized.GOLDEN_SIZED)["skipped"], {"a": why})
+            self.assertEqual(run_sized.silent("networkx", "fx_planted", task.planned["networkx"]), [])
+        finally:
+            sized.GOLDEN_SIZED = saved
+            case.tearDown()
+
+    def test_a_refusal_printed_by_a_python_unit_is_read_as_the_tools(self):
+        """harness/unit.py prints `refused (undeclared): V on F: why`; the pattern read only
+        `V on F: why`, and every refusal of a Python unit was recorded as silence."""
+        said = LOOP.replace('raise ValueError("planted failure of the tool on entry c")',
+                            'print("  refused (undeclared): c on fx_planted: planted refusal"); continue')
+        task, found = self.silent_task(said)
+        self.assertEqual(found, [])
+        self.assertTrue(task.skipped["networkx"]["c"].startswith("rejected by the tool: planted refusal"))
+
+    def test_silence_of_one_script_never_replaces_anothers_reason(self):
+        why = "rejected by the tool: planted"
+        self.assertEqual(run_sized.merge_skips({"c": why}, {"c": sized.UNEXPLAINED}), {"c": why})
+        self.assertEqual(run_sized.merge_skips({"c": sized.UNEXPLAINED}, {"c": why}), {"c": why})
+        self.assertEqual(run_sized.merge_skips({}, {"c": sized.UNEXPLAINED}), {"c": sized.UNEXPLAINED})
+
+    def test_a_script_is_planned_only_for_the_area_and_tool_it_serves(self):
+        """layout_random_networkx_oracle.py (AREA layout) was run for every NetworkX pair, and
+        communities_pyigraph_oracle.py (ORACLE pyigraph) for none of python-igraph's."""
+        import common
+        areas = list(common.load_manifest_by_area())
+        oracles = HARNESS / "oracles"
+        self.assertEqual(run_sized.script_areas(oracles / "layout_random_networkx_oracle.py", areas), {"layout"})
+        self.assertIsNone(run_sized.script_areas(oracles / "networkit_oracle.py", areas))
+        self.assertEqual(sized.oracle_name(oracles / "communities_pyigraph_oracle.py"), "pyigraph")
+        self.assertEqual(sized.oracle_name(oracles / "subgroups_networkx_oracle.py"), "networkx")
+        task_free = run_sized.verdict([], [], ["networkx fx_planted: a"])
+        self.assertEqual(task_free, 1, "an admitted pair no script serves fails")
+
+    def undeclared_rejections(self, manifest, packs=None) -> list[str]:
+        """Committed skips where the tool rejected or failed on the input (`rejected by the tool`,
+        `tool error`) and the manifest declares nothing for that tool on that fixture."""
+        bad = []
+        if packs is None:
+            packs = (json.loads(gzip.decompress(p.read_bytes()))
+                     for p in sorted((HARNESS / "golden-sized").glob("*/*.json.gz")))
+        for pack in packs:
+            tags = None
+            for k, why in pack["skipped"].items():
+                if not why.startswith(("rejected by the tool", "tool error")):
+                    continue
+                block = (manifest.get(k) or {"oracles": {}})["oracles"].get(pack["oracle"]) or {}
+                if pack["fixture"] in (block.get("undefined_on") or []):
+                    continue
+                if tags is None:
+                    tags = sized_fixture_tags(pack["fixture"])
+                if not tags & set(block.get("undefined_when") or []):
+                    bad.append(f"{pack['oracle']} {pack['fixture']} {k}: {why}")
+        return bad
+
+    def test_every_committed_rejection_is_on_an_input_the_manifest_declares(self):
+        """Review B7: a pack's `rejected by the tool` is read by the judge as planned and not run.
+        Each must be an input the manifest declares undefined for that tool, with the reason (the
+        tool's message); the record itself leaves the pack at its next regeneration, since the
+        plan no longer runs the pair."""
+        import common
+        manifest = common.load_manifest()
+        self.assertEqual(self.undeclared_rejections(manifest), [])
+        # the plant: the refusal igraph gave on copenhagen's negative weights (in the packs until the
+        # plan left the pair out) is accepted while the manifest declares it, and found without that
+        import copy
+        pack = {"oracle": "igraph", "fixture": "real_mid_copenhagen",
+                "skipped": {"mean_distance_weighted": "rejected by the tool: Weight vector must be positive"}}
+        self.assertEqual(self.undeclared_rejections(manifest, [pack]), [])
+        planted = copy.deepcopy(manifest)
+        del planted["mean_distance_weighted"]["oracles"]["igraph"]["undefined_when"]
+        found = self.undeclared_rejections(planted, [pack])
+        self.assertEqual(len(found), 1)
+        self.assertIn(" mean_distance_weighted: ", found[0])
+
+
+def sized_fixture_tags(name: str) -> set[str]:
+    """The structure tags of a sized fixture without building a real network: a catalogue entry
+    lists them (harness/sizes/catalogue/entries/NAME.yaml), a generated fixture is built from its
+    spec (sizes/gen.py) and tagged as write_fixture tags it."""
+    import yaml
+    entry = HARNESS / "sizes" / "catalogue" / "entries" / f"{name}.yaml"
+    if entry.exists():
+        e = yaml.safe_load(entry.read_text())
+        g = e["graph"]
+        return set(g["tags"]) | {"directed" if g["directed"] else "undirected"}
+    import common
+    import gen
+    spec = next(s for s in gen.SPECS if s.name == name)
+    n, edges, weights, types = gen.build(spec)
+    return (common.structure_tags(n, edges, spec.directed, weights, types)
+            | {"directed" if spec.directed else "undirected"})
+
+
+def sized_fixture_nodes(name: str, specs: dict) -> int:
+    import yaml
+    entry = HARNESS / "sizes" / "catalogue" / "entries" / f"{name}.yaml"
+    if entry.exists():
+        return int(yaml.safe_load(entry.read_text())["graph"]["nodes"])
+    import gen
+    return gen.build(specs[name])[0]
+
 
 def r_function(text: str, name: str) -> str:
     start = text.find(f"\n{name} <- function")
@@ -304,7 +588,7 @@ class RScratchTree(unittest.TestCase):
         served = []
         for script in sorted((HARNESS / "oracles").glob("*.R")):
             text = script.read_text()
-            area = run_sized.script_area(script, list(areas))
+            area = next(iter(run_sized.script_areas(script, list(areas)) or [None]))
             if 'run_oracle("igraph"' not in text or area not in areas:
                 continue
             if not any("igraph" in s["oracles"] and sized.cost_class(s["params"]) for s in areas[area].values()):

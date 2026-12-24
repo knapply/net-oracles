@@ -2,7 +2,7 @@
 """Definition oracle for cycle bases, minimum cycle bases, simple and
 chordless cycles, and girth.
 
-Independent of the candidate: the size of a cycle basis is m - n + c
+From the definitions: the size of a cycle basis is m - n + c
 (Kirchhoff); the weights of a minimum cycle basis come from Horton's
 (1987) method (every cycle made of an edge and the two shortest paths from
 some node to its ends, sorted by weight, kept greedily while independent
@@ -14,8 +14,8 @@ them whose nodes induce exactly as many edges as the cycle is long (found by
 the same search extending only induced paths, which lists the same cycles
 without enumerating the others, and so ends on every fixture, unbounded too); the
 girth is the least, over all edges u-v, of one plus the distance from v
-back to u without that edge. Encodings follow
-the candidate's adapter.
+back to u without that edge. Encodings:
+manifest/cycles.yaml.
 
     python3 oracles/cycles_definition_oracle.py
 """
@@ -29,7 +29,7 @@ from collections import deque
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION, applies, sets_digest  # noqa: E402
+from common import DEFINITION_VERSION, NA, applies, sets_digest  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -411,11 +411,11 @@ def nx_cycle_basis(g):
 
 def find_cycle(fx, orientation):
     """The cycle nx.find_cycle reports on the multigraph keyed by edge position: (key, 1 if
-    travelled against its direction) per edge; nothing when there is none."""
+    travelled against its direction) per edge; [NA] when there is none."""
     g = InsertionGraph(fx.n, list(zip(fx.src, fx.tgt)), fx.directed, keys=list(range(len(fx.src))))
     found = find_cycle_edges(g, None, {"original": None, "reverse": "reverse", "ignore": "ignore"}[orientation])
     if found is None:
-        return []
+        return [NA]
     return [(float(e[2]), 1.0 if len(e) > 3 and e[3] == REVERSE else 0.0) for e in found]
 
 

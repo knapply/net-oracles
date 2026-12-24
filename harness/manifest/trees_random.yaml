@@ -1,15 +1,18 @@
 # Random spanning trees: uniform, or with probability proportional to the
 # product of edge weights, by Wilson's algorithm (Wilson 1996,
-# `wilson1996generating`). Format: see ../README.md.
+# `wilson1996generating`). Format: see ../../README.md.
 #
 # A sampler cannot be compared draw for draw; each entry draws independent
 # trees with fixed seeds (draw k uses seed k + 1) and compares a statistic
-# with its exact value. Runners: the candidate's adapter; oracle:
+# with its exact value. Runners: a candidate's adapter; oracle:
 # trees_random_definition_oracle.py (Kirchhoff's effective resistances and the
 # transfer-current determinants of the spanning tree process, Burton and
 # Pemantle 1993; exhaustive enumeration of the trees of the
 # smallest networks) and NetworkX's own sampler (nx.random_spanning_tree) on
-# small networks. Tolerances are five to seven standard errors of the estimate.
+# small networks. Tolerances are five standard errors of the estimated share at
+# its worst case of 1/2: 0.018 for 20000 draws against an exact value, 0.059
+# against NetworkX's 2000 draws (runner/catalog/sampling.toml and its test hold
+# them to that derivation).
 # Disconnected and directed networks have no random spanning tree: the runners
 # return nothing and the oracle likewise.
 #
@@ -20,12 +23,13 @@
 #   draws     independent trees
 
 rst_valid:
+  non_numbers: [NA]
   params: {fn: random_spanning_tree, stat: valid, draws: 2000}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "[1, 1]: every draw is a spanning tree (n - 1 distinct edge positions, acyclic); equal seeds give equal trees"
+      call: "[1, 1]: every draw is a spanning tree (n - 1 distinct edge positions, acyclic); equal seeds give equal trees; NA on a disconnected network, which has none"
     networkx:
       call: "[1, 1] when each of 50 draws of nx.random_spanning_tree(G, weight = None, seed = k) is a spanning tree of G and seeds 0..4 redrawn give the same trees (trees_random_networkx_oracle.py): the exact properties on another lineage's sampler"
       undefined_when: [disconnected]
@@ -37,6 +41,7 @@ rst_valid:
         the check draws 55, far beyond the protocol's 600 s cell limit
 
 rst_valid_weighted:
+  non_numbers: [NA]
   params: {fn: random_spanning_tree, stat: valid, draws: 2000, weighted: true}
   applies_to: undirected
   requires_weights: true
@@ -63,11 +68,14 @@ rst_valid_weighted:
 rst_edge_freq:
   params: {fn: random_spanning_tree, stat: edge_freq, draws: 20000}
   applies_to: undirected
-  tolerance: {rel: 0, abs: 0.025}
+  tolerance: {rel: 0, abs: 0.018}
   oracles:
     definition:
       precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "P(e in T) = w_e * effective resistance of e (pseudo-inverse of the Laplacian), 20000 draws"
+      undefined_when: [disconnected]
+      undefined_reason: >-
+        A disconnected network has no spanning tree, so no distribution over them.
     networkx:
       precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "w_e R(a, b) from nx.resistance_distance(G, weight = None, invert_weight = False) on the multigraph: the exact probability with NetworkX's linear algebra (trees_random_networkx_oracle.py); agrees with the definition within 1e-12"
@@ -79,17 +87,18 @@ rst_edge_freq_weighted:
   params: {fn: random_spanning_tree, stat: edge_freq, draws: 20000, weighted: true}
   applies_to: undirected
   requires_weights: true
-  tolerance: {rel: 0, abs: 0.025}
+  tolerance: {rel: 0, abs: 0.018}
   oracles:
     definition:
       precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "as rst_edge_freq with the edge weights as conductances"
-      undefined_when: [negative_weights]
+      undefined_when: [negative_weights, disconnected]
       undefined_reason: >-
         with a negative weight a tree's weight can be negative, so the weights define no
         distribution over spanning trees (senate_month's 836 votes against are -1), and the
         effective-resistance "probabilities" fall outside [0, 1] (-1.96 to 1.29 by the
         definition, to 2.32 by NetworkX, which differ besides)
+        A disconnected network has no spanning tree, so no distribution over them.
     networkx:
       precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "w_e R(a, b) from nx.resistance_distance(G, weight = 'weight', invert_weight = False) on the multigraph: the exact probability with NetworkX's linear algebra (trees_random_networkx_oracle.py); agrees with the definition within 1e-12"
@@ -104,11 +113,14 @@ rst_edge_freq_weighted:
 rst_pair_freq:
   params: {fn: random_spanning_tree, stat: pair_freq, draws: 20000}
   applies_to: undirected
-  tolerance: {rel: 0, abs: 0.025}
+  tolerance: {rel: 0, abs: 0.018}
   oracles:
     definition:
       precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "P(e, f in T) = Y_ee Y_ff - Y_ef^2 (transfer current) for the pairs among the first eight edges"
+      undefined_when: [disconnected]
+      undefined_reason: >-
+        A disconnected network has no spanning tree, so no distribution over them.
     networkx:
       precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "Y_ee Y_ff - Y_ef^2 with Y_ef = sqrt(w_e w_f) (R(a, d) + R(b, c) - R(a, c) - R(b, d)) / 2 from nx.resistance_distance(G, weight = None, invert_weight = False): the transfer current by polarization of NetworkX's effective resistances (trees_random_networkx_oracle.py); agrees with the definition within 1e-12"
@@ -120,17 +132,18 @@ rst_pair_freq_weighted:
   params: {fn: random_spanning_tree, stat: pair_freq, draws: 20000, weighted: true}
   applies_to: undirected
   requires_weights: true
-  tolerance: {rel: 0, abs: 0.025}
+  tolerance: {rel: 0, abs: 0.018}
   oracles:
     definition:
       precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "as rst_pair_freq, weighted"
-      undefined_when: [negative_weights]
+      undefined_when: [negative_weights, disconnected]
       undefined_reason: >-
         with a negative weight a tree's weight can be negative, so the weights define no
         distribution over spanning trees (senate_month's 836 votes against are -1), and the
         effective-resistance "probabilities" fall outside [0, 1] (-1.96 to 1.29 by the
         definition, to 2.32 by NetworkX, which differ besides)
+        A disconnected network has no spanning tree, so no distribution over them.
     networkx:
       precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "Y_ee Y_ff - Y_ef^2 with Y_ef = sqrt(w_e w_f) (R(a, d) + R(b, c) - R(a, c) - R(b, d)) / 2 from nx.resistance_distance(G, weight = 'weight', invert_weight = False): the transfer current by polarization of NetworkX's effective resistances (trees_random_networkx_oracle.py); agrees with the definition within 1e-12"
@@ -145,7 +158,7 @@ rst_pair_freq_weighted:
 rst_chi_square:
   params: {fn: random_spanning_tree, stat: chi_square, draws: 100000}
   applies_to: undirected
-  # The candidate side is the p-value of Pearson's goodness-of-fit test of
+  # The answer is the p-value of Pearson's goodness-of-fit test of
   # 100000 drawn trees against all enumerated trees; it must be at least
   # 1e-4. (chi2 / df against 1 with a fixed tolerance failed by chance on
   # networks with few trees, where its standard deviation is sqrt(2 / df).)
@@ -153,37 +166,51 @@ rst_chi_square:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "1e-4, the level of Pearson's goodness-of-fit test over all enumerated trees (at most 3000 trees)"
+      call: "1e-4, the level of Pearson's goodness-of-fit test over all enumerated trees (2 to 3000 trees)"
+      undefined_when: [disconnected, one_node]
+      undefined_on: [davis_twomode, gnp_und_dense, karate, les_miserables, path10,
+                     real_small_activsg200, real_small_senate_month,
+                     real_weights_und, southern_women, star8, twomode_random,
+                     twomode_weighted, uniform_weights, weighted_und]
+      undefined_reason: >-
+        The test compares drawn trees with all enumerated trees. A disconnected network has none; one
+        node, path10 and star8 have one tree, so nothing is random; the others have more than 3000,
+        which are not enumerated. A bound is written only where there is a test.
       # open side: a p-value is at most 1, and the reference is the level 1e-4
       other_side: {abs: 0.9999}
 
 rst_edge_freq_nx:
   params: {fn: random_spanning_tree, stat: edge_freq, draws: 20000}
   applies_to: undirected
-  tolerance: {rel: 0, abs: 0.025}
+  tolerance: {rel: 0, abs: 0.018}
   oracles:
     definition:
       precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "as rst_edge_freq"
+      undefined_when: [disconnected]
+      undefined_reason: >-
+        A disconnected network has no spanning tree, so no distribution over them.
     networkx:
       call: "fraction of 2000 draws of nx.random_spanning_tree(G, weight = None, seed = k) containing each edge (trees_random_networkx_oracle.py)"
       only_on: [complete6, florentine, kite]
       undefined_reason: NetworkX's sampler needs about 20 ms per tree; only small networks are drawn.
-      tolerance: {rel: 0, abs: 0.06}
+      tolerance: {rel: 0, abs: 0.059}
 
 rst_edge_freq_nx_weighted:
   params: {fn: random_spanning_tree, stat: edge_freq, draws: 20000, weighted: true}
   applies_to: undirected
   requires_weights: true
-  tolerance: {rel: 0, abs: 0.025}
+  tolerance: {rel: 0, abs: 0.018}
   oracles:
     definition:
       precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "as rst_edge_freq_weighted"
-      undefined_when: [negative_weights]
-      undefined_reason: as for rst_edge_freq_weighted
+      undefined_when: [negative_weights, disconnected]
+      undefined_reason: >-
+        as for rst_edge_freq_weighted. A disconnected network has no spanning tree, so no
+        distribution over them.
     networkx:
       call: "fraction of 2000 draws of nx.random_spanning_tree(G, weight = 'weight', seed = k) containing each edge (trees_random_networkx_oracle.py)"
       only_on: [twomode_weighted]
       undefined_reason: NetworkX's sampler needs about 20 ms per tree; only small networks are drawn.
-      tolerance: {rel: 0, abs: 0.06}
+      tolerance: {rel: 0, abs: 0.059}

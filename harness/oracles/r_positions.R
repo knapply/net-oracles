@@ -1,10 +1,11 @@
 #!/usr/bin/env Rscript
 # Golden values for brokerage and positions from igraph (Csardi and Nepusz
-# 2006) and sna (Butts 2008).
+# 2006) and sna (Butts 2008), and CONCOR blocks from concorR (Suda, Traxler
+# and others), run as a black box.
 #
 #   Rscript oracles/r_positions.R
 #
-# Requires the igraph, sna, and yaml packages. Run from the repository root.
+# Requires the igraph, sna, concorR and yaml packages. Run from the repository root.
 #
 # Golden-file conventions (see the candidate's adapter): an
 # undefined value (NaN) is nan, brokerage writes six counts per
@@ -90,6 +91,35 @@ sna_values <- function(spec, binary, valued, meta) {
   )
 }
 
+# CONCOR blocks from concorR: one block label per node. The 0/1 matrix goes in
+# without loops (the entries ignore them) under concorR's documented defaults
+# (self_ties = FALSE, cutoff = 0.9999999, max_iter = 50); `nsplit` is the
+# entry's depth. The same call serves concor and concor_depth2 (the candidate's
+# rule, where concorR is one side on the fixtures) and concor_missing and
+# concor_missing_depth2 (concorR's own rule written as a definition). concorR
+# warns when a later split repeats an earlier one (no block can be split
+# further) and returns that split: the warning is not an error here. A result
+# that leaves a node without a block (F160) is an error: nothing is written.
+concorr_values <- function(spec, name, binary, meta) {
+  e <- spec$params
+  kind <- if (identical(e$fn, "oracle_only")) e$kind else e$fn
+  if (!identical(kind, "concor") || isTRUE(e$weighted)) return(NULL)
+  # declared without an answer (the manifest says why): concorR stops with an
+  # error, or returns a split that rounding made
+  o <- spec$oracles$concorr
+  if (name %in% unlist(o$undefined_on)) return(NULL)
+  if (!is.null(o$only_on) && !(name %in% unlist(o$only_on))) return(NULL)
+  m <- binary
+  diag(m) <- 0
+  nm <- paste0("v", seq_len(meta$n) - 1L)
+  dimnames(m) <- list(nm, nm)
+  r <- suppressWarnings(concorR::concor(list(m), nsplit = e$depth))
+  if (nrow(r) != meta$n || anyNA(r$vertex) || !setequal(as.character(r$vertex), nm)) {
+    stop("concorR returned no block for some node")
+  }
+  as.numeric(r$block[match(nm, as.character(r$vertex))])
+}
+
 # The fixture with the igraph graph (g) and the 0/1 and summed-weight matrices sna reads.
 load_fixture <- function(name) {
   d <- file.path(fixtures_dir, name)
@@ -126,3 +156,9 @@ run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")),
            })
 run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")),
            function(variant, spec, fx) sna_values(spec, fx$binary, fx$valued, fx$meta))
+if (requireNamespace("concorR", quietly = TRUE)) {
+  run_oracle("concorr", sprintf("concorR %s", utils::packageVersion("concorR")),
+             function(variant, spec, fx) concorr_values(spec, fx$name, fx$binary, fx$meta))
+} else {
+  message("concorR is not installed: its golden files are left as they are")
+}

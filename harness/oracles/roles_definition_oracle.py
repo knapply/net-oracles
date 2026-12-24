@@ -5,30 +5,28 @@ centralization, regular and automorphic equivalence, blockmodels,
 classical scaling, and geospatial measures, computed from their
 definitions (manifest/roles.yaml).
 
-This oracle shares no code with the candidate and uses different methods:
+How each is computed:
 
 - Distances come from the Floyd-Warshall recurrence in exact rational
   arithmetic, and shortest-path counts from a dynamic program over nodes in
-  order of exact distance (the candidate uses breadth-first search, Dial's
-  buckets, or Dijkstra's algorithm in floating point).
+  order of exact distance (no breadth-first search, bucket queue or
+  Dijkstra's algorithm in floating point).
 - Edge and node betweenness sum sigma_su sigma_vt / sigma_st pair by pair
-  over every arc (u, v) on a shortest s-t path, in exact arithmetic (the
-  candidate uses Brandes' accumulation).
-- Information centrality inverts B = L + J with numpy (the candidate uses a
-  Cholesky factorization of its own).
+  over every arc (u, v) on a shortest s-t path, in exact arithmetic (not
+  Brandes' accumulation).
+- Information centrality inverts B = L + J with numpy.
 - Hierarchy follows Burt's constraint terms in exact arithmetic before the
   logarithms.
-- Eigenvector centralization uses numpy's dense symmetric eigensolver (the
-  candidate uses power iteration).
+- Eigenvector centralization uses numpy's dense symmetric eigensolver (no
+  power iteration).
 - Regular equivalence is the greatest fixed point of the defining
-  condition on pairs of nodes, found by deleting violating pairs (the
-  candidate refines a partition, CATREGE). Automorphic equivalence enumerates
+  condition on pairs of nodes, found by deleting violating pairs (not by
+  refining a partition, as CATREGE does). Automorphic equivalence enumerates
   every permutation of networks with at most 8 nodes.
-- Classical scaling uses numpy's eigh (the candidate uses Householder
-  tridiagonalization and implicit QL iterations).
-- Geospatial distances use Vincenty's atan2 formula for a sphere (the
-  candidate uses the haversine formula), and proximity networks compare every
-  pair of points (the candidate uses a k-d tree).
+- Classical scaling uses numpy's eigh.
+- Geospatial distances use Vincenty's atan2 formula for a sphere (not the
+  haversine formula), and proximity networks compare every pair of points
+  (no spatial index).
 
 Undefined values (NaN) are written as nan (reference format 2, runner/cells.py).
 With the weights as lengths, a cycle of negative length (a negative loop, or a node
@@ -55,6 +53,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from common import DEFINITION_VERSION  # noqa: E402
+import laplacian  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -458,13 +457,11 @@ def information_centrality(fx, weighted):
     a = np.zeros((k, k))
     for (u, v), x in ties.items():
         a[idx[u], idx[v]] = a[idx[v], idx[u]] = x
-    b = np.diag(a.sum(axis=1)) - a + np.ones((k, k))
-    c = np.linalg.inv(b)
-    trace = np.trace(c)
-    row = c.sum(axis=1).mean()
+    # 1 / I_i = C_ii + (T - 2 R) / k with C = (L + J)^-1, T its trace and R its row sum 1 / k, which is S_i / k,
+    # S_i the sum of the resistance distances from i
+    s = laplacian.resistances(a).sum(axis=1)
     for v in kept:
-        i = idx[v]
-        out[v] = 1.0 / (c[i, i] + (trace - 2.0 * row) / k)
+        out[v] = float(k / s[idx[v]])
     return out
 
 
@@ -688,12 +685,14 @@ DEGENERATE = 1e-6
 
 
 def classical_mds(fx, spec):
-    """Returns the requested output, or None where the coordinates are not
-    unique (equal eigenvalues among the first k + 1)."""
+    """Returns the requested output, or None where it is not unique: the coordinates where any two
+    of the first k + 1 eigenvalues are equal (a rotation of the eigenspace gives others), the
+    stress, which depends on the distances alone and so not on a rotation, only where the k-th
+    eigenvalue equals the next one (another part of the eigenspace could be kept)."""
     k, what = spec["k"], spec["output"]
     n = fx.n
     if n <= k:
-        return []
+        raise unit.Refused("k dimensions need more than k nodes")
     d = np.array(mds_input(fx))
     j = np.eye(n) - np.ones((n, n)) / n
     b = -0.5 * j @ (d ** 2) @ j
@@ -712,7 +711,8 @@ def classical_mds(fx, spec):
     # A dimension is unique only when its eigenvalue is separated from the
     # next one (an eigenvalue at the floor is zero up to rounding, so a
     # dimension above the floor is separated from it).
-    gaps = [abs(vals[i] - vals[i + 1]) / scale for i in range(dims)
+    first = dims - 1 if what == "stress" else 0
+    gaps = [abs(vals[i] - vals[i + 1]) / scale for i in range(max(first, 0), dims)
             if i + 1 < n and vals[i + 1] > floor]
     if any(g < DEGENERATE for g in gaps):
         return None
@@ -740,7 +740,7 @@ def classical_mds(fx, spec):
 
 def great_circle(lon1, lat1, lon2, lat2, r=EARTH_RADIUS_M):
     """Vincenty's formula for a sphere (the atan2 form, accurate at every
-    distance), a different formula from the candidate's haversine."""
+    distance), a different formula from the haversine."""
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dl = math.radians(lon2 - lon1)
     num = math.hypot(math.cos(p2) * math.sin(dl),

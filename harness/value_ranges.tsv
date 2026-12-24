@@ -1,0 +1,237 @@
+# The range a measure's definition gives on every input the measure is defined on. An end is a number, or an
+# expression in n (nodes), m (edges), s (the sum of the |weights|), neg (that of the ones below 0) and net (|the
+# sum of the weights|) of the graph (runner/ranges.py). Read by scripts/golden_audit.py ranges and by every judge
+# that excuses a difference: a value outside the range is wrong whatever the excuse.
+measure	low	high	why
+assort_attribute	-1	1	a correlation coefficient
+assort_attribute_subset	-1	1	a correlation coefficient
+assort_degree	-1	1	a correlation coefficient
+assort_degree_in_in	-1	1	a correlation coefficient
+assort_degree_out_out	-1	1	a correlation coefficient
+assort_degree_pearson	-1	1	a correlation coefficient
+assort_degree_subset	-1	1	a correlation coefficient
+assort_degree_subset_both_ends	-1	1	a correlation coefficient
+assort_degree_weighted	-1	1	a correlation coefficient
+assort_numeric	-1	1	a correlation coefficient
+assort_numeric_subset	-1	1	a correlation coefficient
+assortativity_degree	-1	1	a correlation coefficient
+assortativity_degree_networkx	-1	1	a correlation coefficient
+assortativity_degree_undirected	-1	1	a correlation coefficient
+assortativity_degree_weighted	-1	1	a correlation coefficient
+assortativity_nominal	-1	1	a correlation coefficient
+assortativity_values	-1	1	a correlation coefficient
+assortativity_values_in	-1	1	a correlation coefficient
+assortativity_values_networkx	-1	1	a correlation coefficient
+average_clustering	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+average_clustering_onnela	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+average_clustering_zero	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+avg_deg_conn_in_in	0	2*m	a mean of degrees
+avg_deg_conn_out_out	0	2*m	a mean of degrees
+avg_nbr_deg	0	2*m	a mean of degrees
+avg_nbr_deg_in_in	0	2*m	a mean of degrees
+avg_nbr_deg_out_in	0	2*m	a mean of degrees
+avg_nbr_deg_subset	0	2*m	a mean of degrees
+avg_nbr_deg_total	0	2*m	a mean of degrees
+bb_disparity	0	1	a p-value, or whether the edge is kept
+bb_disparity_directed	0	1	a p-value, or whether the edge is kept
+bb_disparity_kept	0	1	a p-value, or whether the edge is kept
+bb_lans	0	1	a p-value, or whether the edge is kept
+bb_lans_directed	0	1	a p-value, or whether the edge is kept
+bb_mlf	-inf	1	a p-value; a tie of negative weight has a negative share, which leaves no lower end
+bb_mlf_directed	0	1	a p-value, or whether the edge is kept
+betweenness_networkx_weighted	0	n*n	each ordered pair of nodes adds at most 1
+betweenness_weighted_strength	0	n*n	each ordered pair of nodes adds at most 1
+block_density	0	1	simple ties over the possible ones
+block_density_loops	0	1	simple ties over the possible ones
+block_density_mod2	0	1	simple ties over the possible ones
+blockmodel_criterion_generalized	0	n*n	cells of the matrix that miss their ideal block
+blockmodel_criterion_regular	0	n*n	cells of the matrix that miss their ideal block
+blockmodel_criterion_structural	0	n*n	cells of the matrix that miss their ideal block
+centralization_betweenness	0	1	normalized by its largest possible value
+centralization_degree_ucinet	0	1	normalized by its largest possible value
+centralization_eigenvector	0	1	normalized by its largest possible value
+clique_number	0	n	nodes of a clique
+closeness_normalized	0	1	normalized by its largest possible value
+closeness_weighted_strength	0	inf	a sum of lengths or its reciprocal
+clustering	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+clustering_barrat	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+clustering_onnela	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+clustering_zero	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+compactness	0	1	a share of the node pairs, or their mean reciprocal hop distance
+compare_adjusted_rand	-1	1	the Rand index less its expectation over the largest such difference
+compare_nmi	0	1	a share of the node pairs, or mutual information over an entropy it cannot exceed
+compare_rand	0	1	a share of the node pairs, or mutual information over an entropy it cannot exceed
+constraint_weighted	0	2	squared shares of a node's strength; before squaring they add to at most 2
+core_periphery	-1	1	a correlation coefficient
+core_periphery_correlation	-1	1	a correlation coefficient
+core_periphery_minres	0	n*n	squared 0/1 cells off the diagonal
+core_periphery_ones	-1	1	a correlation coefficient
+core_periphery_weighted	-1	1	a correlation coefficient
+core_periphery_zeros	-1	1	a correlation coefficient
+coreness_all	0	2*m	a degree within a subgraph
+css_accuracy_central	0	1	a share of the ties
+css_accuracy_las_intersection	0	1	a share of the ties
+css_consensus_romney_batchelder	0	1	a cell of a 0/1 matrix
+cut_measures_overlap	0	2*m+1	numbers of edge ends, or shares of them
+cx_cbc	0	1	the mean over node pairs of a share of their walks
+cx_cfb	0	1	the mean over node pairs of a share of the current
+cx_cfb_approx	0	2	a sampled mean over node pairs of a share of the current, at most 1 but for the sampling error
+cx_cfb_raw	0	n*n	each ordered pair of nodes adds at most 1
+cx_cfb_subset	0	1	the mean over node pairs of a share of the current
+cx_cfb_subset_nx	-1	1	the mean over node pairs of a share of the current, less the ends that NetworkX takes off
+cx_cfb_weighted	0	1	the mean over node pairs of a share of the current
+cx_cfc	0	m+1	a resistance between two nodes is at least 1/m; a node alone has 1
+cx_communicability	0	inf	a sum of numbers of walks
+cx_ecfb	0	1	the mean over node pairs of the current
+cx_ecfb_raw	0	n*n	each ordered pair of nodes adds at most 1
+cx_ecfb_subset	0	1	the mean over node pairs of the current
+cx_ecfb_subset_nx	0	1	the mean over node pairs of the current
+cx_load_weighted_definition	0	n*n	each ordered pair of nodes adds at most 1
+cx_resistance	0	n	a resistance is at most the hop distance
+cx_voterank	0	n	numbers of nodes
+cyc_basis_check	0	m+1	the number of independent cycles
+cyc_chordless	0	n	numbers of nodes
+cyc_chordless_bound5	0	n	numbers of nodes
+cyc_girth	-2	n	a cycle has at most every node; -2 is written where there is none
+cyc_min_basis_check	0	m+1	the number of independent cycles
+density_simple	0	1	simple ties over the possible ones
+diameter_weighted	-neg	s	the length of a path that repeats no edge
+dichotomize_density	0	n	numbers of nodes
+distances_weighted	-neg	s	the length of a path that repeats no edge
+dm_global_efficiency	0	1	a share of the node pairs, or their mean reciprocal hop distance
+edge_betweenness_weighted	0	n*n	each ordered pair of nodes adds at most 1
+edge_betweenness_weighted_strength	0	n*n	each ordered pair of nodes adds at most 1
+effective_size_weighted	0	n	ties to other nodes less a share of each
+ego_density	0	1	simple ties over the possible ones
+ego_density_out	0	1	simple ties over the possible ones
+ei_index	-1	1	external less internal ties over their sum
+ei_index_group	-1	1	external less internal ties over their sum
+ei_index_node	-1	1	external less internal ties over their sum
+eig_adjacency_largest	-2*m	2*m+1	an eigenvalue is at most the largest degree in size; a node alone has 1
+eig_adjacency_largest_lanczos	-2*m	2*m+1	an eigenvalue is at most the largest degree in size; a node alone has 1
+eigenvector	0	1	a nonnegative vector scaled to a largest entry or a length of 1
+eigenvector_networkx	0	1	a nonnegative vector scaled to a largest entry or a length of 1
+eigenvector_sna	0	1	a nonnegative vector scaled to a largest entry or a length of 1
+eigenvector_weighted	-1	1	a vector scaled to a largest entry of size 1
+eigenvector_weighted_networkx	-1	1	a vector scaled to a length of 1
+epi_seir_discrete	0	1	mean shares of the nodes in a state
+epi_si_discrete	0	1	mean shares of the nodes in a state
+epi_sir_continuous	0	1	mean shares of the nodes in a state
+epi_sir_discrete	0	1	mean shares of the nodes in a state
+epi_sirs_discrete	0	1	mean shares of the nodes in a state
+epi_sis_continuous	0	1	mean shares of the nodes in a state
+epi_sis_discrete	0	1	mean shares of the nodes in a state
+epi_sis_spontaneous	0	1	mean shares of the nodes in a state
+factions_correlation_k2	-1	1	a correlation coefficient
+fast_greedy	-1	1	the share of ties within groups less the expected share
+fragmentation	0	1	a share of the node pairs, or their mean reciprocal hop distance
+fragmentation_strong	0	1	a share of the node pairs, or their mean reciprocal hop distance
+gb_edge_disjoint	0	m	paths that share no edge
+gb_maxflow	-neg	s	the weight of a cut
+gb_stoer_wagner	-neg	s	the weight of a cut
+ged	0	2*n+2*m+3	every node and edge of both graphs deleted or inserted
+ged_labels	0	2*n+2*m+3	every node and edge of both graphs deleted or inserted
+ged_node_labels	0	2*n+2*m+3	every node and edge of both graphs deleted or inserted
+girvan_newman	-1	1	the share of ties within groups less the expected share
+girvan_newman_cut3	0	n	numbers of groups
+girvan_newman_membership	0	n	numbers of groups
+gmx_transition	0	1	probabilities
+group_betweenness	0	1	a share of the nodes or of the pairs outside the group
+group_degree	0	1	a share of the nodes or of the pairs outside the group
+group_degree_all	0	1	a share of the nodes or of the pairs outside the group
+group_degree_in	0	1	a share of the nodes or of the pairs outside the group
+group_shares	-1	2*m+2	numbers of edge ends, or shares of them; -1 is written where a share has no total
+grpcl_greedy	0	n	numbers of nodes
+gt_diversity	0	1	the Shannon entropy of k shares is at most ln k
+gt_diversity_weighted	0	1	the Shannon entropy of k shares is at most ln k
+gt_plfit_alpha_continuous	-1	inf	the exponent of a law with a finite total is over 1; -1 is written where no value lies in the tail
+harmonic_normalized	0	1	normalized by its largest possible value
+hierarchy	0	1	a share of the arcs (of their weight) or of the reachable pairs
+hits_authorities	0	1	a nonnegative vector scaled to a largest entry or a length of 1
+hits_hubs	0	1	a nonnegative vector scaled to a largest entry or a length of 1
+information_centrality	0	inf	a sum of lengths or its reciprocal
+information_centrality_weighted	0	inf	a sum of lengths or its reciprocal
+kpp_distance_fragmentation_optimum_k2	0	n	a share of the node pairs, then the numbers of the nodes
+kpp_distance_fragmentation_single	0	1	a share of the node pairs, or their mean reciprocal hop distance
+kpp_distance_fragmentation_single_weighted	-inf	1	1 less a sum of reciprocal lengths
+kpp_distance_reach_optimum_k2	0	n	a share of the node pairs, then the numbers of the nodes
+kpp_distance_reach_single	0	1	a share of the nodes, each weighed by a reciprocal hop distance
+kpp_distance_reach_single_in	0	1	a share of the nodes, each weighed by a reciprocal hop distance
+kpp_distance_reach_single_weighted	0	inf	a sum of reciprocal lengths
+kpp_fragmentation_optimum_k2	0	1	a share of the node pairs, or their mean reciprocal hop distance
+kpp_fragmentation_single	0	1	a share of the node pairs, or their mean reciprocal hop distance
+kpp_fragmentation_single_all	0	1	a share of the node pairs, or their mean reciprocal hop distance
+leading_eigen	-1	1	the share of ties within groups less the expected share
+leading_eigen_membership	0	n	numbers of groups
+leiden_seeds	-1	n	a modularity, then the number of groups
+leiden_seeds_weighted	-1	n	a modularity, then the number of groups
+louvain_quality_weighted	-(s/net+(s/net)**2)	s/net+(s/net)**2	the share of the weight within groups less the expected share, both over the total weight
+lr_qap_exact	0	1	p-values: shares of the relabelings
+lr_qap_p	0	1	p-values: shares of the relabelings
+lr_qap_y_exact	0	1	p-values: shares of the relabelings
+lr_qap_y_p	0	1	p-values: shares of the relabelings
+mean_distance_weighted	-neg	s	the length of a path that repeats no edge
+modularity	-1	1	the share of ties within groups less the expected share
+modularity_resolution	-1	1	the share of ties within groups less the expected share
+modularity_weighted	-(s/net+(s/net)**2)	s/net+(s/net)**2	the share of the weight within groups less the expected share, both over the total weight
+motif_census_3	0	n*n*n	sets of three nodes
+motif_census_3_directed	0	n*n*n	sets of three nodes
+network_autocorrelation_geary_exact	0	1	p-values: shares of the relabelings
+network_autocorrelation_moran_exact	0	1	p-values: shares of the relabelings
+nx_edge_betweenness_partition	-1	n	numbers of groups; -1 is written where the network has too few nodes
+nx_girvan_newman	0	n	numbers of groups
+nxo_directed_clustering	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+nxo_directed_clustering_weighted	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+nxo_flow_hierarchy	0	1	a share of the arcs (of their weight) or of the reachable pairs
+nxo_flow_hierarchy_weighted	0	1	a share of the arcs (of their weight) or of the reachable pairs
+nxo_node_reciprocity	0	1	a share of the arcs or of the dyads
+nxo_prominent_greedy	0	n	a share of the node pairs, then the numbers of the nodes
+nxo_prominent_group_members	0	n	a share of the node pairs, then the numbers of the nodes
+nxo_prominent_value	0	1	a share of the pairs outside the group
+nxo_prominent_value_options	0	n*n	a sum of shares over the pairs outside the group, or its mean, then the numbers of the nodes
+nxo_successor_transitivity	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+optimal_modularity	-1	1	the share of ties within groups less the expected share
+ord_bellman_ford	-neg-1	s+n	numbers of nodes and the lengths of paths that repeat no edge
+pagerank	0	1	probabilities
+pagerank_personalized	0	1	probabilities
+pagerank_undirected	0	1	probabilities
+pagerank_weighted	0	1	probabilities
+paths_all_shortest_weighted	0	inf	numbers of paths and of their nodes, a list of nodes read as one number
+paths_count_weighted	0	inf	a count
+radius	0	n	a hop distance
+reciprocity	0	1	a share of the arcs or of the dyads
+reciprocity_correlation	-1	1	a correlation coefficient
+reciprocity_dyadic	0	1	a share of the arcs or of the dyads
+reciprocity_ratio	0	1	a share of the arcs or of the dyads
+rem_recency_dyad_ties	0	inf	a sum of reciprocal ranks
+rem_shared_in_binary_decay	0	inf	a number of shared partners, each at most once an event
+sbm_posterior	0	1	probabilities
+sbm_posterior_dc	0	1	probabilities
+sbm_posterior_tempered	0	1	probabilities
+simrank	0	1	a decayed mean of similarities, 1 for a node with itself
+simrank_pairwise	0	1	a decayed mean of similarities, 1 for a node with itself
+simrank_weighted	0	1	a decayed mean of similarities, 1 for a node with itself
+spectral_bipartivity	0	1	the share of even closed walks among all closed walks
+spinglass_energy	-m	m	at most every edge within groups, or every expected one
+spinglass_energy_simple	-m	m	at most every edge within groups, or every expected one
+square_clustering	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+st_intersection	-1	n*n	a number of the intersection array; -1 is written where the network is not distance-regular
+st_kl	0	1	a cell of a 0/1 matrix
+steiner_mehlhorn	0	m	numbers of edges
+steiner_mehlhorn_weighted	0	m	numbers of edges
+strength_all	-2*neg	2*s	weights of the edges at a node
+structural_equivalence_correlation	-1	1	a correlation coefficient
+structural_equivalence_euclidean	0	(2*n)**0.5	a distance between two 0/1 rows and columns
+structural_equivalence_euclidean_weighted	0	3*s	a distance between two rows and columns of weights
+symmetrize_strong	0	n	numbers of nodes
+symmetrize_weak	0	n	numbers of nodes
+temporal_reachability_ratio	0	1	a share of the node pairs, or their mean reciprocal hop distance
+transitivity	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+transitivity_networkx	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+tree_max_arborescence	-neg-1	s	the weight of a set of edges; -1 is written where no arborescence spans
+tree_min_arborescence	-neg-1	s	the weight of a set of edges; -1 is written where no arborescence spans
+tree_minimal_branching	-neg	s	the weight of a set of edges
+twomode_density	0	1	simple ties over the possible ones
+vf2pp_iso	0	inf	a count
+vf2pp_iso_labels	0	inf	a count
+walks_ppr_exact	0	1	probabilities

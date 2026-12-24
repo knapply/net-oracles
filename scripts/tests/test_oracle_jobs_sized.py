@@ -33,7 +33,7 @@ def pack(oracle, fixture, entries, skipped, sha=None):
 class CarryOver(unittest.TestCase):
     areas = {"clique_number": "subgroups", "betweenness": "paths", "triad_census": "core"}
 
-    def test_definition_subgroups_declined_are_kept(self):
+    def test_declined_values_of_a_kept_area_are_kept(self):
         old = pack("definition", "mid_x", {"clique_number": REC, "betweenness": REC}, {})
         new = pack("definition", "mid_x", {}, {"clique_number": DECLINED, "betweenness": DECLINED})
         self.assertEqual(oracle_jobs.carry_over(old, new, self.areas), ["clique_number"])
@@ -44,8 +44,8 @@ class CarryOver(unittest.TestCase):
         self.assertIn("not recomputed: its script stays with the candidates", new["carried"]["clique_number"])
 
     def test_a_value_the_script_computed_is_not_replaced(self):
-        old = pack("networkx", "mid_x", {"clique_number": REC}, {})
-        new = pack("networkx", "mid_x", {"clique_number": {"full": [2.0]}}, {})
+        old = pack("definition", "mid_x", {"clique_number": REC}, {})
+        new = pack("definition", "mid_x", {"clique_number": {"full": [2.0]}}, {})
         self.assertEqual(oracle_jobs.carry_over(old, new, self.areas), [])
         self.assertEqual(new["entries"]["clique_number"], {"full": [2.0]})
         self.assertNotIn("carried", new)
@@ -61,8 +61,8 @@ class CarryOver(unittest.TestCase):
         self.assertIn("triad_census", new["skipped"])
 
     def test_a_tool_failure_is_not_kept(self):
-        old = pack("networkx", "mid_x", {"clique_number": REC}, {})
-        new = pack("networkx", "mid_x", {}, {"clique_number": "tool error: boom"})
+        old = pack("definition", "mid_x", {"clique_number": REC}, {})
+        new = pack("definition", "mid_x", {}, {"clique_number": "tool error: boom"})
         self.assertEqual(oracle_jobs.carry_over(old, new, self.areas), [])
 
     def test_nothing_is_carried_from_another_source_file(self):
@@ -149,6 +149,16 @@ class NotPlanned(unittest.TestCase):
         self.assertEqual(self.guard(old, new), 0)
         new = pack("networkx", "real_mid_x", {"nxp_google": REC}, {"pagerank": "tool error: boom"}, sha="aa")
         self.assertEqual(self.guard(old, new), 1)                     # a failure is no plan change
+
+    def test_guard_takes_an_na_for_no_value_where_the_script_now_declines(self):
+        na = {"full": [None]}
+        why = {"nxp_hits": "declined: nx_power_networkx_oracle.py compute: after nx.PowerIterationFailedConvergence"}
+        old = pack("networkx", "real_mid_x", {"nxp_hits": na, "pagerank": REC}, {}, sha="aa")
+        self.assertEqual(self.guard(old, pack("networkx", "real_mid_x", {"pagerank": REC}, why, sha="aa")), 0)
+        self.assertEqual(self.guard(old, pack("networkx", "real_mid_x", {"pagerank": REC}, {}, sha="aa")), 1)   # no reason
+        for held in (REC, {"full": [None, 1.0]}, {"full": []}):
+            old = pack("networkx", "real_mid_x", {"nxp_hits": held, "pagerank": REC}, {}, sha="aa")
+            self.assertEqual(self.guard(old, pack("networkx", "real_mid_x", {"pagerank": REC}, why, sha="aa")), 1)
 
     def test_the_google_matrix_is_planned_to_5000_nodes_only(self):
         sys.path.insert(0, str(ROOT / "harness"))

@@ -8,7 +8,7 @@ parent: Tools
 
 # GERGM
 
-<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Identifier</td><td><code>gergm</code></td></tr><tr><td>Language</td><td>R</td></tr><tr><td>Version tested</td><td>archived 2020-03</td></tr><tr><td>License</td><td>not stated</td></tr><tr><td>Homepage</td><td><https://github.com/matthewjdenny/GERGM></td></tr><tr><td>Role</td><td>documented-only</td></tr><tr><td>Citation</td><td><a href="../references.html#tool_gergm">tool_gergm</a></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Identifier</td><td><code>gergm</code></td></tr><tr><td>Language</td><td>R</td></tr><tr><td>Version tested</td><td>not run</td></tr><tr><td>Version documented</td><td>archived 2020-03</td></tr><tr><td>License</td><td>not stated</td></tr><tr><td>Homepage</td><td><https://github.com/matthewjdenny/GERGM></td></tr><tr><td>Role</td><td>documented-only</td></tr><tr><td>Citation</td><td><a href="../references.html#tool_gergm">tool_gergm</a></td></tr></tbody></table></div>
 
 ## How it was run
 

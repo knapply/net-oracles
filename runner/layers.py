@@ -522,58 +522,80 @@ def prop_groups_k(g, lab, spec):
 #       E(X, T) >= gamma ||X|| ||T||,
 #       E(X, C - X) >= gamma ||X|| (||C|| - ||X||),   E(T, C - T) >= gamma ||T|| (||C|| - ||T||).
 #
-# Whether a split exists is decided exactly (rational arithmetic) by dynamic programming over the
-# subsets of C (3^|C| pairs), so only communities of at most DENSE_MAX nodes are decided; larger
-# ones are counted as not decided and reported, never passed silently as decided. `slack` (the
-# entry's) is allowed on each inequality, scaled as a quality gain (divided by m), for a tool's
-# floating-point comparison of a gain of zero.
+# Whether such a tree exists is decided exactly, in integers (every weight and norm times a common
+# denominator), by two methods:
+#
+#   subsets   dynamic programming over every subset of C (3^|C| pairs): the definition read bottom
+#             up, for communities of at most DENSE_MAX nodes. The reference the search is proved
+#             against.
+#   search    the dense parts themselves, built from the single nodes by merging: a part is kept
+#             when it is well connected to C, two disjoint kept parts merge when the merge does not
+#             lower the quality, and the community is dense exactly when C itself is reached. Only
+#             parts that are dense are ever built, and only pairs joined by an edge are tried (a
+#             pair without one cannot pass E(X, T) >= gamma ||X|| ||T|| when gamma ||X|| ||T|| is
+#             above the slack, which is checked first, node by node), so a community is decided in
+#             time that follows the number of its dense parts, not 2^|C|. Larger parts are
+#             extended first, which reaches C quickly when a tree exists. A node that is not well
+#             connected to C on its own settles the answer at once (it is a leaf of every tree).
+#             The search stops without an answer after DENSE_WORK merges tried, or DENSE_LOOKS
+#             times as many kept parts looked at for one (about a second or two).
+#
+# A community is decided by the search when it ends within its budget, else by the subsets when
+# it has at most DENSE_MAX nodes; otherwise it is counted as not decided and reported, never
+# passed silently as decided. A tree the search finds is returned (dense_tree) and can be checked
+# on its own, in rational arithmetic, by dense_tree_problem. `slack` (the entry's) is allowed on
+# each inequality, scaled as a quality gain (divided by m), for a tool's floating-point
+# comparison of a gain of zero.
 
 DENSE_MAX = 12
+DENSE_WORK = 60000        # merges tried by one search
+DENSE_LOOKS = 150         # and, times DENSE_WORK, kept parts looked at while choosing them
 
 
-def _dense_parts(g, nodes, objective_name, resolution, slack):
-    """Whether community `nodes` (a list) is dense (above); None when it is larger than DENSE_MAX."""
-    k = len(nodes)
-    if k == 1:
-        return True
-    if k > DENSE_MAX:
-        return None
+def _dense_setup(g, nodes, objective_name, resolution, slack):
+    """(size per node, gamma, eps, weights inside the community by node index), all exact."""
     r = Fraction(float(resolution))
     if objective_name == "modularity":
         size = [g.k[v] for v in nodes]
         gamma = r / (2 * g.m)
     elif objective_name == "cpm":
-        size = [Fraction(1)] * k
+        size = [Fraction(1)] * len(nodes)
         gamma = r
     else:
         raise LayerError(f"the Leiden refinement is not defined for {objective_name!r}")
     eps = Fraction(float(slack)) * g.m                 # a quality gain of `slack`, in weight units
     idx = {v: i for i, v in enumerate(nodes)}
-    nbr = [0] * k
-    wt = [dict() for _ in range(k)]
+    wt = [dict() for _ in nodes]
     for i, v in enumerate(nodes):
         for u, w in g.adj[v].items():
             j = idx.get(u)
-            if j is not None:
-                nbr[i] |= 1 << j
+            if j is not None and j != i:
                 wt[i][j] = w
+    return size, gamma, eps, wt
+
+
+def _dense_integers(size, gamma, eps, wt):
+    """The same quantities in integers: every weight and norm times D, gamma = p / q, so that
+    (a + eps) >= gamma x y  <=>  (a D + eps D) q D >= p (x D) (y D)."""
+    D = 1
+    for x in (*size, eps, *(w for row in wt for w in row.values())):
+        D = D * x.denominator // math.gcd(D, x.denominator)
+    return ([int(x * D) for x in size], [{j: int(w * D) for j, w in row.items()} for row in wt],
+            int(eps * D), gamma.numerator, gamma.denominator * D)
+
+
+def _dense_subsets(size, gamma, eps, wt):
+    """Whether the community is dense: dynamic programming over all its subsets."""
+    k = len(size)
+    size, wt, e, p, qD = _dense_integers(size, gamma, eps, wt)
     full = (1 << k) - 1
-    inner = [Fraction(0)] * (1 << k)                   # weight inside each subset
-    norm = [Fraction(0)] * (1 << k)
+    inner = [0] * (1 << k)                             # weight inside each subset
+    norm = [0] * (1 << k)
     for S in range(1, 1 << k):
         low = (S & -S).bit_length() - 1
         rest = S & ~(1 << low)
-        inner[S] = inner[rest] + sum((w for j, w in wt[low].items() if rest >> j & 1), Fraction(0))
+        inner[S] = inner[rest] + sum(w for j, w in wt[low].items() if rest >> j & 1)
         norm[S] = norm[rest] + size[low]
-    # the same inequalities in integers: every weight and norm times D, gamma = p / q:
-    # (a + eps) >= gamma x y  <=>  (a D + eps D) q D >= p (x D) (y D)
-    D = 1
-    for x in (*inner, *norm, eps):
-        D = D * x.denominator // math.gcd(D, x.denominator)
-    inner = [int(x * D) for x in inner]
-    norm = [int(x * D) for x in norm]
-    e, p, q = int(eps * D), gamma.numerator, gamma.denominator
-    qD = q * D
     NC, EC = norm[full], inner[full]
 
     def well(S):                                       # E(S, C - S) >= gamma ||S|| (||C|| - ||S||)
@@ -598,18 +620,167 @@ def _dense_parts(g, nodes, objective_name, resolution, slack):
     return ok[full]
 
 
+def _dense_search(size, gamma, eps, wt, work):
+    """(answer, tree) by building the dense parts: answer True with the merge tree found (nested
+    pairs of node indices), False when no tree exists, None when `work` merges were tried (or
+    DENSE_LOOKS times as many parts looked at) without an answer, or the search does not apply (a pair of parts without an edge could pass the merge
+    test: a norm of zero, gamma zero or a slack above gamma times the two smallest norms)."""
+    import heapq
+    k = len(size)
+    size, wt, e, p, qD = _dense_integers(size, gamma, eps, wt)
+    full = (1 << k) - 1
+    NC = sum(size)
+    deg = [sum(row.values()) for row in wt]            # weight from each node into the community
+    nbr = [0] * k
+    for i, row in enumerate(wt):
+        for j, w in row.items():
+            if w:
+                nbr[i] |= 1 << j
+    low2 = sorted(size)[:2]
+    if p <= 0 or low2[0] <= 0 or e * qD >= p * low2[0] * low2[1]:
+        return None, None
+    for i in range(k):                                 # a leaf of every tree
+        if (deg[i] + e) * qD < p * size[i] * (NC - size[i]):
+            return False, None
+    # a kept part: mask -> (norm, weight inside, boundary mask, tree)
+    part = {1 << i: (size[i], 0, nbr[i], i) for i in range(k)}
+    holding = [[1 << i] for i in range(k)]             # the kept parts that hold each node
+    heap = [(-1, 1 << i) for i in range(k)]
+    heapq.heapify(heap)
+    unwell = set()                                     # unions found not well connected
+    tried = looked = 0
+    while heap:
+        _neg, X = heapq.heappop(heap)
+        nX, iX, bX, tX = part[X]
+        seen = set()
+        b = bX
+        while b:
+            j = (b & -b).bit_length() - 1
+            b &= b - 1
+            looked += len(holding[j])
+            if looked > DENSE_LOOKS * work:
+                return None, None
+            for T in holding[j]:
+                if T & X or T in seen:
+                    continue
+                seen.add(T)
+                S = X | T
+                if S in part or S in unwell:
+                    continue
+                tried += 1
+                if tried > work:
+                    return None, None
+                nT, iT, bT, tT = part[T]
+                small, big = (X, T) if nX <= nT else (T, X)
+                between, s = 0, small
+                while s:                               # E(X, T), from the part with fewer nodes' weight
+                    i = (s & -s).bit_length() - 1
+                    s &= s - 1
+                    for u, w in wt[i].items():
+                        if big >> u & 1:
+                            between += w
+                if (between + e) * qD < p * nX * nT:
+                    continue
+                if S == full:
+                    return True, (tX, tT)
+                nS, iS = nX + nT, iX + iT + between
+                dS, s = 0, S
+                while s:
+                    i = (s & -s).bit_length() - 1
+                    s &= s - 1
+                    dS += deg[i]
+                if (dS - 2 * iS + e) * qD < p * nS * (NC - nS):    # not well connected: never a part
+                    unwell.add(S)
+                    continue
+                part[S] = (nS, iS, (bX | bT) & ~S, (tX, tT))
+                s = S
+                while s:
+                    i = (s & -s).bit_length() - 1
+                    s &= s - 1
+                    holding[i].append(S)
+                heapq.heappush(heap, (-bin(S).count("1"), S))
+    return False, None
+
+
+def dense_tree(g, nodes, objective_name, resolution, slack, work=None):
+    """(answer, tree) for community `nodes` (a list): True with a merge tree of well-connected
+    parts (nested pairs of nodes; a single node for a community of one) when the search finds one,
+    True or False without a tree when the subsets decide, (None, None) when not decided."""
+    if len(nodes) == 1:
+        return True, nodes[0]
+    size, gamma, eps, wt = _dense_setup(g, nodes, objective_name, resolution, slack)
+    ans, tree = _dense_search(size, gamma, eps, wt, DENSE_WORK if work is None else work)
+    if ans is None and len(nodes) <= DENSE_MAX:
+        ans = _dense_subsets(size, gamma, eps, wt)
+
+    def named(t):
+        return nodes[t] if isinstance(t, int) else (named(t[0]), named(t[1]))
+    return ans, (named(tree) if tree is not None else None)
+
+
+def dense_tree_problem(g, nodes, tree, objective_name, resolution, slack):
+    """Why `tree` (nested pairs of nodes) is no merge tree of well-connected parts of community
+    `nodes`, or ''. Read from the definition in rational arithmetic, apart from the search."""
+    size, gamma, eps, _wt = _dense_setup(g, nodes, objective_name, resolution, slack)
+    norm_of = dict(zip(nodes, size))
+    C = set(nodes)
+    NC = sum(size, Fraction(0))
+
+    def norm(S):
+        return sum((norm_of[v] for v in S), Fraction(0))
+
+    def between(A, B):
+        return sum((w for v in A for u, w in g.adj[v].items() if u in B), Fraction(0))
+
+    def walk(t, root):
+        if isinstance(t, tuple):
+            if len(t) != 2:
+                return None, f"a merge of {len(t)} parts"
+            X, why = walk(t[0], False)
+            if why:
+                return None, why
+            T, why = walk(t[1], False)
+            if why:
+                return None, why
+            if X & T:
+                return None, f"parts share node {min(X & T)}"
+            if between(X, T) + eps < gamma * norm(X) * norm(T):
+                return None, f"merging parts of {len(X)} and {len(T)} nodes lowers the quality"
+            S = X | T
+        else:
+            if t not in C:
+                return None, f"node {t} is not in the community"
+            S = {t}
+        if not root and between(S, C - S) + eps < gamma * norm(S) * (NC - norm(S)):
+            return None, f"a part of {len(S)} nodes is not well connected"
+        return S, ""
+    S, why = walk(tree, True)
+    if not why and S != C:
+        why = f"the tree holds {len(S)} of the community's {len(C)} nodes"
+    return why
+
+
+def _dense_parts(g, nodes, objective_name, resolution, slack):
+    """Whether community `nodes` (a list) is dense (above); None when not decided."""
+    return dense_tree(g, nodes, objective_name, resolution, slack)[0]
+
+
 def prop_dense(g, lab, spec):
-    """Every community of at most DENSE_MAX nodes is dense (the Leiden refinement, above)."""
+    """Every community is dense (the Leiden refinement, above), those not decided set apart."""
     if g.m == 0:
         return True, ""
-    big = []
+    cache = g.__dict__.setdefault("_dense_cache", {})   # a seed sample returns the same groups often
+    open_ = []
     for c, nodes in groups_of(lab).items():
-        r = _dense_parts(g, nodes, spec["objective"], spec.get("resolution", 1.0), spec.get("slack", 0.0))
+        key = (spec["objective"], float(spec.get("resolution", 1.0)), float(spec.get("slack", 0.0)), tuple(sorted(nodes)))
+        if key not in cache:
+            cache[key] = _dense_parts(g, nodes, key[0], key[1], key[2])
+        r = cache[key]
         if r is None:
-            big.append(len(nodes))
+            open_.append(len(nodes))
         elif not r:
             return False, f"group {c:g} ({len(nodes)} nodes) has no merge tree of well-connected parts"
-    return True, (f"not decided on {len(big)} group(s) of more than {DENSE_MAX} nodes" if big else "")
+    return True, (f"not decided on {len(open_)} group(s) of {min(open_)} to {max(open_)} nodes" if open_ else "")
 
 
 PROPERTIES = {"connected": prop_connected, "node_optimal": prop_node_optimal,
@@ -756,6 +927,9 @@ def gammaincc(a, x):
     return min(1.0, math.exp(-x + a * math.log(x) - gln) * h)
 
 
+TESTS_PER_STATISTIC = 2      # what two_sample returns, whatever the samples
+
+
 def two_sample(a, b):
     """[(test, statistic, p)] of the two tests of layer (c) on samples a and b (NaN left out)."""
     a = [x for x in a if x == x]
@@ -765,12 +939,18 @@ def two_sample(a, b):
     return [("ks", d, p_ks), (f"chi2[{df}]", c2, p_c2)]
 
 
-def holm(pvalues, alpha):
+def holm(pvalues, alpha, family=None):
     """Holm's step-down rejections at family-wise level alpha: a list of booleans, in the order of
-    `pvalues` (Holm 1979)."""
+    `pvalues` (Holm 1979). `family`: the number of tests of the whole family when `pvalues` holds
+    only some of them (the others were not run). They count as not rejected, the least favourable
+    case for a rejection: the i-th smallest p-value given is held to alpha / (family - i), so a
+    test rejected here is rejected when the whole family is run, whatever the other p-values are
+    (each of the smaller p-values given passed a threshold no looser than its own in the whole
+    family, and a p-value not given that lies below it is below a threshold already passed). A
+    test not rejected here may still be rejected in the whole family."""
     order = sorted(range(len(pvalues)), key=lambda i: pvalues[i])
     out = [False] * len(pvalues)
-    m = len(pvalues)
+    m = max(len(pvalues), int(family or 0))
     for rank, i in enumerate(order):
         if pvalues[i] <= alpha / (m - rank):
             out[i] = True

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Definition oracle for the ERGM and SAOM kernels. Shares no code with the
-candidate:
+"""Definition oracle for the ERGM and SAOM kernels:
 
 - statistics by direct counting over node pairs and triples;
 - change statistics as g(x with the tie) - g(x without it), each side
@@ -51,6 +50,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy.linalg import expm
+from scipy.optimize import linprog
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION, FIXTURES, applies  # noqa: E402
@@ -228,9 +228,32 @@ def dyad_independent_rows(terms, n, directed, pairs):
     return rows
 
 
+def no_finite_maximum(r):
+    """Whether the likelihood of an exponential family has no unique finite maximum, from the rows
+    r_i = (statistics of what was observed) - (statistics of an alternative): there is none when
+    some direction b gives r_i . b >= 0 for every row, with one of them above 0 (the likelihood
+    rises for ever along b: Albert and Anderson 1984 for the logistic model, where the data are
+    separated; Barndorff-Nielsen 1978, the observed statistics on the boundary of their convex
+    hull), or when a direction leaves every row at 0. A linear programme; the direction it returns
+    is checked on the rows themselves."""
+    r = np.unique(np.asarray(r, dtype=float), axis=0)
+    if np.linalg.matrix_rank(r) < r.shape[1]:
+        return True
+    r = r / np.maximum(np.abs(r).max(axis=1, keepdims=True), 1e-300)
+    res = linprog(-r.sum(axis=0), A_ub=-r, b_ub=np.zeros(len(r)), bounds=[(-1, 1)] * r.shape[1],
+                  method="highs")
+    if res.status != 0:
+        raise RuntimeError(f"the linear programme of the separation test failed: {res.message}")
+    v = r @ res.x
+    return bool(v.max() > 1e-5 and v.min() > -1e-6)
+
+
 def logistic_mle(rows, iters=200):
+    """The maximum pseudo-likelihood (logistic) estimate, or None where it does not exist."""
     x = np.array([r for r, _ in rows], dtype=float)
     y = np.array([t for _, t in rows], dtype=float)
+    if no_finite_maximum(x * (2 * y - 1)[:, None]):
+        return None
     b = np.zeros(x.shape[1])
     for _ in range(iters):
         p = 1.0 / (1.0 + np.exp(-(x @ b)))
@@ -340,27 +363,54 @@ def log_partition(values, counts, b):
 
 def exact_mle_enumerated(terms, n, directed, pairs, missing=()):
     """The maximum likelihood estimate from the tallies, the missing dyads
-    summed out (Newton's method with step halving):
-    l(b) = log Z_consistent(b) - log Z(b)."""
+    summed out: the maximizer of l(b) = log Z_consistent(b) - log Z(b), or
+    None where the likelihood has no finite maximum.
+
+    Complete data: l is concave, and has a finite maximum exactly when the observed statistics
+    are inside the convex hull of the statistics of every graph (no_finite_maximum).
+    With missing dyads l is a difference of convex functions and can have several stationary
+    points: Newton's method starts at zero and at the complete-data iterate (which runs far out
+    where that estimate is at infinity), the higher likelihood is kept, and the point is a maximum
+    only with its score below 1e-8 and an information matrix that is positive definite there (on
+    the flat part towards infinity both vanish)."""
     s, ns = tally(terms, n, directed)
     sc, nc = consistent_tally(terms, n, directed, pairs, missing)
-    # With missing dyads, start at the complete-data estimate; where the
-    # Newton direction does not ascend (the observed-data information is
-    # not positive definite there), step along the gradient.
-    b = np.array(exact_mle_enumerated(terms, n, directed, pairs)) if missing else \
-        np.zeros(s.shape[1])
+    if not missing:
+        if no_finite_maximum(sc[0] - s):
+            return None
+        return [float(v) for v in newton(s, ns, sc, nc, np.zeros(s.shape[1]))]
+    complete = newton(s, ns, *consistent_tally(terms, n, directed, pairs, ()), np.zeros(s.shape[1]))
+    best, high = None, -math.inf
+    for start in (complete, np.zeros(s.shape[1])):
+        b = newton(s, ns, sc, nc, start)
+        ll = log_partition(sc, nc, b)[0] - log_partition(s, ns, b)[0]
+        if ll > high + 1e-9:
+            best, high = b, ll
+    grad, info = score(s, ns, sc, nc, best)
+    if np.max(np.abs(grad)) > 1e-8 or np.linalg.eigvalsh(info)[0] < 1e-6:
+        return None
+    return [float(v) for v in best]
 
+
+def score(s, ns, sc, nc, b):
+    """The gradient of l at b and the observed-data information (minus its Hessian)."""
+    _, w = log_partition(s, ns, b)
+    _, wc = log_partition(sc, nc, b)
+    m, mc = w @ s, wc @ sc
+    cov = (s - m).T @ ((s - m) * w[:, None])
+    covc = (sc - mc).T @ ((sc - mc) * wc[:, None])
+    return mc - m, cov - covc
+
+
+def newton(s, ns, sc, nc, b):
+    """Newton's method with step halving from b; where the Newton direction does not ascend (the
+    information is not positive definite there), a step along the gradient."""
     def loglik(b):
         return log_partition(sc, nc, b)[0] - log_partition(s, ns, b)[0]
     for _ in range(500):
-        _, w = log_partition(s, ns, b)
-        _, wc = log_partition(sc, nc, b)
-        m, mc = w @ s, wc @ sc
-        cov = (s - m).T @ ((s - m) * w[:, None])
-        covc = (sc - mc).T @ ((sc - mc) * wc[:, None])
-        grad = mc - m
+        grad, info = score(s, ns, sc, nc, b)
         try:
-            step = np.linalg.solve(cov - covc, grad)
+            step = np.linalg.solve(info, grad)
         except np.linalg.LinAlgError:
             step = grad
         if step @ grad <= 0:
@@ -375,7 +425,7 @@ def exact_mle_enumerated(terms, n, directed, pairs, missing=()):
         if np.max(np.abs(grad)) < 1e-11 or (
                 scale == 1.0 and np.max(np.abs(step)) < 1e-13 * (1 + np.max(np.abs(b)))):
             break
-    return [float(v) for v in b]
+    return b
 
 
 def pair_states(terms, n, directed, pairs, i, j):
@@ -392,13 +442,15 @@ def exact_mle_pairs(terms, n, directed, pairs):
     """Maximum likelihood when unordered pairs are independent (directed
     models of edges, mutual and node covariates): a four-outcome
     multinomial logit per pair; returns the estimate and the exact
-    log-likelihood."""
+    log-likelihood (None and None where the estimate does not exist)."""
     units = []
     for i in range(n):
         for j in range(i + 1, n):
             stats, states = pair_states(terms, n, directed, pairs, i, j)
             seen = {(a, b) for a, b in ((i, j), (j, i)) if (a, b) in pairs}
             units.append((np.array(stats), states.index(seen)))
+    if no_finite_maximum(np.concatenate([x[k] - x for x, k in units])):
+        return None, None, len(units)
     b = np.zeros(len(terms))
 
     def loglik(b):
@@ -461,7 +513,7 @@ def fit_value(e, n, directed, pairs, fixture):
     if directed and "mutual" in names and names <= DYAD_INDEPENDENT | {"mutual"} \
             and e["method"] != "mple":
         b, ll, units = exact_mle_pairs(terms, n, directed, pairs)
-        if not e.get("loglik"):
+        if b is None or not e.get("loglik"):
             return b
         return b + [ll, -2 * units * math.log(2.0)]
     if names <= DYAD_INDEPENDENT:
@@ -473,7 +525,7 @@ def fit_value(e, n, directed, pairs, fixture):
     else:
         return None
     b = logistic_mle(rows)
-    if not e.get("loglik"):
+    if b is None or not e.get("loglik"):
         return b
     nobs = len(rows)
     return b + [logistic_loglik(rows, b), -nobs * math.log(2.0)]
@@ -679,11 +731,16 @@ def geyer_thompson(theta0, gs, gobs, scale=1.0):
 
 
 def mc_mle(terms, n, directed, pairs, seed):
-    """The Monte Carlo maximum likelihood estimate (see above), from the MPLE."""
+    """The Monte Carlo maximum likelihood estimate (see above), from the MPLE; None where the MPLE
+    does not exist (the search has no start, and draws cannot show that an estimate exists)."""
     key = (tuple(terms), n, directed, tuple(sorted(pairs)), seed)
     if key in _MC_CACHE:
         return _MC_CACHE[key]
-    theta = np.array(logistic_mle(change_rows(terms, n, directed, pairs)))
+    start = logistic_mle(change_rows(terms, n, directed, pairs))
+    if start is None:
+        _MC_CACHE[key] = None
+        return None
+    theta = np.array(start)
     chains = ToggleChains(terms, n, directed, pairs, MC_CHAINS, np.random.Generator(np.random.PCG64(seed)))
     gobs = chains.g[0].copy()
     every = len(chains.dy)
@@ -980,16 +1037,19 @@ def directed_term(term, a, cov, census=None):
         return [float(out[t]) for t in ("RRR", "RRL", "LRR", "LRL")]
     if name == "cycle":
         return [float(directed_cycles(a, k)) for k in term_numbers(args)]
-    if name in ("triangle", "ttriple", "ctriple", "transitive"):
+    if name in ("triangle", "ttriple", "ctriple"):
         tt, ct = triples(a * same if same is not None else a)
-        return [{"triangle": tt + ct, "ttriple": tt, "ctriple": ct, "transitive": tt}[name]]
-    if name == "intransitive":                     # two-paths i -> j -> k without i -> k
-        return [float((ind * outd).sum() - 2 * n_mutual - triples(a)[0])]
-    if name in ("simmelian", "nearsimmelian", "balance", "triadcensus"):
+        return [{"triangle": tt + ct, "ttriple": tt, "ctriple": ct}[name]]
+    if name in ("simmelian", "nearsimmelian", "balance", "triadcensus", "transitive", "intransitive"):
         c = census if census is not None else tri_census()
         if name == "triadcensus":
             return [c[TRIAD_TYPES[k]] for k in term_numbers(args)]
-        sel = {"simmelian": ["300"], "nearsimmelian": ["210"], "balance": ["102", "300"]}[name]
+        # transitive and intransitive: the triads of these types of Davis and Leinhardt (1972), as
+        # the terms' help pages say; ergm's statistics count something else (the manifest entry
+        # ergm_terms_stats_directed_contested)
+        sel = {"simmelian": ["300"], "nearsimmelian": ["210"], "balance": ["102", "300"],
+               "transitive": ["120D", "030T", "120U", "300"],
+               "intransitive": ["111D", "201", "111U", "021C", "030C"]}[name]
         return [sum(c[t] for t in sel)]
     if name == "simmelianties":                    # ties (each direction) in a 300 triad
         return [int((mut * ((mut @ mut) > 0)).sum())]
@@ -1022,16 +1082,15 @@ def directed_term(term, a, cov, census=None):
         return [float(s.sum())]
     if name in ("nodecovrange", "nodeicovrange", "nodeocovrange",
                 "nodefactordistinct", "nodeifactordistinct", "nodeofactordistinct"):
-        # Per node: the range of the attribute over its in-neighbours plus
-        # that over its out-neighbours (nodecovrange), or the number of
-        # distinct levels among all its neighbours (nodefactordistinct).
-        sides = {"i": (a.T,), "o": (a,), "c": (a.T, a), "f": (((a + a.T) > 0) * 1,)}[name[4]]
+        # Per node: the range of the attribute over its neighbours, or the number of distinct
+        # levels among them; the neighbours are those by an arc of either direction, or the
+        # in-neighbours (nodei...) or out-neighbours (nodeo...).
+        nb = a.T if name.startswith("nodei") else (a if name.startswith("nodeo") else ((a + a.T) > 0) * 1)
         total = 0.0
-        for nb in sides:
-            for v in range(n):
-                x = attr[nb[v] == 1]
-                if len(x):
-                    total += float(x.max() - x.min()) if "range" in name else len(set(x.tolist()))
+        for v in range(n):
+            x = attr[nb[v] == 1]
+            if len(x):
+                total += float(x.max() - x.min()) if "range" in name else len(set(x.tolist()))
         return [total]
     if name in ("nodefactor", "nodeifactor", "nodeofactor"):
         lv = levels(attr)[1:]                       # first level dropped
@@ -1412,8 +1471,8 @@ def catalog_value(e, fx):
     n = fx.n
     if not fx.directed:
         return undirected_catalog(e, fx)
-    if n < 3:
-        return None
+    if n < 3 and any(t.startswith(("sender(", "receiver(", "cycle(")) for t in e["terms"]):
+        return None   # these terms name or need a third node
     a = np.array(adjacency_of(n, True, simple_pairs(fx)), dtype=int)
     cov = dyadic_covariates(n)
     if e.get("kind") != "change_sums":

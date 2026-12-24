@@ -9,14 +9,16 @@ communities_definition_oracle.py; imports no network library.
   exact.
 - Voronoi communities (Deritei et al. 2014; Molnar et al. 2024): edge clustering coefficients by
   counting common neighbours, local relative densities by counting edges, all-pairs distances by
-  Floyd-Warshall in exact arithmetic, and every candidate radius evaluated with exact comparisons
-  (generators by decreasing density, then by index; a node goes to the nearest generator, the
-  earlier one on a tie; the radius of largest modularity over every distinct distance between two
-  nodes and infinity, the smallest on a tie).
+  Floyd-Warshall in exact arithmetic, and every radius where the partition can change (every
+  distinct distance between two nodes, and infinity) evaluated with exact comparisons:
+  generators by decreasing density, a node to the nearest generator, the radius of largest
+  modularity. The method does not say how a tie is broken (equal densities, a node equidistant
+  from two generators, two radii of equal modularity): where one is met no value is written
+  (voronoi_values).
 - Exact maximum modularity: every partition (restricted growth strings) for n <= 10; otherwise
   the integer linear program of Brandes et al. (2008), solved by SciPy's MILP interface (HiGHS)
   with a zero optimality gap, up to 36 nodes, and the modularity of the partition it returns
-  evaluated exactly. The fixtures the entry lists in `skip` are answered -1 (not computed), as
+  evaluated exactly. The fixtures the entry lists in `skip` are not computed, as
   the entry's parameters tell every tool.
 - Partition comparison (Meila 2007; Danon et al. 2005; van Dongen 2000; Rand 1971; Hubert and
   Arabie 1985; Vinh, Epps, and Bailey 2010): from the contingency table, with the expected mutual
@@ -37,6 +39,8 @@ from map_equation import map_equation
 # program beyond, up to MILP_MAX_NODES.
 ENUM_MAX_NODES = 10
 MILP_MAX_NODES = 36
+# States of the search over the orders of equal densities (Voronoi generators) before it gives up
+GENERATOR_STATES = 20000
 
 
 # Fixtures on which Walktrap meets exact ties (smallest group names first), reported at the end.
@@ -121,8 +125,9 @@ def walktrap(fx, steps, weighted):
         total, count = other[v]
         rows[v][v] = rows[v].get(v, 0) + (total / count if count else Fraction(1))
     deg = [sum(r.values()) for r in rows]
-    if not all(deg):
-        return None     # a node whose edges all weigh 0 leaves with probability w / d = 0 / 0: no walk
+    if any(d == 0 for d in deg):
+        import unit
+        raise unit.Refused("a node whose ties all have weight 0: its step probabilities are 0 / 0")
 
     def walk(i):
         x = {i: Fraction(1)}
@@ -194,7 +199,7 @@ def walktrap_values(fx, e):
     if output == "cut":
         k = e["groups"]
         if not 1 <= k <= fx.n or fx.n - k > len(merges):
-            return [-1.0] * fx.n
+            return [None] * fx.n      # no level of the dendrogram has k groups
         return cut(fx.n, merges, fx.n - k)
     path = [modularity(fx, cut(fx.n, merges, s), e.get("weighted", False))
             for s in range(len(merges) + 1)]
@@ -286,44 +291,121 @@ def voronoi(fx, e):
         limit = len(universe) if radius is None else bisect.bisect_left(universe, radius)
         excluded = np.zeros(n, dtype=bool)
         gens = []
+        open_order = False
         for v in order:
             if excluded[v]:
                 continue
+            # a tie the method leaves open: a node of the same density, still in the search,
+            # that this generator removes from it or that would remove this one
+            for u in same_density[v]:
+                if u != v and not excluded[u] and (rk[v][u] < limit or rk[u][v] < limit):
+                    open_order = True
             gens.append(v)
             excluded[v] = True
             excluded |= rk[v] < limit
-        # each node joins its nearest generator, the earlier generator on a tie (argmin returns
-        # the first of equal ranks); every node is a generator or within reach of one
-        cells = np.argmin(rk[gens, :], axis=0).tolist() if n else []
-        memb = first_appearance(cells)
+
+        def cells_of(g):
+            # each node joins its nearest generator, the earlier generator on a tie (argmin
+            # returns the first of equal ranks); every node is a generator or within reach of one
+            reach = rk[g, :]
+            if n and bool(((reach == reach.min(axis=0)).sum(axis=0) > 1).any()):
+                ties.add("equidistant")
+            return first_appearance(np.argmin(reach, axis=0).tolist() if n else [])
+
+        memb = cells_of(gens)
+        if open_order:
+            # every generator set some order of the equal densities gives; the tie is open only
+            # if two of them give different partitions (on a complete graph each gives one group)
+            sets = generator_sets(limit)
+            if sets is None or len({tuple(cells_of(sorted(g))) for g in sets}) > 1:
+                ties.add("generators")
         key = tuple(memb)
         if key not in seen:
             seen[key] = modularity(fx, memb, weighted)
         return memb, seen[key]
 
+    def generator_sets(limit):
+        """Every set of generators the search can end with, over every order of the nodes of
+        equal density; None past GENERATOR_STATES states of the search (not decided)."""
+        within = [int("".join("1" if x < limit else "0" for x in rk[v][::-1]), 2) for v in range(n)]
+        groups = [by_density[x] for x in sorted(by_density, reverse=True)]
+        out, visited, stack = set(), set(), [(0, 0, frozenset())]
+        while stack:
+            state = stack.pop()
+            if state in visited:
+                continue
+            visited.add(state)
+            if len(visited) > GENERATOR_STATES:
+                return None
+            gi, excluded, chosen = state
+            if gi == len(groups):
+                out.add(chosen)
+                continue
+            free = [u for u in groups[gi] if not excluded >> u & 1]
+            if not free:
+                stack.append((gi + 1, excluded, chosen))
+                continue
+            clash = any(within[u] >> w & 1 for u in free for w in free if u != w)
+            if not clash:
+                mask = excluded
+                for u in free:
+                    mask |= within[u] | 1 << u
+                stack.append((gi + 1, mask, chosen | frozenset(free)))
+                continue
+            for u in free:
+                stack.append((gi, excluded | within[u] | 1 << u, chosen | {u}))
+        return out
+
     seen = {}
+    ties = set()
+    by_density = {}
+    for v in range(n):
+        by_density.setdefault(density[v], []).append(v)
+    same_density = [by_density[density[v]] for v in range(n)]
     if e.get("radius", -1.0) >= 0:
         radius = Fraction(e["radius"])
         memb, q = evaluate(radius)
-        return memb, q, radius
-    # every distinct distance between two nodes is a candidate radius, then infinity; the radius
-    # of highest modularity is kept, the smallest on a tie
+        return memb, q, radius, sorted(ties)
+    # every distinct distance between two nodes is a radius where the partition can change, then
+    # infinity; the radius of highest modularity is kept, the smallest on a tie
     values = sorted({d[i][j] for i in range(n) for j in range(n)
                      if i != j and d[i][j] is not None})
     values.append(None)  # infinity
     best = None
+    equal = False
     for r in values:
         memb, q = evaluate(r)
         if best is None or (q is not None and best[1] is not None and q > best[1]):
             best = (memb, q, r)
-    return best
+            equal = False
+        elif q == best[1] and memb != best[0]:
+            equal = True
+    if equal:
+        ties.add("radius")
+    return best + (sorted(ties),)
 
 
 def voronoi_values(fx, e):
-    memb, q, r = voronoi(fx, e)
+    """The partition (or its modularity), or None where a tie the method leaves open is met:
+    Deritei et al. (2014) order the generators by local relative density, give each node to its
+    nearest generator and choose the radius of highest modularity, and say nothing of two
+    nodes of equal density of which one removes the other from the search, when the orders give
+    different partitions or too many to list ("generators"), of a
+    node at the same distance from two generators ("equidistant"), or of two radii whose
+    different partitions have the same modularity ("radius"). Where one of these is met, at the
+    entry's radius or at any radius of the search, another way of breaking it can give another
+    partition (and, in the search, another best radius), so the measure has no one answer and
+    none is written; `voronoi_ties` names the ties met."""
+    memb, q, r, ties = voronoi(fx, e)
+    if ties:
+        return None
     if e.get("output", "membership") == "modularity":
         return [flt(q)]
     return memb
+
+
+def voronoi_ties(fx, e):
+    return voronoi(fx, e)[3]
 
 
 # ---- Exact maximum modularity ------------------------------------------------
@@ -346,7 +428,19 @@ def restricted_growth(n):
         yield from rec(1, 0)
 
 
+_OPTIMA = {}
+
+
 def optimal_modularity(fx, weighted, gamma):
+    """The exact maximum, computed once per (fixture, weights, resolution) in a process: the
+    optimal_modularity entries and the bounds of the heuristic entries ask for the same search."""
+    key = (fx.name, fx.n, len(fx.src), bool(weighted), Fraction(gamma))
+    if key not in _OPTIMA:
+        _OPTIMA[key] = _optimal_modularity(fx, weighted, gamma)
+    return _OPTIMA[key]
+
+
+def _optimal_modularity(fx, weighted, gamma):
     if fx.n <= ENUM_MAX_NODES:
         best = None
         for p in restricted_growth(fx.n):
@@ -408,6 +502,107 @@ def optimal_modularity(fx, weighted, gamma):
         if xv > 0.5:
             label[find(i)] = find(j)
     return modularity(fx, [find(v) for v in range(n)], weighted, gamma)
+
+
+# ---- Exact optima of the objectives a heuristic search works on ---------------------
+# A heuristic community search (Leiden, spinglass, Infomap) returns the partition where its own
+# run stops: that value belongs to the run, and no definition gives it. What the definition does
+# give is the exact optimum of the objective over every partition, which no partition passes: a
+# bound on any tool's answer, written on the small simple graphs where every partition can be
+# listed.
+
+def is_simple(fx):
+    keys = [(a, b) if fx.directed else (min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt)]
+    return all(a != b for a, b in keys) and len(set(keys)) == len(keys)
+
+
+def best_pair_sum(n, gain):
+    """The maximum over every partition of n nodes of the sum of gain[i][j] (i < j) over the pairs
+    in one group: every partition is visited as a restricted growth string, a node's gain added
+    when it joins a group. Exact (the gains are scaled to integers)."""
+    scale = 1
+    for i in range(n):
+        for j in range(i + 1, n):
+            scale = scale * gain[i][j].denominator // math.gcd(scale, gain[i][j].denominator)
+    g = [[int(gain[i][j] * scale) if i < j else 0 for j in range(n)] for i in range(n)]
+    best = None
+    lab = [0] * n
+
+    def visit(i, top, total):
+        nonlocal best
+        if i == n:
+            if best is None or total > best:
+                best = total
+            return
+        for c in range(top + 2):
+            lab[i] = c
+            visit(i + 1, max(top, c), total + sum(g[j][i] for j in range(i) if lab[j] == c))
+
+    if n == 0:
+        return Fraction(0)
+    visit(1, 0, 0)
+    return Fraction(best, scale)
+
+
+def objective_optimum(e, fx):
+    """[the exact optimum over every partition] of the objective the entry's search works on, or
+    None where it is not written: a graph with a self-loop or parallel edges (each tool reads
+    those its own way), no edge, more than ENUM_MAX_NODES nodes (modularity: the exact search of
+    optimal_modularity, to MILP_MAX_NODES), a disconnected graph for spinglass (which takes
+    none).
+
+    leiden, modularity   the maximum modularity (Brandes et al. 2008)
+    leiden, cpm          the maximum of (1/2m) sum_ij (A_ij - g) delta, i = j included (Traag,
+                         Van Dooren and Nesterov 2011), g the entry's resolution as its decimal
+    spinglass            the minimum of the Hamiltonian -sum_{i<j} (A_ij - g p_ij) delta (Reichardt
+                         and Bornholdt 2006), p_ij = k_i k_j / 2m, or 2m / (n (n - 1)) for the
+                         simple null model
+    infomap              the minimum of the two-level map equation (Rosvall and Bergstrom 2008;
+                         map_equation.py: the flow of the entry, teleportation 0.15 when directed)
+    """
+    fn, n = e["fn"], fx.n
+    weighted = bool(e.get("weighted")) and fx.weighted
+    if not fx.src or not is_simple(fx):
+        return None
+    if fn == "leiden" and e.get("objective") == "modularity":
+        if fx.name in e.get("skip", []):
+            return None
+        v = optimal_modularity(fx, weighted, Fraction(str(e.get("resolution", 1))))
+        return None if v is None or v == "skip" else [float(v)]
+    if n > ENUM_MAX_NODES:
+        return None
+    if fn == "infomap":
+        best = None
+        for p in restricted_growth(n):
+            v = map_equation(fx, p, weighted)
+            if v is None:
+                return None
+            if best is None or v < best:
+                best = v
+        return [float(best)]
+    if fx.directed:
+        return None
+    a = [[Fraction(0)] * n for _ in range(n)]
+    for i, (s_, t_) in enumerate(zip(fx.src, fx.tgt)):
+        a[s_][t_] += weight_of(fx, i, weighted)
+        a[t_][s_] += weight_of(fx, i, weighted)
+    k = [sum(row) for row in a]
+    two_m = sum(k)
+    if fn == "leiden" and e.get("objective") == "cpm":
+        g = Fraction(str(e["resolution"]))
+        gain = [[2 * a[i][j] - 2 * g for j in range(n)] for i in range(n)]
+        return [float((best_pair_sum(n, gain) - g * n) / two_m)]
+    if fn == "spinglass":
+        if not connected(fx):
+            return None
+        g = Fraction(str(e.get("gamma", 1)))
+        if e.get("null_model") == "simple":
+            null = [[two_m / (n * (n - 1))] * n for _ in range(n)]
+        else:
+            null = [[k[i] * k[j] / two_m for j in range(n)] for i in range(n)]
+        gain = [[a[i][j] - g * null[i][j] for j in range(n)] for i in range(n)]
+        return [float(-best_pair_sum(n, gain))]
+    return None
 
 
 # ---- Partition comparison ------------------------------------------------------
@@ -490,7 +685,7 @@ def connected(fx):
 def compute(e, fx):
     """The entry's values on fx, None for a measure this module does not compute. A value that is
     not defined comes back as None inside the list (the caller writes it as the entry's
-    non-number, or -1)."""
+    non-number, or declines the cell)."""
     fn = e["fn"]
     weighted = e.get("weighted", False)
     if fn == "walktrap":
@@ -505,12 +700,14 @@ def compute(e, fx):
         return [None if v is None else float(v)]
     if fn == "optimal_modularity":
         if fx.name in e.get("skip", []):
-            return [-1.0]
+            return None
         v = optimal_modularity(fx, weighted, Fraction(e.get("resolution", 1.0)))
         if v == "skip":
             return None
         return [None if v is None else float(v)]
+    if fn in ("leiden", "spinglass", "infomap") and e.get("output") is None:
+        return objective_optimum(e, fx)
     if fn == "fluid_communities" and e.get("output") == "groups":
         ok = connected(fx) and fx.n >= 2 and e["k"] <= fx.n
-        return [e["k"] if ok else -1.0]
+        return [e["k"] if ok else None]
     return None

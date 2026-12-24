@@ -8,8 +8,53 @@
 # corroborate-2's (ergm_mcmle_gwesp, ergm_fit_mcmle_gwesp, ergm_fit_mcmle_gwesp_directed).
 # 11 to 8 (merge of corroborate-2 into main): its ergm Monte Carlo MLE corroborates the three
 # reverted entries again.
-uncorroborated_entries = 8
-no_reference_entries = 37
+# 8 to 12 (def-fix-2, a raise audited in corroboration_raise.tsv): infomap_codelength,
+# leiden_modularity_weighted, spinglass_energy and spinglass_energy_simple lost a second source that was
+# never one (their "definition" side held one tool's own partition, scored exactly); each names its
+# reason (seeded) in no_second_source.toml.
+# r2-random's 8 to 9 (core_periphery_minres_coreness: its one "corroborated" row, single_node, was the
+# definition's nan against a known answer that was the script's own convention) is not needed here:
+# corroborate-8 brings psych as its second source, whose values keep the changed convention (every pair
+# tied: residual 0, coreness 1/sqrt(n)). For the same reason unexplained_entries stays 0.
+# 8 to 13 (def-fix-4), a rise: five entries had been counted as corroborated by a value that the
+# harness's own R script or the definition's own twin computes, which is no second source
+# (agreement/lineage.toml, in_house and computes): core_periphery_weighted, lr_qap_exact,
+# lr_qap_y_exact, ergm_fit_exact5_dir_gwesp, ergm_fit_exact5_dir_ttriple. Each is named in
+# agreement/no_second_source.toml. No value changed with this.
+# 12 to 17 (batch-3): the two rises above together.
+# 8 to 106 (def-fix): a raise, with the row count below. A definition that
+# restates NetworkX's procedure (its output order, tie rule, default or numerical routine) had been
+# counted as a source of its own because it does not import NetworkX; agreement/lineage.toml now
+# gives it NetworkX's lineage ([[restated]], 112 entries), so the pair is one source and the
+# entries whose only two sources they were are uncorroborated. Nothing lost a source: the count
+# was too low before. Each table says what would corroborate its entries (corroborated_by).
+# 151 (batch-3), the three rises above together, recounted: 8 of batch-2; 3 seeded entries (infomap_codelength
+# and the two spinglass energies; leiden_modularity_weighted has a second library since leiden-more);
+# 5 in-house; and 135 entries whose definition restates the one tool that answers them: 92 of def-fix's
+# table, 1 of def-fix-2's list, 18 of def-fix-3's, 18 of def-fix-4's, and 6 new entries that write out
+# NetworkX's reading so that its declared difference is held to a value (same_as).
+# 151 to 154 (batch-3, merge of corroborate-7): the three pn_centrality*_coupled entries, signnet's own
+# directed system written out from its code ([[restated]]). They are new; no entry lost a source.
+# 154 to 149 (batch-4, merge of tool-readings): five of those six entries are marked `reading` in
+# agreement/lineage.toml, as every entry of harness/manifest/readings.yaml is. A reading says what one
+# tool computes; it is counted apart, never as a source or as an answer waiting for one.
+# 144 from 149 and uncorroborated_rows 5589 from 5705 (24 December 2026, loose-ends in batch-4): entries whose
+# second source answers again, and rows where no value exists and both sides now say so.
+# 154 to 157 (key-teeth), a raise: gb_dedensify, centralization_degree and motif_census_4_directed restate one
+# tool by rule 4b of agreement/lineage.toml and had been counted as two sources. No value changed.
+# 157 to 174 (key-teeth), a raise: 17 of 19 further entries of the same kind (matrices, spectra and largest
+# eigenvalues with NetworkX's loops, assortativity_degree_weighted, centralization_degree_in). The other two,
+# gm_normalized_laplacian and its weighted form, keep graspologic on undirected graphs. No value changed.
+# 164 with batch-4 (144 of its own and these 20 of key-teeth); no entry lost a source otherwise.
+# 164 to 166 (defs-fix), a raise: krackhardt_dimensions restates sna's documentation (the chapter it
+# cites was not read: agreement/lineage.toml), so its agreement with sna is one source and it had been
+# counted as two; and color_largest_first_successors, new, writes out NetworkX's reading of a digraph
+# (a node avoids its successors' colours only, finding F220) so that the declared difference of
+# color_largest_first is held to a value. No value of krackhardt_dimensions changed.
+uncorroborated_entries = 166
+# 37 to 38 (defs-fix): bcapprox_spread, new, a bound on the spread of the sampled betweenness
+# (agreement/no_second_source.toml, kind bound).
+no_reference_entries = 38
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
 # 5571 to 5568 (fuzz-triage-6): senate_month's one-source rows of cx_laplacian_weighted and
@@ -171,11 +216,153 @@ no_reference_entries = 37
 # within 0.004 of R igraph's on every undirected fixture with an edge (the entry's tolerance is
 # 0.03); its 17 uncorroborated rows, real_small_activsg200 and real_small_senate_month among them,
 # leave the list.
+# 2387 to 2326 (corroborate-7): 61 rows gained a second source. positions 80 to 29: concorR
+# (CONCOR's published R implementation, GPL, run as a black box) agrees with the definition's
+# partition on 27 fixtures of concor and 24 of concor_depth2; where a correlation is missing it
+# keeps it missing (F161), and that rule is written out and compared in concor_missing and
+# concor_missing_depth2. groups 106 to 101: igraph's edge-betweenness membership agrees with
+# NetworkX's on the five networks of girvan_newman_membership the definition does not reach.
+# signed 39 to 34: ergm's balance statistic agrees with the definition's balanced_triads on the
+# five real small directed networks. The new entries (concor_missing*, pn_centrality*_coupled,
+# nxo_prominent_group_members) add no uncorroborated row.
 # 2387 to 2384 (real-data-13c): the definition's community rows on the real small networks give 39
 # listed rows their second source and add 36 audited in corroboration_raise.tsv.
 # 2384 to 2358 (real-data-13c): optimal_modularity, _weighted and _resolution are declared
 # undefined for the definition on the fixtures of the entry's skip list, where its -1 was the
 # parameter's answer and no value; those 26 single-source rows are gone.
-uncorroborated_rows = 2358
+# 2358 to 2350 (graphtool-core, hosted update run 51090176452): graph-tool's core measures
+# (graphtool_core_oracle.py) give 8 rows a second agreeing source: assortativity_nominal_networkx
+# and edge_betweenness_normalized 2 each (split rows before), eigenvector_networkx 2 (of its 3
+# single rows; the third is now split), katz_alpha_010 and triad_census 1 each. One of them,
+# eigenvector_networkx on glottolog_chibchan, is a row of the raise and leaves
+# corroboration_raise.tsv.
+# 2404 to 2080 (corroborate-6): the same declaration for the remaining NetworkX procedures whose
+# definition block says that no closed form exists, where renaming the nodes changes NetworkX's
+# own answer (scripts/order_dependence.py; answers compared as partitions, sets and undirected
+# tours, so a witness is another answer and not the same one written in another order):
+# nx_label_propagation, nx_greedy_modularity, nx_greedy_modularity_res, nx_naive_greedy_exact,
+# nx_seeded_labels,
+# nx_louvain_seeded, nx_leiden_seeded, label_prop_semisync, st_coloring, st_kfactor_edges, st_tsp,
+# st_embedding, pl_embedding, pl_embedding_smallest, ap_nx_random, ap_nx_anneal, nx_cliques_order,
+# max_weight_clique_nodes and gt_tsp_christofides_tour on 328 fixtures in all (differs_on); their
+# rows on the fixtures where no renaming changes the answer stay.
+# 2080 to 2064 (corroborate-6): the same for nx_kernighan_lin (renamed within each half of its
+# starting bisection), nx_hk_mates and nx_eppstein (renamed within each side) on 16 fixtures.
+# 2064 to 2006 (corroborate-6): 58 known answers forced where there is no edge to count, list or
+# merge, or where a ratio's denominator vanishes (answers/families/no_edge_forced.toml: empty,
+# single_node, and the k-plexes of pair).
+# 2006 to 2003 (corroborate-6): three more forced cases (pl_embedding_smallest on path10 and pair,
+# k_plexes_3_min5 on cycle7_dir).
+# 2003 to 1585 (corroborate-6): three second tools from hosted run 51021850394. remstats computes
+# the five product-rule closure statistics; tsna the aggregates, burstiness and inter-event times;
+# survival::coxph refits the seven relational event models from the definition's design matrix
+# (same lineage as remstats, independent of the definition's own Newton iteration). The fits on
+# the three largest streams stay single: the stratified design does not fit the hosted memory.
+# 1585 to 1568: the two changes above together (2404 less 17 of leiden-second-source and 819 of
+# corroborate-6), recounted on the merge of the two branches.
+# 1568 to 1539: recounted on the merge with real-data-13c (its 3 and 26 rows above).
+# 1539 to 1531 (batch-1): recounted on the merge with graphtool-core; its 8 rows above are none of
+# corroborate-6's 819, so both falls hold in full (2358 less 8 less 819).
+# 2358 to 2357 (numeric-floors-2): hierarchy_weighted is undefined on negative weights by rule
+# (Burt's proportions), so its one-source row on bea_use71 (an arc of weight -156) is gone.
+# 1531 to 1528 (batch-2): the row of numeric-floors-2 above, and the rows of constraint_weighted and
+# effective_size_weighted on bea_use71, undefined on negative weights by the same rule (the tools
+# differed on both).
+# 2379 to 2317 (graphtool-more, hosted update run 51406536827): graph-tool as a black-box second or
+# third source (graphtool_more_oracle.py) gives 62 rows a second agreeing source: shortest paths
+# on bea_use71 (16 rows: weighted, potential and shifted lengths, Bellman-Ford, Johnson,
+# Floyd-Warshall, Goldberg-Radzik, predecessors), personalized PageRank (walks_ppr_* 9),
+# vf2pp_iso and vf2pp_iso_labels 8, conn_k_components 7, the k-core subsets 9 (split rows
+# before), conn_edge_cut and conn_node_cut 3 each, cyc_girth 2, and the distance indices 5
+# (dm_gutman, dm_hyper_wiener, dm_hyper_wiener_networkx, dm_schultz, dm_wiener_strength). 40 of
+# them are rows of the raise and leave corroboration_raise.tsv.
+# 1528 to 1466 (batch-2): recounted on the merge with graphtool-more; its 62 rows above fall in full.
+# 2387 to 2379 (leiden-more): leidenalg and NetworKit's ParallelLeiden are a second and a third
+# library for the outcome most of 200 seeds reach in the seed-1 Leiden entries, held only where
+# that outcome is settled for the library (harness/tools/leiden_modes.py): leiden_cpm gains
+# davis_twomode, southern_women, florentine, path10 and real_small_senate_month (leidenalg's
+# outcome is python-igraph's), leiden_modularity real_small_senate_month, leiden_modularity_weighted
+# real_small_activsg200 (NetworKit) and weighted_und (both).
+# 1466 to 1458 (batch-2): recounted on the merge with leiden-more; its 8 rows above fall in full.
+# 2358 to 2308 (def-fix-2, definitions from the literature): the Voronoi rows where a tie the method
+# leaves open is met hold no reference any more (definition and igraph alike), the zero-distance rows of
+# dm_global_efficiency_weighted and dm_harmonic_diameter_weighted are declared undefined, and the Leiden
+# connectedness rows are object checks; against these, the Leiden, spinglass and Infomap value rows lose
+# the false "definition" source, and core_corona_k1, core_corona_k2 and cut_measures_overlap stand on the
+# definition alone on directed networks, where NetworkX reads them its own way (13 rows of the real
+# small networks added to corroboration_raise.tsv, 37 removed).
+# 2358 to 2300 (corroborate-8, 23 December 2026): 58 rows. psych's minimum residual factor analysis
+# (fa, fm = "minres", one factor; a second lineage, hosted run 51420119246) answers
+# core_periphery_minres and core_periphery_minres_coreness on 26 rows that only the definition
+# had; igraph's pairwise edge connectivities give lambda_sets on senate_month (1); the definition
+# of nx_edge_current_flow_partition, followed through every exactly tied choice, is unique and
+# equal to NetworkX's on 19 rows, and NetworkX's row on glottolog_chibchan, one of two outcomes
+# there, is declared not unique (1); clique percolation from k-clique adjacency answers
+# nx_k_clique_communities on bea_use71 and state_migration (2); k_plexes_2 and k_plexes_3_min5
+# have forced answers on 7 rows (answers/families/kplex_and_coreness_small_graphs.toml: no node,
+# one node, a pair, and a directed 7-cycle hold no k-plex of the asked size); the definition of
+# nxs_euler_circuit declines borders_africa and go_slim, which are not connected (2, its walk
+# covered only node 0's component on go_slim).
+# 2358 to 2352 (review-values): sides that were declared undefined while holding the value the other
+# lineages give are values again and corroborate their rows (walktrap, walktrap_membership,
+# walktrap_cut2, walktrap_merges, gb_chain_count: five rows), and Gephi's eigenvector on
+# two_triangles_isolate, the only side left there on a repeated eigenvalue, is declared undefined.
+# 2352 to 2347: homophily's four entries and RSiena's density on empty, and sna's block_density on
+# pair, are values again where the tools give the definition's answer.
+# 1458 to 1453 (batch-2): recounted on the merge with review-values. Of its 11 rows above, five were not
+# uncorroborated here any more or stay single: walktrap_merges on gnp_und_sparse is again undefined
+# for igraph, whose merge list has no comparable form on a disconnected network.
+# 2358 to 2473 (def-fix-4), a rise: the rows of in-house values, 96 where the R script computes the
+# measure itself with the interpreter's arithmetic and 19 exact fits of ergm_fit_exact*, no longer
+# count as a second source of the definition (agreement/lineage.toml). No value changed with this.
+# 2473 to 2454 (def-fix-4): rows whose answer depends on a tie the literature leaves open (greedy
+# partitions, smallest-last and independent-set colourings) are declared not uniquely defined, and
+# values outside a measure's domain are gone; 14 rows of the directed ergm terms that ergm computes
+# otherwise than its help pages say (F129) come in as split rows of their own entry.
+# 2358 to 5620 (def-fix): a raise of 3262 rows. 3122 are rows of the 112 [[restated]]
+# entries (agreement/lineage.toml), whose definition and NetworkX are one source. 140 follow from
+# definitions corrected to the literature's value, which NetworkX's value no longer equals or
+# cannot be compared with: subset mixing (mixing_degree_subset 35, assort_degree_subset 27,
+# assort_numeric_subset 5; F133), average degree connectivity on directed graphs (avg_deg_conn 13,
+# _subset 13, _weighted 5; F139), label spreading (nxo_local_global_weighted 4,
+# nxo_harmonic_function 3; F135), and the rows where a fixed point is not unique or NetworkX's
+# iteration returns no value, each declared in the manifest (nxp_hits 14, nxp_eigenvector 6 less 1,
+# nxp_eigenvector_weighted_capped 7, nxp_katz 3, nxp_katz_weighted_raw 3, nxp_hits_raw_weighted 3).
+# 1453 to 5856 (batch-3), recounted on the merge of def-fix, def-fix-2, def-fix-3, def-fix-4 and corroborate-8:
+# 4301 rows of the [[restated]] entries (def-fix's table 2951, def-fix-2's list 63, def-fix-3's 790,
+# def-fix-4's 322, the six readings written for same_as 175), 96 rows an in-house script had doubled, and
+# 6 net of all other changes (the tie-dependent rows, the Leiden connectedness rows and corroborate-8's
+# second sources leave; the corrected definitions of def-fix and def-fix-2 stand alone where the tool
+# differs). Second tools of the other branches keep rows a restatement would have lost: graph-tool on
+# dm_closeness_vitality (36 of 37), its weighted form (9 of 11), dm_schultz_weighted, dm_gutman_weighted and
+# dm_hyper_wiener_networkx (all), igraph on the two flow betweenness scalings (67 of 74), the Brain
+# Connectivity Toolbox on assort_degree_weighted (6 of 12).
+# 5856 to 5900 (batch-3, merge of corroborate-7): 61 rows leave (the ones counted above: concor 27,
+# concor_depth2 24, balanced_triads 5, girvan_newman_membership 5) and 105 come with five new entries
+# that hold one tool's own rule, written out so that its difference can be tested (concor_missing 29,
+# concor_missing_depth2 28, pn_centrality*_coupled 48; [[restated]]).
+# 5900 to 5705 (batch-4, merge of tool-readings): the rows of the entries marked `reading` (138 of those five,
+# 57 of concor_missing and its depth 2, whose 10 rows with a printed answer leave the corroborated ones too).
+# 5589 to 5583 (review-evidence in batch-4): keyplayer agrees without its factor on six rows more.
+# 5900 to 5990 (key-teeth): the 90 rows of the three entries above (37, 37 and 16).
+# 5990 to 6401 (key-teeth): 411 rows of 19 further [[restated]] entries, twins of listed ones: gm_* matrices 148
+# (adjacency 37 and 12, modularity 34 and 12, incidence 37, normalized Laplacian 12 and 4, its directed rows
+# only: graspologic holds the 31 undirected ones), gmx_* and gsp_* matrices and spectra 174, largest
+# eigenvalues 61, all on NetworkX, and assortativity_degree_weighted 12 on NetworkX, centralization_degree_in 16 on igraph.
+# cx_second_order (batch-3) is the walk of the paper that names it, no longer one tool's restated: 4 of its rows have
+# two sources where that walk and NetworkX's are the same. NetworkX's walk is a reading (harness/manifest/readings.yaml).
+# 6080 with batch-4: 5583 of its own, 501 of key-teeth, less these 4.
+# 6080 to 6117 (defs-fix), with the raise of the entries above: krackhardt_dimensions 37 rows of one
+# source (36 had counted as corroborated, 1 was a split), color_largest_first_successors 16 new rows on the
+# directed fixtures, and color_largest_first down from 37 to 22: on 15 directed fixtures NetworkX differs
+# from the definition (the underlying undirected graph) as declared, so those rows are not value-checked.
+uncorroborated_rows = 6117
+# 2358 to 2351 (review-evidence): keyplayer's weighted scores are compared without the factor it
+# multiplies them by (F012), and RSiena simulates the directed model on symmetric first waves (F085).
 unexplained_entries = 0
-constant_entries = 52
+# 52 to 54 (def-fix-2): leiden_connected and leiden_connected_cpm, which held one tool's count of pieces
+# as the definition's value, are object checks now (the share of connected groups of the answered
+# partition, 1, computed by the runner: harness/constant_references.tsv outcome b).
+# 54 to 56 (defs-fix): color_largest_first_valid and color_saturation_largest_first_valid, new object checks
+# on every graph (harness/constant_references.tsv outcome b).
+constant_entries = 56

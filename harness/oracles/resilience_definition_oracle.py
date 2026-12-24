@@ -2,19 +2,17 @@
 """Golden values for key players, group centrality, and flow betweenness,
 computed directly from their definitions.
 
-This oracle shares no code or algorithmic strategy with the candidate:
+How each is computed:
 - key player criteria are evaluated set by set from distance matrices
   (breadth-first search per node, or Floyd-Warshall in exact arithmetic for
-  weighted networks), and optima by enumerating every set; the candidate uses
-  union-find, masked searches, and a parallel enumeration;
+  weighted networks), and optima by enumerating every set;
 - group betweenness counts shortest paths pair by pair from the distance
   matrix, with exact integers or fractions;
 - flow betweenness runs Edmonds-Karp (Edmonds and Karp 1972,
   `edmonds1972theoretical`) in exact arithmetic for every pair, and again for every pair with every other node deleted, with no
-  shortcuts (the candidate uses Dinic's algorithm and skips nodes that carry
-  no flow).
+  shortcuts (no node is skipped for carrying no flow).
 
-Undefined values (NaN) are written as -1, as the candidate adapter does.
+Undefined values (0 / 0) are written nan.
 
     python3 oracles/resilience_definition_oracle.py
 """
@@ -195,15 +193,20 @@ def group(fx, spec):
         return [UNDEFINED if n == k else count / (n - k)]
     if measure == "closeness":
         d = distance_matrix(n, arcs(fx, mode, weighted), frozenset(), weighted)
+        # Everett and Borgatti (1999): the distance from the group to a non-member is that from
+        # its nearest member, and the closeness is the number of non-members over the sum of
+        # those distances. It needs every non-member reached and a positive sum: with a
+        # non-member out of reach (or none at all, or every distance 0) there is no value.
         total = 0
         for v in range(n):
             if v in members:
                 continue
             ds = [d[c][v] for c in members if d[c][v] is not INF]
-            if ds:
-                total += min(ds)
+            if not ds:
+                return None
+            total += min(ds)
         if total == 0:
-            return [0.0]
+            return None
         return [float(Fraction(n - k) / total if normalized else Fraction(1) / total)]
     # Betweenness: path counts by dynamic programming over the distance
     # matrix, all paths and paths avoiding the group. Parallel edges are
@@ -313,8 +316,8 @@ def flow_table(fx, use_weights):
         denom = total - involved[v]
         norm.append(float(raw[v] / denom) if denom > 0 else UNDEFINED)
     largest = max(raw) if raw else Fraction(0)
-    all_pairs = [float(x / total) if total > 0 else 0.0 for x in raw]
-    scaled_max = [float(x / largest) if largest > 0 else 0.0 for x in raw]
+    all_pairs = [float(x / total) if total > 0 else UNDEFINED for x in raw]
+    scaled_max = [float(x / largest) if largest > 0 else UNDEFINED for x in raw]
     return {"raw": [float(x) for x in raw], "fractional": [float(x) for x in frac],
             "normalized": norm, "all_pairs": all_pairs, "max": scaled_max}
 

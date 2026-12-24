@@ -175,7 +175,11 @@ fns:
   simrank: dense
   link_prediction: dense
 
-# Refinements by call parameters (params) (all the keys must match).
+# Refinements by call parameters (params) (all the keys must match); class null: not run at these sizes.
 variants:
+  # A seed sample (one line per seed) is judged as a law by the randomized lane on its small fixtures
+  # (randomized.md), never value by value, so no sized pair is planned for it. The one python-igraph
+  # script of this tier does not write them: run 51425465464 recorded 92 such pairs as declined.
+  - {match: {output: seed_sample}, class: null}
   - {match: {fn: centralization, measure: degree}, class: linear}
   - {match: {fn: link_prediction, pairs: non_edges}, class: dense}

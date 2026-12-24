@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Golden values for the distance measures computed directly from their
 definitions: exact distances by the Floyd-Warshall recurrence in rational
-arithmetic (the candidate uses breadth-first search, Dial's buckets, or
-Dijkstra's algorithm), then each measure as a sum over pairs; closeness
+arithmetic (no breadth-first search, bucket queue or Dijkstra's
+algorithm), then each measure as a sum over pairs; closeness
 vitality recomputes the distances of the network without each node; local
 efficiency recomputes the distances inside each neighborhood.
 
@@ -146,17 +146,21 @@ def compute(spec, fx):
             deg[b] += 1
         if negative_cycle and index in ("harmonic_diameter", "global_efficiency"):
             return [UNDEFINED]
+        # Both measures take the reciprocal of the distance of every pair of distinct nodes
+        # (Marchiori and Latora 2000; Latora and Marchiori 2001), which a distance of 0 between
+        # two distinct nodes (lengths of 0) does not have: no number, by one rule for both.
+        if index in ("harmonic_diameter", "global_efficiency") and any(
+                d[i][j] == 0 for i in range(n) for j in range(n) if i != j and d[i][j] is not None):
+            return [UNDEFINED]
         if index == "harmonic_diameter":
             inv = sum((1 / d[i][j] for i in range(n) for j in range(n)
-                       if i != j and d[i][j] is not None and d[i][j] != 0), Fraction(0))
+                       if i != j and d[i][j] is not None), Fraction(0))
             if inv != 0:
                 return [float(n * (n - 1) / inv)]
             return [INFINITE if n > 1 else UNDEFINED]
         if index == "global_efficiency":
             if n < 2:
                 return [0.0]
-            if any(d[i][j] == 0 for i in range(n) for j in range(n) if i != j):
-                raise unit.Declined("two nodes at distance 0: 1 / d has no value")
             inv = sum((1 / d[i][j] for i in range(n) for j in range(n)
                        if i != j and d[i][j] is not None), Fraction(0))
             return [float(inv / (n * (n - 1)))]

@@ -5,6 +5,7 @@
   "tags": [
     "bipartite",
     "onemode",
+    "periodic",
     "symmetric_nodes",
     "unsorted_edges"
   ],

@@ -1,0 +1,49 @@
+# scripts/declared.py check: the lines of harness/declared_unchecked.tsv.
+# 347 to 383 (merge of graphtool-core and corroborate-6, whose declarations were written before this
+# check). graphtool-core: 17 of graph-tool's blocks have no testable form yet (loops counted twice,
+# the undirected modularity formula, eigenvectors that are not singled out, sets), 20 have an expect;
+# its values make edge_betweenness_normalized/definition checkable, one line fewer. corroborate-6: 21
+# NetworkX procedures whose answer follows the node order, a value that is not unique
+# (harness/declared.md, section 5). birank/definition declares none any more, one line fewer: its
+# witness showed only a marker of non-convergence.
+# 383 to 303: 80 declarations given a form derived from their reason (the bound of a formula, the entry
+# that evaluates the tool's reading, the marker or end of range it returns, the error a stopping rule
+# or a dense solve leaves), each tried on the committed networks and, where it reaches the entry, on the
+# graphs of one fuzz run.
+# 303 to 302 (batch-2, merge of leiden-more): NetworKit's two seed samples join the list (a law that is
+# each library's own has no form). Three leave it: python-igraph's leiden_modularity_weighted (the
+# outcome most seeds reach is leidenalg's) and symmetrize_strong of igraph and NetworkX (each keeps
+# every edge it is given, so each equals the other: the same ties on 5,000 random graphs too).
+# 302 to 300 (batch-3, merge of def-fix-2): four Voronoi declarations are gone (a tie the method leaves
+# open has no value there), and NetworkX's second order centrality on a graph with a loop joins twice
+# (the loop's weight is replaced, which moves the times both ways: no relation to the stated walk's).
+# 300 to 299 (batch-3, merge of def-fix-3): NetworkX's directed swap has a form (the marker -1 in place
+# of the contract where its search gives up); the new declarations (parallel edges in flows and cuts,
+# zero-length arcs among the predecessors) come with theirs.
+# 299 to 296 (batch-3, merge of corroborate-8): NetworkX's current-flow division has a definition to
+# meet, and the two MINRES core-periphery declarations are gone (psych, the second source, agrees on
+# every tagged fixture; on two nodes the coreness is undefined).
+# 302 to 301 (batch-2, merge of review-values): symmetrize_weak of igraph and NetworkX leave the list as
+# symmetrize_strong did; jgrapht's max_cliques on directed input joins it (sets that depend on the
+# finder's own order of nodes: no form, and undefined before).
+# 295 (batch-3, merge of batch-2's 301): the two histories together.
+# 295 to 300 (batch-3, merge of def-fix-4), still under batch-2's 301: ergm's reading of the three contested
+# directed terms (2), and the colourings the definition shows where the last tie decides
+# (saturation, connected sequential by breadth and by depth: 3; largest_first is held to NetworkX's
+# colouring, and NetworkX's own saturation rule has an entry to be held to).
+# 300 to 301 (batch-3, merge of corroborate-7), batch-2's figure and not above it: igraph's division where
+# edges tie (Girvan and Newman remove one at random) and the group NetworkX's search returns on a
+# disconnected graph join; NetworkX's side without edges is declared undefined, not NA, and leaves.
+# 301 to 300 (batch-3, merge of r2-fuzz-ci): NetworkX's weighted eigenvector on fem_mesh2d is declared
+# undefined (two leading eigenvalues 8e-7 apart), not different.
+# 300 to 135 (batch-4, merge of tool-readings): the declarations whose reason says how the tool reads the
+# network are held to an entry that evaluates that reading (harness/manifest/readings.yaml,
+# harness/declared.md). tool-readings alone went from 303 to 149; the rest are batch-3's own forms, the
+# weighted betweenness, edge betweenness and signed centralities held to the entry of the same reading,
+# assortativity by adjacency, NetworkX's neighbour degrees, square clustering and second order centrality
+# with loops, and Boost's clustering coefficient.
+# 134 to 133 (loose-ends in batch-4): one declaration now has a form or no longer applies.
+# 133 to 131 (review-evidence in batch-4): RSiena simulates the directed model, so its two SAOM rows declare nothing.
+# 131 to 130 (declined-reasons in batch-4): NetworKit's PageRank with loops is held to pagerank_networkx.
+# 130 to 129 (batch-3 in batch-4): igraph's leading-eigenvector modularity declares no difference any more: its script declines where the division is not one.
+unchecked = 129

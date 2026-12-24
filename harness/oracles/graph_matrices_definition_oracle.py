@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Definition oracle for graph matrices and the Fiedler vector (see
-the candidate's adapter for the encodings).
+"""Definition oracle for graph matrices and the Fiedler vector (encodings:
+manifest/graph_matrices.yaml).
 
 Matrices are built entry by entry from the edge list with exact fractions:
 A[u][v] adds w for every edge (and A[v][u] for undirected edges between
 distinct nodes; an undirected self-loop is one diagonal entry w), the
 Laplacian D - A with D the row sums, the normalized Laplacian
-D^-1/2 (D - A) D^-1/2 (0 for zero degrees), the incidence matrix with a
+D^-1/2 (D - A) D^-1/2 (0 for zero degrees; no value with a negative weight:
+Chung 1997 defines it for weights w(u, v) >= 0, and a negative weighted
+degree has no real square root), the incidence matrix with a
 column per edge (w at both ends, or -w at the source when oriented;
 self-loops empty), the Bethe Hessian (r^2 - 1) I - r A + D with
-r = sum d^2 / sum d - 1 (degrees counting a self-loop twice), and the
+r = sqrt(sum d^2 / sum d - 1) (Le and Levina 2015; degrees counting a self-loop twice), and the
 modularity matrix A - k k'/2m (A - k_out k_in'/m for directed graphs).
 The Fiedler pair comes from NumPy's dense symmetric eigensolver applied to
 the Laplacian of the graph with absolute weights summed over parallel edges
@@ -62,6 +64,11 @@ def laplacian(fx, weighted, normalized):
     L = [[(d[i] if i == j else 0) - A[i][j] for j in range(n)] for i in range(n)]
     if not normalized:
         return flat(L)
+    if weighted and fx.weighted and any(w < 0 for w in fx.weights):
+        # outside the domain (Chung 1997, section 1.4: w(u, v) >= 0): a weighted degree can be
+        # negative, and D^-1/2 is then not real. No value, by the rule the manifest declares
+        # (undefined_when: [negative_weights]).
+        return None
     h = [0.0 if d[i] == 0 else 1.0 / math.sqrt(d[i]) for i in range(n)]
     return [h[i] * float(L[i][j]) * h[j] for i in range(n) for j in range(n)]
 
@@ -84,11 +91,15 @@ def bethe(fx, weighted):
     for a, b in zip(fx.src, fx.tgt):
         deg[a] += 1
         deg[b] += 1
-    r = Fraction(sum(x * x for x in deg), sum(deg)) - 1
+    # Le and Levina (2015, section 3.2): r_m = sqrt(sum d^2 / sum d - 1), the square root of the
+    # mean excess degree (Saade, Krzakala and Zdeborova 2014 take sqrt(c) of the mean degree c of
+    # their model). r^2 - 1 is rational and kept exact; r itself is its correctly rounded root.
+    r2 = Fraction(sum(x * x for x in deg), sum(deg)) - 1
+    r = math.sqrt(r2)
     A = adjacency(fx, weighted)
     d = [sum(row) for row in A]
     n = fx.n
-    return flat([[((r * r - 1) + d[i] if i == j else 0) - r * A[i][j] for j in range(n)]
+    return flat([[(float(r2 - 1 + d[i]) if i == j else 0.0) - r * float(A[i][j]) for j in range(n)]
                  for i in range(n)])
 
 
@@ -142,7 +153,9 @@ def fiedler(fx, weighted, normalized, output):
 
 
 # Entries at most this fraction of the largest |entry| count as zero when
-# the Fiedler vector's sign is chosen (the candidate's SIGN_TIE).
+# the Fiedler vector's sign is chosen. The vector is defined up to sign; the sign
+# rule and this threshold are a convention of the entry (agreement/lineage.toml,
+# restated), not of the literature.
 SIGN_TIE = 1e-9
 
 

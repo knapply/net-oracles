@@ -1643,7 +1643,7 @@
      "tools": {
       "rsiena": {
        "status": "differs",
-       "behaviour": "From a complete starting network RSiena returns a mean tie count of about 5.0 (the stationary value, 5.4), where the reference and the exact definition oracle relax from 20 ties to 9.3 within the period; one tie removed gives 8.9 under RSiena, in line with the reference. Cause not identified.",
+       "behaviour": "When every observed wave is symmetric, as on the complete network, RSiena reads the network as undirected and simulates its undirected model: a mean of about 5.0 arcs against 9.3 for the directed model. With one arc of the second wave flipped, which does not enter the simulation, RSiena gives 9.29.",
        "source": "reasons.json saom_sim_mean",
        "measure": "saom_sim_mean",
        "finding": "F085"

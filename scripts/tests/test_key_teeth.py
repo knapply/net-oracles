@@ -1,0 +1,90 @@
+"""scripts/key_teeth.py: what it plants and refuses, on hand-made keys (the committed keys and the check's own
+plants run in `scripts/key_teeth.py check`)."""
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import key_teeth as kt  # noqa: E402
+
+ENTRY = "density"           # range 0 to 1 on a simple graph
+SPEC = {"entry": ENTRY, "tolerance": {"abs": 1e-9, "rel": 0}, "oracles": {"definition": None, "x": None}}
+KEY = {"entry": ENTRY, "tool": "x", "class": "convention", "group": "C0", "within": {"abs": 1e3, "nonfinite": "any",
+                                                                                      "shape": True}}
+TEETH = {"graphs": {"g": {"meta": {"n": 3, "directed": False, "weighted": True, "tags": []},
+                          "edges": ["from,to,weight", "0,1,1.0", "1,2,1.0"]}},
+         "values": {"g": {ENTRY: {"definition": [0.6], "x": [0.6]}}},
+         "keys": {f"{ENTRY}/x/C0": [["g", "x", "definition"]]}}
+
+
+def row(**more):
+    (r,) = kt.survey({(ENTRY, "x"): [dict(KEY, **more)]}, {ENTRY: SPEC}, TEETH)
+    return r
+
+
+class Teeth(unittest.TestCase):
+    def test_a_loose_key_is_flagged_and_the_range_alone_is_no_teeth(self):
+        r = row()
+        self.assertIn("g:tool:zero:all", r["explained"])
+        self.assertIn("g:other:zero:all", r["explained"])
+        self.assertNotIn("g:tool:out:all", r["explained"])      # past the range of the measure
+        self.assertIn("planted gross errors", kt.said(r))
+
+    def test_a_key_tied_to_its_cause_has_teeth(self):
+        r = row(cause="long_cycle")
+        self.assertEqual(r["explained"], [])
+        self.assertGreater(r["plants"], 5)
+        self.assertEqual(kt.said(r), "")
+
+    def test_gives_holds_the_tool_and_other_the_other_side(self):
+        r = row(gives=[0], other=[0.6])
+        self.assertEqual(r["explained"], ["g:tool:zero:all"])
+
+    def test_a_key_without_a_graph_is_refused(self):
+        (r,) = kt.survey({(ENTRY, "x"): [KEY]}, {ENTRY: SPEC}, dict(TEETH, keys={}))
+        self.assertIn("no graph with its tags", kt.said(r))
+
+    def test_the_list_may_only_shrink(self):
+        bad, good = row(), row(cause="long_cycle")
+        line = {"entry": ENTRY, "tool": "x", "group": "C0", "reason": "why"}
+        self.assertIn("tie it to its cause", kt.problems([bad], [], 0)[0])
+        self.assertEqual(kt.problems([bad], [line], 1), [])
+        self.assertIn("may only shrink", kt.problems([bad], [line], 0)[0])
+        self.assertIn("lower the pin", kt.problems([bad], [line], 2)[0])
+        self.assertIn("remove the line", kt.problems([good], [line], 1)[0])
+
+    def test_plants_differ_from_the_value(self):
+        for mode, v in (("values", [0.0, 0.0]), ("partition", [0.0, 0.0]), ("sets", [(1.0, 2.0)])):
+            for _name, w in kt.plants(v, mode, (0.0, 1.0)):
+                self.assertFalse(kt.same(w, v))
+        self.assertEqual(dict(kt.plants([0.5], "values", (0.0, 1.0)))["out"], [1.01])
+
+    def test_a_sample_of_two_columns_has_an_error_planted_in_each(self):
+        v = [(0.5, 2.0), (0.4, 3.0)]
+        wrong = [[any(r[c] != s[c] for r, s in zip(w, v)) for c in (0, 1)] for _n, w in kt.plants(v, "distribution", None)]
+        self.assertIn([True, False], wrong)
+        self.assertIn([False, True], wrong)
+
+    def test_a_graph_is_recorded_only_where_the_cause_is_absent_and_the_sides_agree(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            # the sides agree on a and c, and c has the cause
+            for name, edges, x in (("a", "0,1,1.0\n1,2,1.0", "0.6"), ("b", "0,1,1.0", "0.3"), ("c", "0,1,1.0\n0,1,2.0", "0.5")):
+                d = Path(tmp) / "graphs" / name
+                d.mkdir(parents=True)
+                (d / "edges.csv").write_text("from,to,weight\n" + edges + "\n")
+                (d / "meta.json").write_text(json.dumps({"n": 3, "directed": False, "weighted": True, "tags": []}))
+                for o, v in (("definition", "0.6" if name != "c" else "0.5"), ("x", x)):
+                    f = Path(tmp) / "values" / o / name / f"{ENTRY}.csv"
+                    f.parent.mkdir(parents=True)
+                    f.write_text(f"value\n{v}\n")
+            known = {(ENTRY, "x"): [dict(KEY, cause="parallel_end_rows")]}
+            got = kt.build([Path(tmp)], known, {ENTRY: SPEC})
+            self.assertEqual([g["edges"] for g in got["graphs"].values()], [["from,to,weight", "0,1,1.0", "1,2,1.0"]])
+            self.assertEqual(json.loads(kt.text_of(got)), json.loads(json.dumps(got)))
+
+
+if __name__ == "__main__":
+    unittest.main()

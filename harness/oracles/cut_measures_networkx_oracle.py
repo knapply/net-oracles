@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for cut
-measures (see the candidate's adapter for the sets and encodings).
+measures (see a candidate's adapter for the sets and encodings).
 
     python3 oracles/cut_measures_networkx_oracle.py
 """
@@ -66,7 +66,10 @@ def compute(fx, e):
         ieee(lambda: nx.normalized_cut_size(g, s, t, weight=w), lambda: (math.nan, 1)),
         ieee(lambda: nx.conductance(g, s, t, weight=w), lambda: (cut, min(vs, vt))),
         ieee(lambda: nx.edge_expansion(g, s, t, weight=w), lambda: (cut, min(len(s), len(t)))),
-        ieee(lambda: nx.mixing_expansion(g, s, t, weight=w), lambda: (cut, 2 * m)),
+        # nx.mixing_expansion(weight) divides the weighted cut by twice the number of edges; the
+        # weighted column is NetworkX's weighted cut over twice its total weight (manifest)
+        ieee(lambda: cut / (2 * g.size(weight=w)), lambda: (cut, 2 * g.size(weight=w))) if w else
+        ieee(lambda: nx.mixing_expansion(g, s, t), lambda: (cut, 2 * m)),
         ieee(lambda: nx.node_expansion(g, s), lambda: (len(nb), len(s))),
         ieee(lambda: nx.boundary_expansion(g, s), lambda: (len(nb - s), len(s))),
     ]

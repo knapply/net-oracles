@@ -2,12 +2,12 @@
 # `peixoto2017nonparametric`; agglomeration and merge-split MCMC after
 # `peixoto2014efficient` and `peixoto2020mergesplit`) and latent space models
 # (Hoff, Raftery and Handcock 2002, `hoff2002latent`; maximum likelihood and
-# Metropolis sampling as in `krivitsky2008fitting`). Format: see ../README.md.
+# Metropolis sampling as in `krivitsky2008fitting`). Format: see ../../README.md.
 #
 # The description length and log-likelihood themselves are validated in
 # sbm.yaml and latent_space.yaml; here the optimizers and samplers are.
-# Runners: the candidate's adapter. Oracle: models_fit_definition_oracle.py
-# (exhaustive search and exact enumeration, no code shared with the candidate);
+# Runners: a candidate's adapter. Oracle: models_fit_definition_oracle.py
+# (exhaustive search and exact enumeration);
 # graph-tool (graphtool_oracle.py) and latentnet (r_latentnet.R) run on the
 # heavy runner pool.
 #
@@ -18,9 +18,8 @@
 # not worse than the reference tool's own heuristic (`compare: le` for a
 # minimized description length, `ge` for a maximized log-likelihood).
 # A latent space log-likelihood has many local maxima, so a fit is judged by
-# what a local maximizer must satisfy (the checks below); the candidate's
-# starting point is classical scaling, and a restart from random positions
-# can end higher (docs/drafts/correctness_findings.md).
+# what a local maximizer must satisfy (the checks below), not by the height it
+# reaches: a restart from other positions can end higher.
 # Samplers are compared by distribution: independent chains with fixed seeds
 # against the exactly enumerated posterior, with a tolerance of five standard
 # errors of the estimate.
@@ -143,51 +142,87 @@ sbm_posterior:
   params: {fn: sbm_sample_posterior, degree_corrected: false, beta: 1.0, sweeps: 300, merge_split: 1, chains: 2000}
   applies_to: any
   tolerance: {rel: 0, abs: 0.03}
+  note: >-
+    Counting convention: the posterior is over the set partitions of the nodes, each with one
+    weight exp(-beta Sigma). Sigma's partition term (ln C(N-1, B-1) + ln N! - sum ln n_r! + ln N)
+    is normalized over labelled block vectors, of which a partition into B blocks has B!, so one
+    weight per labelled vector (B! per partition) is another reading of the same formula, and
+    it moves the values by up to 0.24 (star8, P(two blocks): 0.837 against 0.601). graph-tool's
+    documentation says its sweeps "sample network partitions" and does not say how labellings
+    are counted; its sampler settles it: 4000 independent draws per fixture have the law of one
+    weight per set partition on every fixture of the three entries and reject B! and N!/(N-B)!
+    per partition wherever those differ (exact binomial tests, Holm at 0.001:
+    scripts/tests/test_sbm_sampler.py). The graph-tool side is that sampler run, shares of 4000
+    independent draws (standard error at most 0.008), compared with the exact side at the
+    entry's tolerance and by that test.
   oracles:
     definition:
-      call: "the exact posterior exp(-beta Sigma) over every partition (enumerated); estimates from 2000 independent chains of 300 sweeps from singletons, seeds 1000 to 2999"
+      call: "the exact posterior over every set partition of the nodes (enumerated as restricted growth strings), one weight exp(-beta Sigma) each; estimates from 2000 independent chains of 300 sweeps from singletons, seeds 1000 to 2999"
       only_on: [complete5_dir, complete6, cycle7_dir, pair, star8, two_triangles_isolate]
       undefined_reason: Enumerating all partitions is feasible only for 2 to 8 nodes.
       precision: {abs: 1.0e-9, rel: 0}
     graphtool:
-      call: "the exact posterior over every partition (restricted growth strings) with graph-tool's description length of each, BlockState(g, b, deg_corr).entropy(degree_dl_kind = \"uniform\") (graphtool_oracle.py posterior): graph-tool's own Sigma, a second source for the definition's formulas"
+      call: "graph-tool's own sampler, nothing enumerated: 4000 independent chains, chain c seeded gt.seed_rng(20261223 + c) and started from singletons, 100 sweeps of BlockState(g, deg_corr = False).multiflip_mcmc_sweep(beta = 1, entropy_args = dict(degree_dl_kind = \"uniform\")), the partition then held one draw; the share of the draws in which i and j share a block, then with b blocks (graphtool_oracle.py posterior)"
       only_on: [complete5_dir, complete6, cycle7_dir, pair, star8, two_triangles_isolate]
       undefined_reason: as for the definition
-      precision: {abs: 1.0e-9, rel: 0}
 
 
 sbm_posterior_dc:
   params: {fn: sbm_sample_posterior, degree_corrected: true, beta: 1.0, sweeps: 300, merge_split: 1, chains: 2000}
   applies_to: any
   tolerance: {rel: 0, abs: 0.03}
+  note: >-
+    Counting convention: the posterior is over the set partitions of the nodes, each with one
+    weight exp(-beta Sigma). Sigma's partition term (ln C(N-1, B-1) + ln N! - sum ln n_r! + ln N)
+    is normalized over labelled block vectors, of which a partition into B blocks has B!, so one
+    weight per labelled vector (B! per partition) is another reading of the same formula, and
+    it moves the values by up to 0.24 (star8, P(two blocks): 0.837 against 0.601). graph-tool's
+    documentation says its sweeps "sample network partitions" and does not say how labellings
+    are counted; its sampler settles it: 4000 independent draws per fixture have the law of one
+    weight per set partition on every fixture of the three entries and reject B! and N!/(N-B)!
+    per partition wherever those differ (exact binomial tests, Holm at 0.001:
+    scripts/tests/test_sbm_sampler.py). The graph-tool side is that sampler run, shares of 4000
+    independent draws (standard error at most 0.008), compared with the exact side at the
+    entry's tolerance and by that test.
   oracles:
     definition:
-      call: "the exact posterior exp(-beta Sigma) over every partition (enumerated); estimates from 2000 independent chains of 300 sweeps from singletons, seeds 1000 to 2999"
+      call: "the exact posterior over every set partition of the nodes (enumerated as restricted growth strings), one weight exp(-beta Sigma) each; estimates from 2000 independent chains of 300 sweeps from singletons, seeds 1000 to 2999"
       only_on: [complete5_dir, complete6, cycle7_dir, pair, star8, two_triangles_isolate]
       undefined_reason: Enumerating all partitions is feasible only for 2 to 8 nodes.
       precision: {abs: 1.0e-9, rel: 0}
     graphtool:
-      call: "the exact posterior over every partition (restricted growth strings) with graph-tool's description length of each, BlockState(g, b, deg_corr).entropy(degree_dl_kind = \"uniform\") (graphtool_oracle.py posterior): graph-tool's own Sigma, a second source for the definition's formulas"
+      call: "graph-tool's own sampler, nothing enumerated: 4000 independent chains, chain c seeded gt.seed_rng(20261223 + c) and started from singletons, 100 sweeps of BlockState(g, deg_corr = True).multiflip_mcmc_sweep(beta = 1, entropy_args = dict(degree_dl_kind = \"uniform\")), the partition then held one draw; the share of the draws in which i and j share a block, then with b blocks (graphtool_oracle.py posterior)"
       only_on: [complete5_dir, complete6, cycle7_dir, pair, star8, two_triangles_isolate]
       undefined_reason: as for the definition
-      precision: {abs: 1.0e-9, rel: 0}
 
 
 sbm_posterior_tempered:
   params: {fn: sbm_sample_posterior, degree_corrected: false, beta: 0.5, sweeps: 300, merge_split: 1, chains: 2000}
   applies_to: any
   tolerance: {rel: 0, abs: 0.03}
+  note: >-
+    Counting convention: the posterior is over the set partitions of the nodes, each with one
+    weight exp(-beta Sigma). Sigma's partition term (ln C(N-1, B-1) + ln N! - sum ln n_r! + ln N)
+    is normalized over labelled block vectors, of which a partition into B blocks has B!, so one
+    weight per labelled vector (B! per partition) is another reading of the same formula, and
+    it moves the values by up to 0.24 (star8, P(two blocks): 0.837 against 0.601). graph-tool's
+    documentation says its sweeps "sample network partitions" and does not say how labellings
+    are counted; its sampler settles it: 4000 independent draws per fixture have the law of one
+    weight per set partition on every fixture of the three entries and reject B! and N!/(N-B)!
+    per partition wherever those differ (exact binomial tests, Holm at 0.001:
+    scripts/tests/test_sbm_sampler.py). The graph-tool side is that sampler run, shares of 4000
+    independent draws (standard error at most 0.008), compared with the exact side at the
+    entry's tolerance and by that test.
   oracles:
     definition:
-      call: "the exact posterior exp(-beta Sigma) over every partition (enumerated); estimates from 2000 independent chains of 300 sweeps from singletons, seeds 1000 to 2999"
+      call: "the exact posterior over every set partition of the nodes (enumerated as restricted growth strings), one weight exp(-beta Sigma) each; estimates from 2000 independent chains of 300 sweeps from singletons, seeds 1000 to 2999"
       only_on: [complete5_dir, complete6, cycle7_dir, pair, star8, two_triangles_isolate]
       undefined_reason: Enumerating all partitions is feasible only for 2 to 8 nodes.
       precision: {abs: 1.0e-9, rel: 0}
     graphtool:
-      call: "the exact posterior over every partition (restricted growth strings) with graph-tool's description length of each, BlockState(g, b, deg_corr).entropy(degree_dl_kind = \"uniform\") (graphtool_oracle.py posterior): graph-tool's own Sigma, a second source for the definition's formulas"
+      call: "graph-tool's own sampler, nothing enumerated: 4000 independent chains, chain c seeded gt.seed_rng(20261223 + c) and started from singletons, 100 sweeps of BlockState(g, deg_corr = False).multiflip_mcmc_sweep(beta = 0.5, entropy_args = dict(degree_dl_kind = \"uniform\")), the partition then held one draw; the share of the draws in which i and j share a block, then with b blocks (graphtool_oracle.py posterior)"
       only_on: [complete5_dir, complete6, cycle7_dir, pair, star8, two_triangles_isolate]
       undefined_reason: as for the definition
-      precision: {abs: 1.0e-9, rel: 0}
 
 latent_fit_d1_check:
   params: {fn: latent_fit_check, dim: 1}

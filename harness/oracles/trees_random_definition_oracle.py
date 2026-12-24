@@ -26,13 +26,15 @@ from __future__ import annotations
 
 import copy
 import itertools
+import math
 import sys
 from pathlib import Path
 
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION  # noqa: E402
+from common import DEFINITION_VERSION, NA  # noqa: E402
+import laplacian  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -61,46 +63,32 @@ def usable(fx):
     return fx.n >= 2 and not fx.directed and connected(fx)
 
 
-def laplacian_pinv(fx, w):
-    n = fx.n
-    lap = np.zeros((n, n))
+def transfer_current(fx, w, first=None):
+    """Y[e][f] = sqrt(w_e w_f) b_e' L+ b_f over the edges, or over the `first` ones (zero rows for loops), and its
+    diagonal, w_e times the resistance distance of e's ends, over all of them."""
+    c = np.zeros((fx.n, fx.n))
     for a, b, x in zip(fx.src, fx.tgt, w):
         if a != b:
-            lap[a, a] += x
-            lap[b, b] += x
-            lap[a, b] -= x
-            lap[b, a] -= x
-    # The pseudo-inverse of the Laplacian of a connected network, as
-    # (L + J/n)^-1 - J/n (J all ones): exact in exact arithmetic and well
-    # conditioned. np.linalg.pinv(lap) with its default cutoff kept the zero
-    # singular value of karate and les_miserables (computed near 1e-13) and
-    # returned entries near 1e12, so effective resistances to about 12 bits
-    # (0.193115... against the exact 0.1930645... = 134716385323/697779101291
-    # on karate's first edge).
-    j = np.full((n, n), 1.0 / n)
-    return np.linalg.inv(lap + j) - j
-
-
-def transfer_current(fx, w):
-    """Y[e][f] = sqrt(w_e w_f) b_e' L+ b_f over the edges (zero rows for
-    loops)."""
-    lp = laplacian_pinv(fx, w)
-    m = len(fx.src)
-    b = np.zeros((m, fx.n))
-    for e, (s, t) in enumerate(zip(fx.src, fx.tgt)):
-        if s != t:
-            b[e, s], b[e, t] = 1.0, -1.0
-    sw = np.sqrt(np.array(w))
-    return (b @ lp @ b.T) * np.outer(sw, sw)
+            c[a, b] += x
+            c[b, a] += x
+    lp = laplacian.pinv(c)
+    ends = list(zip(fx.src, fx.tgt))
+    with laplacian.precision(c):
+        rows = [lp[s] - lp[t] for s, t in ends]
+        diag = [float(rows[e][s] - rows[e][t]) * w[e] for e, (s, t) in enumerate(ends)]
+        k = len(ends) if first is None else min(first, len(ends))
+        y = np.array([[float(rows[e][s] - rows[e][t]) * math.sqrt(w[e] * w[f]) for f, (s, t) in enumerate(ends[:k])]
+                      for e in range(k)], dtype=float).reshape(k, k)
+    return y, diag
 
 
 def edge_probabilities(fx, weighted):
-    return [float(x) for x in np.diag(transfer_current(fx, weights(fx, weighted)))]
+    return transfer_current(fx, weights(fx, weighted), 0)[1]
 
 
 def pair_probabilities(fx, weighted):
-    y = transfer_current(fx, weights(fx, weighted))
-    first = min(8, len(fx.src))
+    y, _ = transfer_current(fx, weights(fx, weighted), 8)
+    first = len(y)
     return [float(y[i, i] * y[j, j] - y[i, j] ** 2)
             for i in range(first) for j in range(i + 1, first)]
 
@@ -163,8 +151,12 @@ def negative(fx):
 
 def compute(fx, spec):
     fn, weighted = "rst_" + spec["stat"], spec.get("weighted", False)
-    if not usable(fx):
+    if fx.n == 0:
         return []
+    if not connected(fx):
+        if fn == "rst_valid":
+            return [NA, NA]
+        raise unit.Refused("a disconnected network has no spanning tree")
     if fn == "rst_valid":
         return [1, 1]
     if weighted and fn in ("rst_edge_freq", "rst_pair_freq") and negative(fx):
@@ -176,9 +168,11 @@ def compute(fx, spec):
     if fn == "rst_pair_freq":
         return pair_probabilities(fx, weighted)
     if fn == "rst_chi_square":
-        # The candidate's draws must pass Pearson's test at level 1e-4: its
+        # A sampler's draws must pass Pearson's test at level 1e-4: its
         # p-value at least this (compare: ge).
-        return [1e-4] if enumerable(fx) else []
+        if fx.n < 2 or not enumerable(fx):
+            raise unit.Refused("one spanning tree, or more than 3000: no test over the enumerated trees")
+        return [1e-4]
     raise ValueError(fn)
 
 

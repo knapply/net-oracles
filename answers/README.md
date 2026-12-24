@@ -9,22 +9,60 @@ values that still have only one source.
 `python3 scripts/corroboration.py count` reads the committed harness (manifest, fixtures and
 goldens of this commit) and these families, and writes `data/corroboration/`:
 
-- `entries.csv`: one line per manifest entry: its value-checked rows, how many are corroborated,
-  the lineages with a value and the lineages that agree, and its status: `corroborated` (every
-  value-checked row), `partial` (some rows), `uncorroborated` (none), `no-reference` (no
-  value-checked row at all).
+- `entries.csv`: one line per manifest entry: its value-checked rows, how many are corroborated
+  and by what (below), the lineages with a value and the lineages that agree, and its status:
+  `corroborated` (every value-checked row), `partial` (some rows), `uncorroborated` (none),
+  `no-reference` (no value-checked row at all).
 - `lanes.csv` and `lanes.md` here: every entry that is not corroborated, in its second-source lane
   (N11a: temporal and relational events; N11b: communities, model fits, ERGMs, random processes;
   N11c: shims, graph theory, trees, algorithms; N11d: the rest), with a suggested second source.
-- `summary.json`: the counts, per area and per oracle, the pin, every case check and every plant.
+- `summary.json`: the counts, per area and per oracle, what corroborates the corroborated rows
+  (`corroborated_by`), the pin, every case check and every plant.
 
 The full row table (one line per fixture and entry) is written with `--tables DIR`; its sha256 is
 in `summary.json`.
 
 `python3 scripts/corroboration.py check` regenerates all of it and fails when a file is stale,
 when a count is above or below `agreement/corroboration_pin.toml` (the counts may not rise, and a
-change that lowers one lowers the pin with it), when a case contradicts a reference, when a plant
-comes out at the wrong outcome, or when a definition script imports a tool's package unreviewed.
+change that lowers one lowers the pin with it), when a case contradicts a reference, when two
+reference values of a row disagree, when a plant comes out at the wrong outcome, or when a
+definition script imports a tool's package unreviewed.
+
+## What a corroborated row rests on
+
+Corroborated says that two lineages agree, not which two. Each corroborated row names the strongest
+basis that holds on it (`basis` in the row table; counted per entry in `entries.csv` and in total in
+`summary.json`, `corroborated_by`; the figures are at the top of `lanes.md`):
+
+- `two_tools`: two or more sources outside this repository agree (tools of different lineages, or a
+  tool and values printed in the literature);
+- `definition_tool`: the definition oracle and exactly one such source. The definition oracle is
+  this repository's own code, so the row rests on one outside source and on the reading of the
+  definition written here;
+- `tool_answer`: one such source and a known-answer case;
+- `definition_answer`: the definition oracle and a known-answer case, no tool.
+
+Seven areas hold one tool's functions (NetworkX's: nx_shims, structure_nx, bipartite_nx,
+community_nx, nx_power, nx_order, approximation; `[[tool_area]]` in `agreement/lineage.toml`).
+There the definition oracle evaluates the procedure that tool documents, and a `definition_tool`
+row whose one source is that tool (`tool_area_rows`, `definition_tool_in_tool_area`) shows that the
+tool does what its documentation says, not that two independent readings of a published definition
+meet. They are counted apart so that nobody has to take the larger figure for the smaller claim.
+
+## Reference values that disagree
+
+Two sides of class `value` and of different lineages on one row are two reference values for one
+answer. When they differ beyond the pair tolerance, `check` fails and names the row: a candidate
+could not match both, so one of them is not a reference. The repair is one of three: the side's
+tolerance is derived from what its method leaves (a power iteration's stopping rule:
+`harness/check_manifest.py`, power_tolerance_problems), the side declares its convention
+(`differs_on` or `differs_when`, the reason naming the value), or the tool is wrong (a finding).
+Widening a tolerance until the pair passes is none of them. A side declared `undefined` may not
+hold a finite value where another lineage has one (`harness/check_manifest.py`, undefined_valued):
+that declaration would take the side out of this comparison. On one agreeing pair per area a value
+is moved by twice the pair tolerance and must come out as a disagreement, and by half of it as
+agreement (`pair_plants` in `summary.json`); the corroboration workflow also plants a disagreeing
+value in a real row and requires the failure.
 
 ## No second source by design
 
@@ -56,8 +94,9 @@ Corroborated means two or more independent sources agree. A source is a lineage,
    repository is not independent: it would be `definition` again.
 
 Two sides of different lineages agree when they match at the agreement lane's pair tolerance
-(twice the looser side's), or when both are empty (the same answer, such as no cut point or an
-empty center); a known-answer case is exact, so a side agrees with it within the side's own
+(the sum of the two sides' tolerances: two references that a correct candidate matches lie within
+it of each other, `scripts/agreement.py`), or when both are empty (the same answer, such as no cut
+point or an empty center); a known-answer case is exact, so a side agrees with it within the side's own
 tolerance. A row's `agreeing` count is the largest number of lineages that agree with one of
 its sides.
 
@@ -93,13 +132,15 @@ agree (tolerance 0: one ulp, contradicted), and every named plant must be contra
 | `temporal_path` | earliest arrival, latest departure, fastest and shortest paths under strict, bounded-wait, windowed and duration traversal rules; reach; aggregation; burstiness and inter-event times | `path10` as a contact sequence | 19 | wait bounds ignored or misread; waits of zero allowed under the strict rule; traversal zero for duration; the window ignored; the diagonal at the wrong window bound; static distance; durations counted inclusively; a contact at the window's end counted; gaps in edge order |
 | `temporal_trivial` | the temporal paths under the duration, strict, bounded-wait and windowed rules, reach, Pan and Saramaki average temporal distance and closeness, aggregation, burstiness and inter-event times where nothing or one contact happens | `single_node`, `empty`, `pair` as contact sequences | 71 | the diagonal left unreachable; the window start ignored; the node in its own reach; 0 or inf for an undefined closeness or distance; B = -1 for fewer than two events; the arc read as undirected; in- and out-reach swapped |
 | `rem_no_events` | relational event closure statistics (product rule) and recency of the reciprocal dyad on a stream without events | `single_node`, `empty` | 12 | a line of zeros for a stream without events |
+| `second_order_kite` | second-order centrality by the walk of Kermarrec et al. (2009) | `kite` | 1 | the walk with step probability 1 / d_max; the variance |
 | `walks_trivial` | a 4-step walk's end distribution and the walk sample's checks where node 0 is stuck or leads to a sink | `single_node`, `empty`, `pair` | 6 | a stuck walker dropped; uniform end nodes; the arc read as undirected; the start not counted |
 | `orderings_trivial` | degeneracy and maximum cardinality orderings and width | `single_node`, `empty`, `pair` | 9 | ties to the largest id; an empty order; the node as its own neighbour; the arc's direction followed |
 | `no_ties_trivial` | reciprocity (three forms), mean incoming distance, girth, UCINET closeness and its centralization, information centrality where there is no tie, one node or one arc | `single_node`, `empty`, `pair` | 12 | 0 for 0/0; 0 for no cycle; the arc read as a 2-cycle; 1 for one node; nan for an isolate |
+| `no_edge_forced` | mixing matrices, k-plexes, node contraction, per-edge betweenness and spanning tree frequencies, planar rotations, label propagation and the community entries' mark for a graph without edges, min-degree tree decomposition, maximum weight clique, clique listing, bipartite mates, raw group betweenness, projection counts, path-growing matching, the walktrap cut, the E-I index, partition coverage and performance, normalized group degree and betweenness | `single_node`, `empty`, `pair` | 58 | node pairs counted for ties; a line of zeros for an empty list; a set smaller than the entry keeps; a community where the entry writes its mark; not planar; 0 for 0 / 0 |
 | `closeness_centralization_unreachable` | UCINET's closeness centralization, undefined where a node reaches no other or none reaches it | 11 networks that are not strongly connected | 11 | 0 with unreachable pairs ignored; 1, a star's value |
 | `nonplanar_embeddings` | the planar embedding entries ([-1] when not planar) | 25 nonplanar networks, each with a witness: Euler's edge bound or a checked Kuratowski subdivision | 73 | an empty embedding |
 | `disconnected_undefined` | current-flow betweenness and closeness, Kemeny's constant, second order centrality, connected dominating set and tours on disconnected graphs | `gnp_und_sparse`, `multi_loops_und`, `two_triangles_isolate`, `single_node` | 39 | 0 for pairs in different components; an empty answer |
-| `top_not_a_side` | NetworkX's Eppstein and Hopcroft-Karp matchings ([-1] when the top set is not a side) | 14 graphs, each with an edge inside one side | 28 | an empty matching |
+| `extendability_zero` | maximal extendability of the double cover where a leaf pins its neighbour | `florentine`, `kite`, `weighted_und`, each with a cycle cover and a leaf | 3 | the -1 sentinel the entry wrote until 23 December 2026; 1-extendable |
 | `no_kfactor` | the k-factor entry for k = 1 and 2 where neither exists | 15 graphs, each with a counting witness (odd order, an isolated node, two leaves on one node, a node of degree below 2, unequal bipartite sides) | 15 | count 0 for an empty factor |
 | `directed_girth` | girth of a directed graph | 12 graphs with a loop (1), a reciprocated pair and no loop (2), or the directed 7-cycle (7) | 12 | loops ignored; the graph read as undirected; no cycle |
 | `walk_sample_reach` | the random walk sample's checks and size from node 0, [1, min(5, reach)] | 11 graphs, each with the search paths from node 0 | 11 | the start not counted; the whole reach; five nodes assumed |
@@ -116,7 +157,7 @@ agree (tolerance 0: one ulp, contradicted), and every named plant must be contra
 | `latent_empty` | latent space log-likelihood with its gradient, and the change of a node move, on a network without ties | `empty` (five isolated nodes, directed) | 5 | each pair of nodes counted once; l after the move reported for its change |
 | `saom_two_actors` | SAOM expected ties and changed ties, outdegree effect only | `pair` | 1 | no option to keep the state; every opportunity counted as a change |
 | `approximation_small_graphs` | NetworkX's approximate node connectivity (three starts) and local connectivity, weighted dominating set, local-ratio vertex cover, minimum fill-in and minimum degree treewidth (with the decomposition checks), Greedy++ densest subgraph, Ramsey-style clique and independent set heuristics, the annealing TSP tours, the seeded procedures' checks | `path10`, `star8`, `complete6`, `cycle7_dir`, `complete5_dir`, `two_triangles_isolate`, `pair`, `single_node`, `empty` | 85 | the exact connectivity for NetworkX's start; out- plus in-degree; the cutoff ignored; minimum covers and dominating sets by size; the larger cost taken; bags not attached to the first holder; density 2m/n; the isolated node kept |
-| `kplex_and_coreness_small_graphs` | maximal 2-plexes and 3-plexes (Seidman and Foster); continuous core-periphery correlation | `path10`, `star8`, `complete6`, `cycle7_dir`, `complete5_dir`, `two_triangles_isolate`, `pair` | 14 | runs of two; distance-2 sets; the size limit read as at most; a discrete core fit; the pair read as undirected |
+| `kplex_and_coreness_small_graphs` | maximal 2-plexes and 3-plexes (Seidman and Foster); continuous core-periphery correlation | `path10`, `star8`, `complete6`, `cycle7_dir`, `complete5_dir`, `two_triangles_isolate`, `pair` | 15 | runs of two; distance-2 sets; the size limit read as at most; a discrete core fit; the pair read as undirected |
 | `dichotomize_small_graphs` | dichotomizing at weight < 2 and weight != 1 | `path10`, `star8`, `cycle7_dir`, `two_triangles_isolate`, `complete5_dir`, `pair` | 9 | weight <= 1; weight > 2; weight == 1 |
 | `edge_load_traces` | NetworkX's edge load, with and without a cutoff | `path10`, `star8`, `complete6`, `two_triangles_isolate`, `cycle7_dir`, `complete5_dir`, `pair` | 11 | unordered pairs; shortest-path counts; sources outside the component left out; the cycle read as undirected; the cutoff ignored |
 | `current_flow_subset_small_graphs` | current-flow betweenness between the even nodes and the nodes divisible by 3, endpoints excluded | `path10`, `star8`, `complete6` | 3 | the endpoints credited; n (n - 1) for (n - 1)(n - 2); pairs counted once; 2/n through each node |
@@ -128,7 +169,7 @@ agree (tolerance 0: one ulp, contradicted), and every named plant must be contra
 | `group_closeness_greedy_traces` | greedy group closeness, k = 3 | `path10`, `star8`, `complete6` | 3 | the group sorted; ties to the larger id; leaves before the centre |
 | `sbm_posterior_pair` | exact microcanonical SBM partition posterior, plain, degree corrected and tempered (beta 1/2) | `pair` | 3 | the directed pair; the posterior proportional to exp(-beta Sigma) |
 | `concor_star` | CONCOR split, one and two levels | `star8` | 2 | the centre apart from the leaves; equal profiles and a block of one are not split |
-| `core_periphery_minres_small_graphs` | MINRES core-periphery residual (a proved minimum) and the -1 encoding of flat patterns | `pair`, `two_triangles_isolate`, `empty`, `single_node`, `complete6`, `complete5_dir` | 10 | ordered pairs when directed, unordered when undirected; -1 with no pattern to fit |
+| `core_periphery_minres_small_graphs` | MINRES core-periphery residual (a proved minimum; 0 on a flat pattern, where every pair is tied or none is) and the unit-norm coreness where the minimizer is unique | `pair`, `two_triangles_isolate`, `empty`, `single_node`, `complete6`, `complete5_dir` | 8 | one unordered term for the directed pair; the equal-coreness value; nan (undefined) for a flat pattern; c = 0 on a complete graph; the minimizer not scaled to unit norm |
 | `cycle_ratio_forced_cycles` | cycle-ratio validity checks, minimum ratio and Karp's maximum mean | `empty`, `pair`, `cycle7_dir` | 6 | an acyclic digraph returns no cycle |
 | `bmatching_forced` | b-matching validity checks (exact cardinality, exact weight, greedy) | `empty`, `single_node`, `pair` | 3 | capacities b(v) = 1 + v % 3; direction ignored |
 | `current_flow_partition_forced` | the current-flow divisive partition into three sets where the components decide it | `two_triangles_isolate`, `empty`, `pair` | 3 | components first; -1 when k exceeds n |
@@ -137,8 +178,8 @@ agree (tolerance 0: one ulp, contradicted), and every named plant must be contra
 | `regular_equivalence_uniform_weights` | weighted regular equivalence with every weight equal | `uniform_weights` | 1 | tie types from total weights; the greatest regular relation |
 | `pn_centrality_directed` | PN centrality, sent and received ties, signs from weights or the rule | `pair`, `cycle7_dir` | 5 | received for sent ties; each node's own tie only (signnet 1.1.0 on a directed graph); a positive tie read as negative |
 | `vertex_orders_small_graphs` | degeneracy and maximum cardinality search orders and the search's width | `path10`, `star8`, `two_triangles_isolate`, `complete6`, `complete5_dir`, `cycle7_dir`, `florentine` | 18 | ties by the largest id; original instead of remaining degrees; breadth-first order; the search started at the largest degree; counts read as degrees; arcs counted twice; the ring's closing edge missed |
-| `greedy_colour_small_graphs` | smallest-last and independent-set greedy colourings | `path10`, `two_triangles_isolate`, `complete6`, `florentine`, `single_node` | 10 | coloured in the removal order; the other strategy's colouring; largest-first order; colours numbered from 1 |
-| `one_node_forced` | covers, dominating sets, colourings, chordal cliques, community and role partitions, CONCOR, balanced triads, the leading eigenvector, structural equivalence, network autocorrelation | `single_node` | 24 | empty or extra sets; colours from 1; no partition; nan where a sum over nothing is 0; 0 or 1 at a 0 / 0 lag; sna's 0 at a lag with no pairs |
+| `greedy_colour_small_graphs` | smallest-last and independent-set greedy colourings | `single_node` | 2 | coloured in the removal order; the other strategy's colouring; largest-first order; colours numbered from 1 |
+| `one_node_forced` | covers, dominating sets, colourings, chordal cliques, community and role partitions, CONCOR, balanced triads, structural equivalence, network autocorrelation | `single_node` | 23 | empty or extra sets; colours from 1; no partition; nan where a sum over nothing is 0; 0 or 1 at a 0 / 0 lag; sna's 0 at a lag with no pairs |
 | `edgeless_and_pair_forced` | vertex and dominating covers, path-growing matching, local and global node connectivity, greedy modularity communities | `empty`, `pair` | 11 | every node or both ends taken; the heavier end; -1 or n - 1 where connectivity is 0; singletons kept |
 | `path_growing_matching` | path-growing matching (Drake and Hougardy) under the stated start and tie rules | `kite`, `path10`, `star8`, `complete6`, `cycle7_dir`, `two_triangles_isolate`, `complete5_dir` | 7 | the last edge on ties; the lighter or, on equal weight, the second matching kept; a new path continuing the alternation |
 | `unique_kfactor` | the k-factor entry where each factor is unique | `path10`, `cycle7_dir` | 2 | the other alternate edges; a maximum matching for a missing 1-factor |

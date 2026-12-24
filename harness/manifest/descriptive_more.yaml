@@ -1,15 +1,16 @@
 # Dyad census, degree distribution, Krackhardt's graph-theoretic dimensions,
 # ego composition, symmetrize, dichotomize, Simmelian ties, cocitation and
 # bibliographic coupling, partition quality (coverage, performance), and the
-# motif census. Format: see ../README.md; runners, encodings and derived
+# motif census. Format: see ../../README.md; runners, encodings and derived
 # inputs (the attribute of node v is v % 3, the block of node v is v % 3) in
-# the candidate's adapter. Undefined values are nan (reference format 2: ../../README.md, "Reference files").
+# a candidate's adapter. Undefined values are nan (reference format 2: ../../README.md, "Reference files").
 #
 # Where NetworkX has the measure (partition quality, the triad census behind
 # the directed motif sizes) its function is the reference. Elsewhere the
 # NetworkX oracle builds the same quantity from NetworkX graph operations and
 # numpy/scipy (to_undirected, common_neighbors, degree_histogram, adjacency
-# matrices, entropy), a computation independent of the candidate's. The
+# matrices, entropy), a computation independent of the definition oracles'.
+# The
 # definition oracles evaluate each formula by enumeration over the edge list
 # in exact fractions. sna and igraph implement several of these (dyad
 # census, motifs, symmetrize, Krackhardt dimensions); their oracles are
@@ -28,8 +29,9 @@ dyad_census:
       call: "igraph::dyad_census(igraph::simplify(g)): mut, asym, null"
     sna:
       call: "sna::dyad.census(m) on the 0/1 adjacency matrix without its diagonal: Mut, Asym, Null"
-      differs_when: [zero_weights]
-      reason: >-
+      note: >-
+        No difference is declared: on every fixture of the corpus this side agrees with the
+        established value, and the fuzz runs looked at show none. What had been declared:
         O2: the script hands sna the weight matrix, which sna reads as the 0/1
         adjacency, so an edge of weight 0 disappears (fuzz.md).
 
@@ -90,27 +92,43 @@ krackhardt_dimensions:
   params: {fn: krackhardt_dimensions}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  # Source: the documentation of sna (connectedness, hierarchy, efficiency), which states the three
+  # dimensions of Krackhardt (1994) as 1 - V / MaxV on a directed graph. Krackhardt's chapter
+  # itself was not read here, so nothing in this entry is claimed to be his definition: the
+  # definition oracle restates sna's documented formulas (agreement/lineage.toml, restated), the
+  # two sides are one source, and the entry has no established answer until the chapter is read.
+  # The formulas, on the distinct arcs between distinct nodes. Connectedness: V the unordered
+  # pairs not joined by a path of the underlying undirected graph, MaxV all n (n - 1) / 2 pairs.
+  # Hierarchy: V the unordered pairs that reach each other, MaxV the unordered pairs of which one
+  # at least reaches the other. Efficiency: V the arcs beyond the N_i - 1 a tree of each weak
+  # component needs, summed over the components, MaxV the sum of N_i (N_i - 1) - (N_i - 1).
+  # Undirected graphs: two readings of the efficiency, and which one the chapter intends for a
+  # symmetric relation is open. (a) Each edge is two arcs and the directed formula is applied
+  # (what sna does with a symmetric matrix, and what this entry's value is): a tree of N nodes
+  # has 2 (N - 1) arcs, N - 1 of them counted as excess, and scores 1 - 1 / (N - 1), 6/7 on a
+  # star of 8 and 1/2 on a path of 3. (b) Each edge is counted once, V = edges - (N_i - 1) and
+  # MaxV = N_i (N_i - 1) / 2 - (N_i - 1): every tree scores 1, the value an efficient structure
+  # has on a directed graph. The two differ on every undirected graph with an edge that is not
+  # complete in each component.
+  # History: an earlier form of the entry counted mutually reachable pairs twice in the
+  # hierarchy (0 <-> 1, 1 -> 2: 1/2 where the formula above gives 2/3) and measured the
+  # efficiency over the whole network (two triangles and an isolate: 0.789 where the formula
+  # above gives 0); a script written to those formulas with NetworkX's components was its second
+  # side and is gone. sna's page for the efficiency records that an older normalization, MaxV =
+  # N (N - 1) - sum of (N_i - 1) over the whole network, matched the simulation study it cites
+  # more closely but the text of the definition less; it is the 0.789 above (1 - 8 / 38) and is
+  # not the value of this entry.
   oracles:
     definition:
-      call: "connectedness = pairs in one weak component / all pairs; hierarchy = 1 - mutually reachable ordered pairs / reachable ordered pairs (Warshall closure); efficiency = 1 - (arcs - (n - c)) / (n (n - 1) - (n - c)) for c weak components, on the distinct arcs between distinct nodes (an undirected edge is two arcs); NaN where 0 / 0 (nan)"
-    networkx:
-      call: "the same from nx.weakly_connected_components, nx.strongly_connected_components and nx.descendants (nx.connected_components for an undirected network)"
+      call: "the formulas sna's documentation gives for the dimensions of Krackhardt (1994), whose chapter was not read: connectedness = unordered pairs in one weak component / all unordered pairs; hierarchy = 1 - unordered pairs that reach each other / unordered pairs of which one reaches the other (Warshall closure); efficiency = 1 - sum over weak components of (arcs - (N_i - 1)) / sum of (N_i (N_i - 1) - (N_i - 1)); on the distinct arcs between distinct nodes; an undirected edge is taken as two arcs, one of two readings (the other counts it once and gives every tree efficiency 1), so the undirected values are not established; NaN where 0 / 0 (nan)"
     sna:
       call: "c(sna::connectedness(m), sna::hierarchy(m, measure = 'krackhardt'), sna::efficiency(m)) on the 0/1 adjacency matrix without its diagonal (an undirected edge is two arcs)"
-      differs_when: [disconnected, not_strongly_connected, one_node, null_graph, zero_weights]
+      differs_when: [one_node, null_graph, zero_weights]
       reason: >-
-        Three conventions differ. Hierarchy: sna documents it as the share of
-        asymmetric dyads among the non-null dyads of the reachability graph
-        (each mutual dyad counts once); the candidate counts reachable ordered
-        pairs, so a mutually reachable dyad weighs twice (asymmetric / (asymmetric
-        + 2 mutual) against sna's asymmetric / (asymmetric + mutual)); the two are
-        equal when every dyad is asymmetric or none is, and a strongly connected
-        network gives 0 in both. Efficiency: with more than one weak component
-        (isolated nodes count as components) sna's value differs from the
-        candidate's, which measures the arcs against the n - c an out-forest needs
-        (sna returns NaN on the edgeless network and 0 on two triangles and an
-        isolate, where the candidate gives 1 and 0.789). Connectedness of a
-        single node: sna gives 1, the candidate NaN (no pair to be connected). O2: the script hands sna the weight matrix, which sna reads as the 0/1 adjacency, so an edge of weight 0 disappears (fuzz.md).
+        Connectedness of a single node: sna gives 1, the definition NaN (1 - V / MaxV with no
+        pair, 0 / 0); the null graph likewise has no pair. O2: the script hands sna the weight
+        matrix, which sna reads as the 0/1 adjacency, so an edge of weight 0 disappears
+        (fuzz.md).
 
 krackhardt_lubness:
   non_numbers: [nan]
@@ -126,19 +144,17 @@ krackhardt_lubness:
       call: "sna::lubness(m) on the 0/1 adjacency matrix without its diagonal (an undirected edge is two arcs)"
       differs_when: [not_strongly_connected]
       reason: >-
-        The normalization, the weak-component sum and the NaN rule agree with
-        sna on every digraph of 3 and 4 nodes and 1,500 random ones of 5 to 8.
-        The difference is the least upper bound. sna's help page defines it as
-        an upper bound lying on a path from every upper bound to both nodes,
-        which is the upper bound every other one reaches (the candidate's rule).
-        The values sna returns follow a different rule, the upper bound that
-        reaches every other upper bound (the most distant one): on all 5,660
-        digraphs that were run its counts equal that rule exactly, and its
-        counts differ from the documented rule on 341. Example: arcs 0 -> 1,
-        2 -> 0, 3 -> 0 on 4 nodes: the pair (0, 1) has the upper bounds 0, 2 and
-        3 and 0 is the one all reach; the candidate counts 1 violation (score 2/3),
-        sna 2 (score 1/3). Networks in which every node reaches every other
-        (and every undirected network) are not affected.
+        The normalization, the weak-component sum and the NaN rule agree with sna on every
+        digraph of 3 and 4 nodes and 1,500 random ones of 5 to 8. The difference is the
+        least upper bound. sna's help page defines it as an upper bound lying on a path from
+        every upper bound to both nodes, which is the upper bound every other one reaches
+        (the definition oracle's rule). The values sna returns follow a different rule, the
+        upper bound that reaches every other upper bound (the most distant one): on all
+        5,660 digraphs that were run its counts equal that rule exactly, and its counts
+        differ from the documented rule on 341. Example: arcs 0 -> 1, 2 -> 0, 3 -> 0 on 4
+        nodes: the pair (0, 1) has the upper bounds 0, 2 and 3 and 0 is the one all reach;
+        the definition counts 1 violation (score 2/3), sna 2 (score 1/3). Networks in which
+        every node reaches every other (and every undirected network) are not affected.
 
 ego_composition:
   non_numbers: [nan]
@@ -182,14 +198,15 @@ symmetrize_max:
       call: "the matrix of summed parallel weights (loops dropped, absent = 0); a tie {i, j} (i < j) takes the method's value of the two entries a = W[i][j], b = W[j][i]; a result of 0 is no tie"
     igraph:
       call: "igraph::as_undirected(igraph::graph_from_adjacency_matrix(W, mode = 'directed', weighted = TRUE), mode = 'collapse', edge.attr.comb = list(weight = 'max')): the ties with their combined weight, weight 0 dropped"
+      expect: [{same_as: definition/symmetrize_max_as_igraph}]
       differs_when: [zero_weights, negative_weights]
       reason: >-
-        O2: the script hands igraph the weight matrix without the diagonal, where an absent arc
-        and an arc of weight 0 are both 0 and make no edge; igraph combines only the arcs
-        present, the candidate takes the maximum of the two entries with an absent arc read as
-        0. A negative entry stays an edge: bea_use71's arc 0 -> 67 of weight -156 has no reverse
-        arc, so the candidate's max(-156, 0) = 0 leaves no tie and igraph keeps the tie with
-        weight -156; every other tie of the 2302 is equal (measured).
+        O2: the script hands igraph the weight matrix without the diagonal, where an absent
+        arc and an arc of weight 0 are both 0 and make no edge; igraph combines only the
+        arcs present, the definition takes the maximum of the two entries with an absent arc
+        read as 0. A negative entry stays an edge: bea_use71's arc 0 -> 67 of weight -156
+        has no reverse arc, so the definition's max(-156, 0) = 0 leaves no tie and igraph
+        keeps the tie with weight -156; every other tie of the 2302 is equal (measured).
 
 symmetrize_min:
   params: {fn: symmetrize, method: min}
@@ -199,15 +216,16 @@ symmetrize_min:
     definition: *symmetrize_definition
     igraph:
       call: "igraph::as_undirected(igraph::graph_from_adjacency_matrix(W, mode = 'directed', weighted = TRUE), mode = 'mutual', edge.attr.comb = list(weight = 'min')): the ties with their combined weight, weight 0 dropped"
+      expect: [{same_as: definition/symmetrize_min_as_igraph}]
       note: >-
-        The candidate reads an absent direction as 0, so min(a, 0) leaves no tie where one
+        The definition reads an absent direction as 0, so min(a, 0) leaves no tie where one
         direction is missing (a > 0); igraph's mutual mode keeps exactly the pairs with both
         directions. igraph's collapse mode would keep a one-direction tie with weight a.
       differs_when: [negative_weights]
       reason: >-
-        A negative entry without its reverse: the candidate's min(a, 0) = a keeps the tie, which
-        igraph's mutual mode drops (bea_use71; every other tie is equal, measured on all 35
-        fixtures with edges).
+        A negative entry without its reverse: the definition's min(a, 0) = a keeps the tie,
+        which igraph's mutual mode drops (bea_use71; every other tie is equal, measured on
+        all 35 fixtures with edges).
 
 symmetrize_sum:
   params: {fn: symmetrize, method: sum}
@@ -227,7 +245,7 @@ symmetrize_mean:
     igraph:
       call: "igraph::as_undirected(igraph::graph_from_adjacency_matrix(W, mode = 'directed', weighted = TRUE), mode = 'collapse', edge.attr.comb = list(weight = 'sum')), weights halved: the ties with their combined weight, weight 0 dropped"
       note: >-
-        The candidate reads an absent direction as 0, so the mean of a and the missing
+        The definition reads an absent direction as 0, so the mean of a and the missing
         direction is a / 2: half of igraph's sum over the arcs present (igraph's own mean
         combination would keep a).
 
@@ -240,9 +258,9 @@ symmetrize_product:
     igraph:
       call: "igraph::as_undirected(igraph::graph_from_adjacency_matrix(W, mode = 'directed', weighted = TRUE), mode = 'mutual', edge.attr.comb = list(weight = 'prod')): the ties with their combined weight, weight 0 dropped"
       note: >-
-        The candidate reads an absent direction as 0, so a * 0 leaves no tie where one direction
-        is missing; igraph's mutual mode keeps exactly the pairs with both directions (its
-        collapse mode would keep a one-direction tie with weight a).
+        The definition reads an absent direction as 0, so a * 0 leaves no tie where one
+        direction is missing; igraph's mutual mode keeps exactly the pairs with both
+        directions (its collapse mode would keep a one-direction tie with weight a).
 
 symmetrize_upper:
   params: {fn: symmetrize, method: upper}
@@ -271,20 +289,22 @@ symmetrize_strong:
       call: "1 for every pair with both entries non-zero"
     networkx:
       call: "G.to_undirected(reciprocal=True) on the simple graph, weight 1"
+      expect: [{same_as: definition/symmetrize_strong_as_networkx}]
       differs_when: [zero_weights, negative_weights]
       reason: >-
-        The candidate reads a tie as present when its summed weight is not 0, so
-        parallel edges whose weights cancel (or a zero weight) leave no tie;
-        NetworkX keeps every edge it is given.
+        The definition reads a tie as present when its summed weight is not 0, so parallel
+        edges whose weights cancel (or a zero weight) leave no tie; NetworkX keeps every
+        edge it is given.
     igraph:
       call: "igraph::as_undirected(igraph::simplify(g), mode = 'mutual'): the ties, weight 1"
+      expect: [{same_as: definition/symmetrize_strong_as_igraph}]
       differs_when: [zero_weights, negative_weights]
       reason: >-
-        As for NetworkX: igraph keeps every edge it is given, the candidate only ties whose summed
-        weight is not 0. Measured on the real networks: igraph's ties are exactly those of the
-        edges with the weights ignored (bea_use71 2346 weak and 1471 strong, senate_month 2791,
-        state_migration 1326), the definition's exactly those of non-zero summed weight (2303,
-        1396, 2721, 1272 weak and 1126 strong).
+        As for NetworkX: igraph keeps every edge it is given, the definition only ties whose
+        summed weight is not 0. Measured on the real networks: igraph's ties are exactly
+        those of the edges with the weights ignored (bea_use71 2346 weak and 1471 strong,
+        senate_month 2791, state_migration 1326), the definition's exactly those of non-zero
+        summed weight (2303, 1396, 2721, 1272 weak and 1126 strong).
     sna:
       call: "sna::symmetrize(m, rule = 'strong') on the 0/1 adjacency matrix: the non-zero entries above the diagonal"
 
@@ -297,20 +317,22 @@ symmetrize_weak:
       call: "1 for every pair with either entry non-zero"
     networkx:
       call: "G.to_undirected() on the simple graph, weight 1"
+      expect: [{same_as: definition/symmetrize_weak_as_networkx}]
       differs_when: [zero_weights, negative_weights]
       reason: >-
-        The candidate reads a tie as present when its summed weight is not 0, so
-        parallel edges whose weights cancel (or a zero weight) leave no tie;
-        NetworkX keeps every edge it is given.
+        The definition reads a tie as present when its summed weight is not 0, so parallel
+        edges whose weights cancel (or a zero weight) leave no tie; NetworkX keeps every
+        edge it is given.
     igraph:
       call: "igraph::as_undirected(igraph::simplify(g), mode = 'collapse'): the ties, weight 1"
+      expect: [{same_as: definition/symmetrize_weak_as_igraph}]
       differs_when: [zero_weights, negative_weights]
       reason: >-
-        As for NetworkX: igraph keeps every edge it is given, the candidate only ties whose summed
-        weight is not 0. Measured on the real networks: igraph's ties are exactly those of the
-        edges with the weights ignored (bea_use71 2346 weak and 1471 strong, senate_month 2791,
-        state_migration 1326), the definition's exactly those of non-zero summed weight (2303,
-        1396, 2721, 1272 weak and 1126 strong).
+        As for NetworkX: igraph keeps every edge it is given, the definition only ties whose
+        summed weight is not 0. Measured on the real networks: igraph's ties are exactly
+        those of the edges with the weights ignored (bea_use71 2346 weak and 1471 strong,
+        senate_month 2791, state_migration 1326), the definition's exactly those of non-zero
+        summed weight (2303, 1396, 2721, 1272 weak and 1126 strong).
     sna:
       call: "sna::symmetrize(m, rule = 'weak') on the 0/1 adjacency matrix: the non-zero entries above the diagonal"
 
@@ -324,7 +346,7 @@ dichotomize_ge:
     sna:
       call: "sna::event2dichot(-W, method = 'absolute', thresh = -2, leq = TRUE) on the matrix of summed weights, diagonal kept: the cells set to 1 (i <= j when undirected)"
       note: >-
-        event2dichot(W, thresh = 2) keeps the cells strictly above 2; the candidate keeps
+        event2dichot(W, thresh = 2) keeps the cells strictly above 2; the definition keeps
         those at least 2, so the script asks sna for -W <= -2 (leq = TRUE), the same cells
         with sna making every comparison. An absent pair (0) is never at least 2.
 
@@ -357,21 +379,22 @@ dichotomize_density:
       call: "distinct weights taken from the largest down, all ties of a weight together, while the count of ties (loops excluded) stays within floor(0.3 x possible ties)"
     sna:
       call: "sna::event2dichot(W, method = 'quantile', thresh = 0.7, leq = FALSE) on the matrix of summed weights, diagonal kept: the cells set to 1 (i <= j when undirected)"
+      expect: [{same_as: definition/dichotomize_density_as_sna}]
       differs_on: [multi_loops_dir, multi_loops_und, pair, real_small_bea_use71, real_small_senate_month,
                    real_small_state_migration]
       reason: >-
-        sna takes a quantile of all the cells of the matrix (the diagonal and
-        the absent ties included) and keeps those strictly above it; the candidate
-        keeps whole weight levels from the largest down while the ties (loops
-        excluded) stay within floor(0.3 x possible ties). The two give the same
-        ties when the quantile falls on a weight level and no loop or tie of
-        weight equal to the cut is in play; they differ on the loops of
-        multi_loops_dir and multi_loops_und and on the single tie of pair, and on the
+        sna takes a quantile of all the cells of the matrix (the diagonal and the absent
+        ties included) and keeps those strictly above it; the definition keeps whole weight
+        levels from the largest down while the ties (loops excluded) stay within floor(0.3 x
+        possible ties). The two give the same ties when the quantile falls on a weight level
+        and no loop or tie of weight equal to the cut is in play; they differ on the loops
+        of multi_loops_dir and multi_loops_und and on the single tie of pair, and on the
         three real networks listed, where re-running that reading (the 0.7 quantile of every
-        cell of the summed weight matrix, numpy's linear interpolation, which is R's default,
-        cells strictly above it) gives sna's cells exactly: bea_use71 1512 cells (50 on the
-        diagonal) against the candidate's cap of 1491 ties, senate_month 1885 (the quantile is 0,
-        so every positive tie) against 2515, state_migration 810 (52 on the diagonal) against 795.
+        cell of the summed weight matrix, numpy's linear interpolation, which is R's
+        default, cells strictly above it) gives sna's cells exactly: bea_use71 1512 cells
+        (50 on the diagonal) against the definition's cap of 1491 ties, senate_month 1885
+        (the quantile is 0, so every positive tie) against 2515, state_migration 810 (52 on
+        the diagonal) against 795.
 
 simmelian_ties:
   params: {fn: simmelian_ties}
@@ -419,8 +442,8 @@ partition_quality:
       call: "nx.community.partition_quality(G, blocks) on the simple graph without loops"
       undefined_when: [edgeless]
       undefined_reason: >-
-        NetworkX divides by the number of edges and raises ZeroDivisionError
-        on a network without edges (the candidate returns NaN).
+        NetworkX divides by the number of edges and raises ZeroDivisionError on a network
+        without edges (the measure is 0 / 0 there).
 
 motif_census_3:
   non_numbers: [nan]

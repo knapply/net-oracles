@@ -9,8 +9,8 @@ the decay weight w exp(-(t - t_e) ln 2 / T) ln 2 / T of Brandes, Lerner,
 and Snijders 2009), the event counts, and the last event times, using only
 events strictly before the event's time. Every statistic is then evaluated
 for all ordered pairs at once with dense array formulas, e.g. transitive
-closure sum_h min(x_sh, x_hr) as the minimum over an n x n x n array; the
-candidate instead updates its counters incrementally as each event arrives.
+closure sum_h min(x_sh, x_hr) as the minimum over an n x n x n array (no
+counters updated incrementally as each event arrives).
 
 The fit maximizes the Cox partial likelihood of the ordinal model (Butts
 2008) by Newton's method with step halving on the dense design (events x

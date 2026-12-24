@@ -151,7 +151,9 @@ def compute(fx, spec):
         fn, extra = CAPI[spec["kind"]]
         return gmn.compute(fx, dict({"fn": fn, "weighted": weighted}, **extra))
     kind = spec["kind"]
-    if fx.n == 0 or (kind == "modularity" and not fx.src):
+    if kind == "modularity" and not fx.src:
+        raise unit.Refused("the modularity matrix A - k k' / 2m divides by zero without edges")
+    if fx.n == 0:
         return []
     g = gmn.build(fx, weighted)
     w = "weight" if weighted else None

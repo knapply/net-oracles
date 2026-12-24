@@ -3,7 +3,7 @@
 # current-flow measures, resistance distance, Kemeny's constant,
 # second-order centrality, communicability, dispersion, VoteRank,
 # Laplacian centrality, trophic levels, and reaching centrality. Format:
-# see ../README.md; candidate adapters in the candidate's adapter,
+# see ../../README.md; runners in a candidate's adapter,
 # which documents the options, the node sets (`even`, `thirds`), the
 # percolation states, and the sampled sources and pairs.
 #
@@ -23,12 +23,12 @@ cx_bc_all_distinct:
       call: "sum over pairs of sigma_sv sigma_vt / sigma_st, sigma counting parallel edges (exact arithmetic)"
     networkx:
       call: "nx.betweenness_centrality(G, normalized = False)"
+      expect: [{same_as: definition/betweenness_networkx}]
       differs_when: [multi_edges]
       reason: >-
-        NetworkX counts a pair of adjacent nodes once however many
-        parallel edges join them; this variant counts each parallel edge
-        as a distinct shortest path (igraph).
-
+        NetworkX counts a pair of adjacent nodes once however many parallel edges join them; this
+        variant counts each parallel edge as a distinct shortest path (igraph). The definition with
+        parallel edges counted once is the entry betweenness_networkx.
 cx_bc_all_distinct_weighted:
   params: {fn: cx_betweenness_subset, rescale: unordered, parallel: distinct, weighted: true}
   applies_to: any
@@ -84,6 +84,7 @@ cx_ebc_all_distinct:
       call: "sum over pairs of sigma_su sigma_vt / sigma_st for each shortest parallel edge"
     networkx:
       call: "nx.edge_betweenness_centrality(G, normalized = False)"
+      expect: [{same_as: definition/edge_betweenness_as_networkx}]
       differs_when: [multi_edges]
       reason: >-
         NetworkX counts parallel edges as one path and shares the pair's
@@ -296,10 +297,9 @@ cx_percolation:
     networkx:
       call: "nx.percolation_centrality(G, states = {v: ((37 v) mod 11) / 10})"
       undefined_reason: >-
-        With one node NetworkX multiplies by 1/(n - 2) = -1 and returns
-        -0; the measure is undefined for n <= 2 and the candidate returns NaN
-        (NetworkX raises ZeroDivisionError for n = 2, which the oracle
-        records as undefined).
+        With one node NetworkX multiplies by 1/(n - 2) = -1 and returns -0; the measure is
+        undefined for n <= 2, a division by zero (NetworkX raises ZeroDivisionError for n =
+        2, which the oracle records as undefined).
       undefined_when: [one_node]
 
 cx_percolation_weighted:
@@ -333,17 +333,17 @@ cx_percolation_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_reason: >-
         With one node NetworkX multiplies by 1/(n - 2) = -1 and returns -0; the measure is
-        undefined for n <= 2 and the candidate returns NaN (NetworkX raises
-        ZeroDivisionError for n = 2, which the oracle records as undefined). bea_use71,
-        senate_month, state_migration: zero weights taken as path lengths. Counting shortest
-        paths (Brandes) and the closeness and harmonic sums need strictly positive lengths,
-        and igraph refuses zero or negative ones ('Weight vector must be positive'): zero-
-        length arcs make the number of shortest paths between two nodes undefined (a zero-
-        length cycle gives infinitely many shortest walks) and put two distinct nodes at
-        distance 0 (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-
-        weight edges).
-        The tag negative_weights declares the same on every input with a negative weight (both small
-        networks that have one are listed), so the real networks of the sized tier are covered too.
+        undefined for n <= 2, a division by zero (NetworkX raises ZeroDivisionError for n =
+        2, which the oracle records as undefined). bea_use71, senate_month, state_migration:
+        zero weights taken as path lengths. Counting shortest paths (Brandes) and the
+        closeness and harmonic sums need strictly positive lengths, and igraph refuses zero
+        or negative ones ('Weight vector must be positive'): zero-length arcs make the
+        number of shortest paths between two nodes undefined (a zero-length cycle gives
+        infinitely many shortest walks) and put two distinct nodes at distance 0 (bea_use71
+        has 118, senate_month has 70, state_migration has 254 zero-weight edges). The tag
+        negative_weights declares the same on every input with a negative weight (both small
+        networks that have one are listed), so the real networks of the sized tier are
+        covered too.
       undefined_when: [one_node, negative_weights]
       differs_when: [zero_weights]
       reason: >-
@@ -450,19 +450,21 @@ cx_cfb:
   oracles:
     definition:
       call: "throughput summed over pairs, currents from the Laplacian pseudo-inverse (numpy)"
+      expect: [{values: [nan]}]
       differs_when: [edgeless]
       reason: >-
-        Without edges no current flows: the candidate reports 0, the definition
-        oracle undefined.
+        Without edges no current flows and no pair is connected: a sum over no pairs reads
+        as 0, while the definition oracle reports the measure undefined, as for every
+        network without a connected pair. The definition does not choose between the two.
     networkx:
       call: "nx.current_flow_betweenness_centrality(G)"
       undefined_when: [disconnected, multi_edges, one_node, two_nodes]
       undefined_on: [single_node]
       undefined_reason: >-
-        NetworkX defines these measures for connected simple graphs and
-        raises an error otherwise (the candidate returns NaN on disconnected
-        networks); on one or two nodes NetworkX divides by (n - 1)(n - 2) = 0
-        or forms a random walk without steps.
+        NetworkX defines these measures for connected simple graphs and raises an error
+        otherwise (on a disconnected network no current flows between the components, so the
+        sum over all pairs is not defined); on one or two nodes NetworkX divides by (n - 1)(n -
+        2) = 0 or forms a random walk without steps.
 
 cx_cfb_raw:
   non_numbers: [nan]
@@ -472,30 +474,37 @@ cx_cfb_raw:
   oracles:
     definition:
       call: "as cx_cfb, unnormalized"
+      expect: [{values: [nan]}]
       differs_when: [edgeless]
       reason: >-
-        Without edges no current flows: the candidate reports 0, the definition
-        oracle undefined.
+        Without edges no current flows and no pair is connected: a sum over no pairs reads
+        as 0, while the definition oracle reports the measure undefined, as for every
+        network without a connected pair. The definition does not choose between the two.
     networkx:
       call: "nx.current_flow_betweenness_centrality(G, normalized = False)"
       undefined_when: [disconnected, multi_edges]
       undefined_on: [single_node]
       undefined_reason: >-
-        NetworkX defines these measures for connected simple graphs and
-        raises an error otherwise (the candidate returns NaN on disconnected
-        networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
-        or forms a random walk without steps.
+        NetworkX defines these measures for connected simple graphs and raises an error otherwise
+        (on a disconnected network no current flows between the components, so the sum over all
+        pairs is not defined); on a single node NetworkX divides by (n - 1)(n - 2) = 0 or forms a
+        random walk without steps.
+      expect: [{within: {rel: 1.3e-10, abs: 5.0e-11}}]
       differs_on: [real_small_activsg200, real_small_senate_month]
       reason: >-
-        NetworkX's dense solves round beyond this entry's tolerance on the two real networks above
-        100 nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the
-        node) gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the
-        definition oracle has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589
-        (2.2e-12); 2.5e-12 (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220,
-        NetworkX 0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact
-        0.0071551791785465847, NetworkX 0.0071551791785762556) relative, the definition within
-        1e-14; on activsg200 node 34 of cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX
-        4.9e-11.
+        NetworkX's dense solves round beyond this entry's tolerance on the two real networks above 100
+        nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the node)
+        gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the definition oracle
+        has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589 (2.2e-12); 2.5e-12
+        (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220, NetworkX
+        0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact 0.0071551791785465847,
+        NetworkX 0.0071551791785762556) relative, the definition within 1e-14; on activsg200 node 34 of
+        cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX 4.9e-11. The size allowed is the
+        rounding bound of a dense solve, n x 2.2e-16 x the condition number of the Laplacian with one
+        node grounded (2874 on activsg200, 591 on senate_month: at most 1.3e-10 relative), and 5e-11 for
+        the value that is 0 but for rounding. The 5e-11 is measured, not derived: NetworkX subtracts
+        a node index of up to n - 1 = 199 from each sum, so the same bound would allow 1.3e-10 x 199 =
+        2.6e-8 there, which would excuse far more than the solve is seen to do (4.9e-11 at node 34).
     netrankr:
       call: "aggregate_positions(indirect_relations(g, 'depend_curflow'), 'sum')"
       tolerance: {rel: 1.0e-12, abs: 1.0e-9}  # two independent dense solves of the Laplacian: on activsg200 and senate_month (scores up to 4977 and 413) netrankr and NetworkX agree to 4.6e-11 and 2.1e-10 absolute, the rounding of the solve at that scale (at most 5e-13 relative to the largest score)
@@ -512,13 +521,18 @@ cx_cfb_weighted:
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 5.0e-14}
+  # A linear solve or an eigensolver: a pair that differs under the tolerance is judged again within the rounding
+  # the graph's conditioning leaves (fuzz/compare.py _walk_bound)
+  conditioned: current_flow
   oracles:
     definition:
       call: "as cx_cfb with conductances w"
+      expect: [{values: [nan]}]
       differs_when: [edgeless]
       reason: >-
-        Without edges no current flows: the candidate reports 0, the definition
-        oracle undefined.
+        Without edges no current flows and no pair is connected: a sum over no pairs reads
+        as 0, while the definition oracle reports the measure undefined, as for every
+        network without a connected pair. The definition does not choose between the two.
       undefined_when: [negative_weights]
       undefined_reason: >-
         Current flow needs conductances that are not negative, as for cx_cfc_weighted: with a
@@ -534,11 +548,11 @@ cx_cfb_weighted:
       undefined_when: [disconnected, multi_edges, negative_weights, one_node, two_nodes]
       undefined_on: [single_node]
       undefined_reason: >-
-        NetworkX defines these measures for connected simple graphs and
-        raises an error otherwise (the candidate returns NaN on disconnected
-        networks); on one or two nodes NetworkX divides by (n - 1)(n - 2) = 0
-        or forms a random walk without steps. Negative weights: no current-flow value is
-        defined (the definition's reason above).
+        NetworkX defines these measures for connected simple graphs and raises an error
+        otherwise (on a disconnected network no current flows between the components, so the
+        sum over all pairs is not defined); on one or two nodes NetworkX divides by (n - 1)(n -
+        2) = 0 or forms a random walk without steps. Negative weights: no current-flow value
+        is defined (the definition's reason above).
 
 cx_ecfb:
   non_numbers: [nan]
@@ -547,16 +561,16 @@ cx_ecfb:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "half the absolute edge current summed over pairs, normalized"
+      call: "the absolute current through the edge, summed over the unordered source-sink pairs (one unit from s to t) and divided by (n - 1)(n - 2). In NetworkX's terms: its documented constant 2 / ((n - 1)(n - 2)) applied to its raw value, which is half the sum over the unordered pairs. Each edge of K3 has 2/3: the sum over the unordered pairs is 4/3 and NetworkX's raw value 2/3 (the sum over ordered pairs is 8/3, and divided by (n - 1)(n - 2) it would be 4/3)"
     networkx:
       call: "nx.edge_current_flow_betweenness_centrality(G)"
       undefined_when: [disconnected, multi_edges, one_node, two_nodes]
       undefined_on: [single_node]
       undefined_reason: >-
-        NetworkX defines these measures for connected simple graphs and
-        raises an error otherwise (the candidate returns NaN on disconnected
-        networks); on one or two nodes NetworkX divides by (n - 1)(n - 2) = 0
-        or forms a random walk without steps.
+        NetworkX defines these measures for connected simple graphs and raises an error
+        otherwise (on a disconnected network no current flows between the components, so the
+        sum over all pairs is not defined); on one or two nodes NetworkX divides by (n - 1)(n -
+        2) = 0 or forms a random walk without steps.
 
 cx_ecfb_raw:
   non_numbers: [nan]
@@ -565,29 +579,30 @@ cx_ecfb_raw:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "as cx_ecfb, unnormalized"
+      call: "as cx_ecfb without its constant: half the absolute current through the edge summed over the unordered source-sink pairs, which is the raw value NetworkX returns (K3: the sum over the unordered pairs is 4/3 per edge and the value 2/3; with n = 3 the constant of cx_ecfb is 1, so both entries give 2/3 there)"
     networkx:
       call: "nx.edge_current_flow_betweenness_centrality(G, normalized = False)"
       undefined_when: [disconnected, multi_edges]
       undefined_on: [single_node]
       undefined_reason: >-
-        NetworkX defines these measures for connected simple graphs and
-        raises an error otherwise (the candidate returns NaN on disconnected
-        networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
-        or forms a random walk without steps.
+        NetworkX defines these measures for connected simple graphs and raises an error otherwise
+        (on a disconnected network no current flows between the components, so the sum over all
+        pairs is not defined); on a single node NetworkX divides by (n - 1)(n - 2) = 0 or forms a
+        random walk without steps.
+      expect: [{within: {rel: 1.7e-11}}]
       differs_on: [real_small_senate_month]
       reason: >-
-        NetworkX's dense solves round beyond this entry's tolerance on the two real networks above
-        100 nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the
-        node) gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the
-        definition oracle has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589
-        (2.2e-12); 2.5e-12 (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220,
-        NetworkX 0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact
-        0.0071551791785465847, NetworkX 0.0071551791785762556) relative, the definition within
-        1e-14; on activsg200 node 34 of cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX
-        4.9e-11. Here edge 368 of senate_month: the definition 3.5238059336284, NetworkX
-        3.5238059336238 (1.3e-12 relative), from the same solves.
-
+        NetworkX's dense solves round beyond this entry's tolerance on the two real networks above 100
+        nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the node)
+        gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the definition oracle
+        has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589 (2.2e-12); 2.5e-12
+        (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220, NetworkX
+        0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact 0.0071551791785465847,
+        NetworkX 0.0071551791785762556) relative, the definition within 1e-14; on activsg200 node 34 of
+        cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX 4.9e-11. Here edge 368 of senate_month:
+        the definition 3.5238059336284, NetworkX 3.5238059336238 (1.3e-12 relative), from the same
+        solves. The size allowed is the rounding bound of a dense solve, n x 2.2e-16 x the condition
+        number of the Laplacian with one node grounded (591 on senate_month: 1.7e-11 relative).
 cx_cfb_subset_nx:
   params: {fn: cx_current_flow_subset, networkx: true}
   applies_to: undirected
@@ -598,21 +613,28 @@ cx_cfb_subset_nx:
       undefined_when: [disconnected, multi_edges, one_node, two_nodes]
       undefined_on: [single_node]
       undefined_reason: >-
-        NetworkX defines these measures for connected simple graphs and
-        raises an error otherwise (the candidate returns NaN on disconnected
-        networks); on one or two nodes NetworkX divides by (n - 1)(n - 2) = 0
-        or forms a random walk without steps.
+        NetworkX defines these measures for connected simple graphs and raises an error otherwise
+        (on a disconnected network no current flows between the components, so the sum over all
+        pairs is not defined); on one or two nodes NetworkX divides by (n - 1)(n - 2) = 0 or forms a
+        random walk without steps.
+      expect: [{within: {rel: 1.7e-11, abs: 1.3e-13}}]
       differs_on: [real_small_senate_month]
       reason: >-
-        NetworkX's dense solves round beyond this entry's tolerance on the two real networks above
-        100 nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the
-        node) gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the
-        definition oracle has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589
-        (2.2e-12); 2.5e-12 (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220,
-        NetworkX 0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact
-        0.0071551791785465847, NetworkX 0.0071551791785762556) relative, the definition within
-        1e-14; on activsg200 node 34 of cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX
-        4.9e-11.
+        NetworkX's dense solves round beyond this entry's tolerance on the two real networks above 100
+        nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the node)
+        gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the definition oracle
+        has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589 (2.2e-12); 2.5e-12
+        (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220, NetworkX
+        0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact 0.0071551791785465847,
+        NetworkX 0.0071551791785762556) relative, the definition within 1e-14; on activsg200 node 34 of
+        cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX 4.9e-11. The size allowed is the
+        rounding bound of a dense solve, n x 2.2e-16 x the condition number of the Laplacian with one
+        node grounded (591 on senate_month: 1.7e-11 relative). That bound is relative to
+        the throughput the solve gives, not to the value: the entry subtracts 1 / (n - 2) = 1/128 =
+        0.0078 from every node, so node 111 (throughput 0.0076861) is left with -0.00012637083809288444
+        (exact, 200-bit integers), where NetworkX has -0.00012637083808113639, off by 1.2e-14: 9.3e-11 of
+        the small rest and 1.5e-12 of the throughput. The absolute part is that term's share, 1.7e-11 / 128. The
+        entry reads the network unweighted; its negative weights play no part.
     definition:
       call: "as cx_cfb_subset, with each endpoint credited half the unit current over the pairs it ends, then 1 / (n - 2) subtracted from every node (NetworkX's all-pairs endpoint correction, applied to the subsets)"
       undefined_on: [single_node]
@@ -631,10 +653,10 @@ cx_ecfb_subset_nx:
       undefined_when: [disconnected, multi_edges, one_node, two_nodes]
       undefined_on: [single_node]
       undefined_reason: >-
-        NetworkX defines these measures for connected simple graphs and
-        raises an error otherwise (the candidate returns NaN on disconnected
-        networks); on one or two nodes NetworkX divides by (n - 1)(n - 2) = 0
-        or forms a random walk without steps.
+        NetworkX defines these measures for connected simple graphs and raises an error
+        otherwise (on a disconnected network no current flows between the components, so the
+        sum over all pairs is not defined); on one or two nodes NetworkX divides by (n - 1)(n -
+        2) = 0 or forms a random walk without steps.
     definition:
       call: "as cx_ecfb_subset: half the absolute edge current over ordered pairs s in even, t in thirds, s != t, / (n - 1)(n - 2)"
       undefined_on: [single_node]
@@ -656,23 +678,24 @@ cx_cfb_approx:
       undefined_when: [disconnected, multi_edges]
       undefined_on: [single_node]
       undefined_reason: >-
-        NetworkX defines these measures for connected simple graphs and
-        raises an error otherwise (the candidate returns NaN on disconnected
-        networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
-        or forms a random walk without steps.
+        NetworkX defines these measures for connected simple graphs and raises an error otherwise
+        (on a disconnected network no current flows between the components, so the sum over all
+        pairs is not defined); on a single node NetworkX divides by (n - 1)(n - 2) = 0 or forms a
+        random walk without steps.
+      expect: [{within: {rel: 1.7e-11}}]
       differs_on: [real_small_senate_month]
       reason: >-
-        NetworkX's dense solves round beyond this entry's tolerance on the two real networks above
-        100 nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the
-        node) gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the
-        definition oracle has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589
-        (2.2e-12); 2.5e-12 (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220,
-        NetworkX 0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact
-        0.0071551791785465847, NetworkX 0.0071551791785762556) relative, the definition within
-        1e-14; on activsg200 node 34 of cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX
-        4.9e-11. Here node 105 of senate_month: the definition 0.026006660519145, NetworkX
-        0.026006660519100 (1.7e-12 relative), from the same solves.
-
+        NetworkX's dense solves round beyond this entry's tolerance on the two real networks above 100
+        nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the node)
+        gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the definition oracle
+        has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589 (2.2e-12); 2.5e-12
+        (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220, NetworkX
+        0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact 0.0071551791785465847,
+        NetworkX 0.0071551791785762556) relative, the definition within 1e-14; on activsg200 node 34 of
+        cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX 4.9e-11. Here node 105 of senate_month:
+        the definition 0.026006660519145, NetworkX 0.026006660519100 (1.7e-12 relative), from the same
+        solves. The size allowed is the rounding bound of a dense solve, n x 2.2e-16 x the condition
+        number of the Laplacian with one node grounded (591 on senate_month: 1.7e-11 relative).
 cx_cfc:
   non_numbers: [nan]
   params: {fn: cx_current_flow_closeness}
@@ -684,16 +707,16 @@ cx_cfc:
   conditioned: closeness
   oracles:
     definition:
-      call: "1 / sum of resistance distances from the Laplacian pseudo-inverse"
+      call: "1 / sum of resistance distances from the Laplacian pseudo-inverse. Brandes and Fleischer (2005, Definition 3) write current-flow closeness with a constant n_C in the numerator; the entry leaves it out, as every tool of the entry does, so its values are the paper's divided by that one constant per graph (the ranking is the same)"
     networkx:
       call: "nx.current_flow_closeness_centrality(G)"
       undefined_when: [disconnected, multi_edges]
       undefined_on: [single_node]
       undefined_reason: >-
-        NetworkX defines these measures for connected simple graphs and
-        raises an error otherwise (the candidate returns NaN on disconnected
-        networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
-        or forms a random walk without steps.
+        NetworkX defines these measures for connected simple graphs and raises an error
+        otherwise (on a disconnected network no current flows between the components, so the
+        sum over all pairs is not defined); on a single node NetworkX divides by (n - 1)(n -
+        2) = 0 or forms a random walk without steps.
     netrankr:
       call: "aggregate_positions(indirect_relations(g, 'dist_resist'), 'invsum')"
       undefined_when: [directed, disconnected]
@@ -703,11 +726,13 @@ cx_cfc:
         has no value for a single node; its resistance distance
         (type = "dist_resist", "depend_curflow") is defined only for
         connected graphs and raises an error otherwise.
+      expect: [{le: true}]
       differs_when: [multi_edges, loops]
       reason: >-
-        netrankr reads the network as undirected, unweighted and simple, so
-        parallel edges count once and self-loops not at all; networks without
-        them agree.
+        netrankr reads the network as undirected, unweighted and simple, so parallel edges count once
+        and self-loops not at all; networks without them agree. Taking parallel edges away never lowers
+        a resistance distance (Rayleigh's monotonicity law; a loop carries no current), so the closeness
+        never rises.
 cx_cfc_weighted:
   params: {fn: cx_current_flow_closeness, weighted: true}
   applies_to: undirected
@@ -735,11 +760,11 @@ cx_cfc_weighted:
       undefined_when: [disconnected, multi_edges, negative_weights]
       undefined_on: [single_node]
       undefined_reason: >-
-        NetworkX defines these measures for connected simple graphs and
-        raises an error otherwise (the candidate returns NaN on disconnected
-        networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
-        or forms a random walk without steps. Negative weights: no current-flow value is
-        defined (the definition's reason above).
+        NetworkX defines these measures for connected simple graphs and raises an error
+        otherwise (on a disconnected network no current flows between the components, so the
+        sum over all pairs is not defined); on a single node NetworkX divides by (n - 1)(n -
+        2) = 0 or forms a random walk without steps. Negative weights: no current-flow value
+        is defined (the definition's reason above).
 cx_second_order:
   non_numbers: [nan]
   params: {fn: cx_second_order}
@@ -747,18 +772,44 @@ cx_second_order:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "one linear solve per node for mean first passage times (Kermarrec et al. 2011)"
+      # Read in the authors' own text: Kermarrec, Le Merrer, Sericola and Tredan (2009), Centralite du second ordre :
+      # calcul distribue de l'importance de noeuds, AlgoTel 2009 (inria-00384426), section 3, Algorithm 1 and formula 1.
+      # Their journal article of 2011, whose equation 6 NetworkX cites for its walk, was not read. The network of the paper is
+      # simple, undirected and connected: loops and the copies of an edge are not counted (its neighbours are other
+      # nodes). On the complete graph of 4 nodes with a path of 2 more hung on node 3 the values are sqrt(342/5) for
+      # nodes 0 to 2, then sqrt(30), sqrt(126) and sqrt(222).
+      call: "standard deviation of the return time of the walk of Kermarrec et al. (2009): a neighbour j of i drawn uniformly and taken with probability min(1, d_i / d_j), else a step that stays, so that i goes to j with probability min(1 / d_i, 1 / d_j); sqrt(2 sum_i M(i, j) - n (n + 1)), M the mean first-passage times"
       undefined_reason: >-
         A single node has no random walk to take a step on.
       undefined_when: [one_node]
     networkx:
       call: "nx.second_order_centrality(G)"
+      tolerance: {rel: 1.0e-11, abs: 1.0e-14}
+      note: >-
+        NetworkX solves one system per node in double precision and is off by up to 1.6e-12 of the value on senate_month (130
+        nodes; the definition computes with 40 digits or more). The rounding its method may leave there is 3.8e-10 of the
+        value (fuzz/compare.py _walk_bound): the looser tolerance applies to this tool only.
+      expect: [{same_as: definition/cx_second_order_as_networkx}]
+      differs_when: [undirected]
+      everywhere: >-
+        whether every edge has an end of the largest degree is no tag of a graph: the graphs where each has one
+        (regular graphs and stars among them) are the exception
+      reason: >-
+        Another walk with the same stationary law: NetworkX adds a loop of weight d_max - d_i to every node i and takes a
+        uniform step, so i goes to a neighbour j with probability 1 / d_max, where the walk of the 2009 paper goes there
+        with probability min(1 / d_i, 1 / d_j) = 1 / max(d_i, d_j). NetworkX's documentation refers its walk to equation
+        6 of the authors' article of 2011, so this is a difference from the text of 2009 and not a defect. The two walks,
+        and the values, are the same exactly when every edge has an end of degree d_max: the values determine the sum
+        of the resistance distances over all pairs (the squares add up to 2 n sum R + 2 n^2 - n^2 (n + 1)), and an
+        edge with both ends below d_max conducts more in the paper's walk, which lowers that sum (Rayleigh). On the
+        complete graph of 4 nodes with a path of 2 hung on it NetworkX gives 9.055385 (three times), 5.830952,
+        11.401754 and 17.944358, the paper's walk 8.270429, 5.477226, 11.224972 and 14.899664. On graphs with
+        loops NetworkX also counts them (the reading cx_second_order_as_networkx).
       undefined_when: [disconnected, multi_edges]
       undefined_on: [single_node]
       undefined_reason: >-
         NetworkX defines these measures for connected simple graphs and
-        raises an error otherwise (the candidate returns NaN on disconnected
-        networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
+        raises an error otherwise (on a disconnected network the return times are infinite); on a single node NetworkX divides by (n - 1)(n - 2) = 0
         or forms a random walk without steps.
 
 cx_second_order_weighted:
@@ -766,9 +817,14 @@ cx_second_order_weighted:
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  # A linear solve or an eigensolver: a pair that differs under the tolerance is judged again within the rounding
+  # the graph's conditioning leaves (fuzz/compare.py _walk_bound)
+  conditioned: second_order
   oracles:
     definition:
-      call: "as cx_second_order with weights"
+      # No source in the paper, whose network has no weights: the weights are NetworkX's extension, and the walk the
+      # one it documents, so this restates the tool's reading.
+      call: "standard deviation of the return time of the walk NetworkX documents, each edge with probability w / s_max, s_max the largest strength, else a step that stays (NetworkX's extension: Kermarrec et al. 2009 has no weights)"
       undefined_reason: >-
         A single node has no random walk to take a step on. Negative weights: the measure is
         built on the random walk whose step from i to j has probability w_ij / s_i, which a
@@ -780,14 +836,29 @@ cx_second_order_weighted:
       undefined_when: [one_node, negative_weights]
     networkx:
       call: "nx.second_order_centrality(G, weight = 'weight')"
+      tolerance: {rel: 1.0e-11, abs: 1.0e-14}
+      note: >-
+        As for cx_second_order: NetworkX's double-precision solves are off by up to 1.1e-12 of the value on activsg200 (200
+        nodes), where the rounding its method may leave is 1.2e-8 of it (fuzz/compare.py _walk_bound); this tool only.
+      expect: [{same_as: definition/cx_second_order_weighted_as_networkx}]
+      differs_when: [loops]
+      reason: >-
+        A self-loop on a node below the largest degree: NetworkX 3.7 replaces the node's loop by the one it adds to even the degrees (weight
+        d_max - d_i, with the loop counted in d_i), so the input's loop is lost, the node's row
+        no longer sums to d_max and its steps to its neighbours are no longer taken with
+        probability 1 / d_max. Star of 5 nodes with a loop on leaf 1 (d_max 4): NetworkX leaves
+        leaf 1 with weights 1 to the centre and 2 to itself (a step to the centre with
+        probability 1/3) and returns 3.082207 for the centre, 11.604597 for leaf 1 and 11.022704
+        for the other leaves; the walk stated above on the given graph (1/4 to the centre from every
+        leaf) gives 3.464102 and 11.489125 for every leaf.
       undefined_when: [disconnected, multi_edges, negative_weights]
       undefined_on: [single_node]
       undefined_reason: >-
         NetworkX defines these measures for connected simple graphs and raises an error
-        otherwise (the candidate returns NaN on disconnected networks); on a single node
-        NetworkX divides by (n - 1)(n - 2) = 0 or forms a random walk without steps.
-        Negative weights: no random walk (the definition's reason); NetworkX raises 'Graph has
-        negative edge weights'.
+        otherwise (on a disconnected network no current flows between the components, so the
+        sum over all pairs is not defined); on a single node NetworkX divides by (n - 1)(n -
+        2) = 0 or forms a random walk without steps. Negative weights: no random walk (the
+        definition's reason); NetworkX raises 'Graph has negative edge weights'.
 
 cx_cbc:
   non_numbers: [nan]
@@ -796,7 +867,7 @@ cx_cbc:
   tolerance: {rel: 5.0e-9, abs: 1.0e-11}
   oracles:
     definition:
-      call: "scipy.linalg.expm of the adjacency with and without each node's edges"
+      call: "Estrada, Higham and Hatano (2009): the share of the communicability e^A of each pair that passes the node, e^A minus the exponential without the node's edges, summed as a series over the walks split at their first visit to the node (non-negative terms, extended precision)"
     networkx:
       call: "nx.communicability_betweenness_centrality(G)"
       differs_on: [real_small_senate_month]
@@ -808,30 +879,30 @@ cx_cbc:
       undefined_when: [disconnected, multi_edges]
       undefined_on: [single_node]
       undefined_reason: >-
-        NetworkX defines this measure for connected simple graphs and raises
-        an error otherwise (the candidate, like the definition oracle, sums over
-        the pairs joined by a walk, G_pq > 0); on a single node NetworkX
-        divides by (n - 1)(n - 2) = 0.
+        NetworkX defines this measure for connected simple graphs and raises an error
+        otherwise (the definition oracle sums over the pairs joined by a walk, G_pq > 0); on
+        a single node NetworkX divides by (n - 1)(n - 2) = 0.
     centiserve:
       call: "centiserve::communibet(g, normalized = TRUE) (r_centiserve.R works around its expm check)"
-      undefined_when: [disconnected]
-      undefined_on: [single_node]
+      undefined_on: [single_node, real_small_borders_africa, real_small_go_slim]
       undefined_reason: >-
-        On a disconnected network communibet() returns NaN for every node:
-        a pair p, q in different components has G_pq = (e^A)_pq = 0, the
-        denominator of its term. The candidate and the definition oracle leave
-        such pairs out (Estrada, Higham and Hatano 2009 define the measure
-        on connected networks). On a single node it writes no value.
-      differs_when: [multi_edges, loops]
+        On a single node it writes no value. The two real networks listed are disconnected and
+        are not run: communibet() answers NaN there by the convention of `reason`, and no
+        reference output is kept for them.
+      differs_when: [multi_edges, loops, disconnected]
       reason: >-
-        communibet() builds e^A from igraph's adjacency matrix, where parallel
-        edges and self-loops enter differently from the candidate's reading (the
-        definition oracle's); networks without them agree.
+        communibet() builds e^A from igraph's adjacency matrix, where parallel edges and
+        self-loops enter differently from the definition oracle's reading; networks without them
+        agree. On a disconnected network communibet() returns NaN for every node that has a
+        neighbour and 0 for an isolated node (multi_loops_und: NaN for 19 nodes, 0 for node 1): a
+        pair p, q in different components has G_pq = (e^A)_pq = 0, the denominator of its term.
+        The definition oracle leaves such pairs out and has a value for every node (Estrada,
+        Higham and Hatano 2009 define the measure on connected networks).
       tolerance: {rel: 2.0e-10, abs: 2.0e-14}
       note: >-
-        centiserve's matrix exponential (the expm package) is accurate to
-        about 1e-7 relative on some networks (1.3e-7 seen), below the candidate's
-        and the definition oracle's agreement (1e-8).
+        centiserve's matrix exponential (the expm package) is accurate to about 1e-7
+        relative on some networks (1.3e-7 seen against the definition oracle's series), so
+        its tolerance is looser than the entry's.
 
 cx_resistance:
   non_numbers: [inf]
@@ -849,9 +920,9 @@ cx_resistance:
       call: "nx.resistance_distance(G)"
       undefined_when: [disconnected]
       undefined_reason: >-
-        NetworkX's resistance_distance and kemeny_constant raise an error
-        on disconnected graphs; the candidate gives infinite resistance
-        between components and NaN for Kemeny's constant.
+        NetworkX's resistance_distance and kemeny_constant raise an error on disconnected
+        graphs, where the resistance between components is infinite and Kemeny's constant is
+        not defined.
       note: >-
         F102: NetworkX inverts the Laplacian with pinv(hermitian = True), which
         keeps the zero eigenvalue when eigh returns it below -1e-15 times the
@@ -871,12 +942,12 @@ cx_resistance:
         has no value for a single node; its resistance distance
         (type = "dist_resist", "depend_curflow") is defined only for
         connected graphs and raises an error otherwise.
+      expect: [{ge: true}]
       differs_when: [multi_edges, loops]
       reason: >-
-        netrankr reads the network as undirected, unweighted and simple, so
-        parallel edges count once and self-loops not at all; networks without
-        them agree.
-
+        netrankr reads the network as undirected, unweighted and simple, so parallel edges count once
+        and self-loops not at all; networks without them agree. Taking parallel edges away never lowers
+        a resistance distance (Rayleigh's monotonicity law; a loop carries no current).
 cx_resistance_weighted:
   params: {fn: cx_resistance, weighted: true}
   applies_to: undirected
@@ -900,9 +971,9 @@ cx_resistance_weighted:
       call: "nx.resistance_distance(G, weight = 'weight', invert_weight = True)"
       undefined_reason: >-
         NetworkX's resistance_distance and kemeny_constant raise an error on disconnected
-        graphs; the candidate gives infinite resistance between components and NaN for
-        Kemeny's constant. Negative weights: no resistance distance is defined (the
-        definition's reason above).
+        graphs, where the resistance between components is infinite and Kemeny's constant is
+        not defined. Negative weights: no resistance distance is defined (the definition's
+        reason above).
       undefined_when: [disconnected, negative_weights]
 
 cx_effective_resistance:
@@ -972,15 +1043,18 @@ cx_kemeny:
         fixtures, weighted or not, hence rel 1e-10 for this tool only: rounding, not a difference.
       undefined_when: [disconnected]
       undefined_reason: >-
-        NetworkX's resistance_distance and kemeny_constant raise an error
-        on disconnected graphs; the candidate gives infinite resistance
-        between components and NaN for Kemeny's constant.
+        NetworkX's resistance_distance and kemeny_constant raise an error on disconnected
+        graphs, where the resistance between components is infinite and Kemeny's constant is
+        not defined.
 
 cx_kemeny_weighted:
   params: {fn: cx_kemeny, weighted: true}
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  # A linear solve or an eigensolver: a pair that differs under the tolerance is judged again within the rounding
+  # the graph's conditioning leaves (fuzz/compare.py _walk_bound)
+  conditioned: kemeny
   oracles:
     definition:
       call: "as cx_kemeny with weights"
@@ -1007,9 +1081,9 @@ cx_kemeny_weighted:
         fixtures, weighted or not, hence rel 1e-10 for this tool only: rounding, not a difference.
       undefined_reason: >-
         NetworkX's resistance_distance and kemeny_constant raise an error on disconnected
-        graphs; the candidate gives infinite resistance between components and NaN for
-        Kemeny's constant. Negative weights: no random walk (the definition's reason);
-        NetworkX raises 'The weights of graph G must be nonnegative'.
+        graphs, where the resistance between components is infinite and Kemeny's constant is
+        not defined. Negative weights: no random walk (the definition's reason); NetworkX
+        raises 'The weights of graph G must be nonnegative'.
       undefined_when: [disconnected, negative_weights]
 
 cx_communicability:
@@ -1035,11 +1109,12 @@ cx_communicability:
       call: "indirect_relations(g, 'walks', FUN = walks_exp)"
       undefined_on: [single_node]
       undefined_reason: netrankr has no value for a single node.
+      expect: [{le: true}]
       differs_when: [loops, multi_edges]
       reason: >-
-        netrankr reads the simple graph (parallel edges collapsed, loops
-        dropped); the candidate's adjacency matrix counts them.
-
+        netrankr reads the simple graph (parallel edges collapsed, loops dropped); the
+        definition's adjacency matrix counts them. Parallel edges and loops only add walks, so the
+        simple graph's values are never above.
 cx_dispersion:
   params: {fn: cx_dispersion}
   applies_to: any
@@ -1054,11 +1129,9 @@ cx_dispersion:
       call: "nx.dispersion(G)[u][v] for every ordered pair of adjacent nodes"
       differs_when: [directed, loops]
       reason: >-
-        On directed networks, and at nodes with self-loops, NetworkX's pair
-        test is not symmetric in the two common neighbors, and NetworkX
-        takes each pair in the iteration order of a Python set of node
-        labels; the candidate takes the pair with the smaller node index
-        first. On undirected networks without self-loops the test is
+        On directed networks, and at nodes with self-loops, NetworkX's pair test is not
+        symmetric in the two common neighbors, and NetworkX takes each pair in the iteration
+        order of a Python set of node labels; taking the pair with the smaller node index first gives other values, and the definition covers neither (undirected networks without self-loops only). On undirected networks without self-loops the test is
         symmetric and the values agree.
 
 cx_dispersion_raw:
@@ -1075,11 +1148,9 @@ cx_dispersion_raw:
       call: "nx.dispersion(G, normalized = False)"
       differs_when: [directed, loops]
       reason: >-
-        On directed networks, and at nodes with self-loops, NetworkX's pair
-        test is not symmetric in the two common neighbors, and NetworkX
-        takes each pair in the iteration order of a Python set of node
-        labels; the candidate takes the pair with the smaller node index
-        first. On undirected networks without self-loops the test is
+        On directed networks, and at nodes with self-loops, NetworkX's pair test is not
+        symmetric in the two common neighbors, and NetworkX takes each pair in the iteration
+        order of a Python set of node labels; taking the pair with the smaller node index first gives other values, and the definition covers neither (undirected networks without self-loops only). On undirected networks without self-loops the test is
         symmetric and the values agree.
 
 cx_dispersion_params:
@@ -1096,11 +1167,9 @@ cx_dispersion_params:
       call: "nx.dispersion(G, alpha = 2, b = 1, c = 0.5)"
       differs_when: [directed, loops]
       reason: >-
-        On directed networks, and at nodes with self-loops, NetworkX's pair
-        test is not symmetric in the two common neighbors, and NetworkX
-        takes each pair in the iteration order of a Python set of node
-        labels; the candidate takes the pair with the smaller node index
-        first. On undirected networks without self-loops the test is
+        On directed networks, and at nodes with self-loops, NetworkX's pair test is not
+        symmetric in the two common neighbors, and NetworkX takes each pair in the iteration
+        order of a Python set of node labels; taking the pair with the smaller node index first gives other values, and the definition covers neither (undirected networks without self-loops only). On undirected networks without self-loops the test is
         symmetric and the values agree.
 
 cx_voterank:
@@ -1133,10 +1202,9 @@ cx_laplacian:
       call: "nk.centrality.LaplacianCentrality(G, normalized = True)"
       undefined_on: [multi_loops_und]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
+        NetworKit 11 returns a different value or none on these inputs (loops and parallel
+        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
+        graph for the standard closeness), so no value is compared.
 
 cx_laplacian_raw:
   params: {fn: cx_laplacian, normalized: false}
@@ -1151,10 +1219,9 @@ cx_laplacian_raw:
       call: "nk.centrality.LaplacianCentrality(G, normalized = False)"
       undefined_on: [multi_loops_und]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
+        NetworKit 11 returns a different value or none on these inputs (loops and parallel
+        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
+        graph for the standard closeness), so no value is compared.
 
 cx_laplacian_weighted:
   params: {fn: cx_laplacian, weighted: true}
@@ -1214,7 +1281,7 @@ cx_trophic_levels_weighted:
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
   oracles:
     definition:
-      call: "as cx_trophic_levels with weights"
+      call: "as cx_trophic_levels with weights as diet shares w_ji / k_i; an arc of weight 0 is no feeding and is left out before the basal nodes are found (a node whose every incoming arc weighs 0 is basal), and the levels are those the remaining equations determine"
       undefined_when: [negative_weights]
       undefined_reason: >-
         Levine's (1980) trophic level is 1 plus the mean level of a node's prey weighted by
@@ -1223,11 +1290,23 @@ cx_trophic_levels_weighted:
         such mean: arcs 0 -> 1 (1), 2 -> 1 (-2), 0 -> 2 (1) put node 1 at 1 + (1 - 4) / (-1) =
         4 (both the definition and NetworkX 3.7), above each prey's level plus 1 (2 and 3);
         an in-strength of 0 leaves no level at all (arcs 0 -> 1 (1), 2 -> 1 (-1), 0 -> 2 (1):
-        the definition divided by 0 and NetworkX raises IndexError). Weights are diet shares
+        the equations have no solution and NetworkX raises IndexError). Weights are diet shares
         or flows, which are not negative: no value on negative weights (bea_use71 has one
         arc of weight -156).
     networkx:
       call: "nx.trophic_levels(G, weight = 'weight')"
+      expect: [{values: [nan]}]
+      # node 3 feeds the eight others, two of them (6, 8) through arcs of weight 0 only: level 1
+      # for 3, 6 and 8 and 2 for the rest; NetworkX raises IndexError
+      witness: [bb_mlf_directed--backbone--4831343b]
+      differs_when: [zero_weights]
+      reason: >-
+        F221: NetworkX leaves a node fed only through arcs of weight 0 out of its equations but
+        lists the basal nodes by in-degree, which counts those arcs, and so fails with IndexError
+        where the definition has levels (arcs 1 -> 0 (2), 2 -> 0 (1), 3 -> 0 (3), 4 -> 0 (3) and
+        0 -> 1, 1 -> 2, 1 -> 3 of weight 0: levels 2, 1, 1, 1, 1), or reports that no node is basal
+        where arcs of weight 0 are a node's only incoming ones; the script writes nan for an
+        error. Where it answers normally, its levels are the definition's.
       undefined_when: [negative_weights]
       undefined_reason: >-
         Levine's (1980) trophic level is 1 plus the mean level of a node's prey weighted by
@@ -1236,7 +1315,7 @@ cx_trophic_levels_weighted:
         such mean: arcs 0 -> 1 (1), 2 -> 1 (-2), 0 -> 2 (1) put node 1 at 1 + (1 - 4) / (-1) =
         4 (both the definition and NetworkX 3.7), above each prey's level plus 1 (2 and 3);
         an in-strength of 0 leaves no level at all (arcs 0 -> 1 (1), 2 -> 1 (-1), 0 -> 2 (1):
-        the definition divided by 0 and NetworkX raises IndexError). Weights are diet shares
+        the equations have no solution and NetworkX raises IndexError). Weights are diet shares
         or flows, which are not negative: no value on negative weights (bea_use71 has one
         arc of weight -156).
 
@@ -1262,7 +1341,7 @@ cx_trophic_incoherence:
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
   oracles:
     definition:
-      call: "population standard deviation of the exact differences without self-loops"
+      call: "Johnson et al. (2014): q = sqrt(<x^2> - 1) over the arcs without self-loops, x the difference of the exact levels along an arc and every parallel arc counted as the levels count it (the mean difference is exactly 1, so q is the population standard deviation)"
     networkx:
       call: "nx.trophic_incoherence_parameter(G)"
       undefined_when: [multi_edges]
@@ -1317,15 +1396,11 @@ cx_reaching_local_weighted:
     networkx:
       call: "nx.local_reaching_centrality(G, v, weight = 'weight')"
       reason: >-
-        With integer weights some nodes have several shortest paths (lengths
-        W/w) whose edges have different mean weights, and each tool averages
-        the path its search finds first: NetworkX settles ties in insertion
-        order, the candidate by node index (weighted_dir has two such pairs from
-        node 3, checked with nx.all_shortest_paths). The NetworkX oracle
-        builds a simple graph (the last parallel weight wins), while the
-        candidate keeps every edge, so the mean edge weight that normalizes the
-        measure counts parallel edges (two parallel edges of weights 1 and 9:
-        1.8 against 1.0).
+        With integer weights some nodes have several shortest paths (lengths W/w) whose
+        edges have different mean weights, and each tool averages the path its search finds
+        first: NetworkX settles ties in insertion order, where settling them by node index is as good an answer
+        (weighted_dir has two such pairs from node 3, checked with nx.all_shortest_paths).
+        The NetworkX oracle builds a simple graph (the last parallel weight wins), while the measure on the multigraph keeps every edge, so the mean edge weight that normalizes it counts parallel edges (two parallel edges of weights 1 and 9: 1.8 against 1.0).
       differs_when: [multi_edges, integer_weights]
 
 cx_reaching_global_weighted:
@@ -1338,15 +1413,11 @@ cx_reaching_global_weighted:
     networkx:
       call: "nx.global_reaching_centrality(G, weight = 'weight')"
       reason: >-
-        With integer weights some nodes have several shortest paths (lengths
-        W/w) whose edges have different mean weights, and each tool averages
-        the path its search finds first: NetworkX settles ties in insertion
-        order, the candidate by node index (weighted_dir has two such pairs from
-        node 3, checked with nx.all_shortest_paths). The NetworkX oracle
-        builds a simple graph (the last parallel weight wins), while the
-        candidate keeps every edge, so the mean edge weight that normalizes the
-        measure counts parallel edges (two parallel edges of weights 1 and 9:
-        1.8 against 1.0).
+        With integer weights some nodes have several shortest paths (lengths W/w) whose
+        edges have different mean weights, and each tool averages the path its search finds
+        first: NetworkX settles ties in insertion order, where settling them by node index is as good an answer
+        (weighted_dir has two such pairs from node 3, checked with nx.all_shortest_paths).
+        The NetworkX oracle builds a simple graph (the last parallel weight wins), while the measure on the multigraph keeps every edge, so the mean edge weight that normalizes it counts parallel edges (two parallel edges of weights 1 and 9: 1.8 against 1.0).
       differs_when: [multi_edges, integer_weights]
 
 cx_ebc_subset_proportional:
@@ -1452,18 +1523,22 @@ cx_cfb_subset:
       undefined_reason: >-
         NetworkX defines the measure for connected simple graphs and raises an error otherwise;
         on one or two nodes it divides by (n - 1)(n - 2) = 0.
+      expect: [{within: {rel: 1.7e-11, abs: 5.5e-14}}]
       differs_on: [real_small_senate_month]
       reason: >-
-        NetworkX's dense solves round beyond this entry's tolerance on the two real networks above
-        100 nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the
-        node) gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the
-        definition oracle has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589
-        (2.2e-12); 2.5e-12 (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220,
-        NetworkX 0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact
-        0.0071551791785465847, NetworkX 0.0071551791785762556) relative, the definition within
-        1e-14; on activsg200 node 34 of cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX
-        4.9e-11.
-
+        NetworkX's dense solves round beyond this entry's tolerance on the two real networks above 100
+        nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the node)
+        gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the definition oracle
+        has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589 (2.2e-12); 2.5e-12
+        (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220, NetworkX
+        0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact 0.0071551791785465847,
+        NetworkX 0.0071551791785762556) relative, the definition within 1e-14; on activsg200 node 34 of
+        cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX 4.9e-11. The size allowed is the
+        rounding bound of a dense solve, n x 2.2e-16 x the condition number of the Laplacian with one
+        node grounded (591 on senate_month: 1.7e-11 relative). That bound is relative to
+        the throughput with the endpoints NetworkX counts, of which this conversion takes off up to
+        107 / (2 x 129 x 128) = 0.00324 (a node that ends 107 of the pairs); the absolute part is that
+        term's share, 1.7e-11 x 0.00324.
 cx_ecfb_subset:
   non_numbers: [nan]
   params: {fn: cx_current_flow_subset, output: edges}

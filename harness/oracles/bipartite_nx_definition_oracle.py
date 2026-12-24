@@ -4,8 +4,7 @@ arithmetic from the published formulas, brute-force enumeration of
 4-cycles, 3-paths, and matchings, the matrix exponential as its power
 series, BiRank's limit as the projection of the start vector onto the
 leading eigenspace, and the minimum vertex cover as an integer program
-(SciPy's HiGHS). Shares no code with the candidate. Inputs and encodings:
-the candidate's adapter.
+(SciPy's HiGHS). Inputs and encodings: manifest/bipartite_nx.yaml.
 
     python3 oracles/bipartite_nx_definition_oracle.py
 """
@@ -22,7 +21,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION, FIXTURES  # noqa: E402
+from common import DEFINITION_VERSION, FIXTURES, NA  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -96,10 +95,18 @@ def two_colouring(fx):
     return [colour[v] for v in range(fx.n)]
 
 
+# No value, rather than a -1 that reads as a number (refused, declared in the manifest):
+NOT_BIPARTITE = "the graph has an odd cycle (or a loop): not bipartite"
+NOT_SPLIT = "an edge joins two nodes of one side of the split: not a bipartition"
+NO_EXTENDABILITY = "the double cover is disconnected or has no perfect matching: extendability is not defined"
+
+
 @measure("bipartite_color")
 def _bc(fx, e):
     c = two_colouring(fx)
-    return c if c is not None else [-1] * fx.n
+    if c is None:
+        raise unit.Refused(NOT_BIPARTITE)
+    return c
 
 
 @measure("projection")
@@ -126,7 +133,7 @@ def _proj(fx, e):
 @measure("latapy_clustering")
 def _lat(fx, e):
     if two_colouring(fx) is None:
-        return [-1] * fx.n
+        raise unit.Refused(NOT_BIPARTITE)
     succ, _ = sets(fx)
     out = []
     for v in range(fx.n):
@@ -187,7 +194,7 @@ def _nr(fx, e):
     for v in range(fx.n):
         k = len(succ[v])
         if k < 2:
-            out.append(-1.0)
+            out.append(NA)      # no pair of neighbours: no value (NetworkX raises on such a node)
             continue
         pairs = sum(1 for a, b in itertools.combinations(sorted(succ[v]), 2)
                     if (succ[a] & succ[b]) - {v})
@@ -288,7 +295,7 @@ def _vc(fx, e):
     t = set(top(fx))
     edges = sorted({(min(a, b), max(a, b)) for a in range(fx.n) for b in succ[a]})
     if any((a in t) == (b in t) for a, b in edges):
-        return [-1]
+        raise unit.Refused(NOT_SPLIT)
     if not edges:
         return [(0, 1)]
     a = np.zeros((len(edges), fx.n))
@@ -328,7 +335,7 @@ def _assignment(fx, edges, cost, need):
 def _hk(fx, e):
     edges, t = _bip_edges(fx)
     if edges is None:
-        return [-1]
+        raise unit.Refused(NOT_SPLIT)
     if not edges:
         return [(0, 1)]
     from scipy.optimize import Bounds, LinearConstraint, milp
@@ -351,11 +358,13 @@ def _epp_size(fx, e):
 def _mwfm(fx, e):
     edges, t = _bip_edges(fx)
     if edges is None:
-        return [-1]
+        raise unit.Refused(NOT_SPLIT)
     cost = [float((u + 2 * v) % 7 + 1) for u, v in edges]
     small = min(len(t), fx.n - len(t))
     best = _assignment(fx, edges, cost, small)
-    return [-1] if best is None else [(round(best, 9), 1)]
+    if best is None:
+        raise unit.Refused("no matching covers the smaller side: no full matching")
+    return [(round(best, 9), 1)]
 
 
 def perfect_matchings_exist(n, edges, removed):
@@ -399,8 +408,8 @@ PAIR_CAP = 20000
 
 def _me_large(n, cover):
     """Extendability of a double cover too large to enumerate, straight from the
-    definition where a small witness decides it: -1 when the cover is
-    disconnected, has no perfect matching, or has an edge in no perfect
+    definition where a small witness decides it: refused when the cover is
+    disconnected or has no perfect matching; 0 when an edge lies in no perfect
     matching (not 1-extendable); 1 when it is 1-extendable and some two
     disjoint edges lie in no perfect matching (found among the first PAIR_CAP
     pairs in sorted order); None (declined) otherwise."""
@@ -417,14 +426,14 @@ def _me_large(n, cover):
     left = list(range(0, n, 2))
     half = n // 2
     if len(seen) < n or _matching_size(left, nb, frozenset()) < half:
-        return [-1]
+        raise unit.Refused(NO_EXTENDABILITY)
 
     def extends(m):
         removed = frozenset(x for edge in m for x in edge)
         return _matching_size(left, nb, removed) == half - len(m)
 
     if not all(extends([edge]) for edge in cover):
-        return [-1]
+        return [0]
     pairs = 0
     for e, f in itertools.combinations(cover, 2):
         if len({*e, *f}) < 4:
@@ -458,7 +467,7 @@ def _me(fx, e):
                 seen.add(w)
                 stack.append(w)
     if len(seen) < n or not perfect_matchings_exist(n, cover, ()):
-        return [-1]
+        raise unit.Refused(NO_EXTENDABILITY)
     # k-extendable: every matching of k edges lies in a perfect matching.
     k = 0
     while True:
@@ -475,7 +484,7 @@ def _me(fx, e):
         k += 1
         if 2 * (k + 1) > n:
             break
-    return [-1] if k == 0 else [k]
+    return [k]
 
 
 def _rows(values):

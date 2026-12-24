@@ -1,7 +1,7 @@
 # Shortest paths: parents, predecessor lists, bidirectional and A* search,
 # negative lengths (Bellman-Ford, Goldberg-Radzik, Johnson, Floyd-Warshall),
 # counts and lists of shortest paths, and k shortest simple paths. Format:
-# see ../README.md; candidate adapters in the candidate's adapter, which also
+# see ../../README.md; runners in a candidate's adapter, which also
 # documents the options and the edge lengths (`lengths`).
 #
 # Every runner checks each returned path (each step is an arc, the path
@@ -28,6 +28,10 @@ paths_sssp_unweighted:
       call: "rounds of relaxing every arc in exact arithmetic, from every source"
     networkx:
       call: "nx.single_source_shortest_path_length(G, s) for every s"
+    graphtool:
+      call: >-
+        gt.shortest_distance(g, s) (breadth-first search) for every s; the largest int32 (no path)
+        as inf (graphtool_more_oracle.py)
 
 paths_sssp_unweighted_in:
   non_numbers: [inf]
@@ -39,6 +43,9 @@ paths_sssp_unweighted_in:
       call: "as paths_sssp_unweighted on the reversed arcs"
     networkx:
       call: "nx.single_target_shortest_path_length(G, s) for every s"
+    graphtool:
+      call: >-
+        as paths_sssp_unweighted on the graph with every arc reversed (graphtool_more_oracle.py)
 
 paths_sssp_unweighted_all:
   non_numbers: [inf]
@@ -50,6 +57,9 @@ paths_sssp_unweighted_all:
       call: "as paths_sssp_unweighted ignoring arc directions"
     networkx:
       call: "nx.single_source_shortest_path_length(G.to_undirected(), s) for every s"
+    graphtool:
+      call: >-
+        as paths_sssp_unweighted on the undirected graph of the arcs (graphtool_more_oracle.py)
 
 paths_sssp_weighted:
   non_numbers: [inf]
@@ -77,6 +87,18 @@ paths_sssp_weighted:
         negative edges (on an undirected network each is a negative cycle)). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
+    graphtool:
+      call: >-
+        gt.shortest_distance(g, s, weights = w) (Dijkstra) for every s; with lengths negative
+        (bea_use71's arc of -156): gt.find_negative_cycle(g, w, source = s), then the distances of
+        gt.bellman_ford_search(g, s, w) (Bellman-Ford checked first for a negative cycle: finding
+        F125) (graphtool_more_oracle.py)
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
+        network is a negative cycle (walk along it and back), so shortest paths with the weights as
+        lengths are not defined (gt.find_negative_cycle finds one); declared as for the definition
+        oracle.
 
 paths_sssp_strength:
   non_numbers: [inf]
@@ -104,6 +126,16 @@ paths_sssp_strength:
         negative edges (on an undirected network each is a negative cycle)). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
+    graphtool:
+      call: >-
+        as paths_sssp_weighted with lengths 1 / w (an edge of weight 0 left out)
+        (graphtool_more_oracle.py)
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
+        network is a negative cycle (walk along it and back), so shortest paths with the weights as
+        lengths are not defined (gt.find_negative_cycle finds one); declared as for the definition
+        oracle.
 
 paths_sssp_cutoff_unweighted:
   non_numbers: [inf]
@@ -115,6 +147,10 @@ paths_sssp_cutoff_unweighted:
       call: "distances at most 2, the rest unreachable"
     networkx:
       call: "nx.single_source_shortest_path_length(G, s, cutoff = 2) for every s"
+    graphtool:
+      call: >-
+        gt.shortest_distance(g, s, max_dist = 2) for every s; a node beyond the cutoff is inf
+        (graphtool_more_oracle.py)
 
 paths_sssp_cutoff_weighted:
   non_numbers: [inf]
@@ -142,6 +178,17 @@ paths_sssp_cutoff_weighted:
         negative edges (on an undirected network each is a negative cycle)). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
+    graphtool:
+      call: >-
+        gt.shortest_distance(g, s, weights = w, max_dist = 2.5) for every s
+        (graphtool_more_oracle.py)
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_reason: >-
+        With a negative length graph-tool's distances come from Bellman-Ford, where max_dist has no
+        effect (its documentation: 'This parameter has no effect if ... negative_weights=True'), so
+        the cutoff is not graph-tool's: bea_use71 (one arc of -156), senate_month (836 negative
+        edges, each a negative cycle) and every input with a negative weight (tag negative_weights).
+      undefined_when: [negative_weights]
 
 paths_multi_source_unweighted:
   non_numbers: [inf]
@@ -153,6 +200,10 @@ paths_multi_source_unweighted:
       call: "the smaller of the exact distances from node 0 and node n - 1"
     networkx:
       call: "nx.multi_source_dijkstra_path_length(G, {0, n - 1}, weight = None)"
+    graphtool:
+      call: >-
+        the smaller of gt.shortest_distance(g, 0) and gt.shortest_distance(g, n - 1) at every node
+        (graphtool_more_oracle.py)
 
 paths_multi_source_weighted:
   params: {fn: paths_multi_source, lengths: weights}
@@ -179,6 +230,19 @@ paths_multi_source_weighted:
         negative edges (on an undirected network each is a negative cycle)). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
+    graphtool:
+      call: >-
+        the smaller of gt.shortest_distance(g, 0, weights = w) and gt.shortest_distance(g, n - 1,
+        weights = w) at every node; with lengths negative (bea_use71's arc of -156):
+        gt.find_negative_cycle(g, w, source = s), then the distances of gt.bellman_ford_search(g, s,
+        w) (Bellman-Ford checked first for a negative cycle: finding F125)
+        (graphtool_more_oracle.py)
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
+        network is a negative cycle (walk along it and back), so shortest paths with the weights as
+        lengths are not defined (gt.find_negative_cycle finds one); declared as for the definition
+        oracle.
 
 paths_predecessors_unweighted:
   params: {fn: paths_predecessors}
@@ -190,6 +254,10 @@ paths_predecessors_unweighted:
       call: "u precedes v when d(0, u) + 1 = d(0, v) and u -> v is an arc (exact distances)"
     networkx:
       call: "nx.predecessor(G, 0)"
+    graphtool:
+      call: >-
+        gt.all_predecessors(g, dist, pred) of gt.shortest_distance(g, 0, pred_map = True)
+        (graphtool_more_oracle.py)
 
 paths_predecessors_weighted:
   params: {fn: paths_predecessors, lengths: weights, tie: exact}
@@ -199,12 +267,69 @@ paths_predecessors_weighted:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "u precedes v when d(0, u) + len(u, v) = d(0, v) exactly (rational arithmetic)"
+      call: "u precedes v when some shortest path from 0 to v ends with the arc u -> v: d(0, u) + len(u, v) = d(0, v) exactly (rational arithmetic) and a shortest path to u avoids v"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
         undirected network is a negative cycle (walk along it and back), so shortest paths
         with the weights as lengths are not defined: relaxation never settles on a minimum.
+    networkx:
+      call: "nx.dijkstra_predecessor_and_distance(G, 0, weight = 'weight')[0]"
+      expect: [{same_as: definition/paths_predecessors_weighted_tight}]
+      differs_when: [zero_weights]
+      reason: >-
+        NetworkX lists u whenever d(u) + len(u, v) = d(v). With a zero-length edge that
+        relation holds for arcs on no shortest path: on the undirected edges 0 - 1 (length 1)
+        and 1 - 2 (length 0) it gives node 1 the predecessors 0 and 2, though the only shortest
+        path to 1 is 0 - 1 (node 2 is reached through 1); a zero-length arc into the source
+        makes its tail a predecessor of the source, whose shortest path has no arc. On
+        state_migration NetworkX lists 13 such pairs (nodes 19 and 45 before the source 0
+        among them) beside the 244 that end a shortest path. With positive lengths the two
+        readings are the same set.
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        bea_use71, senate_month: negative weights taken as path lengths. NetworkX's
+        shortest-path routines are Dijkstra-based and need non-negative lengths: they raise
+        'Contradictory paths found: negative weights?' or return values that are not
+        shortest-path lengths (bea_use71 has one arc of weight -156; senate_month has 836
+        negative edges (on an undirected network each is a negative cycle)). The tag
+        negative_weights declares the same on every input with a negative weight (both small
+        networks that have one are listed), so the real networks of the sized tier are covered too.
+    graphtool:
+      call: >-
+        gt.all_predecessors(g, dist, pred, weights = w, epsilon = 1e-12) of gt.shortest_distance(g,
+        0, weights = w, pred_map = True) (epsilon: relative difference of two path lengths taken as
+        a tie; with 0 the strict comparison keeps none); with lengths negative (bea_use71's arc of
+        -156): gt.find_negative_cycle(g, w, source = s), then the distances of
+        gt.bellman_ford_search(g, s, w) (Bellman-Ford checked first for a negative cycle: finding
+        F125) (graphtool_more_oracle.py)
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
+        network is a negative cycle (walk along it and back), so shortest paths with the weights as
+        lengths are not defined (gt.find_negative_cycle finds one); declared as for the definition
+        oracle.
+      expect: [{same_as: definition/paths_predecessors_weighted_no_source}]
+      differs_when: [zero_weights]
+      reason: >-
+        graph-tool lists u for every node v but the source whenever d(u) + len(u, v) = d(v), arcs
+        that end no shortest path included, as NetworkX does (its reason has the smallest case);
+        unlike NetworkX it never lists a predecessor of the source (state_migration: nodes 19 and
+        45). The definition under graph-tool's rule is the entry
+        paths_predecessors_weighted_no_source.
+
+paths_predecessors_weighted_tight:
+  params: {fn: paths_predecessors, lengths: weights, tie: exact, relation: tight}
+  applies_to: any
+  requires_weights: true
+  compare: sets
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: "u precedes v when d(0, u) + len(u, v) = d(0, v) exactly (rational arithmetic), whether or not a shortest path ends with that arc; the relation NetworkX and graph-tool apply"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: as for paths_predecessors_weighted
     networkx:
       call: "nx.dijkstra_predecessor_and_distance(G, 0, weight = 'weight')[0]"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
@@ -217,6 +342,52 @@ paths_predecessors_weighted:
         negative edges (on an undirected network each is a negative cycle)). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
+    graphtool:
+      call: >-
+        gt.all_predecessors(g, dist, pred, weights = w, epsilon = 1e-12) of gt.shortest_distance(g,
+        0, weights = w, pred_map = True) (epsilon: relative difference of two path lengths taken as
+        a tie; with 0 the strict comparison keeps none); with lengths negative (bea_use71's arc of
+        -156): gt.find_negative_cycle(g, w, source = s), then the distances of
+        gt.bellman_ford_search(g, s, w) (Bellman-Ford checked first for a negative cycle: finding
+        F125) (graphtool_more_oracle.py)
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
+        network is a negative cycle (walk along it and back), so shortest paths with the weights as
+        lengths are not defined (gt.find_negative_cycle finds one); declared as for the definition
+        oracle.
+      expect: [{same_as: definition/paths_predecessors_weighted_no_source}]
+      differs_when: [zero_weights]
+      reason: >-
+        An arc of weight 0 into the source from a node at distance 0 precedes it by the relation, and
+        NetworkX lists it; graph-tool never lists a predecessor of the source. Every other node
+        agrees (state_migration: nodes 19 and 45).
+
+paths_predecessors_weighted_no_source:
+  params: {fn: paths_predecessors, lengths: weights, tie: exact, relation: tight, source_predecessors: false}
+  applies_to: any
+  requires_weights: true
+  compare: sets
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: "as paths_predecessors_weighted_tight, the source without predecessors (the shortest path to it is the one of no edge)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: as for paths_predecessors_weighted
+    graphtool:
+      call: >-
+        gt.all_predecessors(g, dist, pred, weights = w, epsilon = 1e-12) of gt.shortest_distance(g,
+        0, weights = w, pred_map = True) (epsilon: relative difference of two path lengths taken as
+        a tie; with 0 the strict comparison keeps none); with lengths negative (bea_use71's arc of
+        -156): gt.find_negative_cycle(g, w, source = s), then the distances of
+        gt.bellman_ford_search(g, s, w) (Bellman-Ford checked first for a negative cycle: finding
+        F125) (graphtool_more_oracle.py)
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
+        network is a negative cycle (walk along it and back), so shortest paths with the weights as
+        lengths are not defined (gt.find_negative_cycle finds one); declared as for the definition
+        oracle.
 
 paths_all_pairs_unweighted:
   non_numbers: [inf]
@@ -228,6 +399,10 @@ paths_all_pairs_unweighted:
       call: "exact distances from every source"
     networkx:
       call: "dict(nx.all_pairs_shortest_path_length(G))"
+    graphtool:
+      call: >-
+        gt.shortest_distance(g) (all pairs, breadth-first search from every node)
+        (graphtool_more_oracle.py)
 
 paths_all_pairs_weighted:
   non_numbers: [inf]
@@ -255,6 +430,16 @@ paths_all_pairs_weighted:
         negative edges (on an undirected network each is a negative cycle)). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
+    graphtool:
+      call: >-
+        gt.shortest_distance(g, weights = w) (all pairs, Johnson's algorithm, which takes negative
+        lengths); the largest double (no path, finding F124) as inf (graphtool_more_oracle.py)
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
+        network is a negative cycle (walk along it and back), so shortest paths with the weights as
+        lengths are not defined (gt.find_negative_cycle finds one); declared as for the definition
+        oracle.
 
 paths_bidirectional_unweighted:
   non_numbers: [inf]
@@ -266,6 +451,10 @@ paths_bidirectional_unweighted:
       call: "exact distance of every pair"
     networkx:
       call: "len(nx.bidirectional_shortest_path(G, s, t)) - 1 for every pair (no path: unreachable)"
+    graphtool:
+      call: >-
+        gt.shortest_distance(g, s, target = all nodes) for every s (graph-tool has no bidirectional
+        search; the pair distances are the entry's values) (graphtool_more_oracle.py)
 
 paths_bidirectional_weighted:
   non_numbers: [inf]
@@ -293,6 +482,18 @@ paths_bidirectional_weighted:
         negative edges (on an undirected network each is a negative cycle)). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
+    graphtool:
+      call: >-
+        gt.shortest_distance(g, s, target = all nodes, weights = w) for every s; with lengths
+        negative (bea_use71's arc of -156): gt.find_negative_cycle(g, w, source = s), then the
+        distances of gt.bellman_ford_search(g, s, w) (Bellman-Ford checked first for a negative
+        cycle: finding F125) (graphtool_more_oracle.py)
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
+        network is a negative cycle (walk along it and back), so shortest paths with the weights as
+        lengths are not defined (gt.find_negative_cycle finds one); declared as for the definition
+        oracle.
 
 paths_astar_half:
   non_numbers: [inf]
@@ -348,6 +549,11 @@ paths_bellman_ford_potential:
         are Dijkstra-based and need non-negative lengths: they raise 'Contradictory paths
         found: negative weights?' or return values that are not shortest-path lengths
         (bea_use71 has one arc of weight -156).
+    graphtool:
+      call: >-
+        gt.bellman_ford_search(g, 0, w) with the lengths w + p(u) - p(v), after
+        gt.find_negative_cycle(g, w, source = 0) (none: the potential lengths have no negative
+        cycle) (graphtool_more_oracle.py)
 
 paths_goldberg_radzik_potential:
   non_numbers: [inf]
@@ -365,6 +571,10 @@ paths_goldberg_radzik_potential:
         are Dijkstra-based and need non-negative lengths: they raise 'Contradictory paths
         found: negative weights?' or return values that are not shortest-path lengths
         (bea_use71 has one arc of weight -156).
+    graphtool:
+      call: >-
+        as paths_bellman_ford_potential (graph-tool has no Goldberg-Radzik search; the distances are
+        the entry's values) (graphtool_more_oracle.py)
 
 paths_bellman_ford_shift:
   non_numbers: [inf, NA]
@@ -391,6 +601,17 @@ paths_bellman_ford_shift:
         negative edges (on an undirected network each is a negative cycle)). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
+    graphtool:
+      call: >-
+        gt.find_negative_cycle(g, w, source = 0) (one found: NA), else the distances of
+        gt.bellman_ford_search(g, 0, w); not bellman_ford_search's own flag, which reports an
+        undirected graph with a negative edge as minimized (finding F125) (graphtool_more_oracle.py)
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
+        network is a negative cycle (walk along it and back), so shortest paths with the weights as
+        lengths are not defined (gt.find_negative_cycle finds one); declared as for the definition
+        oracle.
 
 paths_goldberg_radzik_shift:
   non_numbers: [inf, NA]
@@ -417,12 +638,21 @@ paths_goldberg_radzik_shift:
         negative edges (on an undirected network each is a negative cycle)). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
+      witness: [kpp_distance_fragmentation_optimum_k2--keyplayer--95685e66]
       differs_when: [loops]
       reason: >-
-        NetworkX raises NetworkXUnbounded for any negative self-loop,
-        reachable from the source or not (checked with nx.goldberg_radzik and
-        bellman_ford_predecessor_and_distance); the candidate and the definition
-        oracle report the unreachable node and no negative cycle.
+        NetworkX raises NetworkXUnbounded for any negative self-loop, reachable from the source or
+        not (checked with nx.goldberg_radzik and bellman_ford_predecessor_and_distance); the
+        definition oracle reports the unreachable node and no negative cycle.
+    graphtool:
+      call: >-
+        as paths_bellman_ford_shift (graphtool_more_oracle.py)
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
+        undirected network is a negative cycle (walk along it and back), so shortest paths with
+        the weights as lengths are not defined (gt.find_negative_cycle finds one); declared as for
+        the definition oracle.
 
 paths_negative_cycle_shift:
   params: {fn: paths_negative_cycle, lengths: shift}
@@ -448,6 +678,16 @@ paths_negative_cycle_shift:
         negative edges (on an undirected network each is a negative cycle)). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
+    graphtool:
+      call: >-
+        gt.find_negative_cycle(g, w) is not None (Bellman-Ford from a virtual source joined to every
+        node) (graphtool_more_oracle.py)
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
+        network is a negative cycle (walk along it and back), so shortest paths with the weights as
+        lengths are not defined (gt.find_negative_cycle finds one); declared as for the definition
+        oracle.
 
 paths_negative_cycle_potential:
   params: {fn: paths_negative_cycle, lengths: potential}
@@ -464,6 +704,9 @@ paths_negative_cycle_potential:
         are Dijkstra-based and need non-negative lengths: they raise 'Contradictory paths
         found: negative weights?' or return values that are not shortest-path lengths
         (bea_use71 has one arc of weight -156).
+    graphtool:
+      call: >-
+        gt.find_negative_cycle(g, w) is not None (graphtool_more_oracle.py)
 
 paths_johnson_potential:
   non_numbers: [inf]
@@ -481,6 +724,10 @@ paths_johnson_potential:
         are Dijkstra-based and need non-negative lengths: they raise 'Contradictory paths
         found: negative weights?' or return values that are not shortest-path lengths
         (bea_use71 has one arc of weight -156).
+    graphtool:
+      call: >-
+        gt.shortest_distance(g, weights = w) (all pairs, Johnson's algorithm)
+        (graphtool_more_oracle.py)
 
 paths_johnson_shift:
   non_numbers: [inf, NA]
@@ -507,6 +754,16 @@ paths_johnson_shift:
         negative edges (on an undirected network each is a negative cycle)). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
+    graphtool:
+      call: >-
+        NA when gt.find_negative_cycle(g, w) finds one, else gt.shortest_distance(g, weights = w)
+        (Johnson's algorithm); the largest double as inf (graphtool_more_oracle.py)
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
+        network is a negative cycle (walk along it and back), so shortest paths with the weights as
+        lengths are not defined (gt.find_negative_cycle finds one); declared as for the definition
+        oracle.
 
 paths_floyd_warshall_weighted:
   non_numbers: [inf]
@@ -534,6 +791,16 @@ paths_floyd_warshall_weighted:
         negative edges (on an undirected network each is a negative cycle)). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
+    graphtool:
+      call: >-
+        gt.shortest_distance(g, weights = w, dense = True) (Floyd-Warshall); the largest double as
+        inf (graphtool_more_oracle.py)
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
+        network is a negative cycle (walk along it and back), so shortest paths with the weights as
+        lengths are not defined (gt.find_negative_cycle finds one); declared as for the definition
+        oracle.
 
 paths_floyd_warshall_shift:
   non_numbers: [inf, NA]
@@ -560,6 +827,16 @@ paths_floyd_warshall_shift:
         negative edges (on an undirected network each is a negative cycle)). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
+    graphtool:
+      call: >-
+        NA when gt.find_negative_cycle(g, w) finds one, else gt.shortest_distance(g, weights = w,
+        dense = True) (graphtool_more_oracle.py)
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an undirected
+        network is a negative cycle (walk along it and back), so shortest paths with the weights as
+        lengths are not defined (gt.find_negative_cycle finds one); declared as for the definition
+        oracle.
 
 paths_floyd_warshall_potential:
   non_numbers: [inf]
@@ -577,6 +854,9 @@ paths_floyd_warshall_potential:
         are Dijkstra-based and need non-negative lengths: they raise 'Contradictory paths
         found: negative weights?' or return values that are not shortest-path lengths
         (bea_use71 has one arc of weight -156).
+    graphtool:
+      call: >-
+        gt.shortest_distance(g, weights = w, dense = True) (graphtool_more_oracle.py)
 
 paths_count_unweighted:
   params: {fn: paths_count}
@@ -587,6 +867,12 @@ paths_count_unweighted:
       call: "sigma(v) = sum of sigma(u) over predecessors u, from exact distances"
     networkx:
       call: "len(list(nx.all_shortest_paths(G, 0, t))) for every t (0 without a path)"
+    graphtool:
+      call: >-
+        the distinct node sequences of gt.all_shortest_paths(g, 0, t) for every t, self-loops left
+        out (graph-tool lists a path once per choice among parallel edges); the one path of no edge
+        at the source, which graph-tool does not list, is counted; not gt.count_shortest_paths,
+        which misses paths (finding F126) (graphtool_more_oracle.py)
 
 paths_count_weighted:
   params: {fn: paths_count, lengths: weights, tie: exact}
@@ -619,13 +905,26 @@ paths_count_weighted:
         'Contradictory paths found: negative weights?' or return values that are not
         shortest-path lengths (bea_use71 has one arc of weight -156; senate_month has 836
         negative edges (on an undirected network each is a negative cycle)).
-        state_migration: 254 of its weights are zero. With the weights as lengths, zero-
-        length edges between the same nodes form cycles of length 0, so a shortest path can
-        be extended by a loop of length 0 and the shortest paths between two nodes are not
-        finite in number; listing or counting them (all simple paths of minimal length) did
-        not finish within 60 s. The tag negative_weights declares the same on every input with a
-        negative weight (both small networks that have one are listed), so the real networks of the
-        sized tier are covered too.
+        state_migration: 254 of its weights are zero. With the weights as lengths, zero-length
+          edges between the same nodes form cycles of length 0, so a shortest path can be extended
+          by a loop of length 0 and the shortest paths between two nodes are not finite in number;
+          listing or counting them (all simple paths of minimal length) did not finish within 60
+          s. The tag negative_weights declares the same on every input with a negative weight
+          (both small networks that have one are listed), so the real networks of the sized tier
+          are covered too.
+    graphtool:
+      call: >-
+        as paths_count_unweighted with weights = w and epsilon = 1e-12 (with lengths negative
+        (bea_use71's arc of -156): gt.find_negative_cycle(g, w, source = s), then the distances of
+        gt.bellman_ford_search(g, s, w) (Bellman-Ford checked first for a negative cycle: finding
+        F125)) (graphtool_more_oracle.py)
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        bea_use71 and state_migration have cycles of length 0 between distinct nodes (arcs of
+        weight 0 both ways): graph-tool's predecessor lists then contain a cycle and
+        gt.all_shortest_paths does not end (it runs out of memory), where the entry counts simple
+        paths; the definition oracle declares state_migration as well. senate_month: 836 negative
+        edges, each a negative cycle of an undirected network, so shortest paths are not defined.
 
 paths_all_shortest_unweighted:
   params: {fn: paths_all_shortest}
@@ -637,6 +936,10 @@ paths_all_shortest_unweighted:
       call: "every path from 0 to n - 1 along predecessor arcs of the exact distances"
     networkx:
       call: "list(nx.all_shortest_paths(G, 0, n - 1)) (none on NetworkXNoPath)"
+    graphtool:
+      call: >-
+        the distinct node sequences of gt.all_shortest_paths(g, 0, n - 1), self-loops left out; on
+        one node the one path of no edge (graphtool_more_oracle.py)
 
 paths_all_shortest_weighted:
   params: {fn: paths_all_shortest, lengths: weights, tie: exact}
@@ -652,11 +955,11 @@ paths_all_shortest_weighted:
         senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
         undirected network is a negative cycle (walk along it and back), so shortest paths
         with the weights as lengths are not defined: relaxation never settles on a minimum.
-        state_migration: 254 of its weights are zero. With the weights as lengths, zero-
-        length edges between the same nodes form cycles of length 0, so a shortest path can
-        be extended by a loop of length 0 and the shortest paths between two nodes are not
-        finite in number; listing or counting them (all simple paths of minimal length) did
-        not finish within 60 s.
+        state_migration: 254 of its weights are zero. With the weights as lengths,
+        zero-length edges between the same nodes form cycles of length 0, so a shortest path
+        can be extended by a loop of length 0 and the shortest paths between two nodes are
+        not finite in number; listing or counting them (all simple paths of minimal length)
+        did not finish within 60 s.
     networkx:
       call: "list(nx.all_shortest_paths(G, 0, n - 1, weight = 'weight'))"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
@@ -667,13 +970,21 @@ paths_all_shortest_weighted:
         'Contradictory paths found: negative weights?' or return values that are not
         shortest-path lengths (bea_use71 has one arc of weight -156; senate_month has 836
         negative edges (on an undirected network each is a negative cycle)).
-        state_migration: 254 of its weights are zero. With the weights as lengths, zero-
-        length edges between the same nodes form cycles of length 0, so a shortest path can
-        be extended by a loop of length 0 and the shortest paths between two nodes are not
-        finite in number; listing or counting them (all simple paths of minimal length) did
-        not finish within 60 s. The tag negative_weights declares the same on every input with a
-        negative weight (both small networks that have one are listed), so the real networks of the
-        sized tier are covered too.
+        state_migration: 254 of its weights are zero. With the weights as lengths, zero-length
+          edges between the same nodes form cycles of length 0, so a shortest path can be extended
+          by a loop of length 0 and the shortest paths between two nodes are not finite in number;
+          listing or counting them (all simple paths of minimal length) did not finish within 60
+          s. The tag negative_weights declares the same on every input with a negative weight
+          (both small networks that have one are listed), so the real networks of the sized tier
+          are covered too.
+    graphtool:
+      call: >-
+        as paths_all_shortest_unweighted with weights = w and epsilon = 1e-12
+        (graphtool_more_oracle.py)
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_reason: >-
+        As paths_count_weighted: bea_use71 and state_migration have cycles of length 0, on which
+        gt.all_shortest_paths does not end; senate_month's negative edges are negative cycles.
 
 paths_k_shortest_unweighted:
   params: {fn: paths_k_shortest, k: 10}
@@ -696,6 +1007,11 @@ paths_k_shortest_unweighted:
       call: "lengths of the first 10 paths of nx.shortest_simple_paths(H, 0, n - 1), H the simple graph"
     pyigraph:
       call: "the lengths of g.get_k_shortest_paths(0, n - 1, k = 10) on the simple graph, one per edge; [0] on a single node"
+    graphtool:
+      call: >-
+        gt.k_shortest_paths(g, 0, n - 1, 10) (Yen's algorithm) on the simple graph (parallel edges
+        collapsed, self-loops left out: graph-tool counts paths that differ only by parallel edges
+        separately), lengths the edge counts (graphtool_more_oracle.py)
 
 paths_k_shortest_weighted:
   params: {fn: paths_k_shortest, lengths: weights, k: 10}
@@ -737,3 +1053,14 @@ paths_k_shortest_weighted:
         using Dijkstra's algorithm, got -156' on bea_use71, '-1' on senate_month). The tag
         negative_weights declares the same on every input with a negative weight (both small
         networks that have one are listed), so the real networks of the sized tier are covered too.
+    graphtool:
+      call: >-
+        gt.k_shortest_paths(g, 0, n - 1, 10, weights = w) on the simple graph keeping the lightest
+        of parallel edges, self-loops left out; lengths summed from the paths' edges
+        (graphtool_more_oracle.py)
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_reason: >-
+        gt.k_shortest_paths takes non-negative edge weights (its documentation), as Yen's algorithm
+        needs: bea_use71 (an arc of -156), senate_month (836 negative edges) and every input with a
+        negative weight.
+      undefined_when: [negative_weights]

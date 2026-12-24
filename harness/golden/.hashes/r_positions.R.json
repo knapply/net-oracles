@@ -1,6 +1,7 @@
 {
- "inputs": "c867275801d8fc31447592c661a742d375a1593c46b1194f08bbec3b5512cf0a",
+ "inputs": "fcd004bb024d247800d25c3f2ebe6ba762afa152a2e0b50ebad166f632e6518a",
  "oracles": [
+  "concorr",
   "igraph",
   "sna"
  ]

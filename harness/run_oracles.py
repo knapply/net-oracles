@@ -51,6 +51,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -67,14 +68,23 @@ HASHES = GOLDEN / ".hashes"
 ENVS = Path(os.environ.get("NETORACLES_ORACLE_ENVS", Path.home() / "oracle-envs"))
 
 # A script that computes only the manifest entries listing one oracle says
-# so with `# oracle-entries: <oracle>` in its first lines.
-ENTRIES_RE = re.compile(r"^#\s*oracle-entries:\s*([A-Za-z0-9_.-]+)\s*$", re.M)
+# so with `# oracle-entries: <oracle>` in its first lines, and one that computes
+# only those of some areas (manifest file stems) with
+# `# oracle-entries: <oracle> in <area> <area> ...`: two scripts of one tool
+# that split its entries by area then rerun only when their own entries change.
+ENTRIES_RE = re.compile(r"^#\s*oracle-entries:\s*([A-Za-z0-9_.-]+)(?:\s+in((?:\s+[A-Za-z0-9_.-]+)+))?\s*$", re.M)
 # Every script runs with its numerical libraries on one thread: a threaded BLAS or a thread pool
 # sums in an order that depends on the thread count, so the last digits of a value would follow
 # the machine's core count. The adapter protocol's children run the same way
 # (runner/config.toml, [children.thread_vars]).
 ONE_THREAD = {name: "1" for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
                                      "RAYON_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS")}
+# NumPy, SciPy and R's OpenBLAS pick their kernel from the CPU, and hosted runners are not one CPU:
+# the last digits of dense linear algebra then follow the machine. Every script runs on one kernel,
+# which every x86-64 CPU with AVX2 has (other architectures have other kernels and keep theirs).
+KERNEL = {"OPENBLAS_CORETYPE": "Haswell"}
+CPU_KERNEL = KERNEL if platform.machine().lower() in ("x86_64", "amd64") else {}
+SCRIPT_ENV = {**ONE_THREAD, **CPU_KERNEL}
 ENV_RE = re.compile(r"^#\s*oracle-env:\s*([A-Za-z0-9_.-]+)\s*$", re.M)
 
 # Versions of the packages a script uses, read in the interpreter that runs
@@ -87,6 +97,9 @@ PY_VERSIONS = ("import importlib.metadata as m, sys\n"
 R_VERSIONS = ('for (p in commandArgs(TRUE)) cat(p, "==", tryCatch(format(utils::packageVersion(p)), '
               'error = function(e) "missing"), "\\n", sep = "")')
 PY_IMPORT_RE = re.compile(r"^\s*(?:import|from)\s+([A-Za-z_]\w*)", re.M)
+PKG_FROM_RE = re.compile(r"^\s*from\s+(\.*)([A-Za-z_][\w.]*)?\s+import\s+(\([^)]*\)|[^\n#]+)", re.M)
+PKG_IMPORT_RE = re.compile(r"^\s*import\s+([A-Za-z_]\w*\.[A-Za-z_]\w*)", re.M)
+R_SOURCE_RE = re.compile(r'^\s*source\(file\.path\(root((?:,\s*"[^"]+")+)\)', re.M)
 R_PKG_RE = re.compile(r"([A-Za-z][\w.]*)::|library\(([\w.]+)\)|requireNamespace\(\"([\w.]+)\"")
 LOCAL_MODULES = {"common", "fixtures", "unit"}
 
@@ -130,20 +143,74 @@ def area_of(script: Path, areas: list[str]) -> str | None:
     return None
 
 
+def package_modules(path: Path, text: str) -> list[Path]:
+    """The modules of the repository's own packages (a directory beside harness/ with an
+    __init__.py, such as runner/) that a source imports: `from runner import a, b`, `from runner.a
+    import x`, `import runner.a`, and in a module of such a package `from . import a` and `from .a
+    import x`; each with its package's __init__.py, which the import runs."""
+    out = []
+
+    def add(pkg: Path, names) -> None:
+        if not (pkg / "__init__.py").is_file():
+            return
+        out.append(pkg / "__init__.py")
+        for name in names:
+            if (pkg / f"{name}.py").is_file():
+                out.append(pkg / f"{name}.py")
+
+    for m in PKG_FROM_RE.finditer(text):
+        dots, mod, names = m.group(1), m.group(2) or "", m.group(3)
+        if dots:
+            if dots != "." or path.parent == HERE.parent:
+                continue
+            pkg = path.parent
+        else:
+            pkg = HERE.parent / mod.split(".")[0]
+            mod = ".".join(mod.split(".")[1:])
+        if mod:
+            add(pkg, [mod.split(".")[0]])
+        else:
+            add(pkg, [n.strip().split(" as ")[0].strip() for n in names.strip("()").split(",") if n.strip()])
+    for m in PKG_IMPORT_RE.finditer(text):
+        parts = m.group(1).split(".")
+        add(HERE.parent / parts[0], parts[1:2])
+    return out
+
+
 def local_modules(script: Path) -> list[Path]:
-    """The helper modules of harness/oracles/ and harness/ that a Python script imports, directly
-    or through another helper (the script itself left out), sorted."""
+    """The helper modules a Python script imports, directly or through another helper (the
+    script itself left out), sorted: those of harness/oracles/ and harness/, and those of the
+    repository's own packages (runner/: package_modules)."""
     found: dict[Path, None] = {}
     todo = [script]
     while todo:
-        text = todo.pop().read_text()
+        path = todo.pop()
+        text = path.read_text()
         for name in sorted(set(PY_IMPORT_RE.findall(text))):
-            for d in (ORACLES, HERE):
+            for d in (ORACLES, HERE, HERE / "tools"):
                 p = d / f"{name}.py"
                 if p.is_file() and p != script and p not in found:
                     found[p] = None
                     todo.append(p)
                     break
+        for p in package_modules(path, text):
+            if p != script and p not in found:
+                found[p] = None
+                todo.append(p)
+    return sorted(found)
+
+
+def r_sources(script: Path) -> list[Path]:
+    """The files an R script sources, `source(file.path(root, "oracles", "r_lib", "pair.R"))`, directly
+    or through another, sorted; one that does not exist stops the run."""
+    found: dict[Path, None] = {}
+    todo = [script]
+    while todo:
+        for parts in R_SOURCE_RE.findall(todo.pop().read_text()):
+            p = HERE.joinpath(*re.findall(r'"([^"]+)"', parts))
+            if p not in found:
+                found[p] = None
+                todo.append(p)
     return sorted(found)
 
 
@@ -175,7 +242,11 @@ def input_hash(script: Path, cmd: list[str]) -> str:
 
     def add(path: Path) -> None:
         added.add(path)
-        h.update(path.relative_to(ROOT).as_posix().encode() + b"\0")
+        try:
+            name = path.relative_to(ROOT).as_posix()
+        except ValueError:          # a module of the repository's own packages (runner/)
+            name = "../" + path.relative_to(HERE.parent).as_posix()
+        h.update(name.encode() + b"\0")
         h.update(source_bytes(path) + b"\0")
 
     add(script)
@@ -187,8 +258,9 @@ def input_hash(script: Path, cmd: list[str]) -> str:
             add(HERE / "unit.py")       # a unit's loop is the shared one (unify.md)
     if script.suffix == ".R":
         add(HERE / "fixture_edges.R")   # how every R script reads a fixture's weights
-        if 'source(file.path(root, "unit.R"))' in script.read_text():
-            add(HERE / "unit.R")        # the shared loop of the R scripts that source it
+        for p in r_sources(script):
+            if p not in added:
+                add(p)                  # the shared loop (unit.R) and the helpers of oracles/r_lib/
     # Driver sources of a system-tool oracle (oracles/system/<tool>/).
     drivers = ORACLES / "system" / script.stem.removesuffix("_oracle")
     for p in sorted(drivers.rglob("*")) if drivers.is_dir() else []:
@@ -224,7 +296,10 @@ def input_hash(script: Path, cmd: list[str]) -> str:
         # editing other entries does not rerun it.
         import yaml
         name = entries.group(1)
+        only = set(entries.group(2).split()) if entries.group(2) else None
         for p in manifests:
+            if only is not None and p.stem not in only:
+                continue
             for key, spec in (yaml.safe_load(p.read_text()) or {}).items():
                 if name in spec.get("oracles", {}):
                     part = {k: spec.get(k) for k in ("params", "applies_to", "requires_weights")}
@@ -235,7 +310,14 @@ def input_hash(script: Path, cmd: list[str]) -> str:
         for p in manifests:
             if area is None or p.stem == area:
                 add(p)
+        if area == "readings":
+            # a reading evaluates another entry (`of`) under that entry's parameters
+            import yaml
+            specs = {k: v for p in manifests for k, v in (yaml.safe_load(p.read_text()) or {}).items()}
+            of = {v["params"]["of"] for v in specs.values() if v["params"].get("fn") == "reading"}
+            h.update(json.dumps([[k, specs[k].get("params")] for k in sorted(of)], sort_keys=True).encode() + b"\0")
     h.update(tool_versions(script, cmd).encode())
+    h.update(json.dumps(KERNEL, sort_keys=True).encode())
     return h.hexdigest()
 
 
@@ -293,7 +375,7 @@ def run(script: Path, force: bool, env: dict[str, str] | None = None,
     limit = float(os.environ.get("NETORACLES_SCRIPT_MAX_MINUTES", "150")) * 60
     try:
         p = subprocess.run(cmd + [str(script)], cwd=ROOT, capture_output=True, text=True,
-                           env=dict(os.environ, **ONE_THREAD, **(env or {})), timeout=limit)
+                           env={**os.environ, **SCRIPT_ENV, **(env or {})}, timeout=limit)
     except subprocess.TimeoutExpired as exc:
         secs = time.monotonic() - t0
         got = exc.stdout if isinstance(exc.stdout, str) else (exc.stdout or b"").decode("utf-8", "replace")

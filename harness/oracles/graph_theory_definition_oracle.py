@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Definition oracle for the graph theory and combinatorics measures:
 brute force from the definitions (forbidden subgraphs, subset enumeration,
-all permutations, Floyd-Warshall, direct-sum zeta functions). Shares no code
-with the candidate. Inputs and encodings: the candidate's adapter.
+all permutations, Floyd-Warshall, direct-sum zeta functions). Inputs and
+encodings: manifest/graph_theory.yaml.
 
 With the weights as lengths (Voronoi cells, the metric closure of the
 travelling salesman entries), a cycle of negative length (a negative loop, or a
@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION  # noqa: E402
+from common import DEFINITION_VERSION, NA  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -110,7 +110,7 @@ def _threshold_types(fx, e):
         elif dom:
             v, kind = dom[0], 1
         else:
-            return [-1]
+            return [NA]
         left.discard(v)
         peeled.append(kind)
     if peeled:
@@ -120,7 +120,7 @@ def _threshold_types(fx, e):
 
 @measure("gt_threshold_valid")
 def _threshold_valid(fx, e):
-    return [1] if is_threshold_by_subgraphs(fx) else [-1]
+    return [1] if is_threshold_by_subgraphs(fx) else [NA]
 
 
 # ---- feedback sets ------------------------------------------------------------------
@@ -318,6 +318,11 @@ def _match_valid(fx, e):
 # ---- diversity ---------------------------------------------------------------------------
 @measure("gt_diversity", "gt_diversity_weighted")
 def _diversity(fx, e):
+    """Eagle, Macy and Claxton (2010): the Shannon entropy of the shares of a node's strength over
+    its incident edges, divided by ln k, in [0, 1]. Shares are proportions, so a network with a
+    negative weight has no value (a strength that partly cancels makes "shares" above 1)."""
+    if e.get("weighted") and any(w < 0 for w in fx.weights or []):
+        return None
     weighted = bool(e.get("weighted"))
     incident = [[] for _ in range(fx.n)]
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
@@ -381,7 +386,7 @@ def _voronoi_distance(fx, e):
             out.append(NAN)
             continue
         best = min(d[c][v] for c in centers)
-        out.append(-1.0 if math.isinf(best) else best)
+        out.append(best)
     return out
 
 
@@ -394,7 +399,7 @@ def _voronoi_cells(fx, e):
     out = []
     for v in range(fx.n):
         best = min((d[c][v], i) for i, c in enumerate(centers))
-        out.append(-1 if math.isinf(best[0]) else best[1])
+        out.append(NA if math.isinf(best[0]) else best[1])
     return out
 
 
@@ -403,22 +408,24 @@ NEGATIVE_CYCLE = "negative cycle"
 
 
 def tsp_closure(fx):
-    """The closure distances of the simple weighted graph, or None when the
+    """The closure distances (the lightest of parallel edges between two nodes,
+    as the length of a shortest path is), or None when the
     graph is directed, has fewer than three nodes, or is disconnected, or
     NEGATIVE_CYCLE when an edge has negative length (undirected, it is a cycle
     of negative length walked along and back, so no closure distance exists;
     loops are not part of the simple graph)."""
     if fx.directed or fx.n < 3:
         return None
-    first = {}
+    lightest = {}
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
         if a != b:
-            first.setdefault((min(a, b), max(a, b)), weight_of(fx, i))
+            key, w = (min(a, b), max(a, b)), weight_of(fx, i)
+            lightest[key] = min(lightest.get(key, w), w)
     inf = float("inf")
     d = [[inf] * fx.n for _ in range(fx.n)]
     for v in range(fx.n):
         d[v][v] = 0.0
-    for (a, b), w in first.items():
+    for (a, b), w in lightest.items():
         d[a][b] = d[b][a] = w
     for k in range(fx.n):
         for i in range(fx.n):
@@ -427,7 +434,7 @@ def tsp_closure(fx):
                     d[i][j] = d[i][k] + d[k][j]
     if any(math.isinf(x) for row in d for x in row):
         return None
-    if any(w < 0 for w in first.values()):
+    if any(w < 0 for w in lightest.values()):
         return NEGATIVE_CYCLE
     return d
 
@@ -465,7 +472,7 @@ def _tsp_exact(fx, e):
     d = tsp_closure(fx)
     if d is NEGATIVE_CYCLE:
         return [NAN]
-    return [-1] if d is None else [optimal_tour_length(d)]
+    return [NA] if d is None else [optimal_tour_length(d)]         # NA: no tour
 
 
 @measure("gt_tsp_exact_valid")
@@ -473,7 +480,7 @@ def _tsp_exact_valid(fx, e):
     d = tsp_closure(fx)
     if d is NEGATIVE_CYCLE:
         return None
-    return [-1] if d is None else [1]
+    return [NA] if d is None else [1]
 
 
 @measure("gt_tsp_nn_tour")
@@ -485,7 +492,7 @@ def _tsp_nn_tour(fx, e):
     if d is NEGATIVE_CYCLE:
         return None
     if d is None:
-        return [-1]
+        return [NA]         # no tour
     tour, left = [0], set(range(1, len(d)))
     while left:
         u = tour[-1]
@@ -501,7 +508,9 @@ def _tsp_heuristics_valid(fx, e):
     d = tsp_closure(fx)
     if d is NEGATIVE_CYCLE:
         return None
-    return [-1] if d is None else [1] * 5
+    if d is None:
+        return [NA]         # no tour
+    return [1] * 5
 
 
 @measure("gt_tsp_heuristics_bound")
@@ -509,7 +518,7 @@ def _tsp_heuristics_bound(fx, e):
     d = tsp_closure(fx)
     if d is NEGATIVE_CYCLE:
         return [NAN] * 5
-    return [-1] if d is None else [optimal_tour_length(d)] * 5
+    return [NA] if d is None else [optimal_tour_length(d)] * 5
 
 
 @measure("gt_tsp_christofides_ratio")
@@ -517,7 +526,7 @@ def _tsp_ratio(fx, e):
     d = tsp_closure(fx)
     if d is NEGATIVE_CYCLE:
         return [NAN]
-    return [-1] if d is None else [1.5 * optimal_tour_length(d)]
+    return [NA] if d is None else [1.5 * optimal_tour_length(d)]
 
 
 # ---- power-law fits ----------------------------------------------------------------------------
@@ -581,8 +590,13 @@ def fit_discrete(xs, xmin):
     return alpha, loglik_discrete(alpha, xs, xmin), distance_discrete(alpha, xs, xmin)
 
 
-def plfit_defined(fx, xmin):
-    return len(set(above_xmin(fx, xmin))) >= 2
+def fitted_tail(fx, xmin):
+    """The degrees at or above xmin, where the likelihood has a maximum: some degree is above xmin.
+    With every one at xmin (or none at all) it grows without bound in the exponent, and no fit exists."""
+    xs = above_xmin(fx, xmin)
+    if not any(x > xmin for x in xs):
+        raise unit.Refused("no degree above the cut-off: the likelihood has no maximum")
+    return xs
 
 
 def corrected(fx, e, alpha, n):
@@ -591,6 +605,8 @@ def corrected(fx, e, alpha, n):
     (the nodes with a positive degree)."""
     below = e.get("small_sample_below")
     if below and sum(1 for x in degrees(fx) if x >= 1) < below:
+        if n < 2:
+            raise unit.Refused("one observation: the corrected exponent is 1, where no distribution exists")
         return alpha * (n - 1) / n + 1 / n
     return alpha
 
@@ -599,9 +615,7 @@ def corrected(fx, e, alpha, n):
          "gt_plfit_alpha_continuous_small")
 def _plfit_alpha(fx, e):
     xmin = float(e.get("xmin", 2.0))
-    if not plfit_defined(fx, xmin):
-        return [-1]
-    xs = above_xmin(fx, xmin)
+    xs = fitted_tail(fx, xmin)
     if e.get("discrete", True):
         alpha = fit_discrete(xs, xmin)[0]
     else:
@@ -612,9 +626,7 @@ def _plfit_alpha(fx, e):
 @measure("gt_plfit_loglik", "gt_plfit_loglik_small")
 def _plfit_loglik(fx, e):
     xmin = float(e.get("xmin", 2.0))
-    if not plfit_defined(fx, xmin):
-        return [-1]
-    xs = above_xmin(fx, xmin)
+    xs = fitted_tail(fx, xmin)
     alpha = corrected(fx, e, alpha_discrete(xs, xmin), len(xs))
     return [loglik_discrete(alpha, xs, xmin)]
 
@@ -622,13 +634,11 @@ def _plfit_loglik(fx, e):
 @measure("gt_plfit_distance")
 def _plfit_distance(fx, e):
     xmin = float(e.get("xmin", 2.0))
-    return [fit_discrete(above_xmin(fx, xmin), xmin)[2]] if plfit_defined(fx, xmin) else [-1]
+    return [fit_discrete(fitted_tail(fx, xmin), xmin)[2]]
 
 
 @measure("gt_plfit_xmin", "gt_plfit_xmin_bounded")
 def _plfit_xmin(fx, e):
-    if not plfit_defined(fx, 1):
-        return [-1]
     bound = e.get("alpha_max") or 0.0
     best = None
     values = sorted({x for x in degrees(fx) if x >= 1})
@@ -641,7 +651,9 @@ def _plfit_xmin(fx, e):
             continue
         if best is None or d < best[0] - 1e-15:
             best = (d, xmin)
-    return [-1] if best is None else [float(best[1])]
+    if best is None:
+        raise unit.Refused("no cut-off with two distinct degrees in its tail" + (" and an exponent in the bound" if bound else ""))
+    return [float(best[1])]
 
 
 def _rows(values):

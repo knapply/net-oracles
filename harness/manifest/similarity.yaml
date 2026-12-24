@@ -1,15 +1,15 @@
 # Weisfeiler-Lehman graph and subgraph hashes (Shervashidze et al. 2011),
 # SimRank (Jeh and Widom 2002), Panther (Zhang et al. 2015), and exact
 # graph edit distance (Sanfeliu and Fu 1983; Abu-Aisheh et al. 2015), as
-# NetworkX 3.7 defines them. Format: see ../README.md; runners, derived
-# inputs, and encodings in the candidate's adapter.
+# NetworkX 3.7 defines them. Format: see ../../README.md; runners, derived
+# inputs, and encodings in a candidate's adapter.
 #
 # The hashes must equal NetworkX's strings exactly (tolerance 0 on their
 # digits). Every oracle reads a fixture as a NetworkX Graph or DiGraph
 # (parallel edges merged), with labels str(v % 3) on nodes and str(e % 2)
 # on edges; edge labels are undefined on fixtures with parallel edges.
-# Panther scores are estimates from random paths: the candidate and NetworkX
-# draw different paths, and the definition oracle computes the exact
+# Panther scores are estimates from random paths: two tools draw different
+# paths, and the definition oracle computes the exact
 # expected score (the probability that a random path visits both nodes),
 # so the tolerance is about five standard errors of the estimate.
 
@@ -131,9 +131,16 @@ simrank:
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
   oracles:
     definition:
-      call: "s(u, v) = c / (|I(u)| |I(v)|) sum over in-neighbour pairs, Jacobi iteration with numpy.allclose's stopping rule"
+      call: "the fixed point of s(u, v) = c / (|I(u)| |I(v)|) sum over in-neighbour pairs of s, s(u, u) = 1 (Jeh and Widom 2002), c = 0.9: dense iteration until no entry moves by 1e-15, within 9e-15 of it"
     networkx:
-      call: "nx.simrank_similarity(G) on the simple Graph or DiGraph, every pair"
+      call: "nx.simrank_similarity(G) on the simple Graph or DiGraph, every pair (tolerance 1e-4: an iterate, not the fixed point)"
+      # NetworkX stops its iteration S <- max(c W' S W, I) when numpy.allclose(previous, new, atol
+      # = 1e-4) holds, that is when no entry moved by more than 1e-4 + 1e-5 |new|, at most 1.09e-4
+      # off the diagonal (entries there are at most c = 0.9). The map contracts the largest
+      # absolute entry by c, so the iterate it returns is within c / (1 - c) = 9 times its last
+      # step of the fixed point: 9.81e-4. Measured on the fixtures: at most 8.5e-4 (gnp_und_sparse),
+      # more than eight times the `tolerance` NetworkX documents as its error tolerance (F134).
+      tolerance: {rel: 0, abs: 9.81e-4}
 
 simrank_weighted:
   params: {fn: simrank, stop: allclose, weighted: true}
@@ -142,14 +149,15 @@ simrank_weighted:
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
   oracles:
     definition:
-      call: "the weighted matrix form S = c W^T S W with columns of W normalized, diagonal 1"
+      call: "the fixed point of the weighted matrix form S = c W^T S W with columns of W normalized, diagonal 1 (as simrank)"
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
-        probabilities, attenuated walks): the candidate declines (no value) where
-        the oracle computes numbers from them.
+        probabilities, attenuated walks): the map is no contraction and has no
+        fixed point to report.
     networkx:
-      call: "nx.simrank_similarity(M) on the weighted multigraph (to_numpy_array adds the weights of parallel edges)"
+      call: "nx.simrank_similarity(M) on the weighted multigraph (to_numpy_array adds the weights of parallel edges; tolerance 1e-4: an iterate)"
+      tolerance: {rel: 0, abs: 9.81e-4}  # as simrank: 9 times the last step its stopping rule allows; measured at most 7.6e-4 (weighted_und)
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: negative weights. SimRank's iteration, which needs non-negative
@@ -162,9 +170,13 @@ simrank_pairwise:
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
   oracles:
     definition:
-      call: "the pairwise definition with NetworkX's relative stopping rule |new - old| <= tol (1 + |old|)"
+      call: "the fixed point of the pairwise definition (as simrank)"
     networkx:
-      call: "nx.similarity._simrank_similarity_python(G)"
+      call: "nx.similarity._simrank_similarity_python(G) (tolerance 1e-4: an iterate, not the fixed point)"
+      # This path stops when |new - old| <= 1e-4 (1 + |old|) at every pair, at most 1.9e-4 off the
+      # diagonal (old <= 0.9), so the iterate returned is within 9 * 1.9e-4 = 1.71e-3 of the fixed
+      # point (as simrank). Measured on the fixtures: at most 8.5e-4 (gnp_und_sparse).
+      tolerance: {rel: 0, abs: 1.71e-3}
 
 simrank_converged:
   params: {fn: simrank, stop: relative, tolerance: 1.0e-13}
@@ -177,12 +189,13 @@ simrank_converged:
       call: "nx.similarity._simrank_similarity_python(G, tolerance = 1e-13)"
 
 panther:
+  non_numbers: [NA]
   params: {fn: panther, eps: 0.01, seed: 1}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.015}
   oracles:
     definition:
-      call: "exact probability that a random path (uniform start among non-isolated nodes, 5 uniform steps) visits both the source and the node, by dynamic programming over (node, seen source, seen node)"
+      call: "exact probability that a random path (uniform start among non-isolated nodes, 5 uniform steps) visits both the source and the node, by dynamic programming over (node, seen source, seen node); NA for the source itself and for isolated nodes"
       undefined_on: &panther_skip [complete5_dir, cycle7_dir, davis_twomode, empty, gnp_dir_dense, gnp_dir_sparse,
         gnp_und_sparse, les_miserables, multi_loops_dir, multi_loops_und, pair, real_weights_dir,
         real_weights_und, single_node, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
@@ -191,12 +204,13 @@ panther:
         draws its 33 000 paths in reasonable time; it is undefined where
         the source would be isolated (empty, single_node) or the network
         is directed or too large.
-      differs_when: [isolates]
-      reason: >-
-        Where the source has no ties to other nodes the candidate reports
-        undefined, while the definition oracle lists the similarities (all 0).
+      note: >-
+        No difference is declared: on every fixture of the corpus this side agrees with the
+        established value, and the fuzz runs looked at show none. What had been declared: Where
+        the source has no ties to other nodes no path starts from it: the similarities read as
+        undefined or, as the definition oracle lists them, all 0.
     networkx:
-      call: "nx.panther_similarity(G, hub, k = (non-isolated nodes) - 1, eps = 0.01, seed = 1)"
+      call: "nx.panther_similarity(G, hub, k = (non-isolated nodes) - 1, eps = 0.01, seed = 1); NA for the nodes it returns no value for (the source, the isolated nodes)"
       undefined_on: *panther_skip
       undefined_reason: as for the definition oracle
 
@@ -229,13 +243,13 @@ ged:
                      real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random,
                      twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: exact edit distance is exponential; networks of at most 10 nodes
+      expect: [{le: true}]
       differs_when: [loops]
       reason: >-
-        NetworkX's graph_edit_distance substitutes a self-loop for an ordinary
-        edge at no cost when the loop's node is mapped onto one endpoint ((1,
-        1) against (0, 1), edit distance 0); the candidate and the definition
-        count deleting the loop and inserting the edge (2).
-
+        NetworkX's graph_edit_distance substitutes a self-loop for an ordinary edge at no cost
+        when the loop's node is mapped onto one endpoint ((1, 1) against (0, 1), edit distance 0);
+        the definition counts deleting the loop and inserting the edge (2). Under every node map
+        NetworkX's cost is at most the definition's, so its distance is never the larger.
 ged_node_labels:
   params: {fn: ged, labels: nodes}
   applies_to: any
@@ -265,13 +279,13 @@ ged_node_labels:
                      real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random,
                      twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: exact edit distance is exponential; networks of at most 10 nodes
+      expect: [{le: true}]
       differs_when: [loops]
       reason: >-
-        NetworkX's graph_edit_distance substitutes a self-loop for an ordinary
-        edge at no cost when the loop's node is mapped onto one endpoint ((1,
-        1) against (0, 1), edit distance 0); the candidate and the definition
-        count deleting the loop and inserting the edge (2).
-
+        NetworkX's graph_edit_distance substitutes a self-loop for an ordinary edge at no cost
+        when the loop's node is mapped onto one endpoint ((1, 1) against (0, 1), edit distance 0);
+        the definition counts deleting the loop and inserting the edge (2). Under every node map
+        NetworkX's cost is at most the definition's, so its distance is never the larger.
 ged_labels:
   params: {fn: ged, labels: both}
   applies_to: any

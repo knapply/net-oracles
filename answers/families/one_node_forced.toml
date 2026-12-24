@@ -17,7 +17,7 @@ correlation are ratios whose denominators vanish with one value."""
 method = """harness/fixtures/single_node: one node, 0, no edge (n = 1). Partitions are compared as
 partitions (harness/manifest: compare = partition), so any one label is the same answer; a list of
 nodes or colours is written by node."""
-verified_by = ["worked by hand from the definitions; compared with the goldens"]
+verified_by = ["worked by hand from the definitions; the derivation is printed with each case"]
 signed_by = []
 
 [[case]]
@@ -78,20 +78,20 @@ value = []
 graph = "single_node"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "leiden_connected"
-derivation = """Whatever the method, the one node forms one group, which is connected: 1 piece."""
+derivation = """Whatever the method, the one node forms one group, which is connected: the share of connected groups is 1."""
 value = [1]
 [[case.plant]]
-why = "pieces counted as edges of the groups (0)"
+why = "connected groups counted by their edges (0)"
 value = [0]
 
 [[case]]
 graph = "single_node"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "leiden_connected_cpm"
-derivation = """Whatever the method, the one node forms one group, which is connected: 1 piece."""
+derivation = """Whatever the method, the one node forms one group, which is connected: the share of connected groups is 1."""
 value = [1]
 [[case.plant]]
-why = "pieces counted as edges of the groups (0)"
+why = "connected groups counted by their edges (0)"
 value = [0]
 
 [[case]]
@@ -197,17 +197,6 @@ value = ["nan"]
 [[case]]
 graph = "single_node"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
-entry = "eigenvector_ucinet"
-derivation = """The adjacency matrix is the 1 x 1 zero matrix; its eigenvector is [1], which already has
-unit norm and a positive sum."""
-value = [1]
-[[case.plant]]
-why = "0 for a node without ties"
-value = [0]
-
-[[case]]
-graph = "single_node"
-graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "structural_equivalence_euclidean"
 derivation = """The distance matrix of one node is its distance to itself, 0."""
 value = [0]
@@ -235,17 +224,6 @@ value = [0, "nan", "nan", "nan"]
 [[case.plant]]
 why = "0 at a lag with no pairs (sna's convention)"
 value = [0, 0, 0, 0]
-
-[[case]]
-graph = "single_node"
-graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
-entry = "network_autocorrelation_correlation"
-derivation = """Lags 0 to 3: the correlation divides by the variance of one value, 0, so lag 0 is 0 / 0 (nan);
-lags 1 to 3 have no pairs (nan)."""
-value = ["nan", "nan", "nan", "nan"]
-[[case.plant]]
-why = "1 at lag 0 (a variable's correlation with itself)"
-value = [1, "nan", "nan", "nan"]
 
 [[case]]
 graph = "single_node"

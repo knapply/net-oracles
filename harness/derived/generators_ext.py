@@ -7,7 +7,7 @@ A case result is the node count and edge count, then the sorted edge list
 (an undirected edge as (smaller, larger), an arc as (source, target)); for
 the graphicality questions a case result is the single value 1 or 0.
 
-Node numbering (also in docs/drafts/convention_atlas.md):
+Node numbering:
 
 - barbell, lollipop, generalized Petersen, Turan, LCF, Dorogovtsev-
   Goltsev-Mendes: NetworkX's integer numbering (Turan: NetworkX's parts, the

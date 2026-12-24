@@ -24,9 +24,15 @@ def pair(a, b, outcome, known=""):
 
 
 class Pairs(unittest.TestCase):
-    def test_tolerance_is_twice_the_looser(self):
+    def test_tolerance_is_the_sum_of_the_two_sides(self):
         t = ag.pair_tol({"abs": 1e-12, "rel": 0.0}, {"abs": 0.0, "rel": 1e-9})
-        self.assertEqual(t, {"abs": 2e-12, "rel": 2e-9})
+        self.assertEqual(t, {"abs": 1e-12, "rel": 1e-9})
+        # equal tolerances: twice one, the bound of two references on either side of the value
+        self.assertEqual(ag.pair_tol({"abs": 0.005, "rel": 0.0}, {"abs": 0.005, "rel": 0.0}), {"abs": 0.01, "rel": 0.0})
+        # unequal: the looser side is not doubled (Gephi's 0.02 against a side exact to 2e-11)
+        t = ag.pair_tol({"abs": 0.02, "rel": 0.0}, {"abs": 2e-11, "rel": 2e-10})
+        self.assertEqual(ag.compare_values([0.0], [0.026], False, False, t)[0], "differs")
+        self.assertEqual(ag.compare_values([0.0], [0.019], False, False, t)[0], "agree")
 
     def test_compare(self):
         tol = {"abs": 0.0, "rel": 1e-9}
@@ -50,6 +56,13 @@ class Pairs(unittest.TestCase):
         self.assertEqual(sorted(r["group"] for r in ag.known_for(known, "e", "y", "x", {"loops"}, v)), ["O1"])
         # `against` of a `*` key names the other side of the pair
         self.assertEqual(ag.known_for(known, "e", "q", "z", set(), v), [])
+        nan = float("nan")      # `other`: only where the other side has no value
+        o1 = {("e", "x"): [{"group": "O1", "entry": "e", "tool": "x", "against": ["y"], "other": [nan],
+                           "within": {"nonfinite": "any"}}]}
+        self.assertEqual(len(ag.known_for(o1, "e", "x", "y", set(), ([1e-8], [nan], False, False))), 1)
+        self.assertEqual(len(ag.known_for(o1, "e", "y", "x", set(), ([nan], [1e-8], False, False))), 1)
+        self.assertEqual(ag.known_for(o1, "e", "x", "y", set(), ([1e-8], [0.0], False, False)), [])
+        self.assertEqual(ag.known_for(o1, "e", "x", "y", set()), [])
 
     def test_known_key_within(self):
         # a key bound by `within` explains a disagreement of the size it records, not a larger one
@@ -59,6 +72,18 @@ class Pairs(unittest.TestCase):
         large = ([1.0, 2.0], [1.0, 2.1], False, False)
         self.assertEqual([r["group"] for r in ag.known_for(known, "e", "x", "y", set(), small)], ["H9"])
         self.assertEqual(ag.known_for(known, "e", "x", "y", set(), large), [])
+        self.assertEqual(ag.known_for(known, "e", "x", "y", set()), [])
+
+    def test_known_key_gives(self):
+        # a key that blames the tool for a constant output does not explain another wrong output
+        known = {("e", "x"): [{"entry": "e", "tool": "x", "class": "oracle_bug", "group": "O9",
+                               "against": ["y"], "gives": [0], "within": {"abs": 2}}]}
+        zeros, other = ([0.0, 0.0], [1.0, 2.0], False, False), ([1.0, 2.1], [1.0, 2.0], False, False)
+        self.assertEqual([r["group"] for r in ag.known_for(known, "e", "x", "y", set(), zeros)], ["O9"])
+        back = (zeros[1], zeros[0], False, False)
+        self.assertEqual([r["group"] for r in ag.known_for(known, "e", "y", "x", set(), back)], ["O9"])
+        self.assertEqual(ag.known_for(known, "e", "x", "y", set(), other), [])
+        self.assertEqual(ag.known_for(known, "e", "x", "y", set(), back), [])
         self.assertEqual(ag.known_for(known, "e", "x", "y", set()), [])
 
     def test_a_key_without_within_explains_nothing(self):
@@ -120,6 +145,23 @@ class Units(unittest.TestCase):
         self.assertIsNone(ag.state_of(C(alone=5), "checked-agrees"))
         self.assertEqual(ag.state_of(C(agree=3, defect=1), "not-judged"), "checked-defect")
         self.assertIsNone(ag.state_of(C(agree=3, defect=1, differs=1), ""))
+
+
+class DefectWithoutANumber(unittest.TestCase):
+    """A listed defect whose tool gives no number where the definition has a value."""
+    def pairs(self, tool_state="undefined", def_state="values", fixtures=("g",)):
+        sides = {("g", "e"): {"definition": dict(side("definition"), state=def_state), "x": dict(side("x"), state=tool_state)}}
+        return ag.defect_pairs(sides, {("e", "x"): {"fixtures": list(fixtures)}})
+
+    def test_the_pair_is_written(self):
+        got = self.pairs()
+        self.assertEqual([(p["fixture"], p["a"], p["b"], p["outcome"]) for p in got],
+                         [("g", "definition", "x", "value_vs_undefined")])
+
+    def test_only_there(self):
+        self.assertEqual(self.pairs(tool_state="values"), [])        # compared as any pair
+        self.assertEqual(self.pairs(def_state="undefined"), [])      # no number on either side is no defect
+        self.assertEqual(self.pairs(fixtures=("h",)), [])
 
 
 class Trace(unittest.TestCase):

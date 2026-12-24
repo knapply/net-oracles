@@ -2,19 +2,18 @@
 """Golden values for ego networks and two-mode networks, computed directly
 from their definitions.
 
-This oracle shares no code or algorithmic strategy with the candidate.
 Neighborhoods come from repeated expansion of adjacency sets; ties among
 alters are checked pair by pair; components come from the boolean
 transitive closure; ego betweenness and two-mode betweenness count
 shortest paths pair by pair from Floyd-Warshall distances with exact
-integers and fractions (the candidate uses Brandes' accumulation over
-breadth-first searches). Two-mode scores are evaluated on the incidence
+integers and fractions (not Brandes' accumulation over breadth-first
+searches). Two-mode scores are evaluated on the incidence
 matrix: projections as exact matrix products, eigenvector scores from a
-dense singular value decomposition with numpy (the candidate uses power
-iteration), and normalizations from the formulas of Borgatti and Everett
+dense singular value decomposition with numpy (no value where the leading
+singular value is repeated or 0: the vectors are then not unique), and normalizations from the formulas of Borgatti and Everett
 (1997).
 
-Undefined values (NaN) are written as -1, as the candidate adapter does.
+Undefined values (NaN) are written as -1.
 
     python3 oracles/twomode_definition_oracle.py
 """
@@ -38,6 +37,9 @@ AREA = "twomode"
 MAX_NODES = 600
 UNDEFINED = math.nan     # written nan (reference format 2, runner/cells.py)
 INF = None
+# Two leading singular values within this (relative) are a repeated value: the rule of the
+# one-mode eigenvector entries (topography_definition_oracle.py).
+SIMPLE_GAP = 1e-8
 
 
 def node_types(fx):
@@ -270,7 +272,14 @@ def twomode_measure(fx, types, e):
         return out
     if measure == "eigenvector":
         a = np.array([[float(x) for x in row] for row in b])
-        u, _, vt = np.linalg.svd(a)
+        if not a.size or not a.any():
+            return None  # no ties: every singular value is 0 and every vector is a singular vector
+        u, sv, vt = np.linalg.svd(a)
+        if len(sv) > 1 and sv[0] - sv[1] <= SIMPLE_GAP * sv[0]:
+            # the leading singular value is repeated (two components reach it: Perron-Frobenius
+            # makes it simple inside a connected component), so every vector of the leading
+            # singular subspace is an answer and none is the value
+            return None
         left, right = np.abs(u[:, 0]), np.abs(vt[0, :])
         left, right = left / np.linalg.norm(left), right / np.linalg.norm(right)
         out = [0.0] * fx.n

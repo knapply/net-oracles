@@ -6,9 +6,8 @@
 # (`chudnovsky2006strong`), AT-free graphs
 # (`lekkerkerker1962representation`), chordal graphs (`tarjan1984simple`;
 # Fulkerson and Gross 1965 for the definition oracle), and minimal
-# triangulations (`berry2004maximum`). Format: see ../README.md; runners,
-# inputs, and encodings in the candidate's adapter. Candidate and oracles
-# read the simple graph with edges sorted by (u, v), whose adjacency is in
+# triangulations (`berry2004maximum`). Format: see ../../README.md; runners,
+# inputs, and encodings in a candidate's adapter. Every tool reads the simple graph with edges sorted by (u, v), whose adjacency is in
 # node order.
 st_dominating:
   params: {fn: st_dominating}
@@ -21,18 +20,19 @@ st_dominating:
       call: "[nx.is_dominating_set(G, even nodes), nx.is_dominating_set(G, [0])]"
 
 st_cds:
+  non_numbers: [NA]
   params: {fn: st_cds}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "Guha and Khuller's greedy: from the first node of largest degree, add the seen node with the most unseen neighbours (the first seen on ties), which sees them in node order; sorted, -1 if disconnected"
+      call: "Guha and Khuller's greedy: from the first node of largest degree, add the seen node with the most unseen neighbours (the first seen on ties), which sees them in node order; sorted; NA if disconnected: no connected set dominates"
       note: >-
         A heuristic's result is defined by its procedure and tie rules; the definition
         oracle states them and is written apart from NetworkX's code
         (oracles/structure_nx_definition_oracle.py).
     networkx:
-      call: "sorted(nx.connected_dominating_set(G_sorted)) (-1 if disconnected)"
+      call: "sorted(nx.connected_dominating_set(G_sorted)); NA if disconnected: no connected set dominates"
 
 st_regular:
   params: {fn: st_regular}
@@ -64,23 +64,24 @@ st_kl:
         has always stopped above 300 edges, which this limit now declares; NetworkX's reading
         differs from the definition on most inputs anyway (the reason below), so the three large
         networks would add only more differing rows.
+      expect: [{ge: true}]
       differs_on: [davis_twomode, florentine, gnp_dir_sparse, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und,
                    real_small_activsg200, real_small_borders_africa, real_small_borders_europe,
                    real_small_go_slim, real_small_osm_village, real_weights_dir, real_weights_und,
                    southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       reason: >-
-        F097: kl_connected_subgraph documents paths of length at most k but
-        counts paths of any length, found one after another in the whole
-        input graph rather than in the subgraph being built, so it keeps
-        edges whose ends have no common neighbour (a 4-cycle is kept whole).
-        Re-running that reading (has the edge's ends another path in the
-        graph, and a third after removing a shortest one) reproduces
-        NetworkX on all 27 fixtures, and on the five real networks listed
-        (activsg200, borders_africa, borders_europe, go_slim, osm_village:
-        equal on every edge, measured); the fixtures listed are those where
-        it differs from the definition.
-
+        F097: kl_connected_subgraph documents paths of length at most k but counts paths of any length,
+        found one after another in the whole input graph rather than in the subgraph being built, so it
+        keeps edges whose ends have no common neighbour (a 4-cycle is kept whole). Re-running that
+        reading (has the edge's ends another path in the graph, and a third after removing a shortest
+        one) reproduces NetworkX on all 27 fixtures, and on the five real networks listed (activsg200,
+        borders_africa, borders_europe, go_slim, osm_village: equal on every edge, measured); the
+        fixtures listed are those where it differs from the definition. Every path of length 2 the
+        definition needs is also found by NetworkX's search in the whole graph (such paths share no
+        edge), so NetworkX keeps every edge the definition keeps: 1 where the definition has 0, never
+        the reverse.
 st_tournament:
+  non_numbers: [NA]
   params: {fn: st_tournament}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -91,14 +92,29 @@ st_tournament:
       call: "[nx.tournament.is_tournament(G), nx.tournament.is_strongly_connected(G)] on the simple DiGraph"
 
 st_intersection:
+  non_numbers: [NA]
   params: {fn: st_intersection}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "b_i and c_i from all pairwise distances, consistent over pairs at each distance"
+      call: "b_i and c_i from all pairwise distances, consistent over pairs at each distance, on the simple graph (loops and parallel edges dropped); NA where they are not (no intersection array)"
     networkx:
-      call: "nx.intersection_array(G) (-1 where it raises)"
+      call: "nx.intersection_array(G) (NA where it raises)"
+      witness: [st_intersection--networkx--75f6dd2d]
+      expect: [{instead: [NA]}]
+      differs_when: [symmetric_nodes, loops, multi_edges]
+      reason: >-
+        NetworkX does not recognise a long cycle as distance-regular, though every cycle is:
+        intersection_array stops with "not distance regular" once a distance exceeds 8 log2(n) / 3,
+        and a cycle has diameter floor(n / 2), above that from n = 26 on (networkx 3.7,
+        algorithms/distance_regular.py). It then has no array and the script writes NA. The script
+        hands NetworkX the simple graph, as the definition reads it, so a loop or a parallel edge
+        plays no part in the difference; the tags are those that every such graph carries. A
+        distance-regular graph is regular, so its nodes are symmetric_nodes unless a loop or a
+        parallel edge, which the tag's refinement counts, tells them apart: deep fuzz of seed
+        20261226505 met m002_cycle (graph seed 20261226507), a 70-cycle with a loop at node 66 and
+        doubled edges and no symmetric nodes, where NetworkX gives none with and without the loop.
 
 st_perfect:
   params: {fn: st_perfect}
@@ -121,6 +137,7 @@ st_at_free:
       call: "nx.is_at_free(G)"
 
 st_chordal:
+  non_numbers: [NA]
   params: {fn: st_chordal}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
@@ -160,50 +177,68 @@ st_planar:
       call: "nx.is_planar(G)"
 
 st_counterexample:
+  non_numbers: [NA]
   params: {fn: st_counterexample}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "delete the edges (u < v) in lexicographic order, each unless its deletion leaves the graph planar (path addition on each block); the edges left, or [-1] if planar"
+      call: "delete the edges (u < v) in lexicographic order, each unless its deletion leaves the graph planar (path addition on each block); the edges left, or NA if planar"
       note: >-
         The edges left depend only on the deletion order, which is NetworkX's on the
         graph built from sorted edges (each node's edges to larger nodes in node order),
         not on the planarity test (oracles/structure_nx_definition_oracle.py).
     networkx:
-      call: "sorted edges of nx.get_counterexample(G), or [-1] if planar"
+      call: "sorted edges of nx.get_counterexample(G), or NA if planar"
 
 st_kuratowski:
+  non_numbers: [NA]
   params: {fn: st_kuratowski}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "-1 if planar (path addition), else 1"
+      call: "NA if planar (path addition), else 1"
     networkx:
-      call: "1 if nx.get_counterexample(G) smooths to K5 or K3,3, -1 if planar"
+      call: "1 if nx.get_counterexample(G) smooths to K5 or K3,3, NA if planar"
 
 st_embedding:
+  non_numbers: [NA]
   params: {fn: st_embedding}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (NetworkX's construction picks one of the embeddings)"
+      call: "no value: NetworkX's construction picks one of the embeddings; what every embedding must satisfy (Euler's formula) is checked in st_embedding_euler"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: which planar embedding is returned is defined by NetworkX's left-right construction
     networkx:
-      call: "check_planarity(G)[1].get_data(): each node's neighbours clockwise, flat with a count first; [-1] if not planar"
+      call: "check_planarity(G)[1].get_data(): each node's neighbours clockwise, flat with a count first; NA if not planar"
+      expect: [{property: planar_embedding_valid}]
+      differs_on: [florentine, kite, real_small_glottolog_chibchan, real_small_go_slim,
+        real_small_osm_village, star8]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
+        which Python iterates the nodes (set and dict order), which decides its ties and
+        starting points and which NetworkX does not document. On each listed fixture
+        NetworkX's own procedure, run on the same graph with its nodes renamed and its
+        answer mapped back, gives another answer, not the same one written in another order
+        (scripts/order_dependence.py names the renaming and says how answers are compared),
+        so several answers fit the procedure and none may stand as the reference. On the
+        fixtures not listed no renaming changed it. st_embedding_euler checks a candidate's
+        rotation system by Euler's formula.
 
 st_embedding_euler:
+  non_numbers: [NA]
   params: {fn: st_embedding_euler}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "1 if planar (path addition): an embedding of a planar graph satisfies V - E + F = 1 + C; -1 if not planar"
+      call: "1 if planar (path addition): an embedding of a planar graph satisfies V - E + F = 1 + C; NA if not planar"
     networkx:
-      call: "1 if the faces of check_planarity(G)[1] satisfy V - E + F = 1 + C, -1 if not planar"
+      call: "1 if the faces of check_planarity(G)[1] satisfy V - E + F = 1 + C, NA if not planar"
 
 # Weighted matchings as NetworkX computes them (Edmonds 1965,
 # `edmonds1965paths`, `edmonds1965maximum`; Galil 1986,
@@ -234,7 +269,8 @@ st_mwm_pairs:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (NetworkX's procedure picks among optimal matchings and orients each pair)"
+      call: "no value: NetworkX's procedure picks among optimal matchings and orients each pair; the optimal weights and sizes, which are unique, are checked by integer programs in st_mwm"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: which optimal matching is returned, and each pair's orientation, are defined by NetworkX's procedure
     networkx:
@@ -259,19 +295,20 @@ st_mwm_pairs:
         orientation of the pairs changes).
 
 st_kfactor:
+  non_numbers: [NA]
   params: {fn: st_kfactor}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "for k = 1, 2, 3: k n / 2 if an integer program finds a spanning k-regular subgraph, else -1"
+      call: "for k = 1, 2, 3: k n / 2 if an integer program finds a spanning k-regular subgraph, else NA"
       undefined_on: [real_small_bea_use71]
       undefined_reason: >-
         bea_use71 (71 nodes, 3881 edges): the measure is an exhaustive search (its cost
         grows exponentially or with a high power of the size), and it did not finish within
         90 s in a measured run on this network, so it is not computed here.
     networkx:
-      call: "for k = 1, 2, 3: the number of edges of nx.k_factor(G, k), -1 if NetworkX finds none"
+      call: "for k = 1, 2, 3: the number of edges of nx.k_factor(G, k), NA if NetworkX finds none"
       undefined_on: [real_small_bea_use71, real_small_state_migration]
       undefined_reason: >-
         bea_use71 (71 nodes, 3881 edges), state_migration (52 nodes, 2704 edges): the
@@ -280,32 +317,48 @@ st_kfactor:
         so it is not computed here.
 
 st_kfactor_edges:
+  non_numbers: [NA]
   params: {fn: st_kfactor_edges}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (NetworkX's matching picks the factor)"
+      call: "no value: NetworkX's matching picks the factor; whether a k-factor exists, and its size, are checked by an integer program in st_kfactor"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: which k-factor is returned, and its edge order, are defined by NetworkX's procedure
     networkx:
-      call: "for k = 1, 2: the edges of nx.k_factor(G, k) in order, flat, with their count first (-1 if none)"
+      call: "for k = 1, 2: the edges of nx.k_factor(G, k) in order, flat, with their count first (NA if none)"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_reason: >-
         bea_use71 (71 nodes, 3881 edges), senate_month (130 nodes, 2791 edges): the measure
         is an exhaustive search (its cost grows exponentially or with a high power of the
         size), and it did not finish within 90 s in a measured run on these networks, so it
         is not computed here.
+      differs_on: [complete5_dir, complete6, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, kite,
+        multi_loops_dir, uniform_weights, weighted_dir, weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
+        which Python iterates the nodes (set and dict order), which decides its ties and
+        starting points and which NetworkX does not document. On each listed fixture
+        NetworkX's own procedure, run on the same graph with its nodes renamed and its
+        answer mapped back, gives another answer, not the same one written in another order
+        (scripts/order_dependence.py names the renaming and says how answers are compared),
+        so several answers fit the procedure and none may stand as the reference. On the
+        fixtures not listed no renaming changed it. What changes is the factor itself (its
+        set of edges). st_kfactor checks the number of edges of each factor, which every
+        answer shares.
 
 st_edge_cover:
+  non_numbers: [NA]
   params: {fn: st_edge_cover}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the least number of edges covering every node (integer program), -1 with an isolated node"
+      call: "the least number of edges covering every node (integer program), NA with an isolated node"
     networkx:
-      call: "len(nx.min_edge_cover(G)) counting each edge once, -1 with an isolated node"
+      call: "len(nx.min_edge_cover(G)) counting each edge once, NA with an isolated node"
 
 # Colourings as NetworkX computes them: greedy largest first (Welsh and
 # Powell 1967, `welsh1967upper`), with interchange (Kosowski and
@@ -318,11 +371,31 @@ st_coloring:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (each colouring is defined by NetworkX's procedure)"
+      call: "no value: each colouring is defined by NetworkX's procedure and tie order; that each is proper, and the equitable ones equitable, is checked in st_coloring_valid"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: which proper colouring is returned is defined by NetworkX's procedure
     networkx:
       call: "colours per node from greedy_color(G, 'largest_first'), (G, 'largest_first', interchange=True), (G, 'DSATUR'), equitable_color(G, D + 1), equitable_color(G, D + 3) on the simple undirected graph"
+      expect: [{property: st_coloring_valid}]
+      differs_on: [cycle7_dir, davis_twomode, empty, florentine, gnp_dir_dense, gnp_dir_sparse,
+        gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
+        multi_loops_und, path10, real_small_activsg200, real_small_bea_use71,
+        real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
+        real_small_go_slim, real_small_osm_village, real_small_senate_month, real_weights_dir,
+        real_weights_und, southern_women, two_triangles_isolate, twomode_random,
+        twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
+        which Python iterates the nodes (set and dict order), which decides its ties and
+        starting points and which NetworkX does not document. On each listed fixture
+        NetworkX's own procedure, run on the same graph with its nodes renamed and its
+        answer mapped back, gives another answer, not the same one written in another order
+        (scripts/order_dependence.py names the renaming and says how answers are compared),
+        so several answers fit the procedure and none may stand as the reference. On the
+        fixtures not listed no renaming changed it. What changes is a colouring's classes,
+        not only their numbers. st_coloring_valid checks that a candidate's colourings are
+        proper and, for the last two, equitable.
 
 st_coloring_valid:
   params: {fn: st_coloring_valid}
@@ -333,7 +406,7 @@ st_coloring_valid:
     lines: "the five colourings of st_coloring one after another, n values each"
   oracles:
     definition:
-      call: "the runner's checks of the candidate's five colourings (runner/objects.py st_coloring_valid): each proper on the simple graph; the two equitable ones (D + 1 and D + 3 colours, D the largest degree) with every colour in 0 .. k - 1 and the k class sizes differing by at most one; the oracle writes five ones (Hajnal and Szemerédi 1970)"
+      call: "the runner's checks of the answer's five colourings (runner/objects.py st_coloring_valid): each proper on the simple graph; the two equitable ones (D + 1 and D + 3 colours, D the largest degree) with every colour in 0 .. k - 1 and the k class sizes differing by at most one; the oracle writes five ones (Hajnal and Szemerédi 1970)"
     networkx:
       call: "the same checks on NetworkX's colourings"
 
@@ -349,7 +422,11 @@ st_triads:
   oracles:
     definition:
       call: "every triple meeting the subset classified by its mutual, asymmetric and null dyads and their orientation; subsets: all nodes, even nodes, node 0"
-      reason: with a node subset, NetworkX's boundary correction counts a self-loop at a node outside the subset as half of a mutual dyad (the node is in its own pred-and-succ set), so its 102 and 003 counts for the subset are off by one; the candidate reproduces NetworkX
+      reason: >-
+        with a node subset, NetworkX's boundary correction counts a self-loop at a node
+        outside the subset as half of a mutual dyad (the node is in its own pred-and-succ
+        set), so its 102 and 003 counts for the subset are off by one, which the
+        definition's are not
       differs_when: [loops]
     networkx:
       call: "nx.triadic_census(G), (G, even nodes), (G, [0]) on the MultiDiGraph"
@@ -358,7 +435,7 @@ st_triads:
 # 1954, `tutte1954contribution`) polynomials of the simple undirected graph
 # on the sorted pairs, as NetworkX's chromatic_polynomial and
 # tutte_polynomial define them; exponential, so computed only for graphs
-# of at most 20 edges ([-1] otherwise, in the candidate and both oracles).
+# of at most 20 edges (declared undefined beyond).
 # The NetworkX oracle needs sympy (its goldens were produced where sympy is
 # installed and are kept when it is not).
 st_polynomials:
@@ -368,24 +445,36 @@ st_polynomials:
   oracles:
     definition:
       call: "chromatic: Whitney's sum over edge subsets of (-1)^|A| x^c(A); Tutte: the rank-generating sum over all edge subsets"
+      undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_small_activsg200, real_small_senate_month, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_und]
+      undefined_reason: >-
+        The polynomials exist, but the simple graph has more than 20 edges and the expansion
+        over its edge subsets is not run. Both scripts wrote -1 here as a value until 24
+        December 2026.
     networkx:
       call: "coefficients of sympy.Poly(nx.chromatic_polynomial(G), x) and of nx.tutte_polynomial(G) in x, y"
+      undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_small_activsg200, real_small_senate_month, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_und]
+      undefined_reason: >-
+        The polynomials exist, but the simple graph has more than 20 edges and the expansion
+        over its edge subsets is not run. Both scripts wrote -1 here as a value until 24
+        December 2026.
 
 # Travelling-salesman walks as NetworkX's traveling_salesman_problem
 # computes them over all nodes of the weighted simple graph (Christofides
 # 1976, `christofides1976worst`; the greedy nearest-neighbour heuristic,
 # Rosenkrantz, Stearns and Lewis 1977, `rosenkrantz1977analysis`).
 st_tsp:
+  non_numbers: [NA]
   params: {fn: st_tsp}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (each walk is defined by NetworkX's procedure)"
+      call: "no value: each walk is defined by NetworkX's heuristics and tie order; that each visits every node along edges, the cycles closing, is checked in st_tsp_valid"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: which walk is returned is defined by NetworkX's heuristics and tie order
     networkx:
-      call: "traveling_salesman_problem(G) (Christofides), (G, method=greedy_tsp), (G, cycle=False), each with its length first; [-1] if G is disconnected or has fewer than two nodes"
+      call: "traveling_salesman_problem(G) (Christofides), (G, method=greedy_tsp), (G, cycle=False), each with its length first; NA if G is disconnected or has fewer than two nodes"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: negative weights taken as path lengths. NetworkX's shortest-path
@@ -393,16 +482,31 @@ st_tsp:
         paths found: negative weights?' or return values that are not shortest-path lengths
         (senate_month has 836 negative edges (on an undirected network each is a negative
         cycle)).
+      expect: [{property: tour_walks_valid}]
+      differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, karate, kite,
+        les_miserables, real_small_activsg200, real_weights_und, southern_women, star8,
+        twomode_random, twomode_weighted, uniform_weights, weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
+        which Python iterates the nodes (set and dict order), which decides its ties and
+        starting points and which NetworkX does not document. On each listed fixture
+        NetworkX's own procedure, run on the same graph with its nodes renamed and its
+        answer mapped back, gives another answer, not the same one written in another order
+        (scripts/order_dependence.py names the renaming and says how answers are compared),
+        so several answers fit the procedure and none may stand as the reference. On the
+        fixtures not listed no renaming changed it. st_tsp_valid checks that a candidate's
+        walks are closed walks (a path for the third) that visit every node along edges.
 
 st_tsp_valid:
+  non_numbers: [NA]
   params: {fn: st_tsp_valid}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "for each walk: 1 if consecutive nodes are adjacent, every node is visited, and the cycles return to their start; [-1] if disconnected"
+      call: "for each walk: 1 if consecutive nodes are adjacent, every node is visited, and the cycles return to their start; NA (no walk) if disconnected or under two nodes"
     networkx:
-      call: "the same checks on NetworkX's walks"
+      call: "the same checks on NetworkX's walks; NA (no walk) if disconnected or under two nodes"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: negative weights taken as path lengths. NetworkX's shortest-path
@@ -415,16 +519,19 @@ st_tsp_valid:
 # fixture labels are integers, whose hash is the value): asteroidal triples
 # and tournament Hamiltonian paths.
 st_asteroidal:
+  non_numbers: [NA]
   params: {fn: st_asteroidal}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "no closed form (which triple is returned is defined by NetworkX's set order; st_asteroidal_valid checks it)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: which asteroidal triple is found first follows NetworkX's iteration over Python sets
     networkx:
-      call: "nx.find_asteroidal_triple(G): the triple, or [-1]"
+      call: "nx.find_asteroidal_triple(G): the triple, or NA"
+      expect: [{property: asteroidal_triple_valid}]
       differs_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
         les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, southern_women,
         twomode_random, twomode_weighted, uniform_weights, weighted_und]
@@ -439,14 +546,15 @@ st_asteroidal:
         which does not depend on the order.
 
 st_asteroidal_valid:
+  non_numbers: [NA]
   params: {fn: st_asteroidal_valid}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "1 if an asteroidal triple exists (checked by brute force), else -1"
+      call: "1 if an asteroidal triple exists (checked by brute force), else NA"
     networkx:
-      call: "1 if nx.find_asteroidal_triple(G) returns a triple, else -1"
+      call: "1 if nx.find_asteroidal_triple(G) returns a triple, else NA"
 
 st_hampath:
   params: {fn: st_hampath}
@@ -454,7 +562,8 @@ st_hampath:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "no closed form (the order is defined by NetworkX's insertions over its subgraph views)"
+      call: "no value, and no check: the procedure is published for tournaments, where the result is a Hamiltonian path and could be checked as one, but no directed graph here or in the generated graphs' families is a tournament, and on other digraphs the result has no property to check; the row is NetworkX's insertion order only"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: on graphs that are not tournaments the result is only NetworkX's insertion order
     networkx:
@@ -482,10 +591,12 @@ st_chordal_order:
   oracles:
     definition:
       call: "no closed form (the order follows NetworkX's iteration over Python sets; st_chordal checks the cliques)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: the order of the cliques follows NetworkX's maximum cardinality search over Python sets
     networkx:
       call: "nx.chordal_graph_cliques(nx.complete_to_chordal_graph(G)[0]): each clique sorted, in NetworkX's order"
+      expect: [{property: chordal_cliques_valid}]
       differs_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
         les_miserables, multi_loops_und, path10, real_small_activsg200, real_small_senate_month,
         real_weights_und, southern_women, star8, two_triangles_isolate, twomode_random,
@@ -508,10 +619,12 @@ st_junction:
   oracles:
     definition:
       call: "no closed form (which clique tree is returned follows NetworkX's clique order and tie order; st_junction_valid checks it)"
+      everywhere: the oracle evaluates nothing for this entry, so its undefined_reason holds on every graph
       undefined_when: [directed, undirected]
       undefined_reason: among the maximum-weight spanning trees of the clique graph NetworkX returns the one its order picks
     networkx:
       call: "nx.junction_tree(G): per node (0 clique / 1 sepset, members), then (-1, i, j) per edge, in NetworkX's order"
+      expect: [{property: junction_tree_valid}]
       differs_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
         les_miserables, multi_loops_und, path10, real_small_activsg200, real_small_senate_month,
         real_weights_und, southern_women, star8, two_triangles_isolate, twomode_random,
@@ -523,9 +636,9 @@ st_junction:
         fixture NetworkX's own procedure, run on the same graph with its nodes renamed and
         its answer mapped back, gives another answer (scripts/order_dependence.py names the
         renaming), so several answers fit the procedure and none may stand as the reference.
-        On the fixtures not listed no renaming changed it. st_junction_valid checks the
-        candidate's junction tree (cliques cover every edge, sepsets are the intersections
-        of their cliques, running intersection).
+        On the fixtures not listed no renaming changed it. st_junction_valid checks an
+        answer's junction tree (cliques cover every edge, sepsets are the intersections of
+        their cliques, running intersection).
 
 st_junction_valid:
   params: {fn: st_junction_valid}

@@ -1,6 +1,0 @@
-{
- "class": "oracle_bug",
- "entry": "eigenvector_weighted",
- "group": "O21",
- "tool": "pyigraph"
-}

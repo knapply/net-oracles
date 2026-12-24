@@ -19,7 +19,7 @@ and Swart 2008).
   correct label propagation ends at a fixed point, so the value is 1; this is
   that property shown on another lineage's procedure.
 - Fluid communities, number of groups: the groups of `asyn_fluidc(G, k,
-  seed = 1)` on connected simple graphs of at least k nodes, -1 where NetworkX
+  seed = 1)` on connected simple graphs of at least k nodes, NA where NetworkX
   finds the network disconnected or too small (the method does not apply).
 - Girvan-Newman cut: the first partition of `girvan_newman` with the asked
   number of groups (removal of the edge of highest betweenness, the first in
@@ -59,6 +59,7 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "networkx"
@@ -135,7 +136,8 @@ def cpm_quality(fx, groups, gamma):
 
 
 def seed_sample(e, fx):
-    """[(quality, groups)] of NetworkX's partition for each seed 0..seeds-1."""
+    """[(quality, groups)] of NetworkX's partition for each seed 0..seeds-1 (unit.sample_params: the reference
+    sample, then the screen blocks)."""
     weighted = bool(e.get("weighted"))
     weight = "weight" if weighted else None
     g = simple(fx, weighted)
@@ -152,6 +154,8 @@ def seed_sample(e, fx):
         elif e["fn"] == "label_propagation" and e.get("variant") == "fast":
             groups = nx.community.fast_label_propagation_communities(g, weight=weight, seed=s)
         elif e["fn"] == "fluid_communities":
+            if int(e["k"]) > fx.n:
+                raise unit.Refused("fewer nodes than communities to start")
             groups = [set(c) for c in nx.community.asyn_fluidc(g, int(e["k"]), seed=s)]
             out.append((float(nx.community.modularity(g, groups)),))
             continue
@@ -170,7 +174,7 @@ def compute(spec: dict, fx):
     e = spec["params"]
     fn = e["fn"]
     if e.get("output") == "seed_sample":
-        return seed_sample(e, fx)
+        return seed_sample(unit.sample_params(spec, fx), fx)
     weighted = e.get("weighted", False)
     weight = "weight" if weighted else None
     if fn == "girvan_newman_cut":
@@ -202,7 +206,7 @@ def compute(spec: dict, fx):
     if fn == "fluid_communities" and e.get("output") == "groups":
         g = simple(fx)
         if fx.n < e["k"] or not nx.is_connected(g):
-            return [-1.0]
+            return [NA]
         return [len(list(nx.community.asyn_fluidc(g, e["k"], seed=1)))]
     if fn == "louvain_modularity" and "output" not in e:
         # layer (a) of the randomized lane on NetworkX's own partition: its Louvain partition with

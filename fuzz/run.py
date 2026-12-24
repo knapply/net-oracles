@@ -30,7 +30,8 @@ reimplemented. The scripts are those of the scheduled oracle job groups
 definition and NetworkX scripts of each area (except the areas listed in
 SKIP_AREAS, whose oracles are stochastic, need derived inputs a generated
 graph does not have, or are too slow per graph), the igraph (Python),
-NetworKit and rustworkx tool scripts, and the R scripts but R_SKIP.
+NetworKit, rustworkx, cdlib and graph-tool tool scripts, and the R
+scripts but R_SKIP.
 
 A script is written for the curated corpus and may stop on a generated
 graph (the null graph, negative weights, a division by zero), or take far
@@ -89,10 +90,16 @@ from unit import CELL_DECLINED, CELL_ERROR, CELL_ERRORS, ORACLE_RE  # noqa: E402
 # slow to run per graph.
 SKIP_AREAS = {"temporal", "rem", "ergm", "latent", "latent_space", "sbm", "siena", "rewiring",
               "models"}
-# Tool scripts run on generated graphs: those not named after an area (cdlib is the second side of the
-# partition comparisons, igraph the first), and the scripts of one area of python-igraph, NetworKit and
-# rustworkx, whose entries no other script of the tool answers.
-TOOL_SCRIPTS = ["pyigraph_oracle.py", "networkit_oracle.py", "rustworkx_oracle.py", "cdlib_oracle.py",
+# Tool scripts run on generated graphs: those not named after an area (cdlib is the
+# second side of the partition comparisons, igraph the first), and scripts of one area of python-igraph,
+# NetworKit and rustworkx, whose entries no other script of the tool answers. graph-tool runs
+# its core and its second-source measures (graphtool_core_oracle.py and
+# graphtool_more_oracle.py; not its block-model and epidemic script); the core
+# ones take about 10 minutes for a night's 225 graphs on one machine.
+TOOL_SCRIPTS = ["pyigraph_oracle.py", "communities_pyigraph_oracle.py", "networkit_oracle.py",
+                "rustworkx_oracle.py", "cdlib_oracle.py",
+                "graphtool_core_oracle.py", "graphtool_more_oracle.py", "communities_leidenalg_oracle.py",
+                "communities_networkit_oracle.py", "graphblas_oracle.py", "sknetwork_oracle.py",
                 "flow_pyigraph_oracle.py", "motifs_directed4_pyigraph_oracle.py", "paths_pyigraph_oracle.py",
                 "traversal_b_pyigraph_oracle.py", "bmatching_networkit_oracle.py", "trees_rustworkx_oracle.py",
                 "layout_random_rustworkx_oracle.py"]
@@ -131,7 +138,25 @@ def case_entries(graph: str) -> set[str]:
     if not f.exists():
         return set()
     c = json.loads(f.read_text())
-    return {c["entry"], *c.get("also", [])}
+    return {c["entry"], *c.get("also", [])} | witness_entries().get(graph[len("case-"):], set())
+
+
+_WITNESS: dict | None = None
+
+
+def witness_entries() -> dict[str, set[str]]:
+    """{case name: the entries whose oracle blocks name it as `witness`} (fuzz/triage.py
+    check_witnesses): a case graph is run for those entries too."""
+    global _WITNESS
+    if _WITNESS is None:
+        import yaml
+        _WITNESS = {}
+        for p in sorted((HARNESS / "manifest").glob("*.yaml")):
+            for k, v in (yaml.safe_load(p.read_text()) or {}).items():
+                for block in ((v.get("oracles") or {}) if isinstance(v, dict) else {}).values():
+                    for w in (block or {}).get("witness") or []:
+                        _WITNESS.setdefault(w, set()).add(k)
+    return _WITNESS
 
 
 def log(msg: str) -> None:
@@ -295,12 +320,13 @@ def run_script(script: Path, fixdir: Path, goldir: Path, timeout: float):
     """(status, last lines of output, the entries that ended in an error, the entries it gave a reason
     for not answering: cells_declined); status ok, timeout, skipped,
     cells (it went on to its end past those entries) or error (it stopped)."""
-    from run_oracles import interpreter
+    from run_oracles import CPU_KERNEL, interpreter
     cmd, why = interpreter(script)
     if cmd is None:
         return "skipped", why, [], []
     env = dict(os.environ, NETORACLES_FIXTURES_DIR=str(fixdir), NETORACLES_GOLDEN_DIR=str(goldir),
-               NETORACLES_SKIP_DECLARED="1", PYTHONHASHSEED="0", OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
+               NETORACLES_SKIP_DECLARED="1", PYTHONHASHSEED="0", OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1",
+               **CPU_KERNEL)
     env.pop("NETORACLES_MANIFEST_ONLY", None)
     code, text = run_bounded(cmd + [str(script)], env, timeout)
     cells, ended = cell_errors(text)

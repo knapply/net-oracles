@@ -1,13 +1,13 @@
 # Approximate Steiner trees: the measure `steiner_tree`, Mehlhorn's (1988,
 # `mehlhorn1988faster`) and Kou, Markowsky and Berman's (1981,
-# `kou1981fast`) 2-approximations. Format: see ../README.md; runners in
-# the candidate's adapter (through the generic net_run), definition oracle
+# `kou1981fast`) 2-approximations. Format: see ../../README.md; runners in
+# a candidate's adapter (through the generic net_run), definition oracle
 # steiner_definition_oracle.py, NetworkX oracle steiner_networkx_oracle.py,
 # rustworkx (rustworkx_oracle.py: its own Mehlhorn construction, whose ties
 # fall differently on some networks).
 #
-# The candidate follows NetworkX's searches, spanning trees and tie rules, so
-# its tree is NetworkX's: the entries compare the edge positions exactly.
+# The edge entries ask for NetworkX's searches, spanning trees and tie rules,
+# and compare the edge positions exactly.
 # The definition oracle checks the guarantee instead: the tree is valid and
 # its weight lies between the optimum (exact Dreyfus-Wagner on at most five
 # terminals) and 2 (1 - 1/t) times it. On the `kou` entries it also builds
@@ -24,15 +24,15 @@
 #
 # NetworkX's `kou` takes its terminals in the iteration order of Python sets,
 # and iterates a copy of a set (whose table can be smaller) beside the set
-# itself; the candidate takes one order, so the `kou` entries use three terminals
-# (0, 3 and 6), where the set and its copy iterate alike and the candidate is
-# given that order. With more terminals the trees can differ in ties (found
+# itself, so the `kou` entries use three terminals (0, 3 and 6), where the set
+# and its copy iterate alike, and state that order. With more terminals the
+# trees can differ in ties (found
 # with four terminals on 1 of 60 random sets on karate). The definition
 # entries keep five terminals: they check the guarantee, not the tie rule.
 #
 # Nothing is compared on the null graph, disconnected networks, parallel
-# edges (NetworkX's Graph keeps the last edge of a parallel set; the candidate
-# the first) and weighted runs on negative weights: the runners and the
+# edges (NetworkX's Graph keeps the last edge of a parallel set, one choice
+# among several) and weighted runs on negative weights: the runners and the
 # oracles return nothing there.
 
 steiner_mehlhorn:
@@ -42,18 +42,29 @@ steiner_mehlhorn:
   oracles:
     networkx:
       call: "nx.algorithms.approximation.steiner_tree(G, terminals, weight = 'weight', method = 'mehlhorn'), edge positions"
+      undefined_when: [disconnected, multi_edges]
+      undefined_reason: >-
+        A tree joining the terminals need not exist on a disconnected network, and with parallel
+        edges the edge positions of a tree are not unique. With a negative weight a cheapest
+        connected subgraph need not be a tree, and shortest paths need not exist.
     rustworkx:
       call: "rx.steiner_tree(G, terminals, weight_fn = float) (Mehlhorn's algorithm), edge positions"
+      expect: [{property: steiner_mehlhorn_valid}]
+      undefined_when: [disconnected, multi_edges]
+      undefined_reason: >-
+        A tree joining the terminals need not exist on a disconnected network, and with parallel
+        edges the edge positions of a tree are not unique. With a negative weight a cheapest
+        connected subgraph need not be a tree, and shortest paths need not exist.
       differs_on: [davis_twomode, florentine, gnp_und_dense, karate, les_miserables,
                    real_small_activsg200, real_weights_und, southern_women, twomode_random,
                    uniform_weights, weighted_und]
       reason: >-
-        Mehlhorn's construction is fixed only up to ties in the Voronoi regions, the shortest paths
-        and the spanning trees; the candidate follows NetworkX's tie rules and rustworkx breaks them
-        its own way, so on these networks its tree is another tree of the construction (of equal
-        weight, except on les_miserables, rustworkx's 32 edges against NetworkX's 30, and
-        uniform_weights, 17 against 18). On activsg200 (unit weights here) both trees have 112
-        edges.
+        Mehlhorn's construction is fixed only up to ties in the Voronoi regions, the
+        shortest paths and the spanning trees; the entry follows NetworkX's tie rules and
+        rustworkx breaks them its own way, so on these networks its tree is another tree of
+        the construction (of equal weight, except on les_miserables, rustworkx's 32 edges
+        against NetworkX's 30, and uniform_weights, 17 against 18). On activsg200 (unit
+        weights here) both trees have 112 edges.
 
 steiner_mehlhorn_weighted:
   params: {fn: steiner_tree, method: mehlhorn, stat: edges, terminals: third, weighted: true}
@@ -63,15 +74,25 @@ steiner_mehlhorn_weighted:
   oracles:
     networkx:
       call: "as steiner_mehlhorn with the edge weights"
+      undefined_when: [disconnected, multi_edges, negative_weights]
+      undefined_reason: >-
+        A tree joining the terminals need not exist on a disconnected network, and with parallel
+        edges the edge positions of a tree are not unique. With a negative weight a cheapest
+        connected subgraph need not be a tree, and shortest paths need not exist.
     rustworkx:
       call: "as steiner_mehlhorn's rustworkx side with the edge weights"
+      expect: [{property: steiner_mehlhorn_valid}]
+      undefined_when: [disconnected, multi_edges, negative_weights]
+      undefined_reason: >-
+        A tree joining the terminals need not exist on a disconnected network, and with parallel
+        edges the edge positions of a tree are not unique. With a negative weight a cheapest
+        connected subgraph need not be a tree, and shortest paths need not exist.
       differs_on: [les_miserables, uniform_weights, weighted_und]
       reason: >-
-        Mehlhorn's construction is fixed only up to ties in the Voronoi
-        regions, the shortest paths and the spanning trees; the candidate
-        follows NetworkX's tie rules and rustworkx breaks them its own way,
-        so on these networks its tree is another tree of the construction
-        (weights: rustworkx's 45 against NetworkX's 44 on les_miserables,
+        Mehlhorn's construction is fixed only up to ties in the Voronoi regions, the
+        shortest paths and the spanning trees; the entry follows NetworkX's tie rules and
+        rustworkx breaks them its own way, so on these networks its tree is another tree of
+        the construction (weights: rustworkx's 45 against NetworkX's 44 on les_miserables,
         42.5 against 45 on uniform_weights, 38 against 38 on weighted_und).
 
 steiner_kou:
@@ -81,19 +102,26 @@ steiner_kou:
   oracles:
     definition:
       call: "Kou, Markowsky and Berman's four steps with every open choice followed (equal closure trees, equal shortest paths, equal spanning trees; exact path lengths): the edge positions of the tree when every choice gives the same one"
+      undefined_when: [disconnected, multi_edges]
       undefined_on: [davis_twomode, real_small_activsg200, real_small_senate_month, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights]
       undefined_reason: &kou_ties >-
-        Kou's construction leaves ties open, and on these networks the
-        choices give different trees (unweighted: 48 on davis_twomode and
-        southern_women, 2 on real_weights_und and twomode_weighted, 13 on
-        twomode_random, 31 on uniform_weights, 2 on real_small_activsg200,
-        2296 on real_small_senate_month; weighted: 31 on
-        uniform_weights, 5 on weighted_und), every one a tree of the
-        construction; the tree is then fixed only by a tie rule (the
-        candidate's and NetworkX's), which the definition does not choose.
-        NetworkX's tree is among them on every one of these networks.
+        Kou's construction leaves ties open, and on these networks the choices give different
+        trees (unweighted: 48 on davis_twomode and southern_women, 2 on real_weights_und and
+        twomode_weighted, 13 on twomode_random, 31 on uniform_weights, 2 on real_small_activsg200,
+        2296 on real_small_senate_month; weighted: 31 on uniform_weights, 5 on weighted_und),
+        every one a tree of the construction; the tree is then fixed only by a tie rule
+        (NetworkX's here), which the definition does not choose. NetworkX's tree is among them on
+        every one of these networks. A tree joining the terminals need not exist on a disconnected
+        network, and with parallel edges the edge positions of a tree are not unique. With a
+        negative weight a cheapest connected subgraph need not be a tree, and shortest paths need
+        not exist.
     networkx:
       call: "nx.algorithms.approximation.steiner_tree(G, terminals, weight = 'weight', method = 'kou'), edge positions"
+      undefined_when: [disconnected, multi_edges]
+      undefined_reason: >-
+        A tree joining the terminals need not exist on a disconnected network, and with parallel
+        edges the edge positions of a tree are not unique. With a negative weight a cheapest
+        connected subgraph need not be a tree, and shortest paths need not exist.
 
 steiner_kou_weighted:
   params: {fn: steiner_tree, method: kou, stat: edges, terminals: three, weighted: true}
@@ -103,6 +131,7 @@ steiner_kou_weighted:
   oracles:
     definition:
       call: "as steiner_kou with the edge weights (exact rational sums of the weights)"
+      undefined_when: [disconnected, multi_edges, negative_weights]
       undefined_on: [uniform_weights, weighted_und]
       undefined_reason: *kou_ties
       note: >-
@@ -112,6 +141,11 @@ steiner_kou_weighted:
         (fuzz.md, harness defects); no fixture has such ties.
     networkx:
       call: "as steiner_kou with the edge weights"
+      undefined_when: [disconnected, multi_edges, negative_weights]
+      undefined_reason: >-
+        A tree joining the terminals need not exist on a disconnected network, and with parallel
+        edges the edge positions of a tree are not unique. With a negative weight a cheapest
+        connected subgraph need not be a tree, and shortest paths need not exist.
 
 steiner_bounds_mehlhorn:
   params: {fn: steiner_tree, method: mehlhorn, stat: bounds, terminals: few}
@@ -127,6 +161,11 @@ steiner_bounds_mehlhorn:
   oracles:
     definition:
       call: "[0, 2 (1 - 1/t) OPT, -OPT]: the tree is valid and OPT <= weight <= 2 (1 - 1/t) OPT, OPT by Dreyfus-Wagner (steiner_definition_oracle.py)"
+      undefined_when: [disconnected, multi_edges]
+      undefined_reason: >-
+        A tree joining the terminals need not exist on a disconnected network, and with parallel
+        edges the edge positions of a tree are not unique. With a negative weight a cheapest
+        connected subgraph need not be a tree, and shortest paths need not exist.
 
 steiner_bounds_mehlhorn_weighted:
   params: {fn: steiner_tree, method: mehlhorn, stat: bounds, terminals: few, weighted: true}
@@ -139,6 +178,11 @@ steiner_bounds_mehlhorn_weighted:
   oracles:
     definition:
       call: "as steiner_bounds_mehlhorn with the edge weights"
+      undefined_when: [disconnected, multi_edges, negative_weights]
+      undefined_reason: >-
+        A tree joining the terminals need not exist on a disconnected network, and with parallel
+        edges the edge positions of a tree are not unique. With a negative weight a cheapest
+        connected subgraph need not be a tree, and shortest paths need not exist.
 
 steiner_bounds_kou:
   params: {fn: steiner_tree, method: kou, stat: bounds, terminals: few}
@@ -150,6 +194,11 @@ steiner_bounds_kou:
   oracles:
     definition:
       call: "as steiner_bounds_mehlhorn"
+      undefined_when: [disconnected, multi_edges]
+      undefined_reason: >-
+        A tree joining the terminals need not exist on a disconnected network, and with parallel
+        edges the edge positions of a tree are not unique. With a negative weight a cheapest
+        connected subgraph need not be a tree, and shortest paths need not exist.
 
 steiner_bounds_kou_weighted:
   params: {fn: steiner_tree, method: kou, stat: bounds, terminals: few, weighted: true}
@@ -162,3 +211,8 @@ steiner_bounds_kou_weighted:
   oracles:
     definition:
       call: "as steiner_bounds_mehlhorn with the edge weights"
+      undefined_when: [disconnected, multi_edges, negative_weights]
+      undefined_reason: >-
+        A tree joining the terminals need not exist on a disconnected network, and with parallel
+        edges the edge positions of a tree are not unique. With a negative weight a cheapest
+        connected subgraph need not be a tree, and shortest paths need not exist.

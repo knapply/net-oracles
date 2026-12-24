@@ -42,7 +42,7 @@
      "convention",
      "limitation"
     ],
-    "description": "defect: wrong under the published definition; convention: differs by a documented or inferable convention; limitation: refuses or cannot represent the input."
+    "description": "defect: the value is wrong under the published definition or the tool's own documentation, or the tool fails on an input both cover; convention: the value follows another stated or inferable reading; limitation: the input lies outside what the tool or the definition covers, and the tool refuses it or accepts it without a meaningful value. A defect carries a runnable reproduction (scripts/reproductions.py check)."
    },
    "status": {
     "enum": [
@@ -59,7 +59,16 @@
     "type": [
      "string",
      "null"
-    ]
+    ],
+    "description": "A complete program that shows the finding: its imports and its input are in it, and it prints reproduction_output."
+   },
+   "reproduction_env": {
+    "type": "string",
+    "description": "What runs the program: main (harness/tools/locks/main.txt), an environment of harness/oracles/envs, r (harness/tools/locks/r.txt), or gephi (the pinned toolkit on the JVM). Present exactly when reproduction is."
+   },
+   "reproduction_output": {
+    "type": "string",
+    "description": "What the program prints with the locked versions, held by the reproductions workflow: text exactly, numbers within a relative 1e-6."
    },
    "observed": {
     "type": [

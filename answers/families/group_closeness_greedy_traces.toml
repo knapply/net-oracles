@@ -3,17 +3,15 @@
 
 [family]
 id = "group_closeness_greedy_traces"
-title = "Greedy group closeness (k = min(3, n - 1)) on path10, star8, K6, the 7-cycle, K5 and the smallest networks"
+title = "Greedy group closeness (k = min(3, n - 1)) on path10, star8, K6, the 7-cycle, K5 and the pair"
 area = "approx_centrality"
 measure = "grpcl_greedy: the three nodes in the order the greedy adds them (approx_centrality.yaml)"
-covers = ["undirected", "directed graphs read as undirected", "ties to the smallest id", "k = n - 1 on two nodes", "an empty group where the graph is not connected or has fewer than two nodes"]
+covers = ["undirected", "directed graphs read as undirected", "ties to the smallest id", "k = n - 1 on two nodes"]
 source = """Everett and Borgatti (1999), The centrality of groups and classes, Journal of Mathematical Sociology
 23 (group closeness), maximized greedily as the manifest states it: k times add the node that minimizes the sum over all nodes
 of the distance to the group, ties to the smallest id. No published example uses these graphs."""
 method = """Distance to a group is the least distance to a member; the sum runs over all nodes, members at 0.
-A directed graph is read as undirected. The group has k = min(3, n - 1) nodes; on a graph that is not
-connected, or of fewer than two nodes, the manifest's answer is the empty group (no group reaches every
-node)."""
+A directed graph is read as undirected. The group has k = min(3, n - 1) nodes."""
 verified_by = ["worked by hand from the stated rule"]
 signed_by = []
 
@@ -93,32 +91,3 @@ value = [1]
 why = "k = 3 taken without the n - 1 bound (both nodes)"
 value = [0, 1]
 
-[[case]]
-graph = "two_triangles_isolate"
-graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
-entry = "grpcl_greedy"
-derivation = """Two triangles and the isolated node 6: not connected, so the empty group."""
-value = []
-[[case.plant]]
-why = "the greedy run on the disconnected graph with unreachable nodes ignored (one node per component)"
-value = [0, 3, 6]
-
-[[case]]
-graph = "empty"
-graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
-entry = "grpcl_greedy"
-derivation = """Five isolated nodes: not connected, so the empty group."""
-value = []
-[[case.plant]]
-why = "the greedy run with unreachable nodes ignored: every node ties, 0, 1, 2"
-value = [0, 1, 2]
-
-[[case]]
-graph = "single_node"
-graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
-entry = "grpcl_greedy"
-derivation = """One node: fewer than two nodes, so the empty group (k = min(3, 0) = 0 as well)."""
-value = []
-[[case.plant]]
-why = "the node itself as its group"
-value = [0]

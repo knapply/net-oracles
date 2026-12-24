@@ -58,6 +58,10 @@ Measure id: `avg_deg_conn`. Original family: Mixing and assortativity.
 
 **Harness files:** [harness/manifest/assortativity.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/assortativity.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
 
+**Findings**
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f139">F139</a></td><td>NetworkX</td><td>defect</td><td>average_degree_connectivity on a directed graph, with the default source and target in+out, sums over successors only and divides by the total degree</td></tr></tbody></table></div>
+
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 
 ## Avg nbr deg {#avg_nbr_deg}
@@ -79,6 +83,10 @@ Measure id: `avg_nbr_deg`. Original family: Mixing and assortativity.
 <div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Scope</th><th>Outcome</th><th>Differs when</th><th>Conventions</th><th>Tolerance</th><th>Call</th><th>Note</th></tr></thead><tbody><tr><td><code>avg_nbr_deg</code></td><td>NetworkX</td><td>any</td><td>differs</td><td>multi_edges</td><td>multi_edges, normalization</td><td>abs 1e-12, rel 1e-09</td><td><code>nx.average_neighbor_degree(G)</code></td><td>On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both.</td></tr><tr><td><code>avg_nbr_deg_in_in</code></td><td>NetworkX</td><td>directed</td><td>differs</td><td>multi_edges</td><td>multi_edges, normalization</td><td>abs 1e-12, rel 1e-09</td><td><code>nx.average_neighbor_degree(G, source = 'in', target = 'in')</code></td><td>On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both.</td></tr><tr><td><code>avg_nbr_deg_out_in</code></td><td>NetworkX</td><td>directed</td><td>differs</td><td>multi_edges</td><td>multi_edges, normalization</td><td>abs 1e-12, rel 1e-09</td><td><code>nx.average_neighbor_degree(G, source = 'out', target = 'in')</code></td><td>On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both.</td></tr><tr><td><code>avg_nbr_deg_subset</code></td><td>NetworkX</td><td>any</td><td>differs</td><td>multi_edges</td><td>multi_edges, normalization</td><td>abs 1e-12, rel 1e-09</td><td><code>nx.average_neighbor_degree(G, nodes = even nodes)</code></td><td>On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both.</td></tr><tr><td><code>avg_nbr_deg_total</code></td><td>NetworkX</td><td>directed</td><td>differs</td><td>multi_edges</td><td>multi_edges, normalization</td><td>abs 1e-12, rel 1e-09</td><td><code>nx.average_neighbor_degree(G, source = 'in+out', target = 'in+out')</code></td><td>On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both.</td></tr><tr><td><code>avg_nbr_deg_weighted</code></td><td>NetworkX</td><td>any</td><td>differs</td><td>multi_edges</td><td>multi_edges, normalization</td><td>abs 1e-12, rel 1e-09</td><td><code>nx.average_neighbor_degree(G, weight = 'weight')</code></td><td>On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with multiplicity; the reference counts every parallel edge in both.</td></tr></tbody></table></div>
 
 **Harness files:** [harness/manifest/assortativity.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/assortativity.yaml); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/)
+
+**Findings**
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f131">F131</a></td><td>NetworkX</td><td>defect</td><td>Weighted average neighbor degree ignores the weights on a multigraph, but divides by them</td></tr></tbody></table></div>
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 

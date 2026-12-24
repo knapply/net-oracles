@@ -6,8 +6,7 @@ criterion of the partition v % 3, and the smallest criterion over every
 partition into exactly k non-empty clusters (enumerated as restricted
 growth strings) on fixtures of at most 12 nodes.
 
-This oracle shares no code or algorithmic idea with the candidate: every
-block is recounted from the matrix for every partition. Each fit has a hard
+Every block is recounted from the matrix for every partition. Each fit has a hard
 time limit of 300 seconds (cell_limit.py, on every platform).
 
     python3 oracles/blockmodels_definition_oracle.py

@@ -30,6 +30,41 @@ class Manifest(unittest.TestCase):
     def test_the_committed_manifest_is_clean(self):
         self.assertEqual(cm.check(), [])
 
+    def test_a_tolerance_fitted_to_the_differences_is_refused(self):
+        """The plant: a note that sets its tolerance by the largest difference seen."""
+        every = {k: v for es in self.areas.values() for k, v in es.items()}
+        spec = every["birank"]
+        for note in ("the tolerance is about twice the largest difference seen (0.0063).",
+                     "both stop an iterative optimizer (largest difference seen 5.5e-10).",
+                     "within 4.3e-8 relative (largest seen), hence rel 1e-7."):
+            spec["note"] = note
+            got = cm.unbounded_problems(every, cm.load_unbounded())
+            self.assertEqual(["derive the" in p and p.startswith("birank") for p in got], [True], note)
+        spec["note"] = ("three decimals are printed, so half a unit in the last place is 5e-4; "
+                        "largest difference seen 4.8e-4.")
+        self.assertEqual(cm.unbounded_problems(every, cm.load_unbounded()), [])
+
+    def test_the_unbounded_list_only_shrinks(self):
+        every = {k: v for es in self.areas.values() for k, v in es.items()}
+        rows = cm.load_unbounded()
+        self.assertEqual(cm.unbounded_problems(every, rows), [])
+        self.assertTrue(cm.unbounded_problems(every, rows + [("degree_all", "*", "why")]))
+        self.assertTrue(cm.unbounded_problems(every, rows[1:]))
+        gone = [("no_such_entry", "*", "why")] + rows[1:]
+        self.assertTrue(any("no such tolerance" in p for p in cm.unbounded_problems(every, gone)))
+
+    def test_prose_names_no_candidate(self):
+        """The plant: a reason stated relative to one tool under judgement."""
+        area, key = next((a, k) for a, es in self.areas.items() for k, s in es.items()
+                         if any(o.get("reason") for o in s["oracles"].values()))
+        oracle = next(o for o in self.areas[area][key]["oracles"].values() if o.get("reason"))
+        oracle["reason"] = "NetworkX counts a loop once, the candidate twice."
+        self.assertTrue(any("relative to 'the candidate'" in p for p in cm.check()))
+
+    def test_a_citation_of_a_missing_document_is_refused(self):
+        got = cm.prose_problems({}, {"x.yaml": "a\n# see docs/drafts/gone.md\n"}, ROOT)
+        self.assertEqual(got, ["x.yaml:2: cites docs/drafts/gone.md, which does not exist"])
+
     def test_a_misspelt_oracle_tolerance_is_refused(self):
         """The plant: `ab` for `abs` in an oracle's own tolerance (read as an exact comparison)."""
         area, key = next((a, k) for a, es in self.areas.items() for k, s in es.items()
@@ -40,6 +75,25 @@ class Manifest(unittest.TestCase):
             got = [p for p in cm.check() if "tolerance" in p]
             self.assertEqual(len(got), 1, (bad, got))
             self.assertIn(f"{key}: oracle {name}: tolerance", got[0])
+
+    def test_an_oracles_lines_must_be_lines_of_the_file_it_reads(self):
+        """The plants: `lines` (which lines of another entry's reference output a row compares) given
+        as a number, as text, negative (Python would count from the end and compare another
+        line), twice, or past the end of a committed file. None was checked."""
+        area, key, name = next((a, k, n) for a, es in self.areas.items() for k, s in es.items()
+                               for n, o in s["oracles"].items() if isinstance(o, dict) and "lines" in o)
+        ospec = self.areas[area][key]["oracles"][name]
+        good = ospec["lines"]
+        for bad, say in ((good[0], "must be a non-empty list"), ("40", "must be a non-empty list"),
+                         ([], "must be a non-empty list"), ([-1], "must be a non-empty list"),
+                         ([True], "must be a non-empty list"), (good + good, "names a line twice"),
+                         ([10 ** 6], "asks for line 1000000")):
+            ospec["lines"] = bad
+            got = [p for p in cm.check() if ": lines " in p]
+            self.assertEqual(len(got), 1, (bad, got))
+            self.assertIn(f"{key}: oracle {name}: lines {say}", got[0])
+        ospec["lines"] = good
+        self.assertEqual(cm.check(), [])
 
     def open_row(self):
         """The ONE_SIDED row with its bound taken away, as an open row on the list (the list is
@@ -94,6 +148,7 @@ class Manifest(unittest.TestCase):
 
     def test_sampled_needs_a_reason_and_no_precision(self):
         spec, name, ospec = self.oracle_of(*ONE_SIDED)
+        ospec.pop("rerun", None), ospec.pop("rerun_reason", None)    # the row's own band: not with sampled
         ospec["sampled"] = "draws without a seed it controls"
         self.assertEqual(cm.check(), [])
         for bad in ("", "  ", True, 1):
@@ -123,6 +178,134 @@ class Manifest(unittest.TestCase):
     def test_the_judge_reads_the_key_the_checker_accepts(self):
         text = (ROOT / "runner" / "verify.py").read_text()
         self.assertIn('os_.get("other_side", spec.get("other_side"))', text)
+
+
+class UndefinedWithAValue(unittest.TestCase):
+    """A side declared undefined holds no finite reference output where another lineage has a value:
+    the committed tree has none, and a declaration planted on a row that has an answer is refused."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.areas = cm.load_manifest_by_area(include_presets=True)
+
+    def test_the_committed_tree_has_none(self):
+        self.assertEqual(cm.undefined_valued(self.areas), [])
+
+    def test_a_planted_declaration_is_refused(self):
+        """The plant: NetworkX's density on `pair` declared undefined, its reference output in place,
+        while the definition has a value there."""
+        areas = {"topography": {"density": copy.deepcopy(self.areas["topography"]["density"])}}
+        spec = areas["topography"]["density"]
+        self.assertEqual(cm.undefined_valued(areas), [])
+        spec["oracles"]["networkx"]["undefined_on"] = ["pair"]
+        spec["oracles"]["networkx"]["undefined_reason"] = "planted"
+        got = cm.undefined_valued(areas)
+        self.assertEqual([(a, k, o, g) for a, k, o, g, _other in got], [("topography", "density", "networkx", "pair")])
+        self.assertNotEqual(cm.load_lineages(ROOT)("networkx", "density", "topography"),
+                            cm.load_lineages(ROOT)(got[0][4], "density", "topography"))
+        problems = cm.undefined_valued_problems(areas)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("density: oracle networkx: declared undefined on pair", problems[0])
+        # by tag as well as by name
+        del spec["oracles"]["networkx"]["undefined_on"]
+        import json
+        meta = json.loads((ROOT / "harness" / "fixtures" / "pair" / "meta.json").read_text())
+        spec["oracles"]["networkx"]["undefined_when"] = ["directed" if meta["directed"] else "undirected"]
+        self.assertTrue(any(g == "pair" for _a, _k, _o, g, _b in cm.undefined_valued(areas)))
+
+    def test_one_lineage_alone_is_not_an_answer(self):
+        """Every side of the row undefined but one lineage's wrappers: nothing settles the value."""
+        areas = {"topography": {"density": copy.deepcopy(self.areas["topography"]["density"])}}
+        spec = areas["topography"]["density"]
+        for o, s in spec["oracles"].items():
+            s.pop("only_on", None)
+            s["undefined_on"] = ["pair"]
+        self.assertEqual([x for x in cm.undefined_valued(areas) if x[3] == "pair"], [])
+        # igraph and python-igraph are one lineage: one of them a value does not make the other's an answer
+        del spec["oracles"]["igraph"]["undefined_on"]
+        got = {o for _a, _k, o, g, _b in cm.undefined_valued(areas) if g == "pair"}
+        self.assertNotIn("pyigraph", got)
+        self.assertIn("networkx", got)
+
+    def test_side_class_is_the_reference_packs_class(self):
+        """check_manifest.side_class against scripts/refpack.py rows, on every side of the tree."""
+        import json
+        sys.path.insert(0, str(ROOT / "scripts"))
+        sys.path.insert(0, str(ROOT))
+        import corroboration as co
+        import refpack
+        tree = co.Tree(ROOT / "harness")
+        specs = {k: s for _f, k, s in refpack.manifest(tree)}
+        metas = {}
+        n = 0
+        for r in refpack.rows(tree):
+            g = r["fixture"]
+            if g not in metas:
+                m = json.loads((ROOT / "harness" / "fixtures" / g / "meta.json").read_text())
+                metas[g] = set(m.get("tags", [])) | {"directed" if m["directed"] else "undirected"}
+            spec = specs[r["entry"]]
+            got = cm.side_class(spec, r["oracle"], spec["oracles"][r["oracle"]] or {}, g, metas[g])
+            self.assertEqual(got, r["class"], (g, r["entry"], r["oracle"]))
+            n += 1
+        self.assertGreater(n, 80000)
+
+
+class PowerTolerances(unittest.TestCase):
+    """The absolute tolerance of a power-iteration side of a HITS entry is what its stopping rule
+    leaves (between the largest conditioned bound and twice it), not a figure fitted to the outputs."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.areas = cm.load_manifest_by_area(include_presets=True)
+        cls.bounds = cm.power_bounds(cls.areas)
+
+    def test_the_committed_tolerances_are_the_derived_ones(self):
+        self.assertEqual(cm.power_tolerance_problems(self.areas), [])
+        sides = {(k, o) for _a, k, o in self.bounds}
+        for k in ("hits_authorities_networkx", "hits_hubs_networkx"):
+            for o in ("networkx", "rustworkx", "graphblas"):
+                self.assertIn((k, o), sides)
+        self.assertTrue(all(g is not None and b > 0 for b, g in self.bounds.values()))
+
+    def test_a_fitted_tolerance_is_refused(self):
+        """The plants: the tolerance the entry had (5e-14, under which rustworkx's 2.59e-13 on a node
+        whose authority is exactly 0 passed no check), and one made wide enough to hide anything."""
+        areas = {"spectral": {"hits_authorities_networkx":
+                              copy.deepcopy(self.areas["spectral"]["hits_authorities_networkx"])}}
+        side = areas["spectral"]["hits_authorities_networkx"]["oracles"]["rustworkx"]
+        for bad in (5e-14, 1e-9):
+            side["tolerance"] = {"rel": 2e-11, "abs": bad}
+            got = [p for p in cm.power_tolerance_problems(areas) if "oracle rustworkx" in p]
+            self.assertEqual(len(got), 1, bad)
+            self.assertIn("is not what its stopping rule leaves", got[0])
+
+    def test_the_reference_outputs_lie_within_them(self):
+        """Each power-iteration side against the dense reference (the definition) on every fixture
+        where both are values: within the side's own tolerance, the rule a candidate is held to."""
+        sys.path.insert(0, str(ROOT))
+        from runner import references as refs
+        import json
+        worst = 0.0
+        for (area, key, o), _b in self.bounds.items():
+            spec = self.areas[area][key]
+            tol = spec["oracles"][o]["tolerance"]
+            for d in sorted((ROOT / "harness" / "fixtures").iterdir()):
+                if not (d / "meta.json").exists():
+                    continue
+                m = json.loads((d / "meta.json").read_text())
+                tags = set(m.get("tags", [])) | {"directed" if m["directed"] else "undirected"}
+                if any(cm.side_class(spec, x, spec["oracles"][x], d.name, tags) != "value" for x in (o, "definition")):
+                    continue
+                a = refs.parse_golden(str(ROOT / "harness" / "golden" / o / d.name / f"{key}.csv"))
+                b = refs.parse_golden(str(ROOT / "harness" / "golden" / "definition" / d.name / f"{key}.csv"))
+                if a is None or b is None:
+                    continue
+                a, b = refs.mode_values(a, "values"), refs.mode_values(b, "values")
+                self.assertEqual(len(a), len(b))
+                for x, y in zip(a, b):
+                    self.assertLessEqual(abs(x - y), tol["abs"] + tol["rel"] * abs(y), (key, o, d.name))
+                    worst = max(worst, abs(x - y) - tol["rel"] * abs(y))
+        self.assertGreater(worst, 0)
 
 
 if __name__ == "__main__":

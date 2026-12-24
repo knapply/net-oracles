@@ -41,6 +41,20 @@ def wfn(weighted):
     return (lambda w: float(w)) if weighted else (lambda w: 1.0)
 
 
+def hits_tol(g, weight, n: int) -> float:
+    """The `tol` of rx.hits, which stops when the 1-norm of the step of the vector scaled to largest
+    element 1 falls below it: 1e-13, and above 5000 nodes at least 2 u S, u = 2^-53 the unit roundoff
+    and S the sum of that vector. Rounding moves each element x by up to about u x a step, so the
+    step does not stay below u S: on 40000 nodes with S = 10145 it stops falling at 2.9e-13, and the
+    iteration never ended at 1e-13. S is read from a first run at 1e-6. Scaled to sum 1 the error
+    2 u S leaves is divided by S again: a few u over the relative gap of the two leading singular
+    values squared."""
+    if n <= 5000:
+        return 1e-13
+    h, a = rx.hits(g, weight_fn=weight, max_iter=1000000, tol=1e-6)     # each scaled to sum 1
+    return max(1e-13, 2 * 2.0 ** -53 / min(max(h.values()), max(a.values())))
+
+
 def ordered(d, n):
     return [float(d[v]) for v in range(n)]
 
@@ -54,6 +68,59 @@ def labels(groups, n):
     return out
 
 
+DENSE_LIMIT = 10000     # nodes: numpy's dense eigenvalues need 8 n^2 bytes and more, 6 GB at 27,275 nodes
+
+
+def perron_root(fx, weighted) -> float:
+    """The largest eigenvalue of the summed adjacency matrix (a self-loop once), for nonnegative
+    weights, without forming the matrix. The eigenvalues of a digraph are those of its strong
+    components, and on each the shifted matrix B + s I is primitive, so x <- (B + s I) x turns to
+    the Perron vector while min and max of (B x)_i / x_i enclose the root (Collatz and Wielandt).
+    The iteration ends when the two are within 1e-12 of each other, relatively."""
+    src, tgt = np.array(fx.src, dtype=np.int64), np.array(fx.tgt, dtype=np.int64)
+    w = np.array(weights(fx), dtype=float) if weighted else np.ones(len(src))
+    if (w < 0).any():
+        raise ValueError("perron_root needs nonnegative weights")
+    keep = w > 0
+    src, tgt, w = src[keep], tgt[keep], w[keep]
+    if not fx.directed:
+        off = src != tgt
+        src, tgt, w = (np.concatenate([src, tgt[off]]), np.concatenate([tgt, src[off]]),
+                       np.concatenate([w, w[off]]))
+    g = rx.PyDiGraph(multigraph=True)
+    g.add_nodes_from(list(range(fx.n)))
+    g.add_edges_from_no_data(list(zip(src.tolist(), tgt.tolist())))
+    comp = np.empty(fx.n, dtype=np.int64)
+    for k, members in enumerate(rx.strongly_connected_components(g)):
+        comp[members] = k
+    inside = comp[src] == comp[tgt]
+    src, tgt, w = src[inside], tgt[inside], w[inside]
+    order = np.argsort(comp[src], kind="stable")
+    src, tgt, w = src[order], tgt[order], w[order]
+    cuts = np.flatnonzero(np.diff(comp[src])) + 1
+    best = 0.0
+    for part in sorted(np.split(np.arange(len(src)), cuts), key=len, reverse=True):
+        if not len(part):
+            continue
+        nodes, at = np.unique(np.concatenate([src[part], tgt[part]]), return_inverse=True)
+        a, b, c = at[:len(part)], at[len(part):], w[part]
+        x = np.ones(len(nodes))
+        for _ in range(100000):
+            y = np.bincount(a, weights=c * x[b], minlength=len(nodes))
+            ratio = y / x
+            low, high = ratio.min(), ratio.max()
+            if high <= best:
+                break
+            if high - low <= 1e-12 * high:
+                best = max(best, float(low + high) / 2)
+                break
+            x = y + 0.1 * high * x
+            x /= x.max()
+        else:
+            raise ArithmeticError("the largest eigenvalue was not enclosed within 100000 steps")
+    return best
+
+
 def steiner_edges(fx, e):
     """Edge positions of rx.steiner_tree (Mehlhorn's 2-approximation) on the
     simple reading, terminals every third node; nothing where the steiner
@@ -61,7 +128,7 @@ def steiner_edges(fx, e):
     from steiner_definition_oracle import terminal_list, unusable
     wt = bool(e.get("weighted"))
     if unusable(fx, wt):
-        return []
+        raise unit.Refused("no single answer: a disconnected network, a parallel edge or a negative weight")
     g = rx.PyGraph()
     g.add_nodes_from(list(range(fx.n)))
     position = {}
@@ -95,11 +162,14 @@ def compute(variant: str, spec: dict, fx):
     if fn == "eigenvector" and e.get("scale") == "unit" \
             and e.get("mode", "in") == "in":
         g = build(fx)
-        x = rx.eigenvector_centrality(g, weight_fn=wfn(wt), max_iter=100000, tol=1e-14)
+        # 300,000 steps on the Minnesota road network, whose two largest eigenvalues are 3.23240, 3.23194
+        x = rx.eigenvector_centrality(g, weight_fn=wfn(wt), max_iter=1000000, tol=1e-14)
         return ordered(x, n)
     if fn == "katz" and e.get("normalized") and n >= 1:
-        a = np.array(adjacency(fx, weighted=wt, loops="once"))
-        lam = max(abs(np.linalg.eigvals(a))) if n else 0.0
+        if n > DENSE_LIMIT:
+            lam = perron_root(fx, wt)
+        else:
+            lam = max(abs(np.linalg.eigvals(np.array(adjacency(fx, weighted=wt, loops="once")))))
         alpha = e["alpha_fraction"] / lam if lam > 0 else e["alpha_fraction"]
         g = build(fx)
         x = rx.katz_centrality(g, alpha=float(alpha), beta=1.0, weight_fn=wfn(wt),
@@ -129,7 +199,7 @@ def compute(variant: str, spec: dict, fx):
         if not fx.directed:
             arcs += [(b, a, w) for a, b, w in arcs if a != b]
         g = build(fx, directed=True, edges=arcs)
-        h, a = rx.hits(g, weight_fn=wfn(wt), max_iter=1000000, tol=1e-13)
+        h, a = rx.hits(g, weight_fn=wfn(wt), max_iter=1000000, tol=hits_tol(g, wfn(wt), n))
         return ordered(a if e["which"] == "authorities" else h, n)
     if fn == "distances" and not e.get("weights_as") and e["mode"] != "in":
         directed = fx.directed and e["mode"] == "out"

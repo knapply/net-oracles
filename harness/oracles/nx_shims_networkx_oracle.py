@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for the
 routines of manifest/nx_shims.yaml that reproduce its results and order
-(encodings in the candidate's adapter, derived inputs in derived/nx_shims.py).
+(encodings in a candidate's adapter, derived inputs in derived/nx_shims.py).
 
 Graphs are built by adding nodes 0..n - 1 and then the edges in file order,
 as a MultiGraph/MultiDiGraph where the function accepts one.
@@ -19,6 +19,7 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402
 import unit  # noqa: E402
 from derived import nx_shims as D  # noqa: E402
 
@@ -43,7 +44,7 @@ def simple(fx):
 def forest_flags(fx):
     g = multigraph(fx)
     if not fx.directed:
-        return [nx.is_tree(g), nx.is_forest(g), -1, -1]
+        return [nx.is_tree(g), nx.is_forest(g), NA, NA]
     return [nx.is_tree(g), nx.is_forest(g), nx.is_arborescence(g), nx.is_branching(g)]
 
 
@@ -56,15 +57,15 @@ def tree_centroid(fx):
 
 def prufer(fx):
     t = D.tree_fixture(fx)
-    if t.n < 3:
-        return []
+    if t.n < 2:
+        return [NA]    # a sequence encodes a tree of two nodes or more
     return list(nx.to_prufer_sequence(simple(t)))
 
 
 def from_prufer(fx, ordered):
     k, _ = D.bfs_tree(fx)
-    if k < 3:
-        return []
+    if k < 2:
+        return [NA]    # a sequence encodes a tree of two nodes or more
     t = nx.from_prufer_sequence(D.prufer_sequence(k))
     if ordered:
         return [tuple(t.adj[v]) for v in range(k)]
@@ -107,7 +108,7 @@ def simple_nx(s):
 def recursive_cycles(fx, ordered=True):
     s = D.simple_graph(fx, loops=True)
     if not D.small(fx):
-        return []
+        raise unit.Refused("not enumerated above twelve nodes")
     found = [tuple(c) for c in nx.recursive_simple_cycles(simple_nx(s))]
     if ordered:
         return found
@@ -133,7 +134,7 @@ def find_cycle(fx, orientation, source):
         edges = nx.find_cycle(simple_nx(s), source=None if source < 0 else s.n // 2,
                               orientation=ORIENT[orientation])
     except nx.NetworkXNoCycle:
-        return [(-1, -1)]
+        return [NA]
     if s.directed and orientation in ("reverse", "ignore"):
         return [(e[0], e[1], int(e[2] == "reverse")) for e in edges]
     return [(e[0], e[1]) for e in edges]
@@ -142,7 +143,7 @@ def find_cycle(fx, orientation, source):
 def contracted(fx, self_loops, ordered=True):
     s = D.simple_graph(fx, loops=True)
     if s.n < 2:
-        return []
+        raise unit.Refused("one node: there is no second node to contract into it")
     g = nx.contracted_nodes(simple_nx(s), 0, s.n - 1, self_loops=self_loops)
     edges = [tuple(e) for e in g.edges()]
     if ordered:
@@ -217,7 +218,7 @@ def dag_reach(fx):
 def topo_sorts(fx, limit, ordered=True):
     s = D.sort_graph(fx)
     if s is None:
-        return []
+        raise unit.Refused("not enumerated above twelve nodes")
     if ordered:
         return [tuple(o) for o in itertools.islice(nx.all_topological_sorts(simple_nx(s)), limit)]
     # The set: every order (one more is read to tell a complete list from a cut one), sorted.
@@ -356,7 +357,7 @@ def euler_circuit(fx):
 def compute(spec, fx):
     fn = spec["fn"]
     if fn == "nxs_forest_flags":
-        return [int(x) if x != -1 else -1 for x in forest_flags(fx)]
+        return [x if isinstance(x, float) else int(x) for x in forest_flags(fx)]
     if fn == "nxs_tree_centroid":
         return tree_centroid(fx)
     if fn == "nxs_prufer":

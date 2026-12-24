@@ -15,7 +15,7 @@ the centralization in UCINET's convention, which reads every distance, is undefi
 method = """For each graph, one node that reaches no other node, or that no other node reaches, read off
 the edge list (its out- or in-degree to other nodes is 0); one such node makes a distance infinite,
 so the centralization is undefined (nan)."""
-verified_by = ["worked by hand from the edge lists; compared with the definition oracle's goldens"]
+verified_by = ["worked by hand from the edge lists; the derivation is printed with each case"]
 signed_by = []
 
 [[case]]

@@ -1,0 +1,13 @@
+{
+  "n": 11,
+  "directed": false,
+  "weighted": false,
+  "tags": [
+    "disconnected",
+    "isolates",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges"
+  ],
+  "source": "fuzz small 20261221019 isolates"
+}

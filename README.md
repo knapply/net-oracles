@@ -109,7 +109,8 @@ NA]`, none without the key); `scripts/golden_audit.py nonnumbers` fails a
 reference that holds an undeclared token, a spelling format 2 does not take
 (`NaN`, `Inf`, `-nan`), or a format-1 marker that
 `harness/inband_markers.tsv` does not list as not migrated yet (that list may
-only shrink). The judge matches a non-number only with the same non-number: NaN
+only shrink), or whose every cell is -1 unless the same list says what the -1
+is: a genuine value, the tool's own return, or a marker still to be migrated. The judge matches a non-number only with the same non-number: NaN
 only NaN, NA only NA, an infinity only the same infinity, never a number. A
 candidate answers NaN and the infinities as doubles, and no value as `null` in
 an inline vector (or as the NA bits, a quiet NaN whose low word is 1954, in a
@@ -161,9 +162,9 @@ workflow builds each tag twice, compares the bytes, runs the selftest and the
 example from the extracted runner asset and publishes the release.
 
 ```sh
-pip install -r packs/requirements.txt
-python3 scripts/refpack.py build 2026.12.1 --out dist
-python3 scripts/refpack.py verify dist/refpack-2026.12.1.tar.zst
+pip install --require-hashes -r packs/requirements.txt
+python3 scripts/refpack.py build 2026.12.6 --out dist
+python3 scripts/refpack.py verify dist/refpack-2026.12.6.tar.zst
 ```
 
 ## Judge a candidate implementation
@@ -191,8 +192,8 @@ complete example. Python 3.12 or later; dependencies in `runner/requirements.txt
 python3 -m runner selftest                                   # every planted fault at its exact outcome
 python3 -m runner known --candidate examples/candidate-networkx --base BASE
 python3 -m runner verify --candidate examples/candidate-networkx --gate --build example-1 \
-    --base BASE --pack dist/refpack-2026.12.1.tar.zst --pack-sha256 <sha256> \
-    --sized dist/sized-mid-2026.12.3.tar.zst --out EMPTY_DIR
+    --base BASE --pack dist/refpack-2026.12.6.tar.zst --pack-sha256 <sha256> \
+    --sized dist/sized-mid-2026.12.6.tar.zst --out EMPTY_DIR
 python3 scripts/refpack.py sized TAG --tier mid --commit SHA  # a sized asset, rebuilt from its commit
 python3 -m runner verify --candidate DIR --pin                # write expect/pins.tsv after looking at drift
 python3 -m runner verify --candidate DIR --pack PACK --pack-sha256 SHA --sized ASSET --write-expect
