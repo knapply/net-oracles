@@ -6,4 +6,8 @@
 # NetworkX procedures whose answer follows the node order, a value that is not unique
 # (harness/declared.md, section 5). birank/definition declares none any more, one line fewer: its
 # witness showed only a marker of non-convergence.
-unchecked = 302
+# 383 to 303: 80 declarations given a form derived from their reason (the bound of a formula, the entry
+# that evaluates the tool's reading, the marker or end of range it returns, the error a stopping rule
+# or a dense solve leaves), each tried on the committed networks and, where it reaches the entry, on the
+# graphs of one fuzz run.
+unchecked = 303
