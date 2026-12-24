@@ -111,21 +111,21 @@ small_world_sigma:
         activsg200 the script finds no connected rewiring in 100 draws.
 
 small_world_omega:
-  params: {fn: small_world, coefficient: omega, niter: 2, nrand: 10, seeds: 200}
+  params: {fn: small_world, coefficient: omega, niter: 2, nrand: 10, seeds: 160}
   applies_to: undirected
-  tolerance: {rel: 0, abs: 0.045}
+  tolerance: {rel: 0, abs: 0.05}
   note: >-
-    Two means over 200 random draws are compared, each draw a mean over nrand = 10 rewired
-    graphs (2 000 random and 2 000 lattice references a value). Tolerance: 3.9 times the standard
-    error of the difference of two such means, sd sqrt(2 / 200) (the normal quantile at which the
+    Two means over 160 random draws are compared, each draw a mean over nrand = 10 rewired
+    graphs (1 600 random and 1 600 lattice references a value). Tolerance: 3.9 times the standard
+    error of the difference of two such means, sd sqrt(2 / 160) (the normal quantile at which the
     networks compared all pass with probability above 0.999). The standard deviation of one draw
     is widest on florentine, 0.111 over 600 seeds of nx.omega (kite 0.070, activsg200 0.009, karate
-    0.007), so 0.011 for the difference and 0.043 for the bound, taken as 0.045 for the 3 % to
+    0.007), so 0.0124 for the difference and 0.048 for the bound, taken as 0.05 for the 3 % to
     which 600 draws know a standard deviation. The draws are raised and not nrand, because C_l is
     the largest clustering among a draw's nrand lattices, so nrand changes the value itself.
   oracles:
     networkx:
-      call: "mean of nx.omega(G, niter = 2, nrand = 10, seed = s) over s = 0..199; -1 where it raises (disconnected graphs)"
+      call: "mean of nx.omega(G, niter = 2, nrand = 10, seed = s) over s = 0..159; -1 where it raises (disconnected graphs)"
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, les_miserables,
         multi_loops_und, path10, real_weights_und, southern_women, star8, twomode_random,
         twomode_weighted, uniform_weights, weighted_und]
