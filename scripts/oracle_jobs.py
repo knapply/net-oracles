@@ -84,9 +84,11 @@ against the committed file: `identical` (byte for byte), `within tolerance`
 (every number within the rerun tolerance below; every other cell equal), `differs`, `new` or
 `removed`. Entries are compared the way the
 manifest says: `compare: sets` and `sorted` ignore row order, `partition`
-ignores group labels, and `ge` / `le` mark a heuristic whose value is only a
-bound, so a rerun is reported as `bound`: its values need not reproduce, its shape (rows, cells,
-numbers, finiteness) must. On an entry that declares `uniqueness` (HITS), a differing file on a
+ignores group labels. `ge` / `le` mark a heuristic whose value is only a bound for the candidate;
+the oracle's own rerun still reproduces it like any other value (a deterministic or seeded
+heuristic returns the same bound), so a `ge` / `le` file is held to the rerun tolerance below.
+Only a side marked `sampled` (it draws without a seed the script controls) is reported as `bound`:
+its values need not reproduce, its shape (rows, cells, numbers, finiteness) must. On an entry that declares `uniqueness` (HITS), a differing file on a
 fixture where the classifier finds the value not unique (runner/hits_spectrum.py: the leading
 singular value is repeated, so every vector of its subspace is an answer and the one a tool returns
 follows its start and the machine's rounding) is reported as `subspace` when the rerun's vector lies
@@ -390,7 +392,7 @@ def documented_input(path: str) -> str:
 
 
 def bound_shape_ok(old: bytes, new: bytes, path: str) -> bool:
-    """A `ge` / `le` file need not reproduce its values, but it keeps its shape: the same header,
+    """A `ge` / `le` file of a `sampled` side need not reproduce its values, but it keeps its shape: the same header,
     the same number of rows and cells, a number where there was a number, and finite where it was
     finite."""
     a, b = _rows(old, path), _rows(new, path)
@@ -1150,7 +1152,8 @@ def compare_bytes(old: bytes, new: bytes, path: str) -> str:
     if new == old:
         return "identical"
     tol, mode, differs_when, undefined = entry_rules(path)
-    if mode in ("ge", "le"):
+    if mode in ("ge", "le") and sampled(path):
+        # an unseeded heuristic's bound: another run is another feasible value, so only its shape holds
         return "bound" if bound_shape_ok(old, new, path) else "differs"
     a, b = _rows(old, path), _rows(new, path)
     if a is not None and b is not None and a[:1] == b[:1]:

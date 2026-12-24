@@ -1,8 +1,9 @@
 """compare (scripts/oracle_jobs.py): a changed reference output is excused as a documented input
-only on what the manifest declares for that very oracle, fixture and measure, a bound
-(`ge` / `le`) file is still checked for its shape, and a rerun of a deterministic or seeded side
-is held to 1e-9 (integers exactly) whatever the candidate's tolerance; only a side marked
-`sampled` keeps twice its tolerance.
+only on what the manifest declares for that very oracle, fixture and measure, and a rerun of a
+deterministic or seeded side is held to 1e-9 (integers exactly) whatever the candidate's tolerance
+and whatever the compare mode: a one-sided (`ge` / `le`) file reproduces like any other. Only a
+side marked `sampled` keeps twice its tolerance, and a sampled one-sided file is checked for its
+shape alone.
 
     python3 -m unittest discover -s scripts/tests -p 'test_oracle_jobs_compare.py'
 
@@ -27,7 +28,12 @@ ENTRIES = {
         "networkit": {"undefined_on": ["fx_undef"], "undefined_reason": "x"},
         "igraph": {"differs_when": ["multi"], "reason": "x"},
         "other": {"undefined_when": ["loops"], "undefined_reason": "x"}}},
-    "heur": {"compare": "ge", "oracles": {"networkx": {}}},
+    # a one-sided entry: a deterministic heuristic (networkx), one that draws without a seed
+    # (drawn) and one whose optimizer follows the CPU (flat)
+    "heur": {"compare": "ge", "tolerance": {"abs": 1e-9, "rel": 0.02}, "oracles": {
+        "networkx": {},
+        "drawn": {"sampled": "draws without a seed it controls"},
+        "flat": {"rerun": {"abs": 1e-9, "rel": 1e-6}, "rerun_reason": "an optimizer on a flat objective"}}},
     # a wide candidate tolerance (an iterative or Monte Carlo measure): only the side marked
     # sampled keeps it on a rerun
     "wide": {"tolerance": {"abs": 0.5, "rel": 0.01}, "oracles": {
@@ -79,13 +85,15 @@ class Compare(unittest.TestCase):
         h.mkdir(parents=True)
         (g / "degree_all.csv").write_text(OLD)
         (g / "wide.csv").write_text("value\n0.30000000000000004\n")
-        (g / "heur.csv").write_text("value\n3\n")
+        d = self.root / "harness/golden/drawn/fx_plain"
+        d.mkdir(parents=True)
+        (d / "heur.csv").write_text("value\n3\n")
         (h / "x_oracle.py.json").write_text('{"inputs": "old"}\n')
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "x")
         (g / "degree_all.csv").write_text(CHANGED)
         (g / "wide.csv").write_text("value\n0.3\n")
-        (g / "heur.csv").write_text("value\n5\n")
+        (d / "heur.csv").write_text("value\n5\n")
         (h / "x_oracle.py.json").write_text('{"inputs": "new"}\n')
         rep = self.root / "compare.json"
         self.assertEqual(oracle_jobs.cmd_compare(rep, None), 1)
@@ -93,7 +101,7 @@ class Compare(unittest.TestCase):
         self.assertEqual(oracle_jobs.cmd_keep_committed(rep, None), 0)
         self.assertEqual((g / "wide.csv").read_text(), "value\n0.30000000000000004\n")
         self.assertEqual((g / "degree_all.csv").read_text(), CHANGED)
-        self.assertEqual((g / "heur.csv").read_text(), "value\n3\n")
+        self.assertEqual((d / "heur.csv").read_text(), "value\n3\n")
         self.assertEqual((h / "x_oracle.py.json").read_text(), '{"inputs": "new"}\n')
         import json
         got = {f["path"].rsplit("/", 1)[-1]: f["outcome"] for f in json.loads(rep.read_text())["files"]}
@@ -122,13 +130,54 @@ class Compare(unittest.TestCase):
     def test_an_undeclared_entry_is_not_excused(self):
         self.assertEqual(self.outcome("networkit", "fx_undef", "no_such_measure"), "differs")
 
-    def test_a_bound_file_keeps_its_shape(self):
-        self.assertEqual(self.outcome("networkx", "fx_plain", "heur", new="node,value\n0,3\n1,5\n2,9\n"), "bound")
+    def test_a_sampled_bound_file_keeps_its_shape(self):
+        self.assertEqual(self.outcome("drawn", "fx_plain", "heur", new="node,value\n0,3\n1,5\n2,9\n"), "bound")
 
-    def test_a_bound_file_that_loses_rows_or_turns_non_finite_differs(self):
-        self.assertEqual(self.outcome("networkx", "fx_plain", "heur", new="node,value\n0,3\n"), "differs")
-        self.assertEqual(self.outcome("networkx", "fx_plain", "heur", new="node,value\n0,nan\n1,5\n2,9\n"), "differs")
-        self.assertEqual(self.outcome("networkx", "fx_plain", "heur", new="node,value\n0,x\n1,5\n2,9\n"), "differs")
+    def test_a_sampled_bound_file_that_loses_rows_or_turns_non_finite_differs(self):
+        self.assertEqual(self.outcome("drawn", "fx_plain", "heur", new="node,value\n0,3\n"), "differs")
+        self.assertEqual(self.outcome("drawn", "fx_plain", "heur", new="node,value\n0,nan\n1,5\n2,9\n"), "differs")
+        self.assertEqual(self.outcome("drawn", "fx_plain", "heur", new="node,value\n0,x\n1,5\n2,9\n"), "differs")
+
+    def test_a_deterministic_bound_reproduces(self):
+        """The plant: a one-sided file of a deterministic heuristic whose rerun writes another bound of
+        the same shape. Every `ge` / `le` file was reported `bound` and passed, whatever its values
+        (a wrong bound is a wrong reference: a candidate is judged against it); now only a side
+        marked `sampled` is, and this one fails. Rounding still passes, and a side that declares a
+        `rerun` band is held to that band, never to the candidate's tolerance (rel 0.02 here)."""
+        old = "node,value\n0,3.5\n1,5\n2,9\n"
+        self.assertEqual(self.outcome("networkx", "fx_plain", "heur", old, "node,value\n0,3.6\n1,5\n2,9\n"), "differs")
+        self.assertEqual(self.outcome("networkx", "fx_plain", "heur", old, "node,value\n0,3.5\n1,6\n2,9\n"), "differs")
+        self.assertEqual(self.outcome("networkx", "fx_plain", "heur", old,
+                                      "node,value\n0,3.500000000001\n1,5\n2,9\n"), "within tolerance")
+        self.assertEqual(self.outcome("flat", "fx_plain", "heur", old,
+                                      "node,value\n0,3.500001\n1,5\n2,9\n"), "within tolerance")
+        self.assertEqual(self.outcome("flat", "fx_plain", "heur", old,
+                                      "node,value\n0,3.51\n1,5\n2,9\n"), "differs")     # inside rel 0.02
+        self.assertEqual(self.outcome("drawn", "fx_plain", "heur", old, "node,value\n0,3.6\n1,5\n2,9\n"), "bound")
+
+    def test_every_one_sided_side_of_the_manifest_reproduces_or_says_why(self):
+        """No `ge` / `le` side of the real manifest is excused by its compare mode: each is held to
+        1e-9, to its declared `rerun` band, or is marked `sampled` with a reason."""
+        oracle_jobs._ENTRIES = None
+        try:
+            real = oracle_jobs.entries()
+        finally:
+            oracle_jobs._ENTRIES = ENTRIES
+        seen = 0
+        for key, e in real.items():
+            for o, oe in (e.get("oracles") or {}).items():
+                oe = oe if isinstance(oe, dict) else {}
+                if (oe.get("compare") or e.get("compare")) not in ("ge", "le"):
+                    continue
+                seen += 1
+                tol, is_sampled = oracle_jobs.rerun_tolerance(e, o)
+                if is_sampled:
+                    self.assertTrue(str(oe["sampled"]).strip(), (key, o))
+                elif oe.get("rerun"):
+                    self.assertTrue(str(oe.get("rerun_reason") or "").strip(), (key, o))
+                else:
+                    self.assertEqual(tol, (oracle_jobs.TOL, oracle_jobs.TOL), (key, o))
+        self.assertGreater(seen, 30)
 
     def test_a_deterministic_side_drifting_by_1e_6_fails(self):
         """The plant (B15): a deterministic oracle whose rerun moves a value by 1e-6 relative. The
@@ -197,16 +246,16 @@ class Compare(unittest.TestCase):
         """Run 50221748417: JGraphT's JDK moved, and its three bounds of the new version (allowed by
         the manifest) were put back to the old version's bytes under the new VERSION. A tool whose
         version moved keeps what it wrote; another tool's rerun noise is still restored."""
-        g = self.root / "harness/golden/networkx/fx_plain"
+        g = self.root / "harness/golden/drawn/fx_plain"
         o = self.root / "harness/golden/other/fx_plain"
         g.mkdir(parents=True)
         o.mkdir(parents=True)
-        (self.root / "harness/golden/networkx/VERSION").write_text("networkx 3.6\n")
+        (self.root / "harness/golden/drawn/VERSION").write_text("networkx 3.6\n")
         (g / "heur.csv").write_text("value\n3\n")
         (o / "wide.csv").write_text("value\n0.30000000000000004\n")
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "x")
-        (self.root / "harness/golden/networkx/VERSION").write_text("networkx 3.7\n")
+        (self.root / "harness/golden/drawn/VERSION").write_text("networkx 3.7\n")
         (g / "heur.csv").write_text("value\n5\n")
         (o / "wide.csv").write_text("value\n0.3\n")
         rep = self.root / "compare.json"
@@ -217,7 +266,7 @@ class Compare(unittest.TestCase):
             self.assertEqual(oracle_jobs.cmd_keep_committed(rep, None), 0)
         self.assertEqual((g / "heur.csv").read_text(), "value\n5\n")              # the new version's bound
         self.assertEqual((o / "wide.csv").read_text(), "value\n0.30000000000000004\n")  # noise restored
-        self.assertEqual((self.root / "harness/golden/networkx/VERSION").read_text(), "networkx 3.7\n")
+        self.assertEqual((self.root / "harness/golden/drawn/VERSION").read_text(), "networkx 3.7\n")
 
     def test_a_first_version_and_record_are_not_reported_as_no_change(self):
         """Run 50087498694 wrote pathpy's first VERSION and its input record and no value file; the
@@ -305,6 +354,14 @@ class PrecisionRule(unittest.TestCase):
                 tol, wide = oracle_jobs.rerun_tolerance(e, oracle)
                 if isinstance(oe, dict) and oe.get("rerun"):
                     self.assertTrue(oe.get("rerun_reason"), (key, oracle))
-                    self.assertLessEqual(max(tol), 1e-7, (key, oracle))
+                    if (oe.get("compare") or e.get("compare")) in ("ge", "le"):
+                        # a heuristic's bound that follows the CPU (an optimizer stopped on a flat
+                        # objective): its own movement stays an order below what the judge allows a
+                        # candidate past the bound, so it cannot decide a verdict
+                        side = oe.get("tolerance") or e.get("tolerance") or {}
+                        for k, t in zip(("abs", "rel"), tol):
+                            self.assertLessEqual(t, max(1e-7, float(side.get(k, 0)) / 10), (key, oracle, k))
+                    else:
+                        self.assertLessEqual(max(tol), 1e-7, (key, oracle))
                 elif not (isinstance(oe, dict) and oe.get("sampled")):
                     self.assertEqual((tol, wide), ((oracle_jobs.TOL, oracle_jobs.TOL), False), (key, oracle))

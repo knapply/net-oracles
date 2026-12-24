@@ -325,8 +325,14 @@ class SelftestTests(unittest.TestCase):
     def test_selftest_passes(self):
         out = subprocess.run([sys.executable, "-m", "runner", "selftest"], capture_output=True, text=True,
                              cwd=config.REPO)
-        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         last = out.stdout.strip().splitlines()[-1]
+        if out.returncode == 3:
+            # the machine stayed too busy to grant the threads plant its CPUs: a refused measurement
+            # (the selftest says so and the workflows fail on it), not a result of this code
+            self.assertRegex(last, r"^plants \d+, flagged \d+, refused 1 \(machine busy\)")
+            self.assertNotIn("MISSED", out.stdout)
+            self.skipTest(next(ln for ln in out.stdout.splitlines() if "REFUSED" in ln))
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertRegex(last, r"^plants (\d+), flagged \1\b")
 
 

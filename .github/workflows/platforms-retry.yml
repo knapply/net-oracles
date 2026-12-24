@@ -3,7 +3,8 @@ name: platforms-retry
 # When a platforms run fails because GitHub gave one of its jobs no machine (macOS arm64 runners
 # are short at times: the job waits, then is cancelled before its first step with "The job was not
 # acquired by Runner of type hosted even after multiple attempts"), its failed and cancelled jobs
-# are rerun, and the jobs that need them, up to attempt 3 (scripts/platforms.py retry). The jobs
+# are rerun, and the jobs that need them, up to the attempt scripts/platforms.py retry stops at
+# (MAX_ATTEMPTS there, the one place that holds the limit). The jobs
 # that passed keep their artifacts, which the rerun's differences job reads with the new ones. A
 # run that failed on its own (an unrecorded difference, a script error) is not rerun.
 on:
@@ -18,7 +19,7 @@ permissions:
 
 jobs:
   retry:
-    if: ${{ github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 3 }}
+    if: ${{ github.event.workflow_run.conclusion == 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

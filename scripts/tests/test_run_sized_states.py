@@ -47,12 +47,16 @@ for entry in admit["networkx"]:
 class Planted(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
-        self.saved = (run_sized.WORK, run_sized.deadline)
+        import common
+        # run_sized.main points common.FIXTURES at the sized fixtures: put back, or every test
+        # that runs after this file in the same process reads the wrong directory
+        self.saved = (run_sized.WORK, run_sized.deadline, common.FIXTURES)
         run_sized.WORK = self.tmp / "work"
         run_sized.deadline = float("inf")
 
     def tearDown(self):
-        run_sized.WORK, run_sized.deadline = self.saved
+        import common
+        run_sized.WORK, run_sized.deadline, common.FIXTURES = self.saved
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def run_script(self, body: str, header: str = ""):
@@ -90,13 +94,26 @@ class Planted(unittest.TestCase):
         self.assertEqual(len(task.tool_failures), 1)
         self.assertEqual(run_sized.verdict([task], []), 1)
 
-    def test_a_rejection_the_script_reports_is_the_tools_and_does_not_fail(self):
+    def test_a_rejection_the_script_reports_is_recorded_as_the_tools_and_fails_as_undeclared(self):
+        """The plant: a tool that refuses an input the plan admitted. The plan leaves out every pair
+        the manifest declares undefined for the tool, so the refusal is undeclared: it is recorded
+        as the tool's, with its message, and the group fails until the manifest declares the input
+        (it passed before, and 16 such refusals sat in the committed packs with no declaration)."""
         caught = LOOP.replace('raise ValueError("planted failure of the tool on entry c")',
                               'print("  c on fx_planted: planted refusal of the tool"); continue')
         task = self.run_script(caught)
         self.assertEqual(self.states(task), {"c": "tool"})
         self.assertTrue(task.skipped["networkx"]["c"].startswith("rejected by the tool: planted refusal"))
         self.assertEqual(task.tool_failures, [])
+        self.assertEqual(task.rejections, ["networkx c: planted refusal of the tool"])
+        self.assertEqual(run_sized.verdict([task], []), 1)
+
+    def test_a_rejection_for_memory_is_a_size_limit_and_does_not_fail(self):
+        caught = LOOP.replace('raise ValueError("planted failure of the tool on entry c")',
+                              'print("  c on fx_planted: cannot allocate vector of size 12.0 Gb"); continue')
+        task = self.run_script(caught)
+        self.assertEqual(self.states(task), {"c": "size"})
+        self.assertEqual(task.rejections, [])
         self.assertEqual(run_sized.verdict([task], []), 0)
 
     def test_a_timeout_on_negative_weights_stops_no_larger_fixture(self):
@@ -176,6 +193,102 @@ class Plan(unittest.TestCase):
                     if sized.skip_state(why) == "script"]
         self.assertEqual(bad, [])
         self.assertEqual(sized.skip_state("a reason of a new shape"), "script")
+
+    manifest = {k: v for entries in run_sized.common.load_manifest_by_area().values()
+                for k, v in entries.items()}
+
+    def asked(self, entry: str, oracle: str, fixture: str) -> bool:
+        """Whether the plan still asks for a pair a pack records: its function runs at these sizes
+        and the manifest does not declare the fixture undefined for the tool by name. A pair it no
+        longer asks for has its reason there, and its record goes with the next regeneration. (By
+        tag cannot be told here: the sized fixtures are not in the tree.)"""
+        spec = self.manifest.get(entry)
+        if spec is None or oracle not in spec["oracles"] or sized.cost_class(spec["params"]) is None:
+            return False
+        return fixture not in (spec["oracles"][oracle].get("undefined_on") or [])
+
+    def test_a_declared_pair_is_not_asked_for(self):
+        self.assertTrue(self.asked("distances_weighted", "graphtool", "real_mid_house_session"))
+        self.assertFalse(self.asked("distances_weighted", "graphtool", "real_mid_copenhagen"))
+        self.assertFalse(self.asked("louvain_seeds", "pyigraph", "mid_gnm_und_2000"))
+        self.assertTrue(self.asked("leiden_cpm", "pyigraph", "mid_gnm_und_2000"))
+
+    def declined(self) -> dict[str, int]:
+        out: dict[str, int] = {}
+        for p in sorted((HARNESS / "golden-sized").glob("*/*.json.gz")):
+            pack = json.loads(gzip.decompress(p.read_bytes()))
+            n = sum(1 for e, why in pack["skipped"].items()
+                    if why.startswith("declined") and self.asked(e, pack["oracle"], pack["fixture"]))
+            if n:
+                out[pack["oracle"]] = out.get(pack["oracle"], 0) + n
+        return out
+
+    def test_pairs_a_script_declined_without_a_reason_do_not_grow(self):
+        """A pair the script ran and wrote nothing for carries no reason. Until each is declared or answered, its count per oracle may not rise
+        (harness/sizes/declined_ceiling.tsv)."""
+        rows = [ln.split("\t") for ln in (HARNESS / "sizes" / "declined_ceiling.tsv").read_text().splitlines()
+                if ln and not ln.startswith("#")][1:]
+        ceiling = {o: int(n) for o, n in rows}
+        def over(found):
+            return {o: (n, ceiling.get(o, 0)) for o, n in found.items() if n > ceiling.get(o, 0)}
+        got = self.declined()
+        self.assertEqual(over(got), {}, "declined pairs above the ceiling (oracle: found, allowed)")
+        # the plants: one pair more than an oracle's line, and an oracle with no line
+        self.assertEqual(over({"networkx": ceiling["networkx"] + 1}), {"networkx": (ceiling["networkx"] + 1, ceiling["networkx"])})
+        self.assertEqual(over({"a_new_tool": 1}), {"a_new_tool": (1, 0)})
+
+    def undeclared_rejections(self, manifest) -> list[str]:
+        """Committed skips where the tool rejected or failed on the input (`rejected by the tool`,
+        `tool error`) and the manifest declares nothing for that tool on that fixture."""
+        bad = []
+        for p in sorted((HARNESS / "golden-sized").glob("*/*.json.gz")):
+            pack = json.loads(gzip.decompress(p.read_bytes()))
+            tags = None
+            for k, why in pack["skipped"].items():
+                if not why.startswith(("rejected by the tool", "tool error")):
+                    continue
+                block = (manifest.get(k) or {"oracles": {}})["oracles"].get(pack["oracle"]) or {}
+                if pack["fixture"] in (block.get("undefined_on") or []):
+                    continue
+                if tags is None:
+                    tags = sized_fixture_tags(pack["fixture"])
+                if not tags & set(block.get("undefined_when") or []):
+                    bad.append(f"{pack['oracle']} {pack['fixture']} {k}: {why}")
+        return bad
+
+    def test_every_committed_rejection_is_on_an_input_the_manifest_declares(self):
+        """Review B7: a pack's `rejected by the tool` is read by the judge as planned and not run.
+        Each must be an input the manifest declares undefined for that tool, with the reason (the
+        tool's message); the record itself leaves the pack at its next regeneration, since the
+        plan no longer runs the pair."""
+        import common
+        manifest = common.load_manifest()
+        self.assertEqual(self.undeclared_rejections(manifest), [])
+        # the plant: without igraph's declaration for negative weights, its committed refusals
+        # of mean_distance_weighted are found again
+        import copy
+        planted = copy.deepcopy(manifest)
+        del planted["mean_distance_weighted"]["oracles"]["igraph"]["undefined_when"]
+        found = self.undeclared_rejections(planted)
+        self.assertTrue(found and all(" mean_distance_weighted: " in f for f in found), found)
+
+
+def sized_fixture_tags(name: str) -> set[str]:
+    """The structure tags of a sized fixture without building a real network: a catalogue entry
+    lists them (harness/sizes/catalogue/entries/NAME.yaml), a generated fixture is built from its
+    spec (sizes/gen.py) and tagged as write_fixture tags it."""
+    import yaml
+    entry = HARNESS / "sizes" / "catalogue" / "entries" / f"{name}.yaml"
+    if entry.exists():
+        e = yaml.safe_load(entry.read_text())
+        g = e["graph"]
+        return set(g["tags"]) | {"directed" if g["directed"] else "undirected"}
+    import common
+    import gen
+    spec = next(s for s in gen.SPECS if s.name == name)
+    n, edges, weights, types = gen.build(spec)
+    return (common.structure_tags(n, edges, spec.directed, weights, types)
+            | {"directed" if spec.directed else "undirected"})
 
 
 def r_function(text: str, name: str) -> str:

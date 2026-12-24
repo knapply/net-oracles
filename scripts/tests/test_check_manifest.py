@@ -41,6 +41,25 @@ class Manifest(unittest.TestCase):
             self.assertEqual(len(got), 1, (bad, got))
             self.assertIn(f"{key}: oracle {name}: tolerance", got[0])
 
+    def test_an_oracles_lines_must_be_lines_of_the_file_it_reads(self):
+        """The plants: `lines` (which lines of another entry's reference output a row compares) given
+        as a number, as text, negative (Python would count from the end and compare another
+        line), twice, or past the end of a committed file. None was checked."""
+        area, key, name = next((a, k, n) for a, es in self.areas.items() for k, s in es.items()
+                               for n, o in s["oracles"].items() if isinstance(o, dict) and "lines" in o)
+        ospec = self.areas[area][key]["oracles"][name]
+        good = ospec["lines"]
+        for bad, say in ((good[0], "must be a non-empty list"), ("40", "must be a non-empty list"),
+                         ([], "must be a non-empty list"), ([-1], "must be a non-empty list"),
+                         ([True], "must be a non-empty list"), (good + good, "names a line twice"),
+                         ([10 ** 6], "asks for line 1000000")):
+            ospec["lines"] = bad
+            got = [p for p in cm.check() if ": lines " in p]
+            self.assertEqual(len(got), 1, (bad, got))
+            self.assertIn(f"{key}: oracle {name}: lines {say}", got[0])
+        ospec["lines"] = good
+        self.assertEqual(cm.check(), [])
+
     def open_row(self):
         """The ONE_SIDED row with its bound taken away, as an open row on the list (the list is
         empty since every committed one-sided row has its bound)."""
@@ -94,6 +113,7 @@ class Manifest(unittest.TestCase):
 
     def test_sampled_needs_a_reason_and_no_precision(self):
         spec, name, ospec = self.oracle_of(*ONE_SIDED)
+        ospec.pop("rerun", None), ospec.pop("rerun_reason", None)    # the row's own band: not with sampled
         ospec["sampled"] = "draws without a seed it controls"
         self.assertEqual(cm.check(), [])
         for bad in ("", "  ", True, 1):
