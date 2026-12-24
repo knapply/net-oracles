@@ -1520,7 +1520,7 @@ ei_index,egor,checked-convention,,26,11,
 ei_index,netseg,reported-in-docs,ei,0,0,API listing
 ei_index,ucinet,reported-in-docs,E-I index; EI,0,0,published documentation
 eigenvector,bct,reported-in-docs,eigenvector_centrality_und,0,0,API listing
-eigenvector,gephi,checked-convention,EigenvectorCentrality,34,30,
+eigenvector,gephi,checked-convention,EigenvectorCentrality,33,31,
 eigenvector,graphblas,checked-convention,,43,3,
 eigenvector,graphtool,reported-in-docs,eigenvector,0,0,API listing
 eigenvector,igraph,checked-convention,eigen_centrality; evcent,63,2,
@@ -1799,7 +1799,7 @@ hierarchy,networkx,checked-convention,,46,2,
 hierarchy,sna,reported-in-docs,hierarchy,0,0,API listing
 hierarchy,ucinet,reported-in-docs,,0,0,published documentation
 hits,gephi,checked-convention,Hits,2,68,
-hits,graphblas,checked-convention,,46,28,
+hits,graphblas,checked-convention,,45,29,
 hits,graphtool,reported-in-docs,hits,0,0,API listing
 hits,igraph,checked-convention,authority_score; hits_scores; hub_score,50,20,
 hits,networkx,checked-convention,hits,50,20,

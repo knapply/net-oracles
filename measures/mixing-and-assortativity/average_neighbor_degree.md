@@ -60,7 +60,7 @@ Measure id: `avg_deg_conn`. Original family: Mixing and assortativity.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f124">F124</a></td><td>NetworkX</td><td>defect</td><td>average_degree_connectivity on a directed graph, with the default source and target in+out, sums over successors only and divides by the total degree</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f139">F139</a></td><td>NetworkX</td><td>defect</td><td>average_degree_connectivity on a directed graph, with the default source and target in+out, sums over successors only and divides by the total degree</td></tr></tbody></table></div>
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 

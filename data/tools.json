@@ -563,6 +563,19 @@
   "api_listing": null
  },
  {
+  "id": "concorr",
+  "name": "concorR",
+  "library": "concorr",
+  "language": "R",
+  "version_tested": "0.2.1",
+  "license": "GPL (>= 2)",
+  "homepage": "https://cran.r-project.org/package=concorR",
+  "citation_key": "tool_concorr",
+  "role": "checked",
+  "how_run": "Called from R on the 0/1 matrix of each fixture, as a black box.",
+  "api_listing": null
+ },
+ {
   "id": "graphlayouts",
   "name": "graphlayouts",
   "library": "graphlayouts",

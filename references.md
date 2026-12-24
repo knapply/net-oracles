@@ -428,6 +428,7 @@ Every cited package and paper. Keys match `data/references.bib`.
 - <a id="tong2006fast"></a>`tong2006fast` Tong, H.; Faloutsos, C.; Pan, J.Y. (2006) Fast Random Walk with Restart and Its Applications. \*Sixth International Conference on Data Mining\*, 613–622. doi:10.1109/ICDM.2006.70
 - <a id="tool_backbone"></a>`tool_backbone` (n.d.) backbone: Extracts the Backbone from Graphs. https://cran.r-project.org/package=backbone
 - <a id="tool_cdlib"></a>`tool_cdlib` (n.d.) CDlib: Community Discovery Library. https://github.com/GiulioRossetti/cdlib
+- <a id="tool_concorr"></a>`tool_concorr` (n.d.) concorR: CONCOR and Supplemental Functions. https://cran.r-project.org/package=concorR
 - <a id="tool_cpnet"></a>`tool_cpnet` (n.d.) cpnet: Core-periphery detection in networks. https://pypi.org/project/cpnet/
 - <a id="tool_deepwalk"></a>`tool_deepwalk` (n.d.) DeepWalk: Online learning of social representations. https://github.com/phanein/deepwalk
 - <a id="tool_egor"></a>`tool_egor` (n.d.) egor: Import and Analyse Ego-Centered Network Data. https://cran.r-project.org/package=egor

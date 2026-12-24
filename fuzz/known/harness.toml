@@ -146,6 +146,14 @@ within = {abs = 0.0100000001}
 what = "A group betweenness exactly halfway between two hundredths: NetworkX rounds its floating-point sum with Python's round, so the half goes by binary error and round-half-even (29/40 = 0.725 to 0.73, 5/8 = 0.625 to 0.62); the definition rounds the exact fraction, a half up"
 
 [[key]]
+entry = "nxo_prominent_group_members"
+tool = "networkx"
+class = "harness"
+group = "H15"
+within = {abs = 0.0100000001}
+what = "As for nxo_prominent_value, whose value this entry repeats before the members: an exact half rounded to even by NetworkX and up by the definition; the bound is on every element, so the members must be the same"
+
+[[key]]
 entry = "nxo_prominent_value_options"
 tool = "networkx"
 class = "harness"

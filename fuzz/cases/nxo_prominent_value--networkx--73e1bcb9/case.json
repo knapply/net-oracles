@@ -1,4 +1,7 @@
 {
+ "also": [
+  "nxo_prominent_group_members"
+ ],
  "class": "harness",
  "entry": "nxo_prominent_value",
  "group": "H15",

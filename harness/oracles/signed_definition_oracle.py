@@ -58,6 +58,24 @@ def sign_matrix(fx, signs: str) -> list[list[int]]:
     return [[(x > 0) - (x < 0) for x in row] for row in total]
 
 
+def _solve(m):
+    """Gauss-Jordan elimination of the augmented matrix m (exact fractions): the solution, or
+    None when the matrix is singular."""
+    n = len(m)
+    for col in range(n):
+        piv = next((r for r in range(col, n) if m[r][col] != 0), None)
+        if piv is None:
+            return None
+        m[col], m[piv] = m[piv], m[col]
+        p = m[col][col]
+        m[col] = [x / p for x in m[col]]
+        for r in range(n):
+            if r != col and m[r][col] != 0:
+                f = m[r][col]
+                m[r] = [x - f * y for x, y in zip(m[r], m[col])]
+    return [m[i][n] for i in range(n)]
+
+
 def pn_centrality(fx, e):
     n = fx.n
     if n < 2:
@@ -67,21 +85,20 @@ def pn_centrality(fx, e):
         s = [[s[j][i] for j in range(n)] for i in range(n)]
     a = [[Fraction(1 if x > 0 else (-2 if x < 0 else 0)) for x in row] for row in s]
     c = Fraction(1, 2 * n - 2)
-    # Augmented matrix [I - c A | 1].
-    m = [[(Fraction(1) if i == j else Fraction(0)) - c * a[i][j] for j in range(n)] + [Fraction(1)]
-         for i in range(n)]
-    for col in range(n):
-        piv = next((r for r in range(col, n) if m[r][col] != 0), None)
-        if piv is None:
-            return [float("nan")] * n
-        m[col], m[piv] = m[piv], m[col]
-        p = m[col][col]
-        m[col] = [x / p for x in m[col]]
-        for r in range(n):
-            if r != col and m[r][col] != 0:
-                f = m[r][col]
-                m[r] = [x - f * y for x, y in zip(m[r], m[col])]
-    return [float(m[i][n]) for i in range(n)]
+    one = [Fraction(1)] * n
+    if e.get("system") == "coupled":
+        # out = 1 + c A in, in = 1 + c A' out: (I - c^2 A A') out = (I + c A) 1
+        aat = [[sum(a[i][k] * a[j][k] for k in range(n)) for j in range(n)] for i in range(n)]
+        m = [[(Fraction(1) if i == j else Fraction(0)) - c * c * aat[i][j] for j in range(n)]
+             + [one[i] + c * sum(a[i])] for i in range(n)]
+    else:
+        # Augmented matrix [I - c A | 1].
+        m = [[(Fraction(1) if i == j else Fraction(0)) - c * a[i][j] for j in range(n)] + [one[i]]
+             for i in range(n)]
+    x = _solve(m)
+    if x is None:
+        return [float("nan")] * n
+    return [float(v) for v in x]
 
 
 def balanced_triads(fx, e):
@@ -110,7 +127,7 @@ def balanced_triads(fx, e):
 
 
 def compute(fx, params: dict):
-    fn = params["fn"]
+    fn = params.get("kind") if params["fn"] == "oracle_only" else params["fn"]
     if fn == "pn_centrality":
         return pn_centrality(fx, params)
     if fn == "balanced_triads":
@@ -128,7 +145,7 @@ def version() -> str:
 
 def cell(variant, v, fx):
     fixture = fx.name
-    if fx.n > MAX_NODES and v["params"]["fn"] not in UNCAPPED:
+    if fx.n > MAX_NODES and v["params"].get("kind", v["params"]["fn"]) not in UNCAPPED:
         return None
     try:
         with cell_limit.limit(CELL_TIME_LIMIT):

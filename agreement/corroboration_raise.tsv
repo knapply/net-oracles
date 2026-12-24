@@ -60,8 +60,6 @@ row	real_weights_und	nxo_prominent_value_options
 scope	entry	gmx_non_backtracking_ones
 row	real_small_activsg200	balanced_triads
 row	real_small_activsg200	bb_mlf
-row	real_small_activsg200	concor
-row	real_small_activsg200	concor_depth2
 row	real_small_activsg200	css_consensus_romney_batchelder
 row	real_small_activsg200	cx_cfb_approx
 row	real_small_activsg200	cx_reaching_global_weighted
@@ -73,7 +71,6 @@ row	real_small_activsg200	flow_betweenness_capacity
 row	real_small_activsg200	flow_betweenness_fractional
 row	real_small_activsg200	flow_betweenness_max
 row	real_small_activsg200	flow_betweenness_normalized
-row	real_small_activsg200	girvan_newman_membership
 row	real_small_activsg200	group_betweenness_weighted
 row	real_small_activsg200	grpcl_greedy
 row	real_small_activsg200	gt_match_path_growing
@@ -111,11 +108,8 @@ row	real_small_activsg200	st_kl
 row	real_small_activsg200	steiner_kou
 row	real_small_activsg200	steiner_mehlhorn
 row	real_small_activsg200	walktrap_merges
-row	real_small_bea_use71	balanced_triads
 row	real_small_bea_use71	blockmodel_criterion_regular
 row	real_small_bea_use71	blockmodel_criterion_structural
-row	real_small_bea_use71	concor
-row	real_small_bea_use71	concor_depth2
 row	real_small_bea_use71	cx_voterank
 row	real_small_bea_use71	diameter_weighted
 row	real_small_bea_use71	diameter_weighted_strength
@@ -194,9 +188,6 @@ row	real_small_bea_use71	temporal_shortest_max_wait
 row	real_small_bea_use71	temporal_shortest_window
 row	real_small_bea_use71	voronoi_all_radius1
 row	real_small_bea_use71	voronoi_radius1
-row	real_small_borders_africa	balanced_triads
-row	real_small_borders_africa	concor
-row	real_small_borders_africa	concor_depth2
 row	real_small_borders_africa	ei_index_node
 row	real_small_borders_africa	ergm_terms_change_sums_directed
 row	real_small_borders_africa	grpcl_greedy
@@ -217,8 +208,6 @@ row	real_small_borders_africa	pn_centrality_signed_in
 row	real_small_borders_africa	rem_recency_dyad_ties
 row	real_small_borders_africa	st_kl
 row	real_small_borders_africa	swap_directed
-row	real_small_borders_europe	balanced_triads
-row	real_small_borders_europe	concor
 row	real_small_borders_europe	concor_depth2
 row	real_small_borders_europe	ei_index_node
 row	real_small_borders_europe	ergm_terms_change_sums_directed
@@ -242,7 +231,6 @@ row	real_small_borders_europe	rem_recency_dyad_ties
 row	real_small_borders_europe	st_kl
 row	real_small_glottolog_chibchan	ap_tw_min_degree
 row	real_small_glottolog_chibchan	automorphic_equivalence
-row	real_small_glottolog_chibchan	balanced_triads
 row	real_small_glottolog_chibchan	concor
 row	real_small_glottolog_chibchan	concor_depth2
 row	real_small_glottolog_chibchan	css_consensus_romney_batchelder
@@ -272,7 +260,6 @@ row	real_small_go_slim	avg_deg_conn
 row	real_small_go_slim	avg_nbr_deg_out_in
 row	real_small_go_slim	avg_nbr_deg_total
 row	real_small_go_slim	balanced_triads
-row	real_small_go_slim	concor
 row	real_small_go_slim	concor_depth2
 row	real_small_go_slim	css_consensus_romney_batchelder
 row	real_small_go_slim	cx_trophic_differences
@@ -308,8 +295,6 @@ row	real_small_go_slim	rem_recency_dyad_ties
 row	real_small_go_slim	st_kl
 row	real_small_go_slim	vf2pp_iso_labels
 row	real_small_osm_village	balanced_triads
-row	real_small_osm_village	concor
-row	real_small_osm_village	concor_depth2
 row	real_small_osm_village	css_consensus_romney_batchelder
 row	real_small_osm_village	eigenvector_sna
 row	real_small_osm_village	ergm_terms_change_sums_directed
@@ -348,8 +333,6 @@ row	real_small_senate_month	blockmodel_criterion_generalized
 row	real_small_senate_month	blockmodel_criterion_regular
 row	real_small_senate_month	blockmodel_criterion_structural
 row	real_small_senate_month	color_independent_set
-row	real_small_senate_month	concor
-row	real_small_senate_month	concor_depth2
 row	real_small_senate_month	cx_cfb_approx
 row	real_small_senate_month	cyc_min_basis_check
 row	real_small_senate_month	dichotomize_density
@@ -418,7 +401,6 @@ row	real_small_senate_month	walktrap_cut2
 row	real_small_senate_month	walktrap_merges
 row	real_small_state_migration	ap_node_connectivity_any
 row	real_small_state_migration	ap_tw_min_degree
-row	real_small_state_migration	balanced_triads
 row	real_small_state_migration	bb_disparity_directed
 row	real_small_state_migration	bb_lans_directed
 row	real_small_state_migration	bb_mlf_directed
@@ -1686,3 +1668,42 @@ row	real_small_state_migration	mixing_matrix_nodes_in
 row	real_small_state_migration	mixing_matrix_nodes_out
 row	real_small_state_migration	pl_kuratowski_nx
 row	real_small_state_migration	structural_equivalence_correlation
+# batch-3, merge of corroborate-7: concorR's rule for a missing correlation and signnet's coupled system,
+# each written out from the one tool that has it (agreement/lineage.toml, [[restated]]). No measure lost a source.
+row	real_small_activsg200	concor_missing
+row	real_small_activsg200	concor_missing_depth2
+row	real_small_bea_use71	concor_missing
+row	real_small_bea_use71	concor_missing_depth2
+row	real_small_bea_use71	pn_centrality_coupled
+row	real_small_bea_use71	pn_centrality_signed_coupled
+row	real_small_bea_use71	pn_centrality_signed_in_coupled
+row	real_small_borders_africa	concor_missing
+row	real_small_borders_africa	concor_missing_depth2
+row	real_small_borders_africa	pn_centrality_coupled
+row	real_small_borders_africa	pn_centrality_signed_coupled
+row	real_small_borders_africa	pn_centrality_signed_in_coupled
+row	real_small_borders_europe	concor_missing
+row	real_small_borders_europe	concor_missing_depth2
+row	real_small_borders_europe	pn_centrality_coupled
+row	real_small_borders_europe	pn_centrality_signed_coupled
+row	real_small_borders_europe	pn_centrality_signed_in_coupled
+row	real_small_glottolog_chibchan	concor_missing
+row	real_small_glottolog_chibchan	concor_missing_depth2
+row	real_small_glottolog_chibchan	pn_centrality_coupled
+row	real_small_glottolog_chibchan	pn_centrality_signed_coupled
+row	real_small_glottolog_chibchan	pn_centrality_signed_in_coupled
+row	real_small_go_slim	concor_missing
+row	real_small_go_slim	concor_missing_depth2
+row	real_small_go_slim	pn_centrality_coupled
+row	real_small_go_slim	pn_centrality_signed_coupled
+row	real_small_go_slim	pn_centrality_signed_in_coupled
+row	real_small_osm_village	concor_missing
+row	real_small_osm_village	concor_missing_depth2
+row	real_small_osm_village	pn_centrality_coupled
+row	real_small_osm_village	pn_centrality_signed_coupled
+row	real_small_osm_village	pn_centrality_signed_in_coupled
+row	real_small_senate_month	concor_missing
+row	real_small_senate_month	concor_missing_depth2
+row	real_small_state_migration	pn_centrality_coupled
+row	real_small_state_migration	pn_centrality_signed_coupled
+row	real_small_state_migration	pn_centrality_signed_in_coupled

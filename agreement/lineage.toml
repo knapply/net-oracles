@@ -265,7 +265,8 @@ entries = ["nxo_successor_transitivity"]
 why = "no measure of the literature: it is what NetworkX's transitivity returns when handed a directed graph (triangles and triads over successor sets), and the definition restates that reading"
 corroborated_by = "a published definition of transitivity on directed graphs with a second tool that implements it; until one exists the value is one tool's reading and has no established answer"
 
-# Not listed: nxo_prominent_value and nxo_prominent_value_options. Their definition is an exhaustive
+# Not listed: nxo_prominent_value, nxo_prominent_group_members (the group as a set, on the rows where only
+# one group reaches the best value) and nxo_prominent_value_options. Their definition is an exhaustive
 # search in exact arithmetic that follows no step of NetworkX's branch-and-bound; what it takes from
 # NetworkX is the two decimals the value is written with, which makes the comparison coarser (a
 # difference below 0.005 is not seen) without making the two searches one source. Writing the exact
@@ -624,3 +625,17 @@ lineage = "networkx"
 entries = ["nxo_harmonic_function_30_steps", "nxo_local_global_weighted_12_steps"]
 why = "NetworkX's label spreading as it is written: its answer after a fixed number of steps, where the papers define the limit (F135); written out so that the tool's declared difference in the two plain entries is held to a value"
 corroborated_by = "nothing needs to: the entries exist to test NetworkX's declared difference, and nxo_harmonic_function and nxo_local_global_weighted, solved from the papers' closed forms, are the measures a tool should be held to"
+
+[[restated]]
+area = "positions"
+lineage = "concorr"
+entries = ["concor_missing", "concor_missing_depth2"]
+why = "concorR's rule for a correlation that does not exist (kept missing, left out of the later correlations, only isolates set apart), found from its outputs because Breiger, Boorman and Arabie (1975) give none (F161); written out so that the tool's declared difference in concor and concor_depth2 is held to a value"
+corroborated_by = "nothing needs to: the entries exist to test concorR's declared difference, and concor and concor_depth2 are the measures a tool should be held to"
+
+[[restated]]
+area = "signed"
+lineage = "signnet"
+entries = ["pn_centrality_coupled", "pn_centrality_signed_coupled", "pn_centrality_signed_in_coupled"]
+why = "the coupled system of sent and received ties is taken from signnet's own code (F162); whether Everett and Borgatti (2014) define the index of a directed graph that way was not checked against the paper"
+corroborated_by = "the paper's own definition for directed graphs, which would settle which of the two systems is the measure, or a second tool that solves the coupled system"

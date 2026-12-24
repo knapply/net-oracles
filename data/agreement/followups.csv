@@ -74,7 +74,6 @@ group_betweenness_raw,networkx,group:betweenness,checked-convention,real_small_g
 group_betweenness_weighted,networkx,group:betweenness,checked-convention,uniform_weights
 harmonic_normalized,sna,harmonic,checked-convention,empty;pair;two_triangles_isolate
 hits_authorities,gephi,hits,checked-convention,pair
-hits_authorities_networkx,graphblas,hits,checked-convention,real_small_go_slim
 hits_hubs,gephi,hits,checked-convention,pair
 hits_hubs_networkx,graphblas,hits,checked-convention,real_small_go_slim
 information_centrality,sna,information_centrality,checked-convention,multi_loops_dir;real_small_bea_use71;real_small_state_migration

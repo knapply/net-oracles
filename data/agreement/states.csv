@@ -314,7 +314,7 @@ ego_summary:density,networkx,checked-agrees,53,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 ego_summary:ties,igraph,checked-agrees,90,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 ego_summary:ties,networkx,checked-agrees,90,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 ei_index,egor,checked-convention,26,11,0,0,9,0,0,0,0,0,0,0,0,0,0,0
-eigenvector,gephi,checked-convention,34,30,0,0,2,0,0,0,1,0,0,0,0,0,0,0
+eigenvector,gephi,checked-convention,33,31,0,0,1,0,0,0,1,0,0,0,0,0,0,0
 eigenvector,graphblas,checked-convention,43,3,0,0,0,0,0,0,0,0,0,0,3,0,0,0
 eigenvector,igraph,checked-convention,63,2,0,0,17,0,0,0,0,0,0,0,0,0,0,0
 eigenvector,networkx,not-judged,33,0,0,0,1,0,0,0,0,0,0,0,16,0,0,1
@@ -426,7 +426,7 @@ harmonic,pyigraph,checked-agrees,99,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0
 harmonic,sna,checked-convention,36,1,0,0,3,0,0,0,0,0,0,0,0,0,0,0
 hierarchy,networkx,checked-convention,46,2,0,0,0,0,0,0,0,0,0,0,1,0,0,0
 hits,gephi,checked-convention,2,68,0,0,2,0,0,0,0,0,0,0,4,0,0,0
-hits,graphblas,checked-convention,46,28,0,0,2,0,0,0,0,0,0,0,0,0,0,0
+hits,graphblas,checked-convention,45,29,0,0,1,0,0,0,0,0,0,0,0,0,0,0
 hits,igraph,checked-convention,50,20,0,0,0,0,0,0,0,0,0,0,4,0,0,0
 hits,networkx,checked-convention,50,20,0,0,0,0,0,0,0,0,0,0,4,0,0,0
 hits,pyigraph,checked-convention,50,22,0,0,0,0,0,0,0,0,0,0,2,0,0,0

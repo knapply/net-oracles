@@ -18773,8 +18773,8 @@
    }
   },
   "comparisons": {
-   "agreeing": 34,
-   "differing": 30
+   "agreeing": 33,
+   "differing": 31
   },
   "findings": [
    "F014"
@@ -22211,8 +22211,8 @@
    }
   },
   "comparisons": {
-   "agreeing": 46,
-   "differing": 28
+   "agreeing": 45,
+   "differing": 29
   },
   "variants": [
    {

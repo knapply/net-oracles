@@ -31,4 +31,7 @@
 # directed terms (2), and the colourings the definition shows where the last tie decides
 # (saturation, connected sequential by breadth and by depth: 3; largest_first is held to NetworkX's
 # colouring, and NetworkX's own saturation rule has an entry to be held to).
-unchecked = 300
+# 300 to 301 (batch-3, merge of corroborate-7), batch-2's figure and not above it: igraph's division where
+# edges tie (Girvan and Newman remove one at random) and the group NetworkX's search returns on a
+# disconnected graph join; NetworkX's side without edges is declared undefined, not NA, and leaves.
+unchecked = 301

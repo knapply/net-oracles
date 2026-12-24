@@ -33,7 +33,9 @@
 # 5 in-house; and 135 entries whose definition restates the one tool that answers them: 92 of def-fix's
 # table, 1 of def-fix-2's list, 18 of def-fix-3's, 18 of def-fix-4's, and 6 new entries that write out
 # NetworkX's reading so that its declared difference is held to a value (same_as).
-uncorroborated_entries = 151
+# 151 to 154 (batch-3, merge of corroborate-7): the three pn_centrality*_coupled entries, signnet's own
+# directed system written out from its code ([[restated]]). They are new; no entry lost a source.
+uncorroborated_entries = 154
 no_reference_entries = 37
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
@@ -196,6 +198,15 @@ no_reference_entries = 37
 # within 0.004 of R igraph's on every undirected fixture with an edge (the entry's tolerance is
 # 0.03); its 17 uncorroborated rows, real_small_activsg200 and real_small_senate_month among them,
 # leave the list.
+# 2387 to 2326 (corroborate-7): 61 rows gained a second source. positions 80 to 29: concorR
+# (CONCOR's published R implementation, GPL, run as a black box) agrees with the definition's
+# partition on 27 fixtures of concor and 24 of concor_depth2; where a correlation is missing it
+# keeps it missing (F161), and that rule is written out and compared in concor_missing and
+# concor_missing_depth2. groups 106 to 101: igraph's edge-betweenness membership agrees with
+# NetworkX's on the five networks of girvan_newman_membership the definition does not reach.
+# signed 39 to 34: ergm's balance statistic agrees with the definition's balanced_triads on the
+# five real small directed networks. The new entries (concor_missing*, pn_centrality*_coupled,
+# nxo_prominent_group_members) add no uncorroborated row.
 # 2387 to 2384 (real-data-13c): the definition's community rows on the real small networks give 39
 # listed rows their second source and add 36 audited in corroboration_raise.tsv.
 # 2384 to 2358 (real-data-13c): optimal_modularity, _weighted and _resolution are declared
@@ -308,7 +319,11 @@ no_reference_entries = 37
 # dm_closeness_vitality (36 of 37), its weighted form (9 of 11), dm_schultz_weighted, dm_gutman_weighted and
 # dm_hyper_wiener_networkx (all), igraph on the two flow betweenness scalings (67 of 74), the Brain
 # Connectivity Toolbox on assort_degree_weighted (6 of 12).
-uncorroborated_rows = 5856
+# 5856 to 5900 (batch-3, merge of corroborate-7): 61 rows leave (the ones counted above: concor 27,
+# concor_depth2 24, balanced_triads 5, girvan_newman_membership 5) and 105 come with five new entries
+# that hold one tool's own rule, written out so that its difference can be tested (concor_missing 29,
+# concor_missing_depth2 28, pn_centrality*_coupled 48; [[restated]]).
+uncorroborated_rows = 5900
 unexplained_entries = 0
 # 52 to 54 (def-fix-2): leiden_connected and leiden_connected_cpm, which held one tool's count of pieces
 # as the definition's value, are object checks now (the share of connected groups of the answered

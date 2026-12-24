@@ -152,7 +152,7 @@ flow_betweenness_fractional	sna	tags
 flow_betweenness_max	sna	tags
 flow_betweenness_normalized	sna	tags
 girvan_newman	igraph	tags
-girvan_newman_membership	networkx	tags
+girvan_newman_membership	igraph	tags
 gm_normalized_laplacian	graspologic	tags
 gm_normalized_laplacian_weighted	graspologic	tags
 group_betweenness	networkx	tags
@@ -235,6 +235,7 @@ nxo_directed_clustering_weighted	graphblas	tags
 nxo_directed_clustering_weighted	networkx	tags
 nxo_prominent_greedy	networkx	fixtures
 nxo_prominent_group	networkx	tags
+nxo_prominent_group_members	networkx	tags
 nxo_prominent_value_options	networkx	tags
 nxo_triangles_sorted	gephi	fixtures
 nxs_cd_index_delta0	networkx	tags

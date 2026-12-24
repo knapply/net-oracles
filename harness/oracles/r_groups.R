@@ -133,6 +133,13 @@ igraph_values <- function(spec, g, meta) {
       sets
     },
     girvan_newman = {
+      if (identical(e$output, "membership")) {
+        # igraph's membership of the dendrogram: its level of highest modularity.
+        # Without edges there is no level to choose (NetworkX writes NA there).
+        if (igraph::ecount(su) == 0) return(NULL)
+        cl <- igraph::cluster_edge_betweenness(su, weights = NA, directed = FALSE)
+        return(as.numeric(igraph::membership(cl)))
+      }
       if (igraph::ecount(su) == 0) return(NaN)
       cl <- igraph::cluster_edge_betweenness(su, weights = NA, directed = FALSE)
       max(cl$modularity)

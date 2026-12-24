@@ -322,10 +322,12 @@ girvan_newman:
     networkx:
       call: "max of nx.community.modularity over nx.community.girvan_newman(simple graph)"
       expect: [{within: {rel: 0, abs: 0.02}}]
-      differs_on: [path10, twomode_weighted]
+      differs_on: [path10, twomode_weighted, real_small_activsg200]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX removes the first tied edge in its own
         order, one of the choices the definition's reason describes, within the same distance.
+        On activsg200, which the definition does not reach, igraph's division ends at modularity
+        0.7817 or 0.7821 as its nodes are numbered.
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost
@@ -341,7 +343,6 @@ girvan_newman:
         index, so the dendrograms and their best levels can differ.
 
 girvan_newman_membership:
-  non_numbers: [NA]
   params: {fn: girvan_newman, output: membership}
   applies_to: undirected
   compare: partition
@@ -363,20 +364,38 @@ girvan_newman_membership:
 
     networkx:
       call: "the first partition of highest modularity among the components and the partitions of nx.community.girvan_newman(simple graph)"
-      undefined_on: [kite, path10, twomode_weighted, real_small_senate_month]
+      undefined_on: [kite, path10, twomode_weighted, real_small_activsg200, real_small_senate_month]
       undefined_reason: >-
-        On kite, path10 and twomode_weighted the partition is not uniquely defined: at some step
-        several edges have the same largest betweenness, Girvan and Newman (cond-mat/0210146) remove
-        one of them at random, and another draw ends at another partition
-        (scripts/tests/test_tie_choices.py tries them), and NetworkX removes the first
-        in its own order.
+        On kite, path10, twomode_weighted and activsg200 the partition is not uniquely defined: at
+        some step several edges have the same largest betweenness, Girvan and Newman
+        (cond-mat/0210146) remove one of them at random, and another draw ends at another partition
+        (scripts/tests/test_tie_choices.py tries them on the small ones; on activsg200 igraph
+        reaches two partitions as the nodes are renumbered), and NetworkX removes the first in its
+        own order.
         senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost
         grows exponentially or with a high power of the size), and it did not finish within
         90 s in a measured run on this network, so it is not computed here.
-      differs_when: [edgeless]
+        Without edges nx.community.girvan_newman has no level to yield, so there is no partition to
+        read; the definition's is the one there is, into single nodes.
+      undefined_when: [edgeless]
+    igraph:
+      call: "membership(cluster_edge_betweenness(simplify(g), weights = NA, directed = FALSE)): igraph's level of highest modularity"
+      undefined_on: [kite, path10, twomode_weighted, real_small_activsg200]
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        On the four listed networks the partition is not uniquely defined, as said for NetworkX:
+        igraph removes a tied edge by its own rule. Without edges there is no edge to remove and
+        no level to choose; the oracle script does not call igraph there.
+      witness: [girvan_newman_membership--networkx--3d50715f]
+      differs_when: [symmetric_nodes]
       reason: >-
-        Without edges the NetworkX oracle writes no value (NA) for the empty level, the definition
-        the one partition there is, into single nodes.
+        Not uniquely defined where edges of exactly equal betweenness (symmetric positions) lead to
+        different partitions: igraph removes one by its own rule, the definition the first. On every
+        fixture kept here igraph's partition is NetworkX's, and it is evidence for the value because
+        the partition is unique there as far as was tried: igraph gives the same one under 20
+        renumberings of the nodes (the four networks the definition does not reach included:
+        gnp_und_dense, gnp_und_sparse, les_miserables, weighted_und; 4 on senate_month, where igraph
+        alone answers).
 
 
 leading_eigen:
