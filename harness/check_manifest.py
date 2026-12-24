@@ -331,21 +331,31 @@ def randomized_problems(key, spec) -> list[str]:
 
 
 def catalog_problems(every: dict) -> list[str]:
-    """Lines of runner/catalog/not_computed.tsv that name no fixture of the block's undefined_on, and
-    lines of runner/catalog/bounds_proven.tsv that name no one-sided block with an other_side."""
+    """Lines of runner/catalog/not_computed.tsv that name no fixture the block declares undefined
+    (in its undefined_on, or carrying a tag of its undefined_when), and lines of
+    runner/catalog/bounds_proven.tsv that name no one-sided block with an other_side."""
     root = str(Path(__file__).resolve().parent.parent)
     if root not in sys.path:
         sys.path.insert(0, root)
     from runner import verify
+    import json
     out = []
+    harness = Path(__file__).resolve().parent
+    tags = {}
+    for d in (harness / "fixtures").iterdir():
+        if (d / "meta.json").exists():
+            m = json.loads((d / "meta.json").read_text())
+            tags[d.name] = set(m.get("tags", [])) | {"directed" if m["directed"] else "undirected"}
     for (key, oracle), fixtures in sorted(verify.load_not_computed().items()):
         ospec = ((every.get(key) or {}).get("oracles") or {}).get(oracle)
         if not isinstance(ospec, dict):
             out.append(f"not_computed.tsv: {key} / {oracle} is no oracle block of the manifest")
             continue
-        loose = sorted(set(fixtures) - set(ospec.get("undefined_on") or []))
+        when = set(ospec.get("undefined_when") or [])
+        loose = sorted(g for g in set(fixtures) - set(ospec.get("undefined_on") or []) if not tags.get(g, set()) & when)
         if loose:
-            out.append(f"not_computed.tsv: {key} / {oracle}: {', '.join(loose)} not in the block's undefined_on")
+            out.append(f"not_computed.tsv: {key} / {oracle}: {', '.join(loose)} not declared undefined by the block "
+                       "(undefined_on, undefined_when)")
     for (key, oracle), why in sorted(verify.load_bounds_proven().items()):
         spec = every.get(key) or {}
         ospec = (spec.get("oracles") or {}).get(oracle)

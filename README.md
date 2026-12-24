@@ -230,16 +230,20 @@ documents, C differ by the candidate's own tested declaration, D unverified by
 its author's word, E not judged", then the same by cell (fixture, measure). A
 row is not judged where no reference holds the value: the side belongs to
 other fixtures (`only_on`), the measure or the tool has no answer there, the
-value exists and the reference search was not run at that size
-(`runner/catalog/not_computed.tsv`), the row is a bound with an open side
+value exists and the reference side does not give it, its search not run at
+that size or the tool not taking the input (`runner/catalog/not_computed.tsv`), the row is a bound with an open side
 (only the rows of `runner/catalog/bounds_proven.tsv` are held on both sides),
 or its tolerance exceeds its reference's spread, so that a constant matches it
 too (`cannot_tell`). A candidate's own declaration (`expect/documented.toml`)
 names a `reading` the runner tests on every run, a factor or another source's
 output (`reading = [{scale = 2}]`, `[{same_as = "networkx"}]`); one without a
 reading is allowed and is its author's word: the run then says "gate does not
-pass: no row failed, and D rows rest on their author's word alone", and exits
-0. Before the verdict the run prints the share of the manifest the candidate
+pass: no row failed, and D rows rest on their author's word alone", and the
+gate exits 3. The exit codes of `verify`: 0 the run passes, 1 a row or a check
+failed, 2 the run could not be made (usage, references, the candidate's
+files), 3 (gate only) no row failed and rows rest on their author's word. A
+script or workflow that stops on a nonzero code stops on 3 as on 1; nothing
+but 0 is a pass. Before the verdict the run prints the share of the manifest the candidate
 maps, by area (a gate says nothing about a measure the candidate left out),
 and the budget, pins, declarations and base it was held to, each with its
 sha256, and whose they are: the candidate's own unless `--held-by WHO` names

@@ -271,6 +271,100 @@ class Cells(unittest.TestCase):
         self.assertEqual(verify.settle(proven, [7.0], ref, TOL, None, None)[2], verify.BOUNDED)
         self.assertEqual(verify.settle(proven, [0.0], ref, TOL, None, None)[0], Outcome.mismatch_value)
 
+    def test_a_marker_below_zero_is_not_inside_a_proven_factor(self):
+        # "no tour" written as -1: zero is above it and within the factor's width, and no theorem says so
+        proven = meta(special="ge", other_side={"abs": 0.0, "rel": 8.0}, other_proven=True)
+        out, detail, cls = verify.settle(proven, [0.0], [-1.0], TOL, None, None)
+        self.assertEqual((out, cls), (Outcome.match, verify.ONE_SIDED))
+        self.assertEqual(verify.settle(proven, [12.0], [10.0], TOL, None, None)[2], verify.BOUNDED)
+
+
+class ExitCode(unittest.TestCase):
+    """The gate's exit code, through the command line (verify.main): a run with rows on their
+    author's word exits 3, apart from a pass (0) and from a mismatch (1). The candidate process and
+    the pack are replaced (run_verify, open_pack); the rows are settled by the real settle, the
+    summary is the real summarize, and everything after it is the command's own code."""
+
+    def run_gate(self, rows_in, gate=True):
+        import contextlib
+        import io
+        import json
+        import shutil
+        import time
+        from unittest import mock
+        from runner import config
+        refs = verify.refs
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)
+        example = os.path.join(config.REPO, "examples", "candidate-networkx")
+        cand, base = os.path.join(d, "cand"), os.path.join(d, "base")
+        shutil.copytree(example, cand)
+        shutil.copytree(example, base)
+        rows, metas = [], {}
+        for i, (m, ours, ref) in enumerate(rows_in):
+            out, detail, cls = settle(m, ours, ref) if m.get("waiver") else verify.settle(m, ours, ref, TOL, None, None)
+            rows.append(Row(f"r{i}", "verify", out, detail, info={"class": cls}))
+            metas[f"r{i}"] = dict(m, entry=f"e{i}")
+        b = type("B", (), {"meta": metas, "refs": {}})()
+        v = judge.Verdict(rows, len(rows), len(rows))
+        summary = verify.summarize(v, len(rows), time.time(), b, "pin", {})
+        summary.update(platform={"os": "test", "limitations": []}, relabel=None, sized={}, canaries=1, canaries_expected=1,
+                       mapped={"mapped": 1, "of": 2, "areas": {}},
+                       held_to=verify.held_to(type("C", (), {"expect_path": lambda self, n: os.path.join(cand, "expect", n)})(),
+                                              base, None))
+        argv = ["--candidate", cand, "--out", os.path.join(d, "out")]
+        if gate:
+            argv += ["--gate", "--base", base, "--build", "example-1", "--pack", os.path.join(d, "p.tar.zst")]
+        else:
+            argv += ["--refs", d]
+        os.makedirs(os.path.join(d, "out"))
+        text = io.StringIO()
+        with mock.patch.object(verify, "run_verify", return_value=(v, [], summary)), \
+                mock.patch.object(refs, "open_pack", return_value=d), \
+                mock.patch.object(refs, "pin_problems", return_value=[]), \
+                mock.patch.object(verify, "open_sized", return_value=[]), \
+                mock.patch.object(verify, "share_text", return_value="share"), \
+                contextlib.redirect_stdout(text):
+            rc = verify.main(argv)
+        written = None
+        if gate:
+            with open(os.path.join(d, "out", "summary.json")) as f:
+                written = json.load(f)
+        return rc, text.getvalue(), written
+
+    AGREE = (meta(), [1.0, 2.0], [1.0, 2.0])
+    WORD = (own(), [0.0, 19.0], [19.0, 19.0])
+    TESTED = (own([{"scale": 2.0}]), [2.0, 4.0], [1.0, 2.0])
+    WRONG = (meta(), [1.0, 3.0], [1.0, 2.0])
+
+    def test_a_pass_exits_0(self):
+        rc, text, written = self.run_gate([self.AGREE, self.TESTED])
+        self.assertEqual(rc, 0, text)
+        self.assertIn("gate passes with", text)
+        self.assertEqual(written["exit"], 0)
+
+    def test_rows_on_their_authors_word_exit_3(self):
+        rc, text, written = self.run_gate([self.AGREE, self.WORD])
+        self.assertEqual(rc, verify.EXIT_UNVERIFIED, text)
+        self.assertEqual(rc, 3)
+        self.assertIn("gate does not pass", text)
+        self.assertNotIn("gate passes", text)
+        self.assertIn("exit 3:", text)
+        self.assertEqual(written["exit"], 3)
+
+    def test_a_mismatch_exits_1_also_beside_such_rows(self):
+        rc, text, written = self.run_gate([self.AGREE, self.WORD, self.WRONG])
+        self.assertEqual(rc, 1, text)
+        self.assertIn("gate fails", text)
+
+    def test_outside_the_gate_the_line_says_it_and_the_code_is_0(self):
+        rc, text, _ = self.run_gate([self.AGREE, self.WORD], gate=False)
+        self.assertEqual(rc, 0, text)
+        self.assertIn("verify does not pass", text)
+
+    def test_the_codes_are_distinct(self):
+        self.assertEqual(len({verify.EXIT_PASS, verify.EXIT_FAIL, verify.EXIT_INFRA, verify.EXIT_UNVERIFIED}), 4)
+
 
 if __name__ == "__main__":
     unittest.main()

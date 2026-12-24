@@ -76,7 +76,8 @@ unexplained, stale_reason among them).
 What a run says of itself (verdict_line): the rows that agreed with the established answer, those
 that differ as the manifest documents, those that differ by the candidate's own tested declaration,
 those unverified by its author's word, and those not judged, each with its number; a run with rows
-on their author's word is not called a pass. The cells, one per (fixture, measure), are counted by
+on their author's word is not called a pass, and a gate of such a run exits 3 (exit_code: 0 passes,
+1 fails, 2 could not be run, 3 no row failed and rows rest on their author's word). The cells, one per (fixture, measure), are counted by
 what holds them (cell_states): a cell that no row holds to a value is not judged, by its reason
 (only_on: the side belongs to other fixtures; undefined: the measure or the tool has no answer;
 not_computed: the value exists and the search was not run, runner/catalog/not_computed.tsv;
@@ -612,7 +613,8 @@ def _table(name):
 
 def load_not_computed():
     """{(entry, oracle): {fixture}} of runner/catalog/not_computed.tsv: the sides that write no value
-    on a fixture only because their search is not run at that size."""
+    on a fixture where the measure has one: the search is not run at that size, or the tool does not
+    take the input."""
     out = {}
     for entry, oracle, fixture in _table("not_computed.tsv"):
         out.setdefault((entry, oracle), set()).add(fixture)
@@ -629,9 +631,10 @@ def undefined_why(os_, gid, key=None, oracle=None):
     """Why an oracle block declared undefined on fixture `gid` gives no reference there:
 
         only_on        the side is a check on other fixtures (`only_on`): it says nothing here
-        not_computed   the value exists, and the side's search is not run at this size
+        not_computed   the value exists, and the side does not give it: its search is not run at
+                       this size, or the tool does not take the input
                        (runner/catalog/not_computed.tsv)
-        undefined      the block says the measure, or the tool, has no answer here
+        undefined      the block says the measure has no answer here
     """
     if gid in load_not_computed().get((key, oracle), ()):
         return NOT_COMPUTED
@@ -1654,9 +1657,16 @@ NOT_VALUE_CHECKED = ("one_sided", "partial", "vacuous", "undefined", "documented
                      MATCH_CONSTANT, CANNOT_TELL, OWN_TESTED, OWN_UNTESTED)
 
 
-def bound_class(meta):
-    """one_sided, or bounded where the manifest proves the row's other side."""
-    return BOUNDED if meta.get("other_side") and meta.get("other_proven") else ONE_SIDED
+def bound_class(meta, ref=None):
+    """one_sided, or bounded where the manifest proves the row's other side. The proven sides are
+    factors of a non-negative quantity (a length, a weight, a count of errors): a reference below
+    zero is a marker of "no such object" or lies outside the theorem, the factor says nothing about
+    it, and the row is one_sided there (not judged on its open side)."""
+    if not (meta.get("other_side") and meta.get("other_proven")):
+        return ONE_SIDED
+    if ref is not None and any(isinstance(v, (int, float)) and v < 0 for v in ref):
+        return ONE_SIDED
+    return BOUNDED
 
 
 def settle(meta, ours, ref, tol, pin, reason):
@@ -1719,7 +1729,7 @@ def settle(meta, ours, ref, tol, pin, reason):
                     # it was pinned: reported for the manifest's owner, held by its pin meanwhile
                     return Outcome.match, "the manifest waives this cell, but it matches (pinned)", "waived_match"
                 return Outcome.match, "", "vacuous" if rel == "vacuous" else (
-                    bound_class(meta) if special in ("ge", "le") else "partial" if special == "partial" else "match")
+                    bound_class(meta, ref) if special in ("ge", "le") else "partial" if special == "partial" else "match")
             if meta["waiver"] == "file":
                 # the candidate's own declaration: tested where it names a reading, and otherwise
                 # its author's word, which is counted apart and never among the rows that passed
@@ -1762,9 +1772,9 @@ def settle(meta, ours, ref, tol, pin, reason):
         if is_vacuous(special, ours, ref):
             return Outcome.match, "nothing to compare", "vacuous"
         if special in ("ge", "le"):
-            return Outcome.match, ("" if bound_class(meta) == BOUNDED else
+            return Outcome.match, ("" if bound_class(meta, ref) == BOUNDED else
                                    "within its bound; not judged " + ("above" if special == "ge" else "below")
-                                   + " it (the other side is no proven bound)"), bound_class(meta)
+                                   + " it (the other side is no proven bound)"), bound_class(meta, ref)
         why = no_information(meta, ref, tol)
         if why:
             return Outcome.match, why, CANNOT_TELL
@@ -2550,6 +2560,21 @@ def held_text(h):
             + f" (sha256); {who}")
 
 
+# The exit codes of `verify`: 0 the run passes; 1 a row or a check failed; 2 the run could not be
+# made (usage, references, candidate); 3, in gate mode only, no row failed and some rows rest on
+# their author's word alone. 3 is not a pass: a workflow that reads the exit code stops on it as it
+# does on 1, and one that wants to tell the two apart can.
+EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = 0, 1, 2, 3
+
+
+def exit_code(gate, ok, groups):
+    if not ok:
+        return EXIT_FAIL
+    if gate and sum(groups["own_untested"].values()):
+        return EXIT_UNVERIFIED
+    return EXIT_PASS
+
+
 def verdict_line(word, ok, groups, cells=None):
     """The verdict of a run in one line. A run that fails says so. A run whose every row passes says
     what the rows are: "passes" stands without a qualification only beside the numbers of the rows
@@ -2807,6 +2832,9 @@ def main(argv=None):
             print(f"FAIL {p}")
         print(f"survivors: {os.path.join(args.out, 'survivors.jsonl')}")
         return 1 if bad or floor else 0
+    ok = summary["passed"] and (args.no_canaries or summary["canaries"] > 0)
+    code = exit_code(args.gate, ok, summary["verdict"])
+    summary["exit"] = code
     if args.gate:
         summary["anchor"] = {"base": os.path.abspath(args.base), "accepted_change": bool(args.accept_expect_change)}
         with open(os.path.join(args.out, "summary.json"), "w") as f:
@@ -2845,16 +2873,18 @@ def main(argv=None):
               f"({rl['node_rows']} node-indexed, {rl['moved']} of them with a reference the renaming moves; "
               f"{rl['graph_rows']} graph-level), {len(rl['failed'])} failed")
     print(f"required {verdict.required}, judged {verdict.judged} (canaries apart)")
-    ok = summary["passed"] and (args.no_canaries or summary["canaries"] > 0)
     print("scope: " + share_text(summary["mapped"]))
     print(held_text(summary["held_to"]))
     line = verdict_line("gate" if args.gate else "verify", ok, summary["verdict"], summary["cells"])
     if args.gate:
         print(line + (" (an accepted change to what the gate is held to: review the diff above)"
                       if args.accept_expect_change else ""))
+        if code == EXIT_UNVERIFIED:
+            print(f"exit {EXIT_UNVERIFIED}: not a pass and not a mismatch; give each such declaration a reading the "
+                  "runner can test (expect/documented.toml, `reading`), or remove it")
     else:
         scope = [x for x, on in (("--fixtures", args.fixtures), ("--entries", args.entries),
                                  ("--no-canaries", args.no_canaries), ("--pin", args.pin)) if on]
         print(line + " (not a gate run" + (": " + ", ".join(scope) if scope else "") + ")")
     print(f"rows: {os.path.join(args.out, 'rows.jsonl')}  records: {os.path.join(args.out, 'records.jsonl')}")
-    return 0 if ok else 1
+    return code
