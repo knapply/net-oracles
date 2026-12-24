@@ -48,6 +48,8 @@ class Page(unittest.TestCase):
         rc, text = self.run_verify()
         self.assertEqual(rc, 1)
         self.assertNotIn("NO ANSWER", text)
+        planted = re.search(r"canaries at their planted outcome (\d+) of (\d+)", text)
+        self.assertEqual(planted[1], planted[2], text)
         wrong = [x for x in text.splitlines() if x.startswith("WRONG")]
         self.assertEqual(len(wrong), 1, text)               # the components' labels are the library's own
         self.assertIn("WRONG betweenness", wrong[0])

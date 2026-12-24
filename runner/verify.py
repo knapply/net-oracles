@@ -1698,7 +1698,7 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
         key = (m["fixture"], m["entry"], m["oracle"])
         pin = (overlay or {}).get(m["pin_id"], pins.get(m["pin_id"]))
         out, detail, cls = settle(m, ours, ref, tol, pin, reasons.get(key))
-        if out == UNPINNED and getattr(b, "first_look", False) and not r.canary:
+        if out == UNPINNED and getattr(b, "first_look", False) and not r.id.startswith("canary-"):
             out, detail, cls = first_look(m, ours, ref, tol, reasons.get(key))
         r.outcome, r.detail, r.info["class"] = out, detail, value_class(m, cls)
         if needs_pin(m, ours, ref):
@@ -2119,7 +2119,7 @@ def run_canaries(cfg, ex, plan, records, blobs, verdict, b, gate=False, pins=Non
     Returns (rows, pids not planted). A canary that cannot be planted is a harness hole under
     --gate and a note otherwise (a filter can leave out every row of its kind)."""
     jmap = {j.id: j for j in plan.judgements}
-    rows_spec, picks, faults, expect, synthetic = [], {}, {}, {}, {}
+    rows_spec, picks, faults, expect, synthetic, unpinned = [], {}, {}, {}, {}, {}
     spec_rows = {x["id"]: x for x in b.spec["rows"]}
     has_overlay = any(m.get("overlay") for rid, m in b.meta.items() if rid in jmap)
     has_sized = any(m.get("sized") for rid, m in b.meta.items() if rid in jmap)
@@ -2145,6 +2145,8 @@ def run_canaries(cfg, ex, plan, records, blobs, verdict, b, gate=False, pins=Non
             synthetic[cid] = synth
             if "tol" in synth:
                 row["tol"] = dict(synth["tol"])
+        elif want == DRIFT and (pins or {}).get(b.meta[pick.id]["pin_id"]) is None:
+            unpinned[cid] = pick.info["pin_now"]        # outside a gate run: held to the clean value of its row
         rows_spec.append(row)
     cspec = {"tools": tools_spec(b.cand, faults, build_id), "graphs": b.spec["graphs"], "rows": rows_spec}
     cplan = planmod.expand(cspec, planmod.host_context(cfg))
@@ -2154,6 +2156,8 @@ def run_canaries(cfg, ex, plan, records, blobs, verdict, b, gate=False, pins=Non
         j.ref = b.meta[orig]["ref"]
         b.meta[j.id] = dict(b.meta[orig])
         synth = synthetic.get(j.id)
+        if j.id in unpinned:
+            b.meta[j.id]["pin_id"], overlay[j.id] = j.id, unpinned[j.id]
         if synth is not None:
             b.meta[j.id].update({k: v for k, v in synth.items() if k != "tol"}, pin_id=j.id)
             if "decl" in synth:
