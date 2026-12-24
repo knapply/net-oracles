@@ -36,7 +36,7 @@ pagerank:
         of 1 / its degree, which counts loops and every parallel edge, so with them the shares of the
         rest are lost and the scores do not sum to 1; the iteration ends at the first step in which no
         score grows, after one step where all fall. The reading gives the tool's scores on every fixture
-        and on all 189 graphs of a fuzz run it was tried on.
+        and on the graphs of up to 60 nodes of a fuzz run (about 180).
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         real_small_senate_month: the toolkit's PageRank (epsilon 1e-14) did not end within 300 s on this

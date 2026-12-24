@@ -291,7 +291,7 @@ Tool: [Gephi toolkit](tools/gephi.html) 0.11.3. Kind: defect. Status: reproduced
 Run PageRank with epsilon 1e-14 on the graphs above.
 ```
 
-**Notes:** Two larger fixtures with loops sum to 0.545 and 0.496. The scores follow one rule on every graph of a fuzz run (189 graphs, no difference above 1e-9): a node's rank goes to each distinct neighbour but itself in shares of 1 / its degree, which counts loops and every parallel edge, and the iteration from 1 / n ends at the first step in which no score grows, so where all fall it ends after one step.
+**Notes:** Two larger fixtures with loops sum to 0.545 and 0.496. The scores follow one rule on the graphs of up to 60 nodes of a fuzz run (about 180, no difference above 1e-9): a node's rank goes to each distinct neighbour but itself in shares of 1 / its degree, which counts loops and every parallel edge, and the iteration from 1 / n ends at the first step in which no score grows, so where all fall it ends after one step.
 
 ## F018 Closeness is reached/sum of distances; 0 for a node reaching nobody {#f018}
 
