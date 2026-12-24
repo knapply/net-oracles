@@ -1632,7 +1632,7 @@ degree (density) | arcs always even: TRUE | mean within 0.2 of 9.288: FALSE
 outdegree (density) | arcs always even: FALSE | mean within 0.2 of 9.288: TRUE
 ```
 
-**Notes:** The second wave does not enter a simulation with fixed parameters, so the two calls differ only in the model RSiena chooses: the effects object names "degree (density)" for the first and "outdegree (density)" for the second. The empty network behaves the same (3.76 against 3.27). Recorded as a defect without a cause until 23 December 2026.
+**Notes:** The second wave does not enter a simulation with fixed parameters, so the two calls differ only in the model RSiena chooses: the effects object names "degree (density)" for the first and "outdegree (density)" for the second. The empty network behaves the same (3.76 against 3.27). With one arc of the second wave flipped, as the oracle now asks, RSiena gives 9.285, 3.287 and 2498.59 on complete5\_dir, empty and real\_small\_state\_migration against 9.288, 3.269 and 2498.43 exactly (hosted run 51555437060). Recorded as a defect without a cause until 23 December 2026.
 
 ## F086 Katz loses beta at nodes without in-links, and PageRank is 0 on a graph without edges {#f086}
 
