@@ -153,10 +153,10 @@ closeness_normalized,topography,N11d,corroborated,37,37,37,0,0,0,0,0,0,0,definit
 closeness_sna,topography,N11d,corroborated,37,37,0,37,0,0,0,0,0,0,definition;sna,definition;sna,-,-
 closeness_ucinet,topography,N11d,corroborated,37,37,0,36,0,1,0,0,0,0,answers:no_ties_trivial;definition;sna,answers:no_ties_trivial;definition;sna,no_ties_trivial,-
 closeness_ucinet_in,topography,N11d,corroborated,16,16,0,16,0,0,0,0,0,0,definition;sna,definition;sna,-,-
-closeness_weighted,topography,N11d,corroborated,9,9,9,0,0,0,0,0,0,0,definition;graphtool;igraph;jgrapht;networkit,definition;graphtool;igraph;jgrapht;networkit,-,-
+closeness_weighted,topography,N11d,corroborated,10,10,10,0,0,0,0,0,0,0,definition;graphtool;igraph;jgrapht;networkit,definition;graphtool;igraph;jgrapht;networkit,-,-
 closeness_weighted_strength,topography,N11d,corroborated,10,10,10,0,0,0,0,0,0,0,definition;graphtool;igraph,definition;graphtool;igraph,-,-
 closeness_wf,topography,N11d,corroborated,37,37,37,0,0,0,0,0,0,0,definition;networkit;networkx;rustworkx,definition;networkit;networkx;rustworkx,-,-
-closeness_wf_weighted,topography,N11d,corroborated,9,9,9,0,0,0,0,0,0,0,definition;networkit;networkx,definition;networkit;networkx,-,-
+closeness_wf_weighted,topography,N11d,corroborated,10,10,10,0,0,0,0,0,0,0,definition;networkit;networkx,definition;networkit;networkx,-,-
 cltopk_nodes,approx_centrality,N11d,corroborated,37,37,0,37,0,0,0,0,0,0,definition;networkx,definition;networkx,-,-
 cltopk_values,approx_centrality,N11d,corroborated,37,37,0,37,0,0,0,0,0,0,definition;networkx,definition;networkx,-,-
 clustering,descriptive,N11d,corroborated,37,37,37,0,0,0,0,0,0,0,definition;graphtool;igraph;networkit,definition;graphtool;igraph;networkit,-,-
@@ -1170,7 +1170,7 @@ projection_newman,bipartite_nx,N11c,corroborated,37,37,0,37,0,0,37,0,0,0,definit
 proximity_knn_lonlat,roles,N11d,corroborated,37,37,0,37,0,0,0,0,0,0,definition;s2,definition;s2,-,-
 proximity_knn_planar,roles,N11d,corroborated,37,37,0,37,0,0,0,0,0,0,definition;sf,definition;sf,-,-
 proximity_prestige,roles,N11d,corroborated,37,37,37,0,0,0,0,0,0,0,definition;networkit;networkx;rustworkx,definition;networkit;networkx;rustworkx,-,-
-proximity_prestige_weighted,roles,N11d,corroborated,9,9,9,0,0,0,0,0,0,0,definition;networkit;networkx,definition;networkit;networkx,-,-
+proximity_prestige_weighted,roles,N11d,corroborated,10,10,10,0,0,0,0,0,0,0,definition;networkit;networkx,definition;networkit;networkx,-,-
 proximity_within_lonlat,roles,N11d,corroborated,37,37,0,37,0,0,0,0,0,0,definition;s2,definition;s2,-,-
 proximity_within_planar,roles,N11d,corroborated,37,37,0,37,0,0,0,0,0,0,definition;sf,definition;sf,-,-
 radius,descriptive,N11d,corroborated,37,37,37,0,0,0,0,0,0,0,bct;boost;definition;gephi;graphtool;igraph;jgrapht,bct;boost;definition;gephi;graphtool;igraph;jgrapht,-,-

@@ -365,8 +365,12 @@ def compute(variant, spec, fx):
         if fn == "closeness" and e.get("unreachable") != "ignore":
             return None
         h, w = lengths(view(fx, e.get("mode", "out")), e)
-        c = gt.closeness(h, weight=w, norm=bool(e.get("normalized")), harmonic=fn == "harmonic")
-        return vals(c, n)
+        c = vals(gt.closeness(h, weight=w, norm=bool(e.get("normalized")), harmonic=fn == "harmonic"), n)
+        # A node that reaches others only at distance 0 (ties of length 0) has a sum of 0 and no
+        # reciprocal; graph-tool gives Infinity there, NetworKit and NetworkX 0, and the definition no value.
+        # (With norm = True a node that reaches no other is 0/0, nan, not Infinity.)
+        zero_sum = fn == "closeness" and wt and e.get("normalized") and any(np.isinf(c))
+        return None if zero_sum else c
     if fn == "eigenvector":
         if e.get("simple") or e.get("symmetrize"):
             return None

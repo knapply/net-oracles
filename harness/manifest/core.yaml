@@ -359,15 +359,14 @@ betweenness_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
+        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
+        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
+        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
+        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
       differs_when: [zero_weights]
       reason: >-
         O7: shortest paths through an edge of length 0: the definition oracle's
@@ -385,57 +384,53 @@ betweenness_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
+        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
+        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
+        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
+        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
     igraph:
       call: "igraph::betweenness(g, weights = E(g)$weight, normalized = FALSE)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
+        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
+        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
+        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
+        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
     pyigraph:
       call: "python-igraph: g.betweenness(directed=d, weights=w)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
+        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
+        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
+        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
+        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
     networkit:
       call: "nk.centrality.Betweenness(G_weighted, normalized = False)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
+        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
+        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
+        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
+        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
       differs_when: [zero_weights]
       reason: >-
         O7: shortest paths through an edge of length 0: the tool counts paths at tied
@@ -446,15 +441,14 @@ betweenness_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
+        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
+        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
+        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
+        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
       expect: [{same_as: pyigraph/betweenness_networkx_weighted}]
       differs_when: [multi_edges]
       reason: >-
@@ -466,44 +460,41 @@ betweenness_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
+        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
+        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
+        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
+        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
     boost:
       call: Boost Graph Library brandes_betweenness_centrality(g, weight_map) (oracles/system/boost/oracle.cpp)
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
+        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
+        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
+        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
+        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: betweenness_wei (weights as lengths),
         on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
+        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
+        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
+        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
+        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
       expect: [{scale: 2}]
       differs_when:
       - undirected

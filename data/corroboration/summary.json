@@ -9,14 +9,14 @@
   "constant_entries": 54
  },
  "pin": {
-  "uncorroborated_entries": 151,
+  "uncorroborated_entries": 118,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5817,
+  "uncorroborated_rows": 4533,
   "unexplained_entries": 0,
   "constant_entries": 54
  },
  "raise": {
-  "rows": 1610,
+  "rows": 1267,
   "entries": 3,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -36,15 +36,15 @@
  },
  "rows": {
   "constant": 1470,
-  "corroborated": 31467,
+  "corroborated": 31470,
   "single": 4176,
   "split": 357,
-  "unchecked": 7161
+  "unchecked": 7158
  },
  "corroborated_by": {
-  "value_checked_rows": 36000,
-  "corroborated_rows": 31467,
-  "two_tools": 12193,
+  "value_checked_rows": 36003,
+  "corroborated_rows": 31470,
+  "two_tools": 12196,
   "definition_tool": 18651,
   "tool_answer": 334,
   "definition_answer": 289,
@@ -1151,7 +1151,7 @@
   }
  ],
  "vectors": {
-  "value": 91074,
+  "value": 91084,
   "uncorroborated": 7788,
   "uncorroborated_by_oracle": {
    "definition": 4113,
@@ -40272,7 +40272,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "9a1ed044555020df4c47c23b4e4866df4745382ceb72af66ef7056a8e3875d69",
+   "sha256": "4d4eaf9b9a6e9cf93996fce97788d524b1545c246057f43ee3cee0111d18bb4b",
    "lines": 44631
   }
  }
