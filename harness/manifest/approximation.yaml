@@ -35,6 +35,7 @@ ap_node_connectivity_any:
       undefined_reason: node connectivity is undefined for a graph without nodes
     networkx:
       call: "nx.approximation.node_connectivity(G) on the fixture as given (directed kept, loops kept, parallel edges merged)"
+      expect: [{same_as: definition/ap_node_connectivity_any_networkx}]
       differs_when: [directed, loops]
       reason: NetworkX starts from its own least degree (a loop counted twice, out- plus in-degree in a digraph), which can exceed the node connectivity; the candidate's default `simple` start is the least loop-free degree. The `networkx` start reproduces NetworkX (ap_node_connectivity_any_networkx).
       undefined_when: [null_graph]
