@@ -180,6 +180,24 @@ class Audit(unittest.TestCase):
         (self.root / self.put("networkx", "karate", "gen_answer.csv")).write_text("value\n0 1\n1 2\n")
         self.assertIn("besides pair", ga.check_constant(self.root, ok, set(), {"gen_answer": one, "gen_valid": one})[0])
 
+    def test_a_constant_is_found_by_number_and_through_markers(self):
+        """The plants: `1` beside `1.0`, and a -1 on some fixtures or in one cell, hid a constant."""
+        def write(name, *bodies):
+            for i, b in enumerate(bodies):
+                d = self.root / "harness" / "golden" / ("a" if i % 2 else "b") / f"g{i}"
+                d.mkdir(parents=True, exist_ok=True)
+                (d / f"{name}.csv").write_text("value\n" + b)
+        write("numbers", "1\n1\n", "1.0\n1\n", "1\n1\n")
+        write("marked", "1\n", "-1\n", "1\n", "NA\n", "1\n")
+        write("cell", "1\n-1\n", "1\n2\n", "1\n2\n")
+        write("few", "1\n", "-1\n", "-1\n", "1\n")          # two numbers are too few to say
+        write("varies", "1\n", "-1\n", "1\n", "2\n")
+        write("lengths", "1\n", "1\n1\n", "1\n")
+        found = ga.constant(self.root)
+        self.assertEqual({k: found.get(k) for k in ("numbers", "marked", "cell", "few", "varies", "lengths")},
+                         {"numbers": ("1.0;1", 3), "marked": ("1", 3), "cell": ("1;2", 3),
+                          "few": None, "varies": None, "lengths": None})
+
     def test_the_repository_lists_every_constant_reference(self):
         _oj, entries, _ = ga._live()
         objects = {k for k, e in entries.items() if isinstance(e, dict) and e.get("object")}

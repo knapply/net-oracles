@@ -61,15 +61,20 @@ being exact, agrees with a side within that side's own tolerance. The row's
                    conventions, or a difference the agreement lane reports)
     constant       every side's reference is one constant on every fixture: no
                    value check (counted apart, never corroborated)
-    no_value       every side with a value holds only a marker (-1 or NA) that our
+    no_value       every side with a value holds only a marker (-1, NA, nan, nothing) that our
                    scripts wrote: no value check, never corroborated
 
-Markers. A side whose every number is -1, or every number NA, may give an answer ("no such cycle",
-said by the tool) or only our script's sign that it has none (it asked no tool above a size, the tool
-raised an error, the measure is undefined there). agreement/no_value.toml says which, per entry. Two
+Markers. A side whose every number is -1, NA or nan, or which is an empty list, may give an answer
+("no such cycle", "0/0", an error of the tool) or only our script's sign that it asked no tool (a size
+limit, a test of its own). agreement/no_value.toml says which, per entry, and on which fixtures. Two
 sides that both carry our own marker agree on nothing: they are never counted as agreeing, and a row
 where every side does is `no_value`. `check` fails on a row of only -1 whose entry is not in that
-file, and on a line there that no row bears out.
+file, and on a line there that no row bears out. summary.json counts the corroborated rows that hold
+only a marker which the tools gave.
+
+A restated definition carries its tool's name only on a row where that tool has a value. Entries whose
+references are equal on every fixture and from every oracle both have (`repeats`) are one piece of
+evidence: summary.json `told_apart` counts each group once.
 
 Disagreements. Two sides of class `value` and of different lineages on one row are two reference
 values for one answer. When they differ beyond the pair tolerance `check` fails and names the row:
@@ -255,6 +260,14 @@ def _covers(entries, e: str) -> bool:
     return entries == "*" or e in entries
 
 
+def computed_here(lin: dict, oracle: str, entry: str, fixture: str | None, spec: dict) -> bool:
+    """True when a tool's side holds what our script computed: steps or input (agreement/delivers.tsv),
+    or a fixture of the side's `exact_on`."""
+    ospec = (spec.get("oracles") or {}).get(oracle) or {}
+    return ((fixture is not None and fixture in (ospec.get("exact_on") or []))
+            or lin.get("delivers", {}).get((oracle, entry), ("value",))[0] in OURS)
+
+
 def lineage_of(lin: dict, oracle: str, entry: str, area: str, fixture: str | None = None,
                ospec: dict | None = None) -> str:
     """The lineage of one oracle side; with its fixture and manifest spec, `definition` on the
@@ -270,9 +283,7 @@ def lineage_of(lin: dict, oracle: str, entry: str, area: str, fixture: str | Non
         return DEFINITION
     # what our script computes in a tool's side has the lineage of the entry's definition, also where
     # that restates a tool: the two are never two sources
-    if fixture is not None and fixture in ((ospec or {}).get("exact_on") or []):
-        return lineage_of(lin, DEFINITION, entry, area)
-    if lin.get("delivers", {}).get((oracle, entry), ("value",))[0] in OURS:
+    if computed_here(lin, oracle, entry, fixture, {"oracles": {oracle: ospec}}):
         return lineage_of(lin, DEFINITION, entry, area)
     for w in lin["wrapper"]:
         if w["tool"] == tool and _covers(w["entries"], entry):
@@ -441,38 +452,85 @@ def restated_review(lin: dict, manifest: dict, area: dict, every_area: bool = Tr
 # ------------------------------------------------------------------ markers
 
 MARKER_KINDS = ("number", "answer", "undefined", "refused", "limit")
-RESULTS = ("number", "answer")
+RESULTS = ("number", "answer", "refused")
 MIN_MARKER_WORDS = 6
 
 
-def load_markers(path: Path = NO_VALUE) -> tuple[dict, list[str]]:
-    """{entry: kind} of agreement/no_value.toml, and the problems of its shape."""
-    out, problems = {}, []
+def load_markers(path: Path = NO_VALUE) -> tuple[dict, dict, list[str]]:
+    """{entry: kind} of agreement/no_value.toml, {entry: fixtures its scripts mark without asking the
+    tool} where the kind is a result elsewhere, and the problems of the file's shape."""
+    out, ours, problems = {}, {}, []
     for i, r in enumerate(tomllib.loads(path.read_text()).get("marker", []) if path.exists() else [], 1):
         where = f"{path.name}: [[marker]] {i}"
-        if set(r) != {"kind", "entries", "why"} or not isinstance(r.get("entries"), list) or not r["entries"]:
-            problems.append(f"{where}: takes exactly kind, entries (a list) and why")
+        if not {"kind", "entries", "why"} <= set(r) <= {"kind", "entries", "why", "ours_on"} or not isinstance(r.get("entries"), list) or not r["entries"]:
+            problems.append(f"{where}: takes kind, entries (a list), why and, for a result, ours_on")
             continue
         if r["kind"] not in MARKER_KINDS:
             problems.append(f"{where}: kind {r['kind']!r} is not one of {', '.join(MARKER_KINDS)}")
+        if r.get("ours_on") and r["kind"] not in RESULTS:
+            problems.append(f"{where}: ours_on is for a kind that is a result ({', '.join(RESULTS)})")
         if len(str(r["why"]).split()) < MIN_MARKER_WORDS:
             problems.append(f"{where}: why must say it in at least {MIN_MARKER_WORDS} words")
         for e in r["entries"]:
             if e in out:
                 problems.append(f"{where}: {e} is listed twice")
             out[e] = r["kind"]
-    return out, problems
+            ours[e] = set(r.get("ours_on") or [])
+    return out, ours, problems
 
 
 def marker_of(raw: list) -> str | None:
-    """"-1" or "NA" when every number of a side's golden is that marker; None for any other side, an
-    empty one included."""
+    """"-1", "NA", "nan" or "empty" when a side's golden holds that alone (`mixed` for several of the
+    first three together); None for a side with any other number."""
     flat = [x for v in raw for x in (v if isinstance(v, tuple) else (v,))]
     if not flat:
+        return "empty"
+    kinds = {"NA" if cells.is_na(x) else "nan" if x != x else "-1" if x == -1 else None for x in flat}
+    if None in kinds:
         return None
-    if all(cells.is_na(x) for x in flat):
-        return "NA"
-    return "-1" if all(x == -1 for x in flat) else None
+    return kinds.pop() if len(kinds) == 1 else "mixed"
+
+
+def told_apart(ent: dict, groups: list) -> dict:
+    """Corroborated entries, and how many remain when a group of `repeats` counts once."""
+    good = {e for e, d in ent.items() if d["status"] == "corroborated"}
+    again = sum(max(0, len(good & set(g)) - 1) for g in groups)
+    return {"corroborated_entries": len(good), "counted_once": len(good) - again}
+
+
+def repeats(harness: Path, entries, skip=()) -> list[list[str]]:
+    """Groups of entries that no fixture tells apart: their references are equal on every fixture both
+    have, from every oracle both have, and one oracle gives them the same files on at least
+    refs.CONSTANT_MIN fixtures. Such a group is one piece of evidence, whatever its entries ask."""
+    entries = set(entries) - set(skip)
+    have = collections.defaultdict(lambda: collections.defaultdict(dict))
+    for p in sorted((harness / "golden").glob("*/*/*.csv")):
+        if p.stem in entries:
+            body = p.read_bytes().replace(b"\r\n", b"\n").split(b"\n", 1)[-1].strip()
+            have[p.stem][p.parts[-3]][p.parts[-2]] = hashlib.sha256(body).digest()
+    alike = collections.defaultdict(list)
+    for e, by in sorted(have.items()):
+        for o, files in by.items():
+            if len(files) >= refs.CONSTANT_MIN:
+                alike[(o, tuple(sorted(files.items())))].append(e)
+    group = {}
+
+    def head(e):
+        while group.setdefault(e, e) != e:
+            e = group[e]
+        return e
+
+    for names in alike.values():
+        for i, a in enumerate(names):
+            for b in names[i + 1:]:
+                A, B = have[a], have[b]
+                if all(A[o][f] == B[o][f] for o in set(A) & set(B) for f in set(A[o]) & set(B[o])):
+                    first, second = sorted((head(a), head(b)))
+                    group[second] = first
+    out = collections.defaultdict(list)
+    for e in sorted(group):
+        out[head(e)].append(e)
+    return [g for _h, g in sorted(out.items()) if len(g) > 1]
 
 
 # ------------------------------------------------------------ known answers
@@ -680,10 +738,12 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
     fams = load_families(adir)
     problems = []
     constant = set(refs.classed_constant(str(harness)))
-    markers, marker_problems = load_markers(no_value)
+    markers, ours_on, marker_problems = load_markers(no_value)
     problems += marker_problems
     marked, unnamed = set(), collections.defaultdict(list)
     object_rows = 0
+    marker_rows = collections.Counter()
+    restated = restated_of(lin)
 
     areas_tools = collections.defaultdict(set)
     for e, s in manifest.items():
@@ -746,16 +806,25 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
                     plant_hit = True
                 sides[o] = {"row": r, "values": v, "raw": cache[os.path.join(str(harness), r["golden"])],
                             "lin": lineage_of(lin, o, e, area[e], g, (spec.get("oracles") or {}).get(o)),
+                            "own": agr.base(o) != DEFINITION and not computed_here(lin, o, e, g, spec),
                             "partial": "partial" in r["flags"].split(";")}
         found = {o: marker_of(refs.lines_of(s["raw"], spec["oracles"][o]["lines"])
                               if "lines" in (spec["oracles"][o] or {}) else s["raw"]) for o, s in sides.items()}
         if found and all(found.values()):
             marked.add(e)
-            if e not in markers and "-1" in found.values():
+            if e not in markers and {"-1", "mixed"} & set(found.values()):
                 unnamed[e].append(g)
         # the sides that carry our own marker, not a result (agreement/no_value.toml)
         ours = {o for o, m in found.items()
-                if m and markers.get(e, "undefined" if m == "NA" else "answer") not in RESULTS}
+                if m and (markers.get(e, "undefined" if m == "NA" else "answer") not in RESULTS
+                          or g in ours_on.get(e, ()))}
+        # a definition that restates a tool stands for it only on a row where that tool has a value:
+        # elsewhere it is our own script alone (the sources of a row are the sides with a value on it)
+        given = {s["lin"] for o, s in sides.items() if s["own"]}
+        if e in restated:
+            for s in sides.values():
+                if not s["own"] and s["lin"] == restated[e]["lineage"] and s["lin"] not in given:
+                    s["lin"] = DEFINITION
         agrees = {o: {s["lin"]} for o, s in sides.items()}
         names = sorted(sides)
         for i, a in enumerate(names):
@@ -849,10 +918,11 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
         agreeing = max((len(a) for a in agrees.values()), default=0)
         if not valued:
             status = "unchecked"
-        elif all(Path(s["row"]["golden"]).stem in constant for s in sides.values()):
-            status = "constant"
         elif ours == set(sides):
             status = "no_value"
+        elif (all(Path(s["row"]["golden"]).stem in constant for s in sides.values())
+              and not all(found.values())):
+            status = "constant"
         elif agreeing >= 2:
             status = "corroborated"
         elif len(lins) <= 1:
@@ -868,10 +938,13 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
         if status == "corroborated" and all(
                 lin["delivers"].get((o, e), ("value",))[0] == "object" for o, s in sides.items() if s["lin"] != DEFINITION):
             object_rows += 1
+        if status == "corroborated" and found and all(found.values()):
+            marker_rows[markers.get(e, "nan_or_empty")] += 1
         basis, outside = basis_of(agrees) if status == "corroborated" else ("", "")
         table.append({"fixture": g, "entry": e, "area": area[e], "status": status, "sources": len(lins),
                       "agreeing": agreeing, "lineages": ";".join(lins), "agreeing_lineages": ";".join(sorted(best)),
                       "basis": basis or "-",
+                      "marker": "+".join(sorted(set(found.values()))) if found and all(found.values()) else "-",
                       "tool_area": int(basis == "definition_tool" and lin["tool_area"].get(area[e]) == outside)})
     for e, gs in sorted(unnamed.items()):
         problems.append(f"{e} writes only -1 on {len(gs)} fixtures ({', '.join(gs[:4])}): say in "
@@ -929,7 +1002,8 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
             "restated": {e: r for e, r in restated_of(lin).items() if e in manifest},
             "steps": steps_reasons(ent, manifest, lin),
             "delivers": dict(sorted(collections.Counter(k for k, _g in lin["delivers"].values()).items())),
-            "object_rows": object_rows}
+            "object_rows": object_rows, "marker_rows": dict(sorted(marker_rows.items())),
+            "repeats": repeats(harness, manifest, constant)}
 
 
 def lane_of(a: str) -> str:
@@ -1231,7 +1305,7 @@ def outputs(res: dict, pin_path: Path = PIN, reasons_path: Path = REASONS) -> tu
     if not res["plants"] and res["families"]:
         problems.append("no plant ran: the known-answer families prove nothing")
     rows_cols = ["fixture", "entry", "area", "status", "sources", "agreeing", "lineages", "agreeing_lineages",
-                 "basis", "tool_area"]
+                 "basis", "tool_area", "marker"]
     tables = {"rows.csv": csv_text(rows_cols, table)}
     ecols = ["entry", "area", "lane", "status", "rows", "corroborated_rows", *(f"{b}_rows" for b in BASES),
              "tool_area_rows", "single_rows", "split_rows",
@@ -1275,6 +1349,9 @@ def outputs(res: dict, pin_path: Path = PIN, reasons_path: Path = REASONS) -> tu
         "rows": dict(sorted(rst.items())),
         "corroborated_by": corroborated_by,
         "delivers": {"sides": res.get("delivers", {}), "corroborated_rows_of_objects_alone": res.get("object_rows", 0)},
+        "corroborated_rows_of_markers": res.get("marker_rows", {}),
+        "told_apart": told_apart(ent, res.get("repeats", [])),
+        "repeats": res.get("repeats", []),
         "disagreements": res.get("disagreements", []),
         "pair_plants": res.get("pair_plants", []),
         "vectors": {"value": sum(res["vec_count"].values()), "uncorroborated": sum(res["vec_lone"].values()),
@@ -1389,6 +1466,12 @@ def report(summary: dict) -> str:
                      f"{b['definition_tool']} (of them {b['definition_tool_in_tool_area']} in one tool's own areas), "
                      f"one outside source and a known answer {b['tool_answer']}, definition and a known answer "
                      f"{b['definition_answer']}")
+        ta, mk = summary.get("told_apart"), summary.get("corroborated_rows_of_markers")
+        if ta:
+            lines.append(f"corroborated entries {ta['corroborated_entries']}, those no fixture tells apart counted once "
+                         f"{ta['counted_once']}; corroborated rows that hold only a marker the tools gave "
+                         f"{sum(mk.values())} ({', '.join(f'{k} {v}' for k, v in mk.items())}), that test a tool's "
+                         f"object {summary['delivers']['corroborated_rows_of_objects_alone']}")
         pp = summary.get("pair_plants", [])
         lines.append(f"reference values that disagree: {len(summary.get('disagreements', []))}; pair plants: "
                      f"{sum(p['ok'] for p in pp)} of {len(pp)} at their outcome")

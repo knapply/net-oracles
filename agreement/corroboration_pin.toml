@@ -51,12 +51,20 @@
 # node, neighbour degrees, class matrices, centralizations), igraph (betweenness of chosen sources and targets,
 # assortativity over a subset), NetworKit and scikit-network (Fiedler vectors), sna and igraph (each other's Bonacich
 # convention).
+# 118 to 99 (corroborate-9): could_be_iso_*_perturbed (3), nxs_from_prufer and the four spanning forests by igraph; dag_topological_sort and
+# the two longest paths by rustworkx (the paths where only one longest exists); structural_equivalence_correlation by
+# R's cor where every profile varies; motif_census_4_directed, the two Dijkstra and one Bellman-Ford sequence, and the
+# three paths between two nodes by graph-tool (the sequences and paths where they are unique).
 # 118 to 180 (single-fix), a raise: agreement/delivers.tsv says for each tool side what the tool delivers. 62 entries
 # lose a second source that was a script written here on the tool's input or on its distances and flows (145 of
 # 2441 sides); nxo_prominent_group and nxo_prominent_greedy had agreed only on a marker (agreement/no_value.toml);
 # tree_mst_edges_prim and tree_mst_edges_boruvka became tree_mst_forest, which three libraries corroborate. The
 # reason of each is built from that file (kind `steps`) or in no_second_source.toml.
-uncorroborated_entries = 180
+# 180 to 195 (single-fix, on corroborate-9's 99 entries): the oracle scripts of all corroborated entries were read line
+# by line. 62 sides more give steps, not the value (the straight line of a surface distance, a cut picked by our walk,
+# a clique graph built by us, a search over sets, a value doubled to meet another tool). 14 entries gained a source by
+# corroborate-9; could_be_iso_*_perturbed did not (igraph gives the counts, the comparison is ours).
+uncorroborated_entries = 195
 no_reference_entries = 37
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
@@ -353,12 +361,20 @@ no_reference_entries = 37
 # 411 rows, 400 leave; what stays is the incidence matrix on the four networks with self-loops (8 rows: graph-tool
 # writes 2 for a loop, R's network 1) and the modularity spectrum on multi_loops_und (3: no tool side).
 # 5817 to 4533 (corroborate-9): 1284 rows of the 33 entries above and of partly corroborated ones of the same kind.
+# 4533 to 4100 (corroborate-9): the rows of the entries above. What stays of them has no unique value: tied longest or
+# shortest paths, search orders where two nodes tie, and the rows where structural_equivalence_correlation writes sna's 0
+# for a correlation that does not exist (structural_equivalence_correlation_missing holds their other pairs).
 # 4533 to 6899 (single-fix), a raise by the same rule: 2459 rows whose second side is steps or input, 38 rows of the
 # power-law fits where the tools now answer and differ or refuse (before, each side wrote -1 there); 510 rows that hold
 # only our own marker are `no_value` and are not counted at all (446 of them had counted as corroborated).
-uncorroborated_rows = 6899
+# 6899 to 7637 (single-fix, on corroborate-9's 4100): the rows of those sides, and those where a restated definition
+# had carried the name of a tool that gave no value there.
+uncorroborated_rows = 7637
 unexplained_entries = 0
 # 52 to 54 (def-fix-2): leiden_connected and leiden_connected_cpm, which held one tool's count of pieces
 # as the definition's value, are object checks now (the share of connected groups of the answered
 # partition, 1, computed by the runner: harness/constant_references.tsv outcome b).
-constant_entries = 54
+# 54 to 65 (single-fix), a raise: numbers are compared instead of bytes and markers left out, so a property that is 1
+# or -1 everywhere, beside a definition that writes the constant, is no longer counted as checked (22 lines in
+# harness/constant_references.tsv; an entry with rows of an answered -1 keeps those rows).
+constant_entries = 65

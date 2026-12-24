@@ -1473,13 +1473,24 @@ igraph	eigenvector_weighted	negative_weights,not_strongly_connected	30	with a ne
 definition	network_error_model		0	no maximum of the likelihood: every weight is 0, or the model fits the response exactly, which 3 nodes allow in most networks and 4 in some; above the script's cap of 40 nodes no value is computed
 definition	network_lag_model		0	no maximum of the likelihood: every weight is 0, or the model fits the response exactly, which 3 nodes allow in most networks and 4 in some; above the script's cap of 40 nodes no value is computed
 definition	network_lag_model_weighted		0	no maximum of the likelihood: every weight is 0, or the model fits the response exactly, which 3 nodes allow in most networks and 4 in some; above the script's cap of 40 nodes no value is computed
+definition	structural_equivalence_correlation_missing		41	the script answers small graphs only: a cap on its size
 definition	walktrap_weighted	zero_weights	0	a node whose edges all weigh 0 has transition probabilities 0 / 0
 graphtool	closeness_weighted	zero_weights	0	the measure has no value where the distances from a node to all it reaches are 0: their sum has no reciprocal (graph-tool gives Infinity)
+graphtool	ord_astar		0	several shortest paths tie: the script writes the path only where there is one
+graphtool	ord_bellman_ford		0	no unique sequence: written only where all lengths are equal
+graphtool	ord_bidir_bfs		0	several shortest paths tie: the script writes the path only where there is one
+graphtool	ord_bidir_dijkstra		0	several shortest paths tie: the script writes the path only where there is one
+graphtool	ord_dijkstra_preds		0	no unique sequence: written only where all distances differ or all lengths are equal
+graphtool	ord_dijkstra_weighted		0	no unique sequence: written only where all distances differ or all lengths are equal
 igraph	walktrap_weighted	zero_weights	0	a node whose edges all weigh 0 has transition probabilities 0 / 0; igraph refuses it (vertex with zero strength), python-igraph likewise
 networkit	gm_fiedler_vector	null_graph	0	the script or the tool gives no value on the graph without nodes
+pyigraph	could_be_iso_dtc_perturbed	undirected	60	the graph may have more than 10^12 maximal cliques, and the script does not list them
 pyigraph	gm_modularity_weighted	negative_weights	0	the weights add up to 0, where the modularity matrix is 0/0 and igraph writes infinities: the script declines
 pyigraph	gm_modularity_weighted	zero_weights	0	the weights add up to 0, where the modularity matrix is 0/0 and igraph writes infinities: the script declines
 pyigraph	gmx_modularity_weighted	negative_weights	0	the weights add up to 0, where the modularity matrix is 0/0 and igraph writes infinities: the script declines
 pyigraph	gmx_modularity_weighted	zero_weights	0	the weights add up to 0, where the modularity matrix is 0/0 and igraph writes infinities: the script declines
 pyigraph	cx_bc_sampled_weighted	fractional_weights	0	an edge shorter than 1e-9 of the longest distance, which igraph cannot tell from length 0 (F100): the script declines
 pyigraph	cx_bc_subset_nx_weighted	fractional_weights	0	an edge shorter than 1e-9 of the longest distance, which igraph cannot tell from length 0 (F100): the script declines
+rustworkx	dag_longest_path		0	several longest paths tie: the script writes the path only where there is one
+rustworkx	dag_longest_path_weighted	weighted	0	several longest paths tie: the script writes the path only where there is one
+stats	structural_equivalence_correlation		0	a profile that does not vary has no correlation, and the script writes no value for the entry that puts 0 there

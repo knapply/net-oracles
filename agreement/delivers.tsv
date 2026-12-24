@@ -13,9 +13,13 @@
 #   input   the tool hands over the graph, its matrix or its events, and the measure is the script's:
 #           lineage `definition`.
 #
-# `gives` says what the tool gives for the last two and for `object`; for the value of a general
-# library (agreement/lineage.toml, `general`) it names the function that returns it, which the side's
-# `call` must name; otherwise it is -. A side without a line, or a line without a side, fails the check.
+# `gives` says what the tool gives for the last two and for `object`; where a value follows another
+# tool's rule for ties or order, it says so; for the value of a general library
+# (agreement/lineage.toml, `general`) it names the function that returns it, which the side's `call`
+# must name; otherwise it is -. A side without a line, or a line without a side, fails the check.
+#
+# How it was filled: every side from its `call`, then the corroborated entries read against the lines
+# of their oracle scripts. Where the two disagreed, the lines decided.
 entry	oracle	delivers	gives
 all_cliques	networkx	value	-
 ap_densest	networkx	value	-
@@ -231,11 +235,11 @@ blockmodel_search_generalized_k3	blockmodeling	value	-
 blockmodel_search_regular	blockmodeling	value	-
 blockmodel_search_structural	blockmodeling	value	-
 blockmodel_search_structural_k3	blockmodeling	value	-
-bmatching_cardinality	networkx	value	-
+bmatching_cardinality	networkx	steps	a maximum matching of the gadget graph; the gadget and the amount taken off are the script's
 bmatching_greedy_bsuitor	networkit	value	-
-bmatching_greedy_half	networkx	value	-
-bmatching_greedy_upper	networkx	value	-
-bmatching_weight	networkx	value	-
+bmatching_greedy_half	networkx	steps	a maximum matching of the gadget graph; the gadget and the amount taken off are the script's
+bmatching_greedy_upper	networkx	steps	a maximum matching of the gadget graph; the gadget and the amount taken off are the script's
+bmatching_weight	networkx	steps	a maximum matching of the gadget graph; the gadget and the amount taken off are the script's
 bonacich	igraph	value	-
 bonacich_negative	igraph	value	-
 bonacich_rescale	igraph	value	-
@@ -473,12 +477,12 @@ conn_node_disjoint_paths	pyigraph	value	-
 conn_semiconnected	graphtool	value	-
 conn_semiconnected	networkx	value	-
 conn_st_edge_cut	networkx	value	-
-conn_st_edge_cut	pyigraph	value	-
+conn_st_edge_cut	pyigraph	steps	the maximum flow and its residual network; the choice of the cut in it is the script's walk
 conn_st_node_cut	graphtool	value	-
 conn_st_node_cut	networkx	value	-
 conn_st_node_cut	pyigraph	value	-
 conn_st_node_cut_networkx	networkx	value	-
-conn_st_node_cut_networkx	pyigraph	value	-
+conn_st_node_cut_networkx	pyigraph	steps	the maximum flow and its residual network; the choice of the cut in it is the script's walk
 conn_strong_partition	boost	value	-
 conn_strong_partition	graphtool	value	-
 conn_strong_partition	jgrapht	value	-
@@ -553,13 +557,16 @@ coreness_out	graphtool	value	-
 coreness_out	igraph	value	-
 coreness_out	pyigraph	value	-
 could_be_iso_d_perturbed	networkx	value	-
+could_be_iso_d_perturbed	pyigraph	steps	the degree, triangles and maximal cliques of each node; sorting the tables and comparing them is the script's
 could_be_iso_d_rev	networkx	value	-
 could_be_iso_dt_perturbed	networkx	value	-
+could_be_iso_dt_perturbed	pyigraph	steps	the degree, triangles and maximal cliques of each node; sorting the tables and comparing them is the script's
 could_be_iso_dt_rev	networkx	value	-
 could_be_iso_dtc_perturbed	networkx	value	-
+could_be_iso_dtc_perturbed	pyigraph	steps	the degree, triangles and maximal cliques of each node; sorting the tables and comparing them is the script's
 could_be_iso_dtc_rev	networkx	value	-
 coupling	igraph	value	-
-coupling	networkx	value	-
+coupling	networkx	input	the adjacency matrix; its product with its transpose is the script's
 cr_mean_max	boost	value	-
 cr_mean_max	networkx	steps	every simple cycle; the ratio of each and the best of them are the script's
 cr_mean_min	boost	value	-
@@ -710,10 +717,13 @@ dag_longest_length	rustworkx	value	-
 dag_longest_length_weighted	networkx	value	-
 dag_longest_length_weighted	rustworkx	value	-
 dag_longest_path	networkx	value	-
+dag_longest_path	rustworkx	value	-
 dag_longest_path_weighted	networkx	value	-
+dag_longest_path_weighted	rustworkx	value	-
 dag_reduction	graphtool	value	-
 dag_reduction	networkx	value	-
 dag_topological_sort	networkx	value	-
+dag_topological_sort	rustworkx	value	the generations; the order inside one is NetworkX's rule, given to the tool by the order of the arcs
 dag_tree_lca	networkx	value	-
 degree_all	gephi	value	-
 degree_all	graphtool	value	-
@@ -868,8 +878,8 @@ dm_harmonic_diameter	networkx	value	-
 dm_harmonic_diameter_weighted	graphtool	value	-
 dm_harmonic_diameter_weighted	networkx	value	-
 dm_hyper_wiener	graphtool	value	-
-dm_hyper_wiener	networkx	value	-
-dm_hyper_wiener_networkx	graphtool	value	-
+dm_hyper_wiener	networkx	steps	twice the published index (F023); the script halves it to meet the definition
+dm_hyper_wiener_networkx	graphtool	steps	the published index; the script doubles it to meet NetworkX's sum over ordered pairs (F023)
 dm_hyper_wiener_networkx	networkx	value	-
 dm_local_efficiency	bct	value	-
 dm_local_efficiency	bctpy	value	-
@@ -994,9 +1004,9 @@ eig_laplacian_weighted	networkit	value	-
 eig_modularity_largest	networkx	value	-
 eig_modularity_largest_lanczos	networkx	value	-
 eig_normalized_embedding	sknetwork	value	-
-eig_normalized_laplacian	networkx	value	-
-eig_normalized_laplacian_lanczos	networkx	value	-
-eig_signless_largest	networkx	value	-
+eig_normalized_laplacian	networkx	input	the matrix; its eigenpairs come from the LAPACK call of the script, as the definition's do
+eig_normalized_laplacian_lanczos	networkx	input	the matrix; its eigenpairs come from the LAPACK call of the script, as the definition's do
+eig_signless_largest	networkx	input	the matrix; its eigenpairs come from the LAPACK call of the script, as the definition's do
 eigenvector	gephi	value	-
 eigenvector	graphtool	value	-
 eigenvector	igraph	value	-
@@ -1108,8 +1118,8 @@ flow_min_cut_smallest	networkx	steps	a maximum flow; the search of its residual 
 flow_min_cut_smallest	pyigraph	steps	a maximum flow; the search of its residual network is the script's
 flow_min_node_cut	networkx	value	-
 flow_min_node_cut	pyigraph	value	-
-flow_min_node_cut_weighted	networkx	value	-
-flow_min_node_cut_weighted	pyigraph	value	-
+flow_min_node_cut_weighted	networkx	steps	the least cut of the split digraph; the split and its capacities are the script's
+flow_min_node_cut_weighted	pyigraph	steps	the least cut of the split digraph; the split and its capacities are the script's
 fluid_groups	networkx	value	-
 fluid_seeds	networkx	value	-
 fluid_seeds	pyigraph	value	-
@@ -1243,11 +1253,11 @@ gmx_normalized_laplacian_weighted	graphtool	value	-
 gmx_normalized_laplacian_weighted	graspologic	value	-
 gmx_normalized_laplacian_weighted	networkx	value	-
 gmx_signless	graphtool	value	-
-gmx_signless	networkx	value	-
-gmx_signless	sknetwork	value	-
+gmx_signless	networkx	steps	the Laplacian; twice the adjacency matrix is added by the script
+gmx_signless	sknetwork	steps	the Laplacian; twice the adjacency matrix is added by the script
 gmx_signless_weighted	graphtool	value	-
-gmx_signless_weighted	networkx	value	-
-gmx_signless_weighted	sknetwork	value	-
+gmx_signless_weighted	networkx	steps	the Laplacian; twice the adjacency matrix is added by the script
+gmx_signless_weighted	sknetwork	steps	the Laplacian; twice the adjacency matrix is added by the script
 gmx_transition	graphtool	value	-
 gmx_transition	networkx	value	-
 gmx_transition	sknetwork	value	-
@@ -1275,7 +1285,7 @@ gsp_laplacian	networkx	value	-
 gsp_laplacian_weighted	networkx	value	-
 gsp_modularity	networkx	value	-
 gsp_normalized_laplacian	networkx	value	-
-gsp_signless_laplacian	networkx	value	-
+gsp_signless_laplacian	networkx	steps	the line graph, its spectrum and the test for two colours; the identity between the spectra is the script's
 gt_diversity	pyigraph	value	-
 gt_diversity_weighted	pyigraph	value	-
 gt_fas_eades_bound	pyigraph	object	the object asked for; the test it must pass is the script's, the same for every side
@@ -1314,7 +1324,7 @@ gt_tsp_exact_length	jgrapht	value	-
 gt_tsp_exact_valid	jgrapht	object	the object asked for; the test it must pass is the script's, the same for every side
 gt_tsp_heuristics_bound	jgrapht	value	-
 gt_tsp_nn_tour	networkx	value	-
-gt_voronoi_cells	networkx	value	-
+gt_voronoi_cells	networkx	steps	the cells and the distances; a node equally near to two centres is placed by the script's rule
 gt_voronoi_distance	networkx	value	-
 harmonic	centiserve	value	-
 harmonic	graphtool	value	-
@@ -1364,12 +1374,12 @@ hits_hubs_networkx	sknetwork	value	-
 hopcroft_karp	networkx	value	-
 implicit_circulant	networkx	value	-
 implicit_complete_bipartite	networkx	value	-
-implicit_complete_bipartite_dir	networkx	value	-
+implicit_complete_bipartite_dir	networkx	steps	the undirected graph; the direction of every edge is the script's
 implicit_complete_multipartite	networkx	value	-
-implicit_de_bruijn	networkx	value	-
+implicit_de_bruijn	networkx	steps	the line graph, applied again and again; the words and the numbering of the nodes are the script's
 implicit_hypercube	networkx	value	-
 implicit_hypercube_q0	pyigraph	value	-
-implicit_kautz	networkx	value	-
+implicit_kautz	networkx	steps	the line graph, applied again and again; the words and the numbering of the nodes are the script's
 implicit_path	networkx	value	-
 implicit_path_dir	networkx	value	-
 implicit_star	networkx	value	-
@@ -1437,13 +1447,13 @@ katz_weighted	graphblas	value	-
 katz_weighted	graphtool	value	-
 katz_weighted	networkx	value	-
 katz_weighted	rustworkx	value	-
-kpp_distance_fragmentation_optimum_k2	keyplayer	value	-
+kpp_distance_fragmentation_optimum_k2	keyplayer	steps	the index of one set of nodes; the search over all the sets is the script's
 kpp_distance_fragmentation_optimum_k2	pyigraph	steps	the distances without the removed nodes or from the set; the index over them and the search over the sets are the script's
 kpp_distance_fragmentation_single	keyplayer	value	-
 kpp_distance_fragmentation_single	pyigraph	steps	the distances without the removed nodes or from the set; the index over them and the search over the sets are the script's
 kpp_distance_fragmentation_single_weighted	keyplayer	value	-
 kpp_distance_fragmentation_single_weighted	pyigraph	steps	the distances without the removed nodes or from the set; the index over them and the search over the sets are the script's
-kpp_distance_reach_optimum_k2	keyplayer	value	-
+kpp_distance_reach_optimum_k2	keyplayer	steps	the index of one set of nodes; the search over all the sets is the script's
 kpp_distance_reach_optimum_k2	pyigraph	steps	the distances without the removed nodes or from the set; the index over them and the search over the sets are the script's
 kpp_distance_reach_single	keyplayer	value	-
 kpp_distance_reach_single	pyigraph	steps	the distances without the removed nodes or from the set; the index over them and the search over the sets are the script's
@@ -1454,11 +1464,11 @@ kpp_distance_reach_single_weighted	pyigraph	steps	the distances without the remo
 kpp_fragmentation_optimum_k2	sna	steps	the reachability matrix without the removed nodes; the index over it and the search over the pairs are the script's
 kpp_fragmentation_single	sna	steps	the reachability matrix without the removed nodes; the index over it and the search over the pairs are the script's
 kpp_fragmentation_single_all	sna	steps	the reachability matrix without the removed nodes; the index over it and the search over the pairs are the script's
-kpp_m_reach_optimum_k3	keyplayer	value	-
+kpp_m_reach_optimum_k3	keyplayer	steps	the index of one set of nodes; the search over all the sets is the script's
 kpp_m_reach_optimum_k3	pyigraph	steps	the distances without the removed nodes or from the set; the index over them and the search over the sets are the script's
 kpp_m_reach_single	keyplayer	value	-
 krackhardt_dimensions	sna	value	-
-krackhardt_lubness	networkx	value	-
+krackhardt_lubness	networkx	steps	the components and the ancestors of each node; the count of pairs with a common superior is the script's
 krackhardt_lubness	sna	value	-
 label_prop_fast_seeds	networkx	value	-
 label_prop_fast_seeds	pyigraph	value	-
@@ -1473,8 +1483,8 @@ label_prop_seeds	pyigraph	value	-
 label_prop_semisync	networkx	value	-
 lambda_connectivity	igraph	value	-
 lambda_connectivity	networkx	value	-
-lambda_sets	igraph	value	-
-lambda_sets	networkx	value	-
+lambda_sets	igraph	steps	the edge connectivity of each pair; the classes at every level are the script's
+lambda_sets	networkx	steps	the edge connectivity of each pair; the classes at every level are the script's
 latapy_clustering_dot	networkx	value	-
 latapy_clustering_max	networkx	value	-
 latapy_clustering_min	networkx	value	-
@@ -1498,8 +1508,8 @@ leading_eigen_membership	igraph	value	-
 leading_eigen_weighted	igraph	value	-
 leiden_cpm	leidenalg	value	-
 leiden_cpm	pyigraph	value	-
-leiden_cpm_quality	igraph	value	-
-leiden_cpm_quality	networkx	value	-
+leiden_cpm_quality	igraph	steps	the partition; its CPM quality is the script's formula
+leiden_cpm_quality	networkx	steps	the partition; its CPM quality is the script's formula
 leiden_modularity	leidenalg	value	-
 leiden_modularity	networkit	value	-
 leiden_modularity	pyigraph	value	-
@@ -1660,15 +1670,16 @@ motif_census_3_directed	igraph	value	-
 motif_census_3_directed	networkx	value	-
 motif_census_3_directed	sna	value	-
 motif_census_4	igraph	value	-
-motif_census_4	networkx	value	-
+motif_census_4	networkx	steps	the isomorphism test of two small graphs; the list of connected node sets is the script's
+motif_census_4_directed	graphtool	value	the census; that a class is numbered as igraph numbers it is igraph's rule
 motif_census_4_directed	igraph	value	-
 motif_census_4_directed	pyigraph	value	-
-n_clans_2	networkx	value	-
-n_clans_2	pyigraph	value	-
-n_cliques_2	networkx	value	-
-n_cliques_2	pyigraph	value	-
-n_cliques_3_min4	networkx	value	-
-n_cliques_3_min4	pyigraph	value	-
+n_clans_2	networkx	steps	the distances and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's
+n_clans_2	pyigraph	steps	the neighbourhoods and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's
+n_cliques_2	networkx	steps	the distances and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's
+n_cliques_2	pyigraph	steps	the neighbourhoods and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's
+n_cliques_3_min4	networkx	steps	the distances and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's
+n_cliques_3_min4	pyigraph	steps	the neighbourhoods and the maximal cliques of a graph; the graph of near pairs and what is kept are the script's
 network_autocorrelation_correlation	sna	steps	the autocovariance at each lag; the division by the first is the script's
 network_autocorrelation_covariance	sna	value	-
 network_autocorrelation_geary	sna	value	-
@@ -1775,6 +1786,7 @@ nxs_find_cycle_reverse_source	networkx	value	-
 nxs_forest_counts	networkx	value	-
 nxs_forest_flags	networkx	value	-
 nxs_from_prufer	networkx	value	-
+nxs_from_prufer	pyigraph	value	the tree and the order its decoding adds the edges in; that neighbours are listed in this order is NetworkX's rule
 nxs_from_prufer_edges	networkx	value	-
 nxs_fw_tree_dist	networkx	value	-
 nxs_fw_tree_dist_negative	networkx	value	-
@@ -1787,7 +1799,7 @@ nxs_graphical_hh	networkx	value	-
 nxs_greedy_branching_max	networkx	value	-
 nxs_greedy_branching_min	networkx	value	-
 nxs_is_simple_path	networkx	value	-
-nxs_johnson_lengths	networkx	value	-
+nxs_johnson_lengths	networkx	steps	the potentials (Bellman-Ford distances); the new lengths w + h(u) - h(v) are the script's
 nxs_multigraphical	networkx	value	-
 nxs_prufer	networkx	value	-
 nxs_pseudographical	networkx	value	-
@@ -1812,16 +1824,22 @@ op_product_tensor	networkx	value	-
 optimal_modularity	igraph	value	-
 optimal_modularity_resolution	pyigraph	value	-
 optimal_modularity_weighted	igraph	value	-
+ord_astar	graphtool	value	-
 ord_astar	networkx	value	-
+ord_bellman_ford	graphtool	value	the search; which of two equal nodes comes first is NetworkX's rule, given to the tool by the order of the arcs
 ord_bellman_ford	networkx	value	-
-ord_bfs_preds	graphtool	value	-
+ord_bfs_preds	graphtool	value	the search; which of two equal nodes comes first is NetworkX's rule, given to the tool by the order of the arcs
 ord_bfs_preds	networkx	value	-
+ord_bidir_bfs	graphtool	value	-
 ord_bidir_bfs	networkx	value	-
+ord_bidir_dijkstra	graphtool	value	-
 ord_bidir_dijkstra	networkx	value	-
 ord_degeneracy_width	networkx	value	-
+ord_dijkstra_preds	graphtool	value	the search; which of two equal nodes comes first is NetworkX's rule, given to the tool by the order of the arcs
 ord_dijkstra_preds	networkx	value	-
-ord_dijkstra_unit	graphtool	value	-
+ord_dijkstra_unit	graphtool	value	the search; which of two equal nodes comes first is NetworkX's rule, given to the tool by the order of the arcs
 ord_dijkstra_unit	networkx	value	-
+ord_dijkstra_weighted	graphtool	value	the search; which of two equal nodes comes first is NetworkX's rule, given to the tool by the order of the arcs
 ord_dijkstra_weighted	networkx	value	-
 ord_mcs_chordal	networkx	value	-
 pagerank	gephi	value	-
@@ -1959,7 +1977,7 @@ pl_kuratowski_valid	boost	object	the object asked for; the test it must pass is 
 pl_kuratowski_valid	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 pl_layout_valid	boost	object	the object asked for; the test it must pass is the script's, the same for every side
 pl_layout_valid	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
-pl_outerplanar	networkx	value	-
+pl_outerplanar	networkx	steps	planarity of the graph with one more node; the reduction to it is the script's
 pl_outerplanar_valid	networkx	steps	the planarity verdicts; the deletion that finds the obstruction, and the test of its shape, are the script's
 pl_planar	boost	value	-
 pl_planar	networkx	value	-
@@ -1976,7 +1994,7 @@ project_first_correlation	networkx	input	the biadjacency matrix; the products ov
 project_first_cosine	networkx	input	the biadjacency matrix; the products over it are the script's (numpy)
 project_first_covariance	networkx	input	the biadjacency matrix; the products over it are the script's (numpy)
 project_first_jaccard	networkx	value	-
-project_first_loops	networkx	value	-
+project_first_loops	networkx	steps	the pairs of the projection; the pair of a node with itself is the script's
 project_first_newman	networkx	value	-
 project_first_newman	tnet	value	-
 project_first_overlap	networkx	value	-
@@ -2112,10 +2130,10 @@ rich_club	networkx	value	-
 rich_club_normalized	networkx	value	-
 rich_club_normalized	pyigraph	steps	the rewired copies and the statistic of each; the ratio of the means is the script's
 robins_alexander	networkx	value	-
-rst_edge_freq	networkx	value	-
+rst_edge_freq	networkx	steps	the resistance distance; the probability of an edge from it is the script's formula (no tree is drawn)
 rst_edge_freq_nx	networkx	value	-
 rst_edge_freq_nx_weighted	networkx	value	-
-rst_edge_freq_weighted	networkx	value	-
+rst_edge_freq_weighted	networkx	steps	the resistance distance; the probability of an edge from it is the script's formula (no tree is drawn)
 rst_pair_freq	networkx	steps	the resistance distances; the two-edge determinant over four of them is the script's
 rst_pair_freq_weighted	networkx	steps	the resistance distances; the two-edge determinant over four of them is the script's
 rst_valid	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
@@ -2126,8 +2144,8 @@ rw_end_weighted	networkx	value	-
 rw_end_weighted	pyigraph	value	-
 rw_valid	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 rw_valid_weighted	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
-rws_nodes	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
-rws_nodes_weighted	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
+rws_nodes	networkx	steps	the walks and the reach; the order in which nodes are sampled, and its check, are the script's
+rws_nodes_weighted	networkx	steps	the walks and the reach; the order in which nodes are sampled, and its check, are the script's
 rws_visits	networkx	value	-
 rws_visits_weighted	networkx	value	-
 saom_sim_density	rsiena	value	-
@@ -2169,8 +2187,8 @@ spatial_edge_lengths_c2_p1_5	scipy	value	scipy.spatial
 spatial_edge_lengths_c3_manhattan	scipy	value	scipy.spatial
 spatial_edge_lengths_c4_p3	scipy	value	scipy.spatial
 spatial_edge_lengths_c5_chebyshev	scipy	value	scipy.spatial
-spatial_edge_lengths_ll2_chord	scipy	value	scipy.spatial
-spatial_edge_lengths_ll3_chord	scipy	value	scipy.spatial
+spatial_edge_lengths_ll2_chord	scipy	steps	the straight line between two points; the points from longitude, latitude and height are the script's
+spatial_edge_lengths_ll3_chord	scipy	steps	the straight line between two points; the points from longitude, latitude and height are the script's
 spatial_edge_lengths_ll3_surface	scipy	input	the height difference of each pair; the great-circle part and the whole distance are the script's (numpy)
 spatial_edge_lengths_pl3	scipy	value	scipy.spatial
 spatial_group_geometry_c1	scipy	steps	the distances to the centroid; the centroid, the mean and the root mean square are the script's
@@ -2189,8 +2207,8 @@ spatial_knn_c2_p1_5	scipy	value	scipy.spatial
 spatial_knn_c3_manhattan	scipy	value	scipy.spatial
 spatial_knn_c4_p3	scipy	value	scipy.spatial
 spatial_knn_c5_chebyshev	scipy	value	scipy.spatial
-spatial_knn_ll2_chord	scipy	value	scipy.spatial
-spatial_knn_ll3_chord	scipy	value	scipy.spatial
+spatial_knn_ll2_chord	scipy	steps	the straight line between two points; the points from longitude, latitude and height are the script's
+spatial_knn_ll3_chord	scipy	steps	the straight line between two points; the points from longitude, latitude and height are the script's
 spatial_knn_ll3_surface	scipy	input	the height difference of each pair; the great-circle part and the whole distance are the script's (numpy)
 spatial_knn_pl3	scipy	value	scipy.spatial
 spatial_within_c1	scipy	value	scipy.spatial
@@ -2199,8 +2217,8 @@ spatial_within_c2_p1_5	scipy	value	scipy.spatial
 spatial_within_c3_manhattan	scipy	value	scipy.spatial
 spatial_within_c4_p3	scipy	value	scipy.spatial
 spatial_within_c5_chebyshev	scipy	value	scipy.spatial
-spatial_within_ll2_chord	scipy	value	scipy.spatial
-spatial_within_ll3_chord	scipy	value	scipy.spatial
+spatial_within_ll2_chord	scipy	steps	the straight line between two points; the points from longitude, latitude and height are the script's
+spatial_within_ll3_chord	scipy	steps	the straight line between two points; the points from longitude, latitude and height are the script's
 spatial_within_ll3_surface	scipy	input	the height difference of each pair; the great-circle part and the whole distance are the script's (numpy)
 spatial_within_ll3_surface_tie	scipy	input	the height difference of each pair; the great-circle part and the whole distance are the script's (numpy)
 spatial_within_pl3	scipy	value	scipy.spatial
@@ -2256,6 +2274,8 @@ strength_all	networkx	value	-
 strength_all	pyigraph	value	-
 strength_all	tnet	value	-
 structural_equivalence_correlation	sna	value	-
+structural_equivalence_correlation	stats	value	stats::cor
+structural_equivalence_correlation_missing	stats	value	stats::cor
 structural_equivalence_euclidean	blockmodeling	value	-
 structural_equivalence_euclidean	sna	value	-
 structural_equivalence_euclidean_weighted	blockmodeling	value	-
@@ -2296,15 +2316,15 @@ temporal_earliest_arrival_instantaneous_traversal1	tsna	value	-
 temporal_earliest_arrival_max_wait	reticula	value	-
 temporal_earliest_arrival_strict	tsna	value	-
 temporal_earliest_arrival_window	reticula	value	-
-temporal_fastest	tsna	value	-
-temporal_fastest_duration_strict	reticula	value	-
-temporal_fastest_in	tsna	value	-
-temporal_fastest_max_wait	reticula	value	-
+temporal_fastest	tsna	steps	the arrivals for one start at a time; the best over the departure times is the script's search
+temporal_fastest_duration_strict	reticula	steps	the arrivals after one first contact; the best over the first contacts is the script's search
+temporal_fastest_in	tsna	steps	the arrivals for one start at a time; the best over the departure times is the script's search
+temporal_fastest_max_wait	reticula	steps	the arrivals after one first contact; the best over the first contacts is the script's search
 temporal_inter_event_nodes	tsna	input	the number of events of each node at each time; the gaps are the script's
-temporal_latest_departure	tsna	value	-
-temporal_latest_departure_duration_strict	reticula	value	-
-temporal_latest_departure_max_wait	reticula	value	-
-temporal_latest_departure_out	tsna	value	-
+temporal_latest_departure	tsna	steps	the arrivals for one start at a time; the best over the departure times is the script's search
+temporal_latest_departure_duration_strict	reticula	steps	the arrivals after one first contact; the best over the first contacts is the script's search
+temporal_latest_departure_max_wait	reticula	steps	the arrivals after one first contact; the best over the first contacts is the script's search
+temporal_latest_departure_out	tsna	steps	the arrivals for one start at a time; the best over the departure times is the script's search
 temporal_reach_in	tsna	value	-
 temporal_reach_in_duration_strict	reticula	value	-
 temporal_reach_in_instantaneous	tsna	value	-
@@ -2355,12 +2375,14 @@ tree_iso	networkx	value	-
 tree_max_arborescence	networkx	value	-
 tree_max_branching	networkx	value	-
 tree_maxst_edges_kruskal	networkx	value	-
+tree_maxst_edges_kruskal	pyigraph	value	the forest; which of two equal edges is taken is NetworkX's rule, given to the tool as weights without ties
 tree_maxst_weight_weighted	graphtool	value	-
 tree_maxst_weight_weighted	networkx	value	-
 tree_min_arborescence	networkx	value	-
 tree_min_branching	networkx	value	-
 tree_minimal_branching	networkx	value	-
 tree_mst_edges_kruskal	networkx	value	-
+tree_mst_edges_kruskal	pyigraph	value	the forest; which of two equal edges is taken is NetworkX's rule, given to the tool as weights without ties
 tree_mst_forest	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 tree_mst_weight	boost	value	-
 tree_mst_weight	graphtool	value	-

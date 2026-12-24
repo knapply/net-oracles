@@ -8,6 +8,7 @@ import sys
 import tempfile
 import textwrap
 import unittest
+import unittest.mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -343,6 +344,20 @@ class Delivers(unittest.TestCase):
         self.assertEqual(co.lineage_of(lin, "sna", "d", "area", "g", spec), "definition")
         self.assertEqual(co.lineage_of(lin, "sna", "d", "area", "h", spec), "sna")
 
+    def test_a_restated_definition_stands_for_the_tool_only_where_the_tool_has_a_value(self):
+        h = Harness()
+        lin = co.load_lineage()
+        lin["restated"] = [{"area": "area", "lineage": "networkx", "entries": ["m_two"], "why": "", "corroborated_by": ""}]
+        try:
+            with unittest.mock.patch.object(co, "load_lineage", lambda *a: lin):
+                def row():
+                    return next(t for t in co.build(harness=h.harness, adir=h.answers)["table"] if t["entry"] == "m_two")
+                self.assertEqual((row()["status"], row()["lineages"]), ("single", "networkx"))
+                (h.harness / "golden" / "networkx" / "g" / "m_two.csv").unlink()
+                self.assertEqual((row()["status"], row()["lineages"]), ("single", "definition"))
+        finally:
+            h.close()
+
     def test_the_reason_of_an_entry_whose_tools_give_steps_alone(self):
         lin = {**self.LIN, "delivers": {("sna", "a"): ("steps", "the distances"), ("sna", "b"): ("value", "-")}}
         m = {e: {"oracles": {"definition": {}, "sna": {}}} for e in "ab"}
@@ -357,7 +372,8 @@ class Markers(unittest.TestCase):
         na = co.cells.NA
         self.assertEqual(co.marker_of([-1.0, (-1.0, -1.0)]), "-1")
         self.assertEqual(co.marker_of([na, na]), "NA")
-        for raw in ([], [-1.0, 2.0], [na, -1.0], [float("nan")], [0.0]):
+        self.assertEqual([co.marker_of(x) for x in ([], [float("nan")], [na, -1.0])], ["empty", "nan", "mixed"])
+        for raw in ([-1.0, 2.0], [0.0]):
             self.assertIsNone(co.marker_of(raw), raw)
 
     def build(self, value, text):
@@ -377,16 +393,57 @@ class Markers(unittest.TestCase):
             h.close()
 
     def test_two_markers_are_no_agreement(self):
-        for kind in ("limit", "refused", "undefined"):
+        for kind in ("limit", "undefined"):
             self.assertEqual(self.build("-1", self.LINE.format(kind)), ({"no_value"}, []))
-        self.assertEqual(self.build("-1", self.LINE.format("answer")), ({"corroborated"}, []))
+        for kind in ("answer", "refused"):                         # the tool said so
+            self.assertEqual(self.build("-1", self.LINE.format(kind)), ({"corroborated"}, []))
+        here = self.LINE.format("refused") + 'ours_on = ["g"]\n'     # but was not asked on this fixture
+        self.assertEqual(self.build("-1", here), ({"no_value"}, []))
         _status, problems = self.build("-1", "")                     # the plant: nobody said what -1 means
         self.assertTrue(any("say in agreement/no_value.toml" in p for p in problems))
         self.assertEqual(self.build("NA", "")[0], {"no_value"})
+        self.assertEqual(self.build("nan", ""), ({"corroborated"}, []))   # 0/0 is what a tool returns
+        self.assertEqual(self.build("nan", self.LINE.format("undefined")), ({"no_value"}, []))
         self.assertEqual(self.build("NA", self.LINE.format("answer")), ({"corroborated"}, []))
 
+    def test_a_constant_row_is_not_a_marker_row(self):
+        """An entry of 1, or -1 where there is nothing to test: its rows of 1 are constant, its rows of -1
+        go by what the marker means."""
+        h = Harness()
+        try:
+            for o in ("definition", "networkx"):
+                (h.harness / "golden" / o / "g" / "m_two.csv").write_text("value\n-1\n-1\n-1\n")
+            f = h.dir / "no_value.toml"
+            f.write_text(self.LINE.format("answer"))
+            with unittest.mock.patch.object(co.refs, "classed_constant", lambda *a, **k: {"m_two": ("1", 9)}):
+                rows = {t["entry"]: t for t in co.build(harness=h.harness, adir=h.answers, no_value=f)["table"]}
+                self.assertEqual((rows["m_two"]["status"], rows["m_two"]["marker"]), ("corroborated", "-1"))
+                for o in ("definition", "networkx"):
+                    (h.harness / "golden" / o / "g" / "m_two.csv").write_text("value\n1\n1\n1\n")
+                rows = {t["entry"]: t for t in co.build(harness=h.harness, adir=h.answers, no_value=f)["table"]}
+                self.assertEqual(rows["m_two"]["status"], "constant")
+        finally:
+            h.close()
+
+    def test_repeats(self):
+        h = Harness()
+        try:
+            for f in range(3):
+                for e, v in (("a", f), ("b", f), ("c", f + (f == 2))):
+                    d = h.harness / "golden" / "networkx" / f"f{f}"
+                    d.mkdir(parents=True, exist_ok=True)
+                    (d / f"{e}.csv").write_text(f"value\n{v}\n")
+            self.assertEqual(co.repeats(h.harness, ["a", "b", "c"]), [["a", "b"]])
+            d = h.harness / "golden" / "igraph" / "f0"               # a second tool tells them apart
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "a.csv").write_text("value\n0\n")
+            (d / "b.csv").write_text("value\n9\n")
+            self.assertEqual(co.repeats(h.harness, ["a", "b", "c"]), [])
+        finally:
+            h.close()
+
     def test_the_file_is_well_formed(self):
-        kinds, problems = co.load_markers()
+        kinds, _ours, problems = co.load_markers()
         self.assertEqual(problems, [])
         self.assertEqual(kinds["st_polynomials"], "limit")
 

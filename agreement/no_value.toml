@@ -3,19 +3,22 @@
 #
 #   kind      number     -1 is the measure's own value on that input
 #             answer     the tool itself found that the thing asked for does not exist: its function
-#                        returned None, "no" or an error that states the verdict
-#             undefined  the input has no value and the script writes the marker before it asks the tool
+#                        returned None, "no", an infinity or a warning that states the verdict
+#             refused    the tool was asked and raised an error, and the script wrote the marker
+#             undefined  the input has no value and the script writes the marker without asking the tool
 #                        (no edges, a disconnected network, too few nodes for the question)
-#             refused    the tool raised an error, whatever it was, and the script wrote the marker
 #             limit      the script asks no tool above a size of its own
+#   ours_on   for the first three: the fixtures where the script wrote the marker without asking
 #
-# The first two are results: two sources that give them agree. The last three are written by our
-# scripts: two sides that carry them agree on nothing, so the row holds no value (status `no_value`),
-# is not value-checked and is never corroborated.
+# The first three are results: the tool said it, and two sources that give them agree (summary.json
+# counts such rows by kind). The last two are written by our scripts: two sides that carry them agree
+# on nothing, so the row holds no value (status `no_value`), is not value-checked and is never
+# corroborated.
 #
-# An entry with a row of only -1 must be named here (`check` fails otherwise). An entry with a row of
-# only NA need not be: NA is the marker of "no value", and such a row counts only when the entry is
-# named with kind `answer`.
+# An entry with a row of only -1 must be named here (`check` fails otherwise). A row of only NA is
+# our marker unless the entry is named; a row of only nan (0/0) or an empty list (no such node) is what
+# the tool returned unless the entry is named. The names come from reading every corroborated entry's
+# oracle script.
 
 [[marker]]
 kind = "number"
@@ -159,3 +162,134 @@ why = "node 0 has an empty frontier and reaches no other node: each tool's searc
 kind = "undefined"
 entries = ["gt_tsp_exact_length", "gt_tsp_exact_valid"]
 why = "a disconnected network or fewer than three nodes: both scripts write the marker before they ask for a tour"
+
+[[marker]]
+kind = "refused"
+entries = ["gb_antichain_width", "gb_broadcast_time", "gb_lex_topo", "gb_longest_path_len", "gb_mincost",
+           "gb_stoer_wagner", "gb_topo_levels"]
+why = "NetworkX raises (a cycle, no tree, no feasible flow, a disconnected or single node) and the script writes NA"
+ours_on = ["single_node"]
+
+[[marker]]
+kind = "refused"
+entries = ["gb_d_separated"]
+why = "NetworkX raises on a directed graph with a cycle; under three nodes the script does not ask"
+ours_on = ["pair", "single_node"]
+
+[[marker]]
+kind = "refused"
+entries = ["cx_trophic_differences", "cx_trophic_incoherence", "cx_trophic_incoherence_cannibalism",
+           "cx_trophic_levels", "cx_trophic_levels_weighted"]
+why = "no basal node: NetworkX raises an error that says so, and the script writes nan"
+
+[[marker]]
+kind = "refused"
+entries = ["cx_cfb", "cx_cfb_raw", "cx_cfb_subset", "cx_cfc", "cx_ecfb", "cx_ecfb_raw", "cx_ecfb_subset",
+           "cx_kemeny", "cx_second_order"]
+why = "a disconnected network: NetworkX raises and the script writes nan"
+
+[[marker]]
+kind = "refused"
+entries = ["cx_laplacian", "cx_reaching_global", "cx_reaching_local"]
+why = "a network without edges or with one node: NetworkX raises and the script writes nan"
+
+[[marker]]
+kind = "answer"
+entries = ["cr_mean_max", "cr_mean_min", "cr_ratio_max", "cr_ratio_min"]
+why = "an acyclic network has no cycle: Boost's search returns an infinity, which the driver writes as NA"
+
+[[marker]]
+kind = "answer"
+entries = ["nx_hk_mates"]
+why = "a node without a mate: the matching the tool returns does not hold it"
+
+[[marker]]
+kind = "answer"
+entries = ["rem_fit_activity", "rem_fit_basic", "rem_fit_closure", "rem_fit_decay", "rem_fit_ties",
+           "rem_fit_window"]
+why = "the likelihood has no finite maximum: coxph warns that a coefficient may be infinite or gives none; without events the script does not ask"
+ours_on = ["empty", "single_node"]
+
+[[marker]]
+kind = "undefined"
+entries = ["rem_fit_recency", "rem_cyclic", "rem_cyclic_binary", "rem_cyclic_product", "rem_inertia",
+           "rem_inertia_decay", "rem_inertia_type1", "rem_inertia_window", "rem_receiver_in",
+           "rem_receiver_in_decay", "rem_receiver_in_window", "rem_receiver_out",
+           "rem_recency_dyad", "rem_recency_dyad_ties", "rem_recency_receiver_in",
+           "rem_recency_receiver_out", "rem_recency_reciprocal", "rem_recency_sender_in",
+           "rem_recency_sender_out", "rem_reciprocity", "rem_reciprocity_ties",
+           "rem_reciprocity_window", "rem_sender_in", "rem_sender_out", "rem_sender_out_decay",
+           "rem_shared_in", "rem_shared_in_binary", "rem_shared_in_binary_decay",
+           "rem_shared_in_product", "rem_shared_in_window", "rem_shared_out",
+           "rem_shared_out_binary", "rem_shared_out_decay", "rem_shared_out_product",
+           "rem_transitive", "rem_transitive_binary", "rem_transitive_decay",
+           "rem_transitive_product", "rem_transitive_product_decay", "rem_transitive_ties",
+           "rem_transitive_type1", "rem_transitive_window"]
+why = "no event: the script writes the empty list and calls neither remstats nor coxph"
+
+[[marker]]
+kind = "undefined"
+entries = ["conn_edge_disjoint_paths", "conn_local_edge", "conn_local_node", "conn_node_disjoint_paths",
+           "gb_edge_disjoint", "gb_maxflow", "gb_node_disjoint"]
+why = "one node, so there is no pair to ask about: both scripts write NA themselves"
+
+[[marker]]
+kind = "undefined"
+entries = ["conn_st_node_cut"]
+why = "the two nodes are joined by an edge or there is one node, so no set of nodes parts them: both scripts test it themselves"
+
+[[marker]]
+kind = "undefined"
+entries = ["node_redundancy"]
+why = "no node of degree two or more: the script asks NetworkX about none"
+
+[[marker]]
+kind = "undefined"
+entries = ["gm_aperiodic", "gb_aperiodic"]
+why = "not strongly connected: the script tests it and does not call the function that tests the period"
+
+[[marker]]
+kind = "undefined"
+entries = ["nxo_prominent_greedy", "nxo_prominent_group", "nxo_prominent_group_members", "nxo_prominent_value",
+           "nxo_prominent_value_options"]
+why = "the script tests by its own rule whether NetworkX would have an answer, writes NA and does not ask it"
+
+[[marker]]
+kind = "undefined"
+entries = ["grpcl_value"]
+why = "a disconnected network or one node: our own group function gives no group, so NetworkX has nothing to score"
+
+[[marker]]
+kind = "undefined"
+entries = ["steiner_kou", "steiner_kou_weighted", "steiner_mehlhorn", "steiner_mehlhorn_weighted"]
+why = "both tools' scripts ask the definition's own test whether a tree exists and write the empty list themselves"
+
+[[marker]]
+kind = "undefined"
+entries = ["nxs_from_prufer", "nxs_from_prufer_edges", "nxs_prufer"]
+why = "under three nodes there is no sequence: the scripts write the empty list themselves"
+
+[[marker]]
+kind = "limit"
+entries = ["gb_cycle_count"]
+why = "more than 12 nodes: both scripts write NA and list no cycle"
+
+[[marker]]
+kind = "limit"
+entries = ["gb_walks"]
+why = "more than 40 nodes: both scripts write NA and count no walk"
+
+[[marker]]
+kind = "limit"
+entries = ["nxs_recursive_cycles_set", "nxs_topological_sorts_set"]
+why = "more than 12 nodes: both scripts write the empty list, though cycles and orders exist there"
+
+[[marker]]
+kind = "refused"
+entries = ["dm_barycenter", "dm_barycenter_weighted"]
+why = "some node reaches no other: NetworkX raises NetworkXNoPath and the script writes the empty set"
+
+[[marker]]
+kind = "undefined"
+entries = ["rst_valid"]
+why = "a disconnected network has no spanning tree: the definition writes the empty list and no tool is asked"

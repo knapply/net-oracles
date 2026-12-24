@@ -1600,15 +1600,16 @@ def subspace_outcome(meta, ours):
     return Outcome.mismatch_value, why + f" (not uniquely defined: {sp.summary()})", str(Outcome.mismatch_value)
 
 
-def value_class(meta, cls):
+def value_class(meta, cls, ref=()):
     """The class of a settled row: a match is object_checked when the runner computed the checks
     from the candidate's object, match_constant when the entry's reference is one constant on every
-    fixture (no value check), and match otherwise."""
+    fixture (no value check), and match otherwise: also on a row of such an entry whose reference
+    is a marker alone (-1, nan or NA), which the constant does not match."""
     if cls != "match":
         return cls
     if meta.get("object"):
         return OBJECT_CHECKED
-    return MATCH_CONSTANT if meta.get("constant") else cls
+    return MATCH_CONSTANT if meta.get("constant") and not (ref and refs.marker_row(ref)) else cls
 
 
 def object_checks(b, meta, ours):
@@ -1667,7 +1668,7 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
         key = (m["fixture"], m["entry"], m["oracle"])
         pin = (overlay or {}).get(m["pin_id"], pins.get(m["pin_id"]))
         out, detail, cls = settle(m, ours, ref, tol, pin, reasons.get(key))
-        r.outcome, r.detail, r.info["class"] = out, detail, value_class(m, cls)
+        r.outcome, r.detail, r.info["class"] = out, detail, value_class(m, cls, ref)
         if needs_pin(m, ours, ref):
             raw, _ = row_raw(m, ours, ref, tol)
             r.info["pin_now"] = {"relation": relation(m, ours, ref, raw), "values": list(ours)}

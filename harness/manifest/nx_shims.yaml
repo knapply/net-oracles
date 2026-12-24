@@ -65,6 +65,8 @@ nxs_from_prufer:
       call: "[tuple(T.adj[v]) for v in T] for T = nx.from_prufer_sequence(seq): the neighbour order of each node, which records the order of adding edges"
     definition:
       call: "each node's neighbours in the order the standard decoding adds the edges (the smallest leaf joined to each label, then the last two nodes) (nx_shims_definition_oracle.py, NetworkX not called)"
+    pyigraph:
+      call: "Graph.Prufer(seq): each node's neighbours in the order of igraph's edge ids"
 
 nxs_from_prufer_edges:
   params: {fn: nxs_from_prufer, ordered: false}

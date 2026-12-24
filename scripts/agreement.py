@@ -590,7 +590,8 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                         va, vb = plant(p, va, vb)
                     oc, detail = compare_sides(spec, va, vb, A["partial"], B["partial"], tol)
                     p["detail"] = detail
-                    if oc == "agree" and all(Path(X["row"]["golden"]).stem in constant for X in (A, B)):
+                    if (oc == "agree" and all(Path(X["row"]["golden"]).stem in constant for X in (A, B))
+                            and not refs.marker_row(va)):
                         oc = "constant"
                     if oc == "differs":
                         recs = known_for(known, e, a, b, fixtures[g], (va, vb, A["partial"], B["partial"]),
