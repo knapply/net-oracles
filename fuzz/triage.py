@@ -692,19 +692,23 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
                     row["class"] = ",".join(sorted({r["class"] for r in recs})) or "-"
                     row["group"] = ",".join(sorted({r["group"] for r in recs})) or "-"
                     row["blamed"] = sorted({r["tool"] for r in recs})
-                    k = keys.setdefault((entry, a, b), {
-                        "entry": entry, "a": a, "b": b, "count": 0, "graphs": [], "detail": detail,
-                        "status": {}, "class": row["class"], "group": row["group"], "tags": None})
+                    k = keys.setdefault((entry, a, b), {"entry": entry, "a": a, "b": b, "count": 0, "status": {},
+                                                        "_seen": {}})
                     k["count"] += 1
                     k["status"][status] = k["status"].get(status, 0) + 1
-                    if len(k["graphs"]) < 5:
-                        k["graphs"].append(g)
-                    k["tags"] = sorted(tags) if k["tags"] is None else sorted(set(k["tags"]) & tags)
+                    seen = k["_seen"].setdefault(status, {"graphs": [], "detail": detail, "class": row["class"],
+                                                          "group": row["group"], "tags": sorted(tags)})
+                    if len(seen["graphs"]) < 5:
+                        seen["graphs"].append(g)
+                    seen["tags"] = sorted(set(seen["tags"]) & tags)
                 rows.append(row)
                 per_graph[g].append(row)
     for k in keys.values():
         st = k["status"]
         k["key_status"] = "changed" if st.get("changed") else ("unknown" if st.get("unknown") else "known")
+        # the graphs, tags and detail of a line are those of the rows that give the key its status, not of rows
+        # a known key explains
+        k.update(k.pop("_seen")[k["key_status"]])
     return {"graphs": len(graphs), "pairs": dict(sorted(counts.items())), "sides": dict(sorted(sides.items())),
             "keys": sorted(keys.values(), key=lambda k: (k["entry"], k["a"], k["b"])),
             "rows": rows, "cases": check_cases(graphs, per_graph, known, states, subspace, tool_versions(vdir),
@@ -1068,7 +1072,7 @@ def summary(res: dict) -> str:
              f"for the reason the case gives"]
     for k in keys:
         if k["key_status"] != "known":
-            lines.append(f"{k['key_status'].upper()} {k['entry']} | {k['a']} | {k['b']} x{k['count']} "
+            lines.append(f"{k['key_status'].upper()} {k['entry']} | {k['a']} | {k['b']} x{k['status'][k['key_status']]} "
                          f"[{','.join(k['tags'] or [])}] {k['detail'][:140]} (e.g. {k['graphs'][0]})")
     by = defaultdict(int)
     for s in res["silences"]:

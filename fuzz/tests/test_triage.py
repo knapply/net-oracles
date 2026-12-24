@@ -43,6 +43,31 @@ KEY = {"entry": "e", "tool": "x", "class": "harness", "group": "H0", "alone": ["
 NAN = float("nan")
 
 
+class Lines(unittest.TestCase):
+    def test_a_line_shows_the_rows_that_give_it_its_status(self):
+        """Two graphs a key explains and one it does not: the line says 1 and names that graph, its tags and its
+        values. (It said x3 with the first graph, a known one, as its example: 41 graphs stood for 1.)"""
+        graphs = {"a": (["loops", "t"], 2.0), "b": (["loops", "t"], 3.0), "c": (["t"], 9.0)}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for g, (tags, x) in graphs.items():
+                (root / "graphs" / g).mkdir(parents=True)
+                (root / "graphs" / g / "meta.json").write_text(json.dumps(
+                    {"n": 2, "directed": False, "weighted": True, "tags": tags}))
+                (root / "graphs" / g / "edges.csv").write_text("from,to,weight\n0,1,3.0\n")
+                for o, v in (("definition", 1.0), ("x", x)):
+                    (root / "values" / o / g).mkdir(parents=True)
+                    (root / "values" / o / g / "e.csv").write_text(f"value\n{v!r}\n")
+            key = {"entry": "e", "tool": "x", "class": "convention", "group": "C0", "when": ["loops"],
+                   "within": {"abs": 10.0}}
+            res = triage.triage(root, MANIFEST, {("e", "x"): [key]})
+        k, = res["keys"]
+        self.assertEqual((k["count"], k["status"], k["graphs"], k["group"]), (3, {"known": 2, "unknown": 1}, ["c"], "-"))
+        line, = [ln for ln in triage.summary(res).splitlines() if ln.startswith("UNKNOWN")]
+        self.assertIn("| x x1 [t,undirected]", line)
+        self.assertIn("x 9.0 (e.g. c)", line)
+
+
 class Within(unittest.TestCase):
     def test_small_difference_is_known(self):
         st = run({"x": [1.0, 2.0005], "y": [1.0, 2.0]}, [dict(KEY, within={"rel": 1e-3})])
