@@ -61,6 +61,18 @@ class Formulas(unittest.TestCase):
                         self.assertNotEqual(sorted(sizes + [1] * left, reverse=True), want)
                         self.assertNotEqual(sorted(sizes + [left] * (left > 0), reverse=True), want)
 
+    def test_node_and_edge_connectivity_part_on_the_windmill(self):
+        """The fault the family is for: one of the two connectivities given for the other. Every other
+        family has them equal, so without it a library that computes one of them twice passes."""
+        apart = set()
+        for family, params, _ in known.all_graphs():
+            v = known.values(family, params)
+            if "node_connectivity" in v and v["node_connectivity"].value != v["edge_connectivity"].value:
+                apart.add(family)
+        self.assertEqual(apart, {"windmill"})
+        two_triangles = known.values("windmill", {"k": 2})
+        self.assertEqual((two_triangles["node_connectivity"].value, two_triangles["edge_connectivity"].value), (1, 2))
+
     def test_three_sizes(self):
         for family, sizes in known.SIZES.items():
             self.assertEqual(len(sizes), 1 if family == "single" else 3)

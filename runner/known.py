@@ -19,6 +19,9 @@ Families (undirected unless said, simple, unweighted, nodes 0..n-1):
   single        one node
   bipartite     K_{a,b}              A = 0..a-1, B = a..a+b-1
   two_complete  K_n + K_n            nodes 0..n-1 and n..2n-1, no edge between
+  windmill      k triangles         2k + 1 nodes: hub 0, triangles 0, 2i-1, 2i. One node cuts it, one edge
+                                    does not: node connectivity 1, edge connectivity 2, the two equal in
+                                    every other family and on every small network of the harness
   stale_link    directed             three directed k-cycles A, B, C with the arcs A -> B, A -> C, C -> B, once
                                     for each of the six orders in which A, B and C can be numbered: 18k
                                     nodes. No arc leads back, so every cycle is a strong component. For a
@@ -55,6 +58,9 @@ convention, which the adapters map onto each tool):
   coreness                          core number of each node
   pagerank {damping: 17/20}         uniform teleport and dangling jumps,
                                     undirected edges as two arcs
+  node_connectivity                 fewest nodes whose removal disconnects (strongly, when directed);
+                                    n - 1 for a complete graph, 0 for one already disconnected; n >= 2
+  edge_connectivity                 fewest edges whose removal disconnects, 0 likewise; n >= 2
   number_of_spanning_trees          Kirchhoff; integer valued but tools take a
                                     floating determinant, so compared as float
 
@@ -96,6 +102,7 @@ SIZES: dict[str, list[dict]] = {
     "single": [{}],
     "bipartite": [{"a": 2, "b": 3}, {"a": 4, "b": 4}, {"a": 3, "b": 7}],
     "two_complete": [{"n": 3}, {"n": 5}, {"n": 8}],
+    "windmill": [{"k": 2}, {"k": 3}, {"k": 6}],
     "stale_link": [{"k": 2}, {"k": 3}, {"k": 4}],
 }
 DIRECTED = frozenset({"stale_link"})
@@ -123,6 +130,8 @@ MEASURES: dict[str, tuple[str, dict, str]] = {
     "average_clustering": ("average_clustering", {"undefined": "zero"}, "scalar"),
     "coreness": ("coreness", {}, "node_vector"),
     "pagerank": ("pagerank", {"damping": 0.85, "tol": 1e-14, "max_iter": 10000}, "node_vector"),
+    "node_connectivity": ("node_connectivity", {}, "scalar"),
+    "edge_connectivity": ("edge_connectivity", {}, "scalar"),
     "number_of_spanning_trees": ("number_of_spanning_trees", {}, "scalar"),
 }
 
@@ -154,7 +163,8 @@ def node_count(family: str, p: dict) -> int:
             "star": lambda: p["n"], "grid": lambda: p["rows"] * p["cols"],
             "empty": lambda: p["n"], "single": lambda: 1,
             "bipartite": lambda: p["a"] + p["b"],
-            "two_complete": lambda: 2 * p["n"], "stale_link": lambda: 18 * p["k"]}[family]()
+            "two_complete": lambda: 2 * p["n"], "windmill": lambda: 2 * p["k"] + 1,
+            "stale_link": lambda: 18 * p["k"]}[family]()
 
 
 def generate(family: str, p: dict) -> tuple[int, list[tuple[int, int]]]:
@@ -186,6 +196,8 @@ def generate(family: str, p: dict) -> tuple[int, list[tuple[int, int]]]:
     elif family == "two_complete":
         k = p["n"]
         e = list(combinations(range(k), 2)) + [(k + i, k + j) for i, j in combinations(range(k), 2)]
+    elif family == "windmill":
+        e = [x for i in range(1, n, 2) for x in ((0, i), (0, i + 1), (i, i + 1))]
     elif family == "stale_link":
         k = p["k"]
         e = []
@@ -300,6 +312,8 @@ def _complete(p):
     out["average_clustering"] = Known(F(1), "mean of local coefficients, all 1")
     out["coreness"] = Known(_vec(n - 1, n), "K_n is its own (n-1)-core; no node has degree above n-1")
     out["pagerank"] = Known(_vec(F(1, n), n), "regular graph: the uniform vector is stationary for any damping and uniform teleport", False)
+    out["node_connectivity"] = Known(n - 1, "no set of nodes disconnects K_n: n-1 by convention")
+    out["edge_connectivity"] = Known(n - 1, "the n-1 edges at one node; n-1 edge-disjoint paths join every pair")
     out["number_of_spanning_trees"] = Known(n ** (n - 2), "Cayley's formula n^(n-2) (Cayley 1889)", False)
     return out
 
@@ -332,6 +346,8 @@ def _path(p):
     out["transitivity"] = Known(F(0), "no triangles")
     out["average_clustering"] = Known(F(0), "all local coefficients 0")
     out["coreness"] = Known(_vec(1, n), "a tree with at least one edge is a 1-core and has no 2-core")
+    out["node_connectivity"] = Known(1, "an inner node cuts the path (n >= 3)")
+    out["edge_connectivity"] = Known(1, "any edge cuts it")
     out["number_of_spanning_trees"] = Known(1, "a tree is its own unique spanning tree", False)
     return out
 
@@ -362,6 +378,8 @@ def _cycle(p):
     out["average_clustering"] = Known(F(0), "all local coefficients 0")
     out["coreness"] = Known(_vec(2, n), "the cycle is a 2-regular connected graph: a 2-core and no 3-core")
     out["pagerank"] = Known(_vec(F(1, n), n), "regular graph: the uniform vector is stationary", False)
+    out["node_connectivity"] = Known(2, "one node leaves a path; two that are not adjacent cut it (n >= 4)")
+    out["edge_connectivity"] = Known(2, "one edge leaves a path; two cut it")
     out["number_of_spanning_trees"] = Known(n, "remove any one of the n edges", False)
     return out
 
@@ -390,6 +408,8 @@ def _star(p):
     out["average_clustering"] = Known(F(0), "all local coefficients 0")
     out["coreness"] = Known(_vec(1, n), "a tree: 1-core only")
     out["pagerank"] = Known(_pagerank_star(n), "leaf L = ((1-d)/n + d/(n-1)) / (1+d), hub 1-(n-1)L, from H = (1-d)/n + d(n-1)L and L = (1-d)/n + dH/(n-1), d = 17/20", False)
+    out["node_connectivity"] = Known(1, "the hub (n >= 3)")
+    out["edge_connectivity"] = Known(1, "any edge cuts off its leaf")
     out["number_of_spanning_trees"] = Known(1, "a tree is its own unique spanning tree", False)
     return out
 
@@ -451,6 +471,8 @@ def _grid(p):
     out["transitivity"] = Known(F(0), "no triangles")
     out["average_clustering"] = Known(F(0), "all local coefficients 0")
     out["coreness"] = Known(_vec(2, n), "peeling corners (degree 2) leaves 2-cores everywhere; no subgraph of a grid has minimum degree 3 (its corner has at most 2 neighbours); a, b >= 2")
+    out["node_connectivity"] = Known(2, "the two neighbours of a corner; any one node leaves the rest connected (a, b >= 2)")
+    out["edge_connectivity"] = Known(2, "the two edges at a corner; every edge lies on a square")
     out["number_of_spanning_trees"] = Known(tau, "Kirchhoff: (1/n) prod over nonzero eigenvalues (4 - 2cos(pi i/a) - 2cos(pi j/b)), rounded", False)
 
     return out
@@ -473,6 +495,8 @@ def _empty(p):
     out["average_clustering"] = Known(F(0), "all local coefficients 0")
     out["coreness"] = Known(_vec(0, n), "isolated nodes have core number 0")
     out["pagerank"] = Known(_vec(F(1, n), n), "every node dangles: its mass is redistributed uniformly, plus uniform teleport, so 1/n", False)
+    out["node_connectivity"] = Known(0, "disconnected as it is")
+    out["edge_connectivity"] = Known(0, "disconnected as it is")
     out["number_of_spanning_trees"] = Known(0, "n >= 2 isolated nodes are not connected: no spanning tree", False)
     return out
 
@@ -531,6 +555,8 @@ def _bipartite(p):
     out["average_clustering"] = Known(F(0), "all local coefficients 0")
     out["coreness"] = Known(_vec(min(a, b), n), "the min(a,b)-core is everything (min degree is min(a,b)); removing it all leaves no larger core")
     out["pagerank"] = Known([pA] * a + [pB] * b, "pA = c(1 + d b/a)/(1-d^2), pB = c(1 + d a/b)/(1-d^2), c = (1-d)/n, d = 17/20, from pA = c + d b pB/a and pB = c + d a pA/b", False)
+    out["node_connectivity"] = Known(min(a, b), "the smaller side; fewer nodes leave a node on each side, which joins the rest")
+    out["edge_connectivity"] = Known(min(a, b), "the edges at a node of the smallest degree; min(a,b) edge-disjoint paths join every pair")
     out["number_of_spanning_trees"] = Known(a ** (b - 1) * b ** (a - 1), "a^(b-1) b^(a-1) (Scoins 1962)", False)
     return out
 
@@ -553,17 +579,53 @@ def _two_complete(p):
     out["average_clustering"] = Known(F(1), "all 1")
     out["coreness"] = Known(_vec(k - 1, n), "each clique is a (n-1)-core")
     out["pagerank"] = Known(_vec(F(1, n), n), "regular graph (components of equal size): uniform", False)
+    out["node_connectivity"] = Known(0, "disconnected as it is")
+    out["edge_connectivity"] = Known(0, "disconnected as it is")
     out["number_of_spanning_trees"] = Known(0, "disconnected: no spanning tree", False)
     return out
 
 
+def _windmill(p):
+    k = p["k"]
+    n = 2 * k + 1
+    d = DAMPING
+    hub = ((1 - d) / n + d / 2) / (1 + d / 2)
+    out = {}
+    out["node_count"] = Known(n, "the hub and two nodes per triangle")
+    out["edge_count"] = Known(3 * k, "k triangles without a common edge")
+    out["density"] = Known(_density(n, 3 * k), "3k / C(2k+1,2) = 3/(2k+1)")
+    out["degree"] = Known([2 * k] + [2] * (2 * k), "the hub is in all k triangles, any other node in one")
+    out["connected_components"] = Known([n], "connected through the hub")
+    out["eccentricity"] = Known([1] + [2] * (2 * k), "hub reaches all at 1; two triangles meet only in the hub (k >= 2)")
+    out["diameter"] = Known(2, "nodes of two triangles")
+    out["radius"] = Known(1, "the hub")
+    out["mean_distance"] = Known(F(4 * k - 1, 2 * k + 1), "3k pairs at 1, the other C(2k+1,2) - 3k at 2, over C(2k+1,2) = k(2k+1)")
+    out["closeness"] = Known([F(1)] + [F(k, 2 * k - 1)] * (2 * k), "hub 2k/2k = 1; another node 2k/(2 + 2(2k-2)) = k/(2k-1)")
+    out["harmonic_centrality"] = Known([F(2 * k)] + [F(k + 1)] * (2 * k), "hub 2k; another node 2 + (2k-2)/2 = k+1", False)
+    raw = [2 * k * (k - 1)] + [0] * (2 * k)
+    out["betweenness_raw"] = Known(raw, "every pair of two triangles passes the hub: C(2k,2) - k = 2k(k-1); a pair of one triangle is adjacent")
+    out["betweenness_normalized"] = Known(_betw_norm(raw, n), "raw / C(2k,2)", False)
+    out["triangles"] = Known([k] + [1] * (2 * k), "the hub is in all k, any other node in its own")
+    out["local_clustering"] = Known([F(1, 2 * k - 1)] + [F(1)] * (2 * k), "hub k / C(2k,2) = 1/(2k-1); another node's two neighbours are adjacent")
+    out["transitivity"] = Known(F(3, 2 * k + 1), "3k closed of k(2k-1) + 2k = k(2k+1) triples")
+    out["average_clustering"] = Known((F(1, 2 * k - 1) + 2 * k) / n, "(1/(2k-1) + 2k) / (2k+1)", False)
+    out["coreness"] = Known(_vec(2, n), "every node has degree 2 or more; without the nodes of degree 2 the hub is alone")
+    out["pagerank"] = Known([hub] + [(1 - hub) / (2 * k)] * (2 * k), "hub H = (1-d)/n + d(1-H)/2 (each other node gives it half): H = ((1-d)/n + d/2) / (1 + d/2), the rest shared equally, d = 17/20", False)
+    out["node_connectivity"] = Known(1, "without the hub the triangles fall apart")
+    out["edge_connectivity"] = Known(2, "every edge lies on a triangle, so no single edge disconnects; the two edges at a node of degree 2 do")
+    out["number_of_spanning_trees"] = Known(3 ** k, "each triangle loses one of its three edges, independently", False)
+    return out
+
+
 def _stale_link(p):
-    return {"strong_components": Known([p["k"]] * 18, "18 directed k-cycles, joined by arcs that never lead back")}
+    return {"strong_components": Known([p["k"]] * 18, "18 directed k-cycles, joined by arcs that never lead back"),
+            "node_connectivity": Known(0, "not strongly connected as it is"),
+            "edge_connectivity": Known(0, "not strongly connected as it is")}
 
 
 _FAMILY = {"complete": _complete, "path": _path, "cycle": _cycle, "star": _star,
            "grid": _grid, "empty": _empty, "single": _single, "bipartite": _bipartite,
-           "two_complete": _two_complete, "stale_link": _stale_link}
+           "two_complete": _two_complete, "windmill": _windmill, "stale_link": _stale_link}
 
 def values(family: str, params: dict) -> dict[str, Known]:
     """measure label -> Known, for the measures defined on this graph."""
