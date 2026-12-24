@@ -784,10 +784,16 @@ cx_second_order:
       undefined_when: [one_node]
     networkx:
       call: "nx.second_order_centrality(G)"
+      tolerance: {rel: 1.0e-11, abs: 1.0e-14}
+      note: >-
+        NetworkX solves one system per node in double precision and is off by up to 1.6e-12 of the value on senate_month (130
+        nodes; the definition computes with 40 digits or more). The rounding its method may leave there is 3.8e-10 of the
+        value (fuzz/compare.py _walk_bound): the looser tolerance applies to this tool only.
       expect: [{same_as: definition/cx_second_order_as_networkx}]
       differs_when: [undirected]
-      # every graph of the entry: whether each edge has an end of the largest degree (regular graphs, stars),
-      # where the two walks are the same, is no tag of a graph
+      everywhere: >-
+        whether every edge has an end of the largest degree is no tag of a graph: the graphs where each has one
+        (regular graphs and stars among them) are the exception
       reason: >-
         Another walk with the same stationary law: NetworkX adds a loop of weight d_max - d_i to every node i and takes a
         uniform step, so i goes to a neighbour j with probability 1 / d_max, where the walk of the 2009 paper goes there
@@ -830,6 +836,10 @@ cx_second_order_weighted:
       undefined_when: [one_node, negative_weights]
     networkx:
       call: "nx.second_order_centrality(G, weight = 'weight')"
+      tolerance: {rel: 1.0e-11, abs: 1.0e-14}
+      note: >-
+        As for cx_second_order: NetworkX's double-precision solves are off by up to 1.1e-12 of the value on activsg200 (200
+        nodes), where the rounding its method may leave is 1.2e-8 of it (fuzz/compare.py _walk_bound); this tool only.
       expect: [{same_as: definition/cx_second_order_weighted_as_networkx}]
       differs_when: [loops]
       reason: >-

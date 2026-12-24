@@ -411,6 +411,14 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None, rng=No
                               look(na, docs[na]) if na in docs else None, look(nb, docs[nb]) if nb in docs else None,
                               base_mode, rng() if rng is not None and any(
                                   dmod.one_sided(o.get("expect")) for o in docs.values()) else None)
+    if ok is False and hasattr(named, "bounds") and mode == "values":
+        # equal to the named output within the rounding that the graph's conditioning leaves both
+        for n, o, v in (side_a, side_b):
+            for nm in [f["same_as"] for f in o["expect"] if "*" not in f.get("same_as", "*")] if n in docs else ():
+                bounds, w = named.bounds(nm), named(nm)
+                if bounds is not None and isinstance(w, list) and compare(v, w, mode, rel, abs_, False, False,
+                                                                          (n, nm), None, bounds)[0]:
+                    return True, ""
     return ok is not False, why
 
 
@@ -447,7 +455,21 @@ def side_states(spec, graph, tags, vdir: Path, entry: str):
     return out
 
 
-def named_fn(vdir: Path, graph: str, entry: str, st: dict):
+def bounds_fn(gpath: Path, meta: dict, manifest: dict, cache: dict):
+    """bounds(name): the conditioned bounds on the graph (cond_of) of the entry that a `same_as` ORACLE/ENTRY names,
+    None where the entry is not `conditioned` or the graph leaves none. A reading is bounded as the entry it reads."""
+    def bounds(name: str):
+        spec = manifest.get(name.split("/", 1)[1]) if "/" in name else None
+        if spec is None or not spec.get("conditioned"):
+            return None
+        p = spec.get("params") or {}
+        if p.get("fn") == "reading":
+            spec = dict(spec, params=(manifest.get(p.get("of")) or {}).get("params"))
+        return cond_of(gpath, meta, spec, cache)()
+    return bounds
+
+
+def named_fn(vdir: Path, graph: str, entry: str, st: dict, bounds=None):
     """named(name) for as_declared: the values on `graph` of the oracle a `same_as` names, an
     oracle of the entry (its side) or `oracle/entry` (that oracle's file for another entry)."""
     def named(name: str):
@@ -456,6 +478,7 @@ def named_fn(vdir: Path, graph: str, entry: str, st: dict):
             return v if isinstance(v, list) else None
         src, var = name.split("/", 1)
         return read_values(vdir / src / graph / f"{var}.csv")
+    named.bounds = bounds or (lambda _name: None)
     return named
 
 
@@ -584,7 +607,8 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
                     else:
                         outcomes[(a, b)] = pair_outcome(spec, oa, ob, st[a], st[b], g, tags, a, b, between,
                                                         cond_of(gdir / g, meta, spec, blocks),
-                                                        named_fn(vdir, g, entry, st), law_alpha,
+                                                        named_fn(vdir, g, entry, st, bounds_fn(gdir / g, meta, manifest, blocks)),
+                                                        law_alpha,
                                                         range_fn(gdir / g, meta, entry, blocks))
             for (a, b), (oc, detail) in outcomes.items():
                 counts[oc] += 1

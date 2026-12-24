@@ -248,6 +248,34 @@ def committed(entry: str, values: dict, edges: list[tuple], n: int, named=None, 
     return {(r["a"], r["b"]): r["status"] for r in res["rows"] if r["outcome"] == "differs" and r["entry"] == entry}
 
 
+class NamedWithinRounding(unittest.TestCase):
+    """A tool held to a named output of a `conditioned` entry equals it within the rounding the graph's conditioning
+    leaves, and no further: second-order centrality with a loop and a weak tie between two triangles."""
+
+    def test_second_order_across_a_weak_tie(self):
+        import networkx as nx
+        sys.path[:0] = [str(ROOT / "harness"), str(ROOT / "harness" / "oracles")]
+        import centrality_extra_definition_oracle as cx
+        import common
+        import readings_definition_oracle as readings
+        n = 6
+        edges = [(0, 1, 1.0), (1, 2, 0.7), (0, 2, 1.3), (3, 4, 1.0), (4, 5, 0.9), (3, 5, 1.1), (2, 3, 1e-7), (4, 4, 0.3)]
+        g = nx.Graph()
+        g.add_nodes_from(range(n))
+        g.add_weighted_edges_from(edges)
+        tool = [float(v) for _k, v in sorted(nx.second_order_centrality(g, weight="weight").items())]
+        fx = common.Fixture("weak", n, False, True, [], *([e[k] for e in edges] for k in range(3)))
+        walk = readings.networkx_second_order(fx, {"of": "cx_second_order_weighted"})
+        named = {"cx_second_order_weighted_as_networkx": {"definition": walk}}
+        for off, status in ((0.0, None), (1e-3, "unknown")):
+            got = committed("cx_second_order_weighted", {"definition": cx.second_order(fx, True),
+                                                         "networkx": [x * (1 + off) for x in tool]}, edges, n,
+                            named, tags=("undirected", "loops", "weighted"))
+            self.assertEqual(got.get(("definition", "networkx")), status, off)
+        # the flat tolerance alone would refuse the tool's own rounding here
+        self.assertGreater(max(abs(x - y) / y for x, y in zip(tool, walk)), 2e-11)
+
+
 class Cause(unittest.TestCase):
     """A key whose bound admits any value of the measure is tied to its cause: a wrong value on a graph
     without the cause is unknown."""

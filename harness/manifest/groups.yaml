@@ -865,6 +865,14 @@ core_periphery_minres:
         FALSE) for k = 1, 2, 4, ..., 64, s the symmetric 0/1 ties ((a + t(a)) / 2 for a digraph)
         with a unit diagonal; c = |loadings| sqrt(k); the smallest sum (a_ij - c_i c_j)^2 of the
         seven (r_groups.R)"
+      tolerance: {rel: 1.0e-8, abs: 1.0e-10}
+      rerun: {rel: 1.0e-8, abs: 1.0e-10}
+      rerun_reason: >-
+        psych's optimizer stops where the residual is flat, at a point that follows the processor's
+        arithmetic kernels: with unchanged code the residual of go_slim moved by 1.6e-9 of its value
+        between two hosted runners. On the other fixtures it repeats to rounding, since the residual
+        moves only with the square of a small step from the minimum; on go_slim psych stops above
+        the minimum (see the reason), where it moves with the step itself.
       note: >-
         A second source of another lineage: minimum residual factor analysis (Comrey 1962) with
         one factor minimizes the same off-diagonal residuals, and psych's optimizer and code are
@@ -938,6 +946,11 @@ core_periphery_minres_coreness:
     psych:
       call: "the loadings of the scaling with the smallest residual (see core_periphery_minres), c = |loadings| sqrt(k), at unit length (r_groups.R)"
       tolerance: {rel: 0, abs: 5.0e-5}
+      rerun: {rel: 0, abs: 5.0e-5}
+      rerun_reason: >-
+        The stopping point follows the processor's arithmetic kernels (see core_periphery_minres):
+        with unchanged code the coreness of gnp_und_sparse moved by 2.2e-5 between two hosted
+        runners. Either point is as good an answer, so a rerun is held to this side's tolerance.
       note: >-
         psych's optimizer stops at its own default tolerance, so its coreness agrees with
         the definition's to four or five digits, not to rounding: the largest difference

@@ -640,6 +640,8 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
             if "conditioned" in spec:
                 kind = spec["conditioned"]
                 params = spec.get("params") or {}
+                if params.get("fn") == "reading":          # the measure is the one it reads
+                    params = (every.get(params.get("of")) or {}).get("params") or {}
                 if (kind not in CONDITIONED or params.get("fn") not in CONDITIONED[kind]
                         or spec.get("compare", "values") != "values"
                         or (kind == "bonacich" and ("exponent" not in params or params.get("weighted")))

@@ -86,6 +86,13 @@ class Declared(unittest.TestCase):
         self.assertIn("undefined_when names both", dc.problems({}, {}, {}, 0, {}, {K: u})[0])
         self.assertEqual(dc.problems({}, {}, {}, 0, {}, {K: dict(u, everywhere="why")}), [])
 
+    def test_everywhere_names_every_direction_the_entry_has(self):
+        b = {"differs_when": ["undirected"], "expect": [{"values": [0]}], "everywhere": "ties that no tag marks"}
+        cells = {K: [cell("differs", fits=True, detail="")]}
+        self.assertIn("everywhere without every direction", dc.problems({K: b}, cells, {}, 0, {}, {})[0])
+        self.assertEqual(dc.problems({K: b}, cells, {}, 0, {}, {}, {K[0]: {"undirected"}}), [])
+        self.assertIn("everywhere without every direction", dc.problems({K: b}, cells, {}, 0, {}, {}, {K[0]: {"directed"}})[0])
+
 
 class Plants(unittest.TestCase):
     """The plants on a small tree: one entry whose only documented side differs on a tag."""

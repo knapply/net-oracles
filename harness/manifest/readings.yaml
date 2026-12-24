@@ -1537,6 +1537,7 @@ cx_second_order_as_networkx:
   params: {fn: reading, of: cx_second_order, tool: networkx, rule: networkx_second_order}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  conditioned: second_order
   oracles:
     definition:
       call: >-
@@ -1554,6 +1555,7 @@ cx_second_order_weighted_as_networkx:
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  conditioned: second_order
   oracles:
     definition:
       call: >-
