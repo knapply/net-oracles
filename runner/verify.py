@@ -65,8 +65,24 @@ and the manifest's `other_side: {abs, rel}`, where given, bounds the open side),
 partial table: its published entries compared, the rest held by the pin), vacuous (nothing to
 compare: empty against empty, or a partial table with no published entry), undefined (declared
 undefined by the manifest), documented (a waived difference), waived_match (a cell the manifest
-waives that matched when pinned), and the failing outcomes (drift, unpinned, stale_waiver,
+waives that matched when pinned), bounded (a ge/le row whose other side a theorem bounds,
+runner/catalog/bounds_proven.tsv: the value lies in a proven interval; every other one-sided row is
+"not judged" on its open side), cannot_tell (a match on a row whose tolerance exceeds its
+reference's spread: a constant matches it too, judge.cannot_tell), own_tested and own_untested (a
+row the candidate's own expect/documented.toml waives: with a `reading` that holds, or on its
+author's word alone, load_declared), and the failing outcomes (drift, unpinned, stale_waiver,
 unexplained, stale_reason among them).
+
+What a run says of itself (verdict_line): the rows that agreed with the established answer, those
+that differ as the manifest documents, those that differ by the candidate's own tested declaration,
+those unverified by its author's word, and those not judged, each with its number; a run with rows
+on their author's word is not called a pass. The cells, one per (fixture, measure), are counted by
+what holds them (cell_states): a cell that no row holds to a value is not judged, by its reason
+(only_on: the side belongs to other fixtures; undefined: the measure or the tool has no answer;
+not_computed: the value exists and the search was not run, runner/catalog/not_computed.tsv;
+one_sided; cannot_tell; a declaration held by its pin). Beside it the run prints the share of the
+manifest the candidate maps, by area (mapped_share), and the budget, pins, declarations and base it
+is held to with their sha256 and whose they are (held_to).
 
 Rows that are not value-checked are pinned (the candidate's expect/pins.tsv holds the vector,
 compared at the row's tolerance: same_as_pin; a long vector, more than PIN_MAX_VALUES values or
@@ -539,9 +555,8 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                                "decl_reason": reason if decl == "undefined" else "",
                                # why the side gives nothing here (undefined_why): the measure has no
                                # value, the search was not run, or the side belongs to other fixtures
-                               "why": undefined_why(os_, gid) if decl == "undefined" else None,
-                               "other_proven": bool(other is not None and os_.get(
-                                   "other_side_proven", spec.get("other_side_proven"))),
+                               "why": undefined_why(os_, gid, key, oracle) if decl == "undefined" else None,
+                               "other_proven": other is not None and (key, oracle) in load_bounds_proven(),
                                "special": special, "area": area, "mode": mode, "waiver": waiver,
                                # what the manifest block says the tool returns where it differs
                                # (runner/declared.py): the candidate's value on a waived row is
@@ -583,15 +598,42 @@ NOT_COMPUTED = "not_computed"
 ONLY_ON = "only_on"
 
 
-def undefined_why(os_, gid):
+CATALOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "catalog")
+_TABLES = {}
+
+
+def _table(name):
+    """The rows of a tab-separated file of runner/catalog (comment lines apart), read once."""
+    if name not in _TABLES:
+        with open(os.path.join(CATALOG, name), encoding="utf-8") as f:
+            _TABLES[name] = [line.rstrip("\n").split("\t") for line in f if line.strip() and not line.startswith("#")]
+    return _TABLES[name]
+
+
+def load_not_computed():
+    """{(entry, oracle): {fixture}} of runner/catalog/not_computed.tsv: the sides that write no value
+    on a fixture only because their search is not run at that size."""
+    out = {}
+    for entry, oracle, fixture in _table("not_computed.tsv"):
+        out.setdefault((entry, oracle), set()).add(fixture)
+    return out
+
+
+def load_bounds_proven():
+    """{(entry, oracle): theorem} of runner/catalog/bounds_proven.tsv: the one-sided rows whose other
+    side a theorem about the answer bounds."""
+    return {(entry, oracle): why for entry, oracle, why in _table("bounds_proven.tsv")}
+
+
+def undefined_why(os_, gid, key=None, oracle=None):
     """Why an oracle block declared undefined on fixture `gid` gives no reference there:
 
         only_on        the side is a check on other fixtures (`only_on`): it says nothing here
-        not_computed   the value exists, and the side's exhaustive search is not run at this size
-                       (`not_computed_on`, a subset of the block's undefined fixtures)
+        not_computed   the value exists, and the side's search is not run at this size
+                       (runner/catalog/not_computed.tsv)
         undefined      the block says the measure, or the tool, has no answer here
     """
-    if gid in (os_.get("not_computed_on") or ()):
+    if gid in load_not_computed().get((key, oracle), ()):
         return NOT_COMPUTED
     if "only_on" in os_ and gid not in os_["only_on"]:
         return ONLY_ON
@@ -755,8 +797,7 @@ def build_sized(b, cand, sdir, pin, host, run, fixtures, sel, declared, specs_ou
                                "special": special, "area": area, "mode": mode, "waiver": waiver,
                                "overlay": False, "sized": True, "tier": g["tier"], "sized_source": label,
                                "summary": summary, "exact": sizedmod.is_exact(mode, otol),
-                               "other_proven": bool(other is not None and os_.get(
-                                   "other_side_proven", spec.get("other_side_proven"))),
+                               "other_proven": other is not None and (key, oracle) in load_bounds_proven(),
                                "has_golden": rec is not None, "pin_id": rid,
                                "constant": key in b.constant, "object": spec.get("object"),
                                "params": spec.get("params") or {},
@@ -1597,8 +1638,8 @@ OBJECT_CHECKED = "object_checked"
 # leading singular subspace with the convention's sign and scale (runner/hits_spectrum.py), a check of
 # the value itself, never a comparison with one tool's choice
 SUBSPACE_CHECKED = "subspace_checked"
-# a ge/le row within its bound whose open side the manifest bounds by a theorem (`other_side` with
-# `other_side_proven`: an approximation ratio, an exact optimum): the value lies in a proven interval
+# a ge/le row within its bound whose open side the manifest's `other_side` bounds by a theorem
+# (runner/catalog/bounds_proven.tsv: an approximation ratio, an exact optimum): a proven interval
 BOUNDED = "bounded"
 # a match on a row that cannot tell an answer from a constant: the reference's values vary, and all of
 # them lie within the row's tolerance of one number (judge.cannot_tell). The mean of the reference
@@ -1738,15 +1779,15 @@ def no_information(meta, ref, tol):
         return ""
     if meta.get("summary") is not None:
         s = meta["summary"]
-        if s.get("kind") == "tuple" or int(s.get("n", 2) or 0) < 2:
+        if s.get("kind") == "tuple":
             return ""
-        lo, hi = s.get("min"), s.get("max")
+        lo, hi, n = s.get("min"), s.get("max"), int(s.get("n") or 0)
     else:
         fin = [v for v in ref if math.isfinite(v)]
-        if len(ref) < 2 or len(fin) < 2:
+        if not fin:
             return ""
-        lo, hi = min(fin), max(fin)
-    return judgemod.cannot_tell(lo, hi, dict(judgemod.DEFAULT_TOL, **tol))
+        lo, hi, n = min(fin), max(fin), len(fin)
+    return judgemod.cannot_tell(lo, hi, dict(judgemod.DEFAULT_TOL, **tol), n)
 
 
 def subspace_outcome(meta, ours):
@@ -2356,7 +2397,8 @@ def _row_items(verdict, plan, records, blobs, b):
 #                object_checked, subspace_checked, match_constant, the published entries of a partial
 #                table, a waived cell that matches) or lies in an interval proven on both sides (bounded)
 #   manifest     it differs as the manifest documents for the reference's tool (`tested`: the block's
-#                `expect` held; the others are held by their pin)
+#                `expect` held; `direction`: it held and states a direction alone; `pinned`: the block
+#                has no `expect` and the value is held by its pin)
 #   own_tested   it differs by the candidate's own declaration, whose reading held
 #   own_untested it differs, and only the author's word says why
 #   not_judged   no reference holds the value: declared undefined (the measure or the tool has no
@@ -2376,7 +2418,10 @@ def row_group(cls, meta, detail=""):
     if cls == OWN_UNTESTED:
         return "own_untested", cls
     if cls == "documented" and meta.get("decl") == "differs":
-        return "manifest", "tested" if AS_DECLARED in detail else "pinned"
+        if AS_DECLARED in detail:
+            # a direction alone (ge, le) admits every value on its side: tested, and no hold on the cell
+            return "manifest", "direction" if declmod.one_sided(meta.get("expect")) else "tested"
+        return "manifest", "pinned"
     if cls == "documented":
         return "not_judged", "pending"
     if cls == "undefined":
@@ -2402,7 +2447,7 @@ def verdict_groups(verdict, b):
 # says. A cell that no row holds to a value is not judged, whatever its rows' outcomes, and the first
 # reason of NOT_JUDGED_ORDER that one of its rows gives is the cell's.
 CELL_HELD = ("value", "reading", "bounded", "no_value")
-NOT_JUDGED_ORDER = ("own_untested", "pinned", "pending", CANNOT_TELL, ONE_SIDED, NOT_COMPUTED, "undefined", ONLY_ON,
+NOT_JUDGED_ORDER = ("own_untested", "pinned", "direction", "pending", CANNOT_TELL, ONE_SIDED, NOT_COMPUTED, "undefined", ONLY_ON,
                     "vacuous", SIZE_LIMITED)
 
 

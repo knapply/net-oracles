@@ -109,16 +109,29 @@ def flat_against_varied(ours, lo, hi, noise=0.0):
     return ""
 
 
-def cannot_tell(lo, hi, tol):
-    """Why a row whose reference's finite values span lo .. hi tells an answer from a constant no
-    better than from the reference, or "": the reference varies (by more than FLAT_FLOOR), and one
-    number c equals both extremes within the tolerance (_eq), so the vector of c at every index
-    matches, as does c with any jitter inside what is left of the tolerance, and the reference in any
-    other order. Such a row checks the level of the answer and nothing about which index is which.
-    A reference without variation is not such a row: the constant is the answer there."""
+def cannot_tell(lo, hi, tol, n=2):
+    """Why a row whose reference's `n` finite values span lo .. hi tells an answer from a constant no
+    better than from the reference, or "".
+
+    The reference varies (by more than FLAT_FLOOR), and one number c equals both extremes within
+    the tolerance (_eq): the vector of c at every index matches, as does c with any jitter inside
+    what is left of the tolerance, and the reference in any other order. Such a row checks the
+    level of the answer and nothing about which index is which.
+
+    Or the reference does not vary (one value, or the same value everywhere), is not zero (beyond
+    FLAT_FLOOR's absolute part) and equals zero within the tolerance: an answer of nothing matches,
+    so the row does not tell the value from none.
+
+    A reference without variation that the tolerance separates from zero is not such a row: the
+    constant is the answer there."""
     if lo is None or hi is None or not (math.isfinite(lo) and math.isfinite(hi)):
         return ""
     if hi - lo <= FLAT_FLOOR["abs"] + FLAT_FLOOR["rel"] * max(abs(lo), abs(hi)):
+        if max(abs(lo), abs(hi)) > FLAT_FLOOR["abs"] and _eq(0.0, lo, tol) and _eq(0.0, hi, tol):
+            return (f"cannot tell: the reference is {lo!r} and zero equals it within the row's tolerance, so the "
+                    "row does not tell the value from none")
+        return ""
+    if n < 2:
         return ""
     reach = lambda x: tol.get("abs", 0.0) + tol.get("rel", 0.0) * abs(x)
     for c in ((lo + hi) / 2.0, lo + reach(lo), hi - reach(hi)):

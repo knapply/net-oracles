@@ -210,6 +210,16 @@ class NoInformation(unittest.TestCase):
     def test_a_single_value_is_not_such_a_row(self):
         self.assertEqual(verify.settle(meta(), [0.5], [0.5], self.WIDE, None, None)[2], "match")
 
+    def test_a_value_the_tolerance_does_not_separate_from_zero(self):
+        # a quality of 0.012 held to 0.02: all zeros matches, so the row does not tell it from none
+        for ours in ([0.012], [0.0]):
+            out, detail, cls = verify.settle(meta(), ours, [0.012], {"abs": 0.02, "rel": 0.0}, None, None)
+            self.assertEqual((out, cls), (Outcome.match, verify.CANNOT_TELL), ours)
+            self.assertIn("zero equals it", detail)
+        self.assertEqual(verify.settle(meta(), [0.0], [0.0], {"abs": 0.02, "rel": 0.0}, None, None)[2], "match")
+        self.assertEqual(verify.settle(meta(), [1e-17], [0.0], TOL, None, None)[2], "match")
+        self.assertEqual(verify.settle(meta(), [0.0], [3e-13], TOL, None, None)[2], "match")
+
 
 class Cells(unittest.TestCase):
     """A cell that no row holds to a value is not judged, whatever its rows' outcomes."""

@@ -16,7 +16,18 @@ judge reads `other_side: {abs, rel}` (entry or oracle) as the bound of the
 open side, and a one-sided row without it accepts any finite value there.
 The rows without it are listed in one_sided_open.tsv (entry, oracle), which
 may only shrink: a new one-sided row states its `other_side`, and a listed
-row that gained one (or is gone) leaves the list.
+row that gained one (or is gone) leaves the list. An `other_side` that is the
+quantity's range alone (a codelength is not negative, a modularity is at least
+-1/2) keeps an impossible answer out and judges nothing on that side; the rows
+whose other side a theorem bounds (an approximation ratio, an exhaustive
+optimum) are listed in runner/catalog/bounds_proven.tsv, and only those are
+reported as held on both sides. A block that writes no value on a fixture only
+because its search is not run at that size is listed, per fixture, in
+runner/catalog/not_computed.tsv: the measure has a value there, so the lanes
+report the side as not computed, never as undefined. Both lists are held to
+the manifest here (catalog_problems); they are not manifest keys because an
+oracle script's inputs include its manifest blocks, and a note about a row is
+no reason to run it again.
 An oracle side marked `sampled: <why>` (a non-empty reason: it draws without a seed it controls)
 keeps twice its tolerance when the `oracles` workflow reruns it; every other side is held to 1e-9
 (scripts/oracle_jobs.py rerun_tolerance). A sampled side is not exact, so it declares no
@@ -317,6 +328,35 @@ def randomized_problems(key, spec) -> list[str]:
         sys.path.insert(0, root)
     from runner import randomized
     return randomized.spec_problems(key, spec)
+
+
+def catalog_problems(every: dict) -> list[str]:
+    """Lines of runner/catalog/not_computed.tsv that name no fixture of the block's undefined_on, and
+    lines of runner/catalog/bounds_proven.tsv that name no one-sided block with an other_side."""
+    root = str(Path(__file__).resolve().parent.parent)
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from runner import verify
+    out = []
+    for (key, oracle), fixtures in sorted(verify.load_not_computed().items()):
+        ospec = ((every.get(key) or {}).get("oracles") or {}).get(oracle)
+        if not isinstance(ospec, dict):
+            out.append(f"not_computed.tsv: {key} / {oracle} is no oracle block of the manifest")
+            continue
+        loose = sorted(set(fixtures) - set(ospec.get("undefined_on") or []))
+        if loose:
+            out.append(f"not_computed.tsv: {key} / {oracle}: {', '.join(loose)} not in the block's undefined_on")
+    for (key, oracle), why in sorted(verify.load_bounds_proven().items()):
+        spec = every.get(key) or {}
+        ospec = (spec.get("oracles") or {}).get(oracle)
+        if not isinstance(ospec, dict):
+            out.append(f"bounds_proven.tsv: {key} / {oracle} is no oracle block of the manifest")
+        elif (ospec.get("compare") or spec.get("compare")) not in ("ge", "le") or not (
+                "other_side" in ospec or "other_side" in spec):
+            out.append(f"bounds_proven.tsv: {key} / {oracle} is not a one-sided row with an other_side")
+        elif not why.strip():
+            out.append(f"bounds_proven.tsv: {key} / {oracle} names no theorem")
+    return out
 
 
 def side_class(spec: dict, oracle: str, ospec: dict, fixture: str, tags: set) -> str:
@@ -767,6 +807,7 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                         "any more; remove the line")
     problems += undefined_valued_problems(areas)
     problems += check_sizes(every)
+    problems += catalog_problems(every)
     return problems
 
 
