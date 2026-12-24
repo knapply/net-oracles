@@ -109,6 +109,25 @@ def flat_against_varied(ours, lo, hi, noise=0.0):
     return ""
 
 
+def cannot_tell(lo, hi, tol):
+    """Why a row whose reference's finite values span lo .. hi tells an answer from a constant no
+    better than from the reference, or "": the reference varies (by more than FLAT_FLOOR), and one
+    number c equals both extremes within the tolerance (_eq), so the vector of c at every index
+    matches, as does c with any jitter inside what is left of the tolerance, and the reference in any
+    other order. Such a row checks the level of the answer and nothing about which index is which.
+    A reference without variation is not such a row: the constant is the answer there."""
+    if lo is None or hi is None or not (math.isfinite(lo) and math.isfinite(hi)):
+        return ""
+    if hi - lo <= FLAT_FLOOR["abs"] + FLAT_FLOOR["rel"] * max(abs(lo), abs(hi)):
+        return ""
+    reach = lambda x: tol.get("abs", 0.0) + tol.get("rel", 0.0) * abs(x)
+    for c in ((lo + hi) / 2.0, lo + reach(lo), hi - reach(hi)):
+        if _eq(c, lo, tol) and _eq(c, hi, tol):
+            return (f"cannot tell: the reference varies from {lo!r} to {hi!r} and the constant {c!r} equals all of "
+                    "it within the row's tolerance, so the row holds the level of the answer and not its order")
+    return ""
+
+
 def tolerance_at(b, tol):
     """The judge's tolerance for a value next to the reference value `b` (_eq), when the other
     value lies farther from zero than `b`: abs + rel * |x| + unit_rel * max(1, |b|)."""
