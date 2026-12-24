@@ -99,18 +99,20 @@ st_intersection:
       call: "b_i and c_i from all pairwise distances, consistent over pairs at each distance, on the simple graph (loops and parallel edges dropped)"
     networkx:
       call: "nx.intersection_array(G) (-1 where it raises)"
-      witness: [st_intersection--networkx--742110bf]
+      witness: [st_intersection--networkx--75f6dd2d]
       expect: [{instead: [-1]}]
-      differs_when: [loops]
+      differs_when: [symmetric_nodes, loops, multi_edges]
       reason: >-
-        A distance-regular graph is simple (Brouwer, Cohen and Neumaier 1989), and its intersection
-        array is the definition's on the simple graph. NetworkX keeps a self-loop in its Graph and
-        counts it twice in G.degree, so a loop makes its regularity check fail and it raises
-        (-1): on the 5-cycle with a loop at node 2 NetworkX 3.7 raises where the definition gives
-        [2, 1; 1, 1]. Deep fuzz of seed 20261226505 met it on m002_cycle (graph seed 20261226507),
-        a 70-cycle with one loop at node 66 (no symmetric nodes, so the O8 key of cycles of 26 or
-        more nodes, which NetworkX does not recognise even without a loop, does not apply), where
-        the definition gives the cycle's array [2, 1, ..., 1; 1, ..., 1, 2] and NetworkX -1.
+        NetworkX does not recognise a long cycle as distance-regular, though every cycle is:
+        intersection_array stops with "not distance regular" once a distance exceeds 8 log2(n) / 3,
+        and a cycle has diameter floor(n / 2), above that from n = 26 on (networkx 3.7,
+        algorithms/distance_regular.py). It then has no array and the script writes -1. The script
+        hands NetworkX the simple graph, as the definition reads it, so a loop or a parallel edge
+        plays no part in the difference; the tags are those that every such graph carries. A
+        distance-regular graph is regular, so its nodes are symmetric_nodes unless a loop or a
+        parallel edge, which the tag's refinement counts, tells them apart: deep fuzz of seed
+        20261226505 met m002_cycle (graph seed 20261226507), a 70-cycle with a loop at node 66 and
+        doubled edges and no symmetric nodes, where NetworkX gives -1 with and without the loop.
 
 st_perfect:
   params: {fn: st_perfect}
