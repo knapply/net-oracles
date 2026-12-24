@@ -265,9 +265,12 @@ def cell(variant, v, fx):
     if (ospec is None or not applies(v, fx) or fx.name in ospec.get("undefined_on", [])
             or tags & set(ospec.get("undefined_when", []))):
         return None
-    if v["params"].get("output") == "seed_sample":
-        return seed_sample(unit.sample_params(v, fx), fx)
-    return compute(v["params"], fx)
+    try:
+        if v["params"].get("output") == "seed_sample":
+            return seed_sample(unit.sample_params(v, fx), fx)
+        return compute(v["params"], fx)
+    except (ig.InternalError, ValueError) as x:     # igraph turns the network down; the other entries go on
+        raise unit.Refused(f"igraph: {' '.join(str(x).split())[:200]}")
 
 
 if __name__ == "__main__":

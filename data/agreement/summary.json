@@ -7,13 +7,14 @@
  },
  "fixtures": 37,
  "fixtures_not_judged": [],
- "known_keys_sha256": "0bdb281d203306249bb781f6878e2f99aefff74907024ec32a655c5aabdff108",
+ "known_keys_sha256": "850ffc6b463d787b0515a94a51fd9ee3aab2bcb5d88cc6dd0f5831aa47cda0ec",
  "pairs": {
   "agree": 74657,
   "bound": 223,
   "constant": 1451,
-  "differs": 2,
+  "differs": 1,
   "documented": 4238,
+  "known": 1,
   "vacuous": 1537,
   "value_vs_undefined": 183
  },
@@ -104,7 +105,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "61e4043ee768184232c7453d7c2fa0f2b442d234e74d82db06720a30ab613f7d",
+   "sha256": "ff52912ead8dc2727e4686282df229f7938ffe56e086d2fab7a424368704c92c",
    "lines": 82291
   },
   "units.csv": {

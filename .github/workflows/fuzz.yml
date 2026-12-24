@@ -150,7 +150,10 @@ jobs:
 
       - name: Install (isolated Python environment)
         if: ${{ startsWith(matrix.group, 'env-') && matrix.group != 'env-graph-tool' }}
-        run: bash harness/tools/oracle_envs.sh "${GROUP#env-}"
+        # env-NAME, or env-NAME.1, env-NAME.2, ... where the group is split into shards
+        run: |
+          name="${GROUP#env-}"
+          bash harness/tools/oracle_envs.sh "${name%%.*}"
         env:
           GROUP: ${{ matrix.group }}
 
