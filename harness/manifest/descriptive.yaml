@@ -1200,9 +1200,10 @@ diameter_weighted:
       expect: [{same_as: definition/diameter_weighted_as_networkit}]
       differs_when: [fractional_weights]
       reason: >-
-        F140: the exact weighted diameter is returned cut to a whole number (a path of two edges of
-        lengths 1.5 and 2.25 has diameter 3.75, NetworKit gives 3). With whole-number lengths it is
-        the largest distance.
+        F140: the weighted diameter is returned cut to a whole number (a path of two edges of
+        lengths 1.5 and 2.25 has diameter 3.75, NetworKit gives 3). What is cut is the sum in double
+        precision: lengths 0.7, 0.6, 0.7 along a path sum to 1.9999999999999998 and give 1, where the
+        exact diameter is 2. With whole-number lengths it is the largest distance.
     bctpy:
       call: "bct.charpath(distance_wei(L), include_infinite = False)[4]"
       expect: [{ge: true}, {values: [1.0e+20]}]

@@ -195,6 +195,24 @@ class ObjectiveOptima(unittest.TestCase):
         self.assertGreater(checked, 25)
 
 
+class GroupCentreOnTheSphere(unittest.TestCase):
+    """The centre of a group of located nodes is the direction of the mean of their unit vectors.
+    Where the vectors cancel there is no direction: no centre and no dispersion."""
+    def test_antipodal_points_have_no_centre(self):
+        sp = importlib.import_module("spatial_definition_oracle")
+        spec = {"crs": "lonlat", "dim": 3, "height": "surface"}
+        rows = [[10.0, 20.0, 100.0], [-170.0, -20.0, 300.0], [30.0, 0.0, 0.0]]
+        got = sp.group_line(spec, [0, 1], 3, rows)
+        self.assertEqual((got[0], got[3]), (2.0, 200.0))
+        self.assertTrue(all(math.isnan(got[i]) for i in (1, 2, 4, 5)), got)
+        got = sp.group_line(spec, [0, 2], 3, rows)
+        self.assertTrue(all(math.isfinite(v) for v in got), got)
+        rows2 = [r[:2] for r in rows]
+        got = sp.group_line({"crs": "lonlat", "dim": 2, "height": "chord"}, [0, 1], 3, rows2)
+        self.assertEqual(len(got), 5)
+        self.assertTrue(all(math.isnan(v) for v in got[1:]), got)
+
+
 class VoronoiTies(unittest.TestCase):
     def setUp(self):
         import partitions_exact

@@ -2193,13 +2193,13 @@
   "kind": "defect",
   "status": "reproduced",
   "title": "The exact weighted diameter is cut to a whole number",
-  "reproduction": "import networkit as nk\ng = nk.Graph(3, weighted=True)      # the path 0 - 1 - 2 with lengths 1.5 and 2.25\ng.addEdge(0, 1, 1.5)\ng.addEdge(1, 2, 2.25)\nd = nk.distance.Diameter(g, algo=nk.distance.DiameterAlgo.EXACT)\nd.run()\napsp = nk.distance.APSP(g)\napsp.run()\nprint('Diameter:', d.getDiameter()[0])\nprint('the largest distance of APSP:', max(max(row) for row in apsp.getDistances()))",
-  "observed": "3 on the path of lengths 1.5 and 2.25, 0 on one edge of length 0.5, 12 on two edges of length 6.25",
-  "expected": "3.75, 0.5 and 12.5: the largest shortest-path distance, which NetworKit's own APSP gives",
-  "evidence": "On 61 random weighted graphs every difference from the definition is the fraction cut off or a graph without nodes; where the lengths are whole numbers the two agree. A negative length is a separate matter: the exact search does not end on a path of three nodes with one length -1, so the harness does not run it there. F067 is the first sighting (12.0 against 12.5).",
+  "reproduction": "import networkit as nk\ng = nk.Graph(3, weighted=True)      # the path 0 - 1 - 2 with lengths 1.5 and 2.25\ng.addEdge(0, 1, 1.5)\ng.addEdge(1, 2, 2.25)\nd = nk.distance.Diameter(g, algo=nk.distance.DiameterAlgo.EXACT)\nd.run()\napsp = nk.distance.APSP(g)\napsp.run()\nprint('Diameter:', d.getDiameter()[0])\nprint('the largest distance of APSP:', max(max(row) for row in apsp.getDistances()))\nh = nk.Graph(4, weighted=True)      # the path 0 - 1 - 2 - 3 with lengths 0.7, 0.6, 0.7: 2 exactly\nfor a, b, w in ((0, 1, 0.7), (1, 2, 0.6), (2, 3, 0.7)):\n    h.addEdge(a, b, w)\ne = nk.distance.Diameter(h, algo=nk.distance.DiameterAlgo.EXACT)\ne.run()\nprint('Diameter:', e.getDiameter()[0], 'the sum in doubles:', 0.7 + 0.6 + 0.7)",
+  "observed": "3 on the path of lengths 1.5 and 2.25, 0 on one edge of length 0.5, 12 on two edges of length 6.25; 1 on the path of lengths 0.7, 0.6, 0.7",
+  "expected": "3.75, 0.5 and 12.5: the largest shortest-path distance, which NetworKit's own APSP gives; 2 on the path of lengths 0.7, 0.6, 0.7",
+  "evidence": "On 61 random weighted graphs every difference from the definition is the fraction cut off or a graph without nodes; where the lengths are whole numbers the two agree. A negative length is a separate matter: the exact search does not end on a path of three nodes with one length -1, so the harness does not run it there. F067 is the first sighting (12.0 against 12.5). What is cut is the sum in double precision, not the exact distance: 0.7 + 0.6 + 0.7 is 1.9999999999999998 in doubles from either end of the path, and NetworKit returns 1 where the exact diameter is 2. A Dijkstra search in doubles from each source, its largest distance cut to a whole number, gave NetworKit's value on 1,501 random weighted graphs of 2 to 7 nodes.",
   "references": [],
   "reproduction_env": "networkit",
-  "reproduction_output": "Diameter: 3\nthe largest distance of APSP: 3.75"
+  "reproduction_output": "Diameter: 3\nthe largest distance of APSP: 3.75\nDiameter: 1 the sum in doubles: 1.9999999999999998"
  },
  {
   "id": "F160",
@@ -2390,5 +2390,21 @@
   "references": [],
   "reproduction_env": "main",
   "reproduction_output": "IndexError: index 1 is out of bounds for axis 0 with size 1\n{1: 1, 2: 1, 3: 1, 4: 1, 0: 2.0}\nTrue"
+ },
+ {
+  "id": "F245",
+  "tool": "graphblas",
+  "version": "2023.10.0",
+  "measure": "nxo_directed_clustering",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "Weighted clustering of a digraph without an arc between two nodes raises GrB_EMPTY_OBJECT",
+  "reproduction": "import networkx as nx\nG = nx.DiGraph()\nG.add_nodes_from(range(2))\nG.add_weighted_edges_from([(1, 1, 1.5)])            # one loop and no arc between two nodes\nprint(nx.clustering(G, weight=\"weight\"))           # {0: 0, 1: 0}\ntry:\n    nx.clustering(G, weight=\"weight\", backend=\"graphblas\")\nexcept Exception as err:\n    print(type(err).__name__)                       # EmptyObject (GrB_EMPTY_OBJECT)\nprint(dict(nx.clustering(G, backend=\"graphblas\")))  # without weights: {0: 0.0, 1: 0.0}\nG.add_weighted_edges_from([(0, 1, 2.0)])\nprint(dict(nx.clustering(G, weight=\"weight\", backend=\"graphblas\")))   # with one arc: {0: 0.0, 1: 0.0}",
+  "observed": "EmptyObject (GraphBLAS error GrB_EMPTY_OBJECT) from nx.clustering(G, weight='weight', backend='graphblas') on a DiGraph whose only arc is a loop, and on one without arcs",
+  "expected": "0 for every node, which the same call gives without weights and with one more arc, and which NetworkX gives",
+  "evidence": "The weights are divided by the largest weight off the diagonal, which an empty matrix does not have. On 144 random weighted digraphs of 2 to 7 nodes the 8 errors were the 8 graphs whose arcs are loops alone; on the other 136 the values are those of the reading nxo_directed_clustering_weighted_as_graphblas.",
+  "references": [],
+  "reproduction_env": "graphblas",
+  "reproduction_output": "{0: 0, 1: 0}\nEmptyObject\n{0: 0.0, 1: 0.0}\n{0: 0.0, 1: 0.0}"
  }
 ]

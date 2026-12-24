@@ -219,7 +219,8 @@ betweenness_as_bct:
     definition:
       call: >-
         BCT's betweenness_bin on the binary matrix without loops: the sum over ordered pairs,
-        twice the measure's sum over unordered ones on an undirected network. (entry
+        twice the measure's sum over unordered ones on an undirected network. Fitted to its output.
+        (entry
         betweenness)
 
 eccentricity_as_bct:
@@ -283,7 +284,8 @@ assortativity_degree_as_bct:
         formula over the ties, (E[jk] - E[(j + k) / 2]^2) / (E[(j^2 + k^2) / 2] - E[(j + k) /
         2]^2), with j the out-degree at the source and k the in-degree at the target when
         directed (one mean and one variance for both, where a correlation keeps them apart;
-        finding F058). NaN without ties or without variance. (entry assortativity_degree)
+        finding F058). NaN without ties or without variance. Fitted to its output.
+        (entry assortativity_degree)
 
 assort_degree_as_bctpy:
   params: {fn: reading, of: assort_degree, tool: bctpy, graph: [one_edge, no_loops]}
@@ -298,15 +300,17 @@ assort_degree_as_bctpy:
 
 assort_degree_weighted_as_bctpy:
   params: {fn: reading, of: assort_degree_weighted, tool: bctpy, rule: bct_assortativity_weighted}
-  applies_to: any
+  applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}
   oracles:
     definition:
       call: >-
-        BCT's assortativity_wei on the matrix of summed weights: Newman's formula of the
-        strengths (every tie counted) over the ties of positive weight only. (entry
-        assort_degree_weighted)
+        BCT's assortativity_wei on the matrix of summed weights without self-connections, as its
+        documentation asks (the oracle script removes the diagonal before the call): Newman's
+        formula of the strengths (every tie counted) over the ties of positive weight only.
+        Undirected (flag 0), the only form the oracle script calls. Fitted to its output.
+        (entry assort_degree_weighted)
 
 coreness_all_as_sknetwork:
   params: {fn: reading, of: coreness_all, tool: sknetwork, rule: sknetwork_core}
@@ -598,7 +602,8 @@ nxo_directed_clustering_weighted_as_graphblas:
         start from the transposed matrix keep its diagonal, so a loop stands for a side of a
         triangle (finding F106); the degrees leave loops out. 0 where no triangle is counted, one
         of weight 0 being counted; a loop counted at a node without two neighbours is divided by
-        0 (infinite, or NaN at weight 0). (entry nxo_directed_clustering_weighted)
+        0 (infinite, or NaN at weight 0). No value where no arc joins two nodes (loops alone):
+        the tool raises GrB_EMPTY_OBJECT there (F245). (entry nxo_directed_clustering_weighted)
 
 square_clustering_as_graphblas:
   params: {fn: reading, of: square_clustering, tool: graphblas, rule: graphblas_square_clustering}
@@ -995,7 +1000,8 @@ symmetrize_max_as_igraph:
       call: >-
         igraph's as_undirected on the matrix of summed weights without its diagonal: only arcs
         that are present (weight not 0) are combined. `max` keeps a pair with either arc at the
-        larger weight present, `min` (mode mutual) a pair with both arcs at the smaller. (entry
+        larger weight present, `min` (mode mutual) a pair with both arcs at the smaller. Fitted to its output.
+        (entry
         symmetrize_max)
 
 symmetrize_min_as_igraph:
@@ -1007,7 +1013,8 @@ symmetrize_min_as_igraph:
       call: >-
         igraph's as_undirected on the matrix of summed weights without its diagonal: only arcs
         that are present (weight not 0) are combined. `max` keeps a pair with either arc at the
-        larger weight present, `min` (mode mutual) a pair with both arcs at the smaller. (entry
+        larger weight present, `min` (mode mutual) a pair with both arcs at the smaller. Fitted to its output.
+        (entry
         symmetrize_min)
 
 eig_adjacency_largest_as_networkit:
@@ -1060,9 +1067,11 @@ modularity_as_networkit:
   oracles:
     definition:
       call: >-
-        NetworKit counts every undirected loop once in the total and in the internal weight, and
-        adds to a node's degree, where each loop counts once, the weight of its first loop: with
-        several loops at a node the others count once only (F174). (entry modularity)
+        NetworKit's Modularity::getQuality (networkit/cpp/community/Modularity.cpp, MIT): a node
+        adds G.weightedDegree(v) + G.weight(v, v) to its group's volume, so every undirected loop
+        counts once in the total, in the internal weight and in the degree, and the weight of the
+        node's first loop is added again: with several loops at a node the others count once only
+        (F174). No value without edge weight, where the tool raises. (entry modularity)
 
 modularity_weighted_as_networkit:
   non_numbers: [nan]
@@ -1073,9 +1082,11 @@ modularity_weighted_as_networkit:
   oracles:
     definition:
       call: >-
-        NetworKit counts every undirected loop once in the total and in the internal weight, and
-        adds to a node's degree, where each loop counts once, the weight of its first loop: with
-        several loops at a node the others count once only (F174). (entry modularity_weighted)
+        NetworKit's Modularity::getQuality (networkit/cpp/community/Modularity.cpp, MIT): a node
+        adds G.weightedDegree(v) + G.weight(v, v) to its group's volume, so every undirected loop
+        counts once in the total, in the internal weight and in the degree, and the weight of the
+        node's first loop is added again: with several loops at a node the others count once only
+        (F174). No value without edge weight, where the tool raises. (entry modularity_weighted)
 
 diameter_weighted_as_networkit:
   params: {fn: reading, of: diameter_weighted, tool: networkit, rule: networkit_diameter}
@@ -1085,7 +1096,10 @@ diameter_weighted_as_networkit:
   oracles:
     definition:
       call: >-
-        the exact weighted diameter cut to a whole number (F140). (entry diameter_weighted)
+        NetworKit's exact weighted diameter (finding F140), fitted to its output: the largest
+        finite distance as a Dijkstra search from each source sums it in double precision, cut to
+        a whole number (lengths 0.7, 0.6, 0.7 along a path sum to 1.9999999999999998 and give 1).
+        (entry diameter_weighted)
       undefined_when: [negative_weights]
       undefined_reason: As for the definition of diameter_weighted, whose undefined_reason says why.
 
@@ -1172,7 +1186,8 @@ modularity_weighted_as_graspologic:
       call: >-
         graspologic-native adds an undirected loop's weight once to its group's internal weight
         and twice to the node's degree: modularity less the loops' share w / 2m of the internal
-        weight. (entry modularity_weighted)
+        weight. Fitted to its output.
+        (entry modularity_weighted)
 
 ei_index_node_as_egor:
   params: {fn: reading, of: ei_index_node, tool: egor, graph: [no_loops, union]}
@@ -1195,7 +1210,8 @@ average_clustering_zero_as_jgrapht:
         JGraphT's ClusteringCoefficient (finding F051; the tool as a black box): the neighbours
         of a node are its in- and out-neighbours, and the node itself when it has a loop; the
         distinct arcs among them, loops included (an undirected edge is two arcs, a loop one),
-        over k (k - 1); 0 below two neighbours. (entry average_clustering_zero)
+        over k (k - 1); 0 below two neighbours. Fitted to its output.
+        (entry average_clustering_zero)
 
 clustering_zero_as_jgrapht:
   params: {fn: reading, of: clustering_zero, tool: jgrapht, rule: jgrapht_clustering}
@@ -1207,7 +1223,8 @@ clustering_zero_as_jgrapht:
         JGraphT's ClusteringCoefficient (finding F051; the tool as a black box): the neighbours
         of a node are its in- and out-neighbours, and the node itself when it has a loop; the
         distinct arcs among them, loops included (an undirected edge is two arcs, a loop one),
-        over k (k - 1); 0 below two neighbours. (entry clustering_zero)
+        over k (k - 1); 0 below two neighbours. Fitted to its output.
+        (entry clustering_zero)
 
 bb_disparity_as_backbone:
   params: {fn: reading, of: bb_disparity, tool: backbone, graph: [sum_edges, no_zero_weights], edges: each}
@@ -1443,7 +1460,8 @@ max_cliques_as_graphtool:
   oracles:
     definition:
       call: >-
-        The sets of the entry without those of one node. (entry max_cliques)
+        The sets of the entry without those of one node. Fitted to its output.
+        (entry max_cliques)
 
 dag_closure_never_as_graphtool:
   params: {fn: reading, of: dag_closure_never, tool: graphtool, graph: [no_loops]}
@@ -1614,7 +1632,8 @@ betweenness_weighted_strength_as_graphtool:
       call: >-
         graph-tool's betweenness as its outputs show it: with lengths 1 / w and the distances a
         Dijkstra search sums in double precision, two paths tie only where their sums agree to the
-        last bit; every parallel edge is a path of its own. (entry betweenness_weighted_strength)
+        last bit; every parallel edge is a path of its own. Fitted to its output.
+        (entry betweenness_weighted_strength)
       undefined_when: [negative_weights]
       undefined_reason: As for the definition of betweenness_weighted_strength, whose undefined_reason says why.
 
@@ -1643,7 +1662,8 @@ edge_betweenness_weighted_strength_as_graphtool:
       call: >-
         graph-tool's betweenness as its outputs show it: with lengths 1 / w and the distances a
         Dijkstra search sums in double precision, two paths tie only where their sums agree to the
-        last bit; every parallel edge is a path of its own. (entry
+        last bit; every parallel edge is a path of its own. Fitted to its output.
+        (entry
         edge_betweenness_weighted_strength)
       undefined_when: [negative_weights]
       undefined_reason: As for the definition of edge_betweenness_weighted_strength, whose undefined_reason says why.
@@ -1660,4 +1680,5 @@ transitivity_as_jgrapht:
         sum of d (d - 1) / 2, d the degree with parallel edges counted and a loop twice. T counts a
         triangle once per choice of its parallel edges; where the degree of its node of least degree
         is below floor(sqrt(n)), the edges opposite that node count once. No value where two nodes of
-        equal least degree would give different counts. (entry transitivity)
+        equal least degree would give different counts. Fitted to its output.
+        (entry transitivity)
