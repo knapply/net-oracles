@@ -46,7 +46,6 @@ row	real_weights_dir	nxo_prominent_value_options
 row	real_weights_und	nxo_prominent_value_options
 scope	entry	gmx_non_backtracking_ones
 row	real_small_activsg200	balanced_triads
-row	real_small_activsg200	bb_mlf
 row	real_small_activsg200	color_independent_set
 row	real_small_activsg200	color_smallest_last
 row	real_small_activsg200	concor
@@ -196,8 +195,6 @@ row	real_small_bea_use71	rem_fit_closure
 row	real_small_bea_use71	rem_fit_ties
 row	real_small_bea_use71	rem_recency_dyad_ties
 row	real_small_bea_use71	rem_shared_in_binary_decay
-row	real_small_bea_use71	rw_end_weighted
-row	real_small_bea_use71	rws_visits_weighted
 row	real_small_bea_use71	simrank_weighted
 row	real_small_bea_use71	st_kl
 row	real_small_bea_use71	st_triads
@@ -231,7 +228,6 @@ row	real_small_borders_africa	core_periphery_minres
 row	real_small_borders_africa	core_periphery_minres_coreness
 row	real_small_borders_africa	ei_index_node
 row	real_small_borders_africa	ergm_terms_change_sums_directed
-row	real_small_borders_africa	grpcl_greedy
 row	real_small_borders_africa	gt_match_path_growing
 row	real_small_borders_africa	information_centrality
 row	real_small_borders_africa	k_plexes_2
@@ -347,7 +343,6 @@ row	real_small_go_slim	flow_betweenness_all_pairs
 row	real_small_go_slim	flow_betweenness_normalized
 row	real_small_go_slim	gm_modularity
 row	real_small_go_slim	gmx_modularity
-row	real_small_go_slim	grpcl_greedy
 row	real_small_go_slim	gt_match_path_growing
 row	real_small_go_slim	gt_plfit_alpha_continuous
 row	real_small_go_slim	infomap_codelength
@@ -483,8 +478,6 @@ row	real_small_senate_month	rem_transitive_type1
 row	real_small_senate_month	rich_club_normalized
 row	real_small_senate_month	rst_edge_freq_nx
 row	real_small_senate_month	rst_valid
-row	real_small_senate_month	rw_end_weighted
-row	real_small_senate_month	rws_visits_weighted
 row	real_small_senate_month	small_world_omega
 row	real_small_senate_month	small_world_sigma
 row	real_small_senate_month	spinglass_energy

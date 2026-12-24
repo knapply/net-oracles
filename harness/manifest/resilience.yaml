@@ -546,6 +546,7 @@ flow_betweenness_fractional:
       call: "as flow_betweenness, each pair's loss over its maximum flow (pyigraph_oracle.py)"
 
 flow_betweenness_all_pairs:
+  non_numbers: [nan]
   params: {fn: flow_betweenness, scale: all_pairs}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -556,11 +557,11 @@ flow_betweenness_all_pairs:
     betweenness by the total of sna's maximum flows.
   oracles:
     definition:
-      call: "raw flow betweenness / total maximum flow over all pairs, pairs involving v included; 0 when the total is 0"
+      call: "raw flow betweenness / total maximum flow over all pairs, pairs involving v included; nan (0 / 0) when the total is 0"
       undefined_on: *flow_large
       undefined_reason: The brute-force maximum flows are limited to networks of at most 25 nodes.
     sna:
-      call: "sna::flowbet(m, gmode, cmode = 'rawflow', ignore.eval = TRUE) / the sum of sna::maxflow(m) over pairs of distinct nodes (unordered in a graph); 0 when the total is 0"
+      call: "sna::flowbet(m, gmode, cmode = 'rawflow', ignore.eval = TRUE) / the sum of sna::maxflow(m) over pairs of distinct nodes (unordered in a graph); nan (0 / 0) when the total is 0"
       differs_when: [multi_edges]
       reason: >-
         sna reads an adjacency matrix, so parallel edges collapse into one
@@ -576,6 +577,7 @@ flow_betweenness_all_pairs:
       call: "as flow_betweenness, over the total maximum flow over all pairs (pyigraph_oracle.py)"
 
 flow_betweenness_max:
+  non_numbers: [nan]
   params: {fn: flow_betweenness, scale: max}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -586,11 +588,11 @@ flow_betweenness_max:
     raw flow betweenness by its largest value.
   oracles:
     definition:
-      call: "raw flow betweenness / largest raw value in the graph; 0 stays 0 (all 0 when every raw value is 0)"
+      call: "raw flow betweenness / largest raw value in the graph; nan (0 / 0) when every raw value is 0"
       undefined_on: *flow_large
       undefined_reason: The brute-force maximum flows are limited to networks of at most 25 nodes.
     sna:
-      call: "sna::flowbet(m, gmode, cmode = 'rawflow', ignore.eval = TRUE) / its largest value; all 0 when every value is 0"
+      call: "sna::flowbet(m, gmode, cmode = 'rawflow', ignore.eval = TRUE) / its largest value; nan (0 / 0) when every value is 0"
       differs_when: [multi_edges]
       reason: >-
         sna reads an adjacency matrix, so parallel edges collapse into one

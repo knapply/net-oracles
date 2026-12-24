@@ -186,6 +186,9 @@ eig_normalized_embedding:
   oracles:
     definition:
       call: "the second and third smallest eigenpairs of the normalized Laplacian"
+      undefined_when: [one_node]
+      undefined_reason: >-
+        One node has no second eigenpair.
     sknetwork:
       call: "Spectral(n_components = 2, regularization = 0, normalized = False): eigenvalues 1 - eigenvalues_, vectors embedding_ * sqrt(degree), unit length, signed"
       tolerance: {rel: 1.0e-7, abs: 1.0e-7}

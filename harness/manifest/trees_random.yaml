@@ -20,12 +20,13 @@
 #   draws     independent trees
 
 rst_valid:
+  non_numbers: [NA]
   params: {fn: random_spanning_tree, stat: valid, draws: 2000}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "[1, 1]: every draw is a spanning tree (n - 1 distinct edge positions, acyclic); equal seeds give equal trees"
+      call: "[1, 1]: every draw is a spanning tree (n - 1 distinct edge positions, acyclic); equal seeds give equal trees; NA on a disconnected network, which has none"
     networkx:
       call: "[1, 1] when each of 50 draws of nx.random_spanning_tree(G, weight = None, seed = k) is a spanning tree of G and seeds 0..4 redrawn give the same trees (trees_random_networkx_oracle.py): the exact properties on another lineage's sampler"
       undefined_when: [disconnected]
@@ -37,6 +38,7 @@ rst_valid:
         the check draws 55, far beyond the protocol's 600 s cell limit
 
 rst_valid_weighted:
+  non_numbers: [NA]
   params: {fn: random_spanning_tree, stat: valid, draws: 2000, weighted: true}
   applies_to: undirected
   requires_weights: true
@@ -68,6 +70,9 @@ rst_edge_freq:
     definition:
       precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "P(e in T) = w_e * effective resistance of e (pseudo-inverse of the Laplacian), 20000 draws"
+      undefined_when: [disconnected]
+      undefined_reason: >-
+        A disconnected network has no spanning tree, so no distribution over them.
     networkx:
       precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "w_e R(a, b) from nx.resistance_distance(G, weight = None, invert_weight = False) on the multigraph: the exact probability with NetworkX's linear algebra (trees_random_networkx_oracle.py); agrees with the definition within 1e-12"
@@ -84,12 +89,13 @@ rst_edge_freq_weighted:
     definition:
       precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "as rst_edge_freq with the edge weights as conductances"
-      undefined_when: [negative_weights]
+      undefined_when: [negative_weights, disconnected]
       undefined_reason: >-
         with a negative weight a tree's weight can be negative, so the weights define no
         distribution over spanning trees (senate_month's 836 votes against are -1), and the
         effective-resistance "probabilities" fall outside [0, 1] (-1.96 to 1.29 by the
         definition, to 2.32 by NetworkX, which differ besides)
+        A disconnected network has no spanning tree, so no distribution over them.
     networkx:
       precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "w_e R(a, b) from nx.resistance_distance(G, weight = 'weight', invert_weight = False) on the multigraph: the exact probability with NetworkX's linear algebra (trees_random_networkx_oracle.py); agrees with the definition within 1e-12"
@@ -109,6 +115,9 @@ rst_pair_freq:
     definition:
       precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "P(e, f in T) = Y_ee Y_ff - Y_ef^2 (transfer current) for the pairs among the first eight edges"
+      undefined_when: [disconnected]
+      undefined_reason: >-
+        A disconnected network has no spanning tree, so no distribution over them.
     networkx:
       precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "Y_ee Y_ff - Y_ef^2 with Y_ef = sqrt(w_e w_f) (R(a, d) + R(b, c) - R(a, c) - R(b, d)) / 2 from nx.resistance_distance(G, weight = None, invert_weight = False): the transfer current by polarization of NetworkX's effective resistances (trees_random_networkx_oracle.py); agrees with the definition within 1e-12"
@@ -125,12 +134,13 @@ rst_pair_freq_weighted:
     definition:
       precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "as rst_pair_freq, weighted"
-      undefined_when: [negative_weights]
+      undefined_when: [negative_weights, disconnected]
       undefined_reason: >-
         with a negative weight a tree's weight can be negative, so the weights define no
         distribution over spanning trees (senate_month's 836 votes against are -1), and the
         effective-resistance "probabilities" fall outside [0, 1] (-1.96 to 1.29 by the
         definition, to 2.32 by NetworkX, which differ besides)
+        A disconnected network has no spanning tree, so no distribution over them.
     networkx:
       precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "Y_ee Y_ff - Y_ef^2 with Y_ef = sqrt(w_e w_f) (R(a, d) + R(b, c) - R(a, c) - R(b, d)) / 2 from nx.resistance_distance(G, weight = 'weight', invert_weight = False): the transfer current by polarization of NetworkX's effective resistances (trees_random_networkx_oracle.py); agrees with the definition within 1e-12"
@@ -143,6 +153,7 @@ rst_pair_freq_weighted:
         definition, to 2.32 by NetworkX, which differ besides)
 
 rst_chi_square:
+  non_numbers: [NA]
   params: {fn: random_spanning_tree, stat: chi_square, draws: 100000}
   applies_to: undirected
   # The candidate side is the p-value of Pearson's goodness-of-fit test of
@@ -153,7 +164,7 @@ rst_chi_square:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "1e-4, the level of Pearson's goodness-of-fit test over all enumerated trees (at most 3000 trees)"
+      call: "1e-4, the level of Pearson's goodness-of-fit test over all enumerated trees (2 to 3000 trees; NA elsewhere: with one tree or none there is nothing to test, and larger sets are not enumerated)"
       # open side: a p-value is at most 1, and the reference is the level 1e-4
       other_side: {abs: 0.9999}
 
@@ -165,6 +176,9 @@ rst_edge_freq_nx:
     definition:
       precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "as rst_edge_freq"
+      undefined_when: [disconnected]
+      undefined_reason: >-
+        A disconnected network has no spanning tree, so no distribution over them.
     networkx:
       call: "fraction of 2000 draws of nx.random_spanning_tree(G, weight = None, seed = k) containing each edge (trees_random_networkx_oracle.py)"
       only_on: [complete6, florentine, kite]
@@ -180,8 +194,10 @@ rst_edge_freq_nx_weighted:
     definition:
       precision: {rel: 1.0e-10, abs: 1.0e-12}
       call: "as rst_edge_freq_weighted"
-      undefined_when: [negative_weights]
-      undefined_reason: as for rst_edge_freq_weighted
+      undefined_when: [negative_weights, disconnected]
+      undefined_reason: >-
+        as for rst_edge_freq_weighted. A disconnected network has no spanning tree, so no
+        distribution over them.
     networkx:
       call: "fraction of 2000 draws of nx.random_spanning_tree(G, weight = 'weight', seed = k) containing each edge (trees_random_networkx_oracle.py)"
       only_on: [twomode_weighted]

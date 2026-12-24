@@ -57,15 +57,15 @@ def tree_centroid(fx):
 
 def prufer(fx):
     t = D.tree_fixture(fx)
-    if t.n < 3:
-        return []
+    if t.n < 2:
+        return [NA]    # a sequence encodes a tree of two nodes or more
     return list(nx.to_prufer_sequence(simple(t)))
 
 
 def from_prufer(fx, ordered):
     k, _ = D.bfs_tree(fx)
-    if k < 3:
-        return []
+    if k < 2:
+        return [NA]    # a sequence encodes a tree of two nodes or more
     t = nx.from_prufer_sequence(D.prufer_sequence(k))
     if ordered:
         return [tuple(t.adj[v]) for v in range(k)]
@@ -108,7 +108,7 @@ def simple_nx(s):
 def recursive_cycles(fx, ordered=True):
     s = D.simple_graph(fx, loops=True)
     if not D.small(fx):
-        return []
+        raise unit.Refused("not enumerated above twelve nodes")
     found = [tuple(c) for c in nx.recursive_simple_cycles(simple_nx(s))]
     if ordered:
         return found
@@ -143,7 +143,7 @@ def find_cycle(fx, orientation, source):
 def contracted(fx, self_loops, ordered=True):
     s = D.simple_graph(fx, loops=True)
     if s.n < 2:
-        return []
+        raise unit.Refused("one node: there is no second node to contract into it")
     g = nx.contracted_nodes(simple_nx(s), 0, s.n - 1, self_loops=self_loops)
     edges = [tuple(e) for e in g.edges()]
     if ordered:
@@ -218,7 +218,7 @@ def dag_reach(fx):
 def topo_sorts(fx, limit, ordered=True):
     s = D.sort_graph(fx)
     if s is None:
-        return []
+        raise unit.Refused("not enumerated above twelve nodes")
     if ordered:
         return [tuple(o) for o in itertools.islice(nx.all_topological_sorts(simple_nx(s)), limit)]
     # The set: every order (one more is read to tell a complete list from a cut one), sorted.

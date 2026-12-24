@@ -109,8 +109,8 @@ def tree_centroid(fx):
 
 def prufer(fx):
     t = D.tree_fixture(fx)
-    if t.n < 3:
-        return []
+    if t.n < 2:
+        return [NA]    # a sequence encodes a tree of two nodes or more
     adj = adjacency(t)
     seq = []
     for _ in range(t.n - 2):
@@ -124,8 +124,8 @@ def prufer(fx):
 
 def from_prufer(fx):
     k, _ = D.bfs_tree(fx)
-    if k < 3:
-        return []
+    if k < 2:
+        return [NA]    # a sequence encodes a tree of two nodes or more
     seq = D.prufer_sequence(k)
     degree = [1] * k
     for v in seq:
@@ -236,7 +236,7 @@ def recursive_cycles(fx, ordered):
     search from each start over larger nodes only. Fixtures above twelve
     nodes are left out (dense ones have exponentially many cycles)."""
     if not D.small(fx):
-        return []
+        raise unit.Refused("not enumerated above twelve nodes")
     s = D.simple_graph(fx, loops=True)
     adj = D.rows(s)
     found = []
@@ -337,7 +337,7 @@ def contracted(fx, self_loops, ordered=True):
     when directed) in file order, renamed, each pair once, as written."""
     s = D.simple_graph(fx, loops=True)
     if s.n < 2:
-        return []
+        raise unit.Refused("one node: there is no second node to contract into it")
     u, v = 0, s.n - 1
     edges = list(zip(s.src, s.tgt))
     if ordered:
@@ -503,7 +503,7 @@ def topological_sorts(fx):
     when there are more than TOPO_LIMIT orders."""
     s = D.sort_graph(fx)
     if s is None:
-        return []
+        raise unit.Refused("not enumerated above twelve nodes")
     pred = [set() for _ in range(s.n)]
     for a, b in zip(s.src, s.tgt):
         pred[b].add(a)
@@ -753,8 +753,8 @@ def from_prufer_order(fx):
     the decoding adds the edges: the smallest leaf joined to each label in turn, then the last
     two nodes joined."""
     k, _ = D.bfs_tree(fx)
-    if k < 3:
-        return []
+    if k < 2:
+        return [NA]    # a sequence encodes a tree of two nodes or more
     seq = D.prufer_sequence(k)
     degree = [1] * k
     for v in seq:
@@ -780,7 +780,7 @@ def contracted_order(fx, self_loops):
     node by node, each node's neighbours in insertion order, an undirected edge once."""
     s = D.simple_graph(fx, loops=True)
     if s.n < 2:
-        return []
+        raise unit.Refused("one node: there is no second node to contract into it")
     u, v = 0, s.n - 1
     succ = [dict.fromkeys(r) for r in D.rows(s)]
     pred = [dict.fromkeys(r) for r in D.rows(s, 2)] if s.directed else succ
@@ -868,7 +868,7 @@ def recursive_cycles_order(fx):
     than one node, its smallest node is the start of a blocked depth-first search over
     successors in insertion order, each closed path recorded from that start."""
     if not D.small(fx):
-        return []
+        raise unit.Refused("not enumerated above twelve nodes")
     s = D.simple_graph(fx, loops=True)
     succ = D.rows(s)
     result = [[v] for v in range(s.n) if v in succ[v]]
@@ -935,7 +935,7 @@ def topological_sorts_order(fx, limit):
     from collections import deque
     s = D.sort_graph(fx)
     if s is None:
-        return []
+        raise unit.Refused("not enumerated above twelve nodes")
     succ = D.rows(s)
     count = [0] * s.n
     for b in s.tgt:

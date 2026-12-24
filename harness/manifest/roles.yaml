@@ -735,10 +735,16 @@ classical_mds_points:
   oracles:
     definition:
       call: "eigenvectors of -1/2 J D^2 J by numpy's eigh, scaled by sqrt(eigenvalue), signs fixed so the first non-negligible coordinate is positive"
+      undefined_when: [null_graph, one_node, two_nodes]
       undefined_on: [complete5_dir, complete6, cycle7_dir, empty, real_small_state_migration, star8]
-      undefined_reason: "The leading eigenvalues are not distinct (symmetric distance matrices), so the configuration is unique only up to a rotation; eigenvalues and fit are still compared."
+      undefined_reason: >-
+        The leading eigenvalues are not distinct (symmetric distance matrices), so the
+        configuration is unique only up to a rotation; eigenvalues and fit are still compared.
+        Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
+        - 1).
     stats:
       call: "stats::cmdscale(d, k = 2, eig = TRUE)$points with the same sign rule"
+      undefined_when: [null_graph, one_node, two_nodes]
       undefined_on: [complete5_dir, complete6, cycle7_dir, empty, real_small_state_migration, star8]
       undefined_reason: >-
         The leading eigenvalues of -1/2 J D^2 J are repeated (measured, numpy eigvalsh:
@@ -747,6 +753,8 @@ classical_mds_points:
         undirected, 0.5 fifty-one times), so the two-dimensional configuration is
         unique only up to a rotation of the eigenspace, and the basis LAPACK returns depends on
         its version.
+        Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
+        - 1).
       witness: [eig_adjacency_largest--networkit--8d00cb8c]
       differs_when: [symmetric_nodes, disconnected]
       reason: >-
@@ -763,8 +771,16 @@ classical_mds_eigenvalues:
   oracles:
     definition:
       call: "all eigenvalues of -1/2 J D^2 J in decreasing order (numpy eigh)"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: >-
+        Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
+        - 1).
     stats:
       call: "stats::cmdscale(d, k = 2, eig = TRUE)$eig"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: >-
+        Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
+        - 1).
       tolerance: {rel: 1.0e-11, abs: 1.0e-10}
       note: >-
         Eigenvalues that are zero in exact arithmetic (a distance matrix of
@@ -781,8 +797,16 @@ classical_mds_gof:
   oracles:
     definition:
       call: "sum of the first two eigenvalues over sum |lambda| and over sum max(lambda, 0)"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: >-
+        Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
+        - 1).
     stats:
       call: "stats::cmdscale(d, k = 2, eig = TRUE)$GOF"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: >-
+        Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
+        - 1).
 
 classical_mds_stress:
   params: {fn: classical_mds, k: 2, output: stress}
@@ -791,10 +815,18 @@ classical_mds_stress:
   oracles:
     definition:
       call: "Kruskal stress-1 of the two-dimensional configuration against D"
-      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, real_small_state_migration, star8]
-      undefined_reason: "Stress is compared only where the configuration is unique; with equal eigenvalues the rotation does not change it, but the oracle does not fix one."
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_on: [complete5_dir, complete6, empty, real_small_state_migration, star8]
+      undefined_reason: >-
+        The second and third eigenvalues of -1/2 J D^2 J are equal, so which part of the
+        eigenspace is kept, and with it the stress, is not unique. Two equal eigenvalues that are
+        both kept (cycle7_dir: 8.3753137451 twice, then 0.4096980661) leave the configuration
+        free to rotate, which changes no distance and so not the stress: it is compared there.
+        Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
+        - 1).
     stats:
       call: "sqrt(sum((dist(X) - D)^2) / sum(dist(X)^2)) over the pairs, X the two-dimensional configuration of stats::cmdscale(D, k = 2)"
+      undefined_when: [null_graph, one_node, two_nodes]
       undefined_on: [complete5_dir, complete6, empty, real_small_state_migration, star8]
       undefined_reason: >-
         The two dimensions kept cut through a repeated eigenvalue of -1/2 J D^2 J (measured,
@@ -804,14 +836,8 @@ classical_mds_stress:
         48779367813).
         cycle7_dir keeps its whole two-dimensional eigenspace (8.3753137451 twice, then
         0.4096980661), where the stress is unique and stays checked.
-      differs_on: [cycle7_dir]
-      reason: >-
-        Not compared on cycle7_dir: the definition oracle gives no stress where two eigenvalues
-        are equal, so this value has no second source there (the stress itself is unique on it,
-        see above). It had been declared for every graph tagged symmetric_nodes or disconnected
-        (as for classical_mds_points: with tied eigenvalues the two dimensions kept are not
-        unique, nor is the stress); on every other such fixture this side agrees with the
-        definition or is undefined, and the declaration is narrowed to this one.
+        Scaling to k = 2 dimensions needs more than 2 nodes (stats::cmdscale takes k from 1 to n
+        - 1).
 
 # ---- Geospatial ----------------------------------------------------------------------
 

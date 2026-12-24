@@ -61,7 +61,7 @@ def compute(fx, spec):
         return [c[v] for v in order] if stat == "values" else order
     result = group(fx)
     if result is None:
-        return []
+        raise unit.Refused("group closeness needs a connected network of two nodes or more")
     return [nx.group_closeness_centrality(g, result[0])]
 
 

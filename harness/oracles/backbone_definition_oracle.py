@@ -82,7 +82,7 @@ def pvalues(fx, model: str):
 def compute(fx, e):
     p = pvalues(fx, e.get("model", "disparity"))
     if p is None:
-        return []
+        raise unit.Refused("the marginal likelihood filter counts unit weights: a fractional weight is no count")
     if e.get("stat", "pvalues") == "kept":
         alpha = Fraction(e.get("alpha", 0.05))
         return [0.0 if x is None else float(x < alpha) for x in p]

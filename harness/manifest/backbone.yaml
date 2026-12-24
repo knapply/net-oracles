@@ -184,7 +184,11 @@ bb_mlf:
   tolerance: {rel: 1.0e-9, abs: 1.0e-14}
   oracles:
     definition:
-      call: "P(X >= w), X ~ Binomial(T, s_u s_v / (2 T^2)), summed exactly in fractions; nothing for fractional weights"
+      call: "P(X >= w), X ~ Binomial(T, s_u s_v / (2 T^2)), summed exactly in fractions"
+      undefined_when: [fractional_weights]
+      undefined_reason: >-
+        The null model places T unit weights one at a time, so a weight is a count of them: a
+        fractional weight has no binomial probability.
     backbone:
       call: "backbone::backbone_from_weighted(W, model = 'mlf', backbone_only = FALSE) p-values"
       undefined_when: [fractional_weights, negative_weights]
@@ -207,13 +211,16 @@ bb_mlf_directed:
   tolerance: {rel: 1.0e-9, abs: 1.0e-14}
   oracles:
     definition:
-      call: "P(X >= w), X ~ Binomial(T, s_u^out s_v^in / T^2), exact; nothing for fractional weights"
+      call: "P(X >= w), X ~ Binomial(T, s_u^out s_v^in / T^2), exact"
+      undefined_when: [fractional_weights]
       undefined_on: [real_small_bea_use71, real_small_state_migration]
       undefined_reason: >-
         bea_use71 (3,881 arcs) and state_migration (2,704 arcs): the definition recomputes
         the exact probabilities of the multiscale-backbone null model arc by arc in exact
         arithmetic; it did not finish within 900 s in a measured run, so it is not computed
         here.
+        The null model places T unit weights one at a time, so a weight is a count of them: a
+        fractional weight has no binomial probability.
     backbone:
       call: "backbone::backbone_from_weighted(W, model = 'mlf', backbone_only = FALSE) p-values, directed"
       undefined_on: [real_small_bea_use71]

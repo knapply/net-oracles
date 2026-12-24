@@ -100,8 +100,10 @@ def reach(fx, weighted):
 
 
 def compute(fx, spec):
-    if unusable(fx, spec):
+    if fx.n == 0:
         return []
+    if unusable(fx, spec):
+        raise unit.Refused("a negative weight is no step probability")
     weighted = bool(spec.get("weighted"))
     fn, stat = spec["fn"], spec["stat"]
     if fn == "random_walk":

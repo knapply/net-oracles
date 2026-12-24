@@ -415,26 +415,6 @@ value = [[0]]
 [[case]]
 graph = "single_node"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
-entry = "nxs_contracted_loops_input"
-derivation = """Node n - 1 = 0 is contracted into node 0 itself and there is no edge: the empty list."""
-value = []
-[[case.plant]]
-why = "a self-loop at the merged node"
-value = [[0, 0]]
-
-[[case]]
-graph = "single_node"
-graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
-entry = "nxs_contracted_noloops_input"
-derivation = """As nxs_contracted_loops_input: no edge, the empty list."""
-value = []
-[[case.plant]]
-why = "a self-loop at the merged node"
-value = [[0, 0]]
-
-[[case]]
-graph = "single_node"
-graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "pl_embedding"
 derivation = """One node without edges is planar and its rotation is empty: the count 0."""
 value = [0]

@@ -84,6 +84,9 @@ rw_end_weighted:
   oracles:
     definition:
       call: "as rw_end with arc weights"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        A step is drawn in proportion to the weights, and a negative weight is no probability.
     networkx:
       call: "as rw_end with weight = 'weight', the weight of a pair the sum of its parallel edges' weights (random_walks_networkx_oracle.py)"
       tolerance: {rel: 0, abs: 0.03}
@@ -116,6 +119,9 @@ rws_visits_weighted:
   oracles:
     definition:
       call: "as rws_visits with arc weights"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        A step is drawn in proportion to the weights, and a negative weight is no probability.
     networkx:
       call: "nx.pagerank(G, alpha = 0.8, personalization = {0: 1}, dangling = {0: 1}, weight = 'weight', tol = 1e-14), the weight of a pair the sum of its parallel edges' weights"
       undefined_when: [negative_weights]

@@ -7,8 +7,8 @@
 #   Rscript oracles/r_resilience.R
 #
 # Requires the sna and yaml packages; keyplayer is used when installed.
-# Run from the repository root. Undefined values (NaN or NA) are written as
-# -1, as the candidate adapter does.
+# Run from the repository root. Undefined values (NaN or NA) are written
+# nan.
 
 suppressPackageStartupMessages(library(sna))
 has_keyplayer <- requireNamespace("keyplayer", quietly = TRUE)
@@ -85,11 +85,11 @@ sna_values <- function(variant, m, mw, meta) {
     flow_betweenness_all_pairs = {
       raw <- sna::flowbet(m, gmode = gmode, cmode = "rawflow", ignore.eval = TRUE)
       total <- total_maxflow(m, meta)
-      if (total == 0) raw * 0 else raw / total
+      raw / total    # NaN (0 / 0) when no pair has a flow
     },
     flow_betweenness_max = {
       raw <- sna::flowbet(m, gmode = gmode, cmode = "rawflow", ignore.eval = TRUE)
-      if (max(raw) == 0) raw * 0 else raw / max(raw)
+      raw / max(raw)    # NaN (0 / 0) when every value is 0
     },
     kpp_fragmentation_single = vapply(seq_len(meta$n), function(v)
       reach_fragmentation(m[-v, -v, drop = FALSE]), numeric(1)),

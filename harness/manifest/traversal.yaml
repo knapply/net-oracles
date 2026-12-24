@@ -220,6 +220,7 @@ ord_bellman_ford:
         networks that have one are listed), so the real networks of the sized tier are covered too.
 
 ord_bidir_bfs:
+  non_numbers: [NA]
   params: {fn: ord_bidir_bfs}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 0}
@@ -227,9 +228,10 @@ ord_bidir_bfs:
     definition:
       call: "textbook search over NetworkX's adjacency order (traversal_definition_oracle.py)"
     networkx:
-      call: "nx.bidirectional_shortest_path(M, 0, n - 1)"
+      call: "nx.bidirectional_shortest_path(M, 0, n - 1); NA when there is no path"
 
 ord_bidir_dijkstra:
+  non_numbers: [inf, NA]
   params: {fn: ord_bidir_dijkstra}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 0}
@@ -242,7 +244,7 @@ ord_bidir_dijkstra:
         undirected network is a negative cycle (walk along it and back), so shortest paths
         with the weights as lengths are not defined: relaxation never settles on a minimum.
     networkx:
-      call: "nx.bidirectional_dijkstra(M, 0, n - 1): path, then length"
+      call: "nx.bidirectional_dijkstra(M, 0, n - 1): path, then length; NA, then the length inf, when there is no path"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -255,6 +257,7 @@ ord_bidir_dijkstra:
         networks that have one are listed), so the real networks of the sized tier are covered too.
 
 ord_astar:
+  non_numbers: [NA]
   params: {fn: ord_astar}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 0}
@@ -267,7 +270,7 @@ ord_astar:
         undirected network is a negative cycle (walk along it and back), so shortest paths
         with the weights as lengths are not defined: relaxation never settles on a minimum.
     networkx:
-      call: "nx.astar_path(M, 0, n - 1)"
+      call: "nx.astar_path(M, 0, n - 1); NA when there is no path"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-

@@ -48,6 +48,7 @@ nxs_tree_centroid:
       call: "sorted(nx.centroid(T))"
 
 nxs_prufer:
+  non_numbers: [NA]
   params: {fn: nxs_prufer}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -55,9 +56,10 @@ nxs_prufer:
     definition:
       call: "remove the smallest leaf n - 2 times, recording its neighbour"
     networkx:
-      call: "nx.to_prufer_sequence(T) (nothing below three nodes)"
+      call: "nx.to_prufer_sequence(T) (empty on two nodes; NA on one, which no sequence encodes)"
 
 nxs_from_prufer:
+  non_numbers: [NA]
   params: {fn: nxs_from_prufer, ordered: true}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -68,6 +70,7 @@ nxs_from_prufer:
       call: "each node's neighbours in the order the standard decoding adds the edges (the smallest leaf joined to each label, then the last two nodes) (nx_shims_definition_oracle.py, NetworkX not called)"
 
 nxs_from_prufer_edges:
+  non_numbers: [NA]
   params: {fn: nxs_from_prufer, ordered: false}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -145,8 +148,16 @@ nxs_recursive_cycles:
   oracles:
     networkx:
       call: "list(nx.recursive_simple_cycles(D)) on the simple digraph with loops, in its order and rotation"
+      undefined_on: [gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_state_migration, real_weights_dir, weighted_dir]
+      undefined_reason: >-
+        Not computed: the entry enumerates only on networks of at most twelve nodes
+        (derived/nx_shims.py), and an empty list there would claim that there is none.
     definition:
       call: "self-loops in node order, then Johnson's blocked search from the least node of the strongly connected component of the least node from each start on, successors in insertion order (nx_shims_definition_oracle.py, NetworkX not called)"
+      undefined_on: [gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_state_migration, real_weights_dir, weighted_dir]
+      undefined_reason: >-
+        Not computed: the entry enumerates only on networks of at most twelve nodes
+        (derived/nx_shims.py), and an empty list there would claim that there is none.
 
 nxs_recursive_cycles_set:
   params: {fn: nxs_recursive_cycles, ordered: false}
@@ -156,8 +167,16 @@ nxs_recursive_cycles_set:
   oracles:
     definition:
       call: "depth-first search from each start over larger nodes only; every closed simple path"
+      undefined_on: [gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_state_migration, real_weights_dir, weighted_dir]
+      undefined_reason: >-
+        Not computed: the entry enumerates only on networks of at most twelve nodes
+        (derived/nx_shims.py), and an empty list there would claim that there is none.
     networkx:
       call: "nx.recursive_simple_cycles(D) on the simple digraph with loops, each cycle rotated to start at its smallest node, sorted"
+      undefined_on: [gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_state_migration, real_weights_dir, weighted_dir]
+      undefined_reason: >-
+        Not computed: the entry enumerates only on networks of at most twelve nodes
+        (derived/nx_shims.py), and an empty list there would claim that there is none.
 
 nxs_cycle_basis:
   params: {fn: nxs_cycle_basis}
@@ -352,8 +371,14 @@ nxs_contracted_loops_set:
   oracles:
     definition:
       call: "rename n - 1 to 0 in every edge, the edge between them becomes a loop at 0, keep one edge per pair, sorted"
+      undefined_when: [one_node]
+      undefined_reason: >-
+        The entry contracts the last node into the first: one node has no pair to contract.
     networkx:
       call: "sorted edges of nx.contracted_nodes(G, 0, n - 1, self_loops = True)"
+      undefined_when: [one_node]
+      undefined_reason: >-
+        The entry contracts the last node into the first: one node has no pair to contract.
 
 nxs_contracted_noloops_set:
   params: {fn: nxs_contracted_nodes, self_loops: false, ordered: false}
@@ -362,8 +387,14 @@ nxs_contracted_noloops_set:
   oracles:
     definition:
       call: "rename n - 1 to 0 in every edge, drop the edge between them, keep one edge per pair, sorted"
+      undefined_when: [one_node]
+      undefined_reason: >-
+        The entry contracts the last node into the first: one node has no pair to contract.
     networkx:
       call: "sorted edges of nx.contracted_nodes(G, 0, n - 1, self_loops = False)"
+      undefined_when: [one_node]
+      undefined_reason: >-
+        The entry contracts the last node into the first: one node has no pair to contract.
 
 nxs_contracted_loops_input:
   params: {fn: nxs_contracted_nodes, self_loops: true, ordered: true}
@@ -372,6 +403,9 @@ nxs_contracted_loops_input:
   oracles:
     definition:
       call: "the edges not touching n - 1 in file order, then its edges (in-edges before out-edges when directed) in file order, renamed to 0, each pair once"
+      undefined_when: [one_node]
+      undefined_reason: >-
+        The entry contracts the last node into the first: one node has no pair to contract.
 
 nxs_contracted_noloops_input:
   params: {fn: nxs_contracted_nodes, self_loops: false, ordered: true}
@@ -380,6 +414,9 @@ nxs_contracted_noloops_input:
   oracles:
     definition:
       call: "as nxs_contracted_loops_input, the edges between 0 and n - 1 dropped"
+      undefined_when: [one_node]
+      undefined_reason: >-
+        The entry contracts the last node into the first: one node has no pair to contract.
 
 nxs_contracted_loops_order:
   params: {fn: nxs_contracted_nodes, self_loops: true, ordered: true, order: networkx}
@@ -388,8 +425,14 @@ nxs_contracted_loops_order:
   oracles:
     networkx:
       call: "list(nx.contracted_nodes(G, 0, n - 1, self_loops = True).edges()), in its order"
+      undefined_when: [one_node]
+      undefined_reason: >-
+        The entry contracts the last node into the first: one node has no pair to contract.
     definition:
       call: "contracted_nodes restated: the graph without n - 1 in insertion order, its edges (in-arcs, then out-arcs) renamed to 0 and added when new, listed node by node (nx_shims_definition_oracle.py, NetworkX not called)"
+      undefined_when: [one_node]
+      undefined_reason: >-
+        The entry contracts the last node into the first: one node has no pair to contract.
 
 nxs_contracted_noloops_order:
   params: {fn: nxs_contracted_nodes, self_loops: false, ordered: true, order: networkx}
@@ -398,8 +441,14 @@ nxs_contracted_noloops_order:
   oracles:
     networkx:
       call: "list(nx.contracted_nodes(G, 0, n - 1, self_loops = False).edges()), in its order"
+      undefined_when: [one_node]
+      undefined_reason: >-
+        The entry contracts the last node into the first: one node has no pair to contract.
     definition:
       call: "as nxs_contracted_loops_order, the edge between 0 and n - 1 dropped (nx_shims_definition_oracle.py, NetworkX not called)"
+      undefined_when: [one_node]
+      undefined_reason: >-
+        The entry contracts the last node into the first: one node has no pair to contract.
 
 nxs_cd_index_delta1:
   non_numbers: [nan]
@@ -679,8 +728,16 @@ nxs_topological_sorts:
   oracles:
     networkx:
       call: "first 2000 of nx.all_topological_sorts(DAG), in its order"
+      undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: >-
+        Not computed: the entry enumerates only on networks of at most twelve nodes
+        (derived/nx_shims.py), and an empty list there would claim that there is none.
     definition:
       call: "the Knuth-Szwarcfiter enumeration restated with NetworkX's deque: free nodes at the start in node order, freed nodes appended in arc order, the last taken first (nx_shims_definition_oracle.py, NetworkX not called)"
+      undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: >-
+        Not computed: the entry enumerates only on networks of at most twelve nodes
+        (derived/nx_shims.py), and an empty list there would claim that there is none.
 
 nxs_topological_sorts_set:
   params: {fn: nxs_topological_sorts, limit: 5000, ordered: false}
@@ -690,12 +747,18 @@ nxs_topological_sorts_set:
   oracles:
     definition:
       call: "recurse on any node whose predecessors are all placed; all orders (undefined above 5000)"
-      undefined_on: [star8]
-      undefined_reason: more than 5000 orders; the definition lists them all
+      undefined_on: [star8, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: >-
+        more than 5000 orders; the definition lists them all. Not computed: the entry enumerates
+        only on networks of at most twelve nodes (derived/nx_shims.py), and an empty list there
+        would claim that there is none.
     networkx:
       call: "every order of nx.all_topological_sorts(D), sorted (undefined above 5000)"
-      undefined_on: [star8]
-      undefined_reason: more than 5000 orders
+      undefined_on: [star8, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_reason: >-
+        more than 5000 orders. Not computed: the entry enumerates only on networks of at most
+        twelve nodes (derived/nx_shims.py), and an empty list there would claim that there is
+        none.
 
 nxs_colliders_order:
   params: {fn: nxs_colliders, v_structures: false, ordered: true}

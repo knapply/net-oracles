@@ -81,18 +81,18 @@ def compute(spec, fx):
         try:
             return [float(v) for v in nx.bidirectional_shortest_path(M, 0, last)]
         except nx.NetworkXNoPath:
-            return []
+            return [NA]
     if fn == "ord_bidir_dijkstra":
         try:
             length, path = nx.bidirectional_dijkstra(M, 0, last, weight=w)
         except nx.NetworkXNoPath:
-            return []
+            return [NA, float("inf")]
         return [float(v) for v in path] + [float(length)]
     if fn == "ord_astar":
         try:
             return [float(v) for v in nx.astar_path(M, 0, last, weight=w)]
         except nx.NetworkXNoPath:
-            return []
+            return [NA]
     raise ValueError(fn)
 
 

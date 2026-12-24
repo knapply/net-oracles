@@ -223,8 +223,8 @@ def flow_table(fx, use_weights):
             for v in range(n)]
     largest = max(raw, default=0.0)
     table = {"raw": raw, "fractional": frac, "normalized": norm,
-             "all_pairs": [x / total if total > 0 else 0.0 for x in raw],
-             "max": [x / largest if largest > 0 else 0.0 for x in raw]}
+             "all_pairs": [x / total if total > 0 else math.nan for x in raw],
+             "max": [x / largest if largest > 0 else math.nan for x in raw]}
     _FLOW_TABLES[key] = table
     return table
 

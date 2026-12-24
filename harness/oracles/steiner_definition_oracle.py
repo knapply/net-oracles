@@ -222,8 +222,10 @@ def kou_trees(fx, terms, weighted):
 
 def compute(fx, spec):
     weighted = bool(spec.get("weighted"))
-    if unusable(fx, weighted):
+    if fx.n == 0:
         return []
+    if unusable(fx, weighted):
+        raise unit.Refused("no single answer: a disconnected network, a parallel edge or a negative weight")
     if spec.get("stat") == "edges":
         trees = kou_trees(fx, terminal_list(fx, spec.get("terminals", "third")), weighted)
         if len(trees) != 1:

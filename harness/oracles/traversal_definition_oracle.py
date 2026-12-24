@@ -16,6 +16,7 @@ as floating-point sums, as NetworkX compares them. Encodings follow the candidat
 from __future__ import annotations
 
 import heapq
+import math
 import sys
 from pathlib import Path
 
@@ -273,7 +274,7 @@ def bidir_bfs(out_adj, in_adj, s, t):
                         rf.append(w)
                     if w in pred:
                         return walk(pred, succ, w)
-    return []
+    return [NA]    # no path
 
 
 def walk(pred, succ, w):
@@ -330,7 +331,7 @@ def bidir_dijkstra(out_adj, in_adj, s, t):
                     fw = nd + seen[1 - d_][w]
                     if final is None or final > fw:
                         final, meet = fw, w
-    return []
+    return [NA, math.inf]    # no path
 
 
 def astar(adj, s, t):
@@ -357,7 +358,7 @@ def astar(adj, s, t):
             enq[w] = nd
             heapq.heappush(heap, (nd, c, w, nd, cur))
             c += 1
-    return []
+    return [NA]    # no path
 
 
 def compute(spec, fx):
