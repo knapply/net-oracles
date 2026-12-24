@@ -48,8 +48,6 @@ bridges	rustworkx	tags
 bridging_centrality	networkx	tags
 centralization_betweenness	sna	tags
 centralization_eigenvector	igraph	tags
-classical_mds_points	stats	tags
-classical_mds_stress	stats	fixtures
 clustering_barrat	igraph	tags
 clustering_barrat	pyigraph	tags
 clustering_barrat	tnet	tags
@@ -94,8 +92,6 @@ cx_reaching_local_weighted	networkx	tags
 cx_second_order	networkx	tags
 cx_second_order_weighted	networkx	tags
 cx_voterank	networkx	fixtures
-cyc_basis	definition	tags
-cyc_basis	networkx	tags
 cyc_min_basis_weights	networkx	tags
 cyc_min_basis_weights_weighted	networkx	tags
 dag_closure_never	graphtool	tags
@@ -213,7 +209,6 @@ modularity_weighted	graspologic	tags
 network_error_model	sna	fixtures
 network_lag_model	sna	fixtures
 nx_cliques_order	networkx	fixtures
-nx_edge_betweenness_partition	definition	tags
 nx_eppstein	networkx	fixtures
 nx_greedy_modularity	networkx	fixtures
 nx_greedy_modularity_res	networkx	fixtures

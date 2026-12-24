@@ -20,7 +20,7 @@ Family: [Communities](index.html). Subfamily: Modularity-based detection. Concep
 
 Spinglass communities of a connected network by simulated annealing of a Potts Hamiltonian (Reichardt and Bornholdt).
 
-<div class="formula-block"><p class="formula-name"><strong>Potts Hamiltonian (Reichardt and Bornholdt 2006)</strong> <span class="applies">applies to: connected, undirected</span></p><div class="formula">\[\mathcal H(\sigma)=-\sum_{i\ne j}\bigl(A_{ij}-\gamma p_{ij}\bigr)\delta(\sigma_i,\sigma_j)\]</div><p class="formula-where">Minimizing \(\mathcal H\) is maximizing modularity at \(\gamma=1\); minimized by simulated annealing, so the result is stochastic. Traag and Bruggeman 2009 add negative weights. Stated for connected networks.</p></div>
+<div class="formula-block"><p class="formula-name"><strong>Potts Hamiltonian (Reichardt and Bornholdt 2006)</strong> <span class="applies">applies to: connected, undirected</span></p><div class="formula">\[\mathcal H(\sigma)=-\sum_{i\ne j}\bigl(A_{ij}-\gamma p_{ij}\bigr)\delta(\sigma_i,\sigma_j)\]</div><p class="formula-where">Minimizing \(\mathcal H\) is maximizing modularity at \(\gamma=1\); minimized by simulated annealing, so the result is stochastic. Any partition is accepted as long as the energy stated is that of the partition stated; on connected graphs of at most 10 nodes the least energy over all partitions is listed. Traag and Bruggeman 2009 add negative weights. Stated for connected networks.</p></div>
 
 ## Variants {#concept-variants}
 

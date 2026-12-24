@@ -20,6 +20,7 @@ import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import unit  # noqa: E402
+from runner import objects  # noqa: E402
 from derived import nx_shims as D  # noqa: E402
 
 ORACLE = "networkx"
@@ -331,20 +332,14 @@ def fw_tree_valid(fx, negative):
 
 
 def euler_valid(fx):
-    """[every edge used once, each step starts where the last ended, the walk starts and ends at
-    node 0] for nx.eulerian_circuit on the multigraph of the edges (nodes without edges left out,
-    since NetworkX asks for a connected graph)."""
+    """nx.eulerian_circuit from node 0 on the multigraph of the edges (nodes without edges left out,
+    since NetworkX asks for a connected graph); the entry's checks are made on it."""
     e = D.eulerian(fx)
     g = (nx.MultiDiGraph if e.directed else nx.MultiGraph)()
     g.add_node(0)
     for k, (a, b) in enumerate(zip(e.src, e.tgt)):
         g.add_edge(a, b, key=k)
-    walk = list(nx.eulerian_circuit(g, source=0, keys=True))
-    used = sorted(k for _, _, k in walk)
-    once = int(used == list(range(len(e.src))))
-    chain = int(all(walk[i][1] == walk[i + 1][0] for i in range(len(walk) - 1)))
-    ends = int(not walk or (walk[0][0] == 0 and walk[-1][1] == 0))
-    return [once, chain, ends]
+    return [tuple(t) for t in nx.eulerian_circuit(g, source=0, keys=True)]
 
 
 def euler_circuit(fx):
@@ -414,7 +409,8 @@ def version() -> str:
 
 def cell(variant, spec, fx):
     try:
-        return compute(spec["params"], fx)
+        values = compute(spec["params"], fx)
+        return objects.of_fixture(spec, fx, values) if spec.get("object") else values
     except Exception as exc:  # NetworkX rejects this input
         raise unit.Refused(f"{type(exc).__name__}: {str(exc)[:120]}")
 

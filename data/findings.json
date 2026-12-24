@@ -2134,5 +2134,19 @@
   "expected": "(3 + 3 + 1) / 3 = 7/3: igraph 1.0.0 (python-igraph knn, R igraph knn) and graph-tool 4.1 (avg_neighbor_corr) give 2.3333333333333335",
   "evidence": "multi_loops_und, avg_nbr_deg and avg_deg_conn with their subset forms (harness/golden). The definition had followed NetworkX and was corrected with this finding: the degree that divides counts both ends of a loop, so the sum must, or the quotient is no mean of the neighbours' degrees",
   "references": []
+ },
+ {
+  "id": "F212",
+  "tool": "igraph",
+  "version": "1.0.0",
+  "measure": "classical_mds",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "layout_mds (python-igraph) scales its axes wrongly where the leading eigenvalue repeats",
+  "reproduction": "import igraph as ig\nY = ig.Graph.Star(8).layout_mds(dim=2).coords\nprint([sum(p[i] * p[j] for p in Y) for i, j in ((0, 0), (1, 1), (0, 1))])   # [3.6464, 0.3536, 0.0]",
+  "observed": "the two axes have squared lengths 3.6464 and 0.3536 on a star with 7 leaves, 0.7134 and 0.2866 on the complete graph of 6 nodes, 0.8973 and 0.1027 on that of 8; the same with any seed. On complete graphs of 4, 5, 7, 10 and 52 nodes with the distances given to 0.5 and 0.5 they are right (state_migration, 52 nodes, is off by 7e-7)",
+  "expected": "in classical scaling an axis has the squared length of its eigenvalue: 2 and 2 on the star (2 four times), 0.5 and 0.5 on every complete graph. R's stats::cmdscale and R igraph 1.6.0 (layout_with_mds, on the star) give this",
+  "evidence": "complete6, star8 and real_small_state_migration, classical_mds_points: the runner's check of the configuration (runner/objects.py classical_scaling) failed on python-igraph's points and passed on cmdscale's; on the networks where the first three eigenvalues differ python-igraph passes it. The two lengths add up to 4 = 2 + 2 on the star, as if the two eigenvectors taken from the repeated eigenvalue were not at right angles",
+  "references": []
  }
 ]

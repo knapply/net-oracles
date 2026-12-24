@@ -678,7 +678,7 @@
      "applies_to": [
       "undirected"
      ],
-     "where": "In each component the colour of a node is the parity of its distance from a start node; the colouring is unique up to swapping the two colours in each component. A test of a node set \\(X\\) asks that every edge has exactly one end in \\(X\\)."
+     "where": "In each component the colour of a node is the parity of its distance from a start node; the colouring is unique up to swapping the two colours in each component, so any proper colouring with two colours is accepted. A test of a node set \\(X\\) asks that every edge has exactly one end in \\(X\\)."
     }
    ],
    "variants": {
@@ -1941,7 +1941,7 @@
      "applies_to": [
       "undirected"
      ],
-     "where": "The cycle space over GF(2) has dimension \\(m-n+c\\) (cyclomatic number); the cycles closed by the non-tree edges of a spanning forest are a basis. The basis depends on the forest chosen, so the cycles are not unique, only their number."
+     "where": "The cycle space over GF(2) has dimension \\(m-n+c\\) (cyclomatic number); the cycles closed by the non-tree edges of a spanning forest are a basis. The basis depends on the forest chosen, so the cycles are not unique, only their number: any set of that many independent cycles is accepted."
     }
    ],
    "variants": {
@@ -3929,7 +3929,7 @@
      "applies_to": [
       "any"
      ],
-     "where": "A closed walk using every edge exactly once. Isolated nodes do not matter. A loop adds 2 to the degree, so it keeps the parity."
+     "where": "A closed walk using every edge exactly once. Isolated nodes do not matter. A loop adds 2 to the degree, so it keeps the parity. A graph usually has many circuits, and any closed walk that uses every edge once is accepted."
     },
     {
      "name": "Eulerian path",
@@ -5528,7 +5528,7 @@
      "applies_to": [
       "any"
      ],
-     "where": "Each round replaces a node's label by a hash of its own label and the sorted labels of its neighbours (edge labels can be included)."
+     "where": "Each round replaces a node's label by a hash of its own label and the sorted labels of its neighbours (edge labels can be included). What the method fixes is which nodes share a label after each round; on that several tools agree. The digest itself depends on the text hashed, the hash function and the digest size, so a digest is a statement about one tool."
     },
     {
      "name": "Graph hash",
@@ -6040,7 +6040,7 @@
      "applies_to": [
       "undirected"
      ],
-     "where": "Every edge touches a matched node; \\(\\tfrac12\\nu(G)\\le|M|\\le\\nu(G)\\). The smallest maximal matching (minimum maximal matching) is NP-hard."
+     "where": "Every edge touches a matched node; \\(\\tfrac12\\nu(G)\\le|M|\\le\\nu(G)\\). A graph usually has many maximal matchings, of different sizes, and any of them is accepted. The smallest maximal matching (minimum maximal matching) is NP-hard."
     }
    ],
    "variants": {

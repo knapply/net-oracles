@@ -227,14 +227,14 @@ why = "the statistic of every relabeling is nacf's; the script only counts how m
 [[restated]]
 area = "nx_shims"
 lineage = "networkx"
-entries = ["nxs_from_prufer", "nxs_tree_lca", "nxs_recursive_cycles", "nxs_cycle_basis",
+entries = ["nxs_from_prufer", "nxs_tree_lca", "nxs_recursive_cycles",
     "nxs_find_cycle_none", "nxs_find_cycle_none_source", "nxs_find_cycle_original",
     "nxs_find_cycle_reverse", "nxs_find_cycle_reverse_source", "nxs_find_cycle_ignore",
     "nxs_find_cycle_ignore_source", "nxs_contracted_loops_order", "nxs_contracted_noloops_order",
     "nxs_fw_tree_pred", "nxs_fw_tree_pred_negative", "nxs_topological_sorts",
-    "nxs_colliders_order", "nxs_v_structures_order", "nxs_euler_circuit"]
-why = "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Paton's cycle basis from NetworkX's root and stack order, Johnson's circuits, the Knuth-Szwarcfiter deque, Hierholzer's walk on a copy of the graph, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them"
-corroborated_by = "the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area: the cycles as a set, a basis checked as a basis, a walk checked as an Euler circuit), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
+    "nxs_colliders_order", "nxs_v_structures_order"]
+why = "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Johnson's circuits, the Knuth-Szwarcfiter deque, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them"
+corroborated_by = "the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
 
 [[restated]]
 area = "nx_shims"
@@ -251,18 +251,11 @@ why = "the value is one of several valid answers and the one reported follows ti
 corroborated_by = "a validity entry judged by properties (the set is connected and dominating; the added edges make the graph chordal and none can be left out; the edges kept are a subdivision of K5 or K3,3), the exact known answers of the family structure_nx_small_graphs where the answer is forced, or a second tool with the same documented tie rules"
 
 [[restated]]
-area = "community_nx"
-lineage = "networkx"
-entries = ["nx_girvan_newman", "nx_edge_betweenness_partition"]
-why = "where several edges tie for the highest betweenness the method's authors remove one of them chosen at random (Newman and Girvan, in the paper that accompanies the method), so the partition is not unique there by their own rule; the definition removes the first such edge in NetworkX's edge order, which it rebuilds, one possible draw and NetworkX's"
-corroborated_by = "the rows without a tie at any step, where the partition is uniquely defined (the definition can detect ties exactly and decline elsewhere), an exact known answer on a forced case (three complete graphs in a chain), or a second tool on the tie-free rows"
-
-[[restated]]
 area = "nx_order"
 lineage = "networkx"
-entries = ["nxo_kosaraju", "nxo_biconnected"]
+entries = ["nxo_kosaraju_order", "nxo_biconnected_order"]
 why = "the components are listed in the order NetworkX's own search finds them (the finish order of a search of the reversed graph; the procedure of biconnected_component_edges), which the definition restates"
-corroborated_by = "the same components compared as a set of sets, which every tool with strongly connected and biconnected components can give, or a second tool that documents the same output order"
+corroborated_by = "a second tool that documents the same output order; the components themselves, as sets, are nxo_kosaraju and nxo_biconnected, which igraph gives too"
 
 [[restated]]
 area = "nx_order"
@@ -284,13 +277,6 @@ lineage = "networkx"
 entries = ["nxo_prominent_greedy"]
 why = "a greedy heuristic whose value is defined by its procedure and tie rule; the definition follows the same steps (the node of largest gain at each step), so on the rows without a tie the two are one procedure"
 corroborated_by = "the known-answer family prominent_group_undefined on the rows it binds (no group, or no pair outside it), a property entry that checks the group's exact betweenness against the value reported, or a second tool with a documented greedy rule"
-
-[[restated]]
-area = "bipartite_nx"
-lineage = "networkx"
-entries = ["bipartite_color"]
-why = "a two-colouring is unique only up to swapping the sides of each component; the side given colour 1 (the smallest node with a successor, 0 for isolated nodes) is NetworkX's choice, restated"
-corroborated_by = "the colouring compared up to a swap of sides per component (a property entry: every edge joins the two colours), or the exact known answer on a connected bipartite graph once one node's colour is fixed"
 
 [[restated]]
 area = "centrality_extra"
@@ -345,9 +331,9 @@ corroborated_by = "the weight of the forest and the length of the path, which ar
 [[restated]]
 area = "cycles"
 lineage = "networkx"
-entries = ["cyc_basis", "cyc_find_cycle", "cyc_find_cycle_reverse", "cyc_find_cycle_ignore"]
-why = "NetworkX's cycle_basis and find_cycle restated: the basis found and the cycle returned depend on its root, stack and edge order"
-corroborated_by = "a property entry (the cycles are independent and span the cycle space; the edges returned close a cycle), the weights of a minimum cycle basis (cyc_min_basis_weights), which are uniquely defined, or a second tool with the same documented order"
+entries = ["cyc_find_cycle", "cyc_find_cycle_reverse", "cyc_find_cycle_ignore"]
+why = "NetworkX's find_cycle restated: which cycle is returned depends on the order in which its search takes the edges"
+corroborated_by = "a property entry (the edges returned close a cycle), or a second tool with the same documented order"
 
 [[restated]]
 area = "graph_theory"
@@ -359,10 +345,10 @@ corroborated_by = "the tour checked as a Hamiltonian cycle with its length compa
 [[restated]]
 area = "matching"
 lineage = "networkx"
-entries = ["matching_maximal", "matching_check_maximal", "color_largest_first",
+entries = ["matching_check_maximal", "color_largest_first",
     "color_connected_sequential_bfs", "color_connected_sequential_dfs", "color_saturation_whole_degree"]
-why = "greedy procedures whose result is fixed by the order used: a maximal matching by NetworkX's edge order, the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition"
-corroborated_by = "a property entry (a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order; graph-tool's sequential_vertex_coloring now gives the largest-first and connected-sequential colourings of undirected graphs"
+why = "greedy procedures whose result is fixed by the order used: the tests on the maximal matching NetworkX's edge order gives (whether it is perfect depends on it), the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition"
+corroborated_by = "a property entry (matching_maximal: a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order; graph-tool's sequential_vertex_coloring now gives the largest-first and connected-sequential colourings of undirected graphs"
 
 # Not listed: color_saturation_largest_first, girvan_newman_membership, fast_greedy_membership and
 # fast_greedy_resolution. The definition follows the papers and breaks ties by a rule of its own, and
@@ -391,7 +377,7 @@ entries = ["wl_hash", "wl_hash_iter5_digest8", "wl_hash_node_labels", "wl_hash_e
     "wl_hash_both_labels", "wl_subgraph", "wl_subgraph_initial", "wl_subgraph_node_labels",
     "wl_subgraph_edge_labels"]
 why = "Weisfeiler-Lehman refinement (Shervashidze et al. 2011) fixes the colour classes, not the digest: the hash is NetworkX's encoding (the label joined to the sorted neighbour labels, a BLAKE2b digest, the counter of labels), written from its documentation, so only NetworkX can agree with these numbers"
-corroborated_by = "the partition the hash induces (the colour classes after k rounds, compared up to renaming), which any colour refinement gives; the digest itself only a second tool that documents the same encoding"
+corroborated_by = "the partition the hash induces (the colour classes after k rounds, compared up to renaming), which wl_subgraph_classes holds for the unlabelled graph and scikit-network gives too; the digest itself only a second tool that documents the same encoding"
 
 [[restated]]
 area = "graph_matrices"
@@ -521,14 +507,6 @@ lineage = "igraph"
 entries = ["centralization_eigenvector"]
 why = "igraph's convention: direction ignored, a loop counted twice, and the divisor n - 2, a maximum for which Freeman gives no value and which the star does not attain"
 corroborated_by = "the undivided sum of differences, which any eigenvector centrality gives, or a second tool with the divisor stated; graph-tool's eigenvector centrality now gives the sum"
-
-[[restated]]
-area = "roles"
-lineage = "r-stats"
-entries = ["classical_mds_points", "classical_mds_eigenvalues", "classical_mds_gof",
-    "classical_mds_stress"]
-why = "the definition and cmdscale take the eigenvalues from the same LAPACK symmetric routine, the two goodness-of-fit numbers are cmdscale's criteria, and unreachable pairs get the largest finite distance plus one"
-corroborated_by = "the eigenvalues by another route (extended precision, or the characteristic polynomial in exact arithmetic) on the small fixtures, or a second tool's scaling"
 
 [[restated]]
 area = "topography"

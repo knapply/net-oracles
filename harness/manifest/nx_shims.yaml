@@ -164,11 +164,16 @@ nxs_cycle_basis:
   params: {fn: nxs_cycle_basis}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: cycle_basis
+    lines: "one line per cycle of the basis, its nodes in turn"
   oracles:
     networkx:
-      call: "nx.cycle_basis(G) on the simple graph, in its order"
+      call: "the same three values of nx.cycle_basis(G)"
     definition:
-      call: "Paton's spanning-tree search restated: components rooted at the last node not yet reached, the latest node first, neighbours in insertion order, each non-tree edge closing a cycle through the tree path (nx_shims_definition_oracle.py, NetworkX not called)"
+      call: "the runner's checks of the answered basis (runner/objects.py cycle_basis): the number of cycles, whether each is a cycle of the simple graph that repeats no node, and the rank of their edge sets modulo 2; a basis has m - n + c independent cycles (Kirchhoff 1847), and any such set is right"
+    pyigraph:
+      call: "the same three values of Graph.fundamental_cycles() on the simple graph"
 
 nxs_cycle_basis_check:
   params: {fn: nxs_cycle_basis_check}
@@ -742,15 +747,18 @@ nxs_euler_circuit:
   params: {fn: nxs_euler_circuit}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: euler_circuit
+    lines: "one line per step, (from, to, copy): the copy tells parallel edges apart and may be left out"
   oracles:
     networkx:
-      call: "list(nx.eulerian_circuit(G, source = 0, keys = True))"
+      call: "the same three tests on nx.eulerian_circuit(G, source = 0, keys = True)"
       undefined_on: [empty, gnp_und_sparse, multi_loops_und, real_small_borders_africa, real_small_go_slim, two_triangles_isolate]
       undefined_reason: >-
         NetworkX refuses a graph that is not connected (or has no node) (borders_africa and go_slim
         have isolated nodes and more than one component; measured: 'G is not Eulerian').
     definition:
-      call: "Hierholzer's walk restated on the copy NetworkX walks (edges re-added node by node): the first remaining edge (first neighbour, lowest key) taken at each node, a directed graph walked reversed, a step reported when backing out of a node with no edge left (nx_shims_definition_oracle.py, NetworkX not called)"
+      call: "the runner's checks of the answered walk (runner/objects.py euler_circuit) in the network with every edge twice (undirected) or with its reverse (directed): every edge used once, each step starts where the last ended, the walk starts and ends at node 0; such a walk exists where every edge can be reached from node 0 (Euler 1736, Hierholzer 1873), and any is right"
       undefined_on: [empty, gnp_und_sparse, multi_loops_und, real_small_borders_africa, real_small_go_slim, two_triangles_isolate]
       undefined_reason: >-
         the doubled graph is not connected, every node counted (or has no node): the walk from
@@ -763,14 +771,17 @@ nxs_euler_valid:
   params: {fn: nxs_euler_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: euler_circuit
+    lines: "one line per step, (from, to, copy): the copy tells parallel edges apart and may be left out"
   oracles:
     definition:
-      call: "[every edge used once, each step starts where the last ended, the walk starts and ends at node 0]"
+      call: "the runner's checks of the answered walk (runner/objects.py euler_circuit) in the network with every edge twice (undirected) or with its reverse (directed): every edge used once, each step starts where the last ended, the walk starts and ends at node 0; such a walk exists where every edge can be reached from node 0 (Euler 1736, Hierholzer 1873), and any is right"
       undefined_on: [real_small_go_slim, two_triangles_isolate]
       undefined_reason: >-
         edges in a second component are never reached from node 0, so no
         circuit from node 0 covers all edges
     networkx:
-      call: "[every edge used once, each step starts where the last ended, the walk starts and ends at node 0] for nx.eulerian_circuit(M, source = 0, keys = True) on the multigraph of the edges (nodes without edges left out): the definition's checks applied to NetworkX's circuit"
+      call: "the same three tests on nx.eulerian_circuit(G, source = 0, keys = True)"
       undefined_on: [real_small_go_slim, two_triangles_isolate]
       undefined_reason: edges outside the component of node 0 are never reached (NetworkX refuses the graph)

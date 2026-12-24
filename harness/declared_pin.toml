@@ -39,4 +39,7 @@
 # 300 to 299 (key-teeth): betweenness of bct, twice the value on an undirected network.
 # 299 to 296 (corroborate-9): graspologic's normalized Laplacian (two entries) agrees on directed graphs too
 # once it is given the reversed arcs; igraph's leading_eigen declares undefined graphs only (its line was left over).
-unchecked = 296
+# 296 to 291 (corroborate-9): five entries are judged by what every right answer has (a lawful division, a basis of the
+# simple graph, a configuration up to rotation), so no difference is left to declare: nx_edge_betweenness_partition,
+# cyc_basis (two sides), classical_mds_points, classical_mds_stress (undefined on its fixtures, not different).
+unchecked = 291

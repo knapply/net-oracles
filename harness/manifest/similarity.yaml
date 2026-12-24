@@ -81,6 +81,20 @@ wl_hash_both_labels:
       undefined_when: [multi_edges]
       undefined_reason: edge labels need a network without parallel edges (a NetworkX Graph has one label per pair)
 
+# What the refinement itself fixes: which nodes have the same colour after each round. The digests of the entries
+# around it are one tool's encoding of these classes.
+wl_subgraph_classes:
+  params: {fn: wl_subgraph, output: classes, iterations: 3}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: "per node its colour class after rounds 1, 2 and 3 on the simple undirected graph, all nodes alike at the start (round 1: the degree); in each round the classes are numbered from 0 in the order of their first node (similarity_definition_oracle.py: the signatures compared as they are, nothing hashed)"
+    networkx:
+      call: "nx.weisfeiler_lehman_subgraph_hashes(G, iterations = 3): the nodes with one hash in a round are a class, numbered in the same way"
+    sknetwork:
+      call: "sknetwork.topology.color_weisfeiler_lehman(adjacency, max_iter = 1, 2, 3), numbered in the same way"
+
 wl_subgraph:
   params: {fn: wl_subgraph}
   applies_to: any

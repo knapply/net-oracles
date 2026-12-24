@@ -423,6 +423,24 @@ infomap_codelength:
         and infomap_partition check that a candidate's partition is never longer than Infomap's. No
         reference output is kept on these fixtures: the oracle does not run them.
 
+# Which partition a search ends at is its own; that the length it states is the length of that partition is not.
+infomap_codelength_of_partition:
+  params: {fn: infomap, trials: 10, seed: 1, output: value_and_labels}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  object:
+    check: codelength_of_partition
+    lines: "the codelength in bits, then the module of each node, one per line"
+  oracles:
+    definition:
+      call: "1: the codelength stated is that of the partition stated, which the runner computes from the map equation (Rosvall and Bergstrom 2008; runner/objects.py codelength_of_partition). Any partition may be answered; infomap_codelength holds the shortest length there is on graphs of at most 10 nodes"
+      undefined_on: [single_node]
+      undefined_reason: &no_walk "an undirected network without an edge has no random walk, and no codelength"
+    infomap:
+      call: "the same check of Infomap's codelength and modules (10 trials, seed 1), with the flow of infomap_codelength"
+      undefined_on: [single_node]
+      undefined_reason: *no_walk
+
 # igraph's cluster_infomap() does not use the undirected flow of Rosvall
 # and Bergstrom (2008) (visit rates s_a / 2m, no teleportation) that the
 # candidate uses for undirected networks: it reads an undirected network as
@@ -843,6 +861,25 @@ spinglass_energy:
         -32.455 in 23 of 50 against -31.744; real_weights_und -43.716 in 5
         against -43.043; uniform_weights -37.341 in 17 against -36.995;
         weighted_und -50.289 in 10 against -48.647).
+
+# As infomap_codelength_of_partition: the energy stated is held to the partition stated with it.
+spinglass_energy_of_partition:
+  params: {fn: spinglass, seed: 1, output: value_and_labels}
+  applies_to: undirected
+  tolerance: {rel: 0, abs: 0}
+  object:
+    check: energy_of_partition
+    lines: "the energy, then the group of each node, one per line"
+  oracles:
+    definition:
+      call: "1: the energy stated is that of the partition stated, which the runner computes from the Hamiltonian (Reichardt and Bornholdt 2006; runner/objects.py energy_of_partition). Any partition may be answered; spinglass_energy holds the least energy there is on connected graphs of at most 10 nodes"
+      undefined_on: [single_node]
+      undefined_reason: &no_null_model "without an edge the null model k_i k_j / 2m does not exist"
+    pyigraph:
+      call: "the same check of community_spinglass() on the simple graph (random.seed(1)), the energy from igraph's own modularity Q of its partition: -(m Q + sum_i k_i^2 / 4m)"
+      undefined_on: [single_node]
+      undefined_when: [disconnected]
+      undefined_reason: "without an edge the null model does not exist, and igraph refuses disconnected networks"
 
 spinglass_energy_simple:
   randomized: {returns: value}
