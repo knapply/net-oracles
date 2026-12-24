@@ -246,7 +246,7 @@ networkit_oracle.py	^refused: ValueError: Group size must be between 1 and the n
 r_inference.R	^refused: (argument mu must be a numeric vector|'size' cannot exceed nrow)	two_nodes	0	sna::netlogit draws from the dyads, and two nodes have too few of them
 r_inference.R	^refused: NA/NaN/Inf in foreign function call		0	sna::lnam gets no finite value from its search on a few very small graphs
 r_inference.R	^refused: singular matrix 'a' in solve$		0	sna::lnam inverts a matrix that is singular on the graph
-r_inference.R	^refused: reached elapsed time limit$		0	the script gives each fit 300 seconds; sna::lnam runs into it on graphs of two nodes and more
+r_inference.R	^refused: reached elapsed time limit$		0	the script gives each fit 300 seconds; sna::lnam runs into it on some graphs from two nodes on, sna::netlogit on larger ones (seen at 160 to 517 nodes)
 r_css.R	^refused: cannot allocate vector of size		200	n reports of n x n ties: 187 GB on 2,928 nodes
 bipartite_nx_definition_oracle.py	^declined: every two disjoint edges lie in a perfect matching: a larger k is not searched$		0	sets of three and more edges are searched on the smaller graphs only
 bipartite_nx_definition_oracle.py	^declined: no edges: no perfect matching to extend to$		0	the measure is of what the graph lacks
