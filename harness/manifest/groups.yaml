@@ -885,13 +885,19 @@ core_periphery_minres_coreness:
   non_numbers: [nan]
   params: {fn: core_periphery_continuous, fit: minres, output: coreness}
   applies_to: any
-  tolerance: {rel: 0, abs: 2.0e-9}
+  tolerance: {rel: 0, abs: 2.6e-10}
   note: >-
-    The coreness is the minimizer of a smooth objective: both sides stop
-    an iterative optimizer (largest difference seen 5.5e-10), which leaves
-    them apart by more than rounding; no bound is derived yet (tolerance_unbounded.tsv). Two sources, the definition script and
-    psych, and two hand-proved cases (complete6, complete5_dir:
-    answers/families/core_periphery_minres_small_graphs.toml).
+    The coreness c minimizes f = sum (a_ij - c_i c_j)^2. The definition's vector is within 1.4e-12
+    of a minimizer on every network, by the gradient and the Hessian at the vector itself
+    (Newton-Kantorovich; scripts/answer_bounds.py). The tolerance is derived from the objective: an
+    error e of every element of the unit vector raises f by at most half the largest eigenvalue
+    of its Hessian times n |c|^2 e^2, which stays within the rounding of f (u f, u = 2^-53) up to
+    e = 2.67e-10 on the strictest network compared, bea_use71 (the networks that a coreness fits
+    exactly have no such limit; their answers are known). So every vector within the tolerance has
+    the minimum objective in double precision, and one outside it was left before the minimizer
+    by its own stopping rule.
+    Two sources, the definition script and psych, and two hand-proved cases (complete6,
+    complete5_dir: answers/families/core_periphery_minres_small_graphs.toml).
   oracles:
     definition:
       call: "scipy L-BFGS-B (c >= 0) from 21 starts minimizing sum (a_ij - c_i c_j)^2; unit-norm coreness (1 / sqrt(n) for every node when every pair is tied on three or more nodes: the only minimizer is c = 1)"
@@ -927,12 +933,15 @@ core_periphery_minres_coreness:
         with unchanged code the coreness of gnp_und_sparse moved by 2.2e-5 between two hosted
         runners. Either point is as good an answer, so a rerun is held to this side's tolerance.
       note: >-
-        psych's optimizer stops at its own default tolerance, so its coreness agrees with
-        the definition's to four or five digits, not to rounding: the largest difference
-        seen on the fixtures is 1.6e-5 (osm_village; a unit-length vector, entries up to
-        0.6), and the tolerance of this side is about three times that. A wrong objective
-        moves the vector far more (the correlation fit's coreness differs from this one in
-        the first digit).
+        psych's help says that it minimizes with R's optim, whose help gives the stopping rule: an
+        iteration that lowers the objective f by less than 1e7 machine epsilons of it (L-BFGS-B's
+        default; the other methods stop at 1e-8). An objective within d = 2.2e-9 max(f, 1) of its
+        minimum leaves the vector within sqrt(2 d / m) of the minimizer, m the smallest eigenvalue of
+        the Hessian there, which is 3.8e-4 of the unit vector on osm_village, the flattest network
+        compared (f = 211, m = 1.96). The tolerance of this side is held below that, at 5e-5; the
+        committed values use at most 1.6e-5 of it (osm_village), with a residual within 4e-9 of the
+        minimum. A wrong objective moves the vector far more (the correlation fit's coreness
+        differs from this one in the first digit).
       only_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse,
         gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
         multi_loops_und, real_small_bea_use71, real_small_borders_africa,

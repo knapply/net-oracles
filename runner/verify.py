@@ -118,7 +118,7 @@ import tomllib
 from runner import hits_spectrum as hsmod  # noqa: E402
 from runner import not_unique as numod  # noqa: E402
 from runner import candidate as candmod, cells, config, declared as declmod, declined as declinedmod, judge as judgemod, objects as objmod, plan as planmod, \
-    ranges, references as refs, portable, run as runmod, schema, sized as sizedmod
+    randomized, ranges, references as refs, portable, run as runmod, schema, sized as sizedmod
 from runner import readings as readmod  # noqa: E402
 from runner.schema import Outcome, Status
 
@@ -233,6 +233,7 @@ class Built:
         self.declared_problems = []
         self.declined = []        # the entries of expect/declined.toml (runner.declined)
         self.manifest = []
+        self.by_seeds = []        # rows not built: the randomized lane judges the seeds themselves
         self.size_limited = []    # sized rows planned but not run: {id, graph, entry, oracle, detail}
         self.sized_refused = []   # goldens of pairs the admission rule does not admit (never compared)
         self.sized_labels = []
@@ -450,6 +451,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
         b.spec["graphs"][gid] = {k: v for k, v in g.items() if k not in ("meta_sha256", "tags")}
     golden_cache = {}
     sampling = load_sampling()
+    sampled, whole = set(getattr(cand, "randomized_entries", {}) or {}), None
     n_unavail = 0
     declared = load_declared(cand.expect_path("documented.toml"))
     b.declared = declared
@@ -480,6 +482,14 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
             for oracle, os_ in spec["oracles"].items():
                 if "/" in oracle and gid not in os_["only_on"]:
                     continue
+                if (os_ or {}).get("seed_sample") and os_["seed_sample"].split("/")[0] in sampled:
+                    # a mean over seeds of a tool whose seed sample judges the candidate on this fixture
+                    # in the randomized lane, by the law: no window on the mean is judged besides it
+                    whole = whole or {k: s for _a, k, s in refs.load_manifest(refs_dir)}
+                    law = randomized.seeds_entry(refs_dir, whole, os_, gid, tags)
+                    if law:
+                        b.by_seeds.append(f"{gid}/{key}/{oracle}")
+                        continue
                 if gid.startswith("real_small_") and sizedmod.over_size_limit(os_.get("size_limit"), g["n"], g["m"]):
                     # the scripts do not run an oracle over its size_limit on a real small network
                     # (harness/common.py size_skip): it gives no reference there, and the row is not built
@@ -2124,6 +2134,7 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
                 problems.append(f"mutation: {blocked_n} of {len(final.rows)} rows were not judged on a value "
                                 "(blocked or missing); a mutation run must judge every row")
         summary = summarize(final, n_main, t_start, b, pin, {"not_planted": not_planted, "problems": problems})
+        summary["judged_by_seeds"] = list(b.by_seeds)
         summary["platform"] = {"os": portable.OS, "limitations": portable.limitations()}
         summary["mapped"] = mapped_share(b, refs_dir)
         summary["held_to"] = held_to(cand, getattr(cand, "anchored", None), held_by)

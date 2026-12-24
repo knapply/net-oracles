@@ -164,6 +164,49 @@ def reference_sample(refs_dir, oracle, fixture, key, size=None):
     return None if blocks is None else blocks[0]
 
 
+def seeds_side(refs_dir, manifest, ospec, fixture, tags):
+    """(entry of seed samples, its oracle, law) of an oracle side of a mean over seeds (its
+    `seed_sample: ENTRY/ORACLE`), or None without a sample on this fixture. law: `same`, `declared` (the
+    manifest declares it different there) or `own` (declared, and the side's `own_law` names the
+    finding with the cause)."""
+    link = (ospec or {}).get("seed_sample")
+    if not link:
+        return None
+    key, oracle = link.split("/")
+    side = ((manifest.get(key) or {}).get("oracles") or {}).get(oracle)
+    if side is None or fixture in (side.get("undefined_on") or []) or set(side.get("undefined_when") or []) & tags \
+            or reference_sample(refs_dir, oracle, fixture, key) is None:
+        return None
+    law = "same" if not declared_away(side, fixture, tags) else "own" if side.get("own_law") else "declared"
+    return key, oracle, law
+
+
+def seeds_entry(refs_dir, manifest, ospec, fixture, tags):
+    """The entry of seed samples that judges a candidate against this side on this fixture in place of
+    the window on the mean, or None: where the side's law is declared different with no cause of
+    its own named, the window stays the only comparison."""
+    got = seeds_side(refs_dir, manifest, ospec, fixture, tags)
+    return got[0] if got and got[2] != "declared" else None
+
+
+def seed_pair(refs_dir, manifest, spec, a, b, fixture, tags):
+    """(the seeds entry's spec, a's sample, b's sample, the sides that follow a law of their own),
+    each sample flat, when the laws of the seeds judge the oracle sides a and b of `spec` on this
+    fixture, so that the window on their means does not (harness/randomized.md, "The windows on a mean
+    quality"); else None."""
+    oracles = spec.get("oracles") or {}
+    got = {o: seeds_side(refs_dir, manifest, oracles.get(o), fixture, tags) for o in (a, b)}
+    if None in got.values() or got[a][0] != got[b][0]:
+        return None
+    own = [o for o in (a, b) if got[o][2] == "own"]
+    if not own and any(g[2] == "declared" for g in got.values()):
+        return None
+    seeds = manifest[got[a][0]]
+    samples = [refs.mode_values(refs.reference_block(refs.parse_golden(refs.golden_path(
+        refs_dir, got[o][1], fixture, got[o][0])), seeds), "distribution") for o in (a, b)]
+    return (seeds, *samples, own)
+
+
 # ------------------------------------------------------------------ planning
 
 def lane_fixtures(refs_dir, spec):
@@ -527,7 +570,9 @@ def reference_rows(refs_dir):
     there by either step (a stale declaration). A fixture listed in differs_on is one where the law
     is not uniquely defined: with two libraries their pair must differ there; with three or more
     every side lists the fixture when any two differ, and a pair the tests cannot tell apart there
-    is reported as agreeing where another pair differs."""
+    is reported as agreeing where another pair differs. A side with a law of its own (`own_law`, the
+    finding with the cause) lists only the fixtures where that side differs from another, and neither
+    vouches for the others' lists nor is vouched for by them."""
     from runner import verify
     try:
         import json as _json
@@ -560,7 +605,8 @@ def reference_rows(refs_dir):
             for o, os_ in sorted((spec.get("oracles") or {}).items()):
                 blocks = reference_blocks(refs_dir, o, gid, key, size)
                 if blocks is not None:
-                    sides[o] = (blocks, declared_away(os_ or {}, gid, tags), gid in ((os_ or {}).get("differs_on") or []))
+                    sides[o] = (blocks, declared_away(os_ or {}, gid, tags), gid in ((os_ or {}).get("differs_on") or []),
+                                bool((os_ or {}).get("own_law")))
             names, g_rows = sorted(sides), []
             for i, a in enumerate(names):
                 for b_ in names[i + 1:]:
@@ -578,7 +624,8 @@ def reference_rows(refs_dir):
                     doc, on = sides[a][1] or sides[b_][1], sides[a][2] or sides[b_][2]
                     why = "; ".join(first) if first else (
                         f"every fresh block rejects at {SCREEN_ALPHA} (smallest p {ps})" if both else "")
-                    info = {"screened": screened, "fresh_p": [p for _all, p in fresh], "differs": bool(why)}
+                    info = {"screened": screened, "fresh_p": [p for _all, p in fresh], "differs": bool(why),
+                            "sides": (a, b_)}
                     if why and doc:
                         oc, detail = DOC, "differs (declared: " + doc[:120] + "): " + why
                     elif why:
@@ -599,12 +646,16 @@ def reference_rows(refs_dir):
                         oc, detail = MATCH, (f"indistinguishable at family-wise {alpha} over the pair's tests, and "
                                              f"not rejected in every fresh block at {SCREEN_ALPHA} (smallest p {ps})")
                     g_rows.append(judgemod.Row(f"reference/{key}/{gid}/{a}~{b_}", LANE, oc, detail, info=info))
-            if any(row.info["differs"] for row in g_rows):
-                for row in g_rows:
-                    if row.info.get("stale"):
-                        row.outcome = MATCH
-                        row.detail = (f"indistinguishable at family-wise {alpha} over the pair's tests (the fixture is "
-                                      "listed in differs_on for another pair of the entry's libraries)")
+            apart = [row.info["sides"] for row in g_rows if row.info["differs"]]
+            own = {o for o in names if sides[o][3]}
+            shared = any(not own & set(pair) for pair in apart)
+            for row in g_rows:
+                listed = [o for o in row.info["sides"] if sides[o][2]]
+                if row.info.get("stale") and all(any(o in pair for pair in apart) if o in own else shared
+                                                 for o in listed):
+                    row.outcome = MATCH
+                    row.detail = (f"indistinguishable at family-wise {alpha} over the pair's tests (the fixture is "
+                                  "listed in differs_on for another pair of the entry's libraries)")
             rows += g_rows
     return rows
 

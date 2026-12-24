@@ -214,7 +214,7 @@ def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | N
     power_tol: for the eigen kinds, the stopping tolerance of a side that runs a power iteration
     (None: a dense eigensolver). candidate: the side is the candidate of a replay, held to the
     method the entry's parameters name (kind pagerank; kind nx_power: the iteration at the entry's
-    `tol`, or the function's default). power_step: for kinds hits and nx_power (HITS), the
+    `tol`, or the function's default). power_step: for kinds hits, pagerank and nx_power (HITS), the
     threshold on the 1-norm of the step itself (NetworkX's and rustworkx's rule; power_tol is n t). offset:
     for kind path_sums, the number the side adds to every distance. cap: for the kinds of the Laplacian, the
     largest bound relative to the measure's scale that is given (infinite: whatever the size, for a known key that
@@ -224,7 +224,9 @@ def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | N
     params = params or {}
     try:
         if kind == "pagerank":
-            return _pagerank_bound(n, edges, directed, params, power_tol, candidate)
+            step = power_step if power_step is not None else (
+                None if power_tol is None else n * float(power_tol))
+            return _pagerank_bound(n, edges, directed, params, step, candidate)
         if kind == "nx_power":
             return _nx_power_bound(n, edges, directed, params, power_tol, power_step, candidate)
         if kind == "hits":
@@ -422,7 +424,7 @@ def _path_sums_bound(n, edges, directed, params, offset):
     return bounds
 
 
-def _pagerank_bound(n, edges, directed, params, power_tol, candidate):
+def _pagerank_bound(n, edges, directed, params, step, candidate):
     """Personalized PageRank (walks_ppr: damping d = 1 - alpha, a restart distribution p; the
     values sum to 1), an absolute bound on every element.
 
@@ -431,7 +433,7 @@ def _pagerank_bound(n, edges, directed, params, power_tol, candidate):
     pagerank, its documented rule): the error e_k = x_k - x obeys e_k = d M e_{k-1}, so ||e_k||_1
     <= d ||e_{k-1}||_1, and ||e_{k-1}||_1 <= ||x_k - x_{k-1}||_1 + ||e_k||_1 gives ||e_{k-1}||_1 <=
     n tol / (1 - d); the returned x_k is within d n tol / (1 - d) in the 1-norm, so on every
-    element. The local push of Andersen, Chung and Lang (the candidate's method push, parameter
+    element. step is that threshold n tol (`power_tol` times n, or a side's `power_step`: tol divided by n). The local push of Andersen, Chung and Lang (the candidate's method push, parameter
     eps) keeps x = q + PPR(r) exactly, q its estimate and r >= 0 its residual, and stops when r(u) <
     eps d(u) at every node (d(u) the out-degree, or out-strength weighted; a node without one is
     taken as 1); PPR maps a nonnegative r to a vector of 1-norm at most ||r||_1, so the error is at
@@ -450,8 +452,8 @@ def _pagerank_bound(n, edges, directed, params, power_tol, candidate):
     if weighted and any(w < 0 for _a, _b, w in edges):
         return None
     rounding = tau(n) * (1 + d) / (1 - d)
-    if power_tol is not None:
-        return [d * n * float(power_tol) / (1 - d) + rounding] * n
+    if step is not None:
+        return [d * float(step) / (1 - d) + rounding] * n
     if not candidate:
         return [0.0] * n
     if params.get("method") != "push":

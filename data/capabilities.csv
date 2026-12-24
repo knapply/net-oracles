@@ -1991,7 +1991,7 @@ leading_eigen,ucinet,reported-in-docs,NCD,0,0,API listing
 leiden,igraph,checked-agrees,cluster_leiden,41,0,
 leiden,leidenalg,checked-convention,,55,7,
 leiden,networkit,reported-in-docs,ParallelLeiden,0,0,API listing
-leiden,networkx,not-judged,leiden_communities; leiden_partitions,21,0,
+leiden,networkx,checked-defect,leiden_communities; leiden_partitions,21,0,
 leiden,pyigraph,checked-convention,community_leiden,62,16,
 leiden,sknetwork,reported-in-docs,Leiden,0,0,API listing
 leiden,ucinet,reported-in-docs,localgreedy,0,0,API listing

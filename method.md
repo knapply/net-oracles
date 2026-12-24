@@ -91,7 +91,7 @@ Entries with this state: **123**.
 
 The tool gives a wrong result on some input: one that contradicts the published definition or the tool's own documentation, rather than reading the measure differently. The state follows from the [findings](findings.html) by one rule (`scripts/defects.py`): an entry is a defect exactly when a finding of kind *defect* names its measure and tool. Each such finding has a complete program that shows the wrong result on the version tested, so the entry is marked even when no reference network meets the defect, and when the tool agrees everywhere else. The reason gives what is observed and expected, how many comparisons with the reference value agree and differ, and the state the comparisons alone would give; a difference a defect causes on a reference network is counted there as a documented one.
 
-Entries with this state: **60**.
+Entries with this state: **61**.
 
 ### Checked, no value on some inputs {#state-checked-no-value}
 
@@ -107,7 +107,7 @@ Entries with this state: **0**.
 
 The tool was run, but no comparison settles whether its value is right. Three cases occur: no other tool and no independent evaluation of the definition has a value to compare it with; the tool is documented to differ on some networks and no other source can confirm what it gives there; or it differs from the others and nobody has explained why yet. The reason says which, with the names of the networks. `comparisons_agreeing` still counts the comparisons that agree. (The states are worked out from the comparisons by `scripts/agreement.py`; see [how](#agreement-lane).)
 
-Entries with this state: **110**.
+Entries with this state: **109**.
 
 ### Reported in docs {#state-reported-in-docs}
 

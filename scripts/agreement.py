@@ -196,6 +196,7 @@ sys.path.insert(0, str(ROOT))
 from runner import declared as dmod  # noqa: E402
 from runner import judge as judgemod  # noqa: E402
 from runner import ranges  # noqa: E402
+from runner import randomized  # noqa: E402
 from runner import references as refs  # noqa: E402
 from runner.schema import Outcome  # noqa: E402
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -575,10 +576,18 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                 va, vb = A["values"], B["values"]
                 if plant is not None:
                     va, vb = plant(p, va, vb)
-                if A["row"]["compare"] in BOUNDS or B["row"]["compare"] in BOUNDS:
+                laws = randomized.seed_pair(refs_dir, manifest, spec, a, b, g, fixtures[g])
+                if not laws and (A["row"]["compare"] in BOUNDS or B["row"]["compare"] in BOUNDS):
                     p["outcome"] = "bound"
                 else:
-                    oc, detail = compare_sides(spec, va, vb, A["partial"], B["partial"], tol)
+                    if laws:        # two means over seeds: judged by the laws of the seeds, not by a window
+                        lspec, va, vb, p["own"] = laws
+                        p["abs"] = p["rel"] = 0.0
+                        if plant is not None:
+                            va, vb = plant(p, va, vb)
+                        oc, detail = compare_distribution(lspec, va, vb)
+                    else:
+                        oc, detail = compare_sides(spec, va, vb, A["partial"], B["partial"], tol)
                     p["detail"] = detail
                     if oc == "agree" and all(Path(X["row"]["golden"]).stem in constant for X in (A, B)):
                         oc = "constant"
@@ -586,14 +595,14 @@ def judge_pairs(refs_dir: str, rows: list[dict], known: dict, library: dict, pla
                         recs = known_for(known, e, a, b, fixtures[g], (va, vb, A["partial"], B["partial"]),
                                          spec.get("compare", "values"), size[g], tol)
                         ok, why = True, ""
-                        if A["row"]["class"] == "documented" or B["row"]["class"] == "documented":
+                        if not laws and (A["row"]["class"] == "documented" or B["row"]["class"] == "documented"):
                             ok, why = as_declared(spec, g, (a, A, va), (b, B, vb), tol, sd, refs_dir,
                                                   lambda: ranges.of(e, size[g][0], [w for *_e, w in size[g][2]()[0]]))
                         if not ok:
                             # the difference is not the one the documenting side declares (its
                             # expect): no waiver, a known key may still explain it
                             p["detail"] = (detail + UNDECLARED + why)[:500]
-                        if ok and (A["row"]["class"] == "documented" or B["row"]["class"] == "documented"):
+                        if p.get("own") or ok and (A["row"]["class"] == "documented" or B["row"]["class"] == "documented"):
                             oc = "documented"
                         elif recs:
                             oc = "known"
@@ -647,7 +656,8 @@ def settle_unit(s: str, sd: dict, mine: list[dict]) -> tuple[str, str]:
     # block declares (as_declared) is not a convention: it is judged as any other difference
     refused = S["row"]["class"] == "documented" and any(
         p["outcome"] in ("differs", "known") and UNDECLARED in p["detail"] for p in vals)
-    if (S["row"]["class"] == "documented" and not refused) or "convention" in classes:
+    if (S["row"]["class"] == "documented" and not refused) or "convention" in classes \
+            or all(s in p.get("own", ()) for p in vals):
         return "convention", against
     if "oracle_bug" in classes:
         return "known_bug", against

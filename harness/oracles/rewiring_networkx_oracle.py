@@ -9,6 +9,8 @@ coefficient (see the candidate's adapter for the contracts and encodings).
 from __future__ import annotations
 
 import math
+import multiprocessing
+import os
 import sys
 import warnings
 from collections import Counter
@@ -48,6 +50,29 @@ def contract(fx, procedure, before, after):
     return (int(same), int(keeps), m)
 
 
+def draw(job):
+    f, g, niter, nrand, s = job
+    return f(g, niter=niter, nrand=nrand, seed=s)
+
+
+def draws(f, g, niter, nrand, seeds):
+    """f(g) at the seeds 0 to seeds - 1, over the cores the process may use: a draw depends on its
+    seed alone, so the values and their order are those of one core. The first draw runs here, so a
+    network that the tool refuses is refused at once.
+
+    The cost, measured for this whole script on hosted runners of 4 CPUs: 281 s with 10 draws of
+    small_world_omega on one core (16 December 2026), 978 s with 200 draws (run 51607684548), 1,271 s
+    with 160 draws on another runner (run 51620419142). Nearly all of the rise is
+    real_small_senate_month (2,791 edges, about 12 CPU seconds a draw)."""
+    first = draw((f, g, niter, nrand, 0))
+    jobs = [(f, g, niter, nrand, s) for s in range(1, seeds)]
+    cores = len(os.sched_getaffinity(0))
+    if cores < 2 or seeds < 50:
+        return [first] + [draw(j) for j in jobs]
+    with multiprocessing.get_context("fork").Pool(cores) as pool:
+        return [first] + pool.map(draw, jobs, chunksize=1)
+
+
 def compute(fx, e):
     g = simple(fx)
     fn = e["fn"]
@@ -70,8 +95,7 @@ def compute(fx, e):
                 return [contract(fx, p, g, h)]
             if fn == "small_world":
                 f = nx.sigma if e["coefficient"] == "sigma" else nx.omega
-                vals = [f(g, niter=e["niter"], nrand=e["nrand"], seed=s)
-                        for s in range(e.get("seeds", 1))]
+                vals = draws(f, g, e["niter"], e["nrand"], e.get("seeds", 1))
                 r = sum(vals) / len(vals)
                 return [r]                   # NaN written nan
             if fn == "rich_club":

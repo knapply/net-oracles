@@ -90,7 +90,7 @@
   "reproduction": null,
   "observed": "absolute error 3.4e-11 (relative 4.2e-9) against the exact solution on a 2000-node directed graph, damping 0.85",
   "expected": "a tighter error is available from the same iteration; rustworkx shows the same stopping rule",
-  "evidence": "The stopping rule scales the tolerance with the number of nodes.",
+  "evidence": "The stopping rule scales the tolerance with the number of nodes. A call with tol divided by the number of nodes repairs it: at n * tol = 1e-13 the residual of the returned vector bounds the error at 5.6e-13 on 2,000 and 4,000 nodes at damping 0.85, where tol = 1e-14 left up to 2.3e-10.",
   "references": [],
   "last_tested": {
    "version": "3.7",
@@ -1539,15 +1539,15 @@
   "kind": "convention",
   "status": "reproduced",
   "title": "Effective size counts outgoing ties only",
-  "reproduction": "suppressPackageStartupMessages(library(igraph))\ng <- make_ring(4, directed = TRUE)\nA <- as.matrix(as_adjacency_matrix(g))\nsize <- function(A, i) { j <- which(A[i, ] > 0); length(j) - sum(A[j, j]) / length(j) }\ncat(\"netrics\", as.numeric(netrics::node_by_effsize(g)), \"\\n\")\ncat(\"outgoing ties only\", sapply(1:4, size, A = A), \"\\n\")\ncat(\"both directions\", sapply(1:4, size, A = pmax(A, t(A))), \"\\n\")",
+  "reproduction": "suppressPackageStartupMessages(library(igraph))\ng <- make_ring(4, directed = TRUE)\nA <- as.matrix(as_adjacency_matrix(g))\nsize <- function(A, i) { j <- which(A[i, ] > 0); length(j) - sum(A[j, j]) / length(j) }\ncat(\"netrics\", as.numeric(netrics::node_by_effsize(g)), \"\\n\")\ncat(\"outgoing ties only\", sapply(1:4, size, A = A), \"\\n\")\ncat(\"both directions\", sapply(1:4, size, A = pmax(A, t(A))), \"\\n\")\nh <- make_graph(c(1, 2, 1, 2, 1, 3, 2, 3))         # two ties to node 2, one to node 3, and 2 -> 3\nz <- c(2, 1); d <- c(1, 0)\ncat(\"two parallel ties, node 1:\", sprintf(\"%.6f\", as.numeric(netrics::node_by_effsize(h))[1]), sprintf(\"%.6f\", 2 - sum(z^2 * d) / (sum(z) * max(z))), \"\\n\")",
   "observed": "1 at every node of a directed 4-cycle",
   "expected": "2: Burt's proportional tie strength adds both directions, so each node has two contacts that share no tie",
-  "evidence": "The value is k - t / k for k out-neighbors with t directed ties among them. That formula gives the recorded values on every network without parallel edges, directed or not, self-loops included; with parallel edges the rule is not traced. The efficiency divides the same value by the node's total degree, in and out (recorded as a defect without a cause until 23 December 2026).",
+  "evidence": "The value is k - t / k for k out-neighbors with t directed ties among them. With parallel ties, z_j of them to contact j, it is k - sum_j z_j^2 d_j / (sum_q z_q max_q z_q), d_j the contacts that j has a tie to: a contact is weighed by the tie to it twice, where Burt's marginal strength is that of the tie between the two contacts. The formula gives all 1628 recorded values, self-loops and parallel edges included. The efficiency divides the same value by the node's total degree, in and out (recorded as a defect without a cause until 23 December 2026).",
   "references": [
    "burt1992structural"
   ],
   "reproduction_env": "r",
-  "reproduction_output": "netrics 1 1 1 1 \noutgoing ties only 1 1 1 1 \nboth directions 2 2 2 2",
+  "reproduction_output": "netrics 1 1 1 1 \noutgoing ties only 1 1 1 1 \nboth directions 2 2 2 2\ntwo parallel ties, node 1: 1.333333 1.333333",
   "last_tested": {
    "version": "2.5.0 (netrics 1.2.0)",
    "date": "2026-12-14"
@@ -1749,7 +1749,7 @@
   "reproduction": null,
   "observed": "With events in simultaneous pairs, remstimate(method = \"MLE\") on inertia, reciprocity and otp returns coefficients that are a stationary point of the likelihood whose time point m contributes sum over its events of eta_e - log sum over the risk set of exp(eta): largest gradient component 0.014 or less on the 15 fixtures where it converges (hosted run 48789087007; manifest entry rem_fit_ties), for example 1.185, 0.778, 1.616 on complete6 where the definition gives -0.488, -0.892, -0.012.",
   "expected": "Breslow's handling of ties in the partial likelihood (Butts 2008's ordinal model with a shared risk set): each event of a time point contributes eta_e - log sum exp(eta), so a time point of k events subtracts the log-sum k times; the direct evaluation of the definition maximizes this one.",
-  "evidence": "At remstimate's coefficients the gradient of the per-event likelihood has largest component 5.0 to 1108 on the same fixtures; the statistics themselves agree (rem_reciprocity_ties, rem_transitive_ties).",
+  "evidence": "At remstimate's coefficients the gradient of the per-event likelihood has largest component 5.0 to 1108 on the same fixtures; the statistics themselves agree (rem_reciprocity_ties, rem_transitive_ties). With several events to one normalizer the expression is no probability and need not be bounded: on complete5_dir, bea_use71 and state_migration it grows without end along equal weights on reciprocity and otp (by 24, 48,080 and 29,066 per unit, exact counts; scripts/answer_bounds.py own_slope), so no estimate exists there and the coefficients returned are an arbitrary last iterate; on complete5_dir its logarithm at them is +156.9, where that of a probability is at most 0.",
   "references": [
    "butts2008relational"
   ],
@@ -3248,6 +3248,48 @@
   "reproduction_output": "{0: 0, 1: 0}\nEmptyObject\n{0: 0.0, 1: 0.0}\n{0: 0.0, 1: 0.0}",
   "last_tested": {
    "version": "2023.10.0",
+   "date": "2026-12-24"
+  }
+ },
+ {
+  "id": "F250",
+  "tool": "remstats",
+  "version": "remstimate 3.1.0 (remstats 4.1.0, remify 4.1.0)",
+  "measure": "rem_fit",
+  "kind": "limitation",
+  "status": "observed",
+  "title": "remstimate stops short of the maximum of its own likelihood on some event streams",
+  "reproduction": null,
+  "observed": "With simultaneous events (manifest entry rem_fit_ties), remstimate(method = \"MLE\") on gnp_dir_dense returns 1.163, 0.887, 0.934 for inertia, reciprocity and otp; the likelihood it maximizes (F093) has its maximum at 1.400, 1.010, 1.102, 36.5 higher in log likelihood, and at the returned point its gradient has a component of 397. On complete6 it stops 3.2e-3 short. With single events, where its likelihood is the ordinary partial likelihood, it stops up to 6.6e-4 short on complete5_dir and 2.7e-4 on gnp_dir_dense (rem_fit_basic), where on the other networks compared it is within 6.6e-5.",
+  "expected": "The maximum: the function is concave, and on both networks its information matrix is well conditioned (smallest eigenvalue 321 on gnp_dir_dense and 2.1 on complete6), so there is neither a flat direction nor a second maximum; undamped Newton steps from 0 reach it within 6 iterations.",
+  "evidence": "scripts/answer_bounds.py own_maximum finds the maximum from the returned coefficients and bounds what is left at 4e-13; it uses the network and the returned values only. Seen in the committed reference outputs. Not recorded: whether remstimate reports its convergence state on these streams. Recorded as a limitation until a run of the tool reproduces it on its own.",
+  "references": [
+   "butts2008relational"
+  ],
+  "last_tested": {
+   "version": "remstimate 3.1.0 (remstats 4.1.0, remify 4.1.0)",
+   "date": "2026-12-24"
+  }
+ },
+ {
+  "id": "F251",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "leiden",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "leiden_communities makes one iteration and can return two communities whose merge gains",
+  "reproduction": "import networkx as nx\nG = nx.Graph()\nG.add_nodes_from(range(5))\nG.add_edges_from([(0, 4), (1, 4), (2, 3), (2, 4), (3, 4)])\nP = nx.community.leiden_communities(G, metric='cpm', resolution=0.25, seed=0)\nprint(P)\n# joining 0 to {2, 3, 4} gains 1 edge - 0.25 * 1 * 3 = 0.25\nfor Q in (P, [{0, 2, 3, 4}, {1}]):\n    print(nx.community.constant_potts_model(G, Q, resolution=0.25))",
+  "reproduction_env": "main",
+  "reproduction_output": "[{0}, {1}, {2, 3, 4}]\n1.625\n1.875",
+  "observed": "On the five-node graph, communities {0}, {1} and {2, 3, 4} at CPM resolution 0.25, though joining 0 to {2, 3, 4} raises the quality by 0.25 (33 of 200 seeds). On the 18 lane networks of leiden_seeds, 200 seeds each, two communities whose merge gains are left on 15 seeds under modularity and 53 under CPM at 0.1, and a node whose move gains on 1993 and 1531 of 3600; every community is connected. The law of the quality and the number of groups differs from python-igraph's on 14 of the 18 networks for each objective, at a mean lower by at most 0.030.",
+  "expected": "No two communities whose merge gains: Traag, Waltman and van Eck (2019), the method the function documents, guarantee gamma-separation after every iteration, and the documentation says that the phases are applied until no gain is achieved. Node optimality is guaranteed only for a stable iteration and is not promised by the documentation.",
+  "evidence": "The defect: the source (BSD, _merge_node_subset) merges a node only when its connection to the rest of its community and the gain are above 0, where the paper's refinement takes 0 or more, and the function returns that refined partition rather than the moved one. In the example node 0 has 1 edge to the rest and the bound is 0.25 * 1 * 4 = 1, so it is left alone; with 0 allowed, or with the moved partition returned, none of the 200 seeds leaves such a pair. The refinement also visits nodes in the order of a Python set, where the documentation says a randomly ordered queue. The limitation, and the cause of the other law: one iteration of the method, with no argument to start another, where python-igraph (n_iterations = -1) and leidenalg iterate until nothing changes. python-igraph stopped after one iteration leaves a node whose move gains as often (2009 and 1515 seeds) and has NetworkX's law on 13 and 11 of the 18 networks; NetworkX's own functions iterated to a stable iteration, with an empty community offered to each node, leave none and have python-igraph's law on 15 and 12. harness/tools/nx_leiden_cause.py; harness/randomized.md, NetworkX's Leiden.",
+  "references": [
+   "traag2019louvain"
+  ],
+  "last_tested": {
+   "version": "3.7",
    "date": "2026-12-24"
   }
  },

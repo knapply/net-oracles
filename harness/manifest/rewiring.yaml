@@ -130,19 +130,23 @@ small_world_sigma:
         coefficient is not defined there.
 
 small_world_omega:
-  params: {fn: small_world, coefficient: omega, niter: 2, nrand: 10, seeds: 10}
+  params: {fn: small_world, coefficient: omega, niter: 2, nrand: 10, seeds: 160}
   applies_to: undirected
-  tolerance: {rel: 0, abs: 0.19}
+  tolerance: {rel: 0, abs: 0.05}
   note: >-
-    Two means over 10 random draws are compared, each draw a mean over nrand = 10 rewired
-    graphs. Tolerance: 3.9 times the standard error of the difference of two such means, sd
-    sqrt(2 / 10) (the normal quantile at which the fixtures compared all pass with probability
-    above 0.999). The standard deviation of one draw is widest on florentine, 0.108 over 200
-    seeds of nx.omega (kite 0.070, karate 0.0055), so 0.048 for the difference and 0.19 for the
-    bound; at 0.05 a correct implementation would miss by chance in about three runs of ten.
+    Two means over 160 random draws are compared, each draw a mean over nrand = 10 rewired
+    graphs (1 600 random and 1 600 lattice references a value). Tolerance: 3.9 times the standard
+    error of the difference of two such means, sd sqrt(2 / 160) (the normal quantile at which the
+    networks compared all pass with probability above 0.999). The standard deviation of one draw
+    is widest on florentine, 0.111 over 600 seeds of nx.omega (kite 0.070, activsg200 0.009, karate
+    0.007), so 0.0124 for the difference and 0.048 for the bound, taken as 0.05 for the 3 % to
+    which 600 draws know a standard deviation. The draws are raised and not nrand, because C_l is
+    the largest clustering among a draw's nrand lattices, so nrand changes the value itself. The
+    script then takes 978 s (200 draws) to 1,271 s (160 draws, another runner) against 281 s with 10
+    draws, nearly all of it on real_small_senate_month.
   oracles:
     networkx:
-      call: "mean of nx.omega(G, niter = 2, nrand = 10, seed = s) over s = 0..9"
+      call: "mean of nx.omega(G, niter = 2, nrand = 10, seed = s) over s = 0..159"
       undefined_when: [disconnected, null_graph, one_node]
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, les_miserables,
         multi_loops_und, path10, real_weights_und, southern_women, star8, twomode_random,

@@ -95,7 +95,7 @@ ORACLE_KEYS = {"call", "compare", "differs_when", "differs_on", "reason", "undef
                "tolerance", "precision", "tool_version", "pending_on", "pending_reason",
                "size_limit", "size_reason", "lines", "other_side", "exact_on", "sampled",
                "rerun", "rerun_reason", "convention", "power_tol", "power_step", "distance_offset",
-               "expect", "witness", "everywhere", "pair"}
+               "expect", "witness", "everywhere", "pair", "seed_sample", "own_law"}
 SIZE_LIMIT_KEYS = {"nodes", "edges", "nm", "n_plus_m"}
 ENTRY_KEYS = {"params", "applies_to", "requires_weights", "tolerance", "compare",
               "oracles", "note", "other_side", "object", "non_numbers", "randomized",
@@ -119,7 +119,8 @@ CONDITIONED = {"bonacich": ("bonacich",), "resistance": ("cx_resistance",), "kir
                "path_sums": ("harmonic", "closeness")}
 # An oracle's `power_tol: t` (on an entry of a sided kind of `conditioned`): the side runs a power
 # iteration that stops when ||x_k - x_{k-1}||_1 < n t (eigenvector: x <- (A + I) x / ||(A + I) x||_2,
-# NetworkX's and rustworkx's eigenvector_centrality; pagerank: NetworkX's pagerank, tol = t), and
+# NetworkX's and rustworkx's eigenvector_centrality; pagerank: NetworkX's pagerank, tol = t; its
+# `power_step: t` there when tol is divided by the number of nodes, so that the step falls below t), and
 # its conditioned bound is what that rule leaves instead of a dense solver's rounding.
 # On kind hits (with `uniqueness: hits`): `power_tol: t` stops when the step's 1-norm falls below
 # n t (graphblas-algorithms), `power_step: t` when it falls below t (NetworkX's and rustworkx's hits).
@@ -128,6 +129,11 @@ CONDITIONED = {"bonacich": ("bonacich",), "resistance": ("cx_resistance",), "kir
 # iterates at NetworkX's stopping rule.
 # An oracle's `distance_offset: c` (kind path_sums): the side keeps c + d for every distance d and
 # subtracts c again at the end, so its distances carry the rounding of numbers of the size of c.
+# `seed_sample: ENTRY/ORACLE` (on a mean over seeds): the same tool's sample of single seeds. Where two
+# such sides both have an undeclared sample of one entry, the laws of the samples judge them and the
+# window on their means does not (runner/randomized.py seed_pair, harness/randomized.md).
+# `own_law: F###` (on a side of a seeds entry, with differs_on): the finding that names why the tool
+# follows a law of its own; there the laws, and not the window, judge its means too, as documented.
 # The non-numbers a reference of the entry may hold (reference format 2, runner/cells.py); none
 # without the key. scripts/golden_audit.py nonnumbers holds every reference to its entry's list.
 NON_NUMBERS = ("nan", "inf", "-inf", "NA")
@@ -136,7 +142,7 @@ OPEN_SIDES = Path(__file__).resolve().parent / "one_sided_open.tsv"
 OPEN_HEADER = "entry\toracle"
 UNBOUNDED = Path(__file__).resolve().parent / "tolerance_unbounded.tsv"
 UNBOUNDED_HEADER = "entry\toracle\twhy"
-UNBOUNDED_ROWS = 23  # lower it when a bound is derived; never raise it
+UNBOUNDED_ROWS = 5  # lower it when a bound is derived; never raise it
 PROSE = ("reason", "undefined_reason", "note", "size_reason", "pending_reason", "rerun_reason", "sampled", "call")
 # A tolerance set from the disagreement it judges. A published table's rounding is a derived bound
 # (half a unit in the last place) and may report the difference seen beside it.
@@ -158,6 +164,33 @@ def bound_problem(value, keys: set[str], exact: bool) -> str:
         if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v or v < 0:
             return f"{k} must be a number, at least 0"
     return ""
+
+
+def seed_sample_problems(every: dict, spec: dict, link) -> list[str]:
+    """Problems of an oracle side's `seed_sample: ENTRY/ORACLE`: the side is a mean over seeds, and that
+    entry holds the same tool's seed sample of the same method."""
+    key, _, oracle = str(link).partition("/")
+    seeds = every.get(key) or {}
+    if seeds.get("compare") != "distribution" or oracle not in (seeds.get("oracles") or {}):
+        return [f"seed_sample {link!r} names no side of an entry compared as a distribution"]
+    p, r, out = spec.get("params") or {}, seeds.get("randomized") or {}, []
+    if not p.get("seeds"):
+        out.append("seed_sample on an entry that is no mean over seeds")
+    if "quality" not in (r.get("statistics") or []):
+        out.append(f"seed_sample {link!r}: that sample holds no quality")
+    mine = (p.get("objective", "modularity"), float(p.get("resolution", 1.0)), bool(p.get("weighted", False)))
+    theirs = (r.get("objective"), float(r.get("resolution", 1.0)), bool(r.get("weighted", False)))
+    if mine != theirs:
+        out.append(f"seed_sample {link!r} is of another objective, resolution or weighting: {theirs}, not {mine}")
+    return out
+
+
+def own_law_problem(spec: dict, ospec: dict) -> str:
+    """Why an oracle side may not carry its `own_law`, or ""."""
+    if spec.get("compare") == "distribution" and ospec.get("differs_on") and re.fullmatch(
+            r"F\d{3}", str(ospec["own_law"])):
+        return ""
+    return "own_law names a finding (F###), on a side of a seed sample with differs_on"
 
 
 def load_open_sides(path: Path = OPEN_SIDES) -> set[tuple[str, str]]:
@@ -779,13 +812,13 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                     problems.append(f"{p}: oracle {oracle}: distance_offset must be a positive number on an entry "
                                     "whose conditioned kind is path_sums")
                 t = (ospec or {}).get("power_step")
-                if t is not None and (not (spec.get("conditioned") == "hits"
+                if t is not None and (not (spec.get("conditioned") in ("hits", "pagerank")
                                            or (spec.get("conditioned") == "nx_power"
                                                and (spec.get("params") or {}).get("fn") == "nxp_hits"))
                                       or "power_tol" in (ospec or {})
                                       or isinstance(t, bool) or not isinstance(t, (int, float)) or not 0 < t < 1):
                     problems.append(f"{p}: oracle {oracle}: power_step must be a number in (0, 1), without "
-                                    "power_tol, on an entry whose conditioned kind is hits (or nx_power, on HITS)")
+                                    "power_tol, on an entry whose conditioned kind is hits or pagerank (or nx_power, on HITS)")
             if spec.get("compare", "values") not in COMPARE_MODES:
                 problems.append(f"{p}: compare must be one of {sorted(COMPARE_MODES)}")
             if "other_side" in spec:
@@ -846,6 +879,10 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                         problems.append(f"{q}: no entry {gvariant!r} with oracle {source!r}")
                     if "only_on" not in ospec:
                         problems.append(f"{q}: a convention check needs only_on")
+                if "seed_sample" in ospec:
+                    problems += [f"{q}: {p}" for p in seed_sample_problems(every, spec, ospec["seed_sample"])]
+                if "own_law" in ospec and own_law_problem(spec, ospec):
+                    problems.append(f"{q}: {own_law_problem(spec, ospec)}")
                 for k in ospec:
                     if k not in ORACLE_KEYS:
                         problems.append(f"{q}: unknown key {k!r}")

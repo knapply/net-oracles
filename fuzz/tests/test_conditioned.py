@@ -579,6 +579,8 @@ class PageRankPower(NeedsNumpy):
         self.assertGreater(NETWORKX_PPR_20, b[20] / 6)
         # PRPACK has no documented rule: nothing beyond the flat tolerance
         self.assertEqual(compare.conditioned_bound("pagerank", n, edges, directed, params), [0.0] * n)
+        # the same rule given as the threshold on the step itself
+        self.assertEqual(compare.conditioned_bound("pagerank", n, edges, directed, params, power_step=n * 1e-14), b)
 
     def test_the_pair_and_a_planted_fault(self):
         n, edges, directed = self.graph

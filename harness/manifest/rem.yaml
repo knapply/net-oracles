@@ -742,12 +742,13 @@ rem_fit_basic:
       call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ inertia() + reciprocity()
         + indegreeReceiver() + otp(), memory = "full"), method = "MLE")
       partial: true
-      tolerance: {rel: 1.0e-3, abs: 1.0e-4}
+      tolerance: {rel: 0, abs: 1.0e-4}
       note: >-
-        Coefficients only (remstimate's standard errors are written as NaN): remstimate
-        stops its optimizer at a looser tolerance than the definition oracle's Newton
-        iteration, so coefficients agree to at most 3e-4 absolute or 0.4% relative (largest
-        seen).
+        Coefficients only (remstimate's standard errors are written as NaN).
+        remstimate documents no stopping rule, so its distance from the maximum is bounded at its
+        own coefficients, by the score and the information matrix there with the second-order
+        term (scripts/answer_bounds.py): at most 6.6e-5 (complete6) on
+        the networks compared.
       undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10, real_small_bea_use71,
                      real_small_glottolog_chibchan, real_small_osm_village, real_small_senate_month,
                      real_small_state_migration, southern_women, star8, twomode_random,
@@ -765,9 +766,10 @@ rem_fit_basic:
         oracle writes NA (no estimate) on the real networks added here as well.
       differs_on: [complete5_dir, gnp_dir_dense]
       reason: >-
-        remstimate's coefficients differ by up to a few percent on these fixtures from the
-        definition oracle's Newton iteration, which leaves a gradient of rounding size; the
-        difference is in remstimate's optimizer.
+        remstimate stops short of the maximum: by the bound at its own coefficients (the note),
+        which the definition's estimate confirms, up to the distance named, outside the
+        tolerance (complete5_dir: 6.6e-4 on a coefficient of 0.22; gnp_dir_dense: 2.7e-4).
+        The difference is in remstimate's optimizer.
 
 rem_fit_closure:
   non_numbers: [nan, NA]
@@ -800,12 +802,13 @@ rem_fit_closure:
       call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ reciprocity()
         + otp() + itp() + isp(), memory = "full"), method = "MLE")
       partial: true
-      tolerance: {rel: 1.0e-3, abs: 1.0e-4}
+      tolerance: {rel: 2.0e-4, abs: 1.0e-4}
       note: >-
-        Coefficients only (remstimate's standard errors are written as NaN): remstimate
-        stops its optimizer at a looser tolerance than the definition oracle's Newton
-        iteration, so coefficients agree to at most 3e-4 absolute or 0.4% relative (largest
-        seen).
+        Coefficients only (remstimate's standard errors are written as NaN).
+        remstimate documents no stopping rule, so its distance from the maximum is bounded at its
+        own coefficients, by the score and the information matrix there with the second-order
+        term (scripts/answer_bounds.py): at most 1.1e-4, or 9.2e-5 of the coefficient (two_triangles_isolate) on
+        the networks compared.
       undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10, real_small_bea_use71,
                      real_small_glottolog_chibchan, real_small_senate_month,
                      real_small_state_migration, southern_women, star8, twomode_random,
@@ -823,9 +826,10 @@ rem_fit_closure:
         NA (no estimate) on the real networks added here as well.
       differs_on: [complete5_dir]
       reason: >-
-        remstimate's coefficients differ by up to a few percent on these fixtures from the
-        definition oracle's Newton iteration, which leaves a gradient of rounding size; the
-        difference is in remstimate's optimizer.
+        remstimate stops short of the maximum: by the bound at its own coefficients (the note),
+        which the definition's estimate confirms, up to the distance named, outside the
+        tolerance (2.0e-2 on a coefficient of 0.35).
+        The difference is in remstimate's optimizer.
 
 rem_fit_activity:
   non_numbers: [nan, NA]
@@ -858,12 +862,13 @@ rem_fit_activity:
       call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ inertia() + outdegreeSender()
         + outdegreeReceiver() + osp(), memory = "full"), method = "MLE")
       partial: true
-      tolerance: {rel: 1.0e-3, abs: 1.0e-4}
+      tolerance: {rel: 0, abs: 1.0e-4}
       note: >-
-        Coefficients only (remstimate's standard errors are written as NaN): remstimate
-        stops its optimizer at a looser tolerance than the definition oracle's Newton
-        iteration, so coefficients agree to at most 3e-4 absolute or 0.4% relative (largest
-        seen).
+        Coefficients only (remstimate's standard errors are written as NaN).
+        remstimate documents no stopping rule, so its distance from the maximum is bounded at its
+        own coefficients, by the score and the information matrix there with the second-order
+        term (scripts/answer_bounds.py): at most 7.7e-5 (complete6) on
+        the networks compared.
       undefined_on: [cycle7_dir, davis_twomode, pair, path10, real_small_bea_use71,
                      real_small_glottolog_chibchan, real_small_osm_village, real_small_senate_month,
                      real_small_state_migration, southern_women, star8, twomode_random,
@@ -881,9 +886,10 @@ rem_fit_activity:
         oracle writes NA (no estimate) on the real networks added here as well.
       differs_on: [complete5_dir, gnp_dir_dense]
       reason: >-
-        remstimate's coefficients differ by up to a few percent on these fixtures from the
-        definition oracle's Newton iteration, which leaves a gradient of rounding size; the
-        difference is in remstimate's optimizer.
+        remstimate stops short of the maximum: by the bound at its own coefficients (the note),
+        which the definition's estimate confirms, up to the distance named, outside the
+        tolerance (complete5_dir: 1.8e-3 on a coefficient of 0.61; gnp_dir_dense: 6.6e-4 on a coefficient of 0.012).
+        The difference is in remstimate's optimizer.
 
 rem_fit_recency:
   non_numbers: [nan, NA]
@@ -918,10 +924,11 @@ rem_fit_recency:
       partial: true
       tolerance: {rel: 1.0e-3, abs: 1.0e-4}
       note: >-
-        Coefficients only (remstimate's standard errors are written as NaN): remstimate
-        stops its optimizer at a looser tolerance than the definition oracle's Newton
-        iteration, so coefficients agree to at most 3e-4 absolute or 0.4% relative (largest
-        seen).
+        Coefficients only (remstimate's standard errors are written as NaN).
+        remstimate documents no stopping rule, so its distance from the maximum is bounded at its
+        own coefficients, by the score and the information matrix there with the second-order
+        term (scripts/answer_bounds.py): at most 2.6e-4 (complete5_dir), and 0.65 of the tolerance on kite, where a coefficient is small on
+        the networks compared.
       undefined_on: [pair]
       undefined_reason: remify rejects a stream this short (one edge).
 
@@ -955,11 +962,14 @@ rem_fit_decay:
     remstats:
       call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ inertia() + reciprocity() + otp(), memory = "decay", memory_value = 5), method = "MLE"), coefficients divided by c = (ln 2 / 5) 2^(-1/5)
       partial: true
-      tolerance: {rel: 1.0e-3, abs: 1.0e-4}
+      tolerance: {rel: 5.0e-4, abs: 1.0e-5}
       note: >-
-        Coefficients only, as rem_fit_window; the decayed statistics are
-        remstats' scaled by c (see rem_inertia_decay), so its coefficients are
-        divided by c.
+        Coefficients only (remstimate's standard errors are written as NaN). The decayed statistics are
+        remstats' scaled by c (see rem_inertia_decay), so its coefficients are divided by c.
+        remstimate documents no stopping rule, so its distance from the maximum is bounded at its
+        own coefficients, by the score and the information matrix there with the second-order
+        term (scripts/answer_bounds.py): at most 7.7e-4, on a coefficient of 2.9 (complete5_dir), on
+        the networks compared.
       undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10,
                      real_small_glottolog_chibchan, real_small_senate_month, southern_women, star8,
                      twomode_random, twomode_weighted]
@@ -1006,12 +1016,13 @@ rem_fit_window:
       call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ inertia() + reciprocity()
         + indegreeReceiver(), memory = "window", memory_value = 6), method = "MLE")
       partial: true
-      tolerance: {rel: 1.0e-3, abs: 1.0e-4}
+      tolerance: {rel: 0, abs: 1.0e-4}
       note: >-
-        Coefficients only (remstimate's standard errors are written as NaN): remstimate
-        stops its optimizer at a looser tolerance than the definition oracle's Newton
-        iteration, so coefficients agree to at most 3e-4 absolute or 0.4% relative (largest
-        seen).
+        Coefficients only (remstimate's standard errors are written as NaN).
+        remstimate documents no stopping rule, so its distance from the maximum is bounded at its
+        own coefficients, by the score and the information matrix there with the second-order
+        term (scripts/answer_bounds.py): at most 4.9e-5 (two_triangles_isolate) on
+        the networks compared.
       undefined_on: [davis_twomode, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate,
                      les_miserables, pair, real_small_activsg200, real_small_glottolog_chibchan,
                      real_small_osm_village, real_small_senate_month, real_small_state_migration,
@@ -1057,10 +1068,19 @@ rem_fit_ties:
       call: remstimate::remstimate(reh, remstats::remstats(reh, tie_effects = ~ inertia() + reciprocity()
         + otp(), memory = "full"), method = "MLE"), simultaneous events
       partial: true
-      tolerance: {rel: 1.0e-3, abs: 1.0e-4}
+      tolerance: {rel: 2.0e-4, abs: 1.0e-4}
       note: >-
-        Coefficients only (remstimate's standard errors are written as NaN), at
-        the tolerance of rem_fit_basic. Events come in simultaneous pairs.
+        Coefficients only (remstimate's standard errors are written as NaN). Events come in
+        simultaneous pairs, for which remstimate maximizes another likelihood (reason below), so its
+        distance is bounded from the maximum of that one, at its own coefficients
+        (scripts/answer_bounds.py): at most 4.1e-4 on a coefficient of 2.2 (two_triangles_isolate) on
+        19 of the 24 networks. The other five, each reason checked by the same script: on
+        complete5_dir, bea_use71 and state_migration that likelihood has no maximum. One normalizer
+        for two events is no probability, and along equal weights on reciprocity and otp it grows
+        by 24, 48 080 and 29 066 per unit without end, so what remstimate returns is where it gave up.
+        On complete6 and gnp_dir_dense the maximum exists and remstimate stops short of it, by up to
+        3.2e-3 and 0.24 (1.163, 0.887, 0.934 against 1.400, 1.010, 1.102; the largest gradient
+        component is 397 there): findings F250.
       undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10,
                      real_small_glottolog_chibchan, real_small_senate_month, southern_women, star8,
                      twomode_random, twomode_weighted]
@@ -1086,11 +1106,11 @@ rem_fit_ties:
         coefficients are a stationary point of that one-normalizer likelihood (largest
         gradient component 0.014 or less on the 15 fixtures where it converges, hosted run
         48789087007) and not of the definition's (largest component 5.0 to 1108 on the same
-        fixtures). On complete5_dir and gnp_dir_dense remstimate also stops far from either
-        optimum, as in rem_fit_basic. Findings F093. Checked on the real networks listed
+        fixtures). Where remstimate is not at the maximum of its own likelihood, the note says why.
+        Findings F093. Checked on the real networks listed
         with the definition's design: at remstimate's coefficients the largest gradient
         component of the one-normalizer likelihood is 0.0061 or less on activsg200,
         borders_africa, borders_europe, go_slim and osm_village (of the definition's Breslow
         likelihood 37.6 to 506), and at the definition's coefficients the Breslow gradient
-        is below 2e-10; on bea_use71 and state_migration remstimate stops far from either
-        optimum (largest components 5.8e4 and 3.8e4 of the one-normalizer gradient).
+        is below 2e-10; on bea_use71 and state_migration, where the one-normalizer likelihood has no
+        maximum, its gradient has largest components 5.8e4 and 3.8e4 at remstimate's coefficients.

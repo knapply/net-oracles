@@ -524,12 +524,14 @@ louvain_quality:
         With self-loops Gephi's modularity changes (mean of 20 runs 0.249 with the loops,
         0.321 with the loops removed and parallel edges kept); NetworkX and igraph count a loop as degree 2, the standard modularity of a multigraph.
     networkx:
+      seed_sample: louvain_seeds/networkx
       call: "mean over seeds 1..20 of modularity(G, louvain_communities(G, weight = None, seed = s))"
       expect: [{values: [0]}]
       differs_when: [edge_case]
       reason: >-
         NetworkX returns 0 for a network without edges, where modularity is 0 / 0.
     igraph:
+      seed_sample: louvain_seeds/pyigraph
       call: "mean over set.seed(1..20) of modularity(g, cluster_louvain(g, weights = NA))"
       note: >-
         No difference is declared: on every fixture of the corpus this side agrees with the
@@ -552,7 +554,8 @@ louvain_quality_weighted:
     runs on the main thread of a fresh JVM, which makes the committed golden reproducible on the
     same JDK; it is one fixed draw of a random quantity, not a value Gephi guarantees. The
     tolerance is a window on the means of two heuristics, not a derived bound: no law of the
-    difference is known (tolerance_unbounded.tsv).
+    difference is known (tolerance_unbounded.tsv). Two sides with a `seed_sample` are judged by the
+    laws of their seeds instead, where both samples exist (harness/randomized.md).
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: mean over 20 runs, on the main thread of a fresh JVM, of Modularity (setRandom(false), setUseWeight(true), setResolution(1.0)).getModularity() (oracles/system/gephi/Oracle.java, Louvain20.java)"
@@ -566,6 +569,7 @@ louvain_quality_weighted:
         reports (to 4.2e-9, 80 runs). With setRandom(true) 40 runs spread from 0.85790 to 0.86431,
         mean 0.86067, still lower.
     networkx:
+      seed_sample: louvain_seeds_weighted/networkx
       call: "mean over seeds 1..20 of modularity(G, louvain_communities(G, weight = 'weight', seed = s), weight = 'weight')"
       expect: [{values: [0]}]
       differs_when: [edgeless]
@@ -575,6 +579,7 @@ louvain_quality_weighted:
         statistical, not per run (and without edges modularity is 0 / 0, where the tools
         return 0).
     igraph:
+      seed_sample: louvain_seeds_weighted/pyigraph
       call: "mean over set.seed(1..20) of modularity(g, cluster_louvain(g, weights = E(g)$weight), weights = E(g)$weight)"
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]

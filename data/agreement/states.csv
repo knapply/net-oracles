@@ -510,7 +510,7 @@ layout_stress_value,networkx,checked-agrees,46,0,0,0,0,0,0,0,0,0,0,3,0,0,0
 leading_eigen,igraph,checked-defect,37,3,0,13,0,0,0,0,0,0,0,9,0,0,2
 leiden,igraph,checked-agrees,41,0,0,0,0,0,0,0,0,0,0,1,0,0,0
 leiden,leidenalg,checked-convention,55,7,0,0,0,0,0,0,0,0,0,8,0,0,0
-leiden,networkx,not-judged,21,0,0,3,0,0,0,1,0,0,20,0,0,0,0
+leiden,networkx,checked-defect,21,0,0,3,0,0,0,1,0,0,20,0,0,0,0
 leiden,pyigraph,checked-convention,62,16,0,7,0,0,0,3,0,0,0,10,7,0,0
 lexicographic,networkx,checked-agrees,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 lexicographic,rustworkx,checked-agrees,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0

@@ -103,12 +103,12 @@ ergm_change_sums_directed:
 ergm_mple_undirected:
   params: {fn: ergm_mple, terms: [edges, "gwesp:0.5", "nodematch:mod3"]}
   applies_to: undirected
-  tolerance: {rel: 1.0e-7, abs: 1.0e-10}
+  tolerance: {rel: 1.0e-9, abs: 1.0e-11}
   note: >-
-    Maximum pseudo-likelihood is a logistic regression: the definition oracle solves it to
-    rounding; ergm's glm() iteration stops on a relative deviance change of 1e-8, which leaves
-    coefficients short of the limit by an amount no bound is derived for yet
-    (tolerance_unbounded.tsv; 4.3e-8 relative on these fixtures).
+    Maximum pseudo-likelihood is a logistic regression, whose log likelihood is concave, so the
+    score and the information matrix at a returned estimate bound its distance from the maximum
+    (scripts/answer_bounds.py, the second-order term included). At the definition's estimates
+    the bound is at most 6e-10 of a coefficient or 3e-12, nearly all of it the rounding of the score.
   oracles:
     definition:
       call: "logistic regression of every dyad's tie on its change statistics, recounted by toggling (ergm_definition_oracle.py)"
@@ -118,6 +118,11 @@ ergm_mple_undirected:
       undefined_reason: >-
         The other fixtures have no finite estimate (as for ergm).
     ergm:
+      tolerance: {rel: 5.0e-8, abs: 1.0e-11}
+      note: >-
+        glm() stops on a relative deviance change of 1e-8. At its returned coefficients the
+        distance from the maximum is at most 4.3e-8 of a coefficient (multi_loops_und; 3.8e-8 on
+        gnp_dir_dense, 1.9e-8 on florentine), its second-order term 7e-14 or less.
       call: coef(ergm(nw ~ edges + gwesp(0.5, fixed = TRUE, cutoff = 100) + nodematch("mod3"), estimate = "MPLE"))
       only_on: [florentine, kite, multi_loops_und, karate, gnp_und_dense,
                 gnp_und_sparse, les_miserables, uniform_weights, real_weights_und,
@@ -129,12 +134,12 @@ ergm_mple_undirected:
 ergm_mple_directed:
   params: {fn: ergm_mple, terms: [edges, mutual, "gwesp:0.5", "nodematch:mod3"]}
   applies_to: directed
-  tolerance: {rel: 1.0e-7, abs: 1.0e-10}
+  tolerance: {rel: 1.0e-9, abs: 1.0e-11}
   note: >-
-    Maximum pseudo-likelihood is a logistic regression: the definition oracle solves it to
-    rounding; ergm's glm() iteration stops on a relative deviance change of 1e-8, which leaves
-    coefficients short of the limit by an amount no bound is derived for yet
-    (tolerance_unbounded.tsv; 4.3e-8 relative on these fixtures).
+    Maximum pseudo-likelihood is a logistic regression, whose log likelihood is concave, so the
+    score and the information matrix at a returned estimate bound its distance from the maximum
+    (scripts/answer_bounds.py, the second-order term included). At the definition's estimates
+    the bound is at most 6e-10 of a coefficient or 3e-12, nearly all of it the rounding of the score.
   oracles:
     definition:
       call: "logistic regression of every dyad's tie on its change statistics, recounted by toggling (ergm_definition_oracle.py)"
@@ -142,6 +147,11 @@ ergm_mple_directed:
       undefined_reason: >-
         The other fixtures have no finite estimate (as for ergm).
     ergm:
+      tolerance: {rel: 5.0e-8, abs: 1.0e-11}
+      note: >-
+        glm() stops on a relative deviance change of 1e-8. At its returned coefficients the
+        distance from the maximum is at most 4.3e-8 of a coefficient (multi_loops_und; 3.8e-8 on
+        gnp_dir_dense, 1.9e-8 on florentine), its second-order term 7e-14 or less.
       call: coef(ergm(nw ~ edges + mutual + gwesp(0.5, fixed = TRUE, cutoff = 100) + nodematch("mod3"), estimate = "MPLE"))
       only_on: [multi_loops_dir, gnp_dir_dense, gnp_dir_sparse, real_weights_dir, weighted_dir]
       undefined_reason: >-
@@ -324,11 +334,11 @@ ergm_mcmle_gwesp:
 ergm_fit_mple:
   params: {fn: ergm_fit, method: mple, terms: [edges, "gwesp:0.5", "nodematch:mod3"]}
   applies_to: undirected
-  tolerance: {rel: 1.0e-7, abs: 1.0e-10}
+  tolerance: {rel: 1.0e-9, abs: 1.0e-11}
   note: >-
     ergm_fit with method mple is the logistic regression of
-    ergm_mple_undirected; the tolerance is that entry's (ergm's glm()
-    stopping rule), not derived yet either.
+    ergm_mple_undirected; the tolerances and their bounds are that entry's
+    (scripts/answer_bounds.py).
   oracles:
     definition:
       call: "logistic regression of every dyad's tie on its change statistics, recounted by toggling (ergm_definition_oracle.py)"
@@ -337,6 +347,11 @@ ergm_fit_mple:
       undefined_reason: >-
         The other fixtures have no finite estimate (as for ergm).
     ergm:
+      tolerance: {rel: 5.0e-8, abs: 1.0e-11}
+      note: >-
+        glm() stops on a relative deviance change of 1e-8. At its returned coefficients the
+        distance from the maximum is at most 4.3e-8 of a coefficient (multi_loops_und; 3.8e-8 on
+        gnp_dir_dense, 1.9e-8 on florentine), its second-order term 7e-14 or less.
       call: coef(ergm(nw ~ edges + gwesp(0.5, fixed = TRUE, cutoff = 100) + nodematch("mod3"), estimate = "MPLE"))
       only_on: [florentine, kite, multi_loops_und, karate, gnp_und_dense,
                 gnp_und_sparse, les_miserables]
@@ -354,7 +369,8 @@ ergm_fit_dyadind_loglik:
     its maximum likelihood estimate, and its log-likelihood is exact. The
     values are the coefficients, the log-likelihood at the estimate and
     that of the null model (every coefficient zero: -dyads log 2). The
-    tolerance is that of the MPLE entries (ergm's glm() stopping rule).
+    tolerance allows the relative deviance change of 1e-8 on which ergm's
+    glm() stops.
   oracles:
     definition:
       call: "maximum likelihood by logistic regression, dyads independent; sum over dyads of y eta - log(1 + e^eta) (ergm_definition_oracle.py)"
@@ -515,11 +531,11 @@ ergm_fit_mcmle_gwesp:
 ergm_fit_mple_directed:
   params: {fn: ergm_fit, method: mple, terms: [edges, mutual, "gwesp:0.5", "nodematch:mod3"]}
   applies_to: directed
-  tolerance: {rel: 1.0e-7, abs: 1.0e-10}
+  tolerance: {rel: 1.0e-9, abs: 1.0e-11}
   note: >-
     ergm_fit with method mple is the logistic regression of
-    ergm_mple_directed; the tolerance is that entry's (ergm's glm()
-    stopping rule).
+    ergm_mple_directed; the tolerances and their bounds are that entry's
+    (scripts/answer_bounds.py).
   oracles:
     definition:
       call: "logistic regression of every dyad's tie on its change statistics, recounted by toggling (ergm_definition_oracle.py)"
@@ -527,6 +543,8 @@ ergm_fit_mple_directed:
       undefined_reason: >-
         The other fixtures have no finite estimate (as for ergm).
     ergm:
+      tolerance: {rel: 5.0e-8, abs: 1.0e-11}
+      note: The distance from the maximum is bounded as for ergm_mple_directed.
       call: coef(ergm(nw ~ edges + mutual + gwesp(0.5, fixed = TRUE, cutoff = 100) + nodematch("mod3"), estimate = "MPLE"))
       only_on: [multi_loops_dir, gnp_dir_dense, gnp_dir_sparse, real_weights_dir, weighted_dir]
       undefined_reason: >-
