@@ -49,6 +49,7 @@ infinity as inf (reference format 2).
 
 from __future__ import annotations
 
+import decimal
 import heapq
 import itertools
 import math
@@ -62,6 +63,7 @@ import scipy.linalg
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION, applies  # noqa: E402
+import laplacian  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -513,21 +515,6 @@ def conductances(fx, weighted, as_resistance):
     return c, per_edge
 
 
-def laplacian_pinv(c):
-    """The pseudo-inverse of the Laplacian of a connected network (every caller passes one
-    component), as (L + J/n)^-1 - J/n with J all ones: exact in exact arithmetic and well
-    conditioned. np.linalg.pinv(L, hermitian = True) keeps the zero eigenvalue when it is
-    computed just outside pinv's cutoff (-1.4e-14 against 1.2e-14 on a 12-node graph, with
-    some BLAS kernels), which leaves resistances to about three digits (0.185546875 against
-    0.18539540914665847, as NetworkX's F102)."""
-    n = c.shape[0]
-    if n == 0:
-        return np.zeros((0, 0))
-    lap = np.diag(c.sum(axis=1)) - c
-    j = np.full((n, n), 1.0 / n)
-    return np.linalg.inv(lap + j) - j
-
-
 def components(c):
     n = c.shape[0]
     comp = [-1] * n
@@ -547,12 +534,23 @@ def components(c):
     return comp, k
 
 
-def throughputs(c, lp, s, t):
+def edge_currents(c, lp):
+    """The pairs (a, b) with a tie, a < b, and X[pair, s] = c_ab (Y_as - Y_bs), Y the pseudo-inverse: the
+    current on the pair when one unit enters at s and leaves evenly everywhere, at most 1 in size. The current
+    from s to t is X[., s] - X[., t]. The differences of Y, which can cancel, are taken in decimals."""
+    pairs = [(a, b) for a in range(c.shape[0]) for b in range(a + 1, c.shape[0]) if c[a, b] > 0]
+    with laplacian.precision(c):
+        x = [(lp[a] - lp[b]) * decimal.Decimal(float(c[a, b])) for a, b in pairs]
+    return pairs, np.array(x, dtype=float).reshape(len(pairs), c.shape[0])
+
+
+def throughputs(n, pairs, x, s, t):
     """Node throughputs and edge currents (absolute, per unordered pair)."""
-    b = np.zeros(c.shape[0])
-    b[s], b[t] = 1.0, -1.0
-    pot = lp @ b
-    cur = np.abs(c * (pot[:, None] - pot[None, :]))
+    flow = np.abs(x[:, s] - x[:, t])
+    cur = np.zeros((n, n))
+    ends = np.array(pairs, dtype=int).reshape(-1, 2)
+    cur[ends[:, 0], ends[:, 1]] = flow
+    cur[ends[:, 1], ends[:, 0]] = flow
     return 0.5 * cur.sum(axis=1), cur
 
 
@@ -566,7 +564,7 @@ def current_flow(fx, e):
     m = len(fx.src)
     if k > 1:
         return [UNDEFINED] * (m if edges else n)
-    lp = laplacian_pinv(c)
+    pairs, x = edge_currents(c, laplacian.pinv(c))
     normalized = e.get("normalized", True)
     fn = e["fn"]
     node = np.zeros(n)
@@ -575,7 +573,7 @@ def current_flow(fx, e):
         if n < 3 and (normalized or not edges):
             return [0.0] * (m if edges else n)
         for s, t in itertools.combinations(range(n), 2):
-            tau, cur = throughputs(c, lp, s, t)
+            tau, cur = throughputs(n, pairs, x, s, t)
             tau[s] = tau[t] = 0.0
             node += tau
             pair_cur += cur
@@ -589,7 +587,7 @@ def current_flow(fx, e):
             for t in tgt:
                 if s == t:
                     continue
-                tau, cur = throughputs(c, lp, s, t)
+                tau, cur = throughputs(n, pairs, x, s, t)
                 # NetworkX's convention credits each endpoint with half the
                 # unit current it sends or receives.
                 tau[s] = tau[t] = 0.5 if e.get("networkx") else 0.0
@@ -603,15 +601,15 @@ def current_flow(fx, e):
             # 1 / (n - 2), from every node whatever the subsets.
             node -= 1.0 / (n - 2)
     elif fn == "cx_current_flow_approx":
-        pairs = approximation_pairs(fx, int(e.get("seed", 1)), float(e.get("epsilon", 0.5)))
-        if n < 3 or not pairs:
+        drawn = approximation_pairs(fx, int(e.get("seed", 1)), float(e.get("epsilon", 0.5)))
+        if n < 3 or not drawn:
             return [0.0] * n
         cstar = n * (n - 1) / ((n - 1.0) * (n - 2.0))
-        for s, t in pairs:
-            tau, _ = throughputs(c, lp, s, t)
+        for s, t in drawn:
+            tau, _ = throughputs(n, pairs, x, s, t)
             tau[s] = tau[t] = 0.0
             node += tau
-        node *= cstar / len(pairs)
+        node *= cstar / len(drawn)
         if not normalized:
             node *= (n - 1.0) * (n - 2.0) / 2.0
     if edges:
@@ -630,10 +628,7 @@ def resistance_matrix(fx, weighted, as_res):
     for q in range(k):
         nodes = [v for v in range(n) if comp[v] == q]
         sub = c[np.ix_(nodes, nodes)]
-        lp = laplacian_pinv(sub)
-        for i, a in enumerate(nodes):
-            for j, b in enumerate(nodes):
-                r[a, b] = lp[i, i] + lp[j, j] - 2 * lp[i, j]
+        r[np.ix_(nodes, nodes)] = laplacian.resistances(sub).astype(float)
     np.fill_diagonal(r, 0.0)
     return r
 
@@ -656,12 +651,14 @@ def kemeny(fx, weighted):
     if k > 1:
         return UNDEFINED
     d = a.sum(axis=1)
+    if fx.n == 0:
+        return UNDEFINED       # no walk
     if fx.n == 1:
         return 0.0
-    p = a / d[:, None]
-    pi = d / d.sum()
-    z = np.linalg.inv(np.eye(fx.n) - p + np.outer(np.ones(fx.n), pi))
-    return float(np.trace(z) - 1.0)
+    # K = sum over i < j of d_i d_j R_ij / D, D the sum of d and R the resistance distances: the commute time of
+    # i and j is D R_ij (Chandra et al. 1989), a self-loop counting in d as a step that stays
+    r = laplacian.resistances(a - np.diag(np.diag(a))).astype(float)
+    return float(sum(d[i] * d[j] * r[i, j] for i in range(fx.n) for j in range(i)) / d.sum())
 
 
 def second_order(fx, weighted):
@@ -678,19 +675,17 @@ def second_order(fx, weighted):
     _, k = components(a - np.diag(np.diag(a)))
     if k > 1:
         return [UNDEFINED] * n
-    deg = a.sum(axis=1)
-    dmax = deg.max()
-    for i in range(n):
-        if deg[i] < dmax:
-            a[i, i] += dmax - deg[i]
-    p = a / a.sum(axis=1)[:, None]
-    out = []
-    for i in range(n):
-        q = p.copy()
-        q[:, i] = 0.0
-        mfpt = np.linalg.solve(np.eye(n) - q, np.ones(n))
-        out.append(float(np.sqrt(2 * mfpt.sum() - n * (n + 1))))
-    return out
+    # The walk is reversible and every node weighs d_max in it, so the expected time from s to i is
+    # d_max / 2 sum over k of (R_si + R_ik - R_sk), R the resistance distances (Tetali 1991); over all s != i it
+    # adds up to H_i = d_max (n S_i - K), S_i the sum of row i of R, K the sum over the pairs. The expected return
+    # time is n, and the variance of the return time 2 (H_i + n) - n (n + 1) = 2 H_i - n (n - 1).
+    dmax = a.sum(axis=1).max()
+    c = a - np.diag(np.diag(a))
+    r = laplacian.resistances(c)
+    with laplacian.precision(c):
+        s = r.sum(axis=1)
+        hit = [decimal.Decimal(float(dmax)) * (n * x - s.sum() / 2) for x in s]
+        return [float((2 * h - n * (n - 1)).sqrt()) if n > 1 else 0.0 for h in hit]
 
 
 def binary(fx):
