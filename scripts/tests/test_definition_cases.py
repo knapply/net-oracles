@@ -53,8 +53,8 @@ class Disparity(unittest.TestCase):
 class SecondOrder(unittest.TestCase):
     def test_a_loop_is_an_edge_of_the_walk(self):
         # star of hub 0 and leaves 1..4 with a loop at leaf 1: degrees 4, 2, 1, 1, 1, so the
-        # walk of Kermarrec et al. gets 2 more loop steps at leaf 1 (not 3 in place of the
-        # loop) and 3 at the other leaves. Return-time standard deviations sqrt(12) at the hub
+        # walk of the entry (1 / d_max per edge) gets 2 more loop steps at leaf 1 (not 3 in
+        # place of the loop) and 3 at the other leaves. Return-time standard deviations sqrt(12) at the hub
         # and sqrt(132) at every leaf (every leaf then has the same row: 1/4 to the hub, 3/4
         # stay).
         import centrality_extra_definition_oracle as cx

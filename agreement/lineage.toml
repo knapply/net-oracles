@@ -78,3 +78,14 @@ lineage = "networkx"
 imports = ["networkx"]
 entries = ["cx_cfb_approx"]
 why = "the sampled pairs of the approximate current-flow betweenness come from networkx.utils.reverse_cuthill_mckee_ordering and NetworkX's draw; the other entries of the script do not call NetworkX"
+
+# A definition that restates a tool's procedure without importing it is that tool's
+# lineage on the entries listed: the pair is one source. The table is recorded here;
+# it is counted once the rule for it is part of scripts/corroboration.py, and the two
+# entries then have one source until what `corroborated_by` names exists.
+[[restated]]
+area = "centrality_extra"
+lineage = "networkx"
+entries = ["cx_second_order", "cx_second_order_weighted"]
+why = "the walk is the one NetworkX documents for second_order_centrality (a loop added at every node until its degree is the largest, then a uniform step), which the definition restates; the walk of the paper that names the measure, Kermarrec, Le Merrer, Sericola and Tredan (2011), is described as a Metropolis-Hastings walk and was not read word for word, and the two give different return times (see the entry in harness/manifest/centrality_extra.yaml)"
+corroborated_by = "the transition rule read in the paper itself, then a definition written from it (the present values stand only if it is the 1 / d_max walk), or a value printed in the paper for a named graph"

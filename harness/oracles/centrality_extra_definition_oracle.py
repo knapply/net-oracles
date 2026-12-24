@@ -665,11 +665,14 @@ def kemeny(fx, weighted):
 
 
 def second_order(fx, weighted):
-    """Kermarrec, Le Merrer, Sericola and Tredan (2011): the standard deviation of the return time
-    of the unbiased walk, which takes each edge at a node with probability w / d_max and stays
-    with what is left, 1 - d_i / d_max. The paper's graphs are simple; a self-loop of the input is
-    an edge like another (once in its node's degree, a step that stays), so the walk stays at a
-    node with its loop plus what is left: the loop is added to, not replaced."""
+    """The standard deviation of the return time of the walk NetworkX documents for its second
+    order centrality: each edge at a node is taken with probability w / d_max and the walk stays
+    with what is left, 1 - d_i / d_max. The measure is named by Kermarrec, Le Merrer, Sericola
+    and Tredan (2011); whether their walk is this one is open (it is described as a
+    Metropolis-Hastings walk, whose return times differ; see the manifest entry), so this
+    restates the tool's reading. A self-loop of the input is an edge like another (once in its
+    node's degree, a step that stays), so the walk stays at a node with its loop plus what is
+    left: the loop is added to, not replaced."""
     n = fx.n
     a = adjacency(fx, weighted)
     _, k = components(a - np.diag(np.diag(a)))

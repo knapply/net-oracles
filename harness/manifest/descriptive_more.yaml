@@ -101,7 +101,11 @@ krackhardt_dimensions:
   # (0 <-> 1, 1 -> 2: 1/2 where Krackhardt's is 2/3) and measured the efficiency over the whole
   # network (two triangles and an isolate: 0.789 where each triangle is complete and Krackhardt's
   # is 0); a script written to those formulas with NetworkX's components was its second side and
-  # is gone.
+  # is gone. A known second reading of the efficiency: sna's page for the measure records that an
+  # older normalization, MaxV = N (N - 1) - sum of (N_i - 1) over the whole network, matched the
+  # simulation study it cites more closely but the text of the definition less; it is the 0.789
+  # above (1 - 8 / 38) and is not the value of this entry. Krackhardt's chapter itself was not
+  # read here, so which of the two the chapter's own numbers follow is open.
   oracles:
     definition:
       call: "Krackhardt (1994): connectedness = unordered pairs in one weak component / all unordered pairs; hierarchy = 1 - unordered pairs that reach each other / unordered pairs of which one reaches the other (Warshall closure); efficiency = 1 - sum over weak components of (arcs - (N_i - 1)) / sum of (N_i (N_i - 1) - (N_i - 1)); on the distinct arcs between distinct nodes (an undirected edge is two arcs); NaN where 0 / 0 (nan)"
