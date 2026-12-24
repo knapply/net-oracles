@@ -84,28 +84,28 @@ def simple_adj(fx):
     return adj
 
 
-def dsatur(fx):
+def dsatur(fx, tie=lambda v: v):
+    """Brelaz (1979): colour the uncoloured node whose neighbours show the most distinct colours; among
+    equals, the one with the most neighbours still uncoloured (its degree in the uncoloured subgraph, on
+    the simple graph); among those any one, here the one of least `tie`, the lowest node number unless told
+    otherwise. The paper is on undirected graphs. The directed reading is this harness's: a node avoids the
+    colours of the nodes it points to, and its degree counts neighbours in either direction."""
+    adj = simple_adj(fx)
     succ = {v: set() for v in range(fx.n)}
     for a, b in zip(fx.src, fx.tgt):
-        succ[a].add(b)
-        if not fx.directed:
-            succ[b].add(a)
-    deg = {v: nx_degree(fx, v) for v in range(fx.n)}
+        if a != b:
+            succ[a].add(b)
+            if not fx.directed:
+                succ[b].add(a)
     seen = {v: set() for v in range(fx.n)}
     c = {}
-    first = max(range(fx.n), key=lambda v: (deg[v], -v))
-    order = [first]
     while len(c) < fx.n:
-        if len(c) == 0:
-            u = first
-        else:
-            u = max((v for v in range(fx.n) if v not in c),
-                    key=lambda v: (len(seen[v]), deg[v], -v))
-        used = {c[v] for v in succ[u] if v in c and v != u}
+        u = max((v for v in range(fx.n) if v not in c),
+                key=lambda v: (len(seen[v]), sum(w not in c for w in adj[v]), -tie(v)))
+        used = {c[v] for v in succ[u] if v in c}
         c[u] = next(k for k in range(fx.n + 1) if k not in used)
         for v in succ[u]:
             seen[v].add(c[u])
-    del order
     return [c[v] for v in range(fx.n)]
 
 

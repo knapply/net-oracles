@@ -1,14 +1,16 @@
 """Rows whose value depends on a choice the literature leaves open are declared not uniquely defined.
 
-Girvan and Newman (2002), Clauset, Newman and Moore (2004), Matula and Beck (1983): each procedure takes the
-best edge, pair or node at a step and does not say which of several. The definition takes the
+Clauset, Newman and Moore (2004) and Matula and Beck (1983) take the best pair or node at a step and do not
+say which of several; Girvan and Newman (cond-mat/0210146) draw one at random and Brelaz (1979) takes any. The definition takes the
 first; here it is run again with other choices on the small fixtures, and a fixture where the answer
 changes must be in the entry's `differs_on`. A fixture with no change found is not a proof.
 
     python3 -m unittest discover -s scripts/tests -p 'test_tie_choices.py'
 """
+import itertools
 import random
 import sys
+import types
 import unittest
 from fractions import Fraction
 from pathlib import Path
@@ -61,6 +63,8 @@ class Ties(unittest.TestCase):
             gamma = Fraction(p["resolution"])
             yield from (groups.fast_greedy(fx, p["weighted"], gamma, p.get("output"), k)
                         for k in (groups.first, *picks()))
+        elif p["strategy"] == "saturation_largest_first":
+            yield from (matching.dsatur(fx, t) for t in (lambda v: v, *ranks(fx.n)))
         else:
             yield from (matching.colour(fx, matching.order_for(fx, p["strategy"], t))
                         for t in (lambda v: v, *ranks(fx.n)))
@@ -68,7 +72,8 @@ class Ties(unittest.TestCase):
     def test_every_dependence_found_is_declared(self):
         found = {}
         for entry in ("girvan_newman", "girvan_newman_membership", "fast_greedy", "fast_greedy_membership",
-                      "fast_greedy_resolution", "color_smallest_last", "color_independent_set"):
+                      "fast_greedy_resolution", "color_smallest_last", "color_independent_set",
+                      "color_saturation_largest_first"):
             declared = self.manifest[entry]["oracles"]["definition"].get("differs_on", [])
             for name in SMALL:
                 fx = common.load_fixture(name)
@@ -79,6 +84,15 @@ class Ties(unittest.TestCase):
                     self.assertIn(name, declared, f"{entry} on {name} depends on a tie the literature leaves open")
         self.assertIn("path10", found["girvan_newman"])
         self.assertIn("path10", found["color_smallest_last"])
+
+    def test_saturation_ties_go_by_the_degree_among_the_uncoloured(self):
+        """On this graph no choice of the last tie under Brelaz's rule gives the colours that ties by the
+        degree in the whole graph give (NetworkX 3.7's DSATUR)."""
+        edges = [(0, 1), (0, 2), (0, 4), (0, 6), (1, 2), (1, 3), (2, 4), (2, 5), (3, 4), (3, 5), (5, 6)]
+        fx = types.SimpleNamespace(n=7, directed=False, src=[a for a, _ in edges], tgt=[b for _, b in edges])
+        got = {tuple(matching.dsatur(fx, order.__getitem__)) for order in itertools.permutations(range(7))}
+        self.assertEqual(got, {(0, 2, 1, 1, 2, 0, 1), (1, 2, 0, 0, 2, 1, 0)})
+        self.assertNotIn((0, 2, 1, 0, 2, 2, 1), got)
 
 
 if __name__ == "__main__":

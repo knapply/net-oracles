@@ -368,8 +368,9 @@ io_tsplib_geo:
       differs_on: [pair]
       reason: >-
         F130: the importer takes the degrees as the nearest integer of the coordinate, so 39.57
-        (39 degrees 57 minutes) is read as 40 degrees less 43 minutes. The document's nint is "the C
-        truncation function", and the published optimal tour of ulysses16 has its published length
+        (39 degrees 57 minutes) is read as 40 degrees less 43 minutes. The document writes
+        nint for the degrees and its PostScript edition calls that "the C truncation function" (the
+        library's FAQ describes a rounding nint); what settles it is that the published optimal tour of ulysses16 has its published length
         6859 only with the integer part (6917 with the nearest integer).
 
 io_tsplib_explicit:

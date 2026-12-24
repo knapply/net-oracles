@@ -279,8 +279,8 @@ def csv_matrix(text, directed, labelled):
 
 
 def nearest(x):
-    """The nearest integer of a distance (x >= 0): the document writes nint(x + 0.5) and says that its
-    nint is "the C truncation function"."""
+    """The nearest integer of a distance (x >= 0), halves up: nint(x + 0.5) with a truncating nint in the
+    PostScript edition of the document, nint(x) with the rounding nint of the library's FAQ."""
     return int(x + 0.5)
 
 
@@ -300,7 +300,7 @@ def tsp_distance(kind, a, b):
     assert kind == "GEO"
 
     def radians(x):
-        # DDD.MM, degrees and minutes: deg = nint(x) in the document, whose nint truncates, so
+        # DDD.MM, degrees and minutes: deg = nint(x) in the document, read as the integer part, so
         # -5.40 is 5 degrees 40 minutes south. The published optimal tours of the library's five GEO
         # instances have their published lengths with the integer part only (ulysses16: 6859; with
         # the degrees rounded to the nearest integer, 6917): scripts/tests/test_definition_domains.py.

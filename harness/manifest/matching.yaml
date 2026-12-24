@@ -12,8 +12,9 @@
 # NetworkX rejects multigraphs for matchings, so its oracle reads the
 # simple graph with the heaviest (for minimum weight, lightest) copy of
 # each pair, which is the candidate's convention. Colourings by largest
-# first and DSATUR must equal NetworkX's; the other deterministic
-# strategies leave ties open: the definition oracle takes the lowest node
+# first must equal NetworkX's. DSATUR follows Brelaz's rule, which NetworkX
+# changes. The other deterministic strategies, and DSATUR's last tie, are
+# left open: the definition oracle takes the lowest node
 # number, and where the choice matters the row is declared not uniquely
 # defined (color_*_valid judges any colouring).
 
@@ -147,9 +148,35 @@ color_saturation_largest_first:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the saturation_largest_first order, the lowest-numbered node first among equals (a choice of this harness), then smallest free colours (matching_definition_oracle.py)"
+      call: "Brelaz (1979): the uncoloured node with the most colours among its neighbours, then the one with the most uncoloured neighbours, then the lowest-numbered (a choice of this harness), takes the smallest free colour; in a directed network a node avoids the colours of its out-neighbours and neighbours in either direction count toward the degree (a reading of this harness, the paper is on undirected graphs) (matching_definition_oracle.py)"
+      differs_on: [complete5_dir, complete6, cycle7_dir, florentine, gnp_dir_dense, gnp_dir_sparse,
+                   gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
+                   multi_loops_und, pair, path10, real_small_activsg200, real_small_bea_use71,
+                   real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
+                   real_small_go_slim, real_small_osm_village, real_small_state_migration, real_weights_dir,
+                   real_weights_und, two_triangles_isolate, uniform_weights, weighted_dir, weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: among nodes equal in saturation and in degree in
+        the uncoloured subgraph Brelaz's rule takes any one, and another choice gives other colours there
+        (scripts/tests/test_tie_choices.py tries them). The row shows one valid colouring.
     networkx:
       call: "nx.greedy_color(G, strategy = 'saturation_largest_first')"
+      differs_when: [directed, undirected]
+      differs_on: [complete5_dir, complete6, cycle7_dir, florentine, gnp_dir_dense, gnp_dir_sparse,
+                   gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
+                   multi_loops_und, pair, path10, real_small_activsg200, real_small_bea_use71,
+                   real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
+                   real_small_go_slim, real_small_osm_village, real_small_state_migration, real_weights_dir,
+                   real_weights_und, two_triangles_isolate, uniform_weights, weighted_dir, weighted_und]
+      reason: >-
+        NetworkX breaks ties in saturation by the degree in the whole graph (parallel edges and loops
+        counted), a rule of its own; Brelaz (1979) uses the degree in the uncoloured subgraph. The colours
+        differ from the definition's on 13 of the listed fixtures (gnp_dir_dense, gnp_dir_sparse,
+        gnp_und_dense, gnp_und_sparse, multi_loops_dir, multi_loops_und, real_small_bea_use71,
+        real_small_glottolog_chibchan, real_small_osm_village, real_weights_dir, real_weights_und,
+        weighted_dir, weighted_und), and can on any graph; on the other listed ones both take the
+        lowest-numbered of the nodes still equal, one choice of several. Where no tie matters
+        (the fixtures not listed) the two agree.
 
 color_smallest_last:
   params: {fn: greedy_color, strategy: smallest_last}

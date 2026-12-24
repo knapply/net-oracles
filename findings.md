@@ -1769,5 +1769,5 @@ EOF
 // new TSPLIBImporter<Integer, DefaultWeightedEdge>().importGraph(graph, new StringReader(text)): the edge weighs 492
 ```
 
-**Notes:** The TSPLIB 95 document writes deg = nint(x) and says that its nint is "the C truncation function". With the integer part the published optimal tours of the library's five GEO instances have their published lengths (ulysses16 6859, ulysses22 7013, gr96 55209, gr202 40160, gr666 294358); with the nearest integer they are 6917, 7117, 55500, 41620 and 296748. scripts/tests/test\_definition\_domains.py checks ulysses16; oracle output harness/golden/jgrapht/pair/io\_tsplib\_geo.csv. Coordinates whose minutes are below 50 are not affected.
+**Notes:** The TSPLIB 95 document writes deg = nint(x), and its PostScript edition calls nint "the C truncation function", while the library's FAQ describes a rounding nint; the published tours settle which is meant. With the integer part the published optimal tours of the library's five GEO instances have their published lengths (ulysses16 6859, ulysses22 7013, gr96 55209, gr202 40160, gr666 294358); with the nearest integer they are 6917, 7117, 55500, 41620 and 296748. scripts/tests/test\_definition\_domains.py checks ulysses16; oracle output harness/golden/jgrapht/pair/io\_tsplib\_geo.csv. Coordinates whose minutes are below 50 are not affected.
 {% endraw %}

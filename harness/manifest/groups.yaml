@@ -304,7 +304,7 @@ girvan_newman:
       differs_on: [path10, twomode_weighted]
       reason: >-
         Not uniquely defined on the listed fixtures: at some step several edges have the same largest
-        betweenness, Girvan and Newman (2002) do not say which is removed, and another choice ends at
+        betweenness, Girvan and Newman (cond-mat/0210146) remove one of them at random, and another draw ends at
         another modularity there (scripts/tests/test_tie_choices.py tries them).
       undefined_on: [gnp_und_dense, gnp_und_sparse, les_miserables, weighted_und,
         real_small_activsg200, real_small_senate_month]
@@ -346,7 +346,7 @@ girvan_newman_membership:
       differs_on: [kite, path10, twomode_weighted]
       reason: >-
         Not uniquely defined on the listed fixtures: at some step several edges have the same largest
-        betweenness, Girvan and Newman (2002) do not say which is removed, and another choice ends at
+        betweenness, Girvan and Newman (cond-mat/0210146) remove one of them at random, and another draw ends at
         another partition there (scripts/tests/test_tie_choices.py tries them).
       undefined_on: [gnp_und_dense, gnp_und_sparse, les_miserables, weighted_und,
         real_small_activsg200, real_small_senate_month]
@@ -416,12 +416,14 @@ leading_eigen_membership:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "Newman (2006) with numpy.linalg.eigh; a node whose eigenvector component is zero (an unlinked node) goes to the non-positive side, a choice of this harness"
+      call: "Newman (2006) with numpy.linalg.eigh; positive components on one side and all the rest, a node whose component is zero (an unlinked node) included, on the other, as in Newman's physics/0602124"
       differs_on: [gnp_und_sparse, multi_loops_und]
       reason: >-
-        Not uniquely defined on the listed fixtures: Newman (2006) divides by the sign of the
-        eigenvector component and does not place a node whose component is zero, here the unlinked nodes
-        (12, 20, 22, 46 and 51 of gnp_und_sparse, 1 of multi_loops_und). They add nothing to the modularity,
+        Not uniquely defined on the listed fixtures: Newman's two papers of 2006 place a node whose
+        eigenvector component is zero on opposite sides, with the negative ones (physics/0602124, the one
+        followed here) or with the positive ones (physics/0605087), and an eigenvector's sign is arbitrary.
+        Such are the unlinked nodes (12, 20, 22, 46 and 51 of gnp_und_sparse, 1 of multi_loops_und). They
+        add nothing to the modularity,
         which leading_eigen holds and which is the same with them on the other side.
       undefined_on: [kite, two_triangles_isolate]
       undefined_reason: >-

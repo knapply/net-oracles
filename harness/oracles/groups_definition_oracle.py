@@ -416,8 +416,9 @@ def component_labels(n, edges):
 
 def first(ties):
     """The tie rule of this script: the first of the equally good edges (pairs of groups) in
-    lexicographic order. Girvan and Newman (2002) and Clauset, Newman and Moore (2004) leave the choice
-    open; where another choice changes the value the manifest declares the row not uniquely
+    lexicographic order. Girvan and Newman (cond-mat/0210146) choose at random among edges of equal
+    betweenness, so the first is one possible draw; Clauset, Newman and Moore (2004) leave the choice
+    open. Where another choice changes the value the manifest declares the row not uniquely
     defined (scripts/tests/test_tie_choices.py tries others)."""
     return ties[0]
 
@@ -513,7 +514,9 @@ def leading_eigen(fx, weighted, output):
             # either side of the candidate's threshold for zero.
             if np.any((np.abs(u) >= 1e-12 * top) & (np.abs(u) < 1e-7 * top)):
                 raise Degenerate
-            # Nodes with zero components go to the non-positive side, which
+            # Nodes with zero components go to the non-positive side, as in
+            # Newman's physics/0602124 (physics/0605087 puts them on the
+            # other); the threshold for zero is this script's. The side
             # depends on the sign normalization; it is ambiguous when two
             # components of opposite sign have nearly the largest size.
             zero = np.abs(u) < 1e-12 * top

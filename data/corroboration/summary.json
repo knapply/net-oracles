@@ -2,9 +2,9 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 8,
+  "uncorroborated_entries": 13,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2358,
+  "uncorroborated_rows": 2489,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
@@ -26,28 +26,29 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 1052,
+  "corroborated": 1038,
   "no-reference": 37,
-  "partial": 357,
-  "uncorroborated": 8
+  "partial": 369,
+  "uncorroborated": 13
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 34032,
-  "single": 1905,
-  "split": 453,
-  "unchecked": 6324
+  "corroborated": 33820,
+  "single": 1982,
+  "split": 507,
+  "unchecked": 6474
  },
  "vectors": {
-  "value": 82666,
-  "uncorroborated": 2374,
+  "value": 82532,
+  "uncorroborated": 2664,
   "uncorroborated_by_oracle": {
-   "definition": 1614,
+   "definition": 1745,
    "networkx": 624,
+   "stats": 96,
    "pyigraph": 64,
-   "ergm": 34,
+   "ergm": 62,
+   "sna": 42,
    "igraph": 15,
-   "sna": 7,
    "infomap": 6,
    "nauty": 3,
    "bctpy": 2,
@@ -166,9 +167,10 @@
    "corroborated": 8
   },
   "ergm": {
-   "corroborated": 30,
+   "corroborated": 20,
    "no-reference": 3,
-   "partial": 7
+   "partial": 17,
+   "uncorroborated": 2
   },
   "flow": {
    "corroborated": 11,
@@ -184,25 +186,27 @@
   },
   "graph_theory": {
    "constant": 4,
-   "corroborated": 21,
+   "corroborated": 22,
    "no-reference": 4,
-   "partial": 10
+   "partial": 9
   },
   "groups": {
-   "corroborated": 19,
+   "corroborated": 15,
    "no-reference": 5,
-   "partial": 12
+   "partial": 15,
+   "uncorroborated": 1
   },
   "implicit": {
    "corroborated": 12,
    "uncorroborated": 1
   },
   "inference": {
-   "corroborated": 11,
-   "partial": 6
+   "corroborated": 8,
+   "partial": 7,
+   "uncorroborated": 2
   },
   "io_formats": {
-   "corroborated": 25,
+   "corroborated": 26,
    "uncorroborated": 1
   },
   "isomorphism": {
@@ -223,8 +227,8 @@
   },
   "matching": {
    "constant": 3,
-   "corroborated": 11,
-   "partial": 4
+   "corroborated": 12,
+   "partial": 3
   },
   "models_fit": {
    "constant": 9,
@@ -359,9 +363,9 @@
  },
  "lanes": {
   "N11a": 31,
-  "N11b": 66,
-  "N11c": 92,
-  "N11d": 213
+  "N11b": 78,
+  "N11c": 90,
+  "N11d": 220
  },
  "no_second_source": {
   "kinds": {
@@ -373,6 +377,7 @@
    "seeded": "the value is fixed by one tool's own pseudo-random draws or by a randomized procedure particular to that tool (a rewiring run stopped short of convergence); another implementation draws other values, so no second source can agree except by chance; the reason names the tools tried",
    "tool_domain": "the value is known exactly only on inputs that every tool computing the quantity refuses, and it is a numerical integral with no closed form a hand derivation could check; the reason names the tools and their refusals",
    "tool_order": "the row lists one tool's answer in the order that tool's own search reached it (the path of its branch-and-bound, not a documented ordering), which another implementation reproduces only by copying that search; the value it reports is checked with a second source by the entry named in `values_in`, which must be corroborated or partial",
+   "in_house": "the only other side is a second script written here (agreement/lineage.toml, [[in_house]], or the side's `exact_on`): no published tool returns the value, so the definition stands alone; the reason names the nearest tool and what it returns instead",
    "proprietary": "the only other tool that documents the measure is closed and cannot be run in the harness (no headless run, no licence to redistribute), so its rows have no runnable second source; `documented_in` cites the section of its manual that defines the measure, and the entry must carry a definition oracle and a known-answer family; the rows still count as uncorroborated"
   },
   "named": {
@@ -432,6 +437,10 @@
     "kind": "bound",
     "reason": "Every side is a bound on the candidate's value, not an answer: cpnet (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
+   "core_periphery_weighted": {
+    "kind": "in_house",
+    "reason": "The best discrete core for tie values: the R side is the same exhaustive search written here a second time. cpnet's Borgatti-Everett fit is a random search on its own reading of the pattern (core_periphery_weighted_vs_cpnet compares it as a bound) and returns no optimum."
+   },
    "core_periphery_weighted_vs_cpnet": {
     "kind": "bound",
     "reason": "Every side is a bound on the candidate's value, not an answer: cpnet (ge). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
@@ -443,6 +452,14 @@
    "cx_cfb_approx": {
     "kind": "seeded",
     "reason": "NetworkX's approximate current-flow betweenness with epsilon 0.5 and seed 1: the pairs it averages over are drawn by NetworkX's generator in its reverse Cuthill-McKee numbering, so the value is a function of those draws. Given the drawn pairs the throughput is recomputed by the definition oracle and agrees to 1e-12, but its pairs come from NetworkX (agreement/lineage.toml, shared), so it is not independent. No other tool samples current-flow betweenness (igraph, NetworKit and graph-tool have only the exact measure or other approximations); the exact value is corroborated under cx_cfb."
+   },
+   "ergm_fit_exact5_dir_gwesp": {
+    "kind": "in_house",
+    "reason": "On both fixtures with a finite maximum ergm's own fit gives no estimate, so the R side maximizes the likelihood itself over ergm's list of every network (exact_on): a second enumeration written here. The other exact fits, where ergm converges, are checked against ergm's estimate."
+   },
+   "ergm_fit_exact5_dir_ttriple": {
+    "kind": "in_house",
+    "reason": "On both fixtures with a finite maximum ergm's own fit gives no estimate, so the R side maximizes the likelihood itself over ergm's list of every network (exact_on): a second enumeration written here. The other exact fits, where ergm converges, are checked against ergm's estimate."
    },
    "ergm_terms_operators": {
     "kind": "undefined",
@@ -519,6 +536,14 @@
    "layout_stress_vs_kamada_kawai_weighted": {
     "kind": "bound",
     "reason": "Every side is a bound on the candidate's value, not an answer: networkx (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+   },
+   "lr_qap_exact": {
+    "kind": "in_house",
+    "reason": "Exact p-values of the double semi-partialling QAP over every relabeling: the R side is a second loop written here around glm.fit. sna's netlogit draws relabelings at random and has no exact mode; its Monte Carlo p-values are compared within their sampling band by lr_qap."
+   },
+   "lr_qap_y_exact": {
+    "kind": "in_house",
+    "reason": "Exact p-values of the Y-permutation QAP over every relabeling: the R side is a second loop written here around glm.fit. sna's netlogit draws relabelings at random and has no exact mode; its Monte Carlo p-values are compared within their sampling band by the Y-permutation Monte Carlo entry."
    },
    "nx_naive_greedy_modularity": {
     "kind": "heuristic",
@@ -886,6 +911,20 @@
    "signed_by": []
   },
   {
+   "id": "ergm_directed_terms_contested",
+   "measure": "ergm_terms_stats_directed_contested and ergm_terms_change_sums_directed_contested: the terms transitive, intransitive and nodecovrange(num7), with num7(v) = 7 v mod 11",
+   "cases": 3,
+   "path": "answers/families/ergm_directed_terms_contested.toml",
+   "graphs": [
+    "complete5_dir",
+    "cycle7_dir"
+   ],
+   "verified_by": [
+    "worked by hand; compared with the definition oracle, which types every triad"
+   ],
+   "signed_by": []
+  },
+  {
    "id": "ergm_small_network_means",
    "measure": "ergm_sim_mean: the expected value of each statistic under the model with the entry's coefficients",
    "cases": 6,
@@ -1244,6 +1283,21 @@
    "signed_by": []
   },
   {
+   "id": "partition_optima_small_graphs",
+   "measure": "factions_errors_k2, factions_errors_k3, factions_correlation_k2, core_periphery, core_periphery_ones, core_periphery_zeros (groups.yaml)",
+   "cases": 8,
+   "path": "answers/families/partition_optima_small_graphs.toml",
+   "graphs": [
+    "complete6",
+    "star8",
+    "two_triangles_isolate"
+   ],
+   "verified_by": [
+    "proved by hand from the counts; compared with the definition's exhaustive search"
+   ],
+   "signed_by": []
+  },
+  {
    "id": "path_growing_matching",
    "measure": "approximate weighted matching by path growing (gt_match_path_growing)",
    "cases": 7,
@@ -1581,6 +1635,19 @@
    "signed_by": []
   },
   {
+   "id": "tsplib_geo",
+   "measure": "io_tsplib_geo (io_formats.yaml)",
+   "cases": 1,
+   "path": "answers/families/tsplib_geo.toml",
+   "graphs": [
+    "pair"
+   ],
+   "verified_by": [
+    "worked by hand for the four points on the equator and the meridian; the ulysses angles by the haversine formula at 50 digits, not the document's arccosine"
+   ],
+   "signed_by": []
+  },
+  {
    "id": "unique_kfactor",
    "measure": "the k-factor entry for k = 1 and 2 (the factor's edge count and edges, or -1 when none exists)",
    "cases": 2,
@@ -1867,13 +1934,22 @@
    "of": 3
   },
   {
+   "family": "ergm_directed_terms_contested",
+   "fixture": "complete5_dir",
+   "entry": "ergm_terms_change_sums_directed_contested",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
+  },
+  {
    "family": "ergm_directed_terms",
    "fixture": "complete5_dir",
    "entry": "ergm_terms_stats_directed",
    "against": "definition",
    "outcome": "agree_in_part",
    "positions": 44,
-   "of": 176
+   "of": 173
   },
   {
    "family": "ergm_directed_terms",
@@ -1882,7 +1958,16 @@
    "against": "ergm",
    "outcome": "agree_in_part",
    "positions": 44,
-   "of": 176
+   "of": 173
+  },
+  {
+   "family": "ergm_directed_terms_contested",
+   "fixture": "complete5_dir",
+   "entry": "ergm_terms_stats_directed_contested",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
   },
   {
    "family": "group_closeness_greedy_traces",
@@ -2378,6 +2463,42 @@
    "outcome": "agree",
    "positions": 3,
    "of": 3
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "complete6",
+   "entry": "factions_errors_k2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "complete6",
+   "entry": "factions_errors_k2",
+   "against": "stats",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "complete6",
+   "entry": "factions_errors_k3",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "complete6",
+   "entry": "factions_errors_k3",
+   "against": "stats",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "group_closeness_greedy_traces",
@@ -2998,7 +3119,7 @@
    "against": "definition",
    "outcome": "agree_in_part",
    "positions": 49,
-   "of": 184
+   "of": 181
   },
   {
    "family": "ergm_directed_terms",
@@ -3007,7 +3128,16 @@
    "against": "ergm",
    "outcome": "agree_in_part",
    "positions": 49,
-   "of": 184
+   "of": 181
+  },
+  {
+   "family": "ergm_directed_terms_contested",
+   "fixture": "cycle7_dir",
+   "entry": "ergm_terms_stats_directed_contested",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 3,
+   "of": 3
   },
   {
    "family": "group_closeness_greedy_traces",
@@ -6131,6 +6261,15 @@
    "outcome": "agree",
    "positions": 342,
    "of": 342
+  },
+  {
+   "family": "tsplib_geo",
+   "fixture": "pair",
+   "entry": "io_tsplib_geo",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 70,
+   "of": 70
   },
   {
    "family": "latent_pair",
@@ -10111,6 +10250,24 @@
    "of": 8
   },
   {
+   "family": "partition_optima_small_graphs",
+   "fixture": "star8",
+   "entry": "core_periphery",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "star8",
+   "entry": "core_periphery",
+   "against": "stats",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "kplex_and_coreness_small_graphs",
    "fixture": "star8",
    "entry": "core_periphery_correlation",
@@ -10123,6 +10280,42 @@
    "family": "kplex_and_coreness_small_graphs",
    "fixture": "star8",
    "entry": "core_periphery_correlation",
+   "against": "stats",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "star8",
+   "entry": "core_periphery_ones",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "star8",
+   "entry": "core_periphery_ones",
+   "against": "stats",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "star8",
+   "entry": "core_periphery_zeros",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "star8",
+   "entry": "core_periphery_zeros",
    "against": "stats",
    "outcome": "agree",
    "positions": 1,
@@ -11243,6 +11436,60 @@
    "outcome": "agree",
    "positions": 20,
    "of": 20
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "factions_correlation_k2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "factions_correlation_k2",
+   "against": "stats",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "factions_errors_k2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "factions_errors_k2",
+   "against": "stats",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "factions_errors_k3",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "factions_errors_k3",
+   "against": "stats",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "group_closeness_greedy_traces",
@@ -12512,6 +12759,37 @@
    "why": "the expectation taken from the observed complete graph (20 arcs, 10 mutual pairs, 4 matched arcs)"
   },
   {
+   "family": "ergm_directed_terms_contested",
+   "fixture": "complete5_dir",
+   "entry": "ergm_terms_change_sums_directed_contested",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "ergm_directed_terms_contested",
+   "fixture": "complete5_dir",
+   "entry": "ergm_terms_change_sums_directed_contested",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "ergm_directed_terms_contested",
+   "fixture": "complete5_dir",
+   "entry": "ergm_terms_change_sums_directed_contested",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "changes of the number of transitive triples (9 an arc)"
+  },
+  {
    "family": "ergm_directed_terms",
    "fixture": "complete5_dir",
    "entry": "ergm_terms_stats_directed",
@@ -12574,6 +12852,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "mutual(by mod3) counting a dyad inside a level once instead of at both ends (level 0: 7)"
+  },
+  {
+   "family": "ergm_directed_terms_contested",
+   "fixture": "complete5_dir",
+   "entry": "ergm_terms_stats_directed_contested",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "ergm_directed_terms_contested",
+   "fixture": "complete5_dir",
+   "entry": "ergm_terms_stats_directed_contested",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "ergm_directed_terms_contested",
+   "fixture": "complete5_dir",
+   "entry": "ergm_terms_stats_directed_contested",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "transitive triples in place of transitive triads (5 x 4 x 3 ordered triples)"
+  },
+  {
+   "family": "ergm_directed_terms_contested",
+   "fixture": "complete5_dir",
+   "entry": "ergm_terms_stats_directed_contested",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the range over the in-neighbours plus the range over the out-neighbours"
   },
   {
    "family": "group_closeness_greedy_traces",
@@ -13425,6 +13745,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "degcrossprod read as the mean cross-product over edges (no factor 1/2), twice the value"
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "complete6",
+   "entry": "factions_errors_k2",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "complete6",
+   "entry": "factions_errors_k2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "equal halves (W = 6)"
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "complete6",
+   "entry": "factions_errors_k3",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "complete6",
+   "entry": "factions_errors_k3",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the two-group optimum"
   },
   {
    "family": "group_closeness_greedy_traces",
@@ -14672,6 +15034,37 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "gwidegree(0.5) without the factor e^a (the other scaling in the literature): 7 e^-0.5"
+  },
+  {
+   "family": "ergm_directed_terms_contested",
+   "fixture": "cycle7_dir",
+   "entry": "ergm_terms_stats_directed_contested",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "ergm_directed_terms_contested",
+   "fixture": "cycle7_dir",
+   "entry": "ergm_terms_stats_directed_contested",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "ergm_directed_terms_contested",
+   "fixture": "cycle7_dir",
+   "entry": "ergm_terms_stats_directed_contested",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "ranges over the in-neighbours and over the out-neighbours apart (one node each)"
   },
   {
    "family": "group_closeness_greedy_traces",
@@ -20477,6 +20870,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the ATSP matrix read transposed"
+  },
+  {
+   "family": "tsplib_geo",
+   "fixture": "pair",
+   "entry": "io_tsplib_geo",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "tsplib_geo",
+   "fixture": "pair",
+   "entry": "io_tsplib_geo",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the degrees taken as the nearest integer (39.57 read as 40 degrees less 43 minutes)"
   },
   {
    "family": "latent_pair",
@@ -28878,6 +29292,37 @@
    "why": "the leaves halved"
   },
   {
+   "family": "partition_optima_small_graphs",
+   "fixture": "star8",
+   "entry": "core_periphery",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "star8",
+   "entry": "core_periphery",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "star8",
+   "entry": "core_periphery",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the core-periphery pairs counted with ideal 0"
+  },
+  {
    "family": "kplex_and_coreness_small_graphs",
    "fixture": "star8",
    "entry": "core_periphery_correlation",
@@ -28918,6 +29363,68 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "pairs i, i counted with a_ii = 0"
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "star8",
+   "entry": "core_periphery_ones",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "star8",
+   "entry": "core_periphery_ones",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "star8",
+   "entry": "core_periphery_ones",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the core-periphery pairs counted with ideal 0"
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "star8",
+   "entry": "core_periphery_zeros",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "star8",
+   "entry": "core_periphery_zeros",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "star8",
+   "entry": "core_periphery_zeros",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the core-periphery pairs left out"
   },
   {
    "family": "current_flow_subset_small_graphs",
@@ -30928,6 +31435,79 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the test applied as weight > 2"
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "factions_correlation_k2",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "factions_correlation_k2",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "factions_correlation_k2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the isolated node alone against both triangles"
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "factions_errors_k2",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "factions_errors_k2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the isolated node left out of the count"
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "factions_errors_k3",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "partition_optima_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "factions_errors_k3",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the two-group optimum"
   },
   {
    "family": "group_closeness_greedy_traces",
@@ -33197,8 +33777,8 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "99d1d011928918efedd5d7f45b7f68374799d1fbe774db394892c382e80360c7",
-   "lines": 44142
+   "sha256": "78b7c92e5a7ce7bd397e7152b8c8c67c1f1ff7bd230bfed1b3ca34530d0476ec",
+   "lines": 44211
   }
  }
 }
