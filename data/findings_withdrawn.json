@@ -1,5 +1,9 @@
 [
  {
+  "id": "F027",
+  "why": "It said that NetworkX's maximum_spanning_arborescence returns a lighter arborescence than the maximum. Over 18,540 random digraphs of 4 to 6 nodes no returned arborescence, minimum or maximum, was lighter or heavier than the optimum by enumeration (23 December 2026). What the function does get wrong is [F114](#f114)."
+ },
+ {
   "id": "F066",
   "why": "NetworKit lists a node without edges as a clique of one node in the versions checked (11.2.2 and 11.3, run on 24 December 2026), so the finding was false."
  },

@@ -261,15 +261,6 @@ within = {abs = 0.52}
 what = "Eigenvector centrality of a digraph that is not strongly connected"
 
 [[key]]
-entry = "ged_labels"
-tool = "networkx"
-class = "convention"
-group = "C12"
-against = ["definition"]
-within = {peak = 1.2}
-what = "A self-loop in graph edit distance with labels"
-
-[[key]]
 entry = "kpp_distance_fragmentation_single_weighted"
 tool = "keyplayer"
 class = "convention"
@@ -859,3 +850,17 @@ class = "convention"
 group = "C51"
 within = {abs = [0.1, 5]}
 what = "the law of the Louvain method's outcome depends on the order in which nodes are visited and on how equal gains are broken, which neither tool documents, so the two samples of 200 seeds can differ beyond chance while each answer is a correct result of the method (a weighted path of 170 nodes, m001_path of seed 20261224150: the best modularity found, 0.90541, with 65 of 200 NetworkX seeds and 91 of igraph)"
+
+# An oracle bug until 24 December 2026, hence the group; fuzz.md, O29.
+[[key]]
+entry = "assort_numeric_subset"
+tool = "networkx"
+class = "convention"
+group = "O29"
+against = ["definition"]
+# only on a graph where such an edge exists, and only as the coefficient of the edges NetworkX keeps, which
+# the named entry computes; `within` (two coefficients in [-1, 1]) bounds nothing beside them
+cause = "subset_value_missing"
+same_as = "definition/assort_numeric_subset_set_values"
+within = {abs = 2.0, nonfinite = "any"}
+what = "NetworkX's numeric_assortativity_coefficient with nodes= (its documentation limits it to the values the set holds): its table of values is built from the nodes of the set alone, and an edge from one of them to a node whose value no node of the set holds drops out of the mixing matrix without a message; the definition counts every edge that leaves a node of the set. The values are (7 v) % 5 and the set is the even nodes, which hold all five from 9 nodes on, so the two differ on small graphs only (complete6: -0.320 against -0.241)"

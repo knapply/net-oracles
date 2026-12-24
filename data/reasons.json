@@ -16206,6 +16206,24 @@
   }
  },
  {
+  "measure": "cx_laplacian",
+  "tool": "networkit",
+  "state": "checked-defect",
+  "reason": "NetworKit 11.3 gives a wrong result on some inputs. Normalized Laplacian centrality exceeds 1 on a graph with self-loops (F231). Each finding has a program that shows it, with what it prints. In the 40 comparisons with the reference value it agrees: those networks do not meet the defect.",
+  "short": "Wrong on some inputs: Normalized Laplacian centrality exceeds 1 on a graph with self-loops (F231).",
+  "reason_incomplete": false,
+  "tool_version": "11.3",
+  "observed": "F231: Normalized scores of 1.5 and 0.75 for the edge 0 - 1 with a self-loop at 0, and 2.0 for a node whose only edge is a self-loop.",
+  "expected": "F231: At most 1. The score is documented as normalized by the energy of the full graph, and what is left without a node is a sum of squares, never negative, so no node can take away more than the whole, whatever matrix is meant.",
+  "findings": [
+   "F231"
+  ],
+  "comparisons": {
+   "agreeing": 40,
+   "differing": 0
+  }
+ },
+ {
   "measure": "cx_load",
   "tool": "pyigraph",
   "state": "reported-in-docs",

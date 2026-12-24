@@ -1176,9 +1176,9 @@ cx_laplacian:
         one, 2 w^2 + x_j^2 - (x_j - w)^2, a loop taken as an edge to i itself and counted once in
         x_i. On a simple graph that is the loss of Laplacian energy when i is removed, the
         definition's value (300 random weighted graphs). With parallel edges or a loop it is the
-        loss of no matrix (a graph whose only edge is a loop: 4 of an energy of 2, a share of 200
-        percent), where the definition adds the parallel edges and leaves the loop out (F231, a
-        limitation).
+        loss of no matrix (a graph whose only edge is a loop: 4 of an energy it counts as 2, a
+        share of 200 percent), where the definition adds the parallel edges and leaves the loop out
+        (F231, a defect for the loops; NetworKit documents parallel edges as not supported).
 
 cx_laplacian_raw:
   params: {fn: cx_laplacian, normalized: false}
@@ -1198,9 +1198,9 @@ cx_laplacian_raw:
         one, 2 w^2 + x_j^2 - (x_j - w)^2, a loop taken as an edge to i itself and counted once in
         x_i. On a simple graph that is the loss of Laplacian energy when i is removed, the
         definition's value (300 random weighted graphs). With parallel edges or a loop it is the
-        loss of no matrix (a graph whose only edge is a loop: 4 of an energy of 2, a share of 200
-        percent), where the definition adds the parallel edges and leaves the loop out (F231, a
-        limitation).
+        loss of no matrix (a graph whose only edge is a loop: 4 of an energy it counts as 2, a
+        share of 200 percent), where the definition adds the parallel edges and leaves the loop out
+        (F231, a defect for the loops; NetworKit documents parallel edges as not supported).
 
 cx_laplacian_weighted:
   params: {fn: cx_laplacian, weighted: true}
@@ -1247,9 +1247,9 @@ cx_laplacian_weighted:
         one, 2 w^2 + x_j^2 - (x_j - w)^2, a loop taken as an edge to i itself and counted once in
         x_i. On a simple graph that is the loss of Laplacian energy when i is removed, the
         definition's value (300 random weighted graphs). With parallel edges or a loop it is the
-        loss of no matrix (a graph whose only edge is a loop: 4 of an energy of 2, a share of 200
-        percent), where the definition adds the parallel edges and leaves the loop out (F231, a
-        limitation).
+        loss of no matrix (a graph whose only edge is a loop: 4 of an energy it counts as 2, a
+        share of 200 percent), where the definition adds the parallel edges and leaves the loop out
+        (F231, a defect for the loops; NetworKit documents parallel edges as not supported).
 
 cx_trophic_levels:
   non_numbers: [nan]

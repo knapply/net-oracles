@@ -62,7 +62,7 @@ Measure id: `mean_distance`. Original family: Paths and distances.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f123">F123</a></td><td>graph-tool</td><td>limitation</td><td>Average shortest path length does not return on an undirected graph with a negative edge length</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f123">F123</a></td><td>graph-tool</td><td>limitation</td><td>average_shortest_path_length has no input check: it does not return on an undirected graph with a negative edge length</td></tr></tbody></table></div>
 
 **References:** [barrat2004architecture](../../references.html#barrat2004architecture), [chiba1985arboricity](../../references.html#chiba1985arboricity), [dial1969algorithm](../../references.html#dial1969algorithm), [dijkstra1959note](../../references.html#dijkstra1959note), [garlaschelli2004patterns](../../references.html#garlaschelli2004patterns), [hage1995eccentricity](../../references.html#hage1995eccentricity), [hopcroft1973algorithm](../../references.html#hopcroft1973algorithm), [kaiser2008mean](../../references.html#kaiser2008mean)
 

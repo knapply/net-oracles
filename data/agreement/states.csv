@@ -207,7 +207,7 @@ cx_dispersion,networkx,not-judged,57,0,0,51,0,0,0,51,3,0,0,0,0,0,0
 cx_edge_load,networkx,checked-agrees,70,0,0,0,0,0,0,0,4,0,0,0,0,0,0
 cx_effective_resistance,networkx,checked-agrees,27,0,0,0,0,0,0,0,0,0,0,1,0,0,0
 cx_kemeny,networkx,checked-agrees,24,0,0,0,0,0,0,0,0,0,0,4,0,0,0
-cx_laplacian,networkit,checked-agrees,40,0,0,0,0,0,0,0,0,0,0,9,0,0,0
+cx_laplacian,networkit,checked-defect,40,0,0,0,0,0,0,0,0,0,0,9,0,0,0
 cx_laplacian,networkx,checked-agrees,48,0,0,0,0,0,0,0,0,0,0,1,0,0,0
 cx_load,networkx,checked-agrees,121,0,0,0,0,0,0,4,0,0,0,3,0,0,0
 cx_load,sna,checked-defect,5,4,0,0,0,0,0,0,0,0,0,3,0,0,0

@@ -26,5 +26,5 @@ Every state other than checked, agrees has a reason, shown in the last column an
 
 ## Findings
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f241">F241</a></td><td>limitation</td><td>Weighted distances are wrong when a length is negative, and nothing says so</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f241">F241</a></td><td>limitation</td><td>distance_wei has no input check: a negative connection length gives wrong distances</td></tr></tbody></table></div>
 {% endraw %}

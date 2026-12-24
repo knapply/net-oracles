@@ -408,7 +408,7 @@ class = "oracle_bug"
 group = "O18"
 when = ["edgeless", "loops"]
 within = {nonfinite = "tool"}
-what = "keyplayer's distance-weighted reach has no value on a network without edges (F091): on 3 nodes and no edges it gives no number for any set of two nodes, where each member counts 1 and an unreached node 1 / infinity = 0, so the best set has (2 + 0) / 3 = 0.667 (the definition oracle and python-igraph)"
+what = "keyplayer's distance-weighted reach has no value on a network without edges (F091, a limitation): on 3 nodes and no edges it gives no number for any set of two nodes, where each member counts 1 and an unreached node 1 / infinity = 0, so the best set has (2 + 0) / 3 = 0.667 (the definition oracle and python-igraph)"
 
 [[key]]
 entry = "distances_weighted"
@@ -516,7 +516,7 @@ class = "oracle_bug"
 group = "O25"
 when = ["loops"]
 within = {abs = 2.0}
-what = "As for vf2pp_iso_labels (F119), without labels: VF2++ undercounts the isomorphisms of a digraph with self-loops onto its node-reversed copy, or finds none (F111, real_small_bea_use71)"
+what = "As for vf2pp_iso_labels (F119), without labels: VF2++ undercounts the isomorphisms of a digraph with self-loops onto its node-reversed copy, or finds none (real_small_bea_use71)"
 
 # Triaged from a deep fuzz of main 34c54d3d6 (seed 20261221404, m002_cycle); fuzz.md, O26.
 [[key]]
@@ -590,19 +590,6 @@ against = ["definition"]
 # a partition has no size of difference
 within = {shape = true}
 what = "As for leading_eigen (F110): igraph keeps two unlinked nodes in one community where Newman's method divides it, one node in a different group of the 15"
-[[key]]
-entry = "assort_numeric_subset"
-tool = "networkx"
-class = "oracle_bug"
-group = "O29"
-against = ["definition"]
-# only on a graph where such an edge exists, and only as the coefficient of the edges NetworkX keeps, which
-# the named entry computes; `within` (two coefficients in [-1, 1]) bounds nothing beside them
-cause = "subset_value_missing"
-same_as = "definition/assort_numeric_subset_set_values"
-within = {abs = 2.0, nonfinite = "any"}
-what = "NetworkX's numeric_assortativity_coefficient with nodes= (F133): its table of values is built from the nodes of the set alone, and an edge from one of them to a node whose value no node of the set holds drops out of the mixing matrix without a message; the definition counts every edge that leaves a node of the set. The values are (7 v) % 5 and the set is the even nodes, which hold all five from 9 nodes on, so the two differ on small graphs only (complete6: -0.320 against -0.241)"
-
 # Found when scikit-network joined the fuzz lane; fuzz.md, O30.
 [[key]]
 entry = "hits_hubs_networkx"
@@ -623,3 +610,13 @@ against = ["definition", "networkx", "graphblas", "rustworkx"]
 # scores that add to 1: the residue, scaled to sum 1, against the vector
 within = {abs = 1.0}
 what = "scikit-network's HITS (F120): the sign of a singular vector is the one more of its entries have, the rounding residue on entries that are exactly 0 counted, so where few authority scores are nonzero the vector is taken with the wrong sign, clipped to 0, and the residue is what is returned, scaled to sum 1"
+
+# A convention until 24 December 2026, hence the group; fuzz.md, C12.
+[[key]]
+entry = "ged_labels"
+tool = "networkx"
+class = "oracle_bug"
+group = "C12"
+against = ["definition"]
+within = {peak = 1.2}
+what = "NetworkX's graph_edit_distance substitutes a self-loop for an ordinary edge at no cost (F003), with labels as without: two graphs that are not isomorphic get the distance 0, where the definition counts deleting the loop and inserting the edge"

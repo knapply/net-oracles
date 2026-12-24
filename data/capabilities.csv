@@ -1353,7 +1353,7 @@ cx_dispersion,networkx,not-judged,dispersion,57,0,
 cx_edge_load,networkx,checked-agrees,edge_load_centrality,70,0,
 cx_effective_resistance,networkx,checked-agrees,effective_graph_resistance,27,0,
 cx_kemeny,networkx,checked-agrees,kemeny_constant,24,0,
-cx_laplacian,networkit,checked-agrees,LaplacianCentrality,40,0,
+cx_laplacian,networkit,checked-defect,LaplacianCentrality,40,0,
 cx_laplacian,networkx,checked-agrees,laplacian_centrality,48,0,
 cx_load,networkx,checked-agrees,newman_betweenness_centrality,121,0,
 cx_load,pyigraph,reported-in-docs,Load,0,0,API listing
