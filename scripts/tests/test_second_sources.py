@@ -63,6 +63,8 @@ class ToolsColumn(unittest.TestCase):
             import graphtool_more_oracle as m
             with mock.patch.object(m, "graph_of", lambda *a, **k: types.SimpleNamespace(ep=types.SimpleNamespace(w=None))):
                 got = m.distance_measures({"fn": "dm_index", "index": "hyper_wiener"}, fixture("kite"))
+                with self.assertRaises(TypeError):      # graph-tool has no function of NetworkX's reading
+                    m.distance_measures({"fn": "dm_index", "index": "hyper_wiener_networkx"}, fixture("kite"))
             sys.modules.pop("graphtool_more_oracle", None)
         self.assertEqual(got, [7.0])
         self.assertIn("graphtool", MANIFEST["dm_hyper_wiener"]["oracles"])

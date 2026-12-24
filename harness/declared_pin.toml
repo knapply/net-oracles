@@ -49,5 +49,6 @@
 # 129 to 126 (eigen-start): igraph's leading-eigenvector division starts from one community, so the unweighted
 # entry and its membership declare no difference any more, and the weighted one is held to
 # leading_eigen_weighted_as_igraph, Newman's method with every community of two nodes left whole (F110).
-# 126 to 125 (wrap-fix4): NetworkX's annealed tours are held to the property every tour has (anneal_tours_valid).
-unchecked = 125
+# 126 to 118 (wrap-fix4): the list had 119 lines when this branch was cut; NetworkX's annealed tours leave it,
+# held to the property every tour has (anneal_tours_valid).
+unchecked = 118
