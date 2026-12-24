@@ -23,12 +23,12 @@ cx_bc_all_distinct:
       call: "sum over pairs of sigma_sv sigma_vt / sigma_st, sigma counting parallel edges (exact arithmetic)"
     networkx:
       call: "nx.betweenness_centrality(G, normalized = False)"
+      expect: [{same_as: definition/betweenness_networkx}]
       differs_when: [multi_edges]
       reason: >-
-        NetworkX counts a pair of adjacent nodes once however many
-        parallel edges join them; this variant counts each parallel edge
-        as a distinct shortest path (igraph).
-
+        NetworkX counts a pair of adjacent nodes once however many parallel edges join them; this
+        variant counts each parallel edge as a distinct shortest path (igraph). The definition with
+        parallel edges counted once is the entry betweenness_networkx.
 cx_bc_all_distinct_weighted:
   params: {fn: cx_betweenness_subset, rescale: unordered, parallel: distinct, weighted: true}
   applies_to: any
@@ -450,6 +450,7 @@ cx_cfb:
   oracles:
     definition:
       call: "throughput summed over pairs, currents from the Laplacian pseudo-inverse (numpy)"
+      expect: [{values: [nan]}]
       differs_when: [edgeless]
       reason: >-
         Without edges no current flows: the candidate reports 0, the definition
@@ -472,6 +473,7 @@ cx_cfb_raw:
   oracles:
     definition:
       call: "as cx_cfb, unnormalized"
+      expect: [{values: [nan]}]
       differs_when: [edgeless]
       reason: >-
         Without edges no current flows: the candidate reports 0, the definition
@@ -485,17 +487,20 @@ cx_cfb_raw:
         raises an error otherwise (the candidate returns NaN on disconnected
         networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
         or forms a random walk without steps.
+      expect: [{within: {rel: 1.3e-10, abs: 5.0e-11}}]
       differs_on: [real_small_activsg200, real_small_senate_month]
       reason: >-
-        NetworkX's dense solves round beyond this entry's tolerance on the two real networks above
-        100 nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the
-        node) gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the
-        definition oracle has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589
-        (2.2e-12); 2.5e-12 (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220,
-        NetworkX 0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact
-        0.0071551791785465847, NetworkX 0.0071551791785762556) relative, the definition within
-        1e-14; on activsg200 node 34 of cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX
-        4.9e-11.
+        NetworkX's dense solves round beyond this entry's tolerance on the two real networks above 100
+        nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the node)
+        gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the definition oracle
+        has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589 (2.2e-12); 2.5e-12
+        (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220, NetworkX
+        0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact 0.0071551791785465847,
+        NetworkX 0.0071551791785762556) relative, the definition within 1e-14; on activsg200 node 34 of
+        cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX 4.9e-11. The size allowed is the
+        rounding bound of a dense solve, n x 2.2e-16 x the condition number of the Laplacian with one
+        node grounded (2874 on activsg200, 591 on senate_month: at most 1.3e-10 relative), and 5e-11 for
+        the value that is 0 but for rounding.
     netrankr:
       call: "aggregate_positions(indirect_relations(g, 'depend_curflow'), 'sum')"
       tolerance: {rel: 1.0e-12, abs: 1.0e-9}  # two independent dense solves of the Laplacian: on activsg200 and senate_month (scores up to 4977 and 413) netrankr and NetworkX agree to 4.6e-11 and 2.1e-10 absolute, the rounding of the solve at that scale (at most 5e-13 relative to the largest score)
@@ -515,6 +520,7 @@ cx_cfb_weighted:
   oracles:
     definition:
       call: "as cx_cfb with conductances w"
+      expect: [{values: [nan]}]
       differs_when: [edgeless]
       reason: >-
         Without edges no current flows: the candidate reports 0, the definition
@@ -575,19 +581,20 @@ cx_ecfb_raw:
         raises an error otherwise (the candidate returns NaN on disconnected
         networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
         or forms a random walk without steps.
+      expect: [{within: {rel: 1.7e-11}}]
       differs_on: [real_small_senate_month]
       reason: >-
-        NetworkX's dense solves round beyond this entry's tolerance on the two real networks above
-        100 nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the
-        node) gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the
-        definition oracle has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589
-        (2.2e-12); 2.5e-12 (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220,
-        NetworkX 0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact
-        0.0071551791785465847, NetworkX 0.0071551791785762556) relative, the definition within
-        1e-14; on activsg200 node 34 of cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX
-        4.9e-11. Here edge 368 of senate_month: the definition 3.5238059336284, NetworkX
-        3.5238059336238 (1.3e-12 relative), from the same solves.
-
+        NetworkX's dense solves round beyond this entry's tolerance on the two real networks above 100
+        nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the node)
+        gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the definition oracle
+        has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589 (2.2e-12); 2.5e-12
+        (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220, NetworkX
+        0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact 0.0071551791785465847,
+        NetworkX 0.0071551791785762556) relative, the definition within 1e-14; on activsg200 node 34 of
+        cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX 4.9e-11. Here edge 368 of senate_month:
+        the definition 3.5238059336284, NetworkX 3.5238059336238 (1.3e-12 relative), from the same
+        solves. The size allowed is the rounding bound of a dense solve, n x 2.2e-16 x the condition
+        number of the Laplacian with one node grounded (591 on senate_month: 1.7e-11 relative).
 cx_cfb_subset_nx:
   params: {fn: cx_current_flow_subset, networkx: true}
   applies_to: undirected
@@ -602,17 +609,19 @@ cx_cfb_subset_nx:
         raises an error otherwise (the candidate returns NaN on disconnected
         networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
         or forms a random walk without steps.
+      expect: [{within: {rel: 1.7e-11}}]
       differs_on: [real_small_senate_month]
       reason: >-
-        NetworkX's dense solves round beyond this entry's tolerance on the two real networks above
-        100 nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the
-        node) gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the
-        definition oracle has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589
-        (2.2e-12); 2.5e-12 (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220,
-        NetworkX 0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact
-        0.0071551791785465847, NetworkX 0.0071551791785762556) relative, the definition within
-        1e-14; on activsg200 node 34 of cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX
-        4.9e-11.
+        NetworkX's dense solves round beyond this entry's tolerance on the two real networks above 100
+        nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the node)
+        gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the definition oracle
+        has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589 (2.2e-12); 2.5e-12
+        (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220, NetworkX
+        0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact 0.0071551791785465847,
+        NetworkX 0.0071551791785762556) relative, the definition within 1e-14; on activsg200 node 34 of
+        cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX 4.9e-11. The size allowed is the
+        rounding bound of a dense solve, n x 2.2e-16 x the condition number of the Laplacian with one
+        node grounded (591 on senate_month: 1.7e-11 relative).
     definition:
       call: "as cx_cfb_subset, with each endpoint credited half the unit current over the pairs it ends, then 1 / (n - 2) subtracted from every node (NetworkX's all-pairs endpoint correction, applied to the subsets)"
       undefined_on: [single_node]
@@ -660,19 +669,20 @@ cx_cfb_approx:
         raises an error otherwise (the candidate returns NaN on disconnected
         networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
         or forms a random walk without steps.
+      expect: [{within: {rel: 1.7e-11}}]
       differs_on: [real_small_senate_month]
       reason: >-
-        NetworkX's dense solves round beyond this entry's tolerance on the two real networks above
-        100 nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the
-        node) gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the
-        definition oracle has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589
-        (2.2e-12); 2.5e-12 (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220,
-        NetworkX 0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact
-        0.0071551791785465847, NetworkX 0.0071551791785762556) relative, the definition within
-        1e-14; on activsg200 node 34 of cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX
-        4.9e-11. Here node 105 of senate_month: the definition 0.026006660519145, NetworkX
-        0.026006660519100 (1.7e-12 relative), from the same solves.
-
+        NetworkX's dense solves round beyond this entry's tolerance on the two real networks above 100
+        nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the node)
+        gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the definition oracle
+        has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589 (2.2e-12); 2.5e-12
+        (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220, NetworkX
+        0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact 0.0071551791785465847,
+        NetworkX 0.0071551791785762556) relative, the definition within 1e-14; on activsg200 node 34 of
+        cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX 4.9e-11. Here node 105 of senate_month:
+        the definition 0.026006660519145, NetworkX 0.026006660519100 (1.7e-12 relative), from the same
+        solves. The size allowed is the rounding bound of a dense solve, n x 2.2e-16 x the condition
+        number of the Laplacian with one node grounded (591 on senate_month: 1.7e-11 relative).
 cx_cfc:
   non_numbers: [nan]
   params: {fn: cx_current_flow_closeness}
@@ -703,11 +713,13 @@ cx_cfc:
         has no value for a single node; its resistance distance
         (type = "dist_resist", "depend_curflow") is defined only for
         connected graphs and raises an error otherwise.
+      expect: [{le: true}]
       differs_when: [multi_edges, loops]
       reason: >-
-        netrankr reads the network as undirected, unweighted and simple, so
-        parallel edges count once and self-loops not at all; networks without
-        them agree.
+        netrankr reads the network as undirected, unweighted and simple, so parallel edges count once
+        and self-loops not at all; networks without them agree. Taking parallel edges away never lowers
+        a resistance distance (Rayleigh's monotonicity law; a loop carries no current), so the closeness
+        never rises.
 cx_cfc_weighted:
   params: {fn: cx_current_flow_closeness, weighted: true}
   applies_to: undirected
@@ -871,12 +883,12 @@ cx_resistance:
         has no value for a single node; its resistance distance
         (type = "dist_resist", "depend_curflow") is defined only for
         connected graphs and raises an error otherwise.
+      expect: [{ge: true}]
       differs_when: [multi_edges, loops]
       reason: >-
-        netrankr reads the network as undirected, unweighted and simple, so
-        parallel edges count once and self-loops not at all; networks without
-        them agree.
-
+        netrankr reads the network as undirected, unweighted and simple, so parallel edges count once
+        and self-loops not at all; networks without them agree. Taking parallel edges away never lowers
+        a resistance distance (Rayleigh's monotonicity law; a loop carries no current).
 cx_resistance_weighted:
   params: {fn: cx_resistance, weighted: true}
   applies_to: undirected
@@ -1035,11 +1047,12 @@ cx_communicability:
       call: "indirect_relations(g, 'walks', FUN = walks_exp)"
       undefined_on: [single_node]
       undefined_reason: netrankr has no value for a single node.
+      expect: [{le: true}]
       differs_when: [loops, multi_edges]
       reason: >-
-        netrankr reads the simple graph (parallel edges collapsed, loops
-        dropped); the candidate's adjacency matrix counts them.
-
+        netrankr reads the simple graph (parallel edges collapsed, loops dropped); the candidate's
+        adjacency matrix counts them. Parallel edges and loops only add walks, so the simple graph's
+        values are never above.
 cx_dispersion:
   params: {fn: cx_dispersion}
   applies_to: any
@@ -1457,18 +1470,19 @@ cx_cfb_subset:
       undefined_reason: >-
         NetworkX defines the measure for connected simple graphs and raises an error otherwise;
         on a single node it divides by (n - 1)(n - 2) = 0.
+      expect: [{within: {rel: 1.7e-11}}]
       differs_on: [real_small_senate_month]
       reason: >-
-        NetworkX's dense solves round beyond this entry's tolerance on the two real networks above
-        100 nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the
-        node) gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the
-        definition oracle has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589
-        (2.2e-12); 2.5e-12 (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220,
-        NetworkX 0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact
-        0.0071551791785465847, NetworkX 0.0071551791785762556) relative, the definition within
-        1e-14; on activsg200 node 34 of cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX
-        4.9e-11.
-
+        NetworkX's dense solves round beyond this entry's tolerance on the two real networks above 100
+        nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the node)
+        gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the definition oracle
+        has 33.565163142086654 (3.7e-14 relative) and NetworkX 33.565163142162589 (2.2e-12); 2.5e-12
+        (cx_cfb_subset, node 102 of senate_month: exact 0.011727611349089220, NetworkX
+        0.011727611349118891) and 4.2e-12 (cx_cfb_subset_nx, same node: exact 0.0071551791785465847,
+        NetworkX 0.0071551791785762556) relative, the definition within 1e-14; on activsg200 node 34 of
+        cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX 4.9e-11. The size allowed is the
+        rounding bound of a dense solve, n x 2.2e-16 x the condition number of the Laplacian with one
+        node grounded (591 on senate_month: 1.7e-11 relative).
 cx_ecfb_subset:
   non_numbers: [nan]
   params: {fn: cx_current_flow_subset, output: edges}
