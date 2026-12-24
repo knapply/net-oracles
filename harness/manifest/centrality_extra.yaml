@@ -456,12 +456,12 @@ cx_cfb:
         oracle undefined.
     networkx:
       call: "nx.current_flow_betweenness_centrality(G)"
-      undefined_when: [disconnected, multi_edges]
+      undefined_when: [disconnected, multi_edges, one_node, two_nodes]
       undefined_on: [single_node]
       undefined_reason: >-
         NetworkX defines these measures for connected simple graphs and
         raises an error otherwise (the candidate returns NaN on disconnected
-        networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
+        networks); on one or two nodes NetworkX divides by (n - 1)(n - 2) = 0
         or forms a random walk without steps.
 
 cx_cfb_raw:
@@ -531,12 +531,12 @@ cx_cfb_weighted:
         measure is at most 1.
     networkx:
       call: "nx.current_flow_betweenness_centrality(G, weight = 'weight')"
-      undefined_when: [disconnected, multi_edges, negative_weights]
+      undefined_when: [disconnected, multi_edges, negative_weights, one_node, two_nodes]
       undefined_on: [single_node]
       undefined_reason: >-
         NetworkX defines these measures for connected simple graphs and
         raises an error otherwise (the candidate returns NaN on disconnected
-        networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
+        networks); on one or two nodes NetworkX divides by (n - 1)(n - 2) = 0
         or forms a random walk without steps. Negative weights: no current-flow value is
         defined (the definition's reason above).
 
@@ -550,12 +550,12 @@ cx_ecfb:
       call: "half the absolute edge current summed over pairs, normalized"
     networkx:
       call: "nx.edge_current_flow_betweenness_centrality(G)"
-      undefined_when: [disconnected, multi_edges]
+      undefined_when: [disconnected, multi_edges, one_node, two_nodes]
       undefined_on: [single_node]
       undefined_reason: >-
         NetworkX defines these measures for connected simple graphs and
         raises an error otherwise (the candidate returns NaN on disconnected
-        networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
+        networks); on one or two nodes NetworkX divides by (n - 1)(n - 2) = 0
         or forms a random walk without steps.
 
 cx_ecfb_raw:
@@ -595,12 +595,12 @@ cx_cfb_subset_nx:
   oracles:
     networkx:
       call: "nx.current_flow_betweenness_centrality_subset(G, even, thirds)"
-      undefined_when: [disconnected, multi_edges]
+      undefined_when: [disconnected, multi_edges, one_node, two_nodes]
       undefined_on: [single_node]
       undefined_reason: >-
         NetworkX defines these measures for connected simple graphs and
         raises an error otherwise (the candidate returns NaN on disconnected
-        networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
+        networks); on one or two nodes NetworkX divides by (n - 1)(n - 2) = 0
         or forms a random walk without steps.
       differs_on: [real_small_senate_month]
       reason: >-
@@ -628,12 +628,12 @@ cx_ecfb_subset_nx:
   oracles:
     networkx:
       call: "nx.edge_current_flow_betweenness_centrality_subset(G, even, thirds)"
-      undefined_when: [disconnected, multi_edges]
+      undefined_when: [disconnected, multi_edges, one_node, two_nodes]
       undefined_on: [single_node]
       undefined_reason: >-
         NetworkX defines these measures for connected simple graphs and
         raises an error otherwise (the candidate returns NaN on disconnected
-        networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
+        networks); on one or two nodes NetworkX divides by (n - 1)(n - 2) = 0
         or forms a random walk without steps.
     definition:
       call: "as cx_ecfb_subset: half the absolute edge current over ordered pairs s in even, t in thirds, s != t, / (n - 1)(n - 2)"
@@ -1453,10 +1453,10 @@ cx_cfb_subset:
         credits each endpoint 1/2 per pair and subtracts 1 / (n - 2), cx_cfb_subset_nx); the flows
         are NetworkX's own (centrality_extra_networkx_oracle.py)
       undefined_on: [single_node]
-      undefined_when: [disconnected, multi_edges]
+      undefined_when: [disconnected, multi_edges, one_node, two_nodes]
       undefined_reason: >-
         NetworkX defines the measure for connected simple graphs and raises an error otherwise;
-        on a single node it divides by (n - 1)(n - 2) = 0.
+        on one or two nodes it divides by (n - 1)(n - 2) = 0.
       differs_on: [real_small_senate_month]
       reason: >-
         NetworkX's dense solves round beyond this entry's tolerance on the two real networks above
@@ -1480,8 +1480,8 @@ cx_ecfb_subset:
     networkx:
       call: "nx.edge_current_flow_betweenness_centrality_subset(G, even, thirds)"
       undefined_on: [single_node]
-      undefined_when: [disconnected, multi_edges]
+      undefined_when: [disconnected, multi_edges, one_node, two_nodes]
       undefined_reason: >-
         NetworkX defines these measures for connected simple graphs and
-        raises an error otherwise; on a single node it divides by
+        raises an error otherwise; on one or two nodes it divides by
         (n - 1)(n - 2) = 0.

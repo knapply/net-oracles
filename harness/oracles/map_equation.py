@@ -17,6 +17,8 @@ def plogp(x):
 
 def map_equation(fx, membership, weighted, tau=0.15):
     n = fx.n
+    if n == 0:
+        return None         # no node to visit
     w = [fx.weights[i] if weighted else 1.0 for i in range(len(fx.src))]
     if not fx.directed:
         s = [0.0] * n

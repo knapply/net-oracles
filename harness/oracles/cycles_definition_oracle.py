@@ -53,6 +53,11 @@ def components(fx):
 def horton_weights(fx, weighted):
     n, m = fx.n, len(fx.src)
     w = list(fx.weights) if weighted and fx.weighted else [1.0] * m
+    if any(x < 0 for x in w):
+        # Horton's candidates are made of shortest paths, and an edge of negative weight, walked
+        # there and back, is a negative cycle: no path is shortest, and the walk back along the
+        # predecessors would go round it for ever.
+        return None
     # Each edge weighs the pair (w exactly, 2^e), added pairwise and compared
     # lexicographically: every strict comparison of the original totals is
     # kept, and the second part makes every path weight distinct (so shortest

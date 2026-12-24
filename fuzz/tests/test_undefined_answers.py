@@ -1,0 +1,234 @@
+"""What the definition oracles answer where a measure has no value, or where they answered wrongly: the
+stops, silences and disagreements of fuzz run 51434129095 (seed 20261223000), each pinned by a small
+graph that fails on the oracle as it was.
+
+    python3 -m unittest discover -s fuzz/tests -v
+"""
+import math
+import sys
+import unittest
+from fractions import Fraction
+from pathlib import Path
+from types import SimpleNamespace
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / "harness"), str(ROOT / "harness" / "oracles")]
+
+try:
+    import numpy as np
+except ImportError:      # pragma: no cover
+    np = None
+
+
+def graph(n, edges, directed=False, weights=None, name="g"):
+    return SimpleNamespace(name=name, n=n, src=[a for a, _ in edges], tgt=[b for _, b in edges], directed=directed,
+                           weighted=weights is not None, weights=weights, types=None)
+
+
+class NeedsNumpy(unittest.TestCase):
+    def setUp(self):
+        if np is None:
+            self.skipTest("numpy")
+
+
+class ZeroStrength(NeedsNumpy):
+    """walktrap_weighted ended in ZeroDivisionError on 35 graphs: a node whose edges all weigh 0 has
+    transition probabilities 0 / 0 (igraph refuses it as well: vertex with zero strength)."""
+
+    def test_a_node_whose_edges_all_weigh_0_has_no_walk(self):
+        import partitions_exact as pe
+        edges = [(0, 1), (1, 2), (2, 3)]
+        self.assertIsNone(pe.walktrap(graph(4, edges, weights=[1.0, 1.0, 0.0]), 4, True))
+        self.assertIsNotNone(pe.walktrap(graph(4, edges, weights=[1.0, 0.0, 1.0]), 4, True))
+        self.assertIsNotNone(pe.walktrap(graph(4, edges, weights=[1.0, 1.0, 0.0]), 4, False))
+
+    def test_an_isolated_node_still_has_one(self):
+        import partitions_exact as pe
+        self.assertIsNotNone(pe.walktrap(graph(4, [(0, 1), (1, 2)], weights=[1.0, 2.0]), 4, True))
+
+    def test_the_map_equation_without_nodes(self):
+        import map_equation as me
+        self.assertIsNone(me.map_equation(graph(0, [], True), [], False))
+
+
+class ExactFit(NeedsNumpy):
+    """The network autocorrelation models: where the model fits the response exactly the likelihood has no
+    maximum (sigma reaches 0), and without ties rho enters nothing. The oracle returned the end of its search."""
+    def fit(self, g, variant):
+        import common
+        import inference_definition_oracle as ido
+        spec = common.load_manifest()[variant]
+        return ido.compute(g, spec["params"])
+
+    def test_no_value_on_two_nodes_and_without_ties(self):
+        for v in ("network_error_model", "network_lag_model"):
+            self.assertIsNone(self.fit(graph(2, [(0, 1)]), v), v)
+            self.assertIsNone(self.fit(graph(8, []), v), v)
+
+    def test_values_kept_on_an_ordinary_network(self):
+        ring = graph(9, [(i, (i + 1) % 9) for i in range(9)] + [(0, 4), (2, 7), (1, 5)])
+        for v in ("network_error_model", "network_lag_model"):
+            self.assertIsNotNone(self.fit(ring, v), v)
+
+
+class NegativeLengths(unittest.TestCase):
+    """A negative undirected edge is a negative cycle: the walk back along the predecessors went round it for
+    ever (minimum cycle basis), and the distances were None where a number was read (paths)."""
+
+    def test_the_walks_end(self):
+        import core_definition_oracle as cd
+        import cycles_definition_oracle as cy
+        import paths_definition_oracle as pa
+        g = graph(3, [(0, 1), (1, 2), (0, 2)], weights=[1.0, -2.0, 1.0])
+        self.assertIsNone(cy.horton_weights(g, True))
+        self.assertIsNotNone(cy.horton_weights(g, False))
+        self.assertIsNone(cd.betweenness(g, True, False))
+        for fn in ("paths_sssp", "paths_multi_source", "paths_predecessors", "paths_count", "paths_all_shortest"):
+            self.assertIsNone(pa.compute({"params": {"fn": fn, "lengths": "weights"}}, g), fn)
+
+
+class TooManyShortestPaths(unittest.TestCase):
+    """24 nodes all joined by edges of weight 0 have more shortest paths from node 0 to node 23 than memory
+    holds; the script ended in MemoryError and lost its later entries."""
+
+    def test_an_endless_list_is_given_up(self):
+        import paths_definition_oracle as pa
+        spec = {"params": {"fn": "paths_all_shortest", "lengths": "weights"}}
+        for n, want in ((24, None), (4, 5)):            # n = 4: 0-3, two of 2 edges, two of 3
+            edges = [(a, b) for a in range(n) for b in range(a + 1, n)]
+            got = pa.compute(spec, graph(n, edges, weights=[0.0] * len(edges)))
+            self.assertEqual(got if got is None else len(got), want)
+
+
+class TreesThroughZeroWeights(NeedsNumpy):
+    """Where only edges of weight 0 join two parts every spanning tree has weight 0: the oracle gave the
+    probability 0 to an edge NetworkX gives 1."""
+
+    def test_no_distribution(self):
+        import trees_random_definition_oracle as tr
+        for stat in ("edge_freq", "pair_freq"):
+            spec = {"stat": stat, "weighted": True}
+            self.assertIsNone(tr.compute(graph(3, [(0, 1), (1, 2)], weights=[1.0, 0.0]), spec))
+            kept = tr.compute(graph(3, [(0, 1), (1, 2), (0, 2)], weights=[1.0, 0.0, 1.0]), spec)
+            want = [1, 0, 1] if stat == "edge_freq" else [0, 1, 0]
+            self.assertTrue(all(abs(x - y) < 1e-12 for x, y in zip(kept, want)), kept)
+
+
+class SmallestGraphs(NeedsNumpy):
+    def test_the_one_edge_between_two_nodes_carries_the_unit_current(self):
+        import centrality_extra_definition_oracle as ce
+        p = {"fn": "cx_current_flow", "output": "edges", "normalized": False}
+        self.assertEqual([round(x, 14) for x in ce.current_flow(graph(2, [(0, 1)]), p)], [0.5])
+        self.assertEqual(ce.current_flow(graph(2, [(0, 1)]), dict(p, output="nodes")), [0.0, 0.0])
+
+    def test_the_empty_graph_is_its_own_k_factor(self):
+        import structure_nx_definition_oracle as sn
+        self.assertEqual(sn._kfactor(graph(0, []), {}), [0, 0, 0])
+        self.assertEqual(sn._kfactor(graph(1, []), {}), [-1, -1, -1])
+
+
+class NothingToDivideBy(NeedsNumpy):
+    def test_weights_that_sum_to_0(self):
+        import backbone_definition_oracle as bb
+        import nx_order_definition_oracle as nxo
+        zero = graph(3, [(0, 1), (1, 2)], True, [0.0, 0.0])
+        cancel = graph(3, [(0, 1), (1, 2)], True, [1.0, -1.0])
+        for g in (zero, cancel):
+            self.assertIsNone(nxo.flow_hierarchy(g, True))
+            self.assertIsNone(bb.pvalues(g, "mlf"))
+        self.assertIsNone(nxo.directed_clustering(zero, True))
+        self.assertEqual(nxo.flow_hierarchy(zero, False), [1.0])
+
+    def test_two_nodes_at_distance_0(self):
+        import distance_measures_definition_oracle as dm
+        g = graph(3, [(0, 1), (1, 2)], weights=[0.0, 1.0], name="zero length")
+        self.assertIsNone(dm.compute({"params": {"fn": "dm_index", "index": "global_efficiency", "weighted": True}}, g))
+
+    def test_no_nodes(self):
+        import distance_measures_definition_oracle as dm
+        import paths_definition_oracle as pa
+        g = graph(0, [], name="null")
+        self.assertIsNone(dm.compute({"params": {"fn": "dm_periphery"}}, g))
+        self.assertIsNone(pa.compute({"params": {"fn": "paths_k_shortest"}}, g))
+
+
+class EigenvectorSign(NeedsNumpy):
+    """eigenvector_weighted on s009_gnm (4 nodes, weights of both signs): the oracle set the sign by the sum
+    and divided by the largest entry, so an entry of -1.052 stood under the scale `largest is 1`; igraph
+    and python-igraph give 1 to the entry of largest absolute value."""
+    P = {"mode": "in", "weighted": True, "scale": "max", "loops": "twice"}
+
+    def test_the_entry_of_largest_absolute_value_is_1(self):
+        import topography_definition_oracle as td
+        g = graph(4, [(0, 3), (1, 0), (0, 2), (2, 1), (3, 1), (3, 2)], weights=[2.0, -1.0, -1.0, 2.0, -2.0, 2.0])
+        x = td.eigenvector(g, self.P)
+        igraph = [-0.9322658943391156, 1.0, 0.3003259591678996, -0.950488938751853]
+        self.assertTrue(all(abs(a - b) < 1e-14 for a, b in zip(x, igraph)), x)
+
+    def test_no_value_where_nothing_fixes_the_sign(self):
+        import topography_definition_oracle as td
+        self.assertIsNone(td.eigenvector(graph(2, [(0, 1)], weights=[-1.0]), self.P))
+        self.assertEqual([round(v, 12) for v in td.eigenvector(graph(2, [(0, 1)], weights=[1.0]), self.P)], [1, 1])
+
+
+class InformationCentralityOnALongPath(NeedsNumpy):
+    """The oracle stopped at 200 nodes, so on a 517-node cycle netrankr and sna had no third side. Its inverse
+    is now corrected in exact arithmetic; numpy's alone is as far off as the tools."""
+    N = 260
+
+    def test_exact_on_a_path(self):
+        import roles_definition_oracle as rd
+        n = self.N
+        path = graph(n, [(i, i + 1) for i in range(n - 1)])
+        want = [Fraction(n, sum(abs(i - j) for j in range(n))) for i in range(n)]      # resistance is distance
+        got = rd.information_centrality(path, False)
+        self.assertEqual(got, [float(x) for x in want])
+        lap = np.diag([1.0] + [2.0] * (n - 2) + [1.0]) - np.eye(n, k=1) - np.eye(n, k=-1)
+        c = np.linalg.inv(lap + 1.0)
+        plain = 1 / (np.diag(c) + (np.trace(c) - 2.0 / n) / n)
+        self.assertGreater(max(abs(plain[i] - got[i]) / got[i] for i in range(n)), 1e-14)
+
+    def test_a_first_inverse_too_poor_to_correct_gives_no_value(self):
+        import roles_definition_oracle as rd
+        self.assertIsNone(rd.exact_inverse_diagonal({(0, 1): 1.0, (1, 2): 1e-40}, 3))
+
+
+class CliquesPastTheCount(unittest.TestCase):
+    """n_cliques_2 and n_clans_2 gave no value on a 28-node graph with more than 300,000 mutually near sets
+    (m009_sbm); its 52 maximal ones are few."""
+
+    def test_the_second_method_gives_the_first_ones_sets(self):
+        import groups_definition_oracle as gd
+        g = graph(12, [(i, (i * 5 + 3) % 12) for i in range(12)] + [(i, (i + 1) % 12) for i in range(9)])
+        want = gd.n_cliques(g, 2, 0, False)
+        self.assertGreater(len(want), 3)
+        keep, gd.MAX_SETS = gd.MAX_SETS, len(want) * 4
+        try:
+            with self.assertRaises(gd.TooMany):
+                gd.grow_maximal(12, lambda s, v: True, lambda s, v: True, 0)
+            self.assertEqual(gd.n_cliques(g, 2, 0, False), want)
+        finally:
+            gd.MAX_SETS = keep
+
+
+class LoopInCurrentFlowBetweenness(unittest.TestCase):
+    """C6 on cx_cfb_raw: what a loop adds is at most (n^3 - n) / 6, reached at the end of a path; the key
+    excused n^2 only, and the 41-node path of the run (m001_path) passed it."""
+
+    def test_the_most_a_loop_adds(self):
+        try:
+            import networkx as nx
+            import scipy  # noqa: F401
+        except ImportError:
+            self.skipTest("networkx")
+        n = 12
+        g = nx.path_graph(n)
+        plain = nx.current_flow_betweenness_centrality(g, normalized=False)
+        g.add_edge(n - 1, n - 1)
+        loop = nx.current_flow_betweenness_centrality(g, normalized=False)
+        self.assertTrue(math.isclose(loop[n - 1] - plain[n - 1], (n ** 3 - n) / 6, rel_tol=1e-9), (loop, plain))
+        self.assertTrue(all(abs(loop[v] - plain[v]) < 1e-9 for v in range(n - 1)))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -80,6 +80,7 @@ MEASURES = {"n_cliques", "n_clans", "k_plexes", "lambda_connectivity", "lambda_s
             "small_world_observed", "louvain_modularity"}
 # Enumerations stop beyond this many sets; the fixture is then skipped.
 MAX_SETS = 300_000
+MAX_MUTUAL_STEPS = 1_000_000    # maximal_mutual: sets visited times nodes, a few seconds
 # Exhaustive searches are limited to this many partitions or cores.
 MAX_PARTITIONS = 200_000
 # Girvan-Newman from the definition costs about m^2 n^2 steps.
@@ -135,6 +136,34 @@ def grow_maximal(n, compatible, extendable, min_size):
     return out
 
 
+def maximal_mutual(n, near, min_size):
+    """The maximal sets of nodes near each other in pairs, in the order of grow_maximal, for the
+    graphs where growing every such set passes MAX_SETS: the recursion of Bron and Kerbosch (1973),
+    which grows a set only from the nodes that are not near a chosen one, and so visits few sets that
+    are not maximal. (S: the set; free: nodes near all of S that may join; done: those already tried.)"""
+    nbrs = [{u for u in range(n) if u != v and near(u, v)} for v in range(n)]
+    out = []
+    count = 0
+
+    def grow(s, free, done):
+        nonlocal count
+        count += 1
+        if count * n > MAX_MUTUAL_STEPS:
+            raise TooMany
+        if not free and not done:
+            if len(s) >= min_size:
+                out.append(tuple(sorted(s)))
+            return
+        pivot = max(free | done, key=lambda u: len(free & nbrs[u]))
+        for v in sorted(free - nbrs[pivot]):
+            grow(s + [v], free & nbrs[v], done & nbrs[v])
+            free = free - {v}
+            done = done | {v}
+
+    grow([], set(range(n)), set())
+    return sorted(out)
+
+
 def n_cliques(fx, order, min_size, clans):
     adj = simple_adjacency(fx)
     dist = [bfs(adj, v) for v in range(fx.n)]
@@ -145,7 +174,10 @@ def n_cliques(fx, order, min_size, clans):
     def compatible(s, v):
         return all(near(u, v) for u in s)
 
-    found = grow_maximal(fx.n, compatible, compatible, min_size)
+    try:
+        found = grow_maximal(fx.n, compatible, compatible, min_size)
+    except TooMany:
+        found = maximal_mutual(fx.n, near, min_size)
     if clans:
         def clan(s):
             members = set(s)

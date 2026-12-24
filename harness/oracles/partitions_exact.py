@@ -105,7 +105,7 @@ def flt(q):
 # ---- Walktrap ----------------------------------------------------------------
 
 def walktrap(fx, steps, weighted):
-    """Returns (merges, path of exact modularities). Raises Tie."""
+    """The merges, in order; None where the walk is not defined."""
     n = fx.n
     rows = [dict() for _ in range(n)]
     other = [[Fraction(0), 0] for _ in range(n)]
@@ -121,6 +121,8 @@ def walktrap(fx, steps, weighted):
         total, count = other[v]
         rows[v][v] = rows[v].get(v, 0) + (total / count if count else Fraction(1))
     deg = [sum(r.values()) for r in rows]
+    if not all(deg):
+        return None     # a node whose edges all weigh 0 leaves with probability w / d = 0 / 0: no walk
 
     def walk(i):
         x = {i: Fraction(1)}
@@ -184,6 +186,8 @@ def cut(n, merges, k):
 
 def walktrap_values(fx, e):
     merges = walktrap(fx, e.get("steps", 4), e.get("weighted", False))
+    if merges is None:
+        return None
     output = e.get("output", "modularity")
     if output == "merges":
         return [tuple(m) for m in merges]

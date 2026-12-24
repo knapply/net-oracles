@@ -620,6 +620,8 @@ def _mwm(fx, e):
 
 @measure("st_kfactor")
 def _kfactor(fx, e):
+    if fx.n == 0:
+        return [0, 0, 0]                # the graph itself: no node lacks an edge
     pairs, _ = simple_weighted(fx)
     out = []
     for k in (1, 2, 3):
@@ -755,6 +757,8 @@ def _polys(fx, e):
 
 @measure("st_tsp_valid")
 def _tsp_valid(fx, e):
+    if fx.n == 0:
+        return None                     # no walk
     edges, _ = simple_weighted(fx)
     seen, stack = {0}, [0]
     adj = {v: set() for v in range(fx.n)}

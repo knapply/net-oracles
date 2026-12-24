@@ -72,7 +72,9 @@ def shortest(adj, s):
     return dist, sigma
 
 
-def betweenness(fx, weighted: bool, normalized: bool, strength: bool = False) -> list[float]:
+def betweenness(fx, weighted: bool, normalized: bool, strength: bool = False) -> list[float] | None:
+    if weighted and any(w < 0 for w in fx.weights):
+        return None         # no shortest path: around a cycle of negative length every path has a shorter one
     adj = arcs(fx, weighted, strength)
     n = fx.n
     table = [shortest(adj, s) for s in range(n)]

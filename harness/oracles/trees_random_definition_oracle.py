@@ -24,6 +24,7 @@ weights (conductances; 1 for the unweighted reading).
 
 from __future__ import annotations
 
+import copy
 import itertools
 import sys
 from pathlib import Path
@@ -146,6 +147,15 @@ def tree_probabilities(fx, weighted=False):
     return {t: p / total for t, p in out.items()}
 
 
+def cut_by_zeros(fx):
+    """The edges of weight 0 are needed to join the network: every spanning tree has weight 0, and
+    the weights define no distribution over the trees (0 / 0)."""
+    kept = copy.copy(fx)
+    ends = [(a, b) for a, b, w in zip(fx.src, fx.tgt, fx.weights) if w != 0]
+    kept.src, kept.tgt = [a for a, _ in ends], [b for _, b in ends]
+    return not connected(kept)
+
+
 def negative(fx):
     """Some edge between two nodes has a negative weight."""
     return any(w < 0 for a, b, w in zip(fx.src, fx.tgt, fx.weights) if a != b)
@@ -159,6 +169,8 @@ def compute(fx, spec):
         return [1, 1]
     if weighted and fn in ("rst_edge_freq", "rst_pair_freq") and negative(fx):
         return None  # not a distribution over trees: a tree's weight can be negative
+    if weighted and fn in ("rst_edge_freq", "rst_pair_freq") and cut_by_zeros(fx):
+        return None
     if fn == "rst_edge_freq":
         return edge_probabilities(fx, weighted)
     if fn == "rst_pair_freq":

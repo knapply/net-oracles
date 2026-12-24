@@ -127,6 +127,8 @@ def compute(spec, fx):
             if negative_cycle:
                 return None
             ecc = [max(x for x in d[i] if x is not None) for i in range(n)]
+        if n == 0:
+            return None                 # no least or largest eccentricity
         best = min(ecc) if fn == "dm_center" else max(ecc)
         return [float(v) for v in range(n) if ecc[v] == best]
     if fn == "dm_barycenter":
@@ -153,6 +155,8 @@ def compute(spec, fx):
         if index == "global_efficiency":
             if n < 2:
                 return [0.0]
+            if any(d[i][j] == 0 for i in range(n) for j in range(n) if i != j):
+                return None             # two nodes at distance 0: 1 / d has no value
             inv = sum((1 / d[i][j] for i in range(n) for j in range(n)
                        if i != j and d[i][j] is not None), Fraction(0))
             return [float(inv / (n * (n - 1)))]
