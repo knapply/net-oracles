@@ -3452,5 +3452,25 @@
    "version": "2.7.2",
    "date": "2026-12-24"
   }
+ },
+ {
+  "id": "F300",
+  "tool": "eon",
+  "version": "2.0",
+  "measure": null,
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "Gillespie_simple_contagion fails with TypeError as soon as the transmission carries a weight",
+  "reproduction": "import EoN, networkx as nx, numpy as np\ng = nx.path_graph(4)\nnx.set_edge_attributes(g, 1, \"w\")\nh = nx.DiGraph()\nh.add_edge(\"I\", \"R\", rate=1.0)\nstart = {0: \"I\", 1: \"S\", 2: \"S\", 3: \"S\"}\nfor label in (None, \"w\"):\n    j = nx.DiGraph()\n    j.add_edge((\"I\", \"S\"), (\"I\", \"I\"), rate=5.0, **({\"weight_label\": label} if label else {}))\n    try:\n        EoN.Gillespie_simple_contagion(g, h, j, start, (\"I\", \"R\"), tmax=5, rng=np.random.default_rng(1))\n        print(\"weight_label\", label, \": runs\")\n    except TypeError as e:\n        print(\"weight_label\", label, \": TypeError:\", e)",
+  "reproduction_env": "eon",
+  "reproduction_output": "weight_label None : runs\nweight_label w : TypeError: unhashable type: 'numpy.ndarray'",
+  "observed": "TypeError: unhashable type: 'numpy.ndarray', with a generator passed as rng and with the function's own.",
+  "expected": "A run, as without the weight: weight_label is a documented attribute of the transition graph, and all weights are 1 here.",
+  "evidence": "The sampler of weighted transmissions looks up a weight by the pair (source, target) that rng.choice(items) returns; numpy's generator returns a drawn pair as an array, which cannot be a key. With a generator whose choice() on a list returns the element itself the same call runs, and that is how the reference values of epi_sir_continuous and epi_sis_continuous are made (harness/oracles/epidemics_eon_oracle.py, class Draws; every other draw is numpy's). They lie within the entries' tolerance of the definition's own simulation.",
+  "references": [],
+  "last_tested": {
+   "version": "2.0",
+   "date": "2026-12-24"
+  }
  }
 ]

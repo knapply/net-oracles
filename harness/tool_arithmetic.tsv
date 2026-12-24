@@ -78,11 +78,13 @@ epidemics_eon_oracle.py	out += [float(sums[k, 0] / RUNS), float(sums[k, 1] / RUN
 epidemics_eon_oracle.py	return out + [float(final / RUNS)]	formula	-	share of nodes, mean over runs
 epidemics_eon_oracle.py	sums[k, 0] += i_count[last] / fx.n	formula	-	share of nodes, mean over runs
 epidemics_eon_oracle.py	sums[k, 1] += r_count[last] / fx.n	formula	-	share of nodes, mean over runs
+flow_networkx_oracle.py	arcs = [(a, b, c, flow[a][b] - (flow[b][a] if both else 0), not both) for a, b, c in between]	input	-	input, numbering or bound: no answer is changed
 flow_networkx_oracle.py	h.add_edge(f"{v}A", f"{v}B", capacity=float(v % 3 + 1))	input	-	attribute or weight given to the tool
 flow_networkx_oracle.py	mg.nodes[s[0]]["demand"] = -value	input	-	input, numbering or bound: no answer is changed
 flow_pyigraph_oracle.py	big = sum(caps) + 1.0	input	-	input, numbering or bound: no answer is changed
 flow_pyigraph_oracle.py	eps = 16 * len(arcs) * 2.0 ** -53 * max(arc_caps, default=0.0)	input	-	tolerance or guard
 flow_pyigraph_oracle.py	keep = set(range(total)) - reach(snk, back)	formula	-	nodes of the source side: a set difference
+flow_pyigraph_oracle.py	return answer(g, s, t, arc_caps, len(arcs) - 4, [0, 1], [fx.n - 2, fx.n - 1], fx.n)	input	-	size, count or bound
 generators_ext_networkx_oracle.py	edges = [(a[0] * nb + a[1], b[0] * nb + b[1]) for a, b in p.edges()]	input	-	numbering of nodes, edges or pairs
 graph_matrices_networkx_oracle.py	L = h[:, None] * L * h[None, :]	input	-	input, numbering or bound: no answer is changed
 graph_matrices_networkx_oracle.py	h = 1 / np.sqrt(np.diag(L))	input	-	input, numbering or bound: no answer is changed

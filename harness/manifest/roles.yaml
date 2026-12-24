@@ -122,7 +122,10 @@ reach_weighted_strength:
         undirected network is a negative cycle (walk along it and back), so shortest paths
         with the weights as lengths are not defined: relaxation never settles on a minimum.
     networkx:
-      call: "Dijkstra lengths with edge length 1/weight, <= 1.5"
+      call: >-
+        Dijkstra lengths with edge length 1/weight, <= 1.5; an edge of
+        weight 0 is left out of the graph NetworkX is given (length 1/0: on
+        no path)
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -344,7 +347,10 @@ edge_betweenness_weighted_strength:
         the same on every input with a negative weight (both small networks that have one are
         listed), so the real networks of the sized tier are covered too.
     networkx:
-      call: "nx.edge_betweenness_centrality(G, weight = 'weight') with weight = 1/strength"
+      call: >-
+        nx.edge_betweenness_centrality(G, weight = 'weight') with weight =
+        1/strength; an edge of weight 0 is left out of the graph NetworkX is
+        given (length 1/0: on no path), and the script writes 0 for it
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -661,7 +667,7 @@ automorphic_equivalence:
         oracle respects) cannot be represented. glottolog_chibchan: a tree whose nodes have
         many leaf children (59 nodes), so its automorphism group is the product of the
         factorials of the numbers of interchangeable leaves, far too large to enumerate.
-        pynauty's search with the exact group order (sympy) or the canonical labelling did
+        pynauty's searches (autgrp, certificate) did
         not finish within 30 s in a measured run, so it is not computed here.
       undefined_when:
       - multi_edges
@@ -677,7 +683,7 @@ block_density:
   tolerance: {rel: 1.0e-12, abs: 0}
   oracles:
     definition:
-      call: "ties / pairs per ordered pair of blocks, diagonal excluded, exact arithmetic; one row per block, -1 where no pairs"
+      call: "ties / pairs per ordered pair of blocks, diagonal excluded, exact arithmetic; one row per block, NaN where there are no pairs (0 / 0)"
     sna:
       call: "sna::blockmodel(m, v %% 3, block.content = 'density')$block.model"
       undefined_on: [single_node]

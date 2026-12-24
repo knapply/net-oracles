@@ -382,6 +382,8 @@ def _seeded_valid(fx, e):
     # propagation keeps that invariant for every node out of its queue
     # (Traag and Subelj 2023); fluid communities keep k non-empty
     # communities on a connected graph (Pares et al. 2018).
+    # The answer itself is checked by the runner (runner/objects.py
+    # seeded_labels_valid): these are the values a correct answer gets.
     rows = copy_rows(fx)
     seen, stack = {0}, [0]
     while stack and fx.n:
@@ -399,6 +401,7 @@ def _louvain_seeded_valid(fx, e):
     # merges whole communities (Blondel et al. 2008), so it returns a
     # partition whose modularity is at least that of the singletons; without
     # edges it returns the singletons themselves, and modularity is 0 / 0.
+    # The runner checks the answer (runner/objects.py louvain_partition).
     return [1, 1 if any(a != b for a, b in zip(fx.src, fx.tgt)) else NA]
 
 
@@ -409,6 +412,7 @@ def _leiden_seeded_valid(fx, e):
     # joined to, so every community it returns is a connected partition
     # class (Traag, Waltman and van Eck 2019), for either quality function;
     # without edges, the singletons.
+    # The runner checks the answer (runner/objects.py two_connected_partitions).
     return [1, 1, 1, 1]
 
 # ---- Current-flow divisive partition ---------------------------------------------------------

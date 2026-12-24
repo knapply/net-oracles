@@ -284,10 +284,14 @@ betweenness_normalized:
         others.
     networkit:
       call: "nk.centrality.Betweenness(G, normalized = True)"
-      undefined_when: [null_graph, one_node, two_nodes]
+      expect: [{values: [nan]}]
+      differs_when: [one_node, two_nodes]
+      reason: >-
+        With fewer than three nodes the normalizing constant (n - 1)(n - 2) is zero. NetworKit gives
+        NaN (0 / 0); NetworkX and the definition give 0, since no node can lie between two others.
+      undefined_when: [null_graph]
       undefined_reason: >-
-        With fewer than three nodes the normalization divides by (n - 1)(n - 2) = 0, and on a graph
-        without nodes NetworKit stops the process ("node not in the graph").
+        On a graph without nodes NetworKit stops the process ("node not in the graph").
     rustworkx:
       call: "rx.betweenness_centrality(G, normalized = True) on a multigraph"
     published:
@@ -524,7 +528,10 @@ betweenness_weighted_strength:
         the same on every input with a negative weight (both small networks that have one are
         listed), so the real networks of the sized tier are covered too.
     networkx:
-      call: "nx.betweenness_centrality(G, weight = 1/w, normalized = False)"
+      call: >-
+        nx.betweenness_centrality(G, weight = 1/w, normalized = False); an
+        edge of weight 0 is left out of the graph NetworkX is given (length
+        1/0: on no path)
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-

@@ -297,8 +297,9 @@ closeness:
       undefined_when: [disconnected, not_strongly_connected, null_graph, one_node]
       undefined_reason: >-
         NetworKit's standard closeness refuses a graph that is not (strongly) connected ('the
-        standard definition of closeness is not defined on disconnected graphs'), and a single node
-        has no distances.
+        standard definition of closeness is not defined on disconnected graphs'), and the 0
+        it gives a single node cannot be divided by n - 1 = 0, the step from its normalized value
+        to this one.
     jgrapht:
       call: 'JGraphT 1.5.2: new ClosenessCentrality<>(g, false, false) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
       expect: [{values: [0, inf]}]
@@ -354,11 +355,16 @@ closeness_normalized:
       call: "python-igraph: g.closeness(mode=\"out\", weights=None, normalized=True)"
     networkit:
       call: "nk.centrality.Closeness(G, True, ClosenessVariant.STANDARD)"
-      undefined_when: [disconnected, not_strongly_connected, null_graph, one_node]
+      expect: [{values: [0]}]
+      differs_when: [one_node]
+      reason: >-
+        NetworKit 11.3 gives the only node of a one-node network 0, on a directed and on an
+        undirected one; it has no other node to be close to, and the sum of its distances is empty:
+        the definition has no value there.
+      undefined_when: [disconnected, not_strongly_connected, null_graph]
       undefined_reason: >-
         NetworKit's standard closeness refuses a graph that is not (strongly) connected ('the
-        standard definition of closeness is not defined on disconnected graphs'), and a single node
-        has no distances.
+        standard definition of closeness is not defined on disconnected graphs').
     sknetwork:
       call: "sknetwork.ranking.Closeness(method = 'exact').fit_predict(A simple)"
       expect: [{values: [0]}]
@@ -406,11 +412,16 @@ closeness_in:
       call: "python-igraph: g.closeness(mode=\"in\", weights=None, normalized=True)"
     networkit:
       call: "nk.centrality.Closeness(reversed G, True, ClosenessVariant.STANDARD)"
-      undefined_when: [disconnected, not_strongly_connected, null_graph, one_node]
+      expect: [{values: [0]}]
+      differs_when: [one_node]
+      reason: >-
+        NetworKit 11.3 gives the only node of a one-node network 0, on a directed and on an
+        undirected one; it has no other node to be close to, and the sum of its distances is empty:
+        the definition has no value there.
+      undefined_when: [disconnected, not_strongly_connected, null_graph]
       undefined_reason: >-
         NetworKit's standard closeness refuses a graph that is not (strongly) connected ('the
-        standard definition of closeness is not defined on disconnected graphs'), and a single node
-        has no distances.
+        standard definition of closeness is not defined on disconnected graphs').
     jgrapht:
       call: 'JGraphT 1.5.2: new ClosenessCentrality<>(g, true, true) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
       expect: [{values: [0, nan]}]
@@ -444,11 +455,16 @@ closeness_all:
       call: "python-igraph: g.closeness(mode=\"all\", weights=None, normalized=True)"
     networkit:
       call: "nk.centrality.Closeness(undirected G, True, ClosenessVariant.STANDARD)"
-      undefined_when: [disconnected, null_graph, one_node]
+      expect: [{values: [0]}]
+      differs_when: [one_node]
+      reason: >-
+        NetworKit 11.3 gives the only node of a one-node network 0, on a directed and on an
+        undirected one; it has no other node to be close to, and the sum of its distances is empty:
+        the definition has no value there.
+      undefined_when: [disconnected, null_graph]
       undefined_reason: >-
         NetworKit's standard closeness refuses a disconnected graph ('the standard definition of
-        closeness is not defined on disconnected graphs'), here the undirected reading, and a single
-        node has no distances.
+        closeness is not defined on disconnected graphs'), here the undirected reading.
     graphtool:
       call: "gt.closeness(g read undirected, norm = True) (graphtool_core_oracle.py)"
 
@@ -557,11 +573,16 @@ closeness_weighted:
     networkit:
       call: "nk.centrality.Closeness(G_weighted, True, ClosenessVariant.STANDARD)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
-      undefined_when: [disconnected, not_strongly_connected, negative_weights, null_graph, one_node]
+      expect: [{values: [0]}]
+      differs_when: [one_node]
+      reason: >-
+        NetworKit 11.3 gives the only node of a one-node network 0, on a directed and on an
+        undirected one; it has no other node to be close to, and the sum of its distances is empty:
+        the definition has no value there.
+      undefined_when: [disconnected, not_strongly_connected, negative_weights, null_graph]
       undefined_reason: >-
         NetworKit's standard closeness refuses a graph that is not (strongly) connected ('the
-        standard definition of closeness is not defined on disconnected graphs'), and a single node
-        has no distances. bea_use71, senate_month, state_migration: zero weights taken as path
+        standard definition of closeness is not defined on disconnected graphs'). bea_use71, senate_month, state_migration: zero weights taken as path
         lengths. The closeness sums need strictly positive lengths, and igraph refuses zero or
         negative ones ('Weight vector must be positive'): zero-length arcs put two distinct nodes at
         distance 0 (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
@@ -1598,7 +1619,10 @@ harmonic_weighted_strength:
         the same on every input with a negative weight (both small networks that have one are
         listed), so the real networks of the sized tier are covered too.
     networkx:
-      call: "nx.harmonic_centrality(G.reverse(), distance = 'weight') with weight set to 1 / w"
+      call: >-
+        nx.harmonic_centrality(G.reverse(), distance = 'weight') with weight
+        set to 1 / w; an edge of weight 0 is left out of the graph NetworkX
+        is given (length 1/0: on no path)
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-

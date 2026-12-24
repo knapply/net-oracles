@@ -19,7 +19,7 @@ from networkx.algorithms.approximation import steiner_tree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import unit  # noqa: E402
-from steiner_definition_oracle import terminal_list, unusable  # noqa: E402
+from steiner_definition_oracle import terminal_list  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "steiner"
@@ -28,9 +28,7 @@ AREA = "steiner"
 def compute(fx, spec):
     weighted = bool(spec.get("weighted"))
     if fx.n == 0:
-        return []
-    if unusable(fx, weighted):
-        raise unit.Refused("no single answer: a disconnected network, a parallel edge or a negative weight")
+        raise unit.Refused("no node: no terminals to join")
     g = nx.Graph()
     g.add_nodes_from(range(fx.n))
     position = {}
@@ -49,6 +47,8 @@ def version() -> str:
 
 
 def cell(variant, spec, fx):
+    if unit.declared_undefined(spec["oracles"][ORACLE], fx):
+        raise unit.Refused("no single answer (undefined_when of the entry in manifest/steiner.yaml)")
     return compute(fx, spec["params"])
 
 

@@ -1010,6 +1010,206 @@ def _distances(near, s):
     return d
 
 
+# ------------------------------------------------- answers a definition used to write as ones
+
+@check("threshold_order")
+def _threshold_order(g, params, lines):
+    """[1] when the creation order builds the graph: the nodes joined one at a time, each to none of
+    those before it (type 0) or to all of them (type 1), give exactly the edges of the simple graph
+    (Chvatal and Hammer 1977). Object: a line per position, the node and its type; the first node
+    joins nothing, so its type is free. A graph with no such order has none to answer (NA)."""
+    rows = [group(ln) for ln in lines]
+    if any(len(r) != 2 for r in rows):
+        raise ObjectError("a line of two numbers per position is due, a node and its type")
+    order = [node(g, r[0]) for r in rows]
+    if None in order or sorted(order) != list(range(g.n)) or any(r[1] not in (0.0, 1.0) for r in rows):
+        return [0.0]
+    built = {frozenset((order[i], order[k])) for k in range(1, g.n) if rows[k][1] == 1.0 for i in range(k)}
+    return [b(built == {frozenset((v, w)) for v, near in g.simple_adj().items() for w in near})]
+
+
+def _counted(lines, k):
+    """k lists, each written as its length and then its values, one number per line."""
+    flat, out, i = [group(x)[0] for x in lines], [], 0
+    for _ in range(k):
+        if i >= len(flat):
+            raise ObjectError(f"the lines are not {k} lists, each its length and its values")
+        m = _count(flat[i])
+        out.append(flat[i + 1:i + 1 + m])
+        i += 1 + m
+    if i != len(flat):
+        raise ObjectError(f"the lines are not {k} lists, each its length and its values")
+    return out
+
+
+@check("two_matchings_valid")
+def _two_matchings(g, params, lines):
+    """[the greedy matching is one, no edge of positive weight can be added to it, the path-growing
+    matching is one]. A matching is a set of edges of the graph, loops left out, no two of which share
+    a node (Preis 1999; Drake and Hougardy 2003 take edges of positive weight). Object: the number of
+    edges of the greedy matching and their positions in the input, then the same for the path-growing
+    matching."""
+    def ends(values):
+        at = [index(x, len(g.edges)) for x in values]
+        if None in at:
+            return None
+        pairs = [g.edges[i][:2] for i in at]
+        used = [v for p in pairs for v in p]
+        return set(used) if len(set(used)) == len(used) and all(a != c for a, c in pairs) else None
+    greedy, growing = (ends(x) for x in _counted(lines, 2))
+    free = greedy is None or any(a != c and w > 0 and a not in greedy and c not in greedy for a, c, w in g.edges)
+    return [b(greedy is not None), b(not free), b(growing is not None)]
+
+
+def _closed_tours(g, params, lines, k):
+    """[1 or 0] for each of k tours, each its length and then its nodes: node 0, every other node once,
+    node 0 again, and the length the sum of the shortest-path distances between consecutive nodes (the
+    lightest of parallel edges, loops dropped)."""
+    flat = [group(x)[0] for x in lines]
+    if len(flat) != k * (g.n + 2):
+        raise ObjectError(f"{k} tours are due, each its length and {g.n + 1} nodes")
+    near = {v: {} for v in range(g.n)}
+    for a, c, w in g.edges:
+        if a != c:
+            near[a][c] = near[c][a] = min(Fraction(w), near[a].get(c, Fraction(w)))
+    away, out = {}, []
+    for i in range(k):
+        stated, *tour = flat[i * (g.n + 2):(i + 1) * (g.n + 2)]
+        tour = [node(g, x) for x in tour]
+        good = (math.isfinite(stated) and None not in tour and tour[0] == tour[-1] == 0
+                and sorted(tour[:-1]) == list(range(g.n)))
+        if good:
+            total = Fraction(0)
+            for a, c in zip(tour, tour[1:]):
+                if a not in away:
+                    away[a] = _distances(near, a)
+                total = None if total is None or c not in away[a] else total + away[a][c]
+            good = total is not None and abs(Fraction(stated) - total) <= Fraction(1, 10**9) * max(1, abs(total))
+        out.append(b(good))
+    return out
+
+
+@check("closed_tour")
+def _closed_tour(g, params, lines):
+    """[1] when the answer is a closed tour with its true length (_closed_tours). Object: the length,
+    then the n + 1 nodes."""
+    return _closed_tours(g, params, lines, 1)
+
+
+@check("five_closed_tours")
+def _five_closed_tours(g, params, lines):
+    """closed_tour for the five heuristics in the entry's order. Object: five tours one after the
+    other, each its length and its n + 1 nodes."""
+    return _closed_tours(g, params, lines, 5)
+
+
+def _parts(g, rows):
+    """The groups of nodes, or None when they are not a partition: a member that is no node, a node in
+    two groups or twice in one, a node in none, an empty group."""
+    parts = [[node(g, x) for x in r] for r in rows]
+    flat = [v for p in parts for v in p]
+    return parts if all(parts) and None not in flat and sorted(flat) == list(range(g.n)) else None
+
+
+@check("maximum_flow")
+def _maximum_flow(g, params, lines):
+    """The value of the answered flow, then its flow on each input edge in input order (along the
+    edge as given; against it, on an undirected edge, is negative). Terminals: node 0 and node n - 1,
+    or nodes 0, 1 and n - 2, n - 1 (`multi`); capacities the weights, 1 without. [the flow that leaves
+    the sources, 1 when no flow is outside its capacity, every other node passes on what it receives,
+    the sinks receive what the sources send and the stated value is that amount]. That the amount is
+    the largest is the comparison with the tools' maximum. The slack is rounding, 16 units in the
+    last place of the largest capacity per edge. A loop carries nothing from node to node."""
+    if len(lines) != 1 + len(g.edges):
+        raise ObjectError(f"expected the value and one flow per edge, {1 + len(g.edges)} lines, not {len(lines)}")
+    value, *flow = [group(x)[0] for x in lines]
+    k = 2 if params.get("multi") else 1
+    sources, sinks = list(range(k)), list(range(g.n - k, g.n))
+    slack = 16 * len(flow) * 2.0 ** -53 * max((c for _a, _b, c in g.edges), default=0.0)
+    net, within = [0.0] * g.n, True
+    for (a, c, cap), f in zip(g.edges, flow):
+        within &= (-slack if g.directed else -cap - slack) <= f <= cap + slack
+        net[a] += f
+        net[c] -= f
+    sent = sum(net[v] for v in sources)
+    kept = all(abs(x) <= slack for x in net[k:g.n - k])
+    return [sent, b(within and kept and abs(sent + sum(net[v] for v in sinks)) <= slack
+                    and abs(sent - value) <= slack)]
+
+
+@check("louvain_partition")
+def _louvain_partition(g, params, lines):
+    """[the groups are a partition of the nodes; its modularity is at least that of the singletons].
+    The Louvain method starts from the singletons and moves a node only for a gain (Blondel et al.
+    2008). Modularity of the simple graph at resolution 1, of a digraph Leicht and Newman's (2008).
+    Without edges modularity is 0 / 0 (NA) and no node ever moves: the groups are the singletons.
+    Object: a line per group, its nodes."""
+    parts = _parts(g, [group(ln) for ln in lines])
+    arcs = {(a, c) for a, c, _w in g.edges if a != c}
+    if not g.directed:
+        arcs |= {(c, a) for a, c in arcs}
+    if not arcs:
+        return [b(parts is not None and all(len(p) == 1 for p in parts)), cells.NA]
+    if parts is None:
+        return [0.0, 0.0]
+    out_deg, in_deg = [0] * g.n, [0] * g.n
+    for a, c in arcs:
+        out_deg[a] += 1
+        in_deg[c] += 1
+
+    def quality(groups):                     # times the number of arcs squared: whole numbers
+        lab = {v: i for i, p in enumerate(groups) for v in p}
+        return (len(arcs) * sum(lab[a] == lab[c] for a, c in arcs)
+                - sum(sum(out_deg[v] for v in p) * sum(in_deg[v] for v in p) for p in groups))
+    return [1.0, b(quality(parts) >= quality([[v] for v in range(g.n)]))]
+
+
+@check("two_connected_partitions")
+def _two_connected_partitions(g, params, lines):
+    """Per quality function (0 the constant Potts model, 1 modularity): [the groups are a partition of
+    the nodes; each group's induced subgraph is connected, directions ignored]: Leiden's refinement
+    merges a node only into a group it is joined to (Traag, Waltman and van Eck 2019). Object: a line
+    per group, 0 or 1 for the quality function and then its nodes."""
+    rows = [group(ln) for ln in lines]
+    if any(not r or r[0] not in (0.0, 1.0) for r in rows):
+        raise ObjectError("a line per group is due, 0 or 1 and then its nodes")
+    adj, out = g.simple_adj(), []
+    for which in (0.0, 1.0):
+        parts = _parts(g, [r[1:] for r in rows if r[0] == which])
+        whole = parts is not None and all(
+            len(reached({v: adj[v] & set(p) for v in p}, p[0])) == len(p) for p in parts)
+        out += [b(parts is not None), b(whole)]
+    return out
+
+
+@check("seeded_labels_valid")
+def _seeded_labels_valid(g, params, lines):
+    """seeded_labels_fixed, the third NA where the network is not connected: fluid communities do not
+    apply there, and every node's third label must be NA."""
+    a, f, c = _seeded_labels(g, params, lines)
+    apart = not g.n or len(reached(g.simple_adj(), 0)) < g.n
+    return [a, f, cells.NA if apart and c == 1.0 else c]
+
+
+@check("fluid_group_count")
+def _fluid_group_count(g, params, lines):
+    """[the number of groups] of an answer of fluid communities: every node's label carries the largest
+    total density (1 / size of the group) among the node and its neighbours, the state in which the
+    method stops (Pares et al. 2018), 0 when one does not. No group can vanish on a connected network,
+    so the number is the k asked for. Object: a line per node, its group."""
+    lab = labels(g, [group(ln)[0] for ln in lines])
+    if lab is None:
+        raise ObjectError(f"a label per node is due ({g.n} nodes)")
+    size = {x: lab.count(x) for x in set(lab)}
+    for v, near in g.simple_adj().items():
+        d = {}
+        for u in near | {v}:
+            d[lab[u]] = d.get(lab[u], Fraction(0)) + Fraction(1, size[lab[u]])
+        if d[lab[v]] != max(d.values()):
+            return [0.0]
+    return [float(len(size))]
+
+
 # ------------------------------------------------------------------ evaluation
 
 def evaluate(spec, graph, params, flat):
