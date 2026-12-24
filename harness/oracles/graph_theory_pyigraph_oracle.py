@@ -98,9 +98,14 @@ def _diversity_weighted(fx, e):
 
 def fit(fx, xmin, method):
     positive = [x for x in degrees(fx) if x >= 1]
-    if len({x for x in positive if x >= max(xmin or 1, 1)}) < 2:
-        return None
-    return ig.power_law_fit(positive, xmin=xmin, method=method)
+    if xmin and not any(x > xmin for x in positive):
+        raise unit.Refused("no degree above the cut-off: the likelihood has no maximum")
+    if not xmin and len(set(positive)) < 2:
+        raise unit.Refused("no cut-off with two distinct degrees in its tail")
+    try:
+        return ig.power_law_fit(positive, xmin=xmin, method=method)
+    except ig.InternalError as exc:
+        raise unit.Refused(f"igraph: {exc}") from exc
 
 
 def plfit_runner(attribute):
@@ -108,7 +113,7 @@ def plfit_runner(attribute):
         xmin = e.get("xmin")
         method = "discrete" if e.get("discrete", True) else "continuous"
         result = fit(fx, float(xmin) if xmin else None, method)
-        return [-1] if result is None else [float(getattr(result, attribute))]
+        return [float(getattr(result, attribute))]
     return run
 
 
@@ -176,8 +181,8 @@ def _fas_eades_valid(fx, e):
 def _fas_eades_bound(fx, e):
     """1 when igraph's Eades-Lin-Smyth set on the simple digraph without 2-cycles (loops
     dropped; of each antiparallel pair the arc from the smaller node kept) has at most
-    m / 2 - n / 6 arcs (Eades, Lin and Smyth 1993), or is empty: the bound is stated for
-    connected digraphs, and on an edgeless one it is negative while nothing needs removing."""
+    m / 2 - n / 6 arcs (Eades, Lin and Smyth 1993), n the nodes with an arc: the bound is proved
+    for connected digraphs with arcs and holds in each weak component (the manifest entry)."""
     pairs = {(a, b) for a, b in zip(fx.src, fx.tgt) if a != b}
     arcs = sorted((a, b) for a, b in pairs if (b, a) not in pairs or a < b)
     g = ig.Graph(n=fx.n, edges=arcs, directed=True)
@@ -185,7 +190,8 @@ def _fas_eades_bound(fx, e):
         fas = g.feedback_arc_set(method="eades")
     except TypeError:
         fas = g.feedback_arc_set(algo="eades")
-    return [int(len(fas) <= len(arcs) / 2 - fx.n / 6 + 1e-12 or not fas)]
+    held = len({v for a in arcs for v in a})
+    return [int(len(fas) <= len(arcs) / 2 - held / 6 + 1e-12)]
 
 
 def version() -> str:

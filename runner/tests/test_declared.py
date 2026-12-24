@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-from runner import declared as d, objects, references as refs
+from runner import cells, declared as d, objects, references as refs
 
 TOL = {"abs": 0.0, "rel": 1e-12}
 X = [1.0, 2.0, 3.0]
@@ -71,6 +71,12 @@ class Holds(unittest.TestCase):
         self.assertEqual(d.holds(e, [-1.0], X, TOL)[0], True)
         for t in ([1.0], [-1.0, -1.0, -1.0], [1.0, 2.0, -1.0], []):
             self.assertEqual(d.holds(e, t, X, TOL)[0], False, t)
+        none = [{"instead": ["NA"]}]
+        self.assertEqual(d.problems(none), [])
+        self.assertEqual(d.holds(none, [cells.NA], X, TOL)[0], True)
+        for t in ([float("nan")], [-1.0], [cells.NA, cells.NA]):      # NA and nothing like it
+            self.assertEqual(d.holds(none, t, X, TOL)[0], False, t)
+        self.assertTrue(d.problems([{"values": ["NA"]}]))             # a cell of a longer answer is no NA
 
     def test_instead_in_every_mode(self):
         for mode in ("sorted", "sets", "partition", "distribution"):

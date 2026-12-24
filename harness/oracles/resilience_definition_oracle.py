@@ -12,7 +12,7 @@ How each is computed:
   `edmonds1972theoretical`) in exact arithmetic for every pair, and again for every pair with every other node deleted, with no
   shortcuts (no node is skipped for carrying no flow).
 
-Undefined values (NaN) are written as -1.
+Undefined values (0 / 0) are written nan.
 
     python3 oracles/resilience_definition_oracle.py
 """
@@ -316,8 +316,8 @@ def flow_table(fx, use_weights):
         denom = total - involved[v]
         norm.append(float(raw[v] / denom) if denom > 0 else UNDEFINED)
     largest = max(raw) if raw else Fraction(0)
-    all_pairs = [float(x / total) if total > 0 else 0.0 for x in raw]
-    scaled_max = [float(x / largest) if largest > 0 else 0.0 for x in raw]
+    all_pairs = [float(x / total) if total > 0 else UNDEFINED for x in raw]
+    scaled_max = [float(x / largest) if largest > 0 else UNDEFINED for x in raw]
     return {"raw": [float(x) for x in raw], "fractional": [float(x) for x in frac],
             "normalized": norm, "all_pairs": all_pairs, "max": scaled_max}
 

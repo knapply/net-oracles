@@ -133,6 +133,7 @@ centrality_extra_definition_oracle.py	time limit		38	the time limit of one graph
 centrality_extra_networkx_oracle.py	time limit		63	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 combinatorial_definition_oracle.py	time limit		102	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 communities_networkx_oracle.py	time limit		95	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+communities_pyigraph_oracle.py	time limit		100	the spinglass annealing of 50 seeds takes about a minute at 100 nodes and grows with the graph (fuzz/run.py --timeout, --budget)
 community_nx_definition_oracle.py	time limit		35	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 community_nx_networkx_oracle.py	time limit		35	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
 connectivity_networkx_oracle.py	time limit		41	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)

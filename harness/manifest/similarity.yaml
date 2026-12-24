@@ -189,12 +189,13 @@ simrank_converged:
       call: "nx.similarity._simrank_similarity_python(G, tolerance = 1e-13)"
 
 panther:
+  non_numbers: [NA]
   params: {fn: panther, eps: 0.01, seed: 1}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0.015}
   oracles:
     definition:
-      call: "exact probability that a random path (uniform start among non-isolated nodes, 5 uniform steps) visits both the source and the node, by dynamic programming over (node, seen source, seen node)"
+      call: "exact probability that a random path (uniform start among non-isolated nodes, 5 uniform steps) visits both the source and the node, by dynamic programming over (node, seen source, seen node); NA for the source itself and for isolated nodes"
       undefined_on: &panther_skip [complete5_dir, cycle7_dir, davis_twomode, empty, gnp_dir_dense, gnp_dir_sparse,
         gnp_und_sparse, les_miserables, multi_loops_dir, multi_loops_und, pair, real_weights_dir,
         real_weights_und, single_node, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
@@ -209,7 +210,7 @@ panther:
         Where the source has no ties to other nodes the candidate reports
         undefined, while the definition oracle lists the similarities (all 0).
     networkx:
-      call: "nx.panther_similarity(G, hub, k = (non-isolated nodes) - 1, eps = 0.01, seed = 1)"
+      call: "nx.panther_similarity(G, hub, k = (non-isolated nodes) - 1, eps = 0.01, seed = 1); NA for the nodes it returns no value for (the source, the isolated nodes)"
       undefined_on: *panther_skip
       undefined_reason: as for the definition oracle
 

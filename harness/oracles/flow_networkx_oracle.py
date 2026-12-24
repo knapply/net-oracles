@@ -7,7 +7,7 @@ parallel edges into one edge whose capacity is their sum and drops
 self-loops (which carry no flow); minimum-cost flows use the multigraph,
 which NetworkX's network simplex accepts. The flow problem of a fixture is
 the one documented in the candidate's adapter. Results that do not
-exist are written as -1.
+exist are refused (no flow problem) or NA (adjacent terminals of a node cut).
 
     python3 oracles/flow_networkx_oracle.py
 """
@@ -20,11 +20,12 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "flow"
-MISSING = -1.0
+MISSING = NA             # adjacent terminals: no node set separates them (written NA)
 
 
 def problem(fx, multi=False):
@@ -90,7 +91,7 @@ def compute(spec, fx):
     if fn == "max_flow_min_cost":
         p = problem(fx)
         if p is None:
-            return [MISSING, MISSING]
+            raise unit.Refused("fewer nodes than terminals: a source would be a sink, no flow problem")
         s, t, cap, cost = p
         value = nx.maximum_flow_value(flow_graph(fx, cap), s[0], t[0], capacity="capacity")
         mg = nx.MultiDiGraph()
@@ -102,7 +103,7 @@ def compute(spec, fx):
         return [value, nx.min_cost_flow_cost(mg)]
     if fn == "min_node_cut":
         if fx.n < 2:
-            return [MISSING]
+            raise unit.Refused("fewer nodes than terminals: a source would be a sink, no flow problem")
         s, t = 0, fx.n - 1
         if not e.get("weighted"):
             g = simple_graph(fx)
@@ -122,7 +123,7 @@ def compute(spec, fx):
         return [nx.minimum_cut_value(h, f"{s}B", f"{t}A", capacity="capacity")]
     p = problem(fx, e.get("multi", False))
     if p is None:
-        return [MISSING, MISSING] if fn == "max_flow_check" else [MISSING]
+        raise unit.Refused("fewer nodes than terminals: a source would be a sink, no flow problem")
     s, t, cap, _ = p
     g, src, snk = with_terminals(flow_graph(fx, cap), s, t)
     if fn == "max_flow":

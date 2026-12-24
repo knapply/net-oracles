@@ -109,7 +109,8 @@ NA]`, none without the key); `scripts/golden_audit.py nonnumbers` fails a
 reference that holds an undeclared token, a spelling format 2 does not take
 (`NaN`, `Inf`, `-nan`), or a format-1 marker that
 `harness/inband_markers.tsv` does not list as not migrated yet (that list may
-only shrink). The judge matches a non-number only with the same non-number: NaN
+only shrink), or whose every cell is -1 unless the same list says what the -1
+is: a genuine value, the tool's own return, or a marker still to be migrated. The judge matches a non-number only with the same non-number: NaN
 only NaN, NA only NA, an infinity only the same infinity, never a number. A
 candidate answers NaN and the infinities as doubles, and no value as `null` in
 an inline vector (or as the NA bits, a quiet NaN whose low word is 1954, in a

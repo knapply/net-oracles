@@ -20,7 +20,7 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import sets_digest  # noqa: E402
+from common import NA, sets_digest  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "networkx"
@@ -121,7 +121,7 @@ def compute(spec, fx):
         try:
             c = nx.find_cycle(multigraph(fx), orientation=orient)
         except nx.NetworkXNoCycle:
-            return []
+            return [NA]
         return [(float(x[2]), 1.0 if len(x) > 3 and x[3] == "reverse" else 0.0) for x in c]
     raise ValueError(fn)
 

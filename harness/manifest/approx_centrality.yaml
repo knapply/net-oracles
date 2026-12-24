@@ -162,7 +162,11 @@ grpcl_greedy:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "greedy: k times add the node minimizing the sum over all nodes of the distance to the group (undirected reading), ties to the smallest id; empty when not connected"
+      call: "greedy: k times add the node minimizing the sum over all nodes of the distance to the group (undirected reading), ties to the smallest id"
+      undefined_when: [disconnected, one_node]
+      undefined_reason: >-
+        A node out of reach of the group is at no distance, so the sum has no value on a
+        disconnected network; one node leaves none outside the group.
     networkit:
       call: "nk.centrality.GroupCloseness(G, k = min(3, n - 1)).groupMaxCloseness() on the simple undirected reading, one thread: the nodes in the order it adds them"
       expect: [{property: group_closeness_cut}]
@@ -192,5 +196,13 @@ grpcl_value:
   oracles:
     definition:
       call: "(n - k) / sum of the distances from the greedy group to the other nodes"
+      undefined_when: [disconnected, one_node]
+      undefined_reason: >-
+        A node out of reach of the group is at no distance, so the sum has no value on a
+        disconnected network; one node leaves none outside the group.
     networkx:
       call: "nx.group_closeness_centrality(G, S) for the definition oracle's greedy group S"
+      undefined_when: [disconnected, one_node]
+      undefined_reason: >-
+        A node out of reach of the group is at no distance, so the sum has no value on a
+        disconnected network; one node leaves none outside the group.

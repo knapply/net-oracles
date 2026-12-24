@@ -686,6 +686,7 @@ flow_betweenness_as_sna:
         The brute-force maximum flows are limited to networks of at most 25 nodes or 200 ties.
 
 flow_betweenness_all_pairs_as_sna:
+  non_numbers: [nan]
   params: {fn: reading, of: flow_betweenness_all_pairs, tool: sna, rule: sna_flow}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -729,6 +730,7 @@ flow_betweenness_fractional_as_sna:
         The brute-force maximum flows are limited to networks of at most 25 nodes or 200 ties.
 
 flow_betweenness_max_as_sna:
+  non_numbers: [nan]
   params: {fn: reading, of: flow_betweenness_max, tool: sna, rule: sna_flow}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -1440,6 +1442,7 @@ dag_closure_never_as_graphtool:
         the definition of dag_closure_never on the network as graphtool reads it: loops left out
 
 map_equation_as_infomap:
+  non_numbers: [NA]
   params: {fn: reading, of: map_equation, tool: infomap, graph: [half_loops], with: {weighted: true}}
   applies_to: any
   tolerance: {rel: 1.0e-09, abs: 1.0e-12}

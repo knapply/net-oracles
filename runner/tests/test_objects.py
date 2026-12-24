@@ -186,6 +186,18 @@ class Planted(unittest.TestCase):
         with self.assertRaises(objects.ObjectError):
             run("fas_eades_bound", g, [1.0])                                   # the constant: not an arc
 
+    def test_eades_bound_of_a_disconnected_digraph(self):
+        """The bound counts the nodes with an arc: a directed triangle needs one arc removed, which
+        3/2 - 3/6 allows and 3/2 - 4/6, with a node apart, would not."""
+        tri = [(0, 1), (1, 2), (2, 0)]
+        for n in (3, 4, 9):
+            g = graph_of(self.common.Fixture("t", n, True, False, [], [a for a, _ in tri], [b for _, b in tri], None))
+            self.assertEqual(run("fas_eades_bound", g, [(2.0, 0.0)]), [1.0])
+            self.assertEqual(run("fas_eades_bound", g, [(2.0, 0.0), (0.0, 1.0)]), [0.0])   # above it
+            self.assertEqual(run("fas_eades_bound", g, []), [0.0])
+        none = graph_of(self.common.Fixture("e", 5, True, False, [], [], [], None))
+        self.assertEqual(run("fas_eades_bound", none, []), [1.0])
+
     def test_clique_removal(self):
         good = self.case("ap_clique_removal_valid")
         self.assertEqual(run("clique_removal_valid", self.karate, good), [1.0, 1.0])
@@ -286,9 +298,11 @@ class ToolAnswers(unittest.TestCase):
     def test_lowest_common_ancestors(self):
         # 0 -> 1, 0 -> 2, 1 -> 3, 2 -> 3, and 4 alone; pairs u <= v, u-major
         g = objects.Graph(5, True, [(0, 1, 1.0), (0, 2, 1.0), (1, 3, 1.0), (2, 3, 1.0)])
-        good = [0, 0, 0, 0, -1, 1, 0, 1, -1, 2, 2, -1, 3, -1, 4]
+        NA = cells.NA
+        good = [0, 0, 0, 0, NA, 1, 0, 1, NA, 2, 2, NA, 3, NA, 4]
         self.assertEqual(run("dag_lca_valid", g, [float(x) for x in good]), [1.0])
-        for k, x in ((7, 0), (4, 0), (0, -1), (14, 9)):     # an ancestor above, an invented one, none, no node
+        # an ancestor above, an invented one, none, no node, and -1, which is no way to write none
+        for k, x in ((7, 0), (4, 0), (0, NA), (14, 9), (4, -1)):
             bad = list(good)
             bad[k] = x
             self.assertEqual(run("dag_lca_valid", g, [float(x) for x in bad]), [0.0], (k, x))
@@ -305,9 +319,10 @@ class ToolAnswers(unittest.TestCase):
         g = objects.Graph(7, False, [(0, 1, 1.0), (0, 2, 1.0), (0, 3, 1.0), (1, 4, 1.0), (2, 5, 1.0), (3, 6, 1.0)])
         self.assertEqual(run("asteroidal_triple_valid", g, [4.0, 5.0, 6.0]), [1.0])
         self.assertEqual(run("asteroidal_triple_valid", g, [4.0, 5.0, 3.0]), [0.0])
-        self.assertEqual(run("asteroidal_triple_valid", g, [-1.0]), [0.0])                 # it has one
+        self.assertEqual(run("asteroidal_triple_valid", g, [cells.NA]), [0.0])             # it has one
         path = objects.Graph(3, False, [(0, 1, 1.0), (1, 2, 1.0)])
-        self.assertEqual(run("asteroidal_triple_valid", path, [-1.0]), [1.0])
+        self.assertEqual(run("asteroidal_triple_valid", path, [cells.NA]), [1.0])
+        self.assertEqual(run("asteroidal_triple_valid", path, [-1.0]), [0.0])              # -1 is no node
 
     def test_greedy_group_closeness(self):
         g, good = self.tool("networkit", "grpcl_greedy", "karate")
@@ -392,7 +407,7 @@ class ToolAnswers(unittest.TestCase):
         other[1] = 9.0                                                  # no neighbour of node 0
         self.assertEqual(run("planar_embedding_valid", g, other), [0.0, 0.0])
         with self.assertRaises(objects.ObjectError):
-            run("planar_embedding_valid", g, [-1.0])
+            run("planar_embedding_valid", g, [cells.NA])
 
     def test_cycle_basis(self):
         g, good = self.tool("networkx", "cyc_basis", "multi_loops_und")

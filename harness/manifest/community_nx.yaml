@@ -27,6 +27,9 @@ nx_edge_betweenness_partition:
   oracles:
     definition:
       call: "remove edges of largest exact betweenness (first in edge order on ties) until 3 components"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: >-
+        There is no partition of fewer than 3 nodes into 3 sets (NetworkX raises).
       witness: [assort_degree_weighted--networkx--366bdf1d]
       differs_when: [unsorted_edges]
       reason: >-
@@ -34,7 +37,10 @@ nx_edge_betweenness_partition:
         (insertion) order for the candidate, in sorted order for the definition
         oracle; the two orders agree when the edge list is sorted.
     networkx:
-      call: "nx.community.edge_betweenness_partition(G, 3) on the simple undirected graph (-1 when n < 3)"
+      call: "nx.community.edge_betweenness_partition(G, 3) on the simple undirected graph"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: >-
+        There is no partition of fewer than 3 nodes into 3 sets (NetworkX raises).
 
 nx_k_clique_communities:
   params: {fn: cnx_k_clique, k: 3}
@@ -82,6 +88,9 @@ nx_kernighan_lin:
         fixtures not listed no renaming changed it. The renamings keep each node in its half
         of the starting bisection (the first half of the names and the rest), which the
         entry reads from the names. No property entry checks a candidate's bisection here.
+      undefined_when: [null_graph, one_node]
+      undefined_reason: >-
+        Fewer than two nodes have no bisection.
 
 nx_label_propagation:
   params: {fn: cnx_label_propagation}
@@ -230,7 +239,7 @@ nx_partition_counts:
     definition:
       call: "(edges inside blocks, distinct pairs between blocks, non-adjacent pairs between blocks) by enumeration"
     networkx:
-      call: "(quality.intra_community_edges, quality.inter_community_edges, quality.inter_community_non_edges) of blocks on G_natural"
+      call: "(quality.intra_community_edges, quality.inter_community_edges, quality.inter_community_non_edges) of blocks on G_natural (inter_community_non_edges, which refuses a multigraph, on its simple graph: parallel edges join the same pair)"
 
 nx_naive_greedy_modularity:
   params: {fn: cnx_naive_greedy}
@@ -269,14 +278,15 @@ nx_naive_greedy_modularity:
       differs_when: [directed, undirected]
 
 nx_lukes_partitioning:
+  non_numbers: [NA]
   params: {fn: cnx_lukes, max_size: 3}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "(largest number of tree edges kept with every component of at most 3 nodes, 1): by enumeration over edge subsets on a tree of at most 20 edges, and on a larger tree by a recursion over subtrees (the most edges kept for each size of the root's component; checked against the enumeration on random trees by scripts/tests/test_lukes_sizes.py); -1 if not a tree"
+      call: "(largest number of tree edges kept with every component of at most 3 nodes, 1): by enumeration over edge subsets on a tree of at most 20 edges, and on a larger tree by a recursion over subtrees (the most edges kept for each size of the root's component; checked against the enumeration on random trees by scripts/tests/test_lukes_sizes.py); NA if not a tree"
     networkx:
-      call: "nx.community.lukes_partitioning(G, 3): (edges inside clusters, 1 if every cluster has at most 3 nodes); -1 if not a tree"
+      call: "nx.community.lukes_partitioning(G, 3): (edges inside clusters, 1 if every cluster has at most 3 nodes); NA if not a tree"
       undefined_on: [single_node]
       undefined_reason: NetworkX 3.7 fails with a KeyError on a tree of one node
 
@@ -287,11 +297,12 @@ nx_edge_current_flow_partition:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the divisive scheme on the simple undirected graph followed through every choice among exactly tied edges: from the components, an edge of largest current-flow betweenness (half the sum over pairs s < t of the current through the edge, each component on its own) removed while there are fewer than 3 components; the partition when every choice ends at the same one (-1 when n < 3); ties decided in exact integer arithmetic (community_nx_definition_oracle.py, NetworkX not called)"
+      call: "the divisive scheme on the simple undirected graph followed through every choice among exactly tied edges: from the components, an edge of largest current-flow betweenness (half the sum over pairs s < t of the current through the edge, each component on its own) removed while there are fewer than 3 components; the partition when every choice ends at the same one; ties decided in exact integer arithmetic (community_nx_definition_oracle.py, NetworkX not called)"
       undefined_on: [complete5_dir, complete6, cycle7_dir, path10, star8, real_small_glottolog_chibchan,
         real_small_bea_use71, real_small_state_migration]
+      undefined_when: [null_graph, one_node, two_nodes]
       undefined_reason: >-
-        Not uniquely defined, or not decided. On complete5_dir, complete6, cycle7_dir, path10, star8
+        Fewer than 3 nodes have no partition into 3 sets. Elsewhere not uniquely defined, or not decided. On complete5_dir, complete6, cycle7_dir, path10, star8
         and glottolog_chibchan edges tie exactly for the largest current-flow betweenness
         (compared as integers) and the choices end at different partitions: the search stops at
         the second partition it reaches, so no partition is the answer of the scheme there
@@ -309,11 +320,12 @@ nx_edge_current_flow_partition:
         to the largest fixture (activsg200, 200 nodes), and the script writes no value above
         200 nodes.
     networkx:
-      call: "nx.community.edge_current_flow_betweenness_partition(G, 3) on the simple undirected graph (-1 when n < 3)"
+      call: "nx.community.edge_current_flow_betweenness_partition(G, 3) on the simple undirected graph"
+      undefined_when: [null_graph, one_node, two_nodes]
       undefined_on: [complete5_dir, complete6, cycle7_dir, path10, star8, real_small_glottolog_chibchan,
         real_small_state_migration]
       undefined_reason: >-
-        The partition is not unique where edges tie exactly for the largest current-flow
+        There is no partition of fewer than 3 nodes into 3 sets (NetworkX raises). The partition is not unique where edges tie exactly for the largest current-flow
         betweenness and the choices end at different partitions; NetworkX then removes the edge
         its floating-point rounding and dict order rank first, and its partition is one of
         several that fit the scheme. Shown exactly by the definition oracle, which follows every
@@ -337,6 +349,7 @@ nx_edge_current_flow_partition:
         whether another choice ends elsewhere is not decided.
 
 nx_seeded_labels:
+  non_numbers: [NA]
   params: {fn: cnx_seeded_labels}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -347,7 +360,7 @@ nx_seeded_labels:
       undefined_when: [directed, undirected]
       undefined_reason: the labels are defined by the draws of NetworkX's Python generator; nx_seeded_labels_valid checks their defining properties
     networkx:
-      call: "per node: community index under asyn_lpa_communities and fast_label_propagation_communities (simple graph), and asyn_fluidc(k = min(3, n)) on the simple undirected graph (-1 if not connected), each with seed=random.Random(7)"
+      call: "per node: community index under asyn_lpa_communities and fast_label_propagation_communities (simple graph), and asyn_fluidc(k = min(3, n)) on the simple undirected graph (NA if not connected, where NetworkX raises), each with seed=random.Random(7)"
       expect: [{property: seeded_labels_fixed}]
       differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, florentine,
         gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite,
@@ -368,12 +381,13 @@ nx_seeded_labels:
         properties every answer has.
 
 nx_seeded_labels_valid:
+  non_numbers: [NA]
   params: {fn: cnx_seeded_labels_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "(1, 1, 1 if connected else -1): asynchronous and fast label propagation end with every node holding a most frequent neighbour label; fluid communities give k non-empty communities"
+      call: "(1, 1, 1 if connected else NA): asynchronous and fast label propagation end with every node holding a most frequent neighbour label; fluid communities give k non-empty communities"
     networkx:
       call: "the same checks on NetworkX's communities"
 
@@ -388,7 +402,7 @@ nx_louvain_seeded:
       undefined_when: [directed, undirected]
       undefined_reason: the partition follows the draws of NetworkX's Python generator; nx_louvain_seeded_valid checks its defining properties
     networkx:
-      call: "per node: community index under nx.community.louvain_communities(simple graph, seed=random.Random(7)); -1 for a graph without edges"
+      call: "per node: community index under nx.community.louvain_communities(simple graph, seed=random.Random(7)); without edges NetworkX returns the singletons"
       expect: [{property: no_better_merge_arcs}]
       differs_on: [cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse,
         gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
@@ -408,12 +422,13 @@ nx_louvain_seeded:
         the properties every answer has.
 
 nx_louvain_seeded_valid:
+  non_numbers: [NA]
   params: {fn: cnx_louvain_seeded_valid}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "(1, 1): the communities partition the nodes and their modularity is at least the singletons'; (-1, -1) without edges"
+      call: "(1, 1): the communities partition the nodes and their modularity is at least the singletons'; without edges they are the singletons and modularity is 0 / 0: (1, NA)"
     networkx:
       call: "the same checks on NetworkX's communities"
 
@@ -428,7 +443,7 @@ nx_leiden_seeded:
       undefined_when: [directed, undirected]
       undefined_reason: the partition follows the draws of NetworkX's Python generator; nx_leiden_seeded_valid checks its defining properties
     networkx:
-      call: "per node: community index under nx.community.leiden_communities(simple graph, seed=random.Random(7)) with metric 'cpm' and 'modularity' (NetworkX 3.7); -1 without edges"
+      call: "per node: community index under nx.community.leiden_communities(simple graph, seed=random.Random(7)) with metric 'cpm' and 'modularity' (NetworkX 3.7); without edges NetworkX returns the singletons"
       expect: [{property: no_better_merge_arcs}]
       differs_on: [cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse,
         gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
@@ -453,7 +468,7 @@ nx_leiden_seeded_valid:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "(1, 1) per metric: the communities partition the nodes and each induces a connected subgraph; -1 without edges"
+      call: "(1, 1) per metric: the communities partition the nodes and each induces a connected subgraph; without edges they are the singletons"
     networkx:
       call: "the same checks on NetworkX's communities"
 
@@ -468,7 +483,7 @@ nx_naive_greedy_exact:
       undefined_when: [directed, undirected]
       undefined_reason: which tied merge NetworkX makes follows its whole-partition modularity sums in Python set order; nx_naive_greedy_modularity checks the candidate's own greedy merging
     networkx:
-      call: "nx.community.naive_greedy_modularity_communities(G) on the simple undirected graph: community index per node in NetworkX's order; -1 without edges"
+      call: "nx.community.naive_greedy_modularity_communities(G) on the simple undirected graph: community index per node in NetworkX's order; without edges NetworkX returns the singletons"
       undefined_on: [real_small_activsg200, real_small_bea_use71, real_small_osm_village,
                      real_small_senate_month]
       undefined_reason: >-

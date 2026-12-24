@@ -18,6 +18,7 @@ import networkx as nx
 from networkx.algorithms import threshold as nx_threshold
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "networkx"
@@ -48,7 +49,7 @@ def _threshold_is(fx, e):
 @measure("gt_threshold_types")
 def _threshold_types(fx, e):
     cs = nx_threshold.creation_sequence(dict(simple_undirected(fx).degree()))
-    return [-1] if cs is None else [1 if c == "d" else 0 for c in cs]
+    return [NA] if cs is None else [1 if c == "d" else 0 for c in cs]
 
 
 @measure("gt_threshold_valid")
@@ -56,10 +57,10 @@ def _threshold_valid(fx, e):
     g = simple_undirected(fx)
     cs = nx_threshold.creation_sequence(dict(g.degree()), with_labels=True)
     if cs is None:
-        return [-1]
+        return [NA]
     h = nx_threshold.threshold_graph(cs)
     same = set(h.nodes) == set(g.nodes) and {frozenset(x) for x in h.edges} == {frozenset(x) for x in g.edges}
-    return [1] if same else [-1]
+    return [1 if same else 0]
 
 
 @measure("gt_match_half_bound", "gt_match_upper_bound")
@@ -123,7 +124,7 @@ def length(gg, tour):
 def _tsp_nn(fx, e):
     gg = closure(fx)
     if gg is None:
-        return [-1]
+        return [NA]         # no tour
     tour = nx.approximation.greedy_tsp(gg, weight="weight", source=0)
     return [length(gg, tour)] + tour
 
@@ -132,7 +133,7 @@ def _tsp_nn(fx, e):
 def _tsp_christofides(fx, e):
     gg = closure(fx)
     if gg is None:
-        return [-1]
+        return [NA]         # no tour
     tour = rotate(nx.approximation.christofides(gg, weight="weight"))
     return [length(gg, tour)] + tour
 
@@ -145,7 +146,7 @@ def _voronoi_distance(fx, e):
         g.add_edge(a, b, weight=fx.weights[i] if fx.weighted else 1.0)
     centers = [0, fx.n // 2] if fx.n >= 2 else [0]
     cells = nx.voronoi_cells(g, centers, weight="weight")
-    out = [-1.0] * fx.n
+    out = [math.inf] * fx.n         # no centre reaches the node
     for center, members in cells.items():
         if center == "unreachable":
             continue
@@ -164,7 +165,7 @@ def _voronoi_cells(fx, e):
     centers = [0, fx.n // 2] if fx.n >= 2 else [0]
     dist = [nx.single_source_dijkstra_path_length(g, c, weight="weight") for c in centers]
     cells = nx.voronoi_cells(g, centers, weight="weight")
-    out = [-1] * fx.n
+    out = [NA] * fx.n               # no centre reaches the node
     for center, members in cells.items():
         for v in members:
             if center == "unreachable":

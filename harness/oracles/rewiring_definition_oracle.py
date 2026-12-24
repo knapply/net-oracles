@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Definition oracle for edge swaps, reference graphs, and the rich-club
 coefficient: the contract a rewired graph must satisfy (degrees kept,
-simple, connected where required, as many edges), or [-1] where the
+simple, connected where required, as many edges), or NA where the
 procedure cannot run (too few nodes or edges, a disconnected input, or,
 found by exhaustive search, no swap at all); and the rich-club
 coefficient by direct counting.
@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION  # noqa: E402
+from common import DEFINITION_VERSION, NA  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -78,7 +78,7 @@ def any_directed_swap(fx, pairs):
 
 def rich_club(fx):
     if any(a == b for a, b in zip(fx.src, fx.tgt)):
-        return [-1]
+        raise unit.Refused("a self-loop: the coefficient is defined on simple graphs")
     pairs = pairs_of(fx)
     deg = {v: 0 for v in range(fx.n)}
     for a, b in pairs:
@@ -108,25 +108,24 @@ def compute(fx, e):
     p = e["procedure"]
     pairs = pairs_of(fx)
     m = len(pairs)
+    if p == "double":
+        # no swap exists: no result
+        return [(1, 1, m)] if fx.n >= 4 and m >= 2 and any_double_swap(fx, pairs) else [NA]
     if p == "directed":
         # the three-arc swap of Erdos, Miklos and Toroczkai (2010): a -> b -> c -> d becomes
         # a -> c -> b -> d. Whether one exists is found by trying every such path; the reversal
         # of a directed triangle (d = a) is one, on three nodes too.
         if not any_directed_swap(fx, pairs):
-            return [-1]
+            return [NA]
         return [(1, 1, 1, m)]
     if fx.n < 4:
-        return [-1]
-    if p == "double":
-        if m < 2 or not any_double_swap(fx, pairs):
-            return [-1]
-        return [(1, 1, m)]
+        return [NA]
     if p == "connected":
         if not connected(fx, pairs):
-            return [-1]
+            return [NA]
         return [(1, 1, m)]
     if m < 2:
-        return [-1]
+        return [NA]
     return [(1, 1, m)]
 
 

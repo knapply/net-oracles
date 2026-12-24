@@ -84,7 +84,8 @@ public class Oracle {
                     StringBuilder sb = new StringBuilder();
                     for (double x : (double[]) r) { if (sb.length() > 0) sb.append(' '); sb.append(fmt(x)); }
                     pw.print(sb + "\n");
-                } else pw.print(fmt(((Number) r).doubleValue()) + "\n");
+                } else if (r instanceof String) pw.print(r + "\n");      // NA: no value
+                else pw.print(fmt(((Number) r).doubleValue()) + "\n");
             }
         }
     }
@@ -244,10 +245,10 @@ public class Oracle {
             else sw.setEdgeWeight(have, Math.min(sw.getEdgeWeight(have), f.w[i]));
         }
         if (f.n < 3 || !new ConnectivityInspector<>(sw).isConnected()) {
-            tryRun(f, "gt_tsp_exact_length", () -> put(f, "gt_tsp_exact_length", List.of(-1.0)));
-            tryRun(f, "gt_tsp_exact_valid", () -> put(f, "gt_tsp_exact_valid", List.of(-1.0)));
-            tryRun(f, "gt_tsp_heuristics_bound", () -> put(f, "gt_tsp_heuristics_bound", List.of(-1.0)));
-            tryRun(f, "gt_tsp_christofides_ratio", () -> put(f, "gt_tsp_christofides_ratio", List.of(-1.0)));
+            tryRun(f, "gt_tsp_exact_length", () -> put(f, "gt_tsp_exact_length", List.of("NA")));
+            tryRun(f, "gt_tsp_exact_valid", () -> put(f, "gt_tsp_exact_valid", List.of("NA")));
+            tryRun(f, "gt_tsp_heuristics_bound", () -> put(f, "gt_tsp_heuristics_bound", List.of("NA")));
+            tryRun(f, "gt_tsp_christofides_ratio", () -> put(f, "gt_tsp_christofides_ratio", List.of("NA")));
             return;
         }
         tryRun(f, "gt_tsp_exact_length", () -> {

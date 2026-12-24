@@ -811,3 +811,51 @@ when = ["periodic"]
 # is the bound
 within = {peak = 1.0}
 what = "sna's evcent iterates x <- A x from the uniform vector, which alternates on a strongly connected digraph whose cycle lengths share a divisor (a bipartite one among them): that many eigenvalues have the largest modulus. sna warns that the iteration limit was reached without convergence and returns the last iterate (0.6118, 0.6118, 0.2534, 0.4326 on a 4-node digraph with eigenvalues 1.5538 and -1.5538), where the Perron vector is unique (0.5858, 0.6436, 0.2666, 0.4142)"
+
+# Triaged from the push fuzz of batch-1 (run 51487411147, s007_gnp_sparse; fuzz.md C36).
+[[key]]
+entry = "leading_eigen"
+tool = "igraph"
+class = "convention"
+group = "C36"
+against = ["definition"]
+when = ["disconnected"]
+within = {abs = 0.13}
+what = "igraph's leading-eigenvector division starts from the connected components, Newman's (2006) from the whole network: on a disconnected network the two can divide differently, with the higher modularity on either side (0.2531 against 0.1790 on s007_gnp_sparse). Called with start = one community igraph gives the definition's value. The bound is the largest difference on 2,273 random disconnected graphs of 4 to 16 nodes, 0.12"
+
+# Triaged when communities_pyigraph_oracle.py joined the fuzz (seed 20261224050, 40 graphs; fuzz.md C51, C52).
+# C51, `within`: the modularity and the number of groups seed by seed; over the corpus and 29 lane graphs
+# they differ by at most 0.075 and 4.
+[[key]]
+entry = "louvain_seeds"
+tool = "*"
+class = "convention"
+group = "C51"
+within = {abs = [0.1, 5]}
+what = "the law of the Louvain method's outcome depends on the order in which nodes are visited and on how equal gains are broken, which neither tool documents, so the two samples of 200 seeds can differ beyond chance while each answer is a correct result of the method (s027_power_law, 11 nodes: modularity 0.17901 in 197 of 200 NetworkX seeds and 139 of igraph, 0.16512 in none and 39; as on florentine and twomode_random)"
+
+[[key]]
+entry = "louvain_seeds_resolution"
+tool = "*"
+class = "convention"
+group = "C51"
+within = {abs = [0.1, 5]}
+what = "the law of the Louvain method's outcome depends on the order in which nodes are visited and on how equal gains are broken, which neither tool documents, so the two samples of 200 seeds can differ beyond chance while each answer is a correct result of the method (florentine)"
+
+[[key]]
+entry = "voronoi_radius1"
+tool = "pyigraph"
+class = "convention"
+group = "C52"
+when = ["directed"]
+against = ["definition"]
+within = {shape = true}
+what = "Reciprocal arcs: igraph's edge clustering coefficient counts an arc and its reverse as two ties, in the degrees and in the common neighbours (the smaller multiplicity of each), the definition reads the pair as one tie of the simple graph below; the lengths differ and with them the cells at radius 1. With the arcs counted apart the definition's own code gives igraph's partition on each of the 5 graphs of seed 20261224050 with reciprocal arcs (s002_isolates, s011_sbm, s019_isolates, s023_clique, l004_clique); the first four have no tie the method leaves open"
+
+[[key]]
+entry = "louvain_seeds_weighted"
+tool = "*"
+class = "convention"
+group = "C51"
+within = {abs = [0.1, 5]}
+what = "the law of the Louvain method's outcome depends on the order in which nodes are visited and on how equal gains are broken, which neither tool documents, so the two samples of 200 seeds can differ beyond chance while each answer is a correct result of the method (a weighted path of 170 nodes, m001_path of seed 20261224150: the best modularity found, 0.90541, with 65 of 200 NetworkX seeds and 91 of igraph)"

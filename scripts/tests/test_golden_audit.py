@@ -270,6 +270,15 @@ class NonNumbers(unittest.TestCase):
             self.assertIn(p, bad[0])
             self.assertIn("in-band marker", bad[0])
 
+    def test_a_reference_of_nothing_but_minus_ones_must_say_what_it_is(self):
+        """The plant: a script that writes -1 for "no answer", in one cell or one per node."""
+        for body in ("-1\n", "-1\n-1\n-1\n", "-1 -1\n"):
+            p = self.put("networkx", "plain", body)
+            bad = self.problems()
+            self.assertEqual(len(bad), 1, body)
+            self.assertIn(p, bad[0])
+        self.assertEqual(self.problems({("networkx", "plain", -1.0): ("a correlation", "not a marker")}), [])
+
     def test_a_listed_marker_passes_and_a_stale_line_fails(self):
         self.put("networkx", "plain", "-999\n")
         listed = {("networkx", "plain", -999.0): ("NaN", "not migrated")}

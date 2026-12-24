@@ -314,7 +314,7 @@ def compute(fx, variant, spec):
         return value if stat == "values" else order
     result = group(fx)
     if result is None:
-        return []
+        raise unit.Refused("group closeness needs a connected network of two nodes or more")
     return result[0] if stat == "nodes" else [result[1]]
 
 

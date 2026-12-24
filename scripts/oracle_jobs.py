@@ -1172,8 +1172,8 @@ def compare_bytes(old: bytes, new: bytes, path: str) -> str:
 def subspace_rule(path: str):
     """(entry, oracle block, fixture directory) when `path` is a reference output of an entry that
     declares `uniqueness` on a fixture where the classifier finds the value not unique
-    (runner/hits_spectrum.py), else None: there a rerun need not reproduce the vector, but the
-    vector must lie in the leading singular subspace (subspace_holds)."""
+    (runner/not_unique.py), else None: there a rerun need not reproduce the value, but the value must
+    be one of the valid answers (subspace_holds)."""
     where = parse_path(path)
     if not where:
         return None
@@ -1187,20 +1187,19 @@ def subspace_rule(path: str):
         return None
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
-    from runner import hits_spectrum
+    from runner import not_unique
     oe = (e.get("oracles") or {}).get(oracle) or {}
     params = dict(e.get("params") or {}, **(oe.get("convention") or {}))
-    if hits_spectrum.not_unique({"uniqueness": e["uniqueness"], "params": params}, d) is None:
+    if not_unique.find({"uniqueness": e["uniqueness"], "params": params}, d) is None:
         return None
     return e, oe, d, params
 
 
 def subspace_holds(new: bytes, path: str) -> bool:
-    """Whether the rewritten output `new` is a valid vector of the oracle's convention (its block's
-    `convention` over the entry's params) in the leading singular subspace, within the oracle's
-    tolerance (runner/hits_spectrum.py subspace_check)."""
+    """Whether the rewritten output `new` is one of the valid answers by the oracle's convention (its
+    block's `convention` over the entry's params), within the oracle's tolerance (runner/not_unique.py)."""
     e, oe, d, params = subspace_rule(path)
-    from runner import hits_spectrum
+    from runner import not_unique
     rows = _rows(new, path)
     if not rows or len(rows) < 2:
         return False
@@ -1209,10 +1208,8 @@ def subspace_holds(new: bytes, path: str) -> bool:
     except (ValueError, IndexError):
         return False
     t = oe.get("tolerance") or e.get("tolerance") or {}
-    sp = hits_spectrum.not_unique({"uniqueness": e["uniqueness"], "params": params}, d)
-    ok, _why = hits_spectrum.subspace_check(sp, vals, params["which"], params["scale"],
-                                             float(t.get("rel", 0)), float(t.get("abs", 0)))
-    return ok
+    spec = {"uniqueness": e["uniqueness"], "params": params}
+    return not_unique.check(spec, not_unique.find(spec, d), vals, float(t.get("rel", 0)), float(t.get("abs", 0)))[0]
 
 
 def changed_outputs(records: bool = False) -> list[str]:

@@ -293,31 +293,34 @@ cyc_girth:
         infinity (graphtool_more_oracle.py)
 
 cyc_find_cycle:
+  non_numbers: [NA]
   params: {fn: find_cycle, orientation: original}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     networkx:
-      call: "nx.find_cycle(M) as (key, 0) pairs, nothing on NetworkXNoCycle"
+      call: "nx.find_cycle(M) as (key, 0) pairs, NA on NetworkXNoCycle"
     definition:
       call: "find_cycle's documented search restated without NetworkX (cycles_definition_oracle.py), no orientation: edges depth first from each start in node order, neighbours in insertion order and parallel edges by key, each edge once; the walk's path cut on backtracking, ended at the first edge back into it"
 
 cyc_find_cycle_reverse:
+  non_numbers: [NA]
   params: {fn: find_cycle, orientation: reverse}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
   oracles:
     networkx:
-      call: "nx.find_cycle(M, orientation = 'reverse') as (key, reversed) pairs"
+      call: "nx.find_cycle(M, orientation = 'reverse') as (key, reversed) pairs, NA on NetworkXNoCycle"
     definition:
       call: "find_cycle's documented search restated without NetworkX (cycles_definition_oracle.py), orientation reverse: edges depth first from each start in node order, neighbours in insertion order and parallel edges by key, each edge once; the walk's path cut on backtracking, ended at the first edge back into it"
 
 cyc_find_cycle_ignore:
+  non_numbers: [NA]
   params: {fn: find_cycle, orientation: ignore}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
   oracles:
     networkx:
-      call: "nx.find_cycle(M, orientation = 'ignore') as (key, reversed) pairs"
+      call: "nx.find_cycle(M, orientation = 'ignore') as (key, reversed) pairs, NA on NetworkXNoCycle"
     definition:
       call: "find_cycle's documented search restated without NetworkX (cycles_definition_oracle.py), orientation ignore: edges depth first from each start in node order, neighbours in insertion order and parallel edges by key, each edge once; the walk's path cut on backtracking, ended at the first edge back into it"

@@ -24,7 +24,7 @@ Vector forms. The whole vector must fit:
                           for another entry, as the manifest's own oracle keys are written: the
                           definition evaluated under the tool's convention)
     instead: [c, ...]     t is exactly this whole output, written in place of an answer that may be
-                          of another length (-1 where the tool raises and x is a list)
+                          of another length (NA, no value, where the tool raises and x is a list)
     property: CHECK       t is a valid answer: the object check CHECK (runner/objects.py) gives 1
                           for everything it tests, on t and the graph. For an answer that is not
                           unique (a colouring, a fixed point of a heuristic): it reads no x, so it
@@ -48,7 +48,7 @@ for `property` where the judge has no graph at hand.
 """
 import math
 
-from runner import judge as judgemod, objects as objmod
+from runner import cells, judge as judgemod, objects as objmod
 
 ELEMENT = ("scale", "within", "values", "ge", "le")
 VECTOR = ("permutation", "same_as", "instead", "property")
@@ -70,6 +70,11 @@ def _number(x):
     if isinstance(x, str) and x.strip().lower() in ("nan", "inf", "-inf", "+inf"):
         return float(x.strip().lower())
     raise ValueError(f"{x!r} is not a number")
+
+
+def _output(x):
+    """A cell of a whole output (`instead`): a number as `_number` reads it, or NA, no value."""
+    return cells.NA if x == "NA" else _number(x)
 
 
 def problems(expect, oracles=(), mode="values") -> list[str]:
@@ -98,7 +103,7 @@ def problems(expect, oracles=(), mode="values") -> list[str]:
                 if not isinstance(v, list) or not v:
                     out.append(f"expect {k} {v!r}: a non-empty list of constants")
                 else:
-                    [_number(x) for x in v]
+                    [(_output if k == "instead" else _number)(x) for x in v]
             elif k in ("ge", "le", "permutation"):
                 if v is not True:
                     out.append(f"expect {k}: true")
@@ -125,7 +130,7 @@ def same_as(expect) -> list[str]:
 
 def stands_in(expect, tool) -> bool:
     """Whether the tool's flat vector is the whole output an `instead` form names."""
-    return any(judgemod._same(tool, [_number(c) for c in f["instead"]], judgemod.DEFAULT_TOL)
+    return any(judgemod._same(tool, [_output(c) for c in f["instead"]], judgemod.DEFAULT_TOL)
                for f in expect or [] if "instead" in f)
 
 

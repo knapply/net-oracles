@@ -8,7 +8,6 @@
 #   Rscript oracles/r_groups.R
 #
 # Requires the igraph, psych and yaml packages. Run from the repository root.
-# Undefined values (NaN or NA) are written as -1, as the candidate adapter does.
 # Undefined values (NaN or NA) are written as nan (reference format 2).
 
 suppressPackageStartupMessages(library(igraph))

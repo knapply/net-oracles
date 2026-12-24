@@ -90,7 +90,8 @@ SKIP_AREAS = {"temporal", "rem", "ergm", "latent", "latent_space", "sbm", "siena
 # its core and its second-source measures (graphtool_core_oracle.py and
 # graphtool_more_oracle.py; not its block-model and epidemic script); the core
 # ones take about 10 minutes for a night's 225 graphs on one machine.
-TOOL_SCRIPTS = ["pyigraph_oracle.py", "networkit_oracle.py", "rustworkx_oracle.py", "cdlib_oracle.py",
+TOOL_SCRIPTS = ["pyigraph_oracle.py", "communities_pyigraph_oracle.py", "networkit_oracle.py",
+                "rustworkx_oracle.py", "cdlib_oracle.py",
                 "graphtool_core_oracle.py", "graphtool_more_oracle.py", "communities_leidenalg_oracle.py",
                 "communities_networkit_oracle.py", "graphblas_oracle.py", "sknetwork_oracle.py"]
 R_SKIP = {"r_rem.R", "r_temporal.R", "r_ergm.R", "r_latentnet.R", "r_siena.R"}

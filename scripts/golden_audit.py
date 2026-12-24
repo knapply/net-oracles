@@ -57,9 +57,10 @@ that the file's manifest entry does not list in `non_numbers` fails (NaN, an inf
 an answer only where the entry says so); and a cell holding one of the in-band markers of format 1
 that no committed reference holds as a genuine value (-999, -1000, -1001, -1e9, -2e9: LEGACY below) fails
 unless harness/inband_markers.tsv lists the (oracle, entry, marker) as not migrated yet. That list
-may only shrink: a line whose marker no reference of the pair holds any more fails. A marker -1 is
-listed there too where a script still writes it for a non-number: -1 is a genuine value of many
-measures, so it cannot be found by its value, and its lines are checked only for being stale.
+may only shrink: a line whose marker no reference of the pair holds any more fails. -1 is a genuine
+value of many measures, so it cannot be found by its value alone; a reference output whose every cell is
+-1 has the shape of a marker, and fails unless the list says what the -1 is: a value of the measure, or
+a marker still to be migrated.
 
 `ranges` holds the reference values of a measure whose definition bounds it (a normalized entropy,
 a share, a correlation, a p-value) to that range: harness/value_ranges.tsv lists the measure, the
@@ -383,6 +384,10 @@ def nonnumber_problems(root: Path, entries: dict, inband: dict) -> list[str]:
                     problems.append(f"{path}: holds {m:g}, an in-band marker of reference format 1; write "
                                     f"the non-number as nan, inf, -inf or NA (runner/cells.py), or list "
                                     f"({oracle}, {name}, {m:g}) in {INBAND}")
+        if flat == {-1.0} and (oracle, name, -1.0) not in inband:
+            problems.append(f"{path}: every cell is -1, the shape of a marker for \"no answer\"; write NA, nan or "
+                            f"no file (undefined_when, undefined_on), or list ({oracle}, {name}, -1) in {INBAND} "
+                            "with what the -1 is")
     for key, (meaning, why) in sorted(inband.items()):
         if key[0] == "?":
             problems.append(f"{INBAND}: {key[1]!r}: {why}")

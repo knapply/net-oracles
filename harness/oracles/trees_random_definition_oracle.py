@@ -31,7 +31,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION  # noqa: E402
+from common import DEFINITION_VERSION, NA  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -153,8 +153,12 @@ def negative(fx):
 
 def compute(fx, spec):
     fn, weighted = "rst_" + spec["stat"], spec.get("weighted", False)
-    if not usable(fx):
+    if fx.n == 0:
         return []
+    if not connected(fx):
+        if fn == "rst_valid":
+            return [NA, NA]
+        raise unit.Refused("a disconnected network has no spanning tree")
     if fn == "rst_valid":
         return [1, 1]
     if weighted and fn in ("rst_edge_freq", "rst_pair_freq") and negative(fx):
@@ -166,7 +170,9 @@ def compute(fx, spec):
     if fn == "rst_chi_square":
         # A sampler's draws must pass Pearson's test at level 1e-4: its
         # p-value at least this (compare: ge).
-        return [1e-4] if enumerable(fx) else []
+        if fx.n < 2 or not enumerable(fx):
+            raise unit.Refused("one spanning tree, or more than 3000: no test over the enumerated trees")
+        return [1e-4]
     raise ValueError(fn)
 
 

@@ -113,7 +113,7 @@ def non_backtracking_ones(tail, head):
 
 def ihara(fx):
     if not simple_undirected(fx):
-        return []
+        raise unit.Refused("the Ihara-Bass formula with the simple adjacency matrix holds on simple graphs only")
     n, m = fx.n, len(fx.src)
     A = np.zeros((n, n))
     for a, b in zip(fx.src, fx.tgt):
@@ -129,10 +129,12 @@ def ihara(fx):
 
 
 def spectrum(fx, kind, weighted):
-    if fx.n == 0 or (kind == "modularity" and not fx.src):
+    if fx.n == 0:
         return []
+    if kind == "modularity" and not fx.src:
+        raise unit.Refused("the modularity matrix A - k k' / 2m divides by zero without edges")
     if kind == "normalized_laplacian" and weighted and fx.weighted and any(w < 0 for w in fx.weights):
-        return []
+        raise unit.Refused("a negative weight can make a degree negative, whose square root is not real")
     flat = np.array(dense(fx, kind, weighted), dtype=float).reshape(fx.n, fx.n)
     flat = (flat + flat.T) / 2
     return [float(x) for x in certified_eigvalsh(flat)]

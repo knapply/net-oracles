@@ -82,7 +82,7 @@ def pvalues(fx, model: str):
 def compute(fx, e):
     p = pvalues(fx, e.get("model", "disparity"))
     if p is None:
-        return []
+        raise unit.Refused("the marginal likelihood filter counts unit weights: a fractional weight is no count")
     if e.get("stat", "pvalues") == "kept":
         # the level as the decimal the entry writes (1/5 for 0.2), not the binary double nearest to
         # it, which lies above 1/5: a p-value of exactly 1/5 is not below 0.2 (Serrano, Boguna

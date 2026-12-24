@@ -42,4 +42,5 @@
 # weighted betweenness, edge betweenness and signed centralities held to the entry of the same reading,
 # assortativity by adjacency, NetworkX's neighbour degrees, square clustering and second order centrality
 # with loops, and Boost's clustering coefficient.
-unchecked = 134
+# 134 to 133 (loose-ends in batch-4): one declaration now has a form or no longer applies.
+unchecked = 133

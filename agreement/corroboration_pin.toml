@@ -38,7 +38,9 @@
 # 154 to 149 (batch-4, merge of tool-readings): five of those six entries are marked `reading` in
 # agreement/lineage.toml, as every entry of harness/manifest/readings.yaml is. A reading says what one
 # tool computes; it is counted apart, never as a source or as an answer waiting for one.
-uncorroborated_entries = 149
+# 144 from 149 and uncorroborated_rows 5589 from 5705 (24 December 2026, loose-ends in batch-4): entries whose
+# second source answers again, and rows where no value exists and both sides now say so.
+uncorroborated_entries = 144
 no_reference_entries = 37
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
@@ -328,7 +330,7 @@ no_reference_entries = 37
 # concor_missing_depth2 28, pn_centrality*_coupled 48; [[restated]]).
 # 5900 to 5705 (batch-4, merge of tool-readings): the rows of the entries marked `reading` (138 of those five,
 # 57 of concor_missing and its depth 2, whose 10 rows with a printed answer leave the corroborated ones too).
-uncorroborated_rows = 5705
+uncorroborated_rows = 5589
 unexplained_entries = 0
 # 52 to 54 (def-fix-2): leiden_connected and leiden_connected_cpm, which held one tool's count of pieces
 # as the definition's value, are object checks now (the share of connected groups of the answered

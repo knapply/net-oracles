@@ -201,8 +201,8 @@ public class Oracle {
                     gd.setNormalized(normalized);
                     gd.execute(gm);
                     double[] bt = column(gm, n, GraphDistance.BETWEENNESS);
-                    double[] cl = marked(column(gm, n, GraphDistance.CLOSENESS), -1, -1);
-                    double[] hc = marked(column(gm, n, GraphDistance.HARMONIC_CLOSENESS), -1, -1);
+                    double[] cl = marked(column(gm, n, GraphDistance.CLOSENESS), NAN, INF);
+                    double[] hc = marked(column(gm, n, GraphDistance.HARMONIC_CLOSENESS), NAN, INF);
                     double[] ec = marked(column(gm, n, GraphDistance.ECCENTRICITY), NAN, INF);
                     // Closeness and harmonic closeness do not depend on setNormalized (checked on
                     // every fixture); they are written once, from the normalized run.
@@ -244,7 +244,7 @@ public class Oracle {
                     ec.setDirected(asDirected);
                     ec.setNumRuns(1000000);
                     ec.execute(gm);
-                    put(f, name, marked(column(gm, n, EigenvectorCentrality.EIGENVECTOR), -1, -1));
+                    put(f, name, marked(column(gm, n, EigenvectorCentrality.EIGENVECTOR), NAN, INF));
                 });
             }
         }

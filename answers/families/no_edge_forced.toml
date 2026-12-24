@@ -6,9 +6,9 @@
 id = "no_edge_forced"
 title = "Values forced without edges"
 area = "spectral"
-measure = "mixing matrices, k-plexes, node contraction, per-edge betweenness and spanning tree frequencies, planar rotations, label propagation and the community entries' mark for a graph without edges, min-degree tree decomposition, maximum weight clique, clique listing, bipartite mates, raw group betweenness, projection counts, path-growing matching, the walktrap cut, the E-I index, partition coverage and performance, normalized group degree and betweenness"
+measure = "mixing matrices, k-plexes, node contraction, per-edge betweenness and spanning tree frequencies, planar rotations, label propagation and communities without edges, min-degree tree decomposition, maximum weight clique, clique listing, bipartite mates, raw group betweenness, projection counts, path-growing matching, the walktrap cut, the E-I index, partition coverage and performance, normalized group degree and betweenness"
 covers = ["no tie", "one node", "a list with one line per edge is empty", "a set needing more members than there are",
-          "the entry's mark for a graph without edges (-1)", "0 / 0 undefined (nan)", "directed input"]
+          "0 / 0 undefined (nan)", "directed input"]
 source = """Each entry's own definition (harness/manifest), applied where it leaves one possible value: a
 count of ties is 0 and a list with one line per edge, per pair of edges or per two-step pair is
 empty when there is no tie; a k-plex of s members needs each member tied to at least s - k others
@@ -20,7 +20,7 @@ denominators vanish. No published example is needed."""
 method = """harness/fixtures/empty: nodes 0..4, directed, no arc. harness/fixtures/single_node: node 0, no
 arc (the two edges.csv files are the same bare header, hence one sha256). harness/fixtures/pair:
 nodes 0 and 1, one arc 0 -> 1. Categories are v mod 3. An empty value is a file with no
-line; a -1 is the mark the entry's call in harness/manifest names."""
+line; NA says that no result exists."""
 verified_by = ["worked by hand from the definitions; compared with the goldens"]
 signed_by = []
 
@@ -138,7 +138,7 @@ count 0 and no neighbour."""
 value = [0, 0, 0, 0, 0]
 [[case.plant]]
 why = "not planar"
-value = [-1]
+value = ["NA"]
 
 [[case]]
 graph = "empty"
@@ -149,7 +149,7 @@ count 0 and no neighbour."""
 value = [0, 0, 0, 0, 0]
 [[case.plant]]
 why = "not planar"
-value = [-1]
+value = ["NA"]
 
 [[case]]
 graph = "empty"
@@ -160,7 +160,7 @@ count 0 and no neighbour."""
 value = [0, 0, 0, 0, 0]
 [[case.plant]]
 why = "not planar"
-value = [-1]
+value = ["NA"]
 
 [[case]]
 graph = "empty"
@@ -177,23 +177,23 @@ value = [0, 0, 0, 0, 0]
 graph = "empty"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "nx_louvain_seeded"
-derivation = """The entry writes -1 for every node of a graph without edges (its call in harness/manifest), since
-modularity is 0 / 0 there: five times -1."""
-value = [-1, -1, -1, -1, -1]
-[[case.plant]]
-why = "each node its own community"
+derivation = """No edge: no move can gain modularity, so the Louvain method (Blondel et al. 2008) returns its start,
+each node its own community (NetworkX returns it at once for an empty graph): 5 communities in node order."""
 value = [0, 1, 2, 3, 4]
+[[case.plant]]
+why = "no answer (the harness wrote -1 here until 24 December 2026)"
+value = [-1, -1, -1, -1, -1]
 
 [[case]]
 graph = "empty"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "nx_naive_greedy_exact"
-derivation = """The entry writes -1 for every node of a graph without edges (its call in harness/manifest): five
-times -1."""
-value = [-1, -1, -1, -1, -1]
-[[case.plant]]
-why = "each node its own community"
+derivation = """The greedy method starts from the singletons and merges while modularity rises; without an edge
+nothing rises, and NetworkX returns the singletons: 5 communities in node order."""
 value = [0, 1, 2, 3, 4]
+[[case.plant]]
+why = "no answer (the harness wrote -1 here until 24 December 2026)"
+value = [-1, -1, -1, -1, -1]
 
 [[case]]
 graph = "single_node"
@@ -231,17 +231,6 @@ value = [[0]]
 [[case]]
 graph = "single_node"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
-entry = "nx_edge_current_flow_partition"
-derivation = """A partition of one node has one class; the entry is compared as a partition and writes its
-mark for n < 3, -1, as the node's label."""
-value = [-1]
-[[case.plant]]
-why = "no partition (the node left out)"
-value = []
-
-[[case]]
-graph = "single_node"
-graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "nx_hk_mates"
 derivation = """Node 0 is the top side and there is no edge: the maximum matching is empty and node 0 has no mate,
 written NA."""
@@ -257,21 +246,23 @@ value = [-1]
 graph = "single_node"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "nx_louvain_seeded"
-derivation = """The entry writes -1 for every node of a graph without edges (its call in harness/manifest): one -1."""
-value = [-1]
-[[case.plant]]
-why = "one community"
+derivation = """No edge: no move can gain modularity, so the Louvain method (Blondel et al. 2008) returns its start,
+each node its own community (NetworkX returns it at once for an empty graph): 1 community in node order."""
 value = [0]
+[[case.plant]]
+why = "no answer (the harness wrote -1 here until 24 December 2026)"
+value = [-1]
 
 [[case]]
 graph = "single_node"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "nx_naive_greedy_exact"
-derivation = """The entry writes -1 for every node of a graph without edges (its call in harness/manifest): one -1."""
-value = [-1]
-[[case.plant]]
-why = "one community"
+derivation = """The greedy method starts from the singletons and merges while modularity rises; without an edge
+nothing rises, and NetworkX returns the singletons: 1 community in node order."""
 value = [0]
+[[case.plant]]
+why = "no answer (the harness wrote -1 here until 24 December 2026)"
+value = [-1]
 
 [[case]]
 graph = "single_node"
@@ -397,12 +388,12 @@ value = [0]
 graph = "single_node"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "walktrap_cut2"
-derivation = """A partition of one node has one class; the entry is compared as a partition and writes its
-mark for a dendrogram with fewer merges than the cut needs, -1, as the node's label."""
-value = [-1]
+derivation = """One node: the dendrogram has no merge and one group at its only level, so no level has two groups:
+NA for the node."""
+value = ["NA"]
 [[case.plant]]
-why = "no partition (the node left out)"
-value = []
+why = "one group returned as the cut into two"
+value = [0]
 
 [[case]]
 graph = "single_node"
@@ -427,32 +418,12 @@ value = [[0]]
 [[case]]
 graph = "single_node"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
-entry = "nxs_contracted_loops_input"
-derivation = """Node n - 1 = 0 is contracted into node 0 itself and there is no edge: the empty list."""
-value = []
-[[case.plant]]
-why = "a self-loop at the merged node"
-value = [[0, 0]]
-
-[[case]]
-graph = "single_node"
-graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
-entry = "nxs_contracted_noloops_input"
-derivation = """As nxs_contracted_loops_input: no edge, the empty list."""
-value = []
-[[case.plant]]
-why = "a self-loop at the merged node"
-value = [[0, 0]]
-
-[[case]]
-graph = "single_node"
-graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
 entry = "pl_embedding"
 derivation = """One node without edges is planar and its rotation is empty: the count 0."""
 value = [0]
 [[case.plant]]
 why = "not planar"
-value = [-1]
+value = ["NA"]
 
 [[case]]
 graph = "single_node"
@@ -462,7 +433,7 @@ derivation = """One node without edges is planar and its rotation is empty: the 
 value = [0]
 [[case.plant]]
 why = "not planar"
-value = [-1]
+value = ["NA"]
 
 [[case]]
 graph = "single_node"
@@ -472,7 +443,7 @@ derivation = """One node without edges is planar and its rotation is empty: the 
 value = [0]
 [[case.plant]]
 why = "not planar"
-value = [-1]
+value = ["NA"]
 
 [[case]]
 graph = "pair"

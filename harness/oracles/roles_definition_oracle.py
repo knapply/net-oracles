@@ -637,12 +637,14 @@ DEGENERATE = 1e-6
 
 
 def classical_mds(fx, spec):
-    """Returns the requested output, or None where the coordinates are not
-    unique (equal eigenvalues among the first k + 1)."""
+    """Returns the requested output, or None where it is not unique: the coordinates where any two
+    of the first k + 1 eigenvalues are equal (a rotation of the eigenspace gives others), the
+    stress, which depends on the distances alone and so not on a rotation, only where the k-th
+    eigenvalue equals the next one (another part of the eigenspace could be kept)."""
     k, what = spec["k"], spec["output"]
     n = fx.n
     if n <= k:
-        return []
+        raise unit.Refused("k dimensions need more than k nodes")
     d = np.array(mds_input(fx))
     j = np.eye(n) - np.ones((n, n)) / n
     b = -0.5 * j @ (d ** 2) @ j
@@ -661,7 +663,8 @@ def classical_mds(fx, spec):
     # A dimension is unique only when its eigenvalue is separated from the
     # next one (an eigenvalue at the floor is zero up to rounding, so a
     # dimension above the floor is separated from it).
-    gaps = [abs(vals[i] - vals[i + 1]) / scale for i in range(dims)
+    first = dims - 1 if what == "stress" else 0
+    gaps = [abs(vals[i] - vals[i + 1]) / scale for i in range(max(first, 0), dims)
             if i + 1 < n and vals[i + 1] > floor]
     if any(g < DEGENERATE for g in gaps):
         return None

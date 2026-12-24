@@ -18,7 +18,7 @@ communities_definition_oracle.py; imports no network library.
 - Exact maximum modularity: every partition (restricted growth strings) for n <= 10; otherwise
   the integer linear program of Brandes et al. (2008), solved by SciPy's MILP interface (HiGHS)
   with a zero optimality gap, up to 36 nodes, and the modularity of the partition it returns
-  evaluated exactly. The fixtures the entry lists in `skip` are answered -1 (not computed), as
+  evaluated exactly. The fixtures the entry lists in `skip` are not computed, as
   the entry's parameters tell every tool.
 - Partition comparison (Meila 2007; Danon et al. 2005; van Dongen 2000; Rand 1971; Hubert and
   Arabie 1985; Vinh, Epps, and Bailey 2010): from the contingency table, with the expected mutual
@@ -125,6 +125,9 @@ def walktrap(fx, steps, weighted):
         total, count = other[v]
         rows[v][v] = rows[v].get(v, 0) + (total / count if count else Fraction(1))
     deg = [sum(r.values()) for r in rows]
+    if any(d == 0 for d in deg):
+        import unit
+        raise unit.Refused("a node whose ties all have weight 0: its step probabilities are 0 / 0")
 
     def walk(i):
         x = {i: Fraction(1)}
@@ -194,7 +197,7 @@ def walktrap_values(fx, e):
     if output == "cut":
         k = e["groups"]
         if not 1 <= k <= fx.n or fx.n - k > len(merges):
-            return [-1.0] * fx.n
+            return [None] * fx.n      # no level of the dendrogram has k groups
         return cut(fx.n, merges, fx.n - k)
     path = [modularity(fx, cut(fx.n, merges, s), e.get("weighted", False))
             for s in range(len(merges) + 1)]
@@ -680,7 +683,7 @@ def connected(fx):
 def compute(e, fx):
     """The entry's values on fx, None for a measure this module does not compute. A value that is
     not defined comes back as None inside the list (the caller writes it as the entry's
-    non-number, or -1)."""
+    non-number, or declines the cell)."""
     fn = e["fn"]
     weighted = e.get("weighted", False)
     if fn == "walktrap":
@@ -695,7 +698,7 @@ def compute(e, fx):
         return [None if v is None else float(v)]
     if fn == "optimal_modularity":
         if fx.name in e.get("skip", []):
-            return [-1.0]
+            return None
         v = optimal_modularity(fx, weighted, Fraction(e.get("resolution", 1.0)))
         if v == "skip":
             return None
@@ -704,5 +707,5 @@ def compute(e, fx):
         return objective_optimum(e, fx)
     if fn == "fluid_communities" and e.get("output") == "groups":
         ok = connected(fx) and fx.n >= 2 and e["k"] <= fx.n
-        return [e["k"] if ok else -1.0]
+        return [e["k"] if ok else None]
     return None

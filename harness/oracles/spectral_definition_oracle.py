@@ -350,8 +350,8 @@ def shares(fx, e):
                     else:
                         external += 1
         total = internal + external
-        observed = internal / total if total else -1.0
-        expected = (size - 1) / (fx.n - 1) if fx.n >= 2 else -1.0
+        observed = internal / total if total else math.nan
+        expected = (size - 1) / (fx.n - 1) if fx.n >= 2 else math.nan
         out.append((float(size), float(internal), float(external), observed, expected))
     return out
 

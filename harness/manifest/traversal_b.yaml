@@ -342,11 +342,11 @@ gb_stoer_wagner:
         weights; with negative weights (senate_month's votes against, -1) the least cut over all
         bipartitions is still defined but is a maximum-cut problem in disguise, NP-hard, and
         no source computes it: NetworkX's stoer_wagner refuses ("graph has a negative-weighted
-        edge"; the oracle writes -1), python-igraph's mincut_value answers -450 on senate_month, not
+        edge"; the oracle writes NA), python-igraph's mincut_value answers -450 on senate_month, not
         a minimum in general (F112: 0 on the path 0-1-2 with capacities -1, 1, whose least cut is
         -1), and no source enumerates the 2^129 bipartitions.
     pyigraph:
-      call: "g.mincut_value(capacity = weight) on the simple graph (parallel edges keep the last weight); -1 if disconnected or under two nodes, where NetworkX's stoer_wagner refuses (traversal_b_pyigraph_oracle.py)"
+      call: "g.mincut_value(capacity = weight) on the simple graph (parallel edges keep the last weight); NA if disconnected or under two nodes, where NetworkX's stoer_wagner refuses (traversal_b_pyigraph_oracle.py)"
       expect: [{le: true}]
       differs_when: [multi_edges]
       reason: >-
@@ -358,7 +358,7 @@ gb_stoer_wagner:
         weights; with negative weights (senate_month's votes against, -1) the least cut over all
         bipartitions is still defined but is a maximum-cut problem in disguise, NP-hard, and
         no source computes it: NetworkX's stoer_wagner refuses ("graph has a negative-weighted
-        edge"; the oracle writes -1), python-igraph's mincut_value answers -450 on senate_month, not
+        edge"; the oracle writes NA), python-igraph's mincut_value answers -450 on senate_month, not
         a minimum in general (F112: 0 on the path 0-1-2 with capacities -1, 1, whose least cut is
         -1), and no source enumerates the 2^129 bipartitions.
 

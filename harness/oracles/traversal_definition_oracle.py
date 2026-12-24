@@ -16,11 +16,12 @@ as floating-point sums, as NetworkX compares them. Encodings: manifest/traversal
 from __future__ import annotations
 
 import heapq
+import math
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION, applies  # noqa: E402
+from common import DEFINITION_VERSION, NA, applies  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -220,7 +221,7 @@ def dijkstra(adj, s, want_preds=False):
                 preds[u].append(v)
     if want_preds:
         return [tuple([v] + preds[v]) for v in reached]
-    return [(v, dist[v], parent.get(v, -1)) for v in order]
+    return [(v, dist[v], parent.get(v, NA)) for v in order]
 
 
 def bellman_ford(adj, s, n):
@@ -273,7 +274,7 @@ def bidir_bfs(out_adj, in_adj, s, t):
                         rf.append(w)
                     if w in pred:
                         return walk(pred, succ, w)
-    return []
+    return [NA]    # no path
 
 
 def walk(pred, succ, w):
@@ -330,7 +331,7 @@ def bidir_dijkstra(out_adj, in_adj, s, t):
                     fw = nd + seen[1 - d_][w]
                     if final is None or final > fw:
                         final, meet = fw, w
-    return []
+    return [NA, math.inf]    # no path
 
 
 def astar(adj, s, t):
@@ -357,7 +358,7 @@ def astar(adj, s, t):
             enq[w] = nd
             heapq.heappush(heap, (nd, c, w, nd, cur))
             c += 1
-    return []
+    return [NA]    # no path
 
 
 def compute(spec, fx):

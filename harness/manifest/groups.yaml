@@ -401,24 +401,19 @@ girvan_newman_membership:
 leading_eigen:
   non_numbers: [nan]
   params: {fn: leading_eigen, weighted: false}
+  uniqueness: leading_eigen
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
       call: "Newman (2006) with numpy.linalg.eigh on each generalized modularity matrix"
-      undefined_on: [kite, two_triangles_isolate]
-      undefined_reason: >-
-        the leading eigenvalue of a generalized modularity matrix met on the
-        way is degenerate (the network has a symmetry), so the eigenvector,
-        and the division, are not unique
 
     igraph:
       call: "modularity of igraph::cluster_leading_eigen(g) with the weight attribute removed"
-      undefined_on: [kite, two_triangles_isolate, mid_plc_und_5000, real_mid_clics3, real_mid_string_ecoli]
+      undefined_on: [mid_plc_und_5000, real_mid_clics3, real_mid_string_ecoli]
       undefined_when: [loops, multi_edges, edge_case]
       undefined_reason: >-
-        kite and two_triangles_isolate have a degenerate leading eigenvalue
-        (see the definition oracle), so the division is not unique; igraph's
+        igraph's
         ARPACK-based routine is not run on multigraphs, networks with
         self-loops, or trivial networks, where its conventions for loops and
         its convergence are not those documented here.
@@ -433,7 +428,8 @@ leading_eigen:
         modularity matrix can be degenerate (components with equal
         eigenvalues, zero components for isolated nodes), and the definition
         oracle declines; igraph's ARPACK vector and another solver's then split
-        differently.
+        differently. Where it is simple they can still differ: igraph starts from the connected
+        components, Newman's method from the whole network (C36 in fuzz.md).
         On the sized power-law network the modularities differ by 5e-7
         (0.356872 against 0.356871): the division is decided by the signs of
         eigenvector entries, and the entries below the solvers' stopping
@@ -441,50 +437,51 @@ leading_eigen:
 
 leading_eigen_membership:
   params: {fn: leading_eigen, weighted: false, output: membership}
+  uniqueness: leading_eigen
   applies_to: undirected
   compare: partition
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "Newman (2006) with numpy.linalg.eigh; positive components on one side and all the rest, a node whose component is zero (an unlinked node) included, on the other, as in Newman's physics/0602124"
-      undefined_on: [gnp_und_sparse, multi_loops_und, kite, two_triangles_isolate]
+      call: "Newman (2006) with numpy.linalg.eigh; positive components on one side and all the rest, a node whose component is zero included, on the other, as in Newman's physics/0602124"
+      undefined_on: [gnp_und_sparse, kite, multi_loops_und, two_triangles_isolate]
       undefined_reason: >-
-        On gnp_und_sparse and multi_loops_und the partition is not uniquely defined: Newman's two
-        papers of 2006 place a node whose eigenvector component is zero on opposite sides, with the
-        negative ones (physics/0602124, the one followed here) or with the positive ones
-        (physics/0605087), and an eigenvector's sign is arbitrary. Such are the unlinked nodes (12, 20,
-        22, 46 and 51 of gnp_und_sparse, 1 of multi_loops_und). They add nothing to the modularity,
-        which leading_eigen holds and which is the same with them on the other side. On the others
-        the leading eigenvalue of a generalized modularity matrix met on the
-        way is degenerate (the network has a symmetry), so the eigenvector,
-        and the division, are not unique
+        The partition is not unique: a node has component zero in the leading eigenvector of a
+        division (the unlinked nodes 12, 20, 22, 46 and 51 of gnp_und_sparse, 1 of multi_loops_und and 6
+        of two_triangles_isolate, and node 3 of kite in the second division), adds nothing to the
+        division on either side, and may go to either: Newman's two papers of 2006 place it on
+        opposite sides, with the negative components (physics/0602124, the one followed here) or
+        with the positive ones (physics/0605087), and an eigenvector's sign is arbitrary. Where the
+        partition is judged, every side such a node can take is accepted and nothing else
+        (runner/leading_eigen.py).
 
     igraph:
       call: "igraph::membership(cluster_leading_eigen(g)) with the weight attribute removed"
       undefined_when: [loops, multi_edges, edge_case]
       undefined_reason: >-
         as for leading_eigen (the oracle script skips these fixtures; on other
-        graphs the tag declarations apply). On gnp_und_sparse and multi_loops_und the side of an
-        unlinked node is not defined (see the definition).
+        graphs the tag declarations apply). On kite and two_triangles_isolate the side of a node of
+        component zero is not defined (see the definition).
         mid_plc_und_5000, real_mid_clics3, real_mid_string_ecoli: the division is decided by the signs of
         eigenvector entries, and entries below ARPACK's stopping tolerance fall on either side.
         Two hosted runs of the same script and igraph 2.3.4, with the same seeds, gave other groups
         (the committed pack and update run 51437316063). One run's division is no reference.
       witness: [kpp_distance_fragmentation_single_weighted--keyplayer--0018b0e8]
-      differs_when: [disconnected, symmetric_nodes]
+      differs_when: [disconnected]
       reason: >-
-        igraph puts each isolated node in a group of its own; the definition
-        leaves isolated nodes, whose eigenvector components are zero, on the
-        non-positive side of each division. Isolated nodes add nothing to
-        modularity, so the modularity of the two partitions is the same
-        (checked by leading_eigen). With symmetric positions the leading
-        eigenvector of a division can be repeated or have zero components,
-        which the two place differently.
-      undefined_on: [gnp_und_sparse, multi_loops_und, kite, two_triangles_isolate, mid_plc_und_5000, real_mid_clics3,
+        On a disconnected network igraph starts from the connected components, Newman's method from
+        the whole network (C36 in fuzz.md), so the divisions themselves can differ. An unlinked node
+        is a component, so igraph leaves it a group of its own, where Newman's division leaves it in
+        a group with other nodes, on either side (its component is zero); it adds nothing to the
+        modularity. On a connected network the two agree up to the side of a node of component
+        zero, which the judge accepts on either (runner/leading_eigen.py). Where the leading
+        eigenvalue is repeated the definition declines and nothing is compared.
+      undefined_on: [kite, two_triangles_isolate, mid_plc_und_5000, real_mid_clics3,
         real_mid_string_ecoli]
 
 leading_eigen_weighted:
   params: {fn: leading_eigen, weighted: true}
+  uniqueness: leading_eigen
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
@@ -506,7 +503,8 @@ leading_eigen_weighted:
         On a disconnected network the leading eigenvector of a division's modularity matrix can be
         degenerate (components with equal eigenvalues, zero components for isolated nodes), and the
         definition oracle declines; igraph's ARPACK vector and another solver's then split
-        differently. On les_miserables igraph's ARPACK eigenvector (default tolerance) places a node
+        differently. Where it is simple they can still differ: igraph starts from the connected
+        components, Newman's method from the whole network (C36 in fuzz.md). On les_miserables igraph's ARPACK eigenvector (default tolerance) places a node
         whose component is near zero on the other side, giving a slightly lower modularity
         (0.5404499 against the exact eigenvector's 0.5404514). On the other weighted fixtures igraph
         agrees with the definition oracle to 1e-15. On activsg200 igraph leaves the unlinked nodes 3
@@ -1025,6 +1023,11 @@ core_periphery_vs_cpnet:
   oracles:
     cpnet:
       call: "correlation, links 'missing', of the core set of cpnet.BE().detect(G) (undirected, unweighted, no loops)"
+      undefined_when: [null_graph, one_node, two_nodes, edgeless]
+      undefined_on: [complete5_dir, complete6, real_small_state_migration]
+      undefined_reason: >-
+        The observed values do not vary (no edge, or every pair tied) or too few nodes leave every ideal
+        pattern constant: the definition has no value there, so there is nothing to bound.
       # open side: a Pearson correlation is at most 1, and 1 <= reference + 1 + |reference|
       # for any reference
       other_side: {abs: 1, rel: 1}
@@ -1037,8 +1040,13 @@ core_periphery_ones_vs_cpnet:
   oracles:
     cpnet:
       call: "correlation, core-periphery pairs expected tied, of the core set of cpnet.BE().detect(G)"
+      undefined_when: [null_graph, one_node, two_nodes, edgeless]
+      undefined_on: [complete5_dir, complete6, real_small_state_migration]
+      undefined_reason: >-
+        The observed values do not vary (no edge, or every pair tied) or too few nodes leave every ideal
+        pattern constant: the definition has no value there, so there is nothing to bound.
       # open side: a Pearson correlation is at most 1, and 1 <= reference + 1 + |reference|
-      # for any reference (the -1 of an undefined row included)
+      # for any reference
       other_side: {abs: 1, rel: 1}
 
 core_periphery_zeros_vs_cpnet:
@@ -1049,6 +1057,14 @@ core_periphery_zeros_vs_cpnet:
   oracles:
     cpnet:
       call: "correlation, core-periphery pairs expected untied, of the core set of cpnet.BE().detect(G)"
+      undefined_when: [null_graph, one_node, two_nodes, edgeless]
+      undefined_on: [complete5_dir, complete6, real_small_state_migration, les_miserables]
+      undefined_reason: >-
+        On les_miserables the core set cpnet returns makes the ideal pattern constant, so it has
+        no correlation and bounds nothing; the script wrote -1, which every candidate passes,
+        until 24 December 2026.
+        The observed values do not vary (no edge, or every pair tied) or too few nodes leave every ideal
+        pattern constant: the definition has no value there, so there is nothing to bound.
       # open side: a Pearson correlation is at most 1, and 1 <= reference + 1 + |reference|
       # for any reference
       other_side: {abs: 1, rel: 1}
@@ -1062,6 +1078,14 @@ core_periphery_weighted_vs_cpnet:
   oracles:
     cpnet:
       call: "correlation with weighted values of the core set of cpnet.BE().detect(G) (unweighted)"
+      undefined_when: [null_graph, one_node, two_nodes, edgeless]
+      undefined_on: [les_miserables]
+      undefined_reason: >-
+        On les_miserables the core set cpnet returns makes the ideal pattern constant, so it has
+        no correlation and bounds nothing; the script wrote -1, which every candidate passes,
+        until 24 December 2026.
+        The observed values do not vary (no edge, or every pair tied) or too few nodes leave every ideal
+        pattern constant: the definition has no value there, so there is nothing to bound.
       # open side: a Pearson correlation is at most 1, and 1 <= reference + 1 + |reference|
       # for any reference
       other_side: {abs: 1, rel: 1}
@@ -1074,6 +1098,11 @@ core_periphery_minres_vs_cpnet:
   oracles:
     cpnet:
       call: "smallest residual sum of squares sum (a_ij - c_i c_j)^2 over the coreness vectors of cpnet.MINRES, Rombach and Rossa (those installed)"
+      undefined_when: [null_graph, one_node, edgeless]
+      undefined_on: [complete5_dir, complete6, real_small_state_migration]
+      undefined_reason: >-
+        The observed values do not vary (no edge, or every pair tied) or too few nodes leave every ideal
+        pattern constant: the definition has no value there, so there is nothing to bound.
       # open side: a residual sum of squares is never negative
       other_side: {abs: 0, rel: 1}
 

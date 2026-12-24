@@ -180,7 +180,7 @@ stats_values <- function(variant, spec, g, meta) {
   if (e$fn != "classical_mds") return(NULL)
   k <- as.integer(e$k)
   n <- meta$n
-  if (n <= k) return(matrix(numeric(0), 0, 0))
+  if (n <= k) return(NULL)    # no k dimensions: undefined
   d <- mds_input(g)
   fit <- suppressWarnings(stats::cmdscale(d, k = k, eig = TRUE))
   switch(e$output,

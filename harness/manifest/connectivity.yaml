@@ -180,13 +180,13 @@ conn_st_node_cut:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "[smallest node set separating 0 from n - 1, 1]; -1 if 0 -> n - 1 is an arc"
+      call: "[smallest node set separating 0 from n - 1, 1]; NA if 0 -> n - 1 is an arc"
       undefined_on: *large
       undefined_reason: as for conn_local_node
     networkx:
-      call: "[len(nx.connectivity.minimum_st_node_cut(G, 0, n - 1)), 1]; -1 if G.has_edge(0, n - 1)"
+      call: "[len(nx.connectivity.minimum_st_node_cut(G, 0, n - 1)), 1]; NA if G.has_edge(0, n - 1)"
     pyigraph:
-      call: "[g.vertex_connectivity(source = 0, target = n - 1), 1] on the simple graph; -1 if 0 -> n - 1 is an arc"
+      call: "[g.vertex_connectivity(source = 0, target = n - 1), 1] on the simple graph; NA if 0 -> n - 1 is an arc"
     graphtool:
       call: >-
         [k, check] with k, cut = gt.vertex_connectivity(g, 0, n - 1, cut = True) on the simple graph

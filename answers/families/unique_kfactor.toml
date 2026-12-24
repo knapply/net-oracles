@@ -5,14 +5,14 @@
 id = "unique_kfactor"
 title = "Graphs with a unique 1-factor or 2-factor"
 area = "structure_nx"
-measure = "the k-factor entry for k = 1 and 2 (the factor's edge count and edges, or -1 when none exists)"
+measure = "the k-factor entry for k = 1 and 2 (the factor's edge count and edges, or NA when none exists)"
 covers = ["a unique perfect matching (a path of even order)", "a unique 2-factor (a cycle)",
           "an odd number of nodes (no 1-factor)", "a node of degree below 2 (no 2-factor)",
           "directed graphs read as undirected"]
 source = """A k-factor is a spanning k-regular subgraph (Diestel, Graph Theory, 2.1 and 2.4; Tutte 1952). On
 these two graphs each k has at most one factor, so the entry's value is fixed up to the order of
 the edges, which here is increasing (smaller end first, then the larger end); the entry writes, for
-k = 1 then 2, the number of edges followed by their ends, or -1 for a k with no factor
+k = 1 then 2, the number of edges followed by their ends, or NA for a k with no factor
 (harness/manifest/structure_nx.yaml, st_kfactor_edges)."""
 method = """The simple undirected graph of the fixture. A 1-factor is a perfect matching; a 2-factor is a
 spanning set of disjoint cycles."""
@@ -25,20 +25,20 @@ graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223
 entry = "st_kfactor_edges"
 derivation = """The path 0-1-...-9. k = 1: the end 0 can only be matched to 1, then 2 only to 3, and so on:
 the one perfect matching is 0-1, 2-3, 4-5, 6-7, 8-9 (5 edges). k = 2: the ends have one neighbour
-each, so no 2-regular spanning subgraph: -1."""
-value = [5, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, -1]
+each, so no 2-regular spanning subgraph: NA."""
+value = [5, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, "NA"]
 [[case.plant]]
 why = "the other alternate edges (1-2, ..., 7-8), which leave 0 and 9 unmatched"
-value = [4, 1, 2, 3, 4, 5, 6, 7, 8, -1]
+value = [4, 1, 2, 3, 4, 5, 6, 7, 8, "NA"]
 
 [[case]]
 graph = "cycle7_dir"
 graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
 entry = "st_kfactor_edges"
 derivation = """The arcs i -> i + 1 (mod 7) read as the undirected 7-cycle. k = 1: 7 nodes, odd: no perfect
-matching, -1. k = 2: every node has exactly two neighbours, so the only 2-regular spanning subgraph
+matching, NA. k = 2: every node has exactly two neighbours, so the only 2-regular spanning subgraph
 is the cycle itself: 7 edges, 0-1, 0-6, 1-2, 2-3, 3-4, 4-5, 5-6."""
-value = [-1, 7, 0, 1, 0, 6, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6]
+value = ["NA", 7, 0, 1, 0, 6, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6]
 [[case.plant]]
-why = "a maximum matching written for k = 1 (three edges) instead of -1"
+why = "a maximum matching written for k = 1 (three edges) instead of NA"
 value = [3, 0, 1, 2, 3, 4, 5, 7, 0, 1, 0, 6, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6]

@@ -1357,33 +1357,18 @@ pyigraph	gt_plfit_xmin	never	0	open: answers no generated graph
 pyigraph	harmonic_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
 pyigraph	kpp_distance_fragmentation_single_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
 pyigraph	kpp_distance_reach_single_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
-pyigraph	label_prop_fast_seeds	never	0	open: answers no generated graph
-pyigraph	label_prop_retention_seeds	never	0	open: answers no generated graph
-pyigraph	label_prop_seeds	never	0	open: answers no generated graph
-pyigraph	leiden_cpm	never	0	open: answers no generated graph
-pyigraph	leiden_modularity	never	0	open: answers no generated graph
-pyigraph	leiden_modularity_weighted	never	0	open: answers no generated graph
-pyigraph	leiden_seeds	never	0	open: answers no generated graph
-pyigraph	leiden_seeds_cpm	never	0	open: answers no generated graph
-pyigraph	leiden_seeds_weighted	never	0	open: answers no generated graph
-pyigraph	louvain_seeds	never	0	open: answers no generated graph
-pyigraph	louvain_seeds_resolution	never	0	open: answers no generated graph
-pyigraph	louvain_seeds_weighted	never	0	open: answers no generated graph
+pyigraph	leiden_modularity_weighted	edgeless	0	without edges the quality is 0 / 0 and the script declines
 pyigraph	motif_census_4_directed	never	0	open: answers no generated graph
-pyigraph	optimal_modularity_resolution	never	0	open: answers no generated graph
+pyigraph	optimal_modularity_resolution		37	the integer program is not run above 36 nodes
 pyigraph	paths_k_shortest_unweighted	never	0	open: answers no generated graph
 pyigraph	paths_k_shortest_weighted	never	0	open: answers no generated graph
 pyigraph	reciprocity	no_two_paths	0	the script or the tool gives no value without a connected triple
 pyigraph	reciprocity_ratio	no_two_paths	0	the script or the tool gives no value without a connected triple
 pyigraph	small_world_sigma	undirected	0	open: not traced to a property of the graph
-pyigraph	spinglass_energy	never	0	open: answers no generated graph
-pyigraph	spinglass_energy_simple	never	0	open: answers no generated graph
 pyigraph	transitivity	no_two_paths	0	the script or the tool gives no value without a connected triple
-pyigraph	voronoi_all_radius1	never	0	open: answers no generated graph
-pyigraph	voronoi_membership	never	0	open: answers no generated graph
-pyigraph	voronoi_membership_all	never	0	open: answers no generated graph
-pyigraph	voronoi_radius1	never	0	open: answers no generated graph
-pyigraph	voronoi_weighted	never	0	open: answers no generated graph
+pyigraph	voronoi_all_radius1	directed	2	igraph refuses a graph that is not simple, and with directions ignored reciprocal arcs are parallel edges
+pyigraph	voronoi_membership	symmetric_nodes	7	igraph's search for the best radius ends in its own error ("Optimizer did not converge"); seen on trees and cycles of equal nodes
+pyigraph	voronoi_membership_all	directed	2	igraph refuses a graph that is not simple, and with directions ignored reciprocal arcs are parallel edges
 rustworkx	dag_lexicographic	never	0	open: answers no generated graph
 rustworkx	dag_longest_length	never	0	open: answers no generated graph
 rustworkx	dag_longest_length_weighted	never	0	open: answers no generated graph

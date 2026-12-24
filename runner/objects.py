@@ -303,9 +303,9 @@ def _fvs(g, params, lines):
 def _fas_bound(g, params, lines):
     """[1] when the candidate's arcs are a feedback arc set of the simple digraph without 2-cycles
     (loops dropped; of each antiparallel pair the arc from the smaller node kept) with at most
-    m / 2 - n / 6 arcs (Eades, Lin and Smyth 1993), or none (the bound is stated for connected
-    digraphs; on an edgeless one it is negative while nothing needs removing). Object: one line
-    per removed arc, `source target`."""
+    m / 2 - n / 6 arcs (Eades, Lin and Smyth 1993), n the nodes with an arc: the bound is proved
+    for connected digraphs with arcs and holds in each weak component (the manifest entry says
+    why). Object: one line per removed arc, `source target`."""
     pairs = {(a, b_) for a, b_, _w in g.edges if a != b_}
     arcs = sorted((a, b_) for a, b_ in pairs if (b_, a) not in pairs or a < b_)
     cut = []
@@ -320,7 +320,8 @@ def _fas_bound(g, params, lines):
     if len(set(cut)) != len(cut):
         return [0.0]
     kept = [a for a in arcs if a not in set(cut)]
-    small = len(cut) <= len(arcs) / 2 - g.n / 6 + 1e-12 or not cut
+    held = len({v for a in arcs for v in a})
+    small = len(cut) <= len(arcs) / 2 - held / 6 + 1e-12
     return [b(small and acyclic(g.n, kept, True))]
 
 
@@ -473,11 +474,12 @@ def _seeded_labels(g, params, lines):
     Subelj 2023) stop when every node carries a label most frequent among its neighbours: on a
     digraph the nodes it points to for the first, and for the second, which ignores directions, both
     ends of every arc. Fluid communities (Pares et al. 2018), directions ignored, keep min(3, n) communities, each of density 1 / size, and stop
-    when no node has another community of larger total density among itself and its neighbours; -1
+    when no node has another community of larger total density among itself and its neighbours; NA
     for every node when the graph is not connected. Object: a line of three labels per node."""
     adj = g.simple_adj()
     rows = [group(ln) for ln in lines]
-    if len(rows) != g.n or any(len(r) != 3 or not all(math.isfinite(x) for x in r) for r in rows):
+    if len(rows) != g.n or any(len(r) != 3 or not all(math.isfinite(x) or (i == 2 and cells.is_na(x)) for i, x in enumerate(r))
+                              for r in rows):
         raise ObjectError(f"a line of three labels per node is due ({g.n} nodes)")
     out, both = {v: set() for v in adj}, {v: [] for v in adj}
     for x, y in {(x, y) for x, y, _w in g.edges if x != y}:
@@ -488,7 +490,9 @@ def _seeded_labels(g, params, lines):
         out = both = adj
     a, f, c = ([r[i] for r in rows] for i in range(3))
     if g.n and len(reached(adj, 0)) < g.n:
-        stable = all(x == -1 for x in c)
+        stable = all(cells.is_na(x) for x in c)
+    elif any(cells.is_na(x) for x in c):
+        stable = False
     else:
         size = {x: c.count(x) for x in set(c)}
         stable = len(size) == min(3, g.n)
@@ -612,7 +616,7 @@ def _bipartite_matching(g, params, lines):
 def _dag_lca(g, params, lines):
     """[1] when every answer is a lowest common ancestor in the digraph of the arcs that run
     from a smaller to a larger node (an undirected edge as it is written): a common ancestor of the pair, a node being its own,
-    with no proper descendant that is one; -1 exactly where the pair has none. Object: one node
+    with no proper descendant that is one; NA exactly where the pair has none. Object: one node
     per pair u <= v, u-major."""
     vals = [x for ln in lines for x in group(ln)]
     if len(vals) != g.n * (g.n + 1) // 2:
@@ -627,9 +631,9 @@ def _dag_lca(g, params, lines):
             both, x = anc[u] & anc[v], vals[k]
             k += 1
             if not both:
-                if x != -1:
+                if not cells.is_na(x):
                     return [0.0]
-            elif node(g, x) not in both or any(int(x) in anc[w] for w in both if w != int(x)):
+            elif cells.is_na(x) or node(g, x) not in both or any(int(x) in anc[w] for w in both if w != int(x)):
                 return [0.0]
     return [1.0]
 
@@ -666,7 +670,7 @@ def _cliques_twice(g, params, lines):
 def _asteroidal(g, params, lines):
     """[1] when the three nodes are an asteroidal triple of the simple graph (Lekkerkerker and
     Boland 1962): no two adjacent, and between any two a path that avoids the third and its
-    neighbours; or the answer is -1 and the graph has no such triple. Object: three nodes, or -1."""
+    neighbours; or the answer is NA and the graph has no such triple. Object: three nodes, or NA."""
     adj = g.simple_adj()
     vals = [x for ln in lines for x in group(ln)]
     part = []                                  # part[c][v]: the component of v without c and its neighbours
@@ -679,7 +683,7 @@ def _asteroidal(g, params, lines):
 
     def triple(x, y, z):
         return all(p in part[c] and part[c][p] == part[c].get(q, -1) for p, q, c in ((x, y, z), (x, z, y), (y, z, x)))
-    if vals == [-1]:
+    if len(vals) == 1 and cells.is_na(vals[0]):
         return [b(not any(triple(x, y, z) for x in range(g.n) for y in range(x + 1, g.n) if y not in adj[x]
                           for z in range(y + 1, g.n)))]
     s = node_set(g, vals)
@@ -862,8 +866,8 @@ def _chordal_cliques(g, params, lines):
 def _planar_embedding(g, params, lines):
     """[every node lists its neighbours once, in the simple graph; the rotations are planar: n - m + f
     = 2 on every component with an edge, f the faces they trace] of a rotation system: per node its number
-    of neighbours, then the neighbours in cyclic order. An answer that the graph is not planar ([-1]) is not one, and has no test here."""
-    if lines == [-1.0]:
+    of neighbours, then the neighbours in cyclic order. An answer that the graph is not planar (NA) is not one, and has no test here."""
+    if len(lines) == 1 and cells.is_na(group(lines[0])[0]):
         raise ObjectError("no embedding is given")
     adj, turn, i = g.simple_adj(), {}, 0
     for v in range(g.n):

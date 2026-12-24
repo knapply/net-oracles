@@ -15,7 +15,7 @@ algorithm.
 
 The flow problem of a fixture (terminals, capacities, costs, node
 capacities) is the one manifest/flow.yaml describes.
-Results that do not exist are written as -1.
+Too few nodes for the terminals is no flow problem (unit.Refused); adjacent terminals have no node cut (NA).
 
     python3 oracles/flow_definition_oracle.py
 """
@@ -29,14 +29,15 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION, applies  # noqa: E402
+from common import DEFINITION_VERSION, NA, applies  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
 AREA = "flow"
 MAX_NODES = 20
 GH_MAX_NODES = 20
-MISSING = -1.0
+MISSING = NA             # adjacent terminals: no node set separates them (written NA)
+NO_FLOW = "fewer nodes than terminals: a source would be a sink, no flow problem"
 
 
 def problem(fx, multi=False):
@@ -181,18 +182,18 @@ def compute(spec, fx):
     if fn == "max_flow_min_cost":
         p = problem(fx)
         if p is None:
-            return [MISSING, MISSING]
+            raise unit.Refused(NO_FLOW)
         return lp_max_flow_min_cost(fx, p[2], p[3])
     if fx.n > MAX_NODES:
         return None
     if fn == "min_node_cut":
         if fx.n < 2:
-            return [MISSING]
+            raise unit.Refused(NO_FLOW)
         w = [float(v % 3 + 1) for v in range(fx.n)] if e.get("weighted") else [1.0] * fx.n
         return [min_node_cut(fx, w)]
     p = problem(fx, e.get("multi", False))
     if p is None:
-        return [MISSING]
+        raise unit.Refused(NO_FLOW)
     s, t, cap, _ = p
     best, union, inter = min_cuts(fx, s, t, cap)
     if fn == "max_flow":

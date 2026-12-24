@@ -1245,14 +1245,19 @@ def between_of(spec: dict, n: int, edges, directed: bool):
     return components_and_scale(n, edges)
 
 
-def subspace_of(spec: dict, n: int, edges, directed: bool, params: dict | None = None):
-    """The graph's runner.hits_spectrum Spectrum when the entry declares `uniqueness` and the value is
-    not unique on this graph (its leading singular value is repeated, or tied within double
-    precision), else None. `params` overrides the entry's (an oracle's own `convention`)."""
+def subspace_of(spec: dict, n: int, edges, directed: bool, params: dict | None = None, weights=None):
+    """The freedom of the entry's value on this graph when the entry declares `uniqueness` and the value
+    is not unique there, else None: a runner.hits_spectrum Spectrum (its leading singular value is
+    repeated, or tied within double precision), or runner.leading_eigen Divisions (a node of component
+    zero; `weights` are the edges', read by a weighted entry). `params` overrides the entry's (an
+    oracle's own `convention`)."""
     kind = spec.get("uniqueness")
     if kind is None:
         return None
-    from runner import hits_spectrum
+    from runner import hits_spectrum, leading_eigen
+    if kind == leading_eigen.KIND:
+        return leading_eigen.of_graph(dict(spec.get("params") or {}, **(params or {})), n, list(edges), weights,
+                                      directed)
     if kind not in hits_spectrum.KINDS:
         raise ValueError(f"unknown uniqueness {kind!r}")
     sp = hits_spectrum.spectrum_of(n, directed, list(edges), dict(spec.get("params") or {}, **(params or {})))
@@ -1261,11 +1266,14 @@ def subspace_of(spec: dict, n: int, edges, directed: bool, params: dict | None =
 
 def subspace_valid(spec: dict, ospec: dict, sp, values) -> tuple[bool, str]:
     """(True, "") when an oracle's values on a graph whose value is not unique (subspace_of) are a
-    valid vector of the oracle's convention: in the leading singular subspace, nonnegative, with its
-    scale, within the oracle's tolerance (runner.hits_spectrum.subspace_check)."""
-    from runner import hits_spectrum
+    valid answer: a vector of the oracle's convention in the leading singular subspace, nonnegative,
+    with its scale, within the oracle's tolerance (runner.hits_spectrum.subspace_check), or a division
+    the nodes of zero component allow (runner.leading_eigen.check)."""
+    from runner import hits_spectrum, leading_eigen
     params = dict(spec.get("params") or {}, **(ospec.get("convention") or {}))
     rel, abs_ = tolerance(spec, ospec)
+    if spec["uniqueness"] == leading_eigen.KIND:
+        return leading_eigen.check(sp, params, values, rel, abs_)
     flat = [v[0] if isinstance(v, tuple) and len(v) == 1 else v for v in values]
     if any(isinstance(v, tuple) for v in flat):
         return False, "not a vector"

@@ -27,8 +27,10 @@ AREA = "steiner"
 
 def compute(fx, spec):
     weighted = bool(spec.get("weighted"))
-    if unusable(fx, weighted):
+    if fx.n == 0:
         return []
+    if unusable(fx, weighted):
+        raise unit.Refused("no single answer: a disconnected network, a parallel edge or a negative weight")
     g = nx.Graph()
     g.add_nodes_from(range(fx.n))
     position = {}

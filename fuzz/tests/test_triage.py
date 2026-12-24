@@ -547,5 +547,39 @@ class ListingCutShort(unittest.TestCase):
             self.assertFalse(run.listing_ok(d))
 
 
+class LeadingEigenFreedom(unittest.TestCase):
+    """Two sides may differ in a node of zero component of the leading eigenvector, and in nothing else
+    (runner/leading_eigen.py). The graph is s007_gnp_sparse of fuzz seed 28492: by weight the path
+    0-4-1-3-2, whose middle node 1 has component zero, and node 5 without ties."""
+    EDGES = "from,to,weight\n2,3,2.0\n1,4,2.0\n1,3,1.0\n0,4,2.0\n1,3,1.0\n"
+
+    def outcome(self, a, b, output="membership"):
+        spec = {"params": {"fn": "leading_eigen", "weighted": True, "output": output}, "applies_to": "undirected",
+                "uniqueness": "leading_eigen", "compare": "partition" if output == "membership" else "values",
+                "tolerance": {"rel": 0, "abs": 0}, "oracles": {"definition": {}, "igraph": {}}}
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "graphs" / "g").mkdir(parents=True)
+            (root / "graphs" / "g" / "meta.json").write_text(json.dumps(
+                {"n": 6, "directed": False, "weighted": True, "tags": ["isolates", "disconnected"]}))
+            (root / "graphs" / "g" / "edges.csv").write_text(self.EDGES)
+            for tool, v in (("definition", a), ("igraph", b)):
+                (root / "values" / tool / "g").mkdir(parents=True)
+                (root / "values" / tool / "g" / "le.csv").write_text("value\n" + "".join(f"{x}\n" for x in v))
+            res = triage.triage(root, {"le": spec}, {})
+        return {k: v for k, v in res["pairs"].items()}, [r["detail"] for r in res["rows"]]
+
+    def test_the_free_nodes_may_differ(self):
+        self.assertEqual(self.outcome([0, 0, 1, 1, 0, 0], [0, 1, 1, 1, 0, 1]), ({"subspace": 1}, []))
+        self.assertEqual(self.outcome([0, 0, 1, 1, 0, 0], [1, 1, 0, 0, 1, 1]), ({"agree": 1}, []))
+
+    def test_a_planted_wrong_partition_is_a_difference_and_named(self):
+        for bad in ([0, 0, 1, 0, 0, 0], [0, 2, 1, 1, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 1, 1, 0, 2]):
+            pairs, detail = self.outcome([0, 0, 1, 1, 0, 0], bad)
+            self.assertEqual(pairs, {"differs": 1}, bad)
+            self.assertIn("igraph", detail[0])
+            self.assertNotIn("definition ", detail[0])
+
+
 if __name__ == "__main__":
     unittest.main()

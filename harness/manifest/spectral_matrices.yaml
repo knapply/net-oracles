@@ -239,7 +239,12 @@ gmx_ihara_bass:
   tolerance: {rel: 1.0e-09, abs: 1.0e-09}
   oracles:
     definition:
-      call: "sign and log |(1 - u^2)^(m - n) det(I - uA + u^2 (D - I))| at u = 0.1, 0.2 (Ihara-Bass); simple networks only"
+      call: "sign and log |(1 - u^2)^(m - n) det(I - uA + u^2 (D - I))| at u = 0.1, 0.2 (Ihara-Bass)"
+      undefined_when: [loops, multi_edges]
+      undefined_reason: >-
+        The formula is stated here with the 0/1 adjacency matrix and the degrees of a simple
+        graph (Bass 1992); with a loop or a parallel edge the determinant of the
+        non-backtracking operator is another one.
     networkx:
       call: "sign and log |det(I - uB)| at u = 0.1, 0.2, B the non-backtracking matrix from nx.line_graph (gmx_non_backtracking's networkx side): the left side of the Ihara-Bass formula"
       undefined_when: [loops, multi_edges]
@@ -292,11 +297,16 @@ gsp_modularity:
   tolerance: {rel: 1.0e-09, abs: 1.0e-09}
   oracles:
     definition:
-      call: "numpy.linalg.eigvalsh of A - k k' / 2m; nothing without edges"
+      call: "numpy.linalg.eigvalsh of A - k k' / 2m"
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        The modularity matrix A - k k' / 2m divides by 2m, which is zero without edges.
     networkx:
       call: "np.sort(np.real(nx.modularity_spectrum(G)))"
-      undefined_when: [multi_edges]
-      undefined_reason: NetworkX does not implement the modularity matrices for multigraphs.
+      undefined_when: [multi_edges, edgeless]
+      undefined_reason: >-
+        NetworkX does not implement the modularity matrices for multigraphs. The modularity
+        matrix A - k k' / 2m divides by 2m, which is zero without edges.
 
 gsp_signless_laplacian:
   params: {fn: graph_spectrum, kind: signless_laplacian}

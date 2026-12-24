@@ -75,7 +75,7 @@ def steiner_edges(fx, e):
     from steiner_definition_oracle import terminal_list, unusable
     wt = bool(e.get("weighted"))
     if unusable(fx, wt):
-        return []
+        raise unit.Refused("no single answer: a disconnected network, a parallel edge or a negative weight")
     g = rx.PyGraph()
     g.add_nodes_from(list(range(fx.n)))
     position = {}

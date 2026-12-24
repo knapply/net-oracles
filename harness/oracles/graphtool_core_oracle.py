@@ -36,10 +36,11 @@ import graph_tool.all as gt
 import numpy as np
 
 from tool_common import cell_of, node_rule, simple_edges, weights  # noqa: I001
+from common import NA  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "graphtool"
-MISSING = -1.0      # no value at a node (unreachable from the start), as the trees and flow oracles
+MISSING = NA        # no value at a node (unreachable from the start), as the trees oracles
 AREA = ("core", "descriptive", "topography", "spectral", "subgroups", "roles", "trees", "flow")
 EPS = 1e-15
 MAX_ITER = 1000000     # a power iteration can stall a few ulps above EPS: it then stops here
@@ -357,7 +358,7 @@ def flow(fx, e, fn):
     n = fx.n
     multi = e.get("multi", False)
     if n < (4 if multi else 2):
-        return [MISSING]        # no flow problem (fewer nodes than terminals), as the other flow oracles
+        raise unit.Refused("fewer nodes than terminals: a source would be a sink, no flow problem")
     cap = list(fx.weights) if fx.weighted else [1.0] * len(fx.src)
     if any(c < 0 for c in cap):
         return None             # no flow satisfies 0 <= f <= c (declared undefined)
