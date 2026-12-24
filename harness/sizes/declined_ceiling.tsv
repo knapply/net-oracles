@@ -10,6 +10,8 @@
 # 867 to 719 (batch-2, on the packs of run 51425465464): 146 pairs have a value now, seed samples are not
 # run at these sizes, and graph-tool's distances on copenhagen are declared (a negative cycle).
 # 719 to 597 (batch-3, on the packs of run 51437316063, which record the condition).
+# 597 holds on the packs of update run 51549781643 (batch-2), which wins over the older ones: its values, with the
+# conditions the packs of run 51437316063 record. rustworkx has a value or a reason of the manifest on each pair.
 oracle	declined
 igraph	176
 networkit	145

@@ -460,7 +460,7 @@ def _live():
 
 CARRIED = "harness/sizes/carried.tsv"
 BARE = "harness/sizes/bare_declines.tsv"
-BARE_PIN = 2            # lines of BARE: lowered as packs are computed again, never raised
+BARE_PIN = 0            # lines of BARE: lowered as packs are computed again, never raised
 
 
 def sized_problems(root: Path, carried: dict[tuple[str, str, str], str],

@@ -2,5 +2,3 @@
 # declared after the pack was written (scripts/golden_audit.py sized). The list may only shrink (BARE_PIN there): the
 # next update of the pack plans the pair as undefined, and its line goes.
 oracle	fixture	measure	reason
-graphtool	real_mid_copenhagen	distances_weighted	a directed cycle of negative length (199 to 74 and back, -2): graph-tool raises and the script writes nothing
-graphtool	real_mid_copenhagen	distances_weighted_strength	as distances_weighted, with the lengths 1 / w: 140 to 139 and back, length -0.999
