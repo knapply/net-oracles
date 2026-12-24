@@ -266,6 +266,28 @@ class Plan(unittest.TestCase):
         _, found = self.silent_task(LOOP.replace("if entry ==", "if entry == 'none' and"))
         self.assertEqual(found, [])
 
+    def test_a_pair_left_out_after_a_timeout_elsewhere_keeps_its_reason(self):
+        """Run 51539633606: sna's weighted load timed out on one network, so it was not started on two
+        larger ones; it was the only pair of its script there, and the packs held neither a value
+        nor a reason. The plant: a task whose only tool has nothing left to run."""
+        case = Planted("run_script")
+        case.setUp()
+        saved = sized.GOLDEN_SIZED
+        sized.GOLDEN_SIZED = case.tmp / "packs"
+        try:
+            task = run_sized.Task(case.tmp / "planted_oracle.py", "fx_planted", "mid", {"networkx": ["a"]}, 30, {}, 10, 10)
+            why = "no result within the time limit on a smaller fixture (not run here)"
+            task.wanted = {}
+            self.assertEqual(run_sized.silent("networkx", "fx_planted", task.planned["networkx"]), ["a"],
+                             "a pair with no record at all is silent too")
+            task.skipped["networkx"]["a"] = why
+            run_sized.pack_task(task, {"a": "values"}, {})
+            self.assertEqual(sized.read_pack("networkx", "fx_planted", sized.GOLDEN_SIZED)["skipped"], {"a": why})
+            self.assertEqual(run_sized.silent("networkx", "fx_planted", task.planned["networkx"]), [])
+        finally:
+            sized.GOLDEN_SIZED = saved
+            case.tearDown()
+
     def test_a_refusal_printed_by_a_python_unit_is_read_as_the_tools(self):
         """harness/unit.py prints `refused (undeclared): V on F: why`; the pattern read only
         `V on F: why`, and every refusal of a Python unit was recorded as silence."""

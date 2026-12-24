@@ -256,6 +256,7 @@ class Task:
         self.script, self.fixture, self.tier = script, fixture, tier
         self.n, self.m = n, m
         self.wanted = wanted
+        self.planned = {o: list(vs) for o, vs in wanted.items()}    # wanted loses the pairs not started
         self.timeout = timeout
         self.manifests = manifests          # file stem -> its entries
         self.id = f"{fixture}/{script.stem}"
@@ -495,16 +496,20 @@ def merge_skips(old: dict[str, str], new: dict[str, str]) -> dict[str, str]:
 
 
 def silent(oracle: str, fixture: str, entries) -> list[str]:
-    """The pairs of a finished pack without a value or a reason (DECLINED) among `entries`: every
-    script of the tool ran and none said why it wrote nothing."""
-    pack = sized.read_pack(oracle, fixture, sized.GOLDEN_SIZED) or {"skipped": {}}
-    return sorted(k for k in entries if pack["skipped"].get(k) == DECLINED)
+    """The pairs of a finished pack without a value or a reason among `entries`: every script of
+    the tool ran and none said why it wrote nothing (DECLINED), or the pack holds no record."""
+    pack = sized.read_pack(oracle, fixture, sized.GOLDEN_SIZED) or {"entries": {}, "skipped": {}}
+    return sorted(k for k in entries
+                  if k not in pack["entries"] and pack["skipped"].get(k, DECLINED) == DECLINED)
 
 
 def pack_task(task: Task, modes: dict, tier_meta: dict) -> None:
     """Folds the golden files and skip records of a finished task into the
     packs of its oracles."""
-    for oracle, variants in task.wanted.items():
+    # A tool none of whose pairs was started (each is over a time limit learned on a smaller fixture)
+    # is no longer in task.wanted, and its reasons are packed all the same.
+    left = {o: [] for o, why in task.skipped.items() if why and o not in task.wanted}
+    for oracle, variants in {**left, **task.wanted}.items():
         gdir = task.dir / "golden" / oracle / task.fixture
         entries, skipped = {}, dict(task.skipped[oracle])
         for v in variants:
@@ -758,7 +763,7 @@ def main(argv: list[str]) -> int:
     log(f"done in {(time.monotonic() - t0) / 60:.1f} min")
     ran: dict[tuple[str, str], set[str]] = {}
     for t in tasks:
-        for o, vs in t.wanted.items():
+        for o, vs in t.planned.items():
             ran.setdefault((o, t.fixture), set()).update(vs)
     quiet = [] if times_file else [f"{o} {f}: {k}" for (o, f), ks in sorted(ran.items())
                                    for k in silent(o, f, ks)]

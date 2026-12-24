@@ -187,9 +187,15 @@ KEPT_WITH_CANDIDATES = {("definition", "communities"), ("definition", "subgroups
 # value was computed with a longer limit and is kept, also by an update.
 _SNA_SLOW = ("slow on hosted runners: sna's triad census on a directed network of 3,000 to 4,000 "
              "nodes runs past the mid tier's 180 s; the reference value (longer limit) stays")
+_SNA_LOAD_SLOW = ("slow on hosted runners: sna's weighted loadcent on 2,500 to 3,000 nodes ran past the "
+                  "mid tier's 180 s on mid_plc_und_real_3000 on two runners (run 51539633606), which also "
+                  "keeps it off the two networks with more nodes times edges; the committed value stays")
 SLOW_ON_HOSTED = {
     ("sna", "mid_plc_dir_4000", "triad_census"): _SNA_SLOW,
     ("sna", "mid_sbm_dir_3000", "triad_census"): _SNA_SLOW,
+    ("sna", "mid_plc_und_real_3000", "cx_load_weighted_definition"): _SNA_LOAD_SLOW,
+    ("sna", "mid_gnm_dir_real_2500", "cx_load_weighted_definition"): _SNA_LOAD_SLOW,
+    ("sna", "mid_gnm_und_int_2500", "cx_load_weighted_definition"): _SNA_LOAD_SLOW,
 }
 _ENTRIES: dict[str, dict] | None = None
 _TAGS: dict[str, set[str]] = {}
