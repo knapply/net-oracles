@@ -965,6 +965,79 @@ class Assortativity(unittest.TestCase):
         self.assertIsNone(compare.conditioned_bound("assortativity", 6, star, False, dict(p, weighted=True)))
 
 
+class ModularityMatrix(unittest.TestCase):
+    """gm_modularity_weighted: A - k_out k_in' / m where one arc holds nearly the whole weight, as
+    on s129_power_law of seed 20261224777, whose edges are these."""
+    N = 5
+    EDGES = [(0, 3, 0.0731004), (2, 3, 0.000139265), (2, 0, 207690.0), (4, 2, 0.231423), (1, 0, 0.000850891),
+             (1, 4, 0.000129734)]
+
+    def exact(self, edges, n, directed=True):
+        from fractions import Fraction as F
+        a = [[F(0)] * n for _ in range(n)]
+        for u, v, w in edges:
+            a[u][v] += F(w)
+            if not directed and u != v:
+                a[v][u] += F(w)
+        out, into = [sum(r) for r in a], [sum(c) for c in zip(*a)]
+        return [a[i][j] - out[i] * into[j] / sum(out) for i in range(n) for j in range(n)]
+
+    def rounded(self, edges, n, directed=True):
+        """The formula in double precision, the sums taken in edge order."""
+        a = [[0.0] * n for _ in range(n)]
+        out, into, m = [0.0] * n, [0.0] * n, 0.0
+        for u, v, w in edges:
+            for i, j in ((u, v),) if directed or u == v else ((u, v), (v, u)):
+                a[i][j] += w
+                out[i] += w
+                into[j] += w
+                m += w
+        return [a[i][j] - out[i] * into[j] / m for i in range(n) for j in range(n)]
+
+    def bound(self, edges, n, directed=True):
+        return compare.conditioned_bound("modularity_matrix", n, edges, directed, {"weighted": True})
+
+    def off(self, got, want):
+        from fractions import Fraction as F
+        return [abs(float(F(x) - y)) for x, y in zip(got, want)]
+
+    def test_the_dominant_arc(self):
+        x, b = self.exact(self.EDGES, self.N), self.bound(self.EDGES, self.N)
+        got = self.rounded(self.EDGES, self.N)
+        cell = 2 * self.N
+        self.assertAlmostEqual(float(x[cell]), 0.30465268566272974, delta=1e-15)
+        self.assertGreater(self.off(got, x)[cell], 2e-12 * float(x[cell]))        # outside the flat tolerance
+        self.assertTrue(all(e <= z for e, z in zip(self.off(got, x), b)))
+        self.assertTrue(compare.agree(got, [float(t) for t in x], 2e-12, 2e-12, cond=[2 * z for z in b]))
+
+    def test_plant_a_fault_above_the_bound_in_every_cell(self):
+        x, b = [float(t) for t in self.exact(self.EDGES, self.N)], self.bound(self.EDGES, self.N)
+        self.assertLess(max(b), 1e-9)              # 207690 is a term of the cell: the bound is 1e-15 of it
+        for k in range(len(x)):
+            bad = list(x)
+            bad[k] += 1.01 * (2 * b[k] + 2e-12 + 2e-12 * abs(x[k]))
+            self.assertFalse(compare.agree(bad, x, 2e-12, 2e-12, cond=[2 * z for z in b]), k)
+
+    def test_random_graphs_stay_within_it(self):
+        import random
+        r = random.Random(5)
+        for directed in (True, False):
+            for _ in range(60):
+                n = r.randint(2, 9)
+                edges = [(r.randrange(n), r.randrange(n), 10 ** r.uniform(-6, 6)) for _ in range(r.randint(1, 30))]
+                b = self.bound(edges, n, directed)
+                if b is None:                      # one edge between two nodes: every cell cancels to 0
+                    continue
+                err = self.off(self.rounded(edges, n, directed), self.exact(edges, n, directed))
+                self.assertTrue(all(e <= z for e, z in zip(err, b)))
+
+    def test_no_bound_where_the_total_cancels(self):
+        self.assertIsNone(self.bound([(0, 1, 1.0), (1, 2, -1.0)], 3))
+        self.assertIsNone(self.bound([(0, 1, 0.1), (1, 2, 0.2), (2, 0, -0.30000000000000004)], 3))
+        self.assertIsNone(self.bound([], 3))
+        self.assertIsNone(compare.conditioned_bound("modularity_matrix", 5, self.EDGES, True, {}))
+
+
 class ReciprocalMean(unittest.TestCase):
     """compactness (unweighted): deep fuzz of seed 20261228404 met m008_power_law (graph seed
     20261228412: 198 nodes, 382 edges, undirected; its weights, some negative, play no part),

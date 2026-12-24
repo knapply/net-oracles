@@ -2106,5 +2106,19 @@
   "expected": "1 / w, which double precision holds to 1.1e-16 at every one of these lengths; python-igraph's own distances() returns w itself",
   "evidence": "Run as a black box (GPL: igraph's code was not read), R igraph 1.6.0 and python-igraph 1.0.0, which give the same values on lengths 1, 0.1, 1e-3, 1e-6, 1e-9, 1e-15 and 1e-17. R's global_efficiency, and in 1.6.0 its distances, show the same rounding (distances 1.000000082740371e-09 at 1e-9). Scaling every length by one factor should divide harmonic centrality by it and does not: the error is absolute in the added 1. Met by the push fuzz of seed 20261223000 (run 51434129095, R igraph 2.3.4, m007_gnm: 104 nodes, lengths from 1e-6 to 7e5), where igraph's harmonic centrality is up to 6e-11 (relative) from the exact value in rational arithmetic and the definition oracle, NetworkX, NetworKit and centiserve within 6.7e-16. Values for lengths of the size of 1 are right to about 1e-15. The manifest gives both bindings `distance_offset: 1` on harmonic_weighted, closeness_weighted and closeness_weighted_strength, and the comparison allows them what that rounding leaves (fuzz/compare.py, path_sums)",
   "references": []
+ },
+ {
+  "id": "F210",
+  "tool": "rustworkx",
+  "version": "0.18.1",
+  "measure": "gm_adjacency",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "Adjacency matrix of an undirected multigraph adds the second and every further self-loop of a node twice",
+  "reproduction": "import rustworkx as rx\nfor edges in ([(0, 0, 1.0)], [(0, 0, 1.0)] * 2, [(0, 0, 2.0), (0, 0, 3.0), (0, 0, 5.0)]):\n    u, d = rx.PyGraph(), rx.PyDiGraph()\n    for g in (u, d):\n        g.add_nodes_from([0])\n        g.add_edges_from(edges)\n    print(rx.adjacency_matrix(u, weight_fn=float), rx.adjacency_matrix(d, weight_fn=float))\n# [[1.]] [[1.]]    [[3.]] [[2.]]    [[18.]] [[10.]]",
+  "observed": "one undirected loop enters the diagonal once (1), two of weight 1 give 3 and loops of 2, 3 and 5 give 18 = 2 + 2 * 3 + 2 * 5; parallel_edge = 'avg' gives 4 for the last instead of 10/3. PyDiGraph gives 2, 10 and 10/3",
+  "expected": "one rule for every loop: the total (2, 10), as one loop and the directed graph give, or twice the total (4, 20) if a loop counts in both orientations",
+  "evidence": "Met by harness/oracles/rustworkx_oracle.py on multi_loops_und (gm_adjacency, gmx_adjacency: 3 at node 15, which has two loops, against 2 from the definition, NetworkX and graph-tool). Parallel edges between two nodes are added up correctly. The script therefore gives the loops of one node as one edge of their total weight, and its matrices then agree on all 37 fixtures and on 295 generated graphs of up to 60 nodes",
+  "references": []
  }
 ]

@@ -151,8 +151,6 @@ flow_betweenness_max	sna	tags
 flow_betweenness_normalized	sna	tags
 girvan_newman	igraph	tags
 girvan_newman_membership	igraph	tags
-gm_normalized_laplacian	graspologic	tags
-gm_normalized_laplacian_weighted	graspologic	tags
 group_betweenness	networkx	tags
 group_betweenness_raw	networkx	tags
 group_betweenness_weighted	networkx	tags
@@ -186,7 +184,6 @@ label_prop_fixed_point_retention	definition	tags
 label_prop_fixed_point_semisync	definition	tags
 label_prop_fixed_point_weighted	definition	tags
 label_prop_semisync	networkx	tags+fixtures
-leading_eigen	igraph	fixtures
 leading_eigen_membership	igraph	tags
 leading_eigen_weighted	igraph	tags+fixtures
 leiden_cpm	pyigraph	fixtures

@@ -443,7 +443,7 @@ area = "assortativity"
 lineage = "networkx"
 entries = ["assort_degree_weighted"]
 why = "Newman's coefficient applied to the strengths with every edge counted once whatever its weight: the reading of NetworkX's weight argument, and not the weighted coefficient of Leung and Chau (2007)"
-corroborated_by = "the Brain Connectivity Toolbox, whose assortativity_wei takes the same reading and corroborates the undirected rows; a second tool for the directed ones"
+corroborated_by = "igraph's assortativity with the strengths as the values, on every graph; the Brain Connectivity Toolbox, whose assortativity_wei takes the same reading, on undirected graphs without negative weights"
 
 [[restated]]
 area = "planarity"
@@ -479,7 +479,7 @@ lineage = "networkx"
 entries = ["gmx_adjacency", "gmx_adjacency_weighted", "gmx_modularity", "gmx_modularity_weighted",
     "gmx_normalized_laplacian"]
 why = "NetworkX's conventions where the papers are silent or differ: an undirected loop enters the matrix once (Newman's has 2 there), the degrees are the row sums of that matrix, and a directed Laplacian is scaled by out-degrees"
-corroborated_by = "a second tool's matrices on loop-free undirected graphs, where they are the textbook ones, or entries with a loop counted twice"
+corroborated_by = "graph-tool on every graph (its matrices of the symmetric digraph, a loop as one arc), rustworkx for the adjacency matrix and igraph for the modularity matrix, on every graph too; graspologic for the normalized Laplacian"
 
 [[restated]]
 area = "generators_ext"
@@ -652,7 +652,7 @@ area = "topography"
 lineage = "igraph"
 entries = ["centralization_degree"]
 why = "the divisor is igraph's: with a loop allowed at every node it is (n - 1) n on an undirected graph, which the star without loops does not attain (Freeman's is (n - 1)(n - 2)), and 2 (n - 1)^2 for the total degree of a directed one"
-corroborated_by = "a second tool with a loop allowed in the maximum; Freeman's own divisor is held by centralization_degree_ucinet and the sna entries"
+corroborated_by = "the largest value worked out by hand from Freeman's rule for networks with loops, and the index from the largest degree and the number of edges (answers/families/degree_centralization_loops.toml); Freeman's own divisor is held by centralization_degree_ucinet and the sna entries"
 
 [[restated]]
 area = "motifs_directed4"
@@ -670,47 +670,49 @@ area = "graph_matrices"
 lineage = "networkx"
 entries = ["gm_adjacency", "gm_adjacency_weighted", "gm_modularity", "gm_modularity_weighted"]
 why = "NetworkX's conventions where the papers are silent or differ, as in gmx_adjacency and gmx_modularity: an undirected loop enters the matrix once (Newman's has 2 there) and the degrees are the row sums of that matrix"
-corroborated_by = "a second tool's matrices on loop-free undirected graphs, where they are the textbook ones, or entries with a loop counted twice"
+corroborated_by = "graph-tool on every graph (its matrices of the symmetric digraph, a loop as one arc), rustworkx for the adjacency matrix and igraph for the modularity matrix, on every graph too; graspologic for the normalized Laplacian"
 
 [[restated]]
 area = "graph_matrices"
 lineage = "networkx"
 entries = ["gm_normalized_laplacian", "gm_normalized_laplacian_weighted"]
 why = "as gmx_normalized_laplacian: an undirected loop enters the matrix and its degree once, and a directed Laplacian is scaled by out-degrees on both sides"
-corroborated_by = "graspologic, a second tool with the same reading of undirected graphs, which corroborates those rows; a second tool for the directed ones, where graspologic differs as declared"
+corroborated_by = "graspologic on every graph (given the arcs reversed, its in-degrees are the out-degrees) and graph-tool on the graphs without loops"
 
 [[restated]]
 area = "graph_matrices"
 lineage = "networkx"
 entries = ["gm_incidence"]
 why = "the column of a loop is left empty, as NetworkX leaves it; the oriented incidence matrix of a graph with loops is defined otherwise elsewhere (a 2, a 1 or a half-edge), and the literature's is for simple graphs"
-corroborated_by = "a second tool's incidence matrix, or the identity B B^T = L on loop-free graphs as an exact known answer"
+corroborated_by = "graph-tool on the graphs without loops; on those with loops no second tool leaves the column empty (graph-tool writes a 2, the R package network a 1)"
 
 [[restated]]
 area = "spectral_matrices"
 lineage = "networkx"
 entries = ["gmx_normalized_laplacian_weighted", "gmx_transition", "gmx_signless", "gmx_signless_weighted",
-    "gmx_incidence", "gsp_adjacency", "gsp_modularity"]
-why = "as the other gmx entries: an undirected loop enters the matrix and the degrees once, a directed matrix is scaled by out-degrees, the column of a loop is left empty in the incidence matrix, and the spectra are those of these matrices"
-corroborated_by = "a second tool's matrices or spectra on loop-free undirected graphs, where they are the textbook ones, or entries with a loop counted twice"
+    "gmx_incidence"]
+why = "as the other gmx entries: an undirected loop enters the matrix and the degrees once, a directed matrix is scaled by out-degrees, the column of a loop is left empty in the incidence matrix"
+corroborated_by = "graspologic for the normalized Laplacian, scikit-network for the transition matrix and the signless Laplacian, on every graph; graph-tool for all of them on the graphs without loops, the transition matrix on every graph"
 
-[[restated]]
-area = "eigenvectors"
-lineage = "networkx"
-entries = ["eig_signless_largest", "eig_modularity_largest", "eig_modularity_largest_lanczos"]
-why = "the largest eigenvalue is of NetworkX's matrix, with an undirected loop entered once in A and in the degrees (gm_modularity, gmx_signless)"
-corroborated_by = "a second tool's largest eigenvalue on loop-free graphs, or closed forms on regular graphs (2 d for the signless Laplacian) as exact known answers"
+# Not listed: gsp_adjacency, gsp_modularity, eig_signless_largest, eig_modularity_largest and its _lanczos twin
+# (they were, by key-teeth). What a definition could restate there is the matrix, with an undirected loop entered
+# once, and that matrix now stands on tools outside NetworkX on every graph: rustworkx and graph-tool for A,
+# graph-tool for the modularity matrix, scikit-network and graph-tool for D + A (gmx_adjacency, gmx_modularity, gmx_signless).
+# The eigenvalues are the definition's own and rest on no solver: a bound on every one from the residuals and
+# orthogonality of the computed vectors, and for the eig entries two inertia counts that place each value from
+# the top (harness/eigen_check.py; no eigenvalue is above the largest). Closed forms on the star, the complete
+# graph and the path are known answers (answers/families/spectra_closed_forms.toml, largest_eigenpairs_closed_forms.toml).
 
 [[restated]]
 area = "spectral"
 lineage = "networkx"
 entries = ["assortativity_degree_weighted"]
 why = "as assort_degree_weighted: Newman's coefficient applied to the strengths with every edge counted once whatever its weight, the reading of NetworkX's weight argument"
-corroborated_by = "the Brain Connectivity Toolbox's assortativity_wei, which takes the same reading on undirected graphs, run for this entry too; a second tool for the directed ones"
+corroborated_by = "igraph's assortativity with the strengths as the values, on every graph; the Brain Connectivity Toolbox's assortativity_wei on undirected graphs without negative weights"
 
 [[restated]]
 area = "topography"
 lineage = "igraph"
 entries = ["centralization_degree_in"]
 why = "as centralization_degree: the divisor is igraph's, with a loop allowed at every node, which the star without loops does not attain"
-corroborated_by = "a second tool with a loop allowed in the maximum; Freeman's own divisor is held by the sna entries"
+corroborated_by = "sna's centralization with self-ties allowed (diag = TRUE), whose maximum is its own and the same; the maximum worked out by hand (answers/families/degree_centralization_loops.toml)"

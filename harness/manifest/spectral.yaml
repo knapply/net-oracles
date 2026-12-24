@@ -1522,6 +1522,17 @@ assortativity_degree_weighted:
         candidate and the definition oracle agree on to 1e-12. Oracle
         quirk, not a candidate difference: the looser tolerance applies to
         this tool only.
+    pyigraph:
+      call: "Graph.assortativity(out-strength, in-strength, directed) with igraph's own strengths as the values, every edge counted once whatever its weight; an undirected graph as its symmetric digraph, a self-loop one arc, because igraph's undirected coefficient counts a loop in both orientations"
+    bctpy:
+      call: "bct.assortativity_wei(W summed, flag = 0)"
+      undefined_when: [directed, negative_weights, zero_weights, multi_edges, loops]
+      undefined_reason: >-
+        assortativity_wei(flag = 0) is the undirected coefficient of a matrix. It pairs strengths only
+        along the cells of positive weight, so an edge of weight 0 or less is left out (senate_month:
+        -0.388159 against -0.250436, as declared at assort_degree_weighted) and parallel edges are one
+        pair where the entry counts each. Only simple undirected graphs with positive weights are
+        passed to it.
 
 assortativity_nominal:
   non_numbers: [nan]

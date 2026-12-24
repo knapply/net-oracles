@@ -152,7 +152,7 @@ def components_and_scale(n: int, edges, iterations: int = 300) -> tuple[list[int
 # scale: no digits are left to judge.
 CONDITIONED = ("bonacich", "resistance", "kirchhoff", "closeness", "eigenvector", "eigenpairs", "pagerank", "hits",
                "group_endpoints", "assortativity", "reciprocal_mean", "nx_power",
-               "path_sums")
+               "path_sums", "modularity_matrix")
 # The kinds whose bound depends on how each side computes it: an oracle that declares
 # `power_tol: t` stops a power iteration when the 1-norm of its step falls below n t, one that
 # declares `power_step: t` when it falls below t (see _eigen_bound, _hits_bound); every other side
@@ -234,6 +234,8 @@ def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | N
             return _assortativity_bound(n, edges, directed, params)
         if kind == "reciprocal_mean":
             return _reciprocal_mean_bound(n, edges, directed, params)
+        if kind == "modularity_matrix":
+            return _modularity_matrix_bound(n, edges, directed, params)
         if kind == PATH_SUMS:
             return _path_sums_bound(n, edges, directed, params, offset)
         return _laplacian_bound(kind, n, edges, directed, params)
@@ -875,6 +877,50 @@ def _assortativity_bound(n, edges, directed, params):
     if not bound <= CONDITIONED_MAX:
         return None
     return [bound]
+
+
+def _modularity_matrix_bound(n, edges, directed, params):
+    """The modularity matrix with weights, B_uv = A_uv - k_u k_v / m (k the out- and in-strengths, m
+    their total; undirected: k the row sums of A, m their total), row by row.
+
+    Model. A side adds up the d_u weights at u, the d_v at v, all q of them for m, and the p of the
+    cell, in some order, so each sum is within gamma_(terms) of its sum of absolute values (higham2002accuracy);
+    then it multiplies, divides and subtracts, with gamma_3. With K and M the sums of absolute weights
+    the term P = k_u k_v / m is off by at most K_u K_v / |m| (gamma_(d_u) + gamma_(d_v) + gamma_q M / |m| + gamma_3)
+    to first order, the cell by gamma_p |A|_uv, and the difference rounds by u |B_uv|. Where one edge holds nearly
+    the whole weight, A_uv and P are nearly equal and B_uv is far smaller than either: the bound is
+    relative to them, not to B_uv. None where m is not larger than its own error (0/0 or undetermined), and
+    none above CONDITIONED_MAX of the largest element."""
+    if not params.get("weighted") or not edges:
+        return None
+    from fractions import Fraction
+    cell, mass, terms = {}, {}, {}
+    for a, b, w in edges:
+        for i, j in ((a, b),) if directed or a == b else ((a, b), (b, a)):
+            cell[i, j] = cell.get((i, j), Fraction(0)) + Fraction(w)
+            mass[i, j] = mass.get((i, j), 0.0) + abs(w)
+            terms[i, j] = terms.get((i, j), 0) + 1
+    row, col = ([[Fraction(0), 0.0, 0] for _ in range(n)] for _ in range(2))
+    for (i, j), w in cell.items():
+        for s in (row[i], col[j]):
+            s[0] += w
+            s[1] += mass[i, j]
+            s[2] += terms[i, j]
+    total, whole, q = sum(s[0] for s in row), math.fsum(s[1] for s in row), sum(s[2] for s in row)
+    if not abs(float(total)) > 2 * _gamma(q) * whole:
+        return None
+    ratio = whole / abs(float(total))
+    out, peak = [], 0.0
+    for i in range(n):
+        for j in range(n):
+            b = float(cell.get((i, j), 0) - row[i][0] * col[j][0] / total)
+            p = row[i][1] * col[j][1] / abs(float(total))
+            out.append((1 + 1e-6) * (p * (_gamma(row[i][2]) + _gamma(col[j][2]) + _gamma(q) * ratio + _gamma(3))
+                                     + _gamma(terms.get((i, j), 0) + 1) * mass.get((i, j), 0.0) + U * abs(b)))
+            peak = max(peak, abs(b))
+    if not max(out) <= CONDITIONED_MAX * peak:
+        return None
+    return out
 
 
 def _laplacian_bound(kind, n, edges, directed, params):

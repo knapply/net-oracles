@@ -184,6 +184,9 @@ agree (tolerance 0: one ulp, contradicted), and every named plant must be contra
 | `unique_kfactor` | the k-factor entry where each factor is unique | `path10`, `cycle7_dir` | 2 | the other alternate edges; a maximum matching for a missing 1-factor |
 | `asteroidal_free_small_graphs` | asteroidal triple; junction tree | `single_node`, `complete6`, `two_triangles_isolate` | 4 | a triple ignoring adjacency or the path condition; a degenerate triple; no tree without edges |
 | `nx_shims_contraction_input` | the edge list after contracting the last node into node 0, with and without the loop | `cycle7_dir`, `star8`, `complete6`, `path10`, `two_triangles_isolate`, `complete5_dir`, `pair` | 14 | in-arcs and out-arcs swapped; the loop kept or dropped; merged pairs listed again; the last node not renamed |
+| `degree_centralization_loops` | Freeman's degree centralization where every node may have a loop, total and in-degree, with the largest value derived | 37 fixtures for the total, 6 for the in-degree | 43 | the largest value for networks without loops; the average degree for the largest; a regular network read as fully centralized |
+| `spectra_closed_forms` | every eigenvalue of the adjacency and modularity matrices | `star8`, `complete6`, `path10`, `single_node` | 6 | the Laplacian's spectrum; the largest degree for its square root; a diagonal of ones |
+| `largest_eigenpairs_closed_forms` | the two largest eigenpairs of the signless Laplacian and of the modularity matrix | `star8`, `complete6` | 6 | the adjacency's eigenvalues; the smallest eigenvalue taken for the second |
 
 The owner signs a sample of the hand-worked cases (`signed_by`); until then the families count as
 sources and `summary.json` lists them as unsigned.

@@ -1,0 +1,565 @@
+# Known answers: Freeman's degree centralization with a loop allowed at every node, from the
+# largest degree, the number of nodes and the number of edges. Format: answers/README.md. Checked by
+# scripts/corroboration.py.
+
+[family]
+id = "degree_centralization_loops"
+title = "Degree centralization with loops allowed: n D - (sum of degrees), over the largest value it can take"
+area = "topography"
+measure = "Freeman's degree centralization when a network may have a loop at every node (centralization_degree, centralization_degree_in)"
+covers = ["undirected", "directed, total and in-degree", "self-loops", "parallel edges", "regular networks (0)", "one node (undefined)"]
+source = """Definition: Freeman (1978), Centrality in social networks: conceptual clarification
+(`freeman1978centrality`): the sum of the differences between the largest centrality and each
+node's, over the largest value that sum takes on any network of the same size. Freeman works out the
+largest value for simple undirected graphs, (n - 1)(n - 2). The entries allow a loop at every node,
+and the largest value for those networks is worked out here from the same rule (method)."""
+method = """Numerator: with n nodes, largest degree D and degrees adding up to S, the sum of the differences
+is n D - S. S is 2m for the undirected and the total degree (m edges or arcs, a loop is two of them)
+and m for the in-degree (a loop is one).
+Denominator, the largest n D - S over networks without parallel edges and with loops allowed; let v
+be a node of degree D joined to k others.
+  Undirected: D is at most k + 2 (the loop counts 2) and the k others have degree at least 1, so
+  n D - S = sum over the others of (D - d) is at most (n - 1)(k + 2) - k, which grows with k; at
+  k = n - 1 it is (n - 1)(n + 1) - (n - 1) = n (n - 1), reached by the star with a loop at its centre.
+  In-degree: D is at most n (every node, itself included) and the others can have 0, so the largest
+  value is (n - 1) n, reached by the in-star with a loop at its centre.
+  Total degree of a digraph: D is at most K + 2 with K arcs between v and the others, which have
+  total degree adding up to at least K, so n D - S is at most (n - 1)(K + 2) - K; at K = 2 (n - 1) it is
+  2 n (n - 1) - 2 (n - 1) = 2 (n - 1)^2, reached by the star with both arcs and a loop at its centre.
+The index is the first over the second. It is 0 on every regular network (cycles, complete graphs), and
+on the star without loops ((n - 1)(n - 2)) / (n (n - 1)) = (n - 2) / n, below 1 because the star with a loop
+is more centralized."""
+verified_by = ["the maxima worked by hand; largest degree and number of edges counted from the edge lists; compared with the goldens of igraph and the definition oracle"]
+signed_by = []
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "centralization_degree"
+derivation = """n = 5, 20 arcs. Every node has total degree 8, so every difference is 0."""
+value = [0]
+[[case.plant]]
+why = "1: a regular network read as fully centralized"
+value = [1]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "centralization_degree_in"
+derivation = """n = 5, 20 arcs. Every node has in-degree 4, so every difference is 0."""
+value = [0]
+[[case.plant]]
+why = "1: a regular network read as fully centralized"
+value = [1]
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "centralization_degree"
+derivation = """n = 6, 15 edges. Every node has degree 5, so every difference is 0."""
+value = [0]
+[[case.plant]]
+why = "1: a regular network read as fully centralized"
+value = [1]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "centralization_degree"
+derivation = """n = 7, 7 arcs. Every node has total degree 2, so every difference is 0."""
+value = [0]
+[[case.plant]]
+why = "1: a regular network read as fully centralized"
+value = [1]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "centralization_degree_in"
+derivation = """n = 7, 7 arcs. Every node has in-degree 1, so every difference is 0."""
+value = [0]
+[[case.plant]]
+why = "1: a regular network read as fully centralized"
+value = [1]
+
+[[case]]
+graph = "davis_twomode"
+graph_sha256 = "94f0fa9897f2abf6f5a6b62f59ab2e8ead437f41a18f362879f2ac48d53ee742"
+entry = "centralization_degree"
+derivation = """n = 32, 89 edges. The largest degree is 14, at node 25; the degrees add up to 178. The differences add up to 32 * 14 - 178 = 270; the largest value is n (n - 1) = 992; 270/992 = 135/496."""
+value = ["135/496"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["9/31"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "centralization_degree"
+derivation = """n = 5, 0 arcs. Every node has total degree 0, so every difference is 0."""
+value = [0]
+[[case.plant]]
+why = "1: a regular network read as fully centralized"
+value = [1]
+
+[[case]]
+graph = "empty"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "centralization_degree_in"
+derivation = """n = 5, 0 arcs. Every node has in-degree 0, so every difference is 0."""
+value = [0]
+[[case.plant]]
+why = "1: a regular network read as fully centralized"
+value = [1]
+
+[[case]]
+graph = "florentine"
+graph_sha256 = "cba6d2ce1585590650ca07eb241ceec45da3751d5f3b1d00e5e8a06e3726ac9c"
+entry = "centralization_degree"
+derivation = """n = 15, 20 edges. The largest degree is 6, at node 1; the degrees add up to 40. The differences add up to 15 * 6 - 40 = 50; the largest value is n (n - 1) = 210; 50/210 = 5/21."""
+value = ["5/21"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["25/91"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "gnp_dir_dense"
+graph_sha256 = "8e73e93d7997838c13e2e0887370c8881a3fb1e22300f33984a1ef6821dfca57"
+entry = "centralization_degree"
+derivation = """n = 40, 784 arcs. The largest total degree is 49, at node 39; the degrees add up to 1568. The differences add up to 40 * 49 - 1568 = 392; the largest value is 2 (n - 1)^2 = 3042; 392/3042 = 196/1521."""
+value = ["196/1521"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["98/741"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "gnp_dir_sparse"
+graph_sha256 = "87d4b8bbb3e77b45f45e9622cbc62ab5f33663256d992a9283e87da107e1fe2c"
+entry = "centralization_degree"
+derivation = """n = 60, 169 arcs. The largest total degree is 11, at node 20; the degrees add up to 338. The differences add up to 60 * 11 - 338 = 322; the largest value is 2 (n - 1)^2 = 6962; 322/6962 = 161/3481."""
+value = ["161/3481"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["161/3422"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "gnp_und_dense"
+graph_sha256 = "4ed544049719743a3f268ec6f85839fa65d0955efeec595f11fef0d67acf204b"
+entry = "centralization_degree"
+derivation = """n = 30, 268 edges. The largest degree is 22, at node 17; the degrees add up to 536. The differences add up to 30 * 22 - 536 = 124; the largest value is n (n - 1) = 870; 124/870 = 62/435."""
+value = ["62/435"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["31/203"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "gnp_und_sparse"
+graph_sha256 = "8f12aefc0a888a2cee21b9aee906aec8cbff66e8b1131b65a4b2e983cdf77e5b"
+entry = "centralization_degree"
+derivation = """n = 80, 115 edges. The largest degree is 7, at node 1; the degrees add up to 230. The differences add up to 80 * 7 - 230 = 330; the largest value is n (n - 1) = 6320; 330/6320 = 33/632."""
+value = ["33/632"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["55/1027"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "karate"
+graph_sha256 = "3700ad982d70ec779331ec810074b1b13ec38063733e8b914898db468887b966"
+entry = "centralization_degree"
+derivation = """n = 34, 78 edges. The largest degree is 17, at node 33; the degrees add up to 156. The differences add up to 34 * 17 - 156 = 422; the largest value is n (n - 1) = 1122; 422/1122 = 211/561."""
+value = ["211/561"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["211/528"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "kite"
+graph_sha256 = "0971eee64311c05e7ee077d1dd3fe4f617a010db992a8e06c2d80d671267617e"
+entry = "centralization_degree"
+derivation = """n = 10, 18 edges. The largest degree is 6, at node 3; the degrees add up to 36. The differences add up to 10 * 6 - 36 = 24; the largest value is n (n - 1) = 90; 24/90 = 4/15."""
+value = ["4/15"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["1/3"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "les_miserables"
+graph_sha256 = "8d0812a2a687751a5962fedf38fb294ca74e63c7f4089cfbd6d48ed04b5ce749"
+entry = "centralization_degree"
+derivation = """n = 77, 254 edges. The largest degree is 36, at node 10; the degrees add up to 508. The differences add up to 77 * 36 - 508 = 2264; the largest value is n (n - 1) = 5852; 2264/5852 = 566/1463."""
+value = ["566/1463"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["566/1425"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "multi_loops_dir"
+graph_sha256 = "bfc323dc2db3d9b1b5927c70efd77db57c2cb454d35a1ad953927c340e52fdcb"
+entry = "centralization_degree"
+derivation = """n = 20, 72 arcs (2 loops). The largest total degree is 13, at node 17; the degrees add up to 144. The differences add up to 20 * 13 - 144 = 116; the largest value is 2 (n - 1)^2 = 722; 116/722 = 58/361."""
+value = ["58/361"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["29/171"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "multi_loops_und"
+graph_sha256 = "13188eb7109b9847453587012dc9fda45f2bf7a956bda6f75370297079a9532d"
+entry = "centralization_degree"
+derivation = """n = 20, 72 edges (7 loops). The largest degree is 15, at node 15; the degrees add up to 144. The differences add up to 20 * 15 - 144 = 156; the largest value is n (n - 1) = 380; 156/380 = 39/95."""
+value = ["39/95"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["26/57"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "centralization_degree"
+derivation = """n = 2, 1 arcs. Every node has total degree 1, so every difference is 0."""
+value = [0]
+[[case.plant]]
+why = "1: a regular network read as fully centralized"
+value = [1]
+
+[[case]]
+graph = "pair"
+graph_sha256 = "22abd777f7f310ed1eb5fc2eccef61496cc93f1bc5d21c1d0532a97e79defd79"
+entry = "centralization_degree_in"
+derivation = """n = 2, 1 arcs. The largest in-degree is 1, at node 1; the in-degrees add up to 1. The differences add up to 2 * 1 - 1 = 1; the largest value is n (n - 1) = 2; 1/2 = 1/2."""
+value = ["1/2"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = [1]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "path10"
+graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
+entry = "centralization_degree"
+derivation = """n = 10, 9 edges. The largest degree is 2, at node 1; the degrees add up to 18. The differences add up to 10 * 2 - 18 = 2; the largest value is n (n - 1) = 90; 2/90 = 1/45."""
+value = ["1/45"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["1/36"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "real_small_activsg200"
+graph_sha256 = "b4b2ad09aa45e1c9cc6f976cfa1c7e1a5e2c3b9eb972afda761a4b245d62f850"
+entry = "centralization_degree"
+derivation = """n = 200, 245 edges. The largest degree is 11, at node 65; the degrees add up to 490. The differences add up to 200 * 11 - 490 = 1710; the largest value is n (n - 1) = 39800; 1710/39800 = 171/3980."""
+value = ["171/3980"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["95/2189"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "real_small_bea_use71"
+graph_sha256 = "175f4299539c60deb8866705e995ba43042313e15b0ddf2bfbedc74ff19b7278"
+entry = "centralization_degree"
+derivation = """n = 71, 3881 arcs (64 loops). The largest total degree is 134, at node 52; the degrees add up to 7762. The differences add up to 71 * 134 - 7762 = 1752; the largest value is 2 (n - 1)^2 = 9800; 1752/9800 = 219/1225."""
+value = ["219/1225"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["146/805"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "real_small_borders_africa"
+graph_sha256 = "9aab19609f6331745b6195ade091092e5713d80700ea50a044d07d41e2910976"
+entry = "centralization_degree"
+derivation = """n = 54, 239 arcs. The largest total degree is 21, at node 50; the degrees add up to 478. The differences add up to 54 * 21 - 478 = 656; the largest value is 2 (n - 1)^2 = 5618; 656/5618 = 328/2809."""
+value = ["328/2809"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["82/689"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "real_small_borders_europe"
+graph_sha256 = "34ab43e6a1ae50996dd311b8ac59fe6873bcafc59a633ba34e3cccc0b7513281"
+entry = "centralization_degree"
+derivation = """n = 49, 195 arcs. The largest total degree is 21, at node 2; the degrees add up to 390. The differences add up to 49 * 21 - 390 = 639; the largest value is 2 (n - 1)^2 = 4608; 639/4608 = 71/512."""
+value = ["71/512"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["213/1504"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "real_small_borders_europe"
+graph_sha256 = "34ab43e6a1ae50996dd311b8ac59fe6873bcafc59a633ba34e3cccc0b7513281"
+entry = "centralization_degree_in"
+derivation = """n = 49, 195 arcs. The largest in-degree is 10, at node 2; the in-degrees add up to 195. The differences add up to 49 * 10 - 195 = 295; the largest value is n (n - 1) = 2352; 295/2352 = 295/2352."""
+value = ["295/2352"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["295/2304"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "real_small_glottolog_chibchan"
+graph_sha256 = "49c68182efe03139a54e4d06d8db8937076b1afb6f6c7da3797c446e9891dafe"
+entry = "centralization_degree"
+derivation = """n = 59, 58 arcs. The largest total degree is 5, at node 1; the degrees add up to 116. The differences add up to 59 * 5 - 116 = 179; the largest value is 2 (n - 1)^2 = 6728; 179/6728 = 179/6728."""
+value = ["179/6728"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["179/6612"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "real_small_glottolog_chibchan"
+graph_sha256 = "49c68182efe03139a54e4d06d8db8937076b1afb6f6c7da3797c446e9891dafe"
+entry = "centralization_degree_in"
+derivation = """n = 59, 58 arcs. The largest in-degree is 4, at node 1; the in-degrees add up to 58. The differences add up to 59 * 4 - 58 = 178; the largest value is n (n - 1) = 3422; 178/3422 = 89/1711."""
+value = ["89/1711"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["89/1682"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "real_small_go_slim"
+graph_sha256 = "c3380fc8458addceee583209ab1d89da53e8bb477384853a189d893c5f350166"
+entry = "centralization_degree"
+derivation = """n = 140, 53 arcs. The largest total degree is 15, at node 100; the degrees add up to 106. The differences add up to 140 * 15 - 106 = 1994; the largest value is 2 (n - 1)^2 = 38642; 1994/38642 = 997/19321."""
+value = ["997/19321"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["997/19182"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "real_small_osm_village"
+graph_sha256 = "29c6529fe511cf0db25320b3d4b78a9c4964c305f68ed4f66734e854bc6821ee"
+entry = "centralization_degree"
+derivation = """n = 106, 220 arcs. The largest total degree is 8, at node 13; the degrees add up to 440. The differences add up to 106 * 8 - 440 = 408; the largest value is 2 (n - 1)^2 = 22050; 408/22050 = 68/3675."""
+value = ["68/3675"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["17/910"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "real_small_senate_month"
+graph_sha256 = "11430f970ffbc1a3685a0fd25a0a97d550073ea1a35de1dba47ed4684ffbed61"
+entry = "centralization_degree"
+derivation = """n = 130, 2791 edges. The largest degree is 100, at node 110; the degrees add up to 5582. The differences add up to 130 * 100 - 5582 = 7418; the largest value is n (n - 1) = 16770; 7418/16770 = 3709/8385."""
+value = ["3709/8385"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["3709/8256"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "real_small_state_migration"
+graph_sha256 = "f8e39438c12c1dd8eeb7d2a1d77b0eb8cd406d8e42eacbed93209a928ad8d5c3"
+entry = "centralization_degree"
+derivation = """n = 52, 2704 arcs (52 loops). Every node has total degree 104, so every difference is 0."""
+value = [0]
+[[case.plant]]
+why = "1: a regular network read as fully centralized"
+value = [1]
+
+[[case]]
+graph = "real_weights_dir"
+graph_sha256 = "bdf0ff046657d44b4f5edfa9bcda7db29bf94b0c1fb7f79162f7ffa94fee6346"
+entry = "centralization_degree"
+derivation = """n = 45, 208 arcs. The largest total degree is 17, at node 35; the degrees add up to 416. The differences add up to 45 * 17 - 416 = 349; the largest value is 2 (n - 1)^2 = 3872; 349/3872 = 349/3872."""
+value = ["349/3872"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["349/3784"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "real_weights_und"
+graph_sha256 = "d4f4177187ff991d3a2f1ac4c47d0ab35af97d49288ea36a3c1d69f2c0ce426a"
+entry = "centralization_degree"
+derivation = """n = 45, 104 edges. The largest degree is 9, at node 35; the degrees add up to 208. The differences add up to 45 * 9 - 208 = 197; the largest value is n (n - 1) = 1980; 197/1980 = 197/1980."""
+value = ["197/1980"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["197/1892"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "single_node"
+graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
+entry = "centralization_degree"
+derivation = """One node: the sum of differences is 0 and so is the largest value it can take, so the index is 0 / 0, undefined."""
+value = ["nan"]
+[[case.plant]]
+why = "0: no centralization reported for a single node"
+value = [0]
+[[case.plant]]
+why = "1: a single node taken for its own centre"
+value = [1]
+
+[[case]]
+graph = "southern_women"
+graph_sha256 = "94f0fa9897f2abf6f5a6b62f59ab2e8ead437f41a18f362879f2ac48d53ee742"
+entry = "centralization_degree"
+derivation = """n = 32, 89 edges. The largest degree is 14, at node 25; the degrees add up to 178. The differences add up to 32 * 14 - 178 = 270; the largest value is n (n - 1) = 992; 270/992 = 135/496."""
+value = ["135/496"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["9/31"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "centralization_degree"
+derivation = """n = 8, 7 edges. The largest degree is 7, at node 0; the degrees add up to 14. The differences add up to 8 * 7 - 14 = 42; the largest value is n (n - 1) = 56; 42/56 = 3/4."""
+value = ["3/4"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = [1]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "centralization_degree"
+derivation = """n = 7, 6 edges. The largest degree is 2, at node 0; the degrees add up to 12. The differences add up to 7 * 2 - 12 = 2; the largest value is n (n - 1) = 42; 2/42 = 1/21."""
+value = ["1/21"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["1/15"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "twomode_random"
+graph_sha256 = "82773c0aa4e19d0747bf0b6bdc5e1f953a40c6c0c19d385e334eb78a4f2cc4bb"
+entry = "centralization_degree"
+derivation = """n = 21, 39 edges. The largest degree is 8, at node 6; the degrees add up to 78. The differences add up to 21 * 8 - 78 = 90; the largest value is n (n - 1) = 420; 90/420 = 3/14."""
+value = ["3/14"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["9/38"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "twomode_weighted"
+graph_sha256 = "2a40e32293960a871b80d37ed407210a23078f63976f107ab08d1a0a59654e8f"
+entry = "centralization_degree"
+derivation = """n = 15, 27 edges. The largest degree is 6, at node 9; the degrees add up to 54. The differences add up to 15 * 6 - 54 = 36; the largest value is n (n - 1) = 210; 36/210 = 6/35."""
+value = ["6/35"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["18/91"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "uniform_weights"
+graph_sha256 = "ccca78813f4f8769ab138734cff2158fdccedd2f81857456f6749bbc44859da1"
+entry = "centralization_degree"
+derivation = """n = 40, 91 edges. The largest degree is 11, at node 23; the degrees add up to 182. The differences add up to 40 * 11 - 182 = 258; the largest value is n (n - 1) = 1560; 258/1560 = 43/260."""
+value = ["43/260"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["43/247"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "weighted_dir"
+graph_sha256 = "03c1f029200515d212513e0cfeefb7ce062827a44ea55a787ae8262af292d630"
+entry = "centralization_degree"
+derivation = """n = 50, 232 arcs. The largest total degree is 16, at node 1; the degrees add up to 464. The differences add up to 50 * 16 - 464 = 336; the largest value is 2 (n - 1)^2 = 4802; 336/4802 = 24/343."""
+value = ["24/343"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["1/14"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]
+
+[[case]]
+graph = "weighted_und"
+graph_sha256 = "4a516e857309ffd4537c0b14931af34b3c221cfe500c24e882520782f5e20e41"
+entry = "centralization_degree"
+derivation = """n = 50, 133 edges. The largest degree is 11, at node 42; the degrees add up to 266. The differences add up to 50 * 11 - 266 = 284; the largest value is n (n - 1) = 2450; 284/2450 = 142/1225."""
+value = ["142/1225"]
+[[case.plant]]
+why = "over the largest value without loops"
+value = ["71/588"]
+[[case.plant]]
+why = "the average degree in place of the largest"
+value = [0]

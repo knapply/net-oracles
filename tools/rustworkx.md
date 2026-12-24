@@ -28,5 +28,5 @@ Every state other than checked, agrees has a reason, shown in the last column an
 
 ## Findings
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f006">F006</a></td><td>convention</td><td>PageRank stops on an L1 change below n * tol</td></tr><tr><td><a href="../findings.html#f008">F008</a></td><td>convention</td><td>Undirected self-loop is one arc</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../findings.html#f006">F006</a></td><td>convention</td><td>PageRank stops on an L1 change below n * tol</td></tr><tr><td><a href="../findings.html#f008">F008</a></td><td>convention</td><td>Undirected self-loop is one arc</td></tr><tr><td><a href="../findings.html#f210">F210</a></td><td>defect</td><td>Adjacency matrix of an undirected multigraph adds the second and every further self-loop of a node twice</td></tr></tbody></table></div>
 {% endraw %}

@@ -20,7 +20,7 @@ from scipy import sparse
 from sknetwork.clustering import get_modularity
 from sknetwork.path import get_distances
 import sknetwork.ranking as ranking
-from sknetwork.linalg import LanczosSVD
+from sknetwork.linalg import LanczosSVD, get_laplacian, normalize
 from sknetwork.ranking import HITS, PageRank
 from sknetwork.topology import get_connected_components, get_core_decomposition
 
@@ -92,6 +92,13 @@ def compute(variant: str, spec: dict, fx):
     wt = bool(e.get("weighted"))
     if n == 0:
         return None
+    if fn == "matrix_operators" and e["kind"] == "transition":
+        # rows divided by their sums; a row of zeros is left as it is
+        return [float(x) for x in normalize(matrix(fx, weighted=wt), p=1).toarray().ravel()]
+    if fn == "matrix_operators" and e["kind"] == "signless_laplacian":
+        # L = D - A from the tool, D its row sums: L + 2A = D + A
+        a = matrix(fx, weighted=wt)
+        return [float(x) for x in (get_laplacian(a) + 2 * a).toarray().ravel()]
     if fn == "graph_eigenvectors":
         return spectral_pairs(e, fx)
     if fn == "pagerank" and e.get("directed", True) \

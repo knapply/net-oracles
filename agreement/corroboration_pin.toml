@@ -40,7 +40,13 @@
 # 157 to 174 (key-teeth), a raise: 17 of 19 further entries of the same kind (matrices, spectra and largest
 # eigenvalues with NetworkX's loops, assortativity_degree_weighted, centralization_degree_in). The other two,
 # gm_normalized_laplacian and its weighted form, keep graspologic on undirected graphs. No value changed.
-uncorroborated_entries = 174
+# 174 to 151 (corroborate-9): the 17, centralization_degree and gmx entries of the same matrices have second sources:
+# graph-tool's spectral module (adjacency, modularity, transition, normalized and signless Laplacian, incidence),
+# rustworkx (adjacency), igraph (modularity matrix, strength assortativity), scikit-network (transition, signless),
+# graspologic (normalized Laplacian), the Brain Connectivity Toolbox (strength assortativity), sna (in-degree
+# centralization with loops) and answers/ (degree_centralization_loops, spectra_closed_forms,
+# largest_eigenpairs_closed_forms).
+uncorroborated_entries = 151
 no_reference_entries = 37
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
@@ -333,7 +339,10 @@ no_reference_entries = 37
 # (adjacency 37 and 12, modularity 34 and 12, incidence 37, normalized Laplacian 12 and 4, its directed rows
 # only: graspologic holds the 31 undirected ones), gmx_* and gsp_* matrices and spectra 174, largest
 # eigenvalues 61, all on NetworkX, and assortativity_degree_weighted 12 on NetworkX, centralization_degree_in 16 on igraph.
-uncorroborated_rows = 6401
+# 6401 to 5817 (corroborate-9): 584 rows of the 26 entries above and their partial twins. Of the 19 entries added last,
+# 411 rows, 400 leave; what stays is the incidence matrix on the four networks with self-loops (8 rows: graph-tool
+# writes 2 for a loop, R's network 1) and the modularity spectrum on multi_loops_und (3: no tool side).
+uncorroborated_rows = 5817
 unexplained_entries = 0
 # 52 to 54 (def-fix-2): leiden_connected and leiden_connected_cpm, which held one tool's count of pieces
 # as the definition's value, are object checks now (the share of connected groups of the answered

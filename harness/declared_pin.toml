@@ -37,4 +37,6 @@
 # 301 to 300 (batch-3, merge of r2-fuzz-ci): NetworkX's weighted eigenvector on fem_mesh2d is declared
 # undefined (two leading eigenvalues 8e-7 apart), not different.
 # 300 to 299 (key-teeth): betweenness of bct, twice the value on an undirected network.
-unchecked = 299
+# 299 to 296 (corroborate-9): graspologic's normalized Laplacian (two entries) agrees on directed graphs too
+# once it is given the reversed arcs; igraph's leading_eigen declares undefined graphs only (its line was left over).
+unchecked = 296

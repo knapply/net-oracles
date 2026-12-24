@@ -219,6 +219,8 @@ assort_degree_weighted:
       undefined_reason: >-
         assortativity_wei(flag = 0) is the undirected coefficient; directed
         fixtures are not passed to it.
+    pyigraph:
+      call: "Graph.assortativity(out-strength, in-strength, directed) with igraph's own strengths as the values, every edge counted once whatever its weight; an undirected graph as its symmetric digraph, a self-loop one arc, because igraph's undirected coefficient counts a loop in both orientations"
 
 assort_degree_subset:
   non_numbers: [nan]

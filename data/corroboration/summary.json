@@ -2,9 +2,9 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 174,
+  "uncorroborated_entries": 151,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 6401,
+  "uncorroborated_rows": 5817,
   "unexplained_entries": 0,
   "constant_entries": 54
  },
@@ -29,24 +29,24 @@
  },
  "entries": {
   "constant": 54,
-  "corroborated": 960,
+  "corroborated": 981,
   "no-reference": 37,
-  "partial": 301,
-  "uncorroborated": 174
+  "partial": 303,
+  "uncorroborated": 151
  },
  "rows": {
   "constant": 1470,
-  "corroborated": 29585,
-  "single": 5921,
-  "split": 480,
+  "corroborated": 30169,
+  "single": 5346,
+  "split": 471,
   "unchecked": 7175
  },
  "corroborated_by": {
   "value_checked_rows": 35986,
-  "corroborated_rows": 29585,
-  "two_tools": 10316,
-  "definition_tool": 18672,
-  "tool_answer": 308,
+  "corroborated_rows": 30169,
+  "two_tools": 10761,
+  "definition_tool": 18774,
+  "tool_answer": 345,
   "definition_answer": 289,
   "definition_tool_in_tool_area": 2510,
   "tool_areas": {
@@ -621,19 +621,9 @@
   },
   {
    "fixture": "complete5_dir",
-   "entry": "gm_aperiodic",
+   "entry": "gm_adjacency",
    "a": "definition",
-   "b": "networkx",
-   "plant": "ulp",
-   "expect": "differs",
-   "outcome": "differs",
-   "ok": true
-  },
-  {
-   "fixture": "complete5_dir",
-   "entry": "gmx_laplacian",
-   "a": "definition",
-   "b": "networkx",
+   "b": "graphtool",
    "plant": "x2",
    "expect": "differs",
    "outcome": "differs",
@@ -641,9 +631,29 @@
   },
   {
    "fixture": "complete5_dir",
-   "entry": "gmx_laplacian",
+   "entry": "gm_adjacency",
    "a": "definition",
-   "b": "networkx",
+   "b": "graphtool",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "gmx_adjacency",
+   "a": "definition",
+   "b": "graphtool",
+   "plant": "x2",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "gmx_adjacency",
+   "a": "definition",
+   "b": "graphtool",
    "plant": "x0.5",
    "expect": "agree",
    "outcome": "agree",
@@ -1121,15 +1131,15 @@
   }
  ],
  "vectors": {
-  "value": 88715,
-  "uncorroborated": 11357,
+  "value": 89532,
+  "uncorroborated": 10195,
   "uncorroborated_by_oracle": {
-   "definition": 5941,
-   "networkx": 4248,
+   "definition": 5357,
+   "networkx": 3723,
    "stats": 213,
    "pyigraph": 210,
    "homophily": 183,
-   "igraph": 181,
+   "igraph": 128,
    "sna": 110,
    "ergm": 96,
    "concorr": 57,
@@ -1157,8 +1167,8 @@
    "uncorroborated": 1
   },
   "assortativity": {
-   "corroborated": 13,
-   "partial": 14,
+   "corroborated": 14,
+   "partial": 13,
    "uncorroborated": 3
   },
   "automorphisms": {
@@ -1247,9 +1257,8 @@
    "partial": 6
   },
   "eigenvectors": {
-   "corroborated": 3,
-   "partial": 6,
-   "uncorroborated": 3
+   "corroborated": 4,
+   "partial": 8
   },
   "epidemics": {
    "constant": 1,
@@ -1270,9 +1279,9 @@
    "uncorroborated": 3
   },
   "graph_matrices": {
-   "corroborated": 6,
-   "partial": 3,
-   "uncorroborated": 10
+   "corroborated": 12,
+   "partial": 2,
+   "uncorroborated": 5
   },
   "graph_theory": {
    "constant": 4,
@@ -1405,14 +1414,13 @@
    "corroborated": 41
   },
   "spectral": {
-   "corroborated": 36,
+   "corroborated": 37,
    "partial": 14,
-   "uncorroborated": 3
+   "uncorroborated": 2
   },
   "spectral_matrices": {
-   "corroborated": 8,
-   "partial": 2,
-   "uncorroborated": 12
+   "corroborated": 18,
+   "partial": 4
   },
   "steiner": {
    "no-reference": 4,
@@ -1432,9 +1440,9 @@
    "partial": 9
   },
   "topography": {
-   "corroborated": 37,
+   "corroborated": 39,
    "partial": 3,
-   "uncorroborated": 3
+   "uncorroborated": 1
   },
   "traversal": {
    "uncorroborated": 19
@@ -1467,8 +1475,8 @@
  "lanes": {
   "N11a": 20,
   "N11b": 76,
-  "N11c": 154,
-  "N11d": 262
+  "N11c": 148,
+  "N11d": 247
  },
  "no_second_source": {
   "kinds": {
@@ -1504,10 +1512,6 @@
    "assort_numeric_subset_set_values": {
     "kind": "restated",
     "reason": "NetworkX's reading of a set of nodes, against its own documentation (F133): an edge counts only when both ends are in the set, or when the value at its other end is one the set holds; written out so that the tool's declared difference in the plain entries is held to a value What would corroborate it: nothing needs to: the entries exist to test NetworkX's declared difference, and mixing_degree_subset, assort_degree_subset and assort_numeric_subset are the measures a tool should be held to"
-   },
-   "assortativity_degree_weighted": {
-    "kind": "restated",
-    "reason": "as assort_degree_weighted: Newman's coefficient applied to the strengths with every edge counted once whatever its weight, the reading of NetworkX's weight argument What would corroborate it: the Brain Connectivity Toolbox's assortativity_wei, which takes the same reading on undirected graphs, run for this entry too; a second tool for the directed ones"
    },
    "bcapprox_mean": {
     "kind": "bound",
@@ -1552,14 +1556,6 @@
    "centralization_closeness_sna": {
     "kind": "restated",
     "reason": "the divisor on directed graphs is sna's (n - 1)^2 / n, which is not a maximum of the index it divides (the out-star on four nodes gives 4/3) What would corroborate it: the undivided sum of differences compared with a second tool, or a maximum derived by enumeration for directed graphs"
-   },
-   "centralization_degree": {
-    "kind": "restated",
-    "reason": "the divisor is igraph's: with a loop allowed at every node it is (n - 1) n on an undirected graph, which the star without loops does not attain (Freeman's is (n - 1)(n - 2)), and 2 (n - 1)^2 for the total degree of a directed one What would corroborate it: a second tool with a loop allowed in the maximum; Freeman's own divisor is held by centralization_degree_ucinet and the sna entries"
-   },
-   "centralization_degree_in": {
-    "kind": "restated",
-    "reason": "as centralization_degree: the divisor is igraph's, with a loop allowed at every node, which the star without loops does not attain What would corroborate it: a second tool with a loop allowed in the maximum; Freeman's own divisor is held by the sna entries"
    },
    "centralization_eigenvector": {
     "kind": "restated",
@@ -1745,18 +1741,6 @@
     "kind": "restated",
     "reason": "the common ancestor is taken in the breadth-first tree from node 0 with the neighbours in the order NetworkX builds that tree; only on a graph that is a tree is the answer fixed by the literature What would corroborate it: the rows of the fixtures that are trees, where the root paths are unique, or a second tool given the same rooted tree"
    },
-   "eig_modularity_largest": {
-    "kind": "restated",
-    "reason": "the largest eigenvalue is of NetworkX's matrix, with an undirected loop entered once in A and in the degrees (gm_modularity, gmx_signless) What would corroborate it: a second tool's largest eigenvalue on loop-free graphs, or closed forms on regular graphs (2 d for the signless Laplacian) as exact known answers"
-   },
-   "eig_modularity_largest_lanczos": {
-    "kind": "restated",
-    "reason": "the largest eigenvalue is of NetworkX's matrix, with an undirected loop entered once in A and in the degrees (gm_modularity, gmx_signless) What would corroborate it: a second tool's largest eigenvalue on loop-free graphs, or closed forms on regular graphs (2 d for the signless Laplacian) as exact known answers"
-   },
-   "eig_signless_largest": {
-    "kind": "restated",
-    "reason": "the largest eigenvalue is of NetworkX's matrix, with an undirected loop entered once in A and in the degrees (gm_modularity, gmx_signless) What would corroborate it: a second tool's largest eigenvalue on loop-free graphs, or closed forms on regular graphs (2 d for the signless Laplacian) as exact known answers"
-   },
    "ergm_fit_exact5_dir_gwesp": {
     "kind": "in_house",
     "reason": "On both fixtures with a finite maximum ergm's own fit gives no estimate, so the R side maximizes the likelihood itself over ergm's list of every network (exact_on): a second enumeration written here. The other exact fits, where ergm converges, are checked against ergm's estimate."
@@ -1817,14 +1801,6 @@
     "kind": "restated",
     "reason": "an m by n triangular lattice graph with this rule for the last column and row and this numbering of the nodes is NetworkX's construction; no source outside it defines the graph this way What would corroborate it: a second generator of the same lattice compared up to isomorphism, or the counts of nodes, edges and triangles derived by hand"
    },
-   "gm_adjacency": {
-    "kind": "restated",
-    "reason": "NetworkX's conventions where the papers are silent or differ, as in gmx_adjacency and gmx_modularity: an undirected loop enters the matrix once (Newman's has 2 there) and the degrees are the row sums of that matrix What would corroborate it: a second tool's matrices on loop-free undirected graphs, where they are the textbook ones, or entries with a loop counted twice"
-   },
-   "gm_adjacency_weighted": {
-    "kind": "restated",
-    "reason": "NetworkX's conventions where the papers are silent or differ, as in gmx_adjacency and gmx_modularity: an undirected loop enters the matrix once (Newman's has 2 there) and the degrees are the row sums of that matrix What would corroborate it: a second tool's matrices on loop-free undirected graphs, where they are the textbook ones, or entries with a loop counted twice"
-   },
    "gm_bethe_hessian_weighted": {
     "kind": "restated",
     "reason": "the matrix and its regularizer r = sqrt(sum d^2 / sum d - 1) are the papers' (Saade, Krzakala and Zdeborova 2014; Le and Levina 2015), defined there for graphs without weights; putting the weights into A and D while r keeps the unweighted degrees is how NetworkX reads a weighted graph, restated What would corroborate it: a published Bethe Hessian for weighted graphs that says where the weights enter, with a tool that implements it; until then the weighted matrix is one tool's reading (gm_bethe_hessian, without weights, follows the papers)"
@@ -1844,66 +1820,6 @@
    "gm_fiedler_vector_normalized": {
     "kind": "restated",
     "reason": "the Fiedler vector is defined up to sign; the sign reported (the first entry negative unless it is nearly zero) is NetworkX's, restated with a threshold of the definition's own What would corroborate it: the vector compared up to sign (the manifest has sign-free comparisons), with the Fiedler value corroborated by its own entry and closed forms on paths, complete graphs and stars"
-   },
-   "gm_incidence": {
-    "kind": "restated",
-    "reason": "the column of a loop is left empty, as NetworkX leaves it; the oriented incidence matrix of a graph with loops is defined otherwise elsewhere (a 2, a 1 or a half-edge), and the literature's is for simple graphs What would corroborate it: a second tool's incidence matrix, or the identity B B^T = L on loop-free graphs as an exact known answer"
-   },
-   "gm_modularity": {
-    "kind": "restated",
-    "reason": "NetworkX's conventions where the papers are silent or differ, as in gmx_adjacency and gmx_modularity: an undirected loop enters the matrix once (Newman's has 2 there) and the degrees are the row sums of that matrix What would corroborate it: a second tool's matrices on loop-free undirected graphs, where they are the textbook ones, or entries with a loop counted twice"
-   },
-   "gm_modularity_weighted": {
-    "kind": "restated",
-    "reason": "NetworkX's conventions where the papers are silent or differ, as in gmx_adjacency and gmx_modularity: an undirected loop enters the matrix once (Newman's has 2 there) and the degrees are the row sums of that matrix What would corroborate it: a second tool's matrices on loop-free undirected graphs, where they are the textbook ones, or entries with a loop counted twice"
-   },
-   "gmx_adjacency": {
-    "kind": "restated",
-    "reason": "NetworkX's conventions where the papers are silent or differ: an undirected loop enters the matrix once (Newman's has 2 there), the degrees are the row sums of that matrix, and a directed Laplacian is scaled by out-degrees What would corroborate it: a second tool's matrices on loop-free undirected graphs, where they are the textbook ones, or entries with a loop counted twice"
-   },
-   "gmx_adjacency_weighted": {
-    "kind": "restated",
-    "reason": "NetworkX's conventions where the papers are silent or differ: an undirected loop enters the matrix once (Newman's has 2 there), the degrees are the row sums of that matrix, and a directed Laplacian is scaled by out-degrees What would corroborate it: a second tool's matrices on loop-free undirected graphs, where they are the textbook ones, or entries with a loop counted twice"
-   },
-   "gmx_incidence": {
-    "kind": "restated",
-    "reason": "as the other gmx entries: an undirected loop enters the matrix and the degrees once, a directed matrix is scaled by out-degrees, the column of a loop is left empty in the incidence matrix, and the spectra are those of these matrices What would corroborate it: a second tool's matrices or spectra on loop-free undirected graphs, where they are the textbook ones, or entries with a loop counted twice"
-   },
-   "gmx_modularity": {
-    "kind": "restated",
-    "reason": "NetworkX's conventions where the papers are silent or differ: an undirected loop enters the matrix once (Newman's has 2 there), the degrees are the row sums of that matrix, and a directed Laplacian is scaled by out-degrees What would corroborate it: a second tool's matrices on loop-free undirected graphs, where they are the textbook ones, or entries with a loop counted twice"
-   },
-   "gmx_modularity_weighted": {
-    "kind": "restated",
-    "reason": "NetworkX's conventions where the papers are silent or differ: an undirected loop enters the matrix once (Newman's has 2 there), the degrees are the row sums of that matrix, and a directed Laplacian is scaled by out-degrees What would corroborate it: a second tool's matrices on loop-free undirected graphs, where they are the textbook ones, or entries with a loop counted twice"
-   },
-   "gmx_normalized_laplacian": {
-    "kind": "restated",
-    "reason": "NetworkX's conventions where the papers are silent or differ: an undirected loop enters the matrix once (Newman's has 2 there), the degrees are the row sums of that matrix, and a directed Laplacian is scaled by out-degrees What would corroborate it: a second tool's matrices on loop-free undirected graphs, where they are the textbook ones, or entries with a loop counted twice"
-   },
-   "gmx_normalized_laplacian_weighted": {
-    "kind": "restated",
-    "reason": "as the other gmx entries: an undirected loop enters the matrix and the degrees once, a directed matrix is scaled by out-degrees, the column of a loop is left empty in the incidence matrix, and the spectra are those of these matrices What would corroborate it: a second tool's matrices or spectra on loop-free undirected graphs, where they are the textbook ones, or entries with a loop counted twice"
-   },
-   "gmx_signless": {
-    "kind": "restated",
-    "reason": "as the other gmx entries: an undirected loop enters the matrix and the degrees once, a directed matrix is scaled by out-degrees, the column of a loop is left empty in the incidence matrix, and the spectra are those of these matrices What would corroborate it: a second tool's matrices or spectra on loop-free undirected graphs, where they are the textbook ones, or entries with a loop counted twice"
-   },
-   "gmx_signless_weighted": {
-    "kind": "restated",
-    "reason": "as the other gmx entries: an undirected loop enters the matrix and the degrees once, a directed matrix is scaled by out-degrees, the column of a loop is left empty in the incidence matrix, and the spectra are those of these matrices What would corroborate it: a second tool's matrices or spectra on loop-free undirected graphs, where they are the textbook ones, or entries with a loop counted twice"
-   },
-   "gmx_transition": {
-    "kind": "restated",
-    "reason": "as the other gmx entries: an undirected loop enters the matrix and the degrees once, a directed matrix is scaled by out-degrees, the column of a loop is left empty in the incidence matrix, and the spectra are those of these matrices What would corroborate it: a second tool's matrices or spectra on loop-free undirected graphs, where they are the textbook ones, or entries with a loop counted twice"
-   },
-   "gsp_adjacency": {
-    "kind": "restated",
-    "reason": "as the other gmx entries: an undirected loop enters the matrix and the degrees once, a directed matrix is scaled by out-degrees, the column of a loop is left empty in the incidence matrix, and the spectra are those of these matrices What would corroborate it: a second tool's matrices or spectra on loop-free undirected graphs, where they are the textbook ones, or entries with a loop counted twice"
-   },
-   "gsp_modularity": {
-    "kind": "restated",
-    "reason": "as the other gmx entries: an undirected loop enters the matrix and the degrees once, a directed matrix is scaled by out-degrees, the column of a loop is left empty in the incidence matrix, and the spectra are those of these matrices What would corroborate it: a second tool's matrices or spectra on loop-free undirected graphs, where they are the textbook ones, or entries with a loop counted twice"
    },
    "gt_match_greedy": {
     "kind": "restated",
@@ -2334,14 +2250,14 @@
   "unexplained": []
  },
  "restated": {
-  "entries": 197,
+  "entries": 192,
   "by_status": {
    "constant": 1,
-   "corroborated": 3,
-   "partial": 35,
-   "uncorroborated": 158
+   "corroborated": 22,
+   "partial": 34,
+   "uncorroborated": 135
   },
-  "rows_one_source": 4980
+  "rows_one_source": 4393
  },
  "families": [
   {
@@ -2536,6 +2452,55 @@
    ],
    "verified_by": [
     "worked by hand"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "degree_centralization_loops",
+   "measure": "Freeman's degree centralization when a network may have a loop at every node (centralization_degree, centralization_degree_in)",
+   "cases": 43,
+   "path": "answers/families/degree_centralization_loops.toml",
+   "graphs": [
+    "complete5_dir",
+    "complete6",
+    "cycle7_dir",
+    "davis_twomode",
+    "empty",
+    "florentine",
+    "gnp_dir_dense",
+    "gnp_dir_sparse",
+    "gnp_und_dense",
+    "gnp_und_sparse",
+    "karate",
+    "kite",
+    "les_miserables",
+    "multi_loops_dir",
+    "multi_loops_und",
+    "pair",
+    "path10",
+    "real_small_activsg200",
+    "real_small_bea_use71",
+    "real_small_borders_africa",
+    "real_small_borders_europe",
+    "real_small_glottolog_chibchan",
+    "real_small_go_slim",
+    "real_small_osm_village",
+    "real_small_senate_month",
+    "real_small_state_migration",
+    "real_weights_dir",
+    "real_weights_und",
+    "single_node",
+    "southern_women",
+    "star8",
+    "two_triangles_isolate",
+    "twomode_random",
+    "twomode_weighted",
+    "uniform_weights",
+    "weighted_dir",
+    "weighted_und"
+   ],
+   "verified_by": [
+    "the maxima worked by hand; largest degree and number of edges counted from the edge lists; compared with the goldens of igraph and the definition oracle"
    ],
    "signed_by": []
   },
@@ -2820,6 +2785,20 @@
    ],
    "verified_by": [
     "worked by hand from the definitions"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "largest_eigenpairs_closed_forms",
+   "measure": "the two largest eigenvalues, a 1 for each simple one and its unit vector with the largest entry positive (eig_signless_largest, eig_modularity_largest, eig_modularity_largest_lanczos)",
+   "cases": 6,
+   "path": "answers/families/largest_eigenpairs_closed_forms.toml",
+   "graphs": [
+    "complete6",
+    "star8"
+   ],
+   "verified_by": [
+    "worked by hand; compared with the goldens of the definition oracle and NetworkX"
    ],
    "signed_by": []
   },
@@ -3279,6 +3258,22 @@
    "signed_by": []
   },
   {
+   "id": "spectra_closed_forms",
+   "measure": "every eigenvalue of the adjacency matrix and of the modularity matrix A - k k' / 2m, increasing (gsp_adjacency, gsp_modularity)",
+   "cases": 6,
+   "path": "answers/families/spectra_closed_forms.toml",
+   "graphs": [
+    "complete6",
+    "path10",
+    "single_node",
+    "star8"
+   ],
+   "verified_by": [
+    "worked by hand; compared with the goldens of the definition oracle and NetworkX"
+   ],
+   "signed_by": []
+  },
+  {
    "id": "spinglass_forced",
    "measure": "spinglass_quality: the mean over seeds of the modularity of the spinglass partition (communities.yaml)",
    "cases": 2,
@@ -3606,6 +3601,51 @@
    "outcome": "agree",
    "positions": 4,
    "of": 4
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "complete5_dir",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "complete5_dir",
+   "entry": "centralization_degree",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "complete5_dir",
+   "entry": "centralization_degree_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "complete5_dir",
+   "entry": "centralization_degree_in",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "complete5_dir",
+   "entry": "centralization_degree_in",
+   "against": "sna",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "concor_missing_unsplit",
@@ -4166,6 +4206,24 @@
    "of": 5
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "complete6",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "complete6",
+   "entry": "centralization_degree",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "concor_missing_unsplit",
    "fixture": "complete6",
    "entry": "concor_missing",
@@ -4292,6 +4350,60 @@
    "of": 47
   },
   {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "complete6",
+   "entry": "eig_modularity_largest",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 16,
+   "of": 16
+  },
+  {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "complete6",
+   "entry": "eig_modularity_largest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 16,
+   "of": 16
+  },
+  {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "complete6",
+   "entry": "eig_modularity_largest_lanczos",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 16,
+   "of": 16
+  },
+  {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "complete6",
+   "entry": "eig_modularity_largest_lanczos",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 16,
+   "of": 16
+  },
+  {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "complete6",
+   "entry": "eig_signless_largest",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 16,
+   "of": 16
+  },
+  {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "complete6",
+   "entry": "eig_signless_largest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 16,
+   "of": 16
+  },
+  {
    "family": "ergm_change_sums_contested",
    "fixture": "complete6",
    "entry": "ergm_terms_change_sums_undirected_contested",
@@ -4344,6 +4456,42 @@
    "outcome": "agree",
    "positions": 3,
    "of": 3
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "complete6",
+   "entry": "gsp_adjacency",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "complete6",
+   "entry": "gsp_adjacency",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "complete6",
+   "entry": "gsp_modularity",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "complete6",
+   "entry": "gsp_modularity",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
   },
   {
    "family": "path_growing_matching",
@@ -4839,6 +4987,51 @@
    "outcome": "agree",
    "positions": 5,
    "of": 5
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "cycle7_dir",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "cycle7_dir",
+   "entry": "centralization_degree",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "cycle7_dir",
+   "entry": "centralization_degree_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "cycle7_dir",
+   "entry": "centralization_degree_in",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "cycle7_dir",
+   "entry": "centralization_degree_in",
+   "against": "sna",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "cycle_ratio_forced_cycles",
@@ -5831,6 +6024,24 @@
    "of": 14
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "davis_twomode",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "davis_twomode",
+   "entry": "centralization_degree",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "davis_twomode",
    "entry": "pl_embedding",
@@ -6033,6 +6244,51 @@
    "fixture": "empty",
    "entry": "centralization_closeness_ucinet",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "empty",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "empty",
+   "entry": "centralization_degree",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "empty",
+   "entry": "centralization_degree_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "empty",
+   "entry": "centralization_degree_in",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "empty",
+   "entry": "centralization_degree_in",
+   "against": "sna",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -7262,6 +7518,24 @@
    "of": 25
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "florentine",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "florentine",
+   "entry": "centralization_degree",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "extendability_zero",
    "fixture": "florentine",
    "entry": "maximal_extendability",
@@ -7305,6 +7579,24 @@
    "outcome": "agree",
    "positions": 2,
    "of": 2
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "gnp_dir_dense",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "gnp_dir_dense",
+   "entry": "centralization_degree",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "directed_girth",
@@ -7356,6 +7648,24 @@
    "fixture": "gnp_dir_sparse",
    "entry": "centralization_closeness_ucinet",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "gnp_dir_sparse",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "gnp_dir_sparse",
+   "entry": "centralization_degree",
+   "against": "igraph",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -7415,6 +7725,24 @@
    "of": 1
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "gnp_und_dense",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "gnp_und_dense",
+   "entry": "centralization_degree",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "gnp_und_dense",
    "entry": "pl_embedding",
@@ -7446,6 +7774,24 @@
    "fixture": "gnp_und_sparse",
    "entry": "centralization_closeness_ucinet",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "gnp_und_sparse",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "gnp_und_sparse",
+   "entry": "centralization_degree",
+   "against": "igraph",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -7622,6 +7968,24 @@
    "of": 1
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "karate",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "karate",
+   "entry": "centralization_degree",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "karate",
    "entry": "pl_embedding",
@@ -7644,6 +8008,24 @@
    "fixture": "karate",
    "entry": "st_embedding",
    "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "kite",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "kite",
+   "entry": "centralization_degree",
+   "against": "igraph",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -7712,6 +8094,24 @@
    "of": 2
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "les_miserables",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "les_miserables",
+   "entry": "centralization_degree",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "les_miserables",
    "entry": "pl_embedding",
@@ -7752,6 +8152,24 @@
    "fixture": "multi_loops_dir",
    "entry": "centralization_closeness_ucinet",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "multi_loops_dir",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "multi_loops_dir",
+   "entry": "centralization_degree",
+   "against": "igraph",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -7815,6 +8233,24 @@
    "fixture": "multi_loops_und",
    "entry": "centralization_closeness_ucinet",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "multi_loops_und",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "multi_loops_und",
+   "entry": "centralization_degree",
+   "against": "igraph",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -8202,6 +8638,51 @@
    "fixture": "pair",
    "entry": "centralization_closeness_ucinet",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "pair",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "pair",
+   "entry": "centralization_degree",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "pair",
+   "entry": "centralization_degree_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "pair",
+   "entry": "centralization_degree_in",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "pair",
+   "entry": "centralization_degree_in",
+   "against": "sna",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -9782,6 +10263,24 @@
    "of": 7
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "path10",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "path10",
+   "entry": "centralization_degree",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "current_flow_subset_small_graphs",
    "fixture": "path10",
    "entry": "cx_cfb_subset",
@@ -9879,6 +10378,24 @@
    "outcome": "agree",
    "positions": 3,
    "of": 3
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "path10",
+   "entry": "gsp_adjacency",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 10,
+   "of": 10
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "path10",
+   "entry": "gsp_adjacency",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 10,
+   "of": 10
   },
   {
    "family": "path_growing_matching",
@@ -10493,6 +11010,24 @@
    "of": 100
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_activsg200",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_activsg200",
+   "entry": "centralization_degree",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "real_small_activsg200",
    "entry": "pl_embedding",
@@ -10533,6 +11068,24 @@
    "fixture": "real_small_bea_use71",
    "entry": "centralization_closeness_ucinet",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_bea_use71",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_bea_use71",
+   "entry": "centralization_degree",
+   "against": "igraph",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -10596,6 +11149,24 @@
    "fixture": "real_small_borders_africa",
    "entry": "centralization_closeness_ucinet",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_borders_africa",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_borders_africa",
+   "entry": "centralization_degree",
+   "against": "igraph",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -10668,6 +11239,51 @@
    "fixture": "real_small_borders_europe",
    "entry": "centralization_closeness_ucinet",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_borders_europe",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_borders_europe",
+   "entry": "centralization_degree",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_borders_europe",
+   "entry": "centralization_degree_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_borders_europe",
+   "entry": "centralization_degree_in",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_borders_europe",
+   "entry": "centralization_degree_in",
+   "against": "sna",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -10745,6 +11361,51 @@
    "of": 1
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_glottolog_chibchan",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_glottolog_chibchan",
+   "entry": "centralization_degree",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_glottolog_chibchan",
+   "entry": "centralization_degree_in",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_glottolog_chibchan",
+   "entry": "centralization_degree_in",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_glottolog_chibchan",
+   "entry": "centralization_degree_in",
+   "against": "sna",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "walk_sample_reach",
    "fixture": "real_small_glottolog_chibchan",
    "entry": "rws_nodes",
@@ -10772,6 +11433,24 @@
    "of": 1
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_go_slim",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_go_slim",
+   "entry": "centralization_degree",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "walk_sample_reach",
    "fixture": "real_small_go_slim",
    "entry": "rws_nodes",
@@ -10788,6 +11467,24 @@
    "outcome": "agree",
    "positions": 2,
    "of": 2
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_osm_village",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_osm_village",
+   "entry": "centralization_degree",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "directed_girth",
@@ -10817,6 +11514,24 @@
    "of": 2
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_senate_month",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_senate_month",
+   "entry": "centralization_degree",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "real_small_senate_month",
    "entry": "pl_embedding",
@@ -10839,6 +11554,24 @@
    "fixture": "real_small_senate_month",
    "entry": "st_embedding",
    "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_state_migration",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_state_migration",
+   "entry": "centralization_degree",
+   "against": "igraph",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -10907,6 +11640,24 @@
    "of": 1
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "real_weights_dir",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_weights_dir",
+   "entry": "centralization_degree",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "directed_girth",
    "fixture": "real_weights_dir",
    "entry": "cyc_girth",
@@ -10947,6 +11698,24 @@
    "fixture": "real_weights_dir",
    "entry": "st_embedding",
    "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_weights_und",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_weights_und",
+   "entry": "centralization_degree",
+   "against": "igraph",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -11136,6 +11905,24 @@
    "fixture": "single_node",
    "entry": "centralization_closeness_ucinet",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "single_node",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "single_node",
+   "entry": "centralization_degree",
+   "against": "igraph",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -11508,6 +12295,24 @@
    "outcome": "agree",
    "positions": 0,
    "of": 0
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "single_node",
+   "entry": "gsp_adjacency",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "single_node",
+   "entry": "gsp_adjacency",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "no_edge_forced",
@@ -12716,6 +13521,24 @@
    "of": 1
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "southern_women",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "southern_women",
+   "entry": "centralization_degree",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "southern_women",
    "entry": "pl_embedding",
@@ -12932,6 +13755,24 @@
    "of": 1
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "star8",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "star8",
+   "entry": "centralization_degree",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "greedy_colour_orders",
    "fixture": "star8",
    "entry": "color_independent_set",
@@ -13103,6 +13944,60 @@
    "of": 23
   },
   {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "star8",
+   "entry": "eig_modularity_largest",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 20,
+   "of": 20
+  },
+  {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "star8",
+   "entry": "eig_modularity_largest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 20,
+   "of": 20
+  },
+  {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "star8",
+   "entry": "eig_modularity_largest_lanczos",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 20,
+   "of": 20
+  },
+  {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "star8",
+   "entry": "eig_modularity_largest_lanczos",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 20,
+   "of": 20
+  },
+  {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "star8",
+   "entry": "eig_signless_largest",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 20,
+   "of": 20
+  },
+  {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "star8",
+   "entry": "eig_signless_largest",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 20,
+   "of": 20
+  },
+  {
    "family": "ergm_change_sums_contested",
    "fixture": "star8",
    "entry": "ergm_terms_change_sums_undirected_contested",
@@ -13119,6 +14014,42 @@
    "outcome": "agree",
    "positions": 3,
    "of": 3
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "star8",
+   "entry": "gsp_adjacency",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "star8",
+   "entry": "gsp_adjacency",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "star8",
+   "entry": "gsp_modularity",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "star8",
+   "entry": "gsp_modularity",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 8,
+   "of": 8
   },
   {
    "family": "path_growing_matching",
@@ -14034,6 +14965,24 @@
    "fixture": "two_triangles_isolate",
    "entry": "centralization_closeness_ucinet",
    "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "two_triangles_isolate",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "two_triangles_isolate",
+   "entry": "centralization_degree",
+   "against": "igraph",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -15056,6 +16005,24 @@
    "of": 49
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "twomode_random",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "twomode_random",
+   "entry": "centralization_degree",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "twomode_random",
    "entry": "pl_embedding",
@@ -15092,6 +16059,24 @@
    "of": 2
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "twomode_weighted",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "twomode_weighted",
+   "entry": "centralization_degree",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "twomode_weighted",
    "entry": "pl_embedding",
@@ -15126,6 +16111,24 @@
    "outcome": "agree",
    "positions": 2,
    "of": 2
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "uniform_weights",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "uniform_weights",
+   "entry": "centralization_degree",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "reaching_uniform_weights",
@@ -15191,6 +16194,24 @@
    "of": 1
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "weighted_dir",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "weighted_dir",
+   "entry": "centralization_degree",
+   "against": "igraph",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "directed_girth",
    "fixture": "weighted_dir",
    "entry": "cyc_girth",
@@ -15240,6 +16261,24 @@
    "fixture": "weighted_dir",
    "entry": "st_embedding",
    "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "weighted_und",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "weighted_und",
+   "entry": "centralization_degree",
+   "against": "igraph",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -15417,6 +16456,68 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "node 3 for node 4"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "complete5_dir",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "complete5_dir",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "complete5_dir",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1: a regular network read as fully centralized"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "complete5_dir",
+   "entry": "centralization_degree_in",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "complete5_dir",
+   "entry": "centralization_degree_in",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "complete5_dir",
+   "entry": "centralization_degree_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1: a regular network read as fully centralized"
   },
   {
    "family": "concor_missing_unsplit",
@@ -16460,6 +17561,37 @@
    "why": "node 5 for node 4"
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "complete6",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "complete6",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "complete6",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1: a regular network read as fully centralized"
+  },
+  {
    "family": "concor_missing_unsplit",
    "fixture": "complete6",
    "entry": "concor_missing",
@@ -16712,6 +17844,99 @@
    "why": "only the endpoints counted"
   },
   {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "complete6",
+   "entry": "eig_modularity_largest",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "complete6",
+   "entry": "eig_modularity_largest",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "complete6",
+   "entry": "eig_modularity_largest",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the adjacency's 5 and -1"
+  },
+  {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "complete6",
+   "entry": "eig_modularity_largest_lanczos",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "complete6",
+   "entry": "eig_modularity_largest_lanczos",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "complete6",
+   "entry": "eig_modularity_largest_lanczos",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the adjacency's 5 and -1"
+  },
+  {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "complete6",
+   "entry": "eig_signless_largest",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "complete6",
+   "entry": "eig_signless_largest",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "complete6",
+   "entry": "eig_signless_largest",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the adjacency's 5 and -1"
+  },
+  {
    "family": "ergm_change_sums_contested",
    "fixture": "complete6",
    "entry": "ergm_terms_change_sums_undirected_contested",
@@ -16826,6 +18051,68 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the last ids"
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "complete6",
+   "entry": "gsp_adjacency",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "complete6",
+   "entry": "gsp_adjacency",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "complete6",
+   "entry": "gsp_adjacency",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a diagonal of ones counted"
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "complete6",
+   "entry": "gsp_modularity",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "complete6",
+   "entry": "gsp_modularity",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "complete6",
+   "entry": "gsp_modularity",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the adjacency spectrum"
   },
   {
    "family": "path_growing_matching",
@@ -17769,6 +19056,68 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the edges in cycle order with 6-0 last"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "cycle7_dir",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "cycle7_dir",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "cycle7_dir",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1: a regular network read as fully centralized"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "cycle7_dir",
+   "entry": "centralization_degree_in",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "cycle7_dir",
+   "entry": "centralization_degree_in",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "cycle7_dir",
+   "entry": "centralization_degree_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1: a regular network read as fully centralized"
   },
   {
    "family": "cycle_ratio_forced_cycles",
@@ -19420,6 +20769,48 @@
    "why": "windows closed on the right ([a, a + 2]): c3 starting at 2 also in [0, 2]"
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "davis_twomode",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "davis_twomode",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "davis_twomode",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "davis_twomode",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "davis_twomode",
    "entry": "pl_embedding",
@@ -19723,6 +21114,68 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "0 for no centralization"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "empty",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "empty",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "empty",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1: a regular network read as fully centralized"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "empty",
+   "entry": "centralization_degree_in",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "empty",
+   "entry": "centralization_degree_in",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "empty",
+   "entry": "centralization_degree_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1: a regular network read as fully centralized"
   },
   {
    "family": "concor_missing_unsplit",
@@ -21664,6 +23117,48 @@
    "why": "the diagonal left unreachable"
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "florentine",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "florentine",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "florentine",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "florentine",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
+  },
+  {
    "family": "extendability_zero",
    "fixture": "florentine",
    "entry": "maximal_extendability",
@@ -21780,6 +23275,48 @@
    "why": "an empty factor written with count 0"
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "gnp_dir_dense",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "gnp_dir_dense",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "gnp_dir_dense",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "gnp_dir_dense",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
+  },
+  {
    "family": "directed_girth",
    "fixture": "gnp_dir_dense",
    "entry": "cyc_girth",
@@ -21884,6 +23421,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "1: the maximum of the convention, a star's value"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "gnp_dir_sparse",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "gnp_dir_sparse",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "gnp_dir_sparse",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "gnp_dir_sparse",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
   },
   {
    "family": "directed_girth",
@@ -22002,6 +23581,48 @@
    "why": "an empty embedding written for a graph that is not planar"
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "gnp_und_dense",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "gnp_und_dense",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "gnp_und_dense",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "gnp_und_dense",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "gnp_und_dense",
    "entry": "pl_embedding",
@@ -22085,6 +23706,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "1: the maximum of the convention, a star's value"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "gnp_und_sparse",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "gnp_und_sparse",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "gnp_und_sparse",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "gnp_und_sparse",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
   },
   {
    "family": "disconnected_undefined",
@@ -22396,6 +24059,48 @@
    "why": "an empty answer"
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "karate",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "karate",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "karate",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "karate",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "karate",
    "entry": "pl_embedding",
@@ -22457,6 +24162,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "kite",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "kite",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "kite",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "kite",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
   },
   {
    "family": "path_growing_matching",
@@ -22596,6 +24343,48 @@
    "why": "0-5-6 used for d(0,6)"
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "les_miserables",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "les_miserables",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "les_miserables",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "les_miserables",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "les_miserables",
    "entry": "pl_embedding",
@@ -22700,6 +24489,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "1: the maximum of the convention, a star's value"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "multi_loops_dir",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "multi_loops_dir",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "multi_loops_dir",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "multi_loops_dir",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
   },
   {
    "family": "directed_girth",
@@ -22838,6 +24669,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "1: the maximum of the convention, a star's value"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "multi_loops_und",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "multi_loops_und",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "multi_loops_und",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "multi_loops_und",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
   },
   {
    "family": "disconnected_undefined",
@@ -23484,6 +25357,79 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "1 for a star of one leaf"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "pair",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "pair",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "pair",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1: a regular network read as fully centralized"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "pair",
+   "entry": "centralization_degree_in",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "pair",
+   "entry": "centralization_degree_in",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "pair",
+   "entry": "centralization_degree_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "pair",
+   "entry": "centralization_degree_in",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
   },
   {
    "family": "kplex_and_coreness_small_graphs",
@@ -27083,6 +29029,48 @@
    "why": "the larger cost taken on 3-4"
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "path10",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "path10",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "path10",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "path10",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
+  },
+  {
    "family": "current_flow_subset_small_graphs",
    "fixture": "path10",
    "entry": "cx_cfb_subset",
@@ -27260,6 +29248,37 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "ties to the larger id"
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "path10",
+   "entry": "gsp_adjacency",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "path10",
+   "entry": "gsp_adjacency",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "path10",
+   "entry": "gsp_adjacency",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the cycle's 2 cos(2 pi j / 10)"
   },
   {
    "family": "path_growing_matching",
@@ -28283,6 +30302,48 @@
    "why": "the window ignored (contacts before 2 used): 0 reaches 1"
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_activsg200",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_activsg200",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_activsg200",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_activsg200",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "real_small_activsg200",
    "entry": "pl_embedding",
@@ -28387,6 +30448,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "1: the maximum of the convention, a star's value"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_bea_use71",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_bea_use71",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_bea_use71",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_bea_use71",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
   },
   {
    "family": "directed_girth",
@@ -28527,6 +30630,48 @@
    "why": "1: the maximum of the convention, a star's value"
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_borders_africa",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_borders_africa",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_borders_africa",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_borders_africa",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
+  },
+  {
    "family": "directed_girth",
    "fixture": "real_small_borders_africa",
    "entry": "cyc_girth",
@@ -28686,6 +30831,90 @@
    "why": "1: the maximum of the convention, a star's value"
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_borders_europe",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_borders_europe",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_borders_europe",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_borders_europe",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_borders_europe",
+   "entry": "centralization_degree_in",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_borders_europe",
+   "entry": "centralization_degree_in",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_borders_europe",
+   "entry": "centralization_degree_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_borders_europe",
+   "entry": "centralization_degree_in",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
+  },
+  {
    "family": "directed_girth",
    "fixture": "real_small_borders_europe",
    "entry": "cyc_girth",
@@ -28845,6 +31074,90 @@
    "why": "1: the maximum of the convention, a star's value"
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_glottolog_chibchan",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_glottolog_chibchan",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_glottolog_chibchan",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_glottolog_chibchan",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_glottolog_chibchan",
+   "entry": "centralization_degree_in",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_glottolog_chibchan",
+   "entry": "centralization_degree_in",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_glottolog_chibchan",
+   "entry": "centralization_degree_in",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_glottolog_chibchan",
+   "entry": "centralization_degree_in",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
+  },
+  {
    "family": "walk_sample_reach",
    "fixture": "real_small_glottolog_chibchan",
    "entry": "rws_nodes",
@@ -28920,6 +31233,48 @@
    "why": "1: the maximum of the convention, a star's value"
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_go_slim",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_go_slim",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_go_slim",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_go_slim",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
+  },
+  {
    "family": "walk_sample_reach",
    "fixture": "real_small_go_slim",
    "entry": "rws_nodes",
@@ -28973,6 +31328,48 @@
    "why": "an empty factor written with count 0"
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_osm_village",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_osm_village",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_osm_village",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_osm_village",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
+  },
+  {
    "family": "directed_girth",
    "fixture": "real_small_osm_village",
    "entry": "cyc_girth",
@@ -29015,6 +31412,48 @@
    "why": "an empty factor written with count 0"
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_senate_month",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_senate_month",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_senate_month",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_senate_month",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "real_small_senate_month",
    "entry": "pl_embedding",
@@ -29076,6 +31515,37 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_state_migration",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_state_migration",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_small_state_migration",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1: a regular network read as fully centralized"
   },
   {
    "family": "concor_missing_unsplit",
@@ -29226,6 +31696,48 @@
    "why": "an empty embedding written for a graph that is not planar"
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "real_weights_dir",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_weights_dir",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_weights_dir",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_weights_dir",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
+  },
+  {
    "family": "directed_girth",
    "fixture": "real_weights_dir",
    "entry": "cyc_girth",
@@ -29308,6 +31820,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_weights_und",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_weights_und",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_weights_und",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "real_weights_und",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
   },
   {
    "family": "nonplanar_embeddings",
@@ -29645,6 +32199,28 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "0 for one node"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "single_node",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "0: no centralization reported for a single node"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "single_node",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1: a single node taken for its own centre"
   },
   {
    "family": "no_ties_trivial",
@@ -30348,6 +32924,37 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the node itself as its group"
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "single_node",
+   "entry": "gsp_adjacency",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "single_node",
+   "entry": "gsp_adjacency",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "single_node",
+   "entry": "gsp_adjacency",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "1 on the diagonal"
   },
   {
    "family": "no_edge_forced",
@@ -32474,6 +35081,48 @@
    "why": "no partition (the node left out)"
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "southern_women",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "southern_women",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "southern_women",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "southern_women",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "southern_women",
    "entry": "pl_embedding",
@@ -32797,6 +35446,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the leaves"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "star8",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "star8",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "star8",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "star8",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
   },
   {
    "family": "greedy_colour_orders",
@@ -33133,6 +35824,99 @@
    "why": "the test applied as weight > 2"
   },
   {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "star8",
+   "entry": "eig_modularity_largest",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "star8",
+   "entry": "eig_modularity_largest",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "star8",
+   "entry": "eig_modularity_largest",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the eigenvalue -4 taken for the second"
+  },
+  {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "star8",
+   "entry": "eig_modularity_largest_lanczos",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "star8",
+   "entry": "eig_modularity_largest_lanczos",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "star8",
+   "entry": "eig_modularity_largest_lanczos",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the eigenvalue -4 taken for the second"
+  },
+  {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "star8",
+   "entry": "eig_signless_largest",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "star8",
+   "entry": "eig_signless_largest",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "largest_eigenpairs_closed_forms",
+   "fixture": "star8",
+   "entry": "eig_signless_largest",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the adjacency's sqrt(7), 0"
+  },
+  {
    "family": "ergm_change_sums_contested",
    "fixture": "star8",
    "entry": "ergm_terms_change_sums_undirected_contested",
@@ -33216,6 +36000,79 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "leaves before the centre"
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "star8",
+   "entry": "gsp_adjacency",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "star8",
+   "entry": "gsp_adjacency",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "star8",
+   "entry": "gsp_adjacency",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the Laplacian's spectrum"
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "star8",
+   "entry": "gsp_adjacency",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "7, the largest degree, for its square root"
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "star8",
+   "entry": "gsp_modularity",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "star8",
+   "entry": "gsp_modularity",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "spectra_closed_forms",
+   "fixture": "star8",
+   "entry": "gsp_modularity",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the adjacency spectrum"
   },
   {
    "family": "path_growing_matching",
@@ -34728,6 +37585,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "1: the maximum of the convention, a star's value"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "two_triangles_isolate",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "two_triangles_isolate",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "two_triangles_isolate",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "two_triangles_isolate",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
   },
   {
    "family": "core_periphery_minres_small_graphs",
@@ -36609,6 +39508,48 @@
    "why": "the window ignored: 1 reaches 2 by c1"
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "twomode_random",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "twomode_random",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "twomode_random",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "twomode_random",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "twomode_random",
    "entry": "pl_embedding",
@@ -36693,6 +39634,48 @@
    "why": "an empty factor written with count 0"
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "twomode_weighted",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "twomode_weighted",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "twomode_weighted",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "twomode_weighted",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
+  },
+  {
    "family": "nonplanar_embeddings",
    "fixture": "twomode_weighted",
    "entry": "pl_embedding",
@@ -36775,6 +39758,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty factor written with count 0"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "uniform_weights",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "uniform_weights",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "uniform_weights",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "uniform_weights",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
   },
   {
    "family": "reaching_uniform_weights",
@@ -36967,6 +39992,48 @@
    "why": "1: the maximum of the convention, a star's value"
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "weighted_dir",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "weighted_dir",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "weighted_dir",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "weighted_dir",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
+  },
+  {
    "family": "directed_girth",
    "fixture": "weighted_dir",
    "entry": "cyc_girth",
@@ -37083,6 +40150,48 @@
    "why": "an empty embedding written for a graph that is not planar"
   },
   {
+   "family": "degree_centralization_loops",
+   "fixture": "weighted_und",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "weighted_und",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "weighted_und",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "over the largest value without loops"
+  },
+  {
+   "family": "degree_centralization_loops",
+   "fixture": "weighted_und",
+   "entry": "centralization_degree",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the average degree in place of the largest"
+  },
+  {
    "family": "extendability_zero",
    "fixture": "weighted_und",
    "entry": "maximal_extendability",
@@ -37180,7 +40289,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "c62ac94f1874fce243158765b0e71e7bea6c4816c5a35ba91cf19f0e8bbe081b",
+   "sha256": "7bb5ac44448050f02708101741ec2adc678006040a26755efd045996e7e76778",
    "lines": 44631
   }
  }

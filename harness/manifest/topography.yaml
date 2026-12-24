@@ -1583,6 +1583,8 @@ centralization_degree_in:
       call: "as centralization_degree, in-degree"
     igraph:
       call: "igraph::centr_degree(g, mode = 'in', loops = TRUE, normalized = TRUE)$centralization"
+    sna:
+      call: "sna::centralization(counts, sna::degree, mode = 'digraph', diag = TRUE, cmode = 'indegree'): sna's own scores and maximum with self-ties allowed, counts the number of arcs of each pair"
 
 centralization_degree_sna:
   non_numbers: [nan]
