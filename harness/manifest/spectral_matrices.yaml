@@ -320,12 +320,13 @@ gmx_non_backtracking_ones:
         not deduplicated (spectral_matrices_networkx_oracle.py, non_backtracking_ones)
 
 gmx_ihara_bass:
+  non_numbers: [-inf]
   params: {fn: matrix_operators, kind: non_backtracking, stat: ihara}
   applies_to: undirected
   tolerance: {rel: 1.0e-09, abs: 1.0e-09}
   oracles:
     definition:
-      call: "sign and log |(1 - u^2)^(m - n) det(I - uA + u^2 (D - I))| at u = 0.1, 0.2 (Ihara-Bass)"
+      call: "sign and log |(1 - u^2)^(m - n) det(I - uA + u^2 (D - I))| at u = 0.1, 0.2 (Ihara-Bass); 0 and -inf where the determinant is 0, decided in whole numbers"
       undefined_when: [loops, multi_edges]
       undefined_reason: >-
         The formula is stated here with the 0/1 adjacency matrix and the degrees of a simple

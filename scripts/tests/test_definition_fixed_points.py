@@ -36,6 +36,7 @@ import centrality_extra_definition_oracle as cx  # noqa: E402
 import nx_order_definition_oracle as nxo  # noqa: E402
 import nx_power_definition_oracle as nxp  # noqa: E402
 import similarity_definition_oracle as sim  # noqa: E402
+import spectral_matrices_definition_oracle as smd  # noqa: E402
 import topography_definition_oracle as topo  # noqa: E402
 
 
@@ -350,6 +351,34 @@ class BetheHessian(unittest.TestCase):
             self.assertAlmostEqual(x, float(y), places=13)
         default = nx.bethe_hessian_matrix(g, nodelist=range(5)).toarray()
         self.assertAlmostEqual(float(default[4, 4]), 0.5625, places=13)   # finding F136
+
+
+class IharaBass(unittest.TestCase):
+    """On the complete graph of n nodes A has the eigenvalues n - 1 once and -1, n - 1 times, so det(I - uA + u^2 (D - I))
+    = (1 - u)(1 - (n - 2) u) (1 + u + (n - 2) u^2)^(n - 1): 0 at u = 1 / (n - 2)."""
+
+    def test_complete_graphs(self):
+        inf = float("inf")
+        for n in (3, 6, 7, 11, 12, 13):
+            got, m = smd.ihara(complete(n)), n * (n - 1) // 2
+            for k, u in enumerate((Fr(1, 10), Fr(1, 5))):
+                first = (1 - u) * (1 - (n - 2) * u)
+                want = first * (1 + u + (n - 2) * u * u) ** (n - 1) * (1 - u * u) ** (m - n)
+                with self.subTest(n=n, u=u):
+                    self.assertEqual(got[2 * k], (want > 0) - (want < 0))
+                    if want == 0:
+                        self.assertEqual(got[2 * k + 1], -inf)
+                    else:
+                        self.assertAlmostEqual(got[2 * k + 1], math.log(abs(want)), places=11)
+        self.assertEqual(smd.ihara(complete(7))[2:], [0.0, -inf])
+        self.assertEqual(smd.ihara(complete(12))[:2], [0.0, -inf])
+
+    def test_a_determinant_near_zero_is_not_zero(self):
+        big = 10 ** 6
+        self.assertFalse(smd.determinant_is_zero(np.array([[big, big + 1], [big - 1, big]])))      # 1
+        self.assertTrue(smd.determinant_is_zero(np.array([[big, 2 * big], [3, 6]])))
+        first = next(smd.primes_below(2 ** 31))
+        self.assertFalse(smd.determinant_is_zero(np.array([[first, 0], [0, 1]])))                  # 0 modulo one prime
 
 
 class StoppingRuleBounds(unittest.TestCase):
