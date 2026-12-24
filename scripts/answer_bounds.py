@@ -80,7 +80,8 @@ ROWS = {
     **{f"rem_fit_{k}": ("rem", ("remstats", "definition"))
        for k in ("basic", "closure", "activity", "recency", "decay", "window", "ties")},
     **{k: ("logit", ("ergm", "definition"))
-       for k in ("ergm_mple_undirected", "ergm_mple_directed", "ergm_fit_mple")},
+       for k in ("ergm_mple_undirected", "ergm_mple_directed", "ergm_fit_mple",
+                 "ergm_fit_mple_directed")},
     **{k: ("pagerank", ("rustworkx", "definition"))
        for k in ("pagerank", "pagerank_networkx", "pagerank_weighted", "pagerank_personalized",
                  "pagerank_personalized_networkx", "pagerank_uniform_dangling")},
