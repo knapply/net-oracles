@@ -4781,7 +4781,7 @@
   "dimensions": [
    "ties"
   ],
-  "note": "Edges whose current-flow betweenness ties in exact arithmetic (symmetric positions) differ in the last digits; NetworkX removes the one its rounding and dict order rank first, the reference the first in edge order.",
+  "note": "Edges can tie exactly for the largest current-flow betweenness (symmetric positions); NetworkX removes the one that its rounding and dict order rank first. The reference follows every tied choice: it is compared where all of them end at one partition, and there NetworkX agrees. It has no value where two choices end at different partitions, nor on bea_use71 and state_migration, where there are too many ties to follow (on bea_use71 NetworkX gave one partition under six numberings of the nodes, which is no proof that it is the only one).",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0

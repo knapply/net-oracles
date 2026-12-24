@@ -326,7 +326,7 @@ nx_edge_current_flow_partition:
       call: "nx.community.edge_current_flow_betweenness_partition(G, 3) on the simple undirected graph"
       undefined_when: [null_graph, one_node, two_nodes]
       undefined_on: [complete5_dir, complete6, cycle7_dir, path10, star8, real_small_glottolog_chibchan,
-        real_small_state_migration]
+        real_small_bea_use71, real_small_state_migration]
       undefined_reason: >-
         There is no partition of fewer than 3 nodes into 3 sets (NetworkX raises). The partition is not unique where edges tie exactly for the largest current-flow
         betweenness and the choices end at different partitions; NetworkX then removes the edge
@@ -341,15 +341,17 @@ nx_edge_current_flow_partition:
         Linux with the same NetworkX). On state_migration: read as a simple undirected graph it
         is complete (52 nodes), so every edge has the same current-flow betweenness and the
         edges removed first are picked by rounding and dict order: the committed golden splits
-        off nodes 28 and 42, verify run 48779367813 nodes 34 and 36 (measured).
+        off nodes 28 and 42, verify run 48779367813 nodes 34 and 36 (measured). On bea_use71 the
+        definition's search over the tied choices is cut short (94% of the pairs are tied), so
+        nothing shows that the scheme has one answer there, and NetworkX's follows from how its
+        rounding ranks tied edges. NetworkX 3.7 split off nodes 4 and 46 under six numberings of
+        the nodes, which makes one answer likely and does not prove it.
       note: >-
         On davis_twomode, karate, kite, les_miserables, southern_women and twomode_random edges
         tie exactly too, but every choice ends at the same partition (the definition oracle
         follows them all), so the partition is unique there and NetworkX's is it; so too on
         senate_month, where 58 steps need an exact comparison and the scheme ends by
-        splitting off nodes 73 and 90. On bea_use71 NetworkX's partition is the only
-        reference: the definition's search over the tied choices is cut short there, so
-        whether another choice ends elsewhere is not decided.
+        splitting off nodes 73 and 90.
 
 nx_seeded_labels:
   non_numbers: [NA]
