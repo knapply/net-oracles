@@ -41,6 +41,20 @@ def wfn(weighted):
     return (lambda w: float(w)) if weighted else (lambda w: 1.0)
 
 
+def hits_tol(g, weight, n: int) -> float:
+    """The `tol` of rx.hits, which stops when the 1-norm of the step of the vector scaled to largest
+    element 1 falls below it: 1e-13, and above 5000 nodes at least 2 u S, u = 2^-53 the unit roundoff
+    and S the sum of that vector. Rounding moves each element x by up to about u x a step, so the
+    step does not stay below u S: on 40000 nodes with S = 10145 it stops falling at 2.9e-13, and the
+    iteration never ended at 1e-13. S is read from a first run at 1e-6. Scaled to sum 1 the error
+    2 u S leaves is divided by S again: a few u over the relative gap of the two leading singular
+    values squared."""
+    if n <= 5000:
+        return 1e-13
+    h, a = rx.hits(g, weight_fn=weight, max_iter=1000000, tol=1e-6)     # each scaled to sum 1
+    return max(1e-13, 2 * 2.0 ** -53 / min(max(h.values()), max(a.values())))
+
+
 def ordered(d, n):
     return [float(d[v]) for v in range(n)]
 
@@ -129,7 +143,7 @@ def compute(variant: str, spec: dict, fx):
         if not fx.directed:
             arcs += [(b, a, w) for a, b, w in arcs if a != b]
         g = build(fx, directed=True, edges=arcs)
-        h, a = rx.hits(g, weight_fn=wfn(wt), max_iter=1000000, tol=1e-13)
+        h, a = rx.hits(g, weight_fn=wfn(wt), max_iter=1000000, tol=hits_tol(g, wfn(wt), n))
         return ordered(a if e["which"] == "authorities" else h, n)
     if fn == "distances" and not e.get("weights_as") and e["mode"] != "in":
         directed = fx.directed and e["mode"] == "out"

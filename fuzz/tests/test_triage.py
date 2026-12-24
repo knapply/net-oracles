@@ -176,6 +176,78 @@ class Scope(unittest.TestCase):
         self.assertGreater(len(triage.load_known(ROOT / "fuzz" / "known")), 100)
 
 
+def committed(entry: str, values: dict, edges: list[tuple], n: int, named=None) -> dict:
+    """{(a, b): status} of the triage of one weighted graph with the committed manifest and keys;
+    `named`: {entry: {oracle: values}} of further entries."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "graphs" / "g").mkdir(parents=True)
+        (root / "graphs" / "g" / "meta.json").write_text(json.dumps(
+            {"n": n, "directed": False, "weighted": True, "tags": ["weighted"]}))
+        (root / "graphs" / "g" / "edges.csv").write_text(
+            "from,to,weight\n" + "".join(f"{a},{b},{w}\n" for a, b, w in edges))
+        for e, sides in {entry: values, **(named or {})}.items():
+            for o, v in sides.items():
+                d = root / "values" / o / "g"
+                d.mkdir(parents=True, exist_ok=True)
+                (d / f"{e}.csv").write_text("value\n" + "".join(f"{x!r}\n" for x in v))
+        res = triage.triage(root, triage.load_manifest(ROOT / "harness" / "manifest"), triage.load_known())
+    return {(r["a"], r["b"]): r["status"] for r in res["rows"] if r["outcome"] == "differs" and r["entry"] == entry}
+
+
+class Cause(unittest.TestCase):
+    """A key whose bound admits any value of the measure is tied to its cause: a wrong value on a graph
+    without the cause is unknown."""
+    PATH = [(i, i + 1, 1.5 + 0.37 * i) for i in range(11)]
+    SMALL = [(a, b, 1.0) for a in range(6) for b in range(a + 1, 6)]
+    PAIR = ("definition", "networkx")
+
+    def subset(self, values, edges, n, kept):
+        named = {"assort_numeric_subset_set_values": {"definition": [kept]}}
+        return committed("assort_numeric_subset", dict(zip(self.PAIR, ([v] for v in values))), edges, n, named)
+
+    def test_planted_subset_coefficients_are_unknown_where_no_edge_drops(self):
+        for d, x in ((0.25, -0.95), (-0.99, 0.25), (0.25, NAN), (NAN, 0.25)):
+            with self.subTest(definition=d, networkx=x):
+                self.assertEqual(self.subset((d, x), self.PATH, 12, x), {self.PAIR: "unknown"})
+
+    def test_a_subset_coefficient_is_known_only_as_that_of_the_edges_kept(self):
+        self.assertEqual(self.subset((-0.241, -0.32), self.SMALL, 6, -0.32), {self.PAIR: "known"})
+        self.assertEqual(self.subset((-0.241, -0.95), self.SMALL, 6, -0.32), {self.PAIR: "unknown"})
+        self.assertEqual(self.subset((-0.241, NAN), self.SMALL, 6, -0.32), {self.PAIR: "unknown"})
+
+    def test_planted_betweenness_is_unknown_where_no_tie_is_lost(self):
+        right = [float(i * (11 - i)) for i in range(12)]
+        wrong = [x + 4.9 * (i == 5) for i, x in enumerate(right)]
+        for tool in ("networkx", "graphtool"):
+            sides = {"definition": right, "igraph": right, tool: wrong}
+            st = committed("betweenness_weighted_strength", sides, self.PATH, 12)
+            self.assertEqual(set(st.values()), {"unknown"}, st)
+            self.assertEqual(len(st), 2, st)
+
+    def test_the_betweenness_of_a_graph_that_loses_a_tie_is_known(self):
+        case = ROOT / "fuzz" / "cases" / "betweenness_weighted_strength--networkx--a9fc0937"
+        edges = triage.weighted_edges((case / "edges.csv").read_text())
+        right = [100.0] * 140
+        st = committed("betweenness_weighted_strength",
+                       {"definition": right, "igraph": right, "networkx": [101.0] + right[1:]}, edges, 140)
+        self.assertEqual(set(st.values()), {"known"}, st)
+
+    def test_lost_ties(self):
+        # lengths 2 + 2 = 4 add exactly: a tie, and none is lost
+        self.assertFalse(triage.lost_ties(3, False, [(0, 1, 0.5), (1, 2, 0.5), (0, 2, 0.25)]))
+        # whole numbers: 1 + 1 + 1/3 and 1/3 + 1 + 1 are one length, two sums in double precision
+        ring = [(0, 1, 1.0), (1, 2, 1.0), (2, 3, 3.0), (0, 4, 3.0), (4, 5, 1.0), (5, 3, 1.0)]
+        self.assertTrue(triage.lost_ties(6, False, ring))
+        # unequal lengths, no tie at all
+        self.assertFalse(triage.lost_ties(12, False, self.PATH))
+
+    def test_a_key_with_an_unknown_cause_is_refused(self):
+        for more in ('cause = "weather"\n', 'same_as = "definition"\n'):
+            with self.assertRaises(ValueError):
+                Scope().load(more + 'within = {abs = 1e-9}\n')
+
+
 class AsDeclared(unittest.TestCase):
     """A disagreement on a tagged graph is documented only as the block's `expect` declares."""
 

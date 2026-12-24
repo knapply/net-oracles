@@ -238,9 +238,10 @@ def judge_pair(asset, g, e, spec, a, b, have, known, explained) -> dict:
 
 def summary_keys(known: dict, e: str, a: str, b: str, tags: set) -> list[dict]:
     """The known keys of a pair by their `when` and `against` alone (scripts/agreement.py known_for reads
-    the sizes from full vectors). A key with `gives` is left out: a summary does not show every value."""
+    the sizes from full vectors). A key with `gives`, `cause` or
+    `same_as` is left out: a summary shows neither every value nor the edges."""
     return [r for side, other in ((a, b), (b, a), (ag.ANY, None)) for r in known.get((e, side), [])
-            if r.get("gives") is None and ("when" not in r or set(r["when"]) & tags)
+            if not (r.get("gives") or r.get("cause") or r.get("same_as")) and ("when" not in r or set(r["when"]) & tags)
             and (r.get("against") is None or other in r["against"])]
 
 

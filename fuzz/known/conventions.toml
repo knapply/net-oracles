@@ -182,6 +182,9 @@ class = "convention"
 group = "C9"
 against = ["definition", "igraph", "pyigraph", "tnet", "graphtool"]
 # twice the largest of 1500 random graphs (4 to 40 nodes), 0.083; the four nights gave 0.029
+# only where a tie of lengths 1 / w is lost in floating point. The tag integer_weights does not say
+# so: the case graphs have weights such as 1.5 and 2.5, and whole numbers need not tie
+cause = "lost_ties"
 within = {peak = 0.17}
 what = "Ties broken by the tool's own order"
 
@@ -192,6 +195,9 @@ class = "convention"
 group = "C9"
 against = ["definition", "igraph", "pyigraph", "tnet"]
 # twice the largest of 1500 random graphs (4 to 40 nodes) in NetworkX, whose floating path lengths lose the same ties
+# only where a tie of lengths 1 / w is lost in floating point. The tag integer_weights does not say
+# so: the case graphs have weights such as 1.5 and 2.5, and whole numbers need not tie
+cause = "lost_ties"
 within = {peak = 0.17}
 what = "Ties broken by the tool's own order"
 
@@ -202,6 +208,9 @@ class = "convention"
 group = "C9"
 against = ["definition", "igraph"]
 # as for the node measure (largest seen 0.098)
+# only where a tie of lengths 1 / w is lost in floating point. The tag integer_weights does not say
+# so: the case graphs have weights such as 1.5 and 2.5, and whole numbers need not tie
+cause = "lost_ties"
 within = {peak = 0.2}
 what = "Ties broken by the tool's own order"
 
@@ -213,6 +222,9 @@ group = "C9"
 against = ["definition", "igraph", "graphtool"]
 alone = ["igraph"]
 # twice the largest of the same graphs, 0.098; the four nights gave 0.04
+# only where a tie of lengths 1 / w is lost in floating point. The tag integer_weights does not say
+# so: the case graphs have weights such as 1.5 and 2.5, and whole numbers need not tie
+cause = "lost_ties"
 within = {peak = 0.2}
 what = "Ties broken by the tool's own order"
 
