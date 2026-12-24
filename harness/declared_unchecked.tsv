@@ -33,7 +33,6 @@ bb_mlf_directed	backbone	tags
 bcapprox_all_weighted	networkx	tags
 betweenness	bct	tags+fixtures
 betweenness_normalized	networkx	tags
-betweenness_weighted	bctpy	tags
 betweenness_weighted	definition	tags
 betweenness_weighted	networkit	tags
 betweenness_weighted	networkx	tags
@@ -109,7 +108,6 @@ cyc_min_basis_weights	networkx	tags
 cyc_min_basis_weights_weighted	networkx	tags
 dag_closure_never	graphtool	tags
 dag_lca	networkx	fixtures
-degree_all	sna	tags
 density_simple	bct	fixtures
 diameter_weighted	bctpy	fixtures
 dichotomize_density	sna	fixtures
@@ -332,7 +330,6 @@ st_triads	definition	tags
 st_tsp	networkx	fixtures
 steiner_mehlhorn	rustworkx	fixtures
 steiner_mehlhorn_weighted	rustworkx	fixtures
-strength_all	tnet	tags
 structural_equivalence_euclidean	blockmodeling	tags
 structural_equivalence_euclidean_weighted	blockmodeling	tags
 swap_directed	networkx	fixtures

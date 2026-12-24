@@ -21,10 +21,11 @@ degree_all:
       call: "igraph::degree(g, mode = 'all', loops = TRUE)"
     sna:
       call: "sna::degree(m, gmode, cmode = 'freeman' | 'indegree' for graphs)"
+      expect: [{same_as: definition/degree_sna}]
       differs_when: [loops, multi_edges]
       reason: >-
-        sna works on adjacency matrices, so parallel edges collapse to one,
-        and it ignores the diagonal by default (diag = FALSE).
+        sna works on adjacency matrices, so parallel edges collapse to one, and it ignores the diagonal
+        by default (diag = FALSE). The definition evaluated on that reading is the entry degree_sna.
     pyigraph:
       call: "python-igraph: g.degree(mode=\"all\", loops=True)"
     networkit:
@@ -181,13 +182,14 @@ strength_all:
       call: "python-igraph: g.strength(mode=\"all\", loops=True, weights=w)"
     tnet:
       call: "tnet::degree_w(net, measure = 'output') (out + in when directed), loops dropped, parallel edges summed"
+      expect: [{le: true}, {values: [nan]}]
       differs_when: [loops, isolates, zero_weights]
       reason: >-
-        tnet drops self-loops from the strength (two nodes, one edge and a
-        loop at a node, all of weight 1: tnet 1, where the candidate counts an
-        undirected loop at both ends, 3), and reports NaN for a node without
-        ties (the candidate 0), which includes a node whose only ties have
-        weight 0 (tnet drops zero-weight ties, so the node has none left).
+        tnet drops self-loops from the strength (two nodes, one edge and a loop at a node, all of weight
+        1: tnet 1, where the candidate counts an undirected loop at both ends, 3), and reports NaN for a
+        node without ties (the candidate 0), which includes a node whose only ties have weight 0 (tnet
+        drops zero-weight ties, so the node has none left). tnet accepts no negative weight, so a
+        strength without its loops is never the larger.
       undefined_when: [negative_weights]
       undefined_reason: >-
         tnet refuses an edge list with a negative weight ('There are negative weights in the
@@ -452,10 +454,12 @@ betweenness_weighted:
         state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
         every input with a negative weight (both small networks that have one are listed), so the
         real networks of the sized tier are covered too.
+      expect: [{same_as: pyigraph/betweenness_networkx_weighted}]
       differs_when: [multi_edges]
       reason: >-
-        BCT works on a connection matrix, so parallel edges collapse to one tie
-        (the shortest one); the candidate counts each edge.
+        BCT works on a connection matrix, so parallel edges collapse to one tie (the shortest one); the
+        candidate counts each edge. python-igraph's betweenness with parallel edges merged into the
+        lightest (the entry betweenness_networkx_weighted) is the same reading.
     jgrapht:
       call: 'JGraphT 1.5.2: new BetweennessCentrality<>(g_weighted, false) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
