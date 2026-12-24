@@ -5,6 +5,11 @@ The adapter converts the graph to the suite's serialized format once (--prepare,
 runs the suite's own kernel binary and reads the per-trial times it prints (the suite times only the
 kernel). The binaries are built from the commit in bench/gapbs.pin into $GAPBS_DIR (default
 ~/.cache/net-oracles-bench/gapbs). Memory is the peak of the whole process tree, taken by the runner.
+
+The kernels keep no result, so the proof of equal work is a run of its own, outside the clock (`proof`,
+at fetch): the same binary on the same file, source and threads, one trial, with the suite's analysis
+(-a) and its verifier (-v). The digest holds the count the analysis prints, and only when the verifier
+printed PASS; anything else gives no digest, which bench/verdict.py flags `work-unproven`.
 """
 import json
 import os
@@ -62,8 +67,15 @@ OUTSIDE = "the suite reads its serialized graph in every call; its own timer cov
 RESOLUTION = 1e-5  # the suite prints each trial time with five decimals
 
 
-def kernel(graph, measure, threads, reps):
-    """(trial seconds, error note) of one run of the suite's kernel binary."""
+# measure -> (digest key, what the analysis (-a) prints); the counts do not depend on the run. PageRank
+# and betweenness are in work classes with no other subject to prove equal to, and have no entry.
+PROOF = {"bfs": ("reached", r"BFS Tree has (\d+) nodes"), "components": ("components", r"There are (\d+) components"),
+         "triangles": ("triangles", r"^\s*(\d+) triangles")}
+PROOF_S = 300  # the verifier is a plain serial search: past this many seconds there is no proof
+
+
+def command(graph, measure, reps):
+    """The kernel's command line, the same for a timed call and for its proof."""
     n, directed = common.read_header(graph)
     src = common.pick_sources(None, n, os.path.basename(graph), graph_path=graph)  # needs PATH.sources
     k = KERNELS[measure]
@@ -73,6 +85,33 @@ def kernel(graph, measure, threads, reps):
         cmd += ["-r", str(src[0])]
     elif k == "bc":
         cmd += ["-i", str(len(src))]
+    return cmd
+
+
+def digest_from(measure, text):
+    """The digest a proof run's output gives: {} unless the verifier passed and the count is there."""
+    if measure not in PROOF or re.findall(r"^Verification:\s+(\S+)", text, re.M) != ["PASS"]:
+        return {}
+    key, pattern = PROOF[measure]
+    found = re.findall(pattern, text, re.M)
+    return {key: int(found[0])} if len(found) == 1 else {}
+
+
+def proof(graph, measure, threads):
+    """The digest of one untimed run of the kernel with the suite's analysis and verifier on."""
+    if measure not in PROOF:
+        return {}
+    try:
+        p = subprocess.run(command(graph, measure, 1) + ["-a", "-v"], capture_output=True, text=True, timeout=PROOF_S,
+                           env=dict(os.environ, OMP_NUM_THREADS=str(threads)))
+    except (OSError, subprocess.TimeoutExpired):
+        return {}
+    return digest_from(measure, p.stdout) if p.returncode == 0 else {}
+
+
+def kernel(graph, measure, threads, reps):
+    """(trial seconds, error note) of one run of the suite's kernel binary."""
+    cmd = command(graph, measure, reps)
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ, OMP_NUM_THREADS=str(threads)))
     except OSError as e:
@@ -83,7 +122,7 @@ def kernel(graph, measure, threads, reps):
 
 def session():
     """Protocol 1 (bench/PROTOCOL.md): the kernel binary runs once per call."""
-    graph, threads = None, 1
+    graph, threads, kept = None, 1, None
     for line in sys.stdin:
         if not line.strip():
             continue
@@ -110,9 +149,9 @@ def session():
                 times, err = kernel(graph, req["entry"], threads, max(int(req.get("repeats") or 1), 1))
                 resp |= {"status": "error" if err else "ok", "seconds": times, "threads": threads, "note": err}
                 if req.get("keep"):
-                    resp["handle"] = "0"
+                    resp["handle"], kept = "0", req["entry"]
         elif op == "fetch":
-            resp["digest"] = {}
+            resp["digest"] = proof(graph, kept, threads)
         elif op == "calib":
             resp["seconds"] = [0.0]
         elif op == "quit":
@@ -141,6 +180,8 @@ def main():
     row["seconds"], err = kernel(args.graph, args.measure, threads, args.reps)
     if err:
         row["status"], row["note"] = "error", err
+    else:
+        row["digest"] = proof(args.graph, args.measure, threads)
     print(json.dumps(row))
 
 

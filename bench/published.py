@@ -13,9 +13,11 @@ them come, and from nothing else:
 - data/benchmarks/hosted.csv: one row per tool, graph, measure and thread mode, from one replicate job
   named in the row (`job`): the replicate whose median time is the median of the replicates (the lower
   middle one of an even number), so a row is a measurement of one machine, not a mixture;
-- data/benchmarks/hosted-environments.json: the machine of every job a tool has rows in.
+- data/benchmarks/hosted-environments.json: the machine of every job a tool has rows in;
+- bench/results/hosted-changes.json: the changes of rule that altered published verdicts without a new
+  measurement (CHANGES), each with the cells of the records it bears on.
 
-`check` derives all five again and fails on any difference, so a number on a published page that the
+`check` derives all six again and fails on any difference, so a number on a published page that the
 records do not give cannot be committed unnoticed (the `checks` workflow runs it). `write --merge`
 replaces the records of every graph group the new files hold (a group is the part of the job label
 before the slash) and keeps those of the other groups.
@@ -49,6 +51,13 @@ import verdict as V  # noqa: E402
 ROOT = os.path.dirname(HERE)
 RECORDS = os.path.join(HERE, "results", "hosted-cells.jsonl.gz")
 MODE_ORDER = V.MODE_ORDER
+# Changes of rule that altered published verdicts without a new measurement: date, the flag that
+# carries the change, and what it did. A change stays listed; its cells are counted in the records.
+CHANGES = [
+    {"date": "2026-12-24", "flag": "work-unproven",
+     "change": "A cell whose digest holds none of its measure's check keys gets no ratio: nothing shows that it did the same "
+               "work as the cells it was compared with. Its times stay. Until this date such cells had ratios."},
+]
 
 
 def group_of(rec):
@@ -125,6 +134,19 @@ def environments(jobs, cells):
     return [out[k] for k in sorted(out, key=lambda k: (k[0], k[1].replace("/", "-")))]
 
 
+def changes(cells):
+    """CHANGES, each with the tools' cells that carry its flag: {tool: {measure: cells}}."""
+    out = []
+    for ch in CHANGES:
+        n = {}
+        for c in cells:
+            if c["subject"]["role"] != "candidate" and any(f.split(" ")[0] == ch["flag"] for f in c.get("flags", [])):
+                by = n.setdefault(c["subject"]["name"], {})
+                by[c["entry"]] = by.get(c["entry"], 0) + 1
+        out.append(ch | {"cells": {t: dict(sorted(by.items())) for t, by in sorted(n.items())}})
+    return out
+
+
 def derive_data(records=RECORDS):
     """{path: text} of the two files under data/ (no verdicts are needed for them: quick)."""
     jobs, cells, _ = V.read_all([records])
@@ -138,7 +160,8 @@ def derive(records=RECORDS, data_only=False):
         return derive_data(records)
     out = V.outputs([records])
     return {"bench/results/hosted.md": out["page"], "bench/results/hosted-ratios.csv": out["ratios"],
-            "bench/results/hosted-aa.csv": out["aa"]} | derive_data(records)
+            "bench/results/hosted-aa.csv": out["aa"],
+            "bench/results/hosted-changes.json": json.dumps(changes(out["_"][1]), indent=1) + "\n"} | derive_data(records)
 
 
 def protocol_problems(recs, rows=None):

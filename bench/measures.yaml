@@ -17,11 +17,6 @@ limits:
   triad_census_max_nodes: {default: 100000000, sna: 600}
 # Adapters that bench/rounds.py leaves out by default (statistical-model tools: they have no measure in the graph groups).
 timing_exclude: [network, ergm, latentnet, tergm, rsiena]
-# Adapters that return no digest: nothing shows that they did the same work as the others, and their
-# cells are compared all the same (bench/verdict.py would flag any other such cell `work-unproven`).
-no_digest:
-  gapbs: "its adapter returns the suite's own times and an empty digest"
-
 measures:
   load:
     label: "load (read and build; memory = resident graph)"

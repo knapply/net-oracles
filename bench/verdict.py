@@ -29,7 +29,7 @@ Checks per cell (flags; a flagged cell gets no ratio). A timed request is one ca
   (measures.yaml `work`); within a class, digest keys under `check` must agree; a subject outside
   the majority is flagged `unequal-work` (two that disagree with no majority: `digest-disagrees`, both).
   A cell of the measure's default class whose digest holds none of the check keys cannot be held to
-  the others' work: `work-unproven`, unless measures.yaml `no_digest` names its adapter with a reason.
+  the others' work: `work-unproven`.
 - samples: fewer than 7 timed samples: `few-samples`.
 - matched threads: the reference of a tool is one that ran the same number of threads (in mode `one`
   always one; in mode `all` tools that used four cores are compared with each other and tools that
@@ -185,8 +185,7 @@ def work_flags(cells, meas):
     for c in cells:
         if c["status"] == "ok":
             by_class[declared_class(meas, c)].append(c)
-            if chk and c["subject"]["adapter"] not in (meas.get("no_digest") or {}) \
-                    and declared_class(meas, c) == default and not set(chk) & set(c.get("digest") or {}):
+            if chk and declared_class(meas, c) == default and not set(chk) & set(c.get("digest") or {}):
                 out[id(c)].append(f"work-unproven (its digest has none of {', '.join(sorted(chk))})")
     for cls, cs in by_class.items():
         for key, rtol in chk.items():
@@ -404,6 +403,12 @@ def page(jobs, aa, rows, band, runs, cells=(), refused=()):
           "are compared; flagged cells (clock, threads, load, unequal work) get no ratio. Peak MB: the resident memory of the "
           "tool's process group at its peak during one call, above what it held before the graph was read (the median of the "
           "replicates; empty where the records do not hold it).", ""]
+    unproven = [c for c in cells if c["subject"]["role"] != "candidate" and any(f.startswith("work-unproven") for f in c.get("flags", []))]
+    for name in sorted({c["subject"]["name"] for c in unproven}):
+        mine = [c for c in unproven if c["subject"]["name"] == name]
+        L += [f"{name}: {len(mine)} timed cells ({', '.join(sorted({c['entry'] for c in mine}))}) keep their times and get no ratio "
+              "(`work-unproven`), because their digests hold no count to check against the other tools', so nothing shows that "
+              "the same work was done.", ""]
     grp = collections.defaultdict(list)
     for r in rows:
         if r["role"] == "candidate":

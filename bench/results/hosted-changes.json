@@ -1,0 +1,14 @@
+[
+ {
+  "date": "2026-12-24",
+  "flag": "work-unproven",
+  "change": "A cell whose digest holds none of its measure's check keys gets no ratio: nothing shows that it did the same work as the cells it was compared with. Its times stay. Until this date such cells had ratios.",
+  "cells": {
+   "gapbs": {
+    "bfs": 162,
+    "components": 162,
+    "triangles": 162
+   }
+  }
+ }
+]
