@@ -664,14 +664,15 @@ gt_plfit_alpha_continuous:
       call: "1 + n / sum ln(x / xmin) over the degrees at or above 2"
     powerlaw:
       call: "powerlaw.Fit(degrees, xmin=2, discrete=False).alpha"
+      expect: [{le: true}]
       differs_on: [florentine, gnp_und_sparse, real_small_activsg200, real_small_glottolog_chibchan,
                    real_small_go_slim]
       reason: >-
         the package bounds the continuous exponent by 3 (its default parameter range) and returns 3
         where the maximum-likelihood exponent is larger (3.24 and 3.05 here) On activsg200,
-        glottolog_chibchan and go_slim the exponent is 3.54, 3.02 and 4.19 and the package returns
-        3.
-
+        glottolog_chibchan and go_slim the exponent is 3.54, 3.02 and 4.19 and the package returns 3.
+        The package's value is the end of its range wherever the maximum lies beyond it, so it is never
+        above the definition's.
 gt_plfit_alpha_continuous_small:
   params: {fn: gt_plfit_alpha, xmin: 2.0, discrete: false, small_sample_below: 50}
   applies_to: any

@@ -165,7 +165,6 @@ group_betweenness_raw	networkx	tags
 group_betweenness_weighted	networkx	tags
 group_shares	homophily	tags
 grpcl_greedy	networkit	fixtures
-gt_plfit_alpha_continuous	powerlaw	fixtures
 gt_plfit_xmin	pyigraph	fixtures
 gt_plfit_xmin_bounded	powerlaw	fixtures
 gt_tsp_christofides_tour	networkx	fixtures
