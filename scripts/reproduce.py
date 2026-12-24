@@ -307,6 +307,8 @@ def manifest_drop(tier: str, oracle: str, fixture: str, entry: str) -> str | Non
     if tier == "sized":
         sys.path.insert(0, str(ROOT / "harness" / "sizes"))
         import sized  # noqa: E402  (the admission rule)
+        if sized.no_one_answer(spec, meta):
+            return sized.no_one_answer(spec, meta)
         if not sized.admitted(oracle, spec, o, meta["n"], meta["m"], meta["size"]):
             sl = o.get("size_limit")
             return f"not admitted at this size{f' (size_limit {sl})' if sl else ''}"

@@ -130,6 +130,18 @@ def cost_class(params: dict) -> str | None:
     return lim["fns"].get(params["fn"])
 
 
+def no_one_answer(spec: dict, meta: dict) -> str | None:
+    """Why the entry has no one answer on the network of `meta`, whatever the tool, or None. The small
+    corpus lists such fixtures by name (undefined_on, held to runner/hits_spectrum.py); here the rule is
+    read from the network. HITS (`uniqueness: hits`): on an undirected bipartite network with edges every
+    component gives two blocks, one the transpose of the other, so the leading singular value is repeated
+    and the vector a tool returns follows its start and the machine's rounding."""
+    if (spec.get("uniqueness") == "hits" and not meta["directed"] and meta["m"]
+            and "bipartite" in meta.get("tags", [])):
+        return "no one answer: the leading singular value of an undirected bipartite network is repeated"
+    return None
+
+
 def measure(kind: str, n: int, m: int) -> float:
     return {"n_plus_m": n + m, "nm": n * m, "n": n}[kind]
 

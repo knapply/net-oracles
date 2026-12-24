@@ -150,6 +150,16 @@ class Planted(unittest.TestCase):
         self.assertEqual(run_sized.script_area(HARNESS / "oracles" / "core_networkx_oracle.py", areas), "core")
         self.assertIsNone(run_sized.script_area(HARNESS / "oracles" / "networkit_oracle.py", areas))
 
+    def test_hits_is_not_planned_on_an_undirected_bipartite_network(self):
+        """Its leading singular value is repeated: igraph's vector on real_mid_house_session moved by 254 cells
+        between two hosted runs."""
+        two = {"directed": False, "m": 9, "tags": ["bipartite"]}
+        hits = {"uniqueness": "hits"}
+        self.assertIn("no one answer", sized.no_one_answer(hits, two))
+        for spec, meta in (({}, two), (hits, dict(two, directed=True)), (hits, dict(two, tags=[])),
+                           (hits, dict(two, m=0))):
+            self.assertIsNone(sized.no_one_answer(spec, meta))
+
     def test_a_missing_file_the_script_reads_at_load_is_a_script_error(self):
         task = self.run_script("open('fixture_edges_planted.R').read()\n")
         self.assertEqual(set(self.states(task).values()), {"script"})

@@ -65,9 +65,7 @@ condition the script declined on, the tool's own message, the time or memory lim
 (harness/sizes/sized.py SKIP_STATES); one without a reason, and one lost to an error of the script or an
 uncaught error of the tool, fail. A value the last update kept from the pack before it instead of
 computing it (`carried`) must be listed in harness/sizes/carried.tsv (oracle, fixture, measure, reason),
-which may only shrink: a line whose value a run computes again fails until it is deleted. Pairs whose pack was
-written before the reasons were recorded are listed in harness/sizes/no_reason.tsv (oracle, measure, the
-number of pairs, reason): the number must be the number found, so it falls with each regenerated pack.
+which may only shrink: a line whose value a run computes again fails until it is deleted.
 
 `unwritten` takes the lists of files the groups of a full run wrote (oracle_jobs.py run --written)
 and fails on every committed reference output that a manifest row reads, that no script wrote and
@@ -395,17 +393,15 @@ def _live():
 
 
 CARRIED = "harness/sizes/carried.tsv"
-NO_REASON = "harness/sizes/no_reason.tsv"
 
 
-def sized_problems(root: Path, carried: dict[tuple[str, str, str], str],
-                   unsaid: dict[tuple[str, str], int] | None = None) -> tuple[list[str], dict[str, int]]:
+def sized_problems(root: Path, carried: dict[tuple[str, str, str], str]) -> tuple[list[str], dict[str, int]]:
     """(problems, counts) of the sized packs: pairs without a reason, values kept and not listed, stale lines."""
     import gzip
     import json
     sys.path.insert(0, str(ROOT / "harness" / "sizes"))
     import sized
-    bad, seen, bare = [], set(), {}
+    bad, seen = [], set()
     count = {"values": 0, "size": 0, "tool": 0, "plan": 0, "script": 0}
     for p in sorted((root / "harness" / "golden-sized").glob("*/*.json.gz")):
         pack = json.loads(gzip.decompress(p.read_bytes()))
@@ -417,31 +413,15 @@ def sized_problems(root: Path, carried: dict[tuple[str, str, str], str],
             if state == "script" or why.startswith("tool error"):
                 bad.append(f"{where} {key}: no value: {why}")
             elif why in ("declined", sized.BARE) or not why.partition(":")[2].strip() and state == "tool":
-                bare.setdefault((pack["oracle"], key), []).append(pack["fixture"])
+                bad.append(f"{where} {key}: no value and no reason ({why})")
         for key, why in sorted((pack.get("carried") or {}).items()):
             at = (pack["oracle"], pack["fixture"], key)
             seen.add(at)
             if at not in carried:
                 bad.append(f"{where} {key}: {why}; not listed in {CARRIED}")
-    for at in sorted(set(bare) | set(unsaid or {})):
-        found, listed = len(bare.get(at, ())), (unsaid or {}).get(at, 0)
-        if found > listed:
-            bad.append(f"{' '.join(at)}: no value and no reason on {found} networks, {listed} listed in {NO_REASON}: "
-                       + ", ".join(bare[at][:5]))
-        elif found < listed:
-            bad.append(f"{' '.join(at)}: {listed} pairs listed in {NO_REASON}, {found} found: lower the line")
-    count["bare"] = sum(map(len, bare.values()))
     bad += [f"{' '.join(at)}: listed in {CARRIED} and computed by the last update: delete the line"
             for at in sorted(set(carried) - seen)]
     return bad, count
-
-
-def load_no_reason(path: Path) -> dict[tuple[str, str], int]:
-    rows = [x.split("\t") for x in path.read_text().splitlines() if x.strip() and not x.startswith("#")][1:]
-    for r in rows:
-        if len(r) != 4 or not r[2].isdigit() or int(r[2]) < 1 or not r[3].strip():
-            raise SystemExit(f"{path}: a line is oracle, measure, pairs, reason: {r}")
-    return {(r[0], r[1]): int(r[2]) for r in rows}
 
 
 def load_carried(path: Path) -> dict[tuple[str, str, str], str]:
@@ -504,11 +484,11 @@ def main(argv: list[str]) -> int:
         return 1 if bad else 0
     if cmd == "sized":
         carried = load_carried(ROOT / CARRIED)
-        bad, n = sized_problems(ROOT, carried, load_no_reason(ROOT / NO_REASON))
+        bad, n = sized_problems(ROOT, carried)
         for b in bad[:60]:
             print(b)
         print(f"{n['values']} sized values; without one: {n['tool']} declined or refused with a reason, {n['size']} past "
-              f"the time or memory limit, {n['plan']} not planned; {n['bare']} listed without a reason; {len(carried)} listed values kept without "
+              f"the time or memory limit, {n['plan']} not planned; {len(carried)} listed values kept without "
               f"recomputation, {len(bad)} problems")
         return 1 if bad else 0
     if cmd == "unwritten":

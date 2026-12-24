@@ -207,7 +207,7 @@ def pairs(manifest: dict, areas_of: dict, meta: dict, name: str, fx, serves: set
             continue
         if area_filter and areas_of[key] not in area_filter:
             continue
-        if not common.applies(spec, fx):
+        if not common.applies(spec, fx) or sized.no_one_answer(spec, meta):
             continue
         for o in serves:
             ospec = spec["oracles"].get(o)
