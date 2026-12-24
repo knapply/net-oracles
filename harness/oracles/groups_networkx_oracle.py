@@ -325,7 +325,7 @@ def cell(variant, spec, fx):
     try:
         return compute(spec, fx)
     except TieBreak:
-        raise unit.Refused("tie-break difference (list under undefined_on)")
+        raise unit.Declined("a tie between best mergers, broken otherwise than by the definition's rule") from None
 
 
 if __name__ == "__main__":

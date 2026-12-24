@@ -401,9 +401,11 @@ def version() -> str:
 
 
 def cell(variant, v, fx):
-    if fx.n > MAX_NODES:
-        return None
-    return compute(fx, v["params"])
+    unit.within(fx.n, MAX_NODES)
+    values = compute(fx, v["params"])
+    if values is None:
+        raise unit.Declined("a cycle of negative length: no shortest distances")
+    return values
 
 
 if __name__ == "__main__":

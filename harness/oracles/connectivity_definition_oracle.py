@@ -217,7 +217,7 @@ def compute(spec, fx):
         return out
     if fn == "semiconnected":
         if n == 0:
-            return None
+            raise unit.Declined("no nodes")
         r = [reach(adj, v) for v in range(n)]
         ok = all(v in r[u] or u in r[v] for u in range(n) for v in range(n))
         return [1.0 if ok else 0.0]
@@ -236,8 +236,7 @@ def compute(spec, fx):
             key = frozenset(w for w in r[v] if v in r[w])
             out.append(label.setdefault(key, len(label)))
         return out
-    if n > MAX_NODES:
-        return None
+    unit.within(n, MAX_NODES)
     if fn in ("local_connectivity", "disjoint_paths_check"):
         if n < 2:
             return [MISSING] if fn == "local_connectivity" else [MISSING, MISSING]
@@ -265,8 +264,7 @@ def compute(spec, fx):
             return [MISSING, MISSING]
         return [local_kappa(adj, n, 0, n - 1, fx.directed), 1.0]
     if fn in ("all_pairs_node", "average_node"):
-        if n > PAIRS_MAX_NODES:
-            return None
+        unit.within(n, PAIRS_MAX_NODES)
         m = [[0.0] * n for _ in range(n)]
         for u in range(n):
             for v in range(n):
@@ -278,8 +276,7 @@ def compute(spec, fx):
                  if u != v and (fx.directed or u < v)]
         return [sum(m[u][v] for u, v in pairs) / len(pairs) if pairs else 0.0]
     if fn == "k_components":
-        if n > KCOMP_MAX_NODES:
-            return None
+        unit.within(n, KCOMP_MAX_NODES)
         return k_components(adj, n)
     if fn == "k_edge_components":
         k = e["k"]

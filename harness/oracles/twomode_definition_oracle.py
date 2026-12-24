@@ -355,7 +355,7 @@ def compute(fx, e):
         return ego_measure(fx, e)
     types = node_types(fx)
     if types is None:
-        return None
+        raise unit.Declined("a network of one node set")
     if fn == "twomode":
         return twomode_measure(fx, types, e)
     if fn == "project":
@@ -372,8 +372,7 @@ def version() -> str:
 
 
 def cell(variant, v, fx):
-    if fx.n > MAX_NODES:
-        return None
+    unit.within(fx.n, MAX_NODES)
     return compute(fx, v["params"])
 
 

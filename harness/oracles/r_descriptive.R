@@ -81,11 +81,12 @@ igraph_values <- function(variant, g, gu, meta) {
   simple <- igraph::simplify(gu)
   everything <- igraph::vcount(gu)
   switch(variant,
-    reciprocity = if (igraph::ecount(simple) > 0)
+    reciprocity = if (igraph::ecount(simple) == 0) decline("no ties") else
       igraph::reciprocity(simple, mode = "default"),
-    reciprocity_ratio = if (igraph::ecount(simple) > 0)
+    reciprocity_ratio = if (igraph::ecount(simple) == 0) decline("no ties") else
       igraph::reciprocity(simple, mode = "ratio"),
-    transitivity = if (!no_triples(su)) igraph::transitivity(su, type = "global"),
+    transitivity = if (no_triples(su)) decline("no connected triple") else
+      igraph::transitivity(su, type = "global"),
     clustering = igraph::transitivity(su, type = "local", isolates = "NaN"),
     clustering_zero = igraph::transitivity(su, type = "local", isolates = "zero"),
     average_clustering = igraph::transitivity(su, type = "average", isolates = "NaN"),
@@ -129,13 +130,14 @@ igraph_values <- function(variant, g, gu, meta) {
 
 sna_values <- function(variant, m0, msym) {
   switch(variant,
-    reciprocity = if (sum(m0) > 0) sna::grecip(m0, measure = "edgewise"),
-    reciprocity_ratio = if (sum(m0) > 0) sna::grecip(m0, measure = "dyadic.nonnull"),
+    reciprocity = if (sum(m0) == 0) decline("no ties") else sna::grecip(m0, measure = "edgewise"),
+    reciprocity_ratio = if (sum(m0) == 0) decline("no ties") else sna::grecip(m0, measure = "dyadic.nonnull"),
     reciprocity_dyadic = sna::grecip(m0, measure = "dyadic"),
     reciprocity_correlation = {
       off <- m0[row(m0) != col(m0)]
       # 0 / 0 when every value is the same (sna then reports 1); skipped.
-      if (length(unique(off)) > 1L) sna::grecip(m0, measure = "correlation")
+      if (length(unique(off)) < 2L) decline("no tie or every tie present: a correlation of 0 / 0") else
+        sna::grecip(m0, measure = "correlation")
     },
     distances = sna::geodist(m0)$gdist,
     cut_points = sort(as.integer(sna::cutpoints(msym, mode = "graph"))) - 1,
@@ -147,7 +149,7 @@ sna_values <- function(variant, m0, msym) {
 # comparison shows it as not run instead of losing every other golden file.
 attempt <- function(oracle, variant, name, expr) {
   tryCatch(expr, error = function(e) {
-    message(sprintf("%s %s on %s failed: %s", oracle, variant, name, conditionMessage(e)))
+    refused_line(oracle, variant, name, e)
     NULL
   })
 }

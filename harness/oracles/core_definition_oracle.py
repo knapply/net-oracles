@@ -176,12 +176,13 @@ def version() -> str:
 
 
 def cell(variant, spec, fx):
-    if fx.n > MAX_NODES:
-        return None
+    unit.within(fx.n, MAX_NODES)
     e = spec["params"]
     if e["fn"] == "betweenness":
         values = betweenness(fx, e["weighted"], e["normalized"],
                              e.get("weights_as") == "strength")
+        if values is None:
+            raise unit.Declined("a negative weight: no shortest paths")
     elif e["fn"] == "degree":
         values = degree(fx, e["mode"], e["loops"])
     elif e["fn"] == "triad_census":

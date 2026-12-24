@@ -289,8 +289,7 @@ def version() -> str:
 
 
 def cell(variant, spec, fx):
-    if fx.n > MAX_NODES:
-        return None
+    unit.within(fx.n, MAX_NODES)
     e = spec["params"]
     if e["fn"] not in FUNCTIONS:
         return None
@@ -304,6 +303,8 @@ def cell(variant, spec, fx):
     else:
         values = concor(fx, e["depth"], e.get("weighted", False),
                         e.get("tolerance", 1e-7), e.get("max_iter", 100))
+        if values is None:
+            raise unit.Declined("a correlation near 0, or rounding alone, decides the blocks of CONCOR")
     return values
 
 

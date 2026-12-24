@@ -179,7 +179,8 @@ method_of <- function(e) if (isTRUE(e$method)) "y" else as.character(e$method)
 compute <- function(variant, spec, fx) {
   e <- spec$params
   n <- fx$n
-  if (n < 2 || (isTRUE(e$exhaustive) && !identical(e$fn, "network_autocorrelation"))) return(NULL)
+  if (isTRUE(e$exhaustive) && !identical(e$fn, "network_autocorrelation")) return(NULL)
+  if (n < 2) return(decline("fewer than two nodes"))
   m <- adjacency(fx, weighted = FALSE, loops = FALSE, simple = TRUE)
   mode <- if (fx$directed) "digraph" else "graph"
   switch(e$fn,
@@ -314,7 +315,7 @@ tails <- function(draws, observed) {
 
 exact_p <- function(fx, m, cells, x, y, method) {
   observed <- z_of(x, y)
-  if (anyNA(observed)) return(NULL)
+  if (anyNA(observed)) return(decline("the logistic likelihood has no maximum: separated or collinear covariates"))
   perms <- permutations(fx$n)
   k <- ncol(x)
   tl <- matrix(NA_real_, 3, k)
@@ -337,7 +338,8 @@ exact_p <- function(fx, m, cells, x, y, method) {
 compute_stats <- function(variant, spec, fx) {
   e <- spec$params
   n <- fx$n
-  if (n < 2 || !identical(e$fn, "lr_qap")) return(NULL)
+  if (!identical(e$fn, "lr_qap")) return(NULL)
+  if (n < 2) return(decline("fewer than two nodes"))
   m <- adjacency(fx, weighted = FALSE, loops = FALSE, simple = TRUE)
   cells <- lrqap_cells(fx)
   x1 <- dyad_rule(if (fx$directed) "dmat" else "smat", n)
@@ -350,7 +352,8 @@ compute_stats <- function(variant, spec, fx) {
   }
   if (identical(e$part, "null_deviance")) {
     f <- suppressWarnings(stats::glm.fit(x[, 1, drop = FALSE], y, family = stats::binomial()))
-    return(if (f$converged && all(is.finite(z_of(x, y)))) f$deviance else NULL)
+    return(if (f$converged && all(is.finite(z_of(x, y)))) f$deviance else
+      decline("the logistic likelihood has no maximum: separated or collinear covariates"))
   }
   NULL
 }

@@ -293,6 +293,28 @@ class Silence(unittest.TestCase):
             self.assertEqual((rows[("networkx", "h")], stops), (want, ["known"]), entry)
         self.assertIn("STOPPED a_networkx_oracle.py on h at another", self.judge(self.V, ran)[2])
 
+    def test_a_reason_the_script_gives_is_known_by_its_line(self):
+        """The plant: the tool's cell declined with a reason. One line per script and reason lists it; a line
+        for an error does not, nor one for another number, another tool's reason or a reason of another script."""
+        said = {"graph": "h", "entry": "e", "oracle": "networkx", "tail": "declined: more than 5 nodes"}
+        ran = dict(self.RAN, **{"a_networkx_oracle.py": {"declined": [said]}})
+        rows, stops, text = self.judge(self.V, ran, n=6)
+        self.assertEqual((rows[("networkx", "h")], stops), (("declined", "unknown"), []))
+        self.assertIn("SILENT e | networkx x1 (declined; e.g. h) [declined: more than 5 nodes]", text)
+        for line, want in (("a_networkx_oracle.py\t^declined: more than 5 nodes$\t\t6\tMAX\n", "known"),
+                           ("a_networkx_oracle.py\t^declined: more than 5 nodes$\t\t7\tMAX\n", "unknown"),
+                           ("a_networkx_oracle.py\t^declined: more than 7 nodes$\t\t6\tMAX\n", "unknown"),
+                           ("a_networkx_oracle.py\tmore than 5 nodes\t\t0\tnames no reason\n", "unknown"),
+                           ("b_networkx_oracle.py\t^declined: more than 5 nodes$\t\t6\tMAX\n", "unknown")):
+            self.assertEqual(self.judge(self.V, ran, stops=line, n=6)[0][("networkx", "h")], ("declined", want), line)
+        other = dict(self.RAN, **{"a_networkx_oracle.py": {"declined": [dict(said, oracle="sna")]}})
+        self.assertEqual(self.judge(self.V, other, n=6)[0][("networkx", "h")], ("silent", "unknown"))
+
+    def test_an_entry_belongs_to_the_script_of_its_area(self):
+        """An area script and the tool's general one both run: the entry is answered by either."""
+        ran = {"a_networkx_oracle.py": {}, "networkx_oracle.py": {}}
+        self.assertEqual(triage.scripts_of("networkx", "a", ran, set()), ["a_networkx_oracle.py", "networkx_oracle.py"])
+
     def test_a_time_limit_is_a_stop_of_its_own(self):
         ran = dict(self.RAN, **{"a_networkx_oracle.py": {"timeouts": ["h"]}})
         self.assertEqual(self.judge(self.V, ran, stops="*\t.*\t\t0\tanything\n")[1], ["unknown"])

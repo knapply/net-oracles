@@ -276,8 +276,8 @@ def compute(spec, fx):
         return aperiodic(fx)
     if fn == "gb_mcb_weight" and n > spec["params"].get("max_nodes", ENUM_MAX_NODES):
         return horton_mcb(fx, w)
-    if fn in ENUMERATING and n > spec["params"].get("max_nodes", ENUM_MAX_NODES):
-        return None
+    if fn in ENUMERATING:
+        unit.within(n, spec["params"].get("max_nodes", ENUM_MAX_NODES))
     if fn in ("gb_topo_levels", "gb_lex_topo", "gb_longest_path_len", "gb_antichain_width"):
         if has_cycle(fx):
             return NONE

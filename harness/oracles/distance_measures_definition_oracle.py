@@ -121,21 +121,21 @@ def compute(spec, fx):
             if not connected:
                 return []
             if negative_cycle:
-                return None
+                raise unit.Declined("a cycle of negative length: no shortest distances")
             ecc = [max(d[i]) for i in range(n)]
         else:
             if negative_cycle:
-                return None
+                raise unit.Declined("a cycle of negative length: no shortest distances")
             ecc = [max(x for x in d[i] if x is not None) for i in range(n)]
         if n == 0:
-            return None                 # no least or largest eccentricity
+            raise unit.Declined("no nodes: no least or largest eccentricity")
         best = min(ecc) if fn == "dm_center" else max(ecc)
         return [float(v) for v in range(n) if ecc[v] == best]
     if fn == "dm_barycenter":
         if not connected:
             return []
         if negative_cycle:
-            return None
+            raise unit.Declined("a cycle of negative length: no shortest distances")
         tot = [sum(d[i]) for i in range(n)]
         return [float(v) for v in range(n) if tot[v] == min(tot)]
     if fn == "dm_index":
@@ -156,7 +156,7 @@ def compute(spec, fx):
             if n < 2:
                 return [0.0]
             if any(d[i][j] == 0 for i in range(n) for j in range(n) if i != j):
-                return None             # two nodes at distance 0: 1 / d has no value
+                raise unit.Declined("two nodes at distance 0: 1 / d has no value")
             inv = sum((1 / d[i][j] for i in range(n) for j in range(n)
                        if i != j and d[i][j] is not None), Fraction(0))
             return [float(inv / (n * (n - 1)))]
@@ -231,8 +231,7 @@ def version() -> str:
 
 def cell(variant, spec, fx):
     name = fx.name
-    if fx.n > MAX_NODES:
-        return None
+    unit.within(fx.n, MAX_NODES)
     tags = set(fx.tags) | {"directed" if fx.directed else "undirected"}
     ospec = spec["oracles"].get(ORACLE)
     if ospec is None or not applies(spec, fx):

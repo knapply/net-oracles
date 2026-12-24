@@ -129,11 +129,13 @@ def version() -> str:
 
 def cell(variant, v, fx):
     fixture = fx.name
-    if fx.n > MAX_NODES and v["params"]["fn"] not in UNCAPPED:
-        return None
+    if v["params"]["fn"] not in UNCAPPED:
+        unit.within(fx.n, MAX_NODES)
     try:
         with cell_limit.limit(CELL_TIME_LIMIT):
             values = compute(fx, v["params"])
+        if values is None and fx.n < 2:
+            raise unit.Declined("fewer than two nodes")
     except cell_limit.TimeLimit:
         print(f"  {variant} on {fixture}: over {CELL_TIME_LIMIT} s, skipped", file=sys.stderr)
         values = None

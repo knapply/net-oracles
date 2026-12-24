@@ -82,7 +82,7 @@ sna_values <- function(spec, binary, valued, meta) {
     },
     structural_equivalence = {
       # sna::sedist() cannot handle a single node.
-      if (meta$n < 2) return(NULL)
+      if (meta$n < 2) return(decline("fewer than two nodes"))
       m <- if (isTRUE(e$weighted)) valued else binary
       unname(as.matrix(sna::sedist(m, method = e$method)))
     },

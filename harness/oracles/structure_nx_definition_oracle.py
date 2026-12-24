@@ -249,7 +249,7 @@ def _perf(fx, e):
         return [1]
     if odd_hole_witness(succ) or odd_hole_witness(comp):
         return [0]
-    return None
+    raise unit.Declined(f"more than {MAX_PERFECT} nodes, not bipartite and no short odd hole found")
 
 
 @measure("st_at_free")

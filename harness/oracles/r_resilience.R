@@ -111,7 +111,7 @@ reach_from_keyplayer <- function(score, size, n) (size + (n - size) * score) / n
 # set has a finite score, the tool's own value of the first set is returned (NaN where
 # nothing is left to score, written nan), not the -Inf this search starts from.
 best_set <- function(n, k, score) {
-  if (n < k) return(NULL)
+  if (n < k) return(decline("fewer nodes than the set asked for"))
   best <- -Inf
   first <- NULL
   sets <- matrix(utils::combn(n, k), nrow = k)

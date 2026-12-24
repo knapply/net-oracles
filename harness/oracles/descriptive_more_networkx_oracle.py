@@ -222,9 +222,9 @@ def version() -> str:
 def cell(variant, spec, fx):
     e = spec["params"]
     if e["fn"] == "partition_quality" and not fx.src:
-        return None
-    if e["fn"] == "motif_census" and e["size"] == 4 and fx.n > SIZE4_MAX_NODES:
-        return None
+        raise unit.Declined("no edges: no quality")
+    if e["fn"] == "motif_census" and e["size"] == 4:
+        unit.within(fx.n, SIZE4_MAX_NODES)
     return compute(fx, e)
 
 

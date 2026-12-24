@@ -476,10 +476,16 @@ def version() -> str:
     return DEFINITION_VERSION
 
 
+ZERO = "distances of 0 (weights of 0 or below): no reciprocal"
+
+
 def cell(variant, v, fx):
-    if fx.n > MAX_NODES:
-        return None
-    return compute(fx, v["params"])
+    unit.within(fx.n, MAX_NODES)
+    values = compute(fx, v["params"])
+    if values is None:
+        raise unit.Declined("the largest eigenvalue is repeated, or the vector has no sign: not unique"
+                            if v["params"]["fn"] == "eigenvector" else ZERO)
+    return values
 
 
 if __name__ == "__main__":

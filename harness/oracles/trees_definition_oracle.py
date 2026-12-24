@@ -35,7 +35,6 @@ ORACLE = "definition"
 AREA = "trees"
 MISSING = -1.0
 BRANCHING_MAX_CHOICES = 300_000
-PATHS_MAX_NODES = 20
 
 
 def weights_of(fx, weighted):
@@ -231,7 +230,7 @@ def dag_lca(fx):
             common = anc[u] & anc[v]
             lowest = [w for w in common if not any(x != w and w in anc[x] for x in common)]
             if len(lowest) > 1:
-                return None
+                raise unit.Declined("a pair of nodes with several lowest common ancestors")
             out.append(float(lowest[0]) if lowest else MISSING)
     return out
 
@@ -496,26 +495,19 @@ def compute(spec, fx):
             pairs += [(u, v) for v in sorted(succ[u]) if v not in longer]
         return pairs
     if fn == "longest_length":
-        if n > PATHS_MAX_NODES:
-            return None
         weighted = e.get("weighted", False) and fx.weighted
         best_arc = {}
         for k, (a, b) in enumerate(zip(fx.src, fx.tgt)):
             if a < b:
                 x = fx.weights[k] if weighted else 1.0
                 best_arc[(a, b)] = max(best_arc.get((a, b), -math.inf), x)
-        succ = dag_succ(fx)
-        best = 0.0
-
-        def walk(v, total):
-            nonlocal best
-            best = max(best, total)
-            for w in succ[v]:
-                walk(w, total + best_arc[(v, w)])
-
-        for v in range(n):
-            walk(v, 0.0)
-        return [best]
+        # The longest path that ends at each node, in node order (every arc goes up): x + y is
+        # increasing in x in floating point as well, so the largest sum over the paths into v
+        # continues the largest one into its predecessor.
+        ending = [0.0] * n
+        for (a, b), x in sorted(best_arc.items()):
+            ending[b] = max(ending[b], ending[a] + x)
+        return [max(ending, default=0.0)]
     if fn == "idom":
         if n == 0:
             return []

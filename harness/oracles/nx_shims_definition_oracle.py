@@ -226,10 +226,6 @@ def cd_index(fx, delta, weighted):
     return out
 
 
-class Undefined(Exception):
-    """The definition gives no golden value for this fixture."""
-
-
 def recursive_cycles(fx, ordered):
     """Every simple directed cycle (a self-loop is a cycle of one node) of
     the derived digraph, each rotated to start at its smallest node: a
@@ -499,7 +495,7 @@ TOPO_LIMIT = 5000
 
 def topological_sorts(fx):
     """Every topological order of the derived DAG (up to twelve nodes), by
-    taking any node whose predecessors are all placed at each step; Undefined
+    taking any node whose predecessors are all placed at each step; declined
     when there are more than TOPO_LIMIT orders."""
     s = D.sort_graph(fx)
     if s is None:
@@ -521,7 +517,7 @@ def topological_sorts(fx):
 
     extend([], frozenset())
     if len(out) > TOPO_LIMIT:
-        raise Undefined
+        raise unit.Declined(f"more than {TOPO_LIMIT} topological orders")
     return sorted(out)
 
 
@@ -1134,7 +1130,7 @@ def compute(spec, fx):
         for a, b in zip(e.src, e.tgt):
             uf.union(a, b)
         if any(uf.find(a) != uf.find(0) for a in e.src):
-            raise Undefined  # edges outside the component of node 0 are never reached
+            raise unit.Declined("ties outside the component of node 0, which no walk from it reaches")
         return [1, 1, 1]
     raise ValueError(fn)
 
@@ -1148,11 +1144,7 @@ def version() -> str:
 
 
 def cell(variant, v, fx):
-    try:
-        values = compute(v["params"], fx)
-    except Undefined:
-        return None
-    return values
+    return compute(v["params"], fx)
 
 
 if __name__ == "__main__":

@@ -25,6 +25,15 @@ def graph(n, edges, directed=False, weights=None, name="g"):
                            weighted=weights is not None, weights=weights, types=None)
 
 
+def no_value(call, *args) -> bool:
+    """Whether the oracle has no value there: None, or declined with its reason (harness/unit.py Declined)."""
+    import unit
+    try:
+        return call(*args) is None
+    except unit.Declined as exc:
+        return bool(str(exc))
+
+
 class NeedsNumpy(unittest.TestCase):
     def setUp(self):
         if np is None:
@@ -62,8 +71,8 @@ class ExactFit(NeedsNumpy):
 
     def test_no_value_on_two_nodes_and_without_ties(self):
         for v in ("network_error_model", "network_lag_model"):
-            self.assertIsNone(self.fit(graph(2, [(0, 1)]), v), v)
-            self.assertIsNone(self.fit(graph(8, []), v), v)
+            self.assertTrue(no_value(self.fit, graph(2, [(0, 1)]), v), v)
+            self.assertTrue(no_value(self.fit, graph(8, []), v), v)
 
     def test_values_kept_on_an_ordinary_network(self):
         ring = graph(9, [(i, (i + 1) % 9) for i in range(9)] + [(0, 4), (2, 7), (1, 5)])
@@ -84,7 +93,7 @@ class NegativeLengths(unittest.TestCase):
         self.assertIsNotNone(cy.horton_weights(g, False))
         self.assertIsNone(cd.betweenness(g, True, False))
         for fn in ("paths_sssp", "paths_multi_source", "paths_predecessors", "paths_count", "paths_all_shortest"):
-            self.assertIsNone(pa.compute({"params": {"fn": fn, "lengths": "weights"}}, g), fn)
+            self.assertTrue(no_value(pa.compute, {"params": {"fn": fn, "lengths": "weights"}}, g), fn)
 
 
 class TooManyShortestPaths(unittest.TestCase):
@@ -94,10 +103,10 @@ class TooManyShortestPaths(unittest.TestCase):
     def test_an_endless_list_is_given_up(self):
         import paths_definition_oracle as pa
         spec = {"params": {"fn": "paths_all_shortest", "lengths": "weights"}}
-        for n, want in ((24, None), (4, 5)):            # n = 4: 0-3, two of 2 edges, two of 3
-            edges = [(a, b) for a in range(n) for b in range(a + 1, n)]
-            got = pa.compute(spec, graph(n, edges, weights=[0.0] * len(edges)))
-            self.assertEqual(got if got is None else len(got), want)
+        complete = {n: graph(n, e, weights=[0.0] * len(e))
+                    for n in (24, 4) for e in [[(a, b) for a in range(n) for b in range(a + 1, n)]]}
+        self.assertTrue(no_value(pa.compute, spec, complete[24]))
+        self.assertEqual(len(pa.compute(spec, complete[4])), 5)            # 0-3, two of 2 edges, two of 3
 
 
 class TreesThroughZeroWeights(NeedsNumpy):
@@ -142,14 +151,14 @@ class NothingToDivideBy(NeedsNumpy):
     def test_two_nodes_at_distance_0(self):
         import distance_measures_definition_oracle as dm
         g = graph(3, [(0, 1), (1, 2)], weights=[0.0, 1.0], name="zero length")
-        self.assertIsNone(dm.compute({"params": {"fn": "dm_index", "index": "global_efficiency", "weighted": True}}, g))
+        self.assertTrue(no_value(dm.compute, {"params": {"fn": "dm_index", "index": "global_efficiency", "weighted": True}}, g))
 
     def test_no_nodes(self):
         import distance_measures_definition_oracle as dm
         import paths_definition_oracle as pa
         g = graph(0, [], name="null")
-        self.assertIsNone(dm.compute({"params": {"fn": "dm_periphery"}}, g))
-        self.assertIsNone(pa.compute({"params": {"fn": "paths_k_shortest"}}, g))
+        self.assertTrue(no_value(dm.compute, {"params": {"fn": "dm_periphery"}}, g))
+        self.assertTrue(no_value(pa.compute, {"params": {"fn": "paths_k_shortest"}}, g))
 
 
 class EigenvectorSign(NeedsNumpy):

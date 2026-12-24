@@ -153,7 +153,10 @@ def min_cut_side(fx, multi, side):
         src, snk, total = 0, n - 1, n
     g = ig.Graph(n=total, edges=arcs, directed=True)
     flow = g.maxflow(src, snk, capacity=arc_caps).flow
-    eps = 1e-9 * max([1.0] + arc_caps)
+    # Rounding of the flow alone: igraph adds and subtracts flows, so an arc's flow is off by a few units
+    # in the last place of the largest one. A share of the largest capacity (1e-9 of 7e5, on a graph
+    # whose maximum flow is 0) would close arcs of a capacity below it that carry nothing.
+    eps = 1e-12 * max((abs(f) for f in flow), default=0.0)
     fwd = [[] for _ in range(total)]
     back = [[] for _ in range(total)]
     for (a, b), c, f in zip(arcs, arc_caps, flow):

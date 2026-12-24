@@ -21,6 +21,15 @@ sys.path.insert(0, str(ROOT))
 from runner.cells import is_na  # noqa: E402
 
 
+def no_value(call) -> bool:
+    """Whether the oracle has no value there: None, or declined with its reason (harness/unit.py Declined)."""
+    import unit
+    try:
+        return call() is None
+    except unit.Declined as exc:
+        return bool(str(exc))
+
+
 def graph(n, edges, directed):
     return SimpleNamespace(n=n, src=[a for a, _ in edges], tgt=[b for _, b in edges], directed=directed,
                            weighted=False, weights=None)
@@ -209,7 +218,7 @@ class CycleEnumerationLimit(unittest.TestCase):
         return graph(5, pairs, directed)
 
     def test_cycle_count(self):
-        self.assertIsNone(self.tb.compute(self.manifest["gb_cycle_count"], self.complete(False)))
+        self.assertTrue(no_value(lambda: self.tb.compute(self.manifest["gb_cycle_count"], self.complete(False))))
 
     def test_aperiodic(self):
         # Cycles of lengths 2 and 3: aperiodic, read from closed walks once cycles_of stops.
@@ -239,7 +248,7 @@ class EnumerationNodeCaps(unittest.TestCase):
             for e in ("gb_antichain_width", "gb_maxflow", "gb_edge_disjoint",
                       "gb_node_disjoint", "gb_stoer_wagner", "gb_k_edge_subgraphs"):
                 with self.subTest(entry=e, directed=directed):
-                    self.assertIsNone(tb.compute(self.manifest[e], g))
+                    self.assertTrue(no_value(lambda: tb.compute(self.manifest[e], g)))
             g12 = graph(12, [(i, i + 1) for i in range(11)], directed)
             g12.weighted, g12.weights = True, [1.0] * 11
             self.assertIsNotNone(tb.compute(self.manifest["gb_stoer_wagner"], g12))
@@ -249,7 +258,7 @@ class EnumerationNodeCaps(unittest.TestCase):
         for e in ("vf2pp_iso", "vf2pp_iso_labels"):
             with self.subTest(entry=e):
                 params = self.manifest[e]["params"]
-                self.assertIsNone(iso.compute(graph(9, [(i, i + 1) for i in range(8)], False), params))
+                self.assertTrue(no_value(lambda: iso.compute(graph(9, [(i, i + 1) for i in range(8)], False), params)))
                 self.assertEqual(iso.compute(graph(8, [(i, i + 1) for i in range(7)], False), params)[0][1], 1)
 
     def test_resilience_brute_force(self):
@@ -264,7 +273,7 @@ class EnumerationNodeCaps(unittest.TestCase):
                        ("kpp_fragmentation_optimum_k2", 40),
                        ("kpp_distance_fragmentation_optimum_k2", 40)):
             with self.subTest(entry=e):
-                self.assertIsNone(rs.cell(e, self.manifest[e], path(cap + 1)))
+                self.assertTrue(no_value(lambda: rs.cell(e, self.manifest[e], path(cap + 1))))
                 self.assertIsNotNone(rs.cell(e, self.manifest[e], path(5)))
 
 
@@ -288,7 +297,7 @@ class IsomorphismOnTheNullGraph(unittest.TestCase):
                   "could_be_iso_dtc_perturbed", "tree_iso"):
             for mod in mods:
                 with self.subTest(entry=e, oracle=mod.__name__):
-                    self.assertIsNone(mod.compute(graph(0, [], False), manifest[e]["params"]))
+                    self.assertTrue(no_value(lambda: mod.compute(graph(0, [], False), manifest[e]["params"])))
         self.assertEqual(de.compute(graph(1, [], False), manifest["tree_iso"]["params"]),
                          [(1, 1), (1, 1), (1, 1), (0, 0)])
 
@@ -368,7 +377,7 @@ class MaximalCliqueBudget(unittest.TestCase):
         saved = getattr(de, "MAX_CLIQUES", None)
         de.MAX_CLIQUES = 3
         try:
-            self.assertIsNone(de.compute(g, spec))
+            self.assertTrue(no_value(lambda: de.compute(g, spec)))
         finally:
             de.MAX_CLIQUES = saved
         self.assertEqual(de.compute(g, spec), [1])
@@ -398,13 +407,13 @@ class NonPositivePathLengths(unittest.TestCase):
                   "group_betweenness_weighted"):
             for w in ([2.0, 0.0, 1.0], [2.0, -1.0, 1.0]):
                 with self.subTest(entry=e, weights=w):
-                    self.assertIsNone(self.rs.cell(e, self.manifest[e], self.path(w)))
+                    self.assertTrue(no_value(lambda: self.rs.cell(e, self.manifest[e], self.path(w))))
             self.assertIsNotNone(self.rs.cell(e, self.manifest[e], self.path([2.0, 0.5, 1.0])))
 
     def test_group_closeness(self):
         e = "group_closeness_weighted"
         self.assertIsNotNone(self.rs.cell(e, self.manifest[e], self.path([2.0, 0.0, 1.0, 1.0, 3.0])))
-        self.assertIsNone(self.rs.cell(e, self.manifest[e], self.path([2.0, -1.0, 1.0, 1.0, 3.0])))
+        self.assertTrue(no_value(lambda: self.rs.cell(e, self.manifest[e], self.path([2.0, -1.0, 1.0, 1.0, 3.0]))))
 
 
 class SpanningTreesBeyondTheLargestDouble(unittest.TestCase):
@@ -441,7 +450,7 @@ class NegativeWeightsOutsideTheDomain(unittest.TestCase):
         e = "nxo_directed_clustering_weighted"
         g = graph(3, [(0, 1), (1, 2), (2, 0), (1, 0)], True)
         g.weighted, g.weights, g.tags = True, [1.0, -2.0, 1.0, 3.0], []
-        self.assertIsNone(no.cell(e, self.manifest[e], g))
+        self.assertTrue(no_value(lambda: no.cell(e, self.manifest[e], g)))
         g.weights = [1.0, 2.0, 1.0, 3.0]
         self.assertTrue(all(isinstance(x, float) for x in no.cell(e, self.manifest[e], g)))
 
@@ -459,7 +468,7 @@ class NegativeWeightsOutsideTheDomain(unittest.TestCase):
             for mod in mods:
                 with self.subTest(entry=e, oracle=mod.__name__):
                     g.weights = [1.0, -1.0, 2.0, 1.0, 1.0]
-                    self.assertIsNone(mod.cell(e, self.manifest[e], g))
+                    self.assertTrue(no_value(lambda: mod.cell(e, self.manifest[e], g)))
                     g.weights = [1.0, 1.0, 2.0, 1.0, 1.0]
                     self.assertTrue(all(0 <= x <= 1 for x in mod.cell(e, self.manifest[e], g)))
 
@@ -533,6 +542,7 @@ class BackboneSymmetricDirected(unittest.TestCase):
               if (is.call(e) && identical(e[[1]], as.name("<-")) &&
                   as.character(e[[2]]) %in% c("adjacency", "compute", "limited", "pvalue_matrix")) eval(e)
             }
+            decline <- function(why) NULL
             spec <- list(params = list(fn = "weighted_backbone", model = "mlf"))
             sym <- list(n = 5, directed = TRUE, weighted = TRUE, from = c(3, 1, 4, 1), to = c(1, 3, 1, 4),
                         weight = c(2, 2, 1, 1))
@@ -803,7 +813,11 @@ class AllPairsOnANegativeCycle(unittest.TestCase):
             mod._CACHE.clear()
         g = weighted(*case)
         g.name = repr(case)          # distance_measures caches its distances by network name
-        return mod.compute(self.manifest[entry], g)
+        import unit
+        try:
+            return mod.compute(self.manifest[entry], g)
+        except unit.Declined:
+            return None
 
     ENTRIES = [("distance_measures_definition_oracle", k) for k in (
         "dm_wiener_weighted", "dm_wiener_strength", "dm_schultz_weighted", "dm_gutman_weighted",
@@ -845,7 +859,7 @@ class AllPairsOnANegativeCycle(unittest.TestCase):
         case = (3, [(0, 1), (1, 2)], [0, 2], False)
         self.assertIsNone(gd.compactness(weighted(*case), True))
         self.assertIsNone(lo.stress_value(weighted(*case), True))
-        self.assertIsNone(lo.compute(weighted(*case), {"fn": "layout_stress_value", "weighted": True}))
+        self.assertTrue(no_value(lambda: lo.compute(weighted(*case), {"fn": "layout_stress_value", "weighted": True})))
 
     def test_unreachable_pairs_settle_the_index_on_a_negative_cycle(self):
         # A pair with no path has no distance whatever the lengths: on a disconnected network an
@@ -919,8 +933,8 @@ class FloydWarshallOraclesOnANegativeCycle(unittest.TestCase):
     def test_no_value_on_a_negative_cycle(self):
         for entry in ("gt_voronoi_cells", "nxs_fw_tree_dist", "nxs_fw_tree_pred", "nxs_fw_tree_valid",
                       "gt_tsp_nn_tour", "gt_tsp_exact_valid", "gt_tsp_heuristics_valid"):
-            self.assertIsNone(self.run_entry(entry, self.PATH), entry)
-        self.assertIsNone(self.run_entry("gt_voronoi_cells", self.LOOP))
+            self.assertTrue(no_value(lambda: self.run_entry(entry, self.PATH)), entry)
+        self.assertTrue(no_value(lambda: self.run_entry("gt_voronoi_cells", self.LOOP)))
 
     def test_nodes_clear_of_the_cycle_keep_their_values(self):
         nan = math.nan
@@ -944,14 +958,14 @@ class FloydWarshallOraclesOnANegativeCycle(unittest.TestCase):
         self.assertEqual(self.run_entry("edge_betweenness_weighted", self.ARC), [2.0, 2.0, 0.0])
         self.assertEqual(self.run_entry("reach_weighted", self.ARC), [2.0, 1.0, 0.0])
         # node 0's distances 1 and -1 sum to 0: no reciprocal, no value
-        self.assertIsNone(self.run_entry("closeness_weighted", self.ARC))
+        self.assertTrue(no_value(lambda: self.run_entry("closeness_weighted", self.ARC)))
         self.assertEqual(self.run_entry("nxs_fw_tree_dist", self.ARC),
                          [(0, 0, 0.0), (0, 1, 1.0), (0, 2, -1.0), (1, 1, 0.0), (1, 2, -2.0), (2, 2, 0.0)])
 
     def test_distance_zero_has_no_reciprocal(self):
         # harmonic centrality divided by a distance of 0 (zero weights) and stopped the run
         case = (3, [(0, 1), (1, 2)], [0, 2], False)
-        self.assertIsNone(self.run_entry("harmonic_weighted", case))
+        self.assertTrue(no_value(lambda: self.run_entry("harmonic_weighted", case)))
 
     def test_the_other_all_pairs_oracles_read_no_negative_length(self):
         # resilience and steiner give no value on any negative length before Floyd-Warshall runs,
@@ -962,7 +976,7 @@ class FloydWarshallOraclesOnANegativeCycle(unittest.TestCase):
         for entry in ("kpp_distance_fragmentation_single_weighted", "kpp_distance_reach_single_weighted",
                       "group_closeness_weighted", "group_betweenness_weighted"):
             g.name = "path"
-            self.assertIsNone(rd.cell(entry, self.manifest[entry], g), entry)
+            self.assertTrue(no_value(lambda: rd.cell(entry, self.manifest[entry], g)), entry)
         self.assertEqual(sd.compute(g, self.manifest["steiner_bounds_kou_weighted"]["params"]), [])
 
 
@@ -1000,7 +1014,7 @@ class ArpackWithoutConvergence(unittest.TestCase):
         def fails(*args, **kwargs):
             raise ArpackNoConvergence("ARPACK error -1: No convergence", [], [])
         with mock.patch.object(nx, "eigenvector_centrality_numpy", fails):
-            self.assertIsNone(tn.compute("eigenvector_weighted_networkx", spec, g))
+            self.assertTrue(no_value(lambda: tn.compute("eigenvector_weighted_networkx", spec, g)))
 
 
 class KouTreesThroughZeroWeightEdges(unittest.TestCase):
@@ -1075,6 +1089,63 @@ class HomophilyNodeMixingFold(unittest.TestCase):
             for other in ({"isolates", "undirected"}, {"symmetric_nodes", "undirected"}):
                 self.assertEqual(triage.pair_outcome(spec, o["definition"], o["homophily"], ours, theirs, "g",
                                                      other, "definition", "homophily")[0], "differs", (name, other))
+
+
+class SmallCapacityBesideALargeOne(unittest.TestCase):
+    """The minimum cut's sides are read from the residual arcs of python-igraph's flow, and an arc counted as
+    full where less than 1e-9 of the largest capacity was left: beside an edge of weight 7e5 an arc of
+    capacity 1e-4 that carries nothing was closed, and the smallest side lost what lies behind it."""
+
+    @staticmethod
+    def side(largest, side):
+        import types
+        from unittest import mock
+
+        class Graph:                      # python-igraph's answer: the sink is out of reach, no arc carries a flow
+            def __init__(self, n, edges, directed):
+                self.m = len(edges)
+
+            def maxflow(self, a, b, capacity):
+                return types.SimpleNamespace(flow=[0.0] * self.m)
+        with mock.patch.dict(sys.modules, {"igraph": types.SimpleNamespace(Graph=Graph)}):
+            sys.modules.pop("flow_pyigraph_oracle", None)
+            import flow_pyigraph_oracle as fp
+            try:
+                return fp.min_cut_side(weighted(4, [(0, 1), (1, 2)], [1e-4, largest], True), False, side)
+            finally:
+                sys.modules.pop("flow_pyigraph_oracle")
+
+    def test_an_arc_that_carries_nothing_stays_open(self):
+        for largest in (1.0, 7e5, 1e12):
+            self.assertEqual(self.side(largest, "smallest"), [1.0, 1.0, 1.0, 0.0], largest)
+
+
+class LongestPathByEnd(unittest.TestCase):
+    """trees longest_length listed every path and so stopped at 20 nodes; it now extends the longest path that
+    ends at each node. The same sums as by listing, bit by bit, negative and equal weights included."""
+
+    def test_as_by_listing_every_path(self):
+        import random
+        import trees_definition_oracle as td
+        rng = random.Random(20261224)
+        for k in range(200):
+            n = rng.randrange(0, 8)
+            edges = [(a, b) for a in range(n) for b in range(n) if a != b and rng.random() < 0.4]
+            w = [rng.choice((0.1, 0.7, 1.0, -0.3, 1e-9)) * rng.randrange(1, 4) for _ in edges]
+            arcs = {}
+            for e, x in zip(edges, w):
+                if e[0] < e[1]:
+                    arcs[e] = max(arcs.get(e, x), x)
+
+            def walk(v, total):
+                return max([total] + [walk(b, total + x) for (a, b), x in arcs.items() if a == v])
+            got = td.compute({"params": {"fn": "longest_length", "weighted": True}}, weighted(n, edges, w, True))
+            self.assertEqual(got, [max([walk(v, 0.0) for v in range(n)], default=0.0)], k)
+
+    def test_a_long_path_is_answered(self):
+        import trees_definition_oracle as td
+        g = weighted(300, [(i, i + 1) for i in range(299)], [1] * 299, True)
+        self.assertEqual(td.compute({"params": {"fn": "longest_length"}}, g), [299.0])
 
 
 if __name__ == "__main__":

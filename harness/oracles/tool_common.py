@@ -142,6 +142,8 @@ def cell_of(compute, *, raw: bool = False):
             area_of.update({k: a for a, entries in load_manifest_by_area().items() for k in entries})
         try:
             values = compute(variant, spec, fx)
+        except unit.Declined:
+            raise
         except Exception as exc:  # the tool rejected this input
             first = traceback.format_exception_only(type(exc), exc)[-1].strip()
             raise unit.Refused(first[:200]) from None

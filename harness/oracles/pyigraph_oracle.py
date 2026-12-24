@@ -79,7 +79,7 @@ def personalized_pagerank(fx, alpha, weighted):
     and 1 on node n - 1 (one node: all on it); an undirected self-loop is two
     arc ends, parallel edges add up, as in the candidate's adjacency matrix."""
     if fx.n == 0:
-        return None
+        raise unit.Declined("no nodes")
     g = build(fx, weighted=weighted)
     reset = [0.0] * fx.n
     reset[0] += 2.0
@@ -294,7 +294,7 @@ def random_walk_ends(fx, weighted, walks=20000, steps=4):
             arcs.append((b, a))
             w.append(x)
     if weighted and any(x < 0 for x in w):
-        return None
+        raise unit.Declined("a negative weight is no step probability")
     g = ig.Graph(n=fx.n, edges=arcs, directed=True)
     count = [0] * fx.n
     for _ in range(walks):

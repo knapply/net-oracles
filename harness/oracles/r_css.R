@@ -195,7 +195,7 @@ compute <- function(variant, spec, fx) {
   if (!(e$fn %in% c("css_accuracy", "oracle_only")) || is.null(e$method)) return(NULL)
   if (!(e$method %in% names(methods))) return(NULL)
   n <- fx$n
-  if (n < 2) return(NULL)
+  if (n < 2) return(decline("fewer than two nodes"))
   dat <- css_reports(fx)
   cons <- limited(sna::consensus(dat, mode = "digraph", diag = FALSE,
                                  method = methods[[e$method]], maxiter = 30))

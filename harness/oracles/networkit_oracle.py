@@ -86,8 +86,10 @@ def eigenpairs(e: dict, fx):
     Simplicity is judged from the full spectrum of NetworKit's own matrix."""
     kind, end = e["kind"], e.get("end", "smallest")
     n = fx.n
-    if kind not in ("adjacency", "laplacian") or n == 0:
+    if kind not in ("adjacency", "laplacian"):
         return None
+    if n == 0:
+        raise unit.Declined("no nodes")
     count = min(int(e.get("count", 2)), n)
     g = build(fx, weighted=bool(e.get("weighted")))
     reverse = end == "smallest"
@@ -118,13 +120,13 @@ def group_closeness_greedy(fx):
     nodes; nothing on a graph that is not connected or has fewer than two nodes."""
     n = fx.n
     if n < 2:
-        return None
+        raise unit.Declined("fewer than two nodes")
     g = build(fx, edges=sorted({(min(a, b), max(a, b), 1.0) for a, b in zip(fx.src, fx.tgt) if a != b}),
               directed=False)
     cc = nk.components.ConnectedComponents(g)
     cc.run()
     if cc.numberOfComponents() != 1:
-        return None
+        raise unit.Declined("NetworKit's group closeness needs a connected graph")
     gc = nk.centrality.GroupCloseness(g, k=min(3, n - 1))
     gc.run()
     return [float(v) for v in gc.groupMaxCloseness()]
@@ -160,27 +162,27 @@ def compute(variant: str, spec: dict, fx):
         return [math.nan if a == b else 1.0 - float(values[g.edgeId(a, b)])
                 for a, b in zip(fx.src, fx.tgt)]
     if fn == "edge_betweenness" and messy:
-        return None  # edge ids are ambiguous for parallel edges
+        raise unit.Declined("edge ids are ambiguous with parallel edges or loops")
     # Betweenness and maximal cliques are not left out on loops and parallel edges: NetworKit's
     # Betweenness counts every parallel edge as a path of its own and ignores loops, as igraph and
     # the definition do (equal to 2e-16 on multi_loops_dir, multi_loops_und, and the real small
     # networks with loops or parallel arcs), and the cliques are taken on the simple reading.
     if messy and (fn in ("cx_laplacian", "modularity", "coreness")
                   or (fn == "degree" and not fx.directed)):
-        return None
+        raise unit.Declined("NetworKit counts loops or parallel edges otherwise here")
     if fn == "coreness" and fx.directed:
-        return None
+        raise unit.Declined("NetworKit takes an undirected graph here")
     if fn == "transitivity" and (not fx.src or n < 3):
-        return None
+        raise unit.Declined("no edges, or fewer than three nodes: no triple")
     if fn == "betweenness" and e.get("normalized") and n < 3:
-        return None
+        raise unit.Declined("fewer than three nodes: no pair to normalize by")
     if fn == "pagerank" and not fx.directed and len(set(fx.src) | set(fx.tgt)) < n:
         # rank lost at isolated nodes of an undirected graph is spread differently (2e-2 from the
         # definition on two_triangles_isolate); on a directed graph an isolated node is a sink like
         # any other, and NetworKit equals the definition to 1.5e-15 (empty, borders_africa, go_slim)
-        return None
+        raise unit.Declined("NetworKit spreads the rank of an isolated node of an undirected graph otherwise")
     if fn in ("density", "closeness", "harmonic") and n < 2:
-        return None
+        raise unit.Declined("fewer than two nodes")
     if (fn == "diameter" or fn == "cx_laplacian") and wt:
         return None
     if fn == "degree":
@@ -318,8 +320,10 @@ def compute(variant: str, spec: dict, fx):
         d = apsp.getDistances()
         return [tuple(math.inf if x > 1e300 else float(x) for x in d[i]) for i in range(n)]
     if fn == "diameter":
-        if e["mode"] != "out" or not e.get("unconnected") or fx.directed:
+        if e["mode"] != "out" or not e.get("unconnected"):
             return None
+        if fx.directed:
+            raise unit.Declined("NetworKit takes an undirected graph here")
         g = build(fx, weighted=wt, edges=simple_edges(fx, keep="min"))
         if g.numberOfEdges() == 0:
             return [0.0]
@@ -327,8 +331,10 @@ def compute(variant: str, spec: dict, fx):
         dm.run()
         return [float(dm.getDiameter()[0])]
     if fn == "eccentricity":
-        if fx.directed or wt:
+        if wt:
             return None
+        if fx.directed:
+            raise unit.Declined("NetworKit takes an undirected graph here")
         g = build(fx, edges=simple_edges(fx))
         return [float(nk.distance.Eccentricity.getValue(g, v)[1]) for v in range(n)]
     if fn == "density":
@@ -350,8 +356,10 @@ def compute(variant: str, spec: dict, fx):
             return [max((len(c) for c in cl), default=0)]
         return [c for c in cl if len(c) >= e.get("min_size", 0)]
     if fn == "modularity":
-        if fx.directed or e.get("resolution", 1.0) != 1.0:
+        if e.get("resolution", 1.0) != 1.0:
             return None
+        if fx.directed:
+            raise unit.Declined("NetworKit takes an undirected graph here")
         g = build(fx, weighted=wt)
         labels = node_rule(e["partition"], n)
         part = nk.Partition(n)
@@ -361,7 +369,7 @@ def compute(variant: str, spec: dict, fx):
         return [nk.community.Modularity().getQuality(part, g)]
     if fn == "cx_laplacian":
         if fx.directed:
-            return None
+            raise unit.Declined("NetworKit takes an undirected graph here")
         g = build(fx, weighted=wt)
         return scores(nk.centrality.LaplacianCentrality(g, normalized=e.get("normalized", True)))
     if fn == "spanning_weight":
@@ -382,7 +390,7 @@ def compute(variant: str, spec: dict, fx):
         return [a.getCoefficient()]
     if fn == "bicomponents":
         if fx.directed:
-            return None
+            raise unit.Declined("NetworKit takes an undirected graph here")
         g = build(fx, edges=simple_edges(fx))
         bc = nk.components.BiconnectedComponents(g)
         bc.run()
@@ -392,7 +400,7 @@ def compute(variant: str, spec: dict, fx):
         group = list(range(min(3, max(1, n - 2))))
         mode = e.get("mode", "out")
         if mode == "all" and fx.directed:
-            return None
+            raise unit.Declined("NetworKit has no undirected reading of a directed graph here")
         g = build(fx, weighted=wt, reverse=fx.directed and mode == "in")
         if e["measure"] == "degree":
             gd = nk.centrality.GroupDegree(g, k=len(group), countGroupNodes=False)

@@ -81,7 +81,7 @@ WORK = HARNESS / "golden-sized-work"
 # What a script says of a pair without a value: `  ENTRY on FIXTURE: message` (R: the tool's error),
 # `  refused (declared|undeclared): ENTRY on FIXTURE: why` (unit.py) and
 # `  declined: ENTRY on FIXTURE: the condition` (oracle_driver.py, unit.R decline).
-REJECT = re.compile(r"^\s+(?:(refused) \([a-z]+\): |(declined): )?(\S+) on (\S+): (.*)$")
+REJECT = re.compile(r"^\s+(?:(refused) (?:\([a-z]+\)|\[\S+\]): |(declined)(?: \[\S+\])?: )?(\S+) on (\S+): (.*)$")
 AREA_RE = re.compile(r"^AREA\s*=\s*[\"']([a-z0-9_]+)[\"']", re.M)
 MEM_GB = float(os.environ.get("SIZES_MEM_GB", "10"))
 # oracle_driver.py and r_timed.R print this line to stderr when the script first asks

@@ -179,8 +179,7 @@ def compute(fx, e):
     fn = e["fn"]
     weighted = bool(e.get("weighted"))
     if fn in ("max_weight_matching", "min_weight_matching"):
-        if fx.n > MAX_NODES:
-            return None
+        unit.within(fx.n, MAX_NODES)
         low = fn == "min_weight_matching"
         w = pair_weights(fx, min if low else max)
         if not weighted:

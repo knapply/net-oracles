@@ -96,7 +96,7 @@ igraph_values <- function(variant, g, meta) {
 
 ucinet_closeness <- function(m, meta, out) {
   n <- meta$n
-  if (n < 2) return(NULL)
+  if (n < 2) return(decline("fewer than two nodes"))
   d <- sna::geodist(m, inf.replace = Inf)$gdist
   if (!out) d <- t(d)
   longest <- max(c(0, d[is.finite(d)]))

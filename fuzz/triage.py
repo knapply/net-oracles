@@ -83,7 +83,9 @@ Silence. A tool that writes nothing on a graph disagrees with nobody, so it has 
 scripts.json or status.json of the run; known by a line of fuzz/known/stops.tsv: script, a pattern of its last output, tags, reason) and `silent` (a tool
 that answers the entry on some graph of the run wrote nothing on this one, though no script of it
 stopped there and the manifest declares nothing; known by fuzz/known/silent.tsv: tool, entry, and the
-tags or the size on which it has none). An unlisted one is `unknown`, like an untriaged disagreement.
+tags or the size on which it has none), and `declined`, a silence whose reason the script says itself
+("declined: REASON", or "refused: REASON" with the tool's own error; known by a line of stops.tsv for
+the script and that reason, one line for all its entries, or by one of silent.tsv). An unlisted one is `unknown`, like an untriaged disagreement.
 
 Cases. A graph `case-<name>` comes from fuzz/cases/<name>/; its case.json
 names the entry (and, in `also`, further entries the same graph checks),
@@ -196,6 +198,10 @@ def table(path: Path, cols: tuple[str, ...]) -> list[dict]:
     return out
 
 
+# What a script says of a size limit of its own (unit.within), as the lines of stops.tsv list it with `min_n`
+# one more than the limit.
+SIZE_LIMIT = re.compile(r"^declined: more than (\d+) nodes$")
+REASON = re.compile(r"^\^?(declined|refused): ")       # a reason a script gives, not an error it ended in
 STOP_COLS = ("script", "output", "when", "min_n", "reason")
 SILENT_COLS = ("tool", "entry", "when", "min_n", "reason")
 TIME_LIMIT = "time limit"       # the `output` of a script that ran out of time
@@ -318,10 +324,9 @@ def scripts_of(oracle: str, area: str | None, ran: dict, here: set) -> list[str]
     """The oracle scripts of the run that write this oracle's values of an entry of the area; none when the
     fuzz does not run the oracle there. `here`: the oracles that wrote a VERSION in the run, the R
     packages the area's R script calls among them."""
-    own = f"{oracle}_oracle.py"
-    if own in ran:
-        return [own]
-    out = [s for s in (f"{area}_{oracle}_oracle.py",) if s in ran]
+    out = [s for s in (f"{area}_{oracle}_oracle.py", f"{oracle}_oracle.py") if s in ran]
+    if out:
+        return out
     if f"r_{area}.R" in ran and oracle in here and oracle not in PYTHON_SIDES:
         out.append(f"r_{area}.R")
     return out
@@ -338,23 +343,44 @@ def stop_rows(ran: dict, metas: dict, stops: list[dict]) -> list[dict]:
             if g not in metas:
                 continue
             tags, n = tags_of(metas[g]), metas[g]["n"]
-            hit = [r for r in stops if r["script"] in (s, ANY) and meets(r, tags, n)
-                   and (r["output"].pattern == TIME_LIMIT) == (tail == TIME_LIMIT) and r["output"].search(tail)]
             out.append({"graph": g, "script": s, "entry": entry, "output": tail[-200:],
-                        "status": "known" if hit else "unknown"})
+                        "status": "known" if listed(stops, s, tail, tags, n) else "unknown"})
     return out
 
 
-def silence_rows(quiet: list[tuple], wrote: set, metas: dict, silent: dict, stopped: dict, ran: dict,
+def listed(stops: list[dict], script: str, tail: str, tags: set, n: int) -> bool:
+    """Whether a line of stops.tsv lists this output of the script on such a graph. A line speaks of a reason
+    the script gave itself only where its pattern names one (REASON), so none lists it by accident."""
+    return any(r["script"] in (script, ANY) and meets(r, tags, n) and r["output"].search(tail)
+               and (r["output"].pattern == TIME_LIMIT) == (tail == TIME_LIMIT)
+               and bool(REASON.match(r["output"].pattern)) == bool(REASON.match(tail)) for r in stops)
+
+
+def reasons_of(ran: dict) -> dict[tuple[str, str, str], list[tuple[str, str]]]:
+    """{(graph, entry, oracle): [(script, "declined: ..." or "refused: ...")]}: why the scripts of the run say they
+    wrote nothing. `declined`: the script does not ask the tool, or its definition has no value there (harness/unit.py
+    Declined, harness/unit.R decline); `refused`: the tool's own refusal (Refused) or, in R, its error."""
+    out: dict = defaultdict(list)
+    for s, rec in sorted(ran.items()):
+        for d in rec.get("declined", []):
+            out[(d["graph"], d["entry"], d["oracle"])].append((s, d["tail"]))
+    return out
+
+
+def silence_rows(quiet: list[tuple], wrote: set, metas: dict, silences: tuple, stopped: dict, ran: dict,
                  areas: dict, too_large: set, here: set) -> list[dict]:
     """One row per (graph, entry, tool) with no value and no declaration: `stopped` when a script of the
     tool stopped on the graph (the stop's own status), `too large` when the run left the value out of the pack,
+    `declined` when the script says why (known by a line of stops.tsv for that reason, or of silent.tsv),
     else `silent` (known by a line of silent.tsv)."""
     out = []
+    stops, silent = silences
+    reasons = reasons_of(ran)
     for g, e, o in quiet:
         mine = scripts_of(o, areas.get(e), ran, here)
         if not mine:
             continue            # no script of the tool runs in the fuzz (run.py SKIP_AREAS)
+        tags, n, why = tags_of(metas[g]), metas[g]["n"], ""
         at = [stopped[(s, g, x)] for s in mine for x in ("-", e) if (s, g, x) in stopped]
         if at:
             how, status = "stopped", "known" if "unknown" not in at else "unknown"
@@ -363,8 +389,13 @@ def silence_rows(quiet: list[tuple], wrote: set, metas: dict, silent: dict, stop
         else:
             how = "silent" if (o, e) in wrote else "never"
             lines = [r for r in silent.get((o, e), []) if NEVER in r["when"] or how == "silent"]
-            status = "known" if any(meets(r, tags_of(metas[g]) | {NEVER}, metas[g]["n"]) for r in lines) else "unknown"
-        out.append({"graph": g, "entry": e, "tool": o, "how": how, "status": status})
+            known = any(meets(r, tags | {NEVER}, n) for r in lines)
+            said = [(s, x) for s, x in reasons.get((g, e, o), []) if s in mine]
+            if said:
+                how, why = "declined", said[0][1]
+                known = known or all(listed(stops, s, x, tags, n) for s, x in said)
+            status = "known" if known else "unknown"
+        out.append({"graph": g, "entry": e, "tool": o, "how": how, "status": status, "why": why})
     return out
 
 
@@ -473,10 +504,10 @@ def silence(quiet, wrote, metas, silences, ran, areas, too_large, here) -> dict:
     script and last line of its output, unknown ones with up to five graphs."""
     if ran is None:
         return {"silent_rows": [], "stops": [], "silences": []}
-    stops, silent = silences
+    stops, _silent = silences
     srows = stop_rows(ran, metas, stops)
     stopped = {(r["script"], r["graph"], r["entry"]): r["status"] for r in srows}
-    qrows = silence_rows(quiet, wrote, metas, silent, stopped, ran, areas, too_large, here)
+    qrows = silence_rows(quiet, wrote, metas, silences, stopped, ran, areas, too_large, here)
     keys: dict[tuple, dict] = {}
     for r in qrows:
         k = keys.setdefault((r["entry"], r["tool"], r["how"], r["status"]),
@@ -485,6 +516,8 @@ def silence(quiet, wrote, metas, silences, ran, areas, too_large, here) -> dict:
         k["count"] += 1
         if len(k["graphs"]) < 5:
             k["graphs"].append(r["graph"])
+        if r["why"] and r["why"] not in k.setdefault("why", []) and len(k["why"]) < 5:
+            k["why"].append(r["why"])
     return {"silent_rows": qrows, "stops": srows, "silences": [keys[k] for k in sorted(keys)]}
 
 
@@ -754,7 +787,8 @@ def summary(res: dict) -> str:
             lines.append(f"STOPPED {r['script']} on {r['graph']}{at}: {r['output'][-160:]}")
     for s in res["silences"]:
         if s["status"] != "known" and s["how"] != "stopped":
-            lines.append(f"SILENT {s['entry']} | {s['tool']} x{s['count']} ({s['how']}; e.g. {s['graphs'][0]})")
+            lines.append(f"SILENT {s['entry']} | {s['tool']} x{s['count']} ({s['how']}; e.g. {s['graphs'][0]})"
+                         + "".join(f" [{w}]" for w in s.get("why", [])[:2]))
     for c in cases:
         if c["result"] != "reproduced":
             lines.append(f"CASE {c['case']}: {c['result']}")

@@ -226,7 +226,7 @@ sna_values <- function(variant, e, m0, W, Wd, meta, tie) {
 
 attempt <- function(oracle, variant, name, expr) {
   tryCatch(expr, error = function(err) {
-    message(sprintf("%s %s on %s failed: %s", oracle, variant, name, conditionMessage(err)))
+    refused_line(oracle, variant, name, err)
     NULL
   })
 }

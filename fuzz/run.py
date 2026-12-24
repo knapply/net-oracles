@@ -82,16 +82,20 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(HERE))
 
 from generators import FAMILIES, SMALL_ONLY, TIERS, FuzzGraph, draw  # noqa: E402
-from unit import CELL_ERROR, CELL_ERRORS  # noqa: E402
+from unit import CELL_DECLINED, CELL_ERROR, CELL_ERRORS, ORACLE_RE  # noqa: E402
 
 # Areas whose oracles are stochastic, need derived inputs that do not exist
 # for generated graphs (event streams, contact times, models), or are far too
 # slow to run per graph.
 SKIP_AREAS = {"temporal", "rem", "ergm", "latent", "latent_space", "sbm", "siena", "rewiring",
               "models"}
-# Tool scripts (not named after an area) run on generated graphs; cdlib is the
-# second side of the partition comparisons (igraph the first).
-TOOL_SCRIPTS = ["pyigraph_oracle.py", "networkit_oracle.py", "rustworkx_oracle.py", "cdlib_oracle.py"]
+# Tool scripts run on generated graphs: those not named after an area (cdlib is the second side of the
+# partition comparisons, igraph the first), and the scripts of one area of python-igraph, NetworKit and
+# rustworkx, whose entries no other script of the tool answers.
+TOOL_SCRIPTS = ["pyigraph_oracle.py", "networkit_oracle.py", "rustworkx_oracle.py", "cdlib_oracle.py",
+                "flow_pyigraph_oracle.py", "motifs_directed4_pyigraph_oracle.py", "paths_pyigraph_oracle.py",
+                "traversal_b_pyigraph_oracle.py", "bmatching_networkit_oracle.py", "trees_rustworkx_oracle.py",
+                "layout_random_rustworkx_oracle.py"]
 R_SKIP = {"r_rem.R", "r_temporal.R", "r_ergm.R", "r_latentnet.R", "r_siena.R"}
 MEM_LIMIT_MB = int(os.environ.get("NETORACLES_FUZZ_MEM_MB", "4096"))
 MAX_VALUE_BYTES = 40_000_000
@@ -280,28 +284,38 @@ def cell_errors(text: str) -> tuple[list[tuple[str, str]], bool]:
     return [(m.group(1), m.group(3)) for m in found], bool(found) and CELL_ERRORS in text
 
 
-def run_script(script: Path, fixdir: Path, goldir: Path, timeout: float) -> tuple[str, str, list[tuple[str, str]]]:
-    """(status, last lines of output, the entries that ended in an error); status ok, timeout, skipped,
+def cells_declined(text: str, oracle: str = "") -> list[tuple[str, str, str]]:
+    """[(entry, oracle, "declined: REASON" or "refused: REASON")] of the entries a script wrote nothing for and
+    said why. `oracle`: the tool of a Python unit; an R script, which runs several, names it in the line."""
+    found = [m for m in map(CELL_DECLINED.match, text.splitlines()) if m]
+    return [(m.group(3), m.group(2) or oracle, f"{m.group(1)}: {m.group(5)}") for m in found]
+
+
+def run_script(script: Path, fixdir: Path, goldir: Path, timeout: float):
+    """(status, last lines of output, the entries that ended in an error, the entries it gave a reason
+    for not answering: cells_declined); status ok, timeout, skipped,
     cells (it went on to its end past those entries) or error (it stopped)."""
     from run_oracles import interpreter
     cmd, why = interpreter(script)
     if cmd is None:
-        return "skipped", why, []
+        return "skipped", why, [], []
     env = dict(os.environ, NETORACLES_FIXTURES_DIR=str(fixdir), NETORACLES_GOLDEN_DIR=str(goldir),
                NETORACLES_SKIP_DECLARED="1", PYTHONHASHSEED="0", OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
     env.pop("NETORACLES_MANIFEST_ONLY", None)
     code, text = run_bounded(cmd + [str(script)], env, timeout)
     cells, ended = cell_errors(text)
+    own = ORACLE_RE.search(script.read_text(encoding="utf-8")) if script.suffix == ".py" else None
+    why_not = cells_declined(text, own.group(1) if own else "")
     if code is None:
-        return "timeout", "", cells
+        return "timeout", "", cells, why_not
     tail = " | ".join(text.strip().splitlines()[-3:])[-500:]
     if code == 3:
-        return "skipped", tail, []
+        return "skipped", tail, [], []
     if code and ended:
-        return "cells", tail, cells
+        return "cells", tail, cells, why_not
     if code:
-        return "error", tail or f"exit status {code} without output", cells
-    return "ok", tail, []
+        return "error", tail or f"exit status {code} without output", cells, why_not
+    return "ok", tail, [], why_not
 
 
 def collect(src: Path, dest: Path, too_large: list[str]) -> list[str]:
@@ -351,7 +365,8 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
     spent: dict[str, float] = {s.name: 0.0 for s in scripts}
     ran: dict[str, int] = {s.name: 0 for s in scripts}    # graphs run to an end (ok or error)
     fruitless: dict[str, int] = {s.name: 0 for s in scripts}   # of them, with an error and no value
-    status = {s.name: {"status": "ok", "secs": 0.0, "errors": [], "timeouts": [], "conflicts": []}
+    status = {s.name: {"status": "ok", "secs": 0.0, "errors": [], "timeouts": [], "conflicts": [],
+                      "declined": []}
               for s in scripts}
     too_large: list[str] = []
     lock = threading.Lock()
@@ -371,7 +386,7 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
             return
         t0 = time.monotonic()
         dest = work / "out" / script.stem / nm
-        st, tail, cells = run_script(script, work / "in" / nm, dest, max(timeout, TIMEOUT.get(script.name, 0)))
+        st, tail, cells, why_not = run_script(script, work / "in" / nm, dest, max(timeout, TIMEOUT.get(script.name, 0)))
         secs = time.monotonic() - t0
         with lock:
             spent[script.name] += secs
@@ -387,6 +402,7 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
             if cells:
                 rec["errors"] += [{"graph": nm, "entry": e, "tail": why} for e, why in cells]
                 rec["status"] = "partial"
+            rec["declined"] += [{"graph": nm, "entry": e, "oracle": o, "tail": why} for e, o, why in why_not]
             if st in ("ok", "error", "cells"):
                 ran[script.name] += 1
                 fruitless[script.name] += st != "ok" and not any(dest.glob("*/*/*.csv"))
@@ -400,6 +416,7 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
         list(pool.map(one, todo))
     for name, s in sorted(status.items()):
         s["errors"].sort(key=lambda e: (e["graph"], e.get("entry", "")))
+        s["declined"].sort(key=lambda e: (e["graph"], e["entry"]))
         s["timeouts"].sort()
         log(f"{name}: {s['status']}, {s['secs']:.0f}s, {len(s['errors'])} errors, "
             f"{len(s['timeouts'])} graphs timed out")

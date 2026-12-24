@@ -150,12 +150,16 @@ run_oracle <- function(oracle, version, compute) {
       spec <- manifest[[variant]]
       if (!(oracle %in% names(spec$oracles)) || !applies(spec, fx) ||
           declared_skip(spec, oracle, name, fixtures_dir)) next
+      said$why <- NULL
       v <- tryCatch(suppressWarnings(compute(variant, spec, fx)), error = function(err) {
         errors <<- errors + 1L
-        message(sprintf("  %s on %s: %s", variant, name, conditionMessage(err)))
+        refused_line(oracle, variant, name, err)
         NULL
       })
-      if (is.null(v)) next
+      if (is.null(v)) {
+        declined_line(oracle, variant, name)
+        next
+      }
       write_values(oracle, name, variant, v)
       count <- count + 1L
     }
@@ -195,10 +199,10 @@ twomode_types <- function(name) {
 compute <- function(variant, spec, fx) {
   e <- spec$params
   n <- fx$n
-  if (n < 2) return(NULL)
+  if (n < 2) return(decline("fewer than two nodes"))
   w <- isTRUE(e$weighted)
   net <- tnet_edges(fx)
-  if (is.null(net) && e$fn != "project") return(NULL)
+  if (is.null(net) && e$fn != "project") return(decline("no ties of a weight other than 0"))
   dir <- fx$directed
   switch(e$fn,
     strength = {
@@ -219,7 +223,7 @@ compute <- function(variant, spec, fx) {
     closeness = if (w && identical(e$weights_as, "strength") && identical(e$mode, "out"))
       by_node(tnet::closeness_w(net, directed = dir, gconly = FALSE, alpha = 1),
               if (isTRUE(e$normalized)) "n.closeness" else "closeness", n),
-    clustering = if (!dir && identical(e$weighting, "barrat"))
+    clustering = if (identical(e$weighting, "barrat")) if (dir) decline("tnet takes an undirected network here") else
       by_node(tnet::clustering_local_w(net, measure = "am"), "am", n),
     project = {
       types <- twomode_types(fx$name)

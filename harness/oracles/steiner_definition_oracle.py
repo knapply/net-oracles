@@ -227,7 +227,7 @@ def compute(fx, spec):
     if spec.get("stat") == "edges":
         trees = kou_trees(fx, terminal_list(fx, spec.get("terminals", "third")), weighted)
         if len(trees) != 1:
-            raise unit.Refused(f"Kou's construction gives {len(trees)} different trees")
+            raise unit.Declined(f"Kou's construction gives {len(trees)} different trees")
         return [float(e) for e in next(iter(trees))]
     terms = terminal_list(fx, spec.get("terminals", "third"))
     opt = optimum(fx, terms, weighted)

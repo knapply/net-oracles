@@ -177,7 +177,7 @@ def cell(variant, v, fx):
         return [1.0] if fx.n else None
     values = partitions_exact.compute(e, fx)
     if values is None:
-        return None
+        raise unit.Declined("no partition to score: no edges, or none that the search may list")
     # a value that is not defined: the entry's non-number where it declares one, else -1
     undefined = math.nan if "nan" in v.get("non_numbers", []) else -1.0
     return [undefined if x is None else x for x in values]
