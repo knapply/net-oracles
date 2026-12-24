@@ -237,12 +237,14 @@ class Plan(unittest.TestCase):
         self.assertEqual(over({"networkx": ceiling["networkx"] + 1}), {"networkx": (ceiling["networkx"] + 1, ceiling["networkx"])})
         self.assertEqual(over({"a_new_tool": 1}), {"a_new_tool": (1, 0)})
 
-    def undeclared_rejections(self, manifest) -> list[str]:
-        """Committed skips where the tool rejected or failed on the input (`rejected by the tool`,
+    def undeclared_rejections(self, manifest, packs=None) -> list[str]:
+        """Skips of the committed packs (or of `packs`) where the tool rejected or failed on the input (`rejected by the tool`,
         `tool error`) and the manifest declares nothing for that tool on that fixture."""
         bad = []
-        for p in sorted((HARNESS / "golden-sized").glob("*/*.json.gz")):
-            pack = json.loads(gzip.decompress(p.read_bytes()))
+        if packs is None:
+            packs = [json.loads(gzip.decompress(p.read_bytes()))
+                     for p in sorted((HARNESS / "golden-sized").glob("*/*.json.gz"))]
+        for pack in packs:
             tags = None
             for k, why in pack["skipped"].items():
                 if not why.startswith(("rejected by the tool", "tool error")):
@@ -264,13 +266,17 @@ class Plan(unittest.TestCase):
         import common
         manifest = common.load_manifest()
         self.assertEqual(self.undeclared_rejections(manifest), [])
-        # the plant: without igraph's declaration for negative weights, its committed refusals
-        # of mean_distance_weighted are found again
+        # the plant: igraph's refusal of negative weights, as the packs recorded it until update run
+        # 51549781643 (none is committed any more), is found once the declaration is gone
         import copy
+        refusal = [{"oracle": "igraph", "fixture": "real_mid_copenhagen", "skipped": {
+            "mean_distance_weighted": "rejected by the tool: Weight vector must be non-negative, got -1."}}]
+        self.assertEqual(self.undeclared_rejections(manifest, refusal), [])
         planted = copy.deepcopy(manifest)
         del planted["mean_distance_weighted"]["oracles"]["igraph"]["undefined_when"]
-        found = self.undeclared_rejections(planted)
-        self.assertTrue(found and all(" mean_distance_weighted: " in f for f in found), found)
+        found = self.undeclared_rejections(planted, refusal)
+        self.assertEqual(len(found), 1, found)
+        self.assertIn(" mean_distance_weighted: ", found[0])
 
 
 def sized_fixture_tags(name: str) -> set[str]:

@@ -10,9 +10,15 @@
 # not run at these sizes, limits.yaml) has its reason there and is not counted.
 # 867 to 719 (batch-2, on the packs of run 51425465464): 146 pairs have a value now, seed samples are not
 # run at these sizes, and graph-tool's distances on copenhagen are declared (a negative cycle).
+# networkit 222 to 206 (update run 51549781643): PageRank and the maximal cliques of the large networks
+# have values. igraph 190 to 191, the one line that rose: walktrap_cut2 on large_gnm_und_300k had neither
+# a value nor a reason before, so the count did not hold it. The other three walktrap entries make the same
+# igraph call there and run out of memory at the 7 GB process limit (the packs of run 51437316063 record
+# it); for walktrap_cut2 the memory limit is inferred from that call, not read from its own run. Batch 3
+# records the error itself. The total falls from 719 to 704.
 oracle	declined
-igraph	190
-networkit	222
+igraph	191
+networkit	206
 networkx	226
 pyigraph	58
 rustworkx	23
