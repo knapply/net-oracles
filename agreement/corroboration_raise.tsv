@@ -604,7 +604,6 @@ row	real_small_senate_month	latent_loglik_d3
 row	real_small_senate_month	leading_eigen_weighted
 row	real_small_senate_month	leiden_cpm
 row	real_small_senate_month	leiden_modularity
-row	real_small_senate_month	louvain_quality_weighted
 row	real_small_senate_month	map_equation
 row	real_small_senate_month	max_weight_clique_nodes
 row	real_small_senate_month	nx_cliques_order

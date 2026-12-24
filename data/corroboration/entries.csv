@@ -388,7 +388,7 @@ diameter,descriptive,N11d,corroborated,37,37,0,0,0,bct;boost;definition;gephi;ig
 diameter_all,descriptive,N11d,corroborated,16,16,0,0,0,definition;gephi;igraph,definition;gephi;igraph,-,-
 diameter_connected,descriptive,N11d,corroborated,37,37,0,0,0,definition;igraph,definition;igraph,-,-
 diameter_in,descriptive,N11d,corroborated,16,16,0,0,0,definition;networkx,definition;networkx,-,-
-diameter_weighted,descriptive,N11d,partial,11,10,1,0,0,bct;definition;igraph;networkx,bct;definition;igraph;networkx,-,-
+diameter_weighted,descriptive,N11d,partial,11,10,1,0,0,bct;definition;igraph;networkit;networkx,bct;definition;igraph;networkit;networkx,-,-
 diameter_weighted_strength,descriptive,N11d,partial,11,10,1,0,0,definition;networkx,definition;networkx,-,-
 dichotomize_density,descriptive_more,N11d,partial,37,31,0,6,0,definition;sna,definition;sna,-,-
 dichotomize_ge,descriptive_more,N11d,corroborated,37,37,0,0,0,definition;sna,definition;sna,-,-
@@ -846,7 +846,7 @@ leiden_seeds_weighted,communities,N11b,corroborated,3,3,0,0,0,igraph;leidenalg,i
 louvain_modularity,subgroups,N11d,partial,5,4,0,1,0,definition;networkx,definition;networkx,-,-
 louvain_modularity_resolution,subgroups,N11d,partial,8,7,0,1,0,definition;networkx,definition;networkx,-,-
 louvain_quality,subgroups,N11d,corroborated,21,21,0,0,0,gephi;igraph;networkx,gephi;igraph;networkx,-,-
-louvain_quality_weighted,subgroups,N11d,partial,7,6,1,0,0,gephi;igraph;networkx,gephi;igraph;networkx,-,-
+louvain_quality_weighted,subgroups,N11d,corroborated,7,7,0,0,0,gephi;igraph;networkx,gephi;igraph;networkx,-,-
 louvain_seeds,communities,N11b,corroborated,16,16,0,0,0,igraph;networkx,igraph;networkx,-,-
 louvain_seeds_resolution,communities,N11b,corroborated,17,17,0,0,0,igraph;networkx,igraph;networkx,-,-
 louvain_seeds_weighted,communities,N11b,corroborated,6,6,0,0,0,igraph;networkx,igraph;networkx,-,-

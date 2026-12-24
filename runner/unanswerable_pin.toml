@@ -30,4 +30,7 @@
 # louvain_modularity_weighted are retired; replay run 50671101016 counted 413.
 # Both merged (hits-uniqueness and randomized-layers-3, with conditioned-tolerances): replay run 50864621677
 # on f77a8ab22 counted 402.
-unanswerable_rows = 402
+# 402 to 259 (declined-reasons): NetworKit answers on the real small networks where its script held it back,
+# NetworkX has a subgroups script, igraph finds bridges with parallel edges, and the refusals left are
+# declared (hosted update run 51572917653; counted by runner.replay prepare and ceiling).
+unanswerable_rows = 259

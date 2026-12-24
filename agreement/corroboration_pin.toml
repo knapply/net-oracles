@@ -171,6 +171,8 @@ no_reference_entries = 37
 # within 0.004 of R igraph's on every undirected fixture with an edge (the entry's tolerance is
 # 0.03); its 17 uncorroborated rows, real_small_activsg200 and real_small_senate_month among them,
 # leave the list.
-uncorroborated_rows = 2387
+# 2387 to 2386 (declined-reasons, hosted update run 51572917653): NetworkX's Louvain quality now runs on
+# the real small networks (louvain_quality_weighted on senate_month gains its second source).
+uncorroborated_rows = 2386
 unexplained_entries = 0
 constant_entries = 52

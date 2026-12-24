@@ -262,7 +262,7 @@ N11d,css,css_consensus_las_union,css_accuracy,partial,37,36,definition;sna,docum
 N11d,css,css_consensus_or_col,css_accuracy,partial,37,36,definition;sna,documented: ucinet
 N11d,css,css_consensus_or_row,css_accuracy,partial,37,36,definition;sna,documented: ucinet
 N11d,css,css_consensus_romney_batchelder,,partial,36,29,definition;sna,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11d,descriptive,diameter_weighted,diameter,partial,11,10,bct;definition;igraph;networkx,run: boost gephi jgrapht published (already an oracle of this measure on other entries); documented: graphtool ucinet
+N11d,descriptive,diameter_weighted,diameter,partial,11,10,bct;definition;igraph;networkit;networkx,run: boost gephi jgrapht published (already an oracle of this measure on other entries); documented: graphtool ucinet
 N11d,descriptive,diameter_weighted_strength,diameter,partial,11,10,definition;networkx,run: bct bctpy boost gephi igraph jgrapht networkit published pyigraph (already an oracle of this measure on other entries); documented: graphtool ucinet
 N11d,descriptive,eccentricity_weighted,eccentricity,partial,11,10,definition;networkx,run: bct bctpy boost gephi igraph jgrapht networkit pyigraph (already an oracle of this measure on other entries); documented: ucinet
 N11d,descriptive,eccentricity_weighted_strength,eccentricity,partial,11,10,definition;networkx,run: bct bctpy boost gephi igraph jgrapht networkit pyigraph (already an oracle of this measure on other entries); documented: ucinet
@@ -402,7 +402,6 @@ N11d,steiner,steiner_mehlhorn,steiner_tree,partial,21,10,networkx;rustworkx,docu
 N11d,steiner,steiner_mehlhorn_weighted,steiner_tree,partial,7,4,networkx;rustworkx,documented: jgrapht
 N11d,subgroups,louvain_modularity,louvain_modularity,partial,5,4,definition;networkx,run: pyigraph (already an oracle of this measure on other entries); documented: bct igraph networkit sknetwork ucinet
 N11d,subgroups,louvain_modularity_resolution,louvain_modularity,partial,8,7,definition;networkx,run: pyigraph (already an oracle of this measure on other entries); documented: bct igraph networkit sknetwork ucinet
-N11d,subgroups,louvain_quality_weighted,louvain_quality,partial,7,6,gephi;igraph;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,topography,eigenvector,eigenvector,partial,37,36,definition;gephi;igraph,run: graphblas networkx rustworkx sna (already an oracle of this measure on other entries); documented: bct graphtool jgrapht networkit ucinet
 N11d,topography,eigenvector_networkx,eigenvector,partial,37,34,definition;graphblas;networkx;rustworkx,run: gephi igraph pyigraph sna (already an oracle of this measure on other entries); documented: bct graphtool jgrapht networkit ucinet
 N11d,topography,eigenvector_sna,eigenvector,partial,36,31,definition;sna,run: gephi graphblas igraph networkx pyigraph rustworkx (already an oracle of this measure on other entries); documented: bct graphtool jgrapht networkit ucinet

@@ -7,7 +7,3 @@
 # Of 867 such pairs (networkx 310, networkit 284, igraph 192, pyigraph 58, rustworkx 23) each has been given a
 # value, a declaration or a size limit (harness/review_status.md, B7).
 oracle	declined
-igraph	29
-networkit	173
-networkx	84
-rustworkx	20
