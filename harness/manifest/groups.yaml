@@ -360,24 +360,18 @@ girvan_newman_membership:
 leading_eigen:
   non_numbers: [nan]
   params: {fn: leading_eigen, weighted: false}
+  uniqueness: leading_eigen
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
       call: "Newman (2006) with numpy.linalg.eigh on each generalized modularity matrix"
-      undefined_on: [kite, two_triangles_isolate]
-      undefined_reason: >-
-        the leading eigenvalue of a generalized modularity matrix met on the
-        way is degenerate (the network has a symmetry), so the eigenvector,
-        and the division, are not unique
 
     igraph:
       call: "modularity of igraph::cluster_leading_eigen(g) with the weight attribute removed"
-      undefined_on: [kite, two_triangles_isolate]
       undefined_when: [loops, multi_edges, edge_case]
       undefined_reason: >-
-        kite and two_triangles_isolate have a degenerate leading eigenvalue
-        (see the definition oracle), so the division is not unique; igraph's
+        igraph's
         ARPACK-based routine is not run on multigraphs, networks with
         self-loops, or trivial networks, where its conventions for loops and
         its convergence are not those documented here
@@ -395,17 +389,18 @@ leading_eigen:
 
 leading_eigen_membership:
   params: {fn: leading_eigen, weighted: false, output: membership}
+  uniqueness: leading_eigen
   applies_to: undirected
   compare: partition
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "Newman (2006) with numpy.linalg.eigh and the candidate's documented rules"
-      undefined_on: [kite, two_triangles_isolate]
+      call: "Newman (2006) with numpy.linalg.eigh; a node with a zero component goes to the non-positive side"
+      undefined_on: [gnp_und_sparse, kite, multi_loops_und, two_triangles_isolate]
       undefined_reason: >-
-        the leading eigenvalue of a generalized modularity matrix met on the
-        way is degenerate (the network has a symmetry), so the eigenvector,
-        and the division, are not unique
+        a node has component zero in the leading eigenvector of a division (the nodes without ties, and
+        node 3 of kite in the second division), so it may go to either side and the partition is not unique; every side it can
+        take is accepted, and nothing else (runner/leading_eigen.py)
 
     igraph:
       call: "igraph::membership(cluster_leading_eigen(g)) with the weight attribute removed"
@@ -426,6 +421,7 @@ leading_eigen_membership:
 
 leading_eigen_weighted:
   params: {fn: leading_eigen, weighted: true}
+  uniqueness: leading_eigen
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}

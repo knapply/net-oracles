@@ -79,7 +79,12 @@ returns the one its start picks. There two sides are not compared value by
 value: each side is checked against the subspace within its tolerance
 (compare.subspace_valid), and the pair is `subspace` when both pass (counted,
 like `agree`, as no disagreement), else `documented` or `differs`, naming the
-side that is off the subspace, and triaged as any difference.
+side that is off the subspace, and triaged as any difference. On an entry with
+`uniqueness: leading_eigen` (runner/leading_eigen.py) the freedom is another
+one: a node with component zero in the leading eigenvector of a division may go
+to either side. The outcome has the same name and the same rule: a side passes
+with a partition (or the modularity of one) that those nodes allow, and with no
+other.
 
 Exit status 1 when --fail-on lists a kind that occurred (default: changed
 keys and failed cases; `unknown` adds new keys).
@@ -98,7 +103,8 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
 from compare import (BOUNDS, between_of, canonical, compare, conditioned_of, documented, power_step_of,  # noqa: E402
-                     power_tol_of, read_edges, read_values, subspace_of, subspace_valid, tolerance, undefined, uniform)
+                     power_tol_of, read_edges, read_values, subspace_of, subspace_valid, tolerance, undefined, uniform,
+                     weighted_edges)
 from runner import declared as dmod  # noqa: E402
 
 KNOWN = HERE / "known"
@@ -253,9 +259,9 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None) -> tup
 
 def subspace_pair(spec, oa, ob, va, vb, graph, tags, a, b, sp) -> tuple[str, str]:
     """The outcome of two sides on a graph whose value is not unique (the entry's `uniqueness`,
-    compare.subspace_of): `subspace` when both are valid vectors of the leading singular subspace
-    (two different answers there are no disagreement), else `documented` (a side's own convention
-    difference) or `differs`, naming the side that is off the subspace."""
+    compare.subspace_of): `subspace` when both are valid answers (vectors of the leading singular
+    subspace, divisions the nodes of zero component allow: two different ones are no disagreement), else `documented` (a side's own convention
+    difference) or `differs`, naming the side whose value is no answer."""
     bad = []
     for name, o, v in ((a, oa, va), (b, ob, vb)):
         ok, why = subspace_valid(spec, o, sp, v)
@@ -323,11 +329,7 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
                 between = blocks[kind]
             sub = None
             if spec.get("uniqueness"):
-                kind = ("uniqueness", (spec.get("params") or {}).get("loops", "twice"))
-                if kind not in blocks:
-                    blocks[kind] = subspace_of(spec, meta["n"], read_edges((gdir / g / "edges.csv").read_text()),
-                                               meta["directed"])
-                sub = blocks[kind]
+                sub = free_of(gdir / g, meta, spec, blocks, st, g, tags)
             if g.startswith("case-"):
                 states[(g, entry)] = {o: ("values" if isinstance(v, list) else v) for o, v in st.items()}
             for s in st.values():
@@ -383,6 +385,26 @@ def triage(root: Path, manifest: dict, known: dict) -> dict:
             "keys": sorted(keys.values(), key=lambda k: (k["entry"], k["a"], k["b"])),
             "rows": rows, "cases": check_cases(graphs, per_graph, known, states, subspace)
             + check_witnesses(graphs, per_graph, manifest, states)}
+
+
+def free_of(gpath: Path, meta: dict, spec: dict, cache: dict, st: dict, graph: str, tags):
+    """compare.subspace_of of the graph, computed once per graph and reading of it, for an entry that
+    declares `uniqueness`. The divisions of `leading_eigen` cost an eigensolve each: they are asked for
+    only where two sides differ as the entry compares them."""
+    prm = spec.get("params") or {}
+    if spec["uniqueness"] == "leading_eigen":
+        have = sorted(o for o, s in st.items() if isinstance(s, list))
+        if all(pair_outcome(spec, spec["oracles"][a] or {}, spec["oracles"][b] or {}, st[a], st[b], graph, tags,
+                            a, b)[0] == "agree" for i, a in enumerate(have) for b in have[i + 1:]):
+            return None
+        kind = ("uniqueness", spec["uniqueness"], bool(prm.get("weighted")), prm.get("output"))
+    else:
+        kind = ("uniqueness", spec["uniqueness"], prm.get("loops", "twice"))
+    if kind not in cache:
+        rows = weighted_edges((gpath / "edges.csv").read_text())
+        cache[kind] = subspace_of(spec, meta["n"], [(a, b) for a, b, _w in rows], meta["directed"],
+                                  weights=[w for _a, _b, w in rows])
+    return cache[kind]
 
 
 def cond_of(gpath: Path, meta: dict, spec: dict, cache: dict):

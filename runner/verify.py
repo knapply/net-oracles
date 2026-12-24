@@ -82,6 +82,7 @@ import time
 import tomllib
 
 from runner import hits_spectrum as hsmod  # noqa: E402
+from runner import not_unique as numod  # noqa: E402
 from runner import candidate as candmod, cells, config, declared as declmod, judge as judgemod, objects as objmod, plan as planmod, \
     references as refs, portable, run as runmod, schema, sized as sizedmod
 from runner.schema import Outcome, Status
@@ -386,10 +387,10 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                 if (gid in os_.get("undefined_on", []) or tags & set(os_.get("undefined_when", []))
                         or ("only_on" in os_ and gid not in os_["only_on"])):
                     decl, reason = "undefined", os_.get("undefined_reason", "")
-                subspace = hsmod.not_unique(spec, os.path.dirname(g["path"])) if decl == "undefined" else None
+                subspace = numod.find(spec, os.path.dirname(g["path"])) if decl == "undefined" else None
                 if subspace is not None:
-                    # the value is not unique (runner/hits_spectrum.py): no golden is compared, the
-                    # candidate's vector is judged by the subspace check (settle)
+                    # the value is not unique (runner/not_unique.py): no golden is compared, the
+                    # candidate's value is judged by the kind's own check (settle)
                     decl, reason = "subspace", "not uniquely defined: " + subspace.summary()
                 src, gvar = refs.golden_source(oracle, key)
                 path = refs.golden_path(refs_dir, src, gid, gvar)
@@ -1237,9 +1238,9 @@ MATCH_CONSTANT = "match_constant"
 # a match of the checks the runner computed from the candidate's returned object (runner/objects.py,
 # the entry's `object` declaration): the candidate's object was checked, not its claim
 OBJECT_CHECKED = "object_checked"
-# a match of a value that is not unique (the entry's `uniqueness`): the candidate's vector lies in the
-# leading singular subspace with the convention's sign and scale (runner/hits_spectrum.py), a check of
-# the value itself, never a comparison with one tool's choice
+# a match of a value that is not unique (the entry's `uniqueness`, runner/not_unique.py): the
+# candidate's vector lies in the leading singular subspace with the convention's sign and scale (HITS),
+# or its partition is one the free nodes allow (leading eigenvector), a check of the value itself, never a comparison with one tool's choice
 SUBSPACE_CHECKED = "subspace_checked"
 NOT_VALUE_CHECKED = ("one_sided", "partial", "vacuous", "undefined", "documented", "waived_match", SIZE_LIMITED,
                      MATCH_CONSTANT)
@@ -1333,18 +1334,20 @@ def settle(meta, ours, ref, tol, pin, reason):
 
 def subspace_outcome(meta, ours):
     """(outcome, detail, class) of a row whose value is not unique (decl "subspace": the entry's
-    `uniqueness`, runner/hits_spectrum.py): the candidate's vector must lie in the leading singular
-    subspace, nonnegative and with the entry's scale, within the row's tolerance (subspace_check).
-    No golden is compared and no pin is needed: the check is a check of the value itself. NaN at
-    every index (a refusal) is no answer: the value is defined there."""
+    `uniqueness`, runner/not_unique.py): the candidate's value must be one of the valid answers. A HITS
+    vector must lie in the leading singular subspace, nonnegative and with the entry's scale, within the
+    row's tolerance; a leading-eigenvector partition must be one the free nodes allow. No golden is
+    compared and no pin is needed: the check is a check of the value itself. NaN at every index (a
+    refusal) is no answer: the value is defined there."""
     s, p = meta["subspace"], meta["params"]
-    sp = hsmod.not_unique({"uniqueness": s["uniqueness"], "params": p}, s["dir"])
-    n = sp.n
-    if len(ours) != n:
-        return Outcome.mismatch_shape, f"length {len(ours)}, the graph has {n} nodes", str(Outcome.mismatch_shape)
-    ok, why = hsmod.subspace_check(sp, ours, p["which"], p["scale"], s["rel"], s["abs"])
+    spec = {"uniqueness": s["uniqueness"], "params": p}
+    sp = numod.find(spec, s["dir"])
+    if len(ours) != numod.length(spec, sp):
+        return (Outcome.mismatch_shape, f"length {len(ours)}, the graph has {sp.n} nodes",
+                str(Outcome.mismatch_shape))
+    ok, why = numod.check(spec, sp, ours, s["rel"], s["abs"])
     if ok:
-        return Outcome.match, "not uniquely defined: in the leading singular subspace", SUBSPACE_CHECKED
+        return Outcome.match, "not uniquely defined: " + numod.PASSED[s["uniqueness"]], SUBSPACE_CHECKED
     return Outcome.mismatch_value, why + f" (not uniquely defined: {sp.summary()})", str(Outcome.mismatch_value)
 
 

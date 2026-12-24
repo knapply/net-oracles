@@ -1,0 +1,34 @@
+# Known answers: Newman's leading-eigenvector division of two triangles and a node apart, by hand.
+# Format: answers/README.md.
+
+[family]
+id = "leading_eigen_free_node"
+title = "Leading-eigenvector modularity of a graph whose free node does not change it"
+area = "groups"
+measure = "leading eigenvector communities (leading_eigen)"
+covers = ["undirected", "a node of zero component", "groups that are not divided"]
+source = """Newman (2006), Modularity and community structure in networks, PNAS 103(23), 8577-8582:
+a group is divided by the signs of the leading eigenvector of its generalized modularity matrix, and is
+left whole when that matrix has no positive eigenvalue."""
+method = """The matrices are written out and their eigenvectors given in closed form; the modularity is
+the sum over the groups of (ends of ties inside)/2m - (degree sum/2m)^2."""
+verified_by = ["worked by hand from the definition; the partitions enumerated in runner/tests/test_leading_eigen.py"]
+signed_by = []
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "leading_eigen"
+derivation = """2m = 12 and B = A - k k'/12, with k = 2 on the six nodes of the triangles and 0 on node 6. The
+vector +1 on one triangle, -1 on the other and 0 on node 6 has A u = 2 u and k'u = 0, so B u = 2 u. The
+other eigenvectors have eigenvalue -1 (sum zero within each triangle) or 0 (all ones on the triangles:
+2 - 24/12; and node 6), so 2 is the leading eigenvalue, simple, and node 6 has component 0: it may join
+either triangle and adds nothing. Each triangle alone has B(g) = (J - I) - J/3 - I = (2/3) J - 2 I, of
+eigenvalues 0 and -2: no positive one, so it is left whole. The modularity is 2 (6/12 - (6/12)^2) = 1/2."""
+value = 0.5
+[[case.plant]]
+why = "the network left whole"
+value = 0.0
+[[case.plant]]
+why = "one triangle divided again into a node and a pair"
+value = 0.2777777777777778
