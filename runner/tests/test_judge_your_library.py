@@ -8,7 +8,7 @@ import tempfile
 import tomllib
 import unittest
 
-from runner import config, known_run, references as refs, verify
+from runner import config, declined, known_run, references as refs, verify
 
 PAGE = os.path.join(config.REPO, "runner", "JUDGE_YOUR_LIBRARY.md")
 GRAPHS = "karate,kite,les_miserables,gnp_dir_sparse,multi_loops_und,multi_loops_dir,two_triangles_isolate"
@@ -92,6 +92,13 @@ class Page(unittest.TestCase):
         spec = refs.load_manifest(os.path.join(config.REPO, "harness"), {shown["measure"]})[0][2]
         self.assertIn(shown["oracle"], spec["oracles"])
         self.assertEqual(shown["reading"], [{"same_as": "bct"}])
+
+    def test_the_refusal_printed_is_one_the_runner_takes_and_the_kinds_are_all_there(self):
+        shown = next(tomllib.loads(b)["declined"] for _l, b in blocks() if b.startswith("[[declined]]"))
+        self.assertEqual(declined.problems(shown, set(shown[0]["measures"])), [])
+        with open(PAGE) as f:
+            text = f.read()
+        self.assertEqual([k for k in declined.INPUTS if f"`{k}`" not in text], [])
 
     def test_the_commands_and_files_named_exist(self):
         with open(PAGE) as f:

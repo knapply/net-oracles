@@ -195,21 +195,26 @@ def screen(items, b, refs_dir):
     by = {}
     for it in main:
         by.setdefault(it["entry"], []).append(it)
-    wrong, stopped, unpinned, lines, declare = {}, {}, 0, [], []
+    wrong, stopped, broken, unpinned, lines, declare = {}, {}, [], 0, [], []
     for key, its in by.items():
         for it in its:
             if it["class"] == "unpinned":       # not judged; under the gate a failure
                 unpinned += 1
             elif it["klass"] == "pass":
                 continue
+            elif it["outcome"] == "answered_where_declined":
+                broken.append(it)
             elif it["outcome"].startswith("blocked:") or it["outcome"] == "missing":
                 stopped.setdefault((it["outcome"], it["detail"]), []).append(it)
             else:
                 wrong.setdefault(key, []).append(it)
-    halted = {it["entry"] for its in stopped.values() for it in its}
+    halted = {it["entry"] for its in stopped.values() for it in its} | {it["entry"] for it in broken}
     right = [k for k in by if k not in wrong and k not in halted]
     lines.append(f"{_count(len(by), 'measure')} judged: {len(right)} with no wrong row, {len(wrong)} with wrong rows, "
-                 f"{len(halted)} with rows that gave no answer")
+                 f"{len(halted)} with rows that gave no answer or one where the library declines")
+    if broken:
+        lines.append(f"ANSWERED WHERE DECLINED: {_count(len(broken), 'row')} of {', '.join(sorted({i['entry'] for i in broken}))}: "
+                     "expect/declined.toml promises a refusal there; refuse, or drop the entry")
     for (outcome, detail), its in sorted(stopped.items(), key=lambda x: -len(x[1]))[:8]:
         keys = sorted({i["entry"] for i in its})
         lines.append(f"NO ANSWER {outcome}: {_count(len(its), 'row')} of "
@@ -249,6 +254,13 @@ def screen(items, b, refs_dir):
         lines.append(head + ". " + ". ".join(x[0].upper() + x[1:] for x in said))
     if len(order) > SCREEN_MEASURES:
         lines.append(f"WRONG rows in {len(order) - SCREEN_MEASURES} more measures (rows.jsonl)")
+    declined = {}
+    for it in items:
+        if not it["canary"] and it["class"] == "declined":
+            declined.setdefault(it["declined"], []).append(it)
+    for said_why, its in sorted(declined.items()):
+        lines.append(f"DECLINED: {_count(len(its), 'row')} of {', '.join(sorted({i['entry'] for i in its}))}, as "
+                     f"expect/declined.toml says ({said_why})")
     if unpinned:
         lines.append(f"NOT JUDGED: {_count(unpinned, 'row')} with no value to be held to (the measure has none there, or the "
                      "source differs in a documented way) and no pin: neither right nor wrong. --pin records the "

@@ -112,8 +112,8 @@ you can name are the keys of `harness/manifest/*.yaml`; each says which function
 how answers are compared (`compare`, values if absent). Start with a few. If your library is imported from the
 adapter's directory, put `sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))` first: the runner starts the
 adapter from its own directory. Where a measure of yours refuses a graph (negative weights,
-say), raise `runner.adapters.host.Unsupported("why")`: the rows are listed under your reason. They still fail the run,
-because a refusal is no answer.
+say), raise `runner.adapters.host.Unsupported("why")`: the rows are listed under your reason. They fail the run until
+you declare that kind of input (step 4).
 
 ## 2. Run it
 
@@ -133,6 +133,7 @@ The first lines are your library by measure:
   declared. "No reading tried fits" is a wrong answer; the smallest graph that shows it is named, with the index and
   both numbers.
 - `NO ANSWER` groups the rows where your library stopped, refused, or loaded another graph than the one it was given.
+- `DECLINED` counts rows where your library refused, as you said it would (step 4).
 - `NOT JUDGED` counts rows where there is no value to hold you to: the measure has none there, or the source differs
   in a documented way. They are neither right nor wrong, and the verdict line counts them apart from the rows that
   agree.
@@ -166,6 +167,20 @@ python3 -m runner verify --candidate mylib --out mylib-out --pin
 python3 -m runner verify --candidate mylib --out mylib-out
 ```
 
+If your library does not take some kind of graph, say so once, in `mylib/expect/declined.toml`:
+
+```toml
+[[declined]]
+input = "negative_weights"
+measures = ["distances_weighted"]        # leave it out if it holds for every measure you have
+reason = "shortest paths here need weights of zero or more"
+```
+
+Such rows are `declined`: they do not fail the run, and they are never counted as agreed; the closing line gives their
+share. You are held to it: a value or a crash on such a graph is a failure. The kinds are `directed`, `undirected`,
+`weighted`, `negative_weights`, `zero_weights`, `fractional_weights`, `loops`, `multi_edges`, `isolates`,
+`disconnected`, `not_strongly_connected`, `edgeless` and `one_node`.
+
 The exit code says the same to a script:
 
 | code | meaning |
@@ -177,7 +192,8 @@ The exit code says the same to a script:
 
 Nothing but 0 is a pass. Without `--gate` the code stays 0 in the last case, and for rows not judged; only the printed
 lines say it. `--gate` is the strict run: a row that is not judged for want of a pin fails there, and a declaration
-that gives no reading rests on your word.
+that gives no reading rests on your word. It also needs `[verify]` in `expect/budget.toml`: the most rows of each kind
+that is not checked against a value, `declined` among them.
 
 ## 5. Small graphs with exact answers
 

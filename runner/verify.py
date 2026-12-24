@@ -114,7 +114,7 @@ import time
 import tomllib
 
 from runner import hits_spectrum as hsmod  # noqa: E402
-from runner import candidate as candmod, cells, config, declared as declmod, judge as judgemod, objects as objmod, plan as planmod, \
+from runner import candidate as candmod, cells, config, declared as declmod, declined as declinedmod, judge as judgemod, objects as objmod, plan as planmod, \
     ranges, references as refs, portable, run as runmod, schema, sized as sizedmod
 from runner import readings as readmod  # noqa: E402
 from runner.schema import Outcome, Status
@@ -145,6 +145,10 @@ OVERLAY_CANARY = "OVL"
 # samples (index 0 of a full golden) moved far past the row's tolerance, a mismatch.value, so every
 # run proves the sized comparison live. See _pick_sized.
 SIZED_CANARY = "SZ"
+# With rows the candidate declines in the plan (runner.declined), one more canary lands on a matched
+# plain row judged as if the candidate had declined it: the value it gives must fail, so every run
+# proves that a declared refusal is held to.
+DECLINED_CANARY = "DEC"
 # The mutation faults (runner.adapters.fault_proxy): every value of every vector, or one per vector.
 MUTATIONS = {"all": "MUT", "one": "MUT1"}
 GROUP_STATUSES = (Status.missing_tool, Status.input_unavailable, Status.wrong_input)
@@ -220,6 +224,7 @@ class Built:
         self.cand = None
         self.declared = {}
         self.declared_problems = []
+        self.declined = []        # the entries of expect/declined.toml (runner.declined)
         self.manifest = []
         self.size_limited = []    # sized rows planned but not run: {id, graph, entry, oracle, detail}
         self.sized_refused = []   # goldens of pairs the admission rule does not admit (never compared)
@@ -1684,7 +1689,7 @@ OWN_TESTED = "own_tested"
 OWN_UNTESTED = "own_untested"
 AS_DECLARED = "differs as declared"        # the detail of a manifest-documented row whose `expect` held
 NOT_VALUE_CHECKED = ("one_sided", "partial", "vacuous", "undefined", "documented", "waived_match", SIZE_LIMITED,
-                     MATCH_CONSTANT, CANNOT_TELL, OWN_TESTED, OWN_UNTESTED)
+                     MATCH_CONSTANT, CANNOT_TELL, OWN_TESTED, OWN_UNTESTED, declinedmod.DECLINED)
 
 
 def bound_class(meta, ref=None):
@@ -1910,6 +1915,10 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
     for r in rows:
         m = b.meta.get(r.id)
         r.info["class"] = str(r.outcome)
+        if m and m.get("declined") and r.outcome != Outcome.missing:
+            subj = records[jmap[r.id].subject]
+            declinedmod.settle(r, m["declined"], subj["status"], r.detail)
+            continue
         if not m or r.outcome.startswith("blocked:") or r.outcome == Outcome.missing:
             continue
         j = jmap[r.id]
@@ -1981,6 +1990,9 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
         b = build(cand, refs_dir, pin, dict(ex.host, calib=None), run, fixtures, entries, build_id=build_id,
                   mutate=mutate, sized=sized)
         b.first_look = not gate and not mutate
+        b.declined = declinedmod.load(cand.expect_path(declinedmod.FILE))
+        declined_bad = declinedmod.problems(b.declined, set(cand.verify_entries))
+        declinedmod.mark(b)
         b.sources = stage_inputs(b.spec["graphs"], stage)
         ex.sized_graphs = set(b.sized_graphs)
         plan = make_plan(b, planmod.host_context(cfg))
@@ -2044,6 +2056,7 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
         problems = list(b.declared_problems) + relabel_problems
         problems += ["entries.toml: " + k + " is not in the manifest" for k in b.counts["entries_not_in_manifest"]]
         problems += stale_declarations(b.declared, items, planned)
+        problems += [f"expect/{declinedmod.FILE}: {x}" for x in declined_bad]
         problems += ["expect/reasons.toml: " + x for x in declared_problems(reasons, b.manifest, b.catalog)]
         for fx, key, oracle in sorted(reasons):
             rid = f"{fx}/{key}/{oracle}"
@@ -2068,6 +2081,7 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
             problems += ["plan: " + x for x in shape_problems(expected, plan_shape(b.spec["rows"] + b.size_limited))]
         whole = fixtures is None and entries is None and not mutate
         if whole:
+            problems += [] if declined_bad else [f"expect/{declinedmod.FILE}: {x}" for x in declinedmod.unused(b)]
             counts = waiver_counts(final, b, reasons)
             problems += candmod.budget_problems(candmod.load_budget(cand), "verify", counts, required=gate)
         if mutate:
@@ -2093,7 +2107,9 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
             summary["mutated"] = {"rows": sum(1 for it in items if not it["canary"] and it["class"] != SIZE_LIMITED),
                                   "sized_rows": sum(1 for it in items if not it["canary"] and b.meta.get(it["id"], {})
                                                     .get("sized") and it["class"] != SIZE_LIMITED),
-                                  "size_limited_not_run": len(b.size_limited)}
+                                  "size_limited_not_run": len(b.size_limited),
+                                  "declined": summary["classes"].get(declinedmod.DECLINED, 0)}
+            summary["mutated"]["rows"] -= summary["mutated"]["declined"]
         summary["screen"] = [] if mutate else readmod.report(items, b, refs_dir, out_dir)
         with open(os.path.join(out_dir, "summary.json"), "w") as f:
             json.dump(summary, f, indent=1, sort_keys=True)
@@ -2134,13 +2150,13 @@ def survivors(items):
     """Rows of a mutation run that still pass, each with the reason it could: `one_sided` (a ge/le
     row within its bound), `empty` (the candidate's vector is empty) or `infinite` (only
     infinities, which the mutation keeps); anything else is `unexplained`, a hole in the judge. A
-    size_limited sized row ran no candidate cell, so nothing was mutated: it is no survivor (the
-    summary counts it as not run)."""
+    size_limited sized row ran no candidate cell, and a declined row has no value, so nothing was
+    mutated: neither is a survivor (the summary counts them as not run and as declined)."""
     out = []
     for it in items:
         if it["canary"] or it["klass"] != "pass" or it["outcome"].startswith("blocked:"):
             continue
-        if it["class"] == SIZE_LIMITED:
+        if it["class"] in (SIZE_LIMITED, declinedmod.DECLINED):
             continue
         n = it.get("ours_n")
         if it["class"] in (ONE_SIDED, BOUNDED):
@@ -2360,8 +2376,9 @@ def run_canaries(cfg, ex, plan, records, blobs, verdict, b, gate=False, pins=Non
     spec_rows = {x["id"]: x for x in b.spec["rows"]}
     has_overlay = any(m.get("overlay") for rid, m in b.meta.items() if rid in jmap)
     has_sized = any(m.get("sized") for rid, m in b.meta.items() if rid in jmap)
+    has_declined = any(m.get("declined") for rid, m in b.meta.items() if rid in jmap)
     required = [p for p, _, _ in CANARIES] + ([OVERLAY_CANARY] if has_overlay else []) + \
-        ([SIZED_CANARY] if has_sized else [])
+        ([SIZED_CANARY] if has_sized else []) + ([DECLINED_CANARY] if has_declined else [])
     for pid in required:
         if pid == OVERLAY_CANARY:
             pick, want = _pick_overlay(verdict.rows, jmap, records, blobs, b)
@@ -2369,6 +2386,11 @@ def run_canaries(cfg, ex, plan, records, blobs, verdict, b, gate=False, pins=Non
         elif pid == SIZED_CANARY:
             pick, opts = _pick_sized(verdict.rows, jmap, records, blobs, b)
             want, synth = Outcome.mismatch_value, None
+        elif pid == DECLINED_CANARY:
+            pick = next((r for r in verdict.rows if _plain(r, b.meta[r.id]) and _finite_row(r, jmap, records, blobs)), None)
+            opts = None if pick is None else {"fault": "SET", "index": 0,
+                                              "value": repr(float(_vectors(pick, jmap, records, blobs)[1][0]))}
+            want, synth = Outcome.answered_where_declined, {"declined": "planted"}
         else:
             kind, want = next((k, w) for p, k, w in CANARIES if p == pid)
             pick, opts, synth = _pick_canary(pid, kind, verdict.rows, jmap, records, blobs, b)
@@ -2435,6 +2457,8 @@ def _row_items(verdict, plan, records, blobs, b):
               "outcome": str(r.outcome), "klass": r.klass, "class": r.info.get("class", str(r.outcome)),
               "detail": r.detail[:300], "canary": r.canary, "expect": r.expect,
               "decl": m.get("decl"), "special": m.get("special"), "area": m.get("area"), "waiver": m.get("waiver")}
+        if m.get("declined"):
+            it["declined"] = m["declined"]
         if j is not None:
             it["subject_key"] = j.subject
             subj = records.get(j.subject)
@@ -2456,7 +2480,7 @@ def _row_items(verdict, plan, records, blobs, b):
 
 # ------------------------------------------------------- what a run may say
 #
-# A row that passes is one of five things, and the verdict line names each with its number
+# A row that passes is one of six things, and the verdict line names each with its number
 # (verdict_groups, verdict_line):
 #
 #   agreed       the candidate's value equals the established answer within tolerance (match,
@@ -2471,14 +2495,17 @@ def _row_items(verdict, plan, records, blobs, b):
 #                answer, the search was not run, the side belongs to other fixtures), within a bound
 #                with an open side, nothing to compare, size-limited, pending review, or a row that
 #                cannot tell an answer from a constant
+#   declined     the candidate refused, as expect/declined.toml says it does on that kind of input
 AGREED = ("match", OBJECT_CHECKED, SUBSPACE_CHECKED, MATCH_CONSTANT, "partial", "waived_match", BOUNDED)
-GROUPS = ("agreed", "manifest", "own_tested", "own_untested", "not_judged")
+GROUPS = ("agreed", "manifest", "own_tested", "own_untested", "not_judged", "declined")
 
 
 def row_group(cls, meta, detail=""):
     """(group, reason) of a passing row of class `cls`."""
     if cls in AGREED:
         return "agreed", cls
+    if cls == declinedmod.DECLINED:
+        return "declined", str(meta.get("declined", "")).split(":")[0] or cls
     if cls == OWN_TESTED:
         return "own_tested", cls
     if cls == OWN_UNTESTED:
@@ -2521,7 +2548,7 @@ def cell_states(verdict, b):
     """{(fixture, entry): state}: failed; value (a row agrees with the established answer); reading
     (no such row, and a documented reading held: the manifest's `expect` or the candidate's own);
     bounded (an interval proven on both sides); no_value (every side says the measure has no answer
-    here and the candidate gives none: NaN or NA at every index, or nothing); else
+    here and the candidate gives none: NaN or NA at every index, or nothing); declined; else
     "not_judged:<reason>"."""
     by = {}
     for r in verdict.rows:
@@ -2541,6 +2568,8 @@ def cell_states(verdict, b):
             out[cell] = "reading"
         elif any(why == BOUNDED for _g, why, _r, _m in got):
             out[cell] = "bounded"
+        elif all(g == "declined" for g, _why, _r, _m in got):
+            out[cell] = "declined"
         elif all(why == "undefined" and all(v != v for v in (r.info.get("pin_now") or {"values": [0.0]})["values"])
                  for _g, why, r, _m in got):
             out[cell] = "no_value"
@@ -2599,6 +2628,7 @@ def held_to(cand, base=None, held_by=None):
     out = {"budget": _digest_file(cand.expect_path(candmod.BUDGET_FILE)),
            "pins": _digest_file(cand.expect_path("pins.tsv")),
            "documented": _digest_file(cand.expect_path("documented.toml")),
+           "declined": _digest_file(cand.expect_path(declinedmod.FILE)),
            "base": None, "base_dir": None, "held_by": held_by or None, "own": not held_by}
     if base:
         files = candmod.anchored_files(base)
@@ -2612,6 +2642,7 @@ def held_text(h):
     who = (f"held by {h['held_by']} (as stated with --held-by)" if h.get("held_by")
            else "the candidate's own: written by its author, and no other party is named as holding them")
     return (f"held to budget {short(h['budget'])}, pins {short(h['pins'])}, own declarations {short(h['documented'])}"
+            + (f", refusals {short(h['declined'])}" if h.get("declined") else "")
             + (f", base {short(h['base'])} ({h['base_dir']})" if h.get("base") else ", no base")
             + f" (sha256); {who}")
 
@@ -2649,7 +2680,9 @@ def verdict_line(word, ok, groups, cells=None):
     line = (f"{head} {n['agreed']} rows agreed with the established answer, {n['manifest']} differ as the manifest "
             f"documents ({tested} of them tested against its stated form), {n['own_tested']} differ by the "
             f"candidate's own tested declaration, {n['own_untested']} unverified by its author's word, "
-            f"{n['not_judged']} not judged" + (f" ({parts('not_judged')})" if n["not_judged"] else ""))
+            f"{n['not_judged']} not judged" + (f" ({parts('not_judged')})" if n["not_judged"] else "")
+            + f", {n['declined']} declined by the candidate"
+            + (f" ({100 * n['declined'] / sum(n.values()):.1f}% of the rows: {parts('declined')})" if n["declined"] else ""))
     if cells is not None:
         held = sum(v for k, v in cells.items() if k in CELL_HELD)
         nj = {k.split(":", 1)[1]: v for k, v in cells.items() if k.startswith("not_judged:")}
@@ -2657,7 +2690,8 @@ def verdict_line(word, ok, groups, cells=None):
                  f"{held - cells.get('value', 0)} by a certificate ("
                  f"{cells.get('reading', 0)} a documented reading, {cells.get('bounded', 0)} a proven two-sided bound, "
                  f"{cells.get('no_value', 0)} no value where the measure has none), {sum(nj.values())} not judged"
-                 + (" (" + ", ".join(f"{v} {k}" for k, v in nj.items()) + ")" if nj else ""))
+                 + (" (" + ", ".join(f"{v} {k}" for k, v in nj.items()) + ")" if nj else "")
+                 + f", {cells.get('declined', 0)} declined")
     return line
 
 
@@ -2881,7 +2915,7 @@ def main(argv=None):
         surv = summary["survivors"]
         mut = summary["mutated"]
         print(f"mutation ({args.mutate}): {mut['rows']} rows mutated ({mut['sized_rows']} sized; "
-              f"{mut['size_limited_not_run']} size_limited not run), {sum(surv.values())} still pass: "
+              f"{mut['size_limited_not_run']} size_limited not run, {mut['declined']} declined), {sum(surv.values())} still pass: "
               + (", ".join(f"{n} {w}" for w, n in surv.items()) or "none"))
         with open(os.path.join(args.out, "survivors.jsonl")) as f:
             bad = [json.loads(x) for x in f if '"unexplained"' in x]

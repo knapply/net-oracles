@@ -232,10 +232,15 @@ and `expect/budget.toml` caps the rows of each class that is not value-checked.
 
 What a verdict says. A row that passes agreed with the established answer,
 differs as the manifest documents, differs by the candidate's own declaration,
-or was not judged, and the last line of a run counts each apart: "gate passes
+was not judged or was declined, and the last line of a run counts each apart: "gate passes
 with A rows agreed with the established answer, B differ as the manifest
 documents, C differ by the candidate's own tested declaration, D unverified by
-its author's word, E not judged", then the same by cell (fixture, measure). A
+its author's word, E not judged, F declined by the candidate", then the same by
+cell (fixture, measure). A row is declined where the candidate refuses a kind of
+input that `expect/declined.toml` says it does not take, with its reason
+(`runner/declined.py`): a limitation, as for the tools compared here, so it fails
+nothing, and never an agreement, so its share of the rows is printed; a value or
+a crash in place of the refusal fails. A
 row is not judged where no reference holds the value: the side belongs to
 other fixtures (`only_on`), the measure or the tool has no answer there, the
 value exists and the reference side does not give it, its search not run at

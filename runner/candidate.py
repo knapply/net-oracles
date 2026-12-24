@@ -25,6 +25,9 @@
                      documented.toml per-cell waivers: {fixture, measure, oracle, reason, reading}; `reading` is the
                      difference in a form the runner tests (verify.load_declared); without it the row
                      is unverified, by its author's word
+                     declined.toml  kinds of input the candidate does not take, with a reason
+                                    (runner.declined): it must refuse them, and such rows are
+                                    counted apart as declined
                      rows.toml      per fixture: row count and digest of row ids (--write-expect)
                      known.toml     declarations against the known answers ({graph, measure,
                                     kind = documented | unsupported, reason, and for
