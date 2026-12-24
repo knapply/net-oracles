@@ -120,6 +120,10 @@ jobs:
         run: python scripts/declared.py check
       - name: Every scale a script puts on a tool's answer is printed with the call
         run: python scripts/tool_arithmetic.py check
+      - name: What a page says a tool showed no difference on is what the committed outputs show
+        run: python scripts/edge_agreements.py check
+      - name: Every sentence about our own reference files holds for those files (data/file_facts.toml)
+        run: python scripts/file_facts.py check
       - name: Measures whose reference is one constant everywhere (the listed ones may only shrink)
         run: python scripts/golden_audit.py constant
       - name: Non-numbers are out of band and declared by their entry (the listed in-band markers may only shrink)

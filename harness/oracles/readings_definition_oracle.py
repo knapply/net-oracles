@@ -55,6 +55,7 @@ import centrality_extra_definition_oracle  # noqa: E402
 import communities_definition_oracle  # noqa: E402
 import core_definition_oracle  # noqa: E402
 import cores_definition_oracle  # noqa: E402
+import cut_measures_definition_oracle  # noqa: E402
 import cycles_definition_oracle  # noqa: E402
 import descriptive_definition_oracle  # noqa: E402
 import descriptive_more_definition_oracle  # noqa: E402
@@ -86,6 +87,7 @@ UNITS = {
     "communities": communities_definition_oracle,
     "core": core_definition_oracle,
     "cores": cores_definition_oracle,
+    "cut_measures": cut_measures_definition_oracle,
     "cycles": cycles_definition_oracle,
     "descriptive": descriptive_definition_oracle,
     "descriptive_more": descriptive_more_definition_oracle,
@@ -951,6 +953,14 @@ def networkx_onnela(fx, e):
     ties = [w for a, b, w in edges_of(fx) if a != b]
     every = max((w for _a, _b, w in edges_of(fx)), default=0.0)
     return x if x is None or not ties or every <= 0 else [v * (max(ties) / every) for v in x]
+
+
+@rule("networkx_mixing_expansion", "documentation")
+def networkx_mixing_expansion(fx, e):
+    """NetworkX's mixing expansion with weights: the weighted cut over twice the number of edges, as
+    its documentation words the quotient."""
+    cut = cut_measures_definition_oracle.compute(fx, dict(base_params(e), only=None))[0]
+    return [cut / (2 * len(fx.src))]
 
 
 @rule("igraph_symmetrize", "output")

@@ -28,7 +28,7 @@ NAMED2CASE = {"empty": ["edgeless"], "single_node": ["single_node"], "pair": ["t
               "complete5_dir": ["complete_graph"], "complete6": ["complete_graph"], "star8": ["star"],
               "cycle7_dir": ["direction"], "gnp_dir_dense": ["direction"], "gnp_dir_sparse": ["direction"], "weighted_dir": ["direction"],
               "real_weights_dir": ["direction"]}
-# which fixtures were compared for a case (an "agrees" statement is made only when some exist)
+# the fixtures of a case; scripts/edge_agreements.py keeps those on which the tool really was compared
 CASE_FIX = {"edgeless": ["empty"], "single_node": ["single_node"], "two_nodes": ["pair"], "small_n": ["pair", "single_node"],
             "isolates": ["empty", "single_node", "two_triangles_isolate", "gnp_und_sparse"], "self_loops": ["multi_loops_und", "multi_loops_dir"],
             "multi_edges": ["multi_loops_und", "multi_loops_dir"], "disconnected": ["two_triangles_isolate", "gnp_und_sparse", "multi_loops_und"],
@@ -145,8 +145,8 @@ def draft(d, concept, cases=None):
                 x = mk("not_recorded", r, "The tool gives no value or a different value on some compared inputs; the records do not say which kinds of input. " + (r["note"] or ""))
                 row[t] = x
             elif agrees.get(t) and CASE_FIX.get(case):
-                row[t] = {"status": "agrees", "behaviour": "No difference from the reference value recorded on the compared inputs of this kind (%s)." % ", ".join(CASE_FIX[case]),
-                          "source": "capabilities.csv and conventions.json (outcome agrees)"}
+                import edge_agreements          # it reads CASE_FIX: the networks really compared, from the outputs
+                row[t] = edge_agreements.drafted(concept, t, case)
             else:
                 row[t] = {"status": "not_recorded", "behaviour": "The sources record no comparison of this tool on this kind of input.", "source": "capabilities.csv"}
         out[case] = row

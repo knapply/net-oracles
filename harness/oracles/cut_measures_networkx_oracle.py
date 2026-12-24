@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Golden values from NetworkX (Hagberg, Schult, and Swart 2008) for cut
-measures (see a candidate's adapter for the sets and encodings).
+measures (see a candidate's adapter for the sets and encodings). Every value is what NetworkX's own
+function returned; where one of them raises (a quotient by zero), the network has no NetworkX value.
 
     python3 oracles/cut_measures_networkx_oracle.py
 """
 
 from __future__ import annotations
 
-import math
 import sys
 from pathlib import Path
 
@@ -33,52 +33,20 @@ def build(fx):
     return g
 
 
-def ieee(f, num_den):
-    """f() or, where NetworkX divides by zero, the IEEE value of num/den."""
-    try:
-        return float(f())
-    except ZeroDivisionError:
-        num, den = num_den()
-        if den != 0:
-            return num / den
-        return math.nan if num == 0 or math.isnan(num) else math.copysign(math.inf, num)
-
-
-def encode(x):
-    return float(x)          # NaN and the infinities as they are (written nan, inf, -inf)
-
-
 def compute(fx, e):
     g = build(fx)
     s = {v for v in range(fx.n) if v % 2 == 0}
     t = (set(range(fx.n)) - s) if e.get("t", "complement") == "complement" else \
         {v for v in range(fx.n) if v % 3 == 1}
     w = "weight" if e.get("weighted") else None
-    cut = nx.cut_size(g, s, t, weight=w)
-    vs, vt = nx.volume(g, s, weight=w), nx.volume(g, t, weight=w)
-    m = g.number_of_edges()
-    nb = set()
-    for v in s:
-        nb |= set(g.neighbors(v))
-    vals = [
-        cut, vs, vt,
-        # Replaced below when a volume is zero.
-        ieee(lambda: nx.normalized_cut_size(g, s, t, weight=w), lambda: (math.nan, 1)),
-        ieee(lambda: nx.conductance(g, s, t, weight=w), lambda: (cut, min(vs, vt))),
-        ieee(lambda: nx.edge_expansion(g, s, t, weight=w), lambda: (cut, min(len(s), len(t)))),
-        # nx.mixing_expansion(weight) divides the weighted cut by twice the number of edges; the
-        # weighted column is NetworkX's weighted cut over twice its total weight (manifest)
-        ieee(lambda: cut / (2 * g.size(weight=w)), lambda: (cut, 2 * g.size(weight=w))) if w else
-        ieee(lambda: nx.mixing_expansion(g, s, t), lambda: (cut, 2 * m)),
-        ieee(lambda: nx.node_expansion(g, s), lambda: (len(nb), len(s))),
-        ieee(lambda: nx.boundary_expansion(g, s), lambda: (len(nb - s), len(s))),
-    ]
-    if vs == 0 or vt == 0:
-        # cut * (1/vs + 1/vt) with IEEE division.
-        a = math.inf if vs == 0 else 1 / vs
-        b = math.inf if vt == 0 else 1 / vt
-        vals[3] = cut * (a + b) if cut != 0 else math.nan
-    return [encode(x) for x in vals]
+    if e.get("only") == "mixing_expansion":
+        return [float(nx.mixing_expansion(g, s, t, weight=w))]
+    vals = [nx.cut_size(g, s, t, weight=w), nx.volume(g, s, weight=w), nx.volume(g, t, weight=w),
+            nx.normalized_cut_size(g, s, t, weight=w), nx.conductance(g, s, t, weight=w),
+            nx.edge_expansion(g, s, t, weight=w)]
+    if e.get("leave_out") != "mixing_expansion":
+        vals.append(nx.mixing_expansion(g, s, t, weight=w))
+    return [float(x) for x in vals + [nx.node_expansion(g, s), nx.boundary_expansion(g, s)]]
 
 
 def version() -> str:
@@ -86,7 +54,10 @@ def version() -> str:
 
 
 def cell(variant, spec, fx):
-    return compute(fx, spec["params"])
+    try:
+        return compute(fx, spec["params"])
+    except ZeroDivisionError as exc:
+        raise unit.Refused(f"ZeroDivisionError: {exc}")
 
 
 if __name__ == "__main__":

@@ -1195,6 +1195,17 @@ average_clustering_onnela_as_networkx:
         documentation): the coefficient over ties, times their largest weight over that one.
         (entry average_clustering_onnela)
 
+mixing_expansion_weighted_as_networkx:
+  params: {fn: reading, of: mixing_expansion_weighted, tool: networkx, rule: networkx_mixing_expansion}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's mixing expansion with weights: the weighted cut over twice the number of edges, as
+        its documentation words the quotient. (entry mixing_expansion_weighted)
+
 symmetrize_weak_as_networkx:
   params: {fn: reading, of: symmetrize_weak, tool: networkx, graph: [unit_weights]}
   applies_to: any

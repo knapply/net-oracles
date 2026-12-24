@@ -1314,3 +1314,19 @@ row	single_node	eigenvector_networkx
 # NA counted as its answer was the script's. python-igraph's unbounded flow is the one source left.
 row	real_small_state_migration	flow_min_node_cut
 row	real_small_senate_month	flow_min_node_cut
+# Added by wrap-fix: mixing_expansion_weighted was the seventh value of cut_measures_weighted, where our
+# script had divided NetworkX's weighted cut by the total weight in NetworkX's name, so the row counted two
+# sources. NetworkX divides by the number of edges (F280, a convention), so 10 rows have the definition
+# alone; the other two have a value worked by hand (answers/families/cut_measures_by_hand.toml). Nothing
+# lost a source: the count was too low before.
+scope	entry	mixing_expansion_weighted
+row	les_miserables	mixing_expansion_weighted
+row	real_small_activsg200	mixing_expansion_weighted
+row	real_small_bea_use71	mixing_expansion_weighted
+row	real_small_osm_village	mixing_expansion_weighted
+row	real_small_senate_month	mixing_expansion_weighted
+row	real_small_state_migration	mixing_expansion_weighted
+row	real_weights_dir	mixing_expansion_weighted
+row	real_weights_und	mixing_expansion_weighted
+row	weighted_dir	mixing_expansion_weighted
+row	weighted_und	mixing_expansion_weighted

@@ -188,6 +188,7 @@ agree (tolerance 0: one ulp, contradicted), and every named plant must be contra
 | `degree_centralization_loops` | Freeman's degree centralization where every node may have a loop, total and in-degree, with the largest value derived | 37 fixtures for the total, 6 for the in-degree | 43 | the largest value for networks without loops; the average degree for the largest; a regular network read as fully centralized |
 | `spectra_closed_forms` | every eigenvalue of the adjacency and modularity matrices | `star8`, `complete6`, `path10`, `single_node` | 6 | the Laplacian's spectrum; the largest degree for its square root; a diagonal of ones |
 | `largest_eigenpairs_closed_forms` | the two largest eigenpairs of the signless Laplacian and of the modularity matrix | `star8`, `complete6` | 6 | the adjacency's eigenvalues; the smallest eigenvalue taken for the second |
+| `cut_measures_by_hand` | cut size, volumes, normalized cut, conductance and expansions of the even nodes against the rest; the weighted mixing expansion | `empty`, `pair`, `single_node`; `uniform_weights`, `twomode_weighted` | 8 | 0 for 0 / 0; the arc read as an edge; edge expansion by one set; the weighted cut over the number of edges; weights ignored |
 
 The owner signs a sample of the hand-worked cases (`signed_by`); until then the families count as
 sources and `summary.json` lists them as unsigned.

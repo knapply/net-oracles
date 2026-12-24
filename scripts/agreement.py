@@ -199,7 +199,8 @@ from runner import ranges  # noqa: E402
 from runner import randomized  # noqa: E402
 from runner import references as refs  # noqa: E402
 from runner.schema import Outcome  # noqa: E402
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "harness")]
+import common  # noqa: E402
 import defects  # noqa: E402
 import reasons as reasons_text  # noqa: E402
 import pins  # noqa: E402
@@ -952,7 +953,8 @@ def capabilities(units: list[dict], links: dict, tag: str, manifest: dict) -> tu
                 inputs = dict(prev["inputs"])
                 inputs["differs"] = dict(inputs["differs"], named=sorted(
                     {w.split("/", 1)[0] for o in ("convention", "differs") for w in where[k][o]}))
-                prev = dict(prev, inputs=inputs)
+                prev = dict(prev, inputs=inputs, variants=refreshed(
+                    prev["variants"], convention_reason(k, cnt, where[k], manifest)["variants"]))
             reasons[k] = prev
         elif new == "checked-convention":
             reasons[k] = convention_reason(k, cnt, where[k], manifest)
@@ -1015,6 +1017,32 @@ def not_judged_reason(k, cnt, where) -> dict:
         short = "Not judged: no comparison has been set up."
     return {"measure": k[0], "tool": k[1], "state": NOT_JUDGED, "why": " ".join(bits), "short": short,
             "reason_incomplete": False}
+
+
+def refreshed(old: list[dict], lane: list[dict]) -> list[dict]:
+    """The variants of a record whose `why` a person wrote. The entries that differ, the networks where
+    they do and the manifest's reason are the lane's, as in a record it writes itself: kept as they were
+    when the person wrote, they told of a difference the manifest had long taken back. What the lane
+    does not derive stays with its entry: relation, mapping, and what is said about inputs without a
+    value."""
+    kept = {v["variant"]: v for v in old}
+    out = [dict({f: x for f, x in kept.get(v["variant"], {}).items()
+                 if f not in ("outcome", "reason", "tolerance", "differs_inputs")}, **v) for v in lane]
+    differ = {v["variant"] for v in lane}
+    return out + [v for v in old if v["outcome"] != "differs" and v["variant"] not in differ]
+
+
+def current_manifest(pack: dict) -> dict:
+    """The pack's entries with the reasons of the tree: the lane judges the values of the pack, and says
+    why they differ in the words of today, so a reason that was wrong is not copied out of the pack."""
+    tree, out = common.load_manifest(), {}
+    for e, spec in pack.items():
+        now = (tree.get(e) or {}).get("oracles") or {}
+        out[e] = dict(spec, oracles={o: dict(
+            {f: x for f, x in (b or {}).items() if o not in now or f not in ("reason", "undefined_reason")},
+            **{f: x for f, x in (now.get(o) or {}).items() if f in ("reason", "undefined_reason")})
+            for o, b in (spec.get("oracles") or {}).items()})
+    return out
 
 
 def convention_reason(k, cnt, where, manifest) -> dict:
@@ -1182,7 +1210,7 @@ def build(pack: Path, kdir: Path, scratch: str) -> tuple[dict, list[str], list[s
     measures = {m["id"] for m in json.loads((DATA / "measures.json").read_text())}
     link_map, skip = load_map()
     links = measure_links(manifest, measures, link_map, skip)
-    files, problems, notes = capabilities(units, links, pin["tag"], manifest)
+    files, problems, notes = capabilities(units, links, pin["tag"], current_manifest(manifest))
     prow, pprob = platform_rows(measures, link_map, skip)
     problems += pprob
     files[OUT / "platforms.csv"] = csv_text(PLATFORM_COLUMNS, prow)

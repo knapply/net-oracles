@@ -1165,6 +1165,11 @@ small_world_observed:
       call: "transitivity from triangle and triple counts; mean distance over connected pairs"
     networkx:
       call: "nx.transitivity and the mean of nx.shortest_path_length over connected pairs (simple undirected graph)"
+      expect: [{values: [0]}]
+      differs_when: [no_two_paths]
+      reason: >-
+        Without a path of two edges the transitivity is 0 / 0; NetworkX returns 0 (a convention for
+        the undefined value; transitivity_networkx holds it), igraph and the definition nan.
     igraph:
       call: "igraph::transitivity(type = 'global') and mean_distance(unconnected = TRUE) on simplify(as_undirected(g))"
 

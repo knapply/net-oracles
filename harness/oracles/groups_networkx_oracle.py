@@ -300,11 +300,7 @@ def compute(spec: dict, fx):
         if e.get("local", False):
             c = nx.average_clustering(g) if fx.n else math.nan
         else:
-            c = nx.transitivity(g)
-            # NetworkX reports 0 when there are no connected triples; the
-            # candidate reports the value as undefined.
-            if sum(d * (d - 1) for _, d in g.degree()) == 0:
-                c = math.nan
+            c = nx.transitivity(g)      # 0 without connected triples (declared in the manifest)
         total, pairs = 0, 0
         for v, dist in nx.shortest_path_length(g):
             for u, d in dist.items():

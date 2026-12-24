@@ -66,8 +66,13 @@ def compute(fx, e):
     else:
         ncut = float(cut * (inv(vs) + inv(vt)))
     vals = [float(cut), float(vs), float(vt), ncut, div(cut, min(vs, vt)),
-            div(cut, min(len(S), len(T))), div(cut, 2 * total),
-            div(len(nb), len(S)), div(len(nb - S), len(S))]
+            div(cut, min(len(S), len(T)))]
+    mixing = div(cut, 2 * total)
+    if e.get("only") == "mixing_expansion":
+        return [encode(mixing)]
+    if e.get("leave_out") != "mixing_expansion":
+        vals.append(mixing)
+    vals += [div(len(nb), len(S)), div(len(nb - S), len(S))]
     return [encode(x) for x in vals]
 
 

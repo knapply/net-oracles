@@ -52,10 +52,6 @@ connectivity_pyigraph_oracle.py	return {aux[i][0] // 2 for i in cut.cut}	input	-
 construct_networkx_oracle.py	relabel = lambda v: v if isinstance(v, int) else sum(bit << (d - 1 - i) for i, bit in enumerate(v)) # noqa: E731	input	-	numbering of nodes, edges or pairs
 core_networkx_oracle.py	d["length"] = 1.0 / d["weight"]	input	-	edge lengths given to the tool: reciprocal weights
 cpnet_oracle.py	r = a[mask] - np.outer(c, c)[mask]	formula	-	residual of the ties from the tool's coreness
-cut_measures_networkx_oracle.py	a = math.inf if vs == 0 else 1 / vs	formula	-	cut measure from NetworkX's cut and volumes, where its own function errs or divides by zero
-cut_measures_networkx_oracle.py	b = math.inf if vt == 0 else 1 / vt	formula	-	cut measure from NetworkX's cut and volumes, where its own function errs or divides by zero
-cut_measures_networkx_oracle.py	ieee(lambda: cut / (2 * g.size(weight=w)), lambda: (cut, 2 * g.size(weight=w))) if w else	formula	-	cut measure from NetworkX's cut and volumes, where its own function errs or divides by zero
-cut_measures_networkx_oracle.py	vals[3] = cut * (a + b) if cut != 0 else math.nan	formula	-	cut measure from NetworkX's cut and volumes, where its own function errs or divides by zero
 cycle_ratio_networkx_oracle.py	values.append(sum(g[a][b]["c"] for a, b in pairs) / sum(g[a][b]["t"] for a, b in pairs))	formula	-	cost over time of the cycle
 cycles_networkx_oracle.py	top = r.bit_length() - 1	input	-	size, count or bound
 cycles_pyigraph_oracle.py	bound = 2 ** (g.ecount() - n + len(g.connected_components(mode="weak"))) - 1	input	-	size, count or bound
