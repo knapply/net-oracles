@@ -876,7 +876,7 @@ saom_sim_density:
       call: "exact expectation: per actor, exp(Q) of the chain on (initial ties kept, ties added) (ergm_definition_oracle.py)"
     rsiena:
       call: "RSiena siena07(simOnly = TRUE, returnDeps = TRUE, cond = FALSE, n3 = 8000) with density = -1 and basic rate 3, both fixed; the statistics are computed from the simulated networks (r_siena.R)"
-      undefined_on: [empty, pair, single_node]
+      undefined_on: [pair, single_node]
       undefined_reason: RSiena needs at least three actors.
       differs_on: [complete5_dir, real_small_state_migration]
       reason: >-
@@ -913,20 +913,22 @@ saom_sim_reciprocity:
         changed ties) on every fixture, well inside the tolerance.
     rsiena:
       call: "RSiena siena07(simOnly = TRUE, returnDeps = TRUE, cond = FALSE, n3 = 8000) with density = -1, reciprocity = 1 and basic rate 3, all fixed; the statistics are computed from the simulated networks (r_siena.R)"
-      undefined_on: [empty, pair, single_node]
+      undefined_on: [pair, single_node]
       undefined_reason: RSiena needs at least three actors.
-      differs_on: [complete5_dir, real_small_state_migration]
+      differs_on: [complete5_dir, real_small_state_migration, empty]
       reason: >-
-        From a complete starting network RSiena returns a mean tie count of
-        about 5.0, where the definition's simulation relaxes from 20 ties to
-        11.8 within the period (as for saom_sim_density, where the exact
-        expectation is 9.3 and RSiena gives about 5.0). The same network with one tie removed gives 8.9 under RSiena
-        (tools/probe_rsiena.R), in line with the candidate, so RSiena treats an
-        all-ones first wave differently; the cause is not identified.
-        real_small_state_migration is complete too (all 2652 ordered pairs of its 52 states,
-        loops left out): RSiena gives 2347.99 ties, every one reciprocated (2347.99), and 304.01
-        changed ties, the definition 2506.60 ties, 2380.40 reciprocated and 145.40 changed
-        (measured); the other six directed real networks, none complete, agree.
+        From a complete starting network RSiena returns a mean tie count of about 5.0, where the
+        definition's simulation relaxes from 20 ties to 11.8 within the period (as for
+        saom_sim_density, where the exact expectation is 9.3 and RSiena gives about 5.0). The same
+        network with one tie removed gives 8.9 under RSiena (tools/probe_rsiena.R), in line with the
+        candidate, so RSiena treats an all-ones first wave differently; the cause is not identified.
+        real_small_state_migration is complete too (all 2652 ordered pairs of its 52 states, loops
+        left out): RSiena gives 2347.99 ties, every one reciprocated (2347.99), and 304.01 changed
+        ties, the definition 2506.60 ties, 2380.40 reciprocated and 145.40 changed (measured); the
+        other six directed real networks, none complete, agree. On empty (five actors, no tie in the
+        first wave) RSiena's three means are equal, 3.775 ties, 3.775 reciprocated and 3.775
+        changed, the tie count of its outdegree-only run (saom_sim_density), where the definition's
+        simulation gives 3.94 ties, 1.55 reciprocated and 3.94 changed; the cause is not identified.
       note: >-
         With reciprocity the actors' choices interact, so no exact expectation
         is available: the definition oracle simulates the model. The statistics are

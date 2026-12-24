@@ -757,7 +757,10 @@ rem_fit_basic:
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum partial likelihood
         estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
-        report it as NA, no value) and remstimate returns its last iterate. Provisional cost skip. On
+        report it as NA, no value) and remstimate returns its last iterate with no sign that it is one: the
+        diverging coefficient stops near -19 or -20 and is not a value (on five fixtures it moved by
+        1e-7 relative between two runs of one version of the tool), so the oracle writes no reference
+        output there. Provisional cost skip. On
         bea_use71, osm_village, senate_month, state_migration the entry did not finish within 150 s
         in a measured hosted run (four vCPUs, ten R processes running at once, 439 to 7 632 events
         over risk sets of 2 652 to 16 770 ordered pairs); to be measured again on a runner running
@@ -814,7 +817,10 @@ rem_fit_closure:
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum partial likelihood
         estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
-        report it as NA, no value) and remstimate returns its last iterate. Provisional cost skip. On
+        report it as NA, no value) and remstimate returns its last iterate with no sign that it is one: the
+        diverging coefficient stops near -19 or -20 and is not a value (on five fixtures it moved by
+        1e-7 relative between two runs of one version of the tool), so the oracle writes no reference
+        output there. Provisional cost skip. On
         bea_use71, senate_month, state_migration the entry did not finish within 150 s in a measured
         hosted run (four vCPUs, ten R processes running at once, 439 to 7 632 events over risk sets
         of 2 652 to 16 770 ordered pairs); to be measured again on a runner running one process. The
@@ -870,7 +876,10 @@ rem_fit_activity:
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum partial likelihood
         estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
-        report it as NA, no value) and remstimate returns its last iterate. Provisional cost skip. On
+        report it as NA, no value) and remstimate returns its last iterate with no sign that it is one: the
+        diverging coefficient stops near -19 or -20 and is not a value (on five fixtures it moved by
+        1e-7 relative between two runs of one version of the tool), so the oracle writes no reference
+        output there. Provisional cost skip. On
         bea_use71, osm_village, senate_month, state_migration the entry did not finish within 150 s
         in a measured hosted run (four vCPUs, ten R processes running at once, 439 to 7 632 events
         over risk sets of 2 652 to 16 770 ordered pairs); to be measured again on a runner running
@@ -964,7 +973,10 @@ rem_fit_decay:
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum partial likelihood
         estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
-        report it as NA, no value) and remstimate returns its last iterate. Provisional cost skip. On
+        report it as NA, no value) and remstimate returns its last iterate with no sign that it is one: the
+        diverging coefficient stops near -19 or -20 and is not a value (on five fixtures it moved by
+        1e-7 relative between two runs of one version of the tool), so the oracle writes no reference
+        output there. Provisional cost skip. On
         senate_month the entry did not finish within 150 s in a measured hosted run (four vCPUs, ten
         R processes running at once, 439 to 7 632 events over risk sets of 2 652 to 16 770 ordered
         pairs); to be measured again on a runner running one process. The definition oracle writes
@@ -1016,7 +1028,10 @@ rem_fit_window:
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum partial likelihood
         estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
-        report it as NA, no value) and remstimate returns its last iterate. The definition oracle writes
+        report it as NA, no value) and remstimate returns its last iterate with no sign that it is one: the
+        diverging coefficient stops near -19 or -20 and is not a value (on five fixtures it moved by
+        1e-7 relative between two runs of one version of the tool), so the oracle writes no reference
+        output there. The definition oracle writes
         NA (no estimate) on the real networks added here as well.
 
 rem_fit_ties:
@@ -1060,7 +1075,10 @@ rem_fit_ties:
       undefined_reason: >-
         On pair, remify rejects a stream this short. On the others the maximum partial likelihood
         estimate does not exist (the likelihood is monotone; the candidate and the definition oracle
-        report it as NA, no value) and remstimate returns its last iterate. The definition oracle writes
+        report it as NA, no value) and remstimate returns its last iterate with no sign that it is one: the
+        diverging coefficient stops near -19 or -20 and is not a value (on five fixtures it moved by
+        1e-7 relative between two runs of one version of the tool), so the oracle writes no reference
+        output there. The definition oracle writes
         NA (no estimate) on the real networks added here as well.
       differs_on: [complete5_dir, complete6, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
                    gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und,

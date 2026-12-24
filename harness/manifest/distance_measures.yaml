@@ -23,13 +23,12 @@ dm_center:
     graphtool:
       call: >-
         gt.center(g) (graphtool_more_oracle.py)
-      undefined_when: [disconnected, not_strongly_connected]
-      undefined_reason: >-
-        Not (strongly) connected: the entry's center, periphery and barycenter are empty there
-        (every eccentricity and every distance sum is infinite). graph-tool takes eccentricities
-        over the reachable nodes only (on two disjoint edges gt.center returns all four nodes) and
-        gt.barycenter raises 'The graph must be (strongly) connected', so it has no answer under
-        this convention.
+      expect: [{same_as: definition/dm_center_reachable}]
+      differs_when: [disconnected, not_strongly_connected]
+      reason: >-
+        Not (strongly) connected: the entry's node set is empty there (every eccentricity is
+        infinite), while graph-tool takes eccentricities over the reachable nodes only (on two
+        disjoint edges gt.center returns all four nodes): its set is that of dm_center_reachable.
 
 dm_center_weighted:
   params: {fn: dm_center, weighted: true}
@@ -59,13 +58,15 @@ dm_center_weighted:
     graphtool:
       call: >-
         gt.center(g, weights = w) (graphtool_more_oracle.py)
-      undefined_when: [disconnected, not_strongly_connected, negative_weights]
+      expect: [{same_as: definition/dm_center_reachable_weighted}]
+      differs_when: [disconnected, not_strongly_connected]
+      reason: >-
+        Not (strongly) connected: the entry's node set is empty there (every eccentricity is
+        infinite), while graph-tool takes eccentricities over the reachable nodes only (on two
+        disjoint edges gt.center returns all four nodes): its set is that of dm_center_reachable_weighted.
+      undefined_when: [negative_weights]
       undefined_reason: >-
-        Not (strongly) connected: the entry's center, periphery and barycenter are empty there
-        (every eccentricity and every distance sum is infinite). graph-tool takes eccentricities
-        over the reachable nodes only (on two disjoint edges gt.center returns all four nodes) and
-        gt.barycenter raises 'The graph must be (strongly) connected', so it has no answer under
-        this convention. A negative length: bea_use71 (one arc of -156) and senate_month (836
+        A negative length: bea_use71 (one arc of -156) and senate_month (836
         negative edges). graph-tool's distance functions need non-negative lengths (gt.center and
         gt.periphery raise 'The edge weights must be non-negative', gt.wiener_index exhausts memory,
         finding F127), so the script raises before calling them.
@@ -84,6 +85,34 @@ dm_center_reachable:
         gt.center(g) (eccentricities over the reachable nodes, graph-tool's convention)
         (graphtool_more_oracle.py)
 
+dm_center_reachable_weighted:
+  params: {fn: dm_center, weighted: true, reachable: ignore}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: "as dm_center_reachable with weighted lengths"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
+        undirected network is a negative cycle (walk along it and back), so shortest paths
+        with the weights as lengths are not defined: relaxation never settles on a minimum.
+    pyigraph:
+      call: "nodes v of least max over the finite entries of row v of g.distances(mode = 'out', weights = w) (ties within 1e-12)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: a negative edge of an undirected network is a negative cycle, so no shortest
+        distance exists; igraph refuses it.
+    graphtool:
+      call: >-
+        gt.center(g, weights = w) (eccentricities over the reachable nodes, graph-tool's convention)
+        (graphtool_more_oracle.py)
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        A negative length: gt.center raises 'The edge weights must be non-negative', so the script
+        raises before calling it (finding F127).
+
 dm_periphery:
   params: {fn: dm_periphery}
   applies_to: any
@@ -96,13 +125,12 @@ dm_periphery:
     graphtool:
       call: >-
         gt.periphery(g) (graphtool_more_oracle.py)
-      undefined_when: [disconnected, not_strongly_connected]
-      undefined_reason: >-
-        Not (strongly) connected: the entry's center, periphery and barycenter are empty there
-        (every eccentricity and every distance sum is infinite). graph-tool takes eccentricities
-        over the reachable nodes only (on two disjoint edges gt.center returns all four nodes) and
-        gt.barycenter raises 'The graph must be (strongly) connected', so it has no answer under
-        this convention.
+      expect: [{same_as: definition/dm_periphery_reachable}]
+      differs_when: [disconnected, not_strongly_connected]
+      reason: >-
+        Not (strongly) connected: the entry's node set is empty there (every eccentricity is
+        infinite), while graph-tool takes eccentricities over the reachable nodes only (on two
+        disjoint edges gt.center returns all four nodes): its set is that of dm_periphery_reachable.
 
 dm_periphery_weighted:
   params: {fn: dm_periphery, weighted: true}
@@ -138,13 +166,15 @@ dm_periphery_weighted:
     graphtool:
       call: >-
         gt.periphery(g, weights = w) (graphtool_more_oracle.py)
-      undefined_when: [disconnected, not_strongly_connected, negative_weights]
+      expect: [{same_as: definition/dm_periphery_reachable_weighted}]
+      differs_when: [disconnected, not_strongly_connected]
+      reason: >-
+        Not (strongly) connected: the entry's node set is empty there (every eccentricity is
+        infinite), while graph-tool takes eccentricities over the reachable nodes only (on two
+        disjoint edges gt.center returns all four nodes): its set is that of dm_periphery_reachable_weighted.
+      undefined_when: [negative_weights]
       undefined_reason: >-
-        Not (strongly) connected: the entry's center, periphery and barycenter are empty there
-        (every eccentricity and every distance sum is infinite). graph-tool takes eccentricities
-        over the reachable nodes only (on two disjoint edges gt.center returns all four nodes) and
-        gt.barycenter raises 'The graph must be (strongly) connected', so it has no answer under
-        this convention. A negative length: bea_use71 (one arc of -156) and senate_month (836
+        A negative length: bea_use71 (one arc of -156) and senate_month (836
         negative edges). graph-tool's distance functions need non-negative lengths (gt.center and
         gt.periphery raise 'The edge weights must be non-negative', gt.wiener_index exhausts memory,
         finding F127), so the script raises before calling them.
@@ -162,6 +192,34 @@ dm_periphery_reachable:
       call: >-
         gt.periphery(g) (eccentricities over the reachable nodes, graph-tool's convention)
         (graphtool_more_oracle.py)
+
+dm_periphery_reachable_weighted:
+  params: {fn: dm_periphery, weighted: true, reachable: ignore}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: "as dm_periphery_reachable with weighted lengths"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: 836 of its 2,791 edges have negative weight. A negative edge of an
+        undirected network is a negative cycle (walk along it and back), so shortest paths
+        with the weights as lengths are not defined: relaxation never settles on a minimum.
+    pyigraph:
+      call: "nodes v of largest max over the finite entries of row v of g.distances(mode = 'out', weights = w) (ties within 1e-12)"
+      undefined_on: [real_small_senate_month]
+      undefined_reason: >-
+        senate_month: a negative edge of an undirected network is a negative cycle, so no shortest
+        distance exists; igraph refuses it.
+    graphtool:
+      call: >-
+        gt.periphery(g, weights = w) (eccentricities over the reachable nodes, graph-tool's convention)
+        (graphtool_more_oracle.py)
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        A negative length: gt.periphery raises 'The edge weights must be non-negative', so the script
+        raises before calling it (finding F127).
 
 dm_barycenter:
   params: {fn: dm_barycenter, tie: exact}

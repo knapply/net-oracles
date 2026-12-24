@@ -257,7 +257,16 @@ no_reference_entries = 37
 # one node, a pair, and a directed 7-cycle hold no k-plex of the asked size); the definition of
 # nxs_euler_circuit declines borders_africa and go_slim, which are not connected (2, its walk
 # covered only node 0's component on go_slim).
-uncorroborated_rows = 1458
+# 2358 to 2352 (review-values): sides that were declared undefined while holding the value the other
+# lineages give are values again and corroborate their rows (walktrap, walktrap_membership,
+# walktrap_cut2, walktrap_merges, gb_chain_count: five rows), and Gephi's eigenvector on
+# two_triangles_isolate, the only side left there on a repeated eigenvalue, is declared undefined.
+# 2352 to 2347: homophily's four entries and RSiena's density on empty, and sna's block_density on
+# pair, are values again where the tools give the definition's answer.
+# 1458 to 1453 (batch-2): recounted on the merge with review-values. Of its 11 rows above, five were not
+# uncorroborated here any more or stay single: walktrap_merges on gnp_und_sparse is again undefined
+# for igraph, whose merge list has no comparable form on a disconnected network.
+uncorroborated_rows = 1453
 unexplained_entries = 0
 # 52 to 54 (def-fix-2): leiden_connected and leiden_connected_cpm, which held one tool's count of pieces
 # as the definition's value, are object checks now (the share of connected groups of the answered

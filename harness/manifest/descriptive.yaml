@@ -609,10 +609,6 @@ distances:
       call: "rx.digraph_distance_matrix(G, null_value = inf) (graph_distance_matrix when undirected)"
     sknetwork:
       call: "sknetwork.path.get_distances(A simple, source = s) for each s"
-      undefined_on: [empty, single_node]
-      undefined_reason: >-
-        scikit-network rejects an adjacency matrix without entries ('The input
-        matrix is empty').
     graphblas:
       call: "nx.single_source_shortest_path_length(G simple, s, backend = 'graphblas') for each s"
     bctpy:
@@ -664,10 +660,6 @@ distances_all:
       call: "rx.graph_distance_matrix(undirected G, null_value = inf)"
     sknetwork:
       call: "sknetwork.path.get_distances(A simple symmetrized, source = s) for each s"
-      undefined_on: [empty, single_node]
-      undefined_reason: >-
-        scikit-network rejects an adjacency matrix without entries ('The input
-        matrix is empty').
     graphtool:
       call: "gt.shortest_distance(g read undirected) (graphtool_core_oracle.py)"
 
@@ -1016,15 +1008,23 @@ diameter:
         undirected input only.
     bctpy:
       call: "bct.charpath(D, include_infinite = False)[4]"
-      undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair,
-                     real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-                     real_small_glottolog_chibchan, real_small_go_slim, single_node,
-                     two_triangles_isolate, weighted_dir]
+      expect: [{values: [1.0e+20]}]
+      differs_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair, single_node,
+                   two_triangles_isolate, weighted_dir]
+      reason: >-
+        Where some node does not reach another (or the network has one node) bctpy's diameter is
+        1e20, its stand-in for an infinite distance: charpath() keeps unreachable pairs in the
+        eccentricities and the diameter even with include_infinite = False, which only drops them
+        from the characteristic path length. The definition takes the largest finite distance
+        (0 on empty and single_node, 9 on gnp_dir_sparse, 10 on gnp_und_sparse, 3 on
+        multi_loops_und, 1 on pair and two_triangles_isolate, 5 on weighted_dir). multi_loops_dir
+        is strongly connected and bctpy agrees there (5).
+      undefined_on: [real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_go_slim]
       undefined_reason: >-
-        bctpy's charpath() keeps unreachable pairs in the eccentricities and the diameter (reported
-        as 1e20) even with include_infinite = False, which only drops them from the characteristic
-        path length; the candidate ignores unreachable pairs. The real networks listed are directed
-        and not strongly connected: bctpy's diameter is 1e20 on each (measured).
+        Not run on the real networks listed, which are directed and not strongly connected:
+        bctpy's diameter is 1e20 on each (measured), by the convention of `reason`, and no
+        reference output is kept for them.
     published:
       call: diameter as reported (karate 5, kite 4)
       only_on: [karate, kite]
@@ -1190,19 +1190,16 @@ diameter_weighted:
     bctpy:
       call: "bct.charpath(distance_wei(L), include_infinite = False)[4]"
       expect: [{ge: true}]
-      differs_on: [real_small_state_migration]
+      differs_on: [real_small_state_migration, weighted_dir]
       reason: >-
-        BCT reads a length matrix in which 0 means no connection, so an edge of length 0 is dropped (the
-        oracle keeps the shortest of parallel edges). Dijkstra on the edges of positive length
-        reproduces BCT exactly on state_migration (254 zero weights). Without those edges no distance is
-        shorter, and every node of the network listed still reaches every other.
+        BCT reads a length matrix in which 0 means no connection, so an edge of length 0 is
+        dropped (the oracle keeps the shortest of parallel edges). Dijkstra on the edges of
+        positive length reproduces BCT exactly on state_migration (254 zero weights).
+        weighted_dir is not strongly connected: bctpy's diameter is 1e20 there, its stand-in for
+        an infinite distance (charpath() keeps unreachable pairs in the diameter even with
+        include_infinite = False), where the definition takes the largest finite distance, 16.
       undefined_when: [negative_weights]
-      undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair, single_node, two_triangles_isolate, weighted_dir]
       undefined_reason: >-
-        bctpy's charpath() keeps unreachable pairs in the eccentricities and
-        the diameter (reported as 1e20) even with include_infinite = False,
-        which only drops them from the characteristic path length; the candidate
-        ignores unreachable pairs.
         With negative weights BCT's distance_wei (Dijkstra's search) is not defined: on bea_use71
         its distances are not the shortest ones, and on senate_month every negative edge is a
         negative cycle.
@@ -1247,14 +1244,19 @@ eccentricity:
         undirected input only.
     bctpy:
       call: "bct.charpath(D, include_infinite = False)[2]"
-      undefined_on: [gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate]
+      expect: [{values: [1.0e+20]}]
+      differs_on: [gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate]
+      reason: >-
+        On a disconnected network (and on one node) bctpy's eccentricity of a node that does not
+        reach every other is 1e20, its stand-in for an infinite distance: charpath() keeps
+        unreachable pairs in the eccentricities even with include_infinite = False, which only
+        drops them from the characteristic path length. The definition takes the largest finite
+        distance from the node (0 for an isolated node). On the listed fixtures bctpy writes 1e20
+        for the isolated nodes only and agrees on every other node.
       undefined_when: [directed]
       undefined_reason: >-
-        bctpy's charpath() keeps unreachable pairs in the eccentricities
-        (reported as 1e20) even with include_infinite = False, which only drops
-        them from the characteristic path length; the candidate ignores
-        unreachable pairs. Directed fixtures are not passed: this variant (mode
-        'all') reads them as undirected, which charpath() does not do.
+        Directed fixtures are not passed: this variant (mode 'all') reads them as undirected,
+        which charpath() does not do.
     jgrapht:
       call: 'JGraphT 1.5.2: new GraphMeasurer<>(g).getVertexEccentricityMap() on a pseudograph
         (oracles/system/jgrapht/Oracle.java)'
@@ -1436,13 +1438,15 @@ radius:
       call: "python-igraph: [gu.radius(mode=\"all\")]"
     bctpy:
       call: "bct.charpath(D, include_infinite = False)[3]"
-      undefined_on: [gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate]
+      expect: [{ge: true}]
+      differs_on: [gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate]
+      reason: >-
+        bctpy's radius is the smallest of its eccentricities, in which a node that does not reach
+        every other has 1e20 (as for eccentricity): 6 on gnp_und_sparse, 2 on multi_loops_und and
+        1 on two_triangles_isolate, the smallest over the nodes that are not isolated, and 1e20 on
+        single_node. The definition's is 0 on each: the eccentricity of an isolated node.
       undefined_when: [directed]
       undefined_reason: >-
-        bctpy's charpath() keeps unreachable pairs in the eccentricities
-        (reported as 1e20) even with include_infinite = False, which only drops
-        them from the characteristic path length; the candidate ignores
-        unreachable pairs. The radius is the smallest of those eccentricities.
         Directed fixtures are not passed (mode 'all').
     jgrapht:
       call: 'JGraphT 1.5.2: new GraphMeasurer<>(g).getRadius() on a pseudograph (oracles/system/jgrapht/Oracle.java)'

@@ -145,5 +145,133 @@ class Manifest(unittest.TestCase):
         self.assertIn('os_.get("other_side", spec.get("other_side"))', text)
 
 
+class UndefinedWithAValue(unittest.TestCase):
+    """A side declared undefined holds no finite reference output where another lineage has a value:
+    the committed tree has none, and a declaration planted on a row that has an answer is refused."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.areas = cm.load_manifest_by_area(include_presets=True)
+
+    def test_the_committed_tree_has_none(self):
+        self.assertEqual(cm.undefined_valued(self.areas), [])
+
+    def test_a_planted_declaration_is_refused(self):
+        """The plant: NetworkX's density on `pair` declared undefined, its reference output in place,
+        while the definition has a value there."""
+        areas = {"topography": {"density": copy.deepcopy(self.areas["topography"]["density"])}}
+        spec = areas["topography"]["density"]
+        self.assertEqual(cm.undefined_valued(areas), [])
+        spec["oracles"]["networkx"]["undefined_on"] = ["pair"]
+        spec["oracles"]["networkx"]["undefined_reason"] = "planted"
+        got = cm.undefined_valued(areas)
+        self.assertEqual([(a, k, o, g) for a, k, o, g, _other in got], [("topography", "density", "networkx", "pair")])
+        self.assertNotEqual(cm.load_lineages(ROOT)("networkx", "density", "topography"),
+                            cm.load_lineages(ROOT)(got[0][4], "density", "topography"))
+        problems = cm.undefined_valued_problems(areas)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("density: oracle networkx: declared undefined on pair", problems[0])
+        # by tag as well as by name
+        del spec["oracles"]["networkx"]["undefined_on"]
+        import json
+        meta = json.loads((ROOT / "harness" / "fixtures" / "pair" / "meta.json").read_text())
+        spec["oracles"]["networkx"]["undefined_when"] = ["directed" if meta["directed"] else "undirected"]
+        self.assertTrue(any(g == "pair" for _a, _k, _o, g, _b in cm.undefined_valued(areas)))
+
+    def test_one_lineage_alone_is_not_an_answer(self):
+        """Every side of the row undefined but one lineage's wrappers: nothing settles the value."""
+        areas = {"topography": {"density": copy.deepcopy(self.areas["topography"]["density"])}}
+        spec = areas["topography"]["density"]
+        for o, s in spec["oracles"].items():
+            s.pop("only_on", None)
+            s["undefined_on"] = ["pair"]
+        self.assertEqual([x for x in cm.undefined_valued(areas) if x[3] == "pair"], [])
+        # igraph and python-igraph are one lineage: one of them a value does not make the other's an answer
+        del spec["oracles"]["igraph"]["undefined_on"]
+        got = {o for _a, _k, o, g, _b in cm.undefined_valued(areas) if g == "pair"}
+        self.assertNotIn("pyigraph", got)
+        self.assertIn("networkx", got)
+
+    def test_side_class_is_the_reference_packs_class(self):
+        """check_manifest.side_class against scripts/refpack.py rows, on every side of the tree."""
+        import json
+        sys.path.insert(0, str(ROOT / "scripts"))
+        sys.path.insert(0, str(ROOT))
+        import corroboration as co
+        import refpack
+        tree = co.Tree(ROOT / "harness")
+        specs = {k: s for _f, k, s in refpack.manifest(tree)}
+        metas = {}
+        n = 0
+        for r in refpack.rows(tree):
+            g = r["fixture"]
+            if g not in metas:
+                m = json.loads((ROOT / "harness" / "fixtures" / g / "meta.json").read_text())
+                metas[g] = set(m.get("tags", [])) | {"directed" if m["directed"] else "undirected"}
+            spec = specs[r["entry"]]
+            got = cm.side_class(spec, r["oracle"], spec["oracles"][r["oracle"]] or {}, g, metas[g])
+            self.assertEqual(got, r["class"], (g, r["entry"], r["oracle"]))
+            n += 1
+        self.assertGreater(n, 80000)
+
+
+class PowerTolerances(unittest.TestCase):
+    """The absolute tolerance of a power-iteration side of a HITS entry is what its stopping rule
+    leaves (between the largest conditioned bound and twice it), not a figure fitted to the outputs."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.areas = cm.load_manifest_by_area(include_presets=True)
+        cls.bounds = cm.power_bounds(cls.areas)
+
+    def test_the_committed_tolerances_are_the_derived_ones(self):
+        self.assertEqual(cm.power_tolerance_problems(self.areas), [])
+        sides = {(k, o) for _a, k, o in self.bounds}
+        for k in ("hits_authorities_networkx", "hits_hubs_networkx"):
+            for o in ("networkx", "rustworkx", "graphblas"):
+                self.assertIn((k, o), sides)
+        self.assertTrue(all(g is not None and b > 0 for b, g in self.bounds.values()))
+
+    def test_a_fitted_tolerance_is_refused(self):
+        """The plants: the tolerance the entry had (5e-14, under which rustworkx's 2.59e-13 on a node
+        whose authority is exactly 0 passed no check), and one made wide enough to hide anything."""
+        areas = {"spectral": {"hits_authorities_networkx":
+                              copy.deepcopy(self.areas["spectral"]["hits_authorities_networkx"])}}
+        side = areas["spectral"]["hits_authorities_networkx"]["oracles"]["rustworkx"]
+        for bad in (5e-14, 1e-9):
+            side["tolerance"] = {"rel": 2e-11, "abs": bad}
+            got = [p for p in cm.power_tolerance_problems(areas) if "oracle rustworkx" in p]
+            self.assertEqual(len(got), 1, bad)
+            self.assertIn("is not what its stopping rule leaves", got[0])
+
+    def test_the_reference_outputs_lie_within_them(self):
+        """Each power-iteration side against the dense reference (the definition) on every fixture
+        where both are values: within the side's own tolerance, the rule a candidate is held to."""
+        sys.path.insert(0, str(ROOT))
+        from runner import references as refs
+        import json
+        worst = 0.0
+        for (area, key, o), _b in self.bounds.items():
+            spec = self.areas[area][key]
+            tol = spec["oracles"][o]["tolerance"]
+            for d in sorted((ROOT / "harness" / "fixtures").iterdir()):
+                if not (d / "meta.json").exists():
+                    continue
+                m = json.loads((d / "meta.json").read_text())
+                tags = set(m.get("tags", [])) | {"directed" if m["directed"] else "undirected"}
+                if any(cm.side_class(spec, x, spec["oracles"][x], d.name, tags) != "value" for x in (o, "definition")):
+                    continue
+                a = refs.parse_golden(str(ROOT / "harness" / "golden" / o / d.name / f"{key}.csv"))
+                b = refs.parse_golden(str(ROOT / "harness" / "golden" / "definition" / d.name / f"{key}.csv"))
+                if a is None or b is None:
+                    continue
+                a, b = refs.mode_values(a, "values"), refs.mode_values(b, "values")
+                self.assertEqual(len(a), len(b))
+                for x, y in zip(a, b):
+                    self.assertLessEqual(abs(x - y), tol["abs"] + tol["rel"] * abs(y), (key, o, d.name))
+                    worst = max(worst, abs(x - y) - tol["rel"] * abs(y))
+        self.assertGreater(worst, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

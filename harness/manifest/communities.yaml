@@ -46,18 +46,18 @@ walktrap:
       call: "Pons and Latapy (2006) in exact arithmetic; exact modularity of the best level"
     igraph:
       call: "max(modularity(cluster_walktrap(g, weights = NULL, steps = 4)))"
-      differs_when: &walktrap_ties [symmetric_nodes]
+      differs_when: &walktrap_ties [symmetric_nodes, loops, multi_edges]
       differs_on: [mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
       reason: &walktrap_tie_reason >-
         exact ties between pairs of groups occur during the merges, which
         the candidate breaks by group names and igraph by an undocumented
         rule; on the seeded mid-size random networks listed by name igraph
         merges pairs that do not have the smallest delta sigma (finding
-        F-SIZES-1), which leads to a different best level
-      undefined_when: [loops, multi_edges]
-      undefined_reason: >-
-        igraph's treatment of parallel edges and self-loops in the walk is
-        not documented
+        F-SIZES-1), which leads to a different best level; with self-loops or
+        parallel edges igraph's treatment of them in the walk is not documented
+        and its result is its own, which on multi_loops_und is the definition's
+        partition (best level of modularity 0.35388, the same two groups at the
+        cut)
 
 walktrap_membership:
   params: {fn: walktrap, steps: 4, output: membership}
@@ -72,8 +72,6 @@ walktrap_membership:
       differs_when: *walktrap_ties
       differs_on: [mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
       reason: *walktrap_tie_reason
-      undefined_when: [loops, multi_edges]
-      undefined_reason: as for walktrap
 
 walktrap_merges:
   params: {fn: walktrap, steps: 4, output: merges}
@@ -88,19 +86,19 @@ walktrap_merges:
       differs_when: [symmetric_nodes]
       differs_on: [weighted_und, mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
       reason: &walktrap_order_reason >-
-        exact ties between pairs of groups (symmetric positions) occur during the merges, which the
-        candidate breaks by group names and igraph by an undocumented rule; on weighted_und igraph
-        merges a pair that does not have the smallest delta sigma (see the note above the Walktrap
-        entries), an igraph exception listed by name; the same on the mid-size random networks listed by
-        name (finding F-SIZES-1). On the connected networks compared every group but the last is merged
-        exactly once, so however ties are broken the merge lists hold the same group numbers in another
-        order.
+        exact ties between pairs of groups (symmetric positions) occur
+        during the merges, which the candidate breaks by group names and igraph
+        by an undocumented rule; on weighted_und igraph merges a pair that
+        does not have the smallest delta sigma (see the note above the
+        Walktrap entries), an igraph exception listed by name; the same on
+        the mid-size random networks listed by name (finding F-SIZES-1). On the
+        connected networks compared every group but the last is merged exactly
+        once, so however ties are broken the merge lists hold the same group
+        numbers in another order.
       undefined_when: [loops, multi_edges, disconnected]
       undefined_on: [les_miserables, real_small_activsg200]
       undefined_reason: >-
-        loops and parallel edges as for walktrap; on disconnected networks igraph completes the
-        dendrogram by joining components, which the candidate (like the
-        paper) does not; on les_miserables the merge sequence is not unique: in exact arithmetic
+        Not run on these two (no reference output is kept): on les_miserables the merge sequence is not unique: in exact arithmetic
         24 of its 76 merges have several pairs at the smallest delta sigma (twin vertices, delta
         sigma 0), so igraph's floating-point rounding picks the pair, and the rounding differs
         between platforms (macOS merges another order than Linux with the same igraph). The same
@@ -110,7 +108,12 @@ walktrap_merges:
         2.3.4 on macOS (arm64) forms 15 of the 199 groups with a leaf exchanged for its twin (75 for
         77 on node 74, 67 for 69 on node 65, 166 for 164 on node 162), merge numbers up to 4 apart,
         the same hierarchy up to an automorphism (platforms run 49483039874)
-
+        By tag, no reference output is kept either: igraph's treatment of self-loops and parallel
+        edges in the walk is not documented, and on a disconnected network the merges inside
+        different components are independent and igraph lists them in its own order, so the numbers
+        of the groups formed differ and the two lists are neither equal nor a reordering of each
+        other (on two_triangles_isolate 3 with 4 first, where the definition merges 0 with 1; on
+        gnp_und_sparse the two lists of 74 merges are the same).
 walktrap_steps2:
   non_numbers: [nan]
   params: {fn: walktrap, steps: 2}
@@ -121,15 +124,16 @@ walktrap_steps2:
       call: "Pons and Latapy (2006) with t = 2 in exact arithmetic"
     igraph:
       call: "max(modularity(cluster_walktrap(g, weights = NULL, steps = 2)))"
-      differs_when: [symmetric_nodes]
+      differs_when: [symmetric_nodes, loops, multi_edges]
       differs_on: [twomode_weighted, mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
       reason: >-
         as for walktrap_merges: ties broken differently, and on
         twomode_weighted igraph merges pairs that do not have the smallest
         delta sigma, which leads to a different best level; the same on the
-        mid-size random networks listed by name (finding F-SIZES-1)
-      undefined_when: [loops, multi_edges]
-      undefined_reason: as for walktrap
+        mid-size random networks listed by name (finding F-SIZES-1); with
+        self-loops or parallel edges igraph's treatment of them in the walk is
+        not documented and its result is its own (on multi_loops_und a best
+        level of modularity 0.33169, where the definition's is 0.35619)
 
 walktrap_weighted:
   non_numbers: [nan]
@@ -165,14 +169,18 @@ walktrap_cut2:
       call: "the exact merge sequence cut at 2 groups (-1 when the dendrogram has fewer merges)"
     igraph:
       call: "cut_at(cluster_walktrap(g, weights = NULL, steps = 4), no = 2)"
-      differs_when: *walktrap_ties
+      differs_when: [symmetric_nodes, loops, multi_edges, disconnected]
       differs_on: [mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
-      reason: *walktrap_tie_reason
+      reason: >-
+        ties and igraph's own treatment of self-loops and parallel edges as for
+        walktrap (on multi_loops_und the same two groups as the definition); on
+        a disconnected network the dendrogram has too few merges for two
+        groups: igraph's cut_at() returns the fewest groups the merges reach,
+        the components (six on gnp_und_sparse, three on two_triangles_isolate),
+        where the definition writes -1 for every node
       undefined_on: [single_node]
-      undefined_when: [loops, multi_edges, disconnected]
       undefined_reason: >-
-        as for walktrap_merges; igraph's cut_at() raises an error when asked
-        for two groups of a single node
+        igraph's cut_at() raises an error when asked for two groups of a single node
 
 girvan_newman_cut3:
   params: {fn: girvan_newman_cut, groups: 3}
@@ -399,25 +407,21 @@ infomap_codelength:
       undefined_on: [gnp_dir_sparse, gnp_und_sparse, real_small_activsg200, real_small_borders_africa,
                      real_small_osm_village, real_weights_und, uniform_weights, weighted_und]
       undefined_reason: >-
-        The value is the codelength of the partition where one heuristic
-        search stops, so Infomap has one answer only where its search is
-        settled. On these fixtures it is not: Infomap 2.16.0 with seeds 1 to
-        40 (10 trials each, the flow of this oracle) stops at several
-        codelengths, seed 1 being one draw among them: gnp_dir_sparse 7
-        (4.93521 to 4.94382 bits), gnp_und_sparse 8 (4.89396 to 4.91525),
-        real_small_activsg200 7 (4.42286 to 4.44684; seed 1 the longest),
-        real_small_borders_africa 3 (4.91302 to 4.93060), real_small_osm_village
-        10 (4.72639 to 4.74350), real_weights_und 5 (5.18313 to 5.20500),
-        uniform_weights 5 (5.06682 to 5.10055), weighted_und 7 (5.45145 to
-        5.50145); on every other fixture all 40 seeds give one codelength.
-        Which one a run reports follows the random stream and the
-        floating-point comparisons that steer it, and the macOS (arm64) build
-        stops elsewhere than Linux on all of these but borders_africa
-        (platforms run 49483039874). Earlier the candidate's partition was
-        the shorter on the five older fixtures (4.9379 against 4.9396 bits,
-        4.8792 against 4.8987, 5.1804 against 5.1862, 5.0640 against 5.0668,
-        5.4633 against 5.4758). infomap_native and infomap_partition check
-        that a candidate's partition is never longer than Infomap's.
+        The value is the codelength of the partition where one heuristic search stops, so Infomap
+        has one answer only where its search is settled. On these fixtures it is not: Infomap 2.16.0
+        with seeds 1 to 40 (10 trials each, the flow of this oracle) stops at several codelengths,
+        seed 1 being one draw among them: gnp_dir_sparse 7 (4.93521 to 4.94382 bits), gnp_und_sparse
+        8 (4.89396 to 4.91525), real_small_activsg200 7 (4.42286 to 4.44684; seed 1 the longest),
+        real_small_borders_africa 3 (4.91302 to 4.93060), real_small_osm_village 10 (4.72639 to
+        4.74350), real_weights_und 5 (5.18313 to 5.20500), uniform_weights 5 (5.06682 to 5.10055),
+        weighted_und 7 (5.45145 to 5.50145); on every other fixture all 40 seeds give one
+        codelength. Which one a run reports follows the random stream and the floating-point
+        comparisons that steer it, and the macOS (arm64) build stops elsewhere than Linux on all of
+        these but borders_africa (platforms run 49483039874). Earlier the candidate's partition was
+        the shorter on the five older fixtures (4.9379 against 4.9396 bits, 4.8792 against 4.8987,
+        5.1804 against 5.1862, 5.0640 against 5.0668, 5.4633 against 5.4758). infomap_native
+        and infomap_partition check that a candidate's partition is never longer than Infomap's. No
+        reference output is kept on these fixtures: the oracle does not run them.
 
 # igraph's cluster_infomap() does not use the undirected flow of Rosvall
 # and Bergstrom (2008) (visit rates s_a / 2m, no teleportation) that the
@@ -585,21 +589,18 @@ leiden_modularity:
         how modularity counts them).
       undefined_on: [gnp_und_dense, gnp_und_sparse, real_small_activsg200, uniform_weights, weighted_und]
       undefined_reason: >-
-        The value is that of the outcome most of the 200 seeded runs reach,
-        which is igraph's answer only where that outcome is settled: here it
-        is not. Settled means that the most frequent outcome's lead over the
-        next is not chance: if the two were equally likely, a lead at least
-        as large has a one-sided binomial probability below 0.05 (the larger
-        count among the two, given their sum). python-igraph 1.0.0 on Linux
-        (the committed values reproduced), most frequent against next, of 200
-        seeds: gnp_und_dense 10 against 9 (p 0.50), gnp_und_sparse 13 against
-        10 (0.34), real_small_activsg200 49 against 40 (0.20), uniform_weights
-        17 against 17 (an exact tie, broken to the larger value), weighted_und
-        19 against 15 (0.30). A seed or two ending elsewhere makes another
-        outcome the most frequent, as the macOS (arm64) build does on
-        uniform_weights (platforms run 49483039874). Settled where the
-        manifest still compares: davis_twomode and southern_women 74 against
-        43 (p 0.003), multi_loops_und 185 of 200.
+        The value is that of the outcome most of the 200 seeded runs reach, which is igraph's answer
+        only where that outcome is settled: here it is not. Settled means that the most frequent
+        outcome's lead over the next is not chance: if the two were equally likely, a lead at least
+        as large has a one-sided binomial probability below 0.05 (the larger count among the two,
+        given their sum). python-igraph 1.0.0 on Linux (the committed values reproduced), most
+        frequent against next, of 200 seeds: gnp_und_dense 10 against 9 (p 0.50), gnp_und_sparse 13
+        against 10 (0.34), real_small_activsg200 49 against 40 (0.20), uniform_weights 17 against 17
+        (an exact tie, broken to the larger value), weighted_und 19 against 15 (0.30). A seed or two
+        ending elsewhere makes another outcome the most frequent, as the macOS (arm64) build does on
+        uniform_weights (platforms run 49483039874). Settled where the manifest still compares:
+        davis_twomode and southern_women 74 against 43 (p 0.003), multi_loops_und 185 of 200. No
+        reference output is kept on these fixtures: the oracle does not run them.
     leidenalg:
       call: "leidenalg.find_partition(g, ModularityVertexPartition, n_iterations = -1, seed = s) for s = 0..199; its quality() (the modularity) of the outcome most seeds reach (communities_leidenalg_oracle.py)"
       only_on: [complete6, florentine, karate, kite, les_miserables, path10, real_small_senate_month, real_weights_und, star8, two_triangles_isolate, twomode_random, twomode_weighted]
@@ -650,10 +651,10 @@ leiden_modularity_weighted:
         igraph's modularity takes no negative weight ("Negative weight in weight vector", measured
         on senate_month, whose votes against are -1): the null model's expected weights are not
         defined. On uniform_weights, as for leiden_modularity (the outcome most seeds reach is not
-        settled): uniform_weights 18 against 14 of 200 seeds (p 0.30). Settled
-        on the others: weighted_und 80 against 48 (p 0.003),
-        real_small_activsg200 79 against 49 (0.005), real_weights_und 42
-        against 26 (0.034), les_miserables 189 against 11.
+        settled): uniform_weights 18 against 14 of 200 seeds (p 0.30). Settled on the others:
+        weighted_und 80 against 48 (p 0.003), real_small_activsg200 79 against 49 (0.005),
+        real_weights_und 42 against 26 (0.034), les_miserables 189 against 11. No reference output
+        is kept on uniform_weights or with negative weights: the oracle does not run them.
       expect: [{same_as: leidenalg}]
       differs_on: [weighted_und]
       reason: >-
@@ -712,14 +713,13 @@ leiden_cpm:
         0.37452 in 2).
       undefined_on: [gnp_und_sparse, real_small_activsg200, weighted_und]
       undefined_reason: >-
-        As for leiden_modularity (the outcome most seeds reach is not
-        settled, by the same test), most frequent against next of 200 seeds:
-        gnp_und_sparse 18 against 17 (p 0.50), real_small_activsg200 15
-        against 14 (0.50; five outcomes reached by 13 to 15 seeds, and the
-        macOS build's most frequent is another of them, 0.48735, platforms run
-        49483039874), weighted_und 25 against 15 (0.077). Settled where the
-        manifest still compares: real_weights_und 57 against 39 (p 0.041);
-        the others by wider leads.
+        As for leiden_modularity (the outcome most seeds reach is not settled, by the same test),
+        most frequent against next of 200 seeds: gnp_und_sparse 18 against 17 (p 0.50),
+        real_small_activsg200 15 against 14 (0.50; five outcomes reached by 13 to 15 seeds, and the
+        macOS build's most frequent is another of them, 0.48735, platforms run 49483039874),
+        weighted_und 25 against 15 (0.077). Settled where the manifest still compares:
+        real_weights_und 57 against 39 (p 0.041); the others by wider leads. No reference output is
+        kept on these fixtures: the oracle does not run them.
     leidenalg:
       call: "leidenalg.find_partition(g, CPMVertexPartition, resolution_parameter = 0.1, n_iterations = -1, seed = s) for s = 0..199; (quality() - 0.1 n) / 2m, python-igraph's (1/2m) sum_ij (A_ij - 0.1) delta, of the outcome most seeds reach (communities_leidenalg_oracle.py)"
       only_on: [complete6, davis_twomode, florentine, gnp_und_dense, karate, kite, les_miserables, path10, real_small_senate_month, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights]

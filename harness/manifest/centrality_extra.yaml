@@ -849,19 +849,21 @@ cx_cbc:
         divides by (n - 1)(n - 2) = 0.
     centiserve:
       call: "centiserve::communibet(g, normalized = TRUE) (r_centiserve.R works around its expm check)"
-      undefined_when: [disconnected]
-      undefined_on: [single_node]
+      undefined_on: [single_node, real_small_borders_africa, real_small_go_slim]
       undefined_reason: >-
-        On a disconnected network communibet() returns NaN for every node:
-        a pair p, q in different components has G_pq = (e^A)_pq = 0, the
-        denominator of its term. The candidate and the definition oracle leave
-        such pairs out (Estrada, Higham and Hatano 2009 define the measure
-        on connected networks). On a single node it writes no value.
-      differs_when: [multi_edges, loops]
+        On a single node it writes no value. The two real networks listed are disconnected and
+        are not run: communibet() answers NaN there by the convention of `reason`, and no
+        reference output is kept for them.
+      differs_when: [multi_edges, loops, disconnected]
       reason: >-
         communibet() builds e^A from igraph's adjacency matrix, where parallel
         edges and self-loops enter differently from the candidate's reading (the
         definition oracle's); networks without them agree.
+        On a disconnected network communibet() returns NaN for every node that has a neighbour
+        and 0 for an isolated node (multi_loops_und: NaN for 19 nodes, 0 for node 1): a pair
+        p, q in different components has G_pq = (e^A)_pq = 0, the denominator of its term. The
+        definition oracle leaves such pairs out and has a value for every node (Estrada, Higham
+        and Hatano 2009 define the measure on connected networks).
       tolerance: {rel: 2.0e-10, abs: 2.0e-14}
       note: >-
         centiserve's matrix exponential (the expm package) is accurate to

@@ -131,14 +131,22 @@ max_cliques:
       call: "nk.clique.MaximalCliques(G simple undirected).getCliques()"
     jgrapht:
       call: 'JGraphT 1.5.2: new BronKerboschCliqueFinder<>(g) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
-      undefined_reason: BronKerboschCliqueFinder throws 'Graph must be simple' on loops or parallel
-        edges; on directed input it does not error but returns a collection that is not the maximal
-        cliques of the underlying graph (pair 0->1 gives two singletons, cycle7_dir six cliques
-        instead of seven edges), so it is not compared.
-      undefined_when:
-      - directed
-      - loops
-      - multi_edges
+      undefined_reason: >-
+        BronKerboschCliqueFinder throws 'Graph must be simple' on loops or parallel edges. The four
+        directed real networks listed are not run and no reference output is kept for them: on
+        directed input the finder's collection is not the maximal cliques of the underlying graph
+        (`reason`).
+      undefined_when: [loops, multi_edges]
+      differs_when: [directed]
+      reason: >-
+        BronKerboschCliqueFinder is written for undirected graphs: on directed input it does not
+        error but returns a collection that is not the maximal cliques of the underlying graph (it
+        reads the arcs by direction: pair 0->1 gives the edge and a singleton, cycle7_dir six
+        cliques instead of seven edges), so it agrees on complete5_dir and empty only (cycle7_dir:
+        six of the seven edges; pair: the edge and a singleton; gnp_dir_dense: 393 sets against
+        2357). The definition oracle reads a directed network as its underlying graph.
+      undefined_on: [real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_osm_village]
     graphtool:
       call: "gt.maximal_cliques(g) on the simple undirected reading (graphtool_core_oracle.py)"
       differs_when: [isolates]
@@ -192,14 +200,24 @@ clique_number:
     jgrapht:
       call: 'JGraphT 1.5.2: size of the largest BronKerboschCliqueFinder clique on a pseudograph
         (oracles/system/jgrapht/Oracle.java)'
-      undefined_reason: BronKerboschCliqueFinder throws 'Graph must be simple' on loops or parallel
-        edges; on directed input it does not error but returns a collection that is not the maximal
-        cliques of the underlying graph (pair 0->1 gives two singletons, cycle7_dir six cliques
-        instead of seven edges), so it is not compared.
-      undefined_when:
-      - directed
-      - loops
-      - multi_edges
+      undefined_reason: >-
+        BronKerboschCliqueFinder throws 'Graph must be simple' on loops or parallel edges. The four
+        directed real networks listed are not run and no reference output is kept for them: on
+        directed input the finder's collection is not the maximal cliques of the underlying graph
+        (`reason`).
+      undefined_when: [loops, multi_edges]
+      expect: [{le: true}]
+      differs_when: [directed]
+      reason: >-
+        BronKerboschCliqueFinder is written for undirected graphs: on directed input it does not
+        error but returns a collection that is not the maximal cliques of the underlying graph (it
+        reads the arcs by direction: pair 0->1 gives the edge and a singleton, cycle7_dir six
+        cliques instead of seven edges), so its largest clique is smaller on gnp_dir_dense (7
+        against 12), real_weights_dir and weighted_dir (3 against 4) and equal on complete5_dir,
+        cycle7_dir, gnp_dir_sparse, pair and empty. The definition oracle reads a directed network
+        as its underlying graph.
+      undefined_on: [real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_osm_village]
     graphtool:
       call: "gt.clique_number(g) on the simple undirected reading (graphtool_core_oracle.py)"
 

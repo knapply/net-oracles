@@ -185,9 +185,15 @@ rich_club_normalized:
       call: "phi(k) over its mean on 200 copies rewired by Graph.rewire(n = 20 m, mode = 'simple'), random.seed(7) (pyigraph_oracle.py); -1 where a mean is 0"
       size_limit: {nodes: 500}
       size_reason: "as for NetworkX: a sample mean over 200 rewired graphs, compared on the small networks"
-      undefined_on: [complete6, davis_twomode, gnp_und_dense, gnp_und_sparse, les_miserables, multi_loops_und, real_weights_und, single_node, southern_women, star8, twomode_random, twomode_weighted, uniform_weights, weighted_und]
+      undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, les_miserables, multi_loops_und,
+                     real_weights_und, single_node, southern_women, star8, twomode_random,
+                     twomode_weighted, uniform_weights, weighted_und]
       undefined_reason: >-
-        The small networks only, as for NetworkX; complete6 has no
-        degree-preserving swap and single_node no pair of nodes, where igraph
-        returns the graph unchanged or no coefficient and NetworkX raises
-        (written as -1).
+        The small networks only, as for NetworkX; single_node has no pair of nodes, where igraph
+        returns no coefficient.
+      expect: [{instead: [1, 1, 1, 1, 1]}]
+      differs_on: [complete6]
+      reason: >-
+        complete6 has no degree-preserving swap: igraph's rewire returns the graph unchanged, so
+        every rewired copy has the graph's own coefficients and the ratio is 1 at each of the five
+        degrees; NetworkX raises there (it finds no swap), which its side writes as -1.

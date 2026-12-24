@@ -23,4 +23,8 @@
 # 299 to 296 (batch-3, merge of corroborate-8): NetworkX's current-flow division has a definition to
 # meet, and the two MINRES core-periphery declarations are gone (psych, the second source, agrees on
 # every tagged fixture; on two nodes the coreness is undefined).
-unchecked = 296
+# 302 to 301 (batch-2, merge of review-values): symmetrize_weak of igraph and NetworkX leave the list as
+# symmetrize_strong did; jgrapht's max_cliques on directed input joins it (sets that depend on the
+# finder's own order of nodes: no form, and undefined before).
+# 295 (batch-3, merge of batch-2's 301): the two histories together.
+unchecked = 295

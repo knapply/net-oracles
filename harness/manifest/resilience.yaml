@@ -119,10 +119,12 @@ kpp_distance_reach_single:
       call: "(1 + sum over other nodes of 1/d(v, j)) / n (Borgatti 2006, eq. 14)"
     keyplayer:
       call: "(1 + (n - 1) * keyplayer::mreach.closeness(adjacency, v, M = Inf, binary = TRUE, cmode = 'outdegree')) / n; keyplayer divides the sum of 1/d by n - 1, Borgatti's DR by n"
-      undefined_reason: >-
-        keyplayer returns -1 for a network without edges (and for one node),
-        where Borgatti's measures are defined.
       undefined_when: [edgeless]
+      undefined_reason: >-
+        keyplayer has no number for a network without edges (or for one node), where Borgatti's
+        measure has a value (each node reaches itself alone, 1/n, as the definition oracle writes):
+        on empty the call gives NaN for every node (keyplayer 1.0.4). The oracle writes no reference
+        output there.
     pyigraph:
       call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
 
@@ -135,10 +137,12 @@ kpp_distance_reach_single_in:
       call: "eq. 14 with distances to v"
     keyplayer:
       call: "as kpp_distance_reach_single with cmode = 'indegree'"
-      undefined_reason: >-
-        keyplayer returns -1 for a network without edges (and for one node),
-        where Borgatti's measures are defined.
       undefined_when: [edgeless]
+      undefined_reason: >-
+        keyplayer has no number for a network without edges (or for one node), where Borgatti's
+        measure has a value (each node reaches itself alone, 1/n, as the definition oracle writes):
+        on empty the call gives NaN for every node (keyplayer 1.0.4). The oracle writes no reference
+        output there.
     pyigraph:
       call: "from Graph.distances (weights, mode), of the induced subgraph without the set for fragmentation; the maximum over every k-set for an optimum (pyigraph_oracle.py)"
 

@@ -9,22 +9,60 @@ values that still have only one source.
 `python3 scripts/corroboration.py count` reads the committed harness (manifest, fixtures and
 goldens of this commit) and these families, and writes `data/corroboration/`:
 
-- `entries.csv`: one line per manifest entry: its value-checked rows, how many are corroborated,
-  the lineages with a value and the lineages that agree, and its status: `corroborated` (every
-  value-checked row), `partial` (some rows), `uncorroborated` (none), `no-reference` (no
-  value-checked row at all).
+- `entries.csv`: one line per manifest entry: its value-checked rows, how many are corroborated
+  and by what (below), the lineages with a value and the lineages that agree, and its status:
+  `corroborated` (every value-checked row), `partial` (some rows), `uncorroborated` (none),
+  `no-reference` (no value-checked row at all).
 - `lanes.csv` and `lanes.md` here: every entry that is not corroborated, in its second-source lane
   (N11a: temporal and relational events; N11b: communities, model fits, ERGMs, random processes;
   N11c: shims, graph theory, trees, algorithms; N11d: the rest), with a suggested second source.
-- `summary.json`: the counts, per area and per oracle, the pin, every case check and every plant.
+- `summary.json`: the counts, per area and per oracle, what corroborates the corroborated rows
+  (`corroborated_by`), the pin, every case check and every plant.
 
 The full row table (one line per fixture and entry) is written with `--tables DIR`; its sha256 is
 in `summary.json`.
 
 `python3 scripts/corroboration.py check` regenerates all of it and fails when a file is stale,
 when a count is above or below `agreement/corroboration_pin.toml` (the counts may not rise, and a
-change that lowers one lowers the pin with it), when a case contradicts a reference, when a plant
-comes out at the wrong outcome, or when a definition script imports a tool's package unreviewed.
+change that lowers one lowers the pin with it), when a case contradicts a reference, when two
+reference values of a row disagree, when a plant comes out at the wrong outcome, or when a
+definition script imports a tool's package unreviewed.
+
+## What a corroborated row rests on
+
+Corroborated says that two lineages agree, not which two. Each corroborated row names the strongest
+basis that holds on it (`basis` in the row table; counted per entry in `entries.csv` and in total in
+`summary.json`, `corroborated_by`; the figures are at the top of `lanes.md`):
+
+- `two_tools`: two or more sources outside this repository agree (tools of different lineages, or a
+  tool and values printed in the literature);
+- `definition_tool`: the definition oracle and exactly one such source. The definition oracle is
+  this repository's own code, so the row rests on one outside source and on the reading of the
+  definition written here;
+- `tool_answer`: one such source and a known-answer case;
+- `definition_answer`: the definition oracle and a known-answer case, no tool.
+
+Seven areas hold one tool's functions (NetworkX's: nx_shims, structure_nx, bipartite_nx,
+community_nx, nx_power, nx_order, approximation; `[[tool_area]]` in `agreement/lineage.toml`).
+There the definition oracle evaluates the procedure that tool documents, and a `definition_tool`
+row whose one source is that tool (`tool_area_rows`, `definition_tool_in_tool_area`) shows that the
+tool does what its documentation says, not that two independent readings of a published definition
+meet. They are counted apart so that nobody has to take the larger figure for the smaller claim.
+
+## Reference values that disagree
+
+Two sides of class `value` and of different lineages on one row are two reference values for one
+answer. When they differ beyond the pair tolerance, `check` fails and names the row: a candidate
+could not match both, so one of them is not a reference. The repair is one of three: the side's
+tolerance is derived from what its method leaves (a power iteration's stopping rule:
+`harness/check_manifest.py`, power_tolerance_problems), the side declares its convention
+(`differs_on` or `differs_when`, the reason naming the value), or the tool is wrong (a finding).
+Widening a tolerance until the pair passes is none of them. A side declared `undefined` may not
+hold a finite value where another lineage has one (`harness/check_manifest.py`, undefined_valued):
+that declaration would take the side out of this comparison. On one agreeing pair per area a value
+is moved by twice the pair tolerance and must come out as a disagreement, and by half of it as
+agreement (`pair_plants` in `summary.json`); the corroboration workflow also plants a disagreeing
+value in a real row and requires the failure.
 
 ## No second source by design
 
@@ -56,8 +94,9 @@ Corroborated means two or more independent sources agree. A source is a lineage,
    repository is not independent: it would be `definition` again.
 
 Two sides of different lineages agree when they match at the agreement lane's pair tolerance
-(twice the looser side's), or when both are empty (the same answer, such as no cut point or an
-empty center); a known-answer case is exact, so a side agrees with it within the side's own
+(the sum of the two sides' tolerances: two references that a correct candidate matches lie within
+it of each other, `scripts/agreement.py`), or when both are empty (the same answer, such as no cut
+point or an empty center); a known-answer case is exact, so a side agrees with it within the side's own
 tolerance. A row's `agreeing` count is the largest number of lineages that agree with one of
 its sides.
 

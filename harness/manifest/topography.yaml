@@ -1023,6 +1023,13 @@ eigenvector:
     gephi:
       call: "Gephi toolkit 0.11.3: EigenvectorCentrality (setNumRuns(1000000)), node column 'eigencentrality' (oracles/system/gephi/Oracle.java)"
       tolerance: {"rel": 0, "abs": 0.02}
+      undefined_on: [two_triangles_isolate]
+      undefined_reason: >-
+        The largest eigenvalue of the adjacency matrix is repeated (2 and 2: the two triangles are
+        identical components), so the principal eigenvector is not unique, as the definition, igraph
+        and python-igraph declare. Gephi's iterate from all ones gives 1 to the six triangle nodes
+        and 0 to the isolate, one of the leading eigenvectors; igraph's and python-igraph's are
+        others.
       differs_when: [edgeless]
       differs_on: [multi_loops_und, real_small_activsg200, real_small_borders_africa,
                    real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village]
@@ -1166,10 +1173,6 @@ eigenvector_networkx:
     graphtool:
       call: >-
         gt.eigenvector(g, epsilon = 1e-15)[1], scaled to unit length (graphtool_core_oracle.py)
-      undefined_on: [two_triangles_isolate]
-      undefined_reason: >-
-        Two components share the largest eigenvalue, so there is no unique leading eigenvector (as
-        the definition declares).
       differs_when: [edgeless, loops, not_strongly_connected]
       reason: >-
         graph-tool's eigenvector of a graph without edges is the zero vector (its documentation says
@@ -1188,7 +1191,11 @@ eigenvector_networkx:
         agrees there with the definition of the twice-counting entry (or, for Katz, which has none,
         with the definition oracle run with loops: twice, to 2e-16); a directed loop counts once
         either way.
-
+      note: >-
+        On two_triangles_isolate two components share the largest eigenvalue, so the vector is not
+        unique and the definition declares no value; a power iteration from the uniform vector ends
+        at its projection on the eigenspace, equal weight on the six nodes of the triangles, and
+        graph-tool, graphblas-algorithms and rustworkx, which all start there, agree on it.
 eigenvector_weighted:
   params: {fn: eigenvector, mode: in, weighted: true, scale: max, loops: twice}
   # each side within its conditioned bound of the exact eigenvector (fuzz.md, conditioned tolerances):
@@ -1500,10 +1507,10 @@ eigenvector_ucinet:
       undefined_on: [two_triangles_isolate]
       undefined_when: [edgeless]
       undefined_reason: >-
-        Two components share the largest eigenvalue on two_triangles_isolate,
-        and every vector is a leading eigenvector of the zero matrix of a
-        network without edges (the candidate returns the uniform vector, sna
-        a basis vector), so there is no unique leading eigenvector.
+        Two components share the largest eigenvalue on two_triangles_isolate, so there is no unique
+        leading eigenvector. Without edges the only eigenvalue is 0 and every vector belongs to it,
+        so the measure has no value (as the definition declares); sna returns a basis vector there
+        (0, 0, 0, 0, 1 on empty; 1 on single_node).
 
 centralization_degree:
   non_numbers: [nan]
@@ -1610,8 +1617,42 @@ centralization_closeness_ucinet:
       call: "sum of differences from the largest closeness over (n-1)(n-2)/(2n-3), Freeman's maximum for undirected graphs (the star gives 1), kept for directed ones, where it is not a maximum (7/6 on a strongly connected digraph of 4 nodes); undefined unless every node reaches every other"
     sna:
       call: "sna::centralization(m, sna::closeness, mode = gmode, cmode = 'directed' | 'undirected', normalize = FALSE) / sna::closeness(m, gmode = 'graph', tmaxdev = TRUE): Freeman's sum over the undirected maximum (n-1)(n-2)/(2n-3)"
-      undefined_when: [not_strongly_connected, disconnected, two_nodes, one_node]
-      undefined_reason: Closeness centralization in UCINET's convention needs every node to reach every other and n >= 3 (the maximum (n-1)(n-2)/(2n-3) is 0 for two nodes).
+      undefined_on: [real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_go_slim]
+      undefined_when: [two_nodes, one_node]
+      undefined_reason: >-
+        With two nodes the maximum (n-1)(n-2)/(2n-3) is 0 and sna's ratio is 0/0 (NaN); with one
+        node there is no closeness. On the real networks listed some node does not reach another,
+        and they are not run: sna would answer by the convention of `reason`, and no reference
+        output is kept for them.
+      expect: [{same_as: definition/centralization_closeness_ucinet_zero}]
+      differs_when: [not_strongly_connected, disconnected]
+      reason: >-
+        Closeness centralization in UCINET's convention needs every node to reach every other, and
+        the definition oracle writes NA (no value) where one does not. sna::closeness gives 0 to
+        every node of a network that is not (strongly) connected, since its sum of distances is
+        infinite, so sna's centralization is 0 there (empty, gnp_dir_sparse, gnp_und_sparse,
+        multi_loops_dir, multi_loops_und, two_triangles_isolate), or the sum over its own closeness
+        values where only some distances are infinite (0.1955 on weighted_dir).
+
+centralization_closeness_ucinet_zero:
+  non_numbers: [nan, inf]
+  params: {fn: centralization, measure: closeness, mode: out, convention: ucinet, unreachable: zero}
+  applies_to: any
+  tolerance: {rel: 1.0e-10, abs: 1.0e-12}
+  note: >-
+    centralization_closeness_ucinet with the closeness of a node that does not reach every other
+    read as 0 (its sum of distances is infinite), sna's reading; the two agree wherever every node
+    reaches every other.
+  oracles:
+    definition:
+      call: "Freeman centralization of the closeness (n-1) / (sum of distances), 0 when any node is unreachable, over UCINET's maximum (n-1)(n-2)/(2n-3)"
+    sna:
+      call: "as centralization_closeness_ucinet (r_topography.R)"
+      undefined_when: [two_nodes, one_node]
+      undefined_reason: >-
+        With two nodes the maximum (n-1)(n-2)/(2n-3) is 0 and sna's ratio is 0/0 (NaN); with one
+        node there is no closeness.
 
 # ---- parameter values other than the defaults (second audit) -----------------
 

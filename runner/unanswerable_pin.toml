@@ -39,4 +39,6 @@
 # eight on glottolog_chibchan (a value that is not unique and no golden to answer with) and
 # rustworkx's hits_authorities_networkx on go_slim (2.6e-13 against 0). Counted by
 # python3 -m runner.replay ceiling on the merged head.
-unanswerable_rows = 9
+# 9 to 8 (batch-2, merge of review-values): the tolerance of rustworkx's HITS is the one its stopping
+# rule leaves, which takes in its 2.6e-13 against 0 on go_slim.
+unanswerable_rows = 8
