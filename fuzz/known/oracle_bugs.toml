@@ -152,11 +152,10 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O11"
 against = ["definition"]
-when = ["symmetric_nodes"]
-within = {nonfinite = "other"}
-other = [nan]
-cause = "degree_variance_zero"
-what = "NetworkX returns a coefficient where it is 0/0: when every target degree is the same the variance is 0 and the coefficient is undefined, but NetworkX's floating-point sums leave a value near 0 (2.8e-8)"
+# the definition counts more arcs than NetworkX (F133), so its coefficient can exist: any value of [-1, 1]
+within = {abs = 1.000001, nonfinite = "any"}
+cause = "even_ends_variance_zero_kept"
+what = "NetworkX returns a coefficient where it is 0/0: when the arcs between even nodes, the ones it keeps, all end at one degree the variance is 0 and the coefficient is undefined, but NetworkX's floating-point sums leave a value near 0 (2.8e-8); the definition, which counts every arc that leaves an even node, is undefined too or has a value of its own"
 
 [[key]]
 entry = "assort_degree_subset_both_ends"
@@ -164,11 +163,10 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O11"
 against = ["definition"]
-when = ["symmetric_nodes"]
 # the definition has nan, NetworkX a number or an infinity
 within = {nonfinite = "any"}
 other = [nan]
-cause = "degree_variance_zero"
+cause = "even_ends_variance_zero"
 what = "NetworkX returns a coefficient where it is 0/0: when every target degree is the same the variance is 0 and the coefficient is undefined, but NetworkX's floating-point sums leave a value near 0 (2.8e-8)"
 
 [[key]]
@@ -176,7 +174,6 @@ entry = "assort_degree_weighted"
 tool = "networkx"
 class = "oracle_bug"
 group = "O11"
-when = ["symmetric_nodes"]
 within = {nonfinite = "any"}
 other = [nan]
 cause = "strength_variance_zero"
@@ -187,7 +184,6 @@ entry = "assortativity_degree_weighted"
 tool = "networkx"
 class = "oracle_bug"
 group = "O11"
-when = ["symmetric_nodes"]
 within = {nonfinite = "any"}
 other = [nan]
 cause = "strength_variance_zero"

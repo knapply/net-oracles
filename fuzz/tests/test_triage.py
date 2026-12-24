@@ -409,6 +409,16 @@ class Cause(unittest.TestCase):
         for ig, d, want in ((41 / 162, 29 / 162, "known"), (0.27, 29 / 162, "unknown"), (41 / 162, 0.2, "unknown")):
             self.assertEqual(self.case(name, {"definition": [d], "igraph": [ig]}), want)
 
+    def test_a_subset_without_variance_is_known_only_as_its_rounding(self):
+        """O11: the arcs between even nodes, the ones NetworkX keeps, have no variance; the arcs that leave an even
+        node have one, and the definition's value must be theirs."""
+        name, right = "assort_degree_subset--networkx--87c80be9", -0.27937211830783126
+        kept = {"assort_degree_subset_both_ends": {"definition": [NAN]}}
+        self.assertEqual(self.case(name, {"definition": [right], "networkx": [2.1008682399665165e-08]}, named=kept),
+                         "known")
+        for d, nx in ((right, 0.2), (-0.2, 2.1e-8), (NAN, 2.1e-8)):
+            self.assertEqual(self.case(name, {"definition": [d], "networkx": [nx]}, named=kept), "unknown", (d, nx))
+
     def test_a_network_joined_by_a_weight_of_0_is_known_only_where_the_definition_has_no_value(self):
         d = ROOT / "fuzz" / "cases" / "cx_kemeny_weighted--networkx--de0d6d70"
         cut = triage.weighted_edges((d / "edges.csv").read_text())
