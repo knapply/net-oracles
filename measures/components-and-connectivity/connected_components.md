@@ -59,6 +59,10 @@ Measure id: `components`. Original family: Descriptive statistics.
 
 **Harness files:** [harness/manifest/topography.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/topography.yaml); [harness/golden/gephi/](https://github.com/knapply/net-oracles/tree/main/harness/golden/gephi/); [harness/golden/igraph/](https://github.com/knapply/net-oracles/tree/main/harness/golden/igraph/); [harness/golden/networkit/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkit/); [harness/golden/networkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/networkx/); [harness/golden/pyigraph/](https://github.com/knapply/net-oracles/tree/main/harness/golden/pyigraph/); [harness/golden/rustworkx/](https://github.com/knapply/net-oracles/tree/main/harness/golden/rustworkx/); [harness/golden/sknetwork/](https://github.com/knapply/net-oracles/tree/main/harness/golden/sknetwork/)
 
+**Findings**
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f320">F320</a></td><td>GAP Benchmark Suite</td><td>limitation</td><td>Nodes without an edge at the end of the id range are lost when a graph is built from edges</td></tr></tbody></table></div>
+
 **Tools cited:** [bastian2009gephi](../../references.html#bastian2009gephi), [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [michail2020jgrapht](../../references.html#michail2020jgrapht), [peixoto2014graphtool](../../references.html#peixoto2014graphtool), [rubinov2010complex](../../references.html#rubinov2010complex), [siek2002boost](../../references.html#siek2002boost), [staudt2016networkit](../../references.html#staudt2016networkit), [tool_rustworkx](../../references.html#tool_rustworkx), [tool_sknetwork](../../references.html#tool_sknetwork)
 
 ## Count components {#cat_component_count}

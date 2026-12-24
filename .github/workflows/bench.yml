@@ -64,18 +64,25 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install
-        run: bash bench/install.sh networkx pyigraph
+        # every tool a unit test imports, but graph-tool (conda): its one test is skipped here and its adapter runs in smoke
+        run: bash bench/install.sh networkx pyigraph networkit graphblas nx_parallel
       - name: Unit tests (direction, triad census digest)
         run: python -m unittest discover -s bench/tests -v
+      # one run tells every failure: the steps below run whatever the ones before them said
       - name: Adapters against measures.yaml
+        if: ${{ !cancelled() }}
         run: python bench/run.py --check
       - name: Timing-truth plants, example candidate, A/A, export
+        if: ${{ !cancelled() }}
         run: python bench/selftest.py --keep selftest-out
       - name: Published page and rows are what the committed records give
+        if: ${{ !cancelled() }}
         run: python bench/published.py check
       - name: Oracle check (triad census, closeness direction) of the installed tools
+        if: ${{ !cancelled() }}
         run: python bench/oracle.py --graphs dgnm8,dkron8,road8 --tools networkx,pyigraph --candidate bench/example_candidate --require
       - name: Downloads (sha256 against the pins)
+        if: ${{ !cancelled() }}
         run: python bench/graphs.py downloads --cache "$BENCH_CACHE"
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4  # v5.0.0
         id: upload

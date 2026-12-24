@@ -2120,5 +2120,21 @@
   "expected": "the values to about 1e-15: on a cycle every resistance is a (T - a) / T, and a relative change of the weights by 1e-16 changes no resistance by more than that",
   "evidence": "NetworkX's source was read (BSD): each function forms the Laplacian or the transition matrix in double precision and inverts it, solves with it or sums over its eigenvalues, so the error is relative to the largest eigenvalue while the result hangs on the smallest nonzero one; here they are a factor of about 1e10 apart. The exact values are rational arithmetic (fuzz seed 20261230020, s021_cycle; scripts/tests/test_laplacian.py). On weights of one order of magnitude the same functions are right to 1e-13 or better. A method that keeps the sums of the rows apart (diagonally dominant elimination) would keep the digits. This repository's definition oracles had the same loss until 24 December 2026 and now compute in decimal arithmetic (harness/laplacian.py)",
   "references": []
+ },
+ {
+  "id": "F320",
+  "tool": "gapbs",
+  "version": "941462c7c42e",
+  "measure": "components",
+  "kind": "limitation",
+  "status": "reproduced",
+  "title": "Nodes without an edge at the end of the id range are lost when a graph is built from edges",
+  "reproduction": "echo '0 1' > a.el; ./cc -f a.el -s -a -n 1\necho '0 2' > b.el; ./cc -f b.el -s -a -n 1\n# both are one edge and one node without an edge, on the nodes 0, 1, 2",
+  "observed": "a.el: \"Graph has 2 nodes\", \"There are 1 components\"; b.el: \"Graph has 3 nodes\", \"There are 2 components\"",
+  "expected": "2 components for both: they are the same graph with two nodes renamed",
+  "evidence": "An edge list states no number of nodes, and the largest id that has an edge is taken for the last node, so a node without an edge is counted when its id is below that and lost when it is above. The serialized file that the converter writes from an edge list has the same loss. Seen first on two generated benchmark graphs of 16,384 nodes whose last node has no edge: 3,866 components against 3,867 in the edge file and in every other tool. The suite's own generated graphs go the same way: `./cc -g 14 -k 1 -n 1`, a generator of 2^14 = 16,384 nodes by its help text, reports 16,381. bench/adapters/gapbs.py puts the lost nodes back into the serialized file, after which the counts agree (bench/tests/test_equal_work.py, GapGraph).",
+  "references": [
+   "beamer2015gap"
+  ]
  }
 ]
