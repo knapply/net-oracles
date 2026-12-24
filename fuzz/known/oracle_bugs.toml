@@ -482,7 +482,7 @@ what = "R igraph's HITS on the two-node digraph 1 -> 0 (F122): hub_score gives 1
 entry = "assort_numeric_subset"
 tool = "networkx"
 class = "oracle_bug"
-group = "O28"
+group = "O29"
 against = ["definition"]
-what = "NetworkX's numeric_assortativity_coefficient with nodes= (F125): its table of values is built from the nodes of the set alone, and an edge from one of them to a node whose value no node of the set holds drops out of the mixing matrix without a message; the definition counts every edge that leaves a node of the set. The values are (7 v) % 5 and the set is the even nodes, which hold all five from 9 nodes on, so the two differ on small graphs only (complete6: -0.320 against -0.241)"
+what = "NetworkX's numeric_assortativity_coefficient with nodes= (F133): its table of values is built from the nodes of the set alone, and an edge from one of them to a node whose value no node of the set holds drops out of the mixing matrix without a message; the definition counts every edge that leaves a node of the set. The values are (7 v) % 5 and the set is the even nodes, which hold all five from 9 nodes on, so the two differ on small graphs only (complete6: -0.320 against -0.241)"
 

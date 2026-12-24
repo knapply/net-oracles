@@ -110,7 +110,7 @@ nxo_harmonic_function:
       reason: >-
         NetworkX runs 30 steps of F <- P F + B from F = 0 and takes the largest score of each
         node; a node that no seed has reached by then has every score 0 and is given the first
-        class (finding F127). The harmonic function (the definition) has no value on a component
+        class (finding F135). The harmonic function (the definition) has no value on a component
         without a seed, and the node has no class there (-1): node 6 of two_triangles_isolate,
         node 1 of multi_loops_und, nodes 22, 46 and 51 of gnp_und_sparse. Where every node is
         within reach of a seed the 30 steps differ from the limit by ||P_uu^30|| times the limit
@@ -136,7 +136,7 @@ nxo_local_global_weighted:
         factor 1 - alpha. After k steps the scores of a class are within alpha^k sqrt(s) of
         their limit in the 2-norm (||S||_2 <= 1; s the number of seeds of the class): 0.28
         sqrt(s) at k = 12 and alpha = 0.9, against scores of 1 - alpha = 0.1 at a seed, so the
-        class that leads after 12 steps need not be the class of the limit (finding F127). It
+        class that leads after 12 steps need not be the class of the limit (finding F135). It
         is not on 11 of the 77 nodes of les_miserables, 6 of 200 of activsg200, 4 of 50 of
         weighted_und and 1 of 40 of uniform_weights; real_weights_und and twomode_weighted
         agree at every node.

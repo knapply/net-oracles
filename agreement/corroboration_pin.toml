@@ -186,9 +186,9 @@ no_reference_entries = 37
 # entries (agreement/lineage.toml), whose definition and NetworkX are one source. 140 follow from
 # definitions corrected to the literature's value, which NetworkX's value no longer equals or
 # cannot be compared with: subset mixing (mixing_degree_subset 35, assort_degree_subset 27,
-# assort_numeric_subset 5; F125), average degree connectivity on directed graphs (avg_deg_conn 13,
+# assort_numeric_subset 5; F133), average degree connectivity on directed graphs (avg_deg_conn 13,
 # _subset 13, _weighted 5; F124), label spreading (nxo_local_global_weighted 4,
-# nxo_harmonic_function 3; F127), and the rows where a fixed point is not unique or NetworkX's
+# nxo_harmonic_function 3; F135), and the rows where a fixed point is not unique or NetworkX's
 # iteration returns no value, each declared in the manifest (nxp_hits 14, nxp_eigenvector 6 less 1,
 # nxp_eigenvector_weighted_capped 7, nxp_katz 3, nxp_katz_weighted_raw 3, nxp_hits_raw_weighted 3).
 uncorroborated_rows = 5620

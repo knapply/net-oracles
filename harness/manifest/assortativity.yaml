@@ -55,7 +55,7 @@ mixing_degree_subset:
         NetworkX's node_degree_xy keeps an edge only when both of its ends are
         in `nodes`, where its documentation says "each edge incident to a
         node in nodes" and its attribute counterpart (node_attribute_xy)
-        keeps every edge that leaves one (finding F125). The definition
+        keeps every edge that leaves one (finding F133). The definition
         follows the one rule in all the subset entries: an edge counts when
         it leaves a node of the set. The two agree only where no edge joins
         an even node to an odd one (empty and single_node among the
@@ -200,7 +200,7 @@ assort_degree_subset:
       reason: >-
         NetworkX's node_degree_xy keeps an edge only when both of its ends are
         in `nodes`, against its own documentation ("each edge incident to a
-        node in nodes") and its attribute counterpart (finding F125); the
+        node in nodes") and its attribute counterpart (finding F133); the
         definition counts every edge that leaves a node of the set. The two
         agree where the coefficient is the same under both rules (10 of the
         37 fixtures: regular graphs, where it is undefined, and graphs whose
@@ -270,7 +270,7 @@ assort_numeric_subset:
         NetworkX builds its table of values from the nodes of the set alone,
         and an edge that leaves one of them for a node whose value no node of
         the set holds falls out of the mixing matrix without a message
-        (finding F125): on complete6 the even nodes hold 0, 4 and 3, and the
+        (finding F133): on complete6 the even nodes hold 0, 4 and 3, and the
         edges to the nodes holding 2 and 1 are lost (-0.320 against -0.241).
         On the larger fixtures the even nodes hold all five values and
         nothing is lost.

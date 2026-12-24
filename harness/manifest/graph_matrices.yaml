@@ -135,7 +135,7 @@ gm_bethe_hessian:
     definition:
       call: "(r^2 - 1) I - r A + D (Saade, Krzakala and Zdeborova 2014) at r = sqrt(sum d^2 / sum d - 1), the regularizer of Le and Levina (2015, section 3.2); degrees count a self-loop twice"
     networkx:
-      call: "nx.bethe_hessian_matrix(G, r = sqrt(sum d^2 / sum d - 1)).toarray() (graph built without weights); r is passed because the default, sum d^2 / sum d - 1, leaves out the square root of the papers NetworkX cites (finding F128)"
+      call: "nx.bethe_hessian_matrix(G, r = sqrt(sum d^2 / sum d - 1)).toarray() (graph built without weights); r is passed because the default, sum d^2 / sum d - 1, leaves out the square root of the papers NetworkX cites (finding F136)"
       undefined_when: [multi_edges]
       undefined_reason: NetworkX does not implement the Bethe Hessian for multigraphs.
 

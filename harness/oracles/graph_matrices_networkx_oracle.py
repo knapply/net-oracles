@@ -90,7 +90,7 @@ def compute(fx, e):
         if G.number_of_edges() == 0:
             return [NA]
         # r is passed: the papers' regularizer sqrt(sum d^2 / sum d - 1) (Le and Levina 2015). The
-        # function's default leaves the square root out (finding F128), so its default matrix is
+        # function's default leaves the square root out (finding F136), so its default matrix is
         # the Bethe Hessian at another r, and what NetworkX contributes here is the matrix at the r
         # the entry names.
         deg = [d for _v, d in G.degree()]

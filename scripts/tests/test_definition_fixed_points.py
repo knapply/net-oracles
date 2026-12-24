@@ -268,7 +268,7 @@ class BetheHessian(unittest.TestCase):
         for x, y in zip(flat, theirs):
             self.assertAlmostEqual(x, float(y), places=13)
         default = nx.bethe_hessian_matrix(g, nodelist=range(5)).toarray()
-        self.assertAlmostEqual(float(default[4, 4]), 0.5625, places=13)   # finding F128
+        self.assertAlmostEqual(float(default[4, 4]), 0.5625, places=13)   # finding F136
 
 
 class StoppingRuleBounds(unittest.TestCase):

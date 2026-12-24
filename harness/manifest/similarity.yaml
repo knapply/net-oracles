@@ -139,7 +139,7 @@ simrank:
       # off the diagonal (entries there are at most c = 0.9). The map contracts the largest
       # absolute entry by c, so the iterate it returns is within c / (1 - c) = 9 times its last
       # step of the fixed point: 9.81e-4. Measured on the fixtures: at most 8.5e-4 (gnp_und_sparse),
-      # more than eight times the `tolerance` NetworkX documents as its error tolerance (F126).
+      # more than eight times the `tolerance` NetworkX documents as its error tolerance (F134).
       tolerance: {rel: 0, abs: 9.81e-4}
 
 simrank_weighted:

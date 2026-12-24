@@ -1834,7 +1834,7 @@
   ]
  },
  {
-  "id": "F125",
+  "id": "F133",
   "tool": "networkx",
   "version": "3.7",
   "measure": "mixing",
@@ -1848,7 +1848,7 @@
   "references": []
  },
  {
-  "id": "F126",
+  "id": "F134",
   "tool": "networkx",
   "version": "3.7",
   "measure": "simrank",
@@ -1864,7 +1864,7 @@
   ]
  },
  {
-  "id": "F127",
+  "id": "F135",
   "tool": "networkx",
   "version": "3.7",
   "measure": "nxo_label_spreading",
@@ -1881,7 +1881,7 @@
   ]
  },
  {
-  "id": "F128",
+  "id": "F136",
   "tool": "networkx",
   "version": "3.7",
   "measure": "gm_bethe_hessian",

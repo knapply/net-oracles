@@ -763,8 +763,8 @@ scope	entry	gmx_non_backtracking_ones
 # Added by def-fix: the rows of the real small networks whose only two agreeing sources were NetworkX
 # and a definition that restates NetworkX's procedure (agreement/lineage.toml, [[restated]]): one
 # source, counted as one. Also the rows there on which NetworkX's value is now declared different
-# from the definition's (subset mixing, F125; average degree connectivity on directed graphs, F124;
-# label spreading, F127) or has no fixed point to agree on. real_small_go_slim/nxp_eigenvector left
+# from the definition's (subset mixing, F133; average degree connectivity on directed graphs, F124;
+# label spreading, F135) or has no fixed point to agree on. real_small_go_slim/nxp_eigenvector left
 # the list: go_slim has no cycle, so its adjacency matrix is nilpotent and has no eigenvector to
 # report; the row is declared undefined and is no longer value-checked.
 row	real_small_activsg200	ap_densest
