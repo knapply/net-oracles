@@ -93,11 +93,6 @@ lineage = "cdindex"
 why = "the cdindex package of Funk (Funk and Owen-Smith 2017), the CD index's authors' own C code"
 
 [[source]]
-id = "eon"
-lineage = "eon"
-why = "EoN, Epidemics on Networks (Miller and Ting 2019), its own Gillespie simulation code"
-
-[[source]]
 id = "reticula"
 lineage = "reticula"
 why = "reticula (Badie-Modiri and Kivela), its own C++ temporal clusters and event graphs"
