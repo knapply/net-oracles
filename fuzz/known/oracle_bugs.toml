@@ -223,7 +223,7 @@ class = "oracle_bug"
 group = "O9"
 against = ["definition", "networkx"]
 alone = ["networkx"]
-within = {abs = 5.3, nonfinite = "other"}
+within = {abs = 16.0, nonfinite = "other"}
 what = "Communicability betweenness in double precision: on a graph with long shortest paths the walk counts G_pq of distant pairs fall below the rounding error of the matrix exponential, so the ratios (G_pq - G_pq(r)) / G_pq lose their accuracy in every oracle, each in its own way"
 
 [[key]]

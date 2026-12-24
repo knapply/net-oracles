@@ -104,7 +104,7 @@ entry = "cx_cfb"
 tool = "networkx"
 class = "convention"
 group = "C6"
-within = {abs = 8.0}
+within = {abs = 3.0, nodes = 0.333334}
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
@@ -121,8 +121,8 @@ tool = "networkx"
 class = "convention"
 group = "C6"
 alone = ["netrankr"]
-within = {pairs = 2.0}
-what = "A self-loop carries current in NetworkX's current-flow measures"
+within = {cubes = 0.166667}
+what = "A self-loop carries current in NetworkX's current-flow measures: at a node with a loop the sum over the pairs s, t of |C_vs - C_vt| more, C the inverse of the Laplacian with one node grounded, at most the sum of the resistances R_st, which a path has the largest of, (n^3 - n) / 6"
 
 [[key]]
 entry = "cx_cfb_weighted"
@@ -137,7 +137,7 @@ entry = "cx_ecfb"
 tool = "networkx"
 class = "convention"
 group = "C6"
-within = {abs = 4.0}
+within = {abs = 1.5, nodes = 0.166667}
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
@@ -145,7 +145,7 @@ entry = "cx_ecfb_raw"
 tool = "networkx"
 class = "convention"
 group = "C6"
-within = {peak = 7.8}
+within = {cubes = 0.083334}
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
@@ -295,33 +295,6 @@ within = {peak = 0.81}
 what = "sna's lnam optimizer leaves the parameter space"
 
 [[key]]
-entry = "network_error_model"
-tool = "definition"
-class = "convention"
-group = "C20"
-alone = ["sna"]
-within = {peak = 2.3}
-what = "Network autocorrelation models are not identified on two nodes or without ties"
-
-[[key]]
-entry = "network_lag_model"
-tool = "definition"
-class = "convention"
-group = "C20"
-alone = ["sna"]
-within = {peak = 1.3}
-what = "Network autocorrelation models are not identified on two nodes or without ties"
-
-[[key]]
-entry = "network_lag_model_weighted"
-tool = "definition"
-class = "convention"
-group = "C20"
-alone = ["sna"]
-within = {peak = 0.59}
-what = "Network autocorrelation models are not identified on two nodes or without ties"
-
-[[key]]
 entry = "constraint_weighted"
 tool = "*"
 class = "convention"
@@ -453,7 +426,7 @@ tool = "networkx"
 class = "convention"
 group = "C6"
 when = ["loops"]
-within = {abs = 1.5}
+within = {abs = 0.751, nodes = 0.083334}
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
@@ -462,7 +435,7 @@ tool = "networkx"
 class = "convention"
 group = "C6"
 when = ["loops"]
-within = {abs = 1.5}
+within = {abs = 0.751, nodes = 0.083334}
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
@@ -471,7 +444,7 @@ tool = "networkx"
 class = "convention"
 group = "C6"
 when = ["loops"]
-within = {abs = 0.75}
+within = {abs = 0.3751, nodes = 0.041667}
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
@@ -480,7 +453,7 @@ tool = "networkx"
 class = "convention"
 group = "C6"
 when = ["loops"]
-within = {abs = 0.75}
+within = {abs = 0.3751, nodes = 0.041667}
 what = "A self-loop carries current in NetworkX's current-flow measures"
 
 [[key]]
@@ -679,3 +652,48 @@ group = "C33"
 when = ["zero_weights", "negative_weights"]
 within = {nonfinite = "other"}
 what = "NetworkX's modularity returns 0 where the total weight is 0 (its code: if m == 0: return 0), where modularity is 0/0: the definition oracle and igraph give NaN; with edges a total of 0 needs ties of weight 0 or weights that cancel, so the key is scoped to zero_weights and negative_weights (no tag marks a total weight of 0)"
+
+[[key]]
+entry = "cx_kemeny_weighted"
+tool = "networkx"
+class = "convention"
+group = "C22"
+when = ["zero_weights"]
+within = {abs = 0.0, nonfinite = "any"}
+what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
+
+[[key]]
+entry = "cx_cfc_weighted"
+tool = "networkx"
+class = "convention"
+group = "C22"
+when = ["zero_weights"]
+within = {abs = 0.0, nonfinite = "other"}
+what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
+
+[[key]]
+entry = "cx_second_order_weighted"
+tool = "networkx"
+class = "convention"
+group = "C22"
+when = ["zero_weights"]
+within = {abs = 0.0, nonfinite = "other"}
+what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
+
+[[key]]
+entry = "gm_modularity_weighted"
+tool = "networkx"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+within = {abs = 0.0, nonfinite = "any"}
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
+
+[[key]]
+entry = "gmx_modularity_weighted"
+tool = "networkx"
+class = "convention"
+group = "C21"
+when = ["negative_weights"]
+within = {abs = 0.0, nonfinite = "any"}
+what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
