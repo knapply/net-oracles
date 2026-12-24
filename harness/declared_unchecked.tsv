@@ -149,8 +149,6 @@ flow_betweenness_capacity	sna	tags
 flow_betweenness_fractional	sna	tags
 flow_betweenness_max	sna	tags
 flow_betweenness_normalized	sna	tags
-ged	networkx	tags
-ged_node_labels	networkx	tags
 girvan_newman	igraph	tags
 girvan_newman_membership	networkx	tags
 gm_normalized_laplacian	graspologic	tags

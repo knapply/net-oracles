@@ -230,13 +230,13 @@ ged:
                      real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random,
                      twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: exact edit distance is exponential; networks of at most 10 nodes
+      expect: [{le: true}]
       differs_when: [loops]
       reason: >-
-        NetworkX's graph_edit_distance substitutes a self-loop for an ordinary
-        edge at no cost when the loop's node is mapped onto one endpoint ((1,
-        1) against (0, 1), edit distance 0); the candidate and the definition
-        count deleting the loop and inserting the edge (2).
-
+        NetworkX's graph_edit_distance substitutes a self-loop for an ordinary edge at no cost when the
+        loop's node is mapped onto one endpoint ((1, 1) against (0, 1), edit distance 0); the candidate
+        and the definition count deleting the loop and inserting the edge (2). Under every node map
+        NetworkX's cost is at most the definition's, so its distance is never the larger.
 ged_node_labels:
   params: {fn: ged, labels: nodes}
   applies_to: any
@@ -266,13 +266,13 @@ ged_node_labels:
                      real_small_state_migration, real_weights_dir, real_weights_und, southern_women, twomode_random,
                      twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: exact edit distance is exponential; networks of at most 10 nodes
+      expect: [{le: true}]
       differs_when: [loops]
       reason: >-
-        NetworkX's graph_edit_distance substitutes a self-loop for an ordinary
-        edge at no cost when the loop's node is mapped onto one endpoint ((1,
-        1) against (0, 1), edit distance 0); the candidate and the definition
-        count deleting the loop and inserting the edge (2).
-
+        NetworkX's graph_edit_distance substitutes a self-loop for an ordinary edge at no cost when the
+        loop's node is mapped onto one endpoint ((1, 1) against (0, 1), edit distance 0); the candidate
+        and the definition count deleting the loop and inserting the edge (2). Under every node map
+        NetworkX's cost is at most the definition's, so its distance is never the larger.
 ged_labels:
   params: {fn: ged, labels: both}
   applies_to: any
