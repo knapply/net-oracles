@@ -561,3 +561,15 @@ against = ["definition", "networkx", "graphblas", "rustworkx"]
 within = {abs = 1.0}
 cause = "few_scores_above_zero"
 what = "scikit-network's HITS (F120): the sign of a singular vector is the one more of its entries have, the rounding residue on entries that are exactly 0 counted, so where few authority scores are nonzero the vector is taken with the wrong sign, clipped to 0, and the residue is what is returned, scaled to sum 1"
+
+[[key]]
+entry = "paths_goldberg_radzik_potential"
+tool = "networkx"
+class = "oracle_bug"
+group = "O39"
+against = ["definition"]
+when = ["loops"]
+# one mark in place of n distances
+within = {shape = true}
+cause = "negative_loop_unreached"
+what = "NetworkX's goldberg_radzik raises NetworkXUnbounded for a loop of negative length at a node the source does not reach, though its documentation says that a negative cycle outside the source's component is not detected (F004): 11 nodes, node 0 without an arc, a loop of -2 at node 5"

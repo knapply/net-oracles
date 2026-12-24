@@ -640,9 +640,62 @@ def adjacency_eigenvalue_repeated(c) -> bool:
 
 @cause
 def determinant_zero_row(c) -> bool:
-    """Only the last row differs, the log of a determinant that is 0 in exact arithmetic: on both sides the log
-    of a rounding residue."""
-    return c.rows({len(c.t) - 1}) and c.flat(c.t[-1:])[0] < -25 and c.flat(c.o[-1:])[0] < -25
+    """The Ihara-Bass determinant det(I - uA + u^2 (D - I)) is 0 in exact arithmetic at one of the entry's points
+    u = 1/10 and 1/5: it has no sign there and its log is -inf, and what each side gives is the sign and the log of a
+    rounding residue, no larger than rounding can leave. The rows of a point where it is not 0 agree."""
+    if len(c.t) != 4 or len(c.o) != 4 or not 0 < c.n <= 200:
+        return False
+    zero = [k for k, q in enumerate((10, 5)) if _ihara_zero(c, q)]
+    a, b = c.flat(c.t), c.flat(c.o)
+    return bool(zero) and c.rows({2 * k + i for k in zero for i in (0, 1)}) and all(
+        x[2 * k] in (-1, 0, 1) and x[2 * k + 1] <= _ihara_residue(c, 1 / (10, 5)[k]) for k in zero for x in (a, b))
+
+
+def _ihara_zero(c, q) -> bool:
+    """Whether q^2 I - q A + D - I, whole numbers, is singular (elimination without fractions, Bareiss 1968)."""
+    ties = c.nbrs(_simple(c), False)
+    m = [[q * q + len(ties[i]) - 1 if i == j else -q * (j in ties[i]) for j in range(c.n)] for i in range(c.n)]
+    last = 1
+    for k in range(c.n):
+        p = next((i for i in range(k, c.n) if m[i][k]), None)
+        if p is None:
+            return True
+        m[k], m[p] = m[p], m[k]
+        for i in range(k + 1, c.n):
+            m[i] = [0] * (k + 1) + [(x * m[k][k] - m[i][k] * y) // last for x, y in zip(m[i][k + 1:], m[k][k + 1:])]
+        last = m[k][k]
+    return False
+
+
+def _ihara_residue(c, u) -> float:
+    """The log of the largest residue of a determinant that is 0: with a relative error d in each of N rows the
+    determinant moves by at most (1 + d)^N - 1 times the product of the rows' norms (Hadamard), d = 8 N eps for an
+    elimination; the larger of the two forms, n rows of the formula and one row per arc of I - uB."""
+    deg = [len(s) for s in c.nbrs(_simple(c), False)]
+    m = sum(deg) // 2
+    left = sum(k * math.log1p(u * u * max(k - 1, 0)) for k in deg) / 2
+    right = sum(math.log((1 + u * u * (k - 1)) ** 2 + u * u * k) for k in deg) / 2 + (m - c.n) * math.log1p(-u * u)
+    return max(x + math.log(8 * n * n * 2.0 ** -52) for x, n in ((left, max(2 * m, 1)), (right, c.n)))
+
+
+@cause
+def negative_loop_unreached(c) -> bool:
+    """A loop of negative length at a node that node 0 does not reach, and no negative cycle that it does: the tool
+    writes its mark of a negative cycle, the other side the distances from node 0 (lengths w + u % 5 - v % 5, which
+    leave a loop its weight)."""
+    if not (len(c.t) == 1 and c.t[0][0] != c.t[0][0]) or len(c.o) != c.n or not any(u == v and w < 0 for u, v, w in c.edges):
+        return False
+    d: list = [Fraction(0)] + [None] * (c.n - 1)
+    for step in range(c.n + 1):
+        moved = False
+        for u, v, w in c.edges:
+            for a, b in ((u, v),) if c.directed else ((u, v), (v, u)):
+                far = None if d[a] is None else d[a] + Fraction(w) + a % 5 - b % 5
+                if far is not None and (d[b] is None or far < d[b]):
+                    d[b], moved = far, True
+        if not moved:
+            break
+    return not moved and all(c.same(float(x) if x is not None else math.inf, y) for x, y in zip(d, c.flat(c.o)))
 
 
 # ------------------------------------------------------------ the defect's own arithmetic

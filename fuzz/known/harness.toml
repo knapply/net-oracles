@@ -88,12 +88,11 @@ entry = "gmx_ihara_bass"
 tool = "*"
 class = "harness"
 group = "H8"
-when = ["symmetric_nodes"]
 # the bound: both values are logs of the rounding residue of a determinant that is exactly 0; residues
-# within three orders of magnitude of each other differ by at most ln 1000 = 6.9 (largest seen 1.22)
+# within three orders of magnitude of each other differ by at most ln 1000 = 6.9 (largest seen 2.10)
 within = {abs = 7.0}
 cause = "determinant_zero_row"
-what = "At a zero of the Ihara-Bass determinant (u = 0.2 = 1/(k - 1) on a 6-regular network, K7) log |det| is -inf, and each side's value is rounding noise (-35.07 against -36.11)"
+what = "At a zero of the Ihara-Bass determinant (u = 1/(k - 1) on a k-regular network: 0.2 on K7, 0.1 on K12) the determinant has no sign and its log is -inf, and each side's sign and log are those of rounding noise (-35.07 against -36.11 on K7; 1 against -1 for the sign on K12)"
 
 [[key]]
 entry = "classical_mds_points"

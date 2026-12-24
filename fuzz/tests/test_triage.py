@@ -427,6 +427,31 @@ class Cause(unittest.TestCase):
                                  (right, right + [1.0, 6.0], "unknown")):
             self.assertEqual(self.case(name, {"definition": side, "networkx": tool}), want, tool)
 
+    def test_the_noise_of_a_determinant_of_0_is_known_with_either_sign(self):
+        """H8: on K12 the determinant is 0 at u = 1/10 and not at 1/5."""
+        name, a = "gmx_ihara_bass--any--d615304d", [1.0, -37.76, -1.0, 2.742508666295103]
+        for b, want in (([-1.0, -35.8, -1.0, 2.742508666295104], "known"), ([-1.0, -35.8, 1.0, 2.742508666295104], "unknown"),
+                        ([-1.0, -35.8, -1.0, 2.7426], "unknown"), ([-1.0, -10.0, -1.0, 2.742508666295104], "unknown"),
+                        ([0.5, -35.8, -1.0, 2.742508666295104], "unknown")):
+            self.assertEqual(self.case(name, {"definition": a, "networkx": b}), want, b)
+        ring = [(i, (i + 1) % 6, 1.0) for i in range(6)]       # 2-regular: the zero is at u = 1
+        got = committed("gmx_ihara_bass", {"definition": a, "networkx": [-1.0, *a[1:]]}, ring, 6)
+        self.assertEqual(set(got.values()), {"unknown"})
+
+    def test_a_negative_loop_out_of_reach_is_known_and_one_in_reach_is_not(self):
+        """O39: NetworkX's mark of a negative cycle (nan) against the distances from node 0."""
+        name, far = "paths_goldberg_radzik_potential--networkx--3c717642", [0.0] + [math.inf] * 10
+        self.assertEqual(self.case(name, {"definition": far, "networkx": [NAN]}), "known")
+        self.assertEqual(self.case(name, {"definition": far, "networkx": [0.0]}), "unknown")
+        self.assertEqual(self.case(name, {"definition": [0.0, 1.0] + far[2:], "networkx": [NAN]}), "unknown")
+        for edges in ([(0, 1, 5.0), (2, 2, 3.0)], [(0, 1, 5.0), (1, 1, -2.0)], [(0, 1, 5.0), (2, 1, -2.0)]):
+            got = committed("paths_goldberg_radzik_potential", {"definition": [0.0, 4.0, math.inf], "networkx": [NAN]}, edges, 3,
+                            directed=True, tags=["loops"])
+            self.assertEqual(set(got.values()), {"unknown"}, edges)
+        got = committed("paths_goldberg_radzik_potential", {"definition": [0.0, 4.0, math.inf], "networkx": [NAN]},
+                        [(0, 1, 5.0), (2, 2, -3.0)], 3, directed=True, tags=["loops"])
+        self.assertEqual(set(got.values()), {"known"})
+
     def test_a_path_listed_again_is_known_as_the_count_the_graph_gives(self):
         """O16: nodes 0, 2 and 4 joined by edges of length 0."""
         name, right, listed = "paths_count_weighted--networkx--b1f3a2e2", [1.0, 1.0, 2.0, 3.0, 2.0], [3.0, 3.0, 3.0, 6.0, 3.0]

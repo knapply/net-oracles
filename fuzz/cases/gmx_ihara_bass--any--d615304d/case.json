@@ -1,0 +1,6 @@
+{
+ "class": "harness",
+ "entry": "gmx_ihara_bass",
+ "group": "H8",
+ "tool": "*"
+}
