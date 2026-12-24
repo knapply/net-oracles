@@ -1531,6 +1531,9 @@ size <- function(A, i) { j <- which(A[i, ] > 0); length(j) - sum(A[j, j]) / leng
 cat("netrics", as.numeric(netrics::node_by_effsize(g)), "\n")
 cat("outgoing ties only", sapply(1:4, size, A = A), "\n")
 cat("both directions", sapply(1:4, size, A = pmax(A, t(A))), "\n")
+h <- make_graph(c(1, 2, 1, 2, 1, 3, 2, 3))         # two ties to node 2, one to node 3, and 2 -> 3
+z <- c(2, 1); d <- c(1, 0)
+cat("two parallel ties, node 1:", sprintf("%.6f", as.numeric(netrics::node_by_effsize(h))[1]), sprintf("%.6f", 2 - sum(z^2 * d) / (sum(z) * max(z))), "\n")
 ```
 
 Prints (environment `r`):
@@ -1539,9 +1542,10 @@ Prints (environment `r`):
 netrics 1 1 1 1 
 outgoing ties only 1 1 1 1 
 both directions 2 2 2 2
+two parallel ties, node 1: 1.333333 1.333333
 ```
 
-**Notes:** The value is k - t / k for k out-neighbors with t directed ties among them. That formula gives the recorded values on every network without parallel edges, directed or not, self-loops included; with parallel edges the rule is not traced. The efficiency divides the same value by the node's total degree, in and out (recorded as a defect without a cause until 23 December 2026).
+**Notes:** The value is k - t / k for k out-neighbors with t directed ties among them. With parallel ties, z\_j of them to contact j, it is k - sum\_j z\_j^2 d\_j / (sum\_q z\_q max\_q z\_q), d\_j the contacts that j has a tie to: a contact is weighed by the tie to it twice, where Burt's marginal strength is that of the tie between the two contacts. The formula gives all 1628 recorded values, self-loops and parallel edges included. The efficiency divides the same value by the node's total degree, in and out (recorded as a defect without a cause until 23 December 2026).
 
 References: [burt1992structural](references.html#burt1992structural)
 
