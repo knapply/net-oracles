@@ -5,7 +5,6 @@
 entry	oracle	scope
 ap_clique_removal	networkx	tags
 ap_large_clique_size	networkx	tags
-ap_node_connectivity_any	networkx	tags
 ap_nx_anneal	networkx	fixtures
 ap_nx_ramsey	networkx	fixtures
 ap_nx_random	networkx	fixtures
