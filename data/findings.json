@@ -3514,5 +3514,24 @@
    "version": "3.7",
    "date": "2026-12-24"
   }
+ },
+ {
+  "id": "F320",
+  "tool": "gapbs",
+  "version": "941462c7c42e",
+  "measure": "components",
+  "kind": "limitation",
+  "status": "reproduced",
+  "title": "Nodes without an edge at the end of the id range are lost when a graph is built from edges",
+  "observed": "a.el: \"Graph has 2 nodes\", \"There are 1 components\"; b.el: \"Graph has 3 nodes\", \"There are 2 components\"",
+  "expected": "2 components for both: they are the same graph with two nodes renamed",
+  "evidence": "Shown by `echo '0 1' > a.el; ./cc -f a.el -s -a -n 1` against `echo '0 2' > b.el; ./cc -f b.el -s -a -n 1`: both are one edge and one node without an edge, on the nodes 0, 1, 2. An edge list states no number of nodes, and the largest id that has an edge is taken for the last node, so a node without an edge is counted when its id is below that and lost when it is above. The serialized file that the converter writes from an edge list has the same loss. Seen first on two generated benchmark graphs of 16,384 nodes whose last node has no edge: 3,866 components against 3,867 in the edge file and in every other tool. The suite's own generated graphs go the same way: `./cc -g 14 -k 1 -n 1`, a generator of 2^14 = 16,384 nodes by its help text, reports 16,381. bench/adapters/gapbs.py puts the lost nodes back into the serialized file, after which the counts agree (bench/tests/test_equal_work.py, GapGraph).",
+  "references": [
+   "beamer2015gap"
+  ],
+  "last_tested": {
+   "version": "941462c7c42e",
+   "date": "2026-12-24"
+  }
  }
 ]

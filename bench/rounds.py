@@ -100,6 +100,7 @@ class Subject:
         self.s = None
         self.hello = None
         self.loaded = None
+        self.image_mb = {}   # kernel processes only: what one holds on the priming graph, per entry
         self.start_s = {}    # seconds of the first call of each entry in the process, on the priming graph
         self.failure = None  # why this subject cannot take part on the current graph
 
@@ -107,7 +108,7 @@ class Subject:
         """Load the small graph at `path` and make every call PRIME_CALLS times, the first with its digest: False when the session does not survive it.
         A call that fails here is left to fail, or not, on the real graph."""
         n, directed, m = common.read_header(path) + (os.path.getsize(path) // 8 - 3,)
-        self.start_s = {}
+        self.start_s, self.image_mb = {}, {}
         ld, _, _ = self.s.request({"op": "load", "path": path, "format": "netedge1", "n": n, "m": m, "directed": directed, "sha256": "",
                                    "bytes": os.path.getsize(path), "threads": threads}, 8 * budget)
         for mid in ids if ld and ld.get("ok") else []:
@@ -126,6 +127,14 @@ class Subject:
                     self.start_s[mid] = round(outer, 6)
                     if ans.get("handle") is not None:
                         self.s.request({"op": "fetch", "handle": ans["handle"]}, 8 * budget)
+            secs = seconds_of(ans) if self.s.kernel == "child" and ans.get("status") == "ok" else []
+            if secs:  # the program itself, which a tool inside the subject's process has in its baseline
+                base = self.s.memory_mark()
+                ans, _, _ = self.s.request(req | {"repeats": batch_repeats(sum(secs) / len(secs))}, 8 * budget, watch=True)
+                if ans is None:
+                    return False
+                if ans.get("status") == "ok" and self.s.kernel_seen:
+                    self.image_mb[mid] = max(self.s.memory_peak()[0] - base, 0.0)
         return ld is not None
 
     def start(self, path, threads, proof, budget, prime=None, ids=()):
@@ -171,6 +180,15 @@ class Subject:
         """Ask the subject to drop what it kept from earlier calls on the graph (PROTOCOL.md `forget`)."""
         if self.hello.get("forget"):
             self.s.request({"op": "forget"}, 300)
+
+    def memory(self, mid, base, peak, method):
+        """The memory part of the record of the watched call just made."""
+        return cell_memory(self.preload_mb, base, peak, self.s.watch_procs, method, self.primed, self.s.kernel_seen,
+                           self.s.kernel == "child", self.image_mb.get(mid))
+
+    def leftovers_mb(self):
+        """What earlier calls left resident beside the graph, MB (a kernel process leaves nothing)."""
+        return 0.0 if self.s.kernel == "child" or self.loaded_mb is None else self.s.rss_mb() - self.loaded_mb
 
     def alive(self):
         return self.s is not None and not self.s.dead and self.failure is None
@@ -222,6 +240,7 @@ def batch_repeats(inner):
 
 
 PRIME_N = 40
+LEFT_MB = 1.0  # more than this left resident by earlier measures, and the subject starts afresh before the next one
 PRIME_CALLS = 3  # R compiles a function on its second or third call, which takes memory of its own
 
 
@@ -249,18 +268,22 @@ def commit_of():
         return ""
 
 
-def cell_memory(preload, base, peak, procs, method, primed=False, seen=True):
+def cell_memory(preload, base, peak, procs, method, primed=False, seen=True, child=False, image=None):
     """The memory part of a cell record (MB): `preload` before the graph was read, `base` before the
-    call (graph loaded, and whatever earlier calls of the session left resident), `peak` during it."""
+    call (graph loaded), `peak` during it. A kernel that is a process of its own (`child`) reads the graph
+    itself: its figure is what the call added, less the `image` it holds on the priming graph; the wrapper's
+    own memory is not the tool's. Without a sample of that process, or without its image, there is no figure."""
     if preload is None or base is None:
         return None
     peak = max(peak or 0.0, base)
-    if not seen:  # only the wrapper was there at the samples: there is no figure for the tool
-        return {"preload_mb": round(preload, 1), "base_mb": round(base, 1), "processes": procs, "method": method, "primed": primed,
-                "kernel_seen": False}
-    return {"primed": primed, "kernel_seen": True, "preload_mb": round(preload, 1), "base_mb": round(base, 1), "peak_mb": round(peak, 1),
-            "above_preload_mb": round(max(peak - preload, 0.0), 1), "call_mb": round(max(peak - base, 0.0), 1),
-            "processes": procs, "method": method}
+    m = {"preload_mb": round(preload, 1), "base_mb": round(base, 1), "processes": procs, "method": method, "primed": primed,
+         "kernel_seen": bool(seen and (not child or image is not None))}
+    if child and image is not None:
+        m["image_mb"] = round(image, 1)
+    if not m["kernel_seen"]:
+        return m
+    call = max(peak - base - (image if child else 0.0), 0.0)
+    return m | {"peak_mb": round(peak, 1), "above_preload_mb": round(call if child else max(peak - preload, 0.0), 1), "call_mb": round(call, 1)}
 
 
 def plan_subjects(a, adapters, meas):
@@ -475,6 +498,13 @@ def main():
                 if subj.entries.get(mid):
                     req["spec"] = subj.entries[mid]
                 subj.forget()  # a first call on this graph, whichever measure came before
+                if subj.primed and subj.leftovers_mb() > LEFT_MB:
+                    # memory an earlier measure left would be charged to this one, or hide what this one takes
+                    if not subj.start(path, a.threads, proof, a.budget, prime, prime_ids):
+                        record(subj, subj.failure[0], note=subj.failure[1][-300:])
+                        parts.remove(subj)
+                        continue
+                    subj.forget()
                 mem_base = subj.s.memory_mark()
                 ans, outer, cpu = subj.s.request(req, a.budget, watch=True)
                 if ans is None:
@@ -493,7 +523,7 @@ def main():
                     parts.remove(subj)
                     continue
                 peak, method = subj.s.memory_peak()  # before the fetch: the call and its kept result only
-                mem = cell_memory(subj.preload_mb, mem_base, peak, subj.s.watch_procs, method, subj.primed, subj.s.kernel_seen)
+                mem = subj.memory(mid, mem_base, peak, method)
                 dg = {}
                 if ans.get("handle") is not None:
                     f, _, _ = subj.s.request({"op": "fetch", "handle": ans["handle"]}, 8 * a.budget)
@@ -518,13 +548,14 @@ def main():
                     if need <= reps:
                         break
                     reps = need
-                if not mem.get("kernel_seen", True) and not subj.s.dead:
-                    # the kernel's process came and went between two samples: a request of a whole batch lasts long enough
+                if subj.s.kernel == "child" and not subj.s.dead and (reps > 1 or not mem.get("kernel_seen", True)):
+                    # the kernel's process came and went between two samples, or was seen only while it started:
+                    # a request of a whole batch lasts long enough
                     mem_base = subj.s.memory_mark()
                     again, _, _ = subj.s.request(req | {"repeats": max(reps, batch_repeats(inner)), "keep": False}, a.budget * reps, watch=True)
                     if again and again.get("status") == "ok":
                         peak, method = subj.s.memory_peak()
-                        mem = cell_memory(subj.preload_mb, mem_base, peak, subj.s.watch_procs, method, subj.primed, subj.s.kernel_seen)
+                        mem = subj.memory(mid, mem_base, peak, method)
                 warm[subj.name] = {"digest": dg, "reps": reps, "threads": ans.get("threads"), "inner": [], "outer": [], "cpu": [],
                                    "foreign": [], "order": [], "warm": [inner, outer, cpu], "memory": mem}
             # rounds, rotated order

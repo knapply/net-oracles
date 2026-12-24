@@ -336,6 +336,36 @@ for line in sys.stdin:
 """
 
 
+# a session whose bfs, on a graph of more than 40 nodes, leaves 5 MB behind on each of its first four calls; with KERNEL
+# 'child' it leaves nothing, and each call is a `sleep`
+LEAVER = """import json, subprocess, sys, time
+import numpy as np
+KERNEL = None
+kept, n = [], 0
+for line in sys.stdin:
+    r = json.loads(line)
+    a = {"op": r["op"], "ok": True, "status": "ok"}
+    if r["op"] == "hello":
+        a |= {"protocol": 1, "name": "leaver", "version": "1", "entries": ["bfs", "components", "load"]} | ({"kernel": KERNEL} if KERNEL else {})
+    elif r["op"] == "load":
+        n, kept, w = r["n"], [], np.fromfile(r["path"], "<u8")
+        e = w[3:].view("<u4").reshape(-1, 2).astype(np.int64)
+        out, deg = np.bincount(e[:, 0], minlength=n), np.bincount(e.ravel(), minlength=n)
+        a |= {"seconds": 0.001, "n": n, "m": len(e), "deg_sq": int((deg ** 2).sum()), "out_sq": int((out ** 2).sum())}
+    elif r["op"] == "call":
+        t = time.perf_counter()
+        if KERNEL:
+            subprocess.run(["sleep", "0.1"])
+        elif r["entry"] == "bfs" and n > 40 and len(kept) < 4:
+            kept.append(np.ones(5 << 17))
+        time.sleep(0.01)
+        a |= {"seconds": time.perf_counter() - t, "threads": 1}
+    print(json.dumps(a), flush=True)
+    if r["op"] == "quit":
+        break
+"""
+
+
 @unittest.skipUnless(os.path.isdir("/proc/self/task"), "sessions need /proc")
 class Memory(unittest.TestCase):
     def test_no_figure_unless_primed_and_the_kernel_was_seen(self):
@@ -360,12 +390,57 @@ class Memory(unittest.TestCase):
                 base = s.memory_mark()
                 s.request({"op": "call", "entry": seconds} if seconds else {"op": "forget"}, 60, watch=True)
                 peak, method = s.memory_peak()
-                got = rounds.cell_memory(base, base, peak, s.watch_procs, method, True, s.kernel_seen)
+                got = rounds.cell_memory(base, base, peak, s.watch_procs, method, True, s.kernel_seen, True, 0.0)
                 self.assertEqual((got["kernel_seen"], "above_preload_mb" in got), (seen, seen))
                 if seen:  # the wrapper is in the reading before: the figure is that of `sleep`
                     self.assertTrue(0 < got["above_preload_mb"] < 8, got)
         finally:
             s.close()
+
+    def test_a_kernel_process_is_held_to_what_it_takes_on_the_small_graph(self):
+        import rounds
+        m = rounds.cell_memory(38.0, 60.0, 74.5, 2, "sampled", True, True, True, 4.5)
+        self.assertEqual((m["above_preload_mb"], m["call_mb"], m["image_mb"]), (10.0, 10.0, 4.5))  # not the wrapper's 22 MB
+        m = rounds.cell_memory(38.0, 60.0, 74.5, 2, "sampled", True, True, True, None)
+        self.assertEqual((m["kernel_seen"], "above_preload_mb" in m), (False, False))
+
+    def cells_of(self, program, measures):
+        """The cells of a candidate whose session is `program`, by measure."""
+        import json
+        import subprocess
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "s.py"), "w") as f:
+                f.write(program)
+            with open(os.path.join(d, "candidate.toml"), "w") as f:
+                f.write('name = "leaver"\nprotocol = 1\ncmd = ["python3", "s.py"]\n')
+            out = os.path.join(d, "c.jsonl")
+            p = subprocess.run([sys.executable, os.path.join(BENCH, "rounds.py"), "--graphs", "dgnm8", "--cache", d, "--threads", "1", "--tools", "networkx",
+                                "--aa", "", "--rounds", "7", "--measures", measures, "--allow-busy", "--out", out, "--job", "t", "--candidate", d],
+                               capture_output=True, text=True)
+            self.assertEqual(p.returncode, 0, p.stderr[-500:])
+            with open(out) as f:
+                return {c["entry"]: c for c in map(json.loads, f) if c["kind"] == "cell" and c["subject"]["name"] == "leaver"}
+
+    def test_what_an_earlier_measure_left_is_in_no_figure(self):
+        """R igraph's BFS left 11.7 MB in its process on 256 nodes, and its components were given them."""
+        cells = self.cells_of(LEAVER, "bfs,components")
+        self.assertEqual({e: c["status"] for e, c in cells.items()}, {"bfs": "ok", "components": "ok"}, cells)
+        self.assertLess(cells["components"]["memory"]["above_preload_mb"], 6)
+
+    def test_the_kernels_own_process_is_in_no_figure(self):
+        m = self.cells_of(LEAVER.replace("KERNEL = None", "KERNEL = 'child'"), "bfs")["bfs"]["memory"]
+        self.assertGreater(m["image_mb"], 0.5)
+        self.assertLess(m["above_preload_mb"], 0.5, m)
+
+    def test_a_short_kernel_process_is_measured_over_a_batch(self):
+        """GAP's components on 256 nodes were seen once, 0.2 MB into a start that takes 4.2 MB. The stand-in holds
+        its 20 MB only in a request of several repeats."""
+        shell = "[ $0 -gt 1 ] && [ $1 -gt 40 ] && x=$(yes | head -c 20000000); sleep 0.1; :"
+        m = self.cells_of(LEAVER.replace("KERNEL = None", "KERNEL = 'child'").replace(
+            '["sleep", "0.1"]', f'["bash", "-c", {shell!r}, str(r["repeats"]), str(n)]').replace(
+            '"seconds": time.perf_counter() - t', '"seconds": 0.02'), "bfs")["bfs"]["memory"]
+        self.assertGreater(m["above_preload_mb"], 15, m)
 
     def test_imports_are_in_no_figure(self):
         import json

@@ -37,8 +37,13 @@ The memory before the graph is read after the subject was primed: it loads a gra
 the real one is) and makes each of its calls three times, the first with its digest, then drops the graph's
 leftovers (`forget`). What a subject imports, compiles or starts on first use is thus in no memory figure, for
 every subject alike (`primed`). A subject whose kernel is a process of its own (`kernel: child` in its
-`hello`) is sampled every 2 ms, over a request of a whole batch when the first call was too short, and
-its record says whether a sample saw such a process (`kernel_seen`); without one there is no figure.
+`hello`) is sampled every 2 ms, over a request of a whole batch where a call is short (a sample taken while the process starts is not its peak), and
+its record says whether a sample saw such a process (`kernel_seen`); without one there is no figure. That process
+reads the graph itself, so both of its figures are the peak above the memory before the call, less what
+the same program holds on the 40-node graph (`image_mb`); the wrapper's memory is not the tool's.
+
+No figure holds what an earlier measure left: a subject with more than 1 MB resident beside its graph after `forget`
+is started, primed and loaded afresh before the next measure's warm-up call.
 
 The first call on a graph is part of the record (`first`): `seconds`, the runner's wall time of the
 warm-up request, made after `forget`, so that a conversion of the graph for an engine is in it (`fresh`), and
