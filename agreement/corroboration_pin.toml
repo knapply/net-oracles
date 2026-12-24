@@ -61,10 +61,12 @@
 # tree_mst_edges_prim and tree_mst_edges_boruvka became tree_mst_forest, which three libraries corroborate. The
 # reason of each is built from that file (kind `steps`) or in no_second_source.toml.
 # 180 to 195 (single-fix, on corroborate-9's 99 entries): the oracle scripts of all corroborated entries were read line
-# by line. 62 sides more give steps, not the value (the straight line of a surface distance, a cut picked by our walk,
+# by line. 69 sides more give steps, not the value (the straight line of a surface distance, a cut picked by our walk,
 # a clique graph built by us, a search over sets, a value doubled to meet another tool). 14 entries gained a source by
 # corroborate-9; could_be_iso_*_perturbed did not (igraph gives the counts, the comparison is ours).
-uncorroborated_entries = 195
+# 195 to 202 (single-fix): the seven other spatial_knn entries, where SciPy is asked for every point and the script
+# picks the nearest three.
+uncorroborated_entries = 202
 no_reference_entries = 37
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
@@ -369,7 +371,8 @@ no_reference_entries = 37
 # only our own marker are `no_value` and are not counted at all (446 of them had counted as corroborated).
 # 6899 to 7637 (single-fix, on corroborate-9's 4100): the rows of those sides, and those where a restated definition
 # had carried the name of a tool that gave no value there.
-uncorroborated_rows = 7637
+# 7637 to 7896 (single-fix): the 259 rows of those seven.
+uncorroborated_rows = 7896
 unexplained_entries = 0
 # 52 to 54 (def-fix-2): leiden_connected and leiden_connected_cpm, which held one tool's count of pieces
 # as the definition's value, are object checks now (the share of connected groups of the answered

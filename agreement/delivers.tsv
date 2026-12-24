@@ -2201,16 +2201,16 @@ spatial_group_geometry_ll2_chord	scipy	steps	the distances to the centroid; the 
 spatial_group_geometry_ll3_chord	scipy	steps	the distances to the centroid; the centroid, the mean and the root mean square are the script's
 spatial_group_geometry_ll3_surface	scipy	steps	the distances to the centroid; the centroid, the mean and the root mean square are the script's
 spatial_group_geometry_pl3	scipy	steps	the distances to the centroid; the centroid, the mean and the root mean square are the script's
-spatial_knn_c1	scipy	value	scipy.spatial
-spatial_knn_c2_p1	scipy	value	scipy.spatial
-spatial_knn_c2_p1_5	scipy	value	scipy.spatial
-spatial_knn_c3_manhattan	scipy	value	scipy.spatial
-spatial_knn_c4_p3	scipy	value	scipy.spatial
-spatial_knn_c5_chebyshev	scipy	value	scipy.spatial
+spatial_knn_c1	scipy	steps	every point with its distance; which are nearest, and what decides a tie, is the script's sort
+spatial_knn_c2_p1	scipy	steps	every point with its distance; which are nearest, and what decides a tie, is the script's sort
+spatial_knn_c2_p1_5	scipy	steps	every point with its distance; which are nearest, and what decides a tie, is the script's sort
+spatial_knn_c3_manhattan	scipy	steps	every point with its distance; which are nearest, and what decides a tie, is the script's sort
+spatial_knn_c4_p3	scipy	steps	every point with its distance; which are nearest, and what decides a tie, is the script's sort
+spatial_knn_c5_chebyshev	scipy	steps	every point with its distance; which are nearest, and what decides a tie, is the script's sort
 spatial_knn_ll2_chord	scipy	steps	the straight line between two points; the points from longitude, latitude and height are the script's
 spatial_knn_ll3_chord	scipy	steps	the straight line between two points; the points from longitude, latitude and height are the script's
 spatial_knn_ll3_surface	scipy	input	the height difference of each pair; the great-circle part and the whole distance are the script's (numpy)
-spatial_knn_pl3	scipy	value	scipy.spatial
+spatial_knn_pl3	scipy	steps	every point with its distance; which are nearest, and what decides a tie, is the script's sort
 spatial_within_c1	scipy	value	scipy.spatial
 spatial_within_c2_p1	scipy	value	scipy.spatial
 spatial_within_c2_p1_5	scipy	value	scipy.spatial

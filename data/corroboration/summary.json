@@ -2,21 +2,21 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 195,
+  "uncorroborated_entries": 202,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 7637,
+  "uncorroborated_rows": 7896,
   "unexplained_entries": 0,
   "constant_entries": 65
  },
  "pin": {
-  "uncorroborated_entries": 195,
+  "uncorroborated_entries": 202,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 7637,
+  "uncorroborated_rows": 7896,
   "unexplained_entries": 0,
   "constant_entries": 65
  },
  "raise": {
-  "rows": 2045,
+  "rows": 2108,
   "entries": 4,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -29,24 +29,24 @@
  },
  "entries": {
   "constant": 65,
-  "corroborated": 913,
+  "corroborated": 906,
   "no-reference": 37,
   "partial": 316,
-  "uncorroborated": 195
+  "uncorroborated": 202
  },
  "rows": {
   "constant": 1875,
-  "corroborated": 27474,
+  "corroborated": 27215,
   "no_value": 466,
-  "single": 7255,
+  "single": 7514,
   "split": 382,
   "unchecked": 7195
  },
  "corroborated_by": {
   "value_checked_rows": 35111,
-  "corroborated_rows": 27474,
+  "corroborated_rows": 27215,
   "two_tools": 11054,
-  "definition_tool": 15724,
+  "definition_tool": 15465,
   "tool_answer": 291,
   "definition_answer": 405,
   "definition_tool_in_tool_area": 2145,
@@ -92,20 +92,20 @@
   "sides": {
    "input": 25,
    "object": 64,
-   "steps": 182,
-   "value": 2188
+   "steps": 189,
+   "value": 2181
   },
   "corroborated_rows_of_objects_alone": 901
  },
  "corroborated_rows_of_markers": {
   "answer": 543,
-  "nan_or_empty": 851,
+  "nan_or_empty": 844,
   "number": 45,
   "refused": 188
  },
  "told_apart": {
-  "corroborated_entries": 913,
-  "counted_once": 852
+  "corroborated_entries": 906,
+  "counted_once": 845
  },
  "repeats": [
   [
@@ -1470,11 +1470,11 @@
  ],
  "vectors": {
   "value": 89562,
-  "uncorroborated": 14675,
+  "uncorroborated": 15193,
   "uncorroborated_by_oracle": {
-   "definition": 7139,
+   "definition": 7398,
    "networkx": 3732,
-   "scipy": 740,
+   "scipy": 999,
    "pyigraph": 604,
    "sna": 403,
    "tsna": 371,
@@ -1762,8 +1762,8 @@
    "uncorroborated": 9
   },
   "spatial": {
-   "corroborated": 21,
-   "uncorroborated": 20
+   "corroborated": 14,
+   "uncorroborated": 27
   },
   "spectral": {
    "corroborated": 40,
@@ -1835,7 +1835,7 @@
   "N11a": 40,
   "N11b": 78,
   "N11c": 131,
-  "N11d": 299
+  "N11d": 306
  },
  "no_second_source": {
   "kinds": {
@@ -2667,6 +2667,30 @@
     "kind": "steps",
     "reason": "scipy gives the distances to the centroid; the centroid, the mean and the root mean square are the script's"
    },
+   "spatial_knn_c1": {
+    "kind": "steps",
+    "reason": "scipy gives every point with its distance; which are nearest, and what decides a tie, is the script's sort"
+   },
+   "spatial_knn_c2_p1": {
+    "kind": "steps",
+    "reason": "scipy gives every point with its distance; which are nearest, and what decides a tie, is the script's sort"
+   },
+   "spatial_knn_c2_p1_5": {
+    "kind": "steps",
+    "reason": "scipy gives every point with its distance; which are nearest, and what decides a tie, is the script's sort"
+   },
+   "spatial_knn_c3_manhattan": {
+    "kind": "steps",
+    "reason": "scipy gives every point with its distance; which are nearest, and what decides a tie, is the script's sort"
+   },
+   "spatial_knn_c4_p3": {
+    "kind": "steps",
+    "reason": "scipy gives every point with its distance; which are nearest, and what decides a tie, is the script's sort"
+   },
+   "spatial_knn_c5_chebyshev": {
+    "kind": "steps",
+    "reason": "scipy gives every point with its distance; which are nearest, and what decides a tie, is the script's sort"
+   },
    "spatial_knn_ll2_chord": {
     "kind": "steps",
     "reason": "scipy gives the straight line between two points; the points from longitude, latitude and height are the script's"
@@ -2678,6 +2702,10 @@
    "spatial_knn_ll3_surface": {
     "kind": "steps",
     "reason": "scipy gives the height difference of each pair; the great-circle part and the whole distance are the script's (numpy)"
+   },
+   "spatial_knn_pl3": {
+    "kind": "steps",
+    "reason": "scipy gives every point with its distance; which are nearest, and what decides a tie, is the script's sort"
    },
    "spatial_within_ll2_chord": {
     "kind": "steps",
@@ -40925,7 +40953,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "57696d7bdb1d1aff5f3a0995ec4bf82ebcef2e9c118b07eed0d732d5dc3c0af5",
+   "sha256": "d4c9d7e432e49a3d567ede17b386092756a84f87c690c04203d74337a5f3a4af",
    "lines": 44647
   }
  }
