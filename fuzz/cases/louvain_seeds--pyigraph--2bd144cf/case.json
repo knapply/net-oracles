@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "louvain_seeds",
+ "group": "C37",
+ "tool": "pyigraph"
+}

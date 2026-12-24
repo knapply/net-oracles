@@ -620,6 +620,11 @@ gt_plfit_loglik_small:
       call: "the discrete power-law log-likelihood of the tail at the small-sample corrected exponent (see gt_plfit_alpha_small)"
     pyigraph:
       call: "ig.power_law_fit(degrees, xmin=2, method='discrete').L"
+      # igraph's exponent stops within d = 1e-4 of the maximizer (the tolerance of
+      # gt_plfit_alpha_small, held there; at most 2.4e-5 on 150 degree lists). At the exponent a
+      # corrected by (a - 1) / n the likelihood's slope is about (a - 1) Var(ln x) <= 1 / (a - 1),
+      # so the value moves by at most d / (a - 1), 5e-4 for a >= 1.2.
+      tolerance: {rel: 0, abs: 5.0e-4}
 
 gt_plfit_distance:
   params: {fn: gt_plfit_distance, xmin: 2.0}

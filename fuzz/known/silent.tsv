@@ -56,6 +56,30 @@ blockmodeling	structural_equivalence_euclidean	one_node	0	the script or the tool
 blockmodeling	structural_equivalence_euclidean	symmetric_nodes	0	open: not traced to a property of the graph
 blockmodeling	structural_equivalence_euclidean	zero_weights	0	the script or the tool gives no value with weights of 0
 blockmodeling	structural_equivalence_euclidean_weighted	weighted	0	open: not traced to a property of the graph
+boost	average_clustering_zero	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	betweenness	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	betweenness_normalized	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	betweenness_weighted	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	closeness	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	clustering_zero	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	conn_strong_partition	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	cr_mean_max	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	cr_mean_min	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	cr_mean_weighted_max	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	cr_mean_weighted_min	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	cr_ratio_max	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	cr_ratio_min	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	cut_points	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	diameter	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	distances	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	distances_weighted	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	eccentricity	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	eccentricity_out	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	layout_random_properties	never	0	positions drawn at random from committed inputs, by a script of its own outside the lane (layout_random_boost_oracle.py)
+boost	pl_layout_valid	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	radius	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	tree_mst_weight	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
+boost	tree_mst_weight_weighted	null_graph	0	the script gives no value on the graph without nodes, on which the driver would stop
 cdlib	compare_adjusted_rand	null_graph	0	the script or the tool gives no value on the graph without nodes
 cdlib	compare_ami	null_graph	0	the script or the tool gives no value on the graph without nodes
 cdlib	compare_nmi	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -606,8 +630,6 @@ definition	lr_qap_p	zero_weights	0	the script or the tool gives no value with we
 definition	lr_qap_y_p		0	open: not traced to a property of the graph
 definition	lr_qap_y_p	negative_weights	0	the script or the tool gives no value with negative weights
 definition	lr_qap_y_p	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	map_equation	never	0	open: answers no generated graph
-definition	map_equation_weighted	never	0	open: answers no generated graph
 definition	matching_max	undirected	0	open: not traced to a property of the graph
 definition	matching_max_weight	undirected	0	open: not traced to a property of the graph
 definition	matching_max_weight_card	undirected	0	open: not traced to a property of the graph
@@ -655,7 +677,6 @@ definition	nxs_topological_sorts_set		0	open: not traced to a property of the gr
 definition	nxs_topological_sorts_set	negative_weights	0	the script or the tool gives no value with negative weights
 definition	nxs_topological_sorts_set	zero_weights	0	the script or the tool gives no value with weights of 0
 definition	optimal_modularity	never	0	open: answers no generated graph
-definition	optimal_modularity_resolution	never	0	open: answers no generated graph
 definition	optimal_modularity_weighted	never	0	open: answers no generated graph
 definition	pagerank		41	the script answers small graphs only: a cap on its size
 definition	pagerank	negative_weights	0	the script or the tool gives no value with negative weights
@@ -928,12 +949,7 @@ definition	vf2pp_iso	zero_weights	0	the script or the tool gives no value with w
 definition	vf2pp_iso_labels		0	open: not traced to a property of the graph
 definition	vf2pp_iso_labels	negative_weights	0	the script or the tool gives no value with negative weights
 definition	vf2pp_iso_labels	zero_weights	0	the script or the tool gives no value with weights of 0
-definition	voronoi_all_radius1	never	0	open: answers no generated graph
-definition	voronoi_membership	never	0	open: answers no generated graph
-definition	voronoi_membership_all	never	0	open: answers no generated graph
 definition	voronoi_modularity	never	0	open: answers no generated graph
-definition	voronoi_radius1	never	0	open: answers no generated graph
-definition	voronoi_weighted	never	0	open: answers no generated graph
 definition	walktrap	never	0	open: answers no generated graph
 definition	walktrap_cut2	never	0	open: answers no generated graph
 definition	walktrap_membership	never	0	open: answers no generated graph
@@ -943,6 +959,14 @@ definition	walktrap_weighted	never	0	open: answers no generated graph
 egor	ego_density	null_graph	0	the script or the tool gives no value on the graph without nodes
 egor	ego_density_out	null_graph	0	the script or the tool gives no value on the graph without nodes
 egor	ei_index_node	null_graph	0	the script or the tool gives no value on the graph without nodes
+gephi	eigenvector		60	the million steps the driver asks for (its iteration is not converged after fewer, F014) can pass the limit of 20 s a measure has on a generated graph, whatever its tags
+gephi	eigenvector_undirected		60	the million steps the driver asks for (its iteration is not converged after fewer, F014) can pass the limit of 20 s a measure has on a generated graph, whatever its tags
+gephi	eigenvector_weighted		60	the million steps the driver asks for (its iteration is not converged after fewer, F014) can pass the limit of 20 s a measure has on a generated graph, whatever its tags
+gephi	louvain_quality	never	0	oracles/gephi_oracle.py leaves Louvain out on generated graphs: a draw that no seed fixes (F015), of a search that sometimes does not return (F016)
+gephi	louvain_quality_weighted	never	0	oracles/gephi_oracle.py leaves Louvain out on generated graphs: a draw that no seed fixes (F015), of a search that sometimes does not return (F016)
+gephi	pagerank		100	Gephi's PageRank does not end on some graphs of more than 100 nodes at the epsilon asked for, 1e-14 (as on real_small_senate_month within 300 s); the driver gives it 20 s on a generated graph
+gephi	pagerank_undirected		100	Gephi's PageRank does not end on some graphs of more than 100 nodes at the epsilon asked for, 1e-14 (as on real_small_senate_month within 300 s); the driver gives it 20 s on a generated graph
+gephi	pagerank_weighted		100	Gephi's PageRank does not end on some graphs of more than 100 nodes at the epsilon asked for, 1e-14 (as on real_small_senate_month within 300 s); the driver gives it 20 s on a generated graph
 graphblas	average_clustering_zero	null_graph	0	the script or the tool gives no value on the graph without nodes
 graphblas	clustering_zero	null_graph	0	the script or the tool gives no value on the graph without nodes
 graphblas	distances	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -1081,6 +1105,12 @@ infomap	infomap_partition	null_graph	0	the script or the tool gives no value on 
 infomap	infomap_partition_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
 infomap	map_equation	null_graph	0	the script or the tool gives no value on the graph without nodes
 infomap	map_equation_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+jgrapht	clique_number		90	the driver does not enumerate the cliques of a graph of degeneracy above 60 (up to (n - d) 3^(d / 3) of them)
+jgrapht	gt_tsp_christofides_ratio		19	the driver stops the exact search at 18 nodes, as the definition does (2^n subsets)
+jgrapht	gt_tsp_exact_length		19	the driver stops the exact search at 18 nodes, as the definition does (2^n subsets)
+jgrapht	gt_tsp_exact_valid		19	the driver stops the exact search at 18 nodes, as the definition does (2^n subsets)
+jgrapht	gt_tsp_heuristics_bound		19	the driver stops the exact search at 18 nodes, as the definition does (2^n subsets)
+jgrapht	max_cliques		90	the driver does not enumerate the cliques of a graph of degeneracy above 60 (up to (n - d) 3^(d / 3) of them)
 keyplayer	kpp_distance_fragmentation_optimum_k2	undirected	0	open: not traced to a property of the graph
 keyplayer	kpp_distance_fragmentation_single	no_two_paths	0	the script or the tool gives no value without a connected triple
 keyplayer	kpp_distance_fragmentation_single_weighted	undirected	0	open: not traced to a property of the graph
@@ -1149,7 +1179,6 @@ networkit	betweenness_normalized	one_node	0	the script or the tool gives no valu
 networkit	betweenness_normalized	zero_weights	0	the script or the tool gives no value with weights of 0
 networkit	betweenness_weighted	weighted	0	open: not traced to a property of the graph
 networkit	bicomponents	directed	0	open: not traced to a property of the graph
-networkit	bmatching_greedy_bsuitor	never	0	open: answers no generated graph
 networkit	clique_number	directed	0	open: not traced to a property of the graph
 networkit	closeness		0	open: not traced to a property of the graph
 networkit	closeness	negative_weights	0	the script or the tool gives no value with negative weights
@@ -1368,104 +1397,36 @@ pyigraph	closeness_weighted	zero_weights	0	the script or the tool gives no value
 pyigraph	closeness_weighted_strength	zero_weights	0	the script or the tool gives no value with weights of 0
 pyigraph	clustering_barrat	multi_edges	0	the script or the tool gives no value with parallel edges
 pyigraph	conn_all_pairs_node		60	the script stops after 45 s of processor time: a maximum flow for every pair of nodes
-pyigraph	conn_all_pairs_node	never	0	open: answers no generated graph
 pyigraph	conn_average_node		60	the script stops after 45 s of processor time: a maximum flow for every pair of nodes
-pyigraph	conn_average_node	never	0	open: answers no generated graph
 pyigraph	conn_average_node	null_graph	0	no pair of nodes, so no average
 pyigraph	conn_average_node	one_node	0	no pair of nodes, so no average
-pyigraph	conn_edge	never	0	open: answers no generated graph
-pyigraph	conn_edge_cut	never	0	open: answers no generated graph
-pyigraph	conn_edge_disjoint_paths	never	0	open: answers no generated graph
-pyigraph	conn_k_components	never	0	open: answers no generated graph
-pyigraph	conn_k_edge_components_2	never	0	open: answers no generated graph
-pyigraph	conn_k_edge_components_3	never	0	open: answers no generated graph
-pyigraph	conn_local_edge	never	0	open: answers no generated graph
-pyigraph	conn_local_node	never	0	open: answers no generated graph
-pyigraph	conn_node	never	0	open: answers no generated graph
-pyigraph	conn_node_cut	never	0	open: answers no generated graph
-pyigraph	conn_node_cut_networkx	never	0	open: answers no generated graph
-pyigraph	conn_node_disjoint_paths	never	0	open: answers no generated graph
-pyigraph	conn_st_edge_cut	never	0	open: answers no generated graph
-pyigraph	conn_st_node_cut	never	0	open: answers no generated graph
-pyigraph	conn_st_node_cut_networkx	never	0	open: answers no generated graph
-pyigraph	cyc_girth	never	0	open: answers no generated graph
 pyigraph	cyc_simple		6	the script does not list the cycles of a generated graph that may have more than 500,000 (at_most in cycles_pyigraph_oracle.py): igraph lists them all in one call, beyond 4 GB of memory
-pyigraph	cyc_simple	never	0	open: answers no generated graph
 pyigraph	cyc_simple_bound4		50	the script lists the cycles of at most 4 nodes on generated graphs of up to 2,500 edges
-pyigraph	cyc_simple_bound4	never	0	open: answers no generated graph
 pyigraph	distances_weighted	negative_weights	0	the script or the tool gives no value with negative weights
 pyigraph	distances_weighted_strength	weighted	0	open: not traced to a property of the graph
 pyigraph	eigenvector_weighted	negative_weights	0	the script or the tool gives no value with negative weights
-pyigraph	flow_gomory_hu_tree	never	0	open: answers no generated graph
-pyigraph	flow_gomory_hu_values	never	0	open: answers no generated graph
-pyigraph	flow_max_flow_valid	never	0	open: answers no generated graph
-pyigraph	flow_max_flow_valid_multi	never	0	open: answers no generated graph
-pyigraph	flow_max_value	never	0	open: answers no generated graph
-pyigraph	flow_max_value_multi	never	0	open: answers no generated graph
-pyigraph	flow_min_cut_largest	never	0	open: answers no generated graph
-pyigraph	flow_min_cut_largest_multi	never	0	open: answers no generated graph
-pyigraph	flow_min_cut_smallest	never	0	open: answers no generated graph
-pyigraph	flow_min_node_cut	never	0	open: answers no generated graph
-pyigraph	flow_min_node_cut_weighted	never	0	open: answers no generated graph
-pyigraph	fluid_seeds	never	0	open: answers no generated graph
-pyigraph	gb_antichain_width	never	0	open: answers no generated graph
-pyigraph	gb_edge_disjoint	never	0	open: answers no generated graph
-pyigraph	gb_k_edge_subgraphs	never	0	open: answers no generated graph
-pyigraph	gb_maxflow	never	0	open: answers no generated graph
-pyigraph	gb_mcb_weight	never	0	open: answers no generated graph
-pyigraph	gb_node_disjoint	never	0	open: answers no generated graph
-pyigraph	gb_stoer_wagner	never	0	open: answers no generated graph
-pyigraph	gt_diversity	never	0	open: answers no generated graph
-pyigraph	gt_diversity_weighted	never	0	open: answers no generated graph
-pyigraph	gt_fas_eades_bound	never	0	open: answers no generated graph
-pyigraph	gt_fas_eades_valid	never	0	open: answers no generated graph
-pyigraph	gt_fas_size	never	0	open: answers no generated graph
-pyigraph	gt_fas_valid	never	0	open: answers no generated graph
-pyigraph	gt_fvs_size	never	0	open: answers no generated graph
-pyigraph	gt_fvs_valid	never	0	open: answers no generated graph
-pyigraph	gt_is_clique_all	never	0	open: answers no generated graph
-pyigraph	gt_is_clique_even	never	0	open: answers no generated graph
-pyigraph	gt_is_clique_even_mutual	never	0	open: answers no generated graph
-pyigraph	gt_is_clique_first3	never	0	open: answers no generated graph
-pyigraph	gt_is_complete	never	0	open: answers no generated graph
-pyigraph	gt_plfit_alpha_continuous_small	never	0	open: answers no generated graph
-pyigraph	gt_plfit_alpha_small	never	0	open: answers no generated graph
-pyigraph	gt_plfit_distance	never	0	open: answers no generated graph
-pyigraph	gt_plfit_loglik_small	never	0	open: answers no generated graph
-pyigraph	gt_plfit_xmin	never	0	open: answers no generated graph
+pyigraph	fluid_seeds	two_nodes	0	igraph refuses more communities than the graph has nodes, and the entry asks for more than two
+pyigraph	gt_fas_size		20	the exact integer program can pass the limit of 10 s of processor time it has on a generated graph (oracles/cpu_limit.py), whatever its tags
+pyigraph	gt_fas_valid		20	the exact integer program can pass the limit of 10 s of processor time it has on a generated graph (oracles/cpu_limit.py), whatever its tags
+pyigraph	gt_fvs_size		20	the exact search can pass the limit of 10 s of processor time it has on a generated graph (oracles/cpu_limit.py), whatever its tags
+pyigraph	gt_fvs_valid		20	the exact search can pass the limit of 10 s of processor time it has on a generated graph (oracles/cpu_limit.py), whatever its tags
 pyigraph	harmonic_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
 pyigraph	kpp_distance_fragmentation_single_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
 pyigraph	kpp_distance_reach_single_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
-pyigraph	label_prop_fast_seeds	never	0	open: answers no generated graph
-pyigraph	label_prop_retention_seeds	never	0	open: answers no generated graph
-pyigraph	label_prop_seeds	never	0	open: answers no generated graph
-pyigraph	leiden_cpm	never	0	open: answers no generated graph
-pyigraph	leiden_modularity	never	0	open: answers no generated graph
-pyigraph	leiden_modularity_weighted	never	0	open: answers no generated graph
-pyigraph	leiden_seeds	never	0	open: answers no generated graph
-pyigraph	leiden_seeds_cpm	never	0	open: answers no generated graph
-pyigraph	leiden_seeds_weighted	never	0	open: answers no generated graph
-pyigraph	louvain_seeds	never	0	open: answers no generated graph
-pyigraph	louvain_seeds_resolution	never	0	open: answers no generated graph
-pyigraph	louvain_seeds_weighted	never	0	open: answers no generated graph
-pyigraph	motif_census_4_directed	never	0	open: answers no generated graph
-pyigraph	optimal_modularity_resolution	never	0	open: answers no generated graph
-pyigraph	paths_k_shortest_unweighted	never	0	open: answers no generated graph
-pyigraph	paths_k_shortest_weighted	never	0	open: answers no generated graph
+pyigraph	optimal_modularity		30	the exact integer program can pass the limit of 10 s of processor time it has on a generated graph (oracles/cpu_limit.py), whatever its tags
+pyigraph	optimal_modularity_resolution		30	the exact integer program can pass the limit of 10 s of processor time it has on a generated graph (oracles/cpu_limit.py), whatever its tags
+pyigraph	optimal_modularity_weighted		30	the exact integer program can pass the limit of 10 s of processor time it has on a generated graph (oracles/cpu_limit.py), whatever its tags
 pyigraph	reciprocity	no_two_paths	0	the script or the tool gives no value without a connected triple
 pyigraph	reciprocity_ratio	no_two_paths	0	the script or the tool gives no value without a connected triple
 pyigraph	small_world_sigma	undirected	0	open: not traced to a property of the graph
-pyigraph	spinglass_energy	never	0	open: answers no generated graph
-pyigraph	spinglass_energy_simple	never	0	open: answers no generated graph
+pyigraph	spinglass_energy	never	0	the script leaves the 50 annealing runs out on generated graphs (up to a minute each graph): the definition lists the partitions of four fixtures only, so no other tool answers there
+pyigraph	spinglass_energy_simple	never	0	the script leaves the 50 annealing runs out on generated graphs (up to a minute each graph): the definition lists the partitions of four fixtures only, so no other tool answers there
 pyigraph	transitivity	no_two_paths	0	the script or the tool gives no value without a connected triple
-pyigraph	voronoi_all_radius1	never	0	open: answers no generated graph
-pyigraph	voronoi_membership	never	0	open: answers no generated graph
-pyigraph	voronoi_membership_all	never	0	open: answers no generated graph
-pyigraph	voronoi_radius1	never	0	open: answers no generated graph
-pyigraph	voronoi_weighted	never	0	open: answers no generated graph
-rustworkx	dag_lexicographic	never	0	open: answers no generated graph
-rustworkx	dag_longest_length	never	0	open: answers no generated graph
-rustworkx	dag_longest_length_weighted	never	0	open: answers no generated graph
+pyigraph	voronoi_all_radius1	directed	0	igraph refuses a graph that is not simple, and a mutual pair of arcs is a parallel edge once directions are ignored; no tag marks such a pair
+pyigraph	voronoi_membership		5	igraph's search for the radius of highest modularity stops with 'Optimizer did not converge' on some graphs, whatever their tags
+pyigraph	voronoi_membership_all		5	igraph's search for the radius of highest modularity stops with 'Optimizer did not converge' on some graphs, whatever their tags
+pyigraph	voronoi_membership_all	directed	0	igraph refuses a graph that is not simple, and a mutual pair of arcs is a parallel edge once directions are ignored; no tag marks such a pair
+pyigraph	voronoi_weighted		0	where every edge has an end with no other neighbour, its edge clustering coefficient is infinite and its length 0, and there is no radius to try (a star, or pairs); no tag marks that
 rustworkx	eigenvector_networkx		0	open: not traced to a property of the graph
 rustworkx	eigenvector_networkx	negative_weights	0	the script or the tool gives no value with negative weights
 rustworkx	eigenvector_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes

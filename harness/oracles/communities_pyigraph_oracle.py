@@ -83,8 +83,12 @@ except ImportError:  # the tool is not installed here
     sys.exit(3)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import common  # noqa: E402
 from common import applies  # noqa: E402
 import unit  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cpu_limit  # noqa: E402
 
 ORACLE = "pyigraph"
 AREA = "communities"
@@ -234,13 +238,16 @@ def compute(e, fx):
         top = max(counts.values())
         return [float(first[max(k for k, c in counts.items() if c == top)])]
     if e["fn"] == "spinglass" and "output" not in e:
+        if common.FIXTURES != common.HERE / "fixtures":     # a generated graph: 50 annealing runs, up
+            return None                                     # to a minute, that no other tool answers
         return spinglass_energy(e, fx)
     if e["fn"] != "optimal_modularity" or e.get("weighted"):
         return None
     res = float(e.get("resolution", 1.0))
     g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=fx.directed)
-    cl = g.community_optimal_modularity(resolution=res)
-    q = g.modularity(cl.membership, resolution=res)
+    memb = cpu_limit.held(lambda: g.community_optimal_modularity(resolution=res).membership,
+                          "community_optimal_modularity's integer program", fx.name)
+    q = g.modularity(memb, resolution=res)
     return [-1.0 if math.isnan(q) else float(q)]
 
 

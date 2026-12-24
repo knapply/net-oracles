@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "pagerank_weighted",
+ "group": "O34",
+ "tool": "jgrapht"
+}

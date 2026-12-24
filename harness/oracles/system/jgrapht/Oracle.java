@@ -145,6 +145,11 @@ public class Oracle {
                 put(f, "coreness_all", r);
             });
             tryRun(f, "max_cliques", () -> {
+                // A graph of n nodes and degeneracy d has up to (n - d) 3^(d / 3) maximal cliques (Eppstein,
+                // Loeffler and Strash 2010): beyond d = 60 (a random graph of 190 nodes and density 0.8 has
+                // 145; no golden is above 28) the list is not asked for.
+                if (!f.directed && n > 0 && Collections.max(new Coreness<>(g).getScores().values()) > 60)
+                    throw new IllegalArgumentException("not enumerated: degeneracy above 60");
                 List<double[]> rows = new ArrayList<>();
                 for (Set<Integer> c : (Iterable<Set<Integer>>) () -> new BronKerboschCliqueFinder<>(g).iterator()) {
                     double[] r = c.stream().sorted().mapToDouble(Integer::doubleValue).toArray();

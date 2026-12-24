@@ -52,11 +52,12 @@ def connected(fx, pairs):
 
 
 def any_double_swap(fx, pairs):
+    # u - v and x - y become u - x and v - y; two loops would become one edge twice
     nb = neighbours(fx, pairs)
     ends = [(a, b) for a, b in pairs] + [(b, a) for a, b in pairs if a != b]
     for u, v in ends:
         for x, y in ends:
-            if u != x and v != y and x not in nb[u] and y not in nb[v]:
+            if u != x and v != y and x not in nb[u] and y not in nb[v] and (u != v or x != y):
                 return True
     return False
 

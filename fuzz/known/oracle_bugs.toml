@@ -623,3 +623,164 @@ against = ["definition", "networkx", "graphblas", "rustworkx"]
 # scores that add to 1: the residue, scaled to sum 1, against the vector
 within = {abs = 1.0}
 what = "scikit-network's HITS (F120): the sign of a singular vector is the one more of its entries have, the rounding residue on entries that are exactly 0 counted, so where few authority scores are nonzero the vector is taken with the wrong sign, clipped to 0, and the residue is what is returned, scaled to sum 1"
+
+# Found when igraph's (Python) scripts of the areas joined the fuzz lane; fuzz.md, O31 and O32.
+[[key]]
+entry = "gt_plfit_xmin"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O31"
+against = ["definition"]
+# a cut-off is a degree: 26 for 98 on senate_month is the largest share seen (0.73)
+within = {rel = 0.75}
+what = "igraph's power_law_fit returns a cut-off whose distance is not the smallest (F108), although its own fits at the fixed cut-offs give the definition's distances: for the degrees 1, 2, 3 it returns 1 (distance 0.2641) where its fit at 2 has 0.1941"
+
+[[key]]
+entry = "conn_k_components"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O32"
+against = ["definition", "networkx"]
+# a list of node sets has no size of difference
+within = {shape = true}
+what = "igraph's cohesive blocks are not always the maximal k-connected sets (F096): on m005_gnp_sparse of seed 20261226000 it gives a 2-block of 26 nodes and one of 4 (7, 17, 32, 42) where NetworkX's 2-component of 29 nodes holds both"
+
+# Found when the Boost driver joined the fuzz lane; fuzz.md, O33.
+[[key]]
+entry = "cr_mean_min"
+tool = "boost"
+class = "oracle_bug"
+group = "O33"
+against = ["definition"]
+cause = "one_loop_all_cost"
+# the script writes NA for the infinity Boost returns
+within = {abs = 0, nonfinite = "tool"}
+what = "Boost's cycle ratio search returns infinity, its value for a network without a cycle, where the ratio reaches its bound, the sum of |cost| over the least time (F201): one loop holds all the cost, or every cost is 0"
+
+[[key]]
+entry = "cr_mean_max"
+tool = "boost"
+class = "oracle_bug"
+group = "O33"
+against = ["definition"]
+cause = "one_loop_all_cost"
+# the script writes NA for the infinity Boost returns
+within = {abs = 0, nonfinite = "tool"}
+what = "Boost's cycle ratio search returns infinity, its value for a network without a cycle, where the ratio reaches its bound, the sum of |cost| over the least time (F201): one loop holds all the cost, or every cost is 0"
+
+[[key]]
+entry = "cr_ratio_min"
+tool = "boost"
+class = "oracle_bug"
+group = "O33"
+against = ["definition"]
+cause = "one_loop_all_cost"
+# the script writes NA for the infinity Boost returns
+within = {abs = 0, nonfinite = "tool"}
+what = "Boost's cycle ratio search returns infinity, its value for a network without a cycle, where the ratio reaches its bound, the sum of |cost| over the least time (F201): one loop holds all the cost, or every cost is 0"
+
+[[key]]
+entry = "cr_ratio_max"
+tool = "boost"
+class = "oracle_bug"
+group = "O33"
+against = ["definition"]
+cause = "one_loop_all_cost"
+# the script writes NA for the infinity Boost returns
+within = {abs = 0, nonfinite = "tool"}
+what = "Boost's cycle ratio search returns infinity, its value for a network without a cycle, where the ratio reaches its bound, the sum of |cost| over the least time (F201): one loop holds all the cost, or every cost is 0"
+
+[[key]]
+entry = "cr_mean_weighted_min"
+tool = "boost"
+class = "oracle_bug"
+group = "O33"
+against = ["definition"]
+cause = "one_loop_all_weight"
+# the script writes NA for the infinity Boost returns
+within = {abs = 0, nonfinite = "tool"}
+what = "Boost's cycle ratio search returns infinity, its value for a network without a cycle, where the ratio reaches its bound, the sum of |cost| over the least time (F201): one loop holds all the cost, or every cost is 0"
+
+[[key]]
+entry = "cr_mean_weighted_max"
+tool = "boost"
+class = "oracle_bug"
+group = "O33"
+against = ["definition"]
+cause = "one_loop_all_weight"
+# the script writes NA for the infinity Boost returns
+within = {abs = 0, nonfinite = "tool"}
+what = "Boost's cycle ratio search returns infinity, its value for a network without a cycle, where the ratio reaches its bound, the sum of |cost| over the least time (F201): one loop holds all the cost, or every cost is 0"
+
+# Found when the JGraphT driver joined the fuzz lane; fuzz.md, O34 and O35.
+[[key]]
+entry = "pagerank_weighted"
+tool = "jgrapht"
+class = "oracle_bug"
+group = "O34"
+cause = "weightless_node"
+# scores that sum to 1
+within = {abs = 1.0, nonfinite = "tool"}
+what = "JGraphT's PageRank divides 0 by 0 at a node whose edges all weigh 0 (F202): the nodes they lead to get NaN, and the others the scores of the first step"
+
+[[key]]
+entry = "pagerank_weighted"
+tool = "jgrapht"
+class = "oracle_bug"
+group = "O35"
+cause = "loop_after_isolated_first"
+# scores that sum to 1
+within = {abs = 1.0, nonfinite = "tool"}
+what = "JGraphT's PageRank gives a node with a self-loop NaN on an undirected graph whose first node is isolated (F203), and the others the scores of the first step"
+
+[[key]]
+entry = "pagerank_networkx"
+tool = "jgrapht"
+class = "oracle_bug"
+group = "O35"
+cause = "loop_after_isolated_first"
+# scores that sum to 1
+within = {abs = 1.0, nonfinite = "tool"}
+what = "JGraphT's PageRank gives a node with a self-loop NaN on an undirected graph whose first node is isolated (F203), and the others the scores of the first step"
+
+# Found when the Gephi driver joined the fuzz lane; fuzz.md, O36.
+[[key]]
+entry = "eigenvector"
+tool = "gephi"
+class = "oracle_bug"
+group = "O36"
+cause = "slow_power_iteration"
+# the largest distance seen from the eigenvector, 0.4973 on the corpus network activsg200, rounded up
+within = {abs = 0.5}
+what = "Gephi's eigenvector centrality is a power iterate that has not converged, and nothing in its output says so (F014)"
+
+[[key]]
+entry = "eigenvector_undirected"
+tool = "gephi"
+class = "oracle_bug"
+group = "O36"
+cause = "slow_power_iteration_undirected"
+# both vectors are scaled to maximum 1; 0.9996 is the distance on the corpus network osm_village
+within = {abs = 1.0}
+what = "Gephi's eigenvector centrality is a power iterate that has not converged, and nothing in its output says so (F014)"
+
+# From an enumeration of every digraph of 3 and 4 nodes; fuzz.md, O37.
+[[key]]
+entry = "cyc_simple"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O37"
+cause = "cycle_entered_late"
+# a cycle that igraph invents is on no key
+within = {fewer = true}
+what = "python-igraph's simple_cycles leaves out cycles that a depth-first walk in the order of the node numbers meets first at another node than their smallest (F206)"
+
+[[key]]
+entry = "cyc_simple_bound4"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O37"
+cause = "cycle_entered_late"
+# a cycle that igraph invents is on no key
+within = {fewer = true}
+what = "python-igraph's simple_cycles leaves out cycles that a depth-first walk in the order of the node numbers meets first at another node than their smallest (F206)"

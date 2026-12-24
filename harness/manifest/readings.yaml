@@ -222,6 +222,52 @@ betweenness_as_bct:
         twice the measure's sum over unordered ones on an undirected network. (entry
         betweenness)
 
+betweenness_weighted_as_bct:
+  params: {fn: reading, of: betweenness_weighted, tool: bct, rule: bct_betweenness}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  oracles:
+    definition:
+      call: >-
+        betweenness on weighted shortest paths over the matrix of lengths a BCT call takes: no
+        loops, parallel arcs once at the shortest length, a length of 0 no connection; the sum
+        over ordered pairs, twice the measure's on an undirected network. (entry
+        betweenness_weighted)
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        As for the measure: a negative length leaves shortest paths without a definition here.
+
+degree_in_as_bct:
+  params: {fn: reading, of: degree_in, tool: bct, graph: [no_loops, one_edge]}
+  applies_to: directed
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        the degrees on the binary matrix a BCT call takes: one arc per ordered pair and no
+        loops. (entry degree_in)
+
+degree_out_as_bct:
+  params: {fn: reading, of: degree_out, tool: bct, graph: [no_loops, one_edge]}
+  applies_to: directed
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        the degrees on the binary matrix a BCT call takes: one arc per ordered pair and no
+        loops. (entry degree_out)
+
+degree_all_noloops_as_bct:
+  params: {fn: reading, of: degree_all_noloops, tool: bct, graph: [one_edge]}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        the degrees on the binary matrix a BCT call takes: one arc per ordered pair and no
+        loops. (entry degree_all_noloops)
+
 eccentricity_as_bct:
   params: {fn: reading, of: eccentricity, tool: bct, rule: bct_eccentricity}
   applies_to: any
@@ -389,6 +435,54 @@ coreness_all_as_bctpy:
         the definition of coreness_all on the network as bctpy reads it: directions ignored,
         each pair of nodes joined once, loops left out
 
+eccentricity_as_jgrapht:
+  params: {fn: reading, of: eccentricity, tool: jgrapht, rule: strict_eccentricity}
+  applies_to: any
+  non_numbers: [nan, inf]
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        JGraphT's eccentricity follows the direction of the arcs and is infinite for a node that
+        does not reach every other node: the longest distance from each node along the arcs.
+        (entry eccentricity)
+
+radius_as_jgrapht:
+  params: {fn: reading, of: radius, tool: jgrapht, rule: strict_eccentricity}
+  applies_to: any
+  non_numbers: [nan, inf]
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        JGraphT's eccentricity follows the direction of the arcs and is infinite for a node that
+        does not reach every other node: the longest distance from each node along the arcs, the
+        least of those. (entry radius)
+
+eccentricity_as_boost:
+  params: {fn: reading, of: eccentricity, tool: boost, rule: strict_eccentricity}
+  applies_to: any
+  non_numbers: [nan, inf]
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        Boost's eccentricity follows the direction of the arcs and is infinite for a node that
+        does not reach every other node: the longest distance from each node along the arcs.
+        (entry eccentricity)
+
+radius_as_boost:
+  params: {fn: reading, of: radius, tool: boost, rule: strict_eccentricity}
+  applies_to: any
+  non_numbers: [nan, inf]
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        Boost's eccentricity follows the direction of the arcs and is infinite for a node that
+        does not reach every other node: the longest distance from each node along the arcs, the
+        least of those. (entry radius)
+
 clustering_onnela_as_bctpy:
   params: {fn: reading, of: clustering_onnela, tool: bctpy, graph: [sum_edges, no_zero_weights]}
   applies_to: undirected
@@ -416,6 +510,22 @@ distances_weighted_as_bctpy:
       undefined_when: [negative_weights]
       undefined_reason: >-
         As for the tool: Dijkstra's search needs lengths of at least 0.
+
+betweenness_weighted_as_bctpy:
+  params: {fn: reading, of: betweenness_weighted, tool: bctpy, graph: [least_edge, no_zero_weights]}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  oracles:
+    definition:
+      call: >-
+        betweenness on weighted shortest paths, evaluated on the connection matrix bctpy reads:
+        parallel edges once, the shortest one, and a length of 0 no connection. (entry
+        betweenness_weighted)
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        A negative length leaves shortest paths without a definition here; betweenness_weighted
+        declares the same.
 
 radius_as_bctpy:
   params: {fn: reading, of: radius, tool: bctpy, rule: bctpy_charpath}
@@ -1220,6 +1330,19 @@ pagerank_weighted_as_networkit:
       undefined_when: [negative_weights]
       undefined_reason: As for the definition of pagerank_weighted, whose undefined_reason says why.
 
+pagerank_weighted_as_jgrapht:
+  params: {fn: reading, of: pagerank_weighted, tool: jgrapht, with: {loops: once}}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-09, abs: 1.0e-11}
+  oracles:
+    definition:
+      call: >-
+        the definition of pagerank_weighted on the network as jgrapht reads it: an undirected
+        loop counted once
+      undefined_when: [negative_weights]
+      undefined_reason: As for the definition of pagerank_weighted, whose undefined_reason says why.
+
 pagerank_weighted_as_rustworkx:
   params: {fn: reading, of: pagerank_weighted, tool: rustworkx, with: {loops: once}}
   applies_to: any
@@ -1244,16 +1367,69 @@ bridges_as_rustworkx:
         the definition of bridges on the network as rustworkx reads it: parallel edges as one
 
 pagerank_weighted_as_gephi:
-  params: {fn: reading, of: pagerank_weighted, tool: gephi, graph: [no_loops]}
+  params: {fn: reading, of: pagerank_weighted, tool: gephi, rule: gephi_pagerank}
+  # nan: 0 / 0 at a node whose edges to others weigh 0 in total (F205)
+  non_numbers: [nan]
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-09, abs: 1.0e-11}
   oracles:
     definition:
       call: >-
-        the definition of pagerank_weighted on the network as gephi reads it: loops left out
+        the scores of Gephi's PageRank by weights: rank to each neighbour but the node itself in
+        shares of its weight over the total weight of those edges (NaN where that is 0, finding F205;
+        lost where the node has loops alone, F017); the iteration ends at the first step in which
+        no score grows. (entry pagerank_weighted)
       undefined_when: [negative_weights]
       undefined_reason: As for the definition of pagerank_weighted, whose undefined_reason says why.
+
+eigenvector_undirected_as_gephi:
+  params: {fn: reading, of: eigenvector, tool: gephi, graph: [opposites_once], with: {loops: once}, edgeless: 0}
+  applies_to: directed
+  tolerance: {rel: 2.0e-10, abs: 2.0e-11}
+  oracles:
+    definition:
+      call: >-
+        the eigenvector of the matrix Gephi reads: an undirected loop once, a pair of opposite
+        arcs one edge; 0 without edges. (entry eigenvector_undirected)
+
+eigenvector_as_gephi:
+  params: {fn: reading, of: eigenvector, tool: gephi, with: {loops: once}, edgeless: 0}
+  applies_to: any
+  tolerance: {rel: 2.0e-10, abs: 2.0e-11}
+  oracles:
+    definition:
+      call: >-
+        the eigenvector of the matrix Gephi reads: an undirected loop once; 0 without edges.
+        (entry eigenvector)
+      undefined_on: [two_triangles_isolate, pair, real_small_glottolog_chibchan, real_small_go_slim]
+      undefined_reason: >-
+        As for the definition of eigenvector: two components share the largest eigenvalue on
+        two_triangles_isolate, and the directed networks without a cycle have no eigenvalue but 0.
+
+pagerank_undirected_as_gephi:
+  params: {fn: reading, of: pagerank_undirected, tool: gephi, rule: gephi_pagerank}
+  applies_to: directed
+  tolerance: {rel: 1.0e-9, abs: 1.0e-11}
+  oracles:
+    definition:
+      call: >-
+        the scores of Gephi's PageRank: rank to each distinct neighbour but the node itself in
+        shares of 1 / the degree with every parallel edge and loop counted (the shares of the
+        others are lost, findings F017 and F105), opposite arcs one edge; the iteration ends at
+        the first step in which no score grows. (entry pagerank_undirected)
+
+pagerank_as_gephi:
+  params: {fn: reading, of: pagerank, tool: gephi, rule: gephi_pagerank}
+  applies_to: any
+  tolerance: {rel: 1.0e-9, abs: 1.0e-11}
+  oracles:
+    definition:
+      call: >-
+        the scores of Gephi's PageRank: rank to each distinct neighbour but the node itself in
+        shares of 1 / the degree with every parallel edge and loop counted (the shares of the
+        others are lost, findings F017 and F105); the iteration ends at the first step in which
+        no score grows. (entry pagerank)
 
 gm_normalized_laplacian_as_graspologic:
   params: {fn: reading, of: gm_normalized_laplacian, tool: graspologic, rule: graspologic_laplacian}

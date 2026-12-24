@@ -74,15 +74,14 @@ coreness_all:
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: kcoreness_centrality_bu, on the
         binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
-      expect: [{same_as: networkx}]
-      differs_on:
-      - multi_loops_und
+      expect: [{same_as: definition/coreness_all_as_bctpy}]
+      differs_when: [loops, multi_edges]
       reason: 'A bct call takes a binary adjacency matrix, which cannot carry loops or parallel
         edges: the driver keeps one arc per ordered pair and drops loops, while the candidate counts
         every edge.'
-      undefined_reason: kcoreness_centrality_bu is defined for undirected matrices only.
       undefined_when:
       - directed
+      undefined_reason: kcoreness_centrality_bu is defined for undirected matrices only.
     graphtool:
       call: "gt.kcore_decomposition(g, mode = 'total') (graphtool_core_oracle.py)"
 
@@ -521,7 +520,7 @@ louvain_quality:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: mean over 20 runs, on the main thread of a fresh JVM, of Modularity (setRandom(false), setUseWeight(false), setResolution(1.0)).getModularity() (oracles/system/gephi/Oracle.java, Louvain20.java); an unseeded draw, fixed by the run order (see louvain_quality_weighted)"
-      differs_on: [multi_loops_und]
+      differs_when: [loops]
       reason: "With self-loops Gephi's modularity changes (mean of 20 runs 0.249 with the loops, 0.321 with the loops removed and parallel edges kept); the candidate and the definition oracle count a loop as degree 2, the standard modularity of a multigraph."
     networkx:
       call: "mean over seeds 1..20 of modularity(G, louvain_communities(G, weight = None, seed = s))"

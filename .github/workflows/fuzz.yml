@@ -166,6 +166,23 @@ jobs:
           ln -sf "$RUNNER_TEMP/gt/bin/python" "$NETORACLES_ORACLE_ENVS/graph-tool/bin/python"
           "$NETORACLES_ORACLE_ENVS/graph-tool/bin/python" -c 'import graph_tool; print("graph-tool", graph_tool.__version__)'
 
+      # The native tools (Boost, OpenJDK, Octave) in their locked prefix, installed and checked against
+      # the lock once here (the scripts start once per graph and find it there), and the pinned files
+      # they read, from the cache the oracles workflow saves.
+      - name: Install (native tools from the lock)
+        if: ${{ matrix.group == 'system' }}
+        run: bash -c 'source harness/tools/oracle_env.sh'
+      - name: Pinned downloads (restore the cache)
+        if: ${{ matrix.group == 'system' }}
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
+        with:
+          path: ~/.cache/net-oracles/downloads
+          key: pinned-downloads-${{ runner.os }}-${{ hashFiles('harness/tools/locks/downloads.txt') }}
+          restore-keys: pinned-downloads-${{ runner.os }}-
+      - name: Pinned downloads (fetch what the cache lacks, check every file against its pin)
+        if: ${{ matrix.group == 'system' }}
+        run: python harness/tools/pinned_fetch.py --all
+
       # R and its packages from the lock (shared with the oracles workflow).
       - name: Install (R from the lock)
         id: rinstall

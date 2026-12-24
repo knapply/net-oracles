@@ -76,6 +76,23 @@ class Within(unittest.TestCase):
         self.assertEqual(run({"x": [1.0, 2.0], "y": [1.0]}, [dict(KEY, within={"shape": True})]),
                          {("x", "y"): "known"})
 
+    def test_fewer_holds_only_for_a_part_of_the_other_side(self):
+        """A tool that leaves cycles out is known, one that invents or repeats one, or has them all, is not."""
+        truth = [(0.0, 1.0), (1.0, 2.0)]
+        for mine, want in (([(1.0, 2.0)], True), ([], True), (truth, False), ([(0.0, 2.0)], False),
+                           ([(0.0, 2.0), (1.0, 2.0)], False), ([(1.0, 2.0), (1.0, 2.0)], False)):
+            fits = triage.within_fn(("x", "y"), mine, truth, "sets")
+            self.assertEqual(fits(dict(KEY, within={"fewer": True})), want, mine)
+        self.assertFalse(triage.within_fn(("y", "x"), truth, [(1.0, 2.0)], "sets")(
+            dict(KEY, tool="y", within={"fewer": True})))
+        self.assertTrue(triage.bad_within({"fewer": True, "shape": True}))
+
+    def test_cycle_entered_late(self):
+        for arcs, want in (([(0, 2), (1, 2), (2, 1)], True), ([(1, 2), (2, 1)], False),
+                           ([(0, 1), (1, 2), (2, 1)], False), ([(0, 2), (1, 2)], False)):
+            self.assertEqual(triage.cycle_entered_late(3, True, [(u, v, 1.0) for u, v in arcs]), want, arcs)
+        self.assertFalse(triage.cycle_entered_late(3, False, [(0, 2, 1.0), (1, 2, 1.0), (0, 1, 1.0)]))
+
     def test_within_absolute(self):
         key = dict(KEY, within={"abs": 1e-6})
         self.assertEqual(run({"x": [0.0], "y": [5e-7]}, [key]), {("x", "y"): "known"})

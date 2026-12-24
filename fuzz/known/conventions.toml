@@ -811,3 +811,28 @@ when = ["periodic"]
 # is the bound
 within = {peak = 1.0}
 what = "sna's evcent iterates x <- A x from the uniform vector, which alternates on a strongly connected digraph whose cycle lengths share a divisor (a bipartite one among them): that many eigenvalues have the largest modulus. sna warns that the iteration limit was reached without convergence and returns the last iterate (0.6118, 0.6118, 0.2534, 0.4326 on a 4-node digraph with eigenvalues 1.5538 and -1.5538), where the Perron vector is unique (0.5858, 0.6436, 0.2666, 0.4142)"
+
+# Found when the community script of python-igraph joined the fuzz lane; fuzz.md, C36.
+[[key]]
+entry = "voronoi_radius1"
+tool = "pyigraph"
+class = "convention"
+group = "C36"
+against = ["definition"]
+cause = "mutual_arcs"
+# two partitions, whose difference has no size
+within = {shape = true}
+what = "igraph's edge clustering coefficient counts both arcs of a mutual pair in the degrees, the definition one edge of the underlying undirected graph, so the arc lengths differ"
+
+# Found when the community script of python-igraph joined the fuzz lane; fuzz.md, C37.
+[[key]]
+entry = "louvain_seeds"
+tool = "pyigraph"
+class = "convention"
+group = "C37"
+against = ["networkx"]
+# a sample holds (modularity, number of communities) per seed, compared in sorted order. The largest gaps
+# on the 90 samples of a local fuzz run (this entry, the weighted one and the one with a resolution):
+# 0.055 and 3; twice that is allowed, per column
+within = {abs = [0.11, 6.0]}
+what = "The law of the Louvain method's outcome depends on how ties between equal gains are broken and in which order nodes are visited, which neither tool documents: on a 12-node graph of 57 edges both tools reach the same two modularities, the better in 58 of NetworkX's 200 seeds and 109 of igraph's (chi-square p 2.3e-7)"

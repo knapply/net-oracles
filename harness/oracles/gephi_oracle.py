@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import common  # noqa: E402
 import system_run as sr  # noqa: E402
 import unit  # noqa: E402
 
@@ -44,7 +45,10 @@ def batch(fixtures: Path, out: Path) -> None:
     jar, = sr.pinned(f"gephi-toolkit-{GEPHI}-all.jar")
     with sr.built("gephi", lambda d: sr.run([javac, "-d", str(d), "-cp", jar, str(src / "Oracle.java"),
                                              str(src / "Louvain20.java")])) as d:
-        sr.run([java, "-Djava.awt.headless=true", "-cp", sr.classpath(jar, str(d)), "Oracle", str(fixtures),
+        # On generated graphs Louvain is left out (a draw no seed fixes, F015, of a search that sometimes
+        # does not return, F016), and a measure that does not end is given up after 20 s.
+        fuzz = [] if common.FIXTURES == common.HERE / "fixtures" else ["-Dnolouvain=true", "-Dlimit=20"]
+        sr.run([java, "-Djava.awt.headless=true", *fuzz, "-cp", sr.classpath(jar, str(d)), "Oracle", str(fixtures),
                 str(out)])
 
 

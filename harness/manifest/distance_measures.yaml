@@ -666,8 +666,7 @@ dm_global_efficiency:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: efficiency_bin, on the binary adjacency
         matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
       expect: [{values: [nan]}]
-      differs_on:
-      - single_node
+      differs_when: [one_node]
       reason: 'The efficiency of a one-node network is 0/0: BCT returns NaN, the candidate 0.'
     graphtool:
       call: >-
@@ -732,8 +731,7 @@ dm_local_efficiency:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: mean(efficiency_bin(A, 1)), on the
         binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
       expect: [{same_as: definition/dm_local_efficiency_definition}]
-      differs_on:
-      - multi_loops_und
+      differs_when: [loops]
       reason: >-
         A bct call takes a binary adjacency matrix, which cannot carry loops or parallel edges: the
         driver keeps one arc per ordered pair and drops loops, while the candidate counts every edge.

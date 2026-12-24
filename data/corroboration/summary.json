@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 149,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5705,
+  "uncorroborated_rows": 5695,
   "unexplained_entries": 0,
   "constant_entries": 54
  },
  "pin": {
   "uncorroborated_entries": 149,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5705,
+  "uncorroborated_rows": 5695,
   "unexplained_entries": 0,
   "constant_entries": 54
  },
  "raise": {
-  "rows": 1586,
+  "rows": 1582,
   "entries": 3,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -29,25 +29,25 @@
  },
  "entries": {
   "constant": 54,
-  "corroborated": 978,
+  "corroborated": 980,
   "no-reference": 37,
-  "partial": 301,
-  "reading": 135,
+  "partial": 299,
+  "reading": 158,
   "uncorroborated": 149
  },
  "rows": {
   "constant": 1470,
-  "corroborated": 30076,
-  "reading": 3447,
-  "single": 5241,
-  "split": 464,
-  "unchecked": 7361
+  "corroborated": 30085,
+  "reading": 3928,
+  "single": 5238,
+  "split": 457,
+  "unchecked": 7381
  },
  "corroborated_by": {
-  "value_checked_rows": 35781,
-  "corroborated_rows": 30076,
+  "value_checked_rows": 35780,
+  "corroborated_rows": 30085,
   "two_tools": 10316,
-  "definition_tool": 19173,
+  "definition_tool": 19182,
   "tool_answer": 298,
   "definition_answer": 289,
   "definition_tool_in_tool_area": 2510,
@@ -1143,10 +1143,10 @@
   }
  ],
  "vectors": {
-  "value": 88302,
-  "uncorroborated": 9949,
+  "value": 88236,
+  "uncorroborated": 9939,
   "uncorroborated_by_oracle": {
-   "definition": 5245,
+   "definition": 5236,
    "networkx": 3678,
    "stats": 213,
    "pyigraph": 194,
@@ -1157,8 +1157,8 @@
    "signnet": 48,
    "jgrapht": 37,
    "infomap": 28,
-   "graphblas": 2,
    "backbone": 1,
+   "graphblas": 1,
    "keyplayer": 1,
    "networkit": 1
   }
@@ -1296,9 +1296,9 @@
   },
   "graph_theory": {
    "constant": 4,
-   "corroborated": 18,
+   "corroborated": 20,
    "no-reference": 4,
-   "partial": 8,
+   "partial": 6,
    "uncorroborated": 5
   },
   "groups": {
@@ -1393,7 +1393,7 @@
    "partial": 2
   },
   "readings": {
-   "reading": 128
+   "reading": 151
   },
   "rem": {
    "corroborated": 40,
@@ -1491,7 +1491,7 @@
  "lanes": {
   "N11a": 20,
   "N11b": 76,
-  "N11c": 145,
+  "N11c": 143,
   "N11d": 246
  },
  "no_second_source": {
@@ -2268,27 +2268,27 @@
   "rows_one_source": 4278
  },
  "readings": {
-  "entries": 135,
-  "rows": 3447,
+  "entries": 158,
+  "rows": 3928,
   "by_lineage": {
    "backbone": 7,
-   "bct": 8,
+   "bct": 23,
    "blockmodeling": 3,
-   "boost": 2,
+   "boost": 4,
    "concorr": 2,
    "egor": 1,
-   "gephi": 3,
+   "gephi": 7,
    "graphblas": 15,
    "graphtool": 12,
    "graspologic": 3,
    "igraph": 7,
-   "infomap": 1,
-   "jgrapht": 3,
+   "infomap": 2,
+   "jgrapht": 6,
    "keyplayer": 2,
    "networkit": 4,
    "networkx": 44,
    "rustworkx": 2,
-   "sknetwork": 8,
+   "sknetwork": 6,
    "sna": 8
   }
  },
@@ -37129,8 +37129,8 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "10b915567ad606506540b79c097f9512a9cb099d93f578c77785e32fb08df4c0",
-   "lines": 48059
+   "sha256": "7cc207f9e80b8a53332c57efb40bb892d8e833da3bf7caa6fc9d937fc909f441",
+   "lines": 48559
   }
  }
 }

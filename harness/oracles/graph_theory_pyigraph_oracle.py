@@ -24,6 +24,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import applies  # noqa: E402
 import unit  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cpu_limit  # noqa: E402
+
 ORACLE = "pyigraph"
 AREA = "graph_theory"
 MEASURES = {}
@@ -61,13 +64,7 @@ def _clique(fx, e):
 
 @measure("gt_fas_size")
 def _fas(fx, e):
-    # The exact (integer programming) method; the keyword was renamed from
-    # `algo` to `method` between python-igraph releases.
-    g = build(fx)
-    try:
-        return [len(g.feedback_arc_set(method="ip"))]
-    except TypeError:
-        return [len(g.feedback_arc_set(algo="ip"))]
+    return [len(feedback_arcs(fx, "ip"))]      # the exact (integer programming) method
 
 
 def degrees(fx):
@@ -138,23 +135,29 @@ def acyclic_without(fx, nodes=(), edge_ids=()):
 
 @measure("gt_fvs_size")
 def _fvs_size(fx, e):
-    return [len(build(fx).feedback_vertex_set())]
+    return [len(feedback_vertices(fx))]
 
 
 @measure("gt_fvs_valid")
 def _fvs_valid(fx, e):
     """1 when removing igraph's minimum feedback vertex set leaves no cycle and its members are
     distinct: the property the entry asks of the candidate's set, checked on igraph's."""
-    fvs = build(fx).feedback_vertex_set()
+    fvs = feedback_vertices(fx)
     return [int(len(set(fvs)) == len(fvs) and acyclic_without(fx, nodes=fvs))]
 
 
+def feedback_vertices(fx):
+    return cpu_limit.held(lambda: build(fx).feedback_vertex_set(), "feedback_vertex_set", fx.name)
+
+
 def feedback_arcs(fx, method):
-    g = build(fx)
-    try:
-        return g.feedback_arc_set(method=method)
-    except TypeError:
-        return g.feedback_arc_set(algo=method)
+    def call():
+        g = build(fx)
+        try:                    # the keyword was renamed from `algo` between python-igraph releases
+            return g.feedback_arc_set(method=method)
+        except TypeError:
+            return g.feedback_arc_set(algo=method)
+    return cpu_limit.held(call, "feedback_arc_set's integer program", fx.name) if method == "ip" else call()
 
 
 @measure("gt_fas_valid")

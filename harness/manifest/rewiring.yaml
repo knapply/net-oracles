@@ -25,7 +25,7 @@ swap_double:
     definition:
       call: "the contract: degrees kept, simple, as many edges (rewiring_definition_oracle.py)"
     networkx:
-      call: "nx.double_edge_swap(G, nswap = 10, max_tries = 1000, seed = 7), contract checked on its result"
+      call: "nx.double_edge_swap(G, nswap = 10, max_tries = 100000, seed = 7), contract checked on its result"
 
 swap_connected:
   params: {fn: swap_contract, procedure: connected}

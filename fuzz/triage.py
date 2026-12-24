@@ -55,6 +55,8 @@ explains, so that one that grows past the size recorded is no longer known:
     nonfinite  the side that may have a NaN, NA or infinity where the other has none:
                "tool" (the blamed one), "other" or "any"
     shape      true: lists of another length, or labels and groups, whose difference has no size
+    fewer      true (alone, on a key with a `tool`): the tool's list or collection of sets leaves out
+               some of the other side's and holds nothing that is not there
 
 `gives`: [c, ...] (optional) is the whole wrong output the key blames the tool for: beside
 `within` it explains the pair only where every value of the tool is one of these constants, so another
@@ -135,7 +137,7 @@ import math
 import re
 import sys
 import tomllib
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -220,7 +222,108 @@ def subset_value_missing(n: int, directed: bool, edges: list[tuple[int, int, flo
     return any(u % 2 == 0 and (7 * v) % 5 not in held for u, v in arcs)
 
 
-CAUSES = {"lost_ties": lost_ties, "subset_value_missing": subset_value_missing}
+def one_loop_all_cost(n: int, directed: bool, edges: list[tuple[int, int, float]]) -> bool:
+    """Whether at most one arc, a loop, has a cost other than 0 under the costs ((7 e + 3) % 11) - 3 of
+    the cr_* entries (e the arc's position): only then can a cycle's ratio reach the bound, the sum of
+    |cost| over the least time, at which Boost says that there is no cycle (F201)."""
+    costs = [((7 * i + 3) % 11) - 3 for i in range(len(edges))]
+    return sum(map(abs, costs)) == max((abs(c) for c, (u, v, _w) in zip(costs, edges) if u == v), default=0)
+
+
+def one_loop_all_weight(n: int, directed: bool, edges: list[tuple[int, int, float]]) -> bool:
+    """As one_loop_all_cost with the weights as costs: the weight outside the heaviest loop is no more than
+    the 1e-8 by which Boost lowers its bound."""
+    return sum(abs(w) for *_e, w in edges) - max((abs(w) for u, v, w in edges if u == v), default=0) <= 1e-8
+
+
+def weightless_node(n: int, directed: bool, edges: list[tuple[int, int, float]]) -> bool:
+    """Whether some node has arcs to follow (its edges when undirected) and all of them weigh 0: the 0 / 0
+    of JGraphT's PageRank (F202)."""
+    total: dict[int, float] = {}
+    for u, v, w in edges:
+        for x in {u} if directed else {u, v}:
+            total[x] = total.get(x, 0.0) + abs(w)
+    return any(t == 0 for t in total.values())
+
+
+def loop_after_isolated_first(n: int, directed: bool, edges: list[tuple[int, int, float]]) -> bool:
+    """Whether the graph is undirected, node 0 has no edge and some node has a loop: where JGraphT's PageRank
+    gives the node with the loop NaN (F203)."""
+    return not directed and all(0 not in (u, v) for u, v, _w in edges) and any(u == v for u, v, _w in edges)
+
+
+def slow_power_iteration(n: int, directed: bool, edges: list[tuple[int, int, float]]) -> bool:
+    """Whether 20 steps of x -> A x + x from all ones, scaled to maximum 1, leave the vector more than 0.02
+    from where 400 more take it: a graph on which an iteration that stops early, as Gephi's eigenvector
+    centrality does (F014), has not converged."""
+    x, early = [1.0] * n, [1.0] * n
+    for step in range(420):
+        y = list(x)
+        for u, v, _w in edges:
+            y[v] += x[u]
+            if not directed and u != v:
+                y[u] += x[v]
+        top = max(y, default=1.0)
+        x = [t / top for t in y]
+        if step == 19:
+            early = x
+    return any(abs(a - b) > 0.02 for a, b in zip(early, x))
+
+
+def slow_power_iteration_undirected(n: int, directed: bool, edges: list[tuple[int, int, float]]) -> bool:
+    """`slow_power_iteration` with directions ignored, a pair of opposite arcs one edge."""
+    return slow_power_iteration(n, False, [(u, v, 1.0) for u, v in {(min(u, v), max(u, v)) for u, v, _w in edges}])
+
+
+def mutual_arcs(n: int, directed: bool, edges: list[tuple[int, int, float]]) -> bool:
+    """Whether two nodes of a directed graph are joined by an arc each way."""
+    arcs = {(u, v) for u, v, _w in edges if u != v}
+    return directed and any((v, u) in arcs for u, v in arcs)
+
+
+def cycle_entered_late(n: int, directed: bool, edges: list[tuple[int, int, float]]) -> bool:
+    """Whether the graph is directed and a depth-first walk (from each node in turn that it has not met, to the
+    neighbours in the order of their numbers) meets some cycle first at another node than its smallest:
+    every cycle that python-igraph's simple_cycles leaves out is of this kind (F206), not every cycle of
+    this kind is left out. Two nodes on one closed walk count as on one cycle."""
+    if not directed:
+        return False
+    after: list[set[int]] = [set() for _ in range(n)]
+    for u, v, _w in edges:
+        after[u].add(v)
+    met: dict[int, int] = {}
+    for root in range(n):
+        if root in met:
+            continue
+        met[root] = len(met)
+        walk = [iter(sorted(after[root]))]
+        while walk:
+            v = next((v for v in walk[-1] if v not in met), None)
+            if v is None:
+                walk.pop()
+            else:
+                met[v] = len(met)
+                walk.append(iter(sorted(after[v])))
+
+    def reached(a: int, step: list[set[int]]) -> set[int]:
+        seen, todo = {a}, [a]
+        while todo:
+            new = {v for v in step[todo.pop()] if met[v] >= met[a]} - seen
+            seen |= new
+            todo += new
+        return seen
+    before: list[set[int]] = [set() for _ in range(n)]
+    for u, v, _w in edges:
+        before[v].add(u)
+    return any(min(reached(a, after) & reached(a, before)) < a for a in range(n))
+
+
+CAUSES = {"lost_ties": lost_ties, "subset_value_missing": subset_value_missing,
+          "one_loop_all_cost": one_loop_all_cost, "one_loop_all_weight": one_loop_all_weight,
+          "weightless_node": weightless_node, "loop_after_isolated_first": loop_after_isolated_first,
+          "slow_power_iteration": slow_power_iteration,
+          "slow_power_iteration_undirected": slow_power_iteration_undirected,
+          "cycle_entered_late": cycle_entered_late, "mutual_arcs": mutual_arcs}
 
 
 def load_manifest(mdir: Path) -> dict:
@@ -320,8 +423,10 @@ def bad_within(w) -> str:
     """What is wrong with a key's `within`, empty when it bounds the disagreement."""
     if not isinstance(w, dict) or not w:
         return "is missing: the size of the disagreement the key explains"
-    if set(w) - {*SIZES, "weighted", "nonfinite", "shape"}:
+    if set(w) - {*SIZES, "weighted", "nonfinite", "shape", "fewer"}:
         return "has an unknown part"
+    if "fewer" in w and w != {"fewer": True}:
+        return "has fewer that is not true, or stands beside another bound"
     columns = w.get("abs") if isinstance(w.get("abs"), list) else None
     if columns is not None and (not columns or "weighted" in w or any(k in w for k in SIZES if k != "abs")):
         return "has an abs per column that is empty or stands beside another bound of size"
@@ -730,12 +835,22 @@ def equals_named(r: dict, values, named, spec: dict) -> bool:
         values, want, spec.get("compare", "values"), tol.get("rel", 0.0), tol.get("abs", 0.0))[0]
 
 
+def left_out(tool, other, mode: str) -> bool:
+    """Whether the tool's rows (sets in mode `sets`) are all rows of the other side, as often at most."""
+    base = "values" if mode in BOUNDS else mode
+    mine, theirs = (Counter(v if isinstance(v, tuple) else (v,) for v in canonical(uniform(x, base), base))
+                    for x in (tool, other))
+    return mode != "partition" and mine < theirs
+
+
 def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=0):
     """fits(key): whether the two values of the sides `names` differ by no more than the key's `within`."""
     sizes: dict[float, dict] = {}
 
     def fits(r: dict) -> bool:
         w = r["within"]
+        if w.get("fewer"):
+            return r["tool"] != ANY and left_out(*((va, vb) if names.index(r["tool"]) == 0 else (vb, va)), mode)
         rel = float(w.get("rel", 0))
         if rel not in sizes:
             sizes[rel] = difference(va, vb, mode, pa, pb, between, rel)

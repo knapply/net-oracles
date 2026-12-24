@@ -8,7 +8,6 @@ ap_large_clique_size	networkx	tags
 ap_nx_anneal	networkx	fixtures
 ap_nx_random	networkx	fixtures
 assortativity_degree	homophily	tags
-average_clustering	gephi	fixtures
 bb_disparity	networkit	tags
 bcapprox_all_weighted	networkx	tags
 betweenness_weighted	definition	tags
@@ -21,7 +20,6 @@ classical_mds_stress	stats	fixtures
 clustering_barrat	igraph	tags
 clustering_barrat	pyigraph	tags
 clustering_barrat	tnet	tags
-clustering_zero	gephi	fixtures
 color_connected_sequential_bfs	definition	fixtures
 color_connected_sequential_dfs	definition	fixtures
 color_saturation_largest_first	definition	fixtures
@@ -53,12 +51,10 @@ ei_index_node_homophily	homophily	tags
 eig_laplacian_smallest	networkit	tags
 eig_laplacian_smallest_lanczos	networkit	tags
 eig_laplacian_weighted	networkit	tags
-eigenvector	gephi	tags+fixtures
 eigenvector	graphtool	tags
 eigenvector	igraph	tags
 eigenvector_networkx	graphtool	tags
 eigenvector_sna	sna	tags+fixtures
-eigenvector_undirected	gephi	tags+fixtures
 eigenvector_weighted	graphtool	tags
 eigenvector_weighted	igraph	tags+fixtures
 eigenvector_weighted	pyigraph	tags
@@ -77,7 +73,6 @@ girvan_newman	igraph	tags
 girvan_newman_membership	igraph	tags
 group_betweenness_weighted	networkx	tags
 gt_plfit_xmin	pyigraph	fixtures
-gt_plfit_xmin_bounded	powerlaw	fixtures
 hierarchy_weighted	networkx	tags
 infomap_codelength	infomap	fixtures
 infomap_quality	igraph	tags
@@ -99,7 +94,7 @@ leiden_seeds_cpm	pyigraph	fixtures
 leiden_seeds_weighted	leidenalg	fixtures
 leiden_seeds_weighted	networkit	fixtures
 leiden_seeds_weighted	pyigraph	fixtures
-louvain_quality	gephi	fixtures
+louvain_quality	gephi	tags
 louvain_seeds	networkx	fixtures
 louvain_seeds	pyigraph	fixtures
 louvain_seeds_resolution	networkx	fixtures
@@ -114,10 +109,7 @@ nxo_prominent_greedy	networkx	fixtures
 nxo_prominent_group	networkx	tags
 nxo_prominent_group_members	networkx	tags
 nxo_prominent_value_options	networkx	tags
-nxo_triangles_sorted	gephi	fixtures
-pagerank	gephi	fixtures
 pagerank	networkit	tags
-pagerank_undirected	gephi	fixtures
 paths_goldberg_radzik_shift	networkx	tags
 rem_fit_activity	remstats	fixtures
 rem_fit_basic	remstats	fixtures

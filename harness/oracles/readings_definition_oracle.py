@@ -14,7 +14,8 @@ tool gives under its reading (`of`), and the reading, in one of two forms:
                            RULES below, written from the tool's public documentation, or from its
                            source where the licence is permissive (never from GPL or LGPL code)
 
-`edgeless: c` (either form): on a network without edges the tool returns the constant c.
+`edgeless: c` (either form): on a network without edges the tool returns the constant c (loops
+    are no edges where `with` ignores them).
 
 These values say what one tool computes, not what is right. They carry that tool's lineage
 (scripts/corroboration.py: a reading is never a second source) and exist to refuse a tool value
@@ -146,6 +147,16 @@ def union(fx):
     return merged(with_edges(fx, edges_of(fx), directed=False), lambda ws: ws[0])
 
 
+def opposites_once(fx):
+    """Directions ignored, an arc against one already read dropped; arcs of one direction all kept."""
+    seen, kept = set(), []
+    for a, b, w in edges_of(fx):
+        if a == b or (b, a) not in seen:
+            seen.add((a, b))
+            kept.append((a, b, w))
+    return with_edges(fx, kept, directed=False)
+
+
 def over_smallest(fx):
     """Every weight divided by the smallest positive one of the network."""
     m = min((w for _a, _b, w in edges_of(fx) if w > 0), default=1.0)
@@ -169,6 +180,7 @@ STEPS = {
     "no_zero_weights": lambda fx: with_edges(fx, [e for e in edges_of(fx) if e[2] != 0]),
     "unit_weights": lambda fx: with_edges(fx, [(a, b, 1.0) for a, b, _w in edges_of(fx)]),
     "union": union,
+    "opposites_once": opposites_once,
     "reversed": lambda fx: with_edges(fx, [(b, a, w) for a, b, w in edges_of(fx)]),
     "over_smallest_weight": over_smallest,
     "half_loops": half_loops,                                  # use with weighted: true
@@ -582,6 +594,53 @@ def bctpy_charpath(fx, e):
     return {"eccentricity": ecc, "radius": [min(ecc)], "diameter": [max(ecc)]}[p["fn"]]
 
 
+@rule("gephi_pagerank")
+def gephi_pagerank(fx, e):
+    """Gephi's PageRank (the tool as a black box; findings F017, F105 and F205). Unweighted, a node's rank
+    goes to each of its distinct neighbours, itself left out, in shares of 1 / its degree, which counts
+    every parallel edge and its loops (an undirected loop twice), so the shares of the others are lost.
+    Weighted, the shares are the weights over the total weight of the edges to other nodes: 0 / 0
+    where that total is 0, and the rank of a node with loops alone is lost. The iteration from 1 / n
+    ends at the first step in which no score grows by 1e-14 of itself, after one step where every score
+    falls."""
+    p, g = base_params(e), fx
+    d, weighted = p["damping"], bool(p.get("weighted"))
+    if p.get("directed") is False:
+        g = opposites_once(fx)
+    links, total = [{} for _ in range(g.n)], [0.0] * g.n        # to each other node; of all edges
+    tied = [False] * g.n
+    for a, b, w in edges_of(g):
+        for u, v in [(a, b)] if g.directed else [(a, b), (b, a)]:
+            tied[u] = True
+            if weighted and a != b:
+                links[u][v] = links[u].get(v, 0.0) + w
+                total[u] += w
+            elif not weighted:
+                total[u] += 1
+                if a != b:
+                    links[u][v] = 1.0
+    share = [(u, v, w / total[u] if total[u] else math.nan) for u, vs in enumerate(links) for v, w in vs.items()]
+    x, grew = [1.0 / g.n] * g.n, True
+    while grew:
+        idle = sum(r for r, t in zip(x, tied) if not t)
+        y = [(1 - d) / g.n + d * idle / g.n] * g.n
+        for u, v, w in share:
+            y[v] += d * w * x[u]
+        grew, x = any((b - a) / b >= 1e-14 for a, b in zip(x, y)), y
+    return x
+
+
+@rule("strict_eccentricity")
+def strict_eccentricity(fx, e):
+    """The eccentricity along the arcs, infinite for a node that does not reach every other one
+    (Boost's all_eccentricities, whose DBL_MAX the driver writes as inf; JGraphT's GraphMeasurer);
+    the radius is the least of them."""
+    do = descriptive_definition_oracle
+    d = do.floyd_warshall(fx.n, do.path_arcs(fx, "out", False, False))
+    ecc = [math.inf if any(x is do.INF for x in row) else float(max(row)) for row in d]
+    return ecc if base_params(e)["fn"] == "eccentricity" else [min(ecc)]
+
+
 @rule("bct_directed_clustering")
 def bct_directed_clustering(fx, e):
     """BCT's clustering_coef_wd (Fagiolo 2007) on a matrix of weights in which 0 is no connection:
@@ -597,8 +656,12 @@ def bct_directed_clustering(fx, e):
 @rule("bct_betweenness")
 def bct_betweenness(fx, e):
     """BCT's betweenness_bin on the binary matrix without loops: the sum over ordered pairs, twice
-    the measure's sum over unordered ones on an undirected network."""
-    g = STEPS["one_edge"](STEPS["no_loops"](fx))
+    the measure's sum over unordered ones on an undirected network. Weighted (betweenness_wei), the
+    matrix of lengths holds the shortest of parallel edges, and a length of 0 is no connection."""
+    weighted = bool(base_params(e).get("weighted"))
+    g = STEPS["least_edge" if weighted else "one_edge"](STEPS["no_loops"](fx))
+    if weighted:
+        g = STEPS["no_zero_weights"](g)
     x = core_definition_oracle.cell(e["of"], entry_of(e["of"])[1], g)
     return None if x is None else [v if fx.directed else 2.0 * v for v in x]
 
@@ -975,7 +1038,8 @@ def cell(variant, spec, fx):
     e = spec["params"]
     if not fx.n or unit.declared_undefined(spec["oracles"][ORACLE], fx):
         return None
-    if "edgeless" in e and not fx.src:
+    ignored = e.get("with", {}).get("loops") == "ignore"
+    if "edgeless" in e and all(ignored and a == b for a, b in zip(fx.src, fx.tgt)):
         return [float(e["edgeless"])] * fx.n
     if "rule" not in e:
         return in_time(evaluated, fx, e)

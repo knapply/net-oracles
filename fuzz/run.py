@@ -83,8 +83,10 @@ from generators import FAMILIES, SMALL_ONLY, TIERS, FuzzGraph, draw  # noqa: E40
 # Areas whose oracles are stochastic, need derived inputs that do not exist
 # for generated graphs (event streams, contact times, models), or are far too
 # slow to run per graph.
-SKIP_AREAS = {"temporal", "rem", "ergm", "latent", "latent_space", "sbm", "siena", "rewiring",
-              "models"}
+SKIP_AREAS = {"temporal", "rem", "ergm", "latent", "latent_space", "sbm", "siena", "models"}
+# Scripts run for these entries only: the others of the script are sample means of a random search, or
+# (reference_random, reference_lattice) procedures that redraw without an end on some graphs.
+ENTRIES = {"rewiring_networkx_oracle.py": ["rich_club", "swap_connected", "swap_directed", "swap_double"]}
 # Tool scripts (not named after an area) run on generated graphs; cdlib is the
 # second side of the partition comparisons (igraph the first). graph-tool runs
 # its core and its second-source measures (graphtool_core_oracle.py and
@@ -100,7 +102,9 @@ TOOL_SCRIPTS = ["pyigraph_oracle.py", "networkit_oracle.py", "rustworkx_oracle.p
                 "automorphisms_nauty_oracle.py", "motifs_directed4_pyigraph_oracle.py",
                 "paths_pyigraph_oracle.py", "traversal_b_pyigraph_oracle.py",
                 "cycles_pyigraph_oracle.py", "flow_pyigraph_oracle.py",
-                "connectivity_pyigraph_oracle.py"]
+                "connectivity_pyigraph_oracle.py", "boost_oracle.py", "planarity_boost_oracle.py",
+                "jgrapht_oracle.py", "gephi_oracle.py", "graph_theory_pyigraph_oracle.py",
+                "bct_oracle.py", "communities_pyigraph_oracle.py"]
 R_SKIP = {"r_rem.R", "r_temporal.R", "r_ergm.R", "r_latentnet.R", "r_siena.R"}
 MEM_LIMIT_MB = int(os.environ.get("NETORACLES_FUZZ_MEM_MB", "4096"))
 MAX_VALUE_BYTES = 40_000_000
@@ -317,6 +321,8 @@ def run_script(script: Path, fixdir: Path, goldir: Path, timeout: float, build: 
     if build:                                     # compiled drivers are built once per run
         env["NETORACLES_BUILD_DIR"] = str(build)
     env.pop("NETORACLES_MANIFEST_ONLY", None)
+    if script.name in ENTRIES:
+        env["NETORACLES_MANIFEST_ONLY"] = ",".join(ENTRIES[script.name])
     code, text = run_bounded(cmd + [str(script)], env, timeout)
     if code is None:
         return "timeout", ""

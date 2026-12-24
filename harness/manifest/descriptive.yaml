@@ -160,31 +160,20 @@ transitivity:
       call: 'JGraphT 1.5.2: new ClusteringCoefficient<>(g).getGlobalClusteringCoefficient() on
         a pseudograph (oracles/system/jgrapht/Oracle.java)'
       expect: [{same_as: definition/transitivity_as_jgrapht}]
-      differs_on:
-      - multi_loops_und
+      differs_when: [loops, multi_edges]
       reason: >-
         JGraphT counts triples and triangles with the parallel edges, and a loop adds 2 to its node's
         degree; the definition reads simple neighbour sets. In a triangle whose node of least degree has
         degree below floor(sqrt(n)), the edges opposite that node count once (F172).
-      undefined_reason: ClusteringCoefficient.getGlobalClusteringCoefficient throws 'Graph must
-        be undirected' on a directed graph.
       undefined_when:
       - directed
+      undefined_reason: ClusteringCoefficient.getGlobalClusteringCoefficient throws 'Graph must
+        be undirected' on a directed graph.
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: transitivity_bu / transitivity_bd,
         on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
       expect: [{same_as: definition/transitivity_as_bct}]
-      differs_on:
-      - gnp_dir_dense
-      - gnp_dir_sparse
-      - multi_loops_dir
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_go_slim
-      - real_small_osm_village
-      - real_weights_dir
-      - weighted_dir
+      differs_when: [directed]
       reason: >-
         BCT's directed variants (clustering_coef_bd, transitivity_bd) are Fagiolo's directed
         coefficients, which weigh the in/out/cycle/middleman triangle types over the total degree;
@@ -268,17 +257,14 @@ clustering_zero:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: ClusteringCoefficient (setDirected(false)), node column 'clustering' (oracles/system/gephi/Oracle.java)"
-      differs_on: [multi_loops_dir, multi_loops_und, real_small_bea_use71,
-                   real_small_state_migration]
+      expect: [{within: {abs: 1}}]
+      differs_when: [loops]
       reason: >-
-        Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges
-        kept) its coefficients and triangle counts equal the simple-graph definition, which this
-        candidate and the definition oracle follow; parallel edges do not change them (checked on
-        multi_loops_und and multi_loops_dir). The two real networks with self-loops show it too. On
-        state_migration (all 1,326 pairs linked, a loop at every node) Gephi gives 1319/1326 at 45
-        nodes and 1275/1326 at nodes 0 to 6, where the loop-free coefficient is 1: the loop puts the
-        node in its own neighbourhood (1,326 pairs), and the links it adds depend on node order, so
-        the loop reading is a defect of Gephi's, not a convention.
+        Gephi counts a node with a self-loop as its own neighbour: the pairs of its neighbourhood are k
+        (k + 1) / 2 for its k other neighbours, and its triangles those of the simple graph, at times
+        with one more for the node and a single neighbour (F204). The coefficient stays between 0 and 1,
+        and the largest difference, 1, is met at a node of one neighbour. With the loops removed
+        (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition.
     definition:
       call: "as clustering, 0 below two neighbors"
     networkx:
@@ -301,55 +287,29 @@ clustering_zero:
     jgrapht:
       call: 'JGraphT 1.5.2: new ClusteringCoefficient<>(g).getScores() on a pseudograph (oracles/system/jgrapht/Oracle.java)'
       expect: [{same_as: definition/clustering_zero_as_jgrapht}]
-      differs_on:
-      - gnp_dir_dense
-      - gnp_dir_sparse
-      - multi_loops_dir
-      - multi_loops_und
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_go_slim
-      - real_small_osm_village
-      - real_small_state_migration
-      - real_weights_dir
-      - weighted_dir
+      differs_when: [directed, loops, multi_edges]
       reason: >-
-        JGraphT's local clustering on a directed graph counts ordered pairs of neighbours
-        (denominator k(k-1) per arc direction), while the candidate, like NetworkX and igraph,
-        treats the neighbourhood as undirected; on a pseudograph JGraphT also counts loops and
-        parallel edges, while the candidate uses simple neighbour sets. Values agree whenever every
-        arc is reciprocated (complete5_dir). The real networks listed were checked by re-running
-        that reading (neighbours the in- and out-neighbours, the node itself when it has a loop;
-        every arc among them counted, loops included, over k(k - 1)): it gives JGraphT's values
-        exactly, including 52/51 = 1.0196 on every node of state_migration, a complete digraph with
-        a loop at every node (F051).
+        JGraphT's local clustering on a directed graph counts ordered pairs of neighbours (denominator k
+        (k - 1) per arc direction), while the definition treats the neighbourhood as undirected; on a
+        pseudograph JGraphT also counts loops and parallel edges, while the definition uses simple
+        neighbour sets. Values agree whenever every arc is reciprocated (complete5_dir). On
+        state_migration, a complete digraph with a loop at every node, every node has 52/51 = 1.0196
+        (F051).
     boost:
       call: Boost Graph Library clustering_coefficient(g, v) (oracles/system/boost/oracle.cpp)
       expect: [{same_as: definition/clustering_zero_as_boost}]
-      differs_on:
-      - multi_loops_und
+      differs_when: [loops, multi_edges]
       reason: BGL's clustering_coefficient counts parallel edges and loops as extra neighbours;
         the candidate uses simple neighbour sets.
-      undefined_reason: BGL's clustering_coefficient, mean_clustering_coefficient and articulation_points
-        are defined for undirected graphs only; the driver does not call them on directed input.
       undefined_when:
       - directed
+      undefined_reason: BGL's clustering_coefficient, mean_clustering_coefficient and articulation_points
+        are defined for undirected graphs only; the driver does not call them on directed input.
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: clustering_coef_bu / clustering_coef_bd,
         on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
       expect: [{same_as: definition/nxo_directed_clustering}]
-      differs_on:
-      - gnp_dir_dense
-      - gnp_dir_sparse
-      - multi_loops_dir
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_go_slim
-      - real_small_osm_village
-      - real_weights_dir
-      - weighted_dir
+      differs_when: [directed]
       reason: >-
         BCT's directed variants (clustering_coef_bd, transitivity_bd) are Fagiolo's directed
         coefficients, which weigh the in/out/cycle/middleman triangle types over the total degree; the
@@ -368,17 +328,15 @@ average_clustering:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: ClusteringCoefficient.getAverageClusteringCoefficient() (setDirected(false)) (oracles/system/gephi/Oracle.java)"
-      differs_on: [multi_loops_dir, multi_loops_und, real_small_bea_use71,
-                   real_small_state_migration]
+      expect: [{within: {abs: 1}}, {values: [0]}]
+      differs_when: [loops]
       reason: >-
-        Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges
-        kept) its coefficients and triangle counts equal the simple-graph definition, which this
-        candidate and the definition oracle follow; parallel edges do not change them (checked on
-        multi_loops_und and multi_loops_dir). The two real networks with self-loops show it too. On
-        state_migration (all 1,326 pairs linked, a loop at every node) Gephi gives 1319/1326 at 45
-        nodes and 1275/1326 at nodes 0 to 6, where the loop-free coefficient is 1: the loop puts the
-        node in its own neighbourhood (1,326 pairs), and the links it adds depend on node order, so
-        the loop reading is a defect of Gephi's, not a convention.
+        Gephi counts a node with a self-loop as its own neighbour: the pairs of its neighbourhood are k
+        (k + 1) / 2 for its k other neighbours, and its triangles those of the simple graph, at times
+        with one more for the node and a single neighbour (F204). The coefficient stays between 0 and 1,
+        and the largest difference, 1, is met at a node of one neighbour; where no node has two
+        neighbours, so that the definition has no value, Gephi gives 0. With the loops removed (parallel
+        edges kept) its coefficients and triangle counts equal the simple-graph definition.
     definition:
       call: "mean local coefficient over nodes with at least two neighbors (NaN if none)"
     igraph:
@@ -417,55 +375,31 @@ average_clustering_zero:
       call: 'JGraphT 1.5.2: new ClusteringCoefficient<>(g).getAverageClusteringCoefficient() on
         a pseudograph (oracles/system/jgrapht/Oracle.java)'
       expect: [{same_as: definition/average_clustering_zero_as_jgrapht}]
-      differs_on:
-      - gnp_dir_dense
-      - gnp_dir_sparse
-      - multi_loops_dir
-      - multi_loops_und
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_go_slim
-      - real_small_osm_village
-      - real_small_state_migration
-      - real_weights_dir
-      - weighted_dir
+      differs_when: [directed, loops, multi_edges]
       reason: >-
-        JGraphT's local clustering on a directed graph counts ordered pairs of neighbours
-        (denominator k(k-1) per arc direction), while the candidate, like NetworkX and igraph,
-        treats the neighbourhood as undirected; on a pseudograph JGraphT also counts loops and
-        parallel edges, while the candidate uses simple neighbour sets. Values agree whenever every
-        arc is reciprocated (complete5_dir). The real networks listed were checked by re-running
-        that reading (neighbours the in- and out-neighbours, the node itself when it has a loop;
-        every arc among them counted, loops included, over k(k - 1)): it gives JGraphT's values
-        exactly, including 52/51 = 1.0196 on every node of state_migration, a complete digraph with
-        a loop at every node (F051).
+        JGraphT's local clustering on a directed graph counts ordered pairs of neighbours (denominator k
+        (k - 1) per arc direction), while the definition treats the neighbourhood as undirected; on a
+        pseudograph JGraphT also counts loops and parallel edges, while the definition uses simple
+        neighbour sets. Values agree whenever every arc is reciprocated (complete5_dir). On
+        state_migration, a complete digraph with a loop at every node, every node has 52/51 = 1.0196
+        (F051).
+      undefined_when: [null_graph]
+      undefined_reason: "Without nodes there is no value to take a mean or an extreme of; JGraphT answers 0."
     boost:
       call: Boost Graph Library mean_clustering_coefficient (oracles/system/boost/oracle.cpp)
       expect: [{same_as: definition/average_clustering_zero_as_boost}]
-      differs_on:
-      - multi_loops_und
+      differs_when: [loops, multi_edges]
       reason: BGL's clustering_coefficient counts parallel edges and loops as extra neighbours;
         the candidate uses simple neighbour sets.
-      undefined_reason: BGL's mean_clustering_coefficient is defined for undirected graphs only;
-        the driver does not call it on directed input.
       undefined_when:
       - directed
+      undefined_reason: BGL's mean_clustering_coefficient is defined for undirected graphs only;
+        the driver does not call it on directed input.
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: mean(clustering_coef_bu / _bd),
         on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
       expect: [{same_as: definition/average_clustering_zero_as_bct}]
-      differs_on:
-      - gnp_dir_dense
-      - gnp_dir_sparse
-      - multi_loops_dir
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_go_slim
-      - real_small_osm_village
-      - real_weights_dir
-      - weighted_dir
+      differs_when: [directed]
       reason: >-
         BCT's directed variants (clustering_coef_bd, transitivity_bd) are Fagiolo's directed
         coefficients, which weigh the in/out/cycle/middleman triangle types over the total degree;
@@ -1015,6 +949,8 @@ diameter:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance.getDiameter() (setDirected as the network) (oracles/system/gephi/Oracle.java)"
+      undefined_when: [null_graph]
+      undefined_reason: "A graph without nodes has no distance to take an extreme of; Gephi answers 0."
     definition:
       call: "largest finite exact distance"
     networkx:
@@ -1053,58 +989,28 @@ diameter:
     jgrapht:
       call: 'JGraphT 1.5.2: new GraphMeasurer<>(g).getDiameter() on a pseudograph (oracles/system/jgrapht/Oracle.java)'
       expect: [{values: [inf]}]
-      differs_on:
-      - empty
-      - gnp_dir_sparse
-      - gnp_und_sparse
-      - multi_loops_dir
-      - multi_loops_und
-      - pair
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_glottolog_chibchan
-      - real_small_go_slim
-      - two_triangles_isolate
-      - weighted_dir
+      differs_when: [disconnected, not_strongly_connected]
       reason: >-
-        JGraphT's GraphMeasurer returns Infinity when some node cannot reach another; the candidate
-        reports the longest finite shortest path (unconnected: true). Fixtures listed are not
-        (strongly) connected. The real networks listed were checked by re-running that reading
-        (breadth-first search along the arcs, infinity where a node does not reach every other): it
-        gives the tool's values exactly.
+        JGraphT's GraphMeasurer follows edge direction and returns Infinity when some node cannot reach
+        another; the definition takes the longest finite distance (unconnected: true).
+      undefined_when: [null_graph]
+      undefined_reason: "Without nodes there is no value to take a mean or an extreme of; JGraphT answers 0."
     boost:
       call: Boost Graph Library radius_and_diameter().second (oracles/system/boost/oracle.cpp)
       expect: [{values: [inf]}]
-      differs_on:
-      - empty
-      - gnp_dir_sparse
-      - gnp_und_sparse
-      - multi_loops_dir
-      - multi_loops_und
-      - pair
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_glottolog_chibchan
-      - real_small_go_slim
-      - two_triangles_isolate
-      - weighted_dir
+      differs_when: [disconnected, not_strongly_connected]
       reason: >-
-        BGL's radius_and_diameter gives DBL_MAX when some node cannot reach another; the candidate
-        reports the longest finite shortest path (unconnected: true). Listed fixtures are not
-        (strongly) connected. The real networks listed were checked by re-running that reading
-        (breadth-first search along the arcs, infinity where a node does not reach every other): it
-        gives the tool's values exactly.
+        BGL's all_eccentricities and radius_and_diameter follow edge direction and give DBL_MAX (written
+        inf) when some node cannot reach another; the definition takes the longest finite distance
+        (unconnected: true).
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: charpath(distance_bin(A), 0, 0)
         diameter, on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
       expect: [{values: [nan]}]
-      differs_on:
-      - empty
-      - single_node
-      reason: charpath gives NaN where no node reaches another (empty and one-node networks);
-        the candidate returns 0.
+      differs_when: [edgeless, loops]
+      reason: >-
+        charpath gives NaN where no node reaches another (no edge, or loops alone, which its matrix does
+        not hold); the candidate returns 0.
     graphtool:
       call: "gt.diameter(g)[0] (graphtool_core_oracle.py)"
 
@@ -1132,6 +1038,8 @@ diameter_all:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance.getDiameter() (setDirected(false)) (oracles/system/gephi/Oracle.java)"
+      undefined_when: [null_graph]
+      undefined_reason: "A graph without nodes has no distance to take an extreme of; Gephi answers 0."
     definition:
       call: "largest finite distance, direction ignored"
     igraph:
@@ -1277,80 +1185,25 @@ eccentricity:
     jgrapht:
       call: 'JGraphT 1.5.2: new GraphMeasurer<>(g).getVertexEccentricityMap() on a pseudograph
         (oracles/system/jgrapht/Oracle.java)'
-      expect: [{same_as: boost}]
-      differs_on:
-      - cycle7_dir
-      - empty
-      - gnp_dir_sparse
-      - gnp_und_sparse
-      - multi_loops_dir
-      - multi_loops_und
-      - pair
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_glottolog_chibchan
-      - real_small_go_slim
-      - real_small_osm_village
-      - real_weights_dir
-      - two_triangles_isolate
-      - weighted_dir
+      expect: [{same_as: definition/eccentricity_as_jgrapht}]
+      differs_when: [directed, disconnected]
       reason: >-
-        JGraphT's GraphMeasurer follows edge direction and returns Infinity for a node that cannot
-        reach every other node; the candidate's eccentricity and radius here are in mode 'all'
-        (direction ignored) and over reachable nodes. Fixtures listed are directed or not connected.
-        The real networks listed were checked by re-running that reading (breadth-first search along
-        the arcs, infinity where a node does not reach every other): it gives the tool's values
-        exactly.
+        JGraphT's GraphMeasurer follows edge direction and returns Infinity for a node that cannot reach
+        every other node; the entry is in mode 'all' (direction ignored) and takes the longest finite
+        distance.
     boost:
       call: Boost Graph Library all_eccentricities (oracles/system/boost/oracle.cpp)
-      expect: [{same_as: jgrapht}]
-      differs_on:
-      - cycle7_dir
-      - empty
-      - gnp_dir_sparse
-      - gnp_und_sparse
-      - multi_loops_dir
-      - multi_loops_und
-      - pair
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_glottolog_chibchan
-      - real_small_go_slim
-      - real_small_osm_village
-      - real_weights_dir
-      - two_triangles_isolate
-      - weighted_dir
+      expect: [{same_as: definition/eccentricity_as_boost}]
+      differs_when: [directed, disconnected]
       reason: >-
-        BGL's all_eccentricities and radius_and_diameter follow edge direction and give DBL_MAX for
-        a node that cannot reach every other node; the candidate's eccentricity and radius here are
-        in mode 'all' (direction ignored) over reachable nodes. Listed fixtures are directed or not
-        connected. The real networks listed were checked by re-running that reading (breadth-first
-        search along the arcs, infinity where a node does not reach every other): it gives the
-        tool's values exactly.
+        BGL's all_eccentricities and radius_and_diameter follow edge direction and give DBL_MAX (written
+        inf) for a node that cannot reach every other node; the entry is in mode 'all' (direction
+        ignored) and takes the longest finite distance.
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: charpath eccentricity, on the binary
         adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
       expect: [{same_as: definition/eccentricity_as_bct}]
-      differs_on:
-      - cycle7_dir
-      - empty
-      - gnp_dir_sparse
-      - gnp_und_sparse
-      - multi_loops_dir
-      - multi_loops_und
-      - pair
-      - real_small_bea_use71
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_glottolog_chibchan
-      - real_small_go_slim
-      - real_small_osm_village
-      - real_weights_dir
-      - single_node
-      - two_triangles_isolate
-      - weighted_dir
+      differs_when: [directed, isolates]
       reason: >-
         charpath(distance_bin(A), 0, 0) takes the longest finite distance and gives NaN to a node
         that reaches nobody; on directed networks it follows edge direction (the candidate's mode
@@ -1380,28 +1233,19 @@ eccentricity_out:
       call: 'JGraphT 1.5.2: new GraphMeasurer<>(g).getVertexEccentricityMap() on a pseudograph
         (oracles/system/jgrapht/Oracle.java)'
       expect: [{values: [inf]}]
-      differs_on: [empty, gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71,
-                   real_small_borders_africa, real_small_borders_europe,
-                   real_small_glottolog_chibchan, real_small_go_slim, weighted_dir]
+      differs_when: [not_strongly_connected]
       reason: >-
-        JGraphT's GraphMeasurer returns Infinity for a node that cannot reach every other node along
-        arcs; the candidate returns the longest finite distance. The listed fixtures are the
-        directed ones that are not strongly connected (agreement on the other four). The real
-        networks listed were checked by re-running that reading (breadth-first search along the
-        arcs, infinity where a node does not reach every other): it gives the tool's values exactly.
+        JGraphT's GraphMeasurer follows edge direction and returns Infinity for a node that cannot reach
+        every other node along the arcs; the definition takes the longest finite distance.
     boost:
       call: Boost Graph Library all_eccentricities over floyd_warshall_all_pairs_shortest_paths
         (oracles/system/boost/oracle.cpp)
       expect: [{values: [inf]}]
-      differs_on: [empty, gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71,
-                   real_small_borders_africa, real_small_borders_europe,
-                   real_small_glottolog_chibchan, real_small_go_slim, weighted_dir]
+      differs_when: [not_strongly_connected]
       reason: >-
-        BGL's all_eccentricities gives DBL_MAX for a node that cannot reach every other node along
-        arcs; the candidate returns the longest finite distance. The listed fixtures are the
-        directed ones that are not strongly connected (agreement on the other four). The real
-        networks listed were checked by re-running that reading (breadth-first search along the
-        arcs, infinity where a node does not reach every other): it gives the tool's values exactly.
+        BGL's all_eccentricities and radius_and_diameter follow edge direction and give DBL_MAX (written
+        inf) for a node that cannot reach every other node along the arcs; the definition takes the
+        longest finite distance.
     graphtool:
       call: "gt.eccentricity(g) (graphtool_core_oracle.py)"
 
@@ -1448,6 +1292,9 @@ radius:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: GraphDistance.getRadius() (setDirected(false)) (oracles/system/gephi/Oracle.java)"
+      undefined_when: [null_graph]
+      undefined_reason: >-
+        A graph without nodes has no distance to take an extreme of; Gephi answers 2147483647.
     definition:
       call: "smallest eccentricity, direction ignored"
     igraph:
@@ -1467,73 +1314,27 @@ radius:
         Directed fixtures are not passed (mode 'all').
     jgrapht:
       call: 'JGraphT 1.5.2: new GraphMeasurer<>(g).getRadius() on a pseudograph (oracles/system/jgrapht/Oracle.java)'
-      expect: [{same_as: boost}]
-      differs_on:
-      - cycle7_dir
-      - empty
-      - gnp_dir_sparse
-      - gnp_und_sparse
-      - multi_loops_dir
-      - multi_loops_und
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_glottolog_chibchan
-      - real_small_go_slim
-      - real_small_osm_village
-      - real_weights_dir
-      - two_triangles_isolate
-      - weighted_dir
+      expect: [{same_as: definition/radius_as_jgrapht}]
+      differs_when: [directed, disconnected]
       reason: >-
-        JGraphT's GraphMeasurer follows edge direction and returns Infinity for a node that cannot
-        reach every other node; the candidate's eccentricity and radius here are in mode 'all'
-        (direction ignored) and over reachable nodes. Fixtures listed are directed or not connected.
-        The real networks listed were checked by re-running that reading (breadth-first search along
-        the arcs, infinity where a node does not reach every other): it gives the tool's values
-        exactly.
+        JGraphT's GraphMeasurer follows edge direction and returns Infinity for a node that cannot reach
+        every other node; the entry is in mode 'all' (direction ignored) and takes the longest finite
+        distance.
+      undefined_when: [null_graph]
+      undefined_reason: "Without nodes there is no value to take a mean or an extreme of; JGraphT answers 0."
     boost:
       call: Boost Graph Library radius_and_diameter().first (oracles/system/boost/oracle.cpp)
-      expect: [{same_as: jgrapht}]
-      differs_on:
-      - cycle7_dir
-      - empty
-      - gnp_dir_sparse
-      - gnp_und_sparse
-      - multi_loops_dir
-      - multi_loops_und
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_glottolog_chibchan
-      - real_small_go_slim
-      - real_small_osm_village
-      - real_weights_dir
-      - two_triangles_isolate
-      - weighted_dir
+      expect: [{same_as: definition/radius_as_boost}]
+      differs_when: [directed, disconnected]
       reason: >-
-        BGL's all_eccentricities and radius_and_diameter follow edge direction and give DBL_MAX for
-        a node that cannot reach every other node; the candidate's eccentricity and radius here are
-        in mode 'all' (direction ignored) over reachable nodes. Listed fixtures are directed or not
-        connected. The real networks listed were checked by re-running that reading (breadth-first
-        search along the arcs, infinity where a node does not reach every other): it gives the
-        tool's values exactly.
+        BGL's all_eccentricities and radius_and_diameter follow edge direction and give DBL_MAX (written
+        inf) for a node that cannot reach every other node; the entry is in mode 'all' (direction
+        ignored) and takes the longest finite distance.
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: charpath radius, on the binary adjacency
         matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
       expect: [{same_as: definition/radius_as_bct}]
-      differs_on:
-      - cycle7_dir
-      - empty
-      - gnp_dir_sparse
-      - gnp_und_sparse
-      - multi_loops_und
-      - real_small_borders_africa
-      - real_small_borders_europe
-      - real_small_glottolog_chibchan
-      - real_small_go_slim
-      - real_small_osm_village
-      - real_weights_dir
-      - single_node
-      - two_triangles_isolate
-      - weighted_dir
+      differs_when: [directed, isolates]
       reason: >-
         charpath's radius is the minimum eccentricity over nodes that reach at least one other, so
         isolated nodes are ignored (the candidate counts them as 0), NaN when no node reaches
