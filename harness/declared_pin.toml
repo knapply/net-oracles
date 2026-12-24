@@ -34,4 +34,6 @@
 # 300 to 301 (batch-3, merge of corroborate-7), batch-2's figure and not above it: igraph's division where
 # edges tie (Girvan and Newman remove one at random) and the group NetworkX's search returns on a
 # disconnected graph join; NetworkX's side without edges is declared undefined, not NA, and leaves.
-unchecked = 301
+# 301 to 300 (batch-3, merge of r2-fuzz-ci): NetworkX's weighted eigenvector on fem_mesh2d is declared
+# undefined (two leading eigenvalues 8e-7 apart), not different.
+unchecked = 300

@@ -304,5 +304,51 @@ class NonNumbers(unittest.TestCase):
         self.assertEqual(ga.nonnumber_problems(ga.ROOT, entries, ga.load_inband(ga.ROOT / ga.INBAND)), [])
 
 
+
+class SizedTest(unittest.TestCase):
+    def pack(self, root: Path, skipped: dict, carried: dict | None = None) -> None:
+        import gzip
+        import json
+        d = root / "harness" / "golden-sized" / "t"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "mid_x.json.gz").write_bytes(gzip.compress(json.dumps(
+            {"oracle": "t", "fixture": "mid_x", "entries": {"v": {}}, "skipped": skipped,
+             **({"carried": carried} if carried else {})}).encode()))
+
+    def test_planted_pairs_without_a_reason(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.pack(root, {"a": "declined: t_oracle.py cell: if messy", "b": "no result within 180 s",
+                             "c": "rejected by the tool: no", "p": "not planned: undefined_on lists the input"})
+            bad, n = ga.sized_problems(root, {})
+            self.assertEqual((bad, n["tool"], n["size"], n["plan"]), ([], 2, 1, 1))
+            for why in ("declined: the oracle script wrote no value for this input", "declined", "declined: ",
+                        "unexplained: the oracle script wrote no value for this input and gave no reason",
+                        "script error: boom", "tool error: boom", "something new"):
+                self.pack(root, {"a": why})
+                self.assertEqual(len(ga.sized_problems(root, {})[0]), 1, why)
+
+    def test_a_bare_decline_has_its_reason_where_the_manifest_names_the_network(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.pack(root, {"a": "declined: the oracle script wrote no value for this input"})
+            for block, k in (({"undefined_on": ["mid_x"]}, 0), ({"undefined_on": ["mid_y"]}, 1),
+                             ({"undefined_when": ["directed"]}, 1), ({}, 1)):
+                bad, n = ga.sized_problems(root, {}, {"a": {"oracles": {"t": block}}})
+                self.assertEqual((len(bad), n["plan"]), (k, 1 - k), block)
+            self.pack(root, {"a": "unexplained: the oracle script wrote no value for this input and gave no reason"})
+            self.assertEqual(len(ga.sized_problems(root, {}, {"a": {"oracles": {"t": {"undefined_on": ["mid_x"]}}}})[0]), 1)
+
+    def test_a_kept_value_must_be_listed_and_a_stale_line_goes(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.pack(root, {}, {"v": "kept from the committed pack, not recomputed: slow"})
+            self.assertEqual(len(ga.sized_problems(root, {})[0]), 1)
+            listed = {("t", "mid_x", "v"): "slow"}
+            self.assertEqual(ga.sized_problems(root, listed)[0], [])
+            self.pack(root, {})
+            self.assertIn("delete the line", ga.sized_problems(root, listed)[0][0])
+
+
 if __name__ == "__main__":
     unittest.main()

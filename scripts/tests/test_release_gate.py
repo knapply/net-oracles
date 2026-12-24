@@ -1,5 +1,6 @@
 """scripts/release_gate.py: a reference pack is released only from a commit on main whose reference
 outputs a run of the oracles workflow reproduced (mocked REST answers; no network)."""
+import datetime as dt
 import sys
 import unittest
 from pathlib import Path
@@ -13,13 +14,18 @@ GROUPS = ["base-1", "env-x", "r", "system"]
 
 
 class Api:
-    def __init__(self, compare="identical", runs=None):
+    def __init__(self, compare="identical", runs=None, night="success"):
         self.compare = compare
+        self.night = night
         self.runs = runs or {}          # run id -> (run fields, {job: conclusion})
 
     def json(self, path):
         if "/compare/main..." in path:
             return {"status": self.compare}
+        if "/workflows/fuzz.yml/runs?" in path:
+            return {"workflow_runs": [{"id": 10 ** 12, "event": "schedule", "head_branch": "main", "status": "completed",
+                                       "conclusion": self.night,
+                                       "created_at": f"{dt.datetime.now(dt.timezone.utc):%Y-%m-%dT%H:%M:%SZ}"}]}
         if "/workflows/oracles.yml/runs?" in path:
             return {"workflow_runs": [dict({"id": i, "head_sha": C, "event": "push", "status": "completed",
                                             "conclusion": "success"}, **r) for i, (r, _) in self.runs.items()]}
@@ -71,10 +77,17 @@ class Gate(unittest.TestCase):
         api = Api(runs={7: ({"conclusion": "failure"}, jobs(system="failure")), 8: ({}, jobs())})
         self.assertIn("oracles run 8", self.gate(api)[1])
 
+    def test_a_red_nightly_nobody_has_read_blocks_the_release(self):
+        """The plant: a verified commit after a nightly fuzz that failed, was cancelled, or has no reason."""
+        for night in ("failure", "cancelled"):
+            ok, line = self.gate(Api(runs={7: ({}, jobs())}, night=night), unverified="in a hurry")
+            self.assertFalse(ok)
+            self.assertIn(f"ended in {night}", line)
+
     def test_an_unverified_release_says_so(self):
         ok, line = self.gate(Api(), unverified="the jar mirror is down; values unchanged since 2026.12.5")
         self.assertTrue(ok)
-        self.assertTrue(line.startswith("NOT VERIFIED"))
+        self.assertIn("\nNOT VERIFIED", line)
         self.assertIn("the jar mirror is down", line)
         self.assertFalse(self.gate(Api(), unverified="  ")[0])
 

@@ -1,0 +1,3 @@
+# The accepted states of the anchored files of a candidate (.github/workflows/runner-base.sh): the first 16 digits
+# of the sha256 of their `git ls-tree -r`, and why they changed. A branch run prints the line to add.
+candidate	digest	reason

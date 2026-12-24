@@ -160,5 +160,7 @@ run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")), func
     ego_values(eng, fx$g, fx$gs, fx$meta)
   } else if (!is.null(fx$meta$type)) {
     twomode_values(variant, eng, fx$g, fx$gs, fx$meta)
+  } else {
+    decline("the measure needs two node sets, and the graph has no node types")
   }
 })

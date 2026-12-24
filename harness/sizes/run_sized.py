@@ -83,7 +83,11 @@ import sized  # noqa: E402
 
 ORACLES = HARNESS / "oracles"
 WORK = HARNESS / "golden-sized-work"
-REJECT = re.compile(r"^\s+(\S+) on (\S+): (.*)$")
+# What a script says of a pair without a value: `  ENTRY on FIXTURE: message` (R: the tool's error),
+# `  refused (declared|undeclared): ENTRY on FIXTURE: why` (unit.py) and
+# `  declined: ENTRY on FIXTURE: the condition` (oracle_driver.py, unit.R decline).
+REJECT = re.compile(r"^\s+(?:(refused) \([a-z]+\): |(declined): )?(\S+) on (\S+): (.*)$")
+AREA_RE = re.compile(r"^AREA\s*=\s*[\"']([a-z0-9_]+)[\"']", re.M)
 MEM_GB = float(os.environ.get("SIZES_MEM_GB", "10"))
 # oracle_driver.py and r_timed.R print this line to stderr when the script first asks
 # applies() and gets TRUE, that is when it starts computing an entry. A failure
@@ -185,11 +189,15 @@ def scripts_for(oracles: set[str] | None, words: list[str]):
 
 
 def script_area(script: Path, areas: list[str]) -> str | None:
-    """The one area a script is named after, if any (`core_networkx_oracle.py`,
+    """The one area a script is named after or names in its AREA, if any (`core_networkx_oracle.py`,
     `r_core.R`); tool scripts such as networkit_oracle.py serve every area."""
     stem = script.stem.removeprefix("r_").removesuffix("_oracle")
     stem = stem.removesuffix("_networkx").removesuffix("_definition")
-    return stem if stem in areas else None
+    if stem in areas:
+        return stem
+    # a second script of an area (layout_random_networkx_oracle.py) names it in its AREA
+    named = AREA_RE.search(script.read_text()) if script.suffix == ".py" else None
+    return named.group(1) if named and named.group(1) in areas else None
 
 
 def pairs(manifest: dict, areas_of: dict, meta: dict, name: str, fx, serves: set[str],
@@ -204,7 +212,7 @@ def pairs(manifest: dict, areas_of: dict, meta: dict, name: str, fx, serves: set
             continue
         if area_filter and areas_of[key] not in area_filter:
             continue
-        if not common.applies(spec, fx):
+        if not common.applies(spec, fx) or sized.no_one_answer(spec, meta):
             continue
         for o in serves:
             ospec = spec["oracles"].get(o)
@@ -313,6 +321,13 @@ def timed_pairs(path: str) -> set[tuple[str, str, str]]:
     return out
 
 
+def decline(said: str) -> str:
+    """The record of a pair the script ran and wrote nothing for: the condition it declined on, as
+    oracle_driver.py traced it or the R script gave it (unit.R decline), else unexplained, which is a
+    script error (sized.skip_state) and fails the group."""
+    return f"declined: {said}" if said else sized.UNEXPLAINED
+
+
 def have_golden(task: Task, oracle: str, variant: str) -> bool:
     return (task.dir / "golden" / oracle / task.fixture / f"{variant}.csv").exists()
 
@@ -358,12 +373,12 @@ def run_chunk(task: Task, admit: dict[str, list[str]], depth: int = 0) -> None:
     if status == 3:
         task.unavailable = "tool not installed"
         return
-    rejected = {}
+    rejected, declined = {}, {}
     # The R scripts' loop reports a tool's error on stderr ("  entry on fixture: message").
     for line in (out + err if task.script.suffix == ".R" else out).splitlines():
         m = REJECT.match(line)
-        if m and m.group(2) == task.fixture:
-            rejected[m.group(1)] = m.group(3)[:160]
+        if m and m.group(4) == task.fixture:
+            (declined if m.group(2) else rejected)[m.group(3)] = m.group(5)[:240 if m.group(2) else 160]
     failed = status != 0
     if show_output:
         for line in (out + err).splitlines()[-40:]:
@@ -389,7 +404,9 @@ def run_chunk(task: Task, admit: dict[str, list[str]], depth: int = 0) -> None:
         for o, vs in todo.items():
             for v in vs:
                 if not have_golden(task, o, v) and v not in task.skipped[o]:
-                    task.skipped[o][v] = "declined: the oracle script wrote no value for this input"
+                    task.skipped[o][v] = decline(declined.get(v, ""))
+                    if task.skipped[o][v].startswith(sized.UNEXPLAINED):
+                        task.script_errors.append(f"{o} {v}: {task.skipped[o][v]}")
         return
     state, why = failure(status, err) if status != "timeout" else ("size", "")
     if status != "timeout" and STARTED not in err:

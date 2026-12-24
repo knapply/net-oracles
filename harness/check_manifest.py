@@ -244,7 +244,8 @@ def uniqueness_problems(p: str, spec: dict) -> list[str]:
     """An entry with `uniqueness: hits` (runner/hits_spectrum.py) reads A by its params (which,
     loops, scale), and every oracle of it declares undefined exactly the corpus fixtures whose
     leading singular value the classifier finds not simple: each of them (in undefined_on, or by a
-    tag of undefined_when), and beyond them only fixtures without edges (no answer at all). The list
+    tag of undefined_when), and beyond them only fixtures without edges (no answer at all). A sized
+    network is not in the classifier's table: one named there is the tool's own failure. The list
     is the classifier's, never a hand choice: a fixture added to the corpus, or a change of the
     classifier, shows up here."""
     from common import fixture_names, load_fixture
@@ -294,7 +295,7 @@ def uniqueness_problems(p: str, spec: dict) -> list[str]:
             fx = load_fixture(name)
             return name in listed or bool(when & (set(fx.tags) | {"directed" if fx.directed else "undirected"}))
         missing = sorted(f for f in nonunique if not covered(f))
-        extra = sorted(listed - nonunique - edgeless)
+        extra = sorted((listed & set(fixture_names())) - nonunique - edgeless)
         if missing:
             out.append(f"{p}: oracle {oracle}: the leading singular value is not simple on {', '.join(missing)} "
                        "(runner/hits_spectrum.py): declare them in undefined_on")

@@ -60,15 +60,13 @@ Counts: fixed 23, partly 9, open 2.
 
 1. B6: generated fixtures are bound by name.
 2. B27: 7 measures with a constant reference have neither an object check nor a written reason (listed as open; the list may only shrink).
-3. B7 (rest): 719 sized pairs a script declined with no reason (held by a ceiling per oracle).
-4. B30: 13 known oracle bugs are not declared in the manifest, for want of a tag that marks where they apply (listed; the list may only shrink). No key is unscoped: every key of `fuzz/known/` carries `when`, `against` or `within`, and one without is refused (`scripts/known_bugs.py check`, the loaders of the keys).
+3. B7 (rest): 597 sized pairs a script declined on a condition the manifest does not declare (the pack names it; held by a ceiling per oracle).
+4. B30: 13 known oracle bugs are not declared in the manifest, for want of a tag that marks where they apply (listed; the list may only shrink). No key is unscoped: every key of `fuzz/known/` carries a `within` bound on what it explains, and one without is refused (`scripts/known_bugs.py check`, the loaders of the keys).
 5. B11 (sized versions), B9 (output bytes), B10 (R writers, update job), B17 (default).
 6. Hygiene: B21 (partly), B33 (partly), B34.
 
-B6 still waits for the stage at which the sized tiers block again (`sizes/STAGE`). The sized
-differences that hold that stage after run 49444625152: igraph leading_eigen and HITS (994 cells in
-sized-r-mid, 7 in r-large on large_gnm_und_300k), NetworkX eigenvector values with negative weights
-(283 cells on real_mid_fem_mesh2d) and three capped weighted eigenvector cells.
+B6: the sized tiers block since 24 December 2026 (`sizes/README.md`, When a sized difference blocks): update
+run 51437316063 regenerated every pack, and its 9 differences are declared or no longer planned.
 
 ## Seen while verifying this branch
 

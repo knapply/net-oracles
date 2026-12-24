@@ -48,3 +48,14 @@ tools = ["networkx", "rustworkx"]
 fixtures = ["real_mid_activsg2000"]
 class = "precision"
 why = "As hits_authorities_networkx on this network: the stopping rule over a gap of 1.4e-4."
+
+[[explained]]
+entry = "leiden_cpm_quality"
+tools = ["networkx"]
+fixtures = ["real_mid_activsg2000"]
+class = "not_unique"
+why = """Both values are the mean quality that a seeded heuristic reaches, over 20 seeds, not the
+optimum, so neither is the answer. NetworkX's Leiden stops at a lower quality than igraph's, which runs until no
+move helps (n_iterations = -1): its mean lies below igraph's on every one of the 16 networks both
+answer, by 0.00008 to 0.043 elsewhere and by 0.0594 here (0.4385 against 0.4979), past the 0.055 that the
+two sides' tolerances add up to."""

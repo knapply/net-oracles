@@ -237,7 +237,7 @@ mid,hits_authorities_networkx,networkx,rustworkx,2,21,0,0,0,0,2,0
 mid,hits_hubs_networkx,networkx,rustworkx,2,21,0,0,0,0,2,0
 mid,katz,networkx,rustworkx,2,23,0,0,0,0,0,0
 mid,katz_weighted,networkx,rustworkx,0,8,0,0,0,0,0,0
-mid,leiden_cpm_quality,igraph,networkx,16,0,0,0,0,0,0,0
+mid,leiden_cpm_quality,igraph,networkx,15,0,0,0,0,0,1,0
 mid,leiden_quality,igraph,networkx,0,0,0,16,0,0,0,0
 mid,louvain_quality,igraph,networkx,9,0,0,0,0,0,0,0
 mid,louvain_quality_weighted,igraph,networkx,2,0,0,0,0,0,0,0

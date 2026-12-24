@@ -26,12 +26,12 @@
     "value": 8497
    },
    "pairs": {
-    "agree_full": 1374,
+    "agree_full": 1373,
     "agree_summary": 3052,
     "vacuous": 75,
     "bound": 16,
     "documented": 241,
-    "explained": 5
+    "explained": 6
    }
   },
   "large": {
@@ -54,7 +54,7 @@
    }
   }
  },
- "known_keys_sha256": "4f5cdc10ff1a225970eb9277b81e6c71375b746c572e8695b058cafee64eee44",
+ "known_keys_sha256": "bf581d9295e4fb02f9a3e5b7c854adee30d793682321255adc1adf39a320f7d3",
  "plants": [
   {
    "plant": "full far",
@@ -100,7 +100,7 @@
   }
  ],
  "table": {
-  "sha256": "54f04a74f7bf884599e4a740b0c405b99fc216e45648ec252554ee6fc49ade66",
+  "sha256": "58c8c4c8cecfde65c580fbf3f9e69cc465e8d2c9540c095c9e35ee077d62218d",
   "lines": 5201
  }
 }

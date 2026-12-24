@@ -46,13 +46,16 @@ class Pairs(unittest.TestCase):
         self.assertEqual(ag.compare_values([1.0, 5.0], [float("nan"), float("nan")], False, True, tol)[0], "vacuous")
 
     def test_known_keys(self):
-        known = {("e", "x"): [{"entry": "e", "tool": "x", "class": "oracle_bug", "group": "O1", "when": ["loops"]}],
-                 ("e", "*"): [{"entry": "e", "tool": "*", "class": "harness", "group": "H1", "against": ["y"]}]}
-        self.assertEqual(ag.known_for(known, "e", "x", "y", {"directed"}), [])
-        self.assertEqual([r["group"] for r in ag.known_for(known, "e", "x", "z", {"loops"})], ["O1"])
-        self.assertEqual(sorted(r["group"] for r in ag.known_for(known, "e", "y", "x", {"loops"})), ["O1"])
+        known = {("e", "x"): [{"entry": "e", "tool": "x", "class": "oracle_bug", "group": "O1", "when": ["loops"],
+                               "within": {"abs": 1.0}}],
+                 ("e", "*"): [{"entry": "e", "tool": "*", "class": "harness", "group": "H1", "against": ["y"],
+                               "within": {"abs": 1.0}}]}
+        v = ([1.0], [2.0], False, False)
+        self.assertEqual(ag.known_for(known, "e", "x", "y", {"directed"}, v), [])
+        self.assertEqual([r["group"] for r in ag.known_for(known, "e", "x", "z", {"loops"}, v)], ["O1"])
+        self.assertEqual(sorted(r["group"] for r in ag.known_for(known, "e", "y", "x", {"loops"}, v)), ["O1"])
         # `against` of a `*` key names the other side of the pair
-        self.assertEqual(ag.known_for(known, "e", "q", "z", set()), [])
+        self.assertEqual(ag.known_for(known, "e", "q", "z", set(), v), [])
 
     def test_known_key_within(self):
         # a key bound by `within` explains a disagreement of the size it records, not a larger one
@@ -67,7 +70,7 @@ class Pairs(unittest.TestCase):
     def test_known_key_gives(self):
         # a key that blames the tool for a constant output does not explain another wrong output
         known = {("e", "x"): [{"entry": "e", "tool": "x", "class": "oracle_bug", "group": "O9",
-                               "against": ["y"], "gives": [0]}]}
+                               "against": ["y"], "gives": [0], "within": {"abs": 2}}]}
         zeros, other = ([0.0, 0.0], [1.0, 2.0], False, False), ([1.0, 2.1], [1.0, 2.0], False, False)
         self.assertEqual([r["group"] for r in ag.known_for(known, "e", "x", "y", set(), zeros)], ["O9"])
         back = (zeros[1], zeros[0], False, False)
@@ -75,6 +78,24 @@ class Pairs(unittest.TestCase):
         self.assertEqual(ag.known_for(known, "e", "x", "y", set(), other), [])
         self.assertEqual(ag.known_for(known, "e", "x", "y", set(), back), [])
         self.assertEqual(ag.known_for(known, "e", "x", "y", set()), [])
+
+    def test_a_key_without_within_explains_nothing(self):
+        known = {("e", "x"): [{"entry": "e", "tool": "x", "class": "harness", "group": "H9"}]}
+        self.assertEqual(ag.known_for(known, "e", "x", "y", set(), ([1.0], [2.0], False, False)), [])
+
+    def test_an_infinite_first_value_is_no_group(self):
+        known = {("e", "x"): [{"entry": "e", "tool": "x", "class": "harness", "group": "H9",
+                               "within": {"nonfinite": "tool"}}]}
+        inf = float("inf")
+        self.assertEqual(len(ag.known_for(known, "e", "d", "x", set(), ([0.4], [-inf], False, False))), 1)
+        self.assertEqual(ag.known_for(known, "e", "d", "x", set(), ([-inf], [0.4], False, False)), [])
+
+    def test_within_reads_the_graph(self):
+        known = {("e", "x"): [{"entry": "e", "tool": "x", "class": "harness", "group": "H9",
+                               "within": {"pairs": 1.0, "weighted": True}}]}
+        v = ([20.0], [0.0], False, False)
+        self.assertEqual(ag.known_for(known, "e", "x", "y", set(), v, "values", (2, 4.0)), [])
+        self.assertEqual(len(ag.known_for(known, "e", "x", "y", set(), v, "values", (2, 5.0))), 1)
 
 
 class Units(unittest.TestCase):

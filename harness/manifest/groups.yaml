@@ -414,22 +414,27 @@ leading_eigen:
 
     igraph:
       call: "modularity of igraph::cluster_leading_eigen(g) with the weight attribute removed"
-      undefined_on: [kite, two_triangles_isolate]
+      undefined_on: [kite, two_triangles_isolate, mid_plc_und_5000, real_mid_clics3, real_mid_string_ecoli]
       undefined_when: [loops, multi_edges, edge_case]
       undefined_reason: >-
         kite and two_triangles_isolate have a degenerate leading eigenvalue
         (see the definition oracle), so the division is not unique; igraph's
         ARPACK-based routine is not run on multigraphs, networks with
         self-loops, or trivial networks, where its conventions for loops and
-        its convergence are not those documented here
-      differs_on: [mid_plc_und_5000, mid_plc_und_real_3000]
+        its convergence are not those documented here.
+        mid_plc_und_5000, real_mid_clics3, real_mid_string_ecoli: the division is decided by the signs of
+        eigenvector entries, and entries below ARPACK's stopping tolerance fall on either side.
+        Two hosted runs of the same script and igraph 2.3.4, with the same seeds, gave modularities
+        0.35687137 and 0.35687147, 0.62189939 and 0.62189964, 0.49702612 (3e-9 apart)
+        (the committed pack and update run 51437316063). One run's division is no reference.
+      differs_on: [mid_plc_und_real_3000]
       reason: >-
         On a disconnected network the leading eigenvector of a division's
         modularity matrix can be degenerate (components with equal
         eigenvalues, zero components for isolated nodes), and the definition
         oracle declines; igraph's ARPACK vector and another solver's then split
         differently.
-        On the two sized power-law networks the modularities differ by 5e-7
+        On the sized power-law network the modularities differ by 5e-7
         (0.356872 against 0.356871): the division is decided by the signs of
         eigenvector entries, and the entries below the solvers' stopping
         tolerances are assigned differently (about one low-degree node).
@@ -461,6 +466,10 @@ leading_eigen_membership:
         as for leading_eigen (the oracle script skips these fixtures; on other
         graphs the tag declarations apply). On gnp_und_sparse and multi_loops_und the side of an
         unlinked node is not defined (see the definition).
+        mid_plc_und_5000, real_mid_clics3, real_mid_string_ecoli: the division is decided by the signs of
+        eigenvector entries, and entries below ARPACK's stopping tolerance fall on either side.
+        Two hosted runs of the same script and igraph 2.3.4, with the same seeds, gave other groups
+        (the committed pack and update run 51437316063). One run's division is no reference.
       witness: [kpp_distance_fragmentation_single_weighted--keyplayer--0018b0e8]
       differs_when: [disconnected, symmetric_nodes]
       reason: >-
@@ -471,7 +480,8 @@ leading_eigen_membership:
         (checked by leading_eigen). With symmetric positions the leading
         eigenvector of a division can be repeated or have zero components,
         which the two place differently.
-      undefined_on: [gnp_und_sparse, multi_loops_und, kite, two_triangles_isolate]
+      undefined_on: [gnp_und_sparse, multi_loops_und, kite, two_triangles_isolate, mid_plc_und_5000, real_mid_clics3,
+        real_mid_string_ecoli]
 
 leading_eigen_weighted:
   params: {fn: leading_eigen, weighted: true}
@@ -511,11 +521,17 @@ leading_eigen_weighted:
         igraph's modularity() scores that split 1/6 too; cluster_leading_eigen keeps one group
         (modularity 0), as a diagonal of w would, under which the modularity matrix is zero and no
         split gains.
+      undefined_on: [real_mid_clics3]
       undefined_when: [negative_weights]
       undefined_reason: >-
         igraph's leading eigenvector method refuses a negative weight ('Negative weight in weight
         vector', senate_month, whose votes against are -1): the null model of modularity needs
         non-negative strengths.
+        real_mid_clics3: the division is decided by the signs of
+        eigenvector entries, and entries below ARPACK's stopping tolerance fall on either side.
+        Two hosted runs of the same script and igraph 2.3.4, with the same seeds, gave modularities
+        0.67625241 and 0.67625225
+        (the committed pack and update run 51437316063). One run's division is no reference.
 
 fast_greedy:
   non_numbers: [nan]

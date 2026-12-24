@@ -615,11 +615,15 @@ class ZeroLengthShortestPaths(unittest.TestCase):
             self.assertEqual(ro.edge_betweenness(weighted(n, edges, w, directed), True, False, False),
                              want, (edges, w, directed))
 
-    def test_zero_loop_precedes_its_node(self):
+    def test_a_zero_loop_precedes_its_node_only_in_the_bare_relation(self):
         import paths_definition_oracle as pd
         spec = {"params": {"fn": "paths_predecessors", "lengths": "weights"}}
-        # one node with two loops of weight 0: d(0) + 0 = d(0), as NetworkX's Dijkstra says
-        self.assertEqual(pd.compute(spec, weighted(1, [(0, 0), (0, 0)], [0, 0])), [(0,)])
+        g = weighted(1, [(0, 0), (0, 0)], [0, 0])
+        # one node with two loops of weight 0: d(0) + 0 = d(0), as NetworkX's Dijkstra says, but no
+        # path visits a node twice, so the loop precedes nothing on a shortest path. A record is
+        # v (n + 1) + u for each predecessor u of v, and u = n where v has none
+        tight = {"params": dict(spec["params"], relation="tight")}
+        self.assertEqual([pd.compute(tight, g), pd.compute(spec, g)], [[(0,)], [(1,)]])
 
 
 class ZeroWeightTieInInformationCentrality(unittest.TestCase):

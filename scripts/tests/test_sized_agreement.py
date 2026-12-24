@@ -51,7 +51,7 @@ class Summaries(unittest.TestCase):
 
 class Pair(unittest.TestCase):
     def setUp(self):
-        self.asset = type("A", (), {"tags": {"g": set()}})()
+        self.asset = type("A", (), {"tags": {"g": set()}, "nodes": {"g": 2}})()
         self.x = [1.0, 2.0]
 
     def judge(self, b, klass="value", explained=(), compare="values", known=None):

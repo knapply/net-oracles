@@ -125,7 +125,7 @@ sna_values <- function(variant, m, meta) {
       }
       v <- Re(v)
       # sna returns NA where the leading eigenvector is undefined.
-      if (anyNA(v) || all(v == 0)) return(NULL)
+      if (anyNA(v) || all(v == 0)) return(decline("sna gives NA or zeros: no leading eigenvector"))
       if (sum(v) < 0) v <- -v
       v / sqrt(sum(v^2))
     },
@@ -151,7 +151,7 @@ sna_values <- function(variant, m, meta) {
       s <- pmax(m, t(m))
       diag(s) <- 0
       v <- Re(sna::evcent(s, gmode = "graph", diag = FALSE, use.eigen = TRUE))
-      if (anyNA(v) || all(v == 0)) return(NULL)
+      if (anyNA(v) || all(v == 0)) return(decline("sna gives NA or zeros: no leading eigenvector"))
       if (sum(v) < 0) v <- -v
       v / sqrt(sum(v^2))
     },

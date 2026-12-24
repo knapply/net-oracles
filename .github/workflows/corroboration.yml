@@ -17,10 +17,12 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "scripts/corroboration.py"
-      - "scripts/tests/test_corroboration.py"
-      - "scripts/agreement.py"
-      - "scripts/refpack.py"
+      - "runner/**"
+      - "scripts/**"
+      - "fuzz/*.py"
+      - "harness/*.py"
+      - "harness/oracles/system_run.py"
+      - "harness/sizes/sized.py"
       - "answers/**"
       - "agreement/lineage.toml"
       - "agreement/corroboration_pin.toml"
@@ -36,8 +38,6 @@ on:
       - "harness/fixtures/**"
       - "harness/golden/**"
       - "harness/oracles/*_definition_oracle.py"
-      - "runner/judge.py"
-      - "runner/references.py"
       - ".github/workflows/corroboration.yml"
 
 permissions:

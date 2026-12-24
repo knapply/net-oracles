@@ -44,6 +44,43 @@ for entry in admit["networkx"]:
 '''
 
 
+# A script of units (harness/unit.py): `cell` gives a value on a, declines b on a condition two calls down,
+# refuses c, and (SILENT) skips d without going through a unit's cell.
+UNITS = '''
+import json, os, types
+import common, unit
+fx = types.SimpleNamespace(name="fx_planted", directed=False, weighted=False)
+admit = json.loads(open(os.environ["SIZES_ADMIT"]).read())
+def table(entry, fx):
+    return {"a": [1.0]}.get(entry)
+def compute(entry, fx):
+    if entry == "b" and not fx.directed:
+        return None
+    if entry == "c":
+        raise unit.Refused("not defined on a planted graph")
+    try:
+        return table(entry, fx) if entry == "a" else table(1 // 0, fx)
+    except ZeroDivisionError:
+        return None
+def cell(entry, spec, fx):
+    return compute(entry, fx)
+def emit(mod):
+    for entry in admit["networkx"]:
+        if not common.applies({}, fx) or entry == "SILENT":
+            continue
+        try:
+            rows = mod.cell(entry, {}, fx)
+        except unit.Refused as e:
+            print(f"  refused (undeclared): {entry} on {fx.name}: {e}")
+            continue
+        if rows is not None:
+            common.write_values("networkx", fx.name, entry, rows)
+import oracle_driver
+mod = types.SimpleNamespace(cell=cell)
+emit(oracle_driver.explain(mod))
+'''
+
+
 class Planted(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
@@ -76,6 +113,56 @@ class Planted(unittest.TestCase):
         self.assertEqual(task.n_runs, 1, "a load failure is recorded once, not split per entry")
         self.assertEqual(len(task.script_errors), 1)
         self.assertEqual(run_sized.verdict([task], []), 1)
+
+    def test_a_declined_entry_records_the_condition_and_a_silent_one_fails(self):
+        """Second review B8: 867 pairs were "declined" with no reason. The planted script stands in the
+        directory `oracles`, whose returns oracle_driver.declined_at follows."""
+        body = UNITS.replace('"SILENT"', '"d"')
+        (self.tmp / "oracles").mkdir()
+        script = self.tmp / "oracles" / "planted_oracle.py"
+        script.write_text(body)
+        task = run_sized.Task(script, "fx_planted", "mid", {"networkx": list(ENTRIES)}, 30, {}, 10, 10)
+        run_sized.run_chunk(task, task.wanted)
+        self.assertTrue(run_sized.have_golden(task, "networkx", "a"))
+        said = task.skipped["networkx"]
+        self.assertEqual(said["b"], 'declined: planted_oracle.py compute: if entry == "b" and not fx.directed')
+        self.assertEqual(said["c"], "rejected by the tool: not defined on a planted graph")
+        self.assertEqual(said["d"], sized.UNEXPLAINED)
+        self.assertEqual(self.states(task), {"b": "tool", "c": "tool", "d": "script"})
+        self.assertEqual(run_sized.verdict([task], []), 1)      # d alone fails the group
+        self.assertEqual([x[:11] for x in task.script_errors], ["networkx d:"])
+
+    def test_a_none_from_an_except_clause_or_a_lookup_names_it(self):
+        import oracle_driver
+        d = self.tmp / "oracles"
+        d.mkdir()
+        src = ("def look(k):\n    return {}.get(k)\n"
+               "def cell(k):\n    try:\n        if k:\n            return look(k)\n        1 // 0\n"
+               "    except ZeroDivisionError:\n        return None\n")
+        (d / "p_oracle.py").write_text(src)
+        ns: dict = {}
+        exec(compile(src, str(d / "p_oracle.py"), "exec"), ns)
+        self.assertEqual(oracle_driver.declined_at(ns["cell"], 0), "p_oracle.py cell: after ZeroDivisionError")
+        self.assertEqual(oracle_driver.declined_at(ns["cell"], 1), "p_oracle.py look: return {}.get(k)")
+
+    def test_a_script_serves_the_area_it_names(self):
+        """layout_random_networkx_oracle.py matched no area by its file name, so it was run for every
+        NetworkX pair and recorded 99 values of other scripts as declined."""
+        areas = ["layout", "core"]
+        f = HARNESS / "oracles" / "layout_random_networkx_oracle.py"
+        self.assertEqual(run_sized.script_area(f, areas), "layout")
+        self.assertEqual(run_sized.script_area(HARNESS / "oracles" / "core_networkx_oracle.py", areas), "core")
+        self.assertIsNone(run_sized.script_area(HARNESS / "oracles" / "networkit_oracle.py", areas))
+
+    def test_hits_is_not_planned_on_an_undirected_bipartite_network(self):
+        """Its leading singular value is repeated: igraph's vector on real_mid_house_session moved by 254 cells
+        between two hosted runs."""
+        two = {"directed": False, "m": 9, "tags": ["bipartite"]}
+        hits = {"uniqueness": "hits"}
+        self.assertIn("no one answer", sized.no_one_answer(hits, two))
+        for spec, meta in (({}, two), (hits, dict(two, directed=True)), (hits, dict(two, tags=[])),
+                           (hits, dict(two, m=0))):
+            self.assertIsNone(sized.no_one_answer(spec, meta))
 
     def test_a_missing_file_the_script_reads_at_load_is_a_script_error(self):
         task = self.run_script("open('fixture_edges_planted.R').read()\n")
@@ -224,7 +311,7 @@ class Plan(unittest.TestCase):
         return out
 
     def test_pairs_a_script_declined_without_a_reason_do_not_grow(self):
-        """A pair the script ran and wrote nothing for carries no reason. Until each is declared or answered, its count per oracle may not rise
+        """The manifest plans each such pair: until it is declared there or answered, the count per oracle may not rise
         (harness/sizes/declined_ceiling.tsv)."""
         rows = [ln.split("\t") for ln in (HARNESS / "sizes" / "declined_ceiling.tsv").read_text().splitlines()
                 if ln and not ln.startswith("#")][1:]

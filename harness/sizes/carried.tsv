@@ -1,0 +1,3 @@
+# Sized values the last update kept from the pack before it instead of computing them (scripts/golden_audit.py sized).
+# May only shrink: delete a line once a run computes its value.
+oracle	fixture	measure	reason

@@ -95,6 +95,10 @@ _limits = None
 # entry (a script error: a run_sized.py group that records one fails); `plan`, the pair
 # was not run by this job (time budget) or is no longer planned. A reason of no known
 # shape is a script error, so a new kind of failure cannot pass unclassified.
+# A pair whose script ran to its end, wrote nothing and gave no reason (run_sized.decline).
+UNEXPLAINED = "unexplained: the oracle script wrote no value for this input and gave no reason"
+# What packs written before the reason was recorded say of such a pair (golden_audit.py sized fails on it).
+BARE = "declined: the oracle script wrote no value for this input"
 SKIP_STATES = (
     ("no result within", "size"),
     ("out of memory", "size"),
@@ -102,6 +106,7 @@ SKIP_STATES = (
     ("declined", "tool"),
     ("tool error", "tool"),
     ("script error", "script"),
+    ("unexplained", "script"),
     ("not attempted", "plan"),
     ("not planned", "plan"),
     ("not computed on the pinned source file", "plan"),
@@ -133,6 +138,18 @@ def cost_class(params: dict) -> str | None:
         if all(params.get(k) == val for k, val in v["match"].items()):
             return v["class"]
     return lim["fns"].get(params["fn"])
+
+
+def no_one_answer(spec: dict, meta: dict) -> str | None:
+    """Why the entry has no one answer on the network of `meta`, whatever the tool, or None. The small
+    corpus lists such fixtures by name (undefined_on, held to runner/hits_spectrum.py); here the rule is
+    read from the network. HITS (`uniqueness: hits`): on an undirected bipartite network with edges every
+    component gives two blocks, one the transpose of the other, so the leading singular value is repeated
+    and the vector a tool returns follows its start and the machine's rounding."""
+    if (spec.get("uniqueness") == "hits" and not meta["directed"] and meta["m"]
+            and "bipartite" in meta.get("tags", [])):
+        return "no one answer: the leading singular value of an undirected bipartite network is repeated"
+    return None
 
 
 def measure(kind: str, n: int, m: int) -> float:

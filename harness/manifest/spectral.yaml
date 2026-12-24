@@ -1124,7 +1124,9 @@ hits_authorities_networkx:
         shows on entries that are exactly 0 (the definition writes 0), where the relative tolerance
         allows nothing.
       undefined_when: [edgeless]
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate,
+        twomode_random, twomode_weighted, real_small_glottolog_chibchan,
+        real_small_senate_month, large_messy_und_int_200k]
       undefined_reason: >-
         Without edges rx.hits() raises FailedToConverge. The listed fixtures: Not uniquely defined: the largest singular value of A is repeated on every listed
         fixture, because two or more blocks of the hub-authority graph (hub u joined to
@@ -1142,6 +1144,8 @@ hits_authorities_networkx:
         rustworkx iterates A^T A from uniform authorities, NetworkX from h = 1, so there the
         two land on different vectors of the same subspace; on every fixture whose leading
         singular value is simple rustworkx agrees with the definition.
+        large_messy_und_int_200k: rustworkx's power iteration does not converge in 1000000 steps
+        (FailedToConverge, sized run 51437316063).
     sknetwork:
       call: "sknetwork.ranking.HITS(solver = LanczosSVD with init_vector = ones).fit(A).scores_col_, scaled to sum 1"
       undefined_on: [cycle7_dir, davis_twomode, empty, path10, single_node, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
@@ -1269,7 +1273,9 @@ hits_hubs_networkx:
         shows on entries that are exactly 0 (the definition writes 0), where the relative tolerance
         allows nothing.
       undefined_when: [edgeless]
-      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
+      undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate,
+        twomode_random, twomode_weighted, real_small_glottolog_chibchan,
+        real_small_senate_month, large_messy_und_int_200k]
       undefined_reason: >-
         Without edges rx.hits() raises FailedToConverge. The listed fixtures: Not uniquely defined: the largest singular value of A is repeated on every listed
         fixture, because two or more blocks of the hub-authority graph (hub u joined to
@@ -1287,6 +1293,8 @@ hits_hubs_networkx:
         rustworkx iterates A^T A from uniform authorities, NetworkX from h = 1, so there the
         two land on different vectors of the same subspace; on every fixture whose leading
         singular value is simple rustworkx agrees with the definition.
+        large_messy_und_int_200k: rustworkx's power iteration does not converge in 1000000 steps
+        (FailedToConverge, sized run 51437316063).
     sknetwork:
       call: "sknetwork.ranking.HITS(solver = LanczosSVD with init_vector = ones).fit(A).scores_row_, scaled to sum 1"
       undefined_on: [cycle7_dir, davis_twomode, empty, path10, single_node, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]

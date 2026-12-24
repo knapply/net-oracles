@@ -165,6 +165,7 @@ class Asset:
         self.manifest = {k: s for _f, k, s in refs.load_manifest(str(d))}
         metas = {p.parent.name: json.loads(p.read_text()) for p in sorted((d / sized.FIXTURES).glob("*/meta.json"))}
         self.tags = {g: set(m.get("tags", [])) | {"directed" if m["directed"] else "undirected"} for g, m in metas.items()}
+        self.nodes = {g: int(m["n"]) for g, m in metas.items()}
         files = {f"fixtures/{g}/meta.json": json.dumps(m).encode() for g, m in metas.items()}
         files |= {f"manifest/{p.name}": p.read_bytes() for p in (d / "manifest").glob("*.yaml")}
         self.rows = {(r["fixture"], r["entry"], r["oracle"]): r for r in refpack.rows(files)}
@@ -220,13 +221,12 @@ def judge_pair(asset, g, e, spec, a, b, have, known, explained) -> dict:
         return out
     if "documented" in (ra["class"], rb["class"]):
         return out | {"outcome": "documented"}
-    recs = [r for r in ag.known_for({k: [{x: y for x, y in r.items() if x != "within"} for r in v] for k, v in known.items()
-                                     if k[0] == e}, e, a, b, asset.tags[g])]
-    full = [r for (k, _t), v in known.items() if k == e for r in v]
-    recs = [r for r in recs if any(all(f.get(k) == v for k, v in r.items()) and
-                                   ("within" not in f or compare(spec, va, vb, {"rel": float(f["within"].get("rel", 0)),
-                                                                              "abs": float(f["within"].get("abs", 0))},
-                                                                partial)[0] != "differs") for f in full)]
+    if va[0] == vb[0] == "full":
+        recs = ag.known_for(known, e, a, b, asset.tags[g], (refs.flatten(va[1]), refs.flatten(vb[1]), *partial),
+                            spec.get("compare", "values"), (asset.nodes.get(g, 0), 1.0))
+    else:
+        recs = [r for r in summary_keys(known, e, a, b, asset.tags[g])
+                if summary_within(r, spec, va, vb, a, asset.nodes.get(g, 0), partial)]
     if recs:
         return out | {"outcome": "known", "why": ";".join(sorted({f"{r['tool']}:{r['class']}:{r['group']}" for r in recs}))}
     for x in explained:
@@ -234,6 +234,29 @@ def judge_pair(asset, g, e, spec, a, b, have, known, explained) -> dict:
             x["used"] = x.get("used", 0) + 1
             return out | {"outcome": "explained", "why": x["class"]}
     return out
+
+
+def summary_keys(known: dict, e: str, a: str, b: str, tags: set) -> list[dict]:
+    """The known keys of a pair by their `when` and `against` alone (scripts/agreement.py known_for reads
+    the sizes from full vectors). A key with `gives` is left out: a summary does not show every value."""
+    return [r for side, other in ((a, b), (b, a), (ag.ANY, None)) for r in known.get((e, side), [])
+            if r.get("gives") is None and ("when" not in r or set(r["when"]) & tags)
+            and (r.get("against") is None or other in r["against"])]
+
+
+def summary_within(r: dict, spec: dict, va, vb, a: str, n: int, partial) -> bool:
+    """Whether two lookups, at least one a summary, differ by no more than the key's `within`
+    (fuzz/triage.py): `peak` reads the summaries' extremes, weights count as 1 (`weighted` can only
+    narrow), and a NaN or an infinity on one side alone is never within."""
+    w = r.get("within") or {}
+    if va[0] != vb[0]:
+        return bool(w.get("shape"))
+    if va[1]["n"] != vb[1]["n"] or va[1]["kind"] == "tuple" or vb[1]["kind"] == "tuple":
+        return bool(w.get("shape"))
+    tops = [max((abs(x) for x in (v[1]["min"], v[1]["max"]) if x is not None), default=0.0) for v in (va, vb)]
+    peak = min(tops) if r["tool"] == ag.ANY else tops[1] if r["tool"] == a else tops[0]
+    room = float(w.get("abs", 0)) + float(w.get("pairs", 0)) * n * n + float(w.get("peak", 0)) * peak
+    return compare(spec, va, vb, {"rel": float(w.get("rel", 0)), "abs": room}, partial)[0] != "differs"
 
 
 def load_explained(path: Path = EXPLAINED) -> list[dict]:

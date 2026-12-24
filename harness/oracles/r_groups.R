@@ -153,13 +153,17 @@ igraph_values <- function(spec, g, meta) {
       # from some of them (error: "ARPACK did not converge"). Retry from fixed
       # seeds, so that a failure of one start does not leave the value unwritten.
       cl <- NULL
+      said_last <- ""
       for (attempt in 1:20) {
         set.seed(attempt)
         cl <- tryCatch(suppressWarnings(igraph::cluster_leading_eigen(gl, weights = w)),
-                       error = function(err) NULL)
+                       error = function(err) {
+                         said_last <<- conditionMessage(err)
+                         NULL
+                       })
         if (!is.null(cl)) break
       }
-      if (is.null(cl)) return(NULL)
+      if (is.null(cl)) stop("no value from 20 starts: ", said_last)
       if (identical(e$output, "membership")) {
         as.integer(igraph::membership(cl)) - 1L
       } else {

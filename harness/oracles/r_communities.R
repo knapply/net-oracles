@@ -205,5 +205,5 @@ run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")), func
   if (identical(spec$params$output, "merges") &&
         any(fx$meta$tags %in% unlist(spec$oracles$igraph$undefined_when))) return(NULL)
   set.seed(1)    # igraph's iterative solvers start from R's random numbers
-  tryCatch(igraph_values(spec, fx$g, fx$gu, fx$meta), error = function(err) NULL)
+  igraph_values(spec, fx$g, fx$gu, fx$meta)    # an error is reported by run_oracle and writes nothing
 })

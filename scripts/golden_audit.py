@@ -7,6 +7,8 @@
     python3 scripts/golden_audit.py nonnumbers         # fail on a cell format 2 does not spell, an undeclared
                                                        # non-number, or an in-band marker not listed
     python3 scripts/golden_audit.py ranges             # fail on a reference value outside its measure's range
+    python3 scripts/golden_audit.py sized              # fail on a sized pair without a value or a reason, or a
+                                                       # value kept without recomputation that is not listed
     python3 scripts/golden_audit.py list               # every orphan with its reason (the allow-list's lines)
     python3 scripts/golden_audit.py unwritten [--groups JSON] FILE...
                                                        # after a full run: fail on a read golden no script wrote
@@ -66,6 +68,12 @@ to differ from the definition (`differs_on`, `differs_when`) and holds a number 
 beyond rounding, is not a value of the measure: the script answered on an input outside its domain,
 and the manifest must decline it there. Every side can agree on such a number, or stand alone with
 it, so no comparison finds it. A side declared to differ may leave the range: that is its reason.
+`sized` reads the packs of the sized tier (harness/golden-sized/). A pair without a value must say why: the
+condition the script declined on, the tool's own message, the time or memory limit, or the plan
+(harness/sizes/sized.py SKIP_STATES); one without a reason, and one lost to an error of the script or an
+uncaught error of the tool, fail. A value the last update kept from the pack before it instead of
+computing it (`carried`) must be listed in harness/sizes/carried.tsv (oracle, fixture, measure, reason),
+which may only shrink: a line whose value a run computes again fails until it is deleted.
 
 `unwritten` takes the lists of files the groups of a full run wrote (oracle_jobs.py run --written)
 and fails on every committed reference output that a manifest row reads, that no script wrote and
@@ -445,6 +453,54 @@ def _live():
     return oracle_jobs, oracle_jobs.entries(), fx
 
 
+CARRIED = "harness/sizes/carried.tsv"
+
+
+def sized_problems(root: Path, carried: dict[tuple[str, str, str], str],
+                   entries: dict | None = None) -> tuple[list[str], dict[str, int]]:
+    """(problems, counts) of the sized packs: pairs without a reason, values kept and not listed, stale lines.
+    `entries`: the manifest; a pair it declares undefined for the tool on the network by name (undefined_on)
+    has its reason there, whatever a pack written before the declaration says."""
+    import gzip
+    import json
+    sys.path.insert(0, str(ROOT / "harness" / "sizes"))
+    import sized
+    bad, seen = [], set()
+    count = {"values": 0, "size": 0, "tool": 0, "plan": 0, "script": 0}
+    for p in sorted((root / "harness" / "golden-sized").glob("*/*.json.gz")):
+        pack = json.loads(gzip.decompress(p.read_bytes()))
+        where = f"{pack['oracle']} {pack['fixture']}"
+        count["values"] += len(pack["entries"])
+        for key, why in sorted(pack["skipped"].items()):
+            state = sized.skip_state(why)
+            block = ((entries or {}).get(key) or {}).get("oracles", {}).get(pack["oracle"]) or {}
+            if why == sized.BARE and pack["fixture"] in (block.get("undefined_on") or []):
+                state = "plan"
+            count[state] += 1
+            if state == "plan":
+                continue
+            if state == "script" or why.startswith("tool error"):
+                bad.append(f"{where} {key}: no value: {why}")
+            elif why in ("declined", sized.BARE) or not why.partition(":")[2].strip() and state == "tool":
+                bad.append(f"{where} {key}: no value and no reason ({why})")
+        for key, why in sorted((pack.get("carried") or {}).items()):
+            at = (pack["oracle"], pack["fixture"], key)
+            seen.add(at)
+            if at not in carried:
+                bad.append(f"{where} {key}: {why}; not listed in {CARRIED}")
+    bad += [f"{' '.join(at)}: listed in {CARRIED} and computed by the last update: delete the line"
+            for at in sorted(set(carried) - seen)]
+    return bad, count
+
+
+def load_carried(path: Path) -> dict[tuple[str, str, str], str]:
+    rows = [x.split("\t") for x in path.read_text().splitlines() if x.strip() and not x.startswith("#")][1:]
+    for r in rows:
+        if len(r) != 4 or not r[3].strip():
+            raise SystemExit(f"{path}: a line is oracle, fixture, measure, reason: {r}")
+    return {(r[0], r[1], r[2]): r[3] for r in rows}
+
+
 def main(argv: list[str]) -> int:
     cmd = argv[0] if argv else ""
     oj, entries, fixtures = _live()
@@ -501,6 +557,14 @@ def main(argv: list[str]) -> int:
         for b in bad:
             print(b)
         print(f"{len(ranges)} measures with a stated range, {len(bad)} problems")
+    if cmd == "sized":
+        carried = load_carried(ROOT / CARRIED)
+        bad, n = sized_problems(ROOT, carried, entries)
+        for b in bad[:60]:
+            print(b)
+        print(f"{n['values']} sized values; without one: {n['tool']} declined or refused with a reason, {n['size']} past "
+              f"the time or memory limit, {n['plan']} not planned; {len(carried)} listed values kept without "
+              f"recomputation, {len(bad)} problems")
         return 1 if bad else 0
     if cmd == "unwritten":
         sys.path.insert(0, str(ROOT / "scripts"))
