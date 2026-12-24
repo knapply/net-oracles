@@ -59,7 +59,7 @@ class Declared(unittest.TestCase):
                                                 cases={"c": {"loops"}})[0])
 
     def test_a_one_sided_form_needs_the_end_of_the_range_it_leaves_open(self):
-        for e, form, end in (("density", "ge", None), ("e", "ge", "high"), ("e", "le", "low")):
+        for e, form, end in (("density_simple", "ge", None), ("e", "ge", "high"), ("e", "le", "low")):
             got = dc.range_problems({(e, "x"): {"expect": [{form: True}]}})
             self.assertEqual(len(got), int(end is not None), got)
             if end:

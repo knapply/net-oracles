@@ -800,7 +800,10 @@ def check_pins(found: dict[str, int], pins: dict[str, int]) -> list[str]:
 
 def pin_problems(kdir: Path = KNOWN, cases: Path | None = None) -> list[str]:
     pins = tomllib.loads((kdir / "pins.toml").read_text())
-    return check_pins(excuses(load_known(kdir), load_silences(kdir)[1], cases or CASES), pins)
+    found = excuses(load_known(kdir), load_silences(kdir)[1], cases or CASES)
+    if "toothless_keys" in pins:        # keys listed as explaining a gross error (scripts/key_teeth.py)
+        found["toothless_keys"] = len(table(kdir / "toothless.tsv", ("entry", "tool", "group", "reason")))
+    return check_pins(found, pins)
 
 
 def versions_moved(case: dict, versions: dict) -> str:
