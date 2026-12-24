@@ -546,7 +546,7 @@ flow_betweenness_fractional:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "sum over pairs with positive maximum flow of (maxflow(G) - maxflow(G - v)) / maxflow(G)"
+      call: "sum over pairs with positive maximum flow of (maxflow(G) - maxflow(G - v)) / maxflow(G), a pair without flow counting 0: the normalized flow betweenness that the sna documentation of flowbet attributes to Koschutzki et al. (2005, in Brandes and Erlebach, Network Analysis; the chapter itself was not read for this entry)"
       undefined_on: *flow_large
       undefined_reason: The brute-force maximum flows are limited to networks of at most 25 nodes.
     sna:
