@@ -332,6 +332,7 @@ clustering_zero:
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: clustering_coef_bu / clustering_coef_bd,
         on the binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
+      expect: [{same_as: definition/nxo_directed_clustering}]
       differs_on:
       - gnp_dir_dense
       - gnp_dir_sparse
@@ -345,11 +346,11 @@ clustering_zero:
       - weighted_dir
       reason: >-
         BCT's directed variants (clustering_coef_bd, transitivity_bd) are Fagiolo's directed
-        coefficients, which weigh the in/out/cycle/middleman triangle types over the total degree;
-        the candidate takes the undirected neighbourhood. Undirected simple networks agree. The real
+        coefficients, which weigh the in/out/cycle/middleman triangle types over the total degree; the
+        candidate takes the undirected neighbourhood. Undirected simple networks agree. The real
         networks listed were checked by re-running Fagiolo's binary directed coefficient (t_i over
-        d_tot(d_tot - 1) - 2 d_bi; transitivity the ratio of their sums): it gives BCT's values
-        exactly.
+        d_tot(d_tot - 1) - 2 d_bi; transitivity the ratio of their sums): it gives BCT's values exactly.
+        Fagiolo's coefficient is an entry of its own, whose definition oracle gives BCT's values.
     graphtool:
       call: "gt.local_clustering(g) on the simple undirected reading (graphtool_core_oracle.py)"
 
@@ -480,17 +481,19 @@ clustering_barrat:
       call: "igraph::transitivity(g, type = 'barrat', weights = E(g)$weight, isolates = 'NaN')"
       differs_when: [loops]
       reason: >-
-        Self-loops: a node whose only tie is a loop has no pair of distinct
-        neighbours, so the candidate reports it undefined; igraph counts the loop
-        in the strength and degree and reports a number (2 for one loop of
-        weight 1).
+        Self-loops: a node whose only tie is a loop has no pair of distinct neighbours, so the candidate
+        reports it undefined; igraph counts the loop in the strength and degree and reports a number (2
+        for one loop of weight 1). At a node with neighbours a loop changes igraph's value too, in
+        either direction (its strength, degree and triangles; fuzz graphs of seed 20261223000), where
+        the candidate leaves loops out.
     pyigraph:
       call: "python-igraph: g.transitivity_local_undirected(mode=\"nan\", weights=w)"
       differs_when: [loops]
       reason: >-
-        Self-loops: a node whose only tie is a loop has no pair of distinct
-        neighbours, so the candidate reports it undefined; python-igraph reports
-        0.
+        Self-loops: a node whose only tie is a loop has no pair of distinct neighbours, so the candidate
+        reports it undefined; python-igraph reports 0. At a node with neighbours a loop changes
+        python-igraph's value too, in either direction (its strength, degree and triangles; fuzz graphs
+        of seed 20261223000), where the candidate leaves loops out.
     tnet:
       call: "tnet::clustering_local_w(net, measure = 'am')"
       differs_when: [zero_weights]
@@ -725,11 +728,13 @@ distances_weighted:
         Floyd-Warshall's distances are the shortest ones and stay.
     bctpy:
       call: "bct.distance_wei(L)[0]"
+      expect: [{ge: true}]
       differs_on: [real_small_state_migration]
       reason: >-
-        BCT reads a length matrix in which 0 means no connection, so an edge of length 0 is
-        dropped (the oracle keeps the shortest of parallel edges). Dijkstra on the edges of
-        positive length reproduces BCT exactly on state_migration (254 zero weights).
+        BCT reads a length matrix in which 0 means no connection, so an edge of length 0 is dropped (the
+        oracle keeps the shortest of parallel edges). Dijkstra on the edges of positive length
+        reproduces BCT exactly on state_migration (254 zero weights). Without those edges no distance is
+        shorter, and every node of the network listed still reaches every other.
       undefined_when: [negative_weights]
       undefined_reason: >-
         BCT's distance_wei is Dijkstra's search, which needs non-negative lengths; on bea_use71
@@ -930,11 +935,13 @@ mean_distance_weighted:
         the sized tier are covered too.
     bctpy:
       call: "bct.charpath(distance_wei(L), include_infinite = False)[0]"
+      expect: [{ge: true}]
       differs_on: [real_small_state_migration]
       reason: >-
-        BCT reads a length matrix in which 0 means no connection, so an edge of length 0 is
-        dropped (the oracle keeps the shortest of parallel edges). Dijkstra on the edges of
-        positive length reproduces BCT exactly on state_migration (254 zero weights).
+        BCT reads a length matrix in which 0 means no connection, so an edge of length 0 is dropped (the
+        oracle keeps the shortest of parallel edges). Dijkstra on the edges of positive length
+        reproduces BCT exactly on state_migration (254 zero weights). Without those edges no distance is
+        shorter, and every node of the network listed still reaches every other.
       undefined_when: [negative_weights]
       undefined_reason: >-
         BCT's distance_wei is Dijkstra's search, which needs non-negative lengths; on bea_use71
@@ -1158,11 +1165,13 @@ diameter_weighted:
         weighted fixtures listed.
     bctpy:
       call: "bct.charpath(distance_wei(L), include_infinite = False)[4]"
+      expect: [{ge: true}]
       differs_on: [real_small_state_migration]
       reason: >-
-        BCT reads a length matrix in which 0 means no connection, so an edge of length 0 is
-        dropped (the oracle keeps the shortest of parallel edges). Dijkstra on the edges of
-        positive length reproduces BCT exactly on state_migration (254 zero weights).
+        BCT reads a length matrix in which 0 means no connection, so an edge of length 0 is dropped (the
+        oracle keeps the shortest of parallel edges). Dijkstra on the edges of positive length
+        reproduces BCT exactly on state_migration (254 zero weights). Without those edges no distance is
+        shorter, and every node of the network listed still reaches every other.
       undefined_when: [negative_weights]
       undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair, single_node, two_triangles_isolate, weighted_dir]
       undefined_reason: >-

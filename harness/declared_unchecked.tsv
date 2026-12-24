@@ -54,7 +54,6 @@ clustering_barrat	igraph	tags
 clustering_barrat	pyigraph	tags
 clustering_barrat	tnet	tags
 clustering_onnela	networkx	tags
-clustering_zero	bct	fixtures
 clustering_zero	boost	fixtures
 clustering_zero	gephi	fixtures
 clustering_zero	jgrapht	fixtures
@@ -105,9 +104,7 @@ cyc_min_basis_weights_weighted	networkx	tags
 dag_closure_never	graphtool	tags
 dag_lca	networkx	fixtures
 density_simple	bct	fixtures
-diameter_weighted	bctpy	fixtures
 dichotomize_density	sna	fixtures
-distances_weighted	bctpy	fixtures
 dm_barycenter_weighted	definition	tags
 dm_barycenter_weighted	networkx	tags
 dm_local_efficiency	bct	fixtures
@@ -223,7 +220,6 @@ louvain_seeds_resolution	pyigraph	fixtures
 map_equation	infomap	fixtures
 max_cliques	graphtool	tags
 max_weight_clique_nodes	networkx	fixtures
-mean_distance_weighted	bctpy	fixtures
 mixing_matrix_nodes	homophily	tags
 modularity	cdlib	tags
 modularity	graphtool	tags
