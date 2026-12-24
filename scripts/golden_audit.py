@@ -557,6 +557,7 @@ def main(argv: list[str]) -> int:
         for b in bad:
             print(b)
         print(f"{len(ranges)} measures with a stated range, {len(bad)} problems")
+        return 1 if bad else 0
     if cmd == "sized":
         carried = load_carried(ROOT / CARRIED)
         bad, n = sized_problems(ROOT, carried, entries)

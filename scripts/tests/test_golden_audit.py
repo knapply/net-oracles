@@ -350,5 +350,27 @@ class SizedTest(unittest.TestCase):
             self.assertIn("delete the line", ga.sized_problems(root, listed)[0][0])
 
 
+class ExitStatus(unittest.TestCase):
+    """The command's status is its own finding: 0 without a problem, 1 with one (a branch that falls
+    through to the usage text ends with 2, which reads as a wrong call)."""
+
+    def status(self, cmd: str, **found) -> int:
+        import contextlib
+        import io
+        from unittest import mock
+        with mock.patch.multiple(ga, _live=lambda: (None, {"e": {}}, {}), small_metas=lambda root: {}, **found), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return ga.main([cmd])
+
+    def test_ranges(self):
+        for bad in ([], ["a planted value outside its range"]):
+            self.assertEqual(self.status("ranges", load_ranges=lambda p: {}, range_problems=lambda *a: bad), len(bad))
+
+    def test_sized(self):
+        n = {"values": 0, "size": 0, "tool": 0, "plan": 0, "script": 0}
+        for bad in ([], ["a planted pair without a reason"]):
+            self.assertEqual(self.status("sized", load_carried=lambda p: {}, sized_problems=lambda *a: (bad, n)), len(bad))
+
+
 if __name__ == "__main__":
     unittest.main()
