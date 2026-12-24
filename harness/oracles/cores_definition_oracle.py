@@ -115,6 +115,9 @@ def compute(fx, e):
             return [v for v in range(fx.n) if c[v] == k]
         if which == "crust":
             return [v for v in range(fx.n) if c[v] <= k]
+        if e.get("count") == "degree":
+            d = degree_within(fx, {v for v in range(fx.n) if c[v] >= k})
+            return [v for v in sorted(d) if d[v] == k]
         succ = {v: set() for v in range(fx.n)}
         for a, b in zip(fx.src, fx.tgt):
             succ[a].add(b)

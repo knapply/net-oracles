@@ -278,11 +278,16 @@ cyc_girth:
       undefined_when: [directed]
       undefined_reason: igraph's girth reads every graph as undirected
       expect: [{ge: true}, {values: [-2]}]
-      differs_when: [loops]
+      differs_when: [loops, multi_edges]
       reason: >-
         igraph's girth ignores self-loops and parallel edges (as its documentation says), so it is the
         length of a shortest cycle of at least three nodes; the candidate and NetworkX count a self-loop
         as a cycle of length 1. The shortest cycle left is never shorter; -2 when none is left.
+    graphtool:
+      call: >-
+        gt.girth(g) on the multigraph (a loop is a cycle of 1, a parallel pair of 2); -2 for
+        infinity (graphtool_more_oracle.py)
+
 cyc_find_cycle:
   params: {fn: find_cycle, orientation: original}
   applies_to: any

@@ -38,6 +38,10 @@ conn_local_node:
       call: "nx.connectivity.local_node_connectivity(G, 0, n - 1)"
     pyigraph:
       call: "g.vertex_connectivity(source = 0, target = n - 1) on the simple graph, the arc 0 -> n - 1 (if any) removed first and counted as one path"
+    graphtool:
+      call: >-
+        gt.all_pairs_vertex_connectivity(g, vs = [0, n - 1])[0, 1] on the simple graph without loops
+        (parallel edges merged) (graphtool_more_oracle.py)
 
 conn_local_edge:
   non_numbers: [NA]
@@ -53,6 +57,10 @@ conn_local_edge:
       call: "nx.connectivity.local_edge_connectivity(G, 0, n - 1)"
     pyigraph:
       call: "g.edge_connectivity(source = 0, target = n - 1) on the simple graph"
+    graphtool:
+      call: >-
+        gt.edge_connectivity(g, 0, n - 1) on the simple graph without loops (parallel edges merged)
+        (graphtool_more_oracle.py)
 
 conn_node:
   params: {fn: connectivity, kind: node}
@@ -67,6 +75,10 @@ conn_node:
       call: "nx.node_connectivity(G)"
     pyigraph:
       call: "g.vertex_connectivity(checks = True) on the simple graph"
+    graphtool:
+      call: >-
+        gt.vertex_connectivity(g) on the simple graph without loops (parallel edges merged)
+        (graphtool_more_oracle.py)
 
 conn_edge:
   params: {fn: connectivity, kind: edge}
@@ -81,6 +93,10 @@ conn_edge:
       call: "nx.edge_connectivity(G)"
     pyigraph:
       call: "g.edge_connectivity(checks = True) on the simple graph"
+    graphtool:
+      call: >-
+        gt.edge_connectivity(g) on the simple graph without loops (parallel edges merged)
+        (graphtool_more_oracle.py)
 
 conn_all_pairs_node:
   params: {fn: all_pairs_node}
@@ -103,6 +119,10 @@ conn_all_pairs_node:
       call: "nx.all_pairs_node_connectivity(G), with 0 on the diagonal"
     pyigraph:
       call: "local node connectivity of every ordered pair as for conn_local_node, 0 on the diagonal"
+    graphtool:
+      call: >-
+        gt.all_pairs_vertex_connectivity(g) on the simple graph without loops (parallel edges
+        merged), 0 on the diagonal (graphtool_more_oracle.py)
 
 conn_average_node:
   params: {fn: average_node}
@@ -122,6 +142,10 @@ conn_average_node:
         single_node has no pair of nodes, so the mean over pairs is a mean over the empty set; the
         pyigraph script writes nothing there, while NetworkX and the definition report 0 (NetworkX's
         convention for a graph without pairs).
+    graphtool:
+      call: >-
+        gt.average_vertex_connectivity(g) on the simple graph without loops (parallel edges merged)
+        (graphtool_more_oracle.py)
 
 conn_st_edge_cut:
   params: {fn: st_edge_cut}
@@ -159,6 +183,11 @@ conn_st_node_cut:
       call: "[len(nx.connectivity.minimum_st_node_cut(G, 0, n - 1)), 1]; -1 if G.has_edge(0, n - 1)"
     pyigraph:
       call: "[g.vertex_connectivity(source = 0, target = n - 1), 1] on the simple graph; -1 if 0 -> n - 1 is an arc"
+    graphtool:
+      call: >-
+        [k, check] with k, cut = gt.vertex_connectivity(g, 0, n - 1, cut = True) on the simple graph
+        without loops (parallel edges merged); check: the cut has k nodes and removing them leaves n
+        - 1 unreachable from 0 (NA when 0 and n - 1 are adjacent) (graphtool_more_oracle.py)
 
 conn_node_cut:
   params: {fn: node_cut_check, convention: engine}
@@ -177,6 +206,17 @@ conn_node_cut:
         candidate returns the empty cut.
     pyigraph:
       call: "[g.vertex_connectivity(checks = True), 1] on the simple graph (0 and the empty cut when not connected)"
+    graphtool:
+      call: >-
+        [k, check] with k, cut = gt.vertex_connectivity(g, cut = True) on the simple graph without
+        loops (parallel edges merged); check: the cut has k nodes and removing them disconnects the
+        graph (strongly, when directed) (graphtool_more_oracle.py)
+      expect: [{values: [0]}]
+      differs_on: [complete5_dir, complete6, real_small_state_migration]
+      reason: >-
+        These networks are complete (every pair joined), so no set of nodes disconnects them:
+        graph-tool returns connectivity n - 1 with an empty cut, which fails the check, where the
+        other sources report a cut of n - 1 nodes leaving one node as valid.
 
 conn_node_cut_networkx:
   params: {fn: node_cut_check, convention: networkx}
@@ -191,6 +231,16 @@ conn_node_cut_networkx:
       call: "[g.vertex_connectivity(checks = True), 1] on the simple graph"
       undefined_when: [disconnected]
       undefined_reason: as for conn_node_cut
+    graphtool:
+      call: >-
+        as conn_node_cut (graphtool_more_oracle.py)
+      undefined_when: [disconnected]
+      undefined_reason: >-
+        as for NetworkX: the convention has no answer for a network that is not connected
+      expect: [{values: [0]}]
+      differs_on: [complete5_dir, complete6, real_small_state_migration]
+      reason: >-
+        as for conn_node_cut
 
 conn_edge_cut:
   params: {fn: edge_cut_check}
@@ -207,6 +257,11 @@ conn_edge_cut:
       undefined_reason: as for conn_node_cut
     pyigraph:
       call: "[g.edge_connectivity(checks = True), 1] on the simple graph (0 and the empty cut when not connected)"
+    graphtool:
+      call: >-
+        [k, check] with k, cut = gt.edge_connectivity(g, cut = True) on the simple graph without
+        loops (parallel edges merged); check: the cut has k edges and removing them disconnects the
+        graph (strongly, when directed) (graphtool_more_oracle.py)
 
 conn_node_disjoint_paths:
   non_numbers: [NA]
@@ -222,6 +277,11 @@ conn_node_disjoint_paths:
       call: "[len(list(nx.node_disjoint_paths(G, 0, n - 1))), 1], 0 paths on NetworkXNoPath"
     pyigraph:
       call: "[local node connectivity of 0 and n - 1 as for conn_local_node, 1]"
+    graphtool:
+      call: >-
+        [len(P), check] with P = gt.disjoint_paths(g, 0, n - 1, vertex_disjoint = True) on the
+        simple graph without loops (parallel edges merged); check: every path runs from 0 to n - 1
+        along edges and no two share an inner node (graphtool_more_oracle.py)
 
 conn_edge_disjoint_paths:
   non_numbers: [NA]
@@ -237,6 +297,11 @@ conn_edge_disjoint_paths:
       call: "[len(list(nx.edge_disjoint_paths(G, 0, n - 1))), 1], 0 paths on NetworkXNoPath"
     pyigraph:
       call: "[g.edge_connectivity(source = 0, target = n - 1), 1]"
+    graphtool:
+      call: >-
+        [len(P), check] with P = gt.disjoint_paths(g, 0, n - 1, vertex_disjoint = False) on the
+        simple graph without loops (parallel edges merged); check: every path runs from 0 to n - 1
+        along edges and no two share an edge (graphtool_more_oracle.py)
 
 conn_k_components:
   params: {fn: k_components}
@@ -276,6 +341,10 @@ conn_k_components:
         agree on the other 14 fixtures, the definition oracle's included. On activsg200 the same
         holds: igraph's seven 2-blocks (3 to 42 nodes) each lie inside NetworkX's 2-component of 128
         nodes, whose node connectivity is 2.
+    graphtool:
+      call: >-
+        gt.k_components(g) on the simple graph without loops (parallel edges merged), each component
+        a set of k * 1000 + v (graphtool_more_oracle.py)
 
 conn_k_edge_components_2:
   params: {fn: k_edge_components, k: 2}
@@ -291,6 +360,10 @@ conn_k_edge_components_2:
       call: "nx.k_edge_components(G, k = 2)"
     pyigraph:
       call: "classes of min(g.edge_connectivity(source = u, target = v), g.edge_connectivity(source = v, target = u)) >= 2 over all pairs, on the simple graph"
+    graphtool:
+      call: >-
+        gt.label_k_edge_components(g, 2) on the simple graph without loops (parallel edges merged),
+        the labels judged as a partition (graphtool_more_oracle.py)
 
 conn_k_edge_components_3:
   params: {fn: k_edge_components, k: 3}
@@ -306,6 +379,10 @@ conn_k_edge_components_3:
       call: "nx.k_edge_components(G, k = 3)"
     pyigraph:
       call: "classes of min(g.edge_connectivity(source = u, target = v), g.edge_connectivity(source = v, target = u)) >= 3 over all pairs, on the simple graph"
+    graphtool:
+      call: >-
+        gt.label_k_edge_components(g, 3) on the simple graph without loops (parallel edges merged),
+        the labels judged as a partition (graphtool_more_oracle.py)
 
 conn_local_bridges:
   non_numbers: [inf, NA]
@@ -317,6 +394,10 @@ conn_local_bridges:
       call: "edges whose endpoints share no neighbour, with the breadth-first distance between them without the edge"
     networkx:
       call: "nx.local_bridges(G, with_span = True), mapped to the fixture's edges"
+    graphtool:
+      call: >-
+        gt.local_bridges(g) on the simple graph without loops (parallel edges merged): the span of
+        every local bridge, NA for other edges (graphtool_more_oracle.py)
 
 conn_condensation_input:
   params: {fn: condensation, order: input}
@@ -351,6 +432,10 @@ conn_strong_partition:
         on a pseudograph (oracles/system/jgrapht/Oracle.java)'
     boost:
       call: Boost Graph Library strong_components (oracles/system/boost/oracle.cpp)
+    graphtool:
+      call: >-
+        gt.label_components(g, directed = True) on the simple graph without loops (parallel edges
+        merged), the labels judged as a partition (graphtool_more_oracle.py)
 
 conn_attracting:
   non_numbers: [NA]
@@ -372,6 +457,10 @@ conn_attracting_flags:
       call: "1 if every node reachable from v reaches v back"
     networkx:
       call: "1 if v is in a component of nx.attracting_components(G)"
+    graphtool:
+      call: >-
+        gt.label_components(g, directed = True, attractors = True) on the graph with loops, 1 for a
+        node in an attracting component (graphtool_more_oracle.py)
 
 conn_semiconnected:
   params: {fn: semiconnected}
@@ -382,3 +471,7 @@ conn_semiconnected:
       call: "1 if of every pair one node reaches the other"
     networkx:
       call: "nx.is_semiconnected(G)"
+    graphtool:
+      call: >-
+        gt.is_semiconnected(g) on the simple graph without loops (parallel edges merged)
+        (graphtool_more_oracle.py)

@@ -216,6 +216,8 @@ def compute(spec, fx):
         for u, v, length in a:
             if u == v and d[u] is not None and length == 0:
                 preds[v].add(u)
+        if n and e.get("source_predecessors", True) is False:
+            preds[0] = set()              # the shortest path to the source is the one of no edge
         return [tuple(v * (n + 1) + u for u in sorted(preds[v])) or (v * (n + 1) + n,)
                 for v in range(n)]
     if fn == "paths_negative":

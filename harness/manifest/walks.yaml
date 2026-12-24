@@ -22,6 +22,10 @@ walks_ppr_push:
       undefined_reason: NetworkX counts an undirected self-loop once, the candidate twice.
     pyigraph:
       call: "g.personalized_pagerank(damping = 0.85, reset = [2 at node 0, 1 at node n - 1], weights = None) (python-igraph, PRPACK)"
+    graphtool:
+      call: >-
+        gt.pagerank(g, damping = 1 - alpha, pers = (2 at node 0, 1 at node n - 1, normalized),
+        epsilon = 1e-15, max_iter = 1e6) (power iteration to convergence) (graphtool_more_oracle.py)
 
 walks_ppr_push_weighted:
   params: {fn: walks_ppr, method: push, alpha: 0.3, eps: 1.0e-13, weighted: true}
@@ -44,6 +48,15 @@ walks_ppr_push_weighted:
       undefined_when: [negative_weights]
       undefined_reason: >-
         As for NetworkX: a negative weight is no transition probability.
+    graphtool:
+      call: >-
+        gt.pagerank(g, damping = 1 - alpha, pers = (2 at node 0, 1 at node n - 1, normalized),
+        weight = w, epsilon = 1e-15, max_iter = 1e6) (power iteration to convergence)
+        (graphtool_more_oracle.py)
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        A random walk needs non-negative weights; as for igraph and NetworkX (bea_use71,
+        senate_month).
 
 walks_ppr_exact:
   params: {fn: walks_ppr, method: exact, alpha: 0.15}
@@ -60,3 +73,7 @@ walks_ppr_exact:
     pyigraph:
       call: "g.personalized_pagerank(damping = 0.85, reset = [2 at node 0, 1 at node n - 1], weights = None) (python-igraph, PRPACK)"
       tolerance: {rel: 1.0e-10, abs: 2.0e-12}  # against a dense solve PRPACK is off by up to 9.5e-13 absolute on activsg200 (values near 3e-5, so 5.6e-9 relative)
+    graphtool:
+      call: >-
+        gt.pagerank(g, damping = 1 - alpha, pers = (2 at node 0, 1 at node n - 1, normalized),
+        epsilon = 1e-15, max_iter = 1e6) (power iteration to convergence) (graphtool_more_oracle.py)

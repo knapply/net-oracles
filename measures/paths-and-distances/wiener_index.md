@@ -69,7 +69,7 @@ Measure id: `dm_index`. Original family: Paths and distances.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f023">F023</a></td><td>NetworkX</td><td>defect</td><td>hyper_wiener_index is twice the published value</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f023">F023</a></td><td>NetworkX</td><td>defect</td><td>hyper_wiener_index is twice the published value</td></tr><tr><td><a href="../../findings.html#f127">F127</a></td><td>graph-tool</td><td>defect</td><td>Wiener index of an undirected graph with a negative edge length exhausts memory and ends the process</td></tr></tbody></table></div>
 
 **References:** [gutman1994selected](../../references.html#gutman1994selected), [hage1995eccentricity](../../references.html#hage1995eccentricity), [klein1995hyper](../../references.html#klein1995hyper), [koschutzki2005centrality](../../references.html#koschutzki2005centrality), [latora2001efficient](../../references.html#latora2001efficient), [marchiori2000harmony](../../references.html#marchiori2000harmony), [randic1993novel](../../references.html#randic1993novel), [schultz1989topological](../../references.html#schultz1989topological)
 
