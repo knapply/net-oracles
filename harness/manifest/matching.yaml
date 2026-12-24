@@ -287,6 +287,7 @@ color_connected_sequential_bfs:
         (scripts/tests/test_tie_choices.py tries them). The row shows one valid colouring.
     networkx:
       call: "nx.greedy_color(G, strategy = 'connected_sequential_bfs')"
+      expect: [{property: greedy_color_valid}]
       reason: >-
         NetworkX visits the neighbours of a node in the order its edges were
         added, and starts each component from the first node of its Python set
@@ -314,6 +315,7 @@ color_connected_sequential_dfs:
         (scripts/tests/test_tie_choices.py tries them). The row shows one valid colouring.
     networkx:
       call: "nx.greedy_color(G, strategy = 'connected_sequential_dfs')"
+      expect: [{property: greedy_color_valid}]
       reason: >-
         NetworkX visits the neighbours of a node in the order its edges were
         added, and starts each component from the first node of its Python set
@@ -373,6 +375,7 @@ square_clustering:
       undefined_reason: the pairwise formula is stated for undirected graphs, and no published directed form exists (NetworkX's directed values are wrong, F118)
     networkx:
       call: "nx.square_clustering(G)"
+      expect: [{same_as: definition/square_clustering_as_networkx}]
       differs_when: [directed]
       reason: >-
         F118: on a DiGraph NetworkX's closed form mixes successor and predecessor
@@ -384,10 +387,12 @@ square_clustering:
         directed values are not a reference.
     graphblas:
       call: "nx.square_clustering(G simple, backend = 'graphblas')"
-      differs_when: [multi_edges]
+      expect: [{same_as: definition/square_clustering_as_graphblas}]
+      differs_when: [loops, multi_edges]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
-        collapse into one (the last weight wins); the candidate counts each edge.
+        collapse into one (the last weight wins); the candidate counts each edge. It leaves
+        a loop in the matrix, where it adds to the degrees and the triangles; the definition ignores loops.
       undefined_when: [directed]
       undefined_reason: >-
         graphblas-algorithms' square_clustering fails on a DiGraph (KeyError

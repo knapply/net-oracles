@@ -1194,6 +1194,7 @@ eigenvector_networkx:
         not converge in 100000 steps either (FailedToConverge, sized run 51437316063).
     graphblas:
       call: "nx.eigenvector_centrality(G simple, tol = 1e-14, backend = 'graphblas')"
+      expect: [{same_as: definition/eigenvector_networkx_as_graphblas}]
       power_tol: 1.0e-14
       differs_when: [multi_edges]
       reason: >-
@@ -1378,6 +1379,7 @@ eigenvector_weighted_networkx:
         by r = 2.35440 / 2.36399 per step give at most n x tol x r / (1 - r) = 4.9e-10.
     graphblas:
       call: "nx.eigenvector_centrality(G simple, weight = 'weight', tol = 1e-14, backend = 'graphblas')"
+      expect: [{same_as: definition/eigenvector_weighted_networkx_as_graphblas}, {within: {abs: 1.0e-09}}]
       power_tol: 1.0e-14
       differs_when: [multi_edges]
       differs_on: [real_small_activsg200]
@@ -1612,6 +1614,7 @@ centralization_betweenness:
       call: "igraph::centr_betw(g, directed = TRUE, normalized = TRUE)$centralization"
     sna:
       call: "sna::centralization(m, sna::betweenness, mode = gmode)"
+      expect: [{same_as: definition/centralization_betweenness_as_sna}]
       differs_when: [multi_edges]
       reason: sna collapses parallel edges, which changes shortest-path counts.
     published:

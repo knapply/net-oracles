@@ -282,6 +282,7 @@ dag_closure_never:
       call: "nx.transitive_closure(G, reflexive = None).edges()"
     graphtool:
       call: "edges of gt.transitive_closure(g, reflexive = None) (graphtool_core_oracle.py)"
+      expect: [{same_as: definition/dag_closure_never_as_graphtool}]
       differs_when: [loops]
       reason: >-
         transitive_closure(reflexive = None) gives no vertex a self-loop, where the entry keeps the
@@ -420,6 +421,7 @@ dag_lca:
         the other ten every pair has at most one
     networkx:
       call: "dict(nx.all_pairs_lowest_common_ancestor(D, pairs)) for every pair u <= v, -1 if absent"
+      expect: [{property: dag_lca_valid}]
       reason: >-
         When a pair has several lowest common ancestors NetworkX starts its
         walk from the first common ancestor in Python's set order and the

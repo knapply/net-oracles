@@ -2,21 +2,21 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 154,
+  "uncorroborated_entries": 149,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5900,
+  "uncorroborated_rows": 5705,
   "unexplained_entries": 0,
   "constant_entries": 54
  },
  "pin": {
-  "uncorroborated_entries": 154,
+  "uncorroborated_entries": 149,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5900,
+  "uncorroborated_rows": 5705,
   "unexplained_entries": 0,
   "constant_entries": 54
  },
  "raise": {
-  "rows": 1632,
+  "rows": 1586,
   "entries": 3,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -31,22 +31,24 @@
   "constant": 54,
   "corroborated": 978,
   "no-reference": 37,
-  "partial": 303,
-  "uncorroborated": 154
+  "partial": 301,
+  "reading": 130,
+  "uncorroborated": 149
  },
  "rows": {
   "constant": 1470,
-  "corroborated": 30086,
-  "single": 5436,
+  "corroborated": 30076,
+  "reading": 3386,
+  "single": 5241,
   "split": 464,
-  "unchecked": 7175
+  "unchecked": 7353
  },
  "corroborated_by": {
-  "value_checked_rows": 35986,
-  "corroborated_rows": 30086,
+  "value_checked_rows": 35781,
+  "corroborated_rows": 30076,
   "two_tools": 10316,
   "definition_tool": 19173,
-  "tool_answer": 308,
+  "tool_answer": 298,
   "definition_answer": 289,
   "definition_tool_in_tool_area": 2510,
   "tool_areas": {
@@ -1141,18 +1143,17 @@
   }
  ],
  "vectors": {
-  "value": 88725,
-  "uncorroborated": 10339,
+  "value": 88312,
+  "uncorroborated": 9949,
   "uncorroborated_by_oracle": {
-   "definition": 5440,
-   "networkx": 3816,
+   "definition": 5245,
+   "networkx": 3678,
    "stats": 213,
    "pyigraph": 194,
    "homophily": 183,
    "igraph": 112,
    "sna": 110,
    "ergm": 96,
-   "concorr": 57,
    "signnet": 48,
    "jgrapht": 37,
    "infomap": 28,
@@ -1179,7 +1180,7 @@
   "assortativity": {
    "corroborated": 13,
    "partial": 14,
-   "uncorroborated": 3
+   "reading": 3
   },
   "automorphisms": {
    "constant": 3,
@@ -1354,7 +1355,8 @@
   "nx_order": {
    "corroborated": 7,
    "partial": 7,
-   "uncorroborated": 6
+   "reading": 2,
+   "uncorroborated": 4
   },
   "nx_power": {
    "corroborated": 3,
@@ -1381,13 +1383,17 @@
   },
   "positions": {
    "corroborated": 5,
-   "partial": 8,
+   "partial": 6,
+   "reading": 2,
    "uncorroborated": 1
   },
   "random_walks": {
    "constant": 3,
    "corroborated": 3,
    "partial": 2
+  },
+  "readings": {
+   "reading": 123
   },
   "rem": {
    "corroborated": 40,
@@ -1485,8 +1491,8 @@
  "lanes": {
   "N11a": 20,
   "N11b": 76,
-  "N11c": 147,
-  "N11d": 251
+  "N11c": 145,
+  "N11d": 246
  },
  "no_second_source": {
   "kinds": {
@@ -1514,14 +1520,6 @@
    "ap_nx_random": {
     "kind": "seeded",
     "reason": "Five results of NetworkX's randomized approximations with seed 7 (maximal_independent_set, average_clustering with 200 sampled trials, the two-sweep diameter bound from a random start, randomized_partitioning, one_exchange), each a function of the draws of Python's generator in the order NetworkX makes them; even on one node the randomized partition is a draw. igraph, NetworKit, graph-tool and rustworkx have no counterpart that consumes the same draws, and a reimplementation of NetworkX's draw order would be NetworkX's definition copied, not a second source. The properties every such result must have are checked by ap_nx_random_valid against both the definition and NetworkX."
-   },
-   "assort_degree_subset_both_ends": {
-    "kind": "restated",
-    "reason": "NetworkX's reading of a set of nodes, against its own documentation (F133): an edge counts only when both ends are in the set, or when the value at its other end is one the set holds; written out so that the tool's declared difference in the plain entries is held to a value What would corroborate it: nothing needs to: the entries exist to test NetworkX's declared difference, and mixing_degree_subset, assort_degree_subset and assort_numeric_subset are the measures a tool should be held to"
-   },
-   "assort_numeric_subset_set_values": {
-    "kind": "restated",
-    "reason": "NetworkX's reading of a set of nodes, against its own documentation (F133): an edge counts only when both ends are in the set, or when the value at its other end is one the set holds; written out so that the tool's declared difference in the plain entries is held to a value What would corroborate it: nothing needs to: the entries exist to test NetworkX's declared difference, and mixing_degree_subset, assort_degree_subset and assort_numeric_subset are the measures a tool should be held to"
    },
    "bcapprox_mean": {
     "kind": "bound",
@@ -1951,10 +1949,6 @@
     "kind": "restated",
     "reason": "greedy procedures whose result is fixed by the order used: a maximal matching by NetworkX's edge order, the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition What would corroborate it: a property entry (a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order"
    },
-   "mixing_degree_subset_both_ends": {
-    "kind": "restated",
-    "reason": "NetworkX's reading of a set of nodes, against its own documentation (F133): an edge counts only when both ends are in the set, or when the value at its other end is one the set holds; written out so that the tool's declared difference in the plain entries is held to a value What would corroborate it: nothing needs to: the entries exist to test NetworkX's declared difference, and mixing_degree_subset, assort_degree_subset and assort_numeric_subset are the measures a tool should be held to"
-   },
    "nx_edge_betweenness_partition": {
     "kind": "restated",
     "reason": "where several edges tie for the highest betweenness the method's authors remove one of them chosen at random (Newman and Girvan, in the paper that accompanies the method), so the partition is not unique there by their own rule; the definition removes the first such edge in NetworkX's edge order, which it rebuilds, one possible draw and NetworkX's What would corroborate it: the rows without a tie at any step, where the partition is uniquely defined (the definition can detect ties exactly and decline elsewhere), an exact known answer on a forced case (three complete graphs in a chain), or a second tool on the tie-free rows"
@@ -1971,17 +1965,9 @@
     "kind": "restated",
     "reason": "the components are listed in the order NetworkX's own search finds them (the finish order of a search of the reversed graph; the procedure of biconnected_component_edges), which the definition restates What would corroborate it: the same components compared as a set of sets, which every tool with strongly connected and biconnected components can give, or a second tool that documents the same output order"
    },
-   "nxo_harmonic_function_30_steps": {
-    "kind": "restated",
-    "reason": "NetworkX's label spreading as it is written: its answer after a fixed number of steps, where the papers define the limit (F135); written out so that the tool's declared difference in the two plain entries is held to a value What would corroborate it: nothing needs to: the entries exist to test NetworkX's declared difference, and nxo_harmonic_function and nxo_local_global_weighted, solved from the papers' closed forms, are the measures a tool should be held to"
-   },
    "nxo_kosaraju": {
     "kind": "restated",
     "reason": "the components are listed in the order NetworkX's own search finds them (the finish order of a search of the reversed graph; the procedure of biconnected_component_edges), which the definition restates What would corroborate it: the same components compared as a set of sets, which every tool with strongly connected and biconnected components can give, or a second tool that documents the same output order"
-   },
-   "nxo_local_global_weighted_12_steps": {
-    "kind": "restated",
-    "reason": "NetworkX's label spreading as it is written: its answer after a fixed number of steps, where the papers define the limit (F135); written out so that the tool's declared difference in the two plain entries is held to a value What would corroborate it: nothing needs to: the entries exist to test NetworkX's declared difference, and nxo_harmonic_function and nxo_local_global_weighted, solved from the papers' closed forms, are the measures a tool should be held to"
    },
    "nxo_prominent_group_options": {
     "kind": "tool_order",
@@ -2272,14 +2258,39 @@
   "unexplained": []
  },
  "restated": {
-  "entries": 175,
+  "entries": 168,
   "by_status": {
    "constant": 1,
    "corroborated": 3,
-   "partial": 33,
-   "uncorroborated": 138
+   "partial": 31,
+   "uncorroborated": 133
   },
-  "rows_one_source": 4473
+  "rows_one_source": 4278
+ },
+ "readings": {
+  "entries": 130,
+  "rows": 3386,
+  "by_lineage": {
+   "backbone": 7,
+   "bct": 8,
+   "blockmodeling": 3,
+   "boost": 2,
+   "concorr": 2,
+   "egor": 1,
+   "gephi": 3,
+   "graphblas": 15,
+   "graphtool": 10,
+   "graspologic": 3,
+   "igraph": 7,
+   "infomap": 1,
+   "jgrapht": 2,
+   "keyplayer": 2,
+   "networkit": 4,
+   "networkx": 42,
+   "rustworkx": 2,
+   "sknetwork": 8,
+   "sna": 8
+  }
  },
  "families": [
   {
@@ -37118,8 +37129,8 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "2077476f763919a3d86bd847394ad44c16cdec51b3eb3dbc03ebe95ed0caf692",
-   "lines": 44631
+   "sha256": "2258375ff8a0c27f4d08c733bdc057a3ade68656444f2d96a5f91b778c64ff0c",
+   "lines": 47990
   }
  }
 }

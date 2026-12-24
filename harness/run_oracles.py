@@ -287,6 +287,12 @@ def input_hash(script: Path, cmd: list[str]) -> str:
         for p in manifests:
             if area is None or p.stem == area:
                 add(p)
+        if area == "readings":
+            # a reading evaluates another entry (`of`) under that entry's parameters
+            import yaml
+            specs = {k: v for p in manifests for k, v in (yaml.safe_load(p.read_text()) or {}).items()}
+            of = {v["params"]["of"] for v in specs.values() if v["params"].get("fn") == "reading"}
+            h.update(json.dumps([[k, specs[k].get("params")] for k in sorted(of)], sort_keys=True).encode() + b"\0")
     h.update(tool_versions(script, cmd).encode())
     return h.hexdigest()
 

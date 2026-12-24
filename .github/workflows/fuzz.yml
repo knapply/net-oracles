@@ -35,6 +35,7 @@ on:
       - "runner/hits_spectrum.py"
       - "runner/judge.py"
       - "runner/layers.py"
+      - "runner/objects.py"
       - "runner/schema.py"
       - "runner/sized.py"
       - ".github/workflows/fuzz.yml"

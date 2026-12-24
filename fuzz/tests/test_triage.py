@@ -212,6 +212,17 @@ class AsDeclared(unittest.TestCase):
         self.assertEqual(self.status([9.0, 2.0], [{"same_as": "y"}], y)[("definition", "x")][0], "documented")
         self.assertEqual(self.status([8.0, 2.0], [{"same_as": "y"}], y)[("definition", "x")][0], "differs")
 
+    def test_same_as_with_another_number_of_rows(self):
+        """A subset of another length equals the reading of the same length, and no other vector does."""
+        spec = {"tolerance": {"rel": 0.0, "abs": 0.0}}
+        tool = {"differs_when": ["loops"], "expect": [{"same_as": "definition/e_as_x"}]}
+        for mine, named, want in (([0.0, 1.0, 2.0], [0.0, 1.0, 2.0], True), ([], [], True),
+                                  ([0.0, 1.0, 2.0], [0.0, 1.0, 3.0], False), ([], [0.0], False)):
+            sides = ("definition", {}, [2.0]), ("x", tool, mine)
+            for a, b in (sides, sides[::-1]):
+                got = triage.as_declared(spec, a, b, "g", {"loops"}, 0.0, 0.0, lambda _n, v=named: v)
+                self.assertEqual(got[0], want, (mine, named, a[0]))
+
 
 class WhenAgainstChanged(unittest.TestCase):
     def test_when(self):

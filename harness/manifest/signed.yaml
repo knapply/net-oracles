@@ -26,6 +26,7 @@ pn_centrality:
         oracle writes nothing.
     signnet:
       call: "signnet::pn_index(g, mode = 'out') on the signed simple graph (E(g)$sign)"
+      expect: [{same_as: definition/pn_centrality_coupled}]
       differs_when: [directed]
       reason: >-
         Another system on a directed graph (F162). signnet 1.1.0's pn_index
@@ -57,6 +58,7 @@ pn_centrality_signed:
         oracle writes nothing.
     signnet:
       call: "signnet::pn_index(g, mode = 'out') on the signed simple graph (E(g)$sign by rule)"
+      expect: [{same_as: definition/pn_centrality_signed_coupled}]
       differs_when: [directed]
       reason: >-
         Another system on a directed graph (F162). signnet 1.1.0's pn_index
@@ -84,6 +86,7 @@ pn_centrality_signed_in:
       call: "(I - A' / (2n - 2))^-1 1 (received ties), signs by rule (signed_definition_oracle.py)"
     signnet:
       call: "signnet::pn_index(g, mode = 'in') on the signed simple graph (E(g)$sign by rule)"
+      expect: [{same_as: definition/pn_centrality_signed_in_coupled}]
       differs_when: [directed]
       reason: >-
         Another system on a directed graph (F162). signnet 1.1.0's pn_index

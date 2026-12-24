@@ -35,6 +35,7 @@ ap_node_connectivity_any:
       undefined_reason: node connectivity is undefined for a graph without nodes
     networkx:
       call: "nx.approximation.node_connectivity(G) on the fixture as given (directed kept, loops kept, parallel edges merged)"
+      expect: [{same_as: definition/ap_node_connectivity_any_networkx}]
       differs_when: [directed, loops]
       reason: NetworkX starts from its own least degree (a loop counted twice, out- plus in-degree in a digraph), which can exceed the node connectivity; the candidate's default `simple` start is the least loop-free degree. The `networkx` start reproduces NetworkX (ap_node_connectivity_any_networkx).
       undefined_when: [null_graph]
@@ -210,6 +211,7 @@ ap_nx_ramsey:
       undefined_reason: which clique and independent sets are found follows NetworkX's iteration over Python sets; ap_nx_ramsey_valid checks them
     networkx:
       call: "ramsey_R2, clique_removal, max_clique, maximum_independent_set, large_clique_size on G_sorted: each set sorted with its size first"
+      expect: [{property: nx_ramsey_valid}]
       differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine,
         gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
         multi_loops_dir, multi_loops_und, pair, path10, real_small_activsg200,
@@ -337,6 +339,7 @@ ap_tw_min_degree:
       undefined_reason: the elimination order breaks degree ties by NetworkX's Python set order
     networkx:
       call: "nx.approximation.treewidth_min_degree(G_sorted): the width, the bags in decomposition order (sorted), then (-1, i, j) per edge"
+      expect: [{property: tree_decomposition_valid}]
       differs_on: [cycle7_dir, davis_twomode, empty, florentine, gnp_dir_dense, gnp_dir_sparse,
         gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, real_small_activsg200,
         real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,

@@ -609,7 +609,7 @@ class = "convention"
 group = "C9"
 against = ["definition"]
 within = {pairs = 0.45}
-what = "Ties broken by the tool's own order: where two or more nodes give the same least distance sum at a step of the greedy, NetworKit's GroupCloseness takes another of them than the smallest id (fuzz run 49853846697: 110 graphs; on all 104 connected case graphs each of NetworKit's picks is a least-sum choice at its step)"
+what = "Ties broken by the tool's own order: where two or more nodes give the same least distance sum at a step of the greedy, NetworKit's GroupCloseness takes another of them than the smallest id (fuzz run 49853846697: 110 graphs; on all 104 connected case graphs each of NetworKit's picks is a least-sum choice at its step); the first pick can also be a node of larger sum, a defect (F170)"
 
 [[key]]
 entry = "ord_bellman_ford"

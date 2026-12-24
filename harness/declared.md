@@ -28,12 +28,23 @@ implementation all lanes read). Write t for the block's own value and x for the 
 | `ge: true`, `le: true` | t[i] never below, never above x[i] | a search that stops early |
 | `permutation: true` | t is x in another order | the same values, listed in the tool's order |
 | `instead: [c, ...]` | t is exactly this whole output, whatever the length of x | a marker the tool's script writes in place of a list (`instead: [-1]` where NetworkX raises) |
-| `same_as: NAME` | t equals another reference output on the fixture | a named alternative oracle: a second tool of another library with the same convention (`same_as: sna`), or the definition evaluated under the tool's convention as another entry (`same_as: definition/density_simple`) |
+| `same_as: NAME` | t equals another reference output on the fixture | a named alternative oracle: a second tool of another library with the same convention (`same_as: sna`), or the definition evaluated under the tool's convention as another entry (`same_as: definition/density_simple`, or a reading of harness/manifest/readings.yaml, section 5) |
+| `property: CHECK` | t is a valid answer: the object check CHECK (runner/objects.py) passes on t and the graph | an answer that is not unique (`property: st_coloring_valid`): it reads no x, so it is tested where no established value exists |
 
 The first five are element forms: the vectors have the same length, and each element must equal
-x[i] within the comparison's tolerance or fit one of the element forms listed. The last three are
+x[i] within the comparison's tolerance or fit one of the element forms listed. The other four are
 vector forms. A value passes when it equals x, fits a vector form, or fits element by element;
 otherwise it "fits neither the established value nor the declared convention" and is refused.
+
+What a form means depends on how the entry is compared; where it has no one meaning it is refused
+(runner/declared.py FORMS_OF, held by harness/check_manifest.py):
+
+| compare | forms |
+|---|---|
+| `values`, `ge`, `le` | all of them (a bound entry is a plain vector) |
+| `sorted` | `scale` and `within`, position by position of the two sorted lists; `same_as`, `instead`, `property` |
+| `sets`, `partition` | `le`: every group of t lies inside a group of x (a finer partition; parts of the established sets); `ge`: every group of x lies inside one of t; `same_as`, `instead`, `property` |
+| `distribution` | `same_as`, `instead`, `property` |
 
 The three ways the task of making a difference checkable can be met map onto the forms: a
 transform of the established value (`scale`, `within`, `ge`, `le`, `permutation`), a named
@@ -56,7 +67,9 @@ reading (section 5).
 - **Reference outputs (scripts/declared.py check, in the `checks` workflow).** For every
   declaration and every fixture it covers, the block's committed output is compared with the
   established value there (the definition's when it has one, else every other value side of
-  another library). Where they differ and the block has an `expect`, it must hold. This is the
+  another library). Where they differ and the block has an `expect`, it must hold; where no
+  established value exists, `property` and `same_as` a reading are tested on the tool's output alone.
+  This is the
   check that the tools do what the declarations say.
 - **Agreement lane (scripts/agreement.py, as_declared).** A differing pair with a documented side
   is `documented` only if that side's `expect` holds against the other side (both sides
@@ -73,7 +86,9 @@ reading (section 5).
 - **Fuzz triage (fuzz/triage.py, as_declared).** On a generated graph that carries a tag of
   `differs_when`, a disagreement is `documented` only if the `expect` holds there; otherwise it is
   `differs` and goes to the known keys, and an unexplained one fails the run. `same_as` reads the
-  named oracle's value on the same graph (undecided, and documented, where it did not run).
+  named oracle's value on the same graph (undecided, and documented, where it did not run). A
+  `property` is undecided in the agreement, verify and fuzz lanes, which hand the judge no graph:
+  there it excuses no less and no more than before, and the committed outputs are its test.
 
 Blocks without an `expect`, `pending_on` cells, partial tables and seed distributions are taken at
 their word in every lane, as before.
@@ -108,22 +123,29 @@ with an `expect`.
 Most of them are of three kinds.
 
 - **Another reading of the input.** The tool collapses parallel edges, drops loops, ignores
-  weights or reads the graph as undirected. Its value is the definition's on the transformed
-  graph. The form is `same_as: definition/<entry on that reading>`; it needs the definition oracle
-  run on the transformed fixture as an entry of its own (as density_simple is for density).
-  Where two tools of different libraries share the reading, `same_as` between them is used now.
+  weights or reads the graph as undirected, or takes another formula. The form is `same_as:
+  definition/ENTRY_as_TOOL`, an entry of harness/manifest/readings.yaml: this repository's own code
+  evaluates the entry on the graph as the tool reads it (`graph: [one_edge, no_loops]`), with a
+  parameter changed (`with: {loops: once}`), or by the formula the tool documents (`rule: NAME` of
+  harness/oracles/readings_definition_oracle.py, each with its source). A transform is preferred to
+  a rule. A reading carries the lineage of its tool and is counted apart (agreement/lineage.toml,
+  rule 4b, `reading = true`): it checks the tool against its documentation and never corroborates a value. What is
+  left are tools whose rule is not documented and whose source may not be read or was not found.
 - **A value that is not unique.** Ties broken by the tool's own order, a randomized procedure, a
   repeated eigenvalue. The check is of the object, not the number: the tool's answer must be one
-  of the valid ones (the `*_valid` entries and runner/objects.py do this for a candidate; the
-  same checks on a tool's output are the form to add).
+  of the valid ones (`property`). What is left are answers whose defining property needs a solver
+  (an optimal matching in a general graph, a k-factor) or has none that a wrong answer would fail (the
+  mean of a randomized search, a heuristic without a stated guarantee). A property is a necessary
+  condition, and says so: a partition that no merge of two communities improves need not be the best.
 - **A defect of the tool.** The value is wrong by the definition, with a finding. The form is the
   defect reproduced: the definition evaluated with the defect, as an entry of its own.
 
 ## 6. Plants
 
-- scripts/declared.py check moves one element of every checkable block's output away from both
-  the established value and every declared form, and each must be refused; it hands a tagged
-  block the established value and expects "agrees on every tagged fixture"; it unlists an
+- scripts/declared.py check moves one element (a label, a group) of every checkable block's output
+  away from both the established value and every declared form, and each must be refused; it hands
+  a tagged block without such a plant the established value and expects "agrees on every tagged
+  fixture"; it unlists an
   unchecked block and expects "no expect". It prints `plants N, flagged N`.
 - scripts/agreement.py: canaries `declared` (a real documented pair, given an `expect` its values
   meet, stays documented) and `undeclared` (one wrong value under that `expect`: differs).

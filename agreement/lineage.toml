@@ -21,12 +21,17 @@
 #    lineage on the entries a [[restated]] table lists, with why and with what
 #    would corroborate them (`corroborated_by`): the pair is one source. An
 #    entry of such a table with no other source is uncorroborated, with the
-#    named reason `restated`.
+#    named reason `restated`. A table marked `reading = true` holds no measure
+#    but one tool's own reading of one, written out so that the tool's declared
+#    difference can be held to a value (harness/declared.md): its entries take
+#    no side of another lineage and their rows are counted apart (`reading`),
+#    never as a source of a value. All entries of
+#    harness/manifest/readings.yaml are one such table, each the lineage of the
+#    tool it names (`params.tool`).
 # 5. A known-answer case (answers/families/*.toml) is its own lineage,
 #    `answers:FAMILY`: a value derived by hand with the derivation printed,
 #    independent of every tool. A second script written here would not be
 #    (owner rule of 10 December 2026): it would be `definition` again.
-#
 # 6. An area that holds one tool's functions, where the definition oracle
 #    evaluates the procedure that tool documents (its order of results, its
 #    iteration, its heuristic) and not a definition published apart from the
@@ -618,6 +623,7 @@ entries = ["mixing_degree_subset_both_ends", "assort_degree_subset_both_ends",
     "assort_numeric_subset_set_values"]
 why = "NetworkX's reading of a set of nodes, against its own documentation (F133): an edge counts only when both ends are in the set, or when the value at its other end is one the set holds; written out so that the tool's declared difference in the plain entries is held to a value"
 corroborated_by = "nothing needs to: the entries exist to test NetworkX's declared difference, and mixing_degree_subset, assort_degree_subset and assort_numeric_subset are the measures a tool should be held to"
+reading = true
 
 [[restated]]
 area = "nx_order"
@@ -625,6 +631,7 @@ lineage = "networkx"
 entries = ["nxo_harmonic_function_30_steps", "nxo_local_global_weighted_12_steps"]
 why = "NetworkX's label spreading as it is written: its answer after a fixed number of steps, where the papers define the limit (F135); written out so that the tool's declared difference in the two plain entries is held to a value"
 corroborated_by = "nothing needs to: the entries exist to test NetworkX's declared difference, and nxo_harmonic_function and nxo_local_global_weighted, solved from the papers' closed forms, are the measures a tool should be held to"
+reading = true
 
 [[restated]]
 area = "positions"
@@ -632,6 +639,7 @@ lineage = "concorr"
 entries = ["concor_missing", "concor_missing_depth2"]
 why = "concorR's rule for a correlation that does not exist (kept missing, left out of the later correlations, only isolates set apart), found from its outputs because Breiger, Boorman and Arabie (1975) give none (F161); written out so that the tool's declared difference in concor and concor_depth2 is held to a value"
 corroborated_by = "nothing needs to: the entries exist to test concorR's declared difference, and concor and concor_depth2 are the measures a tool should be held to"
+reading = true
 
 [[restated]]
 area = "signed"
@@ -639,3 +647,11 @@ lineage = "signnet"
 entries = ["pn_centrality_coupled", "pn_centrality_signed_coupled", "pn_centrality_signed_in_coupled"]
 why = "the coupled system of sent and received ties is taken from signnet's own code (F162); whether Everett and Borgatti (2014) define the index of a directed graph that way was not checked against the paper"
 corroborated_by = "the paper's own definition for directed graphs, which would settle which of the two systems is the measure, or a second tool that solves the coupled system"
+
+[[restated]]
+area = "readings"
+lineage = "params.tool"
+entries = "*"
+why = "each entry of harness/manifest/readings.yaml computes what the one tool it names returns, by the tool's documentation, its source where the licence permits, or the finding named, so that the tool's declared difference in the entry it reads (`of`) is held to a value"
+corroborated_by = "nothing needs to: a reading is the tool's convention and no measure; the entry it reads is the measure a tool should be held to, and that entry's own rows say what corroborates it"
+reading = true

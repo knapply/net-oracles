@@ -83,6 +83,7 @@ kpp_distance_fragmentation_single_weighted:
         computed here.
     keyplayer:
       call: "keyplayer::fragment(weighted adjacency, v, binary = FALSE) for each node v (edge values read as distances)"
+      expect: [{same_as: definition/kpp_distance_fragmentation_single_weighted_as_keyplayer}]
       differs_on: [real_small_activsg200, real_weights_und, uniform_weights]
       reason: >-
         keyplayer divides the edge values by the smallest positive one of the network before it takes
@@ -161,6 +162,7 @@ kpp_distance_reach_single_weighted:
         reciprocal is not finite.
     keyplayer:
       call: "as kpp_distance_reach_single on the weighted adjacency matrix with binary = FALSE (edge values read as distances)"
+      expect: [{same_as: definition/kpp_distance_reach_single_weighted_as_keyplayer}]
       differs_on: [real_small_activsg200, real_weights_dir, real_weights_und, uniform_weights]
       reason: >-
         keyplayer divides the edge values by the smallest positive one of the network before it takes
@@ -433,6 +435,7 @@ group_betweenness:
       call: "sum over pairs of non-members of the share of shortest paths through a member, over the number of such pairs, with exact path counts"
     networkx:
       call: "nx.group_betweenness_centrality(G, C, normalized = True) on the simple graph"
+      expect: [{same_as: definition/group_betweenness_as_networkx}]
       differs_when: [multi_edges]
       reason: >-
         NetworkX counts parallel edges as one path; the candidate counts them
@@ -450,6 +453,7 @@ group_betweenness_raw:
       call: "sum over pairs of non-members of the share of shortest paths through a member"
     networkx:
       call: "nx.group_betweenness_centrality(G, C, normalized = False) on the simple graph"
+      expect: [{same_as: definition/group_betweenness_raw_as_networkx}]
       differs_when: [multi_edges]
       reason: NetworkX counts parallel edges as one path.
       undefined_on: [single_node, pair]
@@ -515,6 +519,7 @@ flow_betweenness:
       undefined_reason: The brute-force maximum flows are limited to networks of at most 25 nodes.
     sna:
       call: "sna::flowbet(m, gmode = 'digraph' | 'graph', cmode = 'rawflow', ignore.eval = TRUE)"
+      expect: [{same_as: definition/flow_betweenness_as_sna}]
       differs_when: [multi_edges]
       reason: >-
         sna reads an adjacency matrix, so parallel edges collapse into one
@@ -541,6 +546,7 @@ flow_betweenness_normalized:
       undefined_reason: The brute-force maximum flows are limited to networks of at most 25 nodes.
     sna:
       call: "sna::flowbet(m, gmode, cmode = 'normflow', ignore.eval = TRUE)"
+      expect: [{same_as: definition/flow_betweenness_normalized_as_sna}]
       differs_when: [multi_edges]
       reason: sna collapses parallel edges.
       undefined_on: [empty, single_node, pair, real_small_activsg200, real_small_osm_village, real_small_senate_month]
@@ -564,6 +570,7 @@ flow_betweenness_fractional:
       undefined_reason: The brute-force maximum flows are limited to networks of at most 25 nodes.
     sna:
       call: "sna::flowbet(m, gmode, cmode = 'fracflow', ignore.eval = TRUE)"
+      expect: [{same_as: definition/flow_betweenness_fractional_as_sna}]
       differs_when: [multi_edges]
       reason: sna collapses parallel edges.
       undefined_on: [single_node, real_small_activsg200, real_small_osm_village, real_small_senate_month]
@@ -592,6 +599,7 @@ flow_betweenness_all_pairs:
       undefined_reason: The brute-force maximum flows are limited to networks of at most 25 nodes.
     sna:
       call: "sna::flowbet(m, gmode, cmode = 'rawflow', ignore.eval = TRUE) / the sum of sna::maxflow(m) over pairs of distinct nodes (unordered in a graph); 0 when the total is 0"
+      expect: [{same_as: definition/flow_betweenness_all_pairs_as_sna}]
       differs_when: [multi_edges]
       reason: >-
         sna reads an adjacency matrix, so parallel edges collapse into one
@@ -622,6 +630,7 @@ flow_betweenness_max:
       undefined_reason: The brute-force maximum flows are limited to networks of at most 25 nodes.
     sna:
       call: "sna::flowbet(m, gmode, cmode = 'rawflow', ignore.eval = TRUE) / its largest value; all 0 when every value is 0"
+      expect: [{same_as: definition/flow_betweenness_max_as_sna}]
       differs_when: [multi_edges]
       reason: >-
         sna reads an adjacency matrix, so parallel edges collapse into one

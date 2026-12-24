@@ -44,6 +44,7 @@ steiner_mehlhorn:
       call: "nx.algorithms.approximation.steiner_tree(G, terminals, weight = 'weight', method = 'mehlhorn'), edge positions"
     rustworkx:
       call: "rx.steiner_tree(G, terminals, weight_fn = float) (Mehlhorn's algorithm), edge positions"
+      expect: [{property: steiner_mehlhorn_valid}]
       differs_on: [davis_twomode, florentine, gnp_und_dense, karate, les_miserables,
                    real_small_activsg200, real_weights_und, southern_women, twomode_random,
                    uniform_weights, weighted_und]
@@ -65,6 +66,7 @@ steiner_mehlhorn_weighted:
       call: "as steiner_mehlhorn with the edge weights"
     rustworkx:
       call: "as steiner_mehlhorn's rustworkx side with the edge weights"
+      expect: [{property: steiner_mehlhorn_valid}]
       differs_on: [les_miserables, uniform_weights, weighted_und]
       reason: >-
         Mehlhorn's construction is fixed only up to ties in the Voronoi

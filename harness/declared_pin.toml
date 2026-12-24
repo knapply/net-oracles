@@ -36,4 +36,10 @@
 # disconnected graph join; NetworkX's side without edges is declared undefined, not NA, and leaves.
 # 301 to 300 (batch-3, merge of r2-fuzz-ci): NetworkX's weighted eigenvector on fem_mesh2d is declared
 # undefined (two leading eigenvalues 8e-7 apart), not different.
-unchecked = 300
+# 300 to 135 (batch-4, merge of tool-readings): the declarations whose reason says how the tool reads the
+# network are held to an entry that evaluates that reading (harness/manifest/readings.yaml,
+# harness/declared.md). tool-readings alone went from 303 to 149; the rest are batch-3's own forms, the
+# weighted betweenness, edge betweenness and signed centralities held to the entry of the same reading,
+# assortativity by adjacency, NetworkX's neighbour degrees, square clustering and second order centrality
+# with loops, and Boost's clustering coefficient.
+unchecked = 135

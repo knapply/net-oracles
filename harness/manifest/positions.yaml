@@ -20,11 +20,13 @@ constraint:
       call: "Burt's formula term by term in exact arithmetic (oracles/positions_definition_oracle.py)"
     networkx:
       call: "nx.constraint(MultiGraph | MultiDiGraph)"
+      expect: [{same_as: definition/constraint_as_networkx}]
       differs_when: [loops]
       reason: >-
         NetworkX keeps self-loops in the adjacency matrix, so a loop adds to
         the node's total tie volume and lowers every p_ij. Burt's measure
-        concerns ties to others; this candidate and igraph ignore loops.
+        concerns ties to others; this candidate and igraph ignore loops. Of a node whose only link is a
+        loop NetworkX gives NaN or 4 with the loop's weight (F171).
     igraph:
       call: "igraph::constraint(g) on a copy without the weight attribute"
       witness: [ged_labels--networkx--f9a8759c]
@@ -76,6 +78,7 @@ constraint_weighted:
         defined on this network (the definition oracle writes no value).
     networkx:
       call: "nx.constraint(G, weight = 'weight')"
+      expect: [{same_as: definition/constraint_weighted_as_networkx}]
       undefined_on: [real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -90,8 +93,8 @@ constraint_weighted:
       reason: >-
         A node whose only tie is a self-loop has no neighbours, so Burt's
         constraint is undefined for the candidate and the definition oracle;
-        NetworkX counts the loop as a tie to itself (4 for one loop of weight
-        2).
+        NetworkX counts the loop as a tie to itself (4 for one loop of
+        weight 2, NaN at weight 1: F171).
     igraph:
       call: "igraph::constraint(g, weights = E(g)$weight)"
       undefined_on: [real_small_senate_month]
@@ -144,6 +147,7 @@ effective_size:
       call: "Burt's formula term by term in exact arithmetic (oracles/positions_definition_oracle.py)"
     networkx:
       call: "nx.effective_size(MultiGraph | MultiDiGraph)"
+      expect: [{same_as: definition/effective_size_as_networkx}]
       differs_when: [loops]
       reason: >-
         NetworkX keeps self-loops in the adjacency matrix, so a loop adds to
@@ -182,6 +186,7 @@ effective_size_weighted:
         oracle writes no value).
     networkx:
       call: "nx.effective_size(G, weight = 'weight')"
+      expect: [{same_as: definition/effective_size_weighted_as_networkx}]
       undefined_on: [real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -208,6 +213,7 @@ efficiency:
       call: "effective size divided by the number of contacts, exact arithmetic"
     networkx:
       call: "nx.effective_size(G) / number of distinct neighbours other than the node"
+      expect: [{same_as: definition/efficiency_as_networkx}]
       differs_when: [loops]
       reason: NetworkX keeps self-loops in the effective size (see effective_size).
     manynet:

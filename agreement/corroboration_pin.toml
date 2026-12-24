@@ -35,7 +35,10 @@
 # NetworkX's reading so that its declared difference is held to a value (same_as).
 # 151 to 154 (batch-3, merge of corroborate-7): the three pn_centrality*_coupled entries, signnet's own
 # directed system written out from its code ([[restated]]). They are new; no entry lost a source.
-uncorroborated_entries = 154
+# 154 to 149 (batch-4, merge of tool-readings): five of those six entries are marked `reading` in
+# agreement/lineage.toml, as every entry of harness/manifest/readings.yaml is. A reading says what one
+# tool computes; it is counted apart, never as a source or as an answer waiting for one.
+uncorroborated_entries = 149
 no_reference_entries = 37
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
@@ -323,7 +326,9 @@ no_reference_entries = 37
 # concor_depth2 24, balanced_triads 5, girvan_newman_membership 5) and 105 come with five new entries
 # that hold one tool's own rule, written out so that its difference can be tested (concor_missing 29,
 # concor_missing_depth2 28, pn_centrality*_coupled 48; [[restated]]).
-uncorroborated_rows = 5900
+# 5900 to 5705 (batch-4, merge of tool-readings): the rows of the entries marked `reading` (138 of those five,
+# 57 of concor_missing and its depth 2, whose 10 rows with a printed answer leave the corroborated ones too).
+uncorroborated_rows = 5705
 unexplained_entries = 0
 # 52 to 54 (def-fix-2): leiden_connected and leiden_connected_cpm, which held one tool's count of pieces
 # as the definition's value, are object checks now (the share of connected groups of the answered

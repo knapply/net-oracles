@@ -23,21 +23,42 @@ Vector forms. The whole vector must fit:
                           follows the same convention), or `oracle/entry` (the output of `oracle`
                           for another entry, as the manifest's own oracle keys are written: the
                           definition evaluated under the tool's convention)
-
     instead: [c, ...]     t is exactly this whole output, written in place of an answer that may be
                           of another length (-1 where the tool raises and x is a list)
+    property: CHECK       t is a valid answer: the object check CHECK (runner/objects.py) gives 1
+                          for everything it tests, on t and the graph. For an answer that is not
+                          unique (a colouring, a fixed point of a heuristic): it reads no x, so it
+                          is tested where no established value exists too
+
+What the forms mean by comparison mode (`FORMS_OF`; any other form of a mode is refused, because it
+has no one meaning there):
+
+    values, ge, le   every form (`instead` is a whole output and has its meaning in every mode)
+    sorted           scale and within, position by position of the two sorted lists (a factor and a
+                     bound on the distance keep the order), same_as, instead, property
+    sets, partition  le: every group of t lies inside a group of x (a finer partition; for sets, a
+                     tool that finds parts of the established sets); ge: every group of x lies inside
+                     one of t; same_as, instead, property
+    distribution     same_as, instead, property
 
 A vector passes when it equals x, or fits a vector form, or every element fits an element form.
 `same_as` needs the named output: where the judge has none (a candidate's row, a graph the named
-oracle did not run on) that form cannot hold, and the judge says so instead of deciding.
+oracle did not run on) that form cannot hold, and the judge says so instead of deciding; so it is
+for `property` where the judge has no graph at hand.
 """
 import math
 
-from runner import judge as judgemod
+from runner import judge as judgemod, objects as objmod
 
 ELEMENT = ("scale", "within", "values", "ge", "le")
-VECTOR = ("permutation", "same_as", "instead")
+VECTOR = ("permutation", "same_as", "instead", "property")
 FORMS = ELEMENT + VECTOR
+GROUPS = ("sets", "partition")
+FORMS_OF = {"values": FORMS, "ge": FORMS, "le": FORMS,
+            "sorted": ("scale", "within", "same_as", "instead", "property"),
+            "sets": ("ge", "le", "same_as", "instead", "property"),
+            "partition": ("ge", "le", "same_as", "instead", "property"),
+            "distribution": ("same_as", "instead", "property")}
 
 
 def _number(x):
@@ -54,7 +75,7 @@ def _number(x):
 def problems(expect, oracles=(), mode="values") -> list[str]:
     """What is wrong with an `expect` value, as text (empty: well formed). `oracles`: the names of
     the entry's oracles (a bare `same_as` must be one of them); `mode`: the entry's comparison
-    mode (the element forms and `permutation` read plain values)."""
+    mode (FORMS_OF)."""
     if not isinstance(expect, list) or not expect:
         return ["expect is not a non-empty list of forms"]
     out = []
@@ -86,10 +107,14 @@ def problems(expect, oracles=(), mode="values") -> list[str]:
                     out.append(f"expect same_as {v!r}: an oracle of the entry, or oracle/entry")
                 elif "/" not in v and oracles and v not in oracles:
                     out.append(f"expect same_as {v!r}: not an oracle of the entry")
+            elif k == "property":
+                if v not in objmod.CHECKS:
+                    out.append(f"expect property {v!r}: no object check of runner/objects.py")
         except ValueError as e:
             out.append(f"expect {k}: {e}")
-        if k not in ("same_as", "instead") and mode != "values" and not out:
-            out.append(f"expect {k}: the entry is compared as {mode}; only same_as and instead read such a value")
+        if k not in FORMS_OF.get(mode, FORMS) and not out:
+            out.append(f"expect {k}: the entry is compared as {mode}, where only "
+                       f"{', '.join(FORMS_OF[mode])} have a meaning")
     return out
 
 
@@ -102,6 +127,40 @@ def stands_in(expect, tool) -> bool:
     """Whether the tool's flat vector is the whole output an `instead` form names."""
     return any(judgemod._same(tool, [_number(c) for c in f["instead"]], judgemod.DEFAULT_TOL)
                for f in expect or [] if "instead" in f)
+
+
+def property_of(expect) -> str | None:
+    """The check of the `property` form of an expect list, or None."""
+    return next((f["property"] for f in expect or [] if "property" in f), None)
+
+
+def has_property(check, graph, params, flat) -> tuple[bool, str]:
+    """(holds, detail): the object check `check` on the tool's flat vector. An answer the check
+    cannot read (a node out of range, a missing line) does not have the property."""
+    try:
+        got = objmod.evaluate({"check": check}, graph, params, flat)
+    except objmod.ObjectError as e:
+        return False, f"{check}: {e}"
+    flags = [x for ln in got for x in objmod.group(ln)]
+    bad = [i for i, x in enumerate(flags) if x != 1.0]
+    return not bad, f"{check}: test {bad[0] + 1} of {len(flags)} gives {flags[bad[0]]!r}" if bad else f"passes {check}"
+
+
+def groups_of(flat, mode) -> list[set]:
+    """The groups of a flat vector of mode `sets` (one per line) or `partition` (a label per node;
+    a node without a label, NaN or NA, is in no group)."""
+    if mode == "sets":
+        return [set(objmod.group(ln)) for ln in objmod.lines_of(flat)]
+    by: dict = {}
+    for i, v in enumerate(flat):
+        if v == v:
+            by.setdefault(v, set()).add(i)
+    return list(by.values())
+
+
+def inside(small, large) -> int | None:
+    """None when every group of `small` lies inside a group of `large`, else the first that does not."""
+    return next((i for i, g in enumerate(small) if not any(g <= h for h in large)), None)
 
 
 def _fits(t, x, forms, tol) -> bool:
@@ -127,19 +186,22 @@ def _fits(t, x, forms, tol) -> bool:
     return False
 
 
-def holds(expect, tool, other, tol, named=None, mode="values") -> tuple[bool | None, str]:
+def holds(expect, tool, other, tol, named=None, mode="values", graph=None, params=None) -> tuple[bool | None, str]:
     """(verdict, detail) of the tool's flat vector `tool` against the established one `other`
     under the block's `expect`, at the comparison's tolerance `tol` ({abs, rel}).
 
     True: the difference is the declared one (or there is none). False: the value fits neither
     the established value nor the declared convention. None: only a `same_as` form could hold and
-    its output is not at hand (`named`: {name: flat vector or None} for the same_as names)."""
+    its output is not at hand (`named`: {name: flat vector or None} for the same_as names), or
+    only a `property` form and the graph is not (`graph`: a runner.objects.Graph, `params`: the
+    entry's parameters, both read by its check). `mode`: how the entry is compared (FORMS_OF)."""
+    mode = "values" if mode in ("ge", "le") else mode
     tol = dict(judgemod.DEFAULT_TOL, **tol)
     if judgemod._same(tool, other, tol):
         return True, ""
     if stands_in(expect, tool):
         return True, "the declared output in place of an answer"
-    missing = []
+    missing, said = [], []
     for f in expect:
         (k, v), = f.items()
         if k == "same_as":
@@ -148,15 +210,30 @@ def holds(expect, tool, other, tol, named=None, mode="values") -> tuple[bool | N
                 missing.append(v)
             elif judgemod._same(tool, ref, tol):
                 return True, f"equals {v}"
+        elif k == "property":
+            if graph is None:
+                missing.append(f"the graph for {v}")
+            else:
+                ok, d = has_property(v, graph, params, tool)
+                if ok:
+                    return True, d
+                said.append(d)
+        elif k in ("ge", "le") and mode in GROUPS:
+            small, large = (tool, other) if k == "le" else (other, tool)
+            i = inside(groups_of(small, mode), groups_of(large, mode))
+            if i is None:
+                return True, "every group inside one of " + ("the established value's" if k == "le" else "the tool's")
+            said.append(f"group {i + 1} of {'the tool' if k == 'le' else 'the established value'} lies in no group of "
+                        "the other side")
         elif k == "permutation" and mode == "values":
             key = judgemod._sort_key
             if judgemod._same(sorted(tool, key=key), sorted(other, key=key), tol):
                 return True, "a permutation"
-    forms = [f for f in expect if next(iter(f)) in ELEMENT] if mode == "values" else []
-    why = ""
+    forms = [f for f in expect if next(iter(f)) in ELEMENT] if mode in ("values", "sorted") else []
+    why = "; ".join(said)
     if forms:
         if len(tool) != len(other):
-            why = f"length {len(tool)} against {len(other)}"
+            why = "; ".join(said + [f"length {len(tool)} against {len(other)}"])
         else:
             bad = [i for i, (t, x) in enumerate(zip(tool, other)) if not _fits(t, x, forms, tol)]
             if not bad:
@@ -165,14 +242,40 @@ def holds(expect, tool, other, tol, named=None, mode="values") -> tuple[bool | N
             why = (f"index {i}: {judgemod._cell(tool[i])} against {judgemod._cell(other[i])} fits none of "
                    + ", ".join(next(iter(f)) for f in forms)
                    + (f" ({len(bad)} of {len(tool)} elements)" if len(bad) > 1 else ""))
+            why = "; ".join(said + [why])
     if missing:
-        return None, "; ".join(x for x in (why, "no output of " + ", ".join(missing) + " to compare with") if x)
+        return None, "; ".join(x for x in (why, "not at hand: " + ", ".join(missing)) if x)
     named_all = [v for v in same_as(expect)]
     if named_all and not why:
         why = "differs from " + ", ".join(named_all)
     elif named_all:
         why += "; differs from " + ", ".join(named_all)
     return False, why or "not the declared difference"
+
+
+def holds_alone(expect, tool, tol, named=None, graph=None, params=None) -> tuple[bool | None, str]:
+    """(verdict, detail) of the tool's flat vector where no established value exists, by the forms that
+    read none: `property`, `instead`, and `same_as` of an output of another entry (a tool of the same entry
+    says nothing here: it would have been the value to compare with). None: the block has no such form, or
+    one whose output is not at hand, or an element form beside a `same_as`, which could excuse the value."""
+    said, open_ = [], False
+    for f in expect or []:
+        (k, v), = f.items()
+        if k == "property" and graph is not None:
+            ok, d = has_property(v, graph, params, tool)
+        elif k == "instead":
+            ok, d = stands_in([f], tool), "is not the declared output in place of an answer"
+        elif k == "same_as" and "/" in v and (named or {}).get(v) is not None:
+            ok, d = judgemod._same(tool, named[v], dict(judgemod.DEFAULT_TOL, **tol)), f"differs from {v}"
+        else:
+            open_ = True
+            continue
+        if ok:
+            return True, ""
+        said.append(d)
+    if said and (not open_ or property_of(expect)):
+        return False, "; ".join(said)
+    return None, ""
 
 
 def holds_pair(ea, a, eb, b, tol, named_a=None, named_b=None, mode="values") -> tuple[bool | None, str]:
@@ -188,6 +291,7 @@ def holds_pair(ea, a, eb, b, tol, named_a=None, named_b=None, mode="values") -> 
     vb, db = holds(eb, b, a, tol, named_b, mode)
     if va or vb:
         return True, da if va else db
+    mode = "values" if mode in ("ge", "le") else mode
     fa = [f for f in ea if next(iter(f)) in ELEMENT]
     fb = [f for f in eb if next(iter(f)) in ELEMENT]
     full = dict(judgemod.DEFAULT_TOL, **tol)

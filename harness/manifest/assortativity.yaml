@@ -142,6 +142,7 @@ assort_degree:
         this tool only.
     bctpy:
       call: "bct.assortativity_bin(A binary, flag = 0)"
+      expect: [{same_as: definition/assort_degree_as_bctpy}]
       differs_when: [multi_edges]
       reason: >-
         BCT works on the binary matrix, so parallel edges collapse and degrees
@@ -209,6 +210,7 @@ assort_degree_weighted:
         this tool only.
     bctpy:
       call: "bct.assortativity_wei(W summed, flag = 0)"
+      expect: [{same_as: definition/assort_degree_weighted_as_bctpy}]
       differs_on: [real_small_senate_month]
       reason: >-
         On a signed network BCT pairs strengths only along the ties of positive weight, while
@@ -390,6 +392,7 @@ avg_nbr_deg_weighted:
       call: "weight times target degree, over the weighted source degree (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_neighbor_degree(G, weight = 'weight')"
+      expect: [{same_as: definition/avg_nbr_deg_weighted_as_networkx}]
       differs_when: [multi_edges]
       reason: >-
         On a multigraph NetworkX does not see the weights: for each neighbour it asks the dictionary of
@@ -420,6 +423,7 @@ avg_deg_conn:
       call: "per total degree k: sum of the neighbours' total degrees (successors and predecessors when directed) over the sum of degrees (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_degree_connectivity(G)"
+      expect: [{same_as: definition/avg_deg_conn_as_networkx}]
       differs_when: [multi_edges, directed]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while
@@ -473,6 +477,7 @@ avg_deg_conn_weighted:
       call: "weighted sums over weighted degrees, successors and predecessors when directed (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_degree_connectivity(G, weight = 'weight')"
+      expect: [{same_as: definition/avg_deg_conn_weighted_as_networkx}]
       differs_when: [multi_edges, directed]
       reason: >-
         On a multigraph NetworkX's numerator ignores the weights (each
@@ -499,6 +504,7 @@ avg_deg_conn_subset:
       call: "the even nodes only, their successors and predecessors when directed (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_degree_connectivity(G, nodes = even nodes)"
+      expect: [{same_as: definition/avg_deg_conn_subset_as_networkx}]
       differs_when: [multi_edges, directed]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while

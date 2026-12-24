@@ -60,6 +60,7 @@ bb_disparity:
         scores each parallel edge on its own.
     backbone:
       call: "backbone::backbone_from_weighted(W, model = 'disparity', backbone_only = FALSE) p-values at each edge's node pair"
+      expect: [{same_as: definition/bb_disparity_as_backbone}]
       undefined_when: [negative_weights]
       undefined_reason: >-
         As for the definition: a negative weight is no share of a node's strength.
@@ -84,6 +85,7 @@ bb_disparity_kept:
         strength (senate_month's votes against are -1) reverses or loses the order LANS ranks by.
     backbone:
       call: "backbone::backbone_from_weighted(W, model = 'disparity', alpha = 0.2): 1 where the backbone keeps the pair"
+      expect: [{same_as: definition/bb_disparity_kept_as_backbone}]
       undefined_when: [negative_weights]
       undefined_reason: >-
         As for the definition: a negative weight is no share of a node's strength.
@@ -109,6 +111,7 @@ bb_disparity_directed:
         strength (senate_month's votes against are -1) reverses or loses the order LANS ranks by.
     backbone:
       call: "backbone::backbone_from_weighted(W, model = 'disparity', backbone_only = FALSE) p-values, directed"
+      expect: [{same_as: definition/bb_disparity_directed_as_backbone}]
       differs_on: [real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -136,6 +139,7 @@ bb_lans:
         strength (senate_month's votes against are -1) reverses or loses the order LANS ranks by.
     backbone:
       call: "backbone::backbone_from_weighted(W, model = 'lans', backbone_only = FALSE) p-values"
+      expect: [{same_as: definition/bb_lans_as_backbone}]
       undefined_when: [negative_weights]
       undefined_reason: >-
         As for the definition: a negative weight is no share of a node's strength.
@@ -161,6 +165,7 @@ bb_lans_directed:
         strength (senate_month's votes against are -1) reverses or loses the order LANS ranks by.
     backbone:
       call: "the smaller of backbone::backbone_from_weighted(W, model = 'lans', backbone_only = FALSE) p-values on W and on t(W) (transposed back), directed"
+      expect: [{same_as: definition/bb_lans_directed_as_backbone}]
       differs_on: [real_small_state_migration]
       reason: >-
         backbone reads the weighted adjacency matrix, in which a weight of 0 is no arc: the 254
@@ -187,6 +192,7 @@ bb_mlf:
       call: "P(X >= w), X ~ Binomial(T, s_u s_v / (2 T^2)), summed exactly in fractions; nothing for fractional weights"
     backbone:
       call: "backbone::backbone_from_weighted(W, model = 'mlf', backbone_only = FALSE) p-values"
+      expect: [{same_as: definition/bb_mlf_as_backbone}]
       undefined_when: [fractional_weights, negative_weights]
       undefined_reason: >-
         the marginal likelihood filter is a binomial model of whole-number
@@ -216,6 +222,7 @@ bb_mlf_directed:
         here.
     backbone:
       call: "backbone::backbone_from_weighted(W, model = 'mlf', backbone_only = FALSE) p-values, directed"
+      expect: [{same_as: definition/bb_mlf_directed_as_backbone}]
       undefined_on: [real_small_bea_use71]
       undefined_when: [fractional_weights]
       undefined_reason: >-

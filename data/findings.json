@@ -2092,5 +2092,33 @@
   "expected": null,
   "evidence": "signnet is MIT licensed and its code was read (R/centrality_indices.R, pn_index: the two matrix expressions for mode in and out). The coupled system written in exact fractions (harness/oracles/signed_definition_oracle.py, system coupled; entries pn_centrality_coupled, pn_centrality_signed_coupled, pn_centrality_signed_in_coupled) gives signnet's values on all 16 directed fixtures of each entry. On an undirected graph A is symmetric and both systems have the same solution. Which system a directed PN centrality should be is a question about Everett and Borgatti (2014), which signnet's documentation cites for it; the harness's pn_centrality keeps eq. 3 on the directed matrix and records signnet's as a convention",
   "references": []
+ },
+ {
+  "id": "F170",
+  "tool": "networkit",
+  "version": "11.3",
+  "measure": "group:closeness",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "GroupCloseness can start from a node that is not the most central one, and TopCloseness reports it with the best score",
+  "reproduction": "import networkit as nk\nnk.setNumberOfThreads(1)\ng = nk.Graph(7)\nfor a, b in [(0, 1), (1, 2), (1, 3), (2, 3), (2, 6), (3, 4), (4, 5), (4, 6)]: g.addEdge(a, b)\nc = nk.centrality.GroupCloseness(g, k = 1); c.run(); c.groupMaxCloseness()   # [2]\nt = nk.centrality.TopCloseness(g, 1, True, False); t.run()\nt.topkNodesList(True), t.topkScoresList(True)   # [2, 3], [0.667, 0.667]\nnk.centrality.TopCloseness(g, 1, True, True).run().topkNodesList()   # [3]\n# distance sums of the nodes: 15 10 10 9 10 15 11",
+  "observed": "node 2 as the group of one node, and nodes 2 and 3 as tied at closeness 6 / 9 = 0.667, although the distance sum of node 2 is 10 (closeness 0.6). On the fixture real_small_borders_europe (undirected reading, 49 nodes) the first node is 0, of distance sum 141, where node 3 has 119; TopCloseness gives node 0 the closeness 48 / 119. Of 9000 connected graphs (995 of 2 to 7 nodes, the rest random with 8 to 60) the first node was not a least-sum one on 43",
+  "expected": "node 3, the only node of distance sum 9: the first step of the greedy adds the node of greatest closeness, and with k = 1 the group of greatest closeness is that node",
+  "evidence": "The source was read (MIT licence, release 11.2.2; 11.3 behaves so when run). GroupCloseness takes its first node from TopCloseness(G, 1, first_heu = true, sec_heu = false). There BFScut stops the search from a node when a lower bound of its distance sum, computed at the start of a level, is greater than or equal to the least sum found so far, and returns the bound; run() then accepts every node whose returned value is less than or equal to that sum. A node whose bound equals the least sum is so taken for a tie, and of tied nodes the smallest id is returned. The bound at level k is the sum of the distances within k, plus k + 1 for as many nodes as level k has further links and k + 2 for the rest. On all 43 graphs, and on borders_europe, the first node given is one whose bound at some level equals the least sum, which the object check group_closeness_cut (runner/objects.py) tests on every fixture; with sec_heu = true, which uses no such cut, node 3 is returned on borders_europe and on the example. Every later node is a least-sum choice of the greedy at its step. A strict comparison at the start of a level would do away with it",
+  "references": []
+ },
+ {
+  "id": "F171",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "constraint",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "constraint of a node with a self-loop depends on the loop's weight and on the code path: NaN or 4 without neighbours, NaN for some nodes with neighbours",
+  "reproduction": "import networkx as nx\nG = nx.Graph([(0, 1), (2, 2)])\nnx.constraint(G)                 # {0: 1.0, 1: 1.0, 2: nan}\nnx.constraint(G, nodes = [2])    # {2: 4.0}\nG[2][2]['weight'] = 2\nnx.constraint(G, weight = 'weight')    # {0: 1.0, 1: 1.0, 2: 4.0}\nH = nx.Graph(); H.add_edge(0, 1, weight = 0.25); H.add_edge(0, 0, weight = 0.25)\nnx.constraint(H, weight = 'weight')                    # {0: nan, 1: 2.25}\nnx.constraint(H, weight = 'weight', nodes = [0, 1])    # {0: 2.125, 1: 2.25}",
+  "observed": "node 2, whose only link is a loop, has the constraint NaN when the loop weighs 1 and 4 at any other weight; asked for by nodes = [2] it is 4 at weight 1 as well. Node 0 of H has a neighbour and gets NaN, against 2.125 when asked for by nodes",
+  "expected": "NaN for node 2 in every case, as NetworkX documents for an isolated node (Burt's constraint is over ties to others, of which it has none), and a number for node 0 of H (1 when the loop is ignored); one value whichever way the function is called",
+  "evidence": "NetworkX's source was read (BSD): with nodes = None, constraint divides the matrix z = A + A^T by its row sums and only then looks for nodes without neighbours, as sum == 2 * diagonal. The diagonal is by then the loop's share, not its weight, so the test holds where the sum equals twice the share: a node with one loop of weight 1 alone (sum 2, share 1), but not at another weight, and also node 0 of H (sum 1, share 1 / 2). The path with nodes has no such test for loops. That a loop counts as a tie at all is a convention, declared in the manifest (positions.yaml, constraint and constraint_weighted: differs_when loops); the reading networkx_holes (harness/oracles/readings_definition_oracle.py) reproduces the values with the test as it is",
+  "references": []
  }
 ]

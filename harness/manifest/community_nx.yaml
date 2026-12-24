@@ -106,6 +106,7 @@ nx_label_propagation:
         forced cases are known answers (answers/families/nx_communities_forced.toml).
     networkx:
       call: "nx.community.label_propagation_communities(G) on the simple undirected graph"
+      expect: [{property: label_prop_fixed_point}]
       differs_on: [cycle7_dir, davis_twomode, florentine, gnp_dir_sparse, gnp_und_sparse,
         karate, les_miserables, multi_loops_dir, multi_loops_und, path10, real_small_activsg200,
         real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
@@ -145,6 +146,7 @@ nx_greedy_modularity:
         edgeless_and_pair_forced.toml, one_node_forced.toml).
     networkx:
       call: "nx.community.greedy_modularity_communities(G) on the simple undirected graph"
+      expect: [{property: no_better_merge}]
       differs_on: [cycle7_dir, davis_twomode, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
         kite, multi_loops_und, path10, real_small_activsg200, real_small_bea_use71,
         real_small_borders_africa, real_small_borders_europe, real_small_osm_village,
@@ -184,6 +186,7 @@ nx_greedy_modularity_res:
         The forced cases are known answers, as for nx_greedy_modularity.
     networkx:
       call: "nx.community.greedy_modularity_communities(G, resolution = 0.6) on the simple undirected graph"
+      expect: [{property: no_better_merge}]
       differs_on: [cycle7_dir, gnp_dir_sparse, gnp_und_sparse, path10, real_small_activsg200,
         real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
         real_small_osm_village, real_weights_und, uniform_weights, weighted_und]
@@ -262,6 +265,7 @@ nx_naive_greedy_modularity:
       reason: >-
         Exactly tied merges: NetworkX compares whole-partition modularities summed in set order, so rounding decides; the candidate compares gains and takes the first pair.
       everywhere: exactly tied merges occur on any kind of graph, and no fixture tag marks one
+      expect: [{property: no_better_merge}]
       differs_when: [directed, undirected]
 
 nx_lukes_partitioning:
@@ -344,6 +348,7 @@ nx_seeded_labels:
       undefined_reason: the labels are defined by the draws of NetworkX's Python generator; nx_seeded_labels_valid checks their defining properties
     networkx:
       call: "per node: community index under asyn_lpa_communities and fast_label_propagation_communities (simple graph), and asyn_fluidc(k = min(3, n)) on the simple undirected graph (-1 if not connected), each with seed=random.Random(7)"
+      expect: [{property: seeded_labels_fixed}]
       differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, florentine,
         gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite,
         les_miserables, multi_loops_dir, multi_loops_und, path10, real_small_activsg200,
@@ -384,6 +389,7 @@ nx_louvain_seeded:
       undefined_reason: the partition follows the draws of NetworkX's Python generator; nx_louvain_seeded_valid checks its defining properties
     networkx:
       call: "per node: community index under nx.community.louvain_communities(simple graph, seed=random.Random(7)); -1 for a graph without edges"
+      expect: [{property: no_better_merge_arcs}]
       differs_on: [cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse,
         gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
         multi_loops_und, path10, real_small_activsg200, real_small_bea_use71,
@@ -423,6 +429,7 @@ nx_leiden_seeded:
       undefined_reason: the partition follows the draws of NetworkX's Python generator; nx_leiden_seeded_valid checks its defining properties
     networkx:
       call: "per node: community index under nx.community.leiden_communities(simple graph, seed=random.Random(7)) with metric 'cpm' and 'modularity' (NetworkX 3.7); -1 without edges"
+      expect: [{property: no_better_merge_arcs}]
       differs_on: [cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse,
         gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
         multi_loops_und, path10, real_small_activsg200, real_small_bea_use71,
@@ -469,6 +476,7 @@ nx_naive_greedy_exact:
         (106 nodes, 220 edges), senate_month (130 nodes, 2791 edges): the measure is an exhaustive search (its cost grows
         exponentially or with a high power of the size), and it did not finish within 90 s
         in a measured run on these networks, so it is not computed here.
+      expect: [{property: no_better_merge}]
       differs_on: [cycle7_dir, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
         gnp_und_sparse, kite, multi_loops_und, path10, real_small_borders_africa,
         real_small_borders_europe, real_weights_dir, real_weights_und, southern_women,

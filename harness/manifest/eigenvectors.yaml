@@ -118,6 +118,7 @@ eig_adjacency_largest:
       call: "numpy.linalg.eigh(A): the three largest eigenpairs, decreasing, signed"
     networkit:
       call: "nk.algebraic.adjacencyEigenvectors(G, cutoff = 2), reversed to decreasing order, signed"
+      expect: [{same_as: definition/eig_adjacency_largest_as_networkit}]
       tolerance: {rel: 1.0e-7, abs: 1.0e-7}
       differs_when: [multi_edges]
       reason: >-
@@ -135,6 +136,7 @@ eig_adjacency_largest_lanczos:
     networkit:
       call: nk.algebraic.adjacencyEigenvectors(G, cutoff = 2), reversed to decreasing
         order, signed
+      expect: [{same_as: definition/eig_adjacency_largest_lanczos_as_networkit}]
       tolerance: {rel: 1.0e-07, abs: 1.0e-07}
       differs_when: [multi_edges]
       reason: NetworKit's adjacency matrix keeps one entry per node pair (a parallel
@@ -150,6 +152,7 @@ eig_adjacency_smallest:
       call: "numpy.linalg.eigh(A): the two smallest eigenpairs, signed"
     networkit:
       call: "nk.algebraic.adjacencyEigenvectors(G, cutoff = 1, reverse = True), signed"
+      expect: [{same_as: definition/eig_adjacency_smallest_as_networkit}]
       tolerance: {rel: 1.0e-7, abs: 1.0e-7}
       differs_when: [multi_edges]
       reason: >-

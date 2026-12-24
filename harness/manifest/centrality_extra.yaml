@@ -84,6 +84,7 @@ cx_ebc_all_distinct:
       call: "sum over pairs of sigma_su sigma_vt / sigma_st for each shortest parallel edge"
     networkx:
       call: "nx.edge_betweenness_centrality(G, normalized = False)"
+      expect: [{same_as: definition/edge_betweenness_as_networkx}]
       differs_when: [multi_edges]
       reason: >-
         NetworkX counts parallel edges as one path and shares the pair's
@@ -776,6 +777,7 @@ cx_second_order:
       undefined_when: [one_node]
     networkx:
       call: "nx.second_order_centrality(G)"
+      expect: [{same_as: definition/cx_second_order_as_networkx}]
       differs_when: [loops]
       reason: &second_order_loops >-
         A self-loop on a node below the largest degree: NetworkX 3.7 replaces the node's loop by the one it adds to even the degrees (weight
@@ -813,6 +815,7 @@ cx_second_order_weighted:
       undefined_when: [one_node, negative_weights]
     networkx:
       call: "nx.second_order_centrality(G, weight = 'weight')"
+      expect: [{same_as: definition/cx_second_order_weighted_as_networkx}]
       differs_when: [loops]
       reason: *second_order_loops
       undefined_when: [disconnected, multi_edges, negative_weights]

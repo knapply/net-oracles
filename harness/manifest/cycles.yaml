@@ -31,6 +31,7 @@ cyc_basis:
   oracles:
     networkx:
       call: "nx.cycle_basis(G), cycle for cycle, in order"
+      expect: [{property: cycle_basis_valid}]
       differs_when: [multi_edges]
       reason: >-
         NetworkX's simple graph merges parallel edges and repeated loops,
@@ -38,6 +39,7 @@ cyc_basis:
         the multigraph has m - n + c cycles).
     definition:
       call: "Paton's spanning-tree search as nx.cycle_basis documents it, restated without NetworkX (cycles_definition_oracle.py): components rooted at the last node not yet reached, the latest node first, neighbours in insertion order, on the simple graph with loops"
+      expect: [{property: cycle_basis_valid}]
       differs_when: [multi_edges]
       reason: as for the networkx oracle (the simple graph merges parallel edges)
 
@@ -70,6 +72,7 @@ cyc_min_basis_weights:
         not finish within 90 s in a measured run on either side, so it is not computed here.
     networkx:
       call: "weights of the cycles of nx.minimum_cycle_basis(G)"
+      expect: [{same_as: definition/cyc_min_basis_weights_as_networkx}]
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: 2,791 edges on 130 nodes. A minimum cycle basis of a graph this size
@@ -94,6 +97,7 @@ cyc_min_basis_weights_weighted:
         with the weights as lengths are not defined: relaxation never settles on a minimum.
     networkx:
       call: "weights of the cycles of nx.minimum_cycle_basis(G, weight = 'weight')"
+      expect: [{same_as: definition/cyc_min_basis_weights_weighted_as_networkx}]
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: negative weights taken as path lengths. NetworkX's shortest-path

@@ -194,6 +194,7 @@ nxo_directed_clustering:
       call: "nx.clustering(nx.DiGraph(G))"
     graphblas:
       call: "nx.clustering(DiGraph, backend = 'graphblas')"
+      expect: [{same_as: definition/nxo_directed_clustering_as_graphblas}]
       differs_when: [multi_edges, loops]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges
@@ -216,12 +217,14 @@ nxo_directed_clustering_weighted:
       undefined_reason: the intensity of a triangle is the cube root of the product of its weights, which has no real (geometric-mean) value when the product is negative; Fagiolo's and Onnela's measures take nonnegative weights
     networkx:
       call: "nx.clustering(nx.DiGraph(G), weight = 'weight')"
+      expect: [{same_as: definition/nxo_directed_clustering_weighted_as_networkx}]
       differs_when: [multi_edges]
       reason: >-
         nx.DiGraph(G) keeps the last of a pair's parallel arcs (and its
         weight); the candidate keeps the first.
     graphblas:
       call: "nx.clustering(DiGraph, weight = 'weight', backend = 'graphblas')"
+      expect: [{same_as: definition/nxo_directed_clustering_weighted_as_graphblas}]
       differs_when: [multi_edges, loops]
       reason: >-
         graphblas-algorithms accepts only Graph and DiGraph, so parallel edges

@@ -258,6 +258,7 @@ betweenness:
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: betweenness_bin, on the binary adjacency
         matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
+      expect: [{same_as: definition/betweenness_as_bct}]
       differs_on:
       - multi_loops_dir
       differs_when:
@@ -285,6 +286,7 @@ betweenness_normalized:
       call: "direct evaluation of the definition (core_definition_oracle.py)"
     networkx:
       call: "nx.betweenness_centrality(G, normalized = True)"
+      expect: [{same_as: definition/betweenness_normalized_as_networkx}]
       differs_when: [multi_edges]
       reason: NetworkX counts parallel edges as a single shortest path.
     igraph:
@@ -548,6 +550,7 @@ betweenness_weighted_strength:
         (igraph refuses them: 'Weight vector must be positive'). The tag negative_weights declares
         the same on every input with a negative weight (both small networks that have one are
         listed), so the real networks of the sized tier are covered too.
+      expect: [{same_as: graphtool}]
       differs_when: [integer_weights]
       reason: >-
         Reciprocals of whole-number weights often give path lengths that tie
@@ -626,8 +629,6 @@ triad_census:
       undefined_when: [undirected]
       undefined_reason: >-
         NetworkX's triadic_census accepts only directed graphs.
-      differs_when: [undirected]
-      reason: NetworkX defines the triad census only for directed graphs.
     igraph:
       call: "igraph::triad_census(g)"
       differs_when: [multi_edges]

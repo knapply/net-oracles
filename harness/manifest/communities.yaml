@@ -211,6 +211,7 @@ label_prop_semisync:
   oracles:
     networkx:
       call: "nx.community.label_propagation_communities(simple graph)"
+      expect: [{property: label_prop_fixed_point}]
       differs_when: [loops, multi_edges]
       differs_on: [davis_twomode, florentine, gnp_und_sparse, karate, les_miserables,
         multi_loops_und, path10, real_small_activsg200, real_weights_und, southern_women,
@@ -237,10 +238,11 @@ label_prop_fixed_point:
   oracles:
     definition:
       call: "fraction of nodes whose label is dominant among their neighbors in the answered partition (seed 1)"
-      differs_when: [null_graph]
-      reason: >-
-        The null graph: the empty labelling is trivially a fixed point (the
-        candidate reports 1); the definition oracle reports undefined.
+      undefined_when: [null_graph]
+      undefined_reason: >-
+        The share of nodes is 0 / 0 on the null graph and the definition writes no
+        value; the candidate's 1 (the empty labelling is trivially a fixed point) is
+        a convention of the entry, not checked.
     networkx:
       call: "fraction of nodes with a dominant label in asyn_lpa_communities(simple graph, seed = 1), which stops only at a dominance fixed point"
       note: >-
@@ -258,10 +260,11 @@ label_prop_fixed_point_retention:
   oracles:
     definition:
       call: "fraction of nodes with a dominant label in the answered retention partition (seed 1)"
-      differs_when: [null_graph]
-      reason: >-
-        The null graph: the empty labelling is trivially a fixed point (the
-        candidate reports 1); the definition oracle reports undefined.
+      undefined_when: [null_graph]
+      undefined_reason: >-
+        The share of nodes is 0 / 0 on the null graph and the definition writes no
+        value; the candidate's 1 (the empty labelling is trivially a fixed point) is
+        a convention of the entry, not checked.
     networkx:
       call: "fraction of nodes with a dominant label in asyn_lpa_communities(simple graph, seed = 1) (a node keeps a dominant label: the retention rule)"
       note: >-
@@ -279,10 +282,11 @@ label_prop_fixed_point_fast:
   oracles:
     definition:
       call: "fraction of nodes with a dominant label in the answered fast partition (seed 1)"
-      differs_when: [null_graph]
-      reason: >-
-        The null graph: the empty labelling is trivially a fixed point (the
-        candidate reports 1); the definition oracle reports undefined.
+      undefined_when: [null_graph]
+      undefined_reason: >-
+        The share of nodes is 0 / 0 on the null graph and the definition writes no
+        value; the candidate's 1 (the empty labelling is trivially a fixed point) is
+        a convention of the entry, not checked.
     networkx:
       call: "fraction of nodes with a dominant label in fast_label_propagation_communities(simple graph, seed = 1)"
       note: >-
@@ -300,10 +304,11 @@ label_prop_fixed_point_semisync:
   oracles:
     definition:
       call: "fraction of nodes with a dominant label in the answered semi-synchronous partition"
-      differs_when: [null_graph]
-      reason: >-
-        The null graph: the empty labelling is trivially a fixed point (the
-        candidate reports 1); the definition oracle reports undefined.
+      undefined_when: [null_graph]
+      undefined_reason: >-
+        The share of nodes is 0 / 0 on the null graph and the definition writes no
+        value; the candidate's 1 (the empty labelling is trivially a fixed point) is
+        a convention of the entry, not checked.
     networkx:
       call: "fraction of nodes with a dominant label in label_propagation_communities(simple graph)"
       note: >-
@@ -322,10 +327,11 @@ label_prop_fixed_point_weighted:
   oracles:
     definition:
       call: "fraction of nodes with a dominant label by total weight in the answered partition"
-      differs_when: [null_graph]
-      reason: >-
-        The null graph: the empty labelling is trivially a fixed point (the
-        candidate reports 1); the definition oracle reports undefined.
+      undefined_when: [null_graph]
+      undefined_reason: >-
+        The share of nodes is 0 / 0 on the null graph and the definition writes no
+        value; the candidate's 1 (the empty labelling is trivially a fixed point) is
+        a convention of the entry, not checked.
     networkx:
       call: "fraction of nodes with a dominant label by total weight in asyn_lpa_communities(simple graph, weight = 'weight', seed = 1), parallel weights added"
       note: >-
@@ -347,6 +353,7 @@ map_equation:
       call: "two-level map equation of the partition floor(3 v / n), visit rates in closed form or by solving the PageRank system (tau = 0.15)"
     infomap:
       call: "Infomap(two_level = True, no_infomap = True; directed: recorded_teleportation = True, teleportation_probability = 0.15, to_nodes = True).run(initial_partition = floor(3 v / n)): Infomap's codelength of the fixed partition (infomap_oracle.py)"
+      expect: [{same_as: definition/map_equation_as_infomap}, {values: [0]}]
       differs_on: [multi_loops_und, single_node]
       reason: >-
         Infomap counts an undirected self-link once in its node's flow and in
