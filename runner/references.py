@@ -56,6 +56,17 @@ def _sha_file(path):
     return h.hexdigest()
 
 
+def unknown_fixtures(asked, have):
+    """Refuse a fixture name that is in no corpus of the run: a filter that selects nothing would
+    otherwise read as a run with nothing wrong."""
+    import difflib
+    bad = sorted(set(asked) - set(have))
+    if bad:
+        near = {x: difflib.get_close_matches(x, sorted(have), 1) for x in bad}
+        raise ReferenceError_("no fixture named " + ", ".join(x + (f" (nearest: {near[x][0]})" if near[x] else "") for x in bad)
+                              + f"; the run has {len(have)}: {', '.join(sorted(have)[:60])}")
+
+
 def format_problems(refs):
     """A reference directory in a format other than the one this runner judges by, as one sentence.
     Format 1 wrote "undefined" and "infinite" as ordinary numbers chosen per area (-999, -1, an empty

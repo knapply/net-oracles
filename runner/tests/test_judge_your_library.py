@@ -63,6 +63,14 @@ class Page(unittest.TestCase):
         self.assertNotIn("FAIL", text)
         self.assertEqual(rc, 0, text)
 
+    @unittest.skipUnless(hasattr(verify, "EXIT_UNVERIFIED"), "this tree has no exit code of its own for unverified rows")
+    def test_the_exit_codes_printed_are_those_of_verify(self):
+        with open(PAGE) as f:
+            codes = re.findall(r"^\| (\d) \| (.*) \|$", f.read(), re.M)
+        self.assertEqual([int(c) for c, _ in codes],
+                         [verify.EXIT_PASS, verify.EXIT_FAIL, verify.EXIT_INFRA, verify.EXIT_UNVERIFIED])
+        self.assertIn("author's word alone", codes[3][1])
+
     def test_the_declaration_printed_is_one_the_run_writes(self):
         shown = next(tomllib.loads(b)["documented"][0] for _l, b in blocks() if b.startswith("[[documented]]"))
         spec = refs.load_manifest(os.path.join(config.REPO, "harness"), {shown["measure"]})[0][2]

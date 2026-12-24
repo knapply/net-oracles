@@ -8,7 +8,7 @@ Laplacian eigenvalues) are themselves closed forms. The tests in
 runner/tests/test_known_formulas.py check them against an independent exact
 brute force (Fractions) on the same graphs.
 
-Families (all undirected, simple, unweighted, nodes 0..n-1):
+Families (undirected unless said, simple, unweighted, nodes 0..n-1):
 
   complete      K_n                  n nodes, all pairs
   path          P_n                  i -- i+1
@@ -19,6 +19,13 @@ Families (all undirected, simple, unweighted, nodes 0..n-1):
   single        one node
   bipartite     K_{a,b}              A = 0..a-1, B = a..a+b-1
   two_complete  K_n + K_n            nodes 0..n-1 and n..2n-1, no edge between
+  stale_link    directed             three directed k-cycles A, B, C with the arcs A -> B, A -> C, C -> B, once
+                                    for each of the six orders in which A, B and C can be numbered: 18k
+                                    nodes. No arc leads back, so every cycle is a strong component. For a
+                                    depth-first search that takes the low number of a component already
+                                    finished (Tarjan's method without the test that the node is still on
+                                    the stack): it joins two of them or leaves some unfinished, with
+                                    nodes and arcs taken upwards or downwards
 
 Measures (entry names are the harness's own; `settings` pin the
 convention, which the adapters map onto each tool):
@@ -29,6 +36,7 @@ convention, which the adapters map onto each tool):
                                     possible edges (single node only: 0/1 = 0)
   degree                            per node
   connected_components              sizes, sorted descending (count = length)
+  strong_components                 sizes, sorted descending (directed families only)
   eccentricity, diameter, radius, mean_distance
                                     connected graphs only (the maximum
                                     finite distance; mean over unordered pairs)
@@ -67,7 +75,7 @@ import math
 import struct
 import sys
 from fractions import Fraction as F
-from itertools import combinations
+from itertools import combinations, permutations
 from pathlib import Path
 
 from runner import graphio
@@ -88,7 +96,9 @@ SIZES: dict[str, list[dict]] = {
     "single": [{}],
     "bipartite": [{"a": 2, "b": 3}, {"a": 4, "b": 4}, {"a": 3, "b": 7}],
     "two_complete": [{"n": 3}, {"n": 5}, {"n": 8}],
+    "stale_link": [{"k": 2}, {"k": 3}, {"k": 4}],
 }
+DIRECTED = frozenset({"stale_link"})
 
 # measure label -> (entry, settings, shape)
 MEASURES: dict[str, tuple[str, dict, str]] = {
@@ -98,6 +108,7 @@ MEASURES: dict[str, tuple[str, dict, str]] = {
     "density_loops": ("density", {"loops": True}, "scalar"),
     "degree": ("degree", {}, "node_vector"),
     "connected_components": ("connected_components", {}, "sizes"),
+    "strong_components": ("strong_components", {}, "sizes"),
     "eccentricity": ("eccentricity", {}, "node_vector"),
     "diameter": ("diameter", {}, "scalar"),
     "radius": ("radius", {}, "scalar"),
@@ -143,11 +154,11 @@ def node_count(family: str, p: dict) -> int:
             "star": lambda: p["n"], "grid": lambda: p["rows"] * p["cols"],
             "empty": lambda: p["n"], "single": lambda: 1,
             "bipartite": lambda: p["a"] + p["b"],
-            "two_complete": lambda: 2 * p["n"]}[family]()
+            "two_complete": lambda: 2 * p["n"], "stale_link": lambda: 18 * p["k"]}[family]()
 
 
 def generate(family: str, p: dict) -> tuple[int, list[tuple[int, int]]]:
-    """(n, canonical edges): each edge once as (u, v) with u < v, sorted."""
+    """(n, canonical edges): each edge once as (u, v) with u < v, sorted; an arc as it points."""
     n = node_count(family, p)
     if family == "complete":
         e = list(combinations(range(n), 2))
@@ -175,8 +186,16 @@ def generate(family: str, p: dict) -> tuple[int, list[tuple[int, int]]]:
     elif family == "two_complete":
         k = p["n"]
         e = list(combinations(range(k), 2)) + [(k + i, k + j) for i, j in combinations(range(k), 2)]
+    elif family == "stale_link":
+        k = p["k"]
+        e = []
+        for copy, order in enumerate(permutations(range(3))):
+            a, b, c = (3 * k * copy + k * x for x in order)         # the first node of each cycle
+            e += [(s + i, s + (i + 1) % k) for s in (a, b, c) for i in range(k)] + [(a, b), (a, c), (c, b)]
     else:
         raise KeyError(family)
+    if family in DIRECTED:
+        return n, sorted(e)
     return n, sorted((min(u, v), max(u, v)) for u, v in e)
 
 
@@ -184,16 +203,17 @@ def all_graphs() -> list[tuple[str, dict, str]]:
     return [(f, p, graph_id(f, p)) for f, ps in SIZES.items() for p in ps]
 
 
-def canonical_bytes(edges: list[tuple[int, int]]) -> bytes:
+def canonical_bytes(edges: list[tuple[int, int]], directed: bool = False) -> bytes:
     """Canonical edge list edges sorted as (u, v) with u <= v for an
     undirected graph, each as two little-endian u32; no weight block for an
     unweighted graph. (Weighted graphs append the f64 weights, little endian,
     in the same order; none of the known graphs are weighted.)"""
-    return b"".join(struct.pack("<II", u, v) for u, v in sorted((min(u, v), max(u, v)) for u, v in edges))
+    return b"".join(struct.pack("<II", u, v) for u, v in sorted(
+        (u, v) if directed else (min(u, v), max(u, v)) for u, v in edges))
 
 
-def edge_sha256(edges) -> str:
-    return hashlib.sha256(canonical_bytes(edges)).hexdigest()
+def edge_sha256(edges, directed: bool = False) -> str:
+    return hashlib.sha256(canonical_bytes(edges, directed)).hexdigest()
 
 
 def degrees(n: int, edges) -> list[int]:
@@ -537,9 +557,13 @@ def _two_complete(p):
     return out
 
 
+def _stale_link(p):
+    return {"strong_components": Known([p["k"]] * 18, "18 directed k-cycles, joined by arcs that never lead back")}
+
+
 _FAMILY = {"complete": _complete, "path": _path, "cycle": _cycle, "star": _star,
            "grid": _grid, "empty": _empty, "single": _single, "bipartite": _bipartite,
-           "two_complete": _two_complete}
+           "two_complete": _two_complete, "stale_link": _stale_link}
 
 def values(family: str, params: dict) -> dict[str, Known]:
     """measure label -> Known, for the measures defined on this graph."""
@@ -609,6 +633,14 @@ def graph_edges(graph: dict) -> tuple[int, list[tuple[int, int]]]:
     return generate(src[4:], graph.get("params", {}))
 
 
+def write_edges_csv(path, edges) -> str:
+    """Write the edge list as the verify lane hands it to a candidate (`from,to`, one edge a line) and
+    return the sha256 of the file."""
+    text = "from,to\n" + "".join(f"{u},{v}\n" for u, v in edges)
+    Path(path).write_text(text, newline="")
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
 # ----------------------------------------------------------- catalogs
 
 def _fmt(x) -> str:
@@ -650,11 +682,11 @@ def graphs_toml() -> str:
             "seed = 0",
             f"n = {n}",
             f"m = {len(edges)}",
-            "directed = false",
+            f"directed = {str(family in DIRECTED).lower()}",
             "weighted = false",
-            f'sha256 = "{edge_sha256(edges)}"',
+            f'sha256 = "{edge_sha256(edges, family in DIRECTED)}"',
             f'degree_digest = "{degree_digest(n, edges)}"',
-            f'edge_digest = "{graphio.edge_digest(edges)}"',
+            f'edge_digest = "{graphio.edge_digest(edges, family in DIRECTED)}"',
             'licence = "generated"',
             "",
         ]
@@ -666,7 +698,7 @@ def known_toml() -> str:
     lines = [
         "# Known answers: generated by `python3 -m runner.known gen` from runner/known.py.",
         "# value: an int, or a string \"p/q\" for a non-integer rational; a list for a vector",
-        "# (connected_components: the sizes, descending). tol 0: compare equal; otherwise",
+        "# (connected_components, strong_components: the sizes, descending). tol 0: compare equal; otherwise",
         "# |x - y| <= tol * max(1, |y|). `settings` pin the convention (see the header of known.py).",
         "",
     ]

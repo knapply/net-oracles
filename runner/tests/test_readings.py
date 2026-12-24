@@ -43,7 +43,7 @@ def world(key, answer, graphs=GRAPHS):
             rid = f"{fx}/{key}/{o}"
             rows.append({"id": rid, "tol": tol})
             meta[rid] = {"mode": spec.get("compare", "values")}
-            it = {"id": rid, "fixture": fx, "entry": key, "oracle": o, "outcome": str(out), "detail": detail,
+            it = {"id": rid, "fixture": fx, "entry": key, "oracle": o, "outcome": str(out), "detail": detail, "class": str(out),
                   "klass": "pass" if out == "match" else "FAIL", "canary": False, "special": None}
             if out != "match":
                 it["ours_full"], it["ref_full"] = ours, ref

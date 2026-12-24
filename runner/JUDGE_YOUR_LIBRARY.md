@@ -116,7 +116,8 @@ adapter from its own directory. A measure you cannot compute on some graph shoul
 
 ## 2. Run it
 
-From the checkout (`--out` is any directory of yours; one measure takes about a second):
+From the checkout (`--out` is any directory of yours, a new temporary one if you leave it out; one measure takes
+about a second):
 
 ```sh
 python3 -m runner verify --candidate mylib --out mylib-out
@@ -131,10 +132,12 @@ The first lines are your library by measure:
   declared. "No reading tried fits" is a wrong answer; the smallest graph that shows it is named, with the index and
   both numbers.
 - `NO ANSWER` groups the rows where your library stopped, refused, or loaded another graph than the one it was given.
-- `NO PIN` counts rows where there is no value to hold you to. They are not wrong.
+- `NOT JUDGED` counts rows where there is no value to hold you to: the measure has none there, or the source differs
+  in a documented way. They are neither right nor wrong, and the verdict line counts them apart from the rows that
+  agree.
 
 A row is one comparison: a graph, a measure and one source of the right answer. All of them are in
-`mylib-out/rows.jsonl`.
+`mylib-out/rows.jsonl`. `--fixtures karate,kite` and `--entries REGEX` narrow a run.
 
 The library printed above has one finding, on every undirected graph: its betweenness counts each pair of nodes
 twice, once from either end, as one of the tools here (`bct`) does.
@@ -162,7 +165,34 @@ python3 -m runner verify --candidate mylib --out mylib-out --pin
 python3 -m runner verify --candidate mylib --out mylib-out
 ```
 
-## 5. Time it
+The exit code says the same to a script:
+
+| code | meaning |
+|---|---|
+| 0 | the run passes |
+| 1 | a row or a check failed |
+| 2 | the run could not be made (usage, references, your files) |
+| 3 | with `--gate` only: no row failed, but rows rest on their author's word alone |
+
+Nothing but 0 is a pass. Without `--gate` the code stays 0 in the last case, and for rows not judged; only the printed
+lines say it. `--gate` is the strict run: a row that is not judged for want of a pin fails there, and a declaration
+that gives no reading rests on your word.
+
+## 5. Small graphs with exact answers
+
+These need no other tool: paths, cycles, stars, grids and the like, and directed graphs made to trip a common mistake
+in strong components, each with its answer worked out by hand (`runner/catalog/known.toml`). Name what you have under
+`[known]` in `entries.toml`, with the calls your `measure` needs, and put `build = "..."` (any id of this build of
+your library) in `candidate.toml`:
+
+```sh
+python3 -m runner known --candidate mylib --tools "" --out mylib-known
+```
+
+The names and settings are those of `runner/catalog/known.toml`; components are answered as their sizes, largest
+first.
+
+## 6. Time it
 
 Timing is a second program with its own protocol, because it asks other things of your library: the same measure
 many times, on larger graphs, with the clock inside your process. An adapter for one does not serve the other.
@@ -177,8 +207,8 @@ many times, on larger graphs, with the clock inside your process. An adapter for
 | measures | keys of `harness/manifest/*.yaml` | keys of `bench/measures.yaml` |
 | graph file | CSV: `from,to[,weight]` | `NETEDGE1`, binary (`bench/README.md`) |
 | proof of the load | `loaded_n`, `loaded_m`, `degree_digest`, `edge_digest` (the host derives them from `describe`) | `n`, `m`, `deg_sq`, `deg_max`, and `out_sq` on a directed graph |
-| `call` answers | `inner_s`, `token` | `status`, `seconds` (a list, one per repeat), `threads`, `handle` when `keep` is set |
-| `fetch` answers | the whole answer | a `digest` with the measure's `check` keys (`bench/measures.yaml`), the proof that equal work was done |
+| `call` answers | `inner_s`, `token` | `status`, `seconds` (a list, one per repeat, or one number, their mean), `threads`, `handle` when `keep` is set |
+| `fetch` answers | the whole answer | a `digest` with the measure's `check` keys (`bench/measures.yaml`), the proof that equal work was done; without one the cell is flagged `work-unproven` and gets no ratio |
 
 ```sh
 python3 bench/rounds.py --graphs kron10 --tools networkx --candidate DIR --out cells.jsonl

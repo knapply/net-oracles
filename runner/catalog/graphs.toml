@@ -352,4 +352,46 @@ degree_digest = "435d64dc32ba71c995f30ec2f46283847c82ed3b487559c9826cf4e6d33f9bc
 edge_digest = "cbbc8c84aa0f6e5c7c68ea36fed922611e2b67b74b4c62ddfcc6e617c43ac897"
 licence = "generated"
 
+[known_stale_link_k2]
+role = ["known"]
+source = "gen:stale_link"
+params = { k = 2 }
+seed = 0
+n = 36
+m = 54
+directed = true
+weighted = false
+sha256 = "44670da60973dd3d46ad72edc812ec1a4202deb2c9d126283efd4c837eea7214"
+degree_digest = "86de861fbed936e77d08db65545c3395f48ff70abe081a44ee419571dcd7831f"
+edge_digest = "aae6b1dfa96e0013c03d5a8e30b3ae5797239622a2e8fa60065fc4b794694e50"
+licence = "generated"
+
+[known_stale_link_k3]
+role = ["known"]
+source = "gen:stale_link"
+params = { k = 3 }
+seed = 0
+n = 54
+m = 72
+directed = true
+weighted = false
+sha256 = "62d899b1b30dde0f77c8d813fe4f672557b3f54293517ba53e5409aefc07e526"
+degree_digest = "b81c3e023ff92d1e5b1ce4abcce0793817954e1fdb12167a0ce7fab4179f0ca8"
+edge_digest = "ee8e16b5a7d52833c4c6323c1b08a557d486af37572dcd682d0e2fa668aa497b"
+licence = "generated"
+
+[known_stale_link_k4]
+role = ["known"]
+source = "gen:stale_link"
+params = { k = 4 }
+seed = 0
+n = 72
+m = 90
+directed = true
+weighted = false
+sha256 = "5e9058ac61e474ab993f4bb978cf5e6f786d3380383ac3a8edcc03071ab3011a"
+degree_digest = "ea39c664d2e58944121bdc0ce821066df0489a4909d25b8b126e4c7e060fb72a"
+edge_digest = "af4fb808b821ac38478433d98569749121b963dbd6cb2c93af9c31c0f2927586"
+licence = "generated"
+
 # END known graphs

@@ -198,10 +198,10 @@ def screen(items, b, refs_dir):
     wrong, stopped, unpinned, lines, declare = {}, {}, 0, [], []
     for key, its in by.items():
         for it in its:
-            if it["klass"] == "pass":
-                continue
-            if it["outcome"] == "unpinned":
+            if it["class"] == "unpinned":       # not judged; under the gate a failure
                 unpinned += 1
+            elif it["klass"] == "pass":
+                continue
             elif it["outcome"].startswith("blocked:") or it["outcome"] == "missing":
                 stopped.setdefault((it["outcome"], it["detail"]), []).append(it)
             else:
@@ -250,8 +250,9 @@ def screen(items, b, refs_dir):
     if len(order) > SCREEN_MEASURES:
         lines.append(f"WRONG rows in {len(order) - SCREEN_MEASURES} more measures (rows.jsonl)")
     if unpinned:
-        lines.append(f"NO PIN: {_count(unpinned, 'row')} with no value to be held to (declared undefined or a documented "
-                     "difference): not wrong; --pin records the candidate's own value, which later runs hold it to")
+        lines.append(f"NOT JUDGED: {_count(unpinned, 'row')} with no value to be held to (the measure has none there, or the "
+                     "source differs in a documented way) and no pin: neither right nor wrong. --pin records the "
+                     "candidate's own value, which later runs hold it to; the gate asks for it")
     return lines, declare
 
 

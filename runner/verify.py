@@ -499,6 +499,15 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                                    "rel": rel, "abs": abs_, "golden_cell": golden_cell},
                                "other_side": None if other is None else {"abs": float(other.get("abs", 0)),
                                                                          "rel": float(other.get("rel", 0))}}
+    if fixtures:
+        have = set(catalog)
+        for sdir in sized or ():
+            d = os.path.join(sdir, "fixtures-sized")
+            have |= set(os.listdir(d)) if os.path.isdir(d) else set()
+        refs.unknown_fixtures(fixtures, have)
+    if sel and not any(sel.search(k) for k in cand.verify_entries):
+        raise refs.ReferenceError_(f"--entries {entries!r} selects none of the candidate's {len(cand.verify_entries)} "
+                                   "entries (entries.toml [verify])")
     known_keys = {k for _a, k, _s in manifest}
     sized_specs = {}
     for sdir in sized or ():
@@ -1587,6 +1596,24 @@ def settle(meta, ours, ref, tol, pin, reason):
     return raw, detail, str(raw)
 
 
+def first_look(meta, ours, ref, tol, reason):
+    """A row without a pin, outside a gate run: settled as if its pin held the candidate's own value, so
+    whatever can be tested without one still is. A value that fits neither the reference nor the
+    declared difference fails, one that matches or fits a stated form says so, and a row on its
+    author's word stays that. What is left has nothing to be held to: it is `not_judged` (class
+    `unpinned`), neither a failure nor a row that agreed. The gate fails such a row as `unpinned`."""
+    raw, _ = row_raw(meta, ours, ref, tol)
+    out, detail, cls = settle(meta, ours, ref, tol, {"relation": relation(meta, ours, ref, raw), "values": list(ours)},
+                              reason)
+    if cls == "partial":
+        detail = "published entries match; the unpublished ones have no pin"
+    held = (schema.classify(out) != "pass" or (out == Outcome.match and cls != "vacuous") or meta.get("waiver") == "file"
+            or (cls == "documented" and "differs as declared" in detail))
+    if held:
+        return out, detail, cls
+    return Outcome.not_judged, "no value to hold this row to, and no pin (python3 -m runner verify --pin)", UNPINNED
+
+
 def subspace_outcome(meta, ours):
     """(outcome, detail, class) of a row whose value is not unique (decl "subspace": the entry's
     `uniqueness`, runner/hits_spectrum.py): the candidate's vector must lie in the leading singular
@@ -1671,6 +1698,8 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
         key = (m["fixture"], m["entry"], m["oracle"])
         pin = (overlay or {}).get(m["pin_id"], pins.get(m["pin_id"]))
         out, detail, cls = settle(m, ours, ref, tol, pin, reasons.get(key))
+        if out == UNPINNED and getattr(b, "first_look", False) and not r.canary:
+            out, detail, cls = first_look(m, ours, ref, tol, reasons.get(key))
         r.outcome, r.detail, r.info["class"] = out, detail, value_class(m, cls)
         if needs_pin(m, ours, ref):
             raw, _ = row_raw(m, ours, ref, tol)
@@ -1716,6 +1745,7 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
         run = {"id": ex.run_id, "commit": ex.commit, "started": runmod._now_iso(), "cache": "miss", "origin_run": None}
         b = build(cand, refs_dir, pin, dict(ex.host, calib=None), run, fixtures, entries, build_id=build_id,
                   mutate=mutate, sized=sized)
+        b.first_look = not gate and not mutate
         b.sources = stage_inputs(b.spec["graphs"], stage)
         ex.sized_graphs = set(b.sized_graphs)
         plan = make_plan(b, planmod.host_context(cfg))
@@ -2233,14 +2263,13 @@ def open_sized(cand, paths, out, gate):
     return dirs
 
 
-DEFAULT_OUT = os.path.join(config.REPO, "check-logs", "runner", "verify")
 DEFAULT_REFS = os.path.join(config.REPO, "harness")
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python3 -m runner verify")
     ap.add_argument("--candidate", required=True, help="the candidate directory (candidate.toml, entries.toml, expect/)")
-    ap.add_argument("--out", default=DEFAULT_OUT)
+    ap.add_argument("--out", default=None, help="where the run writes (default: a new temporary directory, printed)")
     ap.add_argument("--gate", action="store_true",
                     help="the gate form: a pack by its sha256, no filters, every canary planted, the plan held "
                          "to expect/rows.toml")
@@ -2285,6 +2314,8 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.max_print is None:
         args.max_print = 50 if args.gate or args.mutate else 5
+    if args.out is None:
+        args.out = tempfile.mkdtemp(prefix="verify-")
     if args.gate:
         used = [f for f, on in (("--fixtures", args.fixtures), ("--entries", args.entries),
                                 ("--no-canaries", args.no_canaries), ("--refs", args.refs),
@@ -2433,7 +2464,7 @@ def main(argv=None):
         print(f"platform {summary['platform']['os']}: {note}")
     print("outcomes: " + ", ".join(f"{n} {o}" for o, n in sorted(summary["outcomes"].items(), key=lambda x: -x[1])))
     print("classes: " + ", ".join(f"{n} {o}" for o, n in sorted(summary["classes"].items(), key=lambda x: -x[1])))
-    nv = {c: n for c, n in summary["classes"].items() if c in NOT_VALUE_CHECKED}
+    nv = {c: n for c, n in summary["classes"].items() if c in NOT_VALUE_CHECKED or c == UNPINNED}
     print(f"value-checked {summary['classes'].get('match', 0)} rows (equal within tolerance at every index); "
           f"object-checked {summary['classes'].get(OBJECT_CHECKED, 0)} (the runner's checks of the candidate's "
           f"object match); subspace-checked {summary['classes'].get(SUBSPACE_CHECKED, 0)} (a value that is not "

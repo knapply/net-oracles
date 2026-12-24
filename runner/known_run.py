@@ -10,6 +10,9 @@ candidate's cells are executed on every run (never served from the store; runner
 the cache audit of the reference tools' cells never stops, and the candidate's build id is required
 (candidate.toml `build` or --build), reported by its hello and part of its cells' keys.
 
+Every graph is handed over as in the verify lane: `path`, a `from,to` edge file written for the run,
+with `n` and `directed`; `source` and `params` name the family as well.
+
 `--base DIR` anchors what the lane is held to (expect/known.toml, expect/known_rows.toml,
 expect/budget.toml, entries.toml) to a protected copy, as in `verify --gate`."""
 import hashlib
@@ -121,12 +124,34 @@ def shape_problems(cand, spec):
     return []
 
 
+def _canary_row(kind, gid, meas, rows, gsel, cand, doc):
+    """(the row a canary rides on, whether the candidate answers any that could carry it): the row of
+    CANARIES if the candidate answers it, else its first that can, so that the alarms are tested on
+    any library, whatever it computes. A vector for a dropped value, a graph with edges for a false
+    load, the tolerance the fault is measured by for a moved value."""
+    def carries(r):
+        if r["entry"] not in cand.known_entries or r["value"] == "nan" or _decl(doc, SUBJECT, r, "documented") \
+                or _decl(doc, SUBJECT, r, "unsupported") or canary_fault(kind, r) is None:
+            return False
+        if kind == "P3":
+            return isinstance(r["value"], list) and len(r["value"]) > 1
+        if kind.startswith("P5"):
+            return known_edges[r["graph"]] > 0
+        return kind == "ulp" or r["tol"] > 0
+    known_edges = {g: len(known.generate(f, p)[1]) for f, p, g in known.all_graphs()}
+    can = [r for r in rows if carries(r)]
+    here = [r for r in can if r["graph"] in gsel]
+    first = [r for r in here if (r["graph"], r["measure"]) == (gid, meas)]
+    return next(iter(first + here), None), bool(can)
+
+
 def build_spec(tools=REFERENCE_TOOLS, graphs=None, canaries=True, cand=None, mutate=False, build=None):
     """Rows for each reference tool in `tools` and, given `cand`, for the candidate. With `mutate`
     ("all" or "one", MUTATIONS) the candidate runs behind the mutation fault (every finite value, or
     one value per vector, v -> v * 1.5 + 7, NaN -> 1) and no canaries are planted. A canary that
     cannot be planted (its row is outside the graph selection or the candidate's entries) is a
-    failing row, never a silent skip."""
+    failing row, never a silent skip; one that no row the candidate answers could carry tests nothing
+    of this run and is listed as `no_carrier`."""
     with open(os.path.join(CAT, "graphs.toml"), "rb") as f:
         cat = tomllib.load(f)
     with open(os.path.join(CAT, "known.toml"), "rb") as f:
@@ -164,14 +189,14 @@ def build_spec(tools=REFERENCE_TOOLS, graphs=None, canaries=True, cand=None, mut
                         "documented": _decl(doc, t, r, "documented"),
                         "documented_value": _decl_value(doc, t, r),
                         "allow_unsupported": _decl(doc, t, r, "unsupported") is not None})
-    unplanted = []
+    unplanted, no_carrier = [], []
     if canaries and cand is not None:
         for pid, gid, meas, kind in CANARIES:
-            r = next((x for x in rows if x["graph"] == gid and x["measure"] == meas), None)
-            fault = canary_fault(kind, r) if r is not None else None
-            if r is None or gid not in gsel or r["entry"] not in cand.known_entries or fault is None:
-                unplanted.append(pid)
+            r, any_row = _canary_row(kind, gid, meas, rows, gsel, cand, doc)
+            if r is None:
+                (unplanted if any_row or not cand.known_entries else no_carrier).append(pid)
                 continue
+            fault, gid, meas = canary_fault(kind, r), r["graph"], r["measure"]
             spec_tools["canary_" + pid] = cand.fault_tool(fault, build)
             out.append({"id": f"canary-{pid}/{gid}/{meas}", "tool": "canary_" + pid, "graph": gid,
                         "entry": r["entry"], "settings": dict(r["settings"], call=cand.known_entries[r["entry"]]),
@@ -180,7 +205,7 @@ def build_spec(tools=REFERENCE_TOOLS, graphs=None, canaries=True, cand=None, mut
                         "ref": {"value": [float(x) for x in known.flat(r["value"])]},
                         "tol": known_tol(r), "limits": lim})
     graphs_spec = {gid: {k: v for k, v in g.items() if k not in ("role", "licence")} for gid, g in gsel.items()}
-    return {"tools": spec_tools, "graphs": graphs_spec, "rows": out, "unplanted": unplanted}
+    return {"tools": spec_tools, "graphs": graphs_spec, "rows": out, "unplanted": unplanted, "no_carrier": no_carrier}
 
 
 def run_known(cfg=None, out_dir=None, tools=REFERENCE_TOOLS, graphs=None, cache=True, emit=print, quiet=False,
@@ -192,14 +217,22 @@ def run_known(cfg=None, out_dir=None, tools=REFERENCE_TOOLS, graphs=None, cache=
     cfg = cfg or config.load()
     tools = tuple(tools)
     spec = build_spec(tools, graphs, cand=cand, mutate=mutate, build=build)
-    plan = planmod.expand(spec, planmod.host_context(cfg))
     out_dir = out_dir or tempfile.mkdtemp(prefix="runner-known-")
+    gdir = os.path.join(out_dir, "graphs")
+    os.makedirs(gdir, exist_ok=True)
+    for gid, g in spec["graphs"].items():
+        if not g.get("path"):
+            g["path"] = os.path.abspath(os.path.join(gdir, gid + ".csv"))
+            g["sha256"] = known.write_edges_csv(g["path"], known.generate(g["source"][4:], g.get("params", {}))[1])
+    plan = planmod.expand(spec, planmod.host_context(cfg))
     st = storemod.Store(os.path.join(out_dir, "store") if cache else tempfile.mkdtemp(prefix="runner-nostore-"))
     try:
         ex = runmod.Executor(cfg, st, out_dir=out_dir, emit=(lambda s: None) if quiet else
                              (lambda s: print(s, file=sys.stderr, flush=True)))
         recs = ex.run(plan)
         verdict = judgemod.judge(plan, recs, ex.blob_getter(), cfg, ex.audit_rows)
+        if spec["no_carrier"]:
+            emit(f"canaries {', '.join(spec['no_carrier'])} not planted: the candidate answers no row they could test")
         for pid in spec["unplanted"]:
             verdict.rows.append(judgemod.Row(f"canary-{pid}", "known", "harness_hole",
                                              "not planted: its row is not in this run (graph selection or the "

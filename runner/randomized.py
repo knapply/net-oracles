@@ -675,6 +675,13 @@ def main(argv=None):
             return 2
     only = set(args.entries.split(",")) if args.entries else None
     fixtures = set(args.fixtures.split(",")) if args.fixtures else None
+    if fixtures:
+        specs = [s for _a, _k, s in refs.load_manifest(refs_dir) if s.get("compare") == "distribution"]
+        try:
+            refs.unknown_fixtures(fixtures, {g for s in specs for g in lane_fixtures(refs_dir, s)})
+        except refs.ReferenceError_ as e:
+            print(f"INFRA randomized: {e}")
+            return 2
     if args.references:
         rows = reference_rows(refs_dir)
         return _report(rows, t0)

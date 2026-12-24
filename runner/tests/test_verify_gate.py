@@ -19,6 +19,67 @@ TOL0 = {"abs": 0.0, "rel": 0.0}
 TOL9 = {"abs": 0.0, "rel": 1e-9}
 
 
+class FirstLook(unittest.TestCase):
+    """A row without a pin outside the gate: what can be tested is, and the rest is not judged."""
+    META = {"special": None, "decl": "differs", "waiver": "tag", "mode": "values", "expect": [{"scale": 2.0}],
+            "decl_reason": "", "range": None, "has_golden": True}
+
+    def look(self, ours, ref, **kw):
+        meta = dict(self.META, **kw)
+        self.assertEqual(verify.settle(meta, ours, ref, TOL9, None, None)[0], verify.UNPINNED)      # the gate
+        out, _d, cls = verify.first_look(meta, ours, ref, TOL9, None)
+        return str(out), str(cls)
+
+    def test_a_value_that_fits_neither_the_reference_nor_the_declared_difference_fails(self):
+        self.assertEqual(self.look([1.0, 2.5], [2.0, 4.0])[0], "mismatch.value")
+
+    def test_a_declared_difference_that_holds_is_documented(self):
+        self.assertEqual(self.look([1.0, 2.0], [2.0, 4.0]), ("documented", "documented"))
+
+    def test_a_row_with_nothing_to_hold_it_to_is_not_judged(self):
+        self.assertEqual(self.look([1.0, 2.5], [2.0, 4.0], expect=None), ("not_judged", "unpinned"))
+        self.assertEqual(self.look([1.0], [], decl="undefined", waiver=None, decl_reason="no value",
+                                   has_golden=False),
+                         ("not_judged", "unpinned"))
+
+    def test_not_judged_neither_fails_nor_agrees(self):
+        r = judgemod.Row("a/b/c", "verify", Outcome.not_judged)
+        self.assertEqual(r.klass, "pass")
+        self.assertNotEqual(r.outcome, Outcome.match)
+
+
+class Command(unittest.TestCase):
+    """What a mistyped command says."""
+
+    def run_main(self, *args):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            rc = verify.main(["--candidate", EXAMPLE, *args])
+        return rc, out.getvalue()
+
+    def test_an_unknown_fixture_is_an_error_that_names_the_nearest(self):
+        rc, text = self.run_main("--fixtures", "karate,kitee")
+        self.assertEqual(rc, 2)
+        self.assertIn("no fixture named kitee (nearest: kite)", text)
+
+    def test_entries_that_select_nothing_are_an_error(self):
+        rc, text = self.run_main("--fixtures", "karate", "--entries", "^degre_all$")
+        self.assertEqual(rc, 2)
+        self.assertIn("selects none of the candidate's", text)
+
+    def test_nothing_is_written_into_the_repository_by_default(self):
+        self.assertFalse(hasattr(verify, "DEFAULT_OUT"))
+        seen = []
+        real = verify.run_verify
+        verify.run_verify = lambda cfg, cand, refs_dir, out_dir, *a, **kw: (seen.append(out_dir),
+                                                                          (_ for _ in ()).throw(RuntimeError("stop")))
+        try:
+            self.assertEqual(self.run_main()[0], 2)
+        finally:
+            verify.run_verify = real
+        self.assertFalse(os.path.abspath(seen[0]).startswith(config.REPO + os.sep))
+
+
 class CanaryOutcomeTests(unittest.TestCase):
     """A canary passes only at the outcome it was planted for."""
 
