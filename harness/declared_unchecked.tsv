@@ -19,15 +19,8 @@ average_clustering_zero	bct	fixtures
 average_clustering_zero	boost	fixtures
 average_clustering_zero	jgrapht	fixtures
 avg_deg_conn	networkx	tags
-avg_deg_conn_in_in	networkx	tags
-avg_deg_conn_out_out	networkx	tags
 avg_deg_conn_subset	networkx	tags
 avg_deg_conn_weighted	networkx	tags
-avg_nbr_deg	networkx	tags
-avg_nbr_deg_in_in	networkx	tags
-avg_nbr_deg_out_in	networkx	tags
-avg_nbr_deg_subset	networkx	tags
-avg_nbr_deg_total	networkx	tags
 avg_nbr_deg_weighted	networkx	tags
 bb_disparity	backbone	tags
 bb_disparity	networkit	tags

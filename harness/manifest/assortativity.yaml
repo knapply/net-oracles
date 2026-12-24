@@ -256,12 +256,12 @@ avg_nbr_deg:
       call: "mean target degree over arcs from each node, divided by its source degree (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_neighbor_degree(G)"
+      expect: [{le: true}]
       differs_when: [multi_edges]
       reason: >-
-        On a multigraph NetworkX sums over distinct neighbours while
-        dividing by the degree with multiplicity; the candidate counts every
-        parallel edge in both.
-
+        On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
+        multiplicity; the candidate counts every parallel edge in both. The sum over distinct neighbours
+        is never above the sum over every parallel edge, and the divisor is the same.
 avg_nbr_deg_in_in:
   params: {fn: avg_nbr_deg, source: in, target: in}
   applies_to: directed
@@ -271,12 +271,12 @@ avg_nbr_deg_in_in:
       call: "over predecessors, in-degrees (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_neighbor_degree(G, source = 'in', target = 'in')"
+      expect: [{le: true}]
       differs_when: [multi_edges]
       reason: >-
-        On a multigraph NetworkX sums over distinct neighbours while
-        dividing by the degree with multiplicity; the candidate counts every
-        parallel edge in both.
-
+        On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
+        multiplicity; the candidate counts every parallel edge in both. The sum over distinct neighbours
+        is never above the sum over every parallel edge, and the divisor is the same.
 avg_nbr_deg_total:
   params: {fn: avg_nbr_deg, source: in+out, target: in+out}
   applies_to: directed
@@ -286,12 +286,12 @@ avg_nbr_deg_total:
       call: "over successors and predecessors, total degrees (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_neighbor_degree(G, source = 'in+out', target = 'in+out')"
+      expect: [{le: true}]
       differs_when: [multi_edges]
       reason: >-
-        On a multigraph NetworkX sums over distinct neighbours while
-        dividing by the degree with multiplicity; the candidate counts every
-        parallel edge in both.
-
+        On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
+        multiplicity; the candidate counts every parallel edge in both. The sum over distinct neighbours
+        is never above the sum over every parallel edge, and the divisor is the same.
 avg_nbr_deg_out_in:
   params: {fn: avg_nbr_deg, source: out, target: in}
   applies_to: directed
@@ -301,12 +301,12 @@ avg_nbr_deg_out_in:
       call: "over successors, in-degrees (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_neighbor_degree(G, source = 'out', target = 'in')"
+      expect: [{le: true}]
       differs_when: [multi_edges]
       reason: >-
-        On a multigraph NetworkX sums over distinct neighbours while
-        dividing by the degree with multiplicity; the candidate counts every
-        parallel edge in both.
-
+        On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
+        multiplicity; the candidate counts every parallel edge in both. The sum over distinct neighbours
+        is never above the sum over every parallel edge, and the divisor is the same.
 avg_nbr_deg_weighted:
   params: {fn: avg_nbr_deg, weighted: true}
   applies_to: any
@@ -319,10 +319,10 @@ avg_nbr_deg_weighted:
       call: "nx.average_neighbor_degree(G, weight = 'weight')"
       differs_when: [multi_edges]
       reason: >-
-        On a multigraph NetworkX sums over distinct neighbours while
-        dividing by the degree with multiplicity; the candidate counts every
-        parallel edge in both.
-
+        On a multigraph NetworkX does not see the weights: for each neighbour it asks the dictionary of
+        parallel edges, not an edge, for its weight and falls back to 1, so it sums the neighbours'
+        degrees unweighted and divides by the weighted degree (finding F131). The candidate weighs every
+        parallel edge.
 avg_nbr_deg_subset:
   params: {fn: avg_nbr_deg, subset: true}
   applies_to: any
@@ -332,12 +332,12 @@ avg_nbr_deg_subset:
       call: "the even nodes' values (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_neighbor_degree(G, nodes = even nodes)"
+      expect: [{le: true}]
       differs_when: [multi_edges]
       reason: >-
-        On a multigraph NetworkX sums over distinct neighbours while
-        dividing by the degree with multiplicity; the candidate counts every
-        parallel edge in both.
-
+        On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
+        multiplicity; the candidate counts every parallel edge in both. The sum over distinct neighbours
+        is never above the sum over every parallel edge, and the divisor is the same.
 avg_deg_conn:
   params: {fn: avg_deg_conn}
   applies_to: any
@@ -362,12 +362,12 @@ avg_deg_conn_out_out:
       call: "successors, out-degrees (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_degree_connectivity(G, source = 'out', target = 'out')"
+      expect: [{le: true}]
       differs_when: [multi_edges]
       reason: >-
-        On a multigraph NetworkX sums over distinct neighbours while
-        dividing by the degree with multiplicity; the candidate counts every
-        parallel edge in both.
-
+        On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
+        multiplicity; the candidate counts every parallel edge in both. The sum over distinct neighbours
+        is never above the sum over every parallel edge, and the divisor is the same.
 avg_deg_conn_in_in:
   params: {fn: avg_deg_conn, source: in, target: in}
   applies_to: directed
@@ -377,12 +377,12 @@ avg_deg_conn_in_in:
       call: "predecessors, in-degrees (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_degree_connectivity(G, source = 'in', target = 'in')"
+      expect: [{le: true}]
       differs_when: [multi_edges]
       reason: >-
-        On a multigraph NetworkX sums over distinct neighbours while
-        dividing by the degree with multiplicity; the candidate counts every
-        parallel edge in both.
-
+        On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
+        multiplicity; the candidate counts every parallel edge in both. The sum over distinct neighbours
+        is never above the sum over every parallel edge, and the divisor is the same.
 avg_deg_conn_weighted:
   params: {fn: avg_deg_conn, weighted: true}
   applies_to: any
