@@ -527,6 +527,9 @@ def subspace_check(sp: Spectrum, x, which: str, scale: str, rel: float, abs_: fl
     return True, ""
 
 
+APART = "hubs and authorities of blocks apart"     # pair_check's reason where the two share no block
+
+
 def pair_check(sp: Spectrum, hubs, authorities, rel: float, abs_: float, residual: float = 0.0) -> tuple[bool, str]:
     """(True, "") when a hub vector and an authority vector, each valid by subspace_check, are one
     answer: h = A a / sigma_1 (module docstring), so the hubs must be a multiple of A a. Where the
@@ -537,7 +540,10 @@ def pair_check(sp: Spectrum, hubs, authorities, rel: float, abs_: float, residua
 
     A a is formed from the leading cluster's singular triples (a lies in their span), brought to the
     hubs' own scale by least squares, and compared element by element with twice the allowance of
-    subspace_check: each of the two vectors may be off by its entry's tolerance."""
+    subspace_check: each of the two vectors may be off by its entry's tolerance. Where the hubs have no
+    part in the hubs A a at all, the reason starts with APART: what a tool returns that takes the
+    positive part of one singular vector and the negative part of the other (a manifest block's
+    `pair: opposite_signs`)."""
     h = np.asarray([float(v) for v in hubs])
     a = np.asarray([float(v) for v in authorities])
     if len(h) != sp.n or len(a) != sp.n:
@@ -549,12 +555,16 @@ def pair_check(sp: Spectrum, hubs, authorities, rel: float, abs_: float, residua
     ee = float(e @ e)
     if not ee > 0:
         return False, "the authorities have no part in the leading singular subspace"
-    e = e * (float(h @ e) / ee)
+    share = float(h @ e)
     norm = float(np.linalg.norm(h))
     extra = (2 * sp.angle + sp.n * EPS) * norm
     if residual > 0:
         cut = sp.sigma1 ** 2 - sp.next ** 2
         extra += (residual / cut if cut > 0 else 1.0) * norm
+    if share <= 2 * math.sqrt(ee) * (math.sqrt(sp.n) * abs_ + rel * norm + extra):
+        return False, (f"{APART}: the authorities given have hubs A a that share nothing with "
+                       "the hubs given: the two vectors are not one answer")
+    e = e * (share / ee)
     allow = 2 * (abs_ + rel * np.maximum(np.abs(h), np.abs(e)) + extra)
     off = np.abs(h - e) - allow
     if (off > 0).any():

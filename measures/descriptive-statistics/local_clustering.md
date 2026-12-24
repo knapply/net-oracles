@@ -138,7 +138,7 @@ Measure id: `nxo_directed_clustering`. Original family: Descriptive statistics.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f106">F106</a></td><td>GraphBLAS algorithms</td><td>defect</td><td>Directed clustering counts self-loops as triangle sides and exceeds 1</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f106">F106</a></td><td>GraphBLAS algorithms</td><td>defect</td><td>Directed clustering counts self-loops as triangle sides and exceeds 1</td></tr><tr><td><a href="../../findings.html#f245">F245</a></td><td>GraphBLAS algorithms</td><td>defect</td><td>Weighted clustering of a digraph without an arc between two nodes raises GrB_EMPTY_OBJECT</td></tr></tbody></table></div>
 
 **Tools cited:** [davis2019algorithm](../../references.html#davis2019algorithm), [hagberg2008exploring](../../references.html#hagberg2008exploring), [rubinov2010complex](../../references.html#rubinov2010complex)
 

@@ -539,6 +539,8 @@ def compute(variant: str, spec: dict, fx):
         "pagerank_personalized": lambda: g.personalized_pagerank(
             damping=0.85, weights=None, reset=node_rule("mod3plus1", n)),
         "pagerank_undirected": lambda: g.pagerank(damping=0.85, directed=False, weights=None),
+        # two calls: python-igraph has none that returns both vectors, and where the leading singular
+        # value is repeated the two need not belong together (the manifest's `pair: separate`)
         "hits_authorities": lambda: gu.authority_score(scale=True),
         "hits_hubs": lambda: gu.hub_score(scale=True),
         "assortativity_degree": lambda: [g.assortativity_degree(directed=True)],

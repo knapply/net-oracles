@@ -31,6 +31,32 @@ def find(spec: dict, fixture_dir):
     return hits_spectrum.not_unique(spec, fixture_dir)
 
 
+def partner(entries: dict, key: str) -> str | None:
+    """The entry of the other HITS vector: the same params but for `which`. The two are one answer
+    (runner/hits_spectrum.py pair_check). None for any other kind, or where no such entry stands."""
+    def read(e):
+        p = dict((e or {}).get("params") or {})
+        return p.pop("which", None), p
+    spec = entries.get(key) or {}
+    if spec.get("uniqueness") != "hits":
+        return None
+    which, rest = read(spec)
+    return next((k for k, e in entries.items() if isinstance(e, dict) and e.get("uniqueness") == "hits"
+                 and read(e)[1] == rest and read(e)[0] not in (None, which)), None)
+
+
+def joint(*sides: dict) -> bool:
+    """Whether an oracle's two vectors are claimed as one answer: not where its block says
+    `pair: separate` (the tool has no call that returns both)."""
+    return all((o or {}).get("pair") != "separate" for o in sides)
+
+
+def known_apart(block: dict, why: str) -> bool:
+    """Whether a failed pair is the one the block declares: `pair: opposite_signs`, a defect of the tool
+    (its note names the finding), explains hubs and authorities that share no block, and nothing else."""
+    return (block or {}).get("pair") == "opposite_signs" and why.startswith(hits_spectrum.APART)
+
+
 def length(spec: dict, sp) -> int:
     """How many numbers an answer has."""
     if _kind(spec) == leading_eigen.KIND and (spec.get("params") or {}).get("output") != "membership":

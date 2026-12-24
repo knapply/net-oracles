@@ -47,6 +47,21 @@ class PinnedStart(LanczosSVD):
         return super().fit(matrix, n_components, init_vector=np.ones(min(matrix.shape)))
 
 
+_HITS: list = [None, None, None]     # the fixture, the reading of A and the scores of the last fit
+
+
+def hits_scores(fx, *, weighted: bool):
+    """(hubs, authorities) of the fixture from one fit, kept for the entry of the other vector: where
+    the leading singular value is repeated, two fits may return vectors of two different solutions
+    (the solver keeps state between calls, so the second fit on a star starts elsewhere), and hubs of
+    one with authorities of the other are no answer (runner/hits_spectrum.py pair_check)."""
+    if _HITS[0] is not fx or _HITS[1] != weighted:
+        h = HITS(solver=PinnedStart())
+        h.fit(matrix(fx, weighted=weighted))
+        _HITS[:] = [fx, weighted, (h.scores_row_, h.scores_col_)]
+    return _HITS[2]
+
+
 def matrix(fx, *, weighted=False, loops="once", simple=False):
     return sparse.csr_matrix(np.array(adjacency(fx, weighted=weighted, loops=loops,
                                                 simple=simple), dtype=float))
@@ -112,10 +127,7 @@ def compute(variant: str, spec: dict, fx):
             kwargs["weights"] = w / w.sum()
         return [float(x) for x in pr.fit_predict(a, **kwargs)]
     if fn == "hits" and e.get("scale") == "sum":
-        a = matrix(fx, weighted=wt)
-        h = HITS(solver=PinnedStart())
-        h.fit(a)
-        x = h.scores_row_ if e["which"] == "hubs" else h.scores_col_
+        x = hits_scores(fx, weighted=wt)[0 if e["which"] == "hubs" else 1]
         x = np.abs(np.asarray(x, dtype=float))
         return [float(v) for v in x / x.sum()]
     if fn == "closeness" and not wt and e.get("mode") == "out" \

@@ -319,6 +319,15 @@ class Pair(unittest.TestCase):
     def two_arcs(self):
         return hs.classify(hs.hits_matrix(4, True, [(0, 1), (2, 3)]))
 
+    def test_blocks_apart_are_told_from_any_other_mismatch(self):
+        sp = hs.classify(hs.hits_matrix(4, True, [(0, 1), (2, 3)]))
+        ok, why = hs.pair_check(sp, [1, 0, 0, 0], [0, 0, 0, 1], 1e-12, 1e-12)
+        self.assertFalse(ok)
+        self.assertTrue(why.startswith(hs.APART))
+        ok, why = hs.pair_check(sp, [1, 0, 0.25, 0], [0, 0.25, 0, 1], 1e-12, 1e-12)
+        self.assertFalse(ok)
+        self.assertFalse(why.startswith(hs.APART))
+
     def test_the_plant_hubs_of_one_arc_with_authorities_of_the_other(self):
         sp = self.two_arcs()
         self.assertEqual(sp.cls, "not_unique")

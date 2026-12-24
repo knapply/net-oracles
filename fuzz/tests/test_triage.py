@@ -767,5 +767,49 @@ class LeadingEigenFreedom(unittest.TestCase):
             self.assertNotIn("definition ", detail[0])
 
 
+class HitsPair(unittest.TestCase):
+    """Where the leading singular value is repeated, a tool's hubs and authorities must be one answer, not
+    only each valid (compare.subspace_valid). On the arcs 0 -> 1 and 2 -> 3 the hubs (1, 0, x, 0) go with the
+    authorities (0, 1, 0, x)."""
+
+    def outcome(self, hubs, authorities, **block):
+        def entry(which):
+            return {"params": {"fn": "hits", "which": which, "loops": "twice", "scale": "max"}, "applies_to": "any",
+                    "uniqueness": "hits", "tolerance": {"rel": 5e-11, "abs": 2e-12},
+                    "oracles": {"good": {}, "tool": dict(block)}}
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "graphs" / "g").mkdir(parents=True)
+            (root / "graphs" / "g" / "meta.json").write_text(json.dumps(
+                {"n": 4, "directed": True, "weighted": False, "tags": ["disconnected"]}))
+            (root / "graphs" / "g" / "edges.csv").write_text("from,to\n0,1\n2,3\n")
+            for tool, h, a in (("good", [1, 0, 1, 0], [0, 1, 0, 1]), ("tool", hubs, authorities)):
+                (root / "values" / tool / "g").mkdir(parents=True)
+                for e, v in (("h", h), ("a", a)):
+                    (root / "values" / tool / "g" / f"{e}.csv").write_text("value\n" + "".join(f"{x}\n" for x in v))
+            res = triage.triage(root, {"h": entry("hubs"), "a": entry("authorities")}, {})
+        return res["pairs"], [r["detail"] for r in res["rows"]]
+
+    def test_one_answer_passes_whichever_it_is(self):
+        self.assertEqual(self.outcome([1, 0, 0.25, 0], [0, 1, 0, 0.25]), ({"subspace": 2}, []))
+
+    def test_a_planted_mismatched_pair_is_a_difference_of_both_entries(self):
+        for h, a in (([1, 0, 0.25, 0], [0, 0.25, 0, 1]), ([1, 0, 0, 0], [0, 0, 0, 1])):
+            pairs, detail = self.outcome(h, a)
+            self.assertEqual(pairs, {"differs": 2}, h)
+            self.assertTrue(all("tool " in x and "good " not in x for x in detail), detail)
+
+    def test_a_tool_without_a_call_for_both_is_judged_vector_by_vector(self):
+        self.assertEqual(self.outcome([1, 0, 0, 0], [0, 0, 0, 1], pair="separate"), ({"subspace": 2}, []))
+        # and still vector by vector: the authorities are no answer, the hubs are
+        self.assertEqual(self.outcome([1, 0, 0, 0], [0, 0, 1, 1], pair="separate")[0], {"differs": 1, "subspace": 1})
+
+    def test_a_declared_defect_documents_blocks_apart_and_no_other_mismatch(self):
+        self.assertEqual(self.outcome([1, 0, 0, 0], [0, 0, 0, 1], pair="opposite_signs")[0], {"documented": 2})
+        self.assertEqual(self.outcome([1, 0, 0.25, 0], [0, 0.25, 0, 1], pair="opposite_signs")[0], {"differs": 2})
+        self.assertEqual(self.outcome([0, 1, 0, 0], [0, 0, 0, 1], pair="opposite_signs")[0],
+                         {"differs": 1, "subspace": 1})
+
+
 if __name__ == "__main__":
     unittest.main()
