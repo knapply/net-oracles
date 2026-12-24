@@ -953,7 +953,8 @@ voronoi_membership:
         72 partitions in 100 seeds; on activsg200 82 in 100), and it looks for the radius with
         Brent's method, a local search, where the definition tries every distance (path10
         0.42593 against 0.43827 for the smallest-index rule, les_miserables 0.47218 against
-        0.50497). On cycle7_dir and senate_month, among them, its radius search stops with
+        0.50497; the fixed rule is not the higher everywhere, see voronoi_modularity, where
+        igraph's draw beats it on six fixtures). On cycle7_dir and senate_month, among them, its radius search stops with
         "Optimizer did not converge while maximizing modularity". On directed networks its edge
         clustering coefficient of an arc is its own (not that of the underlying undirected
         edge), so the lengths differ, as declared for voronoi_radius1. igraph's Voronoi
@@ -977,8 +978,18 @@ voronoi_modularity:
         Not unique on the fixtures listed, as for voronoi_membership (igraph's result depends
         on its random number generator there, and its radius search, Brent's method, is a local
         one; on cycle7_dir and senate_month it stops with "Optimizer did not converge while
-        maximizing modularity", measured with igraph 2.3). igraph also requires a simple
-        network.
+        maximizing modularity", measured with igraph 2.3). Neither way of breaking the ties
+        gives the higher modularity throughout. Against the rule this entry's definition used
+        before the ties were declared (the smallest index, every radius tried), igraph 2.3 with
+        seed 1 is lower on 13 of the fixtures listed (les_miserables 0.479594 against 0.504968,
+        kite 0.146605 against 0.166667) and higher on six: davis_twomode and southern_women
+        0.230653 against 0.229011, twomode_random 0.202170 against 0.192308, uniform_weights
+        0.267601 against 0.256430, glottolog_chibchan 0.242271 against 0.193222 and
+        real_weights_dir 0.194180 against 0.171482; a random draw at a tie reaches partitions
+        the fixed rule never forms, so a search over every radius under one rule is not an
+        upper bound for another rule. The two were equal on florentine, karate, pair, path10,
+        star8 and twomode_weighted, which are listed because a tie is met there too. igraph
+        also requires a simple network.
 
 voronoi_membership_all:
   params: {fn: voronoi, mode: all, output: membership}
