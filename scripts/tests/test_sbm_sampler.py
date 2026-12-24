@@ -21,6 +21,7 @@ import math
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -33,6 +34,12 @@ CHAINS = 4000             # graphtool_oracle.POSTERIOR_CHAINS (not imported: the
 ALPHA = 0.001
 ENTRIES = {"sbm_posterior": (False, 1.0), "sbm_posterior_dc": (True, 1.0), "sbm_posterior_tempered": (False, 0.5)}
 CONVENTION = "set"
+
+
+def fixture(name):
+    """The committed fixture, wherever another test of the same run pointed common.FIXTURES."""
+    with mock.patch.object(common, "FIXTURES", ROOT / "harness" / "fixtures"):
+        return common.load_fixture(name)
 
 
 def binomial_p(k, n, p):
@@ -109,7 +116,7 @@ class Sampler(unittest.TestCase):
     def test_the_definitions_values_are_the_stated_convention(self):
         for entry, name, _got, want in self.cells:
             dc, beta = ENTRIES[entry]
-            mine = exact(common.load_fixture(name), dc, beta, CONVENTION)
+            mine = exact(fixture(name), dc, beta, CONVENTION)
             self.assertLess(max(abs(a - b) for a, b in zip(mine, want)), 1e-9, (entry, name))
 
     def test_the_sampler_has_the_exact_law(self):
@@ -129,7 +136,7 @@ class Sampler(unittest.TestCase):
             caught = 0
             for entry, name, got, _want in self.cells:
                 dc, beta = ENTRIES[entry]
-                fx = common.load_fixture(name)
+                fx = fixture(name)
                 other = exact(fx, dc, beta, convention)
                 same = max(abs(a - b) for a, b in zip(other, exact(fx, dc, beta, CONVENTION))) < 1e-12
                 rejected = any(layers.holm(pvalues(got, other), ALPHA))
