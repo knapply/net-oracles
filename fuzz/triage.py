@@ -560,9 +560,10 @@ def silence_rows(quiet: list[tuple], wrote: set, metas: dict, silences: tuple, s
     stops, silent = silences
     reasons = reasons_of(ran)
     for g, e, o in quiet:
-        mine = scripts_of(o, areas.get(e), ran, here)
+        mine = [s for s in scripts_of(o, areas.get(e), ran, here) if g not in ran[s].get("not_given", ())]
         if not mine:
-            continue            # no script of the tool runs in the fuzz (run.py SKIP_AREAS)
+            continue            # no script of the tool runs in the fuzz (run.py SKIP_AREAS), or not on this
+                                # case (CASE_AREA): the run asked nothing, so nothing is missing
         tags, n, why = tags_of(metas[g]), metas[g]["n"], ""
         at = [stopped[(s, g, x)] for s in mine for x in ("-", e) if (s, g, x) in stopped]
         if at:

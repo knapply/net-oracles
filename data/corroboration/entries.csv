@@ -371,7 +371,7 @@ cx_kemeny,centrality_extra,N11d,corroborated,21,21,0,18,0,3,0,0,0,0,answers:disc
 cx_kemeny_weighted,centrality_extra,N11d,corroborated,6,6,0,6,0,0,0,0,0,0,definition;networkx,definition;networkx,-,-
 cx_laplacian,centrality_extra,N11d,corroborated,21,21,20,1,0,0,0,0,0,0,definition;networkit;networkx,definition;networkit;networkx,-,-
 cx_laplacian_raw,centrality_extra,N11d,corroborated,21,21,20,1,0,0,0,0,0,0,definition;networkit;networkx,definition;networkit;networkx,-,-
-cx_laplacian_weighted,centrality_extra,N11d,corroborated,6,6,0,6,0,0,0,0,0,0,definition;networkx,definition;networkx,-,-
+cx_laplacian_weighted,centrality_extra,N11d,corroborated,6,6,6,0,0,0,0,0,0,0,definition;networkit;networkx,definition;networkit;networkx,-,-
 cx_load,centrality_extra,N11d,corroborated,37,37,0,37,0,0,0,0,0,0,definition;networkx,definition;networkx,-,-
 cx_load_cutoff,centrality_extra,N11d,corroborated,37,37,0,37,0,0,0,0,0,0,definition;networkx,definition;networkx,-,-
 cx_load_normalized,centrality_extra,N11d,corroborated,37,37,0,37,0,0,0,0,0,0,definition;networkx,definition;networkx,-,-

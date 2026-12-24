@@ -392,7 +392,7 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
     ran: dict[str, int] = {s.name: 0 for s in scripts}    # graphs run to an end (ok or error)
     fruitless: dict[str, int] = {s.name: 0 for s in scripts}   # of them, with an error and no value
     status = {s.name: {"status": "ok", "secs": 0.0, "errors": [], "timeouts": [], "conflicts": [],
-                      "declined": []}
+                      "declined": [], "not_given": []}
               for s in scripts}
     too_large: list[str] = []
     lock = threading.Lock()
@@ -403,7 +403,9 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
         script, nm = job
         rec = status[script.name]
         if script.name in own and nm.startswith("case-") and not case_entries(nm) & own[script.name]:
-            return                                # a case of another area: nothing of this script's to check
+            with lock:
+                rec["not_given"].append(nm)       # a case of another area: nothing of this script's to check
+            return
         # The budget stops generated graphs only: a known-key case always runs.
         if not nm.startswith("case-") and spent[script.name] > budget * BUDGET_SCALE.get(script.name, 1):
             with lock:
@@ -443,6 +445,7 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
     for name, s in sorted(status.items()):
         s["errors"].sort(key=lambda e: (e["graph"], e.get("entry", "")))
         s["declined"].sort(key=lambda e: (e["graph"], e["entry"]))
+        s["not_given"].sort()
         s["timeouts"].sort()
         log(f"{name}: {s['status']}, {s['secs']:.0f}s, {len(s['errors'])} errors, "
             f"{len(s['timeouts'])} graphs timed out")

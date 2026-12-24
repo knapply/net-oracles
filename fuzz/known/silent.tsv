@@ -757,7 +757,6 @@ igraph	twomode_degree_raw	onemode	0	the measure needs two node sets, and the gra
 igraph	voronoi_modularity	zero_weights	0	the script or the tool gives no value with weights of 0
 igraph	walktrap_cut2	edgeless	0	the script or the tool gives no value without edges
 igraph	walktrap_weighted	zero_weights	0	a node whose edges all weigh 0 has transition probabilities 0 / 0; igraph refuses it (vertex with zero strength), python-igraph likewise
-keyplayer	kpp_distance_fragmentation_optimum_k2	undirected	0	open: the script states its reasons now, but has not been run on these graphs
 keyplayer	kpp_distance_fragmentation_single	no_two_paths	0	the script or the tool gives no value without a connected triple
 keyplayer	kpp_distance_reach_optimum_k2	no_two_paths	0	the script or the tool gives no value without a connected triple
 keyplayer	kpp_distance_reach_single_weighted	negative_weights	0	the script or the tool gives no value with negative weights
@@ -1104,17 +1103,14 @@ sna	information_centrality	null_graph	0	the script or the tool gives no value on
 sna	information_centrality	one_node	0	the script or the tool gives no value on one node
 sna	krackhardt_dimensions	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	krackhardt_lubness	null_graph	0	the script or the tool gives no value on the graph without nodes
-sna	lr_qap		0	open: the script states its reasons now, but has not been run on these graphs
 sna	lr_qap	negative_weights	0	the script or the tool gives no value with negative weights
 sna	lr_qap	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	lr_qap	one_node	0	the script or the tool gives no value on one node
 sna	lr_qap	zero_weights	0	the script or the tool gives no value with weights of 0
-sna	lr_qap_p		0	open: the script states its reasons now, but has not been run on these graphs
 sna	lr_qap_p	negative_weights	0	the script or the tool gives no value with negative weights
 sna	lr_qap_p	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	lr_qap_p	one_node	0	the script or the tool gives no value on one node
 sna	lr_qap_p	zero_weights	0	the script or the tool gives no value with weights of 0
-sna	lr_qap_y_p		0	open: the script states its reasons now, but has not been run on these graphs
 sna	lr_qap_y_p	negative_weights	0	the script or the tool gives no value with negative weights
 sna	lr_qap_y_p	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	lr_qap_y_p	one_node	0	the script or the tool gives no value on one node
@@ -1129,17 +1125,14 @@ sna	network_autocorrelation_geary	zero_weights	0	the script or the tool gives no
 sna	network_autocorrelation_moran	negative_weights	0	the script or the tool gives no value with negative weights
 sna	network_autocorrelation_moran	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	network_autocorrelation_moran	zero_weights	0	the script or the tool gives no value with weights of 0
-sna	network_error_model		0	open: the script states its reasons now, but has not been run on these graphs
 sna	network_error_model	negative_weights	0	the script or the tool gives no value with negative weights
 sna	network_error_model	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	network_error_model	one_node	0	the script or the tool gives no value on one node
 sna	network_error_model	zero_weights	0	the script or the tool gives no value with weights of 0
-sna	network_lag_model		0	open: the script states its reasons now, but has not been run on these graphs
 sna	network_lag_model	negative_weights	0	the script or the tool gives no value with negative weights
 sna	network_lag_model	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	network_lag_model	one_node	0	the script or the tool gives no value on one node
 sna	network_lag_model	zero_weights	0	the script or the tool gives no value with weights of 0
-sna	network_lag_model_weighted	weighted	0	open: the script states its reasons now, but has not been run on these graphs
 sna	reciprocity	no_two_paths	0	the script or the tool gives no value without a connected triple
 sna	reciprocity_ratio	no_two_paths	0	the script or the tool gives no value without a connected triple
 sna	regular_equivalence	no_two_paths	0	the script or the tool gives no value without a connected triple

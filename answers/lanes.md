@@ -10,8 +10,8 @@ Of 35487 value-checked rows, 29370 are corroborated. By the strongest basis on e
 
 | basis | rows |
 |---|---|
-| two or more sources outside this repository agree | 10298 |
-| the definition oracle and exactly one such source | 18484 |
+| two or more sources outside this repository agree | 10304 |
+| the definition oracle and exactly one such source | 18478 |
 | of those: in an area that holds one tool's functions, the source being that tool | 2437 |
 | one such source and a known-answer case | 299 |
 | the definition oracle and a known-answer case, no tool | 289 |

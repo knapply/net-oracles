@@ -732,6 +732,13 @@ class Silence(unittest.TestCase):
                            ("sna\te\t\t0\tanother tool\n", "unknown")):
             self.assertEqual(self.judge(self.V, self.RAN, silent=line)[0][("networkx", "h")], ("silent", want), line)
 
+    def test_a_case_the_run_did_not_give_the_script_is_no_silence(self):
+        # fuzz/run.py CASE_AREA: 153 case graphs of a night were counted silent for each entry of r_inference.R
+        given = dict(self.RAN, **{"a_networkx_oracle.py": {"not_given": ["h"]}})
+        self.assertEqual(self.judge(self.V, given)[0], {})
+        other = dict(self.RAN, **{"a_networkx_oracle.py": {"not_given": ["g"]}})
+        self.assertEqual(self.judge(self.V, other)[0], {("networkx", "h"): ("silent", "unknown")})
+
     def test_a_tool_that_answers_nothing_in_the_whole_run(self):
         v = {"definition": ["g", "h"], "sna": []}
         self.assertEqual(self.judge(v, self.RAN)[0], {("sna", "g"): ("never", "unknown"), ("sna", "h"): ("never", "unknown")})
