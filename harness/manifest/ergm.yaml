@@ -1283,8 +1283,6 @@ ergm_terms_stats_directed:
       - ttriple(attr = "mod3")
       - ctriple
       - ctriple(attr = "mod3")
-      - transitive
-      - intransitive
       - transitiveties
       - transitiveties(attr = "mod3")
       - cyclicalties
@@ -1314,7 +1312,6 @@ ergm_terms_stats_directed:
       - nodecov("num7")
       - nodeicov("num7")
       - nodeocov("num7")
-      - nodecovrange("num7")
       - nodeicovrange("num7")
       - nodeocovrange("num7")
       - nodefactor("mod3")
@@ -1358,9 +1355,42 @@ ergm_terms_stats_directed:
       undefined_on: [real_small_go_slim]
       undefined_reason: >-
         real_small_go_slim: two hosted runs of summary(nw ~ ...) agreed on every term but hamming(dbin),
-        the 94th, for which one run wrote 6409 and the other NaN (measured); the value of that term is
+        for which one run wrote 6409 and the other NaN (measured); the value of that term is
         not reproducible, and the entry holds all terms of the network in one file, so the network is
         declared undefined for it.
+
+ergm_terms_stats_directed_contested:
+  params:
+    fn: oracle_only
+    kind: stats
+    terms: &directed_contested_terms
+      - transitive
+      - intransitive
+      - nodecovrange("num7")
+  applies_to: directed
+  tolerance: {rel: 1.0e-12, abs: 1.0e-9}
+  note: >-
+    The three directed terms whose ergm statistic is not what the term's help page (ergm 4.12.0)
+    says it is: transitive is "the number of triads in the network that are transitive", those "of
+    type 120D, 030T, 120U, or 300 in the categorization of Davis and Leinhardt (1972)", intransitive
+    the same for the types 111D, 201, 111U, 021C and 030C, and nodecovrange "the sum over the nodes
+    of the range of its neighbors' values". The definition counts what the pages say; the known
+    answers of answers/families/ergm_directed_terms_contested.toml are the second source.
+  oracles:
+    definition:
+      call: >-
+        the triads of the documented types, counted one by one; the range over the neighbours by an
+        arc of either direction (ergm_definition_oracle.py)
+    ergm:
+      call: "summary(nw ~ <term>) for each term of the list (directed)"
+      differs_when: [directed]
+      reason: >-
+        F129: transitive gives the number of transitive triples, the ttriple statistic, though its
+        page says "Note the distinction from the ttriple term" (complete5_dir: 60, where the 10
+        triads are all of type 300); intransitive gives the open two-paths i -> j -> k without
+        i -> k, so a triad with several counts several times; nodecovrange gives the range over the
+        in-neighbours plus the range over the out-neighbours (complete5_dir: 88, where each node's
+        neighbours are the same four nodes in both directions and their ranges sum to 44).
 
 ergm_terms_change_sums_directed:
   non_numbers: [nan]
@@ -1381,7 +1411,7 @@ ergm_terms_change_sums_directed:
       only_on: [complete5_dir, cycle7_dir, empty, multi_loops_dir]
       undefined_reason: >-
         Counted only on the directed fixtures of at most 20 nodes: each
-        ordered pair needs two counts of all 96 terms (about 9 s on 20
+        ordered pair needs two counts of every term (about 9 s on 20
         nodes, growing as n^5 for the triad census).
       differs_on: [multi_loops_dir]
       reason: >-
@@ -1398,9 +1428,36 @@ ergm_terms_change_sums_directed:
       undefined_on: [real_small_go_slim]
       undefined_reason: >-
         real_small_go_slim: the committed golden and verify run 48779367813 agree on every term but
-        hamming(dbin), the 94th, which came out 6672 in one and NaN in the other (measured), as for
+        hamming(dbin), which came out 6672 in one and NaN in the other (measured), as for
         ergm_terms_stats_directed; the entry holds all terms of the network in one file, so the
         network is declared undefined for it.
+
+ergm_terms_change_sums_directed_contested:
+  params:
+    fn: oracle_only
+    kind: change_sums
+    terms: *directed_contested_terms
+  applies_to: directed
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  note: >-
+    The summed change statistics of the three terms of ergm_terms_stats_directed_contested.
+  oracles:
+    definition:
+      call: >-
+        sum over ordered pairs of g(x with the tie) - g(x without it), each
+        side counted from the term's definition (ergm_definition_oracle.py)
+      only_on: [complete5_dir, cycle7_dir, empty, multi_loops_dir]
+      undefined_reason: >-
+        Counted only on the directed fixtures of at most 20 nodes, as for
+        ergm_terms_change_sums_directed.
+    ergm:
+      call: >-
+        mple <- ergmMPLE(nw ~ <term>, output = "matrix");
+        colSums(mple$predictor * mple$weights), for each term of the list (directed)
+      differs_when: [directed]
+      reason: >-
+        F129: the changes of the statistics that ergm_terms_stats_directed_contested names, which are
+        not those the help pages describe.
 
 ergm_terms_stats_bipartite:
   params:

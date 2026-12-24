@@ -374,3 +374,38 @@ search. The value is checked with a second source in nxo_prominent_value_options
 exhaustive search of the definition oracle, agreeing with NetworkX wherever path lengths are
 integers and the graph is undirected; with fractional weights NetworkX's float comparison of path
 lengths, finding F001, changes it, and on directed graphs its search can overstate it, F115). No other tool has an exact group betweenness search (NetworKit's is approximate)."""
+
+[[entry]]
+entry = "core_periphery_weighted"
+kind = "in_house"
+reason = """The best discrete core for tie values: the R side is the same exhaustive search written here
+a second time. cpnet's Borgatti-Everett fit is a random search on its own reading of the pattern
+(core_periphery_weighted_vs_cpnet compares it as a bound) and returns no optimum."""
+
+[[entry]]
+entry = "lr_qap_exact"
+kind = "in_house"
+reason = """Exact p-values of the double semi-partialling QAP over every relabeling: the R side is a
+second loop written here around glm.fit. sna's netlogit draws relabelings at random and has no exact
+mode; its Monte Carlo p-values are compared within their sampling band by lr_qap."""
+
+[[entry]]
+entry = "lr_qap_y_exact"
+kind = "in_house"
+reason = """Exact p-values of the Y-permutation QAP over every relabeling: the R side is a second loop
+written here around glm.fit. sna's netlogit draws relabelings at random and has no exact mode; its
+Monte Carlo p-values are compared within their sampling band by the Y-permutation Monte Carlo entry."""
+
+[[entry]]
+entry = "ergm_fit_exact5_dir_gwesp"
+kind = "in_house"
+reason = """On both fixtures with a finite maximum ergm's own fit gives no estimate, so the R side maximizes
+the likelihood itself over ergm's list of every network (exact_on): a second enumeration written here.
+The other exact fits, where ergm converges, are checked against ergm's estimate."""
+
+[[entry]]
+entry = "ergm_fit_exact5_dir_ttriple"
+kind = "in_house"
+reason = """On both fixtures with a finite maximum ergm's own fit gives no estimate, so the R side maximizes
+the likelihood itself over ergm's list of every network (exact_on): a second enumeration written here.
+The other exact fits, where ergm converges, are checked against ergm's estimate."""

@@ -16,7 +16,13 @@
 # definition's nan against a known answer that was the script's own convention) is not needed here:
 # corroborate-8 brings psych as its second source, whose values keep the changed convention (every pair
 # tied: residual 0, coreness 1/sqrt(n)). For the same reason unexplained_entries stays 0.
-uncorroborated_entries = 12
+# 8 to 13 (def-fix-4), a rise: five entries had been counted as corroborated by a value that the
+# harness's own R script or the definition's own twin computes, which is no second source
+# (agreement/lineage.toml, in_house and computes): core_periphery_weighted, lr_qap_exact,
+# lr_qap_y_exact, ergm_fit_exact5_dir_gwesp, ergm_fit_exact5_dir_ttriple. Each is named in
+# agreement/no_second_source.toml. No value changed with this.
+# 12 to 17 (batch-3): the two rises above together.
+uncorroborated_entries = 17
 no_reference_entries = 37
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
@@ -266,6 +272,13 @@ no_reference_entries = 37
 # 1458 to 1453 (batch-2): recounted on the merge with review-values. Of its 11 rows above, five were not
 # uncorroborated here any more or stay single: walktrap_merges on gnp_und_sparse is again undefined
 # for igraph, whose merge list has no comparable form on a disconnected network.
+# 2358 to 2473 (def-fix-4), a rise: the rows of in-house values, 96 where the R script computes the
+# measure itself with the interpreter's arithmetic and 19 exact fits of ergm_fit_exact*, no longer
+# count as a second source of the definition (agreement/lineage.toml). No value changed with this.
+# 2473 to 2454 (def-fix-4): rows whose answer depends on a tie the literature leaves open (greedy
+# partitions, smallest-last and independent-set colourings) are declared not uniquely defined, and
+# values outside a measure's domain are gone; 14 rows of the directed ergm terms that ergm computes
+# otherwise than its help pages say (F129) come in as split rows of their own entry.
 uncorroborated_rows = 1453
 unexplained_entries = 0
 # 52 to 54 (def-fix-2): leiden_connected and leiden_connected_cpm, which held one tool's count of pieces

@@ -111,14 +111,14 @@ gt_fas_size:
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
                      real_small_state_migration, real_weights_dir, weighted_dir]
-      undefined_reason: the candidate's exact search is limited to 22 nodes on a directed graph
+      undefined_reason: the definition's exact search over node subsets takes 2^n steps and is run up to 22 nodes on a directed graph
     pyigraph:
       call: "len(g.feedback_arc_set(algo='ip'))"
       undefined_on: [gnp_dir_dense, gnp_dir_sparse, real_small_bea_use71,
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
                      real_small_state_migration, real_weights_dir, weighted_dir]
-      undefined_reason: the candidate's exact search is limited to 22 nodes on a directed graph
+      undefined_reason: compared where the definition runs (its exact search is run up to 22 nodes on a directed graph)
 
 gt_fas_valid:
   params: {fn: gt_fas_valid}
@@ -134,7 +134,7 @@ gt_fas_valid:
                      real_small_borders_africa, real_small_borders_europe,
                      real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
                      real_small_state_migration, real_weights_dir, weighted_dir]
-      undefined_reason: the candidate's exact search is limited to 22 nodes on a directed graph
+      undefined_reason: the definition's exact search over node subsets takes 2^n steps and is run up to 22 nodes on a directed graph
     pyigraph:
       call: "1 when removing g.feedback_arc_set(method = 'ip') leaves no cycle (g.is_dag(); a forest when undirected) and its arcs are distinct: the property asked of the candidate, checked on igraph's set"
       undefined_on: [gnp_dir_dense, gnp_dir_sparse, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_state_migration, real_weights_dir, weighted_dir]
@@ -186,7 +186,7 @@ gt_fvs_size:
                      real_small_senate_month, real_small_state_migration,
                      real_weights_dir, real_weights_und,
                      southern_women, uniform_weights, weighted_dir, weighted_und]
-      undefined_reason: the candidate's exact search is limited to 22 nodes
+      undefined_reason: the definition's exact search over node subsets takes 2^n steps and is run up to 22 nodes
     pyigraph:
       call: "len(g.feedback_vertex_set()) (exact)"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, uniform_weights, weighted_dir, weighted_und]
@@ -209,7 +209,7 @@ gt_fvs_valid:
                      real_small_senate_month, real_small_state_migration,
                      real_weights_dir, real_weights_und,
                      southern_women, uniform_weights, weighted_dir, weighted_und]
-      undefined_reason: the candidate's exact search is limited to 22 nodes
+      undefined_reason: the definition's exact search over node subsets takes 2^n steps and is run up to 22 nodes
     pyigraph:
       call: "1 when removing g.feedback_vertex_set() leaves no cycle (g.is_dag(); a forest when undirected) and its members are distinct: the property asked of the candidate, checked on igraph's set"
       undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, uniform_weights, weighted_dir, weighted_und]
@@ -301,7 +301,12 @@ gt_diversity_weighted:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "-sum p ln p / ln k over the k incident edges with shares p of the node's strength; NaN for k < 2; loops ignored"
+      call: "-sum p ln p / ln k over the k incident edges with shares p of the node's strength (Eagle, Macy and Claxton 2010), in [0, 1]; NaN for k < 2; loops ignored"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Shares of a strength are proportions only when no weight is negative: on senate_month
+        (836 negative edges) the formula gave 82 of the 92 nodes with a value more than 1, up to
+        3.838, which no normalized entropy reaches, and 38 nodes no value.
     pyigraph:
       call: "g.diversity(weights='weight'), as NaN for nodes with under two edges (igraph returns 0.0 for one edge; the normalized entropy of one share is 0 / 0)"
       undefined_on: [real_small_senate_month]
@@ -310,7 +315,7 @@ gt_diversity_weighted:
         edges). On senate_month, which has 836 negative edges, it refuses the
         weights ('Weight vector must be non-negative'): the entropy of the shares
         of negative weights is not defined.
-      undefined_when: [multi_edges, loops]
+      undefined_when: [negative_weights, multi_edges, loops]
 
 gt_voronoi_distance:
   params: {fn: gt_voronoi_distance}
@@ -367,7 +372,7 @@ gt_tsp_exact_length:
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     definition:
-      call: "length of a shortest closed tour of the metric closure of the simple weighted graph: all permutations for at most 10 nodes, a bitmask recurrence over subsets for 11 to 18; [-1] if disconnected or under three nodes"
+      call: "length of a shortest closed tour of the metric closure of the weighted graph (the lightest of parallel edges, loops dropped): all permutations for at most 10 nodes, a bitmask recurrence over subsets for 11 to 18; [-1] if disconnected or under three nodes"
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables,
                      multi_loops_und, real_small_activsg200, real_small_bea_use71,
                      real_small_borders_africa, real_small_borders_europe,
@@ -377,13 +382,13 @@ gt_tsp_exact_length:
                      twomode_random, uniform_weights, weighted_und]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        The candidate's exact search is limited to 18 nodes.
+        The definition's recurrence over node subsets takes n^2 2^n steps and is run up to 18 nodes.
         Negative weights: on an undirected network an edge of negative weight is a cycle of
         negative length (walked along and back), so no closure distance, tour or tour length
         exists, and Floyd-Warshall's numbers follow its order of updates (the definition's
         nearest-neighbour tour on senate_month had length -2.1e23).
     jgrapht:
-      call: "JGraphT 1.5.2: new HeldKarpTSP<>().getTour(C).getWeight(), C the complete graph of FloydWarshallShortestPaths distances of the simple weighted graph; [-1] if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
+      call: "JGraphT 1.5.2: new HeldKarpTSP<>().getTour(C).getWeight(), C the complete graph of FloydWarshallShortestPaths distances of the weighted graph (the lightest of parallel edges, loops dropped); [-1] if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_und]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -409,7 +414,7 @@ gt_tsp_exact_valid:
                      twomode_random, uniform_weights, weighted_und]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        The candidate's exact search is limited to 18 nodes.
+        The definition's recurrence over node subsets takes n^2 2^n steps and is run up to 18 nodes.
         Negative weights: on an undirected network an edge of negative weight is a cycle of
         negative length (walked along and back), so no closure distance, tour or tour length
         exists, and Floyd-Warshall's numbers follow its order of updates (the definition's
@@ -442,7 +447,7 @@ gt_tsp_nn_tour:
         cycle)). The tag negative_weights declares the
         same on every input with a negative weight.
     definition:
-      call: "NetworkX's greedy_tsp restated on the Floyd-Warshall closure of the simple weighted graph: from node 0 the nearest unvisited node next, equally near nodes to the smallest id; its length, then the tour; [-1] if disconnected or under three nodes (graph_theory_definition_oracle.py, NetworkX not called)"
+      call: "NetworkX's greedy_tsp restated on the Floyd-Warshall closure of the weighted graph (the lightest of parallel edges, loops dropped): from node 0 the nearest unvisited node next, equally near nodes to the smallest id; its length, then the tour; [-1] if disconnected or under three nodes (graph_theory_definition_oracle.py, NetworkX not called)"
       note: JGraphT's NearestNeighborHeuristicTSP breaks equal distances differently (it agrees where the closure distances from each node are distinct, as on real_weights_und), so it is not a source for this tie rule
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -518,13 +523,13 @@ gt_tsp_heuristics_bound:
                      twomode_random, uniform_weights, weighted_und]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        The candidate's exact search is limited to 18 nodes.
+        The definition's recurrence over node subsets takes n^2 2^n steps and is run up to 18 nodes.
         Negative weights: on an undirected network an edge of negative weight is a cycle of
         negative length (walked along and back), so no closure distance, tour or tour length
         exists, and Floyd-Warshall's numbers follow its order of updates (the definition's
         nearest-neighbour tour on senate_month had length -2.1e23).
     jgrapht:
-      call: "JGraphT 1.5.2: the length of new HeldKarpTSP<>().getTour(C), five times, C the complete graph of FloydWarshallShortestPaths distances of the simple weighted graph; [-1] if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
+      call: "JGraphT 1.5.2: the length of new HeldKarpTSP<>().getTour(C), five times, C the complete graph of FloydWarshallShortestPaths distances of the weighted graph (the lightest of parallel edges, loops dropped); [-1] if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_und]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -554,13 +559,13 @@ gt_tsp_christofides_ratio:
                      twomode_random, uniform_weights, weighted_und]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        The candidate's exact search is limited to 18 nodes.
+        The definition's recurrence over node subsets takes n^2 2^n steps and is run up to 18 nodes.
         Negative weights: on an undirected network an edge of negative weight is a cycle of
         negative length (walked along and back), so no closure distance, tour or tour length
         exists, and Floyd-Warshall's numbers follow its order of updates (the definition's
         nearest-neighbour tour on senate_month had length -2.1e23).
     jgrapht:
-      call: "JGraphT 1.5.2: 3/2 of the length of new HeldKarpTSP<>().getTour(C), C the complete graph of FloydWarshallShortestPaths distances of the simple weighted graph; [-1] if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
+      call: "JGraphT 1.5.2: 3/2 of the length of new HeldKarpTSP<>().getTour(C), C the complete graph of FloydWarshallShortestPaths distances of the weighted graph (the lightest of parallel edges, loops dropped); [-1] if disconnected or under three nodes (oracles/system/jgrapht/Oracle.java)"
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_und]
       undefined_when: [negative_weights]
       undefined_reason: >-

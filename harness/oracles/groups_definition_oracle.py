@@ -414,7 +414,16 @@ def component_labels(n, edges):
     return label
 
 
-def girvan_newman(fx, output):
+def first(ties):
+    """The tie rule of this script: the first of the equally good edges (pairs of groups) in
+    lexicographic order. Girvan and Newman (cond-mat/0210146) choose at random among edges of equal
+    betweenness, so the first is one possible draw; Clauset, Newman and Moore (2004) leave the choice
+    open. Where another choice changes the value the manifest declares the row not uniquely
+    defined (scripts/tests/test_tie_choices.py tries others)."""
+    return ties[0]
+
+
+def girvan_newman(fx, output, pick=first):
     a = modularity_matrix(fx, False, True)
     n = fx.n
     edges = sorted({(min(s, t), max(s, t)) for s, t in zip(fx.src, fx.tgt) if s != t})
@@ -452,8 +461,7 @@ def girvan_newman(fx, output):
                     total += through / sigma[s][t]
             eb.append(total / 2)
         top = max(eb)
-        cut = next(i for i, x in enumerate(eb) if x >= top - 1e-9 * abs(top))
-        remaining.pop(cut)
+        remaining.pop(pick([i for i, x in enumerate(eb) if x >= top - 1e-9 * abs(top)]))
         labels = component_labels(n, remaining)
         q = modularity(a, labels)
         if q is not None and (best_q is None or q > best_q):
@@ -506,7 +514,9 @@ def leading_eigen(fx, weighted, output):
             # either side of the candidate's threshold for zero.
             if np.any((np.abs(u) >= 1e-12 * top) & (np.abs(u) < 1e-7 * top)):
                 raise Degenerate
-            # Nodes with zero components go to the non-positive side, which
+            # Nodes with zero components go to the non-positive side, as in
+            # Newman's physics/0602124 (physics/0605087 puts them on the
+            # other); the threshold for zero is this script's. The side
             # depends on the sign normalization; it is ambiguous when two
             # components of opposite sign have nearly the largest size.
             zero = np.abs(u) < 1e-12 * top
@@ -534,7 +544,7 @@ def leading_eigen(fx, weighted, output):
     return [math.nan if q is None else float(q)]
 
 
-def fast_greedy(fx, weighted, gamma, output):
+def fast_greedy(fx, weighted, gamma, output, pick=first):
     a = modularity_matrix(fx, weighted, False)
     n = fx.n
     k = [sum(r) for r in a]
@@ -550,7 +560,7 @@ def fast_greedy(fx, weighted, gamma, output):
     merges = []
     total, best_total, best_step = Fraction(0), Fraction(0), 0
     while True:
-        best = None
+        best, ties = None, []
         names = sorted(groups)
         for i, x in enumerate(names):
             for y in names[i + 1:]:
@@ -560,12 +570,13 @@ def fast_greedy(fx, weighted, gamma, output):
                 kx = sum(k[u] for u in groups[x])
                 ky = sum(k[v] for v in groups[y])
                 score = two_m * w - gamma * kx * ky
-                # Largest score; ties to the smallest (x, y).
-                if best is None or score > best[0]:
-                    best = (score, x, y)
+                if best is None or score > best:
+                    best, ties = score, []
+                if score == best:
+                    ties.append((x, y))
         if best is None:
             break
-        score, x, y = best
+        score, (x, y) = best, pick(ties)
         total += score
         groups[x] |= groups.pop(y)
         merges.append((x, y))

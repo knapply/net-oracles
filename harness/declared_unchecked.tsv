@@ -58,8 +58,11 @@ clustering_onnela	networkx	tags
 clustering_zero	boost	fixtures
 clustering_zero	gephi	fixtures
 clustering_zero	jgrapht	fixtures
+color_connected_sequential_bfs	definition	fixtures
 color_connected_sequential_bfs	networkx	tags
+color_connected_sequential_dfs	definition	fixtures
 color_connected_sequential_dfs	networkx	tags
+color_saturation_largest_first	definition	fixtures
 conn_k_components	pyigraph	fixtures
 constraint	networkx	tags
 constraint_weighted	networkx	tags
@@ -135,7 +138,9 @@ eigenvector_weighted_networkx	graphtool	tags
 eigenvector_weighted_networkx	networkx	fixtures
 epi_sir_continuous	igraph	tags
 ergm_terms_change_sums_directed	definition	fixtures
+ergm_terms_change_sums_directed_contested	ergm	tags
 ergm_terms_change_sums_undirected_contested	ergm	tags
+ergm_terms_stats_directed_contested	ergm	tags
 ergm_terms_stats_undirected	definition	fixtures
 fast_greedy	igraph	tags
 fast_greedy_membership	networkx	tags

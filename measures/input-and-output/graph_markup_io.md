@@ -259,5 +259,9 @@ Measure id: `io_tsplib`. Original family: Input and output.
 
 <div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/jgrapht.html">JGraphT</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>TSPLIBImporter</code></td><td></td></tr></tbody></table></div>
 
+**Findings**
+
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f130">F130</a></td><td>JGraphT</td><td>defect</td><td>TSPLIBImporter rounds the degrees of GEO coordinates, so its distances are not the library's</td></tr></tbody></table></div>
+
 **Tools cited:** [michail2020jgrapht](../../references.html#michail2020jgrapht)
 {% endraw %}

@@ -1,0 +1,108 @@
+"""Rows whose value depends on a choice the literature leaves open are declared not uniquely defined.
+
+Clauset, Newman and Moore (2004) and Matula and Beck (1983) take the best pair or node at a step and do not
+say which of several; Girvan and Newman (cond-mat/0210146) draw one at random and Brelaz (1979) takes any. The definition takes the
+first; here it is run again with other choices on the small fixtures, and a fixture where the answer
+changes must be in the definition's `differs_on`, or in its `undefined_on` where no value is kept. A fixture with no change found is not a proof.
+
+    python3 -m unittest discover -s scripts/tests -p 'test_tie_choices.py'
+"""
+import itertools
+import random
+import sys
+import types
+import unittest
+from fractions import Fraction
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+for p in ("harness", "harness/oracles"):
+    sys.path.insert(0, str(ROOT / p))
+import common  # noqa: E402
+import groups_definition_oracle as groups  # noqa: E402
+import matching_definition_oracle as matching  # noqa: E402
+
+SMALL = ("complete6", "florentine", "kite", "path10", "star8", "two_triangles_isolate", "twomode_random",
+         "twomode_weighted")
+TRIES = 12
+
+
+def classes(labels):
+    names = {}
+    return [names.setdefault(x, len(names)) for x in labels]
+
+
+def picks():
+    yield lambda ties: ties[-1]
+    for seed in range(TRIES):
+        yield random.Random(seed).choice
+
+
+def ranks(n):
+    for seed in range(TRIES):
+        order = list(range(n))
+        random.Random(seed).shuffle(order)
+        yield order.__getitem__
+
+
+def differ(entry, a, b):
+    if entry.endswith("membership"):
+        return classes(a) != classes(b)
+    return any(abs(x - y) > 1e-12 for x, y in zip(a, b))
+
+
+class Ties(unittest.TestCase):
+    def setUp(self):
+        # the committed fixtures, whatever directory another test module left in common
+        saved = common.FIXTURES
+        self.addCleanup(setattr, common, "FIXTURES", saved)
+        common.FIXTURES = ROOT / "harness" / "fixtures"
+        self.manifest = common.load_manifest()
+
+    def answers(self, entry, fx):
+        p = self.manifest[entry]["params"]
+        if p["fn"] == "girvan_newman":
+            yield from (groups.girvan_newman(fx, p.get("output"), k) for k in (groups.first, *picks()))
+        elif p["fn"] == "fast_greedy":
+            gamma = Fraction(p["resolution"])
+            yield from (groups.fast_greedy(fx, p["weighted"], gamma, p.get("output"), k)
+                        for k in (groups.first, *picks()))
+        elif p["strategy"] == "saturation_largest_first":
+            yield from (matching.dsatur(fx, t) for t in (lambda v: v, *ranks(fx.n)))
+        else:
+            yield from (matching.colour(fx, matching.order_for(fx, p["strategy"], t))
+                        for t in (lambda v: v, *ranks(fx.n)))
+
+    def test_every_dependence_found_is_declared(self):
+        found = {}
+        for entry in ("girvan_newman", "girvan_newman_membership", "fast_greedy", "fast_greedy_membership",
+                      "fast_greedy_resolution", "color_smallest_last", "color_independent_set",
+                      "color_saturation_largest_first", "color_largest_first",
+                      "color_connected_sequential_bfs", "color_connected_sequential_dfs"):
+            block = self.manifest[entry]["oracles"]["definition"]
+            declared = block.get("differs_on", []) + block.get("undefined_on", [])
+            for name in SMALL:
+                fx = common.load_fixture(name)
+                answers = self.answers(entry, fx)
+                base = next(answers)
+                if any(differ(entry, base, a) for a in answers):
+                    found.setdefault(entry, []).append(name)
+                    self.assertIn(name, declared, f"{entry} on {name} depends on a tie the literature leaves open")
+        self.assertIn("path10", found["girvan_newman"])
+        self.assertIn("path10", found["color_smallest_last"])
+
+    def test_saturation_ties_go_by_the_degree_among_the_uncoloured(self):
+        """On this graph no choice of the last tie under Brelaz's rule gives the colours that ties by the
+        degree in the whole graph give (NetworkX 3.7's DSATUR)."""
+        edges = [(0, 1), (0, 2), (0, 4), (0, 6), (1, 2), (1, 3), (2, 4), (2, 5), (3, 4), (3, 5), (5, 6)]
+        fx = types.SimpleNamespace(n=7, directed=False, src=[a for a, _ in edges], tgt=[b for _, b in edges])
+        got = {tuple(matching.dsatur(fx, order.__getitem__)) for order in itertools.permutations(range(7))}
+        self.assertEqual(got, {(0, 2, 1, 1, 2, 0, 1), (1, 2, 0, 0, 2, 1, 0)})
+        whole = (0, 2, 1, 0, 2, 2, 1)
+        self.assertNotIn(whole, got)
+        # the entry of NetworkX's rule (color_saturation_whole_degree) gives them
+        self.assertEqual(tuple(matching.dsatur(fx, among="all")), whole)
+
+
+if __name__ == "__main__":
+    unittest.main()

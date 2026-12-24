@@ -40,15 +40,26 @@
 scope	fixture	real_small_
 scope	entry	nxo_prominent_value_options
 row	real_small_activsg200	nxo_prominent_value_options
+row	real_small_bea_use71	core_periphery_correlation
+row	real_small_bea_use71	ergm_terms_stats_directed_contested
+row	real_small_borders_africa	core_periphery_correlation
+row	real_small_borders_africa	ergm_terms_stats_directed_contested
+row	real_small_borders_europe	core_periphery_correlation
+row	real_small_borders_europe	ergm_terms_stats_directed_contested
+row	real_small_glottolog_chibchan	core_periphery_correlation
+row	real_small_glottolog_chibchan	ergm_terms_stats_directed_contested
+row	real_small_go_slim	ergm_terms_stats_directed_contested
 row	real_small_osm_village	ei_index_node
+row	real_small_osm_village	ergm_terms_stats_directed_contested
 row	real_small_osm_village	nxo_prominent_value_options
+row	real_small_senate_month	core_periphery_correlation
+row	real_small_state_migration	core_periphery_correlation
+row	real_small_state_migration	ergm_terms_stats_directed_contested
 row	real_weights_dir	nxo_prominent_value_options
 row	real_weights_und	nxo_prominent_value_options
 scope	entry	gmx_non_backtracking_ones
 row	real_small_activsg200	balanced_triads
 row	real_small_activsg200	bb_mlf
-row	real_small_activsg200	color_independent_set
-row	real_small_activsg200	color_smallest_last
 row	real_small_activsg200	concor
 row	real_small_activsg200	concor_depth2
 row	real_small_activsg200	css_consensus_romney_batchelder
@@ -56,9 +67,6 @@ row	real_small_activsg200	cx_cfb_approx
 row	real_small_activsg200	cx_reaching_global_weighted
 row	real_small_activsg200	cx_reaching_local_weighted
 row	real_small_activsg200	ergm_terms_stats_undirected
-row	real_small_activsg200	fast_greedy
-row	real_small_activsg200	fast_greedy_membership
-row	real_small_activsg200	fast_greedy_resolution
 row	real_small_activsg200	flow_betweenness
 row	real_small_activsg200	flow_betweenness_all_pairs
 row	real_small_activsg200	flow_betweenness_capacity
@@ -345,14 +353,12 @@ row	real_small_senate_month	blockmodel_criterion_generalized
 row	real_small_senate_month	blockmodel_criterion_regular
 row	real_small_senate_month	blockmodel_criterion_structural
 row	real_small_senate_month	color_independent_set
-row	real_small_senate_month	color_smallest_last
 row	real_small_senate_month	concor
 row	real_small_senate_month	concor_depth2
 row	real_small_senate_month	cx_cfb_approx
 row	real_small_senate_month	cyc_min_basis_check
 row	real_small_senate_month	dichotomize_density
 row	real_small_senate_month	ergm_terms_change_sums_undirected
-row	real_small_senate_month	fast_greedy_membership
 row	real_small_senate_month	flow_betweenness
 row	real_small_senate_month	flow_betweenness_all_pairs
 row	real_small_senate_month	flow_betweenness_capacity
@@ -360,7 +366,6 @@ row	real_small_senate_month	flow_betweenness_fractional
 row	real_small_senate_month	flow_betweenness_max
 row	real_small_senate_month	flow_betweenness_normalized
 row	real_small_senate_month	grpcl_greedy
-row	real_small_senate_month	gt_diversity_weighted
 row	real_small_senate_month	gt_match_path_growing
 row	real_small_senate_month	gt_plfit_xmin
 row	real_small_senate_month	infomap_codelength
@@ -504,6 +509,12 @@ row	real_small_state_migration	cut_measures_overlap
 # "definition" side held one tool's partition scored exactly and was counted as an agreeing source; it is now the
 # exact optimum compared as a bound, so the tool's value stands alone, with its reason in no_second_source.toml
 # (seeded). The count of uncorroborated entries rises 8 to 12 by these four: a false second source removed.
+# Changed by def-fix-4: 13 rows added. core_periphery_correlation on six networks: the R script's own
+# formula was no independent source (agreement/lineage.toml, in_house), so the definition stands alone.
+# ergm_terms_stats_directed_contested on seven: three terms where the definition follows ergm's help
+# pages and ergm 4.12.0 does not (F129), so the two sides are split. 8 rows removed: tie-dependent greedy
+# partitions and colourings on activsg200 and senate_month are declared not uniquely defined, and the
+# diversity of senate_month's negative weights has no value.
 scope	entry	infomap_codelength
 entry	-	infomap_codelength
 scope	entry	leiden_modularity_weighted

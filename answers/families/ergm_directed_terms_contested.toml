@@ -1,0 +1,61 @@
+# Known answers: three directed ergm terms by the wording of their help pages, on the complete directed
+# network of five nodes and on the directed 7-cycle. Format: answers/README.md. Checked by
+# scripts/corroboration.py.
+
+[family]
+id = "ergm_directed_terms_contested"
+title = "transitive, intransitive and nodecovrange of a directed network by their help pages"
+area = "ergm"
+measure = "ergm_terms_stats_directed_contested and ergm_terms_change_sums_directed_contested: the terms transitive, intransitive and nodecovrange(num7), with num7(v) = 7 v mod 11"
+covers = ["a complete directed network (every triad of type 300)", "a directed cycle (every connected triad of type 021C)"]
+source = """The help pages of ergm 4.12.0: transitive is the number of triads of type 120D, 030T, 120U or
+300 (\"Note the distinction from the ttriple term\"); intransitive the number of triads of type 111D,
+201, 111U, 021C or 030C; nodecovrange the sum over the nodes of the range of their neighbours' values.
+The triad types are those of Holland and Leinhardt (1970). No published worked example uses these networks;
+the values are worked here."""
+method = """The three-node subsets are typed one by one, and the largest less the smallest value over each
+node's neighbours (joined to it by an arc in either direction) is added over the nodes. A change is the
+statistic with the arc less the statistic without it, summed over the ordered pairs of nodes."""
+verified_by = ["worked by hand; compared with the definition oracle, which types every triad"]
+signed_by = []
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "ergm_terms_stats_directed_contested"
+derivation = """The C(5, 3) = 10 triads have all six arcs, type 300, so transitive is 10 and intransitive
+0. The values are 0 7 3 10 6, and each node is joined to the other four: the ranges are 10 - 3 = 7,
+10 - 0 = 10, 10, 7 - 0 = 7 and 10, in all 44."""
+value = [10, 0, 44]
+[[case.plant]]
+why = "transitive triples in place of transitive triads (5 x 4 x 3 ordered triples)"
+value = [60, 0, 44]
+[[case.plant]]
+why = "the range over the in-neighbours plus the range over the out-neighbours"
+value = [10, 0, 88]
+
+[[case]]
+graph = "complete5_dir"
+graph_sha256 = "5f6469eaac91fbdbc1d60480986dbd434893fc9f2d2e8c7c7b8cc613c0281417"
+entry = "ergm_terms_change_sums_directed_contested"
+derivation = """All 20 arcs are present. Without one arc, each of the 3 triads that hold its pair goes
+from type 300 to type 210, which is on neither list: the change of transitive is 3 for each arc, 60 in
+all, and of intransitive 0. The opposite arc remains, so no node loses a neighbour and nodecovrange
+does not change."""
+value = [60, 0, 0]
+[[case.plant]]
+why = "changes of the number of transitive triples (9 an arc)"
+value = [180, 0, 0]
+
+[[case]]
+graph = "cycle7_dir"
+graph_sha256 = "23741e54f7e484b4959c5d98bf3632f702e64b3e8986480ce564e72387801d8e"
+entry = "ergm_terms_stats_directed_contested"
+derivation = """The triads (v, v + 1, v + 2) are two-paths, type 021C, 7 of them; every other triad has
+at most one arc. So transitive is 0 and intransitive 7. The values are 0 7 3 10 6 2 9, and the neighbours
+of v are v - 1 and v + 1: the ranges are |9 - 7| = 2, |0 - 3| = 3, |7 - 10| = 3, |3 - 6| = 3,
+|10 - 2| = 8, |6 - 9| = 3 and |2 - 0| = 2, in all 24."""
+value = [0, 7, 24]
+[[case.plant]]
+why = "ranges over the in-neighbours and over the out-neighbours apart (one node each)"
+value = [0, 7, 0]

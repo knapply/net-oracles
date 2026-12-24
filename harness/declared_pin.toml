@@ -27,4 +27,8 @@
 # symmetrize_strong did; jgrapht's max_cliques on directed input joins it (sets that depend on the
 # finder's own order of nodes: no form, and undefined before).
 # 295 (batch-3, merge of batch-2's 301): the two histories together.
-unchecked = 295
+# 295 to 300 (batch-3, merge of def-fix-4), still under batch-2's 301: ergm's reading of the three contested
+# directed terms (2), and the colourings the definition shows where the last tie decides
+# (saturation, connected sequential by breadth and by depth: 3; largest_first is held to NetworkX's
+# colouring, and NetworkX's own saturation rule has an entry to be held to).
+unchecked = 300

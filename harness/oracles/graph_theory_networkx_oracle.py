@@ -78,13 +78,16 @@ def _match_bound(fx, e):
 
 
 def weighted_graph(fx):
-    first = {}
+    """The simple graph of the lightest edge between two nodes: its shortest-path distances are
+    those of the network with its parallel edges."""
+    lightest = {}
     for i, (a, b) in enumerate(zip(fx.src, fx.tgt)):
         if a != b:
-            first.setdefault((min(a, b), max(a, b)), fx.weights[i] if fx.weights else 1.0)
+            key, w = (min(a, b), max(a, b)), fx.weights[i] if fx.weights else 1.0
+            lightest[key] = min(lightest.get(key, w), w)
     g = nx.Graph()
     g.add_nodes_from(range(fx.n))
-    g.add_weighted_edges_from((a, b, first[(a, b)]) for a, b in sorted(first))
+    g.add_weighted_edges_from((a, b, lightest[(a, b)]) for a, b in sorted(lightest))
     return g
 
 

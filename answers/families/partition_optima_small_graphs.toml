@@ -1,0 +1,115 @@
+# Known answers: optimal factions and discrete core-periphery fits proved on small graphs by counting.
+# Format: answers/README.md. Checked by scripts/corroboration.py.
+
+[family]
+id = "partition_optima_small_graphs"
+title = "Optimal factions and core-periphery correlations of a star, two triangles and complete graphs"
+area = "groups"
+measure = "factions_errors_k2, factions_errors_k3, factions_correlation_k2, core_periphery, core_periphery_ones, core_periphery_zeros (groups.yaml)"
+covers = ["complete graph", "two triangles and an isolated node", "star", "no edges"]
+source = """Factions as in Borgatti, Everett and Freeman (UCINET): the errors of a partition are the pairs
+inside a group without a tie and the tied pairs across groups. Core-periphery as in Borgatti and Everett
+(1999): the correlation of the ties with an ideal pattern, 1 inside the core, 0 inside the
+periphery, and the core-periphery pairs left out, 1 or 0. No published worked example uses these
+graphs; the optima are proved here."""
+method = """Let a partition have W pairs inside groups and c tied pairs across them, on a graph of m tied
+pairs. The pairs inside without a tie are W - (m - c), so its errors are W - m + 2c. The correlation of
+two 0/1 vectors over N pairs with sums m and W and common sum e is
+(N e - m W) / sqrt(m (N - m) W (N - W)). Every partition is covered by its group sizes."""
+verified_by = ["proved by hand from the counts; compared with the definition's exhaustive search"]
+signed_by = []
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "factions_errors_k2"
+derivation = """7 nodes, m = 6. Two groups of sizes a + b = 7 have W >= C(3, 2) + C(4, 2) = 9,
+so the errors W - 6 + 2c are at least 3; a triangle against the other triangle with the isolated node has
+W = 9 and c = 0: 3."""
+value = 3
+[[case.plant]]
+why = "the isolated node left out of the count"
+value = 0
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "factions_errors_k2"
+derivation = """Every pair is tied, m = 15 and c = 15 - W, so the errors are 15 - W; W is largest for sizes 5
+and 1, 10: 5 errors."""
+value = 5
+[[case.plant]]
+why = "equal halves (W = 6)"
+value = 9
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "factions_errors_k3"
+derivation = """The two triangles and the isolated node are three groups with every pair inside tied
+and none across: 0 errors."""
+value = 0
+[[case.plant]]
+why = "the two-group optimum"
+value = 3
+
+[[case]]
+graph = "complete6"
+graph_sha256 = "18f81e0341d7d6fe6ce90ae5ab8faf9797dfb43ca2c32c307373c4bc6da92f3d"
+entry = "factions_errors_k3"
+derivation = """As for two groups, the errors are 15 - W; three groups have W largest for sizes 4, 1 and 1,
+6: 9 errors."""
+value = 9
+[[case.plant]]
+why = "the two-group optimum"
+value = 5
+
+[[case]]
+graph = "two_triangles_isolate"
+graph_sha256 = "2a3b152e294c1be52aefa2def1e04b5cea7d952c45c0d691ff9a456f2977d0e7"
+entry = "factions_correlation_k2"
+derivation = """N = 21, m = 6. Sizes 3 and 4: W = 9 and e <= 6, so the correlation is at most
+(126 - 54) / sqrt(6 x 15 x 9 x 12) = 72 / sqrt(9720) = 0.7303, reached by a triangle against the rest.
+Sizes 1 and 6: W = 15, e <= 6: (126 - 90) / sqrt(90 x 15 x 6) = 0.4. Sizes 2 and 5: W = 11, and a group
+of two cuts a triangle (one node of it with the isolated node, or two of its nodes, or one of each triangle),
+so e <= 4: (84 - 66) / sqrt(90 x 11 x 10) = 0.18."""
+value = "72 / sqrt(9720)"
+[[case.plant]]
+why = "the isolated node alone against both triangles"
+value = "36 / 90"
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "core_periphery"
+derivation = """The hub and one leaf as the core: the one core pair is tied and no pair of the 6 other
+leaves is, so the ties equal the ideal over the pairs kept and the correlation is 1, the largest possible."""
+value = 1
+[[case.plant]]
+why = "the core-periphery pairs counted with ideal 0"
+value = "1/3"
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "core_periphery_ones"
+derivation = """The hub alone as the core: the 7 core-periphery pairs are all tied and no pair of leaves is,
+the ideal itself: correlation 1, the largest possible."""
+value = 1
+[[case.plant]]
+why = "the core-periphery pairs counted with ideal 0"
+value = "1/3"
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "core_periphery_zeros"
+derivation = """8 nodes, N = 28, m = 7. A core of c nodes without the hub holds no tie, so its correlation is
+negative. With the hub, W = c (c - 1) / 2 and e = c - 1, so the correlation is
+(28 (c - 1) - 7 W) / sqrt(147 W (28 - W)): c = 2: 21 / sqrt(147 x 27) = 1/3; c = 3: 35 / sqrt(147 x 75)
+= 1/3; c = 4: 42 / sqrt(147 x 132) = 0.302; c = 5: 42 / sqrt(147 x 180) = 0.258; c = 6: 35 / sqrt(147 x 195)
+= 0.207; c = 7: 21 / sqrt(147 x 147) = 0.143. The largest is 1/3."""
+value = "1/3"
+[[case.plant]]
+why = "the core-periphery pairs left out"
+value = 1

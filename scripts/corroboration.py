@@ -19,7 +19,10 @@ rule written at the head of agreement/lineage.toml: the tool's library in
 data/tools.json, the [[source]] and [[wrapper]] lines there, `definition` for
 the definition oracle unless a reviewed [[shared]] import makes it the
 library it calls, and `answers:FAMILY` for a known-answer case. Two sides of
-one lineage are one source.
+one lineage are one source. A value that a tool-side script written here
+computed (a search, an enumeration, a maximization: [[in_house]], and the
+fixtures of a side's `exact_on`) is `definition` too: `in_house_review` refuses
+the tool's lineage for it.
 
 Rows. A row is one (fixture, entry) of the small corpus whose sides are built
 as the reference packs build them (scripts/refpack.py rows). A side has a
@@ -131,11 +134,13 @@ import argparse
 import ast
 import collections
 import csv
+import fnmatch
 import hashlib
 import io
 import json
 import math
 import os
+import re
 import sys
 import tomllib
 from fractions import Fraction
@@ -218,19 +223,28 @@ def load_lineage(path: Path = LINEAGE) -> dict:
             sys.exit(f"{path}: [[source]] {s['id']} is a tool of data/tools.json; its library there is its lineage")
         library[s["id"]] = s["lineage"]
     return {"library": library, "wrapper": d.get("wrapper", []), "shared": d.get("shared", []),
-            "reviewed": d.get("reviewed", []), "tool_area": {t["area"]: t["lineage"] for t in d.get("tool_area", [])}}
+            "reviewed": d.get("reviewed", []), "tool_area": {t["area"]: t["lineage"] for t in d.get("tool_area", [])},
+            "in_house": d.get("in_house", []), "computes": d.get("computes", []),
+            "general": {s["id"] for s in d.get("source", []) if s.get("general")}}
 
 
 def _covers(entries, e: str) -> bool:
     return entries == "*" or e in entries
 
 
-def lineage_of(lin: dict, oracle: str, entry: str, area: str) -> str:
+def lineage_of(lin: dict, oracle: str, entry: str, area: str, fixture: str | None = None,
+               ospec: dict | None = None) -> str:
+    """The lineage of one oracle side; with its fixture and manifest spec, `definition` on the
+    fixtures of the side's `exact_on`, where a script written here computed the value."""
     tool = agr.base(oracle)
     if tool == DEFINITION:
         for s in lin["shared"]:
             if s["area"] == area and s["oracle"] == DEFINITION and _covers(s["entries"], entry):
                 return s["lineage"]
+        return DEFINITION
+    if fixture is not None and fixture in ((ospec or {}).get("exact_on") or []):
+        return DEFINITION
+    if any(h["oracle"] == tool and entry in h["entries"] for h in lin.get("in_house", [])):
         return DEFINITION
     for w in lin["wrapper"]:
         if w["tool"] == tool and _covers(w["entries"], entry):
@@ -271,6 +285,62 @@ def import_review(lin: dict, areas: dict, oracle_dir: Path = HARNESS / "oracles"
                 problems.append(f"{script.relative_to(ROOT) if script.is_relative_to(ROOT) else script} imports {pkg}, the package of the {t} oracle of "
                                 f"area {area}: review it in agreement/lineage.toml ([[shared]] if the definition "
                                 f"calls it for a value, [[reviewed]] if not)")
+    return problems
+
+
+# Words of a `call` that describe a search, an enumeration or a maximization written in the oracle
+# script: the tool named by the side then supplies a formula at most, not the value.
+IN_HOUSE_CALL = re.compile(r"\boptim\b|\bBFGS\b|\bNewton\b|\benumerat(?:e|es|ed|ing|ion)\b|\bexhaustive|"
+                           r"\bmaximi[sz]ed by\b|\bbrute[- ]force|"
+                           r"\bevery (?:labell?ing|partition|relabell?ing|permutation|core|network|graph)\b", re.I)
+
+
+def in_house_review(lin: dict, manifest: dict, area: dict, every_entry: bool = True) -> list[str]:
+    """Problems: a tool's lineage claimed for a value a script written here computed. A side needs
+    an [[in_house]] line (lineage `definition`) or a [[computes]] line (the function of the tool that
+    returns the value, which its `call` must name) when it is a general library ([[source]] with
+    `general = true`: such a library has no measure of its own, so the script always decides
+    what is computed) or when its `call` describes a search of our own (IN_HOUSE_CALL). A side with
+    `exact_on` is `definition` on those fixtures by itself. every_entry False (a harness other
+    than the repository's own): lines naming entries the manifest does not hold are passed over."""
+    problems = []
+    where = "agreement/lineage.toml"
+    listed = {}
+    for kind, keys in (("in_house", {"oracle", "entries", "why"}), ("computes", {"oracle", "entries", "function", "why"})):
+        for r in lin.get(kind, []):
+            if set(r) != keys or not isinstance(r.get("entries"), list) or not r["entries"]:
+                problems.append(f"{where}: a [[{kind}]] table takes exactly {sorted(keys)}, entries a list")
+                continue
+            for pat in r["entries"]:
+                hits = [e for e in fnmatch.filter(manifest, pat) if r["oracle"] in
+                        {agr.base(o) for o in manifest[e].get("oracles") or {}}]
+                if kind == "in_house" and "*" in pat:
+                    problems.append(f"{where}: [[in_house]] names entries one by one, not {pat!r}")
+                if not hits and every_entry:
+                    problems.append(f"{where}: [[{kind}]] {pat} is no entry with the oracle {r['oracle']}")
+                for e in hits:
+                    if (r["oracle"], e) in listed:
+                        problems.append(f"{where}: {e} of {r['oracle']} is listed twice ([[in_house]], [[computes]])")
+                    listed[(r["oracle"], e)] = (kind, r)
+    for e, spec in sorted(manifest.items()):
+        for o, ospec in (spec.get("oracles") or {}).items():
+            tool = agr.base(o)
+            if tool == DEFINITION:
+                continue
+            call = " ".join(str((ospec or {}).get("call") or "").split())
+            kind, r = listed.get((tool, e), (None, None))
+            if kind == "computes" and r["function"] not in call:
+                problems.append(f"{e} ({o}): [[computes]] says {r['function']} returns the value, but its call does "
+                                f"not name it")
+            if kind is not None or (ospec or {}).get("exact_on"):
+                continue
+            found = IN_HOUSE_CALL.search(call)
+            if tool in lin.get("general", ()) or found:
+                why = (f"its call describes a search of our own ({found.group(0)!r})" if found
+                       else f"{tool} is a general library")
+                problems.append(f"{e} ({o}): counted as the lineage {lineage_of(lin, o, e, area[e])}, but {why}: name it "
+                                f"in {where}, [[in_house]] when the oracle script computes the value, [[computes]] with "
+                                f"the function of the tool that returns it")
     return problems
 
 
@@ -485,6 +555,7 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
         for o in s.get("oracles") or {}:
             areas_tools[area[e]].add(agr.base(o))
     problems += import_review(lin, areas_tools, harness / "oracles")
+    problems += in_house_review(lin, manifest, area, every_entry=harness == HARNESS)
 
     by = collections.defaultdict(dict)
     for r in rows:
@@ -533,7 +604,7 @@ def build(harness: Path = HARNESS, adir: Path = ANSWERS, plant: tuple | None = N
                     v[plant[1]] = plant[2]
                     plant_hit = True
                 sides[o] = {"row": r, "values": v, "raw": cache[os.path.join(str(harness), r["golden"])],
-                            "lin": lineage_of(lin, o, e, area[e]),
+                            "lin": lineage_of(lin, o, e, area[e], g, (spec.get("oracles") or {}).get(o)),
                             "partial": "partial" in r["flags"].split(";")}
         agrees = {o: {s["lin"]} for o, s in sides.items()}
         names = sorted(sides)
@@ -846,6 +917,9 @@ REASON_KINDS = {
                   "of its branch-and-bound, not a documented ordering), which another implementation "
                   "reproduces only by copying that search; the value it reports is checked with a second "
                   "source by the entry named in `values_in`, which must be corroborated or partial",
+    "in_house": "the only other side is a second script written here (agreement/lineage.toml, [[in_house]], or the "
+                "side's `exact_on`): no published tool returns the value, so the definition stands alone; the reason "
+                "names the nearest tool and what it returns instead",
     "proprietary": "the only other tool that documents the measure is closed and cannot be run in the harness "
                    "(no headless run, no licence to redistribute), so its rows have no runnable second source; "
                    "`documented_in` cites the section of its manual that defines the measure, and the entry must "

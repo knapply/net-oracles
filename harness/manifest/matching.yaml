@@ -12,9 +12,11 @@
 # NetworkX rejects multigraphs for matchings, so its oracle reads the
 # simple graph with the heaviest (for minimum weight, lightest) copy of
 # each pair, which is the candidate's convention. Colourings by largest
-# first and DSATUR must equal NetworkX's; the other deterministic
-# strategies break ties as the candidate documents and are compared with the
-# definition oracle, which implements the same rules independently.
+# first must equal NetworkX's. DSATUR follows Brelaz's rule, which NetworkX
+# changes. The other deterministic strategies, and DSATUR's last tie, are
+# left open: the definition oracle takes the lowest node
+# number, and where the choice matters the row is declared not uniquely
+# defined (color_*_valid judges any colouring).
 
 matching_max:
   params: {fn: max_weight_matching}
@@ -156,7 +158,21 @@ color_largest_first:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the largest_first order with the candidate's documented tie-breaking, then smallest free colours (matching_definition_oracle.py)"
+      call: "the largest_first order, the lowest-numbered node first among equals (a choice of this harness), then smallest free colours (matching_definition_oracle.py)"
+      expect: [{same_as: networkx}]
+      differs_on: [complete5_dir, complete6, cycle7_dir, florentine, gnp_dir_dense,
+                   gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
+                   multi_loops_dir, pair, path10, real_small_activsg200, real_small_bea_use71,
+                   real_small_borders_africa, real_small_borders_europe,
+                   real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+                   real_small_state_migration, real_weights_dir, real_weights_und,
+                   two_triangles_isolate, twomode_random, uniform_weights, weighted_dir,
+                   weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: the largest-first order (Welsh and Powell 1967)
+        leaves nodes of equal degree in any order, and another order gives other colours there
+        (scripts/tests/test_tie_choices.py tries them). The row shows the colouring with the
+        lowest-numbered node first, which NetworkX's stable sort gives too.
     networkx:
       call: "nx.greedy_color(G, strategy = 'largest_first')"
 
@@ -166,7 +182,47 @@ color_saturation_largest_first:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the saturation_largest_first order with the candidate's documented tie-breaking, then smallest free colours (matching_definition_oracle.py)"
+      call: "Brelaz (1979): the uncoloured node with the most colours among its neighbours, then the one with the most uncoloured neighbours, then the lowest-numbered (a choice of this harness), takes the smallest free colour; in a directed network a node avoids the colours of its out-neighbours and neighbours in either direction count toward the degree (a reading of this harness, the paper is on undirected graphs) (matching_definition_oracle.py)"
+      differs_on: [complete5_dir, complete6, cycle7_dir, florentine, gnp_dir_dense, gnp_dir_sparse,
+                   gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
+                   multi_loops_und, pair, path10, real_small_activsg200, real_small_bea_use71,
+                   real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
+                   real_small_go_slim, real_small_osm_village, real_small_state_migration, real_weights_dir,
+                   real_weights_und, two_triangles_isolate, uniform_weights, weighted_dir, weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: among nodes equal in saturation and in degree in
+        the uncoloured subgraph Brelaz's rule takes any one, and another choice gives other colours there
+        (scripts/tests/test_tie_choices.py tries them). The row shows one valid colouring.
+    networkx:
+      call: "nx.greedy_color(G, strategy = 'saturation_largest_first')"
+      expect: [{same_as: definition/color_saturation_whole_degree}]
+      witness: [mixing_matrix_nodes--homophily--cbe35f88]
+      everywhere: >-
+        two nodes equal in saturation whose degrees in the whole graph and in the uncoloured subgraph
+        rank them differently occur on any kind of graph, and no fixture tag marks one
+      differs_when: [directed, undirected]
+      reason: >-
+        NetworkX breaks ties in saturation by the degree in the whole graph (parallel edges and loops
+        counted), a rule of its own; Brelaz (1979) uses the degree in the uncoloured subgraph. The colours
+        differ from the definition's on 13 fixtures (gnp_dir_dense, gnp_dir_sparse,
+        gnp_und_dense, gnp_und_sparse, multi_loops_dir, multi_loops_und, real_small_bea_use71,
+        real_small_glottolog_chibchan, real_small_osm_village, real_weights_dir, real_weights_und,
+        weighted_dir, weighted_und), and can on any graph; on the others both take the
+        lowest-numbered of the nodes still equal, or no tie matters. color_saturation_whole_degree
+        holds NetworkX's rule.
+
+color_saturation_whole_degree:
+  params: {fn: greedy_color, strategy: saturation_largest_first, among: all}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  note: >-
+    color_saturation_largest_first with ties in saturation broken by the degree in the whole graph,
+    parallel edges and loops counted, then by the lowest node number: the rule NetworkX follows, no
+    rule of the literature. The definition restates it (agreement/lineage.toml), so that NetworkX's
+    declared difference is held to its own rule on every graph.
+  oracles:
+    definition:
+      call: "color_saturation_largest_first with the degree in the whole multigraph in place of the one among the uncoloured nodes (matching_definition_oracle.py)"
     networkx:
       call: "nx.greedy_color(G, strategy = 'saturation_largest_first')"
 
@@ -176,7 +232,16 @@ color_smallest_last:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the smallest_last order with the candidate's documented tie-breaking, then smallest free colours (matching_definition_oracle.py)"
+      call: "the smallest_last order, the lowest-numbered of several nodes of least degree first (a choice of this harness), then smallest free colours (matching_definition_oracle.py)"
+      undefined_on: [complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
+                     les_miserables, multi_loops_und, path10, real_small_activsg200, real_small_senate_month,
+                     real_weights_und, southern_women, star8, two_triangles_isolate, twomode_random,
+                     twomode_weighted, uniform_weights, weighted_und]
+      undefined_reason: >-
+        Not uniquely defined on the listed fixtures: Matula and Beck (1983) remove a node of least
+        degree at each step and do not say which of several, and another choice gives other colours
+        there (scripts/tests/test_tie_choices.py tries them). No colouring is the answer;
+        color_smallest_last_valid judges any colouring by its properties.
       note: >-
         NetworkX's greedy_color(strategy = 'smallest_last') breaks ties in
         its own bucket order and colours differently on 14 of 19 fixtures,
@@ -189,7 +254,15 @@ color_independent_set:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the independent_set order with the candidate's documented tie-breaking, then smallest free colours (matching_definition_oracle.py)"
+      call: "the independent_set order, the lowest-numbered of several nodes of least degree first (a choice of this harness), then smallest free colours (matching_definition_oracle.py)"
+      undefined_on: [complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
+                     multi_loops_und, path10, real_small_activsg200, real_weights_und, two_triangles_isolate,
+                     twomode_random, twomode_weighted, uniform_weights, weighted_und]
+      undefined_reason: >-
+        Not uniquely defined on the listed fixtures: the strategy takes a node of least degree at
+        each step and does not say which of several, and another choice gives other colours there
+        (scripts/tests/test_tie_choices.py tries them). No colouring is the answer;
+        color_independent_set_valid judges any colouring by its properties.
       note: >-
         NetworkX's greedy_color(strategy = 'independent_set') picks among
         equally small degrees in its own order and colours differently on 7
@@ -202,15 +275,24 @@ color_connected_sequential_bfs:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the connected_sequential_bfs order with the candidate's documented tie-breaking, then smallest free colours (matching_definition_oracle.py)"
+      call: "the connected_sequential_bfs order, the lowest-numbered node first among equals (a choice of this harness), then smallest free colours (matching_definition_oracle.py)"
+      differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate,
+                   kite, les_miserables, multi_loops_und, path10, real_small_activsg200,
+                   real_small_senate_month, real_weights_und, southern_women, star8,
+                   two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights,
+                   weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: a connected-sequential order may start at any
+        node and take a node's neighbours in any order, and another choice gives other colours there
+        (scripts/tests/test_tie_choices.py tries them). The row shows one valid colouring.
     networkx:
       call: "nx.greedy_color(G, strategy = 'connected_sequential_bfs')"
       reason: >-
         NetworkX visits the neighbours of a node in the order its edges were
         added, and starts each component from the first node of its Python set
         (not the smallest when the component's nodes are large numbers); the
-        candidate visits neighbours in increasing node order and starts from the
-        smallest node (the order used by the definition oracle). The two agree
+        definition oracle visits neighbours in increasing node order and starts from the
+        smallest node, a choice of this harness. The two agree
         on connected graphs with a sorted edge list.
       differs_when: [unsorted_edges, disconnected]
 
@@ -220,15 +302,24 @@ color_connected_sequential_dfs:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the connected_sequential_dfs order with the candidate's documented tie-breaking, then smallest free colours (matching_definition_oracle.py)"
+      call: "the connected_sequential_dfs order, the lowest-numbered node first among equals (a choice of this harness), then smallest free colours (matching_definition_oracle.py)"
+      differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate,
+                   kite, les_miserables, multi_loops_und, path10, real_small_activsg200,
+                   real_small_senate_month, real_weights_und, southern_women, star8,
+                   two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights,
+                   weighted_und]
+      reason: >-
+        Not uniquely defined on the listed fixtures: a connected-sequential order may start at any
+        node and take a node's neighbours in any order, and another choice gives other colours there
+        (scripts/tests/test_tie_choices.py tries them). The row shows one valid colouring.
     networkx:
       call: "nx.greedy_color(G, strategy = 'connected_sequential_dfs')"
       reason: >-
         NetworkX visits the neighbours of a node in the order its edges were
         added, and starts each component from the first node of its Python set
         (not the smallest when the component's nodes are large numbers); the
-        candidate visits neighbours in increasing node order and starts from the
-        smallest node (the order used by the definition oracle). The two agree
+        definition oracle visits neighbours in increasing node order and starts from the
+        smallest node, a choice of this harness. The two agree
         on connected graphs with a sorted edge list.
       differs_when: [unsorted_edges, disconnected]
 

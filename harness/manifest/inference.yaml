@@ -35,8 +35,8 @@
 # neighbourhood: W_ij = 1 when the geodesic distance from i to j is
 # exactly k (out), from j to i (in), or in the undirected reading (total);
 # lag 0 is the identity. With S0 = sum W and z = y - mean(y):
-# covariance (1 / S0) z' W z, correlation the covariance over z'z / (n - 1)
-# (1 at lag 0; sna's convention),
+# covariance (1 / S0) z' W z, correlation the covariance at lag k
+# over the covariance at lag 0, z'z / n (1 at lag 0),
 # Moran's I (n / S0) z' W z / z'z, Geary's C ((n - 1) / (2 S0))
 # sum_ij W_ij (y_i - y_j)^2 / z'z. NaN where a lag has no pairs or y is
 # constant. Lines are lags 0 to 3. The exhaustive entries hold
@@ -233,10 +233,15 @@ network_autocorrelation_correlation:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "network autocorrelation of num7 at lags 0 to 3, exact rationals (inference_definition_oracle.py)"
+      call: "network autocorrelation of num7 at lags 0 to 3: the autocovariance at the lag (the mean product of deviations over the pairs at that distance) over the autocovariance at lag 0, exact rationals (inference_definition_oracle.py)"
     sna:
-      call: "sna::nacf(m, num7, lag.max = 3, type = 'correlation', neighborhood.type = 'out', mode = mode); a lag with no pairs at that distance NaN"
+      call: "s / s[1] for s = sna::nacf(m, num7, lag.max = 3, type = 'covariance', neighborhood.type = 'out', mode = mode); a lag with no pairs at that distance NaN"
       note: >-
+        The help page of nacf defines the autocorrelation as rho_i = sigma_i / sigma_0 with
+        sigma_i the autocovariance, which is what this entry holds. What nacf(type =
+        'correlation') returns is a mixed form: 1 at lag 0 and, at every other lag, the
+        autocovariance (divisor: the pairs) over var(num7) (divisor: n - 1), which is (n - 1) / n times
+        the ratio (path of 7 nodes, lag 1: -0.41879 against -0.48858).
         A lag with no pairs at that geodesic distance (lag 2 or 3 of a dense
         or small network) has no value: S0 = 0. The candidate and the
         definition oracle give NaN; sna's nacf reports 0 there, so the oracle

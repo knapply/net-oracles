@@ -1,8 +1,7 @@
 {
- "inputs": "9544247644e66d01f22f04b55eca8c4867a1a409df6d3d28dbe8a4fd8418c5d0",
+ "inputs": "7786789dfd1f4c75f016d778daed1a8e1b0ada87fedef55b6a3ca27aede0c5c3",
  "oracles": [
   "igraph",
-  "psych",
   "stats"
  ]
 }

@@ -1,0 +1,111 @@
+# The range a measure's definition gives on every input the measure is defined on (scripts/golden_audit.py ranges).
+measure	low	high	why
+assort_attribute	-1	1	a correlation coefficient
+assort_attribute_subset	-1	1	a correlation coefficient
+assort_degree	-1	1	a correlation coefficient
+assort_degree_in_in	-1	1	a correlation coefficient
+assort_degree_out_out	-1	1	a correlation coefficient
+assort_degree_pearson	-1	1	a correlation coefficient
+assort_degree_subset	-1	1	a correlation coefficient
+assort_degree_weighted	-1	1	a correlation coefficient
+assort_numeric	-1	1	a correlation coefficient
+assort_numeric_subset	-1	1	a correlation coefficient
+assortativity_degree	-1	1	a correlation coefficient
+assortativity_degree_undirected	-1	1	a correlation coefficient
+assortativity_nominal	-1	1	a correlation coefficient
+assortativity_values	-1	1	a correlation coefficient
+assortativity_values_in	-1	1	a correlation coefficient
+average_clustering	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+average_clustering_onnela	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+average_clustering_zero	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+block_density	0	1	simple ties over the possible ones
+block_density_loops	0	1	simple ties over the possible ones
+block_density_mod2	0	1	simple ties over the possible ones
+centralization_betweenness	0	1	normalized by its largest possible value
+centralization_degree_ucinet	0	1	normalized by its largest possible value
+centralization_eigenvector	0	1	normalized by its largest possible value
+closeness_normalized	0	1	normalized by its largest possible value
+clustering	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+clustering_barrat	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+clustering_onnela	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+clustering_zero	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+compactness	0	1	a share of the node pairs, or their mean reciprocal hop distance
+compare_nmi	0	1	a share of the node pairs, or mutual information over an entropy it cannot exceed
+compare_rand	0	1	a share of the node pairs, or mutual information over an entropy it cannot exceed
+core_periphery	-1	1	a correlation coefficient
+core_periphery_correlation	-1	1	a correlation coefficient
+core_periphery_ones	-1	1	a correlation coefficient
+core_periphery_weighted	-1	1	a correlation coefficient
+core_periphery_zeros	-1	1	a correlation coefficient
+css_accuracy_central	0	1	a share of the ties
+css_accuracy_las_intersection	0	1	a share of the ties
+density_simple	0	1	simple ties over the possible ones
+dm_global_efficiency	0	1	a share of the node pairs, or their mean reciprocal hop distance
+ego_density	0	1	simple ties over the possible ones
+ego_density_out	0	1	simple ties over the possible ones
+ei_index	-1	1	external less internal ties over their sum
+ei_index_group	-1	1	external less internal ties over their sum
+ei_index_node	-1	1	external less internal ties over their sum
+epi_seir_discrete	0	1	mean shares of the nodes in a state
+epi_si_discrete	0	1	mean shares of the nodes in a state
+epi_sir_continuous	0	1	mean shares of the nodes in a state
+epi_sir_discrete	0	1	mean shares of the nodes in a state
+epi_sirs_discrete	0	1	mean shares of the nodes in a state
+epi_sis_continuous	0	1	mean shares of the nodes in a state
+epi_sis_discrete	0	1	mean shares of the nodes in a state
+epi_sis_spontaneous	0	1	mean shares of the nodes in a state
+factions_correlation_k2	-1	1	a correlation coefficient
+fast_greedy	-1	1	the share of ties within groups less the expected share
+fragmentation	0	1	a share of the node pairs, or their mean reciprocal hop distance
+fragmentation_strong	0	1	a share of the node pairs, or their mean reciprocal hop distance
+girvan_newman	-1	1	the share of ties within groups less the expected share
+gmx_transition	0	1	probabilities
+group_betweenness	0	1	a share of the nodes or of the pairs outside the group
+group_degree	0	1	a share of the nodes or of the pairs outside the group
+group_degree_all	0	1	a share of the nodes or of the pairs outside the group
+group_degree_in	0	1	a share of the nodes or of the pairs outside the group
+gt_diversity	0	1	the Shannon entropy of k shares is at most ln k
+gt_diversity_weighted	0	1	the Shannon entropy of k shares is at most ln k
+harmonic_normalized	0	1	normalized by its largest possible value
+hierarchy	0	1	a share of the arcs (of their weight) or of the reachable pairs
+kpp_distance_fragmentation_single	0	1	a share of the node pairs, or their mean reciprocal hop distance
+kpp_fragmentation_optimum_k2	0	1	a share of the node pairs, or their mean reciprocal hop distance
+kpp_fragmentation_single	0	1	a share of the node pairs, or their mean reciprocal hop distance
+kpp_fragmentation_single_all	0	1	a share of the node pairs, or their mean reciprocal hop distance
+leading_eigen	-1	1	the share of ties within groups less the expected share
+lr_qap_exact	0	1	p-values: shares of the relabelings
+lr_qap_p	0	1	p-values: shares of the relabelings
+lr_qap_y_exact	0	1	p-values: shares of the relabelings
+lr_qap_y_p	0	1	p-values: shares of the relabelings
+modularity	-1	1	the share of ties within groups less the expected share
+network_autocorrelation_geary_exact	0	1	p-values: shares of the relabelings
+network_autocorrelation_moran_exact	0	1	p-values: shares of the relabelings
+nxo_directed_clustering	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+nxo_directed_clustering_weighted	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+nxo_flow_hierarchy	0	1	a share of the arcs (of their weight) or of the reachable pairs
+nxo_flow_hierarchy_weighted	0	1	a share of the arcs (of their weight) or of the reachable pairs
+nxo_node_reciprocity	0	1	a share of the arcs or of the dyads
+nxo_successor_transitivity	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+optimal_modularity	-1	1	the share of ties within groups less the expected share
+pagerank	0	1	probabilities
+pagerank_personalized	0	1	probabilities
+pagerank_undirected	0	1	probabilities
+pagerank_weighted	0	1	probabilities
+reciprocity	0	1	a share of the arcs or of the dyads
+reciprocity_correlation	-1	1	a correlation coefficient
+reciprocity_dyadic	0	1	a share of the arcs or of the dyads
+reciprocity_ratio	0	1	a share of the arcs or of the dyads
+sbm_posterior	0	1	probabilities
+sbm_posterior_dc	0	1	probabilities
+sbm_posterior_tempered	0	1	probabilities
+simrank	0	1	a decayed mean of similarities, 1 for a node with itself
+simrank_pairwise	0	1	a decayed mean of similarities, 1 for a node with itself
+simrank_weighted	0	1	a decayed mean of similarities, 1 for a node with itself
+spectral_bipartivity	0	1	the share of even closed walks among all closed walks
+square_clustering	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+structural_equivalence_correlation	-1	1	a correlation coefficient
+temporal_reachability_ratio	0	1	a share of the node pairs, or their mean reciprocal hop distance
+transitivity	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+transitivity_networkx	0	1	triangles (or squares) over the possible ones, or their mean with weights scaled to at most 1
+twomode_density	0	1	simple ties over the possible ones
+walks_ppr_exact	0	1	probabilities
