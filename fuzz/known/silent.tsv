@@ -1472,3 +1472,10 @@ definition	network_lag_model		0	no maximum of the likelihood: every weight is 0,
 definition	network_lag_model_weighted		0	no maximum of the likelihood: every weight is 0, or the model fits the response exactly, which 3 nodes allow in most networks and 4 in some; above the script's cap of 40 nodes no value is computed
 definition	walktrap_weighted	zero_weights	0	a node whose edges all weigh 0 has transition probabilities 0 / 0
 igraph	walktrap_weighted	zero_weights	0	a node whose edges all weigh 0 has transition probabilities 0 / 0; igraph refuses it (vertex with zero strength), python-igraph likewise
+networkit	gm_fiedler_vector	null_graph	0	the script or the tool gives no value on the graph without nodes
+pyigraph	gm_modularity_weighted	negative_weights	0	the weights add up to 0, where the modularity matrix is 0/0 and igraph writes infinities: the script declines
+pyigraph	gm_modularity_weighted	zero_weights	0	the weights add up to 0, where the modularity matrix is 0/0 and igraph writes infinities: the script declines
+pyigraph	gmx_modularity_weighted	negative_weights	0	the weights add up to 0, where the modularity matrix is 0/0 and igraph writes infinities: the script declines
+pyigraph	gmx_modularity_weighted	zero_weights	0	the weights add up to 0, where the modularity matrix is 0/0 and igraph writes infinities: the script declines
+pyigraph	cx_bc_sampled_weighted	fractional_weights	0	an edge shorter than 1e-9 of the longest distance, which igraph cannot tell from length 0 (F100): the script declines
+pyigraph	cx_bc_subset_nx_weighted	fractional_weights	0	an edge shorter than 1e-9 of the longest distance, which igraph cannot tell from length 0 (F100): the script declines

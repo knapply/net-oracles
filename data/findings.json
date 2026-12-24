@@ -2120,5 +2120,19 @@
   "expected": "one rule for every loop: the total (2, 10), as one loop and the directed graph give, or twice the total (4, 20) if a loop counts in both orientations",
   "evidence": "Met by harness/oracles/rustworkx_oracle.py on multi_loops_und (gm_adjacency, gmx_adjacency: 3 at node 15, which has two loops, against 2 from the definition, NetworkX and graph-tool). Parallel edges between two nodes are added up correctly. The script therefore gives the loops of one node as one edge of their total weight, and its matrices then agree on all 37 fixtures and on 295 generated graphs of up to 60 nodes",
   "references": []
+ },
+ {
+  "id": "F211",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "avg_nbr_deg",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "The mean degree of a node's neighbours counts an undirected self-loop once in the sum and twice in the divisor",
+  "reproduction": "import networkx as nx\nG = nx.Graph([(0, 0), (0, 1)])\nprint(nx.average_neighbor_degree(G))       # {0: 1.3333333333333333, 1: 3.0}\nprint(nx.average_degree_connectivity(G))  # {3: 1.3333333333333333, 1: 3.0}",
+  "observed": "node 0 has degree 3 (a loop adds 2) and the ends of its edges lie at nodes of degree 3, 3 and 1; the loop's node is added once, (3 + 1) / 3 = 4/3. A node with a loop and nothing else gets 1, though its only neighbour, itself, has degree 2",
+  "expected": "(3 + 3 + 1) / 3 = 7/3: igraph 1.0.0 (python-igraph knn, R igraph knn) and graph-tool 4.1 (avg_neighbor_corr) give 2.3333333333333335",
+  "evidence": "multi_loops_und, avg_nbr_deg and avg_deg_conn with their subset forms (harness/golden). The definition had followed NetworkX and was corrected with this finding: the degree that divides counts both ends of a loop, so the sum must, or the quotient is no mean of the neighbours' degrees",
+  "references": []
  }
 ]

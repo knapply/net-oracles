@@ -99,6 +99,8 @@ cx_bc_subset_nx:
       call: "pairs s in even, t in thirds; node-sequence path counts; NetworkX's subset rescaling"
     networkx:
       call: "nx.betweenness_centrality_subset(G, even, thirds, normalized = False)"
+    pyigraph:
+      call: "g.betweenness(directed, sources = even, targets = thirds) on the simple network: igraph's sum, halved when undirected"
 
 cx_bc_subset_nx_normalized:
   params: {fn: cx_betweenness_subset, sources: even, targets: thirds, rescale: networkx_subset, parallel: collapse, tie: exact, normalized: true}
@@ -109,6 +111,8 @@ cx_bc_subset_nx_normalized:
       call: "as cx_bc_subset_nx, normalized"
     networkx:
       call: "nx.betweenness_centrality_subset(G, even, thirds, normalized = True)"
+    pyigraph:
+      call: "as cx_bc_subset_nx, the sum over ordered pairs divided by (n - 1)(n - 2)"
 
 cx_bc_subset_nx_weighted:
   params: {fn: cx_betweenness_subset, sources: even, targets: thirds, rescale: networkx_subset, parallel: collapse, tie: exact, weighted: true}
@@ -150,6 +154,12 @@ cx_bc_subset_nx_weighted:
         state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
         every input with a negative weight (both small networks that have one are listed), so the
         real networks of the sized tier are covered too.
+    pyigraph:
+      call: "g.betweenness(directed, weights, sources = even, targets = thirds) on the simple network with the lightest of parallel edges; no value where an edge is shorter than 1e-9 of the longest distance, which igraph cannot tell from 0"
+      undefined_when: [zero_weights, negative_weights]
+      undefined_reason: >-
+        igraph takes positive lengths only: with an edge of length 0 the number of shortest paths
+        is not defined, and a negative one has no shortest path on an undirected network.
 
 cx_ebc_subset_nx:
   params: {fn: cx_betweenness_subset, output: edges, sources: even, targets: thirds, rescale: networkx_subset, parallel: collapse, edge_split: networkx, tie: exact}
@@ -208,6 +218,8 @@ cx_bc_sampled:
       call: "sources: the 7 nodes random.Random(3).sample(range(n), 7) picks; NetworkX's rescaling for samples"
     networkx:
       call: "nx.betweenness_centrality(G, k = 7, seed = 3)"
+    pyigraph:
+      call: "g.betweenness(directed, sources = the 7 sampled nodes) on the simple network, over k (n - 2) with k = 7, or 6 at a sampled node"
 
 cx_bc_sampled_raw:
   params: {fn: cx_betweenness_subset, sample: 7, seed: 3, rescale: networkx, parallel: collapse, tie: exact}
@@ -218,6 +230,8 @@ cx_bc_sampled_raw:
       call: "as cx_bc_sampled, unnormalized"
     networkx:
       call: "nx.betweenness_centrality(G, k = 7, normalized = False, seed = 3)"
+    pyigraph:
+      call: "as cx_bc_sampled, times (n - 1)(n - 2), halved when undirected"
 
 cx_bc_sampled_endpoints:
   params: {fn: cx_betweenness_subset, sample: 7, seed: 3, rescale: networkx, parallel: collapse, tie: exact, normalized: true, endpoints: true}
@@ -228,6 +242,8 @@ cx_bc_sampled_endpoints:
       call: "as cx_bc_sampled, with endpoints"
     networkx:
       call: "nx.betweenness_centrality(G, k = 7, endpoints = True, seed = 3)"
+    pyigraph:
+      call: "g.betweenness(directed, sources = the 7 sampled nodes) on the simple network, plus 1 at both ends of every pair with a finite g.distances, over 7 (n - 1)"
 
 cx_bc_sampled_weighted:
   params: {fn: cx_betweenness_subset, sample: 7, seed: 3, rescale: networkx, parallel: collapse, tie: exact, normalized: true, weighted: true}
@@ -274,6 +290,12 @@ cx_bc_sampled_weighted:
         O7: shortest paths through an edge of length 0: the tool counts paths at tied
         distances, so the two ends of the edge are each other's predecessors and a
         node is credited with paths it is not on (fuzz.md).
+    pyigraph:
+      call: "as cx_bc_sampled with weights, the lightest of parallel edges; no value where an edge is shorter than 1e-9 of the longest distance, which igraph cannot tell from 0"
+      undefined_when: [zero_weights, negative_weights]
+      undefined_reason: >-
+        igraph takes positive lengths only: with an edge of length 0 the number of shortest paths
+        is not defined, and a negative one has no shortest path on an undirected network.
 
 cx_ebc_sampled:
   params: {fn: cx_betweenness_subset, output: edges, sample: 7, seed: 3, rescale: networkx, parallel: collapse, tie: exact, normalized: true}
@@ -284,6 +306,10 @@ cx_ebc_sampled:
       call: "edge shares for the sampled sources; NetworkX's rescaling"
     networkx:
       call: "nx.edge_betweenness_centrality(G, k = 7, seed = 3)"
+    pyigraph:
+      call: "g.edge_betweenness(directed, sources = the 7 sampled nodes) on the simple network, over 7 (n - 1); a pair's value split equally among its parallel edges, a loop 0"
+      undefined_when: [edgeless]
+      undefined_reason: A network without edges has no edge values.
 
 cx_percolation:
   non_numbers: [nan]

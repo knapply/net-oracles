@@ -163,7 +163,7 @@ entry = "assort_degree_weighted"
 tool = "networkx"
 class = "oracle_bug"
 group = "O11"
-when = ["symmetric_nodes"]
+when = ["directed"]
 within = {nonfinite = "any"}
 other = [nan]
 cause = "strength_variance_zero"
@@ -174,7 +174,7 @@ entry = "assortativity_degree_weighted"
 tool = "networkx"
 class = "oracle_bug"
 group = "O11"
-when = ["symmetric_nodes"]
+when = ["directed"]
 within = {nonfinite = "any"}
 other = [nan]
 cause = "strength_variance_zero"

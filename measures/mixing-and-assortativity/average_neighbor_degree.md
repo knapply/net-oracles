@@ -86,7 +86,7 @@ Measure id: `avg_nbr_deg`. Original family: Mixing and assortativity.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f131">F131</a></td><td>NetworkX</td><td>defect</td><td>Weighted average neighbor degree ignores the weights on a multigraph, but divides by them</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f131">F131</a></td><td>NetworkX</td><td>defect</td><td>Weighted average neighbor degree ignores the weights on a multigraph, but divides by them</td></tr><tr><td><a href="../../findings.html#f211">F211</a></td><td>NetworkX</td><td>defect</td><td>The mean degree of a node's neighbours counts an undirected self-loop once in the sum and twice in the divisor</td></tr></tbody></table></div>
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 

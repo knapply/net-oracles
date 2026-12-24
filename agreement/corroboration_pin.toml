@@ -46,7 +46,12 @@
 # graspologic (normalized Laplacian), the Brain Connectivity Toolbox (strength assortativity), sna (in-degree
 # centralization with loops) and answers/ (degree_centralization_loops, spectra_closed_forms,
 # largest_eigenpairs_closed_forms).
-uncorroborated_entries = 151
+# 151 to 118 (corroborate-9): 33 entries by a second tool on the entry's own input: graph-tool's visitors, components,
+# colourings, corr_hist and avg_neighbor_corr (traversal orders, condensation, mixing matrices, E-I index by group and
+# node, neighbour degrees, class matrices, centralizations), igraph (betweenness of chosen sources and targets,
+# assortativity over a subset), NetworKit and scikit-network (Fiedler vectors), sna and igraph (each other's Bonacich
+# convention).
+uncorroborated_entries = 118
 no_reference_entries = 37
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
@@ -342,7 +347,8 @@ no_reference_entries = 37
 # 6401 to 5817 (corroborate-9): 584 rows of the 26 entries above and their partial twins. Of the 19 entries added last,
 # 411 rows, 400 leave; what stays is the incidence matrix on the four networks with self-loops (8 rows: graph-tool
 # writes 2 for a loop, R's network 1) and the modularity spectrum on multi_loops_und (3: no tool side).
-uncorroborated_rows = 5817
+# 5817 to 4533 (corroborate-9): 1284 rows of the 33 entries above and of partly corroborated ones of the same kind.
+uncorroborated_rows = 4533
 unexplained_entries = 0
 # 52 to 54 (def-fix-2): leiden_connected and leiden_connected_cpm, which held one tool's count of pieces
 # as the definition's value, are object checks now (the share of connected groups of the answered

@@ -27,6 +27,7 @@ from sknetwork.topology import get_connected_components, get_core_decomposition
 from tool_common import adjacency, cell_of, node_rule
 import unit  # noqa: E402
 from common import NA  # noqa: E402  (no value: written NA)
+from fiedler_common import fiedler_edges, fiedler_sign  # noqa: E402
 
 ORACLE = "sknetwork"
 AREA = None
@@ -85,6 +86,32 @@ def spectral_pairs(e: dict, fx):
     return out
 
 
+def fiedler_vector(fx, weighted):
+    """gm_fiedler's vector of the normalized Laplacian: the first dimension of Spectral (random-walk
+    decomposition, no regularization) times sqrt(degree). NA on a network that is not connected
+    (get_connected_components) or whose second eigenvalue is repeated."""
+    from sknetwork.embedding import Spectral
+    from sknetwork.topology import get_connected_components
+    if fx.n < 3:
+        return None
+    a = np.zeros((fx.n, fx.n))
+    edges = fiedler_edges(fx, weighted)
+    if not edges:
+        return [NA]                         # the tool refuses a matrix of zeros
+    for i, j, w in edges:
+        a[i, j] = a[j, i] = w
+    s = sparse.csr_matrix(a)
+    if len(set(get_connected_components(s))) > 1:
+        return [NA]
+    d = a.sum(axis=1)
+    h = 1 / np.sqrt(d)
+    spectrum = np.linalg.eigvalsh(np.eye(fx.n) - h[:, None] * a * h[None, :])
+    if spectrum[2] - spectrum[1] <= 1e-8 * max(1.0, abs(spectrum[2])):
+        return [NA]
+    emb = Spectral(n_components=1, regularization=0, normalized=False).fit_transform(s)
+    return fiedler_sign(emb[:, 0] * np.sqrt(d))
+
+
 def compute(variant: str, spec: dict, fx):
     e = spec["params"]
     fn = e["fn"]
@@ -92,6 +119,8 @@ def compute(variant: str, spec: dict, fx):
     wt = bool(e.get("weighted"))
     if n == 0:
         return None
+    if fn == "gm_fiedler":
+        return fiedler_vector(fx, wt) if e.get("output") == "vector" and e.get("normalized") else None
     if fn == "matrix_operators" and e["kind"] == "transition":
         # rows divided by their sums; a row of zeros is left as it is
         return [float(x) for x in normalize(matrix(fx, weighted=wt), p=1).toarray().ravel()]

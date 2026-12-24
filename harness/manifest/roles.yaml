@@ -586,6 +586,14 @@ centralization_eigenvector:
         the eigenvector (and its centralization) depends on the eigensolver's
         start; on two nodes the theoretical maximum (n - 2) is 0, so igraph
         divides by zero (inf) where the candidate reports undefined.
+    graphtool:
+      call: "sum(max - x) / (n - 2) with x of graph_tool.centrality.eigenvector(g, epsilon = 1e-15), g read without directions, scaled to maximum 1"
+      undefined_on: [two_triangles_isolate]
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        Without edges the power iteration has nothing to scale (0/0). Where two components share the
+        leading eigenvalue (compared component by component with the tool) the eigenvector is not
+        unique, as in the definition.
 
 # ---- Regular and automorphic equivalence --------------------------------------
 

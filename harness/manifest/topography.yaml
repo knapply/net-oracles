@@ -1648,6 +1648,8 @@ centralization_closeness:
       only_on: [star8, complete6]
       tolerance: {rel: 0, abs: 1.0e-12}
       undefined_reason: Freeman's extreme cases are the star and the complete graph
+    graphtool:
+      call: "sum(max - c) over the entry's divisor, c of graph_tool.centrality.closeness(g, norm = True)"
 
 centralization_closeness_sna:
   non_numbers: [nan]
@@ -1659,6 +1661,8 @@ centralization_closeness_sna:
       call: "sum of differences from the largest sna closeness (0 when any node is unreachable), over sna's divisor: undirected (n-1)(n-2)/(2n-3), Freeman's maximum (the star gives 1); directed (n-1)^2/n, sna's own, not a maximum (the out-star on 4 nodes gives 4/3)"
     sna:
       call: "sna::centralization(m, sna::closeness, mode = gmode)"
+    graphtool:
+      call: "sum(max - c) over the entry's divisor, c of graph_tool.centrality.closeness(g, norm = True) on the simple graph, 0 at a node that does not reach every other (count_reachable)"
 
 centralization_closeness_ucinet:
   non_numbers: [nan, inf]

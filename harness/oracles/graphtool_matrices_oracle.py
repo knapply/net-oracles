@@ -2,7 +2,8 @@
 # oracle-env: graph-tool
 # oracle-entries: graphtool in graph_matrices spectral_matrices
 """Golden values from graph-tool's spectral module (Peixoto 2014, `peixoto2014graphtool`): the
-adjacency, modularity, transition, normalized and signless Laplacian and incidence matrices, a
+adjacency, modularity, transition, normalized and signless Laplacian and incidence matrices, and the
+edge counts between classes of vertices (corr_hist), a
 second tool for the matrices NetworkX and the definition write with the same conventions.
 graph-tool is run as a black box (LGPL: only its public documentation is read), with the calls
 written in each entry's `graphtool` block.
@@ -82,6 +83,14 @@ def compute(variant: str, spec: dict, fx):
     if fn == "gm_adjacency" or kind == "adjacency":
         g, w = as_arcs(fx)
         return rows(gt.adjacency(g, weight=w if weighted else None))
+    if fn == "gm_class_matrix":
+        g, w = as_it_is(fx, True)           # each edge one arc: counted once within a class
+        t = g.new_vp("int", vals=[v % 3 for v in range(fx.n)])
+        bins = [np.arange(4)] * 2
+        m = np.asarray(gt.corr_hist(g, t, t, bins=bins, weight=w if weighted else None)[0], dtype=float)
+        if not fx.directed:
+            m = m + m.T - np.diag(np.diag(m))       # an edge between classes in both cells
+        return [float(x) for x in m.ravel()]
     if fn == "gm_modularity" or kind == "modularity":
         g, w = as_arcs(fx)
         if not fx.src or (weighted and math.fsum(w.a) == 0):

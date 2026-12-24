@@ -300,7 +300,7 @@ entries = ["cx_bc_subset_nx", "cx_bc_subset_nx_normalized", "cx_bc_subset_nx_wei
     "cx_ebc_subset_nx", "cx_ebc_subset_nx_weighted", "cx_bc_sampled", "cx_bc_sampled_raw",
     "cx_bc_sampled_endpoints", "cx_bc_sampled_weighted", "cx_ebc_sampled"]
 why = "the shortest-path counts are exact and independent, but the scaling is NetworkX's own rescaling for subsets and for samples and the split of a path's credit between edges follows NetworkX's accumulation, restated; Brandes (2008) defines the sums, not these factors"
-corroborated_by = "the unscaled sums over the source and target sets (Brandes 2008), which a second tool or a path enumeration gives, with NetworkX's factor applied as a documented convention; for the sampled entries the exact betweenness the sample estimates"
+corroborated_by = "the unscaled sums over the source and target sets (Brandes 2008), which a second tool or a path enumeration gives, with NetworkX's factor applied as a documented convention; for the sampled entries the exact betweenness the sample estimates; igraph's own sources and targets now give the sums (python-igraph, cx_ebc_subset_nx excepted), with the factor applied as documented"
 
 [[restated]]
 area = "centrality_extra"
@@ -325,7 +325,7 @@ entries = ["trav_bfs_edges", "trav_bfs_layers", "trav_bfs_labeled", "trav_dfs_ev
     "ord_dijkstra_preds", "ord_bfs_preds", "ord_bellman_ford", "ord_bidir_bfs",
     "ord_bidir_dijkstra", "ord_astar"]
 why = "a textbook search whose reported sequence (edges, layers, predecessors, the order nodes are settled) is fixed by the order in which NetworkX stores each node's neighbours, which the definition rebuilds: with another neighbour order the same algorithm reports another valid sequence"
-corroborated_by = "the order-free content of each entry (the distances, the set of tree edges up to ties, the layers as sets, the reachable set), which a second tool or the exact distances give; the sequence itself only a second tool with the same documented neighbour order"
+corroborated_by = "the order-free content of each entry (the distances, the set of tree edges up to ties, the layers as sets, the reachable set), which a second tool or the exact distances give; the sequence itself only a second tool with the same documented neighbour order; graph-tool's visitors, given each node's arcs in the entry's order, now report the sequence of the breadth-first, depth-first and unit-length entries"
 
 [[restated]]
 area = "trees"
@@ -356,7 +356,7 @@ lineage = "networkx"
 entries = ["matching_maximal", "matching_check_maximal", "color_largest_first",
     "color_connected_sequential_bfs", "color_connected_sequential_dfs", "color_saturation_whole_degree"]
 why = "greedy procedures whose result is fixed by the order used: a maximal matching by NetworkX's edge order, the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition"
-corroborated_by = "a property entry (a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order"
+corroborated_by = "a property entry (a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order; graph-tool's sequential_vertex_coloring now gives the largest-first and connected-sequential colourings of undirected graphs"
 
 # Not listed: color_saturation_largest_first, girvan_newman_membership, fast_greedy_membership and
 # fast_greedy_resolution. The definition follows the papers and breaks ties by a rule of its own, and
@@ -376,7 +376,7 @@ area = "connectivity"
 lineage = "networkx"
 entries = ["conn_condensation_input", "conn_condensation_sorted", "conn_attracting"]
 why = "the partition into strongly connected or attracting components is independent (mutual reachability), but the components are numbered as NetworkX's condensation numbers them, a search finish order the definition restates"
-corroborated_by = "the partition compared up to renaming the components (a partition comparison, which every tool with strongly connected components can give), or a second tool with the same documented numbering"
+corroborated_by = "the partition compared up to renaming the components (a partition comparison, which every tool with strongly connected components can give), or a second tool with the same documented numbering; graph-tool's label_components now numbers the components the same way"
 
 [[restated]]
 area = "similarity"
@@ -399,7 +399,7 @@ area = "graph_matrices"
 lineage = "networkx"
 entries = ["gm_fiedler_vector", "gm_fiedler_vector_normalized"]
 why = "the Fiedler vector is defined up to sign; the sign reported (the first entry negative unless it is nearly zero) is NetworkX's, restated with a threshold of the definition's own"
-corroborated_by = "the vector compared up to sign (the manifest has sign-free comparisons), with the Fiedler value corroborated by its own entry and closed forms on paths, complete graphs and stars"
+corroborated_by = "the vector compared up to sign (the manifest has sign-free comparisons), with the Fiedler value corroborated by its own entry and closed forms on paths, complete graphs and stars; NetworKit's and scikit-network's eigenvectors now give the vector, signed by the entry's rule"
 
 [[restated]]
 area = "distance_measures"
@@ -500,7 +500,7 @@ area = "graph_matrices"
 lineage = "networkx"
 entries = ["gm_class_matrix", "gm_class_matrix_weighted"]
 why = "the tally of nx.attr_matrix: an undirected edge within a class counts once and one between classes in both cells, where the block sums of the adjacency matrix (Newman 2003) count an edge within a class twice"
-corroborated_by = "an entry with the block sums of the adjacency matrix, which any block model or mixing matrix function gives"
+corroborated_by = "an entry with the block sums of the adjacency matrix, which any block model or mixing matrix function gives; graph-tool's corr_hist now counts the edges between classes"
 
 [[restated]]
 area = "isomorphism"
@@ -514,7 +514,7 @@ area = "roles"
 lineage = "igraph"
 entries = ["centralization_eigenvector"]
 why = "igraph's convention: direction ignored, a loop counted twice, and the divisor n - 2, a maximum for which Freeman gives no value and which the star does not attain"
-corroborated_by = "the undivided sum of differences, which any eigenvector centrality gives, or a second tool with the divisor stated"
+corroborated_by = "the undivided sum of differences, which any eigenvector centrality gives, or a second tool with the divisor stated; graph-tool's eigenvector centrality now gives the sum"
 
 [[restated]]
 area = "roles"
@@ -536,21 +536,21 @@ area = "topography"
 lineage = "sna"
 entries = ["centralization_closeness_sna"]
 why = "the divisor on directed graphs is sna's (n - 1)^2 / n, which is not a maximum of the index it divides (the out-star on four nodes gives 4/3)"
-corroborated_by = "the undivided sum of differences compared with a second tool, or a maximum derived by enumeration for directed graphs"
+corroborated_by = "the undivided sum of differences compared with a second tool, or a maximum derived by enumeration for directed graphs; graph-tool's closeness now gives the sum"
 
 [[restated]]
 area = "spectral"
 lineage = "igraph"
 entries = ["bonacich_unit"]
 why = "the closed form at beta = 1, the default of igraph and outside the range for which Bonacich (1987) defines the measure on almost every network, scaled as igraph scales it"
-corroborated_by = "the entries with beta inside the range, where the series converges and every tool computes one quantity"
+corroborated_by = "the entries with beta inside the range, where the series converges and every tool computes one quantity; sna's bonpow on igraph's matrix now gives the same values"
 
 [[restated]]
 area = "spectral"
 lineage = "sna"
 entries = ["bonacich_sna"]
 why = "the closed form at beta = 1, the default of sna and outside the range for which Bonacich (1987) defines the measure on almost every network, on the matrix sna reads (ties once, no diagonal)"
-corroborated_by = "the entries with beta inside the range, where the series converges and every tool computes one quantity"
+corroborated_by = "the entries with beta inside the range, where the series converges and every tool computes one quantity; igraph's power_centrality on the simple graph now gives the same values"
 
 [[restated]]
 area = "spectral"
@@ -617,7 +617,7 @@ lineage = "networkx"
 entries = ["mixing_degree_subset_both_ends", "assort_degree_subset_both_ends",
     "assort_numeric_subset_set_values"]
 why = "NetworkX's reading of a set of nodes, against its own documentation (F133): an edge counts only when both ends are in the set, or when the value at its other end is one the set holds; written out so that the tool's declared difference in the plain entries is held to a value"
-corroborated_by = "nothing needs to: the entries exist to test NetworkX's declared difference, and mixing_degree_subset, assort_degree_subset and assort_numeric_subset are the measures a tool should be held to"
+corroborated_by = "nothing needs to: the entries exist to test NetworkX's declared difference, and mixing_degree_subset, assort_degree_subset and assort_numeric_subset are the measures a tool should be held to; graph-tool and igraph, given the edges of NetworkX's reading, now give the same counts and coefficients"
 
 [[restated]]
 area = "nx_order"

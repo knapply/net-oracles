@@ -274,6 +274,13 @@ gm_fiedler_vector:
         returns NetworkX's [1, -1]).
       expect: [{values: [1, -1]}]
       differs_when: [two_nodes]
+    networkit:
+      call: "nk.algebraic.laplacianEigenvectors(G, cutoff = 1, reverse = True), the second, signed as the entry; G without directions and loops, the edges of a pair as one of their number; NA where G is not connected or the second eigenvalue is repeated"
+      tolerance: {rel: 1.0e-7, abs: 1.0e-7}
+      undefined_when: [one_node, two_nodes]
+      undefined_reason: >-
+        The Krylov solver behind the call finds fewer eigenvectors than the network has nodes: two
+        of them need three nodes.
 
 gm_fiedler_vector_normalized:
   non_numbers: [NA]
@@ -297,6 +304,13 @@ gm_fiedler_vector_normalized:
         returns the unit vector with its first entry negative.
       expect: [{values: [1, -1]}]
       differs_when: [two_nodes]
+    sknetwork:
+      call: "Spectral(n_components = 1, regularization = 0, normalized = False).fit_transform(A)[:, 0] * sqrt(degree), signed as the entry; A without directions and loops; NA where the network is not connected or the second eigenvalue is repeated"
+      tolerance: {rel: 1.0e-7, abs: 1.0e-7}
+      undefined_when: [one_node, two_nodes]
+      undefined_reason: >-
+        The Krylov solver behind the call finds fewer eigenvectors than the network has nodes: two
+        of them need three nodes.
 
 gm_aperiodic:
   non_numbers: [NA]
@@ -318,6 +332,8 @@ gm_class_matrix:
       call: "edges between classes v % 3 (both entries for undirected edges across classes, once within)"
     networkx:
       call: "nx.attr_matrix(G, node_attr = lambda v: v % 3, rc_order = [0, 1, 2])"
+    graphtool:
+      call: "graph_tool.correlations.corr_hist(g, class, class), three bins, g with every edge as one arc; undirected, the two cells of a pair of classes added and written in both"
 
 gm_class_matrix_weighted:
   params: {fn: gm_class_matrix, weighted: true}
@@ -329,3 +345,5 @@ gm_class_matrix_weighted:
       call: "as gm_class_matrix summing weights"
     networkx:
       call: "nx.attr_matrix(G, edge_attr = 'weight', node_attr = lambda v: v % 3, rc_order = [0, 1, 2])"
+    graphtool:
+      call: "graph_tool.correlations.corr_hist(g, class, class, weight), as gm_class_matrix"

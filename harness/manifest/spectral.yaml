@@ -721,6 +721,24 @@ bonacich_unit:
         borders_europe and osm_village: 1 is an eigenvalue of the adjacency matrix, so I - A is
         singular (exact rank over the rationals: 48 of 49 and 105 of 106, computed by Gaussian
         elimination in fractions); the scores are undefined.
+    sna:
+      call: "sna::bonpow(a, gmode, exponent = 1), a the number of ties between each two nodes, no diagonal"
+      undefined_on: [cycle7_dir, empty, gnp_dir_sparse, les_miserables, single_node,
+        real_small_borders_europe, real_small_osm_village]
+      undefined_reason: >-
+        1 is an eigenvalue of A, so I - A is singular and the scores are
+        undefined; without ties the scaling constant is 0 / 0.
+        borders_europe and osm_village: 1 is an eigenvalue of the adjacency matrix, so I - A is
+        singular (exact rank over the rationals: 48 of 49 and 105 of 106, computed by Gaussian
+        elimination in fractions); the scores are undefined.
+      tolerance: {rel: 5.0e-12, abs: 1.0e-12}
+      note: >-
+        sna solves the linear system with a dense LU factorization whose
+        rounding leaves about 2e-14 on scores that are zero in exact
+        arithmetic (113 nodes, 2519 edges, saved fuzz case: candidate 1.8e-15,
+        sna 2.2e-14); the candidate solves with its own routine and the two
+        agree to 5e-12 (relative) elsewhere. Oracle rounding noise, so the
+        absolute tolerance for this tool is 1e-12.
 
 bonacich_sna:
   non_numbers: [nan]
@@ -760,6 +778,16 @@ bonacich_sna:
         sna 2.2e-14); the candidate solves with its own routine and the two
         agree to 5e-12 (relative) elsewhere. Oracle rounding noise, so the
         absolute tolerance for this tool is 1e-12.
+    igraph:
+      call: "igraph::power_centrality(igraph::simplify(g), exponent = 1)"
+      undefined_on: [cycle7_dir, empty, gnp_dir_sparse, les_miserables, single_node,
+        real_small_borders_europe, real_small_osm_village]
+      undefined_reason: >-
+        1 is an eigenvalue of A, so I - A is singular and the scores are
+        undefined; without ties the scaling constant is 0 / 0.
+        borders_europe and osm_village: 1 is an eigenvalue of the adjacency matrix, so I - A is
+        singular (exact rank over the rationals: 48 of 49 and 105 of 106, computed by Gaussian
+        elimination in fractions); the scores are undefined.
 
 bonacich_rescale:
   non_numbers: [nan]
@@ -1691,6 +1719,8 @@ mixing_matrix:
       undefined_reason: >-
         homophily fails on a single node. (On empty, five nodes without ties, it answers and agrees
         with the definition oracle.)
+    graphtool:
+      call: "graph_tool.correlations.corr_hist(g, group, group), one bin per group; undirected, folded into the upper triangle"
 
 mixing_matrix_in:
   params: {fn: mixing_matrix, dim1: mod3, direction: in}
@@ -1705,6 +1735,8 @@ mixing_matrix_in:
       undefined_reason: >-
         homophily fails on a single node. (On empty, five nodes without ties, it answers and agrees
         with the definition oracle.)
+    graphtool:
+      call: "graph_tool.correlations.corr_hist(g, group, group), one bin per group, transposed"
 
 mixing_matrix_nodes:
   params: {fn: mixing_matrix, dim1: id, dim2: mod3, direction: all}
@@ -1732,6 +1764,8 @@ mixing_matrix_nodes:
         sides). The definition oracle agrees with the candidate there;
         directed networks of two or three nodes are not folded but share the
         tags. Networks of four or more nodes agree, with isolates or not.
+    graphtool:
+      call: "graph_tool.correlations.corr_hist(g, node, group), one bin per node and group, g read without directions"
 
 mixing_matrix_nodes_out:
   params: {fn: mixing_matrix, dim1: id, dim2: mod3, direction: out}
@@ -1746,6 +1780,8 @@ mixing_matrix_nodes_out:
       undefined_reason: >-
         homophily fails on a single node. (On empty, five nodes without ties, it answers and agrees
         with the definition oracle.)
+    graphtool:
+      call: "graph_tool.correlations.corr_hist(g, node, group), one bin per node and group"
 
 mixing_matrix_nodes_in:
   params: {fn: mixing_matrix, dim1: id, dim2: mod3, direction: in}
@@ -1759,6 +1795,8 @@ mixing_matrix_nodes_in:
       undefined_on: [empty, single_node]
       undefined_reason: >-
         homophily fails on networks without ties or with a single node.
+    graphtool:
+      call: "graph_tool.correlations.corr_hist(g, group, node), one bin per group and node"
 
 ei_index:
   non_numbers: [nan]
@@ -1826,6 +1864,8 @@ ei_index_group_homophily:
       undefined_on: [empty, single_node]
       undefined_reason: >-
         homophily fails on networks without ties or with a single node.
+    graphtool:
+      call: "(E - I) / (E + I) from the rows of graph_tool.correlations.corr_hist(g, group, group), folded as mixing_matrix's: the entry's rule on graph-tool's counts"
 
 ei_index_node:
   non_numbers: [nan]
@@ -1872,6 +1912,8 @@ ei_index_node_homophily:
         loop (internal, counted twice) and one external tie. The definition
         oracle agrees with the candidate. Networks of four or more nodes
         agree, isolated nodes (no value on either side) included.
+    graphtool:
+      call: "(E - I) / (E + I) from the rows of graph_tool.correlations.corr_hist(g, node, group), g read without directions"
 
 group_shares:
   params: {fn: group_shares, groups: mod3}
