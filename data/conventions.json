@@ -29091,7 +29091,7 @@
   "tool": "networkx",
   "scope": "directed",
   "weights_required": false,
-  "call": "nx.directed_edge_swap(G, nswap = 5, max_tries = 500, seed = 7); our script compares its result with G: the in- and out-degrees, the self-loops, the number of arcs; NA where NetworkX raises (500 tries without 5 swaps, fewer than four nodes or three arcs)",
+  "call": "nx.directed_edge_swap(G, nswap = 5, max_tries = 100000, seed = 7); our script compares its result with G: the in- and out-degrees, the self-loops, the number of arcs; NA where NetworkX raises (100,000 tries without 5 swaps, fewer than four nodes or three arcs)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],

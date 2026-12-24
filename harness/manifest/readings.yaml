@@ -1206,6 +1206,19 @@ mixing_expansion_weighted_as_networkx:
         NetworkX's mixing expansion with weights: the weighted cut over twice the number of edges, as
         its documentation words the quotient. (entry mixing_expansion_weighted)
 
+cut_measures_overlap_as_networkx:
+  params: {fn: reading, of: cut_measures_overlap, tool: networkx, rule: networkx_overlapping_cut}
+  applies_to: any
+  non_numbers: [nan, inf]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's cut of two sets that overlap (F340; cut_size and edge_boundary, their source, BSD):
+        the arcs out of S and then those out of T that have one end in S and the other in T, so an arc
+        that starts in both sets and crosses is counted twice. The cut and the four ratios built on
+        it follow. (entry cut_measures_overlap)
+
 symmetrize_weak_as_networkx:
   params: {fn: reading, of: symmetrize_weak, tool: networkx, graph: [unit_weights]}
   applies_to: any

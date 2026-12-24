@@ -754,3 +754,16 @@ when = ["loops"]
 within = {shape = true}
 cause = "negative_loop_unreached"
 what = "NetworkX's goldberg_radzik raises NetworkXUnbounded for a loop of negative length at a node the source does not reach, though its documentation says that a negative cycle outside the source's component is not detected (F004): 11 nodes, node 0 without an arc, a loop of -2 at node 5"
+
+# Triaged from the deep fuzz of seed 20261230626 (13 graphs against leidenalg); fuzz.md, O42.
+[[key]]
+entry = "leiden_seeds_cpm"
+tool = "networkx"
+class = "oracle_bug"
+group = "O42"
+against = ["leidenalg", "pyigraph"]
+# (quality, number of groups) at equal ranks: twice the largest seen on 82 graphs of two fuzz seeds (0.087 and 11) for the
+# quality; the cause holds the means to 0.06 and the numbers of groups to 11
+within = {abs = [0.174, 11]}
+cause = "one_iteration_of_leiden"
+what = "NetworkX's leiden_communities makes one iteration of the method and cannot be asked for another (F251), where leidenalg and igraph iterate until nothing changes: its partitions leave nodes whose move gains, so the law of its CPM quality lies lower (on a cycle of 60 nodes the mean is 0.0049 below leidenalg's, Kolmogorov-Smirnov p 1.4e-52)"

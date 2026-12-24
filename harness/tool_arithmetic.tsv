@@ -402,10 +402,11 @@ spatial_scipy_oracle.py	gc[i] = R * np.arctan2(cross, dot)	formula	-	distance or
 spatial_scipy_oracle.py	return np.sqrt(gc ** 2 + dz ** 2)	formula	-	distance or its mean, from coordinates and SciPy neighbours
 spatial_scipy_oracle.py	return np.stack([np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)], axis=1)	formula	-	distance or its mean, from coordinates and SciPy neighbours
 spatial_scipy_oracle.py	self.coords = (R + h)[:, None] * unit_vectors(rows)	formula	-	distance or its mean, from coordinates and SciPy neighbours
+spectral_matrices_networkx_oracle.py	M = np.eye(k) - u * B	formula	-	I - u B, whose determinant is taken
+spectral_matrices_networkx_oracle.py	and determinant_is_zero((q * np.eye(k) - B).astype(np.int64)):	formula	-	whether the determinant of I - u B is 0, in whole numbers
 spectral_matrices_networkx_oracle.py	big = sorted(2.0 + float(np.real(x)) for x in nx.adjacency_spectrum(line)) if len(line) else []	formula	-	spectrum of D + A from that of the line graph
 spectral_matrices_networkx_oracle.py	keep = fx.n - zeros	input	-	count, numbering or bound: no answer is changed
 spectral_matrices_networkx_oracle.py	return [float(x) for x in (L + 2 * A).ravel()]	formula	-	L + 2 A, from two NetworkX matrices
-spectral_matrices_networkx_oracle.py	sign, logabs = np.linalg.slogdet(np.eye(len(B)) - u * B) if len(B) else (1.0, 0.0)	formula	-	determinant of I - u B
 spectral_networkx_oracle.py	alpha = e["alpha_fraction"] / lam if lam > 0 else e["alpha_fraction"]	input	-	damping or attenuation given to the tool
 structure_nx_networkx_oracle.py	nx.greedy_color(g, "DSATUR"), nx.equitable_color(g, big + 1), nx.equitable_color(g, big + 3)]	input	-	input, numbering or bound: no answer is changed
 structure_nx_networkx_oracle.py	return [h.number_of_edges() - g.number_of_edges()] + [alpha[v] for v in range(fx.n)]	formula	-	fill: edges added

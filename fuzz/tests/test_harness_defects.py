@@ -71,6 +71,70 @@ class IharaBass(unittest.TestCase):
             sm.ihara(graph(1, [(0, 0)], False))
 
 
+    def test_a_determinant_of_0_from_the_arcs(self):
+        """NetworkX's side gave the sign and the log of a rounding residue where I - uB is singular: on the complete
+        graph of n nodes every row of it adds to 1 - (n - 2) u (seeds 20261230424 and 20261230626)."""
+        import spectral_matrices_networkx_oracle as sn
+        def complete(n):
+            return graph(n, [(i, j) for i in range(n) for j in range(i)], False)
+        for n, k in ((7, 1), (12, 0)):
+            got = sn.ihara_left(complete(n))
+            self.assertEqual(got[2 * k: 2 * k + 2], [0.0, -math.inf], n)
+            self.assertIn(got[2 - 2 * k], (-1.0, 1.0))
+            self.assertTrue(math.isfinite(got[3 - 2 * k]))
+        self.assertNotIn(0.0, sn.ihara_left(complete(6)))
+        self.assertEqual(sn.ihara_left(graph(3, [], False)), [1.0, 0.0, 1.0, 0.0])
+
+
+class SwapBudget(unittest.TestCase):
+    """NetworkX's random search for three-arc swaps ran out of the 500 tries our script gave it on dense digraphs,
+    where a try rarely hits one, and the row said that there is none (seed 20261230626)."""
+
+    def test_a_dense_digraph_has_its_swaps(self):
+        import rewiring_definition_oracle as rd
+        import rewiring_networkx_oracle as rn
+        d = ROOT / "fuzz" / "cases" / "swap_directed--networkx--c68d1709"
+        arcs = [tuple(map(int, x.split(",")[:2])) for x in (d / "edges.csv").read_text().split()[1:]]
+        e, g = {"fn": "swap_contract", "procedure": "directed"}, graph(10, arcs, True)
+        self.assertEqual(rn.compute(g, e), [(1, 1, 1, 83)])
+        self.assertEqual(rd.compute(g, e), [(1, 1, 1, 83)])
+
+    def test_none_where_none_exists(self):
+        import rewiring_networkx_oracle as rn
+        star = graph(5, [(0, i) for i in range(1, 5)], True)
+        got = rn.compute(star, {"fn": "swap_contract", "procedure": "directed"})
+        self.assertEqual([is_na(x) for x in got], [True])
+
+
+class GreedyWithTies(unittest.TestCase):
+    """The greedy b-matching was given where edges of equal weight compete, so its weight was the tie-break's: 201
+    against NetworKit's 200.5 on a path (seed 20261230626), and on uniform_weights the order of the file."""
+
+    @staticmethod
+    def weighted(n, edges):
+        g = graph(n, [e[:2] for e in edges], False)
+        g.weighted, g.weights = True, [e[2] for e in edges]
+        return g
+
+    def test_ties_that_compete_have_no_value(self):
+        import bmatching_definition_oracle as bd
+        import unit
+        # capacities 1, 2, 3, 1: node 0 can take one of two edges of 0.5, and only one of them leaves 1-2 room
+        with self.assertRaises(unit.Refused):
+            bd.greedy(self.weighted(4, [(0, 1, 0.5), (0, 2, 0.5)]))
+        path = ROOT / "fuzz" / "cases" / "louvain_seeds_weighted--any--51d10465" / "edges.csv"
+        rows = [x.split(",") for x in path.read_text().split()[1:]]
+        with self.assertRaises(unit.Refused):
+            bd.greedy(self.weighted(170, [(int(a), int(b), float(w)) for a, b, w in rows]))
+
+    def test_ties_that_do_not_compete_and_distinct_weights_have_one(self):
+        import bmatching_definition_oracle as bd
+        self.assertEqual(bd.greedy(self.weighted(4, [(1, 2, 0.5), (0, 2, 0.5)])), 1.0)
+        self.assertEqual(bd.greedy(self.weighted(4, [(0, 1, 0.5), (0, 2, 0.75)])), 0.75)
+        # an edge of 0.5 that a heavier one has shut out does not compete
+        self.assertEqual(bd.greedy(self.weighted(4, [(0, 1, 2.5), (0, 2, 0.5), (0, 3, 0.5)])), 2.5)
+
+
 class EulerCircuitOrder(unittest.TestCase):
     """The definition restated nx.eulerian_circuit on the multigraph in edge insertion
     order, but NetworkX walks G.copy(), whose edges are re-added node by node, so the

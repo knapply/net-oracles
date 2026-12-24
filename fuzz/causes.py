@@ -251,10 +251,9 @@ def zero_tie_rows(c) -> bool:
     return c.rows(zero) and all(c.t[i][0] != c.t[i][0] and c.o[i] == (1.0,) for i in zero)
 
 
-@cause
-def zero_ties_in_constraint(c) -> bool:
-    """Burt's constraint on the summed strengths: each side's is the one that sums over the contacts of strength 0 as
-    well, or the one that does not (a node of no strength has none)."""
+def _constraints(c) -> tuple:
+    """Burt's constraint on the summed strengths, over the contacts of strength 0 as well and without them (a node of
+    no strength has none)."""
     z = [[0.0] * c.n for _ in range(c.n)]
     linked = c.nbrs(c.ties, False)
     for u, v, w in c.ties:
@@ -267,21 +266,29 @@ def zero_ties_in_constraint(c) -> bool:
         return math.fsum((p[i][j] + math.fsum(p[i][q] * p[q][j] for q in linked[i] if q != j)) ** 2
                          for j in linked[i] if not real or z[i][j])
     every, real = ([over(i, k) if sums[i] else math.nan for i in range(c.n)] for k in (False, True))
+    return every, real
+
+
+@cause
+def zero_ties_in_constraint(c) -> bool:
+    """Burt's constraint (_constraints): each side's is the one that sums over the contacts of strength 0 as well, or
+    the one that does not."""
+    every, real = _constraints(c)
     return bool(c.zero) and all(_is(c, every, s) or _is(c, real, s) for s in (c.t, c.o))
 
 
 @cause
 def empty_contact_rows(c) -> bool:
     """Per node: a node tied only by ties of weight 0 has no proportion p = 0/0 to give. The tool has no number at
-    its neighbours, whose sums take that proportion, and at no other node with a value; what else differs lies at a
-    tie of weight 0 (zero_tie_near)."""
+    its neighbours, whose sums take that proportion, and at no other node with a value. Everywhere else both sides
+    give Burt's constraint, over the contacts of strength 0 as well or without them (_constraints)."""
     alone = {x for x in range(c.n) if any(x in e[:2] for e in c.ties) and all(w == 0 for u, v, w in c.ties if x in (u, v))}
     beside = {b for u, v, _w in c.ties for a, b in ((u, v), (v, u)) if a in alone}
-    ends = {x for e in c.zero for x in e}
-    adj = c.nbrs(c.ties, False)
-    return (bool(beside) and c.rows(ends | {v for x in ends for v in adj[x]})
-            and all((i in beside or i in alone) == (x[0] != x[0]) for i, x in enumerate(c.t))
-            and all((x[0] == x[0]) or i in alone for i, x in enumerate(c.o)))
+    if not beside or len(c.t) != c.n:
+        return False
+    every, real = _constraints(c)
+    given = [[math.nan if i in beside or i in alone else x for i, x in enumerate(r)] for r in (every, real)]
+    return any(_is(c, r, c.t) for r in given) and any(_is(c, r, c.o) for r in (every, real))
 
 
 @cause
@@ -876,46 +883,6 @@ def adjacency_eigenvalue_repeated(c) -> bool:
     matrix (it returned the next one in place of a copy)."""
     a = _matrix(c, False)
     return _eigenvalue_skipped(c, a, min(3, c.n), True)
-
-
-@cause
-def determinant_zero_row(c) -> bool:
-    """The Ihara-Bass determinant det(I - uA + u^2 (D - I)) is 0 in exact arithmetic at one of the entry's points
-    u = 1/10 and 1/5: it has no sign there and its log is -inf, and what each side gives is the sign and the log of a
-    rounding residue, no larger than rounding can leave. The rows of a point where it is not 0 agree."""
-    if len(c.t) != 4 or len(c.o) != 4 or not 0 < c.n <= 200:
-        return False
-    zero = [k for k, q in enumerate((10, 5)) if _ihara_zero(c, q)]
-    a, b = c.flat(c.t), c.flat(c.o)
-    return bool(zero) and c.rows({2 * k + i for k in zero for i in (0, 1)}) and all(
-        x[2 * k] in (-1, 0, 1) and x[2 * k + 1] <= _ihara_residue(c, 1 / (10, 5)[k]) for k in zero for x in (a, b))
-
-
-def _ihara_zero(c, q) -> bool:
-    """Whether q^2 I - q A + D - I, whole numbers, is singular (elimination without fractions, Bareiss 1968)."""
-    ties = c.nbrs(_simple(c), False)
-    m = [[q * q + len(ties[i]) - 1 if i == j else -q * (j in ties[i]) for j in range(c.n)] for i in range(c.n)]
-    last = 1
-    for k in range(c.n):
-        p = next((i for i in range(k, c.n) if m[i][k]), None)
-        if p is None:
-            return True
-        m[k], m[p] = m[p], m[k]
-        for i in range(k + 1, c.n):
-            m[i] = [0] * (k + 1) + [(x * m[k][k] - m[i][k] * y) // last for x, y in zip(m[i][k + 1:], m[k][k + 1:])]
-        last = m[k][k]
-    return False
-
-
-def _ihara_residue(c, u) -> float:
-    """The log of the largest residue of a determinant that is 0: with a relative error d in each of N rows the
-    determinant moves by at most (1 + d)^N - 1 times the product of the rows' norms (Hadamard), d = 8 N eps for an
-    elimination; the larger of the two forms, n rows of the formula and one row per arc of I - uB."""
-    deg = [len(s) for s in c.nbrs(_simple(c), False)]
-    m = sum(deg) // 2
-    left = sum(k * math.log1p(u * u * max(k - 1, 0)) for k in deg) / 2
-    right = sum(math.log((1 + u * u * (k - 1)) ** 2 + u * u * k) for k in deg) / 2 + (m - c.n) * math.log1p(-u * u)
-    return max(x + math.log(8 * n * n * 2.0 ** -52) for x, n in ((left, max(2 * m, 1)), (right, c.n)))
 
 
 @cause
@@ -2332,6 +2299,36 @@ def seed_laws_near(c) -> bool:
         return False
     return all(abs(x - y) <= most for k, most in ((0, 0.0821), (1, 3))
                for x, y in zip(sorted(r[k] for r in c.t), sorted(r[k] for r in c.o)))
+
+
+@cause
+def one_iteration_of_leiden(c) -> bool:
+    """Seed samples of (CPM quality at 0.1, number of groups), the tool's of one iteration of the Leiden method and the
+    other's of iterations until nothing changes. Every row of both is what some division of this graph into that many
+    connected groups can give (_cpm_of_connected). One iteration falls short: the tool's mean quality is the lower one, by
+    at most 0.06, twice the largest on the corpus (0.030, harness/randomized.md; 0.022 on 82 graphs of two fuzz seeds), and at
+    equal ranks the numbers of groups are at most 11 apart, the largest on those."""
+    if not c.t or len(c.t) != len(c.o) or any(len(r) != 2 or not all(map(math.isfinite, r)) for r in c.t + c.o) \
+            or not c.edges or c.directed:
+        return False
+    short = (sum(r[0] for r in c.o) - sum(r[0] for r in c.t)) / len(c.t)
+    return 0 < short <= 0.06 and all(abs(x - y) <= 11 for x, y in zip(sorted(r[1] for r in c.t), sorted(r[1] for r in c.o))) \
+        and all(_cpm_of_connected(c, *r) for r in {*c.t, *c.o})
+
+
+def _cpm_of_connected(c, q, k) -> bool:
+    """Whether q = (2 e - S / 10) / 2m, with e the edges inside k connected groups of the n nodes and S the sum of the
+    squares of their sizes, for some whole e and S such groups can have: e at least n - k and at most one per pair inside,
+    S of n's parity and between k groups of equal size and one large group with k - 1 single nodes."""
+    n, m = c.n, len(c.edges)
+    if k != k // 1 or not 1 <= k <= n:
+        return False
+    for e in range(int(n - k), m + 1):
+        s = 10 * (2 * e - 2 * m * q)
+        w = round(s)
+        if abs(s - w) <= 1e-4 and (w - n) % 2 == 0 and n * n <= w * k and w <= (n - k + 1) ** 2 + k - 1 and 2 * e <= w - n:
+            return True
+    return False
 
 
 @lru_cache(maxsize=256)

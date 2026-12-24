@@ -53,18 +53,17 @@ swap_directed:
         heads (0 -> 3, 2 -> 1) keeps every degree. That two-arc move is another procedure and
         would be another entry.
     networkx:
-      call: "nx.directed_edge_swap(G, nswap = 5, max_tries = 500, seed = 7); our script compares its result with G: the in- and out-degrees, the self-loops, the number of arcs; NA where NetworkX raises (500 tries without 5 swaps, fewer than four nodes or three arcs)"
+      call: "nx.directed_edge_swap(G, nswap = 5, max_tries = 100000, seed = 7); our script compares its result with G: the in- and out-degrees, the self-loops, the number of arcs; NA where NetworkX raises (100,000 tries without 5 swaps, fewer than four nodes or three arcs)"
       expect: [{instead: [NA]}]
       differs_when: [three_nodes]
-      differs_on: [real_small_bea_use71, real_small_borders_africa]
       reason: >-
-        A budgeted random search: NetworkX gives up after 500 tries without 5 valid swaps
-        (NetworkXAlgorithmError; the oracle writes NA) where the definition finds that a swap
-        exists. Measured: on bea_use71 (3,817 of the 4,970 possible arcs) under every seed 0 to
-        7, on borders_africa under seed 7 and 2 of the 7 others; whether the budget suffices is
-        a property of the draw, not of the network. On three nodes NetworkX raises ('DiGraph has
-        fewer than four nodes'; NA) whatever the arcs, though the directed triangle 0 -> 1 -> 2
-        -> 0 has a swap, its reversal (a -> c -> b -> a), which the definition finds.
+        On three nodes NetworkX raises ('DiGraph has fewer than four nodes'; NA) whatever the arcs,
+        though the directed triangle 0 -> 1 -> 2 -> 0 has a swap, its reversal
+        (a -> c -> b -> a), which the definition finds.
+      note: >-
+        A random search with a budget of tries, which our script sets: with 500 it gave up on
+        bea_use71 (3,881 of the 4,970 possible arcs) and borders_africa, where a try succeeds with
+        probability 0.0008 and 0.004, though a swap exists.
 
 reference_random:
   non_numbers: [NA]

@@ -275,7 +275,8 @@ def committed(entry: str, values: dict, edges: list[tuple], n: int, named=None, 
             for o, v in sides.items():
                 d = root / "values" / o / "g"
                 d.mkdir(parents=True, exist_ok=True)
-                (d / f"{e}.csv").write_text("value\n" + "".join(f"{x!r}\n" for x in v))
+                (d / f"{e}.csv").write_text("value\n" + "".join(
+                    (" ".join(map(repr, x)) if isinstance(x, tuple) else repr(x)) + "\n" for x in v))
         res = triage.triage(root, committed_manifest(), triage.load_known())
     return {(r["a"], r["b"]): r["status"] for r in res["rows"] if r["outcome"] == "differs" and r["entry"] == entry}
 
@@ -522,16 +523,27 @@ class Cause(unittest.TestCase):
         rows = [(3.0,), (4.0,), (1.0,)]
         self.assertFalse(causes.holds("votes_of_rounding", 6, edges, False, rows, [(x,) for x in right]))    # no defect
 
-    def test_the_noise_of_a_determinant_of_0_is_known_with_either_sign(self):
-        """H8: on K12 the determinant is 0 at u = 1/10 and not at 1/5."""
-        name, a = "gmx_ihara_bass--any--d615304d", [1.0, -37.76, -1.0, 2.742508666295103]
-        for b, want in (([-1.0, -35.8, -1.0, 2.742508666295104], "known"), ([-1.0, -35.8, 1.0, 2.742508666295104], "unknown"),
-                        ([-1.0, -35.8, -1.0, 2.7426], "unknown"), ([-1.0, -10.0, -1.0, 2.742508666295104], "unknown"),
-                        ([0.5, -35.8, -1.0, 2.742508666295104], "unknown")):
-            self.assertEqual(self.case(name, {"definition": a, "networkx": b}), want, b)
-        ring = [(i, (i + 1) % 6, 1.0) for i in range(6)]       # 2-regular: the zero is at u = 1
-        got = committed("gmx_ihara_bass", {"definition": a, "networkx": [-1.0, *a[1:]]}, ring, 6)
-        self.assertEqual(set(got.values()), {"unknown"})
+    def test_a_sample_of_one_leiden_iteration_is_known_only_below_the_others(self):
+        """O42: on a cycle of 60 nodes a division into k arcs has the CPM quality (2 (60 - k) - S / 10) / 120, S the sum
+        of the squares of the arcs' lengths."""
+        def row(*arcs):
+            self.assertEqual(sum(arcs), 60)
+            return ((2 * (60 - len(arcs)) - sum(x * x for x in arcs) / 10) / 120, float(len(arcs)))
+        best, less, least = row(*[5] * 8, *[4] * 5), row(*[5] * 6, *[4] * 6, 6), row(*[5] * 6, *[4] * 4, *[7] * 2)
+        name = "leiden_seeds_cpm--networkx--75f6dd2d"
+        stable = [best] * 150 + [less] * 50
+
+        def status(nx, other=stable):
+            meta = json.loads((ROOT / "fuzz" / "cases" / name / "meta.json").read_text())
+            edges = triage.weighted_edges((ROOT / "fuzz" / "cases" / name / "edges.csv").read_text())
+            sides = {"leidenalg": other, "networkx": nx, "pyigraph": other}
+            return committed("leiden_seeds_cpm", sides, edges, meta["n"], tags=meta["tags"]).get(("leidenalg", "networkx"))
+        self.assertEqual(status([less] * 150 + [least] * 50), "known")
+        self.assertIsNone(status(stable))
+        self.assertEqual(status(stable, [less] * 150 + [least] * 50), "unknown")                  # the better sample
+        self.assertEqual(status([(less[0] - 0.001, less[1])] * 200), "unknown")                    # no division has it
+        self.assertEqual(status([row(60)] * 200), "unknown")                                       # one group: far below
+        self.assertEqual(status([(less[0], 0.0)] * 200), "unknown")
 
     def test_a_negative_loop_out_of_reach_is_known_and_one_in_reach_is_not(self):
         """O39: NetworkX's mark of a negative cycle (nan) against the distances from node 0."""
@@ -582,6 +594,7 @@ class Cause(unittest.TestCase):
         name, right = "constraint_weighted--pyigraph--b1f3a2e2", [5 / 9, 0.625, NAN, 29 / 49, 17 / 32]
         for d, ig, want in ((right, [NAN, 0.625, NAN, 29 / 49, NAN], "known"), (right, [NAN, 0.625, NAN, 29 / 49, 17 / 32], "unknown"),
                             (right, [NAN, NAN, NAN, 29 / 49, NAN], "unknown"), (right, [NAN, 0.625, 0.0, 29 / 49, NAN], "unknown"),
+                            (right, [NAN, 0.7, NAN, 29 / 49, NAN], "unknown"), ([0.0] * 5, [NAN, 0.625, NAN, 29 / 49, NAN], "unknown"),
                             ([NAN, *right[1:]], [NAN, 0.625, NAN, 29 / 49, NAN], "unknown")):
             self.assertEqual(self.case(name, {"definition": d, "pyigraph": ig}), want, ig)
 
