@@ -49,7 +49,7 @@ from pathlib import Path
 
 if str(Path(__file__).resolve().parents[2]) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from runner import cells  # noqa: E402
+from runner import cells, references  # noqa: E402
 
 
 _FETCHES = [0]
@@ -202,6 +202,8 @@ def transform(fault, req, line):
     if not isinstance(resp, dict) or resp.get("ok") is not True:
         return line
     op = req.get("op") if isinstance(req, dict) else None
+    if op == "call":
+        _GRAPH["mode"] = (req.get("settings") or {}).get("mode")
     if op == "load" and fault["fault"] in RANDOMIZED and req.get("path"):
         from runner import objects
         _GRAPH["graph"] = objects.Graph.from_csv(req["path"], req["n"], req.get("directed", False),
@@ -221,7 +223,9 @@ def transform(fault, req, line):
     elif op == "call" and fault["fault"] == "REFUSE":
         resp = {"ok": False, "unsupported": "planted refusal"}
     elif op == "fetch" and fault["fault"] in ("P1", "P3", "SET", "MUT", "MUT1", "EXTRA", "PERM") + RANDOMIZED:
-        fn = perturb_blocks if fault["fault"] in RANDOMIZED else perturb
+        # planted on the form the judge compares: other labels for the same groups would be no fault
+        fn = perturb_blocks if fault["fault"] in RANDOMIZED else (
+            lambda f, vals: perturb(f, references.received(vals, _GRAPH.get("mode"))))
         if isinstance(resp.get("values"), list):
             # null is NA (no value, runner/cells.py): planted on as the NaN it is, sent back as null
             resp["values"] = [cells.to_json(v) for v in fn(fault, [float(cells.from_json(v)) for v in resp["values"]])]

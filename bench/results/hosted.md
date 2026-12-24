@@ -58,6 +58,8 @@ Thread modes are never mixed: in mode `one thread` every subject is offered one 
 
 Per graph group, thread mode and measure: median seconds, and the ratio of each tool's median time to the reference of its work class that ran the same number of threads (above 1: slower), with the 95% bootstrap interval: in mode `all cores` the tools that used every core are compared with each other, and the tools that used one with each other; a verdict never sets several threads against one. With several replicate jobs (separate machines) the ratio is the median of the replicates and the interval spans all of theirs. Only tools declaring the same work are compared; flagged cells (clock, threads, load, unequal work) get no ratio. Peak MB: the resident memory of the tool's process group at its peak during one call, above what it held before the graph was read (the median of the replicates; empty where the records do not hold it).
 
+gapbs: 486 timed cells (bfs, components, triangles) keep their times and get no ratio (`work-unproven`), because their digests hold no count to check against the other tools', so nothing shows that the same work was done.
+
 ### d8, one thread: betweenness (16 sources)
 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
@@ -129,28 +131,28 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
 | dgnm10 | one search from the first source, every reachable node | pyigraph | 1 | 5.83e-05 (batched) | 1 |  | 3 | reference | 20.5 |
-| dgnm10 | one search from the first source, every reachable node | gapbs | 1 | 1.01e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 20.5 |
+| dgnm10 | one search from the first source, every reachable node | gapbs | 1 | 1.01e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)) | 20.5 |
 | dgnm10 | one search from the first source, every reachable node | graphblas | 1 | 0.0044 (batched) | 75.5 | [73.4, 101] | 3 | slower (wide interval) | 182.6 |
 | dgnm10 | one search from the first source, every reachable node | graphtool | 1 | 6.97e-05 (batched) | 1.17 | [0.952, 1.21] | 3 | unresolved | 10.6 |
 | dgnm10 | one search from the first source, every reachable node | igraph | 1 | 0.000282 (batched) | 4.73 | [4.3, 5.49] | 3 | slower (wide interval) | 0.5 |
 | dgnm10 | one search from the first source, every reachable node | networkit | 1 | 3.45e-05 (batched) | 0.613 | [0.589, 0.647] | 3 | faster | 1.9 |
 | dgnm10 | one search from the first source, every reachable node | networkx | 1 | 0.00045 (batched) | 7.73 | [7.41, 8.74] | 3 | slower | 20.7 |
 | dgnm8 | one search from the first source, every reachable node | pyigraph | 1 | 8.74e-06 (batched) | 1 |  | 3 | reference | 19.2 |
-| dgnm8 | one search from the first source, every reachable node | gapbs | 1 | 1.12e-06 (batched) |  |  | 3 | flagged (clock-fast; clock-resolution (its clock counts in steps of 1e-05 s)); flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 20.3 |
+| dgnm8 | one search from the first source, every reachable node | gapbs | 1 | 1.12e-06 (batched) |  |  | 3 | flagged (clock-fast; clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)); flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)) | 20.3 |
 | dgnm8 | one search from the first source, every reachable node | graphblas | 1 | 0.00135 (batched) | 145 | [128, 224] | 3 | slower (wide interval) | 179.9 |
 | dgnm8 | one search from the first source, every reachable node | graphtool | 1 | 5.61e-05 (batched) | 5.09 | [4.87, 6.68] | 3 | slower (wide interval) | 10.3 |
 | dgnm8 | one search from the first source, every reachable node | igraph | 1 | 0.000127 (batched) | 12.8 | [11.7, 14.5] | 3 | slower (wide interval) | 0.6 |
 | dgnm8 | one search from the first source, every reachable node | networkit | 1 | 8.62e-06 (batched) | 0.97 | [0.872, 0.989] | 3 | unresolved | 1.7 |
 | dgnm8 | one search from the first source, every reachable node | networkx | 1 | 5.89e-05 (batched) | 6.43 | [6.15, 6.75] | 3 | slower | 18.5 |
 | dkron10 | one search from the first source, every reachable node | pyigraph | 1 | 5.32e-05 (batched) | 1 |  | 3 | reference | 21.1 |
-| dkron10 | one search from the first source, every reachable node | gapbs | 1 | 1.01e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 20.6 |
+| dkron10 | one search from the first source, every reachable node | gapbs | 1 | 1.01e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)) | 20.6 |
 | dkron10 | one search from the first source, every reachable node | graphblas | 1 | 0.00579 (batched) | 118 | [109, 132] | 3 | slower (wide interval) | 184 |
 | dkron10 | one search from the first source, every reachable node | graphtool | 1 | 7.01e-05 (batched) | 1.32 | [1.12, 1.33] | 3 | slower | 10.7 |
 | dkron10 | one search from the first source, every reachable node | igraph | 1 | 0.000254 (batched) | 4.76 | [4.29, 5.17] | 3 | slower | 0.6 |
 | dkron10 | one search from the first source, every reachable node | networkit | 1 | 3.94e-05 (batched) | 0.821 | [0.737, 0.915] | 3 | unresolved | 2.2 |
 | dkron10 | one search from the first source, every reachable node | networkx | 1 | 0.000466 (batched) | 8.75 | [8.3, 10.3] | 3 | slower (wide interval) | 21.5 |
 | dkron8 | one search from the first source, every reachable node | pyigraph | 1 | 8.86e-06 (batched) | 1 |  | 3 | reference | 19.3 |
-| dkron8 | one search from the first source, every reachable node | gapbs | 1 | 8.6e-08 (batched) |  |  | 3 | flagged (clock-fast; clock-resolution (its clock counts in steps of 1e-05 s)); flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 20.4 |
+| dkron8 | one search from the first source, every reachable node | gapbs | 1 | 8.6e-08 (batched) |  |  | 3 | flagged (clock-fast; clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)); flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)) | 20.4 |
 | dkron8 | one search from the first source, every reachable node | graphblas | 1 | 0.00146 (batched) | 162 | [143, 252] | 3 | slower (wide interval) | 180.1 |
 | dkron8 | one search from the first source, every reachable node | graphtool | 1 | 5.66e-05 (batched) | 5.26 | [4.77, 6.81] | 3 | slower (wide interval) | 10.3 |
 | dkron8 | one search from the first source, every reachable node | igraph | 1 | 0.000129 (batched) | 13.7 | [11.5, 14.5] | 3 | slower (wide interval) | 0.6 |
@@ -163,28 +165,28 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 |---|---|---|---|---|---|---|---|---|---|
 | dgnm10 | one search from the first source, every reachable node | networkit | 4 | 3.44e-05 (batched) | 1 |  | 3 | reference | 1.9 |
 | dgnm10 | one search from the first source, every reachable node | pyigraph | 1 | 5.88e-05 (batched) | 1 |  | 3 | reference | 20.6 |
-| dgnm10 | one search from the first source, every reachable node | gapbs | 4 | 2.05e-05 (batched) |  |  | 3 | flagged (clock-fast; clock-resolution (its clock counts in steps of 1e-05 s)); flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 24.9 |
+| dgnm10 | one search from the first source, every reachable node | gapbs | 4 | 2.05e-05 (batched) |  |  | 3 | flagged (clock-fast; clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)); flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)) | 24.9 |
 | dgnm10 | one search from the first source, every reachable node | graphblas | 4 | 0.00444 (batched) | 129 | [118, 146] | 3 | slower (wide interval) | 182.6 |
 | dgnm10 | one search from the first source, every reachable node | graphtool | 4 | 0.000115 (batched) | 3.33 | [2.85, 3.58] | 3 | slower (wide interval) | 10.7 |
 | dgnm10 | one search from the first source, every reachable node | igraph | 1 | 0.00028 (batched) | 4.62 | [3.89, 5.18] | 3 | slower (wide interval) | 0.5 |
 | dgnm10 | one search from the first source, every reachable node | networkx | 1 | 0.000441 (batched) | 7.5 | [6.82, 8.64] | 3 | slower (wide interval) | 20.7 |
 | dgnm8 | one search from the first source, every reachable node | networkit | 4 | 8.63e-06 (batched) | 1 |  | 3 | reference | 1.7 |
 | dgnm8 | one search from the first source, every reachable node | pyigraph | 1 | 8.66e-06 (batched) | 1 |  | 3 | reference | 19.2 |
-| dgnm8 | one search from the first source, every reachable node | gapbs | 4 | 1.17e-05 (batched) |  |  | 3 | flagged (clock-fast; clock-resolution (its clock counts in steps of 1e-05 s)); flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 24.8 |
+| dgnm8 | one search from the first source, every reachable node | gapbs | 4 | 1.17e-05 (batched) |  |  | 3 | flagged (clock-fast; clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)); flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)) | 24.8 |
 | dgnm8 | one search from the first source, every reachable node | graphblas | 4 | 0.00135 (batched) | 156 | [133, 235] | 3 | slower (wide interval) | 179.9 |
 | dgnm8 | one search from the first source, every reachable node | graphtool | 4 | 5.79e-05 (batched) | 6.03 | [4.88, 6.89] | 3 | slower (wide interval) | 10.3 |
 | dgnm8 | one search from the first source, every reachable node | igraph | 1 | 0.000124 (batched) | 12.7 | [11.3, 14.6] | 3 | slower (wide interval) | 0.5 |
 | dgnm8 | one search from the first source, every reachable node | networkx | 1 | 5.87e-05 (batched) | 6.37 | [5.85, 6.8] | 3 | slower | 18.5 |
 | dkron10 | one search from the first source, every reachable node | networkit | 4 | 3.93e-05 (batched) | 1 |  | 3 | reference | 2.1 |
 | dkron10 | one search from the first source, every reachable node | pyigraph | 1 | 5.39e-05 (batched) | 1 |  | 3 | reference | 21.1 |
-| dkron10 | one search from the first source, every reachable node | gapbs | 4 | 2.03e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 25.1 |
+| dkron10 | one search from the first source, every reachable node | gapbs | 4 | 2.03e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)) | 25.1 |
 | dkron10 | one search from the first source, every reachable node | graphblas | 4 | 0.00582 (batched) | 148 | [137, 156] | 3 | slower | 184 |
 | dkron10 | one search from the first source, every reachable node | graphtool | 4 | 0.000113 (batched) | 2.87 | [2.35, 2.93] | 3 | slower (wide interval) | 10.9 |
 | dkron10 | one search from the first source, every reachable node | igraph | 1 | 0.000244 (batched) | 4.53 | [4.04, 5] | 3 | slower (wide interval) | 0.5 |
 | dkron10 | one search from the first source, every reachable node | networkx | 1 | 0.000466 (batched) | 8.51 | [8.02, 10.1] | 3 | slower (wide interval) | 21.6 |
 | dkron8 | one search from the first source, every reachable node | networkit | 4 | 9.15e-06 (batched) | 1 |  | 3 | reference | 1.7 |
 | dkron8 | one search from the first source, every reachable node | pyigraph | 1 | 8.94e-06 (batched) | 1 |  | 3 | reference | 19.3 |
-| dkron8 | one search from the first source, every reachable node | gapbs | 4 | 1.02e-05 (batched) |  |  | 3 | flagged (clock-fast; clock-resolution (its clock counts in steps of 1e-05 s)); flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 24.7 |
+| dkron8 | one search from the first source, every reachable node | gapbs | 4 | 1.02e-05 (batched) |  |  | 3 | flagged (clock-fast; clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)); flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)) | 24.7 |
 | dkron8 | one search from the first source, every reachable node | graphblas | 4 | 0.00147 (batched) | 160 | [139, 243] | 3 | slower (wide interval) | 180.1 |
 | dkron8 | one search from the first source, every reachable node | graphtool | 4 | 5.73e-05 (batched) | 5.61 | [4.59, 6.27] | 3 | slower (wide interval) | 10.3 |
 | dkron8 | one search from the first source, every reachable node | igraph | 1 | 0.000128 (batched) | 12.5 | [11.7, 14.3] | 3 | slower (wide interval) | 0.5 |
@@ -253,7 +255,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
 | dgnm10 | weak components of the whole graph | pyigraph | 1 | 2.83e-05 (batched) | 1 |  | 3 | reference | 20.5 |
-| dgnm10 | weak components of the whole graph | gapbs | 1 | 2.03e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 21.2 |
+| dgnm10 | weak components of the whole graph | gapbs | 1 | 2.03e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of components)) | 21.2 |
 | dgnm10 | weak components of the whole graph | graphtool | 1 | 6.24e-05 (batched) | 1.79 | [1.59, 2.21] | 3 | slower (wide interval) | 10.7 |
 | dgnm10 | weak components of the whole graph | igraph | 1 | 0.000129 (batched) | 4.19 | [3.21, 7.83] | 3 | slower (wide interval) | 57.1 |
 | dgnm10 | weak components of the whole graph | networkit | 1 | 2.69e-05 (batched) | 0.752 | [0.726, 0.952] | 3 | unresolved | 2.9 |
@@ -261,7 +263,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | dgnm10 | weak components of the whole graph | nx_parallel |  |  |  |  | 3 | unsupported |  |
 | dgnm10 | weak components of the whole graph | sna | 1 | 0.0102 (batched) | 312 | [254, 487] | 3 | slower (wide interval) | 0.6 |
 | dgnm8 | weak components of the whole graph | pyigraph | 1 | 8.18e-06 (batched) | 1 |  | 3 | reference | 19.2 |
-| dgnm8 | weak components of the whole graph | gapbs | 1 | 1.02e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 21.8 |
+| dgnm8 | weak components of the whole graph | gapbs | 1 | 1.02e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of components)) | 21.8 |
 | dgnm8 | weak components of the whole graph | graphtool | 1 | 3.21e-05 (batched) | 3.47 | [3.13, 3.98] | 3 | slower (wide interval) | 10.4 |
 | dgnm8 | weak components of the whole graph | igraph | 1 | 5.52e-05 (batched) | 5.42 | [4.85, 6.92] | 3 | slower (wide interval) | 25.7 |
 | dgnm8 | weak components of the whole graph | networkit | 1 | 6.34e-06 (batched) | 0.668 | [0.649, 0.779] | 3 | faster | 2.8 |
@@ -269,7 +271,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | dgnm8 | weak components of the whole graph | nx_parallel |  |  |  |  | 3 | unsupported |  |
 | dgnm8 | weak components of the whole graph | sna | 1 | 0.00199 (batched) | 224 | [184, 279] | 3 | slower (wide interval) | 0.3 |
 | dkron10 | weak components of the whole graph | pyigraph | 1 | 0.000113 (batched) | 1 |  | 3 | reference | 21.1 |
-| dkron10 | weak components of the whole graph | gapbs | 1 | 2.06e-05 (batched) |  |  | 3 | flagged (clock-fast; clock-resolution (its clock counts in steps of 1e-05 s)); flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 21.2 |
+| dkron10 | weak components of the whole graph | gapbs | 1 | 2.06e-05 (batched) |  |  | 3 | flagged (clock-fast; clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of components)); flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of components)) | 21.2 |
 | dkron10 | weak components of the whole graph | graphtool | 1 | 6.29e-05 (batched) | 0.564 | [0.314, 0.636] | 3 | faster (wide interval) | 10.7 |
 | dkron10 | weak components of the whole graph | igraph | 1 | 0.000148 (batched) | 1.41 | [1.29, 1.71] | 3 | slower (wide interval) | 55 |
 | dkron10 | weak components of the whole graph | networkit | 1 | 3.44e-05 (batched) | 0.304 | [0.192, 0.317] | 3 | faster (wide interval) | 3.3 |
@@ -277,7 +279,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | dkron10 | weak components of the whole graph | nx_parallel |  |  |  |  | 3 | unsupported |  |
 | dkron10 | weak components of the whole graph | sna | 1 | 0.0145 (batched) | 129 | [73, 169] | 3 | slower (wide interval) | 1.4 |
 | dkron8 | weak components of the whole graph | pyigraph | 1 | 2.54e-05 (batched) | 1 |  | 3 | reference | 19.3 |
-| dkron8 | weak components of the whole graph | gapbs | 1 | 1.02e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 21.7 |
+| dkron8 | weak components of the whole graph | gapbs | 1 | 1.02e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of components)) | 21.7 |
 | dkron8 | weak components of the whole graph | graphtool | 1 | 3.37e-05 (batched) | 1.34 | [1.26, 1.54] | 3 | slower (wide interval) | 10.4 |
 | dkron8 | weak components of the whole graph | igraph | 1 | 5.76e-05 (batched) | 2.27 | [2.23, 2.72] | 3 | slower (wide interval) | 25.4 |
 | dkron8 | weak components of the whole graph | networkit | 1 | 8.09e-06 (batched) | 0.328 | [0.303, 0.348] | 3 | faster | 2.8 |
@@ -291,7 +293,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 |---|---|---|---|---|---|---|---|---|---|
 | dgnm10 | weak components of the whole graph | networkit | 4 | 2.71e-05 (batched) | 1 |  | 3 | reference | 3 |
 | dgnm10 | weak components of the whole graph | pyigraph | 1 | 2.85e-05 (batched) | 1 |  | 3 | reference | 20.6 |
-| dgnm10 | weak components of the whole graph | gapbs | 4 | 3.18e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 21 |
+| dgnm10 | weak components of the whole graph | gapbs | 4 | 3.18e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of components)) | 21 |
 | dgnm10 | weak components of the whole graph | graphtool | 4 | 6.09e-05 (batched) | 2.32 | [2.16, 2.41] | 3 | slower | 10.8 |
 | dgnm10 | weak components of the whole graph | igraph | 1 | 0.000129 (batched) | 4.29 | [3.23, 7.69] | 3 | slower (wide interval) | 57 |
 | dgnm10 | weak components of the whole graph | networkx | 1 | 0.00034 (batched) | 11.5 | [9.73, 12] | 3 | slower (wide interval) | 20.8 |
@@ -299,7 +301,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | dgnm10 | weak components of the whole graph | sna | 1 | 0.00981 (batched) | 314 | [241, 457] | 3 | slower (wide interval) | 0.6 |
 | dgnm8 | weak components of the whole graph | networkit | 4 | 6.34e-06 (batched) | 1 |  | 3 | reference | 2.8 |
 | dgnm8 | weak components of the whole graph | pyigraph | 1 | 8.26e-06 (batched) | 1 |  | 3 | reference | 19.2 |
-| dgnm8 | weak components of the whole graph | gapbs | 4 | 2.04e-05 (batched) |  |  | 3 | flagged (clock-fast; clock-resolution (its clock counts in steps of 1e-05 s)); flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 21.1 |
+| dgnm8 | weak components of the whole graph | gapbs | 4 | 2.04e-05 (batched) |  |  | 3 | flagged (clock-fast; clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of components)); flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of components)) | 21.1 |
 | dgnm8 | weak components of the whole graph | graphtool | 4 | 3.37e-05 (batched) | 5.22 | [4.77, 5.47] | 3 | slower | 10.4 |
 | dgnm8 | weak components of the whole graph | igraph | 1 | 5.51e-05 (batched) | 5.36 | [5.03, 6.82] | 3 | slower (wide interval) | 25.7 |
 | dgnm8 | weak components of the whole graph | networkx | 1 | 4.99e-05 (batched) | 6.05 | [5.75, 6.4] | 3 | slower | 18.5 |
@@ -307,7 +309,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | dgnm8 | weak components of the whole graph | sna | 1 | 0.00196 (batched) | 221 | [179, 263] | 3 | slower (wide interval) | 0.3 |
 | dkron10 | weak components of the whole graph | networkit | 4 | 3.47e-05 (batched) | 1 |  | 3 | reference | 3.2 |
 | dkron10 | weak components of the whole graph | pyigraph | 1 | 0.000113 (batched) | 1 |  | 3 | reference | 21.1 |
-| dkron10 | weak components of the whole graph | gapbs | 4 | 3.99e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 21 |
+| dkron10 | weak components of the whole graph | gapbs | 4 | 3.99e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of components)) | 21 |
 | dkron10 | weak components of the whole graph | graphtool | 4 | 6.3e-05 (batched) | 1.81 | [1.63, 2.07] | 3 | slower (wide interval) | 11 |
 | dkron10 | weak components of the whole graph | igraph | 1 | 0.000149 (batched) | 1.41 | [1.3, 1.7] | 3 | slower (wide interval) | 55 |
 | dkron10 | weak components of the whole graph | networkx | 1 | 0.00101 (batched) | 9.65 | [5.03, 9.92] | 3 | slower (wide interval) | 21.6 |
@@ -315,7 +317,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | dkron10 | weak components of the whole graph | sna | 1 | 0.0132 (batched) | 116 | [81.2, 176] | 3 | slower (wide interval) | 1.4 |
 | dkron8 | weak components of the whole graph | networkit | 4 | 8.11e-06 (batched) | 1 |  | 3 | reference | 2.8 |
 | dkron8 | weak components of the whole graph | pyigraph | 1 | 2.55e-05 (batched) | 1 |  | 3 | reference | 19.3 |
-| dkron8 | weak components of the whole graph | gapbs | 4 | 2.04e-05 (batched) |  |  | 3 | flagged (clock-fast; clock-resolution (its clock counts in steps of 1e-05 s)); flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 21.3 |
+| dkron8 | weak components of the whole graph | gapbs | 4 | 2.04e-05 (batched) |  |  | 3 | flagged (clock-fast; clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of components)); flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of components)) | 21.3 |
 | dkron8 | weak components of the whole graph | graphtool | 4 | 3.25e-05 (batched) | 4.2 | [3.65, 4.49] | 3 | slower (wide interval) | 10.4 |
 | dkron8 | weak components of the whole graph | igraph | 1 | 5.74e-05 (batched) | 2.25 | [2.12, 2.58] | 3 | slower (wide interval) | 25.4 |
 | dkron8 | weak components of the whole graph | networkx | 1 | 0.000126 (batched) | 6.4 | [4.85, 6.72] | 3 | slower (wide interval) | 18.6 |
@@ -431,7 +433,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
 | dgnm10 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.000289 (batched) | 1 |  | 3 | reference | 20.6 |
-| dgnm10 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.000373 (batched) | 1.18 | [1.01, 1.41] | 3 | unresolved | 21.2 |
+| dgnm10 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.000373 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 21.2 |
 | dgnm10 | triangles at every node (counts or local clustering) | graphblas | 1 | 0.0139 (batched) | 37.4 | [36.1, 59.7] | 3 | slower (wide interval) | 190.7 |
 | dgnm10 | triangles at every node (counts or local clustering) | graphtool |  |  |  |  | 3 | unsupported |  |
 | dgnm10 | triangles at every node (counts or local clustering) | igraph | 1 | 0.000547 (batched) | 1.52 | [1.48, 2.08] | 3 | slower (wide interval) | 57.4 |
@@ -439,7 +441,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | dgnm10 | triangles at every node (counts or local clustering) | networkx | 1 | 0.0102 (batched) | 29.6 | [26.5, 42.7] | 3 | slower (wide interval) | 34.8 |
 | dgnm10 | triangles at every node (counts or local clustering) | nx_parallel | 1 | 0.0107 (batched) | 31.3 | [27.9, 45.6] | 3 | slower (wide interval) | 27.4 |
 | dgnm8 | triangles at every node (counts or local clustering) | pyigraph | 1 | 4.43e-05 (batched) | 1 |  | 3 | reference | 19.2 |
-| dgnm8 | triangles at every node (counts or local clustering) | gapbs | 1 | 3.02e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 21.9 |
+| dgnm8 | triangles at every node (counts or local clustering) | gapbs | 1 | 3.02e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of clustering_mean, triangles)) | 21.9 |
 | dgnm8 | triangles at every node (counts or local clustering) | graphblas | 1 | 0.0036 (batched) | 91.7 | [50.2, 105] | 3 | slower (wide interval) | 187.4 |
 | dgnm8 | triangles at every node (counts or local clustering) | graphtool |  |  |  |  | 3 | unsupported |  |
 | dgnm8 | triangles at every node (counts or local clustering) | igraph | 1 | 0.000113 (batched) | 2.55 | [2.09, 2.83] | 3 | slower (wide interval) | 26 |
@@ -447,7 +449,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | dgnm8 | triangles at every node (counts or local clustering) | networkx | 1 | 0.0023 (batched) | 58.7 | [32.1, 71.8] | 3 | slower (wide interval) | 31.7 |
 | dgnm8 | triangles at every node (counts or local clustering) | nx_parallel | 1 | 0.00245 (batched) | 64.7 | [34.3, 78.2] | 3 | slower (wide interval) | 28.6 |
 | dkron10 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.00113 (batched) | 1 |  | 3 | reference | 21.3 |
-| dkron10 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.00115 (batched) | 1.06 | [1, 1.06] | 3 | within band | 21.3 |
+| dkron10 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.00115 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 21.3 |
 | dkron10 | triangles at every node (counts or local clustering) | graphblas | 1 | 0.0195 (batched) | 17.2 | [16.6, 20.4] | 3 | slower (wide interval) | 194.2 |
 | dkron10 | triangles at every node (counts or local clustering) | graphtool |  |  |  |  | 3 | unsupported |  |
 | dkron10 | triangles at every node (counts or local clustering) | igraph | 1 | 0.00142 (batched) | 1.26 | [1.25, 1.29] | 3 | slower | 55.3 |
@@ -455,7 +457,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | dkron10 | triangles at every node (counts or local clustering) | networkx | 1 | 0.0237 (batched) | 20.9 | [20.1, 22.8] | 3 | slower | 35.7 |
 | dkron10 | triangles at every node (counts or local clustering) | nx_parallel | 1 | 0.0242 (batched) | 21.4 | [20.9, 23.4] | 3 | slower | 28.3 |
 | dkron8 | triangles at every node (counts or local clustering) | pyigraph | 1 | 7.31e-05 (batched) | 1 |  | 3 | reference | 19.3 |
-| dkron8 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.000126 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 21.9 |
+| dkron8 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.000126 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of clustering_mean, triangles)) | 21.9 |
 | dkron8 | triangles at every node (counts or local clustering) | graphblas | 1 | 0.00386 (batched) | 59.4 | [25.1, 62.1] | 3 | slower (wide interval) | 189.6 |
 | dkron8 | triangles at every node (counts or local clustering) | graphtool |  |  |  |  | 3 | unsupported |  |
 | dkron8 | triangles at every node (counts or local clustering) | igraph | 1 | 0.000154 (batched) | 2.09 | [1.57, 2.16] | 3 | slower (wide interval) | 25.7 |
@@ -469,7 +471,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 |---|---|---|---|---|---|---|---|---|---|
 | dgnm10 | triangles at every node (counts or local clustering) | graphblas | 4 | 0.0139 (batched) | 1 |  | 3 | reference | 190.8 |
 | dgnm10 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.000288 (batched) | 1 |  | 3 | reference | 20.6 |
-| dgnm10 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.000132 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 21 |
+| dgnm10 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.000132 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of clustering_mean, triangles)) | 21 |
 | dgnm10 | triangles at every node (counts or local clustering) | graphtool |  |  |  |  | 3 | unsupported |  |
 | dgnm10 | triangles at every node (counts or local clustering) | igraph | 1 | 0.00054 (batched) | 1.49 | [1.44, 2.07] | 3 | slower (wide interval) | 57.3 |
 | dgnm10 | triangles at every node (counts or local clustering) | networkit |  |  |  |  | 3 | unsupported |  |
@@ -477,23 +479,23 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | dgnm10 | triangles at every node (counts or local clustering) | nx_parallel | 4 | 0.0147 (batched) | 1.06 | [0.916, 1.32] | 3 | unresolved | 258 |
 | dgnm8 | triangles at every node (counts or local clustering) | graphblas | 4 | 0.00354 (batched) | 1 |  | 3 | reference | 187.5 |
 | dgnm8 | triangles at every node (counts or local clustering) | pyigraph | 1 | 4.48e-05 (batched) | 1 |  | 3 | reference | 19.2 |
-| dgnm8 | triangles at every node (counts or local clustering) | gapbs | 4 | 2.07e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 21.3 |
+| dgnm8 | triangles at every node (counts or local clustering) | gapbs | 4 | 2.07e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of clustering_mean, triangles)) | 21.3 |
 | dgnm8 | triangles at every node (counts or local clustering) | graphtool |  |  |  |  | 3 | unsupported |  |
 | dgnm8 | triangles at every node (counts or local clustering) | igraph | 1 | 0.000114 (batched) | 2.52 | [2.03, 2.57] | 3 | slower (wide interval) | 26 |
 | dgnm8 | triangles at every node (counts or local clustering) | networkit |  |  |  |  | 3 | unsupported |  |
 | dgnm8 | triangles at every node (counts or local clustering) | networkx | 1 | 0.00229 (batched) | 58.2 | [30.7, 66.5] | 3 | slower (wide interval) | 31.7 |
 | dgnm8 | triangles at every node (counts or local clustering) | nx_parallel | 4 | 0.0114 (batched) | 3.23 | [2.94, 4.01] | 3 | slower (wide interval) | 231 |
-| dkron10 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.000432 (batched) | 1 |  | 3 | reference | 21 |
+| dkron10 | triangles at every node (counts or local clustering) | graphblas | 4 | 0.0184 (batched) | 1 |  | 3 | reference | 194.3 |
 | dkron10 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.00114 (batched) | 1 |  | 3 | reference | 21.3 |
-| dkron10 | triangles at every node (counts or local clustering) | graphblas | 4 | 0.0184 (batched) | 46.9 | [37.2, 51.4] | 3 | slower (wide interval) | 194.3 |
+| dkron10 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.000432 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 21 |
 | dkron10 | triangles at every node (counts or local clustering) | graphtool |  |  |  |  | 3 | unsupported |  |
 | dkron10 | triangles at every node (counts or local clustering) | igraph | 1 | 0.00142 (batched) | 1.26 | [1.24, 1.29] | 3 | slower | 55.3 |
 | dkron10 | triangles at every node (counts or local clustering) | networkit |  |  |  |  | 3 | unsupported |  |
 | dkron10 | triangles at every node (counts or local clustering) | networkx | 1 | 0.0237 (batched) | 20.8 | [20.4, 22.7] | 3 | slower | 35.9 |
-| dkron10 | triangles at every node (counts or local clustering) | nx_parallel | 4 | 0.0259 (batched) | 60.6 | [52, 74.7] | 3 | slower (wide interval) | 258.4 |
+| dkron10 | triangles at every node (counts or local clustering) | nx_parallel | 4 | 0.0259 (batched) | 1.41 | [1.2, 1.59] | 3 | slower (wide interval) | 258.4 |
 | dkron8 | triangles at every node (counts or local clustering) | graphblas | 4 | 0.0039 (batched) | 1 |  | 3 | reference | 189.7 |
 | dkron8 | triangles at every node (counts or local clustering) | pyigraph | 1 | 7.37e-05 (batched) | 1 |  | 3 | reference | 19.3 |
-| dkron8 | triangles at every node (counts or local clustering) | gapbs | 4 | 8.17e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 21.3 |
+| dkron8 | triangles at every node (counts or local clustering) | gapbs | 4 | 8.17e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of clustering_mean, triangles)) | 21.3 |
 | dkron8 | triangles at every node (counts or local clustering) | graphtool |  |  |  |  | 3 | unsupported |  |
 | dkron8 | triangles at every node (counts or local clustering) | igraph | 1 | 0.000146 (batched) | 1.98 | [1.55, 2.07] | 3 | slower (wide interval) | 25.7 |
 | dkron8 | triangles at every node (counts or local clustering) | networkit |  |  |  |  | 3 | unsupported |  |
@@ -599,42 +601,42 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
 | dgnm12 | one search from the first source, every reachable node | pyigraph | 1 | 0.000365 (batched) | 1 |  | 3 | reference | 22.7 |
-| dgnm12 | one search from the first source, every reachable node | gapbs | 1 | 5.58e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 20.9 |
+| dgnm12 | one search from the first source, every reachable node | gapbs | 1 | 5.58e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)) | 20.9 |
 | dgnm12 | one search from the first source, every reachable node | graphblas | 1 | 0.0281 (batched) | 69.5 | [67.3, 77.4] | 3 | slower | 191.5 |
 | dgnm12 | one search from the first source, every reachable node | graphtool | 1 | 0.000231 (batched) | 0.592 | [0.548, 0.753] | 3 | faster (wide interval) | 11.7 |
 | dgnm12 | one search from the first source, every reachable node | igraph | 1 | 0.00121 (batched) | 3.46 | [2.83, 3.86] | 3 | slower (wide interval) | 1.1 |
 | dgnm12 | one search from the first source, every reachable node | networkit | 1 | 0.000212 (batched) | 0.6 | [0.577, 0.635] | 3 | faster | 3.4 |
 | dgnm12 | one search from the first source, every reachable node | networkx | 1 | 0.00308 (batched) | 8.45 | [8.13, 9.04] | 3 | slower | 29.4 |
 | dkron12 | one search from the first source, every reachable node | pyigraph | 1 | 0.000345 (batched) | 1 |  | 3 | reference | 22.9 |
-| dkron12 | one search from the first source, every reachable node | gapbs | 1 | 3.06e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 21.2 |
+| dkron12 | one search from the first source, every reachable node | gapbs | 1 | 3.06e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)) | 21.2 |
 | dkron12 | one search from the first source, every reachable node | graphblas | 1 | 0.0384 (batched) | 111 | [98.7, 112] | 3 | slower | 195.1 |
 | dkron12 | one search from the first source, every reachable node | graphtool | 1 | 0.000224 (batched) | 0.624 | [0.59, 0.786] | 3 | faster (wide interval) | 12.5 |
 | dkron12 | one search from the first source, every reachable node | igraph | 1 | 0.00105 (batched) | 3.2 | [2.91, 3.8] | 3 | slower (wide interval) | 3 |
 | dkron12 | one search from the first source, every reachable node | networkit | 1 | 0.00024 (batched) | 0.697 | [0.644, 0.812] | 3 | faster (wide interval) | 3.9 |
 | dkron12 | one search from the first source, every reachable node | networkx | 1 | 0.00311 (batched) | 8.68 | [7.99, 9.42] | 3 | slower | 34.5 |
 | kron12 | one search from the first source, every reachable node | pyigraph | 1 | 0.000498 (batched) | 1 |  | 3 | reference | 22.3 |
-| kron12 | one search from the first source, every reachable node | gapbs | 1 | 3.05e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 20.7 |
+| kron12 | one search from the first source, every reachable node | gapbs | 1 | 3.05e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)) | 20.7 |
 | kron12 | one search from the first source, every reachable node | graphblas | 1 | 0.0572 (batched) | 111 | [105, 116] | 3 | slower | 196.3 |
 | kron12 | one search from the first source, every reachable node | graphtool | 1 | 0.00027 (batched) | 0.585 | [0.509, 0.663] | 3 | faster (wide interval) | 12.3 |
 | kron12 | one search from the first source, every reachable node | igraph | 1 | 0.0014 (batched) | 3.1 | [2.62, 3.46] | 3 | slower (wide interval) | 2.4 |
 | kron12 | one search from the first source, every reachable node | networkit | 1 | 0.000403 (batched) | 0.809 | [0.722, 0.887] | 3 | faster (wide interval) | 4 |
 | kron12 | one search from the first source, every reachable node | networkx | 1 | 0.00529 (batched) | 10.2 | [9.73, 12.3] | 3 | slower (wide interval) | 32.5 |
 | lfr12 | one search from the first source, every reachable node | pyigraph | 1 | 0.000582 (batched) | 1 |  | 3 | reference | 21.8 |
-| lfr12 | one search from the first source, every reachable node | gapbs | 1 | 7.86e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 20.7 |
+| lfr12 | one search from the first source, every reachable node | gapbs | 1 | 7.86e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)) | 20.7 |
 | lfr12 | one search from the first source, every reachable node | graphblas | 1 | 0.0498 (batched) | 83.1 | [79.4, 86.9] | 3 | slower | 193.4 |
 | lfr12 | one search from the first source, every reachable node | graphtool | 1 | 0.000306 (batched) | 0.533 | [0.486, 0.593] | 3 | faster (wide interval) | 12 |
 | lfr12 | one search from the first source, every reachable node | igraph | 1 | 0.00169 (batched) | 3.1 | [2.6, 3.29] | 3 | slower (wide interval) | 1.9 |
 | lfr12 | one search from the first source, every reachable node | networkit | 1 | 0.000397 (batched) | 0.683 | [0.669, 0.753] | 3 | faster | 3.6 |
 | lfr12 | one search from the first source, every reachable node | networkx | 1 | 0.0035 (batched) | 6.01 | [5.84, 6.38] | 3 | slower | 31 |
 | road12 | one search from the first source, every reachable node | pyigraph | 1 | 0.000327 (batched) | 1 |  | 3 | reference | 19.5 |
-| road12 | one search from the first source, every reachable node | gapbs | 1 | 0.000122 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 20.5 |
+| road12 | one search from the first source, every reachable node | gapbs | 1 | 0.000122 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)) | 20.5 |
 | road12 | one search from the first source, every reachable node | graphblas | 1 | 0.0172 (batched) | 48.8 | [42, 53.3] | 3 | slower (wide interval) | 184.2 |
 | road12 | one search from the first source, every reachable node | graphtool | 1 | 0.000159 (batched) | 0.485 | [0.388, 0.491] | 3 | faster (wide interval) | 10.8 |
 | road12 | one search from the first source, every reachable node | igraph | 1 | 0.00106 (batched) | 3.03 | [2.63, 3.43] | 3 | slower (wide interval) | 0.6 |
 | road12 | one search from the first source, every reachable node | networkit | 1 | 0.000122 (batched) | 0.392 | [0.371, 0.408] | 3 | faster | 1.9 |
 | road12 | one search from the first source, every reachable node | networkx | 1 | 0.00188 (batched) | 5.61 | [4.87, 5.88] | 3 | slower | 21.3 |
 | urand12 | one search from the first source, every reachable node | pyigraph | 1 | 0.00051 (batched) | 1 |  | 3 | reference | 22.1 |
-| urand12 | one search from the first source, every reachable node | gapbs | 1 | 4.06e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 20.6 |
+| urand12 | one search from the first source, every reachable node | gapbs | 1 | 4.06e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)) | 20.6 |
 | urand12 | one search from the first source, every reachable node | graphblas | 1 | 0.0383 (batched) | 75.9 | [66, 79.6] | 3 | slower | 190.4 |
 | urand12 | one search from the first source, every reachable node | graphtool | 1 | 0.000287 (batched) | 0.524 | [0.503, 0.616] | 3 | faster (wide interval) | 11.7 |
 | urand12 | one search from the first source, every reachable node | igraph | 1 | 0.00149 (batched) | 3.21 | [2.63, 3.66] | 3 | slower (wide interval) | 1 |
@@ -647,42 +649,42 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 |---|---|---|---|---|---|---|---|---|---|
 | dgnm12 | one search from the first source, every reachable node | networkit | 4 | 0.000214 (batched) | 1 |  | 3 | reference | 3.4 |
 | dgnm12 | one search from the first source, every reachable node | pyigraph | 1 | 0.000367 (batched) | 1 |  | 3 | reference | 22.8 |
-| dgnm12 | one search from the first source, every reachable node | gapbs | 4 | 5.13e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 24.3 |
+| dgnm12 | one search from the first source, every reachable node | gapbs | 4 | 5.13e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)) | 24.3 |
 | dgnm12 | one search from the first source, every reachable node | graphblas | 4 | 0.0285 (batched) | 119 | [111, 134] | 3 | slower | 191.6 |
 | dgnm12 | one search from the first source, every reachable node | graphtool | 4 | 0.000316 (batched) | 1.38 | [1.2, 1.67] | 3 | slower (wide interval) | 11.9 |
 | dgnm12 | one search from the first source, every reachable node | igraph | 1 | 0.00121 (batched) | 3.45 | [2.82, 3.8] | 3 | slower (wide interval) | 1 |
 | dgnm12 | one search from the first source, every reachable node | networkx | 1 | 0.00319 (batched) | 8.68 | [7.75, 8.88] | 3 | slower | 29.4 |
 | dkron12 | one search from the first source, every reachable node | networkit | 4 | 0.000242 (batched) | 1 |  | 3 | reference | 4 |
 | dkron12 | one search from the first source, every reachable node | pyigraph | 1 | 0.000348 (batched) | 1 |  | 3 | reference | 23.1 |
-| dkron12 | one search from the first source, every reachable node | gapbs | 4 | 4.54e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 26 |
+| dkron12 | one search from the first source, every reachable node | gapbs | 4 | 4.54e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)) | 26 |
 | dkron12 | one search from the first source, every reachable node | graphblas | 4 | 0.0382 (batched) | 155 | [135, 159] | 3 | slower | 195.1 |
 | dkron12 | one search from the first source, every reachable node | graphtool | 4 | 0.000302 (batched) | 1.3 | [1.03, 1.5] | 3 | unresolved | 12.8 |
 | dkron12 | one search from the first source, every reachable node | igraph | 1 | 0.00108 (batched) | 3.31 | [2.93, 3.71] | 3 | slower (wide interval) | 3 |
 | dkron12 | one search from the first source, every reachable node | networkx | 1 | 0.00311 (batched) | 8.82 | [8.35, 9.51] | 3 | slower | 34.5 |
 | kron12 | one search from the first source, every reachable node | networkit | 4 | 0.000441 (batched) | 1 |  | 3 | reference | 4 |
 | kron12 | one search from the first source, every reachable node | pyigraph | 1 | 0.000498 (batched) | 1 |  | 3 | reference | 22.2 |
-| kron12 | one search from the first source, every reachable node | gapbs | 4 | 3.06e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 20.8 |
+| kron12 | one search from the first source, every reachable node | gapbs | 4 | 3.06e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)) | 20.8 |
 | kron12 | one search from the first source, every reachable node | graphblas | 4 | 0.0552 (batched) | 129 | [120, 151] | 3 | slower (wide interval) | 196.4 |
 | kron12 | one search from the first source, every reachable node | graphtool | 4 | 0.000357 (batched) | 0.894 | [0.768, 1.07] | 3 | unresolved | 12.7 |
 | kron12 | one search from the first source, every reachable node | igraph | 1 | 0.00142 (batched) | 3.08 | [2.72, 3.37] | 3 | slower (wide interval) | 2.4 |
 | kron12 | one search from the first source, every reachable node | networkx | 1 | 0.00532 (batched) | 10.3 | [9.86, 12.1] | 3 | slower (wide interval) | 32.5 |
 | lfr12 | one search from the first source, every reachable node | networkit | 4 | 0.000397 (batched) | 1 |  | 3 | reference | 3.7 |
 | lfr12 | one search from the first source, every reachable node | pyigraph | 1 | 0.00057 (batched) | 1 |  | 3 | reference | 20.9 |
-| lfr12 | one search from the first source, every reachable node | gapbs | 4 | 4.8e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 20.7 |
+| lfr12 | one search from the first source, every reachable node | gapbs | 4 | 4.8e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)) | 20.7 |
 | lfr12 | one search from the first source, every reachable node | graphblas | 4 | 0.0496 (batched) | 120 | [106, 129] | 3 | slower (wide interval) | 193.3 |
 | lfr12 | one search from the first source, every reachable node | graphtool | 4 | 0.000403 (batched) | 1.04 | [0.876, 1.08] | 3 | unresolved | 12.4 |
 | lfr12 | one search from the first source, every reachable node | igraph | 1 | 0.00166 (batched) | 3.02 | [2.55, 3.55] | 3 | slower (wide interval) | 1.9 |
 | lfr12 | one search from the first source, every reachable node | networkx | 1 | 0.00358 (batched) | 5.87 | [5.58, 7.41] | 3 | slower (wide interval) | 31 |
 | road12 | one search from the first source, every reachable node | networkit | 4 | 0.000124 (batched) | 1 |  | 3 | reference | 1.8 |
 | road12 | one search from the first source, every reachable node | pyigraph | 1 | 0.00033 (batched) | 1 |  | 3 | reference | 19.5 |
-| road12 | one search from the first source, every reachable node | gapbs | 4 | 0.000291 (batched) | 2.4 | [1.53, 2.91] | 3 | slower (wide interval) | 25 |
+| road12 | one search from the first source, every reachable node | gapbs | 4 | 0.000291 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 25 |
 | road12 | one search from the first source, every reachable node | graphblas | 4 | 0.0175 (batched) | 130 | [106, 143] | 3 | slower (wide interval) | 184.1 |
 | road12 | one search from the first source, every reachable node | graphtool | 4 | 0.000258 (batched) | 1.86 | [1.45, 2.1] | 3 | slower (wide interval) | 10.9 |
 | road12 | one search from the first source, every reachable node | igraph | 1 | 0.00102 (batched) | 2.98 | [2.63, 3.42] | 3 | slower (wide interval) | 0.5 |
 | road12 | one search from the first source, every reachable node | networkx | 1 | 0.00189 (batched) | 5.51 | [4.83, 5.93] | 3 | slower (wide interval) | 21.3 |
 | urand12 | one search from the first source, every reachable node | networkit | 4 | 0.000344 (batched) | 1 |  | 3 | reference | 3.2 |
 | urand12 | one search from the first source, every reachable node | pyigraph | 1 | 0.000508 (batched) | 1 |  | 3 | reference | 22 |
-| urand12 | one search from the first source, every reachable node | gapbs | 4 | 8.16e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 20.6 |
+| urand12 | one search from the first source, every reachable node | gapbs | 4 | 8.16e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)) | 20.6 |
 | urand12 | one search from the first source, every reachable node | graphblas | 4 | 0.0377 (batched) | 115 | [100, 117] | 3 | slower | 190.5 |
 | urand12 | one search from the first source, every reachable node | graphtool | 4 | 0.000368 (batched) | 1.08 | [0.981, 1.14] | 3 | unresolved | 12 |
 | urand12 | one search from the first source, every reachable node | igraph | 1 | 0.00151 (batched) | 3.15 | [2.65, 3.55] | 3 | slower (wide interval) | 1 |
@@ -765,7 +767,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
 | dgnm12 | weak components of the whole graph | pyigraph | 1 | 0.00015 (batched) | 1 |  | 3 | reference | 22.7 |
-| dgnm12 | weak components of the whole graph | gapbs | 1 | 7.22e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 21 |
+| dgnm12 | weak components of the whole graph | gapbs | 1 | 7.22e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of components)) | 21 |
 | dgnm12 | weak components of the whole graph | graphtool | 1 | 0.000277 (batched) | 2.19 | [1.5, 2.3] | 3 | slower (wide interval) | 12.1 |
 | dgnm12 | weak components of the whole graph | igraph | 1 | 0.00121 (batched) | 8.07 | [7.14, 8.94] | 3 | slower (wide interval) | 62.6 |
 | dgnm12 | weak components of the whole graph | networkit | 1 | 0.000221 (batched) | 1.47 | [1.36, 1.6] | 3 | slower | 4.6 |
@@ -773,7 +775,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | dgnm12 | weak components of the whole graph | nx_parallel |  |  |  |  | 3 | unsupported |  |
 | dgnm12 | weak components of the whole graph | sna | 1 | 0.0849 | 729 | [335, 1.06e+03] | 3 | slower (wide interval) | 37 |
 | dkron12 | weak components of the whole graph | pyigraph | 1 | 0.00129 (batched) | 1 |  | 3 | reference | 22.9 |
-| dkron12 | weak components of the whole graph | gapbs | 1 | 7.19e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 21.4 |
+| dkron12 | weak components of the whole graph | gapbs | 1 | 7.19e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of components)) | 21.4 |
 | dkron12 | weak components of the whole graph | graphtool | 1 | 0.000324 (batched) | 0.278 | [0.245, 0.288] | 3 | faster | 12.5 |
 | dkron12 | weak components of the whole graph | igraph | 1 | 0.00162 (batched) | 1.26 | [1.23, 1.41] | 3 | slower | 64.5 |
 | dkron12 | weak components of the whole graph | networkit | 1 | 0.000269 (batched) | 0.209 | [0.193, 0.242] | 3 | faster (wide interval) | 5.1 |
@@ -781,7 +783,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | dkron12 | weak components of the whole graph | nx_parallel |  |  |  |  | 3 | unsupported |  |
 | dkron12 | weak components of the whole graph | sna | 1 | 0.124 | 117 | [81.1, 170] | 3 | slower (wide interval) | 57 |
 | kron12 | weak components of the whole graph | pyigraph | 1 | 0.000598 (batched) | 1 |  | 3 | reference | 22.3 |
-| kron12 | weak components of the whole graph | gapbs | 1 | 7.19e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 21 |
+| kron12 | weak components of the whole graph | gapbs | 1 | 7.19e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of components)) | 21 |
 | kron12 | weak components of the whole graph | graphtool | 1 | 0.000308 (batched) | 0.6 | [0.503, 0.609] | 3 | faster (wide interval) | 12.4 |
 | kron12 | weak components of the whole graph | igraph | 1 | 0.000716 (batched) | 1.22 | [1.17, 1.26] | 3 | slower | 62.6 |
 | kron12 | weak components of the whole graph | networkit | 1 | 0.000149 (batched) | 0.251 | [0.248, 0.276] | 3 | faster | 5.2 |
@@ -789,7 +791,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | kron12 | weak components of the whole graph | nx_parallel | 1 | 0.00593 (batched) | 9.78 | [9.71, 11.4] | 3 | slower | 38.5 |
 | kron12 | weak components of the whole graph | sna | 1 | 0.111 | 247 | [157, 384] | 3 | slower (wide interval) | 57.2 |
 | lfr12 | weak components of the whole graph | pyigraph | 1 | 0.00015 (batched) | 1 |  | 3 | reference | 21.8 |
-| lfr12 | weak components of the whole graph | gapbs | 1 | 7.14e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 20.8 |
+| lfr12 | weak components of the whole graph | gapbs | 1 | 7.14e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of components)) | 20.8 |
 | lfr12 | weak components of the whole graph | graphtool | 1 | 0.000297 (batched) | 2.45 | [1.63, 2.7] | 3 | slower (wide interval) | 12.3 |
 | lfr12 | weak components of the whole graph | igraph | 1 | 0.00078 (batched) | 5.23 | [4.3, 5.49] | 3 | slower (wide interval) | 62.2 |
 | lfr12 | weak components of the whole graph | networkit | 1 | 0.000162 (batched) | 1.08 | [0.993, 1.17] | 3 | unresolved | 4.8 |
@@ -797,7 +799,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | lfr12 | weak components of the whole graph | nx_parallel | 1 | 0.00361 (batched) | 24.8 | [19.7, 25.8] | 3 | slower (wide interval) | 34.4 |
 | lfr12 | weak components of the whole graph | sna | 1 | 0.0897 | 791 | [389, 833] | 3 | slower (wide interval) | 44.1 |
 | road12 | weak components of the whole graph | pyigraph | 1 | 0.000155 (batched) | 1 |  | 3 | reference | 19.5 |
-| road12 | weak components of the whole graph | gapbs | 1 | 7.08e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 20.5 |
+| road12 | weak components of the whole graph | gapbs | 1 | 7.08e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of components)) | 20.5 |
 | road12 | weak components of the whole graph | graphtool | 1 | 0.000208 (batched) | 1.37 | [1.16, 1.41] | 3 | slower (wide interval) | 11.4 |
 | road12 | weak components of the whole graph | igraph | 1 | 0.000312 (batched) | 2.02 | [1.75, 2.13] | 3 | slower (wide interval) | 62 |
 | road12 | weak components of the whole graph | networkit | 1 | 3.27e-05 (batched) | 0.229 | [0.21, 0.346] | 3 | faster (wide interval) | 3.1 |
@@ -805,7 +807,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | road12 | weak components of the whole graph | nx_parallel | 1 | 0.00179 (batched) | 11.8 | [9.96, 13.4] | 3 | slower (wide interval) | 27.5 |
 | road12 | weak components of the whole graph | sna | 1 | 0.00814 (batched) | 64.2 | [39.9, 78.9] | 3 | slower (wide interval) | 0.6 |
 | urand12 | weak components of the whole graph | pyigraph | 1 | 0.000151 (batched) | 1 |  | 3 | reference | 22.1 |
-| urand12 | weak components of the whole graph | gapbs | 1 | 8.05e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 20.8 |
+| urand12 | weak components of the whole graph | gapbs | 1 | 8.05e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of components)) | 20.8 |
 | urand12 | weak components of the whole graph | graphtool | 1 | 0.000269 (batched) | 2.24 | [1.52, 2.32] | 3 | slower (wide interval) | 12.2 |
 | urand12 | weak components of the whole graph | igraph | 1 | 0.000705 (batched) | 4.68 | [4.06, 4.82] | 3 | slower | 61.7 |
 | urand12 | weak components of the whole graph | networkit | 1 | 0.000127 (batched) | 0.862 | [0.837, 0.904] | 3 | faster | 4.5 |
@@ -819,7 +821,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 |---|---|---|---|---|---|---|---|---|---|
 | dgnm12 | weak components of the whole graph | networkit | 4 | 0.000222 (batched) | 1 |  | 3 | reference | 4.6 |
 | dgnm12 | weak components of the whole graph | pyigraph | 1 | 0.000172 (batched) | 1 |  | 3 | reference | 22.8 |
-| dgnm12 | weak components of the whole graph | gapbs | 4 | 0.000132 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 21 |
+| dgnm12 | weak components of the whole graph | gapbs | 4 | 0.000132 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of components)) | 21 |
 | dgnm12 | weak components of the whole graph | graphtool | 4 | 0.000273 (batched) | 1.38 | [1.1, 1.54] | 3 | unresolved | 12.2 |
 | dgnm12 | weak components of the whole graph | igraph | 1 | 0.00121 (batched) | 7.37 | [6.96, 8.92] | 3 | slower (wide interval) | 62.7 |
 | dgnm12 | weak components of the whole graph | networkx | 1 | 0.00305 (batched) | 17.8 | [16.9, 22.3] | 3 | slower (wide interval) | 29.6 |
@@ -827,7 +829,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | dgnm12 | weak components of the whole graph | sna | 1 | 0.0788 | 702 | [323, 1.01e+03] | 3 | slower (wide interval) | 37 |
 | dkron12 | weak components of the whole graph | networkit | 4 | 0.000268 (batched) | 1 |  | 3 | reference | 5.2 |
 | dkron12 | weak components of the whole graph | pyigraph | 1 | 0.00128 (batched) | 1 |  | 3 | reference | 23.1 |
-| dkron12 | weak components of the whole graph | gapbs | 4 | 0.000126 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 21.3 |
+| dkron12 | weak components of the whole graph | gapbs | 4 | 0.000126 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of components)) | 21.3 |
 | dkron12 | weak components of the whole graph | graphtool | 4 | 0.000321 (batched) | 1.21 | [1.19, 1.48] | 3 | slower (wide interval) | 12.9 |
 | dkron12 | weak components of the whole graph | igraph | 1 | 0.00158 (batched) | 1.25 | [1.22, 1.42] | 3 | slower | 64.5 |
 | dkron12 | weak components of the whole graph | networkx | 1 | 0.00708 (batched) | 5.51 | [5.22, 6.16] | 3 | slower | 34.7 |
@@ -835,7 +837,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | dkron12 | weak components of the whole graph | sna | 1 | 0.117 | 105 | [77.7, 172] | 3 | slower (wide interval) | 57.2 |
 | kron12 | weak components of the whole graph | networkit | 4 | 0.000159 (batched) | 1 |  | 3 | reference | 5.2 |
 | kron12 | weak components of the whole graph | pyigraph | 1 | 0.0006 (batched) | 1 |  | 3 | reference | 22.2 |
-| kron12 | weak components of the whole graph | gapbs | 4 | 0.000125 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 21.1 |
+| kron12 | weak components of the whole graph | gapbs | 4 | 0.000125 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of components)) | 21.1 |
 | kron12 | weak components of the whole graph | graphtool | 4 | 0.000304 (batched) | 2.16 | [1.8, 2.44] | 3 | slower (wide interval) | 12.7 |
 | kron12 | weak components of the whole graph | igraph | 1 | 0.000714 (batched) | 1.22 | [1.18, 1.23] | 3 | slower | 63.6 |
 | kron12 | weak components of the whole graph | networkx | 1 | 0.00565 (batched) | 9.38 | [9.14, 11.7] | 3 | slower (wide interval) | 32.7 |
@@ -843,7 +845,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | kron12 | weak components of the whole graph | sna | 1 | 0.121 | 262 | [151, 390] | 3 | slower (wide interval) | 57 |
 | lfr12 | weak components of the whole graph | networkit | 4 | 0.000162 (batched) | 1 |  | 3 | reference | 4.9 |
 | lfr12 | weak components of the whole graph | pyigraph | 1 | 0.000154 (batched) | 1 |  | 3 | reference | 20.9 |
-| lfr12 | weak components of the whole graph | gapbs | 4 | 0.000126 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 20.9 |
+| lfr12 | weak components of the whole graph | gapbs | 4 | 0.000126 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of components)) | 20.9 |
 | lfr12 | weak components of the whole graph | graphtool | 4 | 0.000305 (batched) | 2.25 | [1.66, 2.32] | 3 | slower (wide interval) | 12.5 |
 | lfr12 | weak components of the whole graph | igraph | 1 | 0.000779 (batched) | 5.12 | [4.18, 5.61] | 3 | slower (wide interval) | 62.2 |
 | lfr12 | weak components of the whole graph | networkx | 1 | 0.0034 (batched) | 23.8 | [18.9, 24.6] | 3 | slower (wide interval) | 31.2 |
@@ -851,7 +853,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | lfr12 | weak components of the whole graph | sna | 1 | 0.0879 | 796 | [396, 908] | 3 | slower (wide interval) | 44.1 |
 | road12 | weak components of the whole graph | networkit | 4 | 3.23e-05 (batched) | 1 |  | 3 | reference | 3 |
 | road12 | weak components of the whole graph | pyigraph | 1 | 0.000151 (batched) | 1 |  | 3 | reference | 19.5 |
-| road12 | weak components of the whole graph | gapbs | 4 | 0.000122 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 20.5 |
+| road12 | weak components of the whole graph | gapbs | 4 | 0.000122 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of components)) | 20.5 |
 | road12 | weak components of the whole graph | graphtool | 4 | 0.000205 (batched) | 6.25 | [4.76, 6.72] | 3 | slower (wide interval) | 11.4 |
 | road12 | weak components of the whole graph | igraph | 1 | 0.000314 (batched) | 2.08 | [1.86, 2.18] | 3 | slower | 61.9 |
 | road12 | weak components of the whole graph | networkx | 1 | 0.0016 (batched) | 10.6 | [9.12, 11.5] | 3 | slower (wide interval) | 21.4 |
@@ -859,7 +861,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | road12 | weak components of the whole graph | sna | 1 | 0.008 (batched) | 65.6 | [39.9, 79.4] | 3 | slower (wide interval) | 0.6 |
 | urand12 | weak components of the whole graph | networkit | 4 | 0.000127 (batched) | 1 |  | 3 | reference | 4.4 |
 | urand12 | weak components of the whole graph | pyigraph | 1 | 0.000153 (batched) | 1 |  | 3 | reference | 22 |
-| urand12 | weak components of the whole graph | gapbs | 4 | 0.000133 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 20.7 |
+| urand12 | weak components of the whole graph | gapbs | 4 | 0.000133 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of components)) | 20.7 |
 | urand12 | weak components of the whole graph | graphtool | 4 | 0.000271 (batched) | 2.59 | [1.75, 2.63] | 3 | slower (wide interval) | 12.3 |
 | urand12 | weak components of the whole graph | igraph | 1 | 0.00069 (batched) | 4.51 | [3.99, 4.82] | 3 | slower | 61.7 |
 | urand12 | weak components of the whole graph | networkx | 1 | 0.00263 (batched) | 17.2 | [16.5, 20.2] | 3 | slower (wide interval) | 28.8 |
@@ -987,7 +989,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
 | dgnm12 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.00189 (batched) | 1 |  | 3 | reference | 22.9 |
-| dgnm12 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.00185 (batched) | 0.997 | [0.973, 1.04] | 3 | within band | 21 |
+| dgnm12 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.00185 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 21 |
 | dgnm12 | triangles at every node (counts or local clustering) | graphblas | 1 | 0.0815 | 43.1 | [37.3, 44.5] | 3 | slower | 203.9 |
 | dgnm12 | triangles at every node (counts or local clustering) | graphtool |  |  |  |  | 3 | unsupported |  |
 | dgnm12 | triangles at every node (counts or local clustering) | igraph | 1 | 0.00279 (batched) | 1.45 | [1.35, 1.48] | 3 | slower | 62.9 |
@@ -995,7 +997,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | dgnm12 | triangles at every node (counts or local clustering) | networkx | 1 | 0.0604 (batched) | 31.9 | [26.4, 33] | 3 | slower (wide interval) | 44.5 |
 | dgnm12 | triangles at every node (counts or local clustering) | nx_parallel | 1 | 0.0645 (batched) | 34.1 | [27.8, 35] | 3 | slower (wide interval) | 36.1 |
 | dkron12 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.00847 (batched) | 1 |  | 3 | reference | 23.9 |
-| dkron12 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.00844 (batched) | 1.06 | [0.994, 1.09] | 3 | within band | 21.4 |
+| dkron12 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.00844 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 21.4 |
 | dkron12 | triangles at every node (counts or local clustering) | graphblas | 1 | 0.14 | 16.6 | [15.3, 17.2] | 3 | slower | 212.8 |
 | dkron12 | triangles at every node (counts or local clustering) | graphtool |  |  |  |  | 3 | unsupported |  |
 | dkron12 | triangles at every node (counts or local clustering) | igraph | 1 | 0.00965 (batched) | 1.16 | [1.14, 1.18] | 3 | slower | 69.6 |
@@ -1003,7 +1005,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | dkron12 | triangles at every node (counts or local clustering) | networkx | 1 | 0.18 | 21.3 | [19.2, 22.8] | 3 | slower | 51.4 |
 | dkron12 | triangles at every node (counts or local clustering) | nx_parallel | 1 | 0.183 | 21.6 | [19.8, 23] | 3 | slower | 41.2 |
 | kron12 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.00771 (batched) | 1 |  | 3 | reference | 24.6 |
-| kron12 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.00844 (batched) | 1.18 | [1.08, 1.2] | 3 | unresolved | 21 |
+| kron12 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.00844 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 21 |
 | kron12 | triangles at every node (counts or local clustering) | graphblas | 1 | 0.0893 | 11.6 | [11.2, 12.2] | 3 | slower | 210.4 |
 | kron12 | triangles at every node (counts or local clustering) | graphtool | 1 | 0.073 | 10.3 | [9.3, 10.7] | 3 | slower | 14 |
 | kron12 | triangles at every node (counts or local clustering) | igraph | 1 | 0.0085 (batched) | 1.16 | [1.08, 1.17] | 3 | unresolved | 66.5 |
@@ -1011,7 +1013,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | kron12 | triangles at every node (counts or local clustering) | networkx | 1 | 0.167 | 21.7 | [20, 23] | 3 | slower | 51.2 |
 | kron12 | triangles at every node (counts or local clustering) | nx_parallel | 1 | 0.17 | 22 | [20.4, 23.7] | 3 | slower | 40.1 |
 | lfr12 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.00241 (batched) | 1 |  | 3 | reference | 23.6 |
-| lfr12 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.00433 (batched) | 1.83 | [1.78, 1.9] | 3 | slower | 20.9 |
+| lfr12 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.00433 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 20.9 |
 | lfr12 | triangles at every node (counts or local clustering) | graphblas | 1 | 0.0571 (batched) | 23.5 | [20.5, 25] | 3 | slower (wide interval) | 206.2 |
 | lfr12 | triangles at every node (counts or local clustering) | graphtool | 1 | 0.0118 (batched) | 5.03 | [4.83, 5.18] | 3 | slower | 13.9 |
 | lfr12 | triangles at every node (counts or local clustering) | igraph | 1 | 0.00323 (batched) | 1.33 | [1.31, 1.45] | 3 | slower | 64.2 |
@@ -1019,7 +1021,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | lfr12 | triangles at every node (counts or local clustering) | networkx | 1 | 0.0732 | 30.1 | [25.9, 31.7] | 3 | slower (wide interval) | 48.5 |
 | lfr12 | triangles at every node (counts or local clustering) | nx_parallel | 1 | 0.0774 | 31.8 | [27.4, 34.3] | 3 | slower (wide interval) | 38 |
 | road12 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.000569 (batched) | 1 |  | 3 | reference | 20.7 |
-| road12 | triangles at every node (counts or local clustering) | gapbs | 1 | 8.14e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 20.6 |
+| road12 | triangles at every node (counts or local clustering) | gapbs | 1 | 8.14e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of clustering_mean, triangles)) | 20.6 |
 | road12 | triangles at every node (counts or local clustering) | graphblas | 1 | 0.00988 (batched) | 17.1 | [15.3, 18.9] | 3 | slower (wide interval) | 191.9 |
 | road12 | triangles at every node (counts or local clustering) | graphtool | 1 | 0.000244 (batched) | 0.429 | [0.403, 0.445] | 3 | faster | 13 |
 | road12 | triangles at every node (counts or local clustering) | igraph | 1 | 0.000817 (batched) | 1.42 | [1.35, 1.45] | 3 | slower | 69.2 |
@@ -1027,7 +1029,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | road12 | triangles at every node (counts or local clustering) | networkx | 1 | 0.0109 (batched) | 19.1 | [15.8, 24.6] | 3 | slower (wide interval) | 35.6 |
 | road12 | triangles at every node (counts or local clustering) | nx_parallel | 1 | 0.013 (batched) | 22.8 | [19.1, 25.8] | 3 | slower (wide interval) | 29 |
 | urand12 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.00146 (batched) | 1 |  | 3 | reference | 23.6 |
-| urand12 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.00185 (batched) | 1.29 | [1.25, 1.33] | 3 | slower | 20.9 |
+| urand12 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.00185 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 20.9 |
 | urand12 | triangles at every node (counts or local clustering) | graphblas | 1 | 0.0415 (batched) | 28.4 | [23.4, 29.2] | 3 | slower (wide interval) | 202.1 |
 | urand12 | triangles at every node (counts or local clustering) | graphtool | 1 | 0.00327 (batched) | 2.25 | [2.13, 2.41] | 3 | slower | 13.8 |
 | urand12 | triangles at every node (counts or local clustering) | igraph | 1 | 0.0022 (batched) | 1.51 | [1.42, 1.58] | 3 | slower | 63.1 |
@@ -1039,25 +1041,25 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
-| dgnm12 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.000597 (batched) | 1 |  | 3 | reference | 21 |
+| dgnm12 | triangles at every node (counts or local clustering) | graphblas | 4 | 0.0817 | 1 |  | 3 | reference | 204.8 |
 | dgnm12 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.00191 (batched) | 1 |  | 3 | reference | 22.9 |
-| dgnm12 | triangles at every node (counts or local clustering) | graphblas | 4 | 0.0817 | 121 | [107, 138] | 3 | slower (wide interval) | 204.8 |
+| dgnm12 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.000597 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 21 |
 | dgnm12 | triangles at every node (counts or local clustering) | graphtool |  |  |  |  | 3 | unsupported |  |
 | dgnm12 | triangles at every node (counts or local clustering) | igraph | 1 | 0.00275 (batched) | 1.43 | [1.33, 1.46] | 3 | slower | 68.3 |
 | dgnm12 | triangles at every node (counts or local clustering) | networkit |  |  |  |  | 3 | unsupported |  |
 | dgnm12 | triangles at every node (counts or local clustering) | networkx | 1 | 0.061 (batched) | 31.7 | [26.1, 32.1] | 3 | slower (wide interval) | 44.2 |
-| dgnm12 | triangles at every node (counts or local clustering) | nx_parallel | 4 | 0.0651 | 99.9 | [93.2, 123] | 3 | slower (wide interval) | 272.8 |
-| dkron12 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.00294 (batched) | 1 |  | 3 | reference | 21.3 |
+| dgnm12 | triangles at every node (counts or local clustering) | nx_parallel | 4 | 0.0651 | 0.824 | [0.788, 0.913] | 3 | unresolved | 272.8 |
+| dkron12 | triangles at every node (counts or local clustering) | graphblas | 4 | 0.118 | 1 |  | 3 | reference | 212.8 |
 | dkron12 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.00849 (batched) | 1 |  | 3 | reference | 24.1 |
-| dkron12 | triangles at every node (counts or local clustering) | graphblas | 4 | 0.118 | 35.1 | [29.5, 42.5] | 3 | slower (wide interval) | 212.8 |
+| dkron12 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.00294 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 21.3 |
 | dkron12 | triangles at every node (counts or local clustering) | graphtool |  |  |  |  | 3 | unsupported |  |
 | dkron12 | triangles at every node (counts or local clustering) | igraph | 1 | 0.00956 (batched) | 1.15 | [1.12, 1.17] | 3 | slower | 69.6 |
 | dkron12 | triangles at every node (counts or local clustering) | networkit |  |  |  |  | 3 | unsupported |  |
 | dkron12 | triangles at every node (counts or local clustering) | networkx | 1 | 0.179 | 21.1 | [19, 22.3] | 3 | slower | 51.5 |
-| dkron12 | triangles at every node (counts or local clustering) | nx_parallel | 4 | 0.15 | 47.8 | [42.2, 54.9] | 3 | slower (wide interval) | 286.7 |
+| dkron12 | triangles at every node (counts or local clustering) | nx_parallel | 4 | 0.15 | 1.36 | [1.19, 1.45] | 3 | slower (wide interval) | 286.7 |
 | kron12 | triangles at every node (counts or local clustering) | networkit | 4 | 0.00375 (batched) | 1 |  | 3 | reference | 6.4 |
 | kron12 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.00771 (batched) | 1 |  | 3 | reference | 24.5 |
-| kron12 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.00294 (batched) | 0.782 | [0.72, 0.976] | 3 | unresolved | 21.1 |
+| kron12 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.00294 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 21.1 |
 | kron12 | triangles at every node (counts or local clustering) | graphblas | 4 | 0.0673 | 17.9 | [14.9, 18.4] | 3 | slower (wide interval) | 210.7 |
 | kron12 | triangles at every node (counts or local clustering) | graphtool | 4 | 0.0297 (batched) | 7.91 | [6.69, 8.99] | 3 | slower (wide interval) | 14.3 |
 | kron12 | triangles at every node (counts or local clustering) | igraph | 1 | 0.00842 (batched) | 1.16 | [1.08, 1.17] | 3 | unresolved | 66.5 |
@@ -1065,7 +1067,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | kron12 | triangles at every node (counts or local clustering) | nx_parallel | 4 | 0.14 | 35.9 | [30.7, 39.4] | 3 | slower (wide interval) | 293.3 |
 | lfr12 | triangles at every node (counts or local clustering) | networkit | 4 | 0.00162 (batched) | 1 |  | 3 | reference | 6.1 |
 | lfr12 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.00243 (batched) | 1 |  | 3 | reference | 22.7 |
-| lfr12 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.0014 (batched) | 0.942 | [0.727, 0.969] | 3 | unresolved | 20.9 |
+| lfr12 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.0014 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 20.9 |
 | lfr12 | triangles at every node (counts or local clustering) | graphblas | 4 | 0.0539 (batched) | 32.2 | [26.9, 34.7] | 3 | slower (wide interval) | 206 |
 | lfr12 | triangles at every node (counts or local clustering) | graphtool | 4 | 0.00436 (batched) | 2.64 | [2.27, 2.78] | 3 | slower (wide interval) | 14.1 |
 | lfr12 | triangles at every node (counts or local clustering) | igraph | 1 | 0.00325 (batched) | 1.31 | [1.27, 1.42] | 3 | slower | 64.3 |
@@ -1073,7 +1075,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | lfr12 | triangles at every node (counts or local clustering) | nx_parallel | 4 | 0.0756 | 46.5 | [37.9, 52.2] | 3 | slower (wide interval) | 289.3 |
 | road12 | triangles at every node (counts or local clustering) | networkit | 4 | 0.000226 (batched) | 1 |  | 3 | reference | 4.1 |
 | road12 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.000591 (batched) | 1 |  | 3 | reference | 20.7 |
-| road12 | triangles at every node (counts or local clustering) | gapbs | 4 | 3.04e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 20.6 |
+| road12 | triangles at every node (counts or local clustering) | gapbs | 4 | 3.04e-05 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of clustering_mean, triangles)) | 20.6 |
 | road12 | triangles at every node (counts or local clustering) | graphblas | 4 | 0.00985 (batched) | 38.5 | [33.8, 44] | 3 | slower (wide interval) | 191.9 |
 | road12 | triangles at every node (counts or local clustering) | graphtool | 4 | 0.000169 (batched) | 0.596 | [0.56, 0.827] | 3 | faster (wide interval) | 13.1 |
 | road12 | triangles at every node (counts or local clustering) | igraph | 1 | 0.000818 (batched) | 1.35 | [1.26, 1.41] | 3 | slower | 69.2 |
@@ -1081,7 +1083,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | road12 | triangles at every node (counts or local clustering) | nx_parallel | 4 | 0.0256 (batched) | 90.8 | [69, 115] | 3 | slower (wide interval) | 266.1 |
 | urand12 | triangles at every node (counts or local clustering) | networkit | 4 | 0.00125 (batched) | 1 |  | 3 | reference | 5.5 |
 | urand12 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.00147 (batched) | 1 |  | 3 | reference | 23.6 |
-| urand12 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.000587 (batched) | 0.498 | [0.465, 0.532] | 3 | faster | 20.8 |
+| urand12 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.000587 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 20.8 |
 | urand12 | triangles at every node (counts or local clustering) | graphblas | 4 | 0.0412 (batched) | 32 | [27.9, 34] | 3 | slower (wide interval) | 202 |
 | urand12 | triangles at every node (counts or local clustering) | graphtool | 4 | 0.0013 (batched) | 1.06 | [0.932, 1.23] | 3 | unresolved | 14 |
 | urand12 | triangles at every node (counts or local clustering) | igraph | 1 | 0.00222 (batched) | 1.51 | [1.37, 1.54] | 3 | slower | 63.3 |
@@ -1183,40 +1185,40 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
 | dgnm14 | one search from the first source, every reachable node | pyigraph | 1 | 0.00155 (batched) | 1 |  | 3 | reference | 30.1 |
-| dgnm14 | one search from the first source, every reachable node | gapbs | 1 | 0.000271 (batched) | 0.178 | [0.174, 0.2] | 3 | faster | 22.6 |
+| dgnm14 | one search from the first source, every reachable node | gapbs | 1 | 0.000271 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 22.6 |
 | dgnm14 | one search from the first source, every reachable node | graphblas | 1 | 0.102 | 66.1 | [65.1, 69] | 3 | slower | 233 |
 | dgnm14 | one search from the first source, every reachable node | graphtool | 1 | 0.00078 (batched) | 0.496 | [0.413, 0.506] | 3 | faster (wide interval) | 15.3 |
 | dgnm14 | one search from the first source, every reachable node | igraph | 1 | 0.00425 (batched) | 2.75 | [2.42, 3.02] | 3 | slower (wide interval) | 10.1 |
 | dgnm14 | one search from the first source, every reachable node | networkit | 1 | 0.00109 (batched) | 0.68 | [0.65, 0.71] | 3 | faster | 8.8 |
 | dgnm14 | one search from the first source, every reachable node | networkx | 1 | 0.0183 (batched) | 11.6 | [9.97, 12.2] | 3 | slower (wide interval) | 64.3 |
 | dkron14 | one search from the first source, every reachable node | pyigraph | 1 | 0.00137 (batched) | 1 |  | 3 | reference | 32.3 |
-| dkron14 | one search from the first source, every reachable node | gapbs | 1 | 0.000279 (batched) | 0.219 | [0.203, 0.226] | 3 | faster | 24 |
+| dkron14 | one search from the first source, every reachable node | gapbs | 1 | 0.000279 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 24 |
 | dkron14 | one search from the first source, every reachable node | graphblas | 1 | 0.14 | 102 | [101, 115] | 3 | slower | 267.1 |
 | dkron14 | one search from the first source, every reachable node | graphtool | 1 | 0.000782 (batched) | 0.542 | [0.416, 0.577] | 3 | faster (wide interval) | 18.2 |
 | dkron14 | one search from the first source, every reachable node | igraph | 1 | 0.00345 (batched) | 2.52 | [2.42, 2.82] | 3 | slower | 16.2 |
 | dkron14 | one search from the first source, every reachable node | networkit | 1 | 0.00105 (batched) | 0.769 | [0.751, 0.776] | 3 | faster | 12.5 |
 | kron14 | one search from the first source, every reachable node | pyigraph | 1 | 0.00219 (batched) | 1 |  | 3 | reference | 31.3 |
-| kron14 | one search from the first source, every reachable node | gapbs | 1 | 0.000342 (batched) | 0.173 | [0.155, 0.202] | 3 | faster (wide interval) | 22.2 |
+| kron14 | one search from the first source, every reachable node | gapbs | 1 | 0.000342 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 22.2 |
 | kron14 | one search from the first source, every reachable node | graphblas | 1 | 0.192 | 95.2 | [86.2, 118] | 3 | slower (wide interval) | 277.7 |
 | kron14 | one search from the first source, every reachable node | graphtool | 1 | 0.00102 (batched) | 0.444 | [0.356, 0.465] | 3 | faster (wide interval) | 17.7 |
 | kron14 | one search from the first source, every reachable node | igraph | 1 | 0.00495 (batched) | 2.31 | [2.23, 2.58] | 3 | slower | 15.1 |
 | kron14 | one search from the first source, every reachable node | networkit | 1 | 0.00158 (batched) | 0.75 | [0.7, 0.812] | 3 | faster | 11.6 |
 | lfr14 | one search from the first source, every reachable node | pyigraph | 1 | 0.00247 (batched) | 1 |  | 3 | reference | 28.1 |
-| lfr14 | one search from the first source, every reachable node | gapbs | 1 | 0.000268 (batched) | 0.115 | [0.108, 0.124] | 3 | faster | 21.8 |
+| lfr14 | one search from the first source, every reachable node | gapbs | 1 | 0.000268 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)); flagged (work-unproven (its digest has none of reached)) | 21.8 |
 | lfr14 | one search from the first source, every reachable node | graphblas | 1 | 0.162 | 68.7 | [65, 86.5] | 3 | slower (wide interval) | 256 |
 | lfr14 | one search from the first source, every reachable node | graphtool | 1 | 0.00112 (batched) | 0.444 | [0.382, 0.454] | 3 | faster | 16.4 |
 | lfr14 | one search from the first source, every reachable node | igraph | 1 | 0.00595 (batched) | 2.59 | [2.4, 3.01] | 3 | slower (wide interval) | 10.6 |
 | lfr14 | one search from the first source, every reachable node | networkit | 1 | 0.0018 (batched) | 0.721 | [0.705, 0.734] | 3 | faster | 9.6 |
 | lfr14 | one search from the first source, every reachable node | networkx | 1 | 0.0215 (batched) | 8.51 | [7.02, 12.7] | 3 | slower (wide interval) | 69.9 |
 | road14 | one search from the first source, every reachable node | pyigraph | 1 | 0.00127 (batched) | 1 |  | 3 | reference | 21.4 |
-| road14 | one search from the first source, every reachable node | gapbs | 1 | 0.00047 (batched) | 0.37 | [0.352, 0.38] | 3 | faster | 20.8 |
+| road14 | one search from the first source, every reachable node | gapbs | 1 | 0.00047 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 20.8 |
 | road14 | one search from the first source, every reachable node | graphblas | 1 | 0.0394 (batched) | 31.2 | [30.3, 34.2] | 3 | slower | 193.7 |
 | road14 | one search from the first source, every reachable node | graphtool | 1 | 0.000425 (batched) | 0.327 | [0.253, 0.337] | 3 | faster (wide interval) | 12.4 |
 | road14 | one search from the first source, every reachable node | igraph | 1 | 0.00307 (batched) | 2.42 | [2.3, 2.65] | 3 | slower | 1.6 |
 | road14 | one search from the first source, every reachable node | networkit | 1 | 0.000457 (batched) | 0.368 | [0.359, 0.396] | 3 | faster | 3.3 |
 | road14 | one search from the first source, every reachable node | networkx | 1 | 0.00667 (batched) | 5.25 | [4.48, 6.68] | 3 | slower (wide interval) | 31.3 |
 | urand14 | one search from the first source, every reachable node | pyigraph | 1 | 0.00238 (batched) | 1 |  | 3 | reference | 26.2 |
-| urand14 | one search from the first source, every reachable node | gapbs | 1 | 0.000265 (batched) | 0.13 | [0.111, 0.135] | 3 | faster (wide interval) | 21.5 |
+| urand14 | one search from the first source, every reachable node | gapbs | 1 | 0.000265 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 21.5 |
 | urand14 | one search from the first source, every reachable node | graphblas | 1 | 0.128 | 59.1 | [53.4, 68.1] | 3 | slower (wide interval) | 240.4 |
 | urand14 | one search from the first source, every reachable node | graphtool | 1 | 0.000987 (batched) | 0.4 | [0.374, 0.419] | 3 | faster | 15.3 |
 | urand14 | one search from the first source, every reachable node | igraph | 1 | 0.00558 (batched) | 2.35 | [2.28, 2.62] | 3 | slower | 10.1 |
@@ -1229,40 +1231,40 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 |---|---|---|---|---|---|---|---|---|---|
 | dgnm14 | one search from the first source, every reachable node | networkit | 4 | 0.0011 (batched) | 1 |  | 3 | reference | 8.8 |
 | dgnm14 | one search from the first source, every reachable node | pyigraph | 1 | 0.00158 (batched) | 1 |  | 3 | reference | 29.9 |
-| dgnm14 | one search from the first source, every reachable node | gapbs | 4 | 0.000173 (batched) | 0.168 | [0.168, 0.169] | 3 | faster | 22.6 |
+| dgnm14 | one search from the first source, every reachable node | gapbs | 4 | 0.000173 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)); flagged (work-unproven (its digest has none of reached)) | 22.6 |
 | dgnm14 | one search from the first source, every reachable node | graphblas | 4 | 0.1 | 99.2 | [89.4, 111] | 3 | slower (wide interval) | 233 |
 | dgnm14 | one search from the first source, every reachable node | graphtool | 4 | 0.000819 (batched) | 0.745 | [0.672, 0.825] | 3 | faster (wide interval) | 15.3 |
 | dgnm14 | one search from the first source, every reachable node | igraph | 1 | 0.00418 (batched) | 2.65 | [2.43, 2.94] | 3 | slower (wide interval) | 10.1 |
 | dgnm14 | one search from the first source, every reachable node | networkx | 1 | 0.0224 (batched) | 12.2 | [10.3, 18.3] | 3 | slower (wide interval) | 64.3 |
 | dkron14 | one search from the first source, every reachable node | networkit | 4 | 0.00105 (batched) | 1 |  | 3 | reference | 12.4 |
 | dkron14 | one search from the first source, every reachable node | pyigraph | 1 | 0.00134 (batched) | 1 |  | 3 | reference | 32.2 |
-| dkron14 | one search from the first source, every reachable node | gapbs | 4 | 0.000161 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 30.4 |
+| dkron14 | one search from the first source, every reachable node | gapbs | 4 | 0.000161 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)) | 30.4 |
 | dkron14 | one search from the first source, every reachable node | graphblas | 4 | 0.129 | 129 | [123, 142] | 3 | slower | 266.8 |
 | dkron14 | one search from the first source, every reachable node | graphtool | 4 | 0.000823 (batched) | 0.787 | [0.573, 0.796] | 3 | faster (wide interval) | 18.5 |
 | dkron14 | one search from the first source, every reachable node | igraph | 1 | 0.0034 (batched) | 2.52 | [2.39, 2.82] | 3 | slower | 16.2 |
 | kron14 | one search from the first source, every reachable node | networkit | 4 | 0.00158 (batched) | 1 |  | 3 | reference | 11.6 |
 | kron14 | one search from the first source, every reachable node | pyigraph | 1 | 0.00222 (batched) | 1 |  | 3 | reference | 31.3 |
-| kron14 | one search from the first source, every reachable node | gapbs | 4 | 0.000125 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 28.4 |
+| kron14 | one search from the first source, every reachable node | gapbs | 4 | 0.000125 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)) | 28.4 |
 | kron14 | one search from the first source, every reachable node | graphblas | 4 | 0.204 | 129 | [126, 153] | 3 | slower (wide interval) | 277.9 |
 | kron14 | one search from the first source, every reachable node | graphtool | 4 | 0.00105 (batched) | 0.645 | [0.484, 0.68] | 3 | faster (wide interval) | 18 |
 | kron14 | one search from the first source, every reachable node | igraph | 1 | 0.00521 (batched) | 2.34 | [2.22, 2.67] | 3 | slower | 15.1 |
 | lfr14 | one search from the first source, every reachable node | networkit | 4 | 0.0018 (batched) | 1 |  | 3 | reference | 9.7 |
 | lfr14 | one search from the first source, every reachable node | pyigraph | 1 | 0.00253 (batched) | 1 |  | 3 | reference | 28.2 |
-| lfr14 | one search from the first source, every reachable node | gapbs | 4 | 0.000184 (batched) | 0.105 | [0.104, 0.108] | 3 | faster | 21.9 |
+| lfr14 | one search from the first source, every reachable node | gapbs | 4 | 0.000184 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)); flagged (work-unproven (its digest has none of reached)) | 21.9 |
 | lfr14 | one search from the first source, every reachable node | graphblas | 4 | 0.173 | 97.6 | [94.7, 118] | 3 | slower (wide interval) | 256 |
 | lfr14 | one search from the first source, every reachable node | graphtool | 4 | 0.00115 (batched) | 0.642 | [0.551, 0.684] | 3 | faster (wide interval) | 16.4 |
 | lfr14 | one search from the first source, every reachable node | igraph | 1 | 0.00612 (batched) | 2.49 | [2.38, 2.69] | 3 | slower | 10.7 |
 | lfr14 | one search from the first source, every reachable node | networkx | 1 | 0.0202 (batched) | 8.36 | [7.53, 9.74] | 3 | slower (wide interval) | 69.9 |
 | road14 | one search from the first source, every reachable node | networkit | 4 | 0.000452 (batched) | 1 |  | 3 | reference | 3.3 |
 | road14 | one search from the first source, every reachable node | pyigraph | 1 | 0.00128 (batched) | 1 |  | 3 | reference | 21.5 |
-| road14 | one search from the first source, every reachable node | gapbs | 4 | 0.000591 (batched) | 1.2 | [0.796, 1.32] | 3 | unresolved | 25.6 |
+| road14 | one search from the first source, every reachable node | gapbs | 4 | 0.000591 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 25.6 |
 | road14 | one search from the first source, every reachable node | graphblas | 4 | 0.0392 (batched) | 86.8 | [78.3, 96.9] | 3 | slower (wide interval) | 193.6 |
 | road14 | one search from the first source, every reachable node | graphtool | 4 | 0.000486 (batched) | 1.08 | [0.7, 1.13] | 3 | unresolved | 12.5 |
 | road14 | one search from the first source, every reachable node | igraph | 1 | 0.00306 (batched) | 2.4 | [2.25, 2.52] | 3 | slower | 1.6 |
 | road14 | one search from the first source, every reachable node | networkx | 1 | 0.00678 (batched) | 5.32 | [4.33, 6.76] | 3 | slower (wide interval) | 31.5 |
 | urand14 | one search from the first source, every reachable node | networkit | 4 | 0.0016 (batched) | 1 |  | 3 | reference | 8.2 |
 | urand14 | one search from the first source, every reachable node | pyigraph | 1 | 0.00237 (batched) | 1 |  | 3 | reference | 26.4 |
-| urand14 | one search from the first source, every reachable node | gapbs | 4 | 0.000146 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 27.1 |
+| urand14 | one search from the first source, every reachable node | gapbs | 4 | 0.000146 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of reached)) | 27.1 |
 | urand14 | one search from the first source, every reachable node | graphblas | 4 | 0.128 | 88.5 | [78.4, 102] | 3 | slower (wide interval) | 240.2 |
 | urand14 | one search from the first source, every reachable node | graphtool | 4 | 0.00101 (batched) | 0.632 | [0.584, 0.659] | 3 | faster | 15.4 |
 | urand14 | one search from the first source, every reachable node | igraph | 1 | 0.00542 (batched) | 2.31 | [2.26, 2.67] | 3 | slower | 10.1 |
@@ -1331,7 +1333,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
 | dgnm14 | weak components of the whole graph | pyigraph | 1 | 0.000435 (batched) | 1 |  | 3 | reference | 30.6 |
-| dgnm14 | weak components of the whole graph | gapbs | 1 | 0.000469 (batched) | 1.02 | [0.868, 1.09] | 3 | unresolved | 22.6 |
+| dgnm14 | weak components of the whole graph | gapbs | 1 | 0.000469 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 22.6 |
 | dgnm14 | weak components of the whole graph | graphtool | 1 | 0.00178 (batched) | 3.03 | [2.32, 4.12] | 3 | slower (wide interval) | 17.3 |
 | dgnm14 | weak components of the whole graph | igraph | 1 | 0.00499 (batched) | 11 | [8.97, 11.5] | 3 | slower (wide interval) | 63.2 |
 | dgnm14 | weak components of the whole graph | networkit | 1 | 0.00138 (batched) | 2.64 | [2.45, 3.19] | 3 | slower (wide interval) | 10.4 |
@@ -1339,19 +1341,19 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | dgnm14 | weak components of the whole graph | nx_parallel |  |  |  |  | 3 | unsupported |  |
 | dgnm14 | weak components of the whole graph | sna | 1 | 0.636 | 1.58e+03 | [917, 1.84e+03] | 3 | slower (wide interval) | 185.7 |
 | dkron14 | weak components of the whole graph | pyigraph | 1 | 0.00563 (batched) | 1 |  | 3 | reference | 33.1 |
-| dkron14 | weak components of the whole graph | gapbs | 1 | 0.000467 (batched) | 0.0848 | [0.0827, 0.0889] | 3 | faster | 24 |
+| dkron14 | weak components of the whole graph | gapbs | 1 | 0.000467 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 24 |
 | dkron14 | weak components of the whole graph | graphtool | 1 | 0.00161 (batched) | 0.269 | [0.21, 0.287] | 3 | faster (wide interval) | 19 |
 | dkron14 | weak components of the whole graph | igraph | 1 | 0.00636 (batched) | 1.13 | [1.11, 1.33] | 3 | slower | 64 |
 | dkron14 | weak components of the whole graph | networkit | 1 | 0.00143 (batched) | 0.254 | [0.206, 0.257] | 3 | faster (wide interval) | 14 |
 | dkron14 | weak components of the whole graph | nx_parallel |  |  |  |  | 3 | unsupported |  |
 | kron14 | weak components of the whole graph | pyigraph | 1 | 0.00276 (batched) | 1 |  | 3 | reference | 31.3 |
-| kron14 | weak components of the whole graph | gapbs | 1 | 0.000466 (batched) | 0.183 | [0.168, 0.195] | 3 | faster | 22.2 |
+| kron14 | weak components of the whole graph | gapbs | 1 | 0.000466 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 22.2 |
 | kron14 | weak components of the whole graph | graphtool | 1 | 0.00153 (batched) | 0.541 | [0.453, 0.559] | 3 | faster (wide interval) | 18.6 |
 | kron14 | weak components of the whole graph | igraph | 1 | 0.00275 (batched) | 0.995 | [0.964, 1.07] | 3 | within band | 63.1 |
 | kron14 | weak components of the whole graph | networkit | 1 | 0.000923 (batched) | 0.321 | [0.312, 0.336] | 3 | faster | 13.1 |
 | kron14 | weak components of the whole graph | nx_parallel | 1 | 0.0241 (batched) | 11.1 | [8.62, 13.8] | 3 | slower (wide interval) | 87 |
 | lfr14 | weak components of the whole graph | pyigraph | 1 | 0.000432 (batched) | 1 |  | 3 | reference | 28.8 |
-| lfr14 | weak components of the whole graph | gapbs | 1 | 0.000431 (batched) | 0.944 | [0.656, 1.01] | 3 | unresolved | 21.8 |
+| lfr14 | weak components of the whole graph | gapbs | 1 | 0.000431 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 21.8 |
 | lfr14 | weak components of the whole graph | graphtool | 1 | 0.00187 (batched) | 3.25 | [2.46, 4.36] | 3 | slower (wide interval) | 18.3 |
 | lfr14 | weak components of the whole graph | igraph | 1 | 0.00317 (batched) | 5.75 | [5.46, 7.35] | 3 | slower (wide interval) | 63.7 |
 | lfr14 | weak components of the whole graph | networkit | 1 | 0.001 (batched) | 1.81 | [1.75, 2.33] | 3 | slower (wide interval) | 11.1 |
@@ -1359,7 +1361,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | lfr14 | weak components of the whole graph | nx_parallel | 1 | 0.022 (batched) | 43.2 | [36.4, 64.3] | 3 | slower (wide interval) | 73.4 |
 | lfr14 | weak components of the whole graph | sna | 1 | 0.64 | 1.34e+03 | [967, 1.96e+03] | 3 | slower (wide interval) | 243 |
 | road14 | weak components of the whole graph | pyigraph | 1 | 0.00108 (batched) | 1 |  | 3 | reference | 22 |
-| road14 | weak components of the whole graph | gapbs | 1 | 0.00038 (batched) | 0.351 | [0.225, 0.361] | 3 | faster (wide interval) | 20.8 |
+| road14 | weak components of the whole graph | gapbs | 1 | 0.00038 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 20.8 |
 | road14 | weak components of the whole graph | graphtool | 1 | 0.00118 (batched) | 0.903 | [0.595, 1.09] | 3 | unresolved | 14.3 |
 | road14 | weak components of the whole graph | igraph | 1 | 0.00101 (batched) | 0.937 | [0.851, 0.983] | 3 | unresolved | 59.6 |
 | road14 | weak components of the whole graph | networkit | 1 | 0.000233 (batched) | 0.199 | [0.185, 0.24] | 3 | faster (wide interval) | 4.9 |
@@ -1367,7 +1369,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | road14 | weak components of the whole graph | nx_parallel | 1 | 0.00665 (batched) | 6.15 | [5.09, 6.81] | 3 | slower (wide interval) | 35.5 |
 | road14 | weak components of the whole graph | sna | 1 | 0.0694 (batched) | 49 | [30, 77.4] | 3 | slower (wide interval) | 34.3 |
 | urand14 | weak components of the whole graph | pyigraph | 1 | 0.000432 (batched) | 1 |  | 3 | reference | 26.9 |
-| urand14 | weak components of the whole graph | gapbs | 1 | 0.000413 (batched) | 0.906 | [0.596, 0.96] | 3 | unresolved | 21.6 |
+| urand14 | weak components of the whole graph | gapbs | 1 | 0.000413 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 21.6 |
 | urand14 | weak components of the whole graph | graphtool | 1 | 0.00177 (batched) | 2.95 | [2.18, 4.14] | 3 | slower (wide interval) | 17.4 |
 | urand14 | weak components of the whole graph | igraph | 1 | 0.00296 (batched) | 5.18 | [4.97, 6.9] | 3 | slower (wide interval) | 63 |
 | urand14 | weak components of the whole graph | networkit | 1 | 0.000876 (batched) | 1.64 | [1.55, 2.04] | 3 | slower (wide interval) | 9.9 |
@@ -1381,7 +1383,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 |---|---|---|---|---|---|---|---|---|---|
 | dgnm14 | weak components of the whole graph | networkit | 4 | 0.00138 (batched) | 1 |  | 3 | reference | 10.4 |
 | dgnm14 | weak components of the whole graph | pyigraph | 1 | 0.000434 (batched) | 1 |  | 3 | reference | 30.5 |
-| dgnm14 | weak components of the whole graph | gapbs | 4 | 0.000535 (batched) | 0.407 | [0.384, 0.477] | 3 | faster (wide interval) | 22.6 |
+| dgnm14 | weak components of the whole graph | gapbs | 4 | 0.000535 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 22.6 |
 | dgnm14 | weak components of the whole graph | graphtool | 4 | 0.00175 (batched) | 1.26 | [0.889, 1.27] | 3 | unresolved | 17.4 |
 | dgnm14 | weak components of the whole graph | igraph | 1 | 0.00494 (batched) | 10.8 | [9.01, 11.5] | 3 | slower (wide interval) | 63.2 |
 | dgnm14 | weak components of the whole graph | networkx | 1 | 0.0197 (batched) | 45.4 | [37.4, 58.3] | 3 | slower (wide interval) | 65.2 |
@@ -1389,19 +1391,19 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | dgnm14 | weak components of the whole graph | sna | 1 | 0.663 | 1.52e+03 | [1.1e+03, 1.85e+03] | 3 | slower (wide interval) | 185.7 |
 | dkron14 | weak components of the whole graph | networkit | 4 | 0.00174 (batched) | 1 |  | 3 | reference | 14 |
 | dkron14 | weak components of the whole graph | pyigraph | 1 | 0.0056 (batched) | 1 |  | 3 | reference | 33.1 |
-| dkron14 | weak components of the whole graph | gapbs | 4 | 0.00053 (batched) | 0.386 | [0.302, 0.459] | 3 | faster (wide interval) | 24.1 |
+| dkron14 | weak components of the whole graph | gapbs | 4 | 0.00053 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 24.1 |
 | dkron14 | weak components of the whole graph | graphtool | 4 | 0.00158 (batched) | 1.01 | [0.891, 1.07] | 3 | unresolved | 19.3 |
 | dkron14 | weak components of the whole graph | igraph | 1 | 0.00635 (batched) | 1.13 | [1.12, 1.32] | 3 | slower | 64 |
 | dkron14 | weak components of the whole graph | nx_parallel |  |  |  |  | 3 | unsupported |  |
 | kron14 | weak components of the whole graph | networkit | 4 | 0.000923 (batched) | 1 |  | 3 | reference | 13.2 |
 | kron14 | weak components of the whole graph | pyigraph | 1 | 0.00275 (batched) | 1 |  | 3 | reference | 31.3 |
-| kron14 | weak components of the whole graph | gapbs | 4 | 0.000529 (batched) | 0.649 | [0.565, 0.704] | 3 | faster (wide interval) | 22.3 |
+| kron14 | weak components of the whole graph | gapbs | 4 | 0.000529 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 22.3 |
 | kron14 | weak components of the whole graph | graphtool | 4 | 0.00151 (batched) | 1.64 | [1.44, 1.66] | 3 | slower | 18.8 |
 | kron14 | weak components of the whole graph | igraph | 1 | 0.00276 (batched) | 1 | [0.989, 1.05] | 3 | within band | 63.1 |
 | kron14 | weak components of the whole graph | nx_parallel | 4 | 0.0408 (batched) | 47.9 | [41, 71.4] | 3 | slower (wide interval) | 298.7 |
 | lfr14 | weak components of the whole graph | networkit | 4 | 0.000994 (batched) | 1 |  | 3 | reference | 11.2 |
 | lfr14 | weak components of the whole graph | pyigraph | 1 | 0.000433 (batched) | 1 |  | 3 | reference | 28.7 |
-| lfr14 | weak components of the whole graph | gapbs | 4 | 0.000505 (batched) | 0.52 | [0.505, 0.614] | 3 | faster (wide interval) | 21.9 |
+| lfr14 | weak components of the whole graph | gapbs | 4 | 0.000505 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 21.9 |
 | lfr14 | weak components of the whole graph | graphtool | 4 | 0.00183 (batched) | 1.85 | [1.45, 1.93] | 3 | slower (wide interval) | 18.4 |
 | lfr14 | weak components of the whole graph | igraph | 1 | 0.0032 (batched) | 5.7 | [5.51, 7.41] | 3 | slower (wide interval) | 64 |
 | lfr14 | weak components of the whole graph | networkx | 1 | 0.0204 (batched) | 45.1 | [35.6, 47.7] | 3 | slower (wide interval) | 71 |
@@ -1409,7 +1411,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | lfr14 | weak components of the whole graph | sna | 1 | 0.679 | 1.42e+03 | [1.05e+03, 1.79e+03] | 3 | slower (wide interval) | 243.1 |
 | road14 | weak components of the whole graph | networkit | 4 | 0.000232 (batched) | 1 |  | 3 | reference | 4.9 |
 | road14 | weak components of the whole graph | pyigraph | 1 | 0.00108 (batched) | 1 |  | 3 | reference | 22 |
-| road14 | weak components of the whole graph | gapbs | 4 | 0.00045 (batched) | 1.94 | [1.59, 2.32] | 3 | slower (wide interval) | 20.8 |
+| road14 | weak components of the whole graph | gapbs | 4 | 0.00045 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 20.8 |
 | road14 | weak components of the whole graph | graphtool | 4 | 0.00118 (batched) | 4.97 | [3.05, 5.14] | 3 | slower (wide interval) | 13.9 |
 | road14 | weak components of the whole graph | igraph | 1 | 0.00102 (batched) | 0.944 | [0.846, 0.98] | 3 | unresolved | 59.6 |
 | road14 | weak components of the whole graph | networkx | 1 | 0.00609 (batched) | 5.66 | [4.22, 6.64] | 3 | slower (wide interval) | 31.1 |
@@ -1417,7 +1419,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | road14 | weak components of the whole graph | sna | 1 | 0.0554 (batched) | 51.1 | [31.5, 72] | 3 | slower (wide interval) | 34.3 |
 | urand14 | weak components of the whole graph | networkit | 4 | 0.000874 (batched) | 1 |  | 3 | reference | 9.9 |
 | urand14 | weak components of the whole graph | pyigraph | 1 | 0.000431 (batched) | 1 |  | 3 | reference | 26.9 |
-| urand14 | weak components of the whole graph | gapbs | 4 | 0.000482 (batched) | 0.551 | [0.525, 0.659] | 3 | faster (wide interval) | 21.6 |
+| urand14 | weak components of the whole graph | gapbs | 4 | 0.000482 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 21.6 |
 | urand14 | weak components of the whole graph | graphtool | 4 | 0.0017 (batched) | 1.9 | [1.35, 1.97] | 3 | slower (wide interval) | 17.5 |
 | urand14 | weak components of the whole graph | igraph | 1 | 0.00295 (batched) | 5.28 | [5.18, 6.87] | 3 | slower (wide interval) | 63 |
 | urand14 | weak components of the whole graph | networkx | 1 | 0.0125 (batched) | 28.9 | [19.1, 30.4] | 3 | slower (wide interval) | 61.6 |
@@ -1539,7 +1541,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
 | dgnm14 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.00787 (batched) | 1 |  | 3 | reference | 30.9 |
-| dgnm14 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.00725 (batched) | 0.955 | [0.913, 1.09] | 3 | within band | 22.6 |
+| dgnm14 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.00725 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 22.6 |
 | dgnm14 | triangles at every node (counts or local clustering) | graphblas | 1 | 0.304 | 37.6 | [36.2, 39.5] | 3 | slower | 257.8 |
 | dgnm14 | triangles at every node (counts or local clustering) | graphtool |  |  |  |  | 3 | unsupported |  |
 | dgnm14 | triangles at every node (counts or local clustering) | igraph | 1 | 0.01 (batched) | 1.27 | [1.25, 1.36] | 3 | slower | 63.5 |
@@ -1547,21 +1549,21 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | dgnm14 | triangles at every node (counts or local clustering) | networkx | 1 | 0.219 | 27.8 | [25.5, 34.3] | 3 | slower (wide interval) | 85.4 |
 | dgnm14 | triangles at every node (counts or local clustering) | nx_parallel | 1 | 0.227 | 28.8 | [27.2, 32] | 3 | slower | 72.3 |
 | dkron14 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.0476 (batched) | 1 |  | 3 | reference | 36.9 |
-| dkron14 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.0493 (batched) | 1.08 | [1.03, 1.21] | 3 | unresolved | 32.4 |
+| dkron14 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.0493 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 32.4 |
 | dkron14 | triangles at every node (counts or local clustering) | graphblas | 1 | 0.627 | 13.3 | [13.1, 14.4] | 3 | slower | 295.8 |
 | dkron14 | triangles at every node (counts or local clustering) | graphtool |  |  |  |  | 3 | unsupported |  |
 | dkron14 | triangles at every node (counts or local clustering) | igraph | 1 | 0.0538 (batched) | 1.1 | [1.05, 1.13] | 3 | unresolved | 64.7 |
 | dkron14 | triangles at every node (counts or local clustering) | networkit |  |  |  |  | 3 | unsupported |  |
 | dkron14 | triangles at every node (counts or local clustering) | nx_parallel | 1 | 0.906 | 19 | [17.6, 19.4] | 3 | slower | 102.5 |
 | kron14 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.0442 (batched) | 1 |  | 3 | reference | 37.3 |
-| kron14 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.0492 (batched) | 1.14 | [1.11, 1.22] | 3 | slower | 30.5 |
+| kron14 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.0492 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 30.5 |
 | kron14 | triangles at every node (counts or local clustering) | graphblas | 1 | 0.459 | 10.9 | [10.1, 11.9] | 3 | slower | 291.6 |
 | kron14 | triangles at every node (counts or local clustering) | graphtool | 1 | 0.522 | 11.8 | [10.5, 12.7] | 3 | slower | 20.5 |
 | kron14 | triangles at every node (counts or local clustering) | igraph | 1 | 0.049 (batched) | 1.09 | [1.03, 1.12] | 3 | unresolved | 63.4 |
 | kron14 | triangles at every node (counts or local clustering) | networkit | 1 | 0.0411 (batched) | 0.907 | [0.83, 0.931] | 3 | unresolved | 14.2 |
 | kron14 | triangles at every node (counts or local clustering) | nx_parallel | 1 | 0.816 | 18.4 | [17.5, 20] | 3 | slower | 96.8 |
 | lfr14 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.00968 (batched) | 1 |  | 3 | reference | 30 |
-| lfr14 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.0163 (batched) | 1.81 | [1.66, 2] | 3 | slower | 29.2 |
+| lfr14 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.0163 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 29.2 |
 | lfr14 | triangles at every node (counts or local clustering) | graphblas | 1 | 0.201 | 20.8 | [20.3, 23.9] | 3 | slower | 267.7 |
 | lfr14 | triangles at every node (counts or local clustering) | graphtool | 1 | 0.0531 (batched) | 5.42 | [3.99, 5.51] | 3 | slower (wide interval) | 20.3 |
 | lfr14 | triangles at every node (counts or local clustering) | igraph | 1 | 0.0115 (batched) | 1.23 | [1.13, 1.32] | 3 | slower | 64.4 |
@@ -1569,7 +1571,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | lfr14 | triangles at every node (counts or local clustering) | networkx | 1 | 0.242 | 26.3 | [24.2, 30.8] | 3 | slower (wide interval) | 100.2 |
 | lfr14 | triangles at every node (counts or local clustering) | nx_parallel | 1 | 0.273 | 27.5 | [25.4, 39.9] | 3 | slower (wide interval) | 79 |
 | road14 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.00199 (batched) | 1 |  | 3 | reference | 23.4 |
-| road14 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.000424 (batched) | 0.213 | [0.208, 0.218] | 3 | faster | 20.8 |
+| road14 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.000424 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 20.8 |
 | road14 | triangles at every node (counts or local clustering) | graphblas | 1 | 0.0337 (batched) | 17.3 | [16.4, 19.4] | 3 | slower | 207.4 |
 | road14 | triangles at every node (counts or local clustering) | graphtool | 1 | 0.000869 (batched) | 0.417 | [0.408, 0.437] | 3 | faster | 16.3 |
 | road14 | triangles at every node (counts or local clustering) | igraph | 1 | 0.00251 (batched) | 1.26 | [1.21, 1.32] | 3 | slower | 59.9 |
@@ -1577,7 +1579,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | road14 | triangles at every node (counts or local clustering) | networkx | 1 | 0.0338 (batched) | 18.4 | [16.8, 22.7] | 3 | slower (wide interval) | 48.7 |
 | road14 | triangles at every node (counts or local clustering) | nx_parallel | 1 | 0.0407 (batched) | 22.3 | [19.8, 27.4] | 3 | slower (wide interval) | 40.8 |
 | urand14 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.00599 (batched) | 1 |  | 3 | reference | 31.1 |
-| urand14 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.00715 (batched) | 1.22 | [1.17, 1.44] | 3 | slower (wide interval) | 21.6 |
+| urand14 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.00715 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 21.6 |
 | urand14 | triangles at every node (counts or local clustering) | graphblas | 1 | 0.143 | 24.1 | [23.6, 28] | 3 | slower | 252.1 |
 | urand14 | triangles at every node (counts or local clustering) | graphtool | 1 | 0.018 (batched) | 2.61 | [1.92, 3] | 3 | slower (wide interval) | 19.3 |
 | urand14 | triangles at every node (counts or local clustering) | igraph | 1 | 0.00779 (batched) | 1.3 | [1.28, 1.4] | 3 | slower | 63.5 |
@@ -1589,31 +1591,31 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
-| dgnm14 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.00228 (batched) | 1 |  | 3 | reference | 22.6 |
+| dgnm14 | triangles at every node (counts or local clustering) | graphblas | 4 | 0.29 | 1 |  | 3 | reference | 258 |
 | dgnm14 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.00797 (batched) | 1 |  | 3 | reference | 30.8 |
-| dgnm14 | triangles at every node (counts or local clustering) | graphblas | 4 | 0.29 | 127 | [115, 142] | 3 | slower (wide interval) | 258 |
+| dgnm14 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.00228 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 22.6 |
 | dgnm14 | triangles at every node (counts or local clustering) | graphtool |  |  |  |  | 3 | unsupported |  |
 | dgnm14 | triangles at every node (counts or local clustering) | igraph | 1 | 0.00993 (batched) | 1.25 | [1.23, 1.36] | 3 | slower | 63.5 |
 | dgnm14 | triangles at every node (counts or local clustering) | networkit |  |  |  |  | 3 | unsupported |  |
 | dgnm14 | triangles at every node (counts or local clustering) | networkx | 1 | 0.214 | 26.9 | [26.5, 31] | 3 | slower | 85 |
-| dgnm14 | triangles at every node (counts or local clustering) | nx_parallel | 4 | 0.212 | 93.1 | [86.3, 110] | 3 | slower (wide interval) | 367.6 |
-| dkron14 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.0177 (batched) | 1 |  | 3 | reference | 32.5 |
+| dgnm14 | triangles at every node (counts or local clustering) | nx_parallel | 4 | 0.212 | 0.775 | [0.714, 0.854] | 3 | faster | 367.6 |
+| dkron14 | triangles at every node (counts or local clustering) | graphblas | 4 | 0.468 | 1 |  | 3 | reference | 298 |
 | dkron14 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.0477 (batched) | 1 |  | 3 | reference | 36.9 |
-| dkron14 | triangles at every node (counts or local clustering) | graphblas | 4 | 0.468 | 26.4 | [24, 29.6] | 3 | slower (wide interval) | 298 |
+| dkron14 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.0177 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 32.5 |
 | dkron14 | triangles at every node (counts or local clustering) | graphtool |  |  |  |  | 3 | unsupported |  |
 | dkron14 | triangles at every node (counts or local clustering) | igraph | 1 | 0.0537 (batched) | 1.1 | [1.09, 1.13] | 3 | unresolved | 66.5 |
 | dkron14 | triangles at every node (counts or local clustering) | networkit |  |  |  |  | 3 | unsupported |  |
-| dkron14 | triangles at every node (counts or local clustering) | nx_parallel | 4 | 0.621 | 35 | [32.6, 38.8] | 3 | slower | 426.5 |
+| dkron14 | triangles at every node (counts or local clustering) | nx_parallel | 4 | 0.621 | 1.33 | [1.28, 1.37] | 3 | slower | 426.5 |
 | kron14 | triangles at every node (counts or local clustering) | networkit | 4 | 0.0196 (batched) | 1 |  | 3 | reference | 14.3 |
 | kron14 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.0451 (batched) | 1 |  | 3 | reference | 37.3 |
-| kron14 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.0178 (batched) | 0.918 | [0.898, 0.934] | 3 | unresolved | 30.7 |
+| kron14 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.0178 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 30.7 |
 | kron14 | triangles at every node (counts or local clustering) | graphblas | 4 | 0.312 | 15.9 | [15.5, 20.5] | 3 | slower (wide interval) | 291.7 |
 | kron14 | triangles at every node (counts or local clustering) | graphtool | 4 | 0.18 | 9.25 | [9.05, 9.99] | 3 | slower | 21 |
 | kron14 | triangles at every node (counts or local clustering) | igraph | 1 | 0.0501 (batched) | 1.08 | [1.01, 1.11] | 3 | unresolved | 63.4 |
 | kron14 | triangles at every node (counts or local clustering) | nx_parallel | 4 | 0.584 | 29.9 | [28, 35.4] | 3 | slower (wide interval) | 421 |
 | lfr14 | triangles at every node (counts or local clustering) | networkit | 4 | 0.00655 (batched) | 1 |  | 3 | reference | 12.3 |
 | lfr14 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.0101 (batched) | 1 |  | 3 | reference | 29.9 |
-| lfr14 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.00554 (batched) | 0.865 | [0.829, 0.912] | 3 | unresolved | 21.9 |
+| lfr14 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.00554 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 21.9 |
 | lfr14 | triangles at every node (counts or local clustering) | graphblas | 4 | 0.183 | 28 | [26.8, 29.9] | 3 | slower | 268.5 |
 | lfr14 | triangles at every node (counts or local clustering) | graphtool | 4 | 0.0181 (batched) | 2.76 | [2.24, 2.93] | 3 | slower (wide interval) | 20.7 |
 | lfr14 | triangles at every node (counts or local clustering) | igraph | 1 | 0.0119 (batched) | 1.22 | [1.15, 1.3] | 3 | slower | 64.3 |
@@ -1621,7 +1623,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | lfr14 | triangles at every node (counts or local clustering) | nx_parallel | 4 | 0.247 | 37.8 | [36.3, 42.2] | 3 | slower | 390.3 |
 | road14 | triangles at every node (counts or local clustering) | networkit | 4 | 0.001 (batched) | 1 |  | 3 | reference | 6.1 |
 | road14 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.00213 (batched) | 1 |  | 3 | reference | 23.4 |
-| road14 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.000148 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s)) | 20.8 |
+| road14 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.000148 (batched) |  |  | 3 | flagged (clock-resolution (its clock counts in steps of 1e-05 s); work-unproven (its digest has none of clustering_mean, triangles)) | 20.8 |
 | road14 | triangles at every node (counts or local clustering) | graphblas | 4 | 0.0341 (batched) | 34.5 | [33.6, 35.6] | 3 | slower | 207.4 |
 | road14 | triangles at every node (counts or local clustering) | graphtool | 4 | 0.000425 (batched) | 0.424 | [0.414, 0.444] | 3 | faster | 16.7 |
 | road14 | triangles at every node (counts or local clustering) | igraph | 1 | 0.0025 (batched) | 1.17 | [1.12, 1.26] | 3 | slower | 59.9 |
@@ -1629,7 +1631,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | road14 | triangles at every node (counts or local clustering) | nx_parallel | 4 | 0.053 (batched) | 53.8 | [50, 68.1] | 3 | slower (wide interval) | 297.4 |
 | urand14 | triangles at every node (counts or local clustering) | networkit | 4 | 0.00482 (batched) | 1 |  | 3 | reference | 11 |
 | urand14 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.00618 (batched) | 1 |  | 3 | reference | 31.1 |
-| urand14 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.00226 (batched) | 0.494 | [0.466, 0.521] | 3 | faster | 21.6 |
+| urand14 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.00226 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 21.6 |
 | urand14 | triangles at every node (counts or local clustering) | graphblas | 4 | 0.134 | 28.9 | [27.6, 29.9] | 3 | slower | 252.3 |
 | urand14 | triangles at every node (counts or local clustering) | graphtool | 4 | 0.0065 (batched) | 1.21 | [0.938, 1.36] | 3 | unresolved | 19.8 |
 | urand14 | triangles at every node (counts or local clustering) | igraph | 1 | 0.00774 (batched) | 1.27 | [1.22, 1.38] | 3 | slower | 63.3 |
@@ -1725,38 +1727,38 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
 | dgnm16 | one search from the first source, every reachable node | pyigraph | 1 | 0.0114 (batched) | 1 |  | 3 | reference | 62.9 |
-| dgnm16 | one search from the first source, every reachable node | gapbs | 1 | 0.00175 (batched) | 0.174 | [0.145, 0.231] | 3 | faster (wide interval) | 29.3 |
+| dgnm16 | one search from the first source, every reachable node | gapbs | 1 | 0.00175 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 29.3 |
 | dgnm16 | one search from the first source, every reachable node | graphblas | 1 | 0.574 | 53.5 | [47.1, 67.1] | 3 | slower (wide interval) | 418.1 |
 | dgnm16 | one search from the first source, every reachable node | graphtool | 1 | 0.00408 (batched) | 0.358 | [0.31, 0.406] | 3 | faster (wide interval) | 30.5 |
 | dgnm16 | one search from the first source, every reachable node | igraph | 1 | 0.0273 (batched) | 2.39 | [2.01, 2.96] | 3 | slower (wide interval) | 33.6 |
 | dgnm16 | one search from the first source, every reachable node | networkit | 1 | 0.00984 (batched) | 0.811 | [0.539, 0.989] | 3 | unresolved | 30.9 |
 | dkron16 | one search from the first source, every reachable node | pyigraph | 1 | 0.00795 (batched) | 1 |  | 3 | reference | 79.6 |
-| dkron16 | one search from the first source, every reachable node | gapbs | 1 | 0.00171 (batched) | 0.215 | [0.205, 0.286] | 3 | faster (wide interval) | 35.9 |
+| dkron16 | one search from the first source, every reachable node | gapbs | 1 | 0.00171 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 35.9 |
 | dkron16 | one search from the first source, every reachable node | graphblas | 1 | 0.849 | 107 | [92.3, 125] | 3 | slower (wide interval) | 570.1 |
 | dkron16 | one search from the first source, every reachable node | graphtool | 1 | 0.00368 (batched) | 0.476 | [0.433, 0.607] | 3 | faster (wide interval) | 43.3 |
 | dkron16 | one search from the first source, every reachable node | igraph | 1 | 0.0184 (batched) | 2.38 | [1.99, 2.67] | 3 | slower (wide interval) | 59.8 |
 | dkron16 | one search from the first source, every reachable node | networkit | 1 | 0.00707 (batched) | 0.828 | [0.623, 1] | 3 | unresolved | 47.5 |
 | kron16 | one search from the first source, every reachable node | pyigraph | 1 | 0.0192 (batched) | 1 |  | 3 | reference | 76.2 |
-| kron16 | one search from the first source, every reachable node | gapbs | 1 | 0.00172 (batched) | 0.108 | [0.0747, 0.116] | 3 | faster (wide interval) | 28.2 |
+| kron16 | one search from the first source, every reachable node | gapbs | 1 | 0.00172 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 28.2 |
 | kron16 | one search from the first source, every reachable node | graphblas | 1 | 1.31 | 72.6 | [53.8, 88.8] | 3 | slower (wide interval) | 621.9 |
 | kron16 | one search from the first source, every reachable node | graphtool | 1 | 0.00743 (batched) | 0.387 | [0.332, 0.435] | 3 | faster (wide interval) | 42 |
 | kron16 | one search from the first source, every reachable node | igraph | 1 | 0.0404 (batched) | 2.09 | [1.77, 2.22] | 3 | slower (wide interval) | 57.1 |
 | kron16 | one search from the first source, every reachable node | networkit | 1 | 0.0131 (batched) | 0.708 | [0.619, 0.791] | 3 | faster (wide interval) | 43.8 |
 | lfr16 | one search from the first source, every reachable node | pyigraph | 1 | 0.0251 (batched) | 1 |  | 3 | reference | 59 |
-| lfr16 | one search from the first source, every reachable node | gapbs | 1 | 0.00125 (batched) | 0.0632 | [0.0389, 0.0669] | 3 | faster (wide interval) | 26.4 |
+| lfr16 | one search from the first source, every reachable node | gapbs | 1 | 0.00125 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 26.4 |
 | lfr16 | one search from the first source, every reachable node | graphblas | 1 | 1 | 43.3 | [31.3, 53.7] | 3 | slower (wide interval) | 509.2 |
 | lfr16 | one search from the first source, every reachable node | graphtool | 1 | 0.00842 (batched) | 0.335 | [0.256, 0.411] | 3 | faster (wide interval) | 35 |
 | lfr16 | one search from the first source, every reachable node | igraph | 1 | 0.0506 (batched) | 2.03 | [1.63, 2.26] | 3 | slower (wide interval) | 42.3 |
 | lfr16 | one search from the first source, every reachable node | networkit | 1 | 0.0159 (batched) | 0.694 | [0.497, 0.807] | 3 | faster (wide interval) | 34.7 |
 | road16 | one search from the first source, every reachable node | pyigraph | 1 | 0.00892 (batched) | 1 |  | 3 | reference | 29.6 |
-| road16 | one search from the first source, every reachable node | gapbs | 1 | 0.00257 (batched) | 0.291 | [0.266, 0.376] | 3 | faster (wide interval) | 22.2 |
+| road16 | one search from the first source, every reachable node | gapbs | 1 | 0.00257 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 22.2 |
 | road16 | one search from the first source, every reachable node | graphblas | 1 | 0.256 | 27.9 | [25.7, 29.6] | 3 | slower | 254 |
 | road16 | one search from the first source, every reachable node | graphtool | 1 | 0.00214 (batched) | 0.238 | [0.2, 0.244] | 3 | faster (wide interval) | 18.8 |
 | road16 | one search from the first source, every reachable node | igraph | 1 | 0.0206 (batched) | 2.3 | [1.94, 2.67] | 3 | slower (wide interval) | 11.7 |
 | road16 | one search from the first source, every reachable node | networkit | 1 | 0.00363 (batched) | 0.397 | [0.376, 0.432] | 3 | faster | 8.4 |
 | road16 | one search from the first source, every reachable node | networkx | 1 | 0.0489 (batched) | 6.42 | [5.28, 7.42] | 3 | slower (wide interval) | 73.5 |
 | urand16 | one search from the first source, every reachable node | pyigraph | 1 | 0.023 (batched) | 1 |  | 3 | reference | 51.3 |
-| urand16 | one search from the first source, every reachable node | gapbs | 1 | 0.00149 (batched) | 0.0787 | [0.038, 0.092] | 3 | faster (wide interval) | 25.3 |
+| urand16 | one search from the first source, every reachable node | gapbs | 1 | 0.00149 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 25.3 |
 | urand16 | one search from the first source, every reachable node | graphblas | 1 | 0.846 | 38 | [24.9, 49] | 3 | slower (wide interval) | 446 |
 | urand16 | one search from the first source, every reachable node | graphtool | 1 | 0.00626 (batched) | 0.313 | [0.254, 0.407] | 3 | faster (wide interval) | 30.6 |
 | urand16 | one search from the first source, every reachable node | igraph | 1 | 0.0482 (batched) | 2.01 | [1.72, 2.4] | 3 | slower (wide interval) | 33.5 |
@@ -1768,38 +1770,38 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 |---|---|---|---|---|---|---|---|---|---|
 | dgnm16 | one search from the first source, every reachable node | networkit | 4 | 0.00784 (batched) | 1 |  | 3 | reference | 31 |
 | dgnm16 | one search from the first source, every reachable node | pyigraph | 1 | 0.0107 (batched) | 1 |  | 3 | reference | 62.9 |
-| dgnm16 | one search from the first source, every reachable node | gapbs | 4 | 0.000644 (batched) | 0.0821 | [0.0649, 0.109] | 3 | faster (wide interval) | 38.9 |
+| dgnm16 | one search from the first source, every reachable node | gapbs | 4 | 0.000644 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 38.9 |
 | dgnm16 | one search from the first source, every reachable node | graphblas | 4 | 0.562 | 71.6 | [56.7, 114] | 3 | slower (wide interval) | 418.3 |
 | dgnm16 | one search from the first source, every reachable node | graphtool | 4 | 0.00415 (batched) | 0.53 | [0.415, 0.778] | 3 | faster (wide interval) | 30.6 |
 | dgnm16 | one search from the first source, every reachable node | igraph | 1 | 0.0266 (batched) | 2.66 | [2.28, 3.44] | 3 | slower (wide interval) | 33.6 |
 | dkron16 | one search from the first source, every reachable node | networkit | 4 | 0.00685 (batched) | 1 |  | 3 | reference | 47.7 |
 | dkron16 | one search from the first source, every reachable node | pyigraph | 1 | 0.00766 (batched) | 1 |  | 3 | reference | 79.6 |
-| dkron16 | one search from the first source, every reachable node | gapbs | 4 | 0.000552 (batched) | 0.0818 | [0.0605, 0.104] | 3 | faster (wide interval) | 48.6 |
+| dkron16 | one search from the first source, every reachable node | gapbs | 4 | 0.000552 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 48.6 |
 | dkron16 | one search from the first source, every reachable node | graphblas | 4 | 0.838 | 122 | [90.6, 170] | 3 | slower (wide interval) | 570.2 |
 | dkron16 | one search from the first source, every reachable node | graphtool | 4 | 0.00445 (batched) | 0.583 | [0.518, 1.05] | 3 | unresolved | 44 |
 | dkron16 | one search from the first source, every reachable node | igraph | 1 | 0.0182 (batched) | 2.4 | [1.98, 2.83] | 3 | slower (wide interval) | 59.8 |
 | kron16 | one search from the first source, every reachable node | networkit | 4 | 0.012 (batched) | 1 |  | 3 | reference | 43.9 |
 | kron16 | one search from the first source, every reachable node | pyigraph | 1 | 0.0173 (batched) | 1 |  | 3 | reference | 76.2 |
-| kron16 | one search from the first source, every reachable node | gapbs | 4 | 0.000574 (batched) | 0.0478 | [0.0421, 0.0547] | 3 | faster (wide interval) | 40.1 |
+| kron16 | one search from the first source, every reachable node | gapbs | 4 | 0.000574 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 40.1 |
 | kron16 | one search from the first source, every reachable node | graphblas | 4 | 1.3 | 108 | [99, 117] | 3 | slower | 622.1 |
 | kron16 | one search from the first source, every reachable node | graphtool | 4 | 0.00727 (batched) | 0.609 | [0.471, 0.881] | 3 | faster (wide interval) | 42.6 |
 | kron16 | one search from the first source, every reachable node | igraph | 1 | 0.0354 (batched) | 2.05 | [1.92, 2.34] | 3 | slower (wide interval) | 57 |
 | lfr16 | one search from the first source, every reachable node | networkit | 4 | 0.0146 (batched) | 1 |  | 3 | reference | 34.6 |
 | lfr16 | one search from the first source, every reachable node | pyigraph | 1 | 0.0204 (batched) | 1 |  | 3 | reference | 59 |
-| lfr16 | one search from the first source, every reachable node | gapbs | 4 | 0.000494 (batched) | 0.0405 | [0.0318, 0.0433] | 3 | faster (wide interval) | 36.7 |
+| lfr16 | one search from the first source, every reachable node | gapbs | 4 | 0.000494 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 36.7 |
 | lfr16 | one search from the first source, every reachable node | graphblas | 4 | 0.977 | 66.8 | [58.9, 95] | 3 | slower (wide interval) | 509.4 |
 | lfr16 | one search from the first source, every reachable node | graphtool | 4 | 0.00727 (batched) | 0.497 | [0.385, 0.896] | 3 | faster (wide interval) | 35.1 |
 | lfr16 | one search from the first source, every reachable node | igraph | 1 | 0.0427 (batched) | 2.11 | [1.77, 2.29] | 3 | slower (wide interval) | 42.3 |
 | road16 | one search from the first source, every reachable node | networkit | 4 | 0.00357 (batched) | 1 |  | 3 | reference | 8.4 |
 | road16 | one search from the first source, every reachable node | pyigraph | 1 | 0.00917 (batched) | 1 |  | 3 | reference | 29.7 |
-| road16 | one search from the first source, every reachable node | gapbs | 4 | 0.00148 (batched) | 0.468 | [0.356, 0.584] | 3 | faster (wide interval) | 28.1 |
+| road16 | one search from the first source, every reachable node | gapbs | 4 | 0.00148 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 28.1 |
 | road16 | one search from the first source, every reachable node | graphblas | 4 | 0.247 | 70.4 | [59.7, 86.6] | 3 | slower (wide interval) | 254.1 |
 | road16 | one search from the first source, every reachable node | graphtool | 4 | 0.00215 (batched) | 0.584 | [0.531, 0.658] | 3 | faster (wide interval) | 18.8 |
 | road16 | one search from the first source, every reachable node | igraph | 1 | 0.0217 (batched) | 2.35 | [1.97, 2.65] | 3 | slower (wide interval) | 11.8 |
 | road16 | one search from the first source, every reachable node | networkx | 1 | 0.0488 (batched) | 6.21 | [5.19, 7.16] | 3 | slower (wide interval) | 73.5 |
 | urand16 | one search from the first source, every reachable node | networkit | 4 | 0.0149 (batched) | 1 |  | 3 | reference | 28.9 |
 | urand16 | one search from the first source, every reachable node | pyigraph | 1 | 0.0228 (batched) | 1 |  | 3 | reference | 51.4 |
-| urand16 | one search from the first source, every reachable node | gapbs | 4 | 0.000599 (batched) | 0.0488 | [0.0265, 0.0526] | 3 | faster (wide interval) | 34.5 |
+| urand16 | one search from the first source, every reachable node | gapbs | 4 | 0.000599 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 34.5 |
 | urand16 | one search from the first source, every reachable node | graphblas | 4 | 0.798 | 57.1 | [43.9, 67] | 3 | slower (wide interval) | 446.1 |
 | urand16 | one search from the first source, every reachable node | graphtool | 4 | 0.00667 (batched) | 0.462 | [0.408, 0.741] | 3 | faster (wide interval) | 30.7 |
 | urand16 | one search from the first source, every reachable node | igraph | 1 | 0.0469 (batched) | 2.06 | [1.64, 2.3] | 3 | slower (wide interval) | 33.5 |
@@ -1843,31 +1845,31 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
 | dgnm16 | weak components of the whole graph | pyigraph | 1 | 0.00262 (batched) | 1 |  | 3 | reference | 60.6 |
-| dgnm16 | weak components of the whole graph | gapbs | 1 | 0.00221 (batched) | 1.06 | [0.762, 1.22] | 3 | unresolved | 29.3 |
+| dgnm16 | weak components of the whole graph | gapbs | 1 | 0.00221 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 29.3 |
 | dgnm16 | weak components of the whole graph | graphtool | 1 | 0.0106 (batched) | 4.29 | [3.34, 5.75] | 3 | slower (wide interval) | 38.5 |
 | dgnm16 | weak components of the whole graph | igraph | 1 | 0.0303 (batched) | 12.8 | [9.73, 13.5] | 3 | slower (wide interval) | 75.6 |
 | dgnm16 | weak components of the whole graph | networkit | 1 | 0.00867 (batched) | 3.56 | [2.77, 4.38] | 3 | slower (wide interval) | 33 |
 | dgnm16 | weak components of the whole graph | nx_parallel |  |  |  |  | 3 | unsupported |  |
 | dkron16 | weak components of the whole graph | pyigraph | 1 | 0.031 (batched) | 1 |  | 3 | reference | 78.8 |
-| dkron16 | weak components of the whole graph | gapbs | 1 | 0.00242 (batched) | 0.0781 | [0.0728, 0.0874] | 3 | faster | 35.9 |
+| dkron16 | weak components of the whole graph | gapbs | 1 | 0.00242 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 35.9 |
 | dkron16 | weak components of the whole graph | graphtool | 1 | 0.0089 (batched) | 0.287 | [0.237, 0.332] | 3 | faster (wide interval) | 44.9 |
 | dkron16 | weak components of the whole graph | igraph | 1 | 0.0423 (batched) | 1.32 | [1.09, 1.59] | 3 | unresolved | 88.9 |
 | dkron16 | weak components of the whole graph | networkit | 1 | 0.00818 (batched) | 0.264 | [0.213, 0.314] | 3 | faster (wide interval) | 49.6 |
 | dkron16 | weak components of the whole graph | nx_parallel |  |  |  |  | 3 | unsupported |  |
 | kron16 | weak components of the whole graph | pyigraph | 1 | 0.0201 (batched) | 1 |  | 3 | reference | 75.1 |
-| kron16 | weak components of the whole graph | gapbs | 1 | 0.00242 (batched) | 0.116 | [0.0905, 0.139] | 3 | faster (wide interval) | 28.2 |
+| kron16 | weak components of the whole graph | gapbs | 1 | 0.00242 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 28.2 |
 | kron16 | weak components of the whole graph | graphtool | 1 | 0.00858 (batched) | 0.446 | [0.34, 0.61] | 3 | faster (wide interval) | 43.5 |
 | kron16 | weak components of the whole graph | igraph | 1 | 0.0203 (batched) | 1.01 | [0.877, 1.19] | 3 | unresolved | 91.3 |
 | kron16 | weak components of the whole graph | networkit | 1 | 0.00475 (batched) | 0.244 | [0.219, 0.314] | 3 | faster (wide interval) | 45.8 |
 | kron16 | weak components of the whole graph | nx_parallel | 1 | 0.235 | 11.1 | [10, 14.3] | 3 | slower (wide interval) | 295 |
 | lfr16 | weak components of the whole graph | pyigraph | 1 | 0.00262 (batched) | 1 |  | 3 | reference | 56.7 |
-| lfr16 | weak components of the whole graph | gapbs | 1 | 0.00222 (batched) | 1.07 | [0.757, 1.23] | 3 | unresolved | 26.4 |
+| lfr16 | weak components of the whole graph | gapbs | 1 | 0.00222 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 26.4 |
 | lfr16 | weak components of the whole graph | graphtool | 1 | 0.0155 (batched) | 6.91 | [3.77, 10.7] | 3 | slower (wide interval) | 42.4 |
 | lfr16 | weak components of the whole graph | igraph | 1 | 0.0288 (batched) | 11 | [7.53, 19.4] | 3 | slower (wide interval) | 76.7 |
 | lfr16 | weak components of the whole graph | networkit | 1 | 0.00707 (batched) | 3.26 | [1.91, 5.09] | 3 | slower (wide interval) | 36.8 |
 | lfr16 | weak components of the whole graph | nx_parallel | 1 | 0.194 | 78.8 | [60.4, 136] | 3 | slower (wide interval) | 232.7 |
 | road16 | weak components of the whole graph | pyigraph | 1 | 0.00688 (batched) | 1 |  | 3 | reference | 28.3 |
-| road16 | weak components of the whole graph | gapbs | 1 | 0.00196 (batched) | 0.298 | [0.272, 0.347] | 3 | faster (wide interval) | 22.2 |
+| road16 | weak components of the whole graph | gapbs | 1 | 0.00196 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 22.2 |
 | road16 | weak components of the whole graph | graphtool | 1 | 0.00484 (batched) | 0.745 | [0.657, 1.22] | 3 | unresolved | 24.3 |
 | road16 | weak components of the whole graph | igraph | 1 | 0.00667 (batched) | 0.961 | [0.84, 0.997] | 3 | unresolved | 63.3 |
 | road16 | weak components of the whole graph | networkit | 1 | 0.00168 (batched) | 0.251 | [0.234, 0.283] | 3 | faster | 10.5 |
@@ -1875,7 +1877,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | road16 | weak components of the whole graph | nx_parallel | 1 | 0.0435 (batched) | 7.58 | [5.99, 8.85] | 3 | slower (wide interval) | 74.1 |
 | road16 | weak components of the whole graph | sna | 1 | 0.332 | 52 | [37.1, 82.2] | 3 | slower (wide interval) | 177.9 |
 | urand16 | weak components of the whole graph | pyigraph | 1 | 0.00261 (batched) | 1 |  | 3 | reference | 49.1 |
-| urand16 | weak components of the whole graph | gapbs | 1 | 0.00252 (batched) | 1.23 | [0.864, 1.38] | 3 | unresolved | 25.3 |
+| urand16 | weak components of the whole graph | gapbs | 1 | 0.00252 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 25.3 |
 | urand16 | weak components of the whole graph | graphtool | 1 | 0.0169 (batched) | 6.47 | [3.59, 13] | 3 | slower (wide interval) | 38.8 |
 | urand16 | weak components of the whole graph | igraph | 1 | 0.0266 (batched) | 10.2 | [5.48, 21.6] | 3 | slower (wide interval) | 75.4 |
 | urand16 | weak components of the whole graph | networkit | 1 | 0.00717 (batched) | 2.74 | [1.87, 7.76] | 3 | slower (wide interval) | 31 |
@@ -1887,31 +1889,31 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 |---|---|---|---|---|---|---|---|---|---|
 | dgnm16 | weak components of the whole graph | networkit | 4 | 0.00954 (batched) | 1 |  | 3 | reference | 33.1 |
 | dgnm16 | weak components of the whole graph | pyigraph | 1 | 0.0026 (batched) | 1 |  | 3 | reference | 60.5 |
-| dgnm16 | weak components of the whole graph | gapbs | 4 | 0.00106 (batched) | 0.0999 | [0.0699, 0.147] | 3 | faster (wide interval) | 29.3 |
+| dgnm16 | weak components of the whole graph | gapbs | 4 | 0.00106 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 29.3 |
 | dgnm16 | weak components of the whole graph | graphtool | 4 | 0.0115 (batched) | 1.37 | [1.01, 1.93] | 3 | unresolved | 38.6 |
 | dgnm16 | weak components of the whole graph | igraph | 1 | 0.0322 (batched) | 14.8 | [10.7, 20.1] | 3 | slower (wide interval) | 75.6 |
 | dgnm16 | weak components of the whole graph | nx_parallel |  |  |  |  | 3 | unsupported |  |
 | dkron16 | weak components of the whole graph | networkit | 4 | 0.00899 (batched) | 1 |  | 3 | reference | 49.8 |
 | dkron16 | weak components of the whole graph | pyigraph | 1 | 0.0318 (batched) | 1 |  | 3 | reference | 79.8 |
-| dkron16 | weak components of the whole graph | gapbs | 4 | 0.000963 (batched) | 0.112 | [0.0735, 0.135] | 3 | faster (wide interval) | 35.9 |
+| dkron16 | weak components of the whole graph | gapbs | 4 | 0.000963 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 35.9 |
 | dkron16 | weak components of the whole graph | graphtool | 4 | 0.00947 (batched) | 1.12 | [0.875, 1.4] | 3 | unresolved | 45.6 |
 | dkron16 | weak components of the whole graph | igraph | 1 | 0.0404 (batched) | 1.21 | [1, 1.48] | 3 | unresolved | 88.9 |
 | dkron16 | weak components of the whole graph | nx_parallel |  |  |  |  | 3 | unsupported |  |
 | kron16 | weak components of the whole graph | networkit | 4 | 0.00618 (batched) | 1 |  | 3 | reference | 45.9 |
 | kron16 | weak components of the whole graph | pyigraph | 1 | 0.0223 (batched) | 1 |  | 3 | reference | 76 |
-| kron16 | weak components of the whole graph | gapbs | 4 | 0.000953 (batched) | 0.178 | [0.104, 0.2] | 3 | faster (wide interval) | 28.2 |
+| kron16 | weak components of the whole graph | gapbs | 4 | 0.000953 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 28.2 |
 | kron16 | weak components of the whole graph | graphtool | 4 | 0.0104 (batched) | 1.68 | [1.42, 2.05] | 3 | slower (wide interval) | 44.2 |
 | kron16 | weak components of the whole graph | igraph | 1 | 0.0231 (batched) | 1.05 | [0.943, 1.2] | 3 | unresolved | 91.2 |
 | kron16 | weak components of the whole graph | nx_parallel | 4 | 0.262 | 40.3 | [36.1, 57.3] | 3 | slower (wide interval) | 512.8 |
 | lfr16 | weak components of the whole graph | networkit | 4 | 0.00565 (batched) | 1 |  | 3 | reference | 36.7 |
 | lfr16 | weak components of the whole graph | pyigraph | 1 | 0.00262 (batched) | 1 |  | 3 | reference | 56.7 |
-| lfr16 | weak components of the whole graph | gapbs | 4 | 0.00102 (batched) | 0.146 | [0.136, 0.197] | 3 | faster (wide interval) | 26.4 |
+| lfr16 | weak components of the whole graph | gapbs | 4 | 0.00102 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 26.4 |
 | lfr16 | weak components of the whole graph | graphtool | 4 | 0.0124 (batched) | 2.07 | [1.74, 2.59] | 3 | slower (wide interval) | 42.5 |
 | lfr16 | weak components of the whole graph | igraph | 1 | 0.0229 (batched) | 11.4 | [7.27, 15.4] | 3 | slower (wide interval) | 80.1 |
 | lfr16 | weak components of the whole graph | nx_parallel | 4 | 0.193 | 34.1 | [21.8, 37.5] | 3 | slower (wide interval) | 437.9 |
 | road16 | weak components of the whole graph | networkit | 4 | 0.0017 (batched) | 1 |  | 3 | reference | 10.5 |
 | road16 | weak components of the whole graph | pyigraph | 1 | 0.0068 (batched) | 1 |  | 3 | reference | 28.3 |
-| road16 | weak components of the whole graph | gapbs | 4 | 0.00114 (batched) | 0.671 | [0.636, 0.804] | 3 | faster (wide interval) | 22.2 |
+| road16 | weak components of the whole graph | gapbs | 4 | 0.00114 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 22.2 |
 | road16 | weak components of the whole graph | graphtool | 4 | 0.00538 (batched) | 3.16 | [2.76, 4.35] | 3 | slower (wide interval) | 24.1 |
 | road16 | weak components of the whole graph | igraph | 1 | 0.00658 (batched) | 0.968 | [0.857, 0.995] | 3 | unresolved | 63.6 |
 | road16 | weak components of the whole graph | networkx | 1 | 0.0415 (batched) | 7.33 | [5.99, 8.82] | 3 | slower (wide interval) | 70.9 |
@@ -1919,7 +1921,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | road16 | weak components of the whole graph | sna | 1 | 0.316 | 52.5 | [39.3, 85] | 3 | slower (wide interval) | 177.9 |
 | urand16 | weak components of the whole graph | networkit | 4 | 0.00665 (batched) | 1 |  | 3 | reference | 31 |
 | urand16 | weak components of the whole graph | pyigraph | 1 | 0.00261 (batched) | 1 |  | 3 | reference | 49 |
-| urand16 | weak components of the whole graph | gapbs | 4 | 0.00103 (batched) | 0.196 | [0.0692, 0.215] | 3 | faster (wide interval) | 25.3 |
+| urand16 | weak components of the whole graph | gapbs | 4 | 0.00103 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 25.3 |
 | urand16 | weak components of the whole graph | graphtool | 4 | 0.0163 (batched) | 2.06 | [1.54, 2.63] | 3 | slower (wide interval) | 38.9 |
 | urand16 | weak components of the whole graph | igraph | 1 | 0.0247 (batched) | 9.46 | [6.57, 21.2] | 3 | slower (wide interval) | 75.4 |
 | urand16 | weak components of the whole graph | nx_parallel | 4 | 0.178 | 26.8 | [17.2, 32.6] | 3 | slower (wide interval) | 399.6 |
@@ -2031,35 +2033,35 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
 | dgnm16 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.0416 (batched) | 1 |  | 3 | reference | 62.1 |
-| dgnm16 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.0365 (batched) | 0.877 | [0.798, 0.97] | 3 | unresolved | 38.2 |
+| dgnm16 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.0365 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 38.2 |
 | dgnm16 | triangles at every node (counts or local clustering) | graphblas | 1 | 1.59 | 38.3 | [33.7, 39.8] | 3 | slower | 474.9 |
 | dgnm16 | triangles at every node (counts or local clustering) | graphtool |  |  |  |  | 3 | unsupported |  |
 | dgnm16 | triangles at every node (counts or local clustering) | igraph | 1 | 0.0568 (batched) | 1.31 | [1.17, 1.39] | 3 | slower | 76 |
 | dgnm16 | triangles at every node (counts or local clustering) | networkit |  |  |  |  | 3 | unsupported |  |
 | dgnm16 | triangles at every node (counts or local clustering) | nx_parallel | 1 | 1.65 | 39.6 | [29.3, 43.6] | 3 | slower (wide interval) | 219.2 |
 | dkron16 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.351 | 1 |  | 3 | reference | 87.2 |
-| dkron16 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.336 | 1.03 | [0.942, 1.16] | 3 | unresolved | 56.7 |
+| dkron16 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.336 |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 56.7 |
 | dkron16 | triangles at every node (counts or local clustering) | graphblas | 1 | 4.16 | 12 | [11.7, 13.3] | 3 | slower | 654.4 |
 | dkron16 | triangles at every node (counts or local clustering) | graphtool |  |  |  |  | 3 | unsupported |  |
 | dkron16 | triangles at every node (counts or local clustering) | igraph | 1 | 0.355 | 1.02 | [0.955, 1.15] | 3 | unresolved | 100.5 |
 | dkron16 | triangles at every node (counts or local clustering) | networkit |  |  |  |  | 3 | unsupported |  |
 | dkron16 | triangles at every node (counts or local clustering) | nx_parallel | 1 | 7.78 | 23.2 | [19.1, 24.1] | 3 | slower (wide interval) | 366.2 |
 | kron16 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.336 | 1 |  | 3 | reference | 91.1 |
-| kron16 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.335 | 1.04 | [0.972, 1.1] | 3 | unresolved | 49 |
+| kron16 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.335 |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 49 |
 | kron16 | triangles at every node (counts or local clustering) | graphblas | 1 | 3.12 | 9.42 | [9.01, 10.6] | 3 | slower | 635.7 |
 | kron16 | triangles at every node (counts or local clustering) | graphtool | 1 | 4.26 | 12.7 | [11.6, 14.3] | 3 | slower (wide interval) | 46.1 |
 | kron16 | triangles at every node (counts or local clustering) | igraph | 1 | 0.33 | 0.986 | [0.891, 1.09] | 3 | unresolved | 95 |
 | kron16 | triangles at every node (counts or local clustering) | networkit | 1 | 0.327 | 0.973 | [0.751, 1.26] | 3 | unresolved | 46.9 |
 | kron16 | triangles at every node (counts or local clustering) | nx_parallel | 1 | 7.76 | 24 | [19.2, 24.7] | 3 | slower (wide interval) | 343.5 |
 | lfr16 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.0552 (batched) | 1 |  | 3 | reference | 58.9 |
-| lfr16 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.0859 | 1.56 | [1.38, 1.67] | 3 | slower | 43 |
+| lfr16 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.0859 |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 43 |
 | lfr16 | triangles at every node (counts or local clustering) | graphblas | 1 | 1.15 | 20.8 | [17.8, 23.8] | 3 | slower (wide interval) | 521.4 |
 | lfr16 | triangles at every node (counts or local clustering) | graphtool | 1 | 0.299 | 5.44 | [4.6, 7.01] | 3 | slower (wide interval) | 44.9 |
 | lfr16 | triangles at every node (counts or local clustering) | igraph | 1 | 0.0689 | 1.25 | [1.04, 1.31] | 3 | unresolved | 84.6 |
 | lfr16 | triangles at every node (counts or local clustering) | networkit | 1 | 0.0878 | 1.58 | [1.43, 1.7] | 3 | slower | 37.9 |
 | lfr16 | triangles at every node (counts or local clustering) | nx_parallel | 1 | 1.88 | 34.1 | [25.7, 38.6] | 3 | slower (wide interval) | 253.9 |
 | road16 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.0128 (batched) | 1 |  | 3 | reference | 33.3 |
-| road16 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.00228 (batched) | 0.179 | [0.176, 0.205] | 3 | faster | 22.2 |
+| road16 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.00228 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 22.2 |
 | road16 | triangles at every node (counts or local clustering) | graphblas | 1 | 0.231 | 18.1 | [16.7, 19.9] | 3 | slower | 269.1 |
 | road16 | triangles at every node (counts or local clustering) | graphtool | 1 | 0.00626 (batched) | 0.461 | [0.4, 0.496] | 3 | faster (wide interval) | 28.8 |
 | road16 | triangles at every node (counts or local clustering) | igraph | 1 | 0.0138 (batched) | 1.08 | [1.01, 1.2] | 3 | unresolved | 63.9 |
@@ -2067,7 +2069,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | road16 | triangles at every node (counts or local clustering) | networkx | 1 | 0.271 | 23.5 | [17.4, 30.9] | 3 | slower (wide interval) | 103.2 |
 | road16 | triangles at every node (counts or local clustering) | nx_parallel | 1 | 0.33 | 26.5 | [22.3, 28.7] | 3 | slower (wide interval) | 89.8 |
 | urand16 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.0367 (batched) | 1 |  | 3 | reference | 59.2 |
-| urand16 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.0363 (batched) | 0.954 | [0.78, 1.05] | 3 | unresolved | 34.1 |
+| urand16 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.0363 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 34.1 |
 | urand16 | triangles at every node (counts or local clustering) | graphblas | 1 | 0.863 | 23.3 | [20.8, 25.4] | 3 | slower (wide interval) | 457.2 |
 | urand16 | triangles at every node (counts or local clustering) | graphtool | 1 | 0.131 | 3.25 | [2.72, 5.65] | 3 | slower (wide interval) | 41.2 |
 | urand16 | triangles at every node (counts or local clustering) | igraph | 1 | 0.0468 (batched) | 1.21 | [1.06, 1.41] | 3 | unresolved | 79.5 |
@@ -2078,37 +2080,37 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
-| dgnm16 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.0111 (batched) | 1 |  | 3 | reference | 29.4 |
+| dgnm16 | triangles at every node (counts or local clustering) | graphblas | 4 | 1.55 | 1 |  | 3 | reference | 476.1 |
 | dgnm16 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.0407 (batched) | 1 |  | 3 | reference | 62.1 |
-| dgnm16 | triangles at every node (counts or local clustering) | graphblas | 4 | 1.55 | 139 | [130, 152] | 3 | slower | 476.1 |
+| dgnm16 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.0111 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 29.4 |
 | dgnm16 | triangles at every node (counts or local clustering) | graphtool |  |  |  |  | 3 | unsupported |  |
 | dgnm16 | triangles at every node (counts or local clustering) | igraph | 1 | 0.0564 (batched) | 1.26 | [1.1, 1.49] | 3 | slower (wide interval) | 76 |
 | dgnm16 | triangles at every node (counts or local clustering) | networkit |  |  |  |  | 3 | unsupported |  |
-| dgnm16 | triangles at every node (counts or local clustering) | nx_parallel | 4 | 1.39 | 125 | [96.7, 146] | 3 | slower (wide interval) | 706.6 |
-| dkron16 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.112 | 1 |  | 3 | reference | 57 |
+| dgnm16 | triangles at every node (counts or local clustering) | nx_parallel | 4 | 1.39 | 0.9 | [0.735, 0.98] | 3 | unresolved | 706.6 |
+| dkron16 | triangles at every node (counts or local clustering) | graphblas | 4 | 2.95 | 1 |  | 3 | reference | 654.4 |
 | dkron16 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.34 | 1 |  | 3 | reference | 86.6 |
-| dkron16 | triangles at every node (counts or local clustering) | graphblas | 4 | 2.95 | 26.4 | [20.2, 27.6] | 3 | slower (wide interval) | 654.4 |
+| dkron16 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.112 |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 57 |
 | dkron16 | triangles at every node (counts or local clustering) | graphtool |  |  |  |  | 3 | unsupported |  |
 | dkron16 | triangles at every node (counts or local clustering) | igraph | 1 | 0.371 | 1.09 | [0.995, 1.24] | 3 | unresolved | 100.5 |
 | dkron16 | triangles at every node (counts or local clustering) | networkit |  |  |  |  | 3 | unsupported |  |
-| dkron16 | triangles at every node (counts or local clustering) | nx_parallel | 4 | 4.68 | 41.8 | [29.9, 44.4] | 3 | slower (wide interval) | 992.7 |
+| dkron16 | triangles at every node (counts or local clustering) | nx_parallel | 4 | 4.68 | 1.58 | [1.45, 1.62] | 3 | slower | 992.7 |
 | kron16 | triangles at every node (counts or local clustering) | networkit | 4 | 0.149 | 1 |  | 3 | reference | 47 |
 | kron16 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.326 | 1 |  | 3 | reference | 91 |
-| kron16 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.111 | 0.84 | [0.741, 0.899] | 3 | faster (wide interval) | 49.5 |
+| kron16 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.111 |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 49.5 |
 | kron16 | triangles at every node (counts or local clustering) | graphblas | 4 | 1.85 | 12.4 | [11.2, 15.6] | 3 | slower (wide interval) | 636 |
 | kron16 | triangles at every node (counts or local clustering) | graphtool | 4 | 1.81 | 11.2 | [10.7, 12.3] | 3 | slower | 47.7 |
 | kron16 | triangles at every node (counts or local clustering) | igraph | 1 | 0.328 | 1 | [0.844, 1.09] | 3 | unresolved | 91.8 |
 | kron16 | triangles at every node (counts or local clustering) | nx_parallel | 4 | 4.47 | 29.9 | [24.9, 37.6] | 3 | slower (wide interval) | 970.1 |
 | lfr16 | triangles at every node (counts or local clustering) | networkit | 4 | 0.0373 (batched) | 1 |  | 3 | reference | 37.9 |
 | lfr16 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.0515 (batched) | 1 |  | 3 | reference | 58.8 |
-| lfr16 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.0267 (batched) | 0.715 | [0.667, 0.742] | 3 | faster | 43.8 |
+| lfr16 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.0267 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 43.8 |
 | lfr16 | triangles at every node (counts or local clustering) | graphblas | 4 | 1.05 | 28.2 | [25, 29.5] | 3 | slower | 521.7 |
 | lfr16 | triangles at every node (counts or local clustering) | graphtool | 4 | 0.1 | 2.68 | [2.6, 2.96] | 3 | slower | 46.5 |
 | lfr16 | triangles at every node (counts or local clustering) | igraph | 1 | 0.0679 | 1.22 | [1.06, 1.37] | 3 | unresolved | 85.8 |
 | lfr16 | triangles at every node (counts or local clustering) | nx_parallel | 4 | 1.52 | 40.8 | [31.5, 46.3] | 3 | slower (wide interval) | 808.4 |
 | road16 | triangles at every node (counts or local clustering) | networkit | 4 | 0.00574 (batched) | 1 |  | 3 | reference | 11.6 |
 | road16 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.014 (batched) | 1 |  | 3 | reference | 33 |
-| road16 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.00076 (batched) | 0.132 | [0.125, 0.138] | 3 | faster | 22.2 |
+| road16 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.00076 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 22.2 |
 | road16 | triangles at every node (counts or local clustering) | graphblas | 4 | 0.224 | 42 | [34.2, 52.1] | 3 | slower (wide interval) | 269.5 |
 | road16 | triangles at every node (counts or local clustering) | graphtool | 4 | 0.00322 (batched) | 0.53 | [0.391, 0.575] | 3 | faster (wide interval) | 30.5 |
 | road16 | triangles at every node (counts or local clustering) | igraph | 1 | 0.0143 (batched) | 0.99 | [0.893, 1.1] | 3 | unresolved | 63.9 |
@@ -2116,7 +2118,7 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | road16 | triangles at every node (counts or local clustering) | nx_parallel | 4 | 0.372 | 66 | [50.4, 83.5] | 3 | slower (wide interval) | 419.1 |
 | urand16 | triangles at every node (counts or local clustering) | networkit | 4 | 0.0324 (batched) | 1 |  | 3 | reference | 32.2 |
 | urand16 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.0363 (batched) | 1 |  | 3 | reference | 59.1 |
-| urand16 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.0112 (batched) | 0.345 | [0.316, 0.387] | 3 | faster (wide interval) | 25.4 |
+| urand16 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.0112 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 25.4 |
 | urand16 | triangles at every node (counts or local clustering) | graphblas | 4 | 0.807 | 24.9 | [24.5, 28.8] | 3 | slower | 457.4 |
 | urand16 | triangles at every node (counts or local clustering) | graphtool | 4 | 0.0395 (batched) | 1.22 | [0.894, 1.47] | 3 | unresolved | 42.8 |
 | urand16 | triangles at every node (counts or local clustering) | igraph | 1 | 0.0459 (batched) | 1.27 | [1.12, 1.86] | 3 | slower (wide interval) | 76.6 |
@@ -2189,28 +2191,28 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
 | dgnm18 | one search from the first source, every reachable node | pyigraph | 1 | 0.0646 | 1 |  | 3 | reference | 130.9 |
-| dgnm18 | one search from the first source, every reachable node | gapbs | 1 | 0.00757 (batched) | 0.108 | [0.0696, 0.134] | 3 | faster (wide interval) | 65.8 |
+| dgnm18 | one search from the first source, every reachable node | gapbs | 1 | 0.00757 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 65.8 |
 | dgnm18 | one search from the first source, every reachable node | graphtool | 1 | 0.0243 (batched) | 0.376 | [0.359, 0.4] | 3 | faster | 91.5 |
 | dgnm18 | one search from the first source, every reachable node | igraph | 1 | 0.165 | 2.34 | [2.13, 2.61] | 3 | slower (wide interval) | 122.6 |
 | dgnm18 | one search from the first source, every reachable node | networkit | 1 | 0.0547 (batched) | 0.8 | [0.739, 0.915] | 3 | unresolved | 119.9 |
 | dkron18 | one search from the first source, every reachable node | pyigraph | 1 | 0.0409 (batched) | 1 |  | 3 | reference | 208.3 |
-| dkron18 | one search from the first source, every reachable node | gapbs | 1 | 0.00732 (batched) | 0.188 | [0.126, 0.202] | 3 | faster (wide interval) | 85.9 |
+| dkron18 | one search from the first source, every reachable node | gapbs | 1 | 0.00732 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 85.9 |
 | dkron18 | one search from the first source, every reachable node | graphtool | 1 | 0.0282 (batched) | 0.599 | [0.531, 0.815] | 3 | faster (wide interval) | 146 |
 | dkron18 | one search from the first source, every reachable node | igraph | 1 | 0.0954 | 2.29 | [2.09, 2.76] | 3 | slower (wide interval) | 221 |
 | dkron18 | one search from the first source, every reachable node | networkit | 1 | 0.0404 (batched) | 0.988 | [0.865, 1.13] | 3 | unresolved | 192.2 |
 | kron18 | one search from the first source, every reachable node | pyigraph | 1 | 0.0794 | 1 |  | 3 | reference | 179.8 |
-| kron18 | one search from the first source, every reachable node | gapbs | 1 | 0.00481 (batched) | 0.0701 | [0.0461, 0.0787] | 3 | faster (wide interval) | 82.3 |
+| kron18 | one search from the first source, every reachable node | gapbs | 1 | 0.00481 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 82.3 |
 | kron18 | one search from the first source, every reachable node | graphtool | 1 | 0.0375 (batched) | 0.441 | [0.392, 0.556] | 3 | faster (wide interval) | 142.2 |
 | kron18 | one search from the first source, every reachable node | igraph | 1 | 0.15 | 1.89 | [1.63, 2.23] | 3 | slower (wide interval) | 213.8 |
 | kron18 | one search from the first source, every reachable node | networkit | 1 | 0.0648 | 0.862 | [0.648, 0.932] | 3 | unresolved | 97.8 |
 | road18 | one search from the first source, every reachable node | pyigraph | 1 | 0.0461 (batched) | 1 |  | 3 | reference | 65.1 |
-| road18 | one search from the first source, every reachable node | gapbs | 1 | 0.0117 (batched) | 0.264 | [0.168, 0.288] | 3 | faster (wide interval) | 39.4 |
+| road18 | one search from the first source, every reachable node | gapbs | 1 | 0.0117 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 39.4 |
 | road18 | one search from the first source, every reachable node | graphblas | 1 | 1.11 | 23.1 | [18.6, 24.7] | 3 | slower (wide interval) | 499.2 |
 | road18 | one search from the first source, every reachable node | graphtool | 1 | 0.0116 (batched) | 0.251 | [0.238, 0.324] | 3 | faster (wide interval) | 41.7 |
 | road18 | one search from the first source, every reachable node | igraph | 1 | 0.109 | 2.37 | [2.22, 2.65] | 3 | slower | 45.7 |
 | road18 | one search from the first source, every reachable node | networkit | 1 | 0.0267 (batched) | 0.592 | [0.549, 0.633] | 3 | faster | 29.9 |
 | urand18 | one search from the first source, every reachable node | pyigraph | 1 | 0.12 | 1 |  | 3 | reference | 119.9 |
-| urand18 | one search from the first source, every reachable node | gapbs | 1 | 0.00634 (batched) | 0.0565 | [0.0396, 0.0587] | 3 | faster (wide interval) | 62 |
+| urand18 | one search from the first source, every reachable node | gapbs | 1 | 0.00634 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 62 |
 | urand18 | one search from the first source, every reachable node | graphtool | 1 | 0.0404 (batched) | 0.359 | [0.314, 0.406] | 3 | faster (wide interval) | 91.8 |
 | urand18 | one search from the first source, every reachable node | igraph | 1 | 0.224 | 1.86 | [1.8, 2.05] | 3 | slower | 122.5 |
 | urand18 | one search from the first source, every reachable node | networkit | 1 | 0.091 | 0.757 | [0.67, 0.87] | 3 | faster (wide interval) | 67.2 |
@@ -2221,28 +2223,28 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 |---|---|---|---|---|---|---|---|---|---|
 | dgnm18 | one search from the first source, every reachable node | networkit | 4 | 0.0578 (batched) | 1 |  | 3 | reference | 119.9 |
 | dgnm18 | one search from the first source, every reachable node | pyigraph | 1 | 0.0726 (batched) | 1 |  | 3 | reference | 131 |
-| dgnm18 | one search from the first source, every reachable node | gapbs | 4 | 0.00244 (batched) | 0.0523 | [0.0308, 0.057] | 3 | faster (wide interval) | 65.7 |
+| dgnm18 | one search from the first source, every reachable node | gapbs | 4 | 0.00244 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 65.7 |
 | dgnm18 | one search from the first source, every reachable node | graphtool | 4 | 0.0291 (batched) | 0.518 | [0.48, 0.537] | 3 | faster | 91.5 |
 | dgnm18 | one search from the first source, every reachable node | igraph | 1 | 0.181 | 2.46 | [2.29, 2.62] | 3 | slower | 122.6 |
 | dkron18 | one search from the first source, every reachable node | networkit | 4 | 0.0433 (batched) | 1 |  | 3 | reference | 192.1 |
 | dkron18 | one search from the first source, every reachable node | pyigraph | 1 | 0.0434 (batched) | 1 |  | 3 | reference | 208.4 |
-| dkron18 | one search from the first source, every reachable node | gapbs | 4 | 0.00207 (batched) | 0.055 | [0.0398, 0.0644] | 3 | faster (wide interval) | 86.7 |
+| dkron18 | one search from the first source, every reachable node | gapbs | 4 | 0.00207 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 86.7 |
 | dkron18 | one search from the first source, every reachable node | graphtool | 4 | 0.0275 (batched) | 0.634 | [0.574, 0.714] | 3 | faster (wide interval) | 147.4 |
 | dkron18 | one search from the first source, every reachable node | igraph | 1 | 0.101 | 2.33 | [2.05, 2.65] | 3 | slower (wide interval) | 221 |
 | kron18 | one search from the first source, every reachable node | networkit | 4 | 0.0681 | 1 |  | 3 | reference | 97.9 |
 | kron18 | one search from the first source, every reachable node | pyigraph | 1 | 0.0867 | 1 |  | 3 | reference | 179.8 |
-| kron18 | one search from the first source, every reachable node | gapbs | 4 | 0.0021 (batched) | 0.0346 | [0.0274, 0.0386] | 3 | faster (wide interval) | 80.3 |
+| kron18 | one search from the first source, every reachable node | gapbs | 4 | 0.0021 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 80.3 |
 | kron18 | one search from the first source, every reachable node | graphtool | 4 | 0.0383 (batched) | 0.581 | [0.524, 0.626] | 3 | faster | 143.5 |
 | kron18 | one search from the first source, every reachable node | igraph | 1 | 0.162 | 1.87 | [1.69, 2.32] | 3 | slower (wide interval) | 213.8 |
 | road18 | one search from the first source, every reachable node | networkit | 4 | 0.0251 (batched) | 1 |  | 3 | reference | 29.9 |
 | road18 | one search from the first source, every reachable node | pyigraph | 1 | 0.0472 (batched) | 1 |  | 3 | reference | 65.1 |
-| road18 | one search from the first source, every reachable node | gapbs | 4 | 0.00564 (batched) | 0.242 | [0.112, 0.279] | 3 | faster (wide interval) | 39 |
+| road18 | one search from the first source, every reachable node | gapbs | 4 | 0.00564 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 39 |
 | road18 | one search from the first source, every reachable node | graphblas | 4 | 1.11 | 38.4 | [32.3, 45.9] | 3 | slower (wide interval) | 499.3 |
 | road18 | one search from the first source, every reachable node | graphtool | 4 | 0.0118 (batched) | 0.468 | [0.4, 0.644] | 3 | faster (wide interval) | 41.7 |
 | road18 | one search from the first source, every reachable node | igraph | 1 | 0.105 | 2.32 | [2.12, 2.8] | 3 | slower (wide interval) | 45.7 |
 | urand18 | one search from the first source, every reachable node | networkit | 4 | 0.0859 | 1 |  | 3 | reference | 67.2 |
 | urand18 | one search from the first source, every reachable node | pyigraph | 1 | 0.114 | 1 |  | 3 | reference | 120 |
-| urand18 | one search from the first source, every reachable node | gapbs | 4 | 0.0021 (batched) | 0.026 | [0.0182, 0.0329] | 3 | faster (wide interval) | 62.1 |
+| urand18 | one search from the first source, every reachable node | gapbs | 4 | 0.0021 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of reached)) | 62.1 |
 | urand18 | one search from the first source, every reachable node | graphtool | 4 | 0.0372 (batched) | 0.433 | [0.412, 0.554] | 3 | faster (wide interval) | 91.9 |
 | urand18 | one search from the first source, every reachable node | igraph | 1 | 0.207 | 1.89 | [1.71, 2.07] | 3 | slower | 122.5 |
 
@@ -2251,28 +2253,28 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
 | dgnm18 | weak components of the whole graph | pyigraph | 1 | 0.00916 (batched) | 1 |  | 3 | reference | 115.9 |
-| dgnm18 | weak components of the whole graph | gapbs | 1 | 0.00964 (batched) | 1.23 | [1.02, 1.35] | 3 | unresolved | 63.6 |
+| dgnm18 | weak components of the whole graph | gapbs | 1 | 0.00964 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 63.6 |
 | dgnm18 | weak components of the whole graph | graphtool | 1 | 0.0906 | 11.7 | [8.76, 12.7] | 3 | slower (wide interval) | 123.2 |
 | dgnm18 | weak components of the whole graph | igraph | 1 | 0.155 | 21.6 | [15.1, 23.9] | 3 | slower (wide interval) | 160.9 |
 | dgnm18 | weak components of the whole graph | networkit | 1 | 0.0647 | 8.5 | [6.31, 10.3] | 3 | slower (wide interval) | 122.1 |
 | dkron18 | weak components of the whole graph | pyigraph | 1 | 0.163 | 1 |  | 3 | reference | 201.9 |
-| dkron18 | weak components of the whole graph | gapbs | 1 | 0.0123 (batched) | 0.0684 | [0.0613, 0.0773] | 3 | faster (wide interval) | 90.7 |
+| dkron18 | weak components of the whole graph | gapbs | 1 | 0.0123 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 90.7 |
 | dkron18 | weak components of the whole graph | graphtool | 1 | 0.064 | 0.393 | [0.335, 0.438] | 3 | faster (wide interval) | 151.9 |
 | dkron18 | weak components of the whole graph | igraph | 1 | 0.175 | 1.08 | [1.01, 1.22] | 3 | unresolved | 221.2 |
 | dkron18 | weak components of the whole graph | networkit | 1 | 0.0625 (batched) | 0.345 | [0.334, 0.396] | 3 | faster | 194.5 |
 | kron18 | weak components of the whole graph | pyigraph | 1 | 0.103 | 1 |  | 3 | reference | 171.8 |
-| kron18 | weak components of the whole graph | gapbs | 1 | 0.0104 (batched) | 0.102 | [0.0833, 0.121] | 3 | faster (wide interval) | 87.7 |
+| kron18 | weak components of the whole graph | gapbs | 1 | 0.0104 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 87.7 |
 | kron18 | weak components of the whole graph | graphtool | 1 | 0.0605 | 0.603 | [0.503, 0.62] | 3 | faster (wide interval) | 147.7 |
 | kron18 | weak components of the whole graph | igraph | 1 | 0.0978 | 0.949 | [0.818, 1.08] | 3 | unresolved | 296.3 |
 | kron18 | weak components of the whole graph | networkit | 1 | 0.0376 (batched) | 0.365 | [0.323, 0.382] | 3 | faster | 102.7 |
 | road18 | weak components of the whole graph | pyigraph | 1 | 0.0389 (batched) | 1 |  | 3 | reference | 54.7 |
-| road18 | weak components of the whole graph | gapbs | 1 | 0.00788 (batched) | 0.236 | [0.136, 0.259] | 3 | faster (wide interval) | 38.8 |
+| road18 | weak components of the whole graph | gapbs | 1 | 0.00788 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 38.8 |
 | road18 | weak components of the whole graph | graphtool | 1 | 0.0699 | 1.76 | [1.33, 1.85] | 3 | slower (wide interval) | 66.5 |
 | road18 | weak components of the whole graph | igraph | 1 | 0.0359 (batched) | 0.987 | [0.897, 1.41] | 3 | unresolved | 85.6 |
 | road18 | weak components of the whole graph | networkit | 1 | 0.0124 (batched) | 0.318 | [0.281, 0.34] | 3 | faster | 33.1 |
 | road18 | weak components of the whole graph | nx_parallel | 1 | 0.269 | 6.91 | [5.47, 7.98] | 3 | slower (wide interval) | 240.2 |
 | urand18 | weak components of the whole graph | pyigraph | 1 | 0.12 | 1 |  | 3 | reference | 104.9 |
-| urand18 | weak components of the whole graph | gapbs | 1 | 0.00948 (batched) | 0.104 | [0.0613, 0.106] | 3 | faster (wide interval) | 61.6 |
+| urand18 | weak components of the whole graph | gapbs | 1 | 0.00948 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 61.6 |
 | urand18 | weak components of the whole graph | graphtool | 1 | 0.0947 | 0.791 | [0.67, 0.987] | 3 | unresolved | 124.1 |
 | urand18 | weak components of the whole graph | igraph | 1 | 0.134 | 1.12 | [0.99, 1.33] | 3 | unresolved | 171.4 |
 | urand18 | weak components of the whole graph | networkit | 1 | 0.049 (batched) | 0.431 | [0.377, 0.457] | 3 | faster (wide interval) | 71.7 |
@@ -2283,28 +2285,28 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 |---|---|---|---|---|---|---|---|---|---|
 | dgnm18 | weak components of the whole graph | networkit | 4 | 0.0724 | 1 |  | 3 | reference | 122.1 |
 | dgnm18 | weak components of the whole graph | pyigraph | 1 | 0.00905 (batched) | 1 |  | 3 | reference | 116.2 |
-| dgnm18 | weak components of the whole graph | gapbs | 4 | 0.0043 (batched) | 0.0709 | [0.0448, 0.0802] | 3 | faster (wide interval) | 63.6 |
+| dgnm18 | weak components of the whole graph | gapbs | 4 | 0.0043 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 63.6 |
 | dgnm18 | weak components of the whole graph | graphtool | 4 | 0.0984 | 1.36 | [1.13, 1.51] | 3 | slower (wide interval) | 123.3 |
 | dgnm18 | weak components of the whole graph | igraph | 1 | 0.177 | 20.7 | [16.4, 23.7] | 3 | slower (wide interval) | 160.9 |
 | dkron18 | weak components of the whole graph | networkit | 4 | 0.063 | 1 |  | 3 | reference | 194.4 |
 | dkron18 | weak components of the whole graph | pyigraph | 1 | 0.175 | 1 |  | 3 | reference | 202 |
-| dkron18 | weak components of the whole graph | gapbs | 4 | 0.00382 (batched) | 0.0606 | [0.0542, 0.0772] | 3 | faster (wide interval) | 86.4 |
+| dkron18 | weak components of the whole graph | gapbs | 4 | 0.00382 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 86.4 |
 | dkron18 | weak components of the whole graph | graphtool | 4 | 0.0664 | 1.04 | [0.962, 1.09] | 3 | within band | 153.4 |
 | dkron18 | weak components of the whole graph | igraph | 1 | 0.189 | 1.08 | [0.982, 1.22] | 3 | unresolved | 221.2 |
 | kron18 | weak components of the whole graph | networkit | 4 | 0.042 (batched) | 1 |  | 3 | reference | 101.8 |
 | kron18 | weak components of the whole graph | pyigraph | 1 | 0.111 | 1 |  | 3 | reference | 171.8 |
-| kron18 | weak components of the whole graph | gapbs | 4 | 0.00385 (batched) | 0.104 | [0.079, 0.109] | 3 | faster (wide interval) | 82.2 |
+| kron18 | weak components of the whole graph | gapbs | 4 | 0.00385 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 82.2 |
 | kron18 | weak components of the whole graph | graphtool | 4 | 0.0625 | 1.5 | [1.44, 1.68] | 3 | slower | 149 |
 | kron18 | weak components of the whole graph | igraph | 1 | 0.109 | 0.986 | [0.857, 1.05] | 3 | unresolved | 296.3 |
 | road18 | weak components of the whole graph | networkit | 4 | 0.011 (batched) | 1 |  | 3 | reference | 32.2 |
 | road18 | weak components of the whole graph | pyigraph | 1 | 0.0381 (batched) | 1 |  | 3 | reference | 54.7 |
-| road18 | weak components of the whole graph | gapbs | 4 | 0.00432 (batched) | 0.424 | [0.181, 0.498] | 3 | faster (wide interval) | 27.9 |
+| road18 | weak components of the whole graph | gapbs | 4 | 0.00432 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 27.9 |
 | road18 | weak components of the whole graph | graphtool | 4 | 0.0658 (batched) | 4.4 | [3.75, 6.17] | 3 | slower (wide interval) | 66.1 |
 | road18 | weak components of the whole graph | igraph | 1 | 0.0354 (batched) | 0.98 | [0.913, 1.34] | 3 | unresolved | 85.6 |
 | road18 | weak components of the whole graph | nx_parallel | 4 | 0.292 | 24.6 | [19.2, 27.3] | 3 | slower (wide interval) | 459.8 |
 | urand18 | weak components of the whole graph | networkit | 4 | 0.0447 (batched) | 1 |  | 3 | reference | 70.8 |
 | urand18 | weak components of the whole graph | pyigraph | 1 | 0.113 | 1 |  | 3 | reference | 106.2 |
-| urand18 | weak components of the whole graph | gapbs | 4 | 0.00404 (batched) | 0.0904 | [0.0568, 0.125] | 3 | faster (wide interval) | 61.6 |
+| urand18 | weak components of the whole graph | gapbs | 4 | 0.00404 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of components)) | 61.6 |
 | urand18 | weak components of the whole graph | graphtool | 4 | 0.0915 | 1.98 | [1.54, 2.15] | 3 | slower (wide interval) | 123.3 |
 | urand18 | weak components of the whole graph | igraph | 1 | 0.125 | 1.11 | [0.911, 1.41] | 3 | unresolved | 171.4 |
 
@@ -2393,29 +2395,29 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
 | dgnm18 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.266 | 1 |  | 3 | reference | 147.9 |
-| dgnm18 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.191 | 0.651 | [0.623, 0.739] | 3 | faster | 62.7 |
+| dgnm18 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.191 |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 62.7 |
 | dgnm18 | triangles at every node (counts or local clustering) | graphtool |  |  |  |  | 3 | unsupported |  |
 | dgnm18 | triangles at every node (counts or local clustering) | igraph | 1 | 0.279 | 1.05 | [1.02, 1.29] | 3 | unresolved | 156 |
 | dgnm18 | triangles at every node (counts or local clustering) | networkit |  |  |  |  | 3 | unsupported |  |
 | dkron18 | triangles at every node (counts or local clustering) | pyigraph | 1 | 2.52 | 1 |  | 3 | reference | 232.4 |
-| dkron18 | triangles at every node (counts or local clustering) | gapbs | 1 | 2 | 0.874 | [0.712, 0.987] | 3 | unresolved | 128.5 |
+| dkron18 | triangles at every node (counts or local clustering) | gapbs | 1 | 2 |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 128.5 |
 | dkron18 | triangles at every node (counts or local clustering) | graphtool |  |  |  |  | 3 | unsupported |  |
 | dkron18 | triangles at every node (counts or local clustering) | igraph | 1 | 2.55 | 1.01 | [0.935, 1.05] | 3 | within band | 343.5 |
 | dkron18 | triangles at every node (counts or local clustering) | networkit |  |  |  |  | 3 | unsupported |  |
 | kron18 | triangles at every node (counts or local clustering) | pyigraph | 1 | 2.47 | 1 |  | 3 | reference | 226.3 |
-| kron18 | triangles at every node (counts or local clustering) | gapbs | 1 | 1.96 | 0.96 | [0.749, 1.01] | 3 | unresolved | 125.3 |
+| kron18 | triangles at every node (counts or local clustering) | gapbs | 1 | 1.96 |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 125.3 |
 | kron18 | triangles at every node (counts or local clustering) | graphtool | 1 | 31.9 | 15.1 | [12.1, 16] | 3 | slower (wide interval) | 151.2 |
 | kron18 | triangles at every node (counts or local clustering) | igraph | 1 | 2.36 | 1.01 | [0.917, 1.06] | 3 | within band | 292.2 |
 | kron18 | triangles at every node (counts or local clustering) | networkit | 1 | 2.96 | 1.2 | [1.16, 1.27] | 3 | slower | 134.8 |
 | road18 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.0633 (batched) | 1 |  | 3 | reference | 73.9 |
-| road18 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.0101 (batched) | 0.193 | [0.115, 0.22] | 3 | faster (wide interval) | 37.9 |
+| road18 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.0101 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 37.9 |
 | road18 | triangles at every node (counts or local clustering) | graphblas | 1 | 1.08 | 17.1 | [15, 18.1] | 3 | slower | 516.4 |
 | road18 | triangles at every node (counts or local clustering) | graphtool | 1 | 0.0401 (batched) | 0.672 | [0.6, 1.27] | 3 | unresolved | 77.6 |
 | road18 | triangles at every node (counts or local clustering) | igraph | 1 | 0.0708 | 1.12 | [1.05, 1.27] | 3 | unresolved | 89.7 |
 | road18 | triangles at every node (counts or local clustering) | networkit | 1 | 0.0611 (batched) | 0.985 | [0.942, 1.49] | 3 | unresolved | 35.1 |
 | road18 | triangles at every node (counts or local clustering) | nx_parallel | 1 | 1.97 | 31.1 | [26, 37.1] | 3 | slower (wide interval) | 287.7 |
 | urand18 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.243 | 1 |  | 3 | reference | 147.8 |
-| urand18 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.19 | 0.737 | [0.628, 0.793] | 3 | faster (wide interval) | 60.6 |
+| urand18 | triangles at every node (counts or local clustering) | gapbs | 1 | 0.19 |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 60.6 |
 | urand18 | triangles at every node (counts or local clustering) | graphtool | 1 | 0.79 | 3.26 | [2.71, 3.96] | 3 | slower (wide interval) | 127.6 |
 | urand18 | triangles at every node (counts or local clustering) | igraph | 1 | 0.236 | 1 | [0.966, 1.13] | 3 | unresolved | 154.9 |
 | urand18 | triangles at every node (counts or local clustering) | networkit | 1 | 0.433 | 1.88 | [1.77, 2.52] | 3 | slower (wide interval) | 88.7 |
@@ -2424,31 +2426,31 @@ Per graph group, thread mode and measure: median seconds, and the ratio of each 
 
 | Graph | Work class | Tool | Threads | Median s | Ratio | 95% interval | Replicates | Verdict | Peak MB |
 |---|---|---|---|---|---|---|---|---|---|
-| dgnm18 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.054 | 1 |  | 3 | reference | 62.7 |
 | dgnm18 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.277 | 1 |  | 3 | reference | 147.9 |
+| dgnm18 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.054 |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 62.7 |
 | dgnm18 | triangles at every node (counts or local clustering) | graphtool |  |  |  |  | 3 | unsupported |  |
 | dgnm18 | triangles at every node (counts or local clustering) | igraph | 1 | 0.295 | 1.07 | [0.996, 1.29] | 3 | unresolved | 156 |
 | dgnm18 | triangles at every node (counts or local clustering) | networkit |  |  |  |  | 3 | unsupported |  |
-| dkron18 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.692 | 1 |  | 3 | reference | 131.8 |
 | dkron18 | triangles at every node (counts or local clustering) | pyigraph | 1 | 2.54 | 1 |  | 3 | reference | 232.4 |
+| dkron18 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.692 |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 131.8 |
 | dkron18 | triangles at every node (counts or local clustering) | graphtool |  |  |  |  | 3 | unsupported |  |
 | dkron18 | triangles at every node (counts or local clustering) | igraph | 1 | 2.49 | 1.01 | [0.956, 1.09] | 3 | within band | 343.5 |
 | dkron18 | triangles at every node (counts or local clustering) | networkit |  |  |  |  | 3 | unsupported |  |
 | kron18 | triangles at every node (counts or local clustering) | networkit | 4 | 1.07 | 1 |  | 3 | reference | 133.9 |
 | kron18 | triangles at every node (counts or local clustering) | pyigraph | 1 | 2.55 | 1 |  | 3 | reference | 226.3 |
-| kron18 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.69 | 0.685 | [0.545, 0.748] | 3 | faster (wide interval) | 128.9 |
+| kron18 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.69 |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 128.9 |
 | kron18 | triangles at every node (counts or local clustering) | graphtool | 4 | 14.5 | 13.2 | [12.6, 14.2] | 3 | slower | 157.3 |
 | kron18 | triangles at every node (counts or local clustering) | igraph | 1 | 2.43 | 1 | [0.892, 1.04] | 3 | unresolved | 292.2 |
 | road18 | triangles at every node (counts or local clustering) | networkit | 4 | 0.0333 (batched) | 1 |  | 3 | reference | 34.2 |
 | road18 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.0645 (batched) | 1 |  | 3 | reference | 73.9 |
-| road18 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.00351 (batched) | 0.127 | [0.0758, 0.134] | 3 | faster (wide interval) | 27.9 |
+| road18 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.00351 (batched) |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 27.9 |
 | road18 | triangles at every node (counts or local clustering) | graphblas | 4 | 1.01 | 30.2 | [26.7, 33] | 3 | slower (wide interval) | 516.7 |
 | road18 | triangles at every node (counts or local clustering) | graphtool | 4 | 0.0193 (batched) | 0.581 | [0.569, 1.15] | 3 | unresolved | 83.6 |
 | road18 | triangles at every node (counts or local clustering) | igraph | 1 | 0.0697 | 1.18 | [1.03, 1.25] | 3 | unresolved | 89.8 |
 | road18 | triangles at every node (counts or local clustering) | nx_parallel | 4 | 1.94 | 54.4 | [51.5, 64.3] | 3 | slower (wide interval) | 932.8 |
 | urand18 | triangles at every node (counts or local clustering) | networkit | 4 | 0.189 | 1 |  | 3 | reference | 87.9 |
 | urand18 | triangles at every node (counts or local clustering) | pyigraph | 1 | 0.282 | 1 |  | 3 | reference | 147.8 |
-| urand18 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.0537 | 0.319 | [0.271, 0.342] | 3 | faster (wide interval) | 60.8 |
+| urand18 | triangles at every node (counts or local clustering) | gapbs | 4 | 0.0537 |  |  | 3 | flagged (work-unproven (its digest has none of clustering_mean, triangles)) | 60.8 |
 | urand18 | triangles at every node (counts or local clustering) | graphtool | 4 | 0.388 | 1.99 | [1.61, 2.45] | 3 | slower (wide interval) | 132.8 |
 | urand18 | triangles at every node (counts or local clustering) | igraph | 1 | 0.265 | 0.996 | [0.927, 1.14] | 3 | unresolved | 155 |
 

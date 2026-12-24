@@ -1766,3 +1766,13 @@ row	real_small_activsg200	gsp_adjacency
 row	real_small_senate_month	gsp_adjacency
 row	real_small_activsg200	gsp_modularity
 row	real_small_senate_month	gsp_modularity
+# Added by alarms-fix: agreement/lineage.toml now gives rustworkx's eigenvector, Katz and PageRank and
+# graphblas-algorithms' iterative measures NetworkX's lineage (rustworkx's docstrings say its
+# implementation is based on NetworkX's; the backend runs NetworkX's iteration). On empty and
+# single_node the three had been the agreeing sources of eigenvector_networkx against graph-tool,
+# which differs there; they are one source, so the two rows are split. Nothing lost a source: the
+# count was too low before. 42 more rows of the ten entries fall from two outside sources to the
+# definition and one, and stay corroborated.
+scope	entry	eigenvector_networkx
+row	empty	eigenvector_networkx
+row	single_node	eigenvector_networkx

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Per-tool smoke test: the tool installs, answers every measure documented for it in measures.yaml,
 and produces valid rows, through both paths (one-shot run.py and the session protocol of rounds.py).
-Exit 1, with a GitHub error annotation per problem, when anything documented does not come out `ok`.
+Exit 1, with a GitHub error annotation per problem, when anything documented does not come out `ok`,
+or comes out without the digest that proves equal work (verdict.py `work-unproven`).
 
     python3 bench/smoke.py --tool networkx [--out DIR]
 """
@@ -88,6 +89,10 @@ def main():
             if not ok:
                 error(a.tool, f"session {mid}: no ok cell ({', '.join(sorted({c['status'] for c in mine})) or 'no cell'}) "
                               f"{' '.join(c.get('note', '') for c in mine)[-200:]}")
+                bad += 1
+            unproven = [c["graph"]["name"] for c in mine if any(f.startswith("work-unproven") for f in c["flags"])]
+            if unproven:
+                error(a.tool, f"session {mid}: no proof of equal work on {', '.join(unproven)} (the digest lacks the check key)")
                 bad += 1
             for c in mine:
                 if c["flags"]:

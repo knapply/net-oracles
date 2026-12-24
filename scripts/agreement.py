@@ -874,9 +874,14 @@ def state_of(cnt: collections.Counter) -> str | None:
         return None
     if cnt["convention"]:
         return "checked-convention"
-    if cnt["agree"] and not cnt["documented_unjudged"]:
+    if cnt["agree"] >= AGREE_MIN and not cnt["documented_unjudged"]:
         return "checked-agrees"
     return None
+
+
+# checked-agrees says the tool agrees wherever it was compared: one agreeing unit (one fixture of one
+# entry) is one coincidence short of that, so the state needs this many
+AGREE_MIN = 2
 
 
 def capabilities(units: list[dict], links: dict, tag: str, manifest: dict) -> tuple[dict, list[str], list[str]]:
@@ -991,6 +996,10 @@ def not_judged_reason(k, cnt, where) -> dict:
         short = short or "Not judged: it agrees only where the reference value is the same number on every network."
     if cnt["alone"] or cnt["unconfirmed"] or cnt["known_bug"] or cnt["excluded"]:
         short = short or "Not judged: there is no independent value to compare it with."
+    if not bits and cnt["agree"]:
+        bits.append(f"It agrees on {on('agree')}, which is the only comparison made; the state needs at least "
+                    f"{AGREE_MIN}.")
+        short = "Not judged: there is only one comparison, and it agrees."
     if not bits:
         bits.append("No comparison of its value for this measure has been set up.")
         short = "Not judged: no comparison has been set up."

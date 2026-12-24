@@ -4537,6 +4537,20 @@
  },
  {
   "measure": "cat_barbell",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
+ },
+ {
+  "measure": "cat_barbell",
   "tool": "rustworkx",
   "state": "reported-in-docs",
   "reason": "Not compared yet. rustworkx 0.18.1 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: rustworkx public functions and generators.",
@@ -4724,6 +4738,34 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "graph-tool public classes and functions"
+ },
+ {
+  "measure": "cat_binomial_tree",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
+ },
+ {
+  "measure": "cat_binomial_tree",
+  "tool": "rustworkx",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "0.18.1",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "rustworkx 0.18.1 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
  },
  {
   "measure": "cat_bipartite",
@@ -7937,6 +7979,20 @@
  },
  {
   "measure": "cat_dorogovtsev_goltsev_mendes",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
+ },
+ {
+  "measure": "cat_dorogovtsev_goltsev_mendes",
   "tool": "rustworkx",
   "state": "reported-in-docs",
   "reason": "Not compared yet. rustworkx 0.18.1 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: rustworkx public functions and generators.",
@@ -8997,6 +9053,20 @@
  },
  {
   "measure": "cat_generalized_petersen",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
+ },
+ {
+  "measure": "cat_generalized_petersen",
   "tool": "rustworkx",
   "state": "reported-in-docs",
   "reason": "Not compared yet. rustworkx 0.18.1 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: rustworkx public functions and generators.",
@@ -9487,6 +9557,20 @@
  },
  {
   "measure": "cat_hexagonal_lattice",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
+ },
+ {
+  "measure": "cat_hexagonal_lattice",
   "tool": "pyigraph",
   "state": "reported-in-docs",
   "reason": "Not compared yet. igraph (Python) 1.0.0 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: python-igraph Graph methods and module functions.",
@@ -9494,6 +9578,20 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "python-igraph Graph methods and module functions"
+ },
+ {
+  "measure": "cat_hexagonal_lattice",
+  "tool": "rustworkx",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "0.18.1",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "rustworkx 0.18.1 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
  },
  {
   "measure": "cat_hiclus",
@@ -9764,6 +9862,20 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "RSiena exported functions and help titles; effects from getEffects()"
+ },
+ {
+  "measure": "cat_interval",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
  },
  {
   "measure": "cat_interval",
@@ -10237,6 +10349,20 @@
  },
  {
   "measure": "cat_lattice_triangular",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
+ },
+ {
+  "measure": "cat_lattice_triangular",
   "tool": "pyigraph",
   "state": "reported-in-docs",
   "reason": "Not compared yet. igraph (Python) 1.0.0 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: python-igraph Graph methods and module functions.",
@@ -10494,6 +10620,20 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "RSiena exported functions and help titles; effects from getEffects()"
+ },
+ {
+  "measure": "cat_lollipop",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
  },
  {
   "measure": "cat_lollipop",
@@ -20243,6 +20383,20 @@
   "documentation": "R package igraph: exported functions and help titles"
  },
  {
+  "measure": "gen_citation",
+  "tool": "pyigraph",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
+ },
+ {
   "measure": "gen_complete_multipartite",
   "tool": "igraph",
   "state": "reported-in-docs",
@@ -20766,6 +20920,20 @@
  },
  {
   "measure": "gen_lcf",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
+ },
+ {
+  "measure": "gen_lcf",
   "tool": "pyigraph",
   "state": "reported-in-docs",
   "reason": "Not compared yet. igraph (Python) 1.0.0 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: python-igraph Graph methods and module functions.",
@@ -20783,6 +20951,20 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.*)"
+ },
+ {
+  "measure": "gen_navigable_small_world",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
  },
  {
   "measure": "gen_preference",
@@ -21229,6 +21411,20 @@
   "documentation": "R package igraph: exported functions and help titles"
  },
  {
+  "measure": "gen_turan",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
+ },
+ {
   "measure": "gen_windmill",
   "tool": "jgrapht",
   "state": "reported-in-docs",
@@ -21237,6 +21433,20 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.*)"
+ },
+ {
+  "measure": "gen_windmill",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
  },
  {
   "measure": "generalized_degree",
@@ -23420,6 +23630,20 @@
   "documentation": "published help pages and program documentation"
  },
  {
+  "measure": "io_adjacency",
+  "tool": "pyigraph",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
+ },
+ {
   "measure": "io_binaryedgelistpartition",
   "tool": "networkit",
   "state": "reported-in-docs",
@@ -23450,6 +23674,20 @@
   "documentation": "JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.*)"
  },
  {
+  "measure": "io_dimacs",
+  "tool": "pyigraph",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
+ },
+ {
   "measure": "io_dl",
   "tool": "pyigraph",
   "state": "reported-in-docs",
@@ -23468,6 +23706,20 @@
   "reason_incomplete": false,
   "why_not_run": "commercial-closed-source",
   "documentation": "published help pages and program documentation"
+ },
+ {
+  "measure": "io_edgelist",
+  "tool": "networkit",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "11.3",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "NetworKit 11.3 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
  },
  {
   "measure": "io_edgelist",
@@ -23608,6 +23860,20 @@
   "documentation": "JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.*)"
  },
  {
+  "measure": "io_graph6",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
+ },
+ {
   "measure": "io_graphdb",
   "tool": "pyigraph",
   "state": "reported-in-docs",
@@ -23682,6 +23948,20 @@
   "documentation": "rustworkx public functions and generators"
  },
  {
+  "measure": "io_graphtoolbinary",
+  "tool": "networkit",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "11.3",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "NetworKit 11.3 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
+ },
+ {
   "measure": "io_graphviz",
   "tool": "jgrapht",
   "state": "reported-in-docs",
@@ -23736,6 +24016,34 @@
   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. No comparison of its value for this measure has been set up."
  },
  {
+  "measure": "io_konect",
+  "tool": "networkit",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "11.3",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "NetworKit 11.3 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
+ },
+ {
+  "measure": "io_leda",
+  "tool": "pyigraph",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
+ },
+ {
   "measure": "io_lemon",
   "tool": "jgrapht",
   "state": "reported-in-docs",
@@ -23744,6 +24052,20 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.*)"
+ },
+ {
+  "measure": "io_lgl",
+  "tool": "pyigraph",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
  },
  {
   "measure": "io_matlab",
@@ -23774,6 +24096,48 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "rustworkx public functions and generators"
+ },
+ {
+  "measure": "io_metis",
+  "tool": "networkit",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "11.3",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "NetworKit 11.3 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
+ },
+ {
+  "measure": "io_mtx",
+  "tool": "networkit",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "11.3",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "NetworKit 11.3 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
+ },
+ {
+  "measure": "io_ncol",
+  "tool": "pyigraph",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
  },
  {
   "measure": "io_networkitbinary",
@@ -23850,6 +24214,20 @@
   "documentation": "NetworKit public classes and functions"
  },
  {
+  "measure": "io_snap",
+  "tool": "networkit",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "11.3",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "NetworKit 11.3 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
+ },
+ {
   "measure": "io_snapedgelistpartition",
   "tool": "networkit",
   "state": "reported-in-docs",
@@ -23888,6 +24266,20 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "NetworKit public classes and functions"
+ },
+ {
+  "measure": "io_tsplib",
+  "tool": "jgrapht",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "1.5.2",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "JGraphT 1.5.2 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
  },
  {
   "measure": "io_ucinet_binary",
@@ -27864,6 +28256,34 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "R package igraph: exported functions and help titles"
+ },
+ {
+  "measure": "op_complement",
+  "tool": "networkx",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
+ },
+ {
+  "measure": "op_complement",
+  "tool": "pyigraph",
+  "state": "not-judged",
+  "why": "It agrees on pair, which is the only comparison made; the state needs at least 2.",
+  "short": "Not judged: there is only one comparison, and it agrees.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  },
+  "reason": "igraph (Python) 1.0.0 was run, but no comparison settles whether its value is right. It agrees on pair, which is the only comparison made; the state needs at least 2. Of 1 comparison with the reference value 1 agrees and 0 differ."
  },
  {
   "measure": "op_complement",

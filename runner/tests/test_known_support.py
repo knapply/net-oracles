@@ -89,6 +89,49 @@ def solve(a, b):
     return [m[i][n] for i in range(n)]
 
 
+def brute_directed(n, edges) -> dict:
+    """The measures of the directed families by definition: two nodes are in one strong component when
+    each reaches the other."""
+    out = [[v for u, v in edges if u == s] for s in range(n)]
+    reach = []
+    for s in range(n):
+        seen, todo = {s}, [s]
+        while todo:
+            for v in out[todo.pop()]:
+                if v not in seen:
+                    seen.add(v)
+                    todo.append(v)
+        reach.append(seen)
+    groups = {frozenset(v for v in reach[u] if u in reach[v]) for u in range(n)}
+    return {"strong_components": sorted((len(g) for g in groups), reverse=True)}
+
+
+def tarjan(n, edges, down_nodes, down_arcs, stale) -> tuple[list[int], int]:
+    """Component sizes by Tarjan's method, nodes and arcs taken upwards or downwards; `stale` plants the
+    missing test: a low number is taken from a node whose component is already finished. Returns the
+    sizes and the number of nodes the search put in no component."""
+    out = [sorted((v for u, v in edges if u == s), reverse=down_arcs) for s in range(n)]
+    index, low, stack, sizes = {}, {}, [], []
+
+    def visit(u):
+        index[u] = low[u] = len(index)
+        stack.append(u)
+        for v in out[u]:
+            if v not in index:
+                visit(v)
+                low[u] = min(low[u], low[v])
+            elif stale or v in stack:
+                low[u] = min(low[u], index[v])
+        if low[u] == index[u]:
+            i = stack.index(u)
+            sizes.append(len(stack) - i)
+            del stack[i:]
+    for s in sorted(range(n), reverse=down_nodes):
+        if s not in index:
+            visit(s)
+    return sorted(sizes, reverse=True), len(stack)
+
+
 def brute(n, edges) -> dict:
     """Every measure of known.MEASURES computed by definition, exactly (None
     where undefined by the conventions of known.py)."""

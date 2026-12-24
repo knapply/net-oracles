@@ -3282,7 +3282,7 @@ Tool: [JGraphT](tools/jgrapht.html) 1.5.2. Kind: convention. Status: reproduced.
 
 Last tested: 1.5.3, 2026-12-24.
 
-**Entry:** [TSPLIB read and write](measures/input-and-output/graph_markup_io.html#io_tsplib) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a> Agrees with the reference value on every compared input.
+**Entry:** [TSPLIB read and write](measures/input-and-output/graph_markup_io.html#io_tsplib) <a class="st st-t st-nj" href="method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> Not judged: there is only one comparison, and it agrees. [Full reason](measures/input-and-output/graph_markup_io.html#why-io_tsplib-jgrapht).
 
 **Observed:** 492 for the first two cities of ulysses16; 466, 416 and 473 for the pairs (1, 3), (2, 4) and (3, 4) of its first four cities.
 

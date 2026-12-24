@@ -48,7 +48,7 @@ the next subject's time.
 | `hello` | `protocol` | `ok`, `name`, `version`, `protocol` (1), `entries` (measure ids, `load` included), `work` (optional: measure id to work class), `outside_clock` (optional: what the subject's own clock leaves out, if anything), `clock_resolution` (optional: the step of the subject's clock in seconds when it is coarse; a call shorter than 20 steps is flagged, not compared) |
 | `load` | `path`, `format` (`netedge1`), `n`, `m`, `directed` (the edge file's own flag), `bytes`, `threads` | `ok`, `n`, `m`, `deg_sq` (sum over nodes of the squared count of edge endpoints), `deg_max`, `directed` (optional), on a directed graph `out_sq` (sum over nodes of the squared out-degree), `threads` used, `seconds` (build time) |
 | `call` | `cell`, `entry`, `params`, `threads`, `repeats`, `keep`, optional `spec` (from the candidate's `entries.toml`) | `status` (`ok`, `unsupported`, `error`), `seconds` (the subject's own clock around the call only: one per repeat, or one number, the mean of a batch timed with one pair of clock readings, which is what the adapters here send), `threads` used, `handle` when `keep` is true, `note` |
-| `fetch` | `handle` | `ok`, `digest`: small deterministic numbers computed from the kept result, outside the clock |
+| `fetch` | `handle` | `ok`, `digest`: small deterministic numbers computed from the kept result, outside the clock, among them a `check` key of the measure (`measures.yaml`); a cell without one is flagged `work-unproven` |
 | `calib` | none | `seconds` of an empty call (the adapter's own overhead) |
 | `quit` | none | `ok`, then the process exits |
 

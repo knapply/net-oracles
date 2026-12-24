@@ -13,7 +13,7 @@ class Formulas(unittest.TestCase):
         checked = 0
         for family, params, gid in known.all_graphs():
             n, edges = known.generate(family, params)
-            want = sup.brute(n, edges)
+            want = sup.brute_directed(n, edges) if family in known.DIRECTED else sup.brute(n, edges)
             for label, k in known.values(family, params).items():
                 with self.subTest(graph=gid, measure=label):
                     self.assertIn(label, want, "brute force has no value to compare")
@@ -26,6 +26,9 @@ class Formulas(unittest.TestCase):
             n, edges = known.generate(family, params)
             v = known.values(family, params)
             with self.subTest(graph=gid):
+                if family in known.DIRECTED:
+                    self.assertEqual(sum(v["strong_components"].value), n)
+                    continue
                 self.assertEqual(sum(v["degree"].value), 2 * len(edges))
                 self.assertEqual(sum(v["triangles"].value) % 3, 0)
                 self.assertEqual(sum(v["connected_components"].value), n)
@@ -40,8 +43,23 @@ class Formulas(unittest.TestCase):
             n, edges = known.generate(family, params)
             g = graphs[gid]
             self.assertEqual((g["n"], g["m"]), (n, len(edges)))
-            self.assertEqual(g["sha256"], known.edge_sha256(edges))
+            self.assertEqual(g["sha256"], known.edge_sha256(edges, family in known.DIRECTED))
             self.assertEqual(g["degree_digest"], known.degree_digest(n, edges))
+
+    def test_a_search_that_reads_finished_components_fails_on_stale_link(self):
+        """The fault the family is for: low numbers taken from components already finished. It gives a
+        wrong answer for nodes and arcs taken upwards or downwards, whether a library reports the nodes
+        it put in no component one by one or as one group; the right method gives a wrong one for none."""
+        for params in known.SIZES["stale_link"]:
+            n, edges = known.generate("stale_link", params)
+            want = known.values("stale_link", params)["strong_components"].value
+            for down_nodes in (False, True):
+                for down_arcs in (False, True):
+                    with self.subTest(params=params, nodes=down_nodes, arcs=down_arcs):
+                        self.assertEqual(sup.tarjan(n, edges, down_nodes, down_arcs, False), (want, 0))
+                        sizes, left = sup.tarjan(n, edges, down_nodes, down_arcs, True)
+                        self.assertNotEqual(sorted(sizes + [1] * left, reverse=True), want)
+                        self.assertNotEqual(sorted(sizes + [left] * (left > 0), reverse=True), want)
 
     def test_three_sizes(self):
         for family, sizes in known.SIZES.items():

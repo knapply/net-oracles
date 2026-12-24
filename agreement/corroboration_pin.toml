@@ -356,7 +356,11 @@ no_reference_entries = 38
 # source (36 had counted as corroborated, 1 was a split), color_largest_first_successors 16 new rows on the
 # directed fixtures, and color_largest_first down from 37 to 22: on 15 directed fixtures NetworkX differs
 # from the definition (the underlying undirected graph) as declared, so those rows are not value-checked.
-uncorroborated_rows = 6117
+# 6117 to 6119 (alarms-fix), a raise audited in corroboration_raise.tsv: rustworkx's eigenvector, Katz
+# and PageRank and graphblas-algorithms' iterative measures are NetworkX's lineage
+# (agreement/lineage.toml), so eigenvector_networkx on empty and single_node, where the three had
+# agreed against graph-tool, has one source on each side.
+uncorroborated_rows = 6119
 # 2358 to 2351 (review-evidence): keyplayer's weighted scores are compared without the factor it
 # multiplies them by (F012), and RSiena simulates the directed model on symmetric first waves (F085).
 unexplained_entries = 0

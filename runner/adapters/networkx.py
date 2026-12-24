@@ -48,7 +48,7 @@ def hello() -> dict:
 
 def prepare(graph: dict):
     n, edges = known.graph_edges(graph)
-    g = nx.Graph()
+    g = nx.DiGraph() if graph.get("directed") else nx.Graph()
     g.add_nodes_from(range(n))
     g.add_edges_from(edges)
     return g
@@ -79,6 +79,8 @@ def measure(entry: str, settings: dict, g):
         return dict(g.degree())
     if entry == "connected_components":
         return sorted((len(c) for c in nx.connected_components(g)), reverse=True)
+    if entry == "strong_components":
+        return sorted((len(c) for c in nx.strongly_connected_components(g)), reverse=True)
     if entry == "eccentricity":
         return nx.eccentricity(g)
     if entry == "diameter":
