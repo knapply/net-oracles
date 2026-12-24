@@ -2443,7 +2443,7 @@ def main(argv=None):
         with open(os.path.join(args.out, "summary.json"), "w") as f:
             json.dump(summary, f, indent=1, sort_keys=True)
     # the run by measure first (runner/readings.py), then rows: all wanted under the gate, a few outside it
-    for line in summary["screen"]:
+    for line in summary.get("screen", ()):
         print(line)
     bad = sorted((r for r in verdict.rows if r.klass != "pass"), key=lambda r: r.outcome == UNPINNED)
     for r in bad[:args.max_print]:
