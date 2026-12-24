@@ -10,7 +10,7 @@
     python3 scripts/golden_audit.py sized              # fail on a sized pair without a value or a reason, or a
                                                        # value kept without recomputation that is not listed
     python3 scripts/golden_audit.py list               # every orphan with its reason (the allow-list's lines)
-    python3 scripts/golden_audit.py unwritten [--groups JSON] FILE...
+    python3 scripts/golden_audit.py unwritten [--groups JSON] [--reports DIR] FILE...
                                                        # after a full run: fail on a read golden no script wrote
 
 An orphan is a file harness/golden/ORACLE/FIXTURE/KEY.ext of an (oracle, measure) the manifest does
@@ -84,7 +84,9 @@ bytes to pass for the reference. `--groups` is the JSON list of the hosted jobs 
 was asked for: a run whose jobs run every script of the small corpus on every fixture
 (scripts/oracle_jobs.py uncovered; the matrix without the sized ones does) is a full run however it
 was started and is audited; one that leaves a job out wrote only part of the tree, which is said
-and not audited.
+and not audited. `--reports` is the directory of the jobs' reports (oracle_jobs.py run --report), for an
+update run, which skips a script whose inputs did not change: the outputs of the (tool, area) pairs such
+a script serves are not audited there, every other one is.
 """
 from __future__ import annotations
 
@@ -171,6 +173,19 @@ def unwritten(root: Path, entries: dict, fixtures: set[str], written: set[str],
     orph = {p for p, _, _ in orphans(root, entries, fixtures)}
     return [p for p, *_ in golden_files(root)
             if p not in orph and p not in written and not excused(p)]
+
+
+def unchanged_serves(reports: Path, areas: list[str], serves) -> set[tuple[str, str]]:
+    """The (oracle, area) pairs of the scripts a run left out as unchanged, read from its report-*.json;
+    `serves(script name)` returns the script's oracles and its areas (None: every area)."""
+    import json
+    names = {r["script"] for p in sorted(reports.rglob("report-*.json"))
+             for r in json.loads(p.read_text()).get("results", []) if r["status"].startswith("unchanged")}
+    out = set()
+    for name in sorted(names):
+        oracles, own = serves(name)
+        out |= {(o, a) for o in oracles for a in (areas if own is None else own)}
+    return out
 
 
 MISSING = "harness/golden_missing.tsv"
@@ -604,6 +619,17 @@ def main(argv: list[str]) -> int:
                       "are not audited")
                 return 0
             files = files[2:]
+        idle: set[tuple[str, str]] = set()
+        if files[:1] == ["--reports"]:
+            sys.path[:0] = [str(ROOT / "harness"), str(ROOT / "harness" / "sizes")]
+            import run_sized
+            known = sorted(set(oj.entry_areas().values()))
+
+            def serves(name: str) -> tuple[list[str], set[str] | None]:
+                script = ROOT / "harness" / "oracles" / name
+                return oj.declared_oracles(script) or [], run_sized.script_areas(script, known)
+            idle = unchanged_serves(Path(files[1]), known, serves)
+            files = files[2:]
         written = {x.strip() for f in files for x in Path(f).read_text().splitlines() if x.strip()}
         areas = oj.entry_areas()
 
@@ -614,6 +640,8 @@ def main(argv: list[str]) -> int:
             oracle, fixture, key = where
             if (oracle, areas.get(key)) in reproduce.KEPT_WITH_CANDIDATES:
                 return "kept with the candidates"
+            if (oracle, areas.get(key)) in idle:
+                return "its script did not run: its inputs are unchanged"
             rel = path.removeprefix("harness/")
             if any(rel.startswith(p) for p in reproduce.DECLINED):
                 return "declined on purpose"

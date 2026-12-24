@@ -414,17 +414,20 @@ information_centrality:
       undefined_reason: "NetworkX refuses graphs that are not connected (an isolate disconnects them) and a one-node graph."
     sna:
       call: "sna::infocent(m, gmode, cmode = 'weak')"
-      undefined_on: [empty, single_node]
+      undefined_on: [empty, single_node, two_triangles_isolate, real_small_go_slim]
       undefined_reason: >-
-        sna::infocent() fails on networks with no ties.
+        sna::infocent() fails on networks with no ties. With more than one component that has ties
+        (2 on two_triangles_isolate, 12 on real_small_go_slim) its linear system is singular, and
+        what comes back depends on the processor: on two_triangles_isolate one OpenBLAS kernel stops
+        with 'Lapack routine dgesv: system is exactly singular: U[6,6] = 0' and another returns
+        rounding residue, -4.8e-16 for the six triangle nodes; on real_small_go_slim every value is
+        0 or within 6e-15 of it. The script declines there.
       differs_when: [disconnected, loops, multi_edges]
       reason: >-
         On networks with more than one component sna's results differ from Stephenson and Zelen's
         formula as evaluated exactly by the definition oracle. sna reads the network as an
         adjacency matrix, so parallel edges collapse to one tie, while the definition counts each
-        edge. On two_triangles_isolate its linear system is singular (the isolate) and the solve
-        returns rounding residue, -4.8e-16 for the six triangle nodes and 0 for the isolate, where
-        the definition oracle has no value for the triangle nodes (NA) and 0 for the isolate.
+        edge.
     netrankr:
       call: "aggregate_positions(indirect_relations(g, 'dist_resist'), 'invsum')"
       undefined_when: [directed, disconnected]

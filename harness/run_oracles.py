@@ -351,6 +351,28 @@ def up_to_date(script: Path, digest: str) -> bool:
             and all((GOLDEN / o / "VERSION").exists() for o in rec.get("oracles", [])))
 
 
+# The line a loop prints for a cell without a value: failed, refused or declined (harness/unit.py,
+# harness/unit.R and the R scripts that carry their own loop), or stopped (r_lib/pair.R).
+NO_VALUE = re.compile(r"^(?:\s+(?:error: |refused \(\w+\): |declined: )?|timing \S+ )(\S+) on ([\w.-]+): (.*)$")
+STALE = "old reference output left: "
+
+
+def left_behind(out: str, oracles: list[str], since: float, golden: Path) -> list[str]:
+    """The cells a script reported without a value in `out` whose reference output is still there,
+    not written since `since`: old bytes that would pass for this run's. A cell the script passes
+    over without a word is found by scripts/golden_audit.py unwritten."""
+    found = []
+    for line in out.splitlines():
+        m = NO_VALUE.match(line)
+        if m and line.startswith("timing ") and not re.search(r" s \((error|stopped): ", line):
+            continue    # a cell that took long and has its value
+        for oracle in oracles if m else ():
+            f = golden / oracle / m[2] / f"{m[1]}.csv"
+            if f.is_file() and f.stat().st_mtime < since:
+                found.append(f"{STALE}{oracle} {m[1]} on {m[2]}: {m[3]}")
+    return sorted(set(found))
+
+
 def run(script: Path, force: bool, env: dict[str, str] | None = None,
         record_oracles: list[str] | None = None) -> tuple[str, str, str]:
     """Runs one script; returns (name, status, output). `env` adds to the script's environment (a
@@ -370,6 +392,7 @@ def run(script: Path, force: bool, env: dict[str, str] | None = None,
     if not force and up_to_date(script, digest):
         return script.name, "unchanged", ""
     t0 = time.monotonic()
+    started = time.time() - 1     # a file system may keep whole seconds
     # A script that does not end must not hold its job for hours: after this many
     # minutes it is stopped and reported as FAILED (its outputs stay as they were).
     limit = float(os.environ.get("NETORACLES_SCRIPT_MAX_MINUTES", "150")) * 60
@@ -389,6 +412,11 @@ def run(script: Path, force: bool, env: dict[str, str] | None = None,
         # nothing is recorded, so the committed goldens stay and it retries.
         return script.name, "skipped", out
     if p.returncode:
+        return script.name, f"FAILED ({secs:.0f}s)", out
+    left = left_behind(out, oracles, started, GOLDEN)
+    if left:
+        # the committed file would pass for this run's: no input record either, so the next update reruns it
+        out += "\n" + "\n".join([f"{len(left)} old reference output(s) left in place:", *left])
         return script.name, f"FAILED ({secs:.0f}s)", out
     HASHES.mkdir(parents=True, exist_ok=True)
     record_path(script).write_text(record_text(digest, oracles), newline="")

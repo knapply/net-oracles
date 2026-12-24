@@ -399,7 +399,7 @@ leading_eigen:
     igraph:
       call: "modularity of igraph::cluster_leading_eigen(g) with the weight attribute removed"
       undefined_on: [kite, two_triangles_isolate, mid_islands_3000, mid_plc_und_real_3000,
-        large_gnm_und_300k]
+        mid_plc_und_5000, real_mid_clics3, real_mid_string_ecoli, large_gnm_und_300k]
       undefined_when: [loops, multi_edges, edge_case]
       undefined_reason: >-
         igraph's
@@ -413,6 +413,13 @@ leading_eigen:
         0.0108997886775665 twice, and on one machine the starts give 73, 74 and 75 groups.
         On mid_islands_3000, mid_plc_und_real_3000 and large_gnm_und_300k the starts give different
         leading vectors, so the values once committed there were one draw each and are withdrawn.
+        So are three more, each with the first division whose community has a repeated eigenvalue, the
+        gap from it to the next by a dense eigensolver (LAPACK) and the leading vectors two starts
+        give there (d: the largest difference of a component, up to the sign; igraph 1.6.0):
+        mid_plc_und_5000, 3 nodes with no tie among them, 0.000900540324194517, gap 0, d 0.88, 100 to
+        104 groups by the start; real_mid_string_ecoli, 11 nodes with no tie among them,
+        0.00379211005938033, gap 2.6e-18, d 0.23, 28 to 30 groups; real_mid_clics3, 128 nodes in 68
+        components, 0.0869205298013249, gap 3.2e-16, d 0.62.
 
 leading_eigen_membership:
   params: {fn: leading_eigen, weighted: false, output: membership}
@@ -448,6 +455,13 @@ leading_eigen_membership:
         0.0108997886775665 twice, and on one machine the starts give 73, 74 and 75 groups.
         On mid_islands_3000, mid_plc_und_real_3000 and large_gnm_und_300k the starts give different
         leading vectors, so the values once committed there were one draw each and are withdrawn.
+        So are three more, each with the first division whose community has a repeated eigenvalue, the
+        gap from it to the next by a dense eigensolver (LAPACK) and the leading vectors two starts
+        give there (d: the largest difference of a component, up to the sign; igraph 1.6.0):
+        mid_plc_und_5000, 3 nodes with no tie among them, 0.000900540324194517, gap 0, d 0.88, 100 to
+        104 groups by the start; real_mid_string_ecoli, 11 nodes with no tie among them,
+        0.00379211005938033, gap 2.6e-18, d 0.23, 28 to 30 groups; real_mid_clics3, 128 nodes in 68
+        components, 0.0869205298013249, gap 3.2e-16, d 0.62.
       witness: [kpp_distance_fragmentation_single_weighted--keyplayer--0018b0e8]
       differs_when: [disconnected]
       reason: >-
@@ -459,7 +473,7 @@ leading_eigen_membership:
         zero, which the judge accepts on either (runner/leading_eigen.py). Where the leading
         eigenvalue is repeated the definition declines and nothing is compared.
       undefined_on: [kite, two_triangles_isolate, mid_islands_3000, mid_plc_und_real_3000,
-        large_gnm_und_300k]
+        mid_plc_und_5000, real_mid_clics3, real_mid_string_ecoli, large_gnm_und_300k]
 
 leading_eigen_weighted:
   params: {fn: leading_eigen, weighted: true}
@@ -501,7 +515,7 @@ leading_eigen_weighted:
         igraph's modularity() scores that split 1/6 too; cluster_leading_eigen keeps one group
         (modularity 0), as a diagonal of w would, under which the modularity matrix is zero and no
         split gains.
-      undefined_on: [mid_gnm_und_int_2500]
+      undefined_on: [mid_gnm_und_int_2500, real_mid_clics3]
       undefined_when: [negative_weights]
       undefined_reason: >-
         igraph's leading eigenvector method refuses a negative weight ('Negative weight in weight
@@ -514,6 +528,10 @@ leading_eigen_weighted:
         0.0108997886775665 twice, and on one machine the starts give 73, 74 and 75 groups.
         On mid_gnm_und_int_2500 with its weights the starts give different leading vectors, so the
         value once committed there was one draw and is withdrawn.
+        So is real_mid_clics3's: 71 nodes in 51 components have the eigenvalue 0.0624661430119176,
+        4.9e-16 above the next by a dense eigensolver (LAPACK), the leading vectors of two starts
+        differ there by 0.86 in a component, and the division ends at 1439, 1442 or 1443 groups
+        (modularity 0.67625235 to 0.67625244; igraph 1.6.0).
 
 fast_greedy:
   non_numbers: [nan]
