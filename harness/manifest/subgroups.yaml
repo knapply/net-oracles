@@ -10,12 +10,13 @@ coreness_all:
       call: "repeated deletion of nodes below degree k (oracles/subgroups_definition_oracle.py)"
     networkx:
       call: "nx.core_number(nx.Graph(G) | nx.DiGraph(G)) after removing self-loops"
+      expect: [{le: true}]
       differs_when: [loops, multi_edges]
       reason: >-
-        nx.core_number rejects self-loops and multigraphs, so it is run on
-        the simple graph without loops. igraph and this candidate count each
-        parallel edge and count a loop in a node's degree (2 in undirected
-        networks, 1 in and 1 out in directed networks).
+        nx.core_number rejects self-loops and multigraphs, so it is run on the simple graph without
+        loops. igraph and this candidate count each parallel edge and count a loop in a node's degree (2
+        in undirected networks, 1 in and 1 out in directed networks). Taking edges out of a network
+        never raises a core number.
     igraph:
       call: "igraph::coreness(g, mode = 'all')"
     pyigraph:
@@ -250,13 +251,13 @@ modularity:
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
     cdlib:
       call: "cdlib.evaluation.newman_girvan_modularity(MultiGraph, blocks3)"
+      expect: [{le: true}]
       differs_when: [multi_edges]
       reason: >-
-        cdlib's newman_girvan_modularity counts the parallel edges inside a
-        community once while the edge total and the degrees count every copy (a
-        triangle with one doubled edge, communities {0, 1} and {2}: cdlib
-        -0.375, NetworkX and the candidate -0.125); with loops but no parallel
-        edges it agrees.
+        cdlib's newman_girvan_modularity counts the parallel edges inside a community once while the
+        edge total and the degrees count every copy (a triangle with one doubled edge, communities {0,
+        1} and {2}: cdlib -0.375, NetworkX and the candidate -0.125); with loops but no parallel edges
+        it agrees. Only the internal ties lose copies, so cdlib's value is never above.
       undefined_when: [directed]
       undefined_reason: >-
         newman_girvan_modularity is the undirected measure; directed fixtures
@@ -264,26 +265,27 @@ modularity:
       undefined_on: [single_node]
     graspologic:
       call: "graspologic.partition.modularity(G summed, blocks3, weight_attribute = 'weight')"
+      expect: [{le: true}]
       differs_when: [loops]
       reason: >-
-        graspologic-native adds an undirected self-loop's weight once to the
-        community's internal weight but twice to the node's degree (exact
-        rational evaluation of that convention reproduces -0.090567 on
-        multi_loops_und); the candidate, igraph and NetworkX count it twice in
-        both.
+        graspologic-native adds an undirected self-loop's weight once to the community's internal weight
+        but twice to the node's degree (exact rational evaluation of that convention reproduces
+        -0.090567 on multi_loops_und); the candidate, igraph and NetworkX count it twice in both. Only
+        the internal weight loses, so its value is never above.
       undefined_when: [directed]
       undefined_reason: >-
         graspologic's modularity is for undirected graphs.
       undefined_on: [single_node]
     graphtool:
       call: "gt.modularity(g, b = blocks3, gamma = 1) (graphtool_core_oracle.py)"
+      expect: [{le: true}]
       differs_when: [directed]
       reason: >-
-        gt.modularity evaluates Newman's undirected formula whatever the graph's direction (e_r^2 /
-        2E in its documentation): on every directed fixture its value equals NetworkX's modularity
-        of the same multigraph read without direction (to 1e-16), while the entry takes the directed
-        modularity (out-degree times in-degree over m).
-
+        gt.modularity evaluates Newman's undirected formula whatever the graph's direction (e_r^2 / 2E
+        in its documentation): on every directed fixture its value equals NetworkX's modularity of the
+        same multigraph read without direction (to 1e-16), while the entry takes the directed modularity
+        (out-degree times in-degree over m). The directed formula less the undirected one is resolution
+        x the sum over groups of ((out - in) / 2m)^2, so graph-tool's value is never above the entry's.
 modularity_resolution:
   non_numbers: [nan]
   params: {fn: modularity, partition: blocks3, resolution: 0.5, weighted: false}
@@ -312,22 +314,25 @@ modularity_resolution:
         scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').
     graspologic:
       call: "graspologic.partition.modularity(G summed, blocks3, resolution = 0.5)"
+      expect: [{le: true}]
       differs_when: [loops]
       reason: >-
-        A self-loop counts once in the internal weight and twice in the degree
-        in graspologic-native (see modularity).
+        A self-loop counts once in the internal weight and twice in the degree in graspologic-native
+        (see modularity). Only the internal weight loses, so its value is never above.
       undefined_when: [directed]
       undefined_reason: >-
         graspologic's modularity is for undirected graphs.
       undefined_on: [single_node]
     graphtool:
       call: "gt.modularity(g, b = blocks3, gamma = 0.5) (graphtool_core_oracle.py)"
+      expect: [{le: true}]
       differs_when: [directed]
       reason: >-
         gt.modularity evaluates Newman's undirected formula whatever the graph's direction: on every
-        directed fixture its value equals NetworkX's modularity (resolution 0.5) of the same
-        multigraph read without direction (to 1e-16), while the entry takes the directed modularity.
-
+        directed fixture its value equals NetworkX's modularity (resolution 0.5) of the same multigraph
+        read without direction (to 1e-16), while the entry takes the directed modularity. The directed
+        formula less the undirected one is resolution x the sum over groups of ((out - in) / 2m)^2, so
+        graph-tool's value is never above the entry's.
 modularity_weighted:
   params: {fn: modularity, partition: blocks3, resolution: 1.0, weighted: true}
   applies_to: any
@@ -338,6 +343,7 @@ modularity_weighted:
       call: "exact double sum with weights as exact rationals"
     networkx:
       call: "nx.community.modularity(G, blocks, weight = 'weight')"
+      expect: [{values: [0]}]
       differs_when: [edgeless]
       reason: >-
         Without edges modularity is 0 / 0; NetworkX returns 0, the candidate NaN. The same holds
@@ -399,14 +405,16 @@ modularity_weighted:
     graphtool:
       call: >-
         gt.modularity(g, b = blocks3, gamma = 1, weight = g.ep.weight) (graphtool_core_oracle.py)
+      expect: [{le: true}, {values: [-inf]}]
       differs_when: [directed, negative_weights]
       reason: >-
         gt.modularity evaluates Newman's undirected formula whatever the graph's direction: on every
-        directed weighted fixture its value equals NetworkX's weighted modularity of the same
-        multigraph read without direction (to 5e-16), while the entry takes the directed modularity.
-        With negative weights the total weight can be 0 (a 9-node graph of the fuzz run with weights
-        3, -2, -2, ...: 0 / 0), where the entry writes nan and graph-tool -inf.
-
+        directed weighted fixture its value equals NetworkX's weighted modularity of the same multigraph
+        read without direction (to 5e-16), while the entry takes the directed modularity. With negative
+        weights the total weight can be 0 (a 9-node graph of the fuzz run with weights 3, -2, -2, ...: 0
+        / 0), where the entry writes nan and graph-tool -inf. The directed formula less the undirected
+        one is resolution x the sum over groups of ((out - in) / 2m)^2, so graph-tool's value is never
+        above the entry's.
 # Louvain partitions legitimately differ between implementations (and between seeds of one), so a
 # tool's seed-1 modularity is a reference only where every outcome of the method has one
 # modularity. The randomized lane (harness/randomized.md) judges the candidate's own partitions
@@ -539,6 +547,7 @@ louvain_quality_weighted:
       call: "Gephi toolkit 0.11.3: mean over 20 runs, on the main thread of a fresh JVM, of Modularity (setRandom(false), setUseWeight(true), setResolution(1.0)).getModularity() (oracles/system/gephi/Oracle.java, Louvain20.java)"
     networkx:
       call: "mean over seeds 1..20 of modularity(G, louvain_communities(G, weight = 'weight', seed = s), weight = 'weight')"
+      expect: [{values: [0]}]
       differs_when: [edgeless]
       reason: >-
         Two different randomized procedures: the mean modularity over the

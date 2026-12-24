@@ -71,7 +71,6 @@ core_periphery_minres	definition	tags
 core_periphery_minres_coreness	definition	tags
 core_shell	networkx	tags
 core_shell_k1	networkx	tags
-coreness_all	networkx	tags
 coreness_all	sknetwork	tags
 css_consensus_romney_batchelder	definition	fixtures
 cx_bc_all_distinct_weighted	definition	tags
@@ -201,7 +200,6 @@ leiden_seeds_cpm	pyigraph	fixtures
 leiden_seeds_weighted	leidenalg	fixtures
 leiden_seeds_weighted	pyigraph	fixtures
 louvain_quality	gephi	fixtures
-louvain_quality_weighted	networkx	tags
 louvain_seeds	networkx	fixtures
 louvain_seeds	pyigraph	fixtures
 louvain_seeds_resolution	networkx	fixtures
@@ -210,16 +208,9 @@ map_equation	infomap	fixtures
 max_cliques	graphtool	tags
 max_weight_clique_nodes	networkx	fixtures
 mixing_matrix_nodes	homophily	tags
-modularity	cdlib	tags
-modularity	graphtool	tags
-modularity	graspologic	tags
 modularity	sknetwork	tags
-modularity_resolution	graphtool	tags
-modularity_resolution	graspologic	tags
 modularity_resolution	sknetwork	tags
-modularity_weighted	graphtool	tags
 modularity_weighted	graspologic	tags
-modularity_weighted	networkx	tags
 network_error_model	sna	fixtures
 network_lag_model	sna	fixtures
 nx_cliques_order	networkx	fixtures
