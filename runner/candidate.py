@@ -22,7 +22,9 @@
     expect/          facts about this candidate, written by the runner's own modes:
                      pins.tsv       the vectors of rows that are not value-checked (--pin)
                      reasons.toml   a reason of the candidate's own on a declared-undefined row (optional)
-                     documented.toml per-cell waivers: {fixture, measure, oracle, reason}
+                     documented.toml per-cell waivers: {fixture, measure, oracle, reason, reading}; `reading` is the
+                     difference in a form the runner tests (verify.load_declared); without it the row
+                     is unverified, by its author's word
                      rows.toml      per fixture: row count and digest of row ids (--write-expect)
                      known.toml     declarations against the known answers ({graph, measure,
                                     kind = documented | unsupported, reason, and for

@@ -4,21 +4,22 @@
  "counts": {
   "uncorroborated_entries": 175,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 6417,
+  "uncorroborated_rows": 6419,
   "unexplained_entries": 0,
   "constant_entries": 54
  },
  "pin": {
   "uncorroborated_entries": 175,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 6417,
+  "uncorroborated_rows": 6419,
   "unexplained_entries": 0,
   "constant_entries": 54
  },
  "raise": {
-  "rows": 1760,
+  "rows": 1762,
   "entries": 3,
   "scope": [
+   "eigenvector_networkx",
    "gmx_non_backtracking_ones",
    "infomap_codelength",
    "nxo_prominent_value_options",
@@ -29,23 +30,23 @@
  },
  "entries": {
   "constant": 54,
-  "corroborated": 960,
+  "corroborated": 959,
   "no-reference": 37,
-  "partial": 301,
+  "partial": 302,
   "uncorroborated": 175
  },
  "rows": {
   "constant": 1470,
-  "corroborated": 29589,
+  "corroborated": 29587,
   "single": 5924,
-  "split": 493,
+  "split": 495,
   "unchecked": 7176
  },
  "corroborated_by": {
   "value_checked_rows": 36006,
-  "corroborated_rows": 29589,
-  "two_tools": 10316,
-  "definition_tool": 18675,
+  "corroborated_rows": 29587,
+  "two_tools": 10274,
+  "definition_tool": 18715,
   "tool_answer": 305,
   "definition_answer": 293,
   "definition_tool_in_tool_area": 2510,
@@ -1122,7 +1123,7 @@
  ],
  "vectors": {
   "value": 88735,
-  "uncorroborated": 11373,
+  "uncorroborated": 11377,
   "uncorroborated_by_oracle": {
    "definition": 5957,
    "networkx": 4248,
@@ -1136,7 +1137,8 @@
    "signnet": 48,
    "jgrapht": 37,
    "infomap": 28,
-   "graphblas": 2,
+   "graphblas": 4,
+   "rustworkx": 2,
    "backbone": 1,
    "keyplayer": 1,
    "networkit": 1
@@ -1432,8 +1434,8 @@
    "partial": 9
   },
   "topography": {
-   "corroborated": 37,
-   "partial": 3,
+   "corroborated": 36,
+   "partial": 4,
    "uncorroborated": 3
   },
   "traversal": {
@@ -1468,7 +1470,7 @@
   "N11a": 20,
   "N11b": 76,
   "N11c": 154,
-  "N11d": 263
+  "N11d": 264
  },
  "no_second_source": {
   "kinds": {
@@ -37248,7 +37250,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "f1bcda253f89c4fde68034cb0b7330032e5e9f981d288cd9f544355c94075f6e",
+   "sha256": "3c8fee733cdb072eb2cc8692f07a8c0b75375ebc62ffd2f35941a815e2547df7",
    "lines": 44652
   }
  }

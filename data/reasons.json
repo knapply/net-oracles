@@ -4472,6 +4472,19 @@
  },
  {
   "measure": "cat_barbell",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/gen_barbell) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "cat_barbell",
   "tool": "rustworkx",
   "state": "reported-in-docs",
   "reason": "Not run for this measure. rustworkx 0.18.1 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (rustworkx public functions and generators); API names: barbell_graph.",
@@ -4659,6 +4672,32 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "graph-tool public classes and functions"
+ },
+ {
+  "measure": "cat_binomial_tree",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/cat_binomial_tree) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "cat_binomial_tree",
+  "tool": "rustworkx",
+  "state": "not-judged",
+  "reason": "No checked state for rustworkx: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/cat_binomial_tree) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "0.18.1",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
  },
  {
   "measure": "cat_bipartite",
@@ -7872,6 +7911,19 @@
  },
  {
   "measure": "cat_dorogovtsev_goltsev_mendes",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/gen_dgm) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "cat_dorogovtsev_goltsev_mendes",
   "tool": "rustworkx",
   "state": "reported-in-docs",
   "reason": "Not run for this measure. rustworkx 0.18.1 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (rustworkx public functions and generators); API names: dorogovtsev_goltsev_mendes_graph.",
@@ -8932,6 +8984,19 @@
  },
  {
   "measure": "cat_generalized_petersen",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/gen_generalized_petersen) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "cat_generalized_petersen",
   "tool": "rustworkx",
   "state": "reported-in-docs",
   "reason": "Not run for this measure. rustworkx 0.18.1 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (rustworkx public functions and generators); API names: generalized_petersen_graph.",
@@ -9422,6 +9487,19 @@
  },
  {
   "measure": "cat_hexagonal_lattice",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/gen_hexagonal_lattice) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "cat_hexagonal_lattice",
   "tool": "pyigraph",
   "state": "reported-in-docs",
   "reason": "Not run for this measure. igraph (Python) 1.0.0 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (python-igraph Graph methods and module functions); API names: Hexagonal_Lattice.",
@@ -9429,6 +9507,19 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "python-igraph Graph methods and module functions"
+ },
+ {
+  "measure": "cat_hexagonal_lattice",
+  "tool": "rustworkx",
+  "state": "not-judged",
+  "reason": "No checked state for rustworkx: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/gen_hexagonal_lattice) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "0.18.1",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
  },
  {
   "measure": "cat_hiclus",
@@ -9699,6 +9790,19 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "RSiena exported functions and help titles; effects from getEffects()"
+ },
+ {
+  "measure": "cat_interval",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/cat_interval) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
  },
  {
   "measure": "cat_interval",
@@ -10172,6 +10276,19 @@
  },
  {
   "measure": "cat_lattice_triangular",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/gen_triangular_lattice) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "cat_lattice_triangular",
   "tool": "pyigraph",
   "state": "reported-in-docs",
   "reason": "Not run for this measure. igraph (Python) 1.0.0 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (python-igraph Graph methods and module functions); API names: Triangular_Lattice.",
@@ -10429,6 +10546,19 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "RSiena exported functions and help titles; effects from getEffects()"
+ },
+ {
+  "measure": "cat_lollipop",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/gen_lollipop) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
  },
  {
   "measure": "cat_lollipop",
@@ -19873,6 +20003,19 @@
   "documentation": "R package igraph: exported functions and help titles"
  },
  {
+  "measure": "gen_citation",
+  "tool": "pyigraph",
+  "state": "not-judged",
+  "reason": "No checked state for igraph (Python): the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/gen_full_citation) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
+ },
+ {
   "measure": "gen_complete_multipartite",
   "tool": "igraph",
   "state": "reported-in-docs",
@@ -20393,6 +20536,19 @@
  },
  {
   "measure": "gen_lcf",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/gen_lcf) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "gen_lcf",
   "tool": "pyigraph",
   "state": "reported-in-docs",
   "reason": "Not run for this measure. igraph (Python) 1.0.0 was run in this survey on other measures, but no comparison against the reference value has been set up for this one yet (not yet wired up). Documentation source: the tool's public API listing (python-igraph Graph methods and module functions); API names: LCF.",
@@ -20410,6 +20566,19 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.*)"
+ },
+ {
+  "measure": "gen_navigable_small_world",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/gen_navigable_small_world) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
  },
  {
   "measure": "gen_preference",
@@ -20855,6 +21024,19 @@
   "documentation": "R package igraph: exported functions and help titles"
  },
  {
+  "measure": "gen_turan",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/gen_turan) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
+ },
+ {
   "measure": "gen_windmill",
   "tool": "jgrapht",
   "state": "reported-in-docs",
@@ -20863,6 +21045,19 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.*)"
+ },
+ {
+  "measure": "gen_windmill",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/gen_windmill) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
  },
  {
   "measure": "generalized_degree",
@@ -22980,6 +23175,19 @@
   "documentation": "published help pages and program documentation"
  },
  {
+  "measure": "io_adjacency",
+  "tool": "pyigraph",
+  "state": "not-judged",
+  "reason": "No checked state for igraph (Python): the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/io_adjacency) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
+ },
+ {
   "measure": "io_binaryedgelistpartition",
   "tool": "networkit",
   "state": "reported-in-docs",
@@ -23010,6 +23218,19 @@
   "documentation": "JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.*)"
  },
  {
+  "measure": "io_dimacs",
+  "tool": "pyigraph",
+  "state": "not-judged",
+  "reason": "No checked state for igraph (Python): the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/io_dimacs_flow) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
+ },
+ {
   "measure": "io_dl",
   "tool": "pyigraph",
   "state": "reported-in-docs",
@@ -23028,6 +23249,19 @@
   "reason_incomplete": false,
   "why_not_run": "commercial-closed-source",
   "documentation": "published help pages and program documentation"
+ },
+ {
+  "measure": "io_edgelist",
+  "tool": "networkit",
+  "state": "not-judged",
+  "reason": "No checked state for NetworKit: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/io_edgelist_int) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "11.3",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
  },
  {
   "measure": "io_edgelist",
@@ -23166,6 +23400,19 @@
   "documentation": "JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.*)"
  },
  {
+  "measure": "io_graph6",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/io_graph6) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
+ },
+ {
   "measure": "io_graphdb",
   "tool": "pyigraph",
   "state": "reported-in-docs",
@@ -23239,6 +23486,19 @@
   "documentation": "rustworkx public functions and generators"
  },
  {
+  "measure": "io_graphtoolbinary",
+  "tool": "networkit",
+  "state": "not-judged",
+  "reason": "No checked state for NetworKit: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/io_graphtoolbinary) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "11.3",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
+ },
+ {
   "measure": "io_graphviz",
   "tool": "jgrapht",
   "state": "reported-in-docs",
@@ -23292,6 +23552,32 @@
   }
  },
  {
+  "measure": "io_konect",
+  "tool": "networkit",
+  "state": "not-judged",
+  "reason": "No checked state for NetworKit: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/io_konect) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "11.3",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "io_leda",
+  "tool": "pyigraph",
+  "state": "not-judged",
+  "reason": "No checked state for igraph (Python): the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/io_leda_igraph) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
+ },
+ {
   "measure": "io_lemon",
   "tool": "jgrapht",
   "state": "reported-in-docs",
@@ -23300,6 +23586,19 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "JGraphT 1.5.2 javadoc: all classes and interfaces (org.jgrapht.*)"
+ },
+ {
+  "measure": "io_lgl",
+  "tool": "pyigraph",
+  "state": "not-judged",
+  "reason": "No checked state for igraph (Python): the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/io_lgl) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
  },
  {
   "measure": "io_matlab",
@@ -23330,6 +23629,45 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "rustworkx public functions and generators"
+ },
+ {
+  "measure": "io_metis",
+  "tool": "networkit",
+  "state": "not-judged",
+  "reason": "No checked state for NetworKit: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/io_metis) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "11.3",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "io_mtx",
+  "tool": "networkit",
+  "state": "not-judged",
+  "reason": "No checked state for NetworKit: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/io_mtx_coordinate) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "11.3",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "io_ncol",
+  "tool": "pyigraph",
+  "state": "not-judged",
+  "reason": "No checked state for igraph (Python): the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/io_ncol) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
  },
  {
   "measure": "io_networkitbinary",
@@ -23405,6 +23743,19 @@
   "documentation": "NetworKit public classes and functions"
  },
  {
+  "measure": "io_snap",
+  "tool": "networkit",
+  "state": "not-judged",
+  "reason": "No checked state for NetworKit: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/io_snap) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "11.3",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
+ },
+ {
   "measure": "io_snapedgelistpartition",
   "tool": "networkit",
   "state": "reported-in-docs",
@@ -23443,6 +23794,19 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "NetworKit public classes and functions"
+ },
+ {
+  "measure": "io_tsplib",
+  "tool": "jgrapht",
+  "state": "not-judged",
+  "reason": "No checked state for JGraphT: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/io_tsplib) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "1.5.2",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
  },
  {
   "measure": "io_ucinet_binary",
@@ -27309,6 +27673,32 @@
   "reason_incomplete": false,
   "why_not_run": "not-yet-wired",
   "documentation": "R package igraph: exported functions and help titles"
+ },
+ {
+  "measure": "op_complement",
+  "tool": "networkx",
+  "state": "not-judged",
+  "reason": "No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/op_complement) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "3.7",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
+ },
+ {
+  "measure": "op_complement",
+  "tool": "pyigraph",
+  "state": "not-judged",
+  "reason": "No checked state for igraph (Python): the cross-tool agreement lane on reference pack 2026.12.6 has no judged row that supports one. One agreeing comparison (pair/op_complement_loops) is all the pack holds for it, and the state checked-agrees needs 2.",
+  "short": "Not judged: one agreeing comparison only.",
+  "reason_incomplete": false,
+  "tool_version": "1.0.0",
+  "comparisons": {
+   "agreeing": 1,
+   "differing": 0
+  }
  },
  {
   "measure": "op_complement",

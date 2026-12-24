@@ -16,7 +16,21 @@ judge reads `other_side: {abs, rel}` (entry or oracle) as the bound of the
 open side, and a one-sided row without it accepts any finite value there.
 The rows without it are listed in one_sided_open.tsv (entry, oracle), which
 may only shrink: a new one-sided row states its `other_side`, and a listed
-row that gained one (or is gone) leaves the list.
+row that gained one (or is gone) leaves the list. An `other_side` that is the
+quantity's range alone (a codelength is not negative, a modularity is at least
+-1/2) keeps an impossible answer out and judges nothing on that side; the rows
+whose other side a theorem bounds (an approximation ratio, an exhaustive
+optimum) are listed in runner/catalog/bounds_proven.tsv, and only those are
+reported as held on both sides. A block that writes no value on a fixture only
+because its search is not run at that size is listed, per fixture, in
+runner/catalog/not_computed.tsv: the measure has a value there, so the lanes
+report the side as not computed, never as undefined. A side whose stated
+domain leaves the graph out, where nothing shows the measure has no value, is
+listed in runner/catalog/outside_domain.tsv with whose choice the domain is,
+and is reported as outside the stated domain. The lists are held to
+the manifest here (catalog_problems); they are not manifest keys because an
+oracle script's inputs include its manifest blocks, and a note about a row is
+no reason to run it again.
 An oracle side marked `sampled: <why>` (a non-empty reason: it draws without a seed it controls)
 keeps twice its tolerance when the `oracles` workflow reruns it; every other side is held to 1e-9
 (scripts/oracle_jobs.py rerun_tolerance). A sampled side is not exact, so it declares no
@@ -317,6 +331,52 @@ def randomized_problems(key, spec) -> list[str]:
         sys.path.insert(0, root)
     from runner import randomized
     return randomized.spec_problems(key, spec)
+
+
+def catalog_problems(every: dict) -> list[str]:
+    """Lines of runner/catalog/not_computed.tsv that name no fixture the block declares undefined
+    (in its undefined_on, or carrying a tag of its undefined_when), and lines of
+    runner/catalog/bounds_proven.tsv that name no one-sided block with an other_side."""
+    root = str(Path(__file__).resolve().parent.parent)
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from runner import verify
+    import json
+    out = []
+    harness = Path(__file__).resolve().parent
+    tags = {}
+    for d in (harness / "fixtures").iterdir():
+        if (d / "meta.json").exists():
+            m = json.loads((d / "meta.json").read_text())
+            tags[d.name] = set(m.get("tags", [])) | {"directed" if m["directed"] else "undirected"}
+    listed = [("not_computed.tsv", k, set(v)) for k, v in sorted(verify.load_not_computed().items())]
+    listed += [("outside_domain.tsv", k, set(v)) for k, v in sorted(verify.load_outside_domain().items())]
+    for name, (key, oracle), fixtures in listed:
+        ospec = ((every.get(key) or {}).get("oracles") or {}).get(oracle)
+        if not isinstance(ospec, dict):
+            out.append(f"{name}: {key} / {oracle} is no oracle block of the manifest")
+            continue
+        when = set(ospec.get("undefined_when") or [])
+        loose = sorted(g for g in fixtures - set(ospec.get("undefined_on") or []) if not tags.get(g, set()) & when)
+        if loose:
+            out.append(f"{name}: {key} / {oracle}: {', '.join(loose)} not declared undefined by the block "
+                       "(undefined_on, undefined_when)")
+    both = {(k, g) for k, v in verify.load_not_computed().items() for g in v} & {
+        (k, g) for k, v in verify.load_outside_domain().items() for g in v}
+    out += [f"outside_domain.tsv: {k[0]} / {k[1]} on {g} is also in not_computed.tsv" for k, g in sorted(both)]
+    out += [f"outside_domain.tsv: {k[0]} / {k[1]} on {g} does not say whose choice the domain is"
+            for k, v in sorted(verify.load_outside_domain().items()) for g, w in sorted(v.items()) if not w.strip()]
+    for (key, oracle), why in sorted(verify.load_bounds_proven().items()):
+        spec = every.get(key) or {}
+        ospec = (spec.get("oracles") or {}).get(oracle)
+        if not isinstance(ospec, dict):
+            out.append(f"bounds_proven.tsv: {key} / {oracle} is no oracle block of the manifest")
+        elif (ospec.get("compare") or spec.get("compare")) not in ("ge", "le") or not (
+                "other_side" in ospec or "other_side" in spec):
+            out.append(f"bounds_proven.tsv: {key} / {oracle} is not a one-sided row with an other_side")
+        elif not why.strip():
+            out.append(f"bounds_proven.tsv: {key} / {oracle} names no theorem")
+    return out
 
 
 def side_class(spec: dict, oracle: str, ospec: dict, fixture: str, tags: set) -> str:
@@ -767,6 +827,7 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                         "any more; remove the line")
     problems += undefined_valued_problems(areas)
     problems += check_sizes(every)
+    problems += catalog_problems(every)
     return problems
 
 

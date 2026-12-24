@@ -8,7 +8,10 @@
 # 2. An oracle that is not a tool of data/tools.json is named here under
 #    [[source]], with its lineage and why.
 # 3. A wrapper whose measures call another library is that library under
-#    [[wrapper]] (all its entries, or the entries listed).
+#    [[wrapper]] (all its entries, or the entries listed). So is a tool on the
+#    entries where its own documentation says its implementation is based on
+#    another library's, or is that library's procedure behind its interface:
+#    a port agreeing with its original is one source.
 # 4. The definition oracle (harness/oracles/AREA_definition_oracle.py) is this
 #    repository's own code: lineage `definition`. When the script of an area
 #    imports the Python package of a tool that is also an oracle of that area,
@@ -109,6 +112,22 @@ tool = "manynet"
 lineage = "igraph"
 entries = "*"
 why = "manynet's node_constraint, node_effsize and node_efficiency are built on igraph; counted as igraph, which can only lower the count"
+
+[[wrapper]]
+tool = "rustworkx"
+lineage = "networkx"
+entries = ["eigenvector_networkx", "eigenvector_weighted_networkx", "katz", "katz_weighted", "pagerank",
+           "pagerank_networkx", "pagerank_weighted", "pagerank_personalized", "pagerank_personalized_networkx",
+           "pagerank_uniform_dangling"]
+why = "rustworkx 0.18.1 says so in its own docstrings: eigenvector_centrality and katz_centrality, 'The implementation of this algorithm is based on the NetworkX' function of the same name; pagerank, 'The implementation of this algorithm tries to match NetworkX's pagerank() implementation'. A port of NetworkX's iteration agreeing with NetworkX is one source. Its other functions (betweenness, closeness, distances, components, core numbers, HITS, spanning trees, the DAG and Steiner routines) carry no such statement and stay rustworkx"
+
+[[wrapper]]
+tool = "graphblas"
+lineage = "networkx"
+entries = ["eigenvector_networkx", "eigenvector_weighted_networkx", "katz", "katz_weighted", "pagerank",
+           "pagerank_networkx", "pagerank_weighted", "pagerank_personalized", "pagerank_personalized_networkx",
+           "pagerank_uniform_dangling", "hits_authorities_networkx", "hits_hubs_networkx"]
+why = "graphblas-algorithms 2023.10.0 describes itself as 'Graph algorithms written in GraphBLAS and backend for NetworkX': the manifest calls it as nx.FUNCTION(..., backend = 'graphblas'), and NetworkX dispatches the call 'to the equivalent version in graphblas-algorithms'. For the iterative measures the equivalent version is NetworkX's own iteration (its start vector, normalization, stopping rule and treatment of dangling nodes, under NetworkX's signature and defaults; the package's README sets it against igraph, which 'may use different algorithms for PageRank'), written with sparse matrix products: the arithmetic is its own, the procedure is NetworkX's, and the two agreeing say the port is faithful. Counted as networkx, the weaker reading. Its triangle and square counts, clustering, reciprocity, generalized degree and unweighted distances are closed-form quantities computed by its own linear algebra, with no procedure of NetworkX's to follow, and stay graphblas"
 
 [[shared]]
 area = "centrality_extra"

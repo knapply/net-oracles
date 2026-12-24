@@ -877,9 +877,14 @@ def state_of(cnt: collections.Counter, old: str) -> str | None:
         return "checked-defect"
     if cnt["convention"]:
         return "checked-convention"
-    if cnt["agree"] and not cnt["documented_unjudged"]:
+    if cnt["agree"] >= AGREE_MIN and not cnt["documented_unjudged"]:
         return "checked-agrees"
     return None
+
+
+# checked-agrees says the tool agrees wherever it was compared: one agreeing unit (one fixture of one
+# entry) is one coincidence short of that, so the state needs this many
+AGREE_MIN = 2
 
 
 def capabilities(units: list[dict], links: dict, tag: str, manifest: dict,
@@ -1010,10 +1015,14 @@ def not_judged_reason(k, cnt, where, tools, tag) -> dict:
                           "fixture), which is no evidence.")
     if cnt["alone"] or cnt["unconfirmed"] or cnt["known_bug"] or cnt["excluded"]:
         short = short or "Not judged: no independent value to agree with on the pack's fixtures."
+    if not bits and cnt["agree"]:
+        bits.append(f"one agreeing comparison ({_fixtures_of(where['agree'])}) is all the pack holds for it, and "
+                    f"the state checked-agrees needs {AGREE_MIN}")
+        short = "Not judged: one agreeing comparison only."
     if not bits:
         bits.append("no manifest entry of the pack compares this tool's value for the measure")
         short = "Not judged: no comparison of it in the reference pack."
-    if cnt["agree"]:
+    if cnt["agree"] and not short.startswith("Not judged: one agreeing"):
         bits.append(f"it agrees on {cnt['agree']} unit{'s' if cnt['agree'] != 1 else ''}")
     text = (f"No checked state for {t['name']}: the cross-tool agreement lane on reference pack {tag} has no "
             f"judged row that supports one. " + "; ".join(b[0].upper() + b[1:] if i == 0 else b

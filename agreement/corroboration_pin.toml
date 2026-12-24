@@ -42,6 +42,10 @@
 # gm_normalized_laplacian and its weighted form, keep graspologic on undirected graphs. No value changed.
 # 174 to 175 (batch-3), a raise: cx_second_order_networkx, new, writes out NetworkX's walk so that its declared difference
 # in cx_second_order, now the walk of the paper, is held to a value (same_as). No entry lost a source.
+# 6417 to 6419 (alarms-fix), a raise audited in corroboration_raise.tsv: rustworkx's eigenvector, Katz
+# and PageRank and graphblas-algorithms' iterative measures are NetworkX's lineage
+# (agreement/lineage.toml), so eigenvector_networkx on empty and single_node, where the three had
+# agreed against graph-tool, has one source on each side.
 uncorroborated_entries = 175
 no_reference_entries = 37
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
@@ -337,7 +341,7 @@ no_reference_entries = 37
 # eigenvalues 61, all on NetworkX, and assortativity_degree_weighted 12 on NetworkX, centralization_degree_in 16 on igraph.
 # 6401 to 6417 (batch-3), a raise: the 20 rows of the new cx_second_order_networkx, less 4 of cx_second_order, which
 # now has two sources where the paper's walk and NetworkX's are the same (and a known answer on the kite).
-uncorroborated_rows = 6417
+uncorroborated_rows = 6419
 unexplained_entries = 0
 # 52 to 54 (def-fix-2): leiden_connected and leiden_connected_cpm, which held one tool's count of pieces
 # as the definition's value, are object checks now (the share of connected groups of the answered
