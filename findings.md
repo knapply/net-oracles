@@ -411,7 +411,7 @@ default 100 runs: 0.854024
 eigenvector: 0.854638
 ```
 
-**Notes:** Error of order 1e-3 to 1e-5 that shrinks very slowly; disconnected networks fare worse (Les Miserables 1.3e-2).
+**Notes:** Its rule, found from the values after 1, 2, 3 and more steps: the sums of the power iteration are never cleared, z = z + A x, x = z / max z from z = 0 and x = 1, so what is left of another eigenvalue falls as a power of the number of steps and not geometrically. The rule gives those values to the last digit and all 53 vectors of the corpus after a million steps within 3e-10. Measured against the eigenvector the error is of order 1e-3 to 1e-5 on small connected networks, 1.3e-2 on les\_miserables, 0.42 on osm\_village and 0.50 on activsg200.
 
 References: [bonacich1987power](references.html#bonacich1987power)
 

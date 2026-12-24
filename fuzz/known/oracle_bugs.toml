@@ -693,27 +693,6 @@ cause = "loop_after_isolated_first"
 within = {abs = 1.0, nonfinite = "tool"}
 what = "JGraphT's PageRank gives a node with a self-loop NaN on an undirected graph whose first node is isolated (F203), and the others the scores of the first step"
 
-# Found when the Gephi driver joined the fuzz lane; fuzz.md, O36.
-[[key]]
-entry = "eigenvector"
-tool = "gephi"
-class = "oracle_bug"
-group = "O36"
-cause = "slow_power_iteration"
-# the largest distance seen from the eigenvector, 0.4973 on the corpus network activsg200, rounded up
-within = {abs = 0.5}
-what = "Gephi's eigenvector centrality is a power iterate that has not converged, and nothing in its output says so (F014)"
-
-[[key]]
-entry = "eigenvector_undirected"
-tool = "gephi"
-class = "oracle_bug"
-group = "O36"
-cause = "slow_power_iteration_undirected"
-# both vectors are scaled to maximum 1; 0.9996 is the distance on the corpus network osm_village
-within = {abs = 1.0}
-what = "Gephi's eigenvector centrality is a power iterate that has not converged, and nothing in its output says so (F014)"
-
 # From an enumeration of every digraph of 3 and 4 nodes; fuzz.md, O37.
 [[key]]
 entry = "cyc_simple"

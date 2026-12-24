@@ -1566,28 +1566,28 @@ pagerank_weighted_as_gephi:
       undefined_reason: As for the definition of pagerank_weighted, whose undefined_reason says why.
 
 eigenvector_undirected_as_gephi:
-  params: {fn: reading, of: eigenvector, tool: gephi, graph: [opposites_once], with: {loops: once}, edgeless: 0}
+  params: {fn: reading, of: eigenvector_undirected, tool: gephi, rule: gephi_eigenvector}
   applies_to: directed
-  tolerance: {rel: 2.0e-10, abs: 2.0e-11}
+  # the tool rounds a million times: it is up to 5.3e-10 (relative) from the reading on the corpus (senate_month)
+  tolerance: {rel: 1.0e-09, abs: 1.0e-09}
   oracles:
     definition:
       call: >-
-        the eigenvector of the matrix Gephi reads: an undirected loop once, a pair of opposite
-        arcs one edge; 0 without edges. (entry eigenvector_undirected)
+        Gephi's power iteration, fitted to its output: the sums are never cleared, so a step from x
+        is z = z + A x, x = z / max z, from z = 0 and x = 1, a million of them; an undirected loop
+        once, a pair of opposite arcs one edge; 0 without edges (F014). (entry eigenvector_undirected)
 
 eigenvector_as_gephi:
-  params: {fn: reading, of: eigenvector, tool: gephi, with: {loops: once}, edgeless: 0}
+  params: {fn: reading, of: eigenvector, tool: gephi, rule: gephi_eigenvector}
   applies_to: any
-  tolerance: {rel: 2.0e-10, abs: 2.0e-11}
+  # the tool rounds a million times: it is up to 5.3e-10 (relative) from the reading on the corpus (senate_month)
+  tolerance: {rel: 1.0e-09, abs: 1.0e-09}
   oracles:
     definition:
       call: >-
-        the eigenvector of the matrix Gephi reads: an undirected loop once; 0 without edges.
-        (entry eigenvector)
-      undefined_on: [two_triangles_isolate, pair, real_small_glottolog_chibchan, real_small_go_slim]
-      undefined_reason: >-
-        As for the definition of eigenvector: two components share the largest eigenvalue on
-        two_triangles_isolate, and the directed networks without a cycle have no eigenvalue but 0.
+        Gephi's power iteration, fitted to its output: the sums are never cleared, so a step from x
+        is z = z + A x, x = z / max z, from z = 0 and x = 1, a million of them; an undirected loop
+        once; 0 without edges (F014). (entry eigenvector)
 
 pagerank_undirected_as_gephi:
   params: {fn: reading, of: pagerank_undirected, tool: gephi, rule: gephi_pagerank}

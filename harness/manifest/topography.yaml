@@ -915,15 +915,20 @@ eigenvector:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: EigenvectorCentrality (setNumRuns(1000000)), node column 'eigencentrality' (oracles/system/gephi/Oracle.java)"
-      tolerance: {"rel": 0, "abs": 0.02}
+      tolerance: {rel: 1.0e-09, abs: 1.0e-09}
+      note: the tolerance is that of the reading, which the tool's rounding over a million steps needs
+      everywhere: the tool's iteration has not converged on most networks of any kind, and no fixture tag marks those
       expect: [{same_as: definition/eigenvector_as_gephi}]
-      differs_when: [edgeless, loops]
+      differs_when: [directed, undirected]
       reason: >-
-        Gephi counts an undirected self-loop once in the adjacency matrix, where the entry counts it
-        twice, and on a network without edges it returns 0, where the entry's definition has no value:
-        the reading gives both, within the 0.02 of its iteration, which runs a fixed number of steps
-        (setNumRuns, here 10^6) without a convergence test and is not the converged eigenvector (about
-        1e-3 away on most of the corpus, 1.3e-2 on les_miserables; F014).
+        Defect F014: Gephi's value is an iterate that has not converged, and nothing in its output says
+        so. Its power iteration never clears its sums (z = z + A x, x = z / max z), so what is left of
+        another eigenvalue falls as a power of the number of steps, not geometrically: after the 10^6
+        steps asked for here the value is about 1e-3 from the eigenvector on most of the corpus, 0.013
+        on les_miserables, 0.42 on osm_village and 0.50 on activsg200, where igraph, python-igraph and
+        the definition agree to 1e-14. It also counts an undirected self-loop once, where the entry
+        counts it twice, and returns 0 on a network without edges. The reading gives its value on every
+        fixture.
       undefined_on: [two_triangles_isolate]
       undefined_reason: >-
         two_triangles_isolate: the largest eigenvalue of the adjacency matrix is repeated (2 and 2: the
@@ -931,17 +936,6 @@ eigenvector:
         definition, igraph and python-igraph declare; Gephi's iterate from all ones gives 1 to the six
         triangle nodes and 0 to the isolate, one of the leading eigenvectors; igraph's and
         python-igraph's are others.
-      pending_on: [real_small_activsg200, real_small_borders_africa, real_small_glottolog_chibchan,
-                   real_small_go_slim, real_small_osm_village]
-      pending_reason: >-
-        Defect F014: the tool's value here is an iterate that has not converged, and nothing in its
-        output says so: 0.026 (borders_africa), 0.42 (osm_village) and 0.50 (activsg200) from the vector
-        that igraph, python-igraph and the definition share to 1e-14. On the directed three it lies
-        closest (0.003 to 0.15) to the power iterate from all ones after 6 to 14 steps; its stopping
-        rule is not identified. go_slim is acyclic (every eigenvalue 0, so no principal eigenvector: the
-        definition has no value): igraph and python-igraph give 1 to the 92 nodes without an outgoing
-        tie in the mode's direction and 0 to the rest, while Gephi's iterate has decayed to near 0
-        there.
     definition:
       call: "dense eigendecomposition of the adjacency matrix with numpy (eigenvector_definition_oracle.py); no value without a positive eigenvalue, nor where the eigenvalue is repeated and its nonnegative eigenvector is not unique (unique still where the classes that reach it feed one another in a chain, harness/perron.py)"
       undefined_on: [two_triangles_isolate, pair, real_small_glottolog_chibchan, real_small_go_slim]
@@ -1116,7 +1110,6 @@ eigenvector_weighted:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: EigenvectorCentrality (setNumRuns(1000000)) on the weighted network, node column 'eigencentrality' (oracles/system/gephi/Oracle.java)"
-      tolerance: {"rel": 0, "abs": 0.02}
       expect: [{same_as: gephi/eigenvector}]
       differs_when: [weighted]
       reason: "EigenvectorCentrality has no weighted mode: its values on the weighted network equal its values on the unweighted network, so it ignores edge weights."
@@ -1315,22 +1308,16 @@ eigenvector_undirected:
   oracles:
     gephi:
       call: "Gephi toolkit 0.11.3: EigenvectorCentrality (setNumRuns(1000000), setDirected(false)), node column 'eigencentrality' (oracles/system/gephi/Oracle.java)"
-      tolerance: {"rel": 0, "abs": 0.02}
+      tolerance: {rel: 1.0e-09, abs: 1.0e-09}
+      note: the tolerance is that of the reading, which the tool's rounding over a million steps needs
       expect: [{same_as: definition/eigenvector_undirected_as_gephi}]
       differs_when: [directed]
       reason: >-
-        Gephi's undirected view of a directed network merges a pair of opposite arcs into one edge and
-        counts a self-loop once, where the entry's undirected reading counts each arc and a loop twice;
-        without edges it returns 0. The reading gives the tool's vector within 0.002 on every fixture
-        not declared below.
-      pending_on: [real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
-                   real_small_go_slim, real_small_osm_village]
-      pending_reason: >-
-        Defect F014: the tool's value here is an iterate that has not converged (see eigenvector), and
-        nothing in its output says so. Its distance from the vector of the network it reads is 0.021 on
-        borders_africa, 0.040 on go_slim (node 13, outside the component of the leading eigenvalue),
-        0.050 on glottolog_chibchan (a tree: bipartite, so the plain iteration never settles), 0.078 on
-        borders_europe and 0.86 on osm_village.
+        Defect F014: the tool's value is an iterate that has not converged (see eigenvector): up to 0.86
+        from the eigenvector of the network it reads (osm_village). Its undirected view of a directed
+        network merges a pair of opposite arcs into one edge and counts a self-loop once, where the
+        entry counts each arc and a loop twice; without edges it returns 0. The reading gives its value
+        on every fixture.
     definition:
       call: "dense eigendecomposition of A + A^T; no value without a positive eigenvalue"
       undefined_when: [edgeless]

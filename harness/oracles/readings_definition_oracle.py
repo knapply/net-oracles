@@ -608,6 +608,56 @@ def gephi_pagerank(fx, e):
     return x
 
 
+@rule("gephi_eigenvector", "output")
+def gephi_eigenvector(fx, e, runs=10 ** 6, first=4000):
+    """Gephi's eigenvector centrality, fitted to its output (finding F014; the same to the last digits after
+    1, 2, 3, ... steps as after a million). It is a power iteration that never clears its sums: from z = 0 and
+    x = 1 each step is z = z + A x, x = z / max z, A_uv the edges v -> u (a loop once, a pair of opposite arcs
+    one edge where directions are ignored), so the share of another eigenvalue falls as a power of the number of
+    steps and not geometrically. The oracle asks for a million steps; 0 where A x is 0.
+
+    A step is z = (I + A / m) z with m = max z. The first `first` steps are taken one by one. After them B steps
+    are taken at once, B a quarter of those behind: they multiply z by exp(sum of log(I + A / m_j)), of which the
+    terms to A^4 / m^4 are kept, and m_j, which grows by nearly the same amount at each step, is a polynomial
+    through its values at eight steps of the block, repeated until those values stand still."""
+    g = opposites_once(fx) if base_params(e).get("mode") == "all" else fx
+    a = np.zeros((g.n, g.n))
+    for u, v, w in edges_of(g):
+        w = w if base_params(e).get("weighted") else 1.0
+        a[v, u] += w
+        if not g.directed and u != v:
+            a[u, v] += w
+    z, x, k = np.zeros(g.n), np.ones(g.n), 0
+    while k < min(first, runs):
+        z = z + a @ x
+        if not z.any():
+            return [0.0] * g.n
+        x, k = z / z.max(), k + 1
+    poly = np.polynomial.polynomial
+    while k < runs:
+        size = min(max(1, k // 4), runs - k)
+        at = np.unique(np.round((1 - np.cos(np.pi * np.arange(8) / 7)) / 2 * size).astype(int))
+        top = z.max()
+        m = top * (1 + at / k)
+        for _ in range(20):
+            grown = top * poly.polyval(np.arange(size) / size, poly.polyfit(at / size, m / top, len(at) - 1))
+            sums = [np.concatenate(([0.0], np.cumsum(grown ** -p)))[at, None] * (-1) ** (p + 1) / p for p in (1, 2, 3, 4)]
+            y = term = np.repeat(z[None], len(at), 0)
+            for i in range(1, 60):
+                power, term = term, 0.0
+                for c in sums:
+                    power = power @ a.T
+                    term = term + c * power / i
+                y = y + term
+                if np.abs(term).max() <= 1e-17 * y.max():
+                    break
+            last, m = m, y.max(axis=1)
+            if np.abs(m - last).max() <= 1e-14 * m.max():
+                break
+        z, k = y[-1], k + size
+    return [float(t) for t in z / z.max()]
+
+
 @rule("strict_eccentricity", "documentation")
 def strict_eccentricity(fx, e):
     """The eccentricity along the arcs, infinite for a node that does not reach every other one

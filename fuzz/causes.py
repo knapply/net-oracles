@@ -2404,35 +2404,6 @@ def loop_after_isolated_first(c) -> bool:
     return behind and _is_first_step(c, score)
 
 
-def _slow_iteration(n, directed, edges) -> bool:
-    x, early = [1.0] * n, [1.0] * n
-    for step in range(420):
-        y = list(x)
-        for u, v in edges:
-            y[v] += x[u]
-            if not directed and u != v:
-                y[u] += x[v]
-        top = max(y, default=1.0)
-        x = [t / top for t in y]
-        if step == 19:
-            early = x
-    return any(abs(a - b) > 0.02 for a, b in zip(early, x))
-
-
-@cause
-def slow_power_iteration(c) -> bool:
-    """20 steps of x -> A x + x from all ones, scaled to maximum 1, leave the vector more than 0.02 from
-    where 400 more take it: a graph on which an iteration that stops early, as Gephi's eigenvector
-    centrality does (F014), has not converged."""
-    return _slow_iteration(c.n, c.directed, [(u, v) for u, v, _w in c.edges])
-
-
-@cause
-def slow_power_iteration_undirected(c) -> bool:
-    """slow_power_iteration with directions ignored, a pair of opposite arcs one edge."""
-    return _slow_iteration(c.n, False, sorted({(min(u, v), max(u, v)) for u, v, _w in c.edges}))
-
-
 @cause
 def cycle_entered_late(c) -> bool:
     """The graph is directed and a depth-first walk (from each node in turn that it has not met, to the
