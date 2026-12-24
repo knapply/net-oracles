@@ -13,4 +13,14 @@ parent: Tools
 ## How it was run
 
 Imported in CPython over python-igraph's graph objects and run as a black box through find\_partition (its source is never read); the Leiden method's own implementation by its authors, a second source for the Leiden seed samples.
+
+## Coverage
+
+<div class="table-wrapper"><table><thead><tr><th>State</th><th>Measures</th></tr></thead><tbody><tr><td><a class="st st-t st-conv" href="../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td>1</td></tr></tbody></table></div>
+
+Every state other than checked, agrees has a reason, shown in the last column and in full on the measure's page. The states are defined on [How entries are labelled](../method.html).
+
+## Measures
+
+<div class="table-wrapper"><table><thead><tr><th>Family</th><th>Subfamily</th><th>Concept</th><th>Measure (variant)</th><th>State</th><th>API names</th><th>Why, if not agrees</th></tr></thead><tbody><tr><td>Communities</td><td>Modularity-based detection</td><td><a href="../measures/communities/modularity_maximization.html">Modularity maximization (Louvain, Leiden, greedy, spectral, exact)</a></td><td><a href="../measures/communities/modularity_maximization.html#leiden">Leiden</a></td><td><a class="st st-t st-conv" href="../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a></td><td></td><td>Differs by a documented convention on real_small_activsg200, real_weights_und, twomode_weighted and 1 more. <em>(reason incomplete)</em> <a href="../measures/communities/modularity_maximization.html#why-leiden-leidenalg">details</a></td></tr></tbody></table></div>
 {% endraw %}

@@ -1,0 +1,393 @@
+#!/usr/bin/env python3
+"""Cross-tool agreement on the mid-size and large networks: the packed reference
+outputs of the sized tiers judged against each other.
+
+    python3 scripts/sized_agreement.py judge --assets DIR [--tables DIR]   # write data/agreement/sized*.{csv,json}
+    python3 scripts/sized_agreement.py check --assets DIR [--tables DIR]   # fail if they are stale, or a difference is unexplained
+
+scripts/agreement.py judges the small corpus, where the definition oracle settles each value. The
+definition oracles are exact and slow by design and do not run on the sized tier, so here no value is
+settled: the lane says where two libraries that share no code give the same answer on a network of
+a thousand nodes to a million edges, where they differ, and why. It gives no `checked` state.
+
+The assets are sized-mid-TAG.tar.zst and sized-large-TAG.tar.zst of the pinned pack
+(agreement/pin.toml, `[sized.mid]` and `[sized.large]`), in the directory --assets. One is refused
+unless its sha256, tag and commit are the pinned ones and every file is FILES.sha256's. Nothing in it
+is run.
+
+Sides, classes, tolerances and known keys are those of scripts/agreement.py: a side is one (network,
+entry, oracle) of a golden pack; a side declared undefined, or that the pack records as skipped, is
+not compared; two sides of one library are not compared; the tolerance of a pair is agreement.pair_tol.
+
+A vector of at most 1,000 values is stored in full and compared element by element. A longer one is
+stored as a summary (runner/sized.py), and two summaries are compared (`summaries_agree`): the length,
+the counts and positions of NaN and infinities, the sum, extremes, deciles, the 16 largest values and
+256 seeded positions within the tolerance, whole-number vectors and groups by the sha256 of their text
+where the tolerance is zero, and the 128 seeded block projections. The bound of a projection needs the
+size of the values in its block, which a summary does not hold; the sum of the magnitudes, or the
+largest one times the block's weight, stands in for it. That can only widen the bound: two vectors that
+agree everywhere always pass, and one wrong value at an unsampled position passes when it moves the
+sum and its projections by less than their bounds. What an agreement here says is therefore
+"no difference in anything the summary holds", weaker than the element-by-element agreement of the
+small corpus; the table counts the two kinds apart (`agree_full`, `agree_summary`).
+
+Outcomes of a pair: agree, vacuous, bound, documented, known (as in agreement.py), explained (a
+difference agreement/sized_explained.toml names, with its reason, for the entry and the tools), and
+differs. `check` fails on any `differs`, and on an explanation that explains nothing.
+
+Outputs: data/agreement/sized.csv, one row per tier, entry and pair of tools with the count of each outcome;
+data/agreement/sized-summary.json, the assets, the counts per tier, the plants and the sha256 of the full pair table
+(sized-rows.csv, written by --tables).
+
+Plants, made in real agreeing pairs before anything is written, each required at its outcome: a value
+moved by twice the tolerance and by half of it, in full vectors and at a sampled position; two values
+swapped at unsampled positions of a summarized vector (caught by the projections alone); a whole-number
+vector changed at one unsampled position (caught by the sha256).
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import gzip
+import hashlib
+import json
+import math
+import sys
+import tempfile
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
+import agreement as ag  # noqa: E402
+import refpack  # noqa: E402
+from runner import references as refs  # noqa: E402
+from runner import sized  # noqa: E402
+
+EXPLAINED = ROOT / "agreement" / "sized_explained.toml"
+OUT = ROOT / "data" / "agreement"
+OUTCOMES = ("agree_full", "agree_summary", "vacuous", "bound", "documented", "known", "explained", "differs")
+
+
+# ------------------------------------------------------------- comparison
+
+_WEIGHTS: dict = {}
+
+
+def block_weights(n: int) -> list[float]:
+    """The sum of |r| of each (block, projection) of a vector of length n (runner.sized.projections)."""
+    if n not in _WEIGHTS:
+        _WEIGHTS[n] = sized.projections([0.0] * n, bounds=True)[2]
+    return _WEIGHTS[n]
+
+
+def close(a, b, tol) -> bool:
+    if a is None or b is None or a != a or b != b:
+        return (a is None or a != a) and (b is None or b != b)
+    return sized._close(a, b, tol["rel"], tol["abs"])
+
+
+def summaries_agree(a: dict, b: dict, tol: dict, mode: str = "values") -> tuple[bool, str]:
+    """(agree, the first difference) of two summaries; see the module text."""
+    exact = sized.is_exact(mode, tol)
+    if a["n"] != b["n"]:
+        return False, f"length {a['n']} against {b['n']}"
+    if (a["kind"] == "tuple") != (b["kind"] == "tuple"):
+        return False, "one side is a vector of groups, the other of numbers"
+
+    def sample():
+        for i, (x, y) in enumerate(zip(a["val"], b["val"])):
+            xs, ys = (x, y) if isinstance(x, list) else ([x], [y])
+            same = len(xs) == len(ys) and ("len" not in a or a["len"][i] == b["len"][i])
+            if not same or not all(close(p, q, {"rel": 0, "abs": 0} if exact else tol) for p, q in zip(xs, ys)):
+                return f"index {a['idx'][i]}: {x!r} against {y!r} (sample)"
+        return ""
+    if a["kind"] == "tuple" and a["members"] != b["members"]:
+        return False, f"group members {a['members']} against {b['members']}"
+    if a["kind"] != "tuple":
+        for k in ("nan", "pinf", "ninf"):
+            if a[k] != b[k]:
+                return False, f"{k} count {a[k]} against {b[k]}"
+        if ("proj" in a and "proj" in b) and a.get("nonfin") != b.get("nonfin"):
+            return False, "the positions of NaN or infinite values differ"
+    why = sample()
+    if why:
+        return False, why
+    if exact:
+        if "sha" in a and "sha" in b:
+            return (True, "") if a["sha"] == b["sha"] else (False, "sha256 of the canonical text differs")
+        if a["kind"] != b["kind"] or ("sha" in a) != ("sha" in b):
+            return False, f"a {a['kind']} vector against a {b['kind']} one (exact)"
+    count = a["members"] if a["kind"] == "tuple" else a["n"] - a["nan"] - a["pinf"] - a["ninf"]
+    if abs(a["sum"] - b["sum"]) > tol["abs"] * count + max(tol["rel"], sized.PROJ_ROUND) * max(a["sumabs"], b["sumabs"]):
+        return False, f"sum {a['sum']!r} against {b['sum']!r}"
+    if a["kind"] == "tuple":
+        return True, ""
+    for name in ("min", "max"):
+        if not close(a[name], b[name], tol):
+            return False, f"{name} {a[name]!r} against {b[name]!r}"
+    for name in ("q", "top"):
+        for i, (x, y) in enumerate(zip(a[name], b[name])):
+            if not close(x, y, tol):
+                return False, f"{name}[{i}] {x!r} against {y!r}"
+    if "proj" in a and "proj" in b and 0 <= tol["rel"] < 1:
+        big = max((abs(v) for s in (a, b) for v in (s["min"], s["max"]) if v is not None), default=0.0)
+        total = max(a["sumabs"], b["sumabs"])
+        for k, (w, x, y) in enumerate(zip(block_weights(a["n"]), a["proj"]["dot"], b["proj"]["dot"])):
+            size = min(w * big, total)
+            allow = tol["abs"] * w + tol["rel"] * (size + tol["abs"] * w) / (1 - tol["rel"]) + 2 * sized.PROJ_ROUND * size
+            if abs(x - y) > allow:
+                return False, (f"block {k // sized.PROJ_K}, projection {k % sized.PROJ_K}: {x!r} against {y!r}, further than "
+                               f"the tolerance allows ({allow:.3g})")
+    return True, ""
+
+
+def compare(spec: dict, a, b, tol: dict, partial=(False, False)) -> tuple[str, str]:
+    """(agree_full | agree_summary | vacuous | differs, detail) of two lookups (runner.sized.lookup)."""
+    if a[0] == b[0] == "full":
+        oc, detail = ag.compare_sides(spec, refs.flatten(a[1]), refs.flatten(b[1]), *partial, tol)
+        return ("agree_full" if oc == "agree" else oc), detail
+    if a[0] != b[0]:
+        n = [len(x[1]) if x[0] == "full" else x[1]["n"] for x in (a, b)]
+        return "differs", f"length {n[0]} against {n[1]}"
+    ok, detail = summaries_agree(a[1], b[1], tol, spec.get("compare", "values"))
+    return ("agree_summary" if ok else "differs"), detail
+
+
+# ------------------------------------------------------------------ judge
+
+class Asset:
+    """The parts of a sized asset the lane reads."""
+
+    def __init__(self, d: Path):
+        self.dir = d
+        self.manifest = {k: s for _f, k, s in refs.load_manifest(str(d))}
+        metas = {p.parent.name: json.loads(p.read_text()) for p in sorted((d / sized.FIXTURES).glob("*/meta.json"))}
+        self.tags = {g: set(m.get("tags", [])) | {"directed" if m["directed"] else "undirected"} for g, m in metas.items()}
+        files = {f"fixtures/{g}/meta.json": json.dumps(m).encode() for g, m in metas.items()}
+        files |= {f"manifest/{p.name}": p.read_bytes() for p in (d / "manifest").glob("*.yaml")}
+        self.rows = {(r["fixture"], r["entry"], r["oracle"]): r for r in refpack.rows(files)}
+        self.packs = collections.defaultdict(dict)
+        for p in sorted((d / sized.GOLDEN).glob("*/*.json.gz")):
+            g = p.name.removesuffix(".json.gz")
+            if g in metas:
+                self.packs[g][p.parent.name] = json.loads(gzip.decompress(p.read_bytes()))
+
+
+def judge(asset: Asset, known: dict, library: dict, explained: list[dict]) -> tuple[list[dict], dict]:
+    """(pair rows, counts of the sides)."""
+    pairs, sides = [], collections.Counter()
+    for g, packs in sorted(asset.packs.items()):
+        for e in sorted({e for p in packs.values() for e in (*p["entries"], *p.get("skipped", {}))}):
+            spec = asset.manifest.get(e)
+            if spec is None:
+                sides["not_in_manifest"] += sum(sized.lookup(p, e) is not None for p in packs.values())
+                continue
+            have = {}
+            for o in sorted(packs):
+                rec = sized.lookup(packs[o], e)
+                if rec is None:
+                    continue
+                row = asset.rows.get((g, e, o))
+                state = "not_in_plan" if row is None else "skipped" if rec[0] == "skipped" else row["class"]
+                sides[state] += 1
+                if state not in ("not_in_plan", "skipped", "undefined"):
+                    have[o] = (row, rec)
+            names = sorted(have)
+            compared = set()
+            for i, a in enumerate(names):
+                for b in names[i + 1:]:
+                    if library.get(a, a) == library.get(b, b):
+                        continue
+                    compared |= {a, b}
+                    pairs.append(judge_pair(asset, g, e, spec, a, b, have, known, explained))
+            sides["compared"] += len(compared)
+            sides["alone"] += len(set(names) - compared)
+    return pairs, dict(sorted(sides.items()))
+
+
+def judge_pair(asset, g, e, spec, a, b, have, known, explained) -> dict:
+    (ra, va), (rb, vb) = have[a], have[b]
+    tol = ag.pair_tol(ra, rb, ag.precision(spec, a), ag.precision(spec, b))
+    out = {"fixture": g, "entry": e, "a": a, "b": b, "abs": tol["abs"], "rel": tol["rel"], "outcome": "bound", "why": "", "detail": ""}
+    if ra["compare"] in ag.BOUNDS or rb["compare"] in ag.BOUNDS:
+        return out
+    partial = tuple("partial" in r["flags"].split(";") for r in (ra, rb))
+    oc, detail = compare(spec, va, vb, tol, partial)
+    out.update(outcome=oc, detail=detail)
+    if oc != "differs":
+        return out
+    if "documented" in (ra["class"], rb["class"]):
+        return out | {"outcome": "documented"}
+    recs = [r for r in ag.known_for({k: [{x: y for x, y in r.items() if x != "within"} for r in v] for k, v in known.items()
+                                     if k[0] == e}, e, a, b, asset.tags[g])]
+    full = [r for (k, _t), v in known.items() if k == e for r in v]
+    recs = [r for r in recs if any(all(f.get(k) == v for k, v in r.items()) and
+                                   ("within" not in f or compare(spec, va, vb, {"rel": float(f["within"].get("rel", 0)),
+                                                                              "abs": float(f["within"].get("abs", 0))},
+                                                                partial)[0] != "differs") for f in full)]
+    if recs:
+        return out | {"outcome": "known", "why": ";".join(sorted({f"{r['tool']}:{r['class']}:{r['group']}" for r in recs}))}
+    for x in explained:
+        if x["entry"] == e and {a, b} & set(x["tools"]) and g in x["fixtures"]:
+            x["used"] = x.get("used", 0) + 1
+            return out | {"outcome": "explained", "why": x["class"]}
+    return out
+
+
+def load_explained(path: Path = EXPLAINED) -> list[dict]:
+    rs = tomllib.loads(path.read_text()).get("explained", []) if path.exists() else []
+    for r in rs:
+        if not all(r.get(k) for k in ("entry", "tools", "fixtures", "class", "why")) or \
+                r["class"] not in ("convention", "tool_defect", "not_unique", "precision"):
+            raise SystemExit(f"{path}: {r.get('entry')}: needs entry, tools, fixtures, why and class convention, tool_defect, not_unique or precision")
+        if r["class"] == "tool_defect" and not r.get("finding"):
+            raise SystemExit(f"{path}: {r['entry']}: a tool_defect names its finding")
+    return rs
+
+
+# ----------------------------------------------------------------- plants
+
+def plants(asset: Asset, pairs: list[dict]) -> list[dict]:
+    """The plants of the module text, on the first real pairs that can carry them."""
+    out = []
+
+    def add(name, p, a, b, expect):
+        oc, detail = compare(asset.manifest[p["entry"]], a, b, {"abs": p["abs"], "rel": p["rel"]})
+        out.append({"plant": name, "row": f"{p['fixture']}/{p['entry']}/{p['a']}~{p['b']}", "expect": expect,
+                    "outcome": oc, "ok": oc == expect, "detail": detail})
+
+    def moved(x, p, k):
+        return x + k * (p["abs"] + p["rel"] * abs(x)) / (1 - p["rel"] if k > 1 else 1)
+    want = {"full", "summary", "sha"}
+    for p in pairs:
+        if not want:
+            break
+        if not p["outcome"].startswith("agree"):
+            continue
+        a, b = (sized.lookup(asset.packs[p["fixture"]][o], p["entry"]) for o in (p["a"], p["b"]))
+        loose = 0 < p["rel"] + p["abs"] and p["rel"] < 0.1
+        if "full" in want and p["outcome"] == "agree_full" and loose and a[1] and all(
+                isinstance(v, float) and math.isfinite(v) and v for v in a[1]):
+            want.discard("full")
+            for name, k, expect in (("full far", 2.0, "differs"), ("full near", 0.5, "agree_full")):
+                add(name, p, a, ("full", [moved(a[1][0], p, k), *a[1][1:]]), expect)
+        elif "summary" in want and p["outcome"] == "agree_summary" and loose and p["rel"] < 1e-6 and a[1]["kind"] == "float" and "proj" in a[1]:
+            # a vector with the summary's kind of values, so that unsampled positions can be changed
+            n = 4000
+            vals = [1.0 + (i * 7919 % n) / n for i in range(n)]
+            base = sized.summarize(vals)
+            free = sorted(set(range(n)) - set(base["idx"]))
+            want.discard("summary")
+            v = list(vals)
+            v[base["idx"][5]] = moved(v[base["idx"][5]], p, 2.0)
+            add("sampled position far", p, ("summary", base), ("summary", sized.summarize(v)), "differs")
+            v = list(vals)
+            v[base["idx"][5]] = moved(v[base["idx"][5]], p, 0.5)
+            add("sampled position near", p, ("summary", base), ("summary", sized.summarize(v)), "agree_summary")
+            v = list(vals)
+            i, j = free[10], free[-10]
+            v[i], v[j] = v[j], v[i]
+            add("unsampled values swapped", p, ("summary", base), ("summary", sized.summarize(v)), "differs")
+        elif "sha" in want and p["outcome"] == "agree_summary" and p["rel"] == p["abs"] == 0 and a[1]["kind"] == "int":
+            want.discard("sha")
+            changed = dict(b[1], sha=hashlib.sha256(b"one unsampled value changed").hexdigest())
+            add("whole-number vector changed", p, a, ("summary", changed), "differs")
+    return out + [{"plant": w, "row": "", "expect": "", "outcome": "no pair to plant in", "ok": False, "detail": ""} for w in sorted(want)]
+
+
+# ----------------------------------------------------------------- driver
+
+def open_asset(path: Path, tier: str, pin: dict, dest: Path) -> Path:
+    """The asset unpacked under `dest`, held to the pin and to its own FILES.sha256."""
+    if not pin:
+        raise SystemExit(f"agreement/pin.toml: no [sized.{tier}]")
+    have = hashlib.sha256(path.read_bytes()).hexdigest()
+    if have != pin["sha256"]:
+        raise SystemExit(f"{path.name} refused: sha256 {have}, agreement/pin.toml [sized.{tier}] {pin['sha256']}")
+    files = refpack.read_tar_zst(path)
+    listed = dict(reversed(ln.split("  ", 1)) for ln in files["FILES.sha256"].decode().splitlines())
+    bad = sorted(k for k in (set(files) - {"FILES.sha256"}) | set(listed) if k not in files or listed.get(k) != refpack.sha(files[k]))
+    if bad:
+        raise SystemExit(f"{path.name} refused: {len(bad)} files are not FILES.sha256's (the first: {bad[0]})")
+    meta = json.loads(files["SIZED.json"])
+    if (meta["tier"], meta["version"], meta["harness_commit"]) != (tier, pin["tag"], pin["commit"]):
+        raise SystemExit(f"{path.name} refused: tier, tag or commit is not the pinned one")
+    for rel, data in files.items():
+        if rel.startswith(("manifest/", sized.GOLDEN + "/")) or rel.endswith("/meta.json"):
+            if ".." in rel.split("/") or rel.startswith("/"):
+                raise SystemExit(f"{path.name} refused: path {rel}")
+            p = dest / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(data)
+    return dest
+
+
+def build(assets: dict[str, Asset], pin: dict, kdir: Path) -> tuple[dict, list[str], str, dict]:
+    """({path: text}, problems, the full pair table, summary) of {tier: asset}."""
+    known, kdigest = ag.load_known(kdir)
+    library, _names = ag.tools_info()
+    explained = load_explained()
+    table, rows, tiers, problems, made = [], [], {}, [], []
+    for tier, asset in assets.items():
+        pairs, sides = judge(asset, known, library, explained)
+        made = made or plants(asset, pairs)
+        by = collections.defaultdict(collections.Counter)
+        for p in pairs:
+            by[(p["entry"], p["a"], p["b"])][p["outcome"]] += 1
+        rows += [{"tier": tier, "entry": e, "a": a, "b": b, **{o: c[o] for o in OUTCOMES}} for (e, a, b), c in sorted(by.items())]
+        count = collections.Counter(p["outcome"] for p in pairs)
+        tiers[tier] = {"networks": len(asset.packs), "entries": len({p["entry"] for p in pairs}), "sides": sides,
+                       "pairs": {o: count[o] for o in OUTCOMES if count[o]}}
+        table += [dict(p, tier=tier, abs=repr(p["abs"]), rel=repr(p["rel"])) for p in pairs]
+        problems += [f"unexplained: {p['fixture']}/{p['entry']}/{p['a']}~{p['b']}: {p['detail']}" for p in pairs if p["outcome"] == "differs"]
+    problems += [f"plant {x['plant']} at {x['row']}: {x['outcome']}, planted for {x['expect']}" for x in made if not x["ok"]]
+    problems += [f"{EXPLAINED.name}: {x['entry']} on {', '.join(x['fixtures'])} explains no difference: drop it" for x in explained if not x.get("used")]
+    text = ag.csv_text(["tier", "fixture", "entry", "a", "b", "outcome", "abs", "rel", "why", "detail"], table)
+    summary = {"schema": 1, "assets": {t: pin[t] for t in assets}, "tiers": tiers, "known_keys_sha256": kdigest,
+               "plants": [{k: v for k, v in x.items() if k != "detail"} for x in made],
+               "table": {"sha256": hashlib.sha256(text.encode()).hexdigest(), "lines": len(table)}}
+    return ({OUT / "sized.csv": ag.csv_text(["tier", "entry", "a", "b", *OUTCOMES], rows),
+             OUT / "sized-summary.json": json.dumps(summary, indent=1) + "\n"}, problems, text, summary)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("cmd", choices=("judge", "check"))
+    ap.add_argument("--assets", type=Path, required=True, help="directory of sized-TIER-TAG.tar.zst of agreement/pin.toml [sized.TIER]")
+    ap.add_argument("--known", type=Path, default=ag.KNOWN)
+    ap.add_argument("--tables", type=Path, help="write the full pair table (sized-rows.csv) into this directory")
+    a = ap.parse_args(argv)
+    pin = tomllib.loads(ag.PIN.read_text()).get("sized") or {}
+    with tempfile.TemporaryDirectory() as tmp:
+        assets = {}
+        for tier in sized.TIERS:
+            p = pin.get(tier) or {}
+            assets[tier] = Asset(open_asset(a.assets / f"sized-{tier}-{p.get('tag')}.tar.zst", tier, p, Path(tmp) / tier))
+        files, problems, table, summary = build(assets, pin, a.known)
+    if a.tables:
+        a.tables.mkdir(parents=True, exist_ok=True)
+        (a.tables / "sized-rows.csv").write_bytes(table.encode())
+    for tier, t in summary["tiers"].items():
+        print(f"{tier}: networks {t['networks']}, entries {t['entries']}, pairs {t['pairs']}, sides {t['sides']}")
+    print("plants " + ", ".join(f"{x['plant']}: {x['outcome']}" for x in summary["plants"]))
+    if problems:
+        print("\n".join(problems[:60]), file=sys.stderr)
+        print(f"{len(problems)} problem(s)" + ("; nothing written" if a.cmd == "judge" else ""), file=sys.stderr)
+        return 1
+    if a.cmd == "check":
+        stale = [str(p.relative_to(ROOT)) for p, t in files.items() if not p.exists() or p.read_bytes() != t.encode()]
+        if stale:
+            print("stale: " + ", ".join(stale) + " (run: python3 scripts/sized_agreement.py judge --assets DIR)", file=sys.stderr)
+            return 1
+        print("sized agreement current; every difference is explained")
+        return 0
+    for p, t in files.items():
+        p.write_bytes(t.encode())
+    print("wrote " + ", ".join(str(p.relative_to(ROOT)) for p in files))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

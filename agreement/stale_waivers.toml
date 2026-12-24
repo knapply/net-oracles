@@ -1,0 +1,105 @@
+# Cells the manifest of the pinned pack lists as differing (differs_on, pending_on) whose value agrees with
+# the definition's within the pair's tolerance, each with why the listing is there. scripts/agreement.py
+# fails on one that is not listed here. Dropped with the pack that no longer lists the cell.
+
+[[cell]]
+fixture = "complete5_dir"
+entry = "assortativity_degree"
+oracle = "bct"
+why = """Neither side has a value: every degree is equal (or there is no tie), the correlation is 0/0, and both now write NaN. No difference is left to declare; the manifest's listing dates from when one side wrote another marker."""
+
+[[cell]]
+fixture = "complete6"
+entry = "assortativity_degree"
+oracle = "bct"
+why = """Neither side has a value: every degree is equal (or there is no tie), the correlation is 0/0, and both now write NaN. No difference is left to declare; the manifest's listing dates from when one side wrote another marker."""
+
+[[cell]]
+fixture = "cycle7_dir"
+entry = "assortativity_degree"
+oracle = "bct"
+why = """Neither side has a value: every degree is equal (or there is no tie), the correlation is 0/0, and both now write NaN. No difference is left to declare; the manifest's listing dates from when one side wrote another marker."""
+
+[[cell]]
+fixture = "empty"
+entry = "assortativity_degree"
+oracle = "bct"
+why = """Neither side has a value: every degree is equal (or there is no tie), the correlation is 0/0, and both now write NaN. No difference is left to declare; the manifest's listing dates from when one side wrote another marker."""
+
+[[cell]]
+fixture = "gnp_und_sparse"
+entry = "voronoi_radius1"
+oracle = "pyigraph"
+why = """igraph gives a node at equal distance from two generators to one of them at random; with the pinned seed its partition here happens to be the definition's. The agreement is chance, the declaration stands."""
+
+[[cell]]
+fixture = "pair"
+entry = "assortativity_degree"
+oracle = "bct"
+why = """Neither side has a value: every degree is equal (or there is no tie), the correlation is 0/0, and both now write NaN. No difference is left to declare; the manifest's listing dates from when one side wrote another marker."""
+
+[[cell]]
+fixture = "real_small_borders_africa"
+entry = "eigenvector"
+oracle = "gephi"
+why = """Gephi's iterate is 0.026 from the eigenvector, over its own tolerance of 0.02 but under the pair's, twice that. The tool does not reach the value (F014); the declaration stands."""
+
+[[cell]]
+fixture = "real_small_senate_month"
+entry = "cx_cfb_approx"
+oracle = "networkx"
+why = """NetworkX's dense solve is 1.3e-12 to 4.2e-12 (relative) from the 35-digit value, over the entry's tolerance of 1e-12 but under the pair's floor, twice the tolerance with the absolute part. The declaration of the rounding stands."""
+
+[[cell]]
+fixture = "real_small_senate_month"
+entry = "cx_cfb_raw"
+oracle = "networkx"
+why = """NetworkX's dense solve is 1.3e-12 to 4.2e-12 (relative) from the 35-digit value, over the entry's tolerance of 1e-12 but under the pair's floor, twice the tolerance with the absolute part. The declaration of the rounding stands."""
+
+[[cell]]
+fixture = "real_small_senate_month"
+entry = "cx_cfb_subset"
+oracle = "networkx"
+why = """NetworkX's dense solve is 1.3e-12 to 4.2e-12 (relative) from the 35-digit value, over the entry's tolerance of 1e-12 but under the pair's floor, twice the tolerance with the absolute part. The declaration of the rounding stands."""
+
+[[cell]]
+fixture = "real_small_senate_month"
+entry = "cx_cfb_subset_nx"
+oracle = "networkx"
+why = """NetworkX's dense solve is 1.3e-12 to 4.2e-12 (relative) from the 35-digit value, over the entry's tolerance of 1e-12 but under the pair's floor, twice the tolerance with the absolute part. The declaration of the rounding stands."""
+
+[[cell]]
+fixture = "real_small_senate_month"
+entry = "cx_ecfb_raw"
+oracle = "networkx"
+why = """NetworkX's dense solve is 1.3e-12 to 4.2e-12 (relative) from the 35-digit value, over the entry's tolerance of 1e-12 but under the pair's floor, twice the tolerance with the absolute part. The declaration of the rounding stands."""
+
+[[cell]]
+fixture = "real_small_state_migration"
+entry = "assortativity_degree"
+oracle = "bct"
+why = """Neither side has a value: every degree is equal (or there is no tie), the correlation is 0/0, and both now write NaN. No difference is left to declare; the manifest's listing dates from when one side wrote another marker."""
+
+[[cell]]
+fixture = "real_small_state_migration"
+entry = "blockmodel_criterion_regular"
+oracle = "blockmodeling"
+why = """The two readings of an arc of weight 0 give different matrices, but both have no regular inconsistency on this network (0 against 0). The declaration of the reading stands for the entry."""
+
+[[cell]]
+fixture = "single_node"
+entry = "assortativity_degree"
+oracle = "bct"
+why = """Neither side has a value: every degree is equal (or there is no tie), the correlation is 0/0, and both now write NaN. No difference is left to declare; the manifest's listing dates from when one side wrote another marker."""
+
+[[cell]]
+fixture = "single_node"
+entry = "density_simple"
+oracle = "bct"
+why = """Neither side has a value: the density of one node is 0/0 and both write NaN. The listing dates from when the definition wrote a marker."""
+
+[[cell]]
+fixture = "two_triangles_isolate"
+entry = "assortativity_degree"
+oracle = "bct"
+why = """Neither side has a value: every degree is equal (or there is no tie), the correlation is 0/0, and both now write NaN. No difference is left to declare; the manifest's listing dates from when one side wrote another marker."""

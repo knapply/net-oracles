@@ -1029,13 +1029,16 @@ def check_pages(d, files):
 
 def hosted_from_records():
     """The hosted timing rows and their machines must be what the committed timing records give
-    (bench/published.py): a number in data/benchmarks/hosted.csv that no record holds is an error."""
+    (bench/published.py): a number in data/benchmarks/hosted.csv that no record holds is an error, and so
+    are records without the protocol's evidence (load, both thread modes, memory)."""
     sys.path.insert(0, os.path.join(os.path.dirname(DATA), "bench"))
     import published
     if not os.path.exists(published.RECORDS):
         return ["hosted benchmarks: the records bench/results/hosted-cells.jsonl.gz are missing"]
     return ["hosted benchmarks: %s differs from what bench/results/hosted-cells.jsonl.gz gives (python3 bench/published.py write)" % rel
-            for rel in published.check(data_only=True)]
+            for rel in published.check(data_only=True)] + \
+           ["hosted benchmarks: the records may not be published: " + why
+            for why in published.protocol_problems(published.load(published.RECORDS), rows=[])]
 
 
 def main(argv):

@@ -18,7 +18,9 @@ on:
       - "harness/*.R"
       - "harness/manifest/**"
       - "harness/sizes/**"
-      - "harness/fixtures/**/meta.json"
+      - "harness/fixtures/**"
+      - "examples/**"
+      - "data/fixtures.json"
       - "harness/golden_orphans.tsv"
       - "harness/golden_missing.tsv"
       - "harness/one_sided_open.tsv"
@@ -64,6 +66,8 @@ jobs:
         shell: bash -eo pipefail {0}
       - name: The native tools' explicit locks are well formed, every package pinned by sha256
         run: python harness/tools/conda_lock.py check
+      - name: Every pin names one reference pack, and it holds the networks of the tree
+        run: python scripts/pins.py check
       - name: Known oracle bugs are carried by the manifest (the listed gaps may only shrink)
         run: python scripts/known_bugs.py check
       - name: Documented differences are the declared ones, tags that never differ and unchecked declarations refused (plants; the unchecked list may only shrink)

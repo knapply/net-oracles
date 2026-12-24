@@ -162,8 +162,8 @@ example from the extracted runner asset and publishes the release.
 
 ```sh
 pip install -r packs/requirements.txt
-python3 scripts/refpack.py build 2026.12.1 --out dist
-python3 scripts/refpack.py verify dist/refpack-2026.12.1.tar.zst
+python3 scripts/refpack.py build 2026.12.6 --out dist
+python3 scripts/refpack.py verify dist/refpack-2026.12.6.tar.zst
 ```
 
 ## Judge a candidate implementation
@@ -191,8 +191,8 @@ complete example. Python 3.12 or later; dependencies in `runner/requirements.txt
 python3 -m runner selftest                                   # every planted fault at its exact outcome
 python3 -m runner known --candidate examples/candidate-networkx --base BASE
 python3 -m runner verify --candidate examples/candidate-networkx --gate --build example-1 \
-    --base BASE --pack dist/refpack-2026.12.1.tar.zst --pack-sha256 <sha256> \
-    --sized dist/sized-mid-2026.12.3.tar.zst --out EMPTY_DIR
+    --base BASE --pack dist/refpack-2026.12.6.tar.zst --pack-sha256 <sha256> \
+    --sized dist/sized-mid-2026.12.6.tar.zst --out EMPTY_DIR
 python3 scripts/refpack.py sized TAG --tier mid --commit SHA  # a sized asset, rebuilt from its commit
 python3 -m runner verify --candidate DIR --pin                # write expect/pins.tsv after looking at drift
 python3 -m runner verify --candidate DIR --pack PACK --pack-sha256 SHA --sized ASSET --write-expect

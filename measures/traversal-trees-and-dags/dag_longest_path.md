@@ -24,7 +24,7 @@ A longest path of a DAG and its length, by dynamic programming in topological or
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_dag_longest_path">Dag longest path</a></td><td><code>cat_dag_longest_path</code></td><td>1</td><td>A longest path as a node list, unweighted; documented only.</td></tr><tr><td><a href="#cat_dag_length_longest_path">Dag longest path length</a></td><td><code>cat_dag_length_longest_path</code></td><td>1</td><td>The length of the longest path (arcs), unweighted; documented only.</td></tr><tr><td><a href="#cat_dag_longest_path_weighted">Dag weighted longest path</a></td><td><code>cat_dag_longest_path_weighted</code></td><td>1</td><td>A longest path as a node list, by weight; documented only.</td></tr><tr><td><a href="#cat_dag_length_longest_path_weighted">Dag weighted longest path length</a></td><td><code>cat_dag_length_longest_path_weighted</code></td><td>1</td><td>The length with arc weights \(w\); documented only.</td></tr><tr><td><a href="#longest_length">Longest length</a></td><td><code>longest_length</code></td><td>1</td><td>The length \(L(G)\) of the longest path, with arc weights if given.</td></tr><tr><td><a href="#longest_path">Longest path</a></td><td><code>longest_path</code></td><td>1</td><td>A longest path (the node sequence); when several have the maximal length the choice among them is not fixed by the definition.</td></tr><tr><td><a href="#gb_longest_path_len">Longest path len</a></td><td><code>gb_longest_path_len</code></td><td>1</td><td>The length in arcs: the number of nodes of the longest path minus 1.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_dag_longest_path">Dag longest path</a></td><td><code>cat_dag_longest_path</code></td><td>1</td><td>A longest path as a node list, unweighted; documented only.</td></tr><tr><td><a href="#cat_dag_length_longest_path">Dag longest path length</a></td><td><code>cat_dag_length_longest_path</code></td><td>1</td><td>The length of the longest path (arcs), unweighted; documented only.</td></tr><tr><td><a href="#cat_dag_longest_path_weighted">Dag weighted longest path</a></td><td><code>cat_dag_longest_path_weighted</code></td><td>1</td><td>A longest path as a node list, by weight; documented only.</td></tr><tr><td><a href="#cat_dag_length_longest_path_weighted">Dag weighted longest path length</a></td><td><code>cat_dag_length_longest_path_weighted</code></td><td>1</td><td>The length with arc weights \(w\); documented only.</td></tr><tr><td><a href="#longest_length">Longest length</a></td><td><code>longest_length</code></td><td>2</td><td>The length \(L(G)\) of the longest path, with arc weights if given.</td></tr><tr><td><a href="#longest_path">Longest path</a></td><td><code>longest_path</code></td><td>1</td><td>A longest path (the node sequence); when several have the maximal length the choice among them is not fixed by the definition.</td></tr><tr><td><a href="#gb_longest_path_len">Longest path len</a></td><td><code>gb_longest_path_len</code></td><td>1</td><td>The length in arcs: the number of nodes of the longest path minus 1.</td></tr></tbody></table></div>
 
 ## Edge cases {#concept-edge-cases}
 
@@ -110,7 +110,7 @@ Measure id: `longest_length`. Original family: Traversal, trees and DAGs.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>dag_longest_path_length</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>dag_longest_path_length</code></td><td></td></tr><tr><td><a href="../../tools/rustworkx.html">rustworkx</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -120,7 +120,7 @@ Measure id: `longest_length`. Original family: Traversal, trees and DAGs.
 
 **References:** [aho1972transitive](../../references.html#aho1972transitive), [aho1976finding](../../references.html#aho1976finding), [bender2005lowest](../../references.html#bender2005lowest), [cooper2001simple](../../references.html#cooper2001simple), [cytron1991efficiently](../../references.html#cytron1991efficiently), [hagberg2008exploring](../../references.html#hagberg2008exploring), [kahn1962topological](../../references.html#kahn1962topological), [knuth1974structured](../../references.html#knuth1974structured)
 
-**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
+**Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring), [tool_rustworkx](../../references.html#tool_rustworkx)
 
 ## Longest path {#longest_path}
 
@@ -130,11 +130,7 @@ Measure id: `longest_path`. Original family: Traversal, trees and DAGs.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a></td><td>Not judged: no independent value to agree with on the pack's fixtures. <a href="#why-longest_path-networkx">details</a></td><td><code>dag_longest_path</code></td><td></td></tr></tbody></table></div>
-
-**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
-
-- <a id="why-longest_path-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-nj" href="../../method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> No checked state for NetworkX: the cross-tool agreement lane on reference pack 2026.12.4 has no judged row that supports one. No other tool or definition oracle has a value on complete5\_dir/dag\_longest\_path, complete6/dag\_longest\_path, cycle7\_dir/dag\_longest\_path, davis\_twomode/dag\_longest\_path, empty/dag\_longest\_path, florentine/dag\_longest\_path and 29 more.
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/networkx.html">NetworkX</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td><code>dag_longest_path</code></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

@@ -191,10 +191,12 @@ jobs:
           sha256sum "dist/refpack-$TAG.tar.zst" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: The pinned sized assets
         id: sized
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -o pipefail
-          # each [sized.TIER] of the pin, its values checked against their forms, rebuilt from its
-          # commit (the generated fixtures are cheap to rebuild and the build is reproducible); the
+          # each [sized.TIER] of the pin, its values checked against their forms, from the tag's release
+          # or rebuilt from its commit (the build is reproducible); the
           # gate refuses an asset whose sha256, tag or commit is not the pinned one
           python3 - examples/candidate-networkx/pin.toml > sized.txt <<'PY'
           import re, sys, tomllib
@@ -211,8 +213,16 @@ jobs:
           PY
           args=""
           while read -r tier tag commit sha; do
-            python3 scripts/refpack.py sized "$tag" --tier "$tier" --commit "$commit" --out dist > /dev/null
             f="dist/sized-$tier-$tag.tar.zst"
+            if gh release download "$tag" -R "$GITHUB_REPOSITORY" -p "sized-$tier-$tag.tar.zst" -D dist 2>/dev/null; then
+              echo "$f fetched from release $tag"
+            else
+              # the real networks of the tier come from the verified copies of the release sized-sources,
+              # as in the packs workflow
+              [ -d sources ] || gh release download sized-sources -R "$GITHUB_REPOSITORY" -D sources -p '*.raw'
+              python3 scripts/refpack.py sized "$tag" --tier "$tier" --commit "$commit" --out dist --sources sources > /dev/null
+              echo "$f rebuilt from $commit"
+            fi
             sha256sum "$f" | tee -a "$GITHUB_STEP_SUMMARY"
             test "$(sha256sum "$f" | cut -d' ' -f1)" = "$sha" || { echo "::error::$f is not the pinned $sha"; exit 1; }
             args="$args --sized $f"
