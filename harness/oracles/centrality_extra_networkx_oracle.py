@@ -11,8 +11,10 @@ Networks are MultiGraph or MultiDiGraph objects with the fixture weights in
 "weight" (simple Graph objects for the functions NetworkX defines only for
 graphs; the manifest marks multigraph fixtures there). Node sets, states,
 dispersion pairs, and sampled sources repeat the definition
-oracle's rules. A NetworkX error is written as nan, like NaN; Inf is
-inf (reference format 2).
+oracle's rules. Where NetworkX raises an error there is no value: the cell is
+refused with NetworkX's own message and nothing is written, and the manifest
+declares the input (undefined_on, undefined_when). A NaN that NetworkX returns
+is written nan, Inf is inf (reference format 2).
 
     python3 oracles/centrality_extra_networkx_oracle.py
 """
@@ -27,6 +29,7 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import common  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "networkx"
@@ -103,11 +106,12 @@ def per_edge(fx, result, multigraph):
     return out
 
 
-def guarded(fn):
+def asked(fn):
+    """fn(), or a refusal that carries the error NetworkX raised."""
     try:
         return fn()
-    except (nx.NetworkXError, nx.NetworkXException, ZeroDivisionError):
-        return None
+    except (nx.NetworkXException, ZeroDivisionError, IndexError) as exc:
+        raise unit.Refused(f"NetworkX raises {type(exc).__name__}: {exc}") from exc
 
 
 def compute(spec, fx):
@@ -145,9 +149,9 @@ def compute(spec, fx):
         return [mark(r[v]) for v in range(n)]
     if fn == "cx_percolation":
         g = multi(fx)
-        r = guarded(lambda: nx.percolation_centrality(
+        r = asked(lambda: nx.percolation_centrality(
             g, states=dict(enumerate(states(n))), weight=weight))
-        return [UNDEFINED] * n if r is None else [mark(r[v]) for v in range(n)]
+        return [mark(r[v]) for v in range(n)]
     if fn == "cx_load":
         g = multi(fx)
         cutoff = e.get("cutoff")
@@ -176,10 +180,8 @@ def compute(spec, fx):
                 r = nx.edge_current_flow_betweenness_centrality_subset(
                     g, src, tgt, normalized=normalized, weight=weight)
                 return per_edge(fx, r, False)
-            r = guarded(lambda: nx.current_flow_betweenness_centrality_subset(
+            r = asked(lambda: nx.current_flow_betweenness_centrality_subset(
                 g, src, tgt, normalized=normalized, weight=weight))
-            if r is None:
-                return [UNDEFINED] * n
             if not e.get("networkx") and normalized and n > 2:
                 # Endpoints excluded (cx_cfb_subset): NetworkX credits each endpoint of a pair
                 # 1/2 and subtracts 1 / (n - 2) from every node; both are undone by counting.
@@ -229,37 +231,34 @@ def compute(spec, fx):
         return [float(v) for v in nx.voterank(g)]
     if fn == "cx_laplacian":
         g = multi(fx)
-        r = guarded(lambda: nx.laplacian_centrality(
+        r = asked(lambda: nx.laplacian_centrality(
             g, normalized=e.get("normalized", True), weight=weight))
-        return [UNDEFINED] * n if r is None else [mark(r[v]) for v in range(n)]
+        return [mark(r[v]) for v in range(n)]
     if fn == "cx_trophic":
         what = e["what"]
         g = multi(fx, weighted=bool(weight)) if what == "levels" else simple(
             fx, weighted=bool(weight))
         if what == "levels":
-            r = guarded(lambda: nx.trophic_levels(g, weight="weight"))
-            return [UNDEFINED] * n if r is None else [mark(r[v]) for v in range(n)]
+            r = asked(lambda: nx.trophic_levels(g, weight="weight"))
+            return [mark(r[v]) for v in range(n)]
         if what == "differences":
-            r = guarded(lambda: nx.trophic_differences(g, weight="weight"))
-            m = len(fx.src)
-            if r is None:
-                return [UNDEFINED] * m
+            r = asked(lambda: nx.trophic_differences(g, weight="weight"))
             return [mark(r[(a, b)]) for a, b in zip(fx.src, fx.tgt)]
-        r = guarded(lambda: nx.trophic_incoherence_parameter(
+        r = asked(lambda: nx.trophic_incoherence_parameter(
             g, weight="weight", cannibalism=e.get("cannibalism", False)))
-        return [UNDEFINED if r is None else mark(r)]
+        return [mark(r)]
     if fn == "cx_reaching":
         g = simple(fx) if weight else multi(fx)
         normalized = e.get("normalized", True)
         if e.get("what", "local") == "global":
-            r = guarded(lambda: nx.global_reaching_centrality(g, weight=weight,
+            r = asked(lambda: nx.global_reaching_centrality(g, weight=weight,
                                                               normalized=normalized))
-            return [UNDEFINED if r is None else mark(r)]
+            return [mark(r)]
         out = []
         for v in range(n):
-            r = guarded(lambda: nx.local_reaching_centrality(g, v, weight=weight,
+            r = asked(lambda: nx.local_reaching_centrality(g, v, weight=weight,
                                                              normalized=normalized))
-            out.append(UNDEFINED if r is None else mark(r))
+            out.append(mark(r))
         return out
     raise ValueError(f"no NetworkX oracle for {fn}")
 
@@ -268,10 +267,20 @@ def version() -> str:
     return f"networkx {nx.__version__}"
 
 
+# Asked on the inputs the manifest declares undefined too (the older fixtures), so that the refusal
+# it states is NetworkX's of this run.
+ASKED = {"cx_percolation", "cx_laplacian", "cx_trophic", "cx_reaching"}
+
+
 def cell(variant, spec, fx):
-    ospec = spec["oracles"][ORACLE]
-    tags = set(fx.tags) | {"directed" if fx.directed else "undirected"}
-    if fx.name in ospec.get("undefined_on", []) or tags & set(ospec.get("undefined_when", [])):
+    if common.declared_undefined(spec, ORACLE, fx):
+        if spec["params"]["fn"] in ASKED:
+            try:
+                compute(spec, fx)
+            except unit.Refused:
+                raise
+            except Exception as exc:     # noqa: BLE001 (an error of any kind: no value)
+                raise unit.Refused(f"NetworkX raises {type(exc).__name__}: {exc}") from exc
         return None
     return compute(spec, fx)
 

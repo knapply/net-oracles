@@ -135,11 +135,27 @@ krackhardt_lubness:
   params: {fn: krackhardt_dimensions, part: lubness}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  # Which rule is right, on gnp_dir_sparse (definition 0.994155, sna 0.126242), by counting.
+  # Five nodes have no incoming arc: 9, 19, 30, 34 and 46. The arcs of 60 nodes form one weak
+  # component, so at most 59 x 58 / 2 = 1711 pairs can fail. 51 nodes reach each other (the
+  # core) and each of the five reaches them; the four remaining nodes (1, 43, 44, 53) are reached
+  # from the core. So the five have no common superior: 10 pairs. Every other pair has
+  # one: a pair with one of the five is under that node, and any other pair is under a core node (or
+  # one of the pair) that the five reach, the nearest superior. V = 10, 1 - 10/1711 = 0.994155.
+  # The 1495 failures behind sna's value are these 10 and all 55 x 54 / 2 = 1485 pairs of the 55
+  # nodes below the five: the rule asks for a superior above all other superiors, and none of the
+  # five is above another. Under it two heads over one organization fail every pair below them,
+  # however clear the common boss next to the pair is; that is a greatest upper bound, not a least
+  # one, and not what sna's help page states.
+  # What is not established: Krackhardt's chapter (1994) was not read; the rule is sna's documented
+  # wording, which is also the meaning of least upper bound in an ordered set.
+  # A script that applied the same rule to NetworkX's weak components and ancestor sets was a second
+  # side until 24 December 2026: NetworkX has no such measure, the rule was ours twice. The rows
+  # where the graph is not strongly connected have their second source in worked answers
+  # (answers/families/krackhardt_lubness_counted.toml).
   oracles:
     definition:
-      call: "LUBness = 1 - V / sum over weak components of c nodes of (c - 1)(c - 2) / 2, V the pairs of one component with no least upper bound: an upper bound k of i and j reaches both (a node reaches itself) and the least one is the upper bound that every other upper bound reaches; the distinct arcs between distinct nodes (an undirected edge is two arcs); NaN where no component has 3 nodes (nan)"
-    networkx:
-      call: "the same from nx.weakly_connected_components and nx.ancestors"
+      call: "the rule sna's help page states for the least upper boundedness of Krackhardt (1994), whose chapter was not read: LUBness = 1 - V / sum over weak components of c nodes of (c - 1)(c - 2) / 2, V the pairs of one component with no least upper bound: an upper bound k of i and j reaches both (a node reaches itself) and the least one is the upper bound that every other upper bound reaches; the distinct arcs between distinct nodes (an undirected edge is two arcs); NaN where no component has 3 nodes (nan)"
     sna:
       call: "sna::lubness(m) on the 0/1 adjacency matrix without its diagonal (an undirected edge is two arcs)"
       differs_when: [not_strongly_connected]

@@ -27876,16 +27876,18 @@
   "measure": "nxo_prominent",
   "tool": "networkx",
   "state": "checked-defect",
-  "reason": "NetworkX gives a wrong result on some inputs. prominent_group misses the best group on disconnected graphs (F002); prominent_group overstates the best group on directed graphs (F115). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 70 comparisons with the reference value 68 agree and 2 differ.",
-  "short": "Wrong on some inputs: prominent_group misses the best group on disconnected graphs (F002); prominent_group overstates the best group on directed graphs (F115).",
+  "reason": "NetworkX gives a wrong result on some inputs. prominent_group misses the best group on disconnected graphs (F002); prominent_group overstates the best group on directed graphs (F115); prominent_group raises KeyError on directed graphs that are not strongly connected (F290); prominent_group returns a group of no nodes when k is the number of nodes or no node lies on a path (F291). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. Of 70 comparisons with the reference value 68 agree and 2 differ.",
+  "short": "Wrong on some inputs: prominent_group misses the best group on disconnected graphs (F002); prominent_group overstates the best group on directed graphs (F115); prominent_group raises KeyError on directed graphs that are not strongly connected (F290); prominent_group returns a group of no nodes when k is the number of nodes or no node lies on a path (F291).",
   "reason_incomplete": false,
   "tool_version": "3.7",
-  "observed": "F002: prominent_group(G, 2) returns (0.0, [3, 0]) F115: 24.0 for the group [2, 3, 0]; without endpoints 6.0 where the best is 2.0",
-  "expected": "F002: group_betweenness_centrality(G, [0, 2]) is 1.0, so a better group exists F115: 20.0: every 3-node group's group betweenness by exhaustive enumeration of the shortest paths (the best, 20, is reached by {1, 2, 3}, {0, 2, 4} and {0, 2, 3}); with endpoints no group can exceed the 5 x 4 = 20 ordered pairs",
+  "observed": "F002: prominent_group(G, 2) returns (0.0, [3, 0]) F115: 24.0 for the group [2, 3, 0]; without endpoints 6.0 where the best is 2.0 F290: KeyError: 0 with the exact and with the greedy search F291: (0.0, []) both times",
+  "expected": "F002: group_betweenness_centrality(G, [0, 2]) is 1.0, so a better group exists F115: 20.0: every 3-node group's group betweenness by exhaustive enumeration of the shortest paths (the best, 20, is reached by {1, 2, 3}, {0, 2, 4} and {0, 2, 3}); with endpoints no group can exceed the 5 x 4 = 20 ordered pairs F290: A group: the documentation asks for no strongly connected graph, and group_betweenness_centrality, which the search maximizes, gives 0, 2, 2 and 0 for the four single nodes, so the best group is node 1 or node 2. F291: A group of k nodes, as documented: on the path the only group of three nodes is the whole graph, with 3.0 by group_betweenness_centrality; on the graph without edges any two nodes, with 0.",
   "findings": [
    "F001",
    "F002",
-   "F115"
+   "F115",
+   "F290",
+   "F291"
   ],
   "comparisons": {
    "agreeing": 68,

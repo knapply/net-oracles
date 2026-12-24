@@ -160,7 +160,7 @@ conn_st_edge_cut:
     networkx:
       call: "nx.connectivity.minimum_st_edge_cut(G, 0, n - 1), as pairs (u, v)"
     pyigraph:
-      call: "g.maxflow(0, n - 1) with unit capacities on the simple graph (each edge an arc both ways when undirected); the edges (u, v) from the largest source side of a minimum cut (the nodes that cannot reach n - 1 in the residual network, a set every maximum flow gives alike) to the rest, the cut NetworkX's minimum_cut reads"
+      call: "igraph gives the maximum flow, our script the cut (it is no second search for the cut igraph itself would return): g.maxflow(0, n - 1) with unit capacities on the simple graph (each edge an arc both ways when undirected); the edges (u, v) from the largest source side of a minimum cut (the nodes that cannot reach n - 1 in the residual network, a set every maximum flow gives alike) to the rest, the cut NetworkX's minimum_cut reads"
 
 conn_st_node_cut_networkx:
   non_numbers: [NA]
@@ -171,7 +171,7 @@ conn_st_node_cut_networkx:
     networkx:
       call: "sorted(nx.connectivity.minimum_st_node_cut(G, 0, n - 1))"
     pyigraph:
-      call: "g.maxflow(0B, (n - 1)A) with unit capacities on NetworkX's documented auxiliary digraph (each node v split into the arc vA -> vB, each edge u -> v as uB -> vA, both ways when undirected); the nodes touched by the arcs leaving the largest source side of a minimum cut, other than 0 and n - 1, sorted; empty if 0 -> n - 1 is an edge"
+      call: "igraph gives the maximum flow, our script the auxiliary digraph and the cut: g.maxflow(0B, (n - 1)A) with unit capacities on NetworkX's documented auxiliary digraph (each node v split into the arc vA -> vB, each edge u -> v as uB -> vA, both ways when undirected); the nodes touched by the arcs leaving the largest source side of a minimum cut, other than 0 and n - 1, sorted; empty if 0 -> n - 1 is an edge"
 
 conn_st_node_cut:
   non_numbers: [NA]
@@ -180,13 +180,23 @@ conn_st_node_cut:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "[smallest node set separating 0 from n - 1, 1]; NA if 0 -> n - 1 is an arc"
+      call: >-
+        [size of the smallest node set separating 0 from n - 1, 1]; the 1 is stated, not
+        computed: what the check gives for every right answer; NA if 0 -> n - 1 is an arc
       undefined_on: *large
       undefined_reason: as for conn_local_node
     networkx:
-      call: "[len(nx.connectivity.minimum_st_node_cut(G, 0, n - 1)), 1]; NA if G.has_edge(0, n - 1)"
+      call: >-
+        [len(C), check] with C = nx.connectivity.minimum_st_node_cut(G, 0, n - 1); check, by our
+        script (cut_checks.py): as many distinct nodes as the connectivity, and without them no
+        path leads from 0 to n - 1; NA if G.has_edge(0, n - 1)
     pyigraph:
-      call: "[g.vertex_connectivity(source = 0, target = n - 1), 1] on the simple graph; NA if 0 -> n - 1 is an arc"
+      call: >-
+        [k, check] with k = g.vertex_connectivity(source = 0, target = n - 1) on the simple
+        graph; igraph has no function for the cut between two nodes, so our script splits every
+        node into an arc and takes igraph's mincut there; check, by our script (cut_checks.py):
+        as many distinct nodes as the connectivity, and without them no path leads from 0 to n -
+        1; NA if 0 -> n - 1 is an arc
     graphtool:
       call: >-
         [k, check] with k, cut = gt.vertex_connectivity(g, 0, n - 1, cut = True) on the simple graph
@@ -199,7 +209,9 @@ conn_node_cut:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "[node connectivity by brute force, 1]"
+      call: >-
+        [node connectivity by brute force, 1]; the 1 is stated, not computed: what the check
+        gives for every right answer
       undefined_on: *large
       undefined_when: [null_graph]
       undefined_reason: >-
@@ -207,13 +219,28 @@ conn_node_cut:
         graph to compare with (n - 1 would be -1, not the size of a set). NetworkX raises an error
         there; igraph and graph-tool give 0.
     networkx:
-      call: "[len(nx.minimum_node_cut(G)), 1]"
+      call: >-
+        [len(C), check] with C = nx.minimum_node_cut(G); check, by our script (cut_checks.py):
+        as many distinct nodes as the connectivity, and without them the rest is not (strongly)
+        connected or is a single node
       undefined_when: [disconnected]
       undefined_reason: >-
         NetworkX raises an error for a network that is not connected, whose minimum cut is
         empty.
     pyigraph:
-      call: "[g.vertex_connectivity(checks = True), 1] on the simple graph (0 and the empty cut when not connected)"
+      call: >-
+        [k, check] with k = g.vertex_connectivity(checks = True) on the simple graph; the cut is
+        igraph's mincut between a pair of connectivity k, on the graph with every node split
+        into an arc by our script;
+        check, by our script (cut_checks.py): as
+        many distinct nodes as the connectivity, and without them the rest is not (strongly)
+        connected or is a single node
+      expect: [{values: [0]}]
+      differs_when: [complete, two_nodes]
+      reason: >-
+        In a complete network (every pair joined; two joined nodes among them) no set of nodes disconnects
+        the others: igraph returns connectivity n - 1 and no separator, so there is no cut to check,
+        where NetworkX returns n - 1 nodes, which leave one.
     graphtool:
       call: >-
         [k, check] with k, cut = gt.vertex_connectivity(g, cut = True) on the simple graph without
@@ -232,13 +259,21 @@ conn_node_cut_networkx:
   tolerance: {rel: 0, abs: 0}
   oracles:
     networkx:
-      call: "[len(nx.minimum_node_cut(G)), 1]"
+      call: >-
+        [len(C), check] with C = nx.minimum_node_cut(G); check, by our script (cut_checks.py):
+        as many distinct nodes as the connectivity, and without them the rest is not (strongly)
+        connected or is a single node
       undefined_when: [disconnected]
       undefined_reason: as for conn_node_cut
     pyigraph:
-      call: "[g.vertex_connectivity(checks = True), 1] on the simple graph"
+      call: >-
+        as conn_node_cut (connectivity_pyigraph_oracle.py)
       undefined_when: [disconnected]
       undefined_reason: as for conn_node_cut
+      expect: [{values: [0]}]
+      differs_when: [complete, two_nodes]
+      reason: >-
+        as for conn_node_cut
     graphtool:
       call: >-
         as conn_node_cut (graphtool_more_oracle.py)
@@ -256,15 +291,24 @@ conn_edge_cut:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "[edge connectivity by brute force, 1]"
+      call: >-
+        [edge connectivity by brute force, 1]; the 1 is stated, not computed: what the check
+        gives for every right answer
       undefined_on: *large
       undefined_reason: as for conn_local_node
     networkx:
-      call: "[len(nx.minimum_edge_cut(G)), 1]"
+      call: >-
+        [len(C), check] with C = nx.minimum_edge_cut(G); check, by our script (cut_checks.py):
+        as many distinct edges as the connectivity, and without them the network is not
+        (strongly) connected
       undefined_when: [disconnected]
       undefined_reason: as for conn_node_cut
     pyigraph:
-      call: "[g.edge_connectivity(checks = True), 1] on the simple graph (0 and the empty cut when not connected)"
+      call: >-
+        [k, check] with k = g.edge_connectivity(checks = True) and the cut g.mincut() on the
+        simple graph (0 and the empty cut when not connected); check, by our script
+        (cut_checks.py): as many distinct edges as the connectivity, and without them the
+        network is not (strongly) connected
     graphtool:
       call: >-
         [k, check] with k, cut = gt.edge_connectivity(g, cut = True) on the simple graph without
@@ -278,13 +322,22 @@ conn_node_disjoint_paths:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "[local node connectivity by brute force, 1] (Menger's theorem)"
+      call: >-
+        [local node connectivity by brute force, 1] (as many paths by Menger's theorem); the 1
+        is stated, not computed: what the check gives for every right answer
       undefined_on: *large
       undefined_reason: as for conn_local_node
     networkx:
-      call: "[len(list(nx.node_disjoint_paths(G, 0, n - 1))), 1], 0 paths on NetworkXNoPath"
+      call: >-
+        [len(P), check] with P = list(nx.node_disjoint_paths(G, 0, n - 1)), no path on
+        NetworkXNoPath; check, by our script (cut_checks.py): every path runs from 0 to n - 1
+        along edges and no two share an inner node
     pyigraph:
-      call: "[local node connectivity of 0 and n - 1 as for conn_local_node, 1]"
+      call: >-
+        [k, check] with k the local node connectivity of 0 and n - 1 as for conn_local_node;
+        igraph gives no paths, our script reads them off igraph's maximum flow with every node
+        split; check, by our script (cut_checks.py): every path runs from 0 to n - 1 along edges
+        and no two share an inner node
     graphtool:
       call: >-
         [len(P), check] with P = gt.disjoint_paths(g, 0, n - 1, vertex_disjoint = True) on the
@@ -298,13 +351,21 @@ conn_edge_disjoint_paths:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "[local edge connectivity by brute force, 1] (Menger's theorem)"
+      call: >-
+        [local edge connectivity by brute force, 1] (as many paths by Menger's theorem); the 1
+        is stated, not computed: what the check gives for every right answer
       undefined_on: *large
       undefined_reason: as for conn_local_node
     networkx:
-      call: "[len(list(nx.edge_disjoint_paths(G, 0, n - 1))), 1], 0 paths on NetworkXNoPath"
+      call: >-
+        [len(P), check] with P = list(nx.edge_disjoint_paths(G, 0, n - 1)), no path on
+        NetworkXNoPath; check, by our script (cut_checks.py): every path runs from 0 to n - 1
+        along edges and no two share an edge
     pyigraph:
-      call: "[g.edge_connectivity(source = 0, target = n - 1), 1]"
+      call: >-
+        [k, check] with k = g.edge_connectivity(source = 0, target = n - 1); igraph gives no
+        paths, our script reads them off igraph's maximum flow (g.maxflow); check, by our script
+        (cut_checks.py): every path runs from 0 to n - 1 along edges and no two share an edge
     graphtool:
       call: >-
         [len(P), check] with P = gt.disjoint_paths(g, 0, n - 1, vertex_disjoint = False) on the
@@ -457,11 +518,11 @@ conn_attracting:
   tolerance: {rel: 0, abs: 0}
   oracles:
     networkx:
-      call: "nx.attracting_components(G), labelled by nx.condensation(G).graph['mapping'], -1 elsewhere"
+      call: "nx.attracting_components(G), labelled by nx.condensation(G).graph['mapping'], NA elsewhere"
     definition:
-      call: "the same numbering (successors where their first arc appears) on components that reach no other node, -1 elsewhere (connectivity_definition_oracle.py, NetworkX not called)"
+      call: "the same numbering (successors where their first arc appears) on components that reach no other node, NA elsewhere (connectivity_definition_oracle.py, NetworkX not called)"
     graphtool:
-      call: "graph_tool.topology.label_components(g, attractors = True), -1 for a component that is no attractor"
+      call: "graph_tool.topology.label_components(g, attractors = True), NA for a component that is no attractor"
 
 conn_attracting_flags:
   params: {fn: attracting_flags}

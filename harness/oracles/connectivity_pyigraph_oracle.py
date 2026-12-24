@@ -11,6 +11,11 @@ Where the source and target are adjacent, the edge between them is itself
 one of the disjoint paths (the convention of the area's other oracles):
 igraph is asked for the connectivity without that edge, and one is added.
 
+The [size, valid] entries: igraph gives the size (vertex_connectivity,
+edge_connectivity) and a cut (mincut, on the network or on the network with
+each node split in two) or a maximum flow that this script reads as paths,
+and the second number is this script's check of them (cut_checks.py).
+
     ~/oracle-envs/pyigraph/bin/python oracles/connectivity_pyigraph_oracle.py
 """
 
@@ -31,6 +36,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import common  # noqa: E402
 from common import NA, applies  # noqa: E402
 import unit  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cut_checks as check  # noqa: E402
 
 ORACLE = "pyigraph"
 AREA = "connectivity"
@@ -100,6 +108,48 @@ def sink_side(nv, arcs, s, t):
     return seen
 
 
+def split_arcs(n, arcs):
+    """The network with every node v split into the arc 2v -> 2v + 1: an arc u -> v becomes
+    2u + 1 -> 2v, so a set of arcs that cuts it counts nodes."""
+    return [(2 * v, 2 * v + 1) for v in range(n)] + [(2 * u + 1, 2 * v) for u, v in arcs]
+
+
+def igraph_node_cut(n, arcs, s, t):
+    """A smallest set of nodes between s and t (not adjacent) from igraph's mincut on the split
+    network, whose arcs between nodes are too heavy to cut."""
+    aux = split_arcs(n, arcs)
+    g = ig.Graph(n=2 * n, edges=aux, directed=True)
+    cut = g.mincut(2 * s + 1, 2 * t, capacity=[1.0] * n + [float(n)] * (len(aux) - n))
+    return {aux[i][0] // 2 for i in cut.cut}
+
+
+def igraph_global_node_cut(g, n, arcs, k):
+    """A cut of k nodes, k igraph's vertex connectivity: one of the first k + 1 nodes is outside a
+    smallest cut, and it is cut off from, or by, some node not adjacent to it. None in a complete
+    network, where no such pair exists: igraph has no cut to give (minimum_size_separators is
+    empty there too)."""
+    have = set(arcs)
+    for u in range(min(k + 1, n)):
+        for v in range(n):
+            for s, t in ((u, v), (v, u)):
+                if u != v and (s, t) not in have and \
+                        g.vertex_connectivity(source=s, target=t, neighbors="ignore") == k:
+                    return igraph_node_cut(n, arcs, s, t)
+    return set() if n < 2 else None
+
+
+def igraph_paths(n, arcs, s, t, kind):
+    """igraph's maximum flow of unit capacities from s to t, read as paths."""
+    if kind == "edge":
+        flow = ig.Graph(n=n, edges=arcs, directed=True).maxflow(s, t, capacity=[1.0] * len(arcs)).flow
+        return check.flow_paths(arcs, flow, s, t)
+    aux = split_arcs(n, arcs)
+    flow = ig.Graph(n=2 * n, edges=aux, directed=True).maxflow(2 * s + 1, 2 * t,
+                                                               capacity=[1.0] * len(aux)).flow
+    return [[p[0] // 2] + [x // 2 for x in p if x % 2 == 0]
+            for p in check.flow_paths(aux, flow, 2 * s + 1, 2 * t)]
+
+
 def st_cut_networkx(fx, pairs, kind):
     """NetworkX's minimum_st_edge_cut / minimum_st_node_cut between 0 and
     n - 1 as defined by its documented construction: the arcs leaving the
@@ -126,6 +176,7 @@ def compute(e, fx):
     fn = e["fn"]
     n = fx.n
     g, pairs = simple(fx)
+    arcs = sorted(check.arcs_of(fx))
     if fn == "local_connectivity":
         if n < 2:
             return [MISSING]
@@ -137,17 +188,28 @@ def compute(e, fx):
     if fn == "st_node_cut_check":
         if n < 2 or (0, n - 1) in pairs:
             return [MISSING, MISSING]
-        return [g.vertex_connectivity(source=0, target=n - 1, neighbors="error"), 1.0]
+        k, cut = g.vertex_connectivity(source=0, target=n - 1, neighbors="error"), \
+            igraph_node_cut(n, arcs, 0, n - 1)
+        return [k, float(len(cut) == k and check.separates(arcs, 0, n - 1, cut))]
     if fn == "node_cut_check":
-        return [g.vertex_connectivity(checks=True), 1.0]
+        k = g.vertex_connectivity(checks=True)
+        cut = igraph_global_node_cut(g, n, arcs, k)
+        return [k, float(cut is not None and len(cut) == k
+                         and check.disconnects(n, arcs, nodes=cut, directed=fx.directed))]
     if fn == "edge_cut_check":
-        return [g.edge_connectivity(checks=True), 1.0]
+        k = g.edge_connectivity(checks=True)
+        cut = [g.es[i].tuple for i in g.mincut().cut] if n > 1 else []
+        return [k, float(len(cut) == k and check.disconnects(n, arcs, edges=cut, directed=fx.directed))]
     if fn == "disjoint_paths_check":
         if n < 2:
             return [MISSING, MISSING]
         if e["kind"] == "node":
-            return [local_node(g, pairs, fx.directed, 0, n - 1), 1.0]
-        return [local_edge(g, 0, n - 1), 1.0]
+            k = local_node(g, pairs, fx.directed, 0, n - 1)
+        else:
+            k = local_edge(g, 0, n - 1)
+        paths = igraph_paths(n, arcs, 0, n - 1, e["kind"])
+        return [k, float(len(paths) == k
+                         and check.disjoint(arcs, paths, 0, n - 1, e["kind"], fx.directed))]
     if fn == "all_pairs_node":
         between = in_time(g, pairs, fx.directed)
         return [0.0 if u == v else float(between(u, v)) for u in range(n) for v in range(n)]

@@ -1193,6 +1193,11 @@ networkx	canonical_pairs_multi	null_graph	0	the script or the tool gives no valu
 networkx	canonical_relabelings	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	canonical_relabelings_colored	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	canonical_relabelings_multi	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	cx_trophic_differences	directed	0	NetworkX refuses a network without a basal node, or with a node reached from none
+networkx	cx_trophic_incoherence	directed	0	NetworkX refuses a network without a basal node, or with a node reached from none
+networkx	cx_trophic_incoherence_cannibalism	directed	0	NetworkX refuses a network without a basal node, or with a node reached from none
+networkx	cx_trophic_levels	directed	0	NetworkX refuses a network without a basal node, or with a node reached from none
+networkx	cx_trophic_levels_weighted	directed	0	NetworkX refuses a network without a basal node, or with a node reached from none
 networkx	diameter	null_graph	0	NetworkX refuses a graph without nodes
 networkx	diameter_in	null_graph	0	NetworkX refuses a graph without nodes
 networkx	diameter_weighted	null_graph	0	NetworkX refuses a graph without nodes
@@ -1252,11 +1257,30 @@ networkx	nxo_harmonic_function	null_graph	0	the script or the tool gives no valu
 networkx	nxo_kosaraju	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	nxo_local_global_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	nxo_node_reciprocity	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_prominent_greedy		4	NetworkX divides by (n - 3)(n - 4), which is 0 on four nodes
+networkx	nxo_prominent_greedy	not_strongly_connected	0	NetworkX raises KeyError where a weakly connected part is not strongly connected (F290)
 networkx	nxo_prominent_greedy	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_prominent_greedy	one_node	0	NetworkX raises an error: too few nodes for the group or for a pair outside it
+networkx	nxo_prominent_greedy	three_nodes	0	NetworkX raises an error: too few nodes for the group or for a pair outside it
+networkx	nxo_prominent_greedy	two_nodes	0	NetworkX raises an error: too few nodes for the group or for a pair outside it
+networkx	nxo_prominent_group	not_strongly_connected	0	NetworkX raises KeyError where a weakly connected part is not strongly connected (F290)
 networkx	nxo_prominent_group	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_prominent_group	one_node	0	NetworkX raises an error: too few nodes for the group or for a pair outside it
+networkx	nxo_prominent_group	three_nodes	0	NetworkX raises an error: too few nodes for the group or for a pair outside it
+networkx	nxo_prominent_group	two_nodes	0	NetworkX raises an error: too few nodes for the group or for a pair outside it
+networkx	nxo_prominent_group_options	not_strongly_connected	0	NetworkX raises KeyError where a weakly connected part is not strongly connected (F290)
 networkx	nxo_prominent_group_options	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_prominent_group_options	one_node	0	NetworkX raises an error: too few nodes for the group or for a pair outside it
+networkx	nxo_prominent_group_options	two_nodes	0	NetworkX raises an error: too few nodes for the group or for a pair outside it
+networkx	nxo_prominent_value	not_strongly_connected	0	NetworkX raises KeyError where a weakly connected part is not strongly connected (F290)
 networkx	nxo_prominent_value	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_prominent_value	one_node	0	NetworkX raises an error: too few nodes for the group or for a pair outside it
+networkx	nxo_prominent_value	three_nodes	0	NetworkX raises an error: too few nodes for the group or for a pair outside it
+networkx	nxo_prominent_value	two_nodes	0	NetworkX raises an error: too few nodes for the group or for a pair outside it
+networkx	nxo_prominent_value_options	not_strongly_connected	0	NetworkX raises KeyError where a weakly connected part is not strongly connected (F290)
 networkx	nxo_prominent_value_options	null_graph	0	the script or the tool gives no value on the graph without nodes
+networkx	nxo_prominent_value_options	one_node	0	NetworkX raises an error: too few nodes for the group or for a pair outside it
+networkx	nxo_prominent_value_options	two_nodes	0	NetworkX raises an error: too few nodes for the group or for a pair outside it
 networkx	nxo_successor_transitivity	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	nxo_triangles	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	nxo_triangles_sorted	null_graph	0	the script or the tool gives no value on the graph without nodes

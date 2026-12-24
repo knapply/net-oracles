@@ -113,6 +113,10 @@ def measure(entry: str, settings: dict, g):
     if entry == "pagerank":
         return nx.pagerank(g, alpha=s.get("damping", 0.85), tol=s.get("tol", 1e-6),
                            max_iter=s.get("max_iter", 100))
+    if entry == "node_connectivity":
+        return nx.node_connectivity(g)
+    if entry == "edge_connectivity":
+        return nx.edge_connectivity(g)
     if entry == "number_of_spanning_trees":
         return nx.number_of_spanning_trees(g)
     raise Unsupported(f"entry {entry!r}")

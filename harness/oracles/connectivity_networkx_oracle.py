@@ -8,7 +8,9 @@ Every function runs on NetworkX's simple graph of the fixture (nodes
 0..n - 1 added first, then the edges in file order, so parallel edges
 collapse and neighbours are stored in input order); self-loops are dropped
 where NetworkX would otherwise count them (the candidate ignores them
-throughout). Encodings follow the candidate's adapter.
+throughout). Encodings follow the candidate's adapter. The second number of
+the [size, valid] entries is this script's check of the cut or the paths
+NetworkX returned (cut_checks.py).
 
     python3 oracles/connectivity_networkx_oracle.py
 """
@@ -25,6 +27,9 @@ from networkx.algorithms import connectivity as nxc
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import unit  # noqa: E402
 from common import NA  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cut_checks as check  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "connectivity"
@@ -77,20 +82,26 @@ def compute(spec, fx):
         g = simple(fx)
         if n < 2 or g.has_edge(0, n - 1):
             return [MISSING, MISSING]
-        return [len(nxc.minimum_st_node_cut(g, 0, n - 1)), 1.0]
+        cut = nxc.minimum_st_node_cut(g, 0, n - 1)
+        return [len(cut), float(check.separates(check.arcs_of(fx), 0, n - 1, cut))]
     if fn == "node_cut_check":
-        return [len(nx.minimum_node_cut(simple(fx))), 1.0]
+        cut = nx.minimum_node_cut(simple(fx))
+        return [len(cut), float(check.disconnects(n, check.arcs_of(fx), nodes=cut, directed=fx.directed))]
     if fn == "edge_cut_check":
-        return [len(nx.minimum_edge_cut(simple(fx))), 1.0]
+        cut = nx.minimum_edge_cut(simple(fx))
+        return [len(cut), float(check.disconnects(n, check.arcs_of(fx), edges=cut, directed=fx.directed))]
     if fn == "disjoint_paths_check":
         if n < 2:
             return [MISSING, MISSING]
         f = nx.node_disjoint_paths if e["kind"] == "node" else nx.edge_disjoint_paths
         try:
-            count = len(list(f(simple(fx), 0, n - 1)))
+            paths = [list(p) for p in f(simple(fx), 0, n - 1)]
         except nx.NetworkXNoPath:
-            count = 0
-        return [count, 1.0]
+            paths = []
+        # no path to return: right when n - 1 cannot be reached
+        ok = check.disjoint(check.arcs_of(fx), paths, 0, n - 1, e["kind"], fx.directed) if paths \
+            else n - 1 not in check.reached(check.arcs_of(fx), 0)
+        return [len(paths), float(ok)]
     if fn == "k_components":
         out = []
         for k, comps in nx.k_components(simple(fx)).items():

@@ -33,8 +33,20 @@ def simple(fx):
     return g
 
 
+# What NetworkX raises on an input it cannot take. Any other exception (a wrong parameter name, an
+# error of this script) stops the cell: written as "no result" it would agree with the definition's.
+REFUSALS = (nx.NetworkXException, ZeroDivisionError, IndexError, ValueError, StopIteration)
+
+
+def adds_no_loop(before, after):
+    """Whether every self-loop of the result was in the input: the part of `simple` a result can
+    fail. A Graph or DiGraph holds no parallel edges; a swap that would make one loses an edge, and
+    the number of edges in the contract shows it."""
+    return set(nx.nodes_with_selfloops(after)) <= set(nx.nodes_with_selfloops(before))
+
+
 def contract(fx, procedure, before, after):
-    simple_ok = True  # a NetworkX Graph or DiGraph has no parallel edges
+    simple_ok = adds_no_loop(before, after)
     if procedure == "directed":
         return (int(dict(before.in_degree) == dict(after.in_degree)),
                 int(dict(before.out_degree) == dict(after.out_degree)), int(simple_ok),
@@ -104,10 +116,10 @@ def compute(fx, e):
                                               Q=e.get("q", 100), n_samples=e.get("n_samples", 1),
                                               seed=7)
                 return [rc[k] for k in range(len(rc))]
-    except Exception as ex:  # NetworkX refuses the input
+    except REFUSALS as ex:                   # NetworkX refuses the input
         if fn != "swap_contract":
             raise unit.Refused(f"NetworkX raises {type(ex).__name__}: {ex}") from ex
-        return [NA]                          # no result
+        return [NA]                          # no result: the entry's own mark for it
     return None
 
 

@@ -9,8 +9,8 @@
 #
 # Two tools draw from different random generators, so the
 # swaps are compared through the contract every result must satisfy
-# (degrees kept, simple, connected where required, the number of edges),
-# which the NetworkX oracle checks on its own rewired graph and the
+# (degrees kept, no self-loop or parallel edge added, connected where required,
+# the number of edges), which the NetworkX oracle checks on its own rewired graph and the
 # definition oracle states; where both fail (too few nodes or edges, a
 # disconnected input, no possible swap) all write NA. Means over random graphs (sigma,
 # omega, the normalized rich club) are compared with a tolerance a few
@@ -24,9 +24,9 @@ swap_double:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the contract: degrees kept, simple, as many edges (rewiring_definition_oracle.py); NA where no swap exists"
+      call: "the contract: degrees kept, no self-loop that G lacks (a loop of G may stay), as many edges, which a parallel edge would lower (rewiring_definition_oracle.py); NA where no swap exists"
     networkx:
-      call: "nx.double_edge_swap(G, nswap = 10, max_tries = 100000, seed = 7), contract checked on its result; NA where no swap exists"
+      call: "nx.double_edge_swap(G, nswap = 10, max_tries = 100000, seed = 7); our script compares its result with G: the degrees, the self-loops, the number of edges; NA where NetworkX raises: 'Maximum number of swap attempts (100000) exceeded' (complete6, star8: no swap exists) or fewer than four nodes"
 
 swap_connected:
   non_numbers: [NA]
@@ -37,7 +37,7 @@ swap_connected:
     definition:
       call: "the contract of NetworkX's connected swap: degrees kept, connected, as many edges; NA on fewer than four nodes or a disconnected input, the conditions under which the procedure refuses"
     networkx:
-      call: "nx.connected_double_edge_swap(G, nswap = 20, seed = 7), contract checked on its result"
+      call: "nx.connected_double_edge_swap(G, nswap = 20, seed = 7); our script compares its result with G: the degrees, whether it is connected, the number of edges; NA where NetworkX raises ('Graph not connected', fewer than four nodes)"
 
 swap_directed:
   non_numbers: [NA]
@@ -46,14 +46,14 @@ swap_directed:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the contract of the three-arc swap a -> b -> c -> d to a -> c -> b -> d (Erdos, Miklos and Toroczkai 2010): in- and out-degrees kept, simple, as many arcs; NA where no such swap exists (every path of three arcs tried)"
+      call: "the contract of the three-arc swap a -> b -> c -> d to a -> c -> b -> d (Erdos, Miklos and Toroczkai 2010): in- and out-degrees kept, no self-loop that G lacks, as many arcs; NA where no such swap exists (every path of three arcs tried)"
       note: >-
         The entry is this move, not degree-preserving rewiring in general: two disjoint arcs
         0 -> 1, 2 -> 3 have no path of three arcs, so there is no value although exchanging their
         heads (0 -> 3, 2 -> 1) keeps every degree. That two-arc move is another procedure and
         would be another entry.
     networkx:
-      call: "nx.directed_edge_swap(G, nswap = 5, max_tries = 500, seed = 7), contract checked on its result"
+      call: "nx.directed_edge_swap(G, nswap = 5, max_tries = 500, seed = 7); our script compares its result with G: the in- and out-degrees, the self-loops, the number of arcs; NA where NetworkX raises (500 tries without 5 swaps, fewer than four nodes or three arcs)"
       expect: [{instead: [NA]}]
       differs_when: [three_nodes]
       differs_on: [real_small_bea_use71, real_small_borders_africa]

@@ -280,7 +280,7 @@ def _triads(fx, e):
 def _polys(fx, e):
     g = sorted_graph(fx)
     if g.number_of_edges() > 20:
-        raise unit.Refused("more than 20 edges: the expansion over edge subsets is not run")
+        raise unit.Refused("a limit of this script, not of NetworkX: not asked above 20 edges")
     try:
         import sympy
     except ImportError:  # goldens come from a run with sympy installed

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Definition oracle for edge swaps, reference graphs, and the rich-club
 coefficient: the contract a rewired graph must satisfy (degrees kept,
-simple, connected where required, as many edges), or NA where the
+no self-loop or parallel edge added, connected where required, as many edges), or NA where the
 procedure cannot run (too few nodes or edges, a disconnected input, or,
 found by exhaustive search, no swap at all); and the rich-club
 coefficient by direct counting.

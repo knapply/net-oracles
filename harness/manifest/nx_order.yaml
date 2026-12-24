@@ -293,7 +293,8 @@ nxo_prominent_value:
       call: >-
         largest, over all 2-node groups C, of the sum over ordered pairs s != t
         outside C of the fraction of shortest s-t paths through C, over
-        (n - 2)(n - 3); exact fractions, rounded to two decimals
+        (n - 2)(n - 3); exact fractions, rounded to two decimals; NA
+        with fewer than 4 nodes, where that divisor is 0 or there is no group
       undefined_on: [real_small_activsg200, real_small_senate_month]
       undefined_reason: >-
         activsg200 (200 nodes, 245 edges), senate_month (130 nodes, 2791 edges): the measure
@@ -302,6 +303,13 @@ nxo_prominent_value:
         is not computed here.
     networkx:
       call: "nx.prominent_group(G, 2)[0]"
+      undefined_on: [gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71,
+                     real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+                     single_node, weighted_dir]
+      undefined_reason: >-
+        NetworkX raises an error there: KeyError on a directed network with a weakly connected part that
+        is not strongly connected (finding F290), ZeroDivisionError on pair, where (n - k)(n - k - 1) is 0
+        with k = 2, and IndexError where the network has fewer nodes than the group.
       witness: [nxo_prominent_value--networkx--ea75acd5]
       expect: [{le: true}]
       differs_when: [disconnected]
@@ -319,11 +327,16 @@ nxo_prominent_group:
   oracles:
     networkx:
       call: "nx.prominent_group(G, 2), value then group"
-      undefined_on: [real_small_activsg200]
+      undefined_on: [gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71,
+                     real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+                     single_node, weighted_dir, real_small_activsg200]
       undefined_reason: >-
         activsg200 (200 nodes, 245 edges): the measure is an exhaustive search (its cost
         grows exponentially or with a high power of the size), and it did not finish within
         90 s in a measured run on this network, so it is not computed here.
+        On the others NetworkX raises an error: KeyError on a directed network with a weakly connected
+        part that is not strongly connected (finding F290), ZeroDivisionError on pair, where
+        (n - 2)(n - 3) is 0, and IndexError on single_node.
       differs_when: [disconnected]
       reason: >-
         NetworkX's exact search maximizes the group betweenness with endpoints
@@ -333,7 +346,8 @@ nxo_prominent_group:
         good groups it stops at follows its pruning. The definition oracle searches the value without endpoints over every group.
         The members are listed in the order NetworkX's search added them, which
         is not a property of the group: the group as a set is checked against the
-        definition in nxo_prominent_group_members.
+        definition in nxo_prominent_group_members. On a network without edges NetworkX returns a
+        group of no nodes where two were asked (F291).
 
 # The prominent group as a set. NetworkX lists the members in the order its branch
 # and bound added them; here both sides write them in increasing order, so that the
@@ -350,13 +364,13 @@ nxo_prominent_group_members:
     definition:
       call: >-
         the value of nxo_prominent_value, then the one 2-node group that reaches it (every
-        group tried, exact fractions), members in increasing order; NA where NetworkX has
-        no answer (as nxo_prominent_value)
-      undefined_on: &prominent_group_ties [complete5_dir, complete6, cycle7_dir, path10, real_small_activsg200,
+        group tried, exact fractions), members in increasing order; NA with
+        fewer than 4 nodes (as nxo_prominent_value)
+      undefined_on: &prominent_group_ties [complete5_dir, complete6, cycle7_dir, empty, path10, real_small_activsg200,
                     real_small_senate_month, real_small_state_migration, star8, two_triangles_isolate]
       undefined_reason: &prominent_group_ties_reason >-
         Not uniquely defined: several groups reach the largest group betweenness in exact
-        arithmetic (complete5_dir 10 groups, complete6 15, cycle7_dir 7, path10 3, star8 7,
+        arithmetic (complete5_dir 10 groups, complete6 15, cycle7_dir 7, empty 10, path10 3, star8 7,
         two_triangles_isolate 21, real_small_state_migration all 1326), so no group is the
         answer; the value they share is checked in nxo_prominent_value. NetworkX returns the
         one its search meets first, which follows the order of its nodes: on complete5_dir,
@@ -369,8 +383,18 @@ nxo_prominent_group_members:
         source it is not written here).
     networkx:
       call: "nx.prominent_group(G, 2), value then sorted(group)"
-      undefined_on: *prominent_group_ties
-      undefined_reason: *prominent_group_ties_reason
+      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, path10, real_small_activsg200,
+                     real_small_senate_month, real_small_state_migration, star8,
+                     two_triangles_isolate, gnp_dir_sparse, multi_loops_dir, pair,
+                     real_small_bea_use71, real_small_borders_europe,
+                     real_small_glottolog_chibchan, real_small_go_slim, single_node, weighted_dir]
+      undefined_reason: >-
+        Not uniquely defined on complete5_dir, complete6, cycle7_dir, empty, path10, star8,
+        two_triangles_isolate and real_small_state_migration (several groups reach the largest value: see the
+        definition), nor computed on activsg200 and senate_month (an exhaustive search). On the others
+        NetworkX raises an error: KeyError on a directed network with a weakly connected part that is not
+        strongly connected (finding F290), ZeroDivisionError on pair, where (n - 2)(n - 3) is 0, and
+        IndexError on single_node.
       witness: [nxo_prominent_group_members--networkx--9be8e657]
       differs_when: [disconnected]
       reason: >-
@@ -388,7 +412,7 @@ nxo_prominent_group_options:
   oracles:
     networkx:
       call: "nx.prominent_group(G, 3, weight = 'weight', endpoints = True, normalized = False)"
-      undefined_on: [real_small_activsg200, real_small_osm_village, real_small_senate_month]
+      undefined_on: [real_small_activsg200, real_small_osm_village, real_small_senate_month, weighted_dir]
       undefined_reason: >-
         NetworkX takes the smallest weight of parallel edges, another tool may read the
         first or the sum: no source fixes which. senate_month: negative weights taken as
@@ -402,6 +426,8 @@ nxo_prominent_group_options:
         Weights of 0 (state_migration, bea_use71) are outside NetworkX's documented domain
         ("the edge weights must be greater than zero"): its value there, 172729495264806.59,
         exceeds the 52 x 51 ordered pairs any group can lie between.
+        On weighted_dir NetworkX raises KeyError: it is directed and not strongly connected (finding
+        F290).
       undefined_when: [multi_edges, zero_weights]
       note: >-
         On a directed graph the value can exceed the group betweenness of the best group, and of
@@ -424,8 +450,8 @@ nxo_prominent_value_options:
         in C counting as passing through (endpoints); every group searched, path lengths as
         exact integers (the weights' decimals scaled by their common denominator), the paths
         through C counted by inclusion-exclusion over its members, the best groups recomputed
-        in exact fractions; rounded to two decimals as NetworkX reports it. NA where NetworkX
-        has no answer (as nxo_prominent_value)
+        in exact fractions; rounded to two decimals as NetworkX reports it. NA with
+        fewer than 3 nodes
       undefined_when: [multi_edges, zero_weights, negative_weights]
       undefined_reason: >-
         Lengths must be positive: with a length of 0 a shortest path need not be simple, and
@@ -434,16 +460,17 @@ nxo_prominent_value_options:
         fix).
     networkx:
       call: "nx.prominent_group(G, 3, weight = 'weight', endpoints = True, normalized = False)[0]"
-      undefined_on: [real_small_activsg200, real_small_osm_village, real_small_senate_month]
+      undefined_on: [real_small_activsg200, real_small_osm_village, real_small_senate_month, weighted_dir]
       undefined_reason: >-
         As nxo_prominent_group_options: NetworkX keeps the shortest of parallel edges, a
         reading the measure does not fix; senate_month has negative weights; activsg200 and
         osm_village did not finish within 90 s. state_migration has weights of 0, outside
         NetworkX's documented domain ("the edge weights must be greater than zero"): its
         value there, 172729495264806.59, exceeds the 52 x 51 ordered pairs any group can lie
-        between.
+        between. On weighted_dir NetworkX raises KeyError: it is directed and not strongly
+        connected (finding F290).
       undefined_when: [multi_edges, zero_weights]
-      differs_when: [fractional_weights, directed]
+      differs_when: [fractional_weights, directed, three_nodes]
       reason: >-
         On a directed graph NetworkX's branch-and-bound can overstate the best group (finding
         F115): after each member it corrects the path betweenness under one guard on sigma(x, y),
@@ -459,6 +486,8 @@ nxo_prominent_value_options:
         scaled to an integer (times 10^6) NetworkX gives 1132.0 and 523.0, the definition's
         values; on real_weights_dir an enumeration of every shortest path
         (nx.all_shortest_paths on the integer lengths) gives 1132 for NetworkX's group too.
+        On a network of three nodes, whose only group is every node, NetworkX returns 0 and a group
+        of no nodes (F291).
 
 nxo_prominent_greedy:
   non_numbers: [NA]
@@ -473,10 +502,11 @@ nxo_prominent_greedy:
         through the group, a pair with s or t in it counting whole), in exact fractions; then
         the group betweenness without endpoints over (n - 3)(n - 4), rounded to two decimals,
         and the group in the order of joining (Puzis, Elovici and Dolev 2007, the successive
-        greedy search NetworkX documents); NA where NetworkX has no answer (as
-        nxo_prominent_value)
-      undefined_on: &prominent_greedy_ties [complete5_dir, complete6, cycle7_dir, kite, path10, real_small_senate_month,
-                    real_small_state_migration, star8, two_triangles_isolate]
+        greedy search NetworkX documents); NA with fewer than 5 nodes, where
+        (n - 3)(n - 4) is 0 or there is no group
+      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, kite, path10,
+                     real_small_glottolog_chibchan, real_small_senate_month,
+                     real_small_state_migration, star8, two_triangles_isolate]
       undefined_reason: >-
         Not uniquely defined: at some step two nodes give the same largest group betweenness
         in exact arithmetic, so the greedy search may add either and the group (and on some
@@ -484,14 +514,24 @@ nxo_prominent_greedy:
         pick one by a tie rule.
     networkx:
       call: "nx.prominent_group(G, 3, greedy = True)"
-      differs_on: *prominent_greedy_ties
+      undefined_on: [gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71,
+                     real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+                     single_node, weighted_dir]
+      undefined_reason: >-
+        NetworkX raises an error there: KeyError on a directed network with a weakly connected part that
+        is not strongly connected (finding F290), IndexError on pair and single_node, which have fewer
+        nodes than the group.
+      differs_on: [complete5_dir, complete6, cycle7_dir, kite, path10, real_small_senate_month,
+                   real_small_state_migration, star8, two_triangles_isolate]
+      differs_when: [edgeless]
       reason: >-
         Not uniquely defined on the listed fixtures: two nodes tie for the largest gain at
         some step (the definition's exact arithmetic finds the tie), and NetworkX's choice
         follows its sort of nodes by floating-point contribution; on each listed fixture the
         same procedure on the graph with its nodes renamed, mapped back, gives another
         answer (scripts/order_dependence.py names the renaming). On the other fixtures the
-        definition finds no tie and no renaming changes NetworkX's answer.
+        definition finds no tie and no renaming changes NetworkX's answer. On a network
+        without edges NetworkX returns a group of no nodes where three were asked (F291).
       note: >-
         On a directed graph the greedy search adds members by the same path-betweenness update
         as the exact one, which overstates contributions from the second member on (F115), so

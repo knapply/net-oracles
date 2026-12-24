@@ -89,6 +89,40 @@ def solve(a, b):
     return [m[i][n] for i in range(n)]
 
 
+def strong(n, arcs, gone=frozenset()) -> bool:
+    """Whether the nodes outside `gone` all reach each other along the arcs."""
+    left = [v for v in range(n) if v not in gone]
+    for flip in (False, True):
+        nxt = [[] for _ in range(n)]
+        for u, v in arcs:
+            nxt[v if flip else u].append(u if flip else v)
+        seen, todo = {left[0]}, [left[0]]
+        while todo:
+            for v in nxt[todo.pop()]:
+                if v not in seen and v not in gone:
+                    seen.add(v)
+                    todo.append(v)
+        if len(seen) < len(left):
+            return False
+    return True
+
+
+def connectivity(n, edges, directed=False) -> tuple[int, int]:
+    """(node, edge) connectivity by definition, for two nodes or more. Node: the fewest nodes whose
+    removal leaves a graph not (strongly) connected, n - 1 where no set does. Edge: the fewest arcs
+    that leave a set of nodes, over every set, up to 13 nodes; above, the fewest edges whose
+    removal disconnects, tried in sets of 0, 1, 2, ... (few are enough on the larger families)."""
+    both = lambda es: list(es) if directed else [*es, *((v, u) for u, v in es)]   # noqa: E731
+    arcs = both(edges)
+    node = next((k for k in range(n - 1) for c in combinations(range(n), k) if not strong(n, arcs, set(c))), n - 1)
+    if n > 13:
+        edge = next(k for k in range(len(edges) + 1) for c in combinations(edges, k)
+                    if not strong(n, both([e for e in edges if e not in c])))
+    else:
+        edge = min(sum(1 for u, v in arcs if mask >> u & 1 and not mask >> v & 1) for mask in range(1, (1 << n) - 1))
+    return node, edge
+
+
 def brute_directed(n, edges) -> dict:
     """The measures of the directed families by definition: two nodes are in one strong component when
     each reaches the other."""
@@ -103,7 +137,9 @@ def brute_directed(n, edges) -> dict:
                     todo.append(v)
         reach.append(seen)
     groups = {frozenset(v for v in reach[u] if u in reach[v]) for u in range(n)}
-    return {"strong_components": sorted((len(g) for g in groups), reverse=True)}
+    node, edge = connectivity(n, edges, True)
+    return {"strong_components": sorted((len(g) for g in groups), reverse=True),
+            "node_connectivity": node, "edge_connectivity": edge}
 
 
 def tarjan(n, edges, down_nodes, down_arcs, stale) -> tuple[list[int], int]:
@@ -203,6 +239,8 @@ def brute(n, edges) -> dict:
             if deg[u] == 0 or i in nbr[u]:
                 a[i][u] -= d * share
     out["pagerank"] = solve(a, [(1 - d) / n] * n)
+    if n > 1:
+        out["node_connectivity"], out["edge_connectivity"] = connectivity(n, edges)
     lap = [[F(deg[i]) if i == j else F(-1 if j in nbr[i] else 0) for j in range(n)] for i in range(n)]
     out["number_of_spanning_trees"] = int(det([r[1:] for r in lap[1:]])) if n > 1 else 1
     return out

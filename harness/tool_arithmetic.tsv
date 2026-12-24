@@ -39,10 +39,16 @@ community_nx_networkx_oracle.py	c[labels[x]] = c.get(labels[x], 0) + 1	input	-	c
 community_nx_networkx_oracle.py	p1, p2 = nx.community.kernighan_lin_bisection(g, (half, set(g) - half), max_iter=10,	input	-	count, numbering or bound: no answer is changed
 connectivity_networkx_oracle.py	out.append(tuple(float(k * 1000 + v) for v in sorted(c)))	input	-	numbering of nodes, edges or pairs
 connectivity_pyigraph_oracle.py	aux = [(2 * v, 2 * v + 1) for v in range(n)] + [(2 * u + 1, 2 * v) for u, v in arcs]	input	-	numbering of nodes, edges or pairs
+connectivity_pyigraph_oracle.py	cut = g.mincut(2 * s + 1, 2 * t, capacity=[1.0] * n + [float(n)] * (len(aux) - n))	input	-	numbering of nodes, edges or pairs
 connectivity_pyigraph_oracle.py	cut = {x // 2 for u, v in aux if u not in far and v in far for x in (u, v)}	input	-	input, numbering or bound: no answer is changed
+connectivity_pyigraph_oracle.py	flow = ig.Graph(n=2 * n, edges=aux, directed=True).maxflow(2 * s + 1, 2 * t,	input	-	numbering of nodes, edges or pairs
+connectivity_pyigraph_oracle.py	for p in check.flow_paths(aux, flow, 2 * s + 1, 2 * t)]	input	-	numbering of nodes, edges or pairs
 connectivity_pyigraph_oracle.py	out.append(tuple(float(k * 1000 + v) for v in sorted(b)))	input	-	numbering of nodes, edges or pairs
+connectivity_pyigraph_oracle.py	return [(2 * v, 2 * v + 1) for v in range(n)] + [(2 * u + 1, 2 * v) for u, v in arcs]	input	-	numbering of nodes, edges or pairs
+connectivity_pyigraph_oracle.py	return [[p[0] // 2] + [x // 2 for x in p if x % 2 == 0]	input	-	numbering of nodes, edges or pairs
 connectivity_pyigraph_oracle.py	return [sum(vals) / len(vals)] if vals else None	formula	-	mean over pairs
 connectivity_pyigraph_oracle.py	return h.vertex_connectivity(source=s, target=t, neighbors="error") + 1	scale	conn_local_node	counted as one path
+connectivity_pyigraph_oracle.py	return {aux[i][0] // 2 for i in cut.cut}	input	-	numbering of nodes, edges or pairs
 construct_networkx_oracle.py	relabel = lambda v: v if isinstance(v, int) else sum(bit << (d - 1 - i) for i, bit in enumerate(v)) # noqa: E731	input	-	numbering of nodes, edges or pairs
 core_networkx_oracle.py	d["length"] = 1.0 / d["weight"]	input	-	edge lengths given to the tool: reciprocal weights
 cpnet_oracle.py	r = a[mask] - np.outer(c, c)[mask]	formula	-	residual of the ties from the tool's coreness
@@ -58,12 +64,10 @@ descriptive_more_networkx_oracle.py	blau = 1 - np.sum(p * p)	formula	-	dyad, deg
 descriptive_more_networkx_oracle.py	cols["iqv"].append(UNDEF if k == 1 else blau / (1 - 1 / k))	formula	-	dyad, degree or attribute statistic from NetworkX's counts
 descriptive_more_networkx_oracle.py	cols["same"].append(counts[levels.index(code[v])] / total)	formula	-	dyad, degree or attribute statistic from NetworkX's counts
 descriptive_more_networkx_oracle.py	gini = (2 * np.sum(np.arange(1, n + 1) * s) / (n * s.sum()) - (n + 1) / n) if s.sum() > 0 else None	formula	-	dyad, degree or attribute statistic from NetworkX's counts
-descriptive_more_networkx_oracle.py	most += (c - 1) * (c - 2) // 2 if c >= 3 else 0	formula	-	dyad, degree or attribute statistic from NetworkX's counts
 descriptive_more_networkx_oracle.py	p = counts / total	formula	-	dyad, degree or attribute statistic from NetworkX's counts
 descriptive_more_networkx_oracle.py	paths = sum(d * (d - 1) // 2 for _, d in g.degree()) - 3 * tri	formula	-	dyad, degree or attribute statistic from NetworkX's counts
 descriptive_more_networkx_oracle.py	return [float(m), 0.0, float(n * (n - 1) // 2 - m)]	formula	-	dyad, degree or attribute statistic from NetworkX's counts
 descriptive_more_networkx_oracle.py	return [float(mutual), float(union - mutual), float(n * (n - 1) // 2 - union)]	formula	-	dyad, degree or attribute statistic from NetworkX's counts
-descriptive_more_networkx_oracle.py	return [mark(None if most == 0 else 1 - violations / most)]	formula	-	dyad, degree or attribute statistic from NetworkX's counts
 descriptive_more_networkx_oracle.py	tri = sum(nx.triangles(g).values()) // 3	formula	-	dyad, degree or attribute statistic from NetworkX's counts
 descriptive_networkx_oracle.py	mean = sum(finite) / len(finite)	formula	-	mean of the finite distances
 descriptive_networkx_oracle.py	return [float(len(nx.node_connected_component(g, v)) - 1) for v in nodes]	scale	reachability	- 1 if undirected
@@ -302,7 +306,7 @@ r_lib/declared.R	n > lim("nodes") || m > lim("edges") || n * m > lim("nm") || n 
 r_lib/pair.R	secs <- proc.time()[["elapsed"]] - t0	input	-	run time
 r_netrankr.R	betweenness = if (!isTRUE(e$weighted) && !isTRUE(e$normalized)) agg(rel("depend_sp"), "sum") / 2,	scale	betweenness	/ 2
 r_netrankr.R	identical(e$normalized, FALSE)) agg(rel("depend_curflow"), "sum") / 2,	scale	cx_cfb_raw	/ 2
-r_netrankr.R	information_centrality = if (!isTRUE(e$weighted)) igraph::vcount(g) * agg(rel("dist_resist"), "invsum"),	scale	information_centrality	vcount(g) *
+r_netrankr.R	information_centrality = if (!isTRUE(e$weighted)) igraph::vcount(g) * agg(rel("dist_resist"), "invsum"),	scale	information_centrality	n * aggregate_positions
 r_rem.R	a <- matrix(r$arr[, , 1], ncol = dim(r$arr)[2]) * decay_scale(plain)	scale	rem_transitive_product_decay	(c M) %*% (c M)
 r_rem.R	arr <- r$arr * decay_scale(spec)	scale	rem_inertia_decay,rem_sender_out_decay,rem_receiver_in_decay,rem_transitive_decay,rem_shared_out_decay,rem_shared_out_weighted_decay	c * remstats
 r_rem.R	as.list(c(cf[idx] / decay_scale(spec), rep(NaN, length(idx))))	scale	rem_fit_decay	coefficients divided by c

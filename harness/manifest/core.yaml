@@ -207,8 +207,8 @@ betweenness:
       call: "python-igraph: gu.betweenness(directed=d)"
     netrankr:
       call: >-
-        aggregate_positions(indirect_relations(g, 'depend_sp'), 'sum') / 2
-        (netrankr counts each unordered pair of ends twice)
+        aggregate_positions(indirect_relations(g, 'depend_sp'), 'sum') / 2: netrankr sums over
+        ordered pairs, the halving to unordered pairs is our script's
       undefined_when: [directed]
       undefined_on: [single_node]
       undefined_reason: >-

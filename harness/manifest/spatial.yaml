@@ -21,7 +21,9 @@
 # Oracle names: `definition` is spatial_definition_oracle.py (exact or
 # 60-digit decimal arithmetic), `scipy` spatial_scipy_oracle.py (scipy.spatial
 # distance functions and cKDTree as black boxes; the tie rules applied to
-# its output).
+# its output). SciPy has no great circle and no surface distance: in the four
+# ll3_surface entries and the tie entry it gives the height difference alone,
+# and the rest is our script, so those rows compare two scripts of ours.
 
 spatial_edge_lengths_ll3_surface:
   params: {fn: spatial_edge_lengths, crs: lonlat, dim: 3, height: surface}
@@ -31,7 +33,7 @@ spatial_edge_lengths_ll3_surface:
     definition:
       call: "lonlat with height, surface distance sqrt(great_circle^2 + dz^2): length of every edge between its endpoints, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "lonlat with height, surface distance sqrt(great_circle^2 + dz^2): length of every edge between its endpoints; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "lonlat with height, surface distance sqrt(great_circle^2 + dz^2): length of every edge between its endpoints; the distance is our script's: the great circle R atan2(|u x v|, u . v) with numpy, and the root of the sum of squares; SciPy gives the height difference |dz| alone (scipy.spatial.distance.cdist, cityblock)"
 
 spatial_within_ll3_surface:
   params: {fn: spatial_proximity, crs: lonlat, dim: 3, height: surface, r: 3000000.0}
@@ -41,7 +43,7 @@ spatial_within_ll3_surface:
     definition:
       call: "lonlat with height, surface distance sqrt(great_circle^2 + dz^2): every pair (i < j) within r, one line per pair, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "lonlat with height, surface distance sqrt(great_circle^2 + dz^2): every pair (i < j) within r, one line per pair; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "lonlat with height, surface distance sqrt(great_circle^2 + dz^2): every pair (i < j) within r, one line per pair; the distance is our script's: the great circle R atan2(|u x v|, u . v) with numpy, and the root of the sum of squares; SciPy gives the height difference |dz| alone (scipy.spatial.distance.cdist, cityblock); the search, every pair compared with r, is our script's too"
 
 spatial_knn_ll3_surface:
   params: {fn: spatial_proximity, crs: lonlat, dim: 3, height: surface, k: 3}
@@ -51,7 +53,7 @@ spatial_knn_ll3_surface:
     definition:
       call: "lonlat with height, surface distance sqrt(great_circle^2 + dz^2): the 3 nearest other points of each point, ties by index, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "lonlat with height, surface distance sqrt(great_circle^2 + dz^2): the 3 nearest other points of each point, ties by index; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "lonlat with height, surface distance sqrt(great_circle^2 + dz^2): the 3 nearest other points of each point, ties by index; the distance is our script's: the great circle R atan2(|u x v|, u . v) with numpy, and the root of the sum of squares; SciPy gives the height difference |dz| alone (scipy.spatial.distance.cdist, cityblock); the search, a sort of every other point by (distance, index), is our script's too"
 
 spatial_group_geometry_ll3_surface:
   params: {fn: spatial_group_geometry, crs: lonlat, dim: 3, height: surface, partition: mod3}
@@ -59,9 +61,9 @@ spatial_group_geometry_ll3_surface:
   tolerance: {rel: 1.0e-12, abs: 1.0e-7}
   oracles:
     definition:
-      call: "lonlat with height, surface distance sqrt(great_circle^2 + dz^2): size, centroid, mean and root mean square distance per group (node %% 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
+      call: "lonlat with height, surface distance sqrt(great_circle^2 + dz^2): size, centroid, mean and root mean square distance per group (node % 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "lonlat with height, surface distance sqrt(great_circle^2 + dz^2): size, centroid, mean and root mean square distance per group (node %% 3); scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "lonlat with height, surface distance sqrt(great_circle^2 + dz^2): size, centroid, mean and root mean square distance per group (node % 3); the centroid (the direction of the mean unit vector and the mean height) and the means are our script's; the distance is our script's: the great circle R atan2(|u x v|, u . v) with numpy, and the root of the sum of squares; SciPy gives the height difference |dz| alone (scipy.spatial.distance.cdist, cityblock)"
 
 spatial_edge_lengths_ll3_chord:
   params: {fn: spatial_edge_lengths, crs: lonlat, dim: 3, height: chord}
@@ -71,7 +73,7 @@ spatial_edge_lengths_ll3_chord:
     definition:
       call: "lonlat with height, straight-line (chord) distance on radius R + h: length of every edge between its endpoints, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "lonlat with height, straight-line (chord) distance on radius R + h: length of every edge between its endpoints; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "lonlat with height, straight-line (chord) distance on radius R + h: length of every edge between its endpoints; our script turns longitude and latitude into the points (R + h) u with numpy, scipy.spatial.distance.euclidean gives the length"
 
 spatial_within_ll3_chord:
   params: {fn: spatial_proximity, crs: lonlat, dim: 3, height: chord, r: 3000000.0}
@@ -81,7 +83,7 @@ spatial_within_ll3_chord:
     definition:
       call: "lonlat with height, straight-line (chord) distance on radius R + h: every pair (i < j) within r, one line per pair, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "lonlat with height, straight-line (chord) distance on radius R + h: every pair (i < j) within r, one line per pair; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "lonlat with height, straight-line (chord) distance on radius R + h: every pair (i < j) within r, one line per pair; our script turns longitude and latitude into the points (R + h) u with numpy; scipy.spatial.cKDTree.query_pairs gives the pairs, scipy.spatial.distance.euclidean their lengths"
 
 spatial_knn_ll3_chord:
   params: {fn: spatial_proximity, crs: lonlat, dim: 3, height: chord, k: 3}
@@ -91,7 +93,7 @@ spatial_knn_ll3_chord:
     definition:
       call: "lonlat with height, straight-line (chord) distance on radius R + h: the 3 nearest other points of each point, ties by index, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "lonlat with height, straight-line (chord) distance on radius R + h: the 3 nearest other points of each point, ties by index; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "lonlat with height, straight-line (chord) distance on radius R + h: the 3 nearest other points of each point, ties by index; our script turns longitude and latitude into the points (R + h) u with numpy; scipy.spatial.cKDTree.query with k = n gives the distance to every point; which three are the nearest is our script's sort by (distance, index)"
 
 spatial_group_geometry_ll3_chord:
   params: {fn: spatial_group_geometry, crs: lonlat, dim: 3, height: chord, partition: mod3}
@@ -99,9 +101,9 @@ spatial_group_geometry_ll3_chord:
   tolerance: {rel: 1.0e-12, abs: 1.0e-7}
   oracles:
     definition:
-      call: "lonlat with height, straight-line (chord) distance on radius R + h: size, centroid, mean and root mean square distance per group (node %% 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
+      call: "lonlat with height, straight-line (chord) distance on radius R + h: size, centroid, mean and root mean square distance per group (node % 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "lonlat with height, straight-line (chord) distance on radius R + h: size, centroid, mean and root mean square distance per group (node %% 3); scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "lonlat with height, straight-line (chord) distance on radius R + h: size, centroid, mean and root mean square distance per group (node % 3); the centroid (the direction of the mean unit vector and the mean height) and the means are our script's; our script turns longitude and latitude into the points (R + h) u with numpy, scipy.spatial.distance.euclidean gives the distances to the centroid"
 
 spatial_edge_lengths_ll2_chord:
   params: {fn: spatial_edge_lengths, crs: lonlat, dim: 2, height: chord}
@@ -111,7 +113,7 @@ spatial_edge_lengths_ll2_chord:
     definition:
       call: "lonlat without height, chord distance: length of every edge between its endpoints, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "lonlat without height, chord distance: length of every edge between its endpoints; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "lonlat without height, chord distance: length of every edge between its endpoints; our script turns longitude and latitude into the points (R + h) u with numpy, scipy.spatial.distance.euclidean gives the length"
 
 spatial_within_ll2_chord:
   params: {fn: spatial_proximity, crs: lonlat, dim: 2, height: chord, r: 3000000.0}
@@ -121,7 +123,7 @@ spatial_within_ll2_chord:
     definition:
       call: "lonlat without height, chord distance: every pair (i < j) within r, one line per pair, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "lonlat without height, chord distance: every pair (i < j) within r, one line per pair; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "lonlat without height, chord distance: every pair (i < j) within r, one line per pair; our script turns longitude and latitude into the points (R + h) u with numpy; scipy.spatial.cKDTree.query_pairs gives the pairs, scipy.spatial.distance.euclidean their lengths"
 
 spatial_knn_ll2_chord:
   params: {fn: spatial_proximity, crs: lonlat, dim: 2, height: chord, k: 3}
@@ -131,7 +133,7 @@ spatial_knn_ll2_chord:
     definition:
       call: "lonlat without height, chord distance: the 3 nearest other points of each point, ties by index, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "lonlat without height, chord distance: the 3 nearest other points of each point, ties by index; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "lonlat without height, chord distance: the 3 nearest other points of each point, ties by index; our script turns longitude and latitude into the points (R + h) u with numpy; scipy.spatial.cKDTree.query with k = n gives the distance to every point; which three are the nearest is our script's sort by (distance, index)"
 
 spatial_group_geometry_ll2_chord:
   params: {fn: spatial_group_geometry, crs: lonlat, dim: 2, height: chord, partition: mod3}
@@ -139,9 +141,9 @@ spatial_group_geometry_ll2_chord:
   tolerance: {rel: 1.0e-12, abs: 1.0e-7}
   oracles:
     definition:
-      call: "lonlat without height, chord distance: size, centroid, mean and root mean square distance per group (node %% 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
+      call: "lonlat without height, chord distance: size, centroid, mean and root mean square distance per group (node % 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "lonlat without height, chord distance: size, centroid, mean and root mean square distance per group (node %% 3); scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "lonlat without height, chord distance: size, centroid, mean and root mean square distance per group (node % 3); the centroid (the direction of the mean unit vector) and the means are our script's; our script turns longitude and latitude into the points (R + h) u with numpy, scipy.spatial.distance.euclidean gives the distances to the centroid"
 
 spatial_edge_lengths_pl3:
   params: {fn: spatial_edge_lengths, crs: planar, dim: 3}
@@ -151,7 +153,7 @@ spatial_edge_lengths_pl3:
     definition:
       call: "planar x, y with z as a third Euclidean axis: length of every edge between its endpoints, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "planar x, y with z as a third Euclidean axis: length of every edge between its endpoints; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "planar x, y with z as a third Euclidean axis: length of every edge between its endpoints; scipy.spatial.distance.euclidean gives the length"
 
 spatial_within_pl3:
   params: {fn: spatial_proximity, crs: planar, dim: 3, r: 5}
@@ -161,7 +163,7 @@ spatial_within_pl3:
     definition:
       call: "planar x, y with z as a third Euclidean axis: every pair (i < j) within r, one line per pair, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "planar x, y with z as a third Euclidean axis: every pair (i < j) within r, one line per pair; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "planar x, y with z as a third Euclidean axis: every pair (i < j) within r, one line per pair; scipy.spatial.cKDTree.query_pairs gives the pairs, scipy.spatial.distance.euclidean their lengths"
 
 spatial_knn_pl3:
   params: {fn: spatial_proximity, crs: planar, dim: 3, k: 3}
@@ -171,7 +173,7 @@ spatial_knn_pl3:
     definition:
       call: "planar x, y with z as a third Euclidean axis: the 3 nearest other points of each point, ties by index, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "planar x, y with z as a third Euclidean axis: the 3 nearest other points of each point, ties by index; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "planar x, y with z as a third Euclidean axis: the 3 nearest other points of each point, ties by index; scipy.spatial.cKDTree.query with k = n gives the distance to every point; which three are the nearest is our script's sort by (distance, index)"
 
 spatial_group_geometry_pl3:
   params: {fn: spatial_group_geometry, crs: planar, dim: 3, partition: mod3}
@@ -179,9 +181,9 @@ spatial_group_geometry_pl3:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "planar x, y with z as a third Euclidean axis: size, centroid, mean and root mean square distance per group (node %% 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
+      call: "planar x, y with z as a third Euclidean axis: size, centroid, mean and root mean square distance per group (node % 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "planar x, y with z as a third Euclidean axis: size, centroid, mean and root mean square distance per group (node %% 3); scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "planar x, y with z as a third Euclidean axis: size, centroid, mean and root mean square distance per group (node % 3); the centroid and the means are our script's (numpy); scipy.spatial.distance.euclidean gives the distances to the centroid"
 
 spatial_edge_lengths_c1:
   params: {fn: spatial_edge_lengths, crs: cartesian, dim: 1, metric: euclidean}
@@ -191,7 +193,7 @@ spatial_edge_lengths_c1:
     definition:
       call: "one-dimensional Cartesian: length of every edge between its endpoints, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "one-dimensional Cartesian: length of every edge between its endpoints; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "one-dimensional Cartesian: length of every edge between its endpoints; scipy.spatial.distance.euclidean gives the length"
 
 spatial_within_c1:
   params: {fn: spatial_proximity, crs: cartesian, dim: 1, metric: euclidean, r: 2}
@@ -201,7 +203,7 @@ spatial_within_c1:
     definition:
       call: "one-dimensional Cartesian: every pair (i < j) within r, one line per pair, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "one-dimensional Cartesian: every pair (i < j) within r, one line per pair; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "one-dimensional Cartesian: every pair (i < j) within r, one line per pair; scipy.spatial.cKDTree.query_pairs gives the pairs, scipy.spatial.distance.euclidean their lengths"
 
 spatial_knn_c1:
   params: {fn: spatial_proximity, crs: cartesian, dim: 1, metric: euclidean, k: 3}
@@ -211,7 +213,7 @@ spatial_knn_c1:
     definition:
       call: "one-dimensional Cartesian: the 3 nearest other points of each point, ties by index, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "one-dimensional Cartesian: the 3 nearest other points of each point, ties by index; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "one-dimensional Cartesian: the 3 nearest other points of each point, ties by index; scipy.spatial.cKDTree.query with k = n gives the distance to every point; which three are the nearest is our script's sort by (distance, index)"
 
 spatial_group_geometry_c1:
   params: {fn: spatial_group_geometry, crs: cartesian, dim: 1, metric: euclidean, partition: mod3}
@@ -219,9 +221,9 @@ spatial_group_geometry_c1:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "one-dimensional Cartesian: size, centroid, mean and root mean square distance per group (node %% 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
+      call: "one-dimensional Cartesian: size, centroid, mean and root mean square distance per group (node % 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "one-dimensional Cartesian: size, centroid, mean and root mean square distance per group (node %% 3); scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "one-dimensional Cartesian: size, centroid, mean and root mean square distance per group (node % 3); the centroid and the means are our script's (numpy); scipy.spatial.distance.euclidean gives the distances to the centroid"
 
 spatial_edge_lengths_c3_manhattan:
   params: {fn: spatial_edge_lengths, crs: cartesian, dim: 3, metric: manhattan}
@@ -231,7 +233,7 @@ spatial_edge_lengths_c3_manhattan:
     definition:
       call: "three-dimensional Manhattan: length of every edge between its endpoints, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "three-dimensional Manhattan: length of every edge between its endpoints; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "three-dimensional Manhattan: length of every edge between its endpoints; scipy.spatial.distance.cityblock gives the length"
 
 spatial_within_c3_manhattan:
   params: {fn: spatial_proximity, crs: cartesian, dim: 3, metric: manhattan, r: 6}
@@ -241,7 +243,7 @@ spatial_within_c3_manhattan:
     definition:
       call: "three-dimensional Manhattan: every pair (i < j) within r, one line per pair, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "three-dimensional Manhattan: every pair (i < j) within r, one line per pair; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "three-dimensional Manhattan: every pair (i < j) within r, one line per pair; scipy.spatial.cKDTree.query_pairs gives the pairs, scipy.spatial.distance.cityblock their lengths"
 
 spatial_knn_c3_manhattan:
   params: {fn: spatial_proximity, crs: cartesian, dim: 3, metric: manhattan, k: 3}
@@ -251,7 +253,7 @@ spatial_knn_c3_manhattan:
     definition:
       call: "three-dimensional Manhattan: the 3 nearest other points of each point, ties by index, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "three-dimensional Manhattan: the 3 nearest other points of each point, ties by index; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "three-dimensional Manhattan: the 3 nearest other points of each point, ties by index; scipy.spatial.cKDTree.query with k = n gives the distance to every point; which three are the nearest is our script's sort by (distance, index)"
 
 spatial_group_geometry_c3_manhattan:
   params: {fn: spatial_group_geometry, crs: cartesian, dim: 3, metric: manhattan, partition: mod3}
@@ -259,9 +261,9 @@ spatial_group_geometry_c3_manhattan:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "three-dimensional Manhattan: size, centroid, mean and root mean square distance per group (node %% 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
+      call: "three-dimensional Manhattan: size, centroid, mean and root mean square distance per group (node % 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "three-dimensional Manhattan: size, centroid, mean and root mean square distance per group (node %% 3); scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "three-dimensional Manhattan: size, centroid, mean and root mean square distance per group (node % 3); the centroid and the means are our script's (numpy); scipy.spatial.distance.cityblock gives the distances to the centroid"
 
 spatial_edge_lengths_c5_chebyshev:
   params: {fn: spatial_edge_lengths, crs: cartesian, dim: 5, metric: chebyshev}
@@ -271,7 +273,7 @@ spatial_edge_lengths_c5_chebyshev:
     definition:
       call: "five-dimensional Chebyshev: length of every edge between its endpoints, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "five-dimensional Chebyshev: length of every edge between its endpoints; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "five-dimensional Chebyshev: length of every edge between its endpoints; scipy.spatial.distance.chebyshev gives the length"
 
 spatial_within_c5_chebyshev:
   params: {fn: spatial_proximity, crs: cartesian, dim: 5, metric: chebyshev, r: 4}
@@ -281,7 +283,7 @@ spatial_within_c5_chebyshev:
     definition:
       call: "five-dimensional Chebyshev: every pair (i < j) within r, one line per pair, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "five-dimensional Chebyshev: every pair (i < j) within r, one line per pair; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "five-dimensional Chebyshev: every pair (i < j) within r, one line per pair; scipy.spatial.cKDTree.query_pairs gives the pairs, scipy.spatial.distance.chebyshev their lengths"
 
 spatial_knn_c5_chebyshev:
   params: {fn: spatial_proximity, crs: cartesian, dim: 5, metric: chebyshev, k: 3}
@@ -291,7 +293,7 @@ spatial_knn_c5_chebyshev:
     definition:
       call: "five-dimensional Chebyshev: the 3 nearest other points of each point, ties by index, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "five-dimensional Chebyshev: the 3 nearest other points of each point, ties by index; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "five-dimensional Chebyshev: the 3 nearest other points of each point, ties by index; scipy.spatial.cKDTree.query with k = n gives the distance to every point; which three are the nearest is our script's sort by (distance, index)"
 
 spatial_group_geometry_c5_chebyshev:
   params: {fn: spatial_group_geometry, crs: cartesian, dim: 5, metric: chebyshev, partition: mod3}
@@ -299,9 +301,9 @@ spatial_group_geometry_c5_chebyshev:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "five-dimensional Chebyshev: size, centroid, mean and root mean square distance per group (node %% 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
+      call: "five-dimensional Chebyshev: size, centroid, mean and root mean square distance per group (node % 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "five-dimensional Chebyshev: size, centroid, mean and root mean square distance per group (node %% 3); scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "five-dimensional Chebyshev: size, centroid, mean and root mean square distance per group (node % 3); the centroid and the means are our script's (numpy); scipy.spatial.distance.chebyshev gives the distances to the centroid"
 
 spatial_edge_lengths_c4_p3:
   params: {fn: spatial_edge_lengths, crs: cartesian, dim: 4, metric: minkowski, p: 3.0}
@@ -311,7 +313,7 @@ spatial_edge_lengths_c4_p3:
     definition:
       call: "four-dimensional Minkowski with p = 3: length of every edge between its endpoints, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "four-dimensional Minkowski with p = 3: length of every edge between its endpoints; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "four-dimensional Minkowski with p = 3: length of every edge between its endpoints; scipy.spatial.distance.minkowski (p = 3.0) gives the length"
 
 spatial_within_c4_p3:
   params: {fn: spatial_proximity, crs: cartesian, dim: 4, metric: minkowski, p: 3.0, r: 6}
@@ -321,7 +323,7 @@ spatial_within_c4_p3:
     definition:
       call: "four-dimensional Minkowski with p = 3: every pair (i < j) within r, one line per pair, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "four-dimensional Minkowski with p = 3: every pair (i < j) within r, one line per pair; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "four-dimensional Minkowski with p = 3: every pair (i < j) within r, one line per pair; scipy.spatial.cKDTree.query_pairs gives the pairs, scipy.spatial.distance.minkowski (p = 3.0) their lengths"
 
 spatial_knn_c4_p3:
   params: {fn: spatial_proximity, crs: cartesian, dim: 4, metric: minkowski, p: 3.0, k: 3}
@@ -331,7 +333,7 @@ spatial_knn_c4_p3:
     definition:
       call: "four-dimensional Minkowski with p = 3: the 3 nearest other points of each point, ties by index, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "four-dimensional Minkowski with p = 3: the 3 nearest other points of each point, ties by index; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "four-dimensional Minkowski with p = 3: the 3 nearest other points of each point, ties by index; scipy.spatial.cKDTree.query with k = n gives the distance to every point; which three are the nearest is our script's sort by (distance, index)"
 
 spatial_group_geometry_c4_p3:
   params: {fn: spatial_group_geometry, crs: cartesian, dim: 4, metric: minkowski, p: 3.0, partition: mod3}
@@ -339,9 +341,9 @@ spatial_group_geometry_c4_p3:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "four-dimensional Minkowski with p = 3: size, centroid, mean and root mean square distance per group (node %% 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
+      call: "four-dimensional Minkowski with p = 3: size, centroid, mean and root mean square distance per group (node % 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "four-dimensional Minkowski with p = 3: size, centroid, mean and root mean square distance per group (node %% 3); scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "four-dimensional Minkowski with p = 3: size, centroid, mean and root mean square distance per group (node % 3); the centroid and the means are our script's (numpy); scipy.spatial.distance.minkowski (p = 3.0) gives the distances to the centroid"
 
 spatial_edge_lengths_c2_p1_5:
   params: {fn: spatial_edge_lengths, crs: cartesian, dim: 2, metric: minkowski, p: 1.5}
@@ -351,7 +353,7 @@ spatial_edge_lengths_c2_p1_5:
     definition:
       call: "two-dimensional Minkowski with p = 1.5: length of every edge between its endpoints, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "two-dimensional Minkowski with p = 1.5: length of every edge between its endpoints; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "two-dimensional Minkowski with p = 1.5: length of every edge between its endpoints; scipy.spatial.distance.minkowski (p = 1.5) gives the length"
 
 spatial_within_c2_p1_5:
   params: {fn: spatial_proximity, crs: cartesian, dim: 2, metric: minkowski, p: 1.5, r: 3.5}
@@ -361,7 +363,7 @@ spatial_within_c2_p1_5:
     definition:
       call: "two-dimensional Minkowski with p = 1.5: every pair (i < j) within r, one line per pair, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "two-dimensional Minkowski with p = 1.5: every pair (i < j) within r, one line per pair; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "two-dimensional Minkowski with p = 1.5: every pair (i < j) within r, one line per pair; scipy.spatial.cKDTree.query_pairs gives the pairs, scipy.spatial.distance.minkowski (p = 1.5) their lengths"
 
 spatial_knn_c2_p1_5:
   params: {fn: spatial_proximity, crs: cartesian, dim: 2, metric: minkowski, p: 1.5, k: 3}
@@ -371,7 +373,7 @@ spatial_knn_c2_p1_5:
     definition:
       call: "two-dimensional Minkowski with p = 1.5: the 3 nearest other points of each point, ties by index, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "two-dimensional Minkowski with p = 1.5: the 3 nearest other points of each point, ties by index; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "two-dimensional Minkowski with p = 1.5: the 3 nearest other points of each point, ties by index; scipy.spatial.cKDTree.query with k = n gives the distance to every point; which three are the nearest is our script's sort by (distance, index)"
 
 spatial_group_geometry_c2_p1_5:
   params: {fn: spatial_group_geometry, crs: cartesian, dim: 2, metric: minkowski, p: 1.5, partition: mod3}
@@ -379,9 +381,9 @@ spatial_group_geometry_c2_p1_5:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "two-dimensional Minkowski with p = 1.5: size, centroid, mean and root mean square distance per group (node %% 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
+      call: "two-dimensional Minkowski with p = 1.5: size, centroid, mean and root mean square distance per group (node % 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "two-dimensional Minkowski with p = 1.5: size, centroid, mean and root mean square distance per group (node %% 3); scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "two-dimensional Minkowski with p = 1.5: size, centroid, mean and root mean square distance per group (node % 3); the centroid and the means are our script's (numpy); scipy.spatial.distance.minkowski (p = 1.5) gives the distances to the centroid"
 
 spatial_edge_lengths_c2_p1:
   params: {fn: spatial_edge_lengths, crs: cartesian, dim: 2, metric: minkowski, p: 1.0}
@@ -391,7 +393,7 @@ spatial_edge_lengths_c2_p1:
     definition:
       call: "Minkowski with p = 1 (the Manhattan distance): length of every edge between its endpoints, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "Minkowski with p = 1 (the Manhattan distance): length of every edge between its endpoints; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "Minkowski with p = 1 (the Manhattan distance): length of every edge between its endpoints; scipy.spatial.distance.minkowski (p = 1.0) gives the length"
 
 spatial_within_c2_p1:
   params: {fn: spatial_proximity, crs: cartesian, dim: 2, metric: minkowski, p: 1.0, r: 4}
@@ -401,7 +403,7 @@ spatial_within_c2_p1:
     definition:
       call: "Minkowski with p = 1 (the Manhattan distance): every pair (i < j) within r, one line per pair, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "Minkowski with p = 1 (the Manhattan distance): every pair (i < j) within r, one line per pair; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "Minkowski with p = 1 (the Manhattan distance): every pair (i < j) within r, one line per pair; scipy.spatial.cKDTree.query_pairs gives the pairs, scipy.spatial.distance.minkowski (p = 1.0) their lengths"
 
 spatial_knn_c2_p1:
   params: {fn: spatial_proximity, crs: cartesian, dim: 2, metric: minkowski, p: 1.0, k: 3}
@@ -411,7 +413,7 @@ spatial_knn_c2_p1:
     definition:
       call: "Minkowski with p = 1 (the Manhattan distance): the 3 nearest other points of each point, ties by index, evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "Minkowski with p = 1 (the Manhattan distance): the 3 nearest other points of each point, ties by index; scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "Minkowski with p = 1 (the Manhattan distance): the 3 nearest other points of each point, ties by index; scipy.spatial.cKDTree.query with k = n gives the distance to every point; which three are the nearest is our script's sort by (distance, index)"
 
 spatial_group_geometry_c2_p1:
   params: {fn: spatial_group_geometry, crs: cartesian, dim: 2, metric: minkowski, p: 1.0, partition: mod3}
@@ -419,9 +421,9 @@ spatial_group_geometry_c2_p1:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "Minkowski with p = 1 (the Manhattan distance): size, centroid, mean and root mean square distance per group (node %% 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
+      call: "Minkowski with p = 1 (the Manhattan distance): size, centroid, mean and root mean square distance per group (node % 3), evaluated from the definition in exact or 60-digit decimal arithmetic"
     scipy:
-      call: "Minkowski with p = 1 (the Manhattan distance): size, centroid, mean and root mean square distance per group (node %% 3); scipy.spatial (cKDTree.query_pairs, cKDTree.query with k = n re-ranked by (distance, index), scipy.spatial.distance functions for lengths and dispersion)"
+      call: "Minkowski with p = 1 (the Manhattan distance): size, centroid, mean and root mean square distance per group (node % 3); the centroid and the means are our script's (numpy); scipy.spatial.distance.minkowski (p = 1.0) gives the distances to the centroid"
 
 spatial_within_ll3_surface_tie:
   params: {fn: spatial_proximity, crs: lonlat, dim: 3, height: surface, r: 100000.0}
@@ -431,4 +433,4 @@ spatial_within_ll3_surface_tie:
     definition:
       call: "lonlat with height, surface distance, r = 100000: a copied location sits exactly 100000 above its original, so the pair is at distance exactly r and is within (<=); evaluated from the definition in 60-digit decimal arithmetic"
     scipy:
-      call: "the same pairs from the surface distance sqrt(gc^2 + dz^2) with gc from numpy's atan2 of the cross and dot products of the unit vectors and dz from scipy.spatial.distance.cdist (cityblock) on the heights; within means <= r"
+      call: "the same pairs from the surface distance sqrt(gc^2 + dz^2) computed and compared by our script, with gc from numpy's atan2 of the cross and dot products of the unit vectors; SciPy gives |dz| alone (scipy.spatial.distance.cdist, cityblock, on the heights); within means <= r"

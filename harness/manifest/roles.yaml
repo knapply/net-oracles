@@ -424,7 +424,9 @@ information_centrality:
         returns rounding residue, -4.8e-16 for the six triangle nodes and 0 for the isolate, where
         the definition oracle has no value for the triangle nodes (NA) and 0 for the isolate.
     netrankr:
-      call: "vcount(g) * aggregate_positions(indirect_relations(g, 'dist_resist'), 'invsum')"
+      call: >-
+        n * aggregate_positions(indirect_relations(g, 'dist_resist'), 'invsum'): netrankr gives
+        1 over the sum of the resistance distances, the factor n is our script's
       undefined_when: [directed, disconnected]
       undefined_on: [single_node]
       undefined_reason: >-
@@ -688,7 +690,7 @@ block_density:
   tolerance: {rel: 1.0e-12, abs: 0}
   oracles:
     definition:
-      call: "ties / pairs per ordered pair of blocks, diagonal excluded, exact arithmetic; one row per block, NaN where there are no pairs (0 / 0)"
+      call: "ties / pairs per ordered pair of blocks, diagonal excluded, exact arithmetic; one row per block, NaN where a pair of blocks has no node pairs"
     sna:
       call: "sna::blockmodel(m, v %% 3, block.content = 'density')$block.model"
       undefined_on: [single_node]
