@@ -994,8 +994,13 @@ def _hits_bound(n, edges, directed, params, step):
 
 
 def tolerance(spec: dict, ospec: dict) -> tuple[float, float]:
-    """(rel, abs) of an oracle: its own tolerance, else the entry's."""
-    t = ospec.get("tolerance") if "tolerance" in ospec else spec.get("tolerance") or {}
+    """(rel, abs) of an oracle: its own tolerance, else the entry's. A power-iteration side
+    (`power_step`, `power_tol`) of a `conditioned` entry takes the entry's: its own tolerance is the
+    largest that its stopping rule leaves on the committed fixtures (harness/check_manifest.py
+    power_tolerance_problems), which the reference outputs need and a fuzz graph does not, since
+    the bound of the graph itself is computed here (conditioned_bound) for a pair that differs."""
+    own = "tolerance" in ospec and not (spec.get("conditioned") and ("power_step" in ospec or "power_tol" in ospec))
+    t = ospec.get("tolerance") if own else spec.get("tolerance") or {}
     t = t or {}
     return float(t.get("rel", 0)), float(t.get("abs", 0))
 
