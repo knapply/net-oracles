@@ -391,10 +391,14 @@ betweenness_weighted:
         every input with a negative weight (both small networks that have one are listed), so the
         real networks of the sized tier are covered too.
       differs_when: [zero_weights]
+      differs_on: [real_mid_activsg2000]
       reason: >-
-        O7: shortest paths through an edge of length 0: the tool counts paths at tied
-        distances, so the two ends of the edge are each other's predecessors and a
-        node is credited with paths it is not on (fuzz.md).
+        O7: shortest paths through an edge of length 0: the tool counts paths at tied distances, so
+        the two ends of the edge are each other's predecessors and a node is credited with paths it
+        is not on (fuzz.md). On activsg2000 NetworKit compares path lengths as floating-point sums,
+        so paths of equal decimal length (weights with up to five decimals) added in another order
+        do not tie: 16,870.5294 at one node, where path counting in exact integer lengths gives
+        16,870.0588, as igraph does.
     bctpy:
       call: "bct.betweenness_wei(L), L = shortest parallel edge as length"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]

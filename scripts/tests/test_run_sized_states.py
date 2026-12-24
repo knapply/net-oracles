@@ -194,29 +194,106 @@ class Plan(unittest.TestCase):
         self.assertEqual(bad, [])
         self.assertEqual(sized.skip_state("a reason of a new shape"), "script")
 
-    def declined(self) -> dict[str, int]:
+    def declined(self, manifest) -> dict[str, int]:
+        """The pairs per oracle the committed packs record as declined and the manifest still plans:
+        neither declared undefined for the tool on the fixture nor over the tool's size limit."""
+        import gen
+        size = {s.name: s for s in gen.SPECS}
         out: dict[str, int] = {}
         for p in sorted((HARNESS / "golden-sized").glob("*/*.json.gz")):
             pack = json.loads(gzip.decompress(p.read_bytes()))
-            n = sum(1 for why in pack["skipped"].values() if why.startswith("declined"))
-            if n:
-                out[pack["oracle"]] = out.get(pack["oracle"], 0) + n
+            o, f, tags, n = pack["oracle"], pack["fixture"], None, None
+            for k, why in pack["skipped"].items():
+                if why != run_sized.DECLINED:
+                    continue
+                block = (manifest.get(k) or {"oracles": {}})["oracles"].get(o)
+                if block is None or f in (block.get("undefined_on") or []):
+                    continue
+                if tags is None:
+                    tags, n = sized_fixture_tags(f), sized_fixture_nodes(f, size)
+                if tags & set(block.get("undefined_when") or []):
+                    continue
+                if n > (block.get("size_limit") or {}).get("nodes", float("inf")):
+                    continue
+                out[o] = out.get(o, 0) + 1
         return out
 
     def test_pairs_a_script_declined_without_a_reason_do_not_grow(self):
-        """A pair the script ran and wrote nothing for carries no reason (867 in the committed
-        packs). Until each is declared or answered, its count per oracle may not rise
+        """A pair the script ran and wrote nothing for carries no reason. Each was given a value, a
+        declaration or a size limit (867 before); what the committed packs still hold may not rise
         (harness/sizes/declined_ceiling.tsv)."""
+        import common
+        import copy
+        manifest = common.load_manifest()
         rows = [ln.split("\t") for ln in (HARNESS / "sizes" / "declined_ceiling.tsv").read_text().splitlines()
                 if ln and not ln.startswith("#")][1:]
         ceiling = {o: int(n) for o, n in rows}
+
         def over(found):
             return {o: (n, ceiling.get(o, 0)) for o, n in found.items() if n > ceiling.get(o, 0)}
-        got = self.declined()
+        got = self.declined(manifest)
         self.assertEqual(over(got), {}, "declined pairs above the ceiling (oracle: found, allowed)")
-        # the plants: one pair more than an oracle's line, and an oracle with no line
-        self.assertEqual(over({"networkx": ceiling["networkx"] + 1}), {"networkx": (ceiling["networkx"] + 1, ceiling["networkx"])})
+        self.assertEqual({o: n for o, n in ceiling.items() if n > got.get(o, 0)}, {},
+                         "the ceiling is above what the packs hold: lower it")
+        # the plants: an oracle with no line, and one more pair than the packs hold
         self.assertEqual(over({"a_new_tool": 1}), {"a_new_tool": (1, 0)})
+        o = "igraph"
+        self.assertEqual(over({o: ceiling.get(o, 0) + 1}), {o: (ceiling.get(o, 0) + 1, ceiling.get(o, 0))})
+
+    def silent_task(self, body: str):
+        """A planted script run through the whole path: chunks, pack, and the check for silence."""
+        case = Planted("run_script")
+        case.setUp()
+        saved = sized.GOLDEN_SIZED
+        sized.GOLDEN_SIZED = case.tmp / "packs"
+        try:
+            task = case.run_script(body)
+            task.failed = False
+            run_sized.pack_task(task, {v: "values" for v in ENTRIES}, {})
+            return task, run_sized.silent("networkx", "fx_planted", ENTRIES)
+        finally:
+            sized.GOLDEN_SIZED = saved
+            case.tearDown()
+
+    def test_a_newly_silent_pair_fails_the_group(self):
+        """The plant: a script that skips one entry without a word. It ends as `declined`, and the
+        run fails and names it; a script that says why ends as the tool's rejection instead."""
+        quiet = LOOP.replace('raise ValueError("planted failure of the tool on entry c")', "continue")
+        task, found = self.silent_task(quiet)
+        self.assertEqual(found, ["c"])
+        self.assertEqual(task.skipped["networkx"], {"c": run_sized.DECLINED})
+        self.assertEqual(run_sized.verdict([task], []), 0, "nothing else fails this run")
+        self.assertEqual(run_sized.verdict([task], [], (), ["networkx fx_planted: c"]), 1)
+        _, found = self.silent_task(LOOP.replace("if entry ==", "if entry == 'none' and"))
+        self.assertEqual(found, [])
+
+    def test_a_refusal_printed_by_a_python_unit_is_read_as_the_tools(self):
+        """harness/unit.py prints `refused (undeclared): V on F: why`; the pattern read only
+        `V on F: why`, and every refusal of a Python unit was recorded as silence."""
+        said = LOOP.replace('raise ValueError("planted failure of the tool on entry c")',
+                            'print("  refused (undeclared): c on fx_planted: planted refusal"); continue')
+        task, found = self.silent_task(said)
+        self.assertEqual(found, [])
+        self.assertTrue(task.skipped["networkx"]["c"].startswith("rejected by the tool: planted refusal"))
+
+    def test_silence_of_one_script_never_replaces_anothers_reason(self):
+        why = "rejected by the tool: planted"
+        self.assertEqual(run_sized.merge_skips({"c": why}, {"c": run_sized.DECLINED}), {"c": why})
+        self.assertEqual(run_sized.merge_skips({"c": run_sized.DECLINED}, {"c": why}), {"c": why})
+        self.assertEqual(run_sized.merge_skips({}, {"c": run_sized.DECLINED}), {"c": run_sized.DECLINED})
+
+    def test_a_script_is_planned_only_for_the_area_and_tool_it_serves(self):
+        """layout_random_networkx_oracle.py (AREA layout) was run for every NetworkX pair, and
+        communities_pyigraph_oracle.py (ORACLE pyigraph) for none of python-igraph's."""
+        import common
+        areas = list(common.load_manifest_by_area())
+        oracles = HARNESS / "oracles"
+        self.assertEqual(run_sized.script_areas(oracles / "layout_random_networkx_oracle.py", areas), {"layout"})
+        self.assertIsNone(run_sized.script_areas(oracles / "networkit_oracle.py", areas))
+        self.assertEqual(sized.oracle_name(oracles / "communities_pyigraph_oracle.py"), "pyigraph")
+        self.assertEqual(sized.oracle_name(oracles / "subgroups_networkx_oracle.py"), "networkx")
+        task_free = run_sized.verdict([], [], ["networkx fx_planted: a"])
+        self.assertEqual(task_free, 1, "an admitted pair no script serves fails")
 
     def undeclared_rejections(self, manifest) -> list[str]:
         """Committed skips where the tool rejected or failed on the input (`rejected by the tool`,
@@ -270,6 +347,15 @@ def sized_fixture_tags(name: str) -> set[str]:
     n, edges, weights, types = gen.build(spec)
     return (common.structure_tags(n, edges, spec.directed, weights, types)
             | {"directed" if spec.directed else "undirected"})
+
+
+def sized_fixture_nodes(name: str, specs: dict) -> int:
+    import yaml
+    entry = HARNESS / "sizes" / "catalogue" / "entries" / f"{name}.yaml"
+    if entry.exists():
+        return int(yaml.safe_load(entry.read_text())["graph"]["nodes"])
+    import gen
+    return gen.build(specs[name])[0]
 
 
 def r_function(text: str, name: str) -> str:

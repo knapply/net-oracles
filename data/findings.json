@@ -978,7 +978,7 @@
   "reproduction": null,
   "observed": "isolates missing",
   "expected": "a clique of one node",
-  "evidence": null,
+  "evidence": "NetworKit 11.3 lists it: on three nodes with one edge the cliques are {0, 1} and {2}.",
   "references": []
  },
  {
@@ -992,7 +992,7 @@
   "reproduction": null,
   "observed": "12.0 against 12.5",
   "expected": "12.5",
-  "evidence": "Cause not identified.",
+  "evidence": "The diameter is cut to a whole number (F140). Cause of the Laplacian's difference not identified.",
   "references": []
  },
  {
@@ -1801,6 +1801,20 @@
   "observed": "hubs (1, 0) and authorities (0, 0) on 1 -> 0; R igraph (the harness's pinned build) gives hub 1 and authority NaN at node 0 on the same graph. On 0 -> 1 both are right, and so is python-igraph on every one-arc digraph of three or four nodes tried (2 -> 0, 0 -> 2, 1 -> 2, 3 -> 1) and on two- and three-arc digraphs",
   "expected": "hubs (0, 1) and authorities (1, 0): A = [[0, 0], [1, 0]] has the single nonzero singular value 1, left vector e_1 (the hub, node 1) and right vector e_0 (the authority, node 0); the value is unique (runner/hits_spectrum.py: unique, gap 1)",
   "evidence": "Run as black boxes (GPL: igraph's code was not read). The fuzz triage of run 50747857120 met it on the two-node case effective_size_weighted--any--0c6c6dc7 (the arc 1 -> 0 of weight 0, read unweighted by HITS) once the igraph and python-igraph blocks of the HITS entries stopped waiving bipartite, symmetric_nodes and not_strongly_connected graphs, which had hidden it. Known keys O27 (fuzz.md), case hits_hubs--pyigraph--bf63f8ee",
+  "references": []
+ },
+ {
+  "id": "F140",
+  "tool": "networkit",
+  "version": "11.3",
+  "measure": "diameter",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "The exact weighted diameter is cut to a whole number",
+  "reproduction": "import networkit as nk\ng = nk.Graph(3, weighted=True)\ng.addEdge(0, 1, 1.5)\ng.addEdge(1, 2, 2.25)\nd = nk.distance.Diameter(g, algo=nk.distance.DiameterAlgo.EXACT)\nd.run()\nprint(d.getDiameter())   # (3, 0)",
+  "observed": "3 on the path of lengths 1.5 and 2.25, 0 on one edge of length 0.5, 12 on two edges of length 6.25",
+  "expected": "3.75, 0.5 and 12.5: the largest shortest-path distance, which NetworKit's own APSP gives",
+  "evidence": "On 61 random weighted graphs every difference from the definition is the fraction cut off or a graph without nodes; where the lengths are whole numbers the two agree. A negative length is a separate matter: the exact search does not end on a path of three nodes with one length -1, so the harness does not run it there. F067 is the first sighting (12.0 against 12.5).",
   "references": []
  }
 ]
