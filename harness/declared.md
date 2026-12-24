@@ -132,8 +132,9 @@ Most of them are of three kinds.
 - **A value that is not unique.** Ties broken by the tool's own order, a randomized procedure, a
   repeated eigenvalue. The check is of the object, not the number: the tool's answer must be one
   of the valid ones (`property`). What is left are answers whose defining property needs a solver
-  (an optimal matching, a tour's bound, a clique tree) or has none that a wrong answer would fail (a
-  randomized community search, a heuristic without a stated guarantee).
+  (an optimal matching in a general graph, a k-factor) or has none that a wrong answer would fail (the
+  mean of a randomized search, a heuristic without a stated guarantee). A property is a necessary
+  condition, and says so: a partition that no merge of two communities improves need not be the best.
 - **A defect of the tool.** The value is wrong by the definition, with a finding. The form is the
   defect reproduced: the definition evaluated with the defect, as an entry of its own.
 

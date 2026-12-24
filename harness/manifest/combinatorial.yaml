@@ -46,6 +46,7 @@ max_weight_clique_nodes:
   oracles:
     networkx:
       call: "nx.max_weight_clique(G)[0] (members in the order NetworkX's branch and bound adds them)"
+      expect: [{property: max_weight_clique_valid}]
       differs_on: [gnp_und_sparse, kite, path10, real_small_activsg200, real_small_senate_month,
         star8]
       reason: >-

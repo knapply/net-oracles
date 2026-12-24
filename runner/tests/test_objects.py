@@ -307,6 +307,90 @@ class ToolAnswers(unittest.TestCase):
         self.assertEqual(run("steiner_mehlhorn_valid", ring, [3.0, 0.0]), [0.0, 0.0])      # a leaf that is none
 
 
+    def test_merge_optimum(self):
+        # two triangles joined by an edge: the triangles are the optimum; a split one can be merged
+        g = objects.Graph(6, False, [(0, 1, 1.0), (1, 2, 1.0), (0, 2, 1.0), (2, 3, 1.0),
+                                     (3, 4, 1.0), (4, 5, 1.0), (3, 5, 1.0)])
+        self.assertEqual(run("no_better_merge", g, [0.0] * 3 + [1.0] * 3), [1.0])
+        self.assertEqual(run("no_better_merge", g, [0.0, 0.0, 2.0] + [1.0] * 3), [0.0])
+        self.assertEqual(run("no_better_merge", g, [0.0] * 3 + [1.0] * 3, {"resolution": 0.1}), [0.0])
+        cols = [(0.0, 0.0)] * 3 + [(1.0, 1.0)] * 3
+        self.assertEqual(run("no_better_merge_arcs", g, cols), [1.0, 1.0])
+        cols[2] = (0.0, 2.0)
+        self.assertEqual(run("no_better_merge_arcs", g, cols), [1.0, 0.0])
+        cols[2] = (2.0, 0.0)
+        self.assertEqual(run("no_better_merge_arcs", g, cols), [1.0, 1.0])      # a lone node: gain 2 - 1 * 2
+        # one arc: joining its ends gains 1 - 1 = 0 in a directed graph, 1 / 2 in an undirected one
+        self.assertEqual(run("no_better_merge_arcs", objects.Graph(2, True, [(0, 1, 1.0)]), [0.0, 1.0]), [1.0])
+        self.assertEqual(run("no_better_merge", objects.Graph(2, True, [(0, 1, 1.0)]), [0.0, 1.0]), [0.0])
+        for e, c in (("nx_naive_greedy_exact", "no_better_merge"), ("nx_louvain_seeded", "no_better_merge_arcs")):
+            g, good = self.tool("networkx", e, "karate")
+            self.assertEqual(run(c, g, good), [1.0])
+            alone = list(good)
+            alone[11] = 99.0                                                    # its one neighbour is node 0
+            self.assertEqual(run(c, g, alone), [0.0])
+
+    def test_tree_decompositions(self):
+        g, good = self.tool("networkx", "ap_tw_min_degree", "kite")
+        self.assertEqual(run("tree_decomposition_valid", g, good), [1.0, 1.0])
+        self.assertEqual(run("tree_decomposition_valid", g, [4.0] + good[1:]), [1.0, 0.0])     # the width
+        self.assertEqual(run("tree_decomposition_valid", g, good[:-1]), [0.0, 1.0])            # a link left out
+        self.assertEqual(run("tree_decomposition_valid", g, good + [good[-1]]), [0.0, 1.0])    # a cycle
+        g, good = self.tool("networkx", "st_junction", "kite")
+        self.assertEqual(run("junction_tree_valid", g, good), [1.0, 1.0])
+        self.assertEqual(run("junction_tree_valid", g, good[:-1])[0], 0.0)
+        at = good.index((1.0, 7.0))
+        self.assertEqual(run("junction_tree_valid", g, good[:at] + [(1.0, 6.0)] + good[at + 1:])[1], 0.0)
+        g, good = self.tool("networkx", "st_chordal_order", "kite")
+        self.assertEqual(run("chordal_cliques_valid", g, good), [1.0])
+        self.assertEqual(run("chordal_cliques_valid", g, good[1:]), [0.0])
+        self.assertEqual(run("chordal_cliques_valid", g, good + [(1.0, 3.0)]), [0.0])          # not maximal
+        ring = objects.Graph(4, False, [(0, 1, 1.0), (1, 2, 1.0), (2, 3, 1.0), (3, 0, 1.0)])
+        self.assertEqual(run("chordal_cliques_valid", ring, [(0.0, 1.0), (1.0, 2.0), (2.0, 3.0), (0.0, 3.0)]), [0.0])
+
+    def test_planar_embedding(self):
+        g, good = self.tool("networkx", "st_embedding", "kite")
+        self.assertEqual(run("planar_embedding_valid", g, good), [1.0, 1.0])
+        swapped = list(good)
+        swapped[1], swapped[2] = swapped[2], swapped[1]                 # another rotation at node 0
+        self.assertEqual(run("planar_embedding_valid", g, swapped), [1.0, 0.0])
+        other = list(good)
+        other[1] = 9.0                                                  # no neighbour of node 0
+        self.assertEqual(run("planar_embedding_valid", g, other), [0.0, 0.0])
+        with self.assertRaises(objects.ObjectError):
+            run("planar_embedding_valid", g, [-1.0])
+
+    def test_cycle_basis(self):
+        g, good = self.tool("networkx", "cyc_basis", "multi_loops_und")
+        self.assertEqual(run("cycle_basis_valid", g, good), [1.0, 1.0])
+        self.assertEqual(run("cycle_basis_valid", g, good[1:]), [1.0, 0.0])                    # one short
+        self.assertEqual(run("cycle_basis_valid", g, good[1:] + [good[1]]), [1.0, 0.0])        # dependent
+        self.assertEqual(run("cycle_basis_valid", g, [(0.0, 1.0, 2.0)] + good[1:])[0], 0.0)    # no cycle
+
+    def test_max_weight_clique(self):
+        g, good = self.tool("networkx", "max_weight_clique_nodes", "karate")
+        self.assertEqual(run("max_weight_clique_valid", g, good), [1.0, 1.0])
+        self.assertEqual(run("max_weight_clique_valid", g, good[1:]), [1.0, 0.0])
+        self.assertEqual(run("max_weight_clique_valid", g, [float(v) for v in range(g.n)])[0], 0.0)
+
+    def test_tours(self):
+        g, good = self.tool("networkx", "gt_tsp_christofides_tour", "karate")
+        self.assertEqual(run("christofides_tour_valid", g, good), [1.0, 1.0, 1.0])
+        self.assertEqual(run("christofides_tour_valid", g, [good[0] + 1] + good[1:]), [1.0, 0.0, 1.0])
+        self.assertEqual(run("christofides_tour_valid", g, good[:-1]), [0.0, 0.0, 0.0])
+        # a path of eight nodes: twice its tree is 14, the tour that jumps about is longer
+        path = objects.Graph(8, False, [(i, i + 1, 1.0) for i in range(7)])
+        jump = [0.0, 7.0, 1.0, 6.0, 2.0, 5.0, 3.0, 4.0, 0.0]
+        self.assertEqual(run("christofides_tour_valid", path, [32.0] + jump), [1.0, 1.0, 0.0])
+        g, good = self.tool("networkx", "st_tsp", "kite")
+        self.assertEqual(run("tour_walks_valid", g, good), [1.0] * 4)
+        for i, k in ((0, 0), (1, int(good[0]) + 1), (2, int(good[0] + good[int(good[0]) + 1]) + 2)):
+            bad = list(good)
+            bad[k + 1] = 9.0 if bad[k + 1] != 9.0 else 0.0              # node 9 hangs on node 8 alone
+            got = run("tour_walks_valid", g, bad)
+            self.assertEqual((got[i], sum(got[:3])), (0.0, 2.0), i)
+
+
 class Decoding(unittest.TestCase):
     def test_lines_round_trip_through_the_flat_vector(self):
         for lines, want in (([1.0, 2.0], [1.0, 2.0]), ([(1.0,), (2.0,)], [1.0, 2.0]),

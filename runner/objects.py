@@ -28,6 +28,7 @@ gives the zero it must.
 import heapq
 import math
 from fractions import Fraction
+from itertools import combinations
 
 
 class ObjectError(ValueError):
@@ -507,6 +508,53 @@ def _greatest_bipartite_matching(adj):
     return size
 
 
+def _merge_optimum(g, params, lines, directed):
+    rows = [group(ln) for ln in lines]
+    if len(rows) != g.n or len({len(r) for r in rows}) > 1:
+        raise ObjectError("not the same number of labels for every node")
+    adj = g.simple_adj()
+    arcs = ({(a, c) for a, c, _w in g.edges if a != c} if directed else {(a, c) for a in adj for c in adj[a]})
+    out_deg, in_deg = [0] * g.n, [0] * g.n
+    for a, c in arcs:
+        out_deg[a] += 1
+        in_deg[c] += 1
+    res, good = Fraction(str(params.get("resolution", 1))), []
+    for k in range(len(rows[0]) if rows else 1):
+        lab = [r[k] for r in rows]
+        potts = bool(rows) and len(rows[0]) == 2 and k == 0
+        size = {x: [0, 0, 0] for x in lab}     # nodes, arcs out, arcs in
+        for v, x in enumerate(lab):
+            size[x] = [size[x][0] + 1, size[x][1] + out_deg[v], size[x][2] + in_deg[v]]
+        between = {}
+        for a, c in arcs:
+            if lab[a] != lab[c]:
+                p = (min(lab[a], lab[c]), max(lab[a], lab[c]))
+                between[p] = between.get(p, 0) + 1
+        # an undirected edge is two arcs here, so one rule serves both
+        good.append(b(all((x <= res * 2 * size[p][0] * size[q][0]) if potts else
+                          (len(arcs) * x <= res * (size[p][1] * size[q][2] + size[p][2] * size[q][1]))
+                          for (p, q), x in between.items())))
+    return good
+
+
+@check("no_better_merge")
+def _no_better_merge(g, params, lines):
+    """[1] per column of labels when no two communities, joined, have a larger quality: where every
+    procedure that merges communities while that gains stops (Clauset, Newman and Moore 2004; Blondel
+    et al. 2008; Traag, Waltman and van Eck 2019, their gamma-separation). Quality: modularity of the
+    simple undirected graph at the entry's resolution; with two columns the first is the constant Potts
+    model's. It is a necessary condition: a partition can meet it and not be the best. Object: per node
+    its label, or its two labels."""
+    return _merge_optimum(g, params, lines, False)
+
+
+@check("no_better_merge_arcs")
+def _no_better_merge_arcs(g, params, lines):
+    """no_better_merge with the modularity of a directed graph (Leicht and Newman 2008) and its Potts
+    model where the graph is directed."""
+    return _merge_optimum(g, params, lines, g.directed)
+
+
 @check("bipartite_matching_maximum")
 def _bipartite_matching(g, params, lines):
     """[every pair an edge and no node in two pairs, as many pairs as a maximum matching has] of a
@@ -656,18 +704,7 @@ def _steiner(g, params, lines):
     for a, c, w in g.edges:
         if a != c:
             near[a][c] = near[c][a] = min(weigh(w), near[a].get(c, math.inf))
-    dist = {}
-    for s in terms:
-        d, heap = {}, [(Fraction(0), s)]
-        while heap:
-            x, v = heapq.heappop(heap)
-            if v in d:
-                continue
-            d[v] = x
-            for w, y in near[v].items():
-                if w not in d:
-                    heapq.heappush(heap, (x + y, w))
-        dist[s] = d
+    dist = {s: _distances(near, s) for s in terms}
     total, joined, rest = Fraction(0), set(terms[:1]), set(terms[1:])
     while rest:                                # Prim's algorithm on the terminals' distances
         x, t = min((dist[s].get(t, math.inf), t) for s in joined for t in rest)
@@ -675,6 +712,240 @@ def _steiner(g, params, lines):
         joined.add(t)
         rest.remove(t)
     return [b(ok), b(sum((weigh(w) for _a, _c, w in tree), Fraction(0)) <= total)]
+
+
+def _tree_of_bags(g, bags, links):
+    """Whether `bags` (node sets) joined by `links` (index pairs) are a tree decomposition of the
+    simple graph, a forest where it is disconnected: every node in a bag, every edge inside one, no
+    cycle of links, and the bags of each node connected."""
+    k, adj = len(bags), g.simple_adj()
+    if any(x is None for x in bags) or not acyclic(k, links, False) or (set().union(*bags) if bags else set()) != set(adj):
+        return False
+    if not all(any({a, c} <= x for x in bags) for a in adj for c in adj[a]):
+        return False
+    return all(sum(v in bags[i] and v in bags[j] for i, j in links) == sum(v in x for x in bags) - 1 for v in adj)
+
+
+def _bags_and_links(lines, heads):
+    """(rows, links) of lines that list bags, then (-1, i, j) per link of two of them; None when a
+    link names no bag. `heads` leading numbers of a bag's line are not members."""
+    rows = [group(ln) for ln in lines if group(ln)[0] != -1]
+    links = [tuple(index(x, len(rows)) for x in group(ln)[1:]) for ln in lines if group(ln)[0] == -1]
+    if any(len(x) != 2 or None in x for x in links) or any(len(r) < heads for r in rows):
+        return None
+    return rows, links
+
+
+@check("tree_decomposition_valid")
+def _tree_decomposition(g, params, lines):
+    """[a tree decomposition, whose stated width is its largest bag less one] of a width followed by
+    the bags and (-1, i, j) per tree edge. Any order of elimination gives one; how close its width is
+    to the treewidth is not judged (the greedy procedure states no bound)."""
+    if not lines or len(group(lines[0])) != 1:
+        raise ObjectError("the first line is the width")
+    got = _bags_and_links(lines[1:], 0)
+    if got is None:
+        return [0.0, 0.0]
+    bags = [node_set(g, r) for r in got[0]]
+    return [b(_tree_of_bags(g, bags, got[1])), b(group(lines[0])[0] == max((len(r) for r in got[0]), default=0) - 1)]
+
+
+@check("junction_tree_valid")
+def _junction_tree(g, params, lines):
+    """[the cliques, linked through their separators, are a tree decomposition without a clique
+    inside another; every separator is the intersection of any two of the cliques it joins] of a junction
+    tree: per node (0 for a clique or 1 for a separator, then the members), then (-1, i, j) per edge."""
+    got = _bags_and_links(lines, 1)
+    if got is None:
+        return [0.0, 0.0]
+    rows, links = got
+    kind, sets = [r[0] for r in rows], [node_set(g, r[1:]) for r in rows]
+    ends = {i: [] for i, k in enumerate(kind) if k == 1}
+    for i, j in links:
+        sep, other = (i, j) if kind[i] == 1 else (j, i)
+        if kind[sep] != 1 or kind[other] != 0:
+            return [0.0, 0.0]
+        ends[sep].append(other)
+    if None in sets or any(len(x) < 2 for x in ends.values()) or not set(kind) <= {0.0, 1.0}:
+        return [0.0, 0.0]
+    cliques = [x for x, k in zip(sets, kind) if k == 0]
+    nested = any(x <= y for i, x in enumerate(cliques) for j, y in enumerate(cliques) if i != j)
+    return [b(not nested and _tree_of_bags(g, sets, links)),
+            b(all(sets[i] == sets[x] & sets[y] for i, at in ends.items() for x, y in combinations(at, 2)))]
+
+
+@check("chordal_cliques_valid")
+def _chordal_cliques(g, params, lines):
+    """[1] when the lines are the maximal cliques, each once, of a chordal graph that contains the
+    simple graph: the graph H of all pairs inside a line covers every node and edge, loses all its
+    nodes when nodes whose later neighbours form a clique are removed one by one, and has exactly
+    these maximal cliques. Object: one line per clique."""
+    sets = [node_set(g, group(ln)) for ln in lines]
+    if None in sets or (set().union(*sets) if sets else set()) != set(range(g.n)):
+        return [0.0]
+    h = {v: set() for v in range(g.n)}
+    for x in sets:
+        for v in x:
+            h[v] |= x - {v}
+    if any(not near <= h[v] for v, near in g.simple_adj().items()):
+        return [0.0]
+    left = {v: set(x) for v, x in h.items()}
+    while left:
+        v = next((v for v, x in left.items() if all(x - {w} <= left[w] for w in x)), None)
+        if v is None:
+            return [0.0]
+        for w in left.pop(v):
+            left[w].discard(v)
+    want = set(_maximal_cliques(h))
+    return [b(len(sets) == len(want) and {frozenset(x) for x in sets} == want)]
+
+
+@check("planar_embedding_valid")
+def _planar_embedding(g, params, lines):
+    """[every node lists its neighbours once, in the simple graph; the rotations are planar: n - m + f
+    = 2 on every component with an edge, f the faces they trace] of a rotation system: per node its number
+    of neighbours, then the neighbours in cyclic order. An answer that the graph is not planar ([-1]) is not one, and has no test here."""
+    if lines == [-1.0]:
+        raise ObjectError("no embedding is given")
+    adj, turn, i = g.simple_adj(), {}, 0
+    for v in range(g.n):
+        k = _count(group(lines[i])[0]) if i < len(lines) else 0
+        turn[v] = [node(g, group(x)[0]) for x in lines[i + 1:i + 1 + k]]
+        i += 1 + k
+    if i != len(lines) or any(len(turn[v]) != len(adj[v]) or set(turn[v]) != adj[v] for v in adj):
+        return [0.0, 0.0]
+    after = {(v, w): turn[v][(k + 1) % len(turn[v])] for v in adj for k, w in enumerate(turn[v])}
+    todo, faces = set(after), 0
+    while todo:
+        v, w = todo.pop()
+        first, faces = (v, w), faces + 1
+        while True:                            # arrive at w from v, leave by the next in w's rotation
+            v, w = w, after[(w, v)]
+            if (v, w) == first:
+                break
+            todo.remove((v, w))
+    seen, parts = set(), 0
+    for v in adj:
+        if v not in seen and adj[v]:
+            part = reached(adj, v)
+            seen |= part
+            parts += 1
+    return [1.0, b(len(seen) - len(after) // 2 + faces == 2 * parts)]
+
+
+@check("cycle_basis_valid")
+def _cycle_basis(g, params, lines):
+    """[every line is a simple cycle of the graph (a loop: its node alone), parallel edges as one;
+    m - n + c lines, independent over GF(2)]: a basis of the cycle space of the graph without parallel edges."""
+    adj = g.simple_adj()
+    loops = {a for a, c, _w in g.edges if a == c}
+    bit = {e: i for i, e in enumerate(sorted({(min(a, c), max(a, c)) for a, c, _w in g.edges}))}
+    rows, ok = [], True
+    for ln in lines:
+        cyc = group(ln)
+        s = node_set(g, cyc)
+        if s is None or not s or len(cyc) == 2 or (len(cyc) == 1 and not s <= loops):
+            ok = False
+            continue
+        cyc = [int(x) for x in cyc]
+        steps = list(zip(cyc, cyc[1:] + cyc[:1]))
+        if len(cyc) > 2 and not all(c in adj[a] for a, c in steps):
+            ok = False
+            continue
+        rows.append(sum(1 << bit[(min(a, c), max(a, c))] for a, c in steps))
+    seen, parts = set(), 0
+    for v in adj:
+        if v not in seen:
+            seen |= reached(adj, v)
+            parts += 1
+    top = {}                                   # leading bit -> reduced row
+    for r in rows:
+        while r and r.bit_length() in top:
+            r ^= top[r.bit_length()]
+        if r:
+            top[r.bit_length()] = r
+    return [b(ok), b(len(lines) == len(top) == len(bit) - g.n + parts)]
+
+
+@check("max_weight_clique_valid")
+def _max_weight_clique(g, params, lines):
+    """[a clique; of the greatest weight there is] of a clique, node v weighing (7 v) mod 5 - 1: the
+    greatest is the largest sum of the positive weights inside a maximal clique. Object: the members."""
+    adj = g.simple_adj()
+    s = node_set(g, [x for ln in lines for x in group(ln)])
+    if s is None:
+        return [0.0, 0.0]
+    weigh = lambda v: (7 * v) % 5 - 1  # noqa: E731
+    best = max((sum(max(weigh(v), 0) for v in c) for c in _maximal_cliques(adj)), default=0)
+    return [b(clique(adj, s)), b(sum(map(weigh, s)) == best)]
+
+
+def _first_weights(g):
+    """{v: {w: weight}} of the simple undirected graph, a pair of parallel edges at the weight of its
+    first, and twice the weight of a minimum spanning tree (Prim), None when it is not connected."""
+    near = {v: {} for v in range(g.n)}
+    for a, c, w in g.edges:
+        if a != c and c not in near[a]:
+            near[a][c] = near[c][a] = Fraction(w)
+    total, seen, heap = Fraction(0), set(), [(Fraction(0), 0)] if g.n else []
+    while heap:
+        x, v = heapq.heappop(heap)
+        if v not in seen:
+            seen.add(v)
+            total += x
+            for w, y in near[v].items():
+                heapq.heappush(heap, (y, w))
+    return near, 2 * total if len(seen) == g.n else None
+
+
+@check("tour_walks_valid")
+def _tour_walks(g, params, lines):
+    """[1, 1, 1, 1] of three walks, each its number of nodes and then the nodes: each follows edges and
+    meets every node, the first two closed; and the first, by Christofides' (1976) procedure, is no
+    longer than twice a minimum spanning tree (the tree and a matching, which is at most half a tour,
+    and a tour is at most twice the tree). The greedy walk has no such bound."""
+    near, twice = _first_weights(g)
+    walks, i = [], 0
+    for _ in range(3):
+        k = _count(group(lines[i])[0]) if i < len(lines) else 0
+        walks.append([node(g, group(x)[0]) for x in lines[i + 1:i + 1 + k]])
+        i += 1 + k
+    if i != len(lines):
+        raise ObjectError("the lines are not three walks")
+    good = [bool(w) and None not in w and set(w) == set(range(g.n)) and all(c in near[a] for a, c in zip(w, w[1:]))
+            and (k == 2 or w[0] == w[-1]) for k, w in enumerate(walks)]
+    short = good[0] and twice is not None and sum(near[a][c] for a, c in zip(walks[0], walks[0][1:])) <= twice
+    return [b(x) for x in good + [short]]
+
+
+@check("christofides_tour_valid")
+def _christofides(g, params, lines):
+    """[a tour of the complete graph of shortest-path distances, every node once and back to node 0;
+    its stated length; no longer than twice a minimum spanning tree (as tour_walks_valid)] of a length
+    followed by the tour."""
+    near, twice = _first_weights(g)
+    flat = [group(x)[0] for x in lines]
+    tour = [node(g, x) for x in flat[1:]]
+    if twice is None or len(tour) != g.n + 1 or tour[0] != 0 or tour[-1] != 0 or set(tour) != set(range(g.n)):
+        return [0.0, 0.0, 0.0]
+    total = Fraction(0)
+    for a, c in zip(tour, tour[1:]):
+        total += _distances(near, a)[c]
+    stated = Fraction(flat[0]) if math.isfinite(flat[0]) else Fraction(-1)
+    return [1.0, b(abs(stated - total) <= Fraction(1, 10**9) * max(1, abs(total))), b(total <= twice)]
+
+
+def _distances(near, s):
+    """Shortest-path lengths from s ({v: {w: weight}}, weights not negative): Dijkstra."""
+    d, heap = {}, [(Fraction(0), s)]
+    while heap:
+        x, v = heapq.heappop(heap)
+        if v not in d:
+            d[v] = x
+            for w, y in near[v].items():
+                if w not in d:
+                    heapq.heappush(heap, (x + y, w))
+    return d
 
 
 # ------------------------------------------------------------------ evaluation

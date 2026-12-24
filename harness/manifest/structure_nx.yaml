@@ -195,6 +195,7 @@ st_embedding:
       undefined_reason: which planar embedding is returned is defined by NetworkX's left-right construction
     networkx:
       call: "check_planarity(G)[1].get_data(): each node's neighbours clockwise, flat with a count first; [-1] if not planar"
+      expect: [{property: planar_embedding_valid}]
       differs_on: [florentine, kite, real_small_glottolog_chibchan, real_small_go_slim,
         real_small_osm_village, star8]
       reason: >-
@@ -442,6 +443,7 @@ st_tsp:
         paths found: negative weights?' or return values that are not shortest-path lengths
         (senate_month has 836 negative edges (on an undirected network each is a negative
         cycle)).
+      expect: [{property: tour_walks_valid}]
       differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, karate, kite,
         les_miserables, real_small_activsg200, real_weights_und, southern_women, star8,
         twomode_random, twomode_weighted, uniform_weights, weighted_und]
@@ -552,6 +554,7 @@ st_chordal_order:
       undefined_reason: the order of the cliques follows NetworkX's maximum cardinality search over Python sets
     networkx:
       call: "nx.chordal_graph_cliques(nx.complete_to_chordal_graph(G)[0]): each clique sorted, in NetworkX's order"
+      expect: [{property: chordal_cliques_valid}]
       differs_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
         les_miserables, multi_loops_und, path10, real_small_activsg200, real_small_senate_month,
         real_weights_und, southern_women, star8, two_triangles_isolate, twomode_random,
@@ -579,6 +582,7 @@ st_junction:
       undefined_reason: among the maximum-weight spanning trees of the clique graph NetworkX returns the one its order picks
     networkx:
       call: "nx.junction_tree(G): per node (0 clique / 1 sepset, members), then (-1, i, j) per edge, in NetworkX's order"
+      expect: [{property: junction_tree_valid}]
       differs_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
         les_miserables, multi_loops_und, path10, real_small_activsg200, real_small_senate_month,
         real_weights_und, southern_women, star8, two_triangles_isolate, twomode_random,

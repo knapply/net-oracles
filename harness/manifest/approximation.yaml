@@ -333,6 +333,7 @@ ap_tw_min_degree:
       undefined_reason: the elimination order breaks degree ties by NetworkX's Python set order
     networkx:
       call: "nx.approximation.treewidth_min_degree(G_sorted): the width, the bags in decomposition order (sorted), then (-1, i, j) per edge"
+      expect: [{property: tree_decomposition_valid}]
       differs_on: [cycle7_dir, davis_twomode, empty, florentine, gnp_dir_dense, gnp_dir_sparse,
         gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, real_small_activsg200,
         real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,

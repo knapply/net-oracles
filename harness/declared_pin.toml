@@ -10,4 +10,4 @@
 # that evaluates the tool's reading, the marker or end of range it returns, the error a stopping rule
 # or a dense solve leaves), each tried on the committed networks and, where it reaches the entry, on the
 # graphs of one fuzz run.
-unchecked = 166
+unchecked = 149

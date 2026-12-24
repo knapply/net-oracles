@@ -467,6 +467,7 @@ gt_tsp_christofides_tour:
         (senate_month has 836 negative edges (on an undirected network each is a negative
         cycle)). The tag negative_weights declares the
         same on every input with a negative weight.
+      expect: [{property: christofides_tour_valid}]
       differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, karate, kite,
         les_miserables, real_small_activsg200, real_weights_und, southern_women, star8,
         twomode_random, twomode_weighted, uniform_weights, weighted_und]
