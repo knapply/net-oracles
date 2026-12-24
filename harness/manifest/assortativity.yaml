@@ -430,9 +430,13 @@ avg_deg_conn_weighted:
       call: "nx.average_degree_connectivity(G, weight = 'weight')"
       differs_when: [multi_edges, directed]
       reason: >-
-        On a multigraph NetworkX sums over distinct neighbours while
-        dividing by the degree with multiplicity; the definition counts every
-        parallel edge in both. On a directed graph, with the default source
+        On a multigraph NetworkX's numerator ignores the weights (each
+        distinct neighbour's degree is added once, unweighted) while its
+        denominator is the weighted degree: the path 0 - 1 - 2 with weights
+        5 and 1 gives the end node 0 the value 2 / 5 = 0.4 as a MultiGraph
+        and 5 * 2 / 5 = 2 as a Graph (NetworkX 3.7; a defect of the tool,
+        with a finding of its own). The definition weights both and counts
+        every parallel edge in both. On a directed graph, with the default source
         and target "in+out", NetworkX sums the total degrees of a node's
         successors only and divides by its total degree, in and out (finding
         F124): on the arcs 0 -> 1, 2 -> 0 it gives k_nn(1) = 1 and k_nn(2) =
