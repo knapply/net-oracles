@@ -97,6 +97,7 @@ import tomllib
 from runner import hits_spectrum as hsmod  # noqa: E402
 from runner import candidate as candmod, cells, config, declared as declmod, judge as judgemod, objects as objmod, plan as planmod, \
     ranges, references as refs, portable, run as runmod, schema, sized as sizedmod
+from runner import readings as readmod  # noqa: E402
 from runner.schema import Outcome, Status
 
 # Each canary plants one fault in a real candidate cell of one kind of row and names the outcome the
@@ -1823,6 +1824,7 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
                                   "sized_rows": sum(1 for it in items if not it["canary"] and b.meta.get(it["id"], {})
                                                     .get("sized") and it["class"] != SIZE_LIMITED),
                                   "size_limited_not_run": len(b.size_limited)}
+        summary["screen"] = [] if mutate else readmod.report(items, b, refs_dir, out_dir)
         with open(os.path.join(out_dir, "summary.json"), "w") as f:
             json.dump(summary, f, indent=1, sort_keys=True)
         return final, items, summary
@@ -2275,8 +2277,11 @@ def main(argv=None):
     ap.add_argument("--sized-dir", action="append", default=[], metavar="DIR",
                     help="a sized directory (an extracted asset, or harness/ with fixtures-sized/ built); "
                          "not in gate mode")
-    ap.add_argument("--max-print", type=int, default=50)
+    ap.add_argument("--max-print", type=int, default=None,
+                    help="single rows printed after the lines by measure (default 5, under --gate 50)")
     args = ap.parse_args(argv)
+    if args.max_print is None:
+        args.max_print = 50 if args.gate or args.mutate else 5
     if args.gate:
         used = [f for f, on in (("--fixtures", args.fixtures), ("--entries", args.entries),
                                 ("--no-canaries", args.no_canaries), ("--refs", args.refs),
@@ -2403,7 +2408,10 @@ def main(argv=None):
         summary["anchor"] = {"base": os.path.abspath(args.base), "accepted_change": bool(args.accept_expect_change)}
         with open(os.path.join(args.out, "summary.json"), "w") as f:
             json.dump(summary, f, indent=1, sort_keys=True)
-    bad = [r for r in verdict.rows if r.klass != "pass"]
+    # the run by measure first (runner/readings.py), then rows: all wanted under the gate, a few outside it
+    for line in summary["screen"]:
+        print(line)
+    bad = sorted((r for r in verdict.rows if r.klass != "pass"), key=lambda r: r.outcome == UNPINNED)
     for r in bad[:args.max_print]:
         print(f"{r.klass} {r.id}: {r.outcome}" + (f" ({r.detail})" if r.detail else ""))
     if len(bad) > args.max_print:

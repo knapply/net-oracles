@@ -1,0 +1,285 @@
+"""What a wrong value would be right as, and the first screen of a verify run.
+
+A row that fails says that the candidate's value is not the reference's. It does not say which of
+two very different things happened: the library is wrong, or it follows a convention nobody declared
+(ordered pairs counted, a PageRank that sums to n, parallel edges taken as one). `explain` tries the
+second on every failing row: the value is held, at the row's own tolerance, to
+
+    k times the reference      k = 2, 1/2, n, 1/n, n - 1, 1/(n - 1)
+    another source's value     every other oracle of the entry, the outputs its blocks name in a
+                               `same_as`, and the established value of the entries of the same function
+                               (params.fn) under other options; also twice and half of each
+    the reference reordered    a numbering fault: named, never offered as a convention
+
+A reading found changes no verdict: the row stays a mismatch until the author declares the reading
+(expect/documented.toml, `reading`) or changes the library. It is printed with the number of failing
+rows it fits, because one that fits all of them is a convention and one that fits a few is a
+coincidence of small graphs or one fault on top of a convention.
+
+`screen` gives the run by measure, worst first: one line each, with the reading, or where none fits
+the smallest graph that shows the difference."""
+import os
+
+from runner import declared as declmod, judge as judgemod, references as refs
+
+VALUE_OUTCOMES = ("mismatch.value", "mismatch.permuted", "mismatch.shape")
+FACTORS = (("2", lambda n: 2.0), ("1/2", lambda n: 0.5), ("n", lambda n: float(n)), ("1/n", lambda n: 1.0 / n),
+           ("n - 1", lambda n: n - 1.0), ("1/(n - 1)", lambda n: 1.0 / (n - 1)))
+SCREEN_MEASURES = 40
+REORDERED = "the reference's values in another order"
+
+
+def _same(a, b, tol):
+    return len(a) == len(b) and judgemod._same(a, b, dict(judgemod.DEFAULT_TOL, **tol))
+
+
+def _informative(vals):
+    """At least one finite number that is not zero: k times nothing is nothing for every k."""
+    return any(v == v and abs(v) != float("inf") and v != 0 for v in vals)
+
+
+def names_for(key, specs, by_fn):
+    """The outputs a value of `key` may turn out to be, as `same_as` spells them, nearest first."""
+    spec = specs[key]
+    blocks = spec.get("oracles") or {}
+    mode = spec.get("compare", "values")
+    out = list(blocks)
+    for os_ in blocks.values():
+        out += declmod.same_as(os_.get("expect"))
+    for other in by_fn.get((spec.get("params") or {}).get("fn"), ()):
+        if other != key and specs[other].get("compare", "values") == mode:
+            theirs = [o for o in specs[other].get("oracles") or {} if "/" not in o]
+            out += [f"{o}/{other}" for o in (["definition"] if "definition" in theirs else theirs[:1])]
+    return list(dict.fromkeys(out))
+
+
+def output(refs_dir, name, key, fixture, specs, cache):
+    """The flat vector of the output `name` (an oracle of `key`, or `oracle/entry`) on a fixture, None
+    where there is none or its own block says it means nothing there."""
+    src, var = refs.golden_source(name, key)
+    own = ((specs.get(key) or {}).get("oracles") or {}).get(name) or {}
+    there = own or ((specs.get(var) or {}).get("oracles") or {}).get(src) or {}
+    if own.get("partial") or fixture in there.get("undefined_on", ()) or (
+            "only_on" in there and fixture not in there["only_on"]):
+        return None
+    path = refs.golden_path(refs_dir, src, fixture, var)
+    if path not in cache:
+        cache[path] = refs.read_reference(path, specs.get(var))[0]
+    raw = cache[path]
+    if raw is None:
+        return None
+    if "lines" in own:
+        raw = refs.lines_of(raw, own["lines"])
+    return refs.mode_values(raw, (specs.get(key) or {}).get("compare", "values"))
+
+
+def fits(ours, ref, tol, mode, n, named):
+    """[(label, reading)] of what `ours` is, `reading` in the form of expect/documented.toml (None
+    where it is not a convention). `named`: {name: flat vector or None}."""
+    out = []
+    plain = mode == "values" and _informative(ours)
+    if plain and n > 1:
+        for label, k in FACTORS:
+            k = k(n)
+            if k != 1.0 and _same(ours, [k * x for x in ref], tol):
+                out.append((f"{label} times the reference", [{"scale": k}]))
+    for name, vals in named.items():
+        if vals is None:
+            continue
+        if _same(ours, vals, tol) and ("/" not in name or _informative(ours)):
+            out.append((name, [{"same_as": name}]))
+        elif plain:
+            for label, k in FACTORS[:2]:
+                k = k(n)
+                if _same(ours, [k * x for x in vals], tol):
+                    out.append((f"{label} times {name}", [{"same_as": f"{k:g} * {name}"}]))
+    if mode == "values" and len(ours) > 1 and not _same(ours, ref, tol):
+        key = judgemod._sort_key
+        if _same(sorted(ours, key=key), sorted(ref, key=key), tol):
+            out.append((REORDERED, None))
+    return out
+
+
+def _sentence(text):
+    """The first sentence of a manifest reason, on one line."""
+    text = " ".join(str(text or "").split())
+    end = text.find(". ")
+    text = text if end < 0 else text[:end + 1]
+    return text if len(text) <= 260 else text[:257] + "..."
+
+
+def why(label, key, specs):
+    """What the manifest says of the reading's source: the tool's reason, or the options in which the
+    other entry differs from this one."""
+    name = label.rsplit(" times ", 1)[-1]
+    if "/" not in name:
+        return _sentence(((specs[key].get("oracles") or {}).get(name) or {}).get("reason"))
+    other = name.split("/", 1)[1]
+    a, b = specs[key].get("params") or {}, (specs.get(other) or {}).get("params") or {}
+    diff = [f"{k} {b.get(k, 'not set')}, here {a.get(k, 'not set')}" for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)]
+    return "; ".join(diff)
+
+
+def explain(items, b, refs_dir):
+    """{row id: [(label, reading)]} of the failing value rows of a run (`items`: verify._row_items)."""
+    rows = [it for it in items if not it["canary"] and it["outcome"] in VALUE_OUTCOMES
+            and it.get("special") is None and it.get("ours_full") and it.get("ref_full") is not None
+            and it.get("fixture") in b.catalog]
+    if not rows:
+        return {}, {}
+    specs = {k: s for _a, k, s in refs.load_manifest(refs_dir)}
+    specs.update({k: s for _a, k, s in b.manifest})
+    by_fn = {}
+    for k, s in specs.items():
+        fn = (s.get("params") or {}).get("fn")
+        if fn:
+            by_fn.setdefault(fn, []).append(k)
+    tols = {r["id"]: r["tol"] for r in b.spec["rows"]}
+    cache, named, out = {}, {}, {}
+    for it in rows:
+        key, fx = it["entry"], it["fixture"]
+        if b.meta.get(it["id"], {}).get("summary") is not None or b.meta.get(it["id"], {}).get("object"):
+            continue
+        if (key, fx) not in named:
+            named[key, fx] = {x: output(refs_dir, x, key, fx, specs, cache) for x in names_for(key, specs, by_fn)}
+        out[it["id"]] = fits(it["ours_full"], it["ref_full"], tols[it["id"]], b.meta[it["id"]].get("mode", "values"),
+                             b.catalog[fx]["n"], named[key, fx])
+    return out, specs
+
+
+def choose(rows, found):
+    """[(label, rows it fits)] that explain a measure's failing rows, the widest first: each next one
+    is the reading that fits the most of the rows still unexplained. A factor seen only on single
+    numbers of fewer than three graphs is left out: any two numbers have a ratio."""
+    left, out = list(rows), []
+    while left:
+        by = {}
+        for it in left:
+            for label, _r in found.get(it["id"], ()):
+                by.setdefault(label, []).append(it)
+        for label in [x for x, its in by.items() if " times " in x and len({i["fixture"] for i in its}) < 3
+                      and all(len(i["ours_full"]) < 3 for i in its)]:
+            del by[label]
+        if not by:
+            break
+        label = max(by, key=lambda x: len(by[x]))
+        out.append((label, by[label]))
+        have = {i["id"] for i in by[label]}
+        left = [it for it in left if it["id"] not in have]
+    return out, left
+
+
+def _size(it, catalog):
+    g = catalog.get(it["fixture"]) or {}
+    return (g.get("n", 0) + g.get("m", 0), it["fixture"], it["oracle"])
+
+
+def _place(it):
+    """The graph, the source and the first index where the two values differ."""
+    if it["outcome"] == "mismatch.permuted":
+        i, x, y = next((i, x, y) for i, (x, y) in enumerate(zip(it["ours_full"], it["ref_full"]))
+                       if not judgemod._eq(x, y, judgemod.DEFAULT_TOL))
+        return f"{it['fixture']} against {it['oracle']} (first at index {i}: {x!r} against {y!r})"
+    return f"{it['fixture']} against {it['oracle']}" + (f" ({it['detail']})" if it["detail"] else "")
+
+
+def _count(n, word):
+    return f"{n} {word}" + ("" if n == 1 else "s")
+
+
+def screen(items, b, refs_dir):
+    """(lines, declarations) of a run by measure. `declarations`: the rows an author could declare, as
+    dicts of expect/documented.toml."""
+    main = [it for it in items if not it["canary"] and it.get("entry")]
+    found, specs = explain(items, b, refs_dir)
+    by = {}
+    for it in main:
+        by.setdefault(it["entry"], []).append(it)
+    wrong, stopped, unpinned, lines, declare = {}, {}, 0, [], []
+    for key, its in by.items():
+        for it in its:
+            if it["klass"] == "pass":
+                continue
+            if it["outcome"] == "unpinned":
+                unpinned += 1
+            elif it["outcome"].startswith("blocked:") or it["outcome"] == "missing":
+                stopped.setdefault((it["outcome"], it["detail"]), []).append(it)
+            else:
+                wrong.setdefault(key, []).append(it)
+    halted = {it["entry"] for its in stopped.values() for it in its}
+    right = [k for k in by if k not in wrong and k not in halted]
+    lines.append(f"{_count(len(by), 'measure')} judged: {len(right)} with no wrong row, {len(wrong)} with wrong rows, "
+                 f"{len(halted)} with rows that gave no answer")
+    for (outcome, detail), its in sorted(stopped.items(), key=lambda x: -len(x[1]))[:8]:
+        keys = sorted({i["entry"] for i in its})
+        lines.append(f"NO ANSWER {outcome}: {_count(len(its), 'row')} of "
+                     + (", ".join(keys) if len(keys) <= 4 else _count(len(keys), "measure"))
+                     + (f": {detail}" if detail else ""))
+    if len(stopped) > 8:
+        lines.append(f"NO ANSWER for {len(stopped) - 8} more reasons (rows.jsonl)")
+    order = sorted(wrong, key=lambda k: (-len(wrong[k]) / len(by[k]), k))
+    for key in order[:SCREEN_MEASURES]:
+        its = wrong[key]
+        graphs = {i["fixture"] for i in its}
+        head = (f"WRONG {key}: {len(its)} of {_count(len(by[key]), 'row')}, on {len(graphs)} of "
+                f"{_count(len({i['fixture'] for i in by[key]}), 'graph')}")
+        chosen, left = choose(its, found)
+        chosen, left = chosen[:3], left + [i for _l, f in chosen[3:] for i in f]
+        said = []
+        for label, fit in chosen:
+            text = "all" if len(fit) == len(its) else f"{len(fit)}"
+            if label == REORDERED:
+                it = min(fit, key=lambda i: _size(i, b.catalog))
+                said.append(f"{text} hold {label}: a numbering or a swap, not a convention; the smallest is "
+                            + _place(it))
+                continue
+            note = why(label, key, specs)
+            said.append(f"{text} equal {label}" + (f" ({note})" if note else "")
+                        + ("" if left else "; declare it or change it"))
+            if left:
+                continue                    # part of the rows only: nothing an author should declare yet
+            for it in fit:
+                reading = dict(found[it["id"]])[label]
+                declare.append({"fixture": it["fixture"], "measure": key, "oracle": it["oracle"], "reading": reading,
+                                "label": label})
+        if left:
+            said.append((f"{len(left)} fit no reading tried, so no convention explains this measure: a fault, or a "
+                         "fault on top of one" if chosen else "No reading tried fits") + "; the smallest is "
+                        + _place(min(left, key=lambda i: _size(i, b.catalog))))
+        lines.append(head + ". " + ". ".join(x[0].upper() + x[1:] for x in said))
+    if len(order) > SCREEN_MEASURES:
+        lines.append(f"WRONG rows in {len(order) - SCREEN_MEASURES} more measures (rows.jsonl)")
+    if unpinned:
+        lines.append(f"NO PIN: {_count(unpinned, 'row')} with no value to be held to (declared undefined or a documented "
+                     "difference): not wrong; --pin records the candidate's own value, which later runs hold it to")
+    return lines, declare
+
+
+def _toml(v):
+    return repr(v) if isinstance(v, (int, float)) else '"' + str(v).replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def write_declarations(path, declare):
+    """The readings found, as entries of expect/documented.toml for the author to choose from. The
+    reason is the author's to write: a reading says what the value equals, not that it is meant."""
+    with open(path, "w") as f:
+        f.write("# Readings that fit the failing rows of this run. Nothing here is declared: copy an entry to\n"
+                "# expect/documented.toml only where your library means this convention, and say why. The runner\n"
+                "# then holds the value to the reading on every run.\n")
+        for d in declare:
+            (k, v), = d["reading"][0].items()
+            f.write(f'\n[[documented]]                     # {d["label"]}\nfixture = {_toml(d["fixture"])}\n'
+                    f'measure = {_toml(d["measure"])}\noracle = {_toml(d["oracle"])}\nreason = ""\n'
+                    f"reading = [{{{k} = {_toml(v)}}}]\n")
+
+
+def report(items, b, refs_dir, out_dir):
+    """The lines of the first screen; writes OUT/readings.toml where a reading was found."""
+    lines, declare = screen(items, b, refs_dir)
+    path = os.path.join(out_dir, "readings.toml")
+    if declare:
+        write_declarations(path, declare)
+        lines.append(f"readings found, ready to declare: {path}")
+    elif os.path.exists(path):
+        os.remove(path)
+    return lines
