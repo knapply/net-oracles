@@ -781,6 +781,11 @@ cx_second_order:
       undefined_when: [one_node]
     networkx:
       call: "nx.second_order_centrality(G)"
+      tolerance: {rel: 1.0e-11, abs: 1.0e-14}
+      note: >-
+        NetworkX solves one system per node in double precision and is off by up to 1.6e-12 of the value on senate_month (130
+        nodes; the definition computes with 40 digits or more). The rounding its method may leave there is 3.8e-10 of the
+        value (fuzz/compare.py _walk_bound): the looser tolerance applies to this tool only.
       expect: [{same_as: definition/cx_second_order_networkx}]
       differs_when: [undirected]
       everywhere: >-
@@ -811,6 +816,7 @@ cx_second_order_networkx:
   params: {fn: cx_second_order, walk: networkx}
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  conditioned: second_order      # as cx_second_order_weighted, whose walk it is with every weight 1
   oracles:
     definition:
       call: "standard deviation of the return time of the walk NetworkX computes: each edge at a node with probability 1 / d_max, else a step that stays; a loop of the input counts once in its node's degree, and where that is below d_max the loop NetworkX adds takes its place, so that the node's edges are taken with probability 1 / (d_max - l), l the number of its loops"
@@ -819,6 +825,9 @@ cx_second_order_networkx:
       undefined_when: [one_node]
     networkx:
       call: "nx.second_order_centrality(G)"
+      tolerance: {rel: 1.0e-11, abs: 1.0e-14}
+      note: >-
+        The rounding of NetworkX's double-precision solves, as in cx_second_order.
       undefined_when: [disconnected, multi_edges]
       undefined_on: [single_node]
       undefined_reason: >-

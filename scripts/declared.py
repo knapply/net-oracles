@@ -260,7 +260,17 @@ def undefined_everywhere(harness: Path = HARNESS) -> dict:
     return out
 
 
-def problems(decls: dict, cells: dict, listed: dict, pin: int | None, cases: dict, undefined: dict) -> list[str]:
+def entry_directions(harness: Path = HARNESS) -> dict:
+    """{entry: {its applies_to}} of the entries that apply to directed or to undirected graphs alone."""
+    import yaml
+    return {e: {s["applies_to"]} for p in sorted((harness / "manifest").glob("*.yaml"))
+            for e, s in (yaml.safe_load(p.read_text()) or {}).items()
+            if isinstance(s, dict) and s.get("applies_to") in BOTH}
+
+
+def problems(decls: dict, cells: dict, listed: dict, pin: int | None, cases: dict, undefined: dict,
+             directions: dict | None = None) -> list[str]:
+    """`directions`: {entry: {"undirected"}} or directed, for the entries of one kind of graph (entry_directions)."""
     out = []
     unchecked = {k for k, b in decls.items() if "expect" not in b}
     for k in sorted(unchecked - set(listed)):
@@ -307,8 +317,9 @@ def problems(decls: dict, cells: dict, listed: dict, pin: int | None, cases: dic
         if BOTH <= tags and not b.get("everywhere"):
             out.append(f"{q}: differs_when names both directed and undirected, every fixture: list the "
                        "fixtures, or say in `everywhere` why no narrower set exists")
-        if b.get("everywhere") and not BOTH <= tags | set(b.get("undefined_when") or []):
-            out.append(f"{q}: everywhere without both directions in differs_when or undefined_when")
+        # an entry of undirected graphs alone has no directed fixture to name
+        if b.get("everywhere") and not (directions or {}).get(k[0], BOTH) <= tags | set(b.get("undefined_when") or []):
+            out.append(f"{q}: everywhere without every direction of the entry in differs_when or undefined_when")
     for k, b in sorted(undefined.items()):
         if not b.get("everywhere"):
             out.append(f"{k[0]}/{k[1]}: undefined_when names both directed and undirected, every fixture: "
@@ -513,7 +524,7 @@ def main(argv=None) -> int:
         sys.stdout.write(list_text(decls))
         return 0
     pin = tomllib.loads(PIN.read_text()).get("unchecked") if PIN.exists() else None
-    bad = problems(decls, cells, load_list(), pin, case_tags(), undefined_everywhere())
+    bad = problems(decls, cells, load_list(), pin, case_tags(), undefined_everywhere(), entry_directions())
     if a.tables:
         write_tables(a.tables, decls, cells)
     for k, v in counts(decls, cells).items():

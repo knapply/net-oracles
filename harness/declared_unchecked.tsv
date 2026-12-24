@@ -91,7 +91,6 @@ cx_percolation_weighted	definition	tags
 cx_percolation_weighted	networkx	tags
 cx_reaching_global_weighted	networkx	tags
 cx_reaching_local_weighted	networkx	tags
-cx_second_order	networkx	tags
 cx_second_order_weighted	networkx	tags
 cx_voterank	networkx	fixtures
 cyc_basis	definition	tags
@@ -186,7 +185,6 @@ label_prop_fixed_point_retention	definition	tags
 label_prop_fixed_point_semisync	definition	tags
 label_prop_fixed_point_weighted	definition	tags
 label_prop_semisync	networkx	tags+fixtures
-leading_eigen	igraph	fixtures
 leading_eigen_membership	igraph	tags
 leading_eigen_weighted	igraph	tags+fixtures
 leiden_cpm	pyigraph	fixtures
