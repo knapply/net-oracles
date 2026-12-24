@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 1531,
+  "uncorroborated_rows": 1502,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 1531,
+  "uncorroborated_rows": 1502,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 534,
+  "rows": 527,
   "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -26,27 +26,27 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 1089,
+  "corroborated": 1094,
   "no-reference": 37,
-  "partial": 320,
+  "partial": 315,
   "uncorroborated": 8
  },
  "rows": {
-  "constant": 1428,
-  "corroborated": 34517,
-  "single": 1109,
-  "split": 422,
-  "unchecked": 6666
+  "constant": 1444,
+  "corroborated": 34297,
+  "single": 1083,
+  "split": 419,
+  "unchecked": 6899
  },
  "vectors": {
-  "value": 85854,
-  "uncorroborated": 1547,
+  "value": 85378,
+  "uncorroborated": 1518,
   "uncorroborated_by_oracle": {
-   "definition": 1145,
-   "networkx": 266,
+   "definition": 1119,
+   "networkx": 262,
    "pyigraph": 64,
    "ergm": 34,
-   "igraph": 15,
+   "igraph": 16,
    "sna": 7,
    "infomap": 6,
    "nauty": 3,
@@ -65,8 +65,8 @@
    "partial": 1
   },
   "approximation": {
-   "constant": 4,
-   "corroborated": 9,
+   "constant": 3,
+   "corroborated": 10,
    "no-reference": 2,
    "partial": 3,
    "uncorroborated": 1
@@ -112,7 +112,8 @@
    "partial": 23
   },
   "community_nx": {
-   "corroborated": 9,
+   "constant": 1,
+   "corroborated": 8,
    "no-reference": 1,
    "partial": 10
   },
@@ -267,8 +268,7 @@
   },
   "random_walks": {
    "constant": 3,
-   "corroborated": 3,
-   "partial": 2
+   "corroborated": 5
   },
   "rem": {
    "corroborated": 40,
@@ -305,8 +305,8 @@
    "partial": 9
   },
   "spectral_matrices": {
-   "corroborated": 17,
-   "partial": 5
+   "corroborated": 18,
+   "partial": 4
   },
   "steiner": {
    "no-reference": 4,
@@ -342,9 +342,9 @@
   },
   "trees_random": {
    "constant": 1,
-   "corroborated": 2,
+   "corroborated": 4,
    "no-reference": 1,
-   "partial": 5
+   "partial": 3
   },
   "twomode": {
    "corroborated": 40
@@ -358,9 +358,9 @@
  },
  "lanes": {
   "N11a": 20,
-  "N11b": 66,
+  "N11b": 62,
   "N11c": 86,
-  "N11d": 193
+  "N11d": 192
  },
  "no_second_source": {
   "kinds": {
@@ -563,7 +563,7 @@
   {
    "id": "approximation_small_graphs",
    "measure": "ap_node_connectivity, ap_node_connectivity_any, ap_node_connectivity_any_networkx, ap_local_connectivity, ap_dominating_set, ap_vertex_cover, ap_treewidth, ap_tw_min_degree, ap_tw_min_degree_valid, ap_nx_ramsey, ap_nx_ramsey_valid, ap_clique_removal_valid, ap_nx_random_valid, ap_nx_anneal, ap_nx_anneal_valid, ap_densest (approximation.yaml)",
-   "cases": 85,
+   "cases": 84,
    "path": "answers/families/approximation_small_graphs.toml",
    "graphs": [
     "complete5_dir",
@@ -583,7 +583,7 @@
   },
   {
    "id": "asteroidal_free_small_graphs",
-   "measure": "asteroidal triple (the triple, or -1 when none exists); junction tree",
+   "measure": "asteroidal triple (the triple, or NA when none exists); junction tree",
    "cases": 4,
    "path": "answers/families/asteroidal_free_small_graphs.toml",
    "graphs": [
@@ -621,6 +621,19 @@
    ],
    "verified_by": [
     "worked by hand"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "classical_scaling_cycle",
+   "measure": "Kruskal stress-1 of classical scaling in two dimensions (classical_mds_stress)",
+   "cases": 1,
+   "path": "answers/families/classical_scaling_cycle.toml",
+   "graphs": [
+    "cycle7_dir"
+   ],
+   "verified_by": [
+    "worked in closed form (cosines and sines of multiples of 2 pi / 7)"
    ],
    "signed_by": []
   },
@@ -696,11 +709,10 @@
   {
    "id": "current_flow_partition_forced",
    "measure": "nx_edge_current_flow_partition (community_nx.yaml), compared as partitions",
-   "cases": 3,
+   "cases": 2,
    "path": "answers/families/current_flow_partition_forced.toml",
    "graphs": [
     "empty",
-    "pair",
     "two_triangles_isolate"
    ],
    "verified_by": [
@@ -948,18 +960,15 @@
   {
    "id": "group_closeness_greedy_traces",
    "measure": "grpcl_greedy: the three nodes in the order the greedy adds them (approx_centrality.yaml)",
-   "cases": 9,
+   "cases": 6,
    "path": "answers/families/group_closeness_greedy_traces.toml",
    "graphs": [
     "complete5_dir",
     "complete6",
     "cycle7_dir",
-    "empty",
     "pair",
     "path10",
-    "single_node",
-    "star8",
-    "two_triangles_isolate"
+    "star8"
    ],
    "verified_by": [
     "worked by hand from the stated rule"
@@ -1038,6 +1047,19 @@
    "signed_by": []
   },
   {
+   "id": "leading_eigen_free_node",
+   "measure": "leading eigenvector communities (leading_eigen)",
+   "cases": 1,
+   "path": "answers/families/leading_eigen_free_node.toml",
+   "graphs": [
+    "two_triangles_isolate"
+   ],
+   "verified_by": [
+    "worked by hand from the definition; the partitions enumerated in runner/tests/test_leading_eigen.py"
+   ],
+   "signed_by": []
+  },
+  {
    "id": "lukes_single_node",
    "measure": "cnx_lukes: (edges kept inside clusters, 1 if every cluster has at most max_size nodes), -1 if not a tree",
    "cases": 1,
@@ -1084,8 +1106,8 @@
   },
   {
    "id": "no_edge_forced",
-   "measure": "mixing matrices, k-plexes, node contraction, per-edge betweenness and spanning tree frequencies, planar rotations, label propagation and the community entries' mark for a graph without edges, min-degree tree decomposition, maximum weight clique, clique listing, bipartite mates, raw group betweenness, projection counts, path-growing matching, the walktrap cut, the E-I index, partition coverage and performance, normalized group degree and betweenness",
-   "cases": 58,
+   "measure": "mixing matrices, k-plexes, node contraction, per-edge betweenness and spanning tree frequencies, planar rotations, label propagation and communities without edges, min-degree tree decomposition, maximum weight clique, clique listing, bipartite mates, raw group betweenness, projection counts, path-growing matching, the walktrap cut, the E-I index, partition coverage and performance, normalized group degree and betweenness",
+   "cases": 55,
    "path": "answers/families/no_edge_forced.toml",
    "graphs": [
     "empty",
@@ -1121,6 +1143,22 @@
    ],
    "verified_by": [
     "witnesses read off the edge lists by a script and checked by hand on the small graphs; compared with NetworkX's goldens"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "no_path_or_cycle",
+   "measure": "one shortest path between two nodes (ord_astar, ord_bidir_bfs, ord_bidir_dijkstra), one cycle (cyc_find_cycle), the tree of a Pruefer sequence (nxs_from_prufer_edges)",
+   "cases": 6,
+   "path": "answers/families/no_path_or_cycle.toml",
+   "graphs": [
+    "empty",
+    "pair",
+    "path10",
+    "two_triangles_isolate"
+   ],
+   "verified_by": [
+    "read off the graphs"
    ],
    "signed_by": []
   },
@@ -1291,6 +1329,19 @@
    ],
    "verified_by": [
     "worked by hand from the definitions"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "plfit_single_observation",
+   "measure": "Kolmogorov-Smirnov distance of the discrete power-law fit (gt_plfit_distance)",
+   "cases": 1,
+   "path": "answers/families/plfit_single_observation.toml",
+   "graphs": [
+    "star8"
+   ],
+   "verified_by": [
+    "solved with mpmath at 30 digits: a = 1.66575292248207064869721381546"
    ],
    "signed_by": []
   },
@@ -2907,6 +2958,24 @@
    "of": 5
   },
   {
+   "family": "classical_scaling_cycle",
+   "fixture": "cycle7_dir",
+   "entry": "classical_mds_stress",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "classical_scaling_cycle",
+   "fixture": "cycle7_dir",
+   "entry": "classical_mds_stress",
+   "against": "stats",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "cycle_ratio_forced_cycles",
    "fixture": "cycle7_dir",
    "entry": "cr_cycle_valid",
@@ -4347,15 +4416,6 @@
    "of": 3
   },
   {
-   "family": "group_closeness_greedy_traces",
-   "fixture": "empty",
-   "entry": "grpcl_greedy",
-   "against": "definition",
-   "outcome": "agree",
-   "positions": 0,
-   "of": 0
-  },
-  {
    "family": "edgeless_and_pair_forced",
    "fixture": "empty",
    "entry": "gt_match_path_growing",
@@ -4561,6 +4621,24 @@
    "outcome": "agree",
    "positions": 0,
    "of": 0
+  },
+  {
+   "family": "no_path_or_cycle",
+   "fixture": "empty",
+   "entry": "nxs_from_prufer_edges",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "no_path_or_cycle",
+   "fixture": "empty",
+   "entry": "nxs_from_prufer_edges",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "orderings_trivial",
@@ -6140,24 +6218,6 @@
   {
    "family": "approximation_small_graphs",
    "fixture": "pair",
-   "entry": "ap_local_connectivity",
-   "against": "definition",
-   "outcome": "agree",
-   "positions": 2,
-   "of": 2
-  },
-  {
-   "family": "approximation_small_graphs",
-   "fixture": "pair",
-   "entry": "ap_local_connectivity",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 2,
-   "of": 2
-  },
-  {
-   "family": "approximation_small_graphs",
-   "fixture": "pair",
    "entry": "ap_node_connectivity",
    "against": "definition",
    "outcome": "agree",
@@ -6579,15 +6639,6 @@
    "of": 5
   },
   {
-   "family": "current_flow_partition_forced",
-   "fixture": "pair",
-   "entry": "nx_edge_current_flow_partition",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 2,
-   "of": 2
-  },
-  {
    "family": "edgeless_and_pair_forced",
    "fixture": "pair",
    "entry": "nx_greedy_modularity",
@@ -6667,6 +6718,24 @@
    "outcome": "agree",
    "positions": 0,
    "of": 0
+  },
+  {
+   "family": "no_path_or_cycle",
+   "fixture": "pair",
+   "entry": "nxs_from_prufer_edges",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "no_path_or_cycle",
+   "fixture": "pair",
+   "entry": "nxs_from_prufer_edges",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
   },
   {
    "family": "orderings_trivial",
@@ -7918,6 +7987,24 @@
    "outcome": "agree",
    "positions": 29,
    "of": 29
+  },
+  {
+   "family": "no_path_or_cycle",
+   "fixture": "path10",
+   "entry": "cyc_find_cycle",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "no_path_or_cycle",
+   "fixture": "path10",
+   "entry": "cyc_find_cycle",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "dichotomize_small_graphs",
@@ -9549,15 +9636,6 @@
    "of": 1
   },
   {
-   "family": "group_closeness_greedy_traces",
-   "fixture": "single_node",
-   "entry": "grpcl_greedy",
-   "against": "definition",
-   "outcome": "agree",
-   "positions": 0,
-   "of": 0
-  },
-  {
    "family": "no_edge_forced",
    "fixture": "single_node",
    "entry": "gt_match_path_growing",
@@ -9765,15 +9843,6 @@
    "of": 2
   },
   {
-   "family": "no_edge_forced",
-   "fixture": "single_node",
-   "entry": "nx_edge_current_flow_partition",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
    "family": "one_node_forced",
    "fixture": "single_node",
    "entry": "nx_greedy_modularity",
@@ -9853,24 +9922,6 @@
    "outcome": "agree",
    "positions": 6,
    "of": 6
-  },
-  {
-   "family": "no_edge_forced",
-   "fixture": "single_node",
-   "entry": "nxs_contracted_loops_input",
-   "against": "definition",
-   "outcome": "agree",
-   "positions": 0,
-   "of": 0
-  },
-  {
-   "family": "no_edge_forced",
-   "fixture": "single_node",
-   "entry": "nxs_contracted_noloops_input",
-   "against": "definition",
-   "outcome": "agree",
-   "positions": 0,
-   "of": 0
   },
   {
    "family": "orderings_trivial",
@@ -11142,6 +11193,15 @@
    "of": 1
   },
   {
+   "family": "plfit_single_observation",
+   "fixture": "star8",
+   "entry": "gt_plfit_distance",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "kplex_and_coreness_small_graphs",
    "fixture": "star8",
    "entry": "k_plexes_2",
@@ -12204,15 +12264,6 @@
    "of": 20
   },
   {
-   "family": "group_closeness_greedy_traces",
-   "fixture": "two_triangles_isolate",
-   "entry": "grpcl_greedy",
-   "against": "definition",
-   "outcome": "agree",
-   "positions": 0,
-   "of": 0
-  },
-  {
    "family": "path_growing_matching",
    "fixture": "two_triangles_isolate",
    "entry": "gt_match_path_growing",
@@ -12265,6 +12316,15 @@
    "outcome": "agree",
    "positions": 7,
    "of": 7
+  },
+  {
+   "family": "leading_eigen_free_node",
+   "fixture": "two_triangles_isolate",
+   "entry": "leading_eigen",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
   },
   {
    "family": "community_quality_forced",
@@ -12472,6 +12532,60 @@
    "outcome": "agree",
    "positions": 20,
    "of": 20
+  },
+  {
+   "family": "no_path_or_cycle",
+   "fixture": "two_triangles_isolate",
+   "entry": "ord_astar",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "no_path_or_cycle",
+   "fixture": "two_triangles_isolate",
+   "entry": "ord_astar",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "no_path_or_cycle",
+   "fixture": "two_triangles_isolate",
+   "entry": "ord_bidir_bfs",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "no_path_or_cycle",
+   "fixture": "two_triangles_isolate",
+   "entry": "ord_bidir_bfs",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "no_path_or_cycle",
+   "fixture": "two_triangles_isolate",
+   "entry": "ord_bidir_dijkstra",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
+  },
+  {
+   "family": "no_path_or_cycle",
+   "fixture": "two_triangles_isolate",
+   "entry": "ord_bidir_dijkstra",
+   "against": "networkx",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
   },
   {
    "family": "vertex_orders_small_graphs",
@@ -15140,16 +15254,6 @@
    "fixture": "complete6",
    "entry": "st_asteroidal",
    "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "asteroidal_free_small_graphs",
-   "fixture": "complete6",
-   "entry": "st_asteroidal",
-   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -15480,6 +15584,37 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the edges in cycle order with 6-0 last"
+  },
+  {
+   "family": "classical_scaling_cycle",
+   "fixture": "cycle7_dir",
+   "entry": "classical_mds_stress",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "classical_scaling_cycle",
+   "fixture": "cycle7_dir",
+   "entry": "classical_mds_stress",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "classical_scaling_cycle",
+   "fixture": "cycle7_dir",
+   "entry": "classical_mds_stress",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "divided by the sum of the squared input distances instead of the fitted ones"
   },
   {
    "family": "cycle_ratio_forced_cycles",
@@ -17954,17 +18089,6 @@
    "why": "the expectation taken from the observed graph (no ties): all 0"
   },
   {
-   "family": "group_closeness_greedy_traces",
-   "fixture": "empty",
-   "entry": "grpcl_greedy",
-   "against": "definition",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "the greedy run with unreachable nodes ignored: every node ties, 0, 1, 2"
-  },
-  {
    "family": "edgeless_and_pair_forced",
    "fixture": "empty",
    "entry": "gt_match_path_growing",
@@ -18360,7 +18484,7 @@
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "singletons reported"
+   "why": "no answer (the harness wrote -1 here until 24 December 2026)"
   },
   {
    "family": "no_edge_forced",
@@ -18381,7 +18505,7 @@
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "each node its own community"
+   "why": "no answer (the harness wrote -1 here until 24 December 2026)"
   },
   {
    "family": "no_edge_forced",
@@ -18402,7 +18526,7 @@
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "each node its own community"
+   "why": "no answer (the harness wrote -1 here until 24 December 2026)"
   },
   {
    "family": "nx_communities_seeded_forced",
@@ -18446,6 +18570,17 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "a self-loop at the merged node"
+  },
+  {
+   "family": "no_path_or_cycle",
+   "fixture": "empty",
+   "entry": "nxs_from_prufer_edges",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a tree without edges"
   },
   {
    "family": "orderings_trivial",
@@ -19902,41 +20037,11 @@
    "fixture": "gnp_und_sparse",
    "entry": "gt_tsp_christofides_tour",
    "against": "networkx",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "disconnected_undefined",
-   "fixture": "gnp_und_sparse",
-   "entry": "gt_tsp_christofides_tour",
-   "against": "networkx",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "disconnected_undefined",
-   "fixture": "gnp_und_sparse",
-   "entry": "gt_tsp_christofides_tour",
-   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty answer"
-  },
-  {
-   "family": "disconnected_undefined",
-   "fixture": "gnp_und_sparse",
-   "entry": "gt_tsp_heuristics_valid",
-   "against": "definition",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
   },
   {
    "family": "disconnected_undefined",
@@ -20064,16 +20169,6 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the whole reach instead of at most five"
-  },
-  {
-   "family": "disconnected_undefined",
-   "fixture": "gnp_und_sparse",
-   "entry": "st_cds",
-   "against": "definition",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
   },
   {
    "family": "disconnected_undefined",
@@ -20833,41 +20928,11 @@
    "fixture": "multi_loops_und",
    "entry": "gt_tsp_christofides_tour",
    "against": "networkx",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "disconnected_undefined",
-   "fixture": "multi_loops_und",
-   "entry": "gt_tsp_christofides_tour",
-   "against": "networkx",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "disconnected_undefined",
-   "fixture": "multi_loops_und",
-   "entry": "gt_tsp_christofides_tour",
-   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty answer"
-  },
-  {
-   "family": "disconnected_undefined",
-   "fixture": "multi_loops_und",
-   "entry": "gt_tsp_heuristics_valid",
-   "against": "definition",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
   },
   {
    "family": "disconnected_undefined",
@@ -20995,16 +21060,6 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the whole reach instead of at most five"
-  },
-  {
-   "family": "disconnected_undefined",
-   "fixture": "multi_loops_und",
-   "entry": "st_cds",
-   "against": "definition",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
   },
   {
    "family": "disconnected_undefined",
@@ -21163,27 +21218,6 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the node of larger weight"
-  },
-  {
-   "family": "approximation_small_graphs",
-   "fixture": "pair",
-   "entry": "ap_local_connectivity",
-   "against": "definition",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "approximation_small_graphs",
-   "fixture": "pair",
-   "entry": "ap_local_connectivity",
-   "against": "definition",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "the one edge counted"
   },
   {
    "family": "approximation_small_graphs",
@@ -22088,27 +22122,6 @@
    "why": "l after the move reported for its change"
   },
   {
-   "family": "current_flow_partition_forced",
-   "fixture": "pair",
-   "entry": "nx_edge_current_flow_partition",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "current_flow_partition_forced",
-   "fixture": "pair",
-   "entry": "nx_edge_current_flow_partition",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "the two nodes split"
-  },
-  {
    "family": "edgeless_and_pair_forced",
    "fixture": "pair",
    "entry": "nx_greedy_modularity",
@@ -22256,6 +22269,27 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the loop kept"
+  },
+  {
+   "family": "no_path_or_cycle",
+   "fixture": "pair",
+   "entry": "nxs_from_prufer_edges",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "no_path_or_cycle",
+   "fixture": "pair",
+   "entry": "nxs_from_prufer_edges",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "no edge, as the harness wrote until 24 December 2026"
   },
   {
    "family": "orderings_trivial",
@@ -25140,6 +25174,17 @@
    "why": "the cutoff ignored"
   },
   {
+   "family": "no_path_or_cycle",
+   "fixture": "path10",
+   "entry": "cyc_find_cycle",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the first edge walked forth and back taken for a cycle"
+  },
+  {
    "family": "dichotomize_small_graphs",
    "fixture": "path10",
    "entry": "dichotomize_lt",
@@ -25576,31 +25621,11 @@
    "fixture": "path10",
    "entry": "pl_kuratowski_nx",
    "against": "definition",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "planarity_small_graphs",
-   "fixture": "path10",
-   "entry": "pl_kuratowski_nx",
-   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an edge returned for a planar graph"
-  },
-  {
-   "family": "structure_nx_small_graphs",
-   "fixture": "path10",
-   "entry": "st_asteroidal",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
   },
   {
    "family": "structure_nx_small_graphs",
@@ -25633,16 +25658,6 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "a dominating set that is not connected (1 4 7 and 8)"
-  },
-  {
-   "family": "structure_nx_small_graphs",
-   "fixture": "path10",
-   "entry": "st_counterexample",
-   "against": "definition",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
   },
   {
    "family": "structure_nx_small_graphs",
@@ -27392,31 +27407,11 @@
    "fixture": "single_node",
    "entry": "ap_nx_anneal",
    "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "approximation_small_graphs",
-   "fixture": "single_node",
-   "entry": "ap_nx_anneal",
-   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "a tour reported"
-  },
-  {
-   "family": "approximation_small_graphs",
-   "fixture": "single_node",
-   "entry": "ap_nx_anneal_valid",
-   "against": "definition",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
   },
   {
    "family": "approximation_small_graphs",
@@ -28292,17 +28287,6 @@
    "why": "0 for no node reached"
   },
   {
-   "family": "group_closeness_greedy_traces",
-   "fixture": "single_node",
-   "entry": "grpcl_greedy",
-   "against": "definition",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "the node itself as its group"
-  },
-  {
    "family": "no_edge_forced",
    "fixture": "single_node",
    "entry": "gt_match_path_growing",
@@ -28318,41 +28302,11 @@
    "fixture": "single_node",
    "entry": "gt_tsp_christofides_tour",
    "against": "networkx",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "disconnected_undefined",
-   "fixture": "single_node",
-   "entry": "gt_tsp_christofides_tour",
-   "against": "networkx",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "disconnected_undefined",
-   "fixture": "single_node",
-   "entry": "gt_tsp_christofides_tour",
-   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty answer"
-  },
-  {
-   "family": "disconnected_undefined",
-   "fixture": "single_node",
-   "entry": "gt_tsp_heuristics_valid",
-   "against": "definition",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
   },
   {
    "family": "disconnected_undefined",
@@ -28796,27 +28750,6 @@
    "why": "one listing only"
   },
   {
-   "family": "no_edge_forced",
-   "fixture": "single_node",
-   "entry": "nx_edge_current_flow_partition",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "no_edge_forced",
-   "fixture": "single_node",
-   "entry": "nx_edge_current_flow_partition",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "no partition (the node left out)"
-  },
-  {
    "family": "one_node_forced",
    "fixture": "single_node",
    "entry": "nx_greedy_modularity",
@@ -28919,7 +28852,7 @@
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "one community reported"
+   "why": "no answer (the harness wrote -1 here until 24 December 2026)"
   },
   {
    "family": "no_edge_forced",
@@ -28940,7 +28873,7 @@
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "one community"
+   "why": "no answer (the harness wrote -1 here until 24 December 2026)"
   },
   {
    "family": "lukes_single_node",
@@ -28993,7 +28926,7 @@
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "one community"
+   "why": "no answer (the harness wrote -1 here until 24 December 2026)"
   },
   {
    "family": "nx_communities_seeded_forced",
@@ -29015,28 +28948,6 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "fluid communities refused"
-  },
-  {
-   "family": "no_edge_forced",
-   "fixture": "single_node",
-   "entry": "nxs_contracted_loops_input",
-   "against": "definition",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "a self-loop at the merged node"
-  },
-  {
-   "family": "no_edge_forced",
-   "fixture": "single_node",
-   "entry": "nxs_contracted_noloops_input",
-   "against": "definition",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "a self-loop at the merged node"
   },
   {
    "family": "orderings_trivial",
@@ -29735,16 +29646,6 @@
    "fixture": "single_node",
    "entry": "st_asteroidal",
    "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "asteroidal_free_small_graphs",
-   "fixture": "single_node",
-   "entry": "st_asteroidal",
-   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -30409,21 +30310,11 @@
    "fixture": "single_node",
    "entry": "walktrap_cut2",
    "against": "definition",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "no_edge_forced",
-   "fixture": "single_node",
-   "entry": "walktrap_cut2",
-   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "no partition (the node left out)"
+   "why": "one group returned as the cut into two"
   },
   {
    "family": "top_not_a_side",
@@ -31161,6 +31052,37 @@
    "why": "the last edge in the file taken on ties"
   },
   {
+   "family": "plfit_single_observation",
+   "fixture": "star8",
+   "entry": "gt_plfit_distance",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "plfit_single_observation",
+   "fixture": "star8",
+   "entry": "gt_plfit_distance",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "plfit_single_observation",
+   "fixture": "star8",
+   "entry": "gt_plfit_distance",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the gap at the observation alone, the step below it left out"
+  },
+  {
    "family": "kplex_and_coreness_small_graphs",
    "fixture": "star8",
    "entry": "k_plexes_2",
@@ -31704,16 +31626,6 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the centre with three leaves and the other four leaves alone: 3/7 - (10/14)^2 - 4 (1/14)^2"
-  },
-  {
-   "family": "structure_nx_small_graphs",
-   "fixture": "star8",
-   "entry": "st_asteroidal",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
   },
   {
    "family": "structure_nx_small_graphs",
@@ -32550,31 +32462,11 @@
    "fixture": "two_triangles_isolate",
    "entry": "ap_nx_anneal",
    "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "approximation_small_graphs",
-   "fixture": "two_triangles_isolate",
-   "entry": "ap_nx_anneal",
-   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "a tour reported"
-  },
-  {
-   "family": "approximation_small_graphs",
-   "fixture": "two_triangles_isolate",
-   "entry": "ap_nx_anneal_valid",
-   "against": "definition",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
   },
   {
    "family": "approximation_small_graphs",
@@ -32940,17 +32832,6 @@
    "why": "the test applied as weight > 2"
   },
   {
-   "family": "group_closeness_greedy_traces",
-   "fixture": "two_triangles_isolate",
-   "entry": "grpcl_greedy",
-   "against": "definition",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "the greedy run on the disconnected graph with unreachable nodes ignored (one node per component)"
-  },
-  {
    "family": "path_growing_matching",
    "fixture": "two_triangles_isolate",
    "entry": "gt_match_path_growing",
@@ -32976,41 +32857,11 @@
    "fixture": "two_triangles_isolate",
    "entry": "gt_tsp_christofides_tour",
    "against": "networkx",
-   "plant": "x2",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "tsp_heuristic_tours",
-   "fixture": "two_triangles_isolate",
-   "entry": "gt_tsp_christofides_tour",
-   "against": "networkx",
-   "plant": "x0.5",
-   "expect": "agree",
-   "outcome": "agree",
-   "ok": true
-  },
-  {
-   "family": "tsp_heuristic_tours",
-   "fixture": "two_triangles_isolate",
-   "entry": "gt_tsp_christofides_tour",
-   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "a tour of the first triangle"
-  },
-  {
-   "family": "tsp_heuristic_tours",
-   "fixture": "two_triangles_isolate",
-   "entry": "gt_tsp_heuristics_valid",
-   "against": "definition",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
   },
   {
    "family": "tsp_heuristic_tours",
@@ -33075,6 +32926,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "every node its own community"
+  },
+  {
+   "family": "leading_eigen_free_node",
+   "fixture": "two_triangles_isolate",
+   "entry": "leading_eigen",
+   "against": "definition",
+   "plant": "x2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "leading_eigen_free_node",
+   "fixture": "two_triangles_isolate",
+   "entry": "leading_eigen",
+   "against": "definition",
+   "plant": "x0.5",
+   "expect": "agree",
+   "outcome": "agree",
+   "ok": true
+  },
+  {
+   "family": "leading_eigen_free_node",
+   "fixture": "two_triangles_isolate",
+   "entry": "leading_eigen",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the network left whole"
+  },
+  {
+   "family": "leading_eigen_free_node",
+   "fixture": "two_triangles_isolate",
+   "entry": "leading_eigen",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "one triangle divided again into a node and a pair"
   },
   {
    "family": "community_quality_forced",
@@ -33604,6 +33497,39 @@
    "why": "an edge lost"
   },
   {
+   "family": "no_path_or_cycle",
+   "fixture": "two_triangles_isolate",
+   "entry": "ord_astar",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "an empty list, as the harness wrote until 24 December 2026"
+  },
+  {
+   "family": "no_path_or_cycle",
+   "fixture": "two_triangles_isolate",
+   "entry": "ord_bidir_bfs",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "a path of the start alone"
+  },
+  {
+   "family": "no_path_or_cycle",
+   "fixture": "two_triangles_isolate",
+   "entry": "ord_bidir_dijkstra",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the distance given as 0"
+  },
+  {
    "family": "vertex_orders_small_graphs",
    "fixture": "two_triangles_isolate",
    "entry": "ord_degeneracy_order",
@@ -33987,31 +33913,11 @@
    "fixture": "two_triangles_isolate",
    "entry": "st_asteroidal",
    "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "asteroidal_free_small_graphs",
-   "fixture": "two_triangles_isolate",
-   "entry": "st_asteroidal",
-   "against": "networkx",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
    "why": "an independent triple taken as asteroidal without the path condition"
-  },
-  {
-   "family": "disconnected_undefined",
-   "fixture": "two_triangles_isolate",
-   "entry": "st_cds",
-   "against": "definition",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
   },
   {
    "family": "disconnected_undefined",
@@ -35207,7 +35113,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "525631dc527784f461cc7d516c9337c14e1787420a26750c3b695ecf14f8ee51",
+   "sha256": "0623709df31a290bc956e03d2ebb878bad0e65bc21b5c0a84ab29f938861241b",
    "lines": 44142
   }
  }

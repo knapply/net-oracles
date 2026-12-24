@@ -186,6 +186,8 @@ def seed_sample(e, fx):
             cl = g.community_multilevel(weights=w, resolution=res)
             q = g.modularity(cl.membership, weights=w, resolution=res)
         elif e["fn"] == "fluid_communities":
+            if int(e["k"]) > fx.n:
+                raise unit.Refused("fewer nodes than communities to start")
             memb = g.community_fluid_communities(int(e["k"])).membership
             out.append((float(g.modularity(memb)),))
             continue

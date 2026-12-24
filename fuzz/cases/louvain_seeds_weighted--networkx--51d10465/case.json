@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "louvain_seeds_weighted",
+ "group": "C51",
+ "tool": "networkx"
+}

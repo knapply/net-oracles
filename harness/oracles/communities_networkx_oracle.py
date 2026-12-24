@@ -153,6 +153,8 @@ def seed_sample(e, fx):
         elif e["fn"] == "label_propagation" and e.get("variant") == "fast":
             groups = nx.community.fast_label_propagation_communities(g, weight=weight, seed=s)
         elif e["fn"] == "fluid_communities":
+            if int(e["k"]) > fx.n:
+                raise unit.Refused("fewer nodes than communities to start")
             groups = [set(c) for c in nx.community.asyn_fluidc(g, int(e["k"]), seed=s)]
             out.append((float(nx.community.modularity(g, groups)),))
             continue

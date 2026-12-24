@@ -1463,11 +1463,11 @@ fluid_seeds:
   oracles:
     pyigraph:
       call: "python-igraph: community_fluid_communities(3) after random.seed(s), s = 0..199; g.modularity of the partition"
-      undefined_when: &fluid_off [loops, multi_edges, negative_weights, zero_weights, edgeless, disconnected]
+      undefined_when: &fluid_off [loops, multi_edges, negative_weights, zero_weights, edgeless, disconnected, two_nodes]
       undefined_reason: &fluid_off_reason >-
         The randomized lane runs on simple graphs with positive weights and at least one edge
         (harness/randomized.md), and fluid communities are defined on connected networks only
-        (both tools refuse a disconnected one).
+        (both tools refuse a disconnected one) with at least the 3 nodes the communities start on.
     networkx:
       call: "nx.community.asyn_fluidc(simple graph, 3, seed = s), s = 0..199; nx.community.modularity of the partition"
       undefined_when: *fluid_off
