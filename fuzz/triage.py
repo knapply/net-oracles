@@ -91,7 +91,8 @@ case of a `*` key: any two sides), or documented by that tool's own
 manifest block (a key the manifest declares as well). A case
 may instead carry a reason it cannot be compared between tools:
 `not_runnable` passes when the tool is the only side with a value (the
-others decline the input) and that value is the case's `value`; `unstable` when every side
+others decline the input) and that value is the case's `value` (a component given as null is not
+compared, for the reason in `undetermined`); `unstable` when every side
 has a value and no other two sides, nor the tool beyond its key's `within`, disagree (the
 value is not unique, so the tools may or may not differ from run to run);
 `not_unique` when the entry declares `uniqueness` and every pair of sides on the
@@ -618,6 +619,23 @@ def versions_moved(case: dict, versions: dict) -> str:
                      for t, v in sorted(case.get("versions", {}).items()) if versions.get(t) != v)
 
 
+def determined(got: list, value: list) -> tuple[list, list]:
+    """The tool's values and the case's, without the components the case gives as null (`undetermined`
+    says why). A value of another shape is left whole, so it compares as different."""
+    a, b = [], []
+    for i, w in enumerate(value):
+        g = got[i] if i < len(got) else None
+        if isinstance(w, list):
+            keep = [j for j, x in enumerate(w) if x is not None]
+            w = tuple(float(w[j]) for j in keep) if isinstance(g, tuple) and len(g) == len(w) else (float("nan"),)
+            g = tuple(g[j] for j in keep) if isinstance(g, tuple) and keep and len(g) > keep[-1] else g
+            b.append(w)
+        else:
+            b.append(float(w))
+        a.append(g)
+    return a[:len(got)] + list(got[len(value):]), b
+
+
 def excused(case: dict, entry: str, sides: dict, rows: list[dict], versions: dict, tol: tuple[float, float]) -> str | None:
     """The result of an unstable or not runnable case that did not reproduce, None when neither reason holds.
     `sides`: {oracle: its values, or why it has none}; `rows`: every disagreement of the entry on the graph."""
@@ -625,8 +643,8 @@ def excused(case: dict, entry: str, sides: dict, rows: list[dict], versions: dic
     if case.get("not_runnable") and isinstance(sides.get(case["tool"]), list) \
             and others and not any(isinstance(s, list) for s in others.values()):
         kind, why = "not runnable", case["not_runnable"]
-        want = [tuple(map(float, x)) if isinstance(x, list) else float(x) for x in case["value"][entry]]
-        ok, detail = compare(sides[case["tool"]], want, "values", *tol, False, False, (case["tool"], "the case"))
+        got, want = determined(sides[case["tool"]], case["value"][entry])
+        ok, detail = compare(got, want, "values", *tol, False, False, (case["tool"], "the case"))
         if not ok:
             return f"not reproduced: {case['tool']} no longer gives the case's value: {detail}"
     elif case.get("unstable") and sides and all(isinstance(s, list) for s in sides.values()):
@@ -652,6 +670,9 @@ def load_case(path: Path) -> dict:
             raise ValueError(f"{path.parent.name}: unstable or not runnable without `versions`")
     if case.get("not_runnable") and set(case.get("value", {})) != set(entries):
         raise ValueError(f"{path.parent.name}: not runnable without the `value` the tool gives on {entries}")
+    vals = [x if isinstance(x, list) else [x] for v in case.get("value", {}).values() for x in v]
+    if any(x is None for v in vals for x in v) != bool(case.get("undetermined")) or any(set(v) == {None} for v in vals):
+        raise ValueError(f"{path.parent.name}: a null in `value` needs `undetermined`, the reason, and a number beside it")
     return case
 
 

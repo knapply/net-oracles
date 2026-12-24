@@ -208,6 +208,20 @@ class CaseOfADeclaredKey(unittest.TestCase):
         self.plants(dict(self.NR), values, {"x": "x 1"}, "not reproduced", "y 'absent'")
         self.plants(dict(self.NR), {"x": [2.0], "y": [2.0]}, ran, "not reproduced")
 
+    def test_an_undetermined_component_is_not_compared_and_the_others_are(self):
+        value = [[0.0, 2.0], [-1.0, None]]
+        good = [(0.0, 2.0), (-1.0, 63.9)]
+        for got, same in ((good, True), ([(0.0, 2.0), (-1.0, 66.8)], True), ([(0.0, 2.5), (-1.0, 63.9)], False),
+                          ([(0.0, 2.0), (-0.5, 63.9)], False), (good[:1], False), (good + [(1.0,)], False),
+                          ([(0.0, 2.0), (-1.0,)], False), ([(0.0, 2.0), (-1.0, 63.9, 1.0)], False)):
+            a, b = triage.determined(got, value)
+            self.assertEqual(triage.compare(a, b, "values", 1e-9, 1e-9, False, False, ("x", "the case"))[0], same, got)
+
+    def test_a_null_needs_its_reason_and_a_number_beside_it(self):
+        for v, why in (([[1.0, None]], ""), ([[1.0, 2.0]], "x"), ([[None, None]], "x"), ([None], "x")):
+            with self.assertRaises(ValueError):
+                self.case({"x": [1.0]}, {"x": {}}, None, **dict(self.NR, value={"e": v}, undetermined=why))
+
     def test_unstable_holds_while_no_other_pair_disagrees(self):
         good = {"definition": [1.0], "x": [1.0], "y": [1.0], "z": [1.0]}
         self.assertTrue(self.plants(self.UN, good, {"x": "x 1"}).startswith("unstable:"))
