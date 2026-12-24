@@ -448,6 +448,18 @@ within = {abs = 1.125}
 cause = "zero_tie_near"
 what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
 
+# Triaged from the deep fuzz of seed 20261230525 (case-paths_count_weighted--networkx--b1f3a2e2); fuzz.md, C22.
+[[key]]
+entry = "constraint_weighted"
+tool = "pyigraph"
+class = "convention"
+group = "C22"
+against = ["definition", "networkx"]
+when = ["zero_weights"]
+within = {abs = 1.125, nonfinite = "tool"}
+cause = "empty_contact_rows"
+what = "python-igraph keeps a neighbour joined only by ties of weight 0 as a contact; where all of that neighbour's ties have weight 0 its proportions are 0/0, and python-igraph has no number at the nodes beside it: 5 nodes, node 2 tied to 0 and 4 with weight 0, NaN at 0 and 4 where the constraint is 5/9 and 17/32 without that contact"
+
 [[key]]
 entry = "effective_size_weighted"
 tool = "*"

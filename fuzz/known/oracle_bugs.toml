@@ -339,10 +339,9 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O22"
 against = ["definition"]
-within = {peak = 2.2}
-gives = [-1]
+within = {nonfinite = "tool"}
 cause = "branching_beats_arborescence"
-what = "NetworkX's minimum_spanning_arborescence raises 'No minimum spanning arborescence' on graphs that have one (F114): it takes minimal_branching, the heaviest branching under the weights 2 max - min + 1 - w, and that need not span; on a 12-node digraph (seed 20261216101, s065_mutual) the arborescence from node 5 of weight 15 and a 10-arc branching of weight 11 tie under the transformed weights, NetworkX keeps the branching and raises, the oracle writes -1"
+what = "NetworkX's minimum_spanning_arborescence raises 'No minimum spanning arborescence' on graphs that have one (F114): it takes minimal_branching, the heaviest branching under the weights 2 max - min + 1 - w, and that need not span; on a 12-node digraph (seed 20261216101, s065_mutual) the arborescence from node 5 of weight 15 and a 10-arc branching of weight 11 tie under the transformed weights, NetworkX keeps the branching and raises, and the script writes NA"
 
 [[key]]
 entry = "tree_max_arborescence"
@@ -350,8 +349,7 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O22"
 against = ["definition"]
-within = {abs = 8.0}
-gives = [-1]
+within = {nonfinite = "tool"}
 cause = "branching_beats_arborescence_max"
 what = "As for tree_min_arborescence (F114): maximum_spanning_arborescence takes the heaviest branching under w - 2 min + max + 1, which need not span; on arcs 0 -> 3 (3), 1 -> 3 (1), 2 -> 1 (1), 3 -> 0 (1), 3 -> 1 (2) the arborescence 2 -> 1 -> 3 -> 0 (weight 3) ties with the branching 0 -> 3 -> 1, and NetworkX raises 'No maximum spanning arborescence'"
 

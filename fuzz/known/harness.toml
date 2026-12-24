@@ -155,6 +155,18 @@ gives = [nan]
 cause = "no_ties"
 what = "On a network whose only edges are loops, removing any pair leaves no tie: keyplayer's fragmentation divides by the largest inverse distance, 0, and gives no number, where the definition and python-igraph give 1; keyplayer is declared undefined on edgeless networks, but such a network is not tagged edgeless"
 
+# Triaged from the deep fuzz of seed 20261230525 (case-hits_hubs--igraph--8710e63c); fuzz.md, H17.
+[[key]]
+entry = "eigenvector"
+tool = "pyigraph"
+class = "harness"
+group = "H17"
+against = ["definition"]
+when = ["not_strongly_connected"]
+within = {derived = "chained_root"}
+cause = "chained_root_residual"
+what = "The leading eigenvalue is shared by two parts of a digraph of which one feeds the other, so it is defective and a solver's rounding e moves the vector by the root of e: on 31 nodes, loops at 28 and 26 joined by a path of 18 arcs, both with root 1, python-igraph (ARPACK) gives 3.7e-8 at 28 and along the path, where the one eigenvector is exactly 0; its vector solves x = A x / 1.0000000374 to 1.8e-15"
+
 # Triaged from a deep fuzz on a 32-core Linux workstation, main 855fdea8c (seed 20261216505; fuzz.md, H15).
 [[key]]
 entry = "nxo_prominent_value"

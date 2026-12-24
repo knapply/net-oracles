@@ -386,7 +386,9 @@ def main(argv=None) -> int:
             teeth["keys"] = {k: v for k, v in teeth["keys"].items() if k in ids and k not in found["keys"]} | found["keys"]
             for g, rec in found["graphs"].items():
                 teeth["graphs"][g] = rec
-                teeth["values"][g] = teeth["values"].get(g, {}) | found["values"][g]
+                had = teeth["values"].setdefault(g, {})
+                for e, sides in found["values"][g].items():
+                    had[e] = sides | had.get(e, {})         # the sides another key of the entry refers to stay
             # what no key refers to any more
             used = {(g, k.split("/")[0]) for k, v in teeth["keys"].items() for g, *_ in v}
             teeth["values"] = {g: w for g, v in teeth["values"].items() if (w := {e: x for e, x in v.items() if (g, e) in used})}
