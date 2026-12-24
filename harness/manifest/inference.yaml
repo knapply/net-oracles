@@ -35,8 +35,8 @@
 # neighbourhood: W_ij = 1 when the geodesic distance from i to j is
 # exactly k (out), from j to i (in), or in the undirected reading (total);
 # lag 0 is the identity. With S0 = sum W and z = y - mean(y):
-# covariance (1 / S0) z' W z, correlation the covariance over z'z / (n - 1)
-# (1 at lag 0; sna's convention),
+# covariance (1 / S0) z' W z, correlation the covariance at lag k
+# over the covariance at lag 0, z'z / n (1 at lag 0),
 # Moran's I (n / S0) z' W z / z'z, Geary's C ((n - 1) / (2 S0))
 # sum_ij W_ij (y_i - y_j)^2 / z'z. NaN where a lag has no pairs or y is
 # constant. Lines are lags 0 to 3. The exhaustive entries hold
