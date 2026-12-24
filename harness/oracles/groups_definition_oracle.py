@@ -51,7 +51,7 @@ strategy:
   triples directly, mean local clustering from the same counts, and mean
   distance over connected pairs.
 
-Results that are undefined are written as -1.
+Results that are undefined are written as nan.
 
     python3 oracles/groups_definition_oracle.py
 """

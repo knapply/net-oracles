@@ -26,7 +26,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION, applies  # noqa: E402
+from common import DEFINITION_VERSION, NA, applies  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -177,7 +177,7 @@ def panther(fx, steps=5):
         nb[b].add(a)
     kept = [v for v in range(fx.n) if nb[v]]
     s = hub(fx)
-    out = [-1.0] * fx.n
+    out = [NA] * fx.n      # the source itself and the isolated nodes have no similarity
     for t in kept:
         if t == s:
             continue

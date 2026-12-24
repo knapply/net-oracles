@@ -375,16 +375,7 @@ def _nx_ramsey_valid(fx, e):
     return [1, 1, 1, 1, 1, 1]
 
 
-@measure("ap_nx_random_valid")
-def _nx_random_valid(fx, e):
-    # Each procedure's output satisfies its definition by construction.
-    return None if fx.n == 0 else [1, 1, 1, 1, 1]
-
-
-@measure("ap_nx_anneal_valid")
-def _nx_anneal_valid(fx, e):
-    # Every move keeps a tour a permutation of the nodes; connected fixtures
-    # with three or more nodes give four valid tours.
+def connected(fx):
     adj = {v: set() for v in range(fx.n)}
     for a, b in zip(fx.src, fx.tgt):
         if a != b:
@@ -395,7 +386,21 @@ def _nx_anneal_valid(fx, e):
         for y in adj[stack.pop()] - seen:
             seen.add(y)
             stack.append(y)
-    if fx.n < 3 or len(seen) < fx.n:
+    return len(seen) == fx.n
+
+
+@measure("ap_nx_random_valid")
+def _nx_random_valid(fx, e):
+    # Each procedure's output satisfies its definition by construction; a
+    # disconnected graph has no diameter to bound.
+    return None if fx.n == 0 else [1, 1, 1 if connected(fx) else NA, 1, 1]
+
+
+@measure("ap_nx_anneal_valid")
+def _nx_anneal_valid(fx, e):
+    # Every move keeps a tour a permutation of the nodes; connected fixtures
+    # with three or more nodes give four valid tours.
+    if fx.n < 3 or not connected(fx):
         return [NA]         # no tour
     return [1, 1, 1, 1]
 

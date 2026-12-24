@@ -1795,12 +1795,13 @@ ei_index_node_homophily:
         agree, isolated nodes (no value on either side) included.
 
 group_shares:
+  non_numbers: [nan]
   params: {fn: group_shares, groups: mod3}
   applies_to: any
   tolerance: {rel: 1.0e-14, abs: 1.0e-15}
   oracles:
     definition:
-      call: "member-side counts of internal and external ties per group, observed share, and (size - 1) / (n - 1)"
+      call: "member-side counts of internal and external ties per group, observed share, and (size - 1) / (n - 1); nan where the denominator is 0 (a group without ties; one node)"
     homophily:
       call: "counts from homophily::as_mixing_matrix(g, dim1 = 'group'): the diagonal (twice in a digraph) and the rest of row and column g (halved in a graph); size from v mod 3"
       undefined_on: [empty, single_node]

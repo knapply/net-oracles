@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION, applies  # noqa: E402
+from common import DEFINITION_VERSION, NA, applies  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -220,7 +220,7 @@ def dijkstra(adj, s, want_preds=False):
                 preds[u].append(v)
     if want_preds:
         return [tuple([v] + preds[v]) for v in reached]
-    return [(v, dist[v], parent.get(v, -1)) for v in order]
+    return [(v, dist[v], parent.get(v, NA)) for v in order]
 
 
 def bellman_ford(adj, s, n):

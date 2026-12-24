@@ -27,14 +27,15 @@ nxs_forest_counts:
       call: "[G.number_of_nodes(), G.number_of_edges(), nx.number_connected_components(G) (weakly when directed), largest in-degree (0 when undirected)] on the multigraph"
 
 nxs_forest_flags:
+  non_numbers: [NA]
   params: {fn: nxs_forest_flags}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "acyclic by union-find (a loop or second path is a cycle), one component, at most one parent per node"
+      call: "acyclic by union-find (a loop or second path is a cycle), one component, at most one parent per node; the last two are NA on an undirected graph, where neither property is defined"
     networkx:
-      call: "nx.is_tree, nx.is_forest, nx.is_arborescence, nx.is_branching on the multigraph"
+      call: "nx.is_tree, nx.is_forest, nx.is_arborescence, nx.is_branching on the multigraph; the last two are NA on an undirected graph, where neither property is defined"
 
 nxs_tree_centroid:
   params: {fn: nxs_tree_centroid}
@@ -179,16 +180,18 @@ nxs_cycle_basis_check:
       call: "[len(B), 1 if every cycle of B is a simple cycle of G, GF(2) rank of the cycles' edge vectors] for B = nx.cycle_basis(G) on the simple graph: the definition's properties checked on NetworkX's basis"
 
 nxs_find_cycle_none:
+  non_numbers: [NA]
   params: {fn: nxs_find_cycle, orientation: 0, orientation_name: none, source: -1}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     networkx:
-      call: "nx.find_cycle(G) on the simple graph with loops (the cycle's edges; (-1, -1) if none)"
+      call: "nx.find_cycle(G) on the simple graph with loops (the cycle's edges; NA if none)"
     definition:
       call: "find_cycle's documented search restated without NetworkX (nx_shims_definition_oracle.py): edges depth first from each start in node order, neighbours in insertion order, each edge once; the walk's path kept, cut on backtracking, ended at the first edge back into it"
 
 nxs_find_cycle_none_source:
+  non_numbers: [NA]
   params: {fn: nxs_find_cycle, orientation: 0, orientation_name: none, source: 0}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -199,6 +202,7 @@ nxs_find_cycle_none_source:
       call: "find_cycle's documented search restated without NetworkX (nx_shims_definition_oracle.py): edges depth first from each start in node order, neighbours in insertion order, each edge once; the walk's path kept, cut on backtracking, ended at the first edge back into it"
 
 nxs_find_cycle_original:
+  non_numbers: [NA]
   params: {fn: nxs_find_cycle, orientation: 0, orientation_name: original, source: -1}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
@@ -209,6 +213,7 @@ nxs_find_cycle_original:
       call: "find_cycle's documented search restated without NetworkX (nx_shims_definition_oracle.py): edges depth first from each start in node order, neighbours in insertion order, each edge once; the walk's path kept, cut on backtracking, ended at the first edge back into it"
 
 nxs_find_cycle_reverse:
+  non_numbers: [NA]
   params: {fn: nxs_find_cycle, orientation: 1, orientation_name: reverse, source: -1}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
@@ -219,6 +224,7 @@ nxs_find_cycle_reverse:
       call: "find_cycle's documented search restated without NetworkX (nx_shims_definition_oracle.py): edges depth first from each start in node order, neighbours in insertion order, each edge once; the walk's path kept, cut on backtracking, ended at the first edge back into it"
 
 nxs_find_cycle_reverse_source:
+  non_numbers: [NA]
   params: {fn: nxs_find_cycle, orientation: 1, orientation_name: reverse, source: 0}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
@@ -229,6 +235,7 @@ nxs_find_cycle_reverse_source:
       call: "find_cycle's documented search restated without NetworkX (nx_shims_definition_oracle.py): edges depth first from each start in node order, neighbours in insertion order, each edge once; the walk's path kept, cut on backtracking, ended at the first edge back into it"
 
 nxs_find_cycle_ignore:
+  non_numbers: [NA]
   params: {fn: nxs_find_cycle, orientation: 2, orientation_name: ignore, source: -1}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
@@ -239,6 +246,7 @@ nxs_find_cycle_ignore:
       call: "find_cycle's documented search restated without NetworkX (nx_shims_definition_oracle.py): edges depth first from each start in node order, neighbours in insertion order, each edge once; the walk's path kept, cut on backtracking, ended at the first edge back into it"
 
 nxs_find_cycle_ignore_source:
+  non_numbers: [NA]
   params: {fn: nxs_find_cycle, orientation: 2, orientation_name: ignore, source: 0}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}

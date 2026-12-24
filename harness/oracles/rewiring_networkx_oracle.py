@@ -17,6 +17,7 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "networkx"
@@ -78,8 +79,10 @@ def compute(fx, e):
                                               Q=e.get("q", 100), n_samples=e.get("n_samples", 1),
                                               seed=7)
                 return [rc[k] for k in range(len(rc))]
-    except (nx.NetworkXError, nx.NetworkXAlgorithmError, nx.NetworkXUnfeasible, Exception):
-        return [-1]
+    except Exception as ex:  # NetworkX refuses the input
+        if fn != "swap_contract":
+            raise unit.Refused(f"NetworkX raises {type(ex).__name__}: {ex}") from ex
+        return [NA] if e["procedure"] == "double" else [-1]
     return None
 
 

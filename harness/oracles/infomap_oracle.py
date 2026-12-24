@@ -33,7 +33,7 @@ Two uses, one per kind of variant:
   node's flow, where the definition counts a loop twice (its degree).
 
 Ten trials, seed 1 on Infomap's side too. A network without edges has no
-random walk and is written as -1, as the candidate reports it.
+random walk and no codelength: NA (infomap_codelength still writes -1).
 
     ~/oracle-envs/infomap/bin/python oracles/infomap_oracle.py
 """
@@ -47,6 +47,7 @@ from infomap import Infomap
 
 import map_equation as defn
 from tool_common import cell_of
+from common import NA  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "infomap"
@@ -108,7 +109,7 @@ def compute(variant: str, spec: dict, fx):
         if fx.directed:
             return None
         if not has_links:
-            return [-1.0]
+            return [-1.0 if variant == "infomap_codelength" else NA]
         length, membership = infomap_run(fx, weighted, False)
         links = [i for i, (a, b) in enumerate(zip(fx.src, fx.tgt)) if a != b]
         loopless = type(fx)(fx.name, fx.n, fx.directed, fx.weighted, fx.tags,
@@ -123,7 +124,7 @@ def compute(variant: str, spec: dict, fx):
     else:
         _, membership = infomap_run(fx, weighted, fx.directed)
     value = defn.map_equation(fx, membership, weighted)
-    return [-1.0 if value is None else float(value)]
+    return [NA if value is None else float(value)]
 
 
 def version() -> str:

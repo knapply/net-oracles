@@ -182,8 +182,9 @@ def _nx_random_valid(fx, e):
     ok_mis = not any(g.has_edge(a, b) for a in s for b in s if a < b) and \
         all(v in s or set(g[v]) & s for v in g)
     connected = nx.is_connected(g)
-    ok_d = (math.isnan(d) and not connected) or (connected and d <= nx.diameter(g))
-    return [int(ok_mis), int(0 <= closed <= 200), int(ok_d),
+    # a disconnected graph has no diameter to bound: NA when the procedure gives none, 0 if it does
+    ok_d = (NA if math.isnan(d) else 0) if not connected else int(d <= nx.diameter(g))
+    return [int(ok_mis), int(0 <= closed <= 200), ok_d,
             int(nx.cut_size(g, set(rp[1])) == rp[0]), int(nx.cut_size(g, set(oe[1])) == oe[0])]
 
 

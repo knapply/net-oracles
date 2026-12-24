@@ -11,21 +11,22 @@
 # swaps are compared through the contract every result must satisfy
 # (degrees kept, simple, connected where required, the number of edges),
 # which the NetworkX oracle checks on its own rewired graph and the
-# definition oracle states; [-1] where both fail (too few nodes or edges,
-# a disconnected input, no possible swap). Means over random graphs (sigma,
+# definition oracle states; where both fail (too few nodes or edges, a
+# disconnected input, no possible swap) swap_double writes NA, the others [-1]. Means over random graphs (sigma,
 # omega, the normalized rich club) are compared with a tolerance a few
 # times the spread of NetworkX's estimates across seeds. Every oracle reads
 # the fixture as a simple Graph or DiGraph.
 
 swap_double:
+  non_numbers: [NA]
   params: {fn: swap_contract, procedure: double}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the contract: degrees kept, simple, as many edges (rewiring_definition_oracle.py)"
+      call: "the contract: degrees kept, simple, as many edges (rewiring_definition_oracle.py); NA where no swap exists"
     networkx:
-      call: "nx.double_edge_swap(G, nswap = 10, max_tries = 1000, seed = 7), contract checked on its result"
+      call: "nx.double_edge_swap(G, nswap = 10, max_tries = 1000, seed = 7), contract checked on its result; NA where no swap exists"
 
 swap_connected:
   params: {fn: swap_contract, procedure: connected}
@@ -89,7 +90,8 @@ small_world_sigma:
   tolerance: {rel: 0, abs: 0.15}
   oracles:
     networkx:
-      call: "mean of nx.sigma(G, niter = 20, nrand = 20, seed = s) over s = 0..9; -1 where it raises (disconnected graphs)"
+      call: "mean of nx.sigma(G, niter = 20, nrand = 20, seed = s) over s = 0..9"
+      undefined_when: [disconnected, null_graph, one_node]
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, les_miserables, multi_loops_und,
         real_small_senate_month, real_weights_und, southern_women, star8, twomode_random,
         twomode_weighted, uniform_weights, weighted_und]
@@ -101,8 +103,11 @@ small_world_sigma:
         senate_month is a size skip: the ten seeds took 623 s, measured
         alone on an idle machine, beyond the protocol's 600 s cell limit
         (python-igraph's mean stays the reference there).
+        A disconnected network has no finite mean distance, and one node has no pair, so the
+        coefficient is not defined there.
     pyigraph:
-      call: "mean over seeds 0..9 (random.seed) of (C / C_r) / (L / L_r), transitivity and mean distance, C_r and L_r over 20 connected copies rewired by Graph.rewire(n = 40 m, allowed_edge_types = 'simple') (pyigraph_oracle.py); -1 when disconnected"
+      call: "mean over seeds 0..9 (random.seed) of (C / C_r) / (L / L_r), transitivity and mean distance, C_r and L_r over 20 connected copies rewired by Graph.rewire(n = 40 m, allowed_edge_types = 'simple') (pyigraph_oracle.py)"
+      undefined_when: [disconnected, null_graph, one_node]
       size_limit: {nodes: 500}
       size_reason: "a mean over random graphs, compared on the small networks"
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, les_miserables, multi_loops_und,
@@ -111,6 +116,8 @@ small_world_sigma:
       undefined_reason: >-
         as for NetworkX (the means over random graphs are compared on the small networks only). On
         activsg200 the script finds no connected rewiring in 100 draws.
+        A disconnected network has no finite mean distance, and one node has no pair, so the
+        coefficient is not defined there.
 
 small_world_omega:
   params: {fn: small_world, coefficient: omega, niter: 2, nrand: 10, seeds: 10}
@@ -121,7 +128,8 @@ small_world_omega:
     tolerance (was 0.15) is about twice the largest difference seen (0.022).
   oracles:
     networkx:
-      call: "mean of nx.omega(G, niter = 2, nrand = 10, seed = s) over s = 0..9; -1 where it raises (disconnected graphs)"
+      call: "mean of nx.omega(G, niter = 2, nrand = 10, seed = s) over s = 0..9"
+      undefined_when: [disconnected, null_graph, one_node]
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, les_miserables,
         multi_loops_und, path10, real_weights_und, southern_women, star8, twomode_random,
         twomode_weighted, uniform_weights, weighted_und]
@@ -129,6 +137,8 @@ small_world_omega:
         As for small_world_sigma; on path10 every clustering coefficient
         is 0, so NetworkX divides 0 by 0 and raises ZeroDivisionError,
         where the candidate returns NaN.
+        A disconnected network has no finite mean distance, and one node has no pair, so the
+        coefficient is not defined there.
       note: >-
         No second tool computes this value. omega with niter 2 depends on
         NetworkX's own rewiring procedures stopped after two rounds per
@@ -147,9 +157,17 @@ rich_club:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "2 E_k / (N_k (N_k - 1)) for every k with N_k > 1, by direct counting; -1 with self-loops"
+      call: "2 E_k / (N_k (N_k - 1)) for every k with N_k > 1, by direct counting"
+      undefined_when: [loops]
+      undefined_reason: >-
+        The coefficient is defined on simple graphs (Zhou and Mondragon 2004): a self-loop is no
+        tie between two members of the club, and NetworkX refuses it.
     networkx:
-      call: "nx.rich_club_coefficient(G, normalized = False); -1 where it raises (self-loops)"
+      call: "nx.rich_club_coefficient(G, normalized = False)"
+      undefined_when: [loops]
+      undefined_reason: >-
+        The coefficient is defined on simple graphs (Zhou and Mondragon 2004): a self-loop is no
+        tie between two members of the club, and NetworkX refuses it.
 
 rich_club_normalized:
   params: {fn: rich_club, normalized: true, q: 20, n_samples: 200}
@@ -162,23 +180,23 @@ rich_club_normalized:
         the normalization averages 200 randomly rewired graphs drawn with NetworkX's own
         generator, so a value is a sample mean: on networks of thousands of nodes it
         differs from the candidate's by sampling error (up to 0.4 on the coefficient at one degree)
-      call: "nx.rich_club_coefficient(G, normalized = True, Q = 20, n_samples = 200, seed = 7); -1 where it raises"
-      undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, les_miserables, multi_loops_und,
-        real_small_senate_month, real_weights_und, southern_women, star8, twomode_random,
-        twomode_weighted, uniform_weights, weighted_und]
+      call: "nx.rich_club_coefficient(G, normalized = True, Q = 20, n_samples = 200, seed = 7)"
+      undefined_when: [loops]
+      undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, les_miserables, multi_loops_und, real_small_senate_month, real_weights_und, southern_women, star8, twomode_random, twomode_weighted, uniform_weights, weighted_und, complete6, single_node]
       undefined_reason: >-
         as for small_world_sigma (the normalization averages 200 rewired graphs). senate_month
         has 2,791 of the 2,856 possible ties between its 102 and 28 nodes, so few
         degree-preserving swaps exist: NetworkX's double_edge_swap does not reach its Q m =
         55,820 swaps within its 558,200 tries and raises (measured), while python-igraph's
         rewiring leaves the network nearly as it is (ratios 1 within 3e-15).
+        complete6 has no degree-preserving swap and single_node no pair of nodes: NetworkX
+        raises.
     pyigraph:
-      call: "phi(k) over its mean on 200 copies rewired by Graph.rewire(n = 20 m, mode = 'simple'), random.seed(7) (pyigraph_oracle.py); -1 where a mean is 0"
+      call: "phi(k) over its mean on 200 copies rewired by Graph.rewire(n = 20 m, mode = 'simple'), random.seed(7) (pyigraph_oracle.py)"
       size_limit: {nodes: 500}
       size_reason: "as for NetworkX: a sample mean over 200 rewired graphs, compared on the small networks"
       undefined_on: [complete6, davis_twomode, gnp_und_dense, gnp_und_sparse, les_miserables, multi_loops_und, real_weights_und, single_node, southern_women, star8, twomode_random, twomode_weighted, uniform_weights, weighted_und]
       undefined_reason: >-
         The small networks only, as for NetworkX; complete6 has no
         degree-preserving swap and single_node no pair of nodes, where igraph
-        returns the graph unchanged or no coefficient and NetworkX raises
-        (written as -1).
+        returns the graph unchanged or no coefficient and NetworkX raises.

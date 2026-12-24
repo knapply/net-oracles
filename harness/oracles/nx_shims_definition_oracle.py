@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION  # noqa: E402
+from common import DEFINITION_VERSION, NA  # noqa: E402
 import unit  # noqa: E402
 from derived import nx_shims as D  # noqa: E402
 
@@ -68,7 +68,7 @@ def forest_flags(fx):
     comps, acyclic = components(fx)
     tree = acyclic and comps == 1
     if not fx.directed:
-        return [int(tree), int(acyclic), -1, -1]
+        return [int(tree), int(acyclic), NA, NA]
     one_parent = max_in_degree(fx) <= 1
     return [int(tree), int(acyclic), int(tree and one_parent), int(acyclic and one_parent)]
 
@@ -1054,12 +1054,12 @@ ORIENT = {"none": None, "original": "original", "reverse": "reverse", "ignore": 
 def find_cycle(fx, orientation, source):
     """The cycle nx.find_cycle reports on the simple graph with loops, in its order: (u, v) per
     edge, with a third value 1 for an arc travelled against its direction when directed with
-    orientation reverse or ignore; [(-1, -1)] when there is none."""
+    orientation reverse or ignore; [NA] when there is none."""
     s = D.simple_graph(fx, loops=True)
     g = InsertionGraph(s.n, list(zip(s.src, s.tgt)), s.directed)
     found = find_cycle_edges(g, None if source < 0 else s.n // 2, ORIENT[orientation])
     if found is None:
-        return [(-1, -1)]
+        return [NA]
     if s.directed and orientation in ("reverse", "ignore"):
         return [(e[0], e[1], int(e[-1] == REVERSE)) for e in found]
     return [(e[0], e[1]) for e in found]

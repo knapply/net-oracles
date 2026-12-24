@@ -123,6 +123,7 @@ trav_edge_dfs_ignore:
       call: "nx.edge_dfs(M, orientation = 'ignore')"
 
 ord_dijkstra_unit:
+  non_numbers: [NA]
   params: {fn: ord_dijkstra, weighted: false}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 0}
@@ -130,9 +131,10 @@ ord_dijkstra_unit:
     definition:
       call: "textbook search over NetworkX's adjacency order (traversal_definition_oracle.py)"
     networkx:
-      call: "nx.single_source_dijkstra(M, 0, weight = None): (node, distance, parent) in dict order"
+      call: "nx.single_source_dijkstra(M, 0, weight = None): (node, distance, parent) in dict order; the source has no parent (NA)"
 
 ord_dijkstra_weighted:
+  non_numbers: [NA]
   params: {fn: ord_dijkstra, weighted: true}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 0}

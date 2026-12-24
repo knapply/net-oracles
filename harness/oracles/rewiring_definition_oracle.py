@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION  # noqa: E402
+from common import DEFINITION_VERSION, NA  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -75,7 +75,7 @@ def any_directed_swap(fx, pairs):
 
 def rich_club(fx):
     if any(a == b for a, b in zip(fx.src, fx.tgt)):
-        return [-1]
+        raise unit.Refused("a self-loop: the coefficient is defined on simple graphs")
     pairs = pairs_of(fx)
     deg = {v: 0 for v in range(fx.n)}
     for a, b in pairs:
@@ -105,16 +105,15 @@ def compute(fx, e):
     p = e["procedure"]
     pairs = pairs_of(fx)
     m = len(pairs)
+    if p == "double":
+        # no swap exists: no result
+        return [(1, 1, m)] if fx.n >= 4 and m >= 2 and any_double_swap(fx, pairs) else [NA]
     if fx.n < 4:
         return [-1]
     if p == "directed":
         if m < 3 or not any_directed_swap(fx, pairs):
             return [-1]
         return [(1, 1, 1, m)]
-    if p == "double":
-        if m < 2 or not any_double_swap(fx, pairs):
-            return [-1]
-        return [(1, 1, m)]
     if p == "connected":
         if not connected(fx, pairs):
             return [-1]

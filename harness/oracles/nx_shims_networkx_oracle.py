@@ -19,6 +19,7 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402
 import unit  # noqa: E402
 from derived import nx_shims as D  # noqa: E402
 
@@ -43,7 +44,7 @@ def simple(fx):
 def forest_flags(fx):
     g = multigraph(fx)
     if not fx.directed:
-        return [nx.is_tree(g), nx.is_forest(g), -1, -1]
+        return [nx.is_tree(g), nx.is_forest(g), NA, NA]
     return [nx.is_tree(g), nx.is_forest(g), nx.is_arborescence(g), nx.is_branching(g)]
 
 
@@ -133,7 +134,7 @@ def find_cycle(fx, orientation, source):
         edges = nx.find_cycle(simple_nx(s), source=None if source < 0 else s.n // 2,
                               orientation=ORIENT[orientation])
     except nx.NetworkXNoCycle:
-        return [(-1, -1)]
+        return [NA]
     if s.directed and orientation in ("reverse", "ignore"):
         return [(e[0], e[1], int(e[2] == "reverse")) for e in edges]
     return [(e[0], e[1]) for e in edges]
@@ -356,7 +357,7 @@ def euler_circuit(fx):
 def compute(spec, fx):
     fn = spec["fn"]
     if fn == "nxs_forest_flags":
-        return [int(x) if x != -1 else -1 for x in forest_flags(fx)]
+        return [x if isinstance(x, float) else int(x) for x in forest_flags(fx)]
     if fn == "nxs_tree_centroid":
         return tree_centroid(fx)
     if fn == "nxs_prufer":

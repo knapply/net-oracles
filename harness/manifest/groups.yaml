@@ -832,6 +832,7 @@ core_periphery_correlation:
 # where the exhaustive definition oracle stops.
 
 core_periphery_vs_cpnet:
+  non_numbers: [nan]
   params: {fn: core_periphery, links: missing}
   applies_to: any
   compare: ge
@@ -844,6 +845,7 @@ core_periphery_vs_cpnet:
       other_side: {abs: 1, rel: 1}
 
 core_periphery_ones_vs_cpnet:
+  non_numbers: [nan]
   params: {fn: core_periphery, links: ones}
   applies_to: any
   compare: ge
@@ -852,10 +854,11 @@ core_periphery_ones_vs_cpnet:
     cpnet:
       call: "correlation, core-periphery pairs expected tied, of the core set of cpnet.BE().detect(G)"
       # open side: a Pearson correlation is at most 1, and 1 <= reference + 1 + |reference|
-      # for any reference (the -1 of an undefined row included)
+      # for any reference
       other_side: {abs: 1, rel: 1}
 
 core_periphery_zeros_vs_cpnet:
+  non_numbers: [nan]
   params: {fn: core_periphery, links: zeros}
   applies_to: any
   compare: ge
@@ -863,11 +866,17 @@ core_periphery_zeros_vs_cpnet:
   oracles:
     cpnet:
       call: "correlation, core-periphery pairs expected untied, of the core set of cpnet.BE().detect(G)"
+      undefined_on: [les_miserables]
+      undefined_reason: >-
+        On les_miserables the core set cpnet returns makes the ideal pattern constant, so it has
+        no correlation and bounds nothing; the script wrote -1, which every candidate passes,
+        until 24 December 2026.
       # open side: a Pearson correlation is at most 1, and 1 <= reference + 1 + |reference|
       # for any reference
       other_side: {abs: 1, rel: 1}
 
 core_periphery_weighted_vs_cpnet:
+  non_numbers: [nan]
   params: {fn: core_periphery, links: missing, weighted: true}
   applies_to: any
   requires_weights: true
@@ -876,11 +885,17 @@ core_periphery_weighted_vs_cpnet:
   oracles:
     cpnet:
       call: "correlation with weighted values of the core set of cpnet.BE().detect(G) (unweighted)"
+      undefined_on: [les_miserables]
+      undefined_reason: >-
+        On les_miserables the core set cpnet returns makes the ideal pattern constant, so it has
+        no correlation and bounds nothing; the script wrote -1, which every candidate passes,
+        until 24 December 2026.
       # open side: a Pearson correlation is at most 1, and 1 <= reference + 1 + |reference|
       # for any reference
       other_side: {abs: 1, rel: 1}
 
 core_periphery_minres_vs_cpnet:
+  non_numbers: [nan]
   params: {fn: core_periphery_continuous, fit: minres, output: residual}
   applies_to: any
   compare: le

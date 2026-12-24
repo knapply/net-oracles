@@ -20,16 +20,19 @@ objective:
   the installed version provides) are feasible, and the smallest residual
   among them is written. The candidate's residual must be at most that.
 
-A value of -1 means no defined correlation (fewer than two pairs, or an
-observed or ideal pattern that does not vary), as the candidate reports it.
+Where the observed values do not vary (or fewer than three nodes leave every
+ideal pattern constant) no core set has a correlation and the value is nan, as
+the definition oracle's. Where only cpnet's own core set makes the ideal
+pattern constant, that answer bounds nothing: the cell is declined.
 
     ~/oracle-envs/cpnet/bin/python oracles/cpnet_oracle.py
 """
 
 from __future__ import annotations
 
-import sys
 import importlib.metadata
+import math
+import sys
 
 import cpnet
 import networkx as nx
@@ -59,8 +62,8 @@ def be_core(fx):
 
 def correlation(fx, core, links, weighted):
     a, mask = defn.value_matrix(fx, weighted)
-    if fx.n < 2 or np.var(a[mask]) == 0:
-        return -1.0
+    if fx.n < 3 or np.var(a[mask]) == 0:
+        return math.nan      # no core set gives a correlation: undefined, as in the definition
     both = np.outer(core, core)
     neither = np.outer(~core, ~core)
     if links == "missing":
@@ -74,7 +77,7 @@ def correlation(fx, core, links, weighted):
         d = both[keep].astype(float)
     x = a[keep]
     if len(x) < 2 or np.var(x) == 0 or np.var(d) == 0:
-        return -1.0
+        raise unit.Refused("the ideal pattern of cpnet's core set is constant: it scores no correlation, so it bounds nothing")
     return float(np.corrcoef(x, d)[0, 1])
 
 
@@ -107,14 +110,14 @@ def compute(variant: str, spec: dict, fx):
     e = spec["params"]
     weighted = bool(e.get("weighted", False))
     if fx.n < 2:
-        return [-1.0]
+        return [math.nan]
     if e["fn"] == "core_periphery":
         if not any(a != b for a, b in zip(fx.src, fx.tgt)):
-            return [-1.0]
+            return [math.nan]
         return [correlation(fx, be_core(fx), e.get("links", "missing"), weighted)]
     a, mask = defn.value_matrix(fx, weighted)
     if np.var(a[mask]) == 0:
-        return [-1.0]
+        return [math.nan]
     best = [residual(fx, c, weighted) for c in coreness_vectors(fx)]
     return [min(best)] if best else None
 

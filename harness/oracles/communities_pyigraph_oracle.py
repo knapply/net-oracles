@@ -8,8 +8,7 @@ the edges in file order, unweighted).
   program (Brandes et al. 2008, solved with GLPK) on the multigraph
   (self-loops and parallel edges kept); the value written is igraph's own
   modularity of the partition it returns at the same resolution. Modularity
-  without edges is undefined (igraph returns NaN); it is written as -1, as
-  the candidate and the other oracles of the area write it.
+  without edges is undefined (igraph returns NaN): the cell is declined.
 - Voronoi communities with a fixed radius (Deritei et al. 2014):
   igraph's community_voronoi with edge lengths 1 / ECC (its default) and the
   entry's mode. igraph leaves out of the generator search every node within
@@ -240,7 +239,9 @@ def compute(e, fx):
     g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=fx.directed)
     cl = g.community_optimal_modularity(resolution=res)
     q = g.modularity(cl.membership, resolution=res)
-    return [-1.0 if math.isnan(q) else float(q)]
+    if math.isnan(q):
+        raise unit.Refused("no edge: modularity divides by 2m = 0")
+    return [float(q)]
 
 
 def version() -> str:

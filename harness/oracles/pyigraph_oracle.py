@@ -340,7 +340,7 @@ def rich_club(g):
 def rich_club_normalized(fx, e):
     """The rich-club coefficient over its mean on n_samples degree-preserving
     rewirings (Graph.rewire with q * m trials each, igraph's generator seeded
-    by random.seed(7)); -1 where a mean is 0."""
+    by random.seed(7)); declined where a mean is 0."""
     import random
     g = simple_undirected(fx)
     rc = rich_club(g)
@@ -353,7 +353,7 @@ def rich_club_normalized(fx, e):
             total[k] += x
     mean = [t / int(e["n_samples"]) for t in total]
     if any(x == 0 for x in mean):
-        return [-1.0]
+        raise unit.Refused("a mean of 0 over the rewired graphs: no ratio")
     return [a / b for a, b in zip(rc, mean)]
 
 
@@ -371,12 +371,12 @@ def connected_reference(g, niter):
 def small_world_sigma(fx, e):
     """sigma = (C / C_r) / (L / L_r), C the transitivity and L the mean
     distance, C_r and L_r means over nrand connected rewirings; the mean of
-    sigma over seeds 0 .. seeds - 1 (random.seed); -1 for a disconnected
-    network, NaN when C_r is 0."""
+    sigma over seeds 0 .. seeds - 1 (random.seed); declined for a disconnected
+    network (no mean distance), NaN when C_r is 0."""
     import random
     g = simple_undirected(fx)
     if g.vcount() < 2 or not g.is_connected():
-        return [-1.0]
+        raise unit.Refused("disconnected or one node: no mean distance")
     c, ell = g.transitivity_undirected(), g.average_path_length()
     vals = []
     for seed in range(int(e["seeds"])):

@@ -156,13 +156,14 @@ walktrap_weighted:
         refuses it ('Weight vector must be non-negative', senate_month, whose votes against are -1).
 
 walktrap_cut2:
+  non_numbers: [NA]
   params: {fn: walktrap, steps: 4, output: cut, groups: 2}
   applies_to: undirected
   compare: partition
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the exact merge sequence cut at 2 groups (-1 when the dendrogram has fewer merges)"
+      call: "the exact merge sequence cut at 2 groups (NA for every node when the dendrogram has fewer merges: no level has 2 groups)"
     igraph:
       call: "cut_at(cluster_walktrap(g, weights = NULL, steps = 4), no = 2)"
       differs_when: *walktrap_ties
@@ -331,6 +332,7 @@ label_prop_fixed_point_weighted:
 # ---- Infomap ----------------------------------------------------------------
 
 map_equation:
+  non_numbers: [NA]
   params: {fn: map_equation}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
@@ -346,7 +348,7 @@ map_equation:
         contribution to the degree (5.4573 against 5.3399 bits on
         multi_loops_und; counting it once reproduces Infomap's value
         exactly); a single node without links has no random walk, which the
-        definition reports as -1 and Infomap as a codelength of 0. On
+        definition reports as NA and Infomap as a codelength of 0. On
         directed networks Infomap counts self-links as the definition does.
 
 map_equation_weighted:
@@ -442,6 +444,7 @@ infomap_codelength:
 # differences in directed flow conventions.
 
 infomap_native:
+  non_numbers: [NA]
   randomized: {returns: value}
   params: {fn: infomap, trials: 10, seed: 1}
   applies_to: undirected
@@ -449,13 +452,14 @@ infomap_native:
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     infomap:
-      call: "Infomap(two_level = True, directed = False, num_trials = 10, seed = 1) on the links without loops; its codelength"
+      call: "Infomap(two_level = True, directed = False, num_trials = 10, seed = 1) on the links without loops; its codelength; NA without links (no random walk)"
       # open side: a codelength is a weighted sum of entropies, never negative
       other_side: {abs: 0, rel: 1}
       undefined_when: [loops]
       undefined_reason: Infomap leaves self-links out unless asked; the candidate's flow counts them
 
 infomap_native_weighted:
+  non_numbers: [NA]
   randomized: {returns: value}
   params: {fn: infomap, trials: 10, seed: 1, weighted: true}
   applies_to: undirected
@@ -475,6 +479,7 @@ infomap_native_weighted:
         on senate_month)
 
 infomap_partition:
+  non_numbers: [NA]
   randomized: {returns: value}
   params: {fn: infomap, trials: 10, seed: 1}
   applies_to: any
@@ -482,7 +487,7 @@ infomap_partition:
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
   oracles:
     infomap:
-      call: "map equation (definition oracle, tau = 0.15) of the partition Infomap(two_level = True, num_trials = 10, seed = 1) finds"
+      call: "map equation (definition oracle, tau = 0.15) of the partition Infomap(two_level = True, num_trials = 10, seed = 1) finds; NA for an undirected network without links (no random walk)"
       # open side: a codelength is a weighted sum of entropies, never negative
       other_side: {abs: 0, rel: 1}
 
@@ -909,6 +914,7 @@ optimal_modularity_resolution:
   oracles:
     definition:
       call: "exhaustive or integer-programming maximum of exact modularity with resolution 0.5"
+      undefined_when: [edgeless]
       undefined_on: *optimal_skip
       undefined_reason: >-
         The fixtures of the entry's skip list (49 to 200 nodes among the real small networks): the
@@ -917,25 +923,31 @@ optimal_modularity_resolution:
         21,420 at 36 nodes, 3,940,200 at 200), and the skip keeps the job's time; the -1 the
         script answers there is the parameter's, not a value, so no reference is written, as for
         igraph.
+        Without edges 2m = 0 and modularity is 0 / 0 for every partition: there is nothing to
+        maximize and no value (both scripts wrote -1 until 24 December 2026).
     pyigraph:
       call: "g.modularity(g.community_optimal_modularity(resolution=0.5).membership, resolution=0.5) (python-igraph's GLPK integer program)"
+      undefined_when: [edgeless]
       undefined_on: *optimal_skip
       undefined_reason: >-
         the exact search is not run on these larger fixtures (see the
         note above), and GLPK would take too long on several of them
+        Without edges 2m = 0 and modularity is 0 / 0 for every partition: there is nothing to
+        maximize and no value (both scripts wrote -1 until 24 December 2026).
 
 # ---- Fluid communities --------------------------------------------------------------
 
 fluid_groups:
+  non_numbers: [NA]
   randomized: {returns: value}
   params: {fn: fluid_communities, k: 3, output: groups, seed: 1}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "k = 3 groups on connected networks of at least 3 nodes (no community can vanish); -1 where the method does not apply"
+      call: "k = 3 groups on connected networks of at least 3 nodes (no community can vanish); NA where the method does not apply"
     networkx:
-      call: "number of groups of asyn_fluidc(simple graph, 3, seed = 1); -1 where nx.is_connected is false or the network has fewer than 3 nodes (communities_networkx_oracle.py). Exact property: fluid communities keep all k groups on a connected network"
+      call: "number of groups of asyn_fluidc(simple graph, 3, seed = 1); NA where nx.is_connected is false or the network has fewer than 3 nodes (communities_networkx_oracle.py). Exact property: fluid communities keep all k groups on a connected network"
 
 # The mean modularity over seeds of fluid communities is checked by law instead: fluid_seeds
 # (the randomized lane, below).
