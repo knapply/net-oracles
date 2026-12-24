@@ -45,14 +45,17 @@ any), `when`: graph tags of which the graph must carry at least one
 disagreement the key explains (default any size): a key bound by `within`
 explains the pair only where the two sides differ by at most abs + rel *
 max(|a|, |b|) element by element, so a disagreement that grows past the
-size recorded is no longer known. Classes: `oracle_bug` (a tool, or the oracle script
+size recorded is no longer known. `gives`: [c, ...] (optional) is the whole
+wrong output the key blames the tool for: it explains the pair only where every
+value of the tool is one of these constants, so another wrong output of the
+tool is not known. Classes: `oracle_bug` (a tool, or the oracle script
 that feeds it, gives a wrong value), `convention` (the tool follows another
 convention, or the input is outside the measure's domain) and `harness`
 (the comparison itself: a tolerance, an undefined value one side does not
 declare, an input the two scripts build differently). A disagreement is
 `known` when one of its sides is the `tool` of a known key of the entry
 whose `against` admits the other side, whose `when` the graph meets and
-whose `within` the two values meet; it
+whose `within` the two values meet and whose `gives` the tool's values meet; it
 is `changed` when every such key is contradicted on that graph: the key
 blames a tool other than the definition oracle, and the definition oracle
 answered there and agrees with the blamed tool. Anything else is
@@ -135,12 +138,25 @@ def load_known(kdir: Path = KNOWN) -> dict[tuple[str, str], list[dict]]:
             if w is not None and not (isinstance(w, dict) and set(w) <= {"rel", "abs"} and w
                                       and all(isinstance(x, (int, float)) and x >= 0 for x in w.values())):
                 raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `within` is not {{rel, abs}}")
+            c = r.get("gives")
+            if c is not None and not (isinstance(c, list) and c and r.get("tool") != ANY
+                                      and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in c)):
+                raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `gives` is a list of numbers, of one tool")
             why = scope_problem(r)
             if why:
                 raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: {why}")
             r = dict(r, file=p.name)
             out[(r["entry"], r["tool"])].append(r)
     return out
+
+
+def gives(r: dict, values) -> bool:
+    """Whether the blamed tool's `values` are the wrong output the key names (its `gives`: every
+    value one of the constants, nan matching nan); True for a key without it."""
+    if r.get("gives") is None:
+        return True
+    flat = [x for v in values or [] for x in (v if isinstance(v, tuple) else (v,))]
+    return bool(flat) and all(any(x == c or (x != x and c != c) for c in r["gives"]) for x in flat)
 
 
 def scope_problem(r: dict) -> str:
@@ -448,6 +464,8 @@ def resolve(known, entry, a, b, outcomes, st, tags=frozenset(), fits=None) -> tu
             if r in recs or "when" in r and not set(r["when"]) & set(tags):
                 continue
             if "within" in r and not (fits is not None and fits(r)):
+                continue
+            if not gives(r, st.get(side)):
                 continue
             if against is None or other in against:
                 recs.append(r)

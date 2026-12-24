@@ -288,6 +288,7 @@ tool = "igraph"
 class = "oracle_bug"
 group = "O15"
 against = ["definition", "pyigraph", "graphtool"]
+gives = [0]
 what = "R igraph's weighted eigen_centrality on a weighted directed cycle, whose eigenvalues all share one modulus, gives 0 at every node; the Perron vector is unique and python-igraph and graph-tool find it (F104; graph-tool within 6e-14 of the definition on the 99-node case of fuzz run 51142801610)"
 
 # Triaged from a deep fuzz of seed 20261220606 (run 50714089677, m002_cycle); fuzz.md, O15.
@@ -297,6 +298,7 @@ tool = "igraph"
 class = "oracle_bug"
 group = "O15"
 against = ["definition", "pyigraph", "graphtool"]
+gives = [0]
 what = "As for eigenvector_weighted (F104), without weights: on the 26-node directed cycle, whose 26 eigenvalues all have modulus 1, R igraph's eigen_centrality gives 0 where the Perron vector (all ones, scale max) is unique and the definition, python-igraph and graph-tool give 1"
 
 [[key]]

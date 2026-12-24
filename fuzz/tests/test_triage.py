@@ -57,6 +57,29 @@ class Within(unittest.TestCase):
         self.assertEqual(run({"x": [0.0], "y": [5e-7]}, [key]), {("x", "y"): "known"})
         self.assertEqual(run({"x": [0.0], "y": [5e-6]}, [key]), {("x", "y"): "unknown"})
 
+    def test_gives_names_the_wrong_output(self):
+        """The plant: a key for a tool that returns 0 everywhere does not excuse another wrong vector."""
+        key = dict(KEY, against=["y"], gives=[0])
+        self.assertEqual(run({"x": [0.0, 0.0], "y": [1.0, 2.0]}, [key]), {("x", "y"): "known"})
+        for wrong in ([0.0, 2.0], [1.0, 2.0005], [3.0, 3.0]):
+            self.assertEqual(run({"x": wrong, "y": [1.0, 2.0]}, [key]), {("x", "y"): "unknown"}, wrong)
+        self.assertEqual(run({"x": [1.0, 2.0], "y": [0.0, 0.0]}, [key]), {("x", "y"): "unknown"})
+
+    def test_the_igraph_eigenvector_keys_excuse_zeros_only(self):
+        known = triage.load_known(ROOT / "fuzz" / "known")
+        for entry in ("eigenvector", "eigenvector_weighted"):
+            (key,) = [k for k in known[(entry, "igraph")] if k["group"] == "O15"]
+            self.assertTrue(triage.gives(key, [0.0, 0.0]))
+            self.assertFalse(triage.gives(key, [5.96e-8, 4.3143e-5, 1.0]))
+
+    def test_malformed_gives_refused(self):
+        for tool, given in (("x", "[]"), ("x", "0"), ("x", '["0"]'), ("*", "[0]")):
+            with tempfile.TemporaryDirectory() as tmp:
+                (Path(tmp) / "k.toml").write_text(f'[[key]]\nentry = "e"\ntool = "{tool}"\nclass = "oracle_bug"\n'
+                                                  f'group = "O0"\nwhen = ["loops"]\ngives = {given}\n')
+                with self.assertRaises(ValueError):
+                    triage.load_known(Path(tmp))
+
     def test_malformed_within_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "k.toml").write_text(

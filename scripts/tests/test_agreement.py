@@ -58,6 +58,18 @@ class Pairs(unittest.TestCase):
         self.assertEqual(ag.known_for(known, "e", "x", "y", set(), large), [])
         self.assertEqual(ag.known_for(known, "e", "x", "y", set()), [])
 
+    def test_known_key_gives(self):
+        # a key that blames the tool for a constant output does not explain another wrong output
+        known = {("e", "x"): [{"entry": "e", "tool": "x", "class": "oracle_bug", "group": "O9",
+                               "against": ["y"], "gives": [0]}]}
+        zeros, other = ([0.0, 0.0], [1.0, 2.0], False, False), ([1.0, 2.1], [1.0, 2.0], False, False)
+        self.assertEqual([r["group"] for r in ag.known_for(known, "e", "x", "y", set(), zeros)], ["O9"])
+        back = (zeros[1], zeros[0], False, False)
+        self.assertEqual([r["group"] for r in ag.known_for(known, "e", "y", "x", set(), back)], ["O9"])
+        self.assertEqual(ag.known_for(known, "e", "x", "y", set(), other), [])
+        self.assertEqual(ag.known_for(known, "e", "x", "y", set(), back), [])
+        self.assertEqual(ag.known_for(known, "e", "x", "y", set()), [])
+
 
 class Units(unittest.TestCase):
     def test_definition_decides(self):

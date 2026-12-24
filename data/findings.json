@@ -1844,5 +1844,19 @@
   "expected": "the sum over edges of weight x degree of the neighbour, divided by the weighted degree, as on the same network held as a Graph",
   "evidence": "The weight is looked up in the dictionary from edge key to edge data, not in an edge's data, so the default of 1 is used. The rule gives NetworkX's values on all 12 weighted networks with parallel edges it was tried on (fuzz seed 20261223000).",
   "references": []
+ },
+ {
+  "id": "F132",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "st_intersection",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "is_distance_regular is False and intersection_array raises for every cycle of 26 or more nodes",
+  "reproduction": "import networkx as nx\nnx.is_distance_regular(nx.cycle_graph(25))  # True\nnx.is_distance_regular(nx.cycle_graph(26))  # False\nnx.intersection_array(nx.cycle_graph(26))   # NetworkXError: Graph is not distance regular.",
+  "observed": "True for the cycles of up to 25 nodes, False from 26 nodes on; intersection_array raises NetworkXError for the same graphs.",
+  "expected": "True, with the intersection array b = (2, 1, ..., 1), c = (1, ..., 1, 2) for n even and b = (2, 1, ..., 1), c = (1, ..., 1) for n odd. Every cycle is distance-regular: for two nodes at distance i, the numbers of neighbours of one at distance i - 1 and i + 1 from the other depend on i alone.",
+  "evidence": "The source (networkx 3.7, algorithms/distance_regular.py) stops with the error once a distance exceeds max_diameter_for_dr_graphs = 8 log2(n) / 3. The diameter of a cycle is floor(n / 2): 12 against 12.38 at 25 nodes, 13 against 12.53 at 26. The comment there takes the bound from Theorem 1.5 of doi:10.1016/j.ejc.2004.07.004 for every distance-regular graph; the cycles, whose diameter grows as n / 2, exceed it, so it cannot be applied to graphs of degree 2. The definition oracle gives the array on a 60-node cycle; the fuzz found the difference (fuzz.md, O8).",
+  "references": []
  }
 ]
