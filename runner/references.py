@@ -449,6 +449,14 @@ def mode_values(values, mode):
     return flatten(canonical(values, mode))
 
 
+def reference_block(values, spec):
+    """The reference sample of a seed-sample golden: its first `seeds` lines (the entry's params),
+    in file order. The lines after them are the screen blocks of harness/randomized.md, fresh
+    draws that the references are screened on and no verdict is read from."""
+    n = (spec.get("params") or {}).get("seeds")
+    return values[:n] if isinstance(n, int) and n > 0 else values
+
+
 def lines_of(values, lines):
     """The chosen lines of a golden file, in order, their values flattened into one list."""
     out = []

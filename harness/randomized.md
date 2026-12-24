@@ -11,7 +11,7 @@ a list of seeds.
 |---|---|---|
 | (a) recompute | the quality the candidate reports equals the exact quality of the partition it returns (rational arithmetic, within `tol`, default 1e-12) | every seed, every fixture |
 | (b) properties | the answer is a partition, and the exact properties every correct result of the method has: `connected` groups, `node_optimal` (no single move gains), `merge_optimal` (no merge of two groups gains), `dominant` (each node's label is one of the heaviest among its neighbours), `groups_k` (k groups), `dense` (each group has a merge tree of well-connected parts: the Leiden refinement, below; a group the exact search cannot settle is reported as not decided) | every seed, every fixture |
-| (c) distribution | over `seeds` seeds, the law of each statistic (`quality`, `groups`) is indistinguishable from each reference tool's golden seed sample: two-sample Kolmogorov-Smirnov for a statistic with many values, chi-square homogeneity (outcomes under 10 counts pooled) for few, Holm step-down over all tests of one entry at family-wise `alpha` (0.001) | per (fixture, reference) |
+| (c) distribution | over `seeds` seeds, the law of each statistic (`quality`, `groups`) is indistinguishable from each reference tool's golden seed sample: two-sample Kolmogorov-Smirnov for a statistic with many values, chi-square homogeneity (outcomes under 10 counts pooled) for few, Holm step-down over all tests of one entry at family-wise `alpha` (0.001): the entry's whole family, every lane fixture and reference the manifest does not declare away, whichever of them a run selects | per (fixture, reference) |
 | (d) determinism | the same seeds and inputs give bit-identical output: a repeat in a fresh process, a run at T threads (T = max(2, usable cores)), and the digest pinned in the candidate's expect/randomized.tsv from an earlier run (so a different platform must reproduce it) | per fixture |
 
 Same-seed replay of a candidate's random stream is never used: matching a tool seed for seed is
@@ -35,6 +35,7 @@ louvain_seeds:
     statistics: [quality, groups]
     seeds: 200
     alpha: 0.001
+    screen_blocks: 2             # fresh blocks of `seeds` seeds after the reference sample (below)
 ```
 
 Each oracle writes its golden seed sample for seeds 0..seeds-1 (one line per seed, the statistics
@@ -42,6 +43,40 @@ of that seed's answer); the lane draws the candidate's seeds from 10001 on, so a
 its seed is not matched by accident. A reference tool's law that differs for a known reason is
 declared on its oracle side (`differs_on`/`differs_when` with the reason) and reported as
 `documented`; a declaration the samples no longer support fails as stale (`--references`).
+
+The family of layer (c) is fixed by the manifest: Holm runs over two tests per statistic for every
+lane fixture and reference of the entry that is not declared away (`family_size`), also when a run
+selects some fixtures only (`--fixtures`). Tests that were not run count as not rejected, so a run
+of a part rejects only what the whole run rejects, and its passing rows read `partial family`: the
+whole run may still reject them. Before this the family was the run's own tests, and one sample
+failed in a two-fixture run (threshold 0.001 / 8) and passed in the whole run (0.001 / 128).
+
+### The screen
+
+Two reference tools are admitted as one law on a fixture only after a screen on fresh draws
+(`python3 -m runner randomized --references`, `reference_rows`). After its reference sample each
+oracle writes `screen_blocks` further blocks of `seeds` seeds each (seeds 200..399 and 400..599,
+the same call; on the fixtures of the committed corpus only), from which no candidate verdict is
+read. Block k of one side is tested against block k of the other with the lane's tests, and a
+pair whose smallest p-value is under 0.01 in both fresh blocks differs, as does a pair whose
+reference samples differ (Holm at `alpha` over the pair's tests). Two tools of one law are flagged
+with probability at most (4 x 0.01) squared, 1.6e-3, a pair with two statistics (four tests), so
+about 0.3 of the pairs screened here by chance: the screen errs towards declaring a difference,
+which only takes the fixture out of what a candidate is held to against that reference, where
+admitting a pair that differs fails a correct candidate. The check fails on a pair
+that differs and is not declared, on a pair that is not declared and lacks the fresh blocks on
+either side (it is not admitted unscreened), and on a declaration that neither the reference
+samples nor the fresh blocks support.
+
+One block cannot do this. python-igraph's and NetworkX's Louvain samples on twomode_weighted pass
+the pair test of the reference samples (p 3.2e-4 against the threshold 0.001 / 4), yet 25 fresh
+blocks of NetworkX against python-igraph's reference sample gave p-values between 2.8e-10 and
+6.0e-4, and 12 of them fell under the lane's first Holm threshold (7.8e-6): a candidate that is
+NetworkX failed against the other source in about half of all draws, and its published match
+rested on the seeds of one block. The pair is now declared (below), and every other pair is held
+to the screen. runner/tests/test_reference_screen.py plants each case: two fresh blocks that
+differ, a pair without fresh blocks, a stale declaration, the twomode_weighted declaration taken
+out, and a sample whose verdict changed with the fixtures selected.
 
 Fixtures with loops, parallel edges, zero or negative weights, or no edge are left out: the
 objectives are defined on the simple graph and the tools disagree on those cases by convention.
@@ -54,16 +89,16 @@ library and the definition oracle) whose samples agree by law on the lane fixtur
 
 | entry | sources | where a law differs, and why |
 |---|---|---|
-| louvain_seeds | python-igraph, NetworkX | florentine, twomode_random: tie and visit order, documented by neither tool |
+| louvain_seeds | python-igraph, NetworkX | florentine, twomode_random, twomode_weighted (by the screen): tie and visit order, documented by neither tool |
 | louvain_seeds_weighted | python-igraph, NetworkX | none (all 6 weighted lane fixtures; NetworKit 11.3's PLM shares the law too) |
 | louvain_seeds_resolution (0.5) | python-igraph, NetworkX | florentine: tie and visit order, as for louvain_seeds (NetworKit's PLM has python-igraph's law there) |
 | label_prop_seeds (dominance) | python-igraph, definition | none |
 | label_prop_retention_seeds | NetworkX, python-igraph, definition | none |
 | label_prop_fast_seeds | NetworkX, definition | python-igraph: its queue starts in node order, not a random one (below) |
 | fluid_seeds (k = 3) | python-igraph, NetworkX | none (connected fixtures only: the method needs a connected network); layer (b) checks exactly k groups, which need not be connected |
-| leiden_seeds | python-igraph, leidenalg, NetworKit | davis_twomode, florentine, real_small_activsg200, real_weights_und, southern_women, twomode_random, twomode_weighted: the refinement's choice of merge, made differently by the three libraries; listed when any two differ (below) |
-| leiden_seeds_weighted | python-igraph, leidenalg, NetworKit | real_small_activsg200, real_weights_und, weighted_und: as for leiden_seeds |
-| leiden_seeds_cpm (0.1) | python-igraph, leidenalg | real_small_activsg200 (the number of groups; the CPM quality agrees): as for leiden_seeds |
+| leiden_seeds | python-igraph, leidenalg, NetworKit | davis_twomode, florentine, real_small_activsg200, real_weights_und, southern_women, twomode_random, twomode_weighted, and by the screen uniform_weights and weighted_und: the refinement's choice of merge, made differently by the three libraries; listed when any two differ (below) |
+| leiden_seeds_weighted | python-igraph, leidenalg, NetworKit | real_small_activsg200, real_weights_und, weighted_und, and by the screen uniform_weights: as for leiden_seeds |
+| leiden_seeds_cpm (0.1) | python-igraph, leidenalg | real_small_activsg200 (the number of groups; the CPM quality agrees), and by the screen gnp_und_sparse, les_miserables and twomode_random: as for leiden_seeds |
 
 The definition oracle (harness/oracles/communities_definition_oracle.py) runs each label
 propagation rule as its paper states it, with Python's own generator, in exact arithmetic, and
@@ -107,7 +142,8 @@ labels:
   partition, and the law of the quality and of the number of groups over 200 seeds agrees by the
   lane's tests (Holm at 0.001 over a pair's four tests, as the agreement and corroboration lanes
   judge two reference samples) for every pair of libraries on 11 of 18 fixtures (modularity),
-  3 of 6 (weighted) and 17 of 18 (CPM, two libraries). Where a pair does not, the libraries reach
+  3 of 6 (weighted) and 17 of 18 (CPM, two libraries); the screen on two fresh blocks (above)
+  admits 9, 2 and 14 of those. Where a pair does not, the libraries reach
   the same outcomes with other frequencies, and the best quality of 200 seeds is the same except
   on davis_twomode and southern_women (NetworKit's 200 seeds stop at 0.33449, the other two reach
   0.33601) and under CPM on real_small_activsg200 (0.49102 and 0.49020).

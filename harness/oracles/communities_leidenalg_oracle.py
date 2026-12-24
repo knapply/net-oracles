@@ -97,7 +97,8 @@ def partitions(e, fx, seeds):
 
 
 def seed_sample(e, fx):
-    """[(quality, groups)] of leidenalg's partition for each seed 0..seeds-1."""
+    """[(quality, groups)] of leidenalg's partition for each seed 0..seeds-1 (unit.sample_params: the
+    reference sample, then the screen blocks)."""
     return partitions(e, fx, range(int(e["seeds"])))
 
 
@@ -138,7 +139,7 @@ def cell(variant, v, fx):
     if e.get("output") == "mean_quality" and e.get("objective") == "modularity":
         return mean_quality(e, fx)
     if e.get("output") == "seed_sample":
-        return seed_sample(e, fx)
+        return seed_sample(unit.sample_params(v, fx), fx)
     if "output" not in e:
         return most_frequent(e, fx)
     return None

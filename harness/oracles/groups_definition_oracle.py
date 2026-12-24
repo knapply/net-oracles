@@ -641,7 +641,19 @@ def minres_cp(fx, weighted, output):
     a, mask = value_matrix(fx, weighted)
     x = a[mask]
     if fx.n < 2 or np.var(x) == 0:
-        return [math.nan] if output == "residual" else [math.nan] * fx.n
+        # Every pair has one value v (or there is no pair): the least residual is known exactly.
+        # v >= 0: c_i = sqrt(v) for every i fits every pair, residual 0 (no pair: the empty sum).
+        # v < 0: every product c_i c_j is at least 0, so c = 0 is best, v^2 for each pair.
+        v = float(x[0]) if x.size else 0.0
+        if output == "residual":
+            return [0.0 if v >= 0 else float(x.size) * v * v]
+        # The coreness is unique only for v > 0 on three or more nodes: c_i c_j = v = c_i c_k gives
+        # c_j = c_k, so every c_i is sqrt(v), and the unit-norm vector is 1 / sqrt(n). With v <= 0
+        # every c with at most one positive entry is a minimizer; on two nodes only the product is
+        # fixed; with one node any c is: nan (not unique).
+        if v > 0 and fx.n >= 3:
+            return [1.0 / math.sqrt(fx.n)] * fx.n
+        return [math.nan] * fx.n
 
     def objective(c):
         y = np.outer(c, c)[mask]

@@ -233,7 +233,7 @@ N11d,eigenvectors,eig_modularity_largest_lanczos,,partial,21,20,definition;netwo
 N11d,eigenvectors,eig_normalized_embedding,,partial,21,17,definition;sknetwork,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,generators_ext,gen_invalid,,uncorroborated,1,0,definition,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,groups,core_periphery_minres,core_periphery_continuous,partial,14,1,answers:core_periphery_minres_small_graphs;definition,run: cpnet stats (already an oracle of this measure on other entries); documented: ucinet
-N11d,groups,core_periphery_minres_coreness,core_periphery_continuous,partial,14,1,answers:core_periphery_minres_small_graphs;definition,run: cpnet stats (already an oracle of this measure on other entries); documented: ucinet
+N11d,groups,core_periphery_minres_coreness,core_periphery_continuous,uncorroborated,13,0,definition,run: cpnet stats (already an oracle of this measure on other entries); documented: ucinet
 N11d,groups,core_periphery_minres_vs_cpnet,core_periphery_continuous,no-reference,0,0,-,run: stats (already an oracle of this measure on other entries); documented: ucinet
 N11d,groups,core_periphery_ones_vs_cpnet,core_periphery,no-reference,0,0,-,run: stats (already an oracle of this measure on other entries); documented: bct ucinet
 N11d,groups,core_periphery_vs_cpnet,core_periphery,no-reference,0,0,-,run: stats (already an oracle of this measure on other entries); documented: bct ucinet

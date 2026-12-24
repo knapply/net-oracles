@@ -421,8 +421,8 @@ def _leiden_seeded_valid(fx, e):
 
 CF_NEAR = 1e-7        # floating scores within this share of the largest are compared exactly
 CF_STATES = 5000      # edge sets followed before the search over tied choices gives up
-CF_EXACT_WORK = 3e10  # exact comparisons allowed: the sum of n^3 (n + tied edges) over the components solved exactly
-CF_FLOAT_WORK = 3e9   # floating-point scoring allowed: the sum of n^3 + m n over the components scored
+CF_EXACT_WORK = 2e10  # exact comparisons allowed: the sum of n^3 (n + tied edges) over the components solved exactly
+CF_FLOAT_WORK = 1e9   # floating-point scoring allowed: the sum of n^3 + m n over the components scored
 CF_NODES = 200        # no search above this many nodes
 
 
@@ -479,7 +479,7 @@ def cf_exact_scores(nodes, edges, wanted):
     with one right-hand side per wanted edge, is brought to triangular form by fraction-free
     elimination in integers (Bareiss 1968: every division below is exact; the matrix is positive
     definite, so the pivots, its leading minors, are positive and no row exchange is needed),
-    and each solution follows by back substitution in rationals."""
+    and each solution, times the determinant, follows by back substitution in integers."""
     idx = {v: i for i, v in enumerate(nodes)}
     n = len(nodes) - 1
     a = [[0] * (n + len(wanted)) for _ in range(n)]
@@ -506,15 +506,17 @@ def cf_exact_scores(nodes, edges, wanted):
             a[r] = [0] * (col + 1) + [(pivot * row[t] - f * prow[t]) // prev
                                       for t in range(col + 1, n + len(wanted))]
         prev = pivot
-    out = {}
-    m = n + 1
+    # Back substitution in integers: prev is now the determinant D of the matrix, and by Cramer's
+    # rule D times each solution is an integer, so every division is exact again and no value ever
+    # leaves the integers.
+    det, out, m = prev, {}, n + 1
     for c, e in enumerate(wanted):
-        x = [Fraction(0)] * n
+        x = [0] * n
         for i in range(n - 1, -1, -1):
             row = a[i]
-            x[i] = (row[n + c] - sum(row[t] * x[t] for t in range(i + 1, n) if row[t])) / row[i]
-        r = sorted([Fraction(0)] + x, reverse=True)       # the first node's 0 with the rest
-        out[e] = sum(y * (m + 1 - 2 * (i + 1)) for i, y in enumerate(r)) / 2
+            x[i] = (det * row[n + c] - sum(row[t] * x[t] for t in range(i + 1, n) if row[t])) // row[i]
+        r = sorted([0] + x, reverse=True)                 # the first node's 0 with the rest
+        out[e] = Fraction(sum(y * (m + 1 - 2 * (i + 1)) for i, y in enumerate(r)), 2 * det)
     return out
 
 
@@ -531,7 +533,10 @@ def cf_outcomes(n, edges, k):
     comparisons beyond CF_EXACT_WORK (the sum of n^3 (n + tied edges) over the components
     solved exactly: n^2 (n + tied edges) integer operations on numbers whose length grows
     with n), or scoring beyond CF_FLOAT_WORK: the answer is then not decided here. The limits
-    count operations, not seconds, so the same graph is cut short on every machine or on none."""
+    count operations, not seconds, so the same graph is cut short on every machine or on none;
+    on one thread they keep every graph the entry answers (up to CF_NODES nodes) under a minute
+    (exact work costs 1 to 2 ns a unit, the most on 200 nodes with nearly every pair tied:
+    36 s; scoring adds about 3 s)."""
     start = frozenset(edges)
     seen, stack, finals, cache = {start}, [start], set(), {}
     exact_work = float_work = 0

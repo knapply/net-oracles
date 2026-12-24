@@ -26,9 +26,13 @@ minimum over every partition: graph-tool's own search and entropy against
 the definition oracle's enumeration and formulas.
 
 Posteriors (`sbm_sample_posterior` entries, on the fixtures their `only_on`
-lists): the exact posterior over every partition with graph-tool's
-description length of each (posterior), a second source for the definition
-oracle's enumeration with its own formulas.
+lists): a run of graph-tool's own sampler (posterior: independent seeded
+chains of multiflip_mcmc_sweep, one draw each), the share of the draws in
+which two nodes share a block and with each number of blocks. Nothing is
+enumerated or weighed here, so the side is a second source for the
+definition oracle's exact posterior, the counting of partitions included
+(one weight exp(-beta Sigma) for each set partition of the nodes, which is
+what the sampler realizes: scripts/tests/test_sbm_sampler.py).
 
 Epidemics (manifest/epidemics.yaml, discrete entries): the
 SIState, SISState, SIRState and SIRSState processes from the entry's
@@ -100,46 +104,37 @@ def fit_length(fx, dc):
     return best
 
 
-def partitions(n):
-    """Every partition of 0..n-1, once each, as a restricted growth string."""
-    out = []
-
-    def rec(cur, top):
-        if len(cur) == n:
-            out.append(list(cur))
-            return
-        for label in range(top + 2):
-            rec(cur + [label], max(top, label))
-    rec([0], 0)
-    return out
+POSTERIOR_SEED = 20261223
+POSTERIOR_CHAINS = 4000    # independent chains, one draw each
+POSTERIOR_SWEEPS = 100     # sweeps of a chain before its draw
 
 
 def posterior(fx, dc, beta):
-    """The exact posterior P(b) proportional to exp(-beta Sigma(b)) over every partition of the
-    nodes, Sigma graph-tool's description length of b (uniform degree prior, as fit_length): the
-    probability that nodes i and j share a block (i < j, row-major), then the probability of
-    b blocks, b = 1..n. graph-tool gives every Sigma; the sum over partitions is the posterior's
-    definition."""
-    import math
+    """graph-tool's own sampler, nothing enumerated or weighed here: POSTERIOR_CHAINS independent
+    chains, chain c seeded with gt.seed_rng(POSTERIOR_SEED + c) and started from the partition into
+    singletons, each run for POSTERIOR_SWEEPS sweeps of BlockState.multiflip_mcmc_sweep(beta,
+    entropy_args = dict(degree_dl_kind = "uniform")); the partition it then holds is one draw. The
+    share of the draws in which nodes i and j share a block (i < j, row-major), then the share
+    with b blocks, b = 1..n: each a count of independent draws over POSTERIOR_CHAINS, so each is
+    binomial around the probability the tool's sampler realizes."""
+    import numpy as np
     g = gt.Graph(directed=fx.directed)
     g.add_vertex(fx.n)
     g.add_edge_list(list(zip(fx.src, fx.tgt)))
-    parts = partitions(fx.n)
-    sigma = [gt.BlockState(g, b=g.new_vp("int", vals=p), deg_corr=dc).entropy(degree_dl_kind="uniform")
-             for p in parts]
-    low = min(sigma)
-    w = [math.exp(-beta * (x - low)) for x in sigma]
-    z = math.fsum(w)
+    gt.openmp_set_num_threads(1)
+    ea = dict(degree_dl_kind="uniform")
     n = fx.n
-    co = [[0.0] * n for _ in range(n)]
-    nblocks = [0.0] * (n + 1)
-    for p, wi in zip(parts, w):
-        for i in range(n):
-            for j in range(i + 1, n):
-                if p[i] == p[j]:
-                    co[i][j] += wi / z
-        nblocks[max(p) + 1] += wi / z
-    return [co[i][j] for i in range(n) for j in range(i + 1, n)] + nblocks[1:]
+    co = np.zeros((n, n))
+    nblocks = np.zeros(n + 1)
+    for c in range(POSTERIOR_CHAINS):
+        gt.seed_rng(POSTERIOR_SEED + c)
+        st = gt.BlockState(g, b=g.new_vp("int", vals=list(range(n))), deg_corr=dc)
+        st.multiflip_mcmc_sweep(beta=beta, niter=POSTERIOR_SWEEPS, entropy_args=ea)
+        b = np.array(st.b.a[:n])
+        co += b[:, None] == b[None, :]
+        nblocks[len(np.unique(b))] += 1
+    iu = np.triu_indices(n, 1)
+    return [float(x) for x in co[iu] / POSTERIOR_CHAINS] + [float(x) for x in nblocks[1:] / POSTERIOR_CHAINS]
 
 
 EPIDEMIC_RUNS = 10000

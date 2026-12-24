@@ -298,5 +298,36 @@ class SampledMeans(unittest.TestCase):
         self.assertEqual(self.ac.closeness_mean_bound(graph(19, [(i, i + 1) for i in range(18)], True)), [])
 
 
+class CurrentFlowTies(unittest.TestCase):
+    """nx_edge_current_flow_partition: scores within rounding of the largest are compared exactly."""
+
+    def scores(self, n, edges):
+        import community_nx_definition_oracle as o
+        return o.cf_exact_scores(list(range(n)), edges, edges), o.cf_float_scores(list(range(n)), edges)
+
+    def test_the_exact_scores_are_rationals(self):
+        # A score is half the sum over the pairs of nodes of the current through the edge.
+        # Triangle 0-1-2 with the pendant 3 at node 2. The bridge carries one unit for each of the 3
+        # pairs with node 3: 3/2. In the triangle a unit between two corners sends 2/3 along their own
+        # edge and 1/3 the long way. Edge 0-1: the pair {0,1} 2/3, {0,2} and {1,2} 1/3 each, {0,3}
+        # and {1,3} as {0,2} and {1,2}, 1/3 each: half of 2. Edge 0-2: {0,2} and {0,3} 2/3 each, {0,1},
+        # {1,2} and {1,3} 1/3 each: half of 7/3. Edge 1-2 the same by symmetry.
+        exact, _ = self.scores(4, [(0, 1), (0, 2), (1, 2), (2, 3)])
+        self.assertEqual(exact, {(0, 1): 1, (0, 2): Fraction(7, 6), (1, 2): Fraction(7, 6),
+                                 (2, 3): Fraction(3, 2)})
+        self.assertTrue(all(isinstance(x, Fraction) for x in exact.values()))
+
+    def test_a_dense_graph_stays_exact(self):
+        # In a complete graph every edge has the same score; a step that left the integers would
+        # split the tie by rounding, or overflow a double on larger graphs (the determinant is
+        # n^(n - 2)).
+        n = 60
+        exact, floating = self.scores(n, [(i, j) for i in range(n) for j in range(i + 1, n)])
+        self.assertEqual(len(set(exact.values())), 1)
+        # one pair across the edge: 2/n; the 2 (n - 2) pairs with one end on it: 1/n each; halved
+        self.assertEqual(set(exact.values()), {Fraction(n - 1, n)})
+        self.assertTrue(all(abs(floating[e] / float(x) - 1) < 1e-10 for e, x in exact.items()))
+
+
 if __name__ == "__main__":
     unittest.main()

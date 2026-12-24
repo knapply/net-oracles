@@ -19,7 +19,8 @@ positive weights and at least one edge: self-loops, parallel edges, zero and neg
 are conventions of each tool's own.
 
 - Seed samples for the randomized lane (leiden_seeds, leiden_seeds_weighted): for each seed
-  0..N-1 (the entry's `seeds`), one line `quality groups` of the partition.
+  0..N-1 (the entry's `seeds`, the reference sample; on the committed corpus followed by the
+  screen blocks of unit.sample_params), one line `quality groups` of the partition.
 - The seed-1 entries (leiden_modularity, leiden_modularity_weighted): the modularity of the
   outcome most of the seeds 0..199 reach (the larger on a tie in counts, values within 1e-11
   counted as one), as python-igraph's side of the same entries is written, on the fixtures the
@@ -94,7 +95,8 @@ def most_frequent(qualities):
     return float(first[max(k for k, c in counts.items() if c == top)])
 
 
-def compute(e, fx):
+def compute(v, fx):
+    e = v["params"]
     if e.get("fn") != "leiden" or e.get("objective") != "modularity" or float(e.get("resolution", 1.0)) != 1.0:
         return None
     if e.get("output") not in (None, "seed_sample"):
@@ -103,7 +105,7 @@ def compute(e, fx):
     if g is None:
         return None
     if e.get("output") == "seed_sample":
-        return runs(g, range(int(e["seeds"])))
+        return runs(g, range(int(unit.sample_params(v, fx)["seeds"])))
     return [most_frequent([q for q, _k in runs(g, range(MODE_SEEDS))])]
 
 
@@ -120,7 +122,7 @@ def cell(variant, v, fx):
         return None
     if fx.directed:
         return None
-    return compute(v["params"], fx)
+    return compute(v, fx)
 
 
 if __name__ == "__main__":

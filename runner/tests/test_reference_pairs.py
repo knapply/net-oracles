@@ -34,8 +34,10 @@ planted_seeds:
 
 
 def sample(seed, shift=0.0):
+    """The reference block of 200 seeds, then the two fresh blocks of the screen, all of one law."""
     rng = random.Random(seed)
-    return [(round(rng.choice([0.30, 0.32, 0.34, 0.36]) + shift, 10), float(rng.choice([2, 3]))) for _ in range(200)]
+    return [(round(rng.choice([0.30, 0.32, 0.34, 0.36]) + shift, 10), float(rng.choice([2, 3])))
+            for _ in range(200 * (1 + randomized.SCREEN_BLOCKS))]
 
 
 class ThreeLibraries(unittest.TestCase):

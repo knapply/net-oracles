@@ -12,6 +12,10 @@
 # leiden_modularity_weighted, spinglass_energy and spinglass_energy_simple lost a second source that was
 # never one (their "definition" side held one tool's own partition, scored exactly); each names its
 # reason (seeded) in no_second_source.toml.
+# r2-random's 8 to 9 (core_periphery_minres_coreness: its one "corroborated" row, single_node, was the
+# definition's nan against a known answer that was the script's own convention) is not needed here:
+# corroborate-8 brings psych as its second source, whose values keep the changed convention (every pair
+# tied: residual 0, coreness 1/sqrt(n)). For the same reason unexplained_entries stays 0.
 uncorroborated_entries = 12
 no_reference_entries = 37
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because

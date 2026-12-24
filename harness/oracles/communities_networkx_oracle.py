@@ -135,7 +135,8 @@ def cpm_quality(fx, groups, gamma):
 
 
 def seed_sample(e, fx):
-    """[(quality, groups)] of NetworkX's partition for each seed 0..seeds-1."""
+    """[(quality, groups)] of NetworkX's partition for each seed 0..seeds-1 (unit.sample_params: the reference
+    sample, then the screen blocks)."""
     weighted = bool(e.get("weighted"))
     weight = "weight" if weighted else None
     g = simple(fx, weighted)
@@ -170,7 +171,7 @@ def compute(spec: dict, fx):
     e = spec["params"]
     fn = e["fn"]
     if e.get("output") == "seed_sample":
-        return seed_sample(e, fx)
+        return seed_sample(unit.sample_params(spec, fx), fx)
     weighted = e.get("weighted", False)
     weight = "weight" if weighted else None
     if fn == "girvan_newman_cut":

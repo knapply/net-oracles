@@ -927,6 +927,9 @@ def gammaincc(a, x):
     return min(1.0, math.exp(-x + a * math.log(x) - gln) * h)
 
 
+TESTS_PER_STATISTIC = 2      # what two_sample returns, whatever the samples
+
+
 def two_sample(a, b):
     """[(test, statistic, p)] of the two tests of layer (c) on samples a and b (NaN left out)."""
     a = [x for x in a if x == x]
@@ -936,12 +939,18 @@ def two_sample(a, b):
     return [("ks", d, p_ks), (f"chi2[{df}]", c2, p_c2)]
 
 
-def holm(pvalues, alpha):
+def holm(pvalues, alpha, family=None):
     """Holm's step-down rejections at family-wise level alpha: a list of booleans, in the order of
-    `pvalues` (Holm 1979)."""
+    `pvalues` (Holm 1979). `family`: the number of tests of the whole family when `pvalues` holds
+    only some of them (the others were not run). They count as not rejected, the least favourable
+    case for a rejection: the i-th smallest p-value given is held to alpha / (family - i), so a
+    test rejected here is rejected when the whole family is run, whatever the other p-values are
+    (each of the smaller p-values given passed a threshold no looser than its own in the whole
+    family, and a p-value not given that lies below it is below a threshold already passed). A
+    test not rejected here may still be rejected in the whole family."""
     order = sorted(range(len(pvalues)), key=lambda i: pvalues[i])
     out = [False] * len(pvalues)
-    m = len(pvalues)
+    m = max(len(pvalues), int(family or 0))
     for rank, i in enumerate(order):
         if pvalues[i] <= alpha / (m - rank):
             out[i] = True

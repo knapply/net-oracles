@@ -9,7 +9,7 @@ entry = "betweenness_networkx_weighted"
 tools = ["networkx"]
 fixtures = ["real_mid_activsg2000"]
 class = "tool_defect"
-finding = "F136"
+finding = "F137"
 why = """The line lengths are decimals of at most five digits with many equal sums. Read as whole
 numbers of 1e-5 they give, by NetworkX's own algorithm and by python-igraph, 548175.5 at node 743;
 NetworkX on the floating-point weights gives 548153, because it compares path lengths with == and the

@@ -402,7 +402,6 @@ psych_minres <- function(spec, g, meta) {
   a[a > 0] <- 1
   if (!meta$directed) a <- pmax(a, t(a))
   keep <- if (meta$directed) row(a) != col(a) else row(a) < col(a)
-  if (stats::var(a[keep]) == 0) return(NULL)
   s0 <- (a + t(a)) / 2
   best <- Inf
   coreness <- NULL
