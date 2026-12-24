@@ -546,7 +546,6 @@ definition	mixing_matrix_nodes	null_graph	0	the script or the tool gives no valu
 definition	mixing_matrix_nodes_in	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	mixing_matrix_nodes_out	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	n_cliques_3_min4		12	the script answers small graphs only: a cap on its size
-definition	network_autocorrelation_correlation		41	the script answers small graphs only: a cap on its size
 definition	network_autocorrelation_covariance		41	the script answers small graphs only: a cap on its size
 definition	network_autocorrelation_geary		41	the script answers small graphs only: a cap on its size
 definition	network_autocorrelation_geary_total	directed	0	open: not traced to a property of the graph
@@ -1379,10 +1378,6 @@ sna	lr_qap_y_p	null_graph	0	the script or the tool gives no value on the graph w
 sna	lr_qap_y_p	one_node	0	the script or the tool gives no value on one node
 sna	lr_qap_y_p	zero_weights	0	the script or the tool gives no value with weights of 0
 sna	motif_census_3	null_graph	0	the script or the tool gives no value on the graph without nodes
-sna	network_autocorrelation_correlation		0	open: not traced to a property of the graph
-sna	network_autocorrelation_correlation	negative_weights	0	the script or the tool gives no value with negative weights
-sna	network_autocorrelation_correlation	null_graph	0	the script or the tool gives no value on the graph without nodes
-sna	network_autocorrelation_correlation	zero_weights	0	the script or the tool gives no value with weights of 0
 sna	network_autocorrelation_covariance		0	open: not traced to a property of the graph
 sna	network_autocorrelation_covariance	negative_weights	0	the script or the tool gives no value with negative weights
 sna	network_autocorrelation_covariance	null_graph	0	the script or the tool gives no value on the graph without nodes
@@ -1446,7 +1441,6 @@ definition	dm_center	null_graph	0	a graph without nodes: the measure reads a lar
 definition	dm_center_reachable	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
 definition	dm_periphery	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
 definition	dm_periphery_reachable	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
-definition	network_autocorrelation_correlation	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
 definition	network_autocorrelation_covariance	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
 definition	network_autocorrelation_geary	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there
 definition	network_autocorrelation_moran	null_graph	0	a graph without nodes: the measure reads a largest value, a mean or a node that is not there

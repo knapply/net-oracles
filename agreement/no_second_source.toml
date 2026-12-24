@@ -46,6 +46,12 @@ reason = """Every side is a bound on the candidate's value, not an answer: defin
 must be no worse than the bound, and a bound is not a value two sources can agree on."""
 
 [[entry]]
+entry = "bcapprox_spread"
+kind = "bound"
+reason = """Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value
+must be no worse than the bound, and a bound is not a value two sources can agree on."""
+
+[[entry]]
 entry = "blockmodel_search_generalized_k3"
 kind = "bound"
 reason = """Every side is a bound on the candidate's value, not an answer: definition (le), blockmodeling (le). The candidate's value

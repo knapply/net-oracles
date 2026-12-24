@@ -149,7 +149,8 @@ N11c,isomorphism,vf2pp_iso_labels,vf2pp,partial,37,36,definition;graphtool;nauty
 N11c,matching,color_connected_sequential_bfs,greedy_color,uncorroborated,14,0,networkx,documented: boost graphtool igraph jgrapht networkit pyigraph rustworkx
 N11c,matching,color_connected_sequential_dfs,greedy_color,uncorroborated,14,0,networkx,documented: boost graphtool igraph jgrapht networkit pyigraph rustworkx
 N11c,matching,color_independent_set,greedy_color,partial,5,2,answers:greedy_colour_orders;answers:greedy_colour_small_graphs;definition,run: networkx (already an oracle of this measure on other entries); documented: boost graphtool igraph jgrapht networkit pyigraph rustworkx
-N11c,matching,color_largest_first,greedy_color,uncorroborated,37,0,networkx,documented: boost graphtool igraph jgrapht networkit pyigraph rustworkx
+N11c,matching,color_largest_first,greedy_color,uncorroborated,22,0,networkx,documented: boost graphtool igraph jgrapht networkit pyigraph rustworkx
+N11c,matching,color_largest_first_successors,greedy_color,uncorroborated,16,0,networkx,documented: boost graphtool igraph jgrapht networkit pyigraph rustworkx
 N11c,matching,color_saturation_whole_degree,greedy_color,uncorroborated,37,0,networkx,documented: boost graphtool igraph jgrapht networkit pyigraph rustworkx
 N11c,matching,matching_check_maximal,check_matching,uncorroborated,21,0,networkx,documented: igraph networkit rustworkx
 N11c,matching,matching_maximal,maximal_matching,uncorroborated,21,0,networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
@@ -250,6 +251,7 @@ N11c,trees,tree_mst_edges_boruvka,spanning_tree,uncorroborated,21,0,networkx,doc
 N11c,trees,tree_mst_edges_kruskal,spanning_tree,uncorroborated,21,0,networkx,documented: boost graphtool igraph jgrapht networkit pyigraph rustworkx
 N11c,trees,tree_mst_edges_prim,spanning_tree,uncorroborated,21,0,networkx,documented: boost graphtool igraph jgrapht networkit pyigraph rustworkx
 N11d,approx_centrality,bcapprox_mean,betweenness_approx,no-reference,0,0,-,run: networkx pyigraph (already an oracle of this measure on other entries); documented: boost jgrapht networkit
+N11d,approx_centrality,bcapprox_spread,betweenness_approx,no-reference,0,0,-,run: networkx pyigraph (already an oracle of this measure on other entries); documented: boost jgrapht networkit
 N11d,approx_centrality,clapprox_mean,closeness_approx,no-reference,0,0,-,run: networkx (already an oracle of this measure on other entries); documented: networkit
 N11d,approx_centrality,grpcl_greedy,,partial,37,17,answers:group_closeness_greedy_traces;definition;networkit,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,approximation,ap_clique_removal,ap_clique_removal,no-reference,0,0,-,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
@@ -345,7 +347,7 @@ N11d,descriptive,mean_distance_weighted,mean_distance,partial,11,10,bct;definiti
 N11d,descriptive,mean_distance_weighted_strength,mean_distance,partial,11,10,definition;graphtool;networkx,run: bctpy gephi igraph pyigraph (already an oracle of this measure on other entries); documented: rustworkx ucinet
 N11d,descriptive,reciprocity_correlation,reciprocity,partial,16,13,answers:no_ties_trivial;definition;sna,run: ergm graphblas graphtool igraph networkx pyigraph (already an oracle of this measure on other entries); documented: ucinet
 N11d,descriptive_more,dichotomize_density,,partial,37,31,definition;sna,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11d,descriptive_more,krackhardt_dimensions,krackhardt_dimensions,partial,37,36,definition;sna,run: networkx (already an oracle of this measure on other entries); documented: ucinet
+N11d,descriptive_more,krackhardt_dimensions,krackhardt_dimensions,uncorroborated,37,0,sna,run: networkx (already an oracle of this measure on other entries); documented: ucinet
 N11d,descriptive_more,symmetrize_max,,partial,37,36,definition;igraph,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,descriptive_more,symmetrize_min,,partial,37,36,definition;igraph,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,distance_measures,dm_barycenter_weighted,dm_barycenter,partial,11,10,definition;graphtool;networkx,documented: centiserve

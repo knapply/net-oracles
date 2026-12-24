@@ -289,6 +289,60 @@ class SampledMeans(unittest.TestCase):
         self.assertGreater(bad[0], first)
         self.assertGreater(bad[1], second)
 
+    def test_a_sampler_repeating_one_source_passes_the_means_and_fails_the_spread(self):
+        """The planted fault of bcapprox_spread: one source drawn and counted k times. Its estimate
+        is unbiased, so the mean of 400 passes bcapprox_mean; the single estimates scatter
+        k (n - 1) / (n - k) times as widely, and the spread bound catches it."""
+        import random
+        for name in ("karate", "florentine", "kite", "path10", "star8", "gnp_und_dense", "gnp_und_sparse",
+                     "gnp_dir_sparse"):
+            fx = common.load_fixture(name)
+            n, k = fx.n, fx.n // 2
+            delta = [[float(x) for x in row] for row in self.ac.dependencies(fx)]
+            exact = [sum(delta[s][v] for s in range(n)) for v in range(n)]
+            norm = sum(x * x for x in exact)
+            first, second = self.ac.betweenness_mean_bounds(fx)
+            (spread,) = self.ac.betweenness_spread_bound(fx)
+            rng = random.Random(20261224)
+
+            def statistics(sources):
+                mean, scatter = [0.0] * n, 0.0
+                for _ in range(self.ac.DRAWS):
+                    est = [0.0] * n
+                    for s in sources():
+                        for v in range(n):
+                            est[v] += n / k * delta[s][v]
+                    scatter += sum((a - b) ** 2 for a, b in zip(est, exact)) / norm
+                    mean = [m + e for m, e in zip(mean, est)]
+                mean = [x / self.ac.DRAWS for x in mean]
+                return (abs(sum(mean) / sum(exact) - 1), sum(abs(a - b) for a, b in zip(mean, exact)) / sum(exact),
+                        scatter / self.ac.DRAWS)
+
+            good = statistics(lambda: rng.sample(range(n), k))
+            self.assertLess(good[0], first, name)
+            self.assertLess(good[1], second, name)
+            self.assertLess(good[2], spread, name)
+            bad = statistics(lambda: [rng.randrange(n)] * k)
+            self.assertGreater(bad[2], spread, name)      # the spread sees it on every one
+            if name in ("florentine", "path10", "star8", "gnp_und_dense"):
+                # ... where the means do not (they are within twice the bound everywhere, and
+                # inside or outside it by the luck of the draw on the other networks)
+                self.assertLess(bad[0], first, name)
+                self.assertLess(bad[1], second, name)
+
+    def test_the_spread_bound_by_hand(self):
+        # path 0 - 1 - 2: dependencies on node 1 are 1, 0, 1 from the sources 0, 1, 2; exact 2
+        # (unhalved), k = 1. x_s(1) = 3, 0, 3: squared distances to 2 over 2^2 are 1/4, 1, 1/4,
+        # mean 1/2 = E[Y] (k = 1: no correction), M = 1.
+        fx = graph(3, [(0, 1), (1, 2)])
+        (bound,) = self.ac.betweenness_spread_bound(fx)
+        log_term = math.log(1 / self.ac.RISK)
+        want = 0.5 + math.sqrt(2 * 1 * 0.5 * log_term / 400) + 2 * 1 * log_term / 1200 + self.ac.ROUNDING
+        self.assertAlmostEqual(bound, want, places=14)
+        # every node sampled: the estimate is exact
+        self.assertEqual(self.ac.betweenness_spread_bound(graph(1, [])), [])
+        self.assertEqual(self.ac.betweenness_mean_bounds(graph(2, [(0, 1)])), [])
+
     def test_closeness_bound_holds_the_bias_of_an_unreached_node(self):
         # 20 nodes: a directed path 0 -> 1 -> ... -> 19. Node 1 is reached by node 0 alone, so
         # half the samples of 10 sources give it 0: the bound must leave room for that bias

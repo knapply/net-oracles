@@ -6,10 +6,12 @@ the measure is defined by, solved on the dense adjacency matrix, and not
 an iterate stopped at a tolerance.
 
     eigenvector  the left Perron vector of A (x A = rho x, x >= 0, unit
-                 length), where rho is positive and a simple eigenvalue:
-                 exactly one strongly connected class reaches rho
-                 (Frobenius normal form). No value where rho = 0 (no
-                 cycle: A is nilpotent) or two classes tie.
+                 length), where rho is positive and the nonnegative
+                 eigenvector is unique up to scale: of the strongly
+                 connected classes that reach rho, exactly one reaches
+                 no other (perron.py; one class alone reaching rho is the
+                 usual case). No value where rho = 0 (no cycle: A is
+                 nilpotent) or two such classes exist.
     Katz         x = alpha A' x + 1, the sum of the series alpha^k A'^k 1,
                  where alpha rho < 1; NA (no value) where the series
                  diverges.
@@ -43,6 +45,7 @@ from common import NA  # noqa: E402  (no value: written NA)
 from common import DEFINITION_VERSION  # noqa: E402
 import unit  # noqa: E402
 from runner import hits_spectrum  # noqa: E402
+import perron  # noqa: E402
 
 ORACLE = "definition"
 AREA = "nx_power"
@@ -54,6 +57,7 @@ SOLVED = 1e-13
 # Two strongly connected classes whose Perron roots lie within this (relative) are a tie, or not
 # told apart in double precision: no value.
 TIE = 1e-8
+SAME = 1e-13     # two class roots this close (relative) are taken for equal
 EPS = 2.0 ** -52
 
 
@@ -266,8 +270,39 @@ def eigenvector(fx, e):
     top = roots[0][0]
     if not top > 0:
         return None                      # nilpotent: no eigenvector centrality
+    tied = [cls for root, cls in roots if root >= top * (1 - TIE)]
+    if len(tied) > 1:
+        # Several classes reach rho. The nonnegative eigenvector is still unique when all but
+        # one of them feed another tied class (perron.py); it is then the Perron vector of the
+        # block of the nodes the last class reaches, 0 elsewhere. That is decided only where
+        # the roots are equal to rounding: roots apart by more than SAME but less than TIE are
+        # not told from equal ones in double precision, and the vector depends on which holds.
+        if any(root < top * (1 - SAME) for root, cls in roots[:len(tied)]):
+            return None
+        final = perron.final_classes(a, tied)
+        if len(final) > 1:
+            return None                  # two classes that neither feeds the other: not unique
+        support = final[0][1]
+        if len(support) < n:
+            sub = _perron_vector(a[np.ix_(support, support)])
+            if sub is None:
+                return None
+            x = np.zeros(n)
+            x[support] = sub
+            return list(x)
+        # every node is reached from the last class: it is the only class, a contradiction
+        return None
+    return _perron_vector(a)
+
+
+def _perron_vector(a):
+    """eigenvector's solve, for a nonnegative matrix in which one class alone reaches rho > 0."""
+    from fractions import Fraction
+    n = a.shape[0]
+    roots = perron_roots(a)
+    top = roots[0][0]
     if len(roots) > 1 and roots[1][0] >= top * (1 - TIE):
-        return None                      # two classes reach rho: the vector is not unique
+        return None
     k = _pivot(a, roots[0][1])
     rho = Fraction(top)
     x = u = None

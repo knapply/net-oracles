@@ -1090,7 +1090,7 @@ eigenvector:
         igraph and python-igraph give 1 to the 92 nodes without an outgoing tie in the mode's
         direction and 0 to the rest, while Gephi's iterate has decayed to near 0 there.
     definition:
-      call: "dense eigendecomposition of the adjacency matrix with numpy (eigenvector_definition_oracle.py); no value without a positive eigenvalue"
+      call: "dense eigendecomposition of the adjacency matrix with numpy (eigenvector_definition_oracle.py); no value without a positive eigenvalue, nor where the eigenvalue is repeated and its nonnegative eigenvector is not unique (unique still where the classes that reach it feed one another in a chain, harness/perron.py)"
       undefined_on: [two_triangles_isolate, pair, real_small_glottolog_chibchan, real_small_go_slim]
       undefined_when: [edgeless]
       undefined_reason: >-

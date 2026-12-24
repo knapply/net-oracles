@@ -142,6 +142,18 @@ class Planted(unittest.TestCase):
         with self.assertRaises(objects.ObjectError):
             run("greedy_color_valid", self.karate, [1.0, 1.0], p)          # the constant: not a colouring
 
+    def test_greedy_colour_on_a_directed_graph(self):
+        """The planted mistake of F220: colours chosen against a node's successors only. On the
+        directed cycle of 7 nodes that gives 0, 0, 0, 0, 0, 0, 1 by largest first (5 arcs inside
+        one colour); the check reads an arc as an edge of the simple graph and answers 0."""
+        cycle = graph_of(self.common.load_fixture("cycle7_dir"))
+        p = {"strategy": "largest_first"}
+        self.assertEqual(run("greedy_color_valid", cycle, [0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 2.0], p), [1.0, 1.0])
+        self.assertEqual(run("greedy_color_valid", cycle, [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0], p)[0], 0.0)
+        pair = graph_of(self.common.load_fixture("pair"))
+        self.assertEqual(run("greedy_color_valid", pair, [0.0, 0.0], p)[0], 0.0)
+        self.assertEqual(run("greedy_color_valid", pair, [0.0, 1.0], p), [1.0, 1.0])
+
     def test_st_colouring(self):
         good = self.case("st_coloring_valid")
         self.assertEqual(run("st_coloring_valid", self.karate, good), [1.0] * 5)

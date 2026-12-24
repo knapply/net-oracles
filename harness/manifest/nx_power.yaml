@@ -32,13 +32,13 @@ nxp_eigenvector:
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   oracles:
     definition:
-      call: "the left Perron vector of A (A'x = rho x, x >= 0), unit length: one bordered linear solve with a certified error; no value unless exactly one strongly connected class reaches rho > 0"
+      call: "the left Perron vector of A (A'x = rho x, x >= 0), unit length: one bordered linear solve with a certified error; no value unless rho > 0 and, of the strongly connected classes that reach rho, exactly one reaches no other (then the nonnegative eigenvector is unique: the Perron vector of the block of the nodes that class reaches, 0 elsewhere; harness/perron.py)"
       undefined_on: [empty, single_node, pair, real_small_glottolog_chibchan, real_small_go_slim, two_triangles_isolate]
       undefined_reason: >-
         The leading eigenvector is not unique, so eigenvector centrality is
         not defined: rho(A) = 0 on empty, single_node, pair,
         glottolog_chibchan and go_slim (no cycle: A is nilpotent), and both
-        triangles of two_triangles_isolate reach rho = 2. NetworkX returns
+        triangles of two_triangles_isolate reach rho = 2 and neither feeds the other. NetworkX returns
         the limit of its iteration from the uniform start on empty,
         single_node and two_triangles_isolate, one vector among many.
     networkx:

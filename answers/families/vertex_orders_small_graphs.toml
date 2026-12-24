@@ -30,7 +30,7 @@ an arc, so the simple undirected graph is the complete graph on 5 nodes. cycle7_
 (mod 7), the undirected 7-cycle. florentine (harness/fixtures/florentine, 15 nodes, 20 edges):
 neighbours 0: 1; 1: 0 5 6 7 8 9; 2: 3 4 5; 3: 2 4 11; 4: 2 3 6 11; 5: 1 2; 6: 1 4 7; 7: 1 6 12;
 8: 1 12 13; 9: 1 10; 10: 9; 11: 3 4 12; 12: 7 8 11 14; 13: 8; 14: 12."""
-verified_by = ["worked by hand from the definitions, step by step as printed; compared with the definition oracle's goldens"]
+verified_by = ["worked by hand from the definitions, step by step as printed; the derivation is printed with each case"]
 signed_by = []
 
 [[case]]

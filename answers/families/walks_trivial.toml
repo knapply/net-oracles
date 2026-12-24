@@ -13,7 +13,7 @@ way out keeps the walker, and the sample is checked as [1, min(5, reach)]."""
 method = """The walk starts at node 0. P is the transition matrix of the arcs, with the row of a node
 without out-arcs replaced by its own unit row (absorbing). rw_end is e_0 P^4. rws_nodes is
 [1, min(5, reach)], reach the number of nodes reachable from 0, itself included."""
-verified_by = ["worked by hand from the definitions; compared with the definition oracle's goldens"]
+verified_by = ["worked by hand from the definitions; the derivation is printed with each case"]
 signed_by = []
 
 [[case]]

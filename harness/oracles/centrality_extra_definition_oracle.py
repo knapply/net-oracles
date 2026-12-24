@@ -790,9 +790,16 @@ def laplacian_centrality(fx, weighted, normalized):
 
 
 def trophic_levels(fx, weighted, drop_loops=False):
+    """Levine's (1980) levels: 1 at a basal node (one that feeds on nothing), elsewhere 1 plus
+    the mean level of the prey weighted by the diet shares w_ji / k_i. With weights an arc of
+    weight 0 is no feeding: it is a share of 0 in every diet, so it is left out before the basal
+    nodes are found, and a node whose every incoming arc weighs 0 is basal. Levels exist where
+    the equations of the remaining arcs determine them (some node basal, every node reached
+    from a basal one). Returns (levels or None, the arcs used)."""
     n = fx.n
     edges = [(a, b, Fraction(fx.weights[i]) if (weighted and fx.weighted) else Fraction(1))
              for i, (a, b) in enumerate(zip(fx.src, fx.tgt)) if not (drop_loops and a == b)]
+    edges = [t for t in edges if t[2] != 0]
     indeg = [0] * n
     for a, b, _ in edges:
         indeg[b] += 1
@@ -816,8 +823,8 @@ def trophic_levels(fx, weighted, drop_loops=False):
     for a, b, w in edges:
         strength[b] += w
     if any(strength[v] == 0 for v in others):
-        # a node with prey whose in-strength is 0 (every arc into it weighs 0): its diet shares
-        # w_ji / k_i are 0 / 0, so Levine's equations have no solution
+        # arcs of weight 0 are gone and negative weights are refused before this (trophic), so
+        # no node with prey has in-strength 0; kept as a guard for a caller that passes them
         return None, edges
     # s_i - sum_j (w_ji / k_i) s_j = 1 over non-basal i, basal levels 1.
     m = [[Fraction(0)] * (k + 1) for _ in range(k)]

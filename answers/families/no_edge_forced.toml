@@ -21,7 +21,7 @@ method = """harness/fixtures/empty: nodes 0..4, directed, no arc. harness/fixtur
 arc (the two edges.csv files are the same bare header, hence one sha256). harness/fixtures/pair:
 nodes 0 and 1, one arc 0 -> 1. Categories are v mod 3. An empty value is a file with no
 line; a -1 is the mark the entry's call in harness/manifest names."""
-verified_by = ["worked by hand from the definitions; compared with the goldens"]
+verified_by = ["worked by hand from the definitions; the derivation is printed with each case"]
 signed_by = []
 
 [[case]]

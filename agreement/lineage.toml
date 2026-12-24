@@ -351,10 +351,18 @@ why = "NetworkX's greedy_tsp restated: the nearest-neighbour tour from node 0 wi
 corroborated_by = "the tour checked as a Hamiltonian cycle with its length compared where no tie occurs, or a second tool with a documented nearest-neighbour rule"
 
 [[restated]]
+area = "descriptive_more"
+lineage = "sna"
+entries = ["krackhardt_dimensions"]
+why = "the three formulas are the ones sna's documentation gives for Krackhardt's (1994) dimensions; the chapter was not read, so the definition oracle restates sna's statement of them, and on an undirected graph it takes sna's reading (an edge as two arcs) where a second reading (an edge once, every tree efficient) exists"
+corroborated_by = "the chapter read and its own worked numbers reproduced, or a tool of another lineage whose documentation derives the formulas from the chapter"
+
+[[restated]]
 area = "matching"
 lineage = "networkx"
 entries = ["matching_maximal", "matching_check_maximal", "color_largest_first",
-    "color_connected_sequential_bfs", "color_connected_sequential_dfs", "color_saturation_whole_degree"]
+    "color_connected_sequential_bfs", "color_connected_sequential_dfs", "color_saturation_whole_degree",
+    "color_largest_first_successors"]
 why = "greedy procedures whose result is fixed by the order used: a maximal matching by NetworkX's edge order, the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition"
 corroborated_by = "a property entry (a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order"
 

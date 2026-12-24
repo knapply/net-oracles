@@ -2,21 +2,21 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 174,
-  "no_reference_entries": 37,
-  "uncorroborated_rows": 6401,
+  "uncorroborated_entries": 176,
+  "no_reference_entries": 38,
+  "uncorroborated_rows": 6438,
   "unexplained_entries": 0,
-  "constant_entries": 54
+  "constant_entries": 56
  },
  "pin": {
-  "uncorroborated_entries": 174,
-  "no_reference_entries": 37,
-  "uncorroborated_rows": 6401,
+  "uncorroborated_entries": 176,
+  "no_reference_entries": 38,
+  "uncorroborated_rows": 6438,
   "unexplained_entries": 0,
-  "constant_entries": 54
+  "constant_entries": 56
  },
  "raise": {
-  "rows": 1758,
+  "rows": 1767,
   "entries": 3,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -28,26 +28,26 @@
   ]
  },
  "entries": {
-  "constant": 54,
-  "corroborated": 960,
-  "no-reference": 37,
-  "partial": 301,
-  "uncorroborated": 174
+  "constant": 56,
+  "corroborated": 959,
+  "no-reference": 38,
+  "partial": 300,
+  "uncorroborated": 176
  },
  "rows": {
-  "constant": 1470,
-  "corroborated": 29585,
-  "single": 5921,
-  "split": 480,
-  "unchecked": 7175
+  "constant": 1576,
+  "corroborated": 29512,
+  "single": 5959,
+  "split": 479,
+  "unchecked": 7227
  },
  "corroborated_by": {
-  "value_checked_rows": 35986,
-  "corroborated_rows": 29585,
+  "value_checked_rows": 35950,
+  "corroborated_rows": 29512,
   "two_tools": 10316,
-  "definition_tool": 18672,
+  "definition_tool": 18600,
   "tool_answer": 308,
-  "definition_answer": 289,
+  "definition_answer": 288,
   "definition_tool_in_tool_area": 2510,
   "tool_areas": {
    "approximation": {
@@ -304,6 +304,16 @@
    "entry": "cocitation",
    "a": "definition",
    "b": "igraph",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
+   "entry": "color_independent_set_valid",
+   "a": "definition",
+   "b": "networkx",
    "plant": "ulp",
    "expect": "differs",
    "outcome": "differs",
@@ -691,17 +701,7 @@
   },
   {
    "fixture": "complete5_dir",
-   "entry": "matching_check_candidate",
-   "a": "definition",
-   "b": "networkx",
-   "plant": "ulp",
-   "expect": "differs",
-   "outcome": "differs",
-   "ok": true
-  },
-  {
-   "fixture": "complete5_dir",
-   "entry": "network_autocorrelation_correlation",
+   "entry": "network_autocorrelation_covariance",
    "a": "definition",
    "b": "sna",
    "plant": "x2",
@@ -711,7 +711,7 @@
   },
   {
    "fixture": "complete5_dir",
-   "entry": "network_autocorrelation_correlation",
+   "entry": "network_autocorrelation_covariance",
    "a": "definition",
    "b": "sna",
    "plant": "x0.5",
@@ -1121,16 +1121,16 @@
   }
  ],
  "vectors": {
-  "value": 88715,
-  "uncorroborated": 11357,
+  "value": 88657,
+  "uncorroborated": 11442,
   "uncorroborated_by_oracle": {
-   "definition": 5941,
+   "definition": 5993,
    "networkx": 4248,
    "stats": 213,
    "pyigraph": 210,
    "homophily": 183,
    "igraph": 181,
-   "sna": 110,
+   "sna": 143,
    "ergm": 96,
    "concorr": 57,
    "signnet": 48,
@@ -1146,7 +1146,7 @@
   "approx_centrality": {
    "constant": 1,
    "corroborated": 6,
-   "no-reference": 2,
+   "no-reference": 3,
    "partial": 1
   },
   "approximation": {
@@ -1240,7 +1240,8 @@
   },
   "descriptive_more": {
    "corroborated": 26,
-   "partial": 4
+   "partial": 3,
+   "uncorroborated": 1
   },
   "distance_measures": {
    "corroborated": 21,
@@ -1292,7 +1293,7 @@
    "uncorroborated": 1
   },
   "inference": {
-   "corroborated": 9,
+   "corroborated": 8,
    "partial": 6,
    "uncorroborated": 2
   },
@@ -1318,10 +1319,10 @@
    "corroborated": 22
   },
   "matching": {
-   "constant": 3,
+   "constant": 5,
    "corroborated": 9,
    "partial": 1,
-   "uncorroborated": 6
+   "uncorroborated": 7
   },
   "models_fit": {
    "constant": 9,
@@ -1467,8 +1468,8 @@
  "lanes": {
   "N11a": 20,
   "N11b": 76,
-  "N11c": 154,
-  "N11d": 262
+  "N11c": 155,
+  "N11d": 263
  },
  "no_second_source": {
   "kinds": {
@@ -1510,6 +1511,10 @@
     "reason": "as assort_degree_weighted: Newman's coefficient applied to the strengths with every edge counted once whatever its weight, the reading of NetworkX's weight argument What would corroborate it: the Brain Connectivity Toolbox's assortativity_wei, which takes the same reading on undirected graphs, run for this entry too; a second tool for the directed ones"
    },
    "bcapprox_mean": {
+    "kind": "bound",
+    "reason": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
+   },
+   "bcapprox_spread": {
     "kind": "bound",
     "reason": "Every side is a bound on the candidate's value, not an answer: definition (le). The candidate's value must be no worse than the bound, and a bound is not a value two sources can agree on."
    },
@@ -1594,6 +1599,10 @@
     "reason": "greedy procedures whose result is fixed by the order used: a maximal matching by NetworkX's edge order, the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition What would corroborate it: a property entry (a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order"
    },
    "color_largest_first": {
+    "kind": "restated",
+    "reason": "greedy procedures whose result is fixed by the order used: a maximal matching by NetworkX's edge order, the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition What would corroborate it: a property entry (a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order"
+   },
+   "color_largest_first_successors": {
     "kind": "restated",
     "reason": "greedy procedures whose result is fixed by the order used: a maximal matching by NetworkX's edge order, the colourings by descending degree and by a connected search with ties in the order NetworkX meets them, and the saturation colouring with NetworkX's own tie rule (the degree in the whole graph, where Brelaz takes it among the uncoloured nodes) and its node order, rebuilt in the definition What would corroborate it: a property entry (a matching to which no edge can be added; a proper colouring within the bound), which is how a result that is not unique is judged, or a second tool with the same documented order"
    },
@@ -1977,6 +1986,10 @@
     "kind": "restated",
     "reason": "NetworKit's reader: every file is read as undirected and a pair is kept once, although the header of the collection's files says whether the lines are arcs What would corroborate it: a reader that follows the header, with a directed case, or the collection's own tool on the same file"
    },
+   "krackhardt_dimensions": {
+    "kind": "restated",
+    "reason": "the three formulas are the ones sna's documentation gives for Krackhardt's (1994) dimensions; the chapter was not read, so the definition oracle restates sna's statement of them, and on an undirected graph it takes sna's reading (an edge as two arcs) where a second reading (an edge once, every tree efficient) exists What would corroborate it: the chapter read and its own worked numbers reproduced, or a tool of another lineage whose documentation derives the formulas from the chapter"
+   },
    "latent_posterior_d1": {
     "kind": "tool_domain",
     "reason": "Posterior moments of the one-dimensional latent space model on the two-node network, by quadrature over (distance, intercept): the only input on which the exact posterior can be computed. latentnet, the one tool that samples this posterior, requires at least three nodes (manifest/latent_space.yaml records its refusal), and on three or more nodes the posterior is a high-dimensional integral with no exact value. The moments are numerical integrals with no closed form to derive by hand, and a second quadrature written here would be the definition again."
@@ -2334,14 +2347,14 @@
   "unexplained": []
  },
  "restated": {
-  "entries": 197,
+  "entries": 199,
   "by_status": {
    "constant": 1,
    "corroborated": 3,
    "partial": 35,
-   "uncorroborated": 158
+   "uncorroborated": 160
   },
-  "rows_one_source": 4980
+  "rows_one_source": 5018
  },
  "families": [
   {
@@ -2427,7 +2440,7 @@
     "weighted_dir"
    ],
    "verified_by": [
-    "worked by hand from the edge lists; compared with the definition oracle's goldens"
+    "worked by hand from the edge lists; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -2590,7 +2603,7 @@
     "weighted_dir"
    ],
    "verified_by": [
-    "witnesses read off the edge lists; compared with the definition oracle's goldens"
+    "witnesses read off the edge lists; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -2606,7 +2619,7 @@
     "two_triangles_isolate"
    ],
    "verified_by": [
-    "worked by hand from the edge lists; compared with the definition oracle's and NetworkX's goldens"
+    "worked by hand from the edge lists; the derivation is printed with each case; compared with NetworkX's goldens"
    ],
    "signed_by": []
   },
@@ -2639,7 +2652,7 @@
     "pair"
    ],
    "verified_by": [
-    "worked by hand from the definitions; compared with the goldens"
+    "worked by hand from the definitions; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -2766,7 +2779,7 @@
     "single_node"
    ],
    "verified_by": [
-    "worked by hand from the definitions, step by step as printed; compared with the definition oracle's goldens"
+    "worked by hand from the definitions, step by step as printed; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -2887,7 +2900,7 @@
     "two_triangles_isolate"
    ],
    "verified_by": [
-    "worked by hand from the formula; compared with the definition oracle's goldens"
+    "worked by hand from the formula; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -2917,7 +2930,7 @@
     "single_node"
    ],
    "verified_by": [
-    "worked by hand from the definitions; compared with the goldens"
+    "worked by hand from the definitions; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -2959,7 +2972,7 @@
     "single_node"
    ],
    "verified_by": [
-    "worked by hand from the definitions; compared with the definition oracle's goldens"
+    "worked by hand from the definitions; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -3056,13 +3069,13 @@
   {
    "id": "one_node_forced",
    "measure": "dominating and vertex covers, connected dominating set, colourings, chordal cliques, community and role partitions, connected pieces, CONCOR, balanced triads, the leading eigenvector, structural equivalence distances, network autocorrelation",
-   "cases": 25,
+   "cases": 24,
    "path": "answers/families/one_node_forced.toml",
    "graphs": [
     "single_node"
    ],
    "verified_by": [
-    "worked by hand from the definitions; compared with the goldens"
+    "worked by hand from the definitions; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -3077,7 +3090,7 @@
     "single_node"
    ],
    "verified_by": [
-    "worked by hand from the definitions; compared with the definition oracle's goldens"
+    "worked by hand from the definitions; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -3143,7 +3156,7 @@
     "pair"
    ],
    "verified_by": [
-    "solved by hand in exact fractions; compared with the definition oracle's goldens"
+    "solved by hand in exact fractions; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -3196,7 +3209,7 @@
     "single_node"
    ],
    "verified_by": [
-    "worked by hand from the definitions; compared with the definition oracle's goldens"
+    "worked by hand from the definitions; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -3209,7 +3222,7 @@
     "pair"
    ],
    "verified_by": [
-    "worked by hand from the definitions; compared with the definition oracle's goldens"
+    "worked by hand from the definitions; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -3222,7 +3235,7 @@
     "two_triangles_isolate"
    ],
    "verified_by": [
-    "counted by hand from the event table; compared with the definition oracle's goldens"
+    "counted by hand from the event table; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -3335,7 +3348,7 @@
     "cycle7_dir"
    ],
    "verified_by": [
-    "worked by hand from the contact table; compared with the definition oracle's goldens"
+    "worked by hand from the contact table; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -3348,7 +3361,7 @@
     "path10"
    ],
    "verified_by": [
-    "worked by hand from the contact table; compared with the definition oracle's goldens"
+    "worked by hand from the contact table; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -3361,7 +3374,7 @@
     "star8"
    ],
    "verified_by": [
-    "worked by hand from the contact table; compared with the definition oracle's goldens"
+    "worked by hand from the contact table; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -3374,7 +3387,7 @@
     "two_triangles_isolate"
    ],
    "verified_by": [
-    "worked by hand from the contact table; compared with the definition oracle's goldens"
+    "worked by hand from the contact table; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -3389,7 +3402,7 @@
     "single_node"
    ],
    "verified_by": [
-    "worked by hand from the definitions; compared with the definition oracle's goldens"
+    "worked by hand from the definitions; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -3464,7 +3477,7 @@
     "two_triangles_isolate"
    ],
    "verified_by": [
-    "worked by hand from the definitions, step by step as printed; compared with the definition oracle's goldens"
+    "worked by hand from the definitions, step by step as printed; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -3487,7 +3500,7 @@
     "weighted_dir"
    ],
    "verified_by": [
-    "search paths read off the edge lists; compared with the definition oracle's goldens"
+    "search paths read off the edge lists; the derivation is printed with each case"
    ],
    "signed_by": []
   },
@@ -3502,7 +3515,7 @@
     "single_node"
    ],
    "verified_by": [
-    "worked by hand from the definitions; compared with the definition oracle's goldens"
+    "worked by hand from the definitions; the derivation is printed with each case"
    ],
    "signed_by": []
   }
@@ -11670,15 +11683,6 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
-  },
-  {
-   "family": "one_node_forced",
-   "fixture": "single_node",
-   "entry": "network_autocorrelation_correlation",
-   "against": "definition",
-   "outcome": "agree",
-   "positions": 4,
-   "of": 4
   },
   {
    "family": "one_node_forced",
@@ -30760,17 +30764,6 @@
   {
    "family": "one_node_forced",
    "fixture": "single_node",
-   "entry": "network_autocorrelation_correlation",
-   "against": "definition",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "1 at lag 0 (a variable's correlation with itself)"
-  },
-  {
-   "family": "one_node_forced",
-   "fixture": "single_node",
    "entry": "network_autocorrelation_covariance",
    "against": "definition",
    "plant": "x2",
@@ -37180,8 +37173,8 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "c62ac94f1874fce243158765b0e71e7bea6c4816c5a35ba91cf19f0e8bbe081b",
-   "lines": 44631
+   "sha256": "b8788c01dba9a997d8bfd6770e37268a247f4b2616956e0bbe4eeb2875945f82",
+   "lines": 44753
   }
  }
 }

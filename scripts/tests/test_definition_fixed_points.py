@@ -7,7 +7,8 @@ answers in exact rational arithmetic or closed forms that share nothing with the
 - the harmonic function: its linear system solved in fractions, and the capped iteration it
   replaced shown to differ from it on a long chain;
 - average degree connectivity on a digraph: the two-arc example worked by hand;
-- trophic incoherence with parallel arcs: sqrt(<x^2> - 1) over the arcs;
+- eigenvector centrality where two classes tie and one feeds the other: the rank in fractions;
+- trophic incoherence with parallel arcs: sqrt(<x^2> - 1) over the arcs; arcs of weight 0 as no feeding;
 - NetworkX's iterates against the fixed points: every fixture inside the bound its stopping rule
   leaves (fuzz/compare.py _nx_power_bound), NetworkX run here on small graphs inside it too, and
   a value just outside it still a disagreement;
@@ -35,6 +36,7 @@ import centrality_extra_definition_oracle as cx  # noqa: E402
 import nx_order_definition_oracle as nxo  # noqa: E402
 import nx_power_definition_oracle as nxp  # noqa: E402
 import similarity_definition_oracle as sim  # noqa: E402
+import topography_definition_oracle as topo  # noqa: E402
 
 
 def fixture(name, n, edges, directed=False, weights=None):
@@ -139,6 +141,40 @@ class PowerFixedPoints(unittest.TestCase):
             self.assertLess(float(np.abs(a.T @ x - rho * x).max()), 1e-13, fx.name)
             self.assertTrue((x >= 0).all() and abs(float(np.linalg.norm(x)) - 1) < 1e-14, fx.name)
 
+    def test_eigenvector_of_tied_classes_in_a_chain_is_unique(self):
+        """Arcs 0 <-> 1, 1 -> 2, 2 <-> 3: both classes have root 1 and the first feeds the second.
+        In exact arithmetic A' - I has rank 3, so the eigenvalue 1 has one eigenvector, (0, 0, 1, 1):
+        x_0 = x_1 (rows 0 and 1), then row 2, x_2 = x_1 + x_3, with row 3, x_3 = x_2, gives x_1 = 0."""
+        edges = [(0, 1), (1, 0), (1, 2), (2, 3), (3, 2)]
+        chain = fixture("tied_chain", 4, edges, True)
+        m = [[Fr(int((j, i) in edges)) - (i == j) for j in range(4)] for i in range(4)]   # A' - I
+        rank = 0
+        for col in range(4):
+            piv = next((r for r in range(rank, 4) if m[r][col] != 0), None)
+            if piv is None:
+                continue
+            m[rank], m[piv] = m[piv], m[rank]
+            for r in range(4):
+                if r != rank and m[r][col] != 0:
+                    f = m[r][col] / m[rank][col]
+                    m[r] = [x - f * y for x, y in zip(m[r], m[rank])]
+            rank += 1
+        self.assertEqual(rank, 3)
+        for i in range(4):                                             # (0, 0, 1, 1) A = (0, 0, 1, 1)
+            self.assertEqual(sum(x * int((j, i) in edges) for j, x in enumerate((0, 0, 1, 1))), (0, 0, 1, 1)[i])
+        got = nxp.eigenvector(chain, {})
+        for x, want in zip(got, (0, 0, math.sqrt(0.5), math.sqrt(0.5))):
+            self.assertAlmostEqual(x, want, delta=1e-15)
+        self.assertEqual(topo.eigenvector(chain, {"mode": "in", "scale": "max", "loops": "twice"}), [0.0, 0.0, 1.0, 1.0])
+        self.assertEqual(topo.eigenvector(chain, {"mode": "out", "scale": "max", "loops": "twice"}), [1.0, 1.0, 0.0, 0.0])
+        # one tied class feeding two that do not feed each other: a nonnegative vector for each, no value
+        fork = fixture("tied_fork", 6, [(0, 1), (1, 0), (2, 3), (3, 2), (4, 5), (5, 4), (0, 2), (0, 4)], True)
+        self.assertIsNone(nxp.eigenvector(fork, {}))
+        self.assertIsNone(topo.eigenvector(fork, {"mode": "in", "scale": "max", "loops": "twice"}))
+        # ... and the same fork read the other way has one: the two feed the third
+        self.assertEqual(topo.eigenvector(fork, {"mode": "out", "scale": "max", "loops": "twice"}),
+                         [1.0, 1.0, 0.0, 0.0, 0.0, 0.0])
+
     def test_eigenvector_has_no_value_without_a_unique_leading_vector(self):
         two = fixture("two_triangles", 6, [(0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3)])
         self.assertIsNone(nxp.eigenvector(two, {}))                    # two classes reach rho = 2
@@ -226,10 +262,23 @@ class ClosedForms(unittest.TestCase):
         got = cx.trophic(fx, {"what": "incoherence"})
         self.assertAlmostEqual(got[0], math.sqrt(0.1), delta=1e-15)
 
-    def test_trophic_levels_without_in_strength_are_undefined(self):
+    def test_an_arc_of_weight_zero_is_no_feeding(self):
+        # 0 -> 1 (1), 1 -> 2 (0): node 2 feeds on nothing and is basal, levels 1, 2, 1
         fx = fixture("zero_in", 3, [(0, 1), (1, 2)], True, [1.0, 0.0])
-        got = cx.trophic(fx, {"what": "levels", "weighted": True})
-        self.assertTrue(all(math.isnan(x) for x in got) and len(got) == 3)
+        self.assertEqual(cx.trophic(fx, {"what": "levels", "weighted": True}), [1.0, 2.0, 1.0])
+        # 0 -> 1 (0), 1 -> 2 (0), 0 -> 2 (1): only 0 -> 2 feeds, levels 1, 1, 2
+        fx = fixture("zero_two", 3, [(0, 1), (1, 2), (0, 2)], True, [0.0, 0.0, 1.0])
+        self.assertEqual(cx.trophic(fx, {"what": "levels", "weighted": True}), [1.0, 1.0, 2.0])
+        # the levels are those of the food web without the arcs of weight 0
+        with_zero = fixture("with", 5, [(0, 1), (1, 0), (1, 2), (1, 3), (2, 0), (3, 0), (4, 0)], True,
+                            [0.0, 2.0, 0.0, 0.0, 1.0, 3.0, 3.0])
+        without = fixture("without", 5, [(1, 0), (2, 0), (3, 0), (4, 0)], True, [2.0, 1.0, 3.0, 3.0])
+        got = cx.trophic(with_zero, {"what": "levels", "weighted": True})
+        self.assertEqual(got, cx.trophic(without, {"what": "levels", "weighted": True}))
+        self.assertEqual(got, [2.0, 1.0, 1.0, 1.0, 1.0])
+        # where the arcs of positive weight leave a cycle unreached from a basal node: no level
+        fx = fixture("unreached", 3, [(0, 1), (1, 2), (2, 1)], True, [0.0, 1.0, 1.0])
+        self.assertTrue(all(math.isnan(x) for x in cx.trophic(fx, {"what": "levels", "weighted": True})))
 
 
 def golden(oracle, name, entry):

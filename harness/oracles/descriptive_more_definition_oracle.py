@@ -131,7 +131,10 @@ def krackhardt(fx):
                 for j in range(n):
                     if row_k[j]:
                         row_i[j] = True
-    # Krackhardt (1994). Hierarchy: 1 - V / MaxV over the unordered pairs of the reachability
+    # The formulas sna's documentation gives for Krackhardt's (1994) dimensions; the chapter was
+    # not read, so they are sna's statement and no more (manifest/descriptive_more.yaml). An
+    # undirected edge enters as two arcs, one of two readings of the efficiency there (the
+    # other counts an edge once and gives every tree 1). Hierarchy: 1 - V / MaxV over the unordered pairs of the reachability
     # relation, V the pairs that reach each other and MaxV the pairs of which one at least reaches
     # the other (a mutually reachable pair counts once). Efficiency: 1 - V / MaxV, V the sum over
     # the weak components of the arcs beyond the N_i - 1 a tree of the component needs and MaxV

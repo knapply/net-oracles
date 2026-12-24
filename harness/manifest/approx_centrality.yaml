@@ -107,6 +107,26 @@ bcapprox_mean:
       # deviation), never negative
       other_side: {abs: 0, rel: 1}
 
+bcapprox_spread:
+  params: {fn: betweenness_approx, stat: spread}
+  applies_to: any
+  compare: le
+  tolerance: {rel: 0, abs: 0}
+  note: >-
+    bcapprox_mean judges the average of the 400 estimates, which a sampler that draws one source
+    and counts it k times gets right as well: its average is unbiased too, and it passes both
+    statistics on most fixtures (scripts/tests/test_definition_cases.py). Its single estimates
+    scatter k (n - 1) / (n - k) times as widely as those of k distinct sources, which this entry
+    bounds: the statistic of such a sampler is 1.8 (star8) to 7 times (gnp_dir_sparse) the bound on
+    the twelve fixtures tried, that of a correct one 0.07 to 0.6 of it. Not caught: k
+    sources drawn with replacement, whose scatter is (n - 1) / (n - k) times the correct one,
+    about twice, inside the room Bernstein's inequality leaves at this risk.
+  oracles:
+    definition:
+      call: "bound for the mean over the 400 Brandes-Pich estimates of bcapprox_mean of sum over nodes of (estimate - exact)^2 / sum of exact^2: its exact expectation under sampling k = max(1, n // 2) sources without replacement, sum of sigma_v^2 (n - k) / (k (n - 1)) over the nodes, plus Bernstein's upper deviation with the largest single-source distance as range, passed by a correct sampler with probability at least 1 - 1e-6 (betweenness_spread_bound); no row where the exact values sum to 0"
+      # open side: the statistic is a mean of squares, never negative
+      other_side: {abs: 0, rel: 1}
+
 bcapprox_threads:
   params: {fn: betweenness_approx, stat: threads}
   applies_to: any
