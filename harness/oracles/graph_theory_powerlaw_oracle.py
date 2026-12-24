@@ -12,6 +12,7 @@ closed-form approximation.
 
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 
@@ -39,8 +40,10 @@ def degrees(fx):
 
 def fit(fx, xmin, discrete):
     positive = [x for x in degrees(fx) if x >= 1]
-    if len({x for x in positive if x >= max(xmin or 1, 1)}) < 2:
-        return None
+    if xmin and not any(x > xmin for x in positive):
+        raise unit.Refused("no degree above the cut-off: the likelihood has no maximum")
+    if not xmin and len(set(positive)) < 2:
+        raise unit.Refused("no cut-off with two distinct degrees in its tail")
     kwargs = {"discrete": discrete, "verbose": False}
     if discrete:
         kwargs["estimate_discrete"] = False
@@ -61,29 +64,27 @@ def cell(variant, v, fx):
     e = v["params"]
     xmin = float(e["xmin"]) if e.get("xmin") else None
     result = fit(fx, xmin, e.get("discrete", True))
-    if result is None:
-        values = [-1]
+    attribute = ATTRIBUTE[variant]
+    try:
+        getattr(result.power_law, "alpha")
+    except ValueError:
+        # The tool finds no data in the fitted range (its own
+        # xmin search leaves nothing above xmin): no value here.
+        return None
+    # Fitted parameters live on the power_law distribution; xmin
+    # (and, in older releases, alpha) on the fit itself.
+    if attribute == "loglik":
+        # The log-likelihood of the tail at the fitted exponent: the sum of
+        # the package's per-observation log-likelihoods over its own data.
+        pl = result.power_law
+        value = float(np.sum(pl.loglikelihoods(pl.data)))
+    elif attribute == "D" or hasattr(result.power_law, attribute):
+        value = getattr(result.power_law, attribute)
     else:
-        attribute = ATTRIBUTE[variant]
-        try:
-            getattr(result.power_law, "alpha")
-        except ValueError:
-            # The tool finds no data in the fitted range (its own
-            # xmin search leaves nothing above xmin): no value here.
-            return None
-        # Fitted parameters live on the power_law distribution; xmin
-        # (and, in older releases, alpha) on the fit itself.
-        if attribute == "loglik":
-            # The log-likelihood of the tail at the fitted exponent: the sum of
-            # the package's per-observation log-likelihoods over its own data.
-            pl = result.power_law
-            value = float(np.sum(pl.loglikelihoods(pl.data)))
-        elif attribute == "D" or hasattr(result.power_law, attribute):
-            value = getattr(result.power_law, attribute)
-        else:
-            value = getattr(result, attribute)
-        values = [float(value)]
-    return values
+        value = getattr(result, attribute)
+    if math.isnan(value):
+        raise unit.Refused("the package returns nan")
+    return [float(value)]
 
 
 if __name__ == "__main__":

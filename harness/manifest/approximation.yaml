@@ -60,13 +60,21 @@ ap_local_connectivity:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the greedy count of node-independent paths of ap_node_connectivity from 0 to n - 1, then from n - 1 to 1 capped at 2; [-1, -1] below three nodes"
+      call: "the greedy count of node-independent paths of ap_node_connectivity from 0 to n - 1, then from n - 1 to 1 capped at 2"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: >-
+        Below three nodes nodes 0, 1 and n - 1 are not all distinct: one of the two pairs is a
+        node and itself, which no path joins.
       note: >-
         A heuristic's result is defined by its procedure and tie rules; the definition
         oracle states them and is written apart from NetworkX's code
         (oracles/approximation_definition_oracle.py).
     networkx:
       call: "[local_node_connectivity(G_sorted, 0, n - 1), local_node_connectivity(G_sorted, n - 1, 1, cutoff = 2)]"
+      undefined_when: [null_graph, one_node, two_nodes]
+      undefined_reason: >-
+        Below three nodes nodes 0, 1 and n - 1 are not all distinct: one of the two pairs is a
+        node and itself, which no path joins.
 
 ap_dominating_set:
   params: {fn: ap_dominating_set}
@@ -243,6 +251,7 @@ ap_nx_ramsey_valid:
 # (`schank2005approximating`, 200 trials), the two-sweep diameter bound
 # (`magnien2009fast`), and the max-cut heuristics.
 ap_nx_random:
+  non_numbers: [NA]
   params: {fn: ap_nx_random}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
@@ -253,7 +262,7 @@ ap_nx_random:
       undefined_when: [directed, undirected]
       undefined_reason: the results are defined by the draws of NetworkX's generator; ap_nx_random_valid checks them
     networkx:
-      call: "with seed=7: maximal_independent_set, average_clustering(trials=200) closed pairs, diameter (-1 if disconnected), randomized_partitioning and one_exchange (cut size, then the sorted cut)"
+      call: "with seed=7: maximal_independent_set, average_clustering(trials=200) closed pairs, diameter (NA if disconnected), randomized_partitioning and one_exchange (cut size, then the sorted cut)"
       differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate,
         kite, les_miserables, multi_loops_und, path10, real_small_activsg200,
         real_small_senate_month, real_weights_und, southern_women, star8, two_triangles_isolate,
@@ -284,6 +293,7 @@ ap_nx_random_valid:
 # on the complete graph over a connected fixture's nodes weighted by hop
 # distance, from NetworkX's greedy tour (both moves).
 ap_nx_anneal:
+  non_numbers: [NA]
   params: {fn: ap_nx_anneal}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
@@ -294,7 +304,7 @@ ap_nx_anneal:
       undefined_when: [directed, undirected]
       undefined_reason: the tours are defined by the draws of NetworkX's generator; ap_nx_anneal_valid checks them
     networkx:
-      call: "simulated_annealing_tsp and threshold_accepting_tsp(K, 'greedy', move='1-1' and '1-0', seed=7), each tour with its length first; [-1] if disconnected or under three nodes"
+      call: "simulated_annealing_tsp and threshold_accepting_tsp(K, 'greedy', move='1-1' and '1-0', seed=7), each tour with its length first; NA (no tour) if disconnected or under three nodes"
       differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, karate, kite,
         les_miserables, real_small_activsg200, real_small_senate_month, real_weights_und,
         southern_women, star8, twomode_random, twomode_weighted, uniform_weights, weighted_und]
@@ -310,14 +320,15 @@ ap_nx_anneal:
         candidate's tours are tours.
 
 ap_nx_anneal_valid:
+  non_numbers: [NA]
   params: {fn: ap_nx_anneal_valid}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "1 for each tour that starts and ends at the same node and visits every node once; [-1] if disconnected or under three nodes"
+      call: "1 for each tour that starts and ends at the same node and visits every node once; NA (no tour) if disconnected or under three nodes"
     networkx:
-      call: "the same checks on NetworkX's tours"
+      call: "the same checks on NetworkX's tours; NA (no tour) if disconnected or under three nodes"
 
 ap_tw_min_degree:
   params: {fn: ap_tw_min_degree}

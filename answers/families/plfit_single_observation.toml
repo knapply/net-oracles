@@ -1,0 +1,29 @@
+# Known answers: a power-law fit to a tail of one observation. Format: answers/README.md.
+
+[family]
+id = "plfit_single_observation"
+title = "Distance of a discrete power law fitted to one degree above the cut-off"
+area = "graph_theory"
+measure = "Kolmogorov-Smirnov distance of the discrete power-law fit (gt_plfit_distance)"
+covers = ["a tail of one observation above the cut-off", "the gap just below the observation"]
+source = """Clauset, Shalizi and Newman (2009), Power-law distributions in empirical data, SIAM Review
+51(4), 661-703 (`clauset2009power`): the discrete likelihood of equation (3.5), the distance of
+equation (3.9)."""
+method = """The degrees at or above the cut-off 2 are read off the graph. With one observation x the
+likelihood is x^-a / zeta(a, 2), whose maximum solves ln x = -zeta'(a, 2) / zeta(a, 2); the equation is
+solved and the zeta functions summed to 30 digits (mpmath), without the oracle's code."""
+verified_by = ["solved with mpmath at 30 digits: a = 1.66575292248207064869721381546"]
+signed_by = []
+
+[[case]]
+graph = "star8"
+graph_sha256 = "8e29d4fdda8f7c688aaa2af8249786dbf166bc5f5474c39274103c3d8debe36c"
+entry = "gt_plfit_distance"
+derivation = """The hub has degree 7, the leaves 1: the tail at 2 is the one observation 7. The maximizer is
+a = 1.665752922482. The empirical distribution function is 0 below 7 and 1 from 7 on. The model gives
+P(X <= 6) = 1 - zeta(a, 7) / zeta(a, 2) = 0.616591583568 just below, and P(X <= 7) = 0.651338935620, 0.348661
+from 1: the largest gap is the one just below the observation."""
+value = 0.61659158356792469
+[[case.plant]]
+why = "the gap at the observation alone, the step below it left out"
+value = 0.34866106437975452

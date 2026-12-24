@@ -13,6 +13,7 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import NA  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "networkx"
@@ -48,7 +49,7 @@ def _dom(fx, e):
 def _cds(fx, e):
     g = sorted_graph(fx)
     if not nx.is_connected(g):
-        return [-1]
+        return [NA]
     return sorted(nx.connected_dominating_set(g))
 
 
@@ -71,7 +72,7 @@ def _kl(fx, e):
 def _tour(fx, e):
     g = sorted_graph(fx, True)
     t = nx.tournament.is_tournament(g)
-    return [int(t), int(nx.tournament.is_strongly_connected(g)) if t else -1]
+    return [int(t), int(nx.tournament.is_strongly_connected(g)) if t else NA]
 
 
 @measure("st_intersection")
@@ -98,7 +99,7 @@ def _at(fx, e):
 def _ch(fx, e):
     g = sorted_graph(fx)
     if not nx.is_chordal(g):
-        return [0, -1]
+        return [0, NA]
     return [1, nx.chordal_graph_treewidth(g)]
 
 
@@ -142,14 +143,14 @@ def _planar(fx, e):
 def _counterexample(fx, e):
     k = _cex(fx)
     if k is None:
-        return [-1]
+        return [NA]
     return [x for p in sorted((min(u, v), max(u, v)) for u, v in k.edges()) for x in p]
 
 
 @measure("st_kuratowski")
 def _kur(fx, e):
     k = _cex(fx)
-    return [-1] if k is None else [smooths_to_kuratowski(k)]
+    return [NA] if k is None else [smooths_to_kuratowski(k)]
 
 
 @measure("st_embedding")
@@ -166,7 +167,7 @@ def _euler(fx, e):
     g = sorted_graph(fx)
     ok, emb = nx.check_planarity(g)
     if not ok:
-        return [-1]
+        return [NA]
     seen, faces = set(), 0
     for u, v in emb.edges():
         if (u, v) not in seen:
@@ -214,7 +215,7 @@ def _kf(fx, k):
 
 @measure("st_kfactor")
 def _kfactor(fx, e):
-    return [-1 if (f := _kf(fx, k)) is None else f.number_of_edges() for k in (1, 2, 3)]
+    return [NA if (f := _kf(fx, k)) is None else f.number_of_edges() for k in (1, 2, 3)]
 
 
 @measure("st_kfactor_edges")
@@ -232,7 +233,7 @@ def _cover(fx, e):
     try:
         c = nx.min_edge_cover(g)
     except nx.NetworkXException:
-        return [-1]
+        return [NA]
     return [len({frozenset(p) for p in c})]
 
 
@@ -279,7 +280,7 @@ def _triads(fx, e):
 def _polys(fx, e):
     g = sorted_graph(fx)
     if g.number_of_edges() > 20:
-        return [-1]
+        raise unit.Refused("more than 20 edges: the expansion over edge subsets is not run")
     try:
         import sympy
     except ImportError:  # goldens come from a run with sympy installed
@@ -312,7 +313,7 @@ def _tsp(fx, e):
 def _tsp_valid(fx, e):
     g, walks = _walks(fx)
     if walks is None:
-        return [-1]
+        return [NA]         # no walk
     out = []
     for i, wk in enumerate(walks):
         ok = all(g.has_edge(a, b) for a, b in zip(wk, wk[1:])) and set(wk) == set(g)
@@ -325,12 +326,12 @@ def _tsp_valid(fx, e):
 @measure("st_asteroidal")
 def _asteroidal(fx, e):
     t = nx.find_asteroidal_triple(sorted_graph(fx))
-    return [-1] if t is None else list(t)
+    return [NA] if t is None else list(t)
 
 
 @measure("st_asteroidal_valid")
 def _asteroidal_valid(fx, e):
-    return [-1] if nx.find_asteroidal_triple(sorted_graph(fx)) is None else [1]
+    return [NA] if nx.find_asteroidal_triple(sorted_graph(fx)) is None else [1]
 
 
 @measure("st_hampath")

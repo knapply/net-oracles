@@ -98,9 +98,14 @@ def _diversity_weighted(fx, e):
 
 def fit(fx, xmin, method):
     positive = [x for x in degrees(fx) if x >= 1]
-    if len({x for x in positive if x >= max(xmin or 1, 1)}) < 2:
-        return None
-    return ig.power_law_fit(positive, xmin=xmin, method=method)
+    if xmin and not any(x > xmin for x in positive):
+        raise unit.Refused("no degree above the cut-off: the likelihood has no maximum")
+    if not xmin and len(set(positive)) < 2:
+        raise unit.Refused("no cut-off with two distinct degrees in its tail")
+    try:
+        return ig.power_law_fit(positive, xmin=xmin, method=method)
+    except ig.InternalError as exc:
+        raise unit.Refused(f"igraph: {exc}") from exc
 
 
 def plfit_runner(attribute):
@@ -108,7 +113,7 @@ def plfit_runner(attribute):
         xmin = e.get("xmin")
         method = "discrete" if e.get("discrete", True) else "continuous"
         result = fit(fx, float(xmin) if xmin else None, method)
-        return [-1] if result is None else [float(getattr(result, attribute))]
+        return [float(getattr(result, attribute))]
     return run
 
 

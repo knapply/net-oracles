@@ -21,18 +21,19 @@ st_dominating:
       call: "[nx.is_dominating_set(G, even nodes), nx.is_dominating_set(G, [0])]"
 
 st_cds:
+  non_numbers: [NA]
   params: {fn: st_cds}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "Guha and Khuller's greedy: from the first node of largest degree, add the seen node with the most unseen neighbours (the first seen on ties), which sees them in node order; sorted, -1 if disconnected"
+      call: "Guha and Khuller's greedy: from the first node of largest degree, add the seen node with the most unseen neighbours (the first seen on ties), which sees them in node order; sorted; NA if disconnected: no connected set dominates"
       note: >-
         A heuristic's result is defined by its procedure and tie rules; the definition
         oracle states them and is written apart from NetworkX's code
         (oracles/structure_nx_definition_oracle.py).
     networkx:
-      call: "sorted(nx.connected_dominating_set(G_sorted)) (-1 if disconnected)"
+      call: "sorted(nx.connected_dominating_set(G_sorted)); NA if disconnected: no connected set dominates"
 
 st_regular:
   params: {fn: st_regular}
@@ -81,6 +82,7 @@ st_kl:
         edge), so NetworkX keeps every edge the definition keeps: 1 where the definition has 0, never
         the reverse.
 st_tournament:
+  non_numbers: [NA]
   params: {fn: st_tournament}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
@@ -121,6 +123,7 @@ st_at_free:
       call: "nx.is_at_free(G)"
 
 st_chordal:
+  non_numbers: [NA]
   params: {fn: st_chordal}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
@@ -160,28 +163,30 @@ st_planar:
       call: "nx.is_planar(G)"
 
 st_counterexample:
+  non_numbers: [NA]
   params: {fn: st_counterexample}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "delete the edges (u < v) in lexicographic order, each unless its deletion leaves the graph planar (path addition on each block); the edges left, or [-1] if planar"
+      call: "delete the edges (u < v) in lexicographic order, each unless its deletion leaves the graph planar (path addition on each block); the edges left, or NA if planar"
       note: >-
         The edges left depend only on the deletion order, which is NetworkX's on the
         graph built from sorted edges (each node's edges to larger nodes in node order),
         not on the planarity test (oracles/structure_nx_definition_oracle.py).
     networkx:
-      call: "sorted edges of nx.get_counterexample(G), or [-1] if planar"
+      call: "sorted edges of nx.get_counterexample(G), or NA if planar"
 
 st_kuratowski:
+  non_numbers: [NA]
   params: {fn: st_kuratowski}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "-1 if planar (path addition), else 1"
+      call: "NA if planar (path addition), else 1"
     networkx:
-      call: "1 if nx.get_counterexample(G) smooths to K5 or K3,3, -1 if planar"
+      call: "1 if nx.get_counterexample(G) smooths to K5 or K3,3, NA if planar"
 
 st_embedding:
   params: {fn: st_embedding}
@@ -209,14 +214,15 @@ st_embedding:
         rotation system by Euler's formula.
 
 st_embedding_euler:
+  non_numbers: [NA]
   params: {fn: st_embedding_euler}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "1 if planar (path addition): an embedding of a planar graph satisfies V - E + F = 1 + C; -1 if not planar"
+      call: "1 if planar (path addition): an embedding of a planar graph satisfies V - E + F = 1 + C; NA if not planar"
     networkx:
-      call: "1 if the faces of check_planarity(G)[1] satisfy V - E + F = 1 + C, -1 if not planar"
+      call: "1 if the faces of check_planarity(G)[1] satisfy V - E + F = 1 + C, NA if not planar"
 
 # Weighted matchings as NetworkX computes them (Edmonds 1965,
 # `edmonds1965paths`, `edmonds1965maximum`; Galil 1986,
@@ -273,19 +279,20 @@ st_mwm_pairs:
         orientation of the pairs changes).
 
 st_kfactor:
+  non_numbers: [NA]
   params: {fn: st_kfactor}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "for k = 1, 2, 3: k n / 2 if an integer program finds a spanning k-regular subgraph, else -1"
+      call: "for k = 1, 2, 3: k n / 2 if an integer program finds a spanning k-regular subgraph, else NA"
       undefined_on: [real_small_bea_use71]
       undefined_reason: >-
         bea_use71 (71 nodes, 3881 edges): the measure is an exhaustive search (its cost
         grows exponentially or with a high power of the size), and it did not finish within
         90 s in a measured run on this network, so it is not computed here.
     networkx:
-      call: "for k = 1, 2, 3: the number of edges of nx.k_factor(G, k), -1 if NetworkX finds none"
+      call: "for k = 1, 2, 3: the number of edges of nx.k_factor(G, k), NA if NetworkX finds none"
       undefined_on: [real_small_bea_use71, real_small_state_migration]
       undefined_reason: >-
         bea_use71 (71 nodes, 3881 edges), state_migration (52 nodes, 2704 edges): the
@@ -326,14 +333,15 @@ st_kfactor_edges:
         answer shares.
 
 st_edge_cover:
+  non_numbers: [NA]
   params: {fn: st_edge_cover}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "the least number of edges covering every node (integer program), -1 with an isolated node"
+      call: "the least number of edges covering every node (integer program), NA with an isolated node"
     networkx:
-      call: "len(nx.min_edge_cover(G)) counting each edge once, -1 with an isolated node"
+      call: "len(nx.min_edge_cover(G)) counting each edge once, NA with an isolated node"
 
 # Colourings as NetworkX computes them: greedy largest first (Welsh and
 # Powell 1967, `welsh1967upper`), with interchange (Kosowski and
@@ -405,7 +413,7 @@ st_triads:
 # 1954, `tutte1954contribution`) polynomials of the simple undirected graph
 # on the sorted pairs, as NetworkX's chromatic_polynomial and
 # tutte_polynomial define them; exponential, so computed only for graphs
-# of at most 20 edges ([-1] otherwise, in the candidate and both oracles).
+# of at most 20 edges (declared undefined beyond).
 # The NetworkX oracle needs sympy (its goldens were produced where sympy is
 # installed and are kept when it is not).
 st_polynomials:
@@ -415,8 +423,18 @@ st_polynomials:
   oracles:
     definition:
       call: "chromatic: Whitney's sum over edge subsets of (-1)^|A| x^c(A); Tutte: the rank-generating sum over all edge subsets"
+      undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_small_activsg200, real_small_senate_month, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_und]
+      undefined_reason: >-
+        The polynomials exist, but the simple graph has more than 20 edges and the expansion
+        over its edge subsets is not run. Both scripts wrote -1 here as a value until 24
+        December 2026.
     networkx:
       call: "coefficients of sympy.Poly(nx.chromatic_polynomial(G), x) and of nx.tutte_polynomial(G) in x, y"
+      undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_small_activsg200, real_small_senate_month, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_und]
+      undefined_reason: >-
+        The polynomials exist, but the simple graph has more than 20 edges and the expansion
+        over its edge subsets is not run. Both scripts wrote -1 here as a value until 24
+        December 2026.
 
 # Travelling-salesman walks as NetworkX's traveling_salesman_problem
 # computes them over all nodes of the weighted simple graph (Christofides
@@ -456,14 +474,15 @@ st_tsp:
         walks are closed walks (a path for the third) that visit every node along edges.
 
 st_tsp_valid:
+  non_numbers: [NA]
   params: {fn: st_tsp_valid}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "for each walk: 1 if consecutive nodes are adjacent, every node is visited, and the cycles return to their start; [-1] if disconnected"
+      call: "for each walk: 1 if consecutive nodes are adjacent, every node is visited, and the cycles return to their start; NA (no walk) if disconnected or under two nodes"
     networkx:
-      call: "the same checks on NetworkX's walks"
+      call: "the same checks on NetworkX's walks; NA (no walk) if disconnected or under two nodes"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         senate_month: negative weights taken as path lengths. NetworkX's shortest-path
@@ -476,6 +495,7 @@ st_tsp_valid:
 # fixture labels are integers, whose hash is the value): asteroidal triples
 # and tournament Hamiltonian paths.
 st_asteroidal:
+  non_numbers: [NA]
   params: {fn: st_asteroidal}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
@@ -486,7 +506,7 @@ st_asteroidal:
       undefined_when: [directed, undirected]
       undefined_reason: which asteroidal triple is found first follows NetworkX's iteration over Python sets
     networkx:
-      call: "nx.find_asteroidal_triple(G): the triple, or [-1]"
+      call: "nx.find_asteroidal_triple(G): the triple, or NA"
       differs_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
         les_miserables, multi_loops_und, real_small_activsg200, real_weights_und, southern_women,
         twomode_random, twomode_weighted, uniform_weights, weighted_und]
@@ -501,14 +521,15 @@ st_asteroidal:
         which does not depend on the order.
 
 st_asteroidal_valid:
+  non_numbers: [NA]
   params: {fn: st_asteroidal_valid}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "1 if an asteroidal triple exists (checked by brute force), else -1"
+      call: "1 if an asteroidal triple exists (checked by brute force), else NA"
     networkx:
-      call: "1 if nx.find_asteroidal_triple(G) returns a triple, else -1"
+      call: "1 if nx.find_asteroidal_triple(G) returns a triple, else NA"
 
 st_hampath:
   params: {fn: st_hampath}

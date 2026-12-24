@@ -21,7 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION  # noqa: E402
+from common import DEFINITION_VERSION, NA  # noqa: E402
 import unit  # noqa: E402
 from structure_nx_definition_oracle import block_planar, blocks, kuratowski_by_deletion  # noqa: E402
 
@@ -67,17 +67,17 @@ def _planar(fx, e):
 
 @measure("pl_embedding_valid")
 def _valid(fx, e):
-    return [1 if planar(fx.n, pairs_of(fx)) else -1]
+    return [1 if planar(fx.n, pairs_of(fx)) else NA]
 
 
 @measure("pl_embedding_darts")
 def _darts(fx, e):
-    return [1, 1, 1] if planar(fx.n, pairs_of(fx)) else [-1]
+    return [1, 1, 1] if planar(fx.n, pairs_of(fx)) else [NA]
 
 
 @measure("pl_kuratowski_valid")
 def _kuratowski(fx, e):
-    return [-1] if planar(fx.n, pairs_of(fx)) else [1, 1]
+    return [NA] if planar(fx.n, pairs_of(fx)) else [1, 1]
 
 
 @measure("pl_kuratowski_nx")
@@ -93,7 +93,7 @@ def _kuratowski_nx(fx, e):
             nbrs[b].append(a)
     order = [(u, v) for u in range(fx.n) for v in nbrs[u] if v > u]
     k = kuratowski_by_deletion(fx.n, order)
-    return [-1] if k is None else [x for p in k for x in p]
+    return [NA] if k is None else [x for p in k for x in p]
 
 
 @measure("pl_outerplanar")
@@ -103,12 +103,12 @@ def _outerplanar(fx, e):
 
 @measure("pl_outerplanar_valid")
 def _outer_valid(fx, e):
-    return [-1] if planar(fx.n, pairs_of(fx), apex=True) else [1]
+    return [NA] if planar(fx.n, pairs_of(fx), apex=True) else [1]
 
 
 @measure("pl_layout_valid")
 def _layout(fx, e):
-    return [1, 1, 1, 1] if planar(fx.n, pairs_of(fx)) else [-1]
+    return [1, 1, 1, 1] if planar(fx.n, pairs_of(fx)) else [NA]
 
 
 def _rows(values):

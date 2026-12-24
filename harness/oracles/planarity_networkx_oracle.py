@@ -21,6 +21,7 @@ import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import planarity_check as C  # noqa: E402
+from common import NA  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "networkx"
@@ -104,7 +105,7 @@ def _smallest(fx, e):
 @measure("pl_embedding_valid")
 def _valid(fx, e):
     rings = rings_of(fx)
-    return [-1] if rings is None else [C.check_simple_embedding(fx.n, C.simple_pairs(fx.src, fx.tgt), rings)]
+    return [NA] if rings is None else [C.check_simple_embedding(fx.n, C.simple_pairs(fx.src, fx.tgt), rings)]
 
 
 def dart_rows(fx, rings):
@@ -139,14 +140,14 @@ def dart_rows(fx, rings):
 @measure("pl_embedding_darts")
 def _darts(fx, e):
     rings = rings_of(fx)
-    return [-1] if rings is None else C.check_dart_embedding(fx.n, fx.src, fx.tgt, dart_rows(fx, rings))
+    return [NA] if rings is None else C.check_dart_embedding(fx.n, fx.src, fx.tgt, dart_rows(fx, rings))
 
 
 @measure("pl_kuratowski_valid")
 def _kuratowski(fx, e):
     k = counterexample(fx)
     if k is None:
-        return [-1]
+        return [NA]
     return [int(C.certificate_kind(list(k.edges())) in (5, 33)), 1]
 
 
@@ -154,7 +155,7 @@ def _kuratowski(fx, e):
 def _kuratowski_nx(fx, e):
     k = counterexample(fx)
     if k is None:
-        return [-1]
+        return [NA]
     return [x for p in sorted((min(u, v), max(u, v)) for u, v in k.edges()) for x in p]
 
 
@@ -167,7 +168,7 @@ def _outerplanar(fx, e):
 def _outer_valid(fx, e):
     pairs = C.simple_pairs(fx.src, fx.tgt)
     if apex_planar(fx.n, pairs):
-        return [-1]
+        return [NA]
     # Shrink first with NetworkX's Kuratowski subgraph of the apex graph
     # (its edges at the apex dropped), then delete edges one at a time.
     g = nx.Graph()
@@ -187,7 +188,7 @@ def _outer_valid(fx, e):
 def _layout(fx, e):
     ok, emb = nx.check_planarity(input_graph(fx))
     if not ok:
-        return [-1]
+        return [NA]
     rings = rings_of(fx)
     if fx.n < 3:
         pos = {v: (v, 0) for v in range(fx.n)}

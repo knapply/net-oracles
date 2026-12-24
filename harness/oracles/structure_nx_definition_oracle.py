@@ -29,7 +29,7 @@ from collections import deque
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION  # noqa: E402
+from common import DEFINITION_VERSION, NA  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -124,7 +124,7 @@ def _tour(fx, e):
     succ, _ = arcs(fx, True)
     t = all((b in succ[a]) != (a in succ[b]) for a, b in itertools.combinations(range(fx.n), 2))
     if not t:
-        return [0, -1]
+        return [0, NA]
 
     def reach(s):
         seen, stack = {s}, [s]
@@ -292,7 +292,7 @@ def is_chordal(succ):
 def _ch(fx, e):
     succ, _ = arcs(fx, False)
     if not is_chordal(succ):
-        return [0, -1]
+        return [0, NA]
     best = 0
 
     def grow(c, cand):
@@ -444,7 +444,7 @@ def _planar(fx, e):
 
 @measure("st_kuratowski")
 def _kur(fx, e):
-    return [-1 if _planar(fx, e)[0] else 1]
+    return [NA if _planar(fx, e)[0] else 1]
 
 
 def planar_pairs(n, pairs):
@@ -478,7 +478,7 @@ def _counterexample(fx, e):
     """NetworkX's deletion order on the graph built from its sorted edges:
     the edges (u, v), u < v, in lexicographic order."""
     k = kuratowski_by_deletion(fx.n, sorted({(min(a, b), max(a, b)) for a, b in zip(fx.src, fx.tgt) if a != b}))
-    return [-1] if k is None else [x for p in k for x in p]
+    return [NA] if k is None else [x for p in k for x in p]
 
 
 @measure("st_fill")
@@ -539,7 +539,7 @@ def _cds(fx, e):
                 seen.add(y)
                 stack.append(y)
     if len(seen) < fx.n:
-        return [-1]
+        return [NA]
     if fx.n == 1:
         return [0]
     root = max(range(fx.n), key=lambda v: len(succ[v]))
@@ -559,7 +559,7 @@ def _cds(fx, e):
 
 @measure("st_embedding_euler")
 def _euler(fx, e):
-    return [1 if _planar(fx, e)[0] else -1]
+    return [1 if _planar(fx, e)[0] else NA]
 
 
 def simple_weighted(fx):
@@ -624,7 +624,7 @@ def _kfactor(fx, e):
     out = []
     for k in (1, 2, 3):
         r = edge_program(fx.n, pairs, [0.0] * len(pairs), k, k)
-        out.append(-1 if r is None else k * fx.n // 2)
+        out.append(NA if r is None else k * fx.n // 2)
     return out
 
 
@@ -632,7 +632,7 @@ def _kfactor(fx, e):
 def _cover(fx, e):
     pairs, _ = simple_weighted(fx)
     if len({x for p in pairs for x in p}) < fx.n:
-        return [-1]
+        return [NA]
     return [int(edge_program(fx.n, pairs, [1.0] * len(pairs), 1, len(pairs))[0])]
 
 
@@ -727,7 +727,7 @@ def _polys(fx, e):
 
     edges, _ = simple_weighted(fx)
     if len(edges) > 20:
-        return [-1]
+        raise unit.Refused("more than 20 edges: the expansion over edge subsets is not run")
     n = fx.n
     # Chromatic: Whitney's expansion, the sum over edge subsets A of
     # (-1)^|A| x^c(A) with c(A) = n - r(A) components
@@ -767,7 +767,7 @@ def _tsp_valid(fx, e):
             seen.add(w)
             stack.append(w)
     if fx.n < 2 or len(seen) < fx.n:
-        return [-1]
+        return [NA]         # no walk
     # A connected graph always has such walks; every check holds.
     return [1, 1, 1]
 
@@ -775,9 +775,9 @@ def _tsp_valid(fx, e):
 @measure("st_asteroidal_valid")
 def _asteroidal_valid(fx, e):
     # Whether an asteroidal triple exists, by brute force (the candidate's
-    # value is 1 when the returned triple is asteroidal, -1 when none is
+    # value is 1 when the returned triple is asteroidal, NA when none is
     # returned).
-    return [-1 if _at(fx, e)[0] else 1]
+    return [NA if _at(fx, e)[0] else 1]
 
 
 
