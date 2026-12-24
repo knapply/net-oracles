@@ -1390,6 +1390,9 @@ networkx	twomode_density	onemode	0	the measure needs two node sets, and the grap
 networkx	walks_ppr_exact	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	walks_ppr_push	null_graph	0	the script or the tool gives no value on the graph without nodes
 networkx	walks_ppr_push_weighted	null_graph	0	the script or the tool gives no value on the graph without nodes
+powerlaw	gt_plfit_alpha		90	powerlaw flags the fit as failed (noise_flag) where its optimizer does not end, on degrees that are nearly all the same (158 of 165 nodes of degree 2); no tag marks that
+powerlaw	gt_plfit_distance		90	powerlaw flags the fit as failed (noise_flag) where its optimizer does not end, on degrees that are nearly all the same (158 of 165 nodes of degree 2); no tag marks that
+powerlaw	gt_plfit_loglik		90	powerlaw flags the fit as failed (noise_flag) where its optimizer does not end, on degrees that are nearly all the same (158 of 165 nodes of degree 2); no tag marks that
 pyigraph	betweenness_networkx_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
 pyigraph	betweenness_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
 pyigraph	betweenness_weighted_strength	zero_weights	0	the script or the tool gives no value with weights of 0
@@ -1413,9 +1416,9 @@ pyigraph	gt_fvs_valid		20	the exact search can pass the limit of 10 s of process
 pyigraph	harmonic_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
 pyigraph	kpp_distance_fragmentation_single_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
 pyigraph	kpp_distance_reach_single_weighted	zero_weights	0	the script or the tool gives no value with weights of 0
-pyigraph	optimal_modularity		30	the exact integer program can pass the limit of 10 s of processor time it has on a generated graph (oracles/cpu_limit.py), whatever its tags
-pyigraph	optimal_modularity_resolution		30	the exact integer program can pass the limit of 10 s of processor time it has on a generated graph (oracles/cpu_limit.py), whatever its tags
-pyigraph	optimal_modularity_weighted		30	the exact integer program can pass the limit of 10 s of processor time it has on a generated graph (oracles/cpu_limit.py), whatever its tags
+pyigraph	optimal_modularity		30	on generated graphs the script leaves the exact integer program out above 40 nodes (about n^3 constraints) and ends it after 10 s of processor time below (oracles/cpu_limit.py)
+pyigraph	optimal_modularity_resolution		30	on generated graphs the script leaves the exact integer program out above 40 nodes (about n^3 constraints) and ends it after 10 s of processor time below (oracles/cpu_limit.py)
+pyigraph	optimal_modularity_weighted		30	on generated graphs the script leaves the exact integer program out above 40 nodes (about n^3 constraints) and ends it after 10 s of processor time below (oracles/cpu_limit.py)
 pyigraph	reciprocity	no_two_paths	0	the script or the tool gives no value without a connected triple
 pyigraph	reciprocity_ratio	no_two_paths	0	the script or the tool gives no value without a connected triple
 pyigraph	small_world_sigma	undirected	0	open: not traced to a property of the graph
@@ -1427,6 +1430,7 @@ pyigraph	voronoi_membership		5	igraph's search for the radius of highest modular
 pyigraph	voronoi_membership_all		5	igraph's search for the radius of highest modularity stops with 'Optimizer did not converge' on some graphs, whatever their tags
 pyigraph	voronoi_membership_all	directed	0	igraph refuses a graph that is not simple, and a mutual pair of arcs is a parallel edge once directions are ignored; no tag marks such a pair
 pyigraph	voronoi_weighted		0	where every edge has an end with no other neighbour, its edge clustering coefficient is infinite and its length 0, and there is no radius to try (a star, or pairs); no tag marks that
+pyigraph	voronoi_weighted		61	on generated graphs the script leaves the search over every distinct distance (up to n^2 partitions) out above 60 nodes
 rustworkx	eigenvector_networkx		0	open: not traced to a property of the graph
 rustworkx	eigenvector_networkx	negative_weights	0	the script or the tool gives no value with negative weights
 rustworkx	eigenvector_networkx	null_graph	0	the script or the tool gives no value on the graph without nodes

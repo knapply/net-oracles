@@ -148,6 +148,8 @@ def voronoi_weighted(e, fx):
     """igraph's Voronoi partition (lengths 1 / weight, which igraph divides by the ECC; weights
     for the generator search and modularity) at every radius where the partition can change,
     and the one of highest weighted modularity (the smallest such radius on a tie)."""
+    if fx.n > 60 and common.FIXTURES != common.HERE / "fixtures":   # a generated graph: a partition
+        return None                 # for each distinct distance, up to n^2 of them, takes minutes
     g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=False)
     w = list(fx.weights)
     lengths = [1.0 / x for x in w]
@@ -245,6 +247,8 @@ def compute(e, fx):
         return None
     res = float(e.get("resolution", 1.0))
     g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=fx.directed)
+    if fx.n > 40 and common.FIXTURES != common.HERE / "fixtures":   # a generated graph: the program has
+        return None                 # about n^3 constraints, more than a gigabyte at 190 nodes
     memb = cpu_limit.held(lambda: g.community_optimal_modularity(resolution=res).membership,
                           "community_optimal_modularity's integer program", fx.name)
     q = g.modularity(memb, resolution=res)

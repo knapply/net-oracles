@@ -79,6 +79,8 @@ def cell(variant, v, fx):
     if e["fn"] == "gt_plfit_xmin":
         return [bounded_cut_off(positive, e["alpha_max"])]
     law = fixed_cut_off(positive, float(e["xmin"]), e.get("discrete", True))
+    if law.noise_flag:      # its optimizer did not end: the exponent and D = 1 it holds are no answer
+        raise unit.Refused("powerlaw flags the fit as failed (noise_flag)")
     if e["fn"] == "gt_plfit_loglik":
         # The log-likelihood of the tail at the fitted exponent: the sum of the package's
         # per-observation log-likelihoods over its own data.
