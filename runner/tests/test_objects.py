@@ -32,7 +32,18 @@ def graph_of(fx):
 
 
 def lines_of_json(lines):
-    return [tuple(float(y) for y in x) if isinstance(x, list) else float(x) for x in lines]
+    one = lambda x: cells.NA if x is None else float(x)  # noqa: E731 (NA is null in the file)
+    return [tuple(one(y) for y in x) if isinstance(x, list) else one(x) for x in lines]
+
+
+def same(a, b):
+    """The two numbers are one, NA with NA."""
+    return a == b or cells.is_na(a) and cells.is_na(b) or abs(a - b) <= 1e-12
+
+
+def no_value(p):
+    """Whether the reference file holds NA alone: there is no answer, so no object to check."""
+    return all(cells.is_na(x) for x in refs.mode_values(refs.parse_golden(p), "values"))
 
 
 def run(check, g, lines, params=None):
@@ -72,7 +83,7 @@ class OtherLineages(unittest.TestCase):
                 compared += 1
                 self.assertEqual(len(got), len(ref), (c["entry"], c["fixture"], oracle))
                 for a, b in zip(got, ref):
-                    self.assertTrue(a == b or abs(a - b) <= 1e-12, (c["entry"], c["fixture"], oracle, got, ref))
+                    self.assertTrue(same(a, b), (c["entry"], c["fixture"], oracle, got, ref))
         self.assertGreater(compared, 400)
 
     def test_every_reference_of_an_object_entry_has_a_case(self):
@@ -81,7 +92,8 @@ class OtherLineages(unittest.TestCase):
             if entry in OWN_TESTS:
                 continue
             for p in glob.glob(os.path.join(HARNESS, "golden", "*", "*", entry + ".csv")):
-                self.assertIn((entry, p.split(os.sep)[-2]), have, p)
+                if not no_value(p):
+                    self.assertIn((entry, p.split(os.sep)[-2]), have, p)
 
     def test_networkx_ramsey_sets_give_the_reference(self):
         spec = self.entries["ap_nx_ramsey_valid"]
@@ -328,6 +340,139 @@ class Planted(unittest.TestCase):
         w = graph_of(self.common.load_fixture("weighted_und"))
         lab = self.case("label_prop_fixed_point_weighted", "weighted_und")
         self.assertEqual(run("label_prop_fixed_point", w, lab, {"weighted": True}), [1.0])
+
+    def test_threshold_order(self):
+        g = graph_of(self.common.load_fixture("star8"))
+        good = self.case("gt_threshold_valid", "star8")
+        self.assertEqual(run("threshold_order", g, good), [1.0])
+        hub = next(i for i, r in enumerate(good[1:], 1) if r[1] == 1.0)
+        bad = list(good)
+        bad[hub] = (good[hub][0], 0.0)                                      # the hub joins nothing
+        self.assertEqual(run("threshold_order", g, bad), [0.0])
+        self.assertEqual(run("threshold_order", g, good[:-1]), [0.0])       # a node left out
+        self.assertEqual(run("threshold_order", g, good[:-1] + good[:1]), [0.0])   # a node twice
+        self.assertEqual(run("threshold_order", self.karate, [(float(v), 0.0) for v in range(34)]), [0.0])
+        with self.assertRaises(objects.ObjectError):
+            run("threshold_order", g, [1.0])                                # the constant
+
+    def test_two_matchings(self):
+        good = self.case("gt_match_valid")
+        k = int(good[0])
+        greedy, growing = good[1:1 + k], good[k + 2:]
+
+        def both(a, c):
+            return run("two_matchings_valid", self.karate, [float(len(a))] + a + [float(len(c))] + c)
+        self.assertEqual(both(greedy, growing), [1.0, 1.0, 1.0])
+        self.assertEqual(both(greedy[1:], growing), [1.0, 0.0, 1.0])        # not maximal: an edge kept back
+        self.assertEqual(both([], growing), [1.0, 0.0, 1.0])                # the empty set
+        a, c = self.karate.edges[int(greedy[0])][:2]
+        touching = next(float(i) for i, e in enumerate(self.karate.edges)
+                        if float(i) != greedy[0] and {a, c} & set(e[:2]))
+        self.assertEqual(both(greedy + [touching], growing)[0], 0.0)        # two edges at one node
+        self.assertEqual(both(greedy, growing + growing[:1])[2], 0.0)       # an edge twice
+        self.assertEqual(both(greedy + [999.0], growing)[0], 0.0)           # no such edge
+        loop = objects.Graph(2, False, [(0, 0, 1.0), (0, 1, 0.0)], True)
+        self.assertEqual(run("two_matchings_valid", loop, [1.0, 0.0, 0.0]), [0.0, 0.0, 1.0])   # a loop
+        self.assertEqual(run("two_matchings_valid", loop, [0.0, 0.0]), [1.0, 1.0, 1.0])   # weight 0 may stay
+        with self.assertRaises(objects.ObjectError):
+            run("two_matchings_valid", self.karate, [1.0, 1.0, 1.0])        # the constant
+
+    def test_closed_tours(self):
+        g = graph_of(self.common.load_fixture("path10"))
+        good = self.case("gt_tsp_exact_valid", "path10")
+        self.assertEqual(run("closed_tour", g, good), [1.0])
+        twice = list(good)
+        twice[4] = twice[3]                                                 # a node repeated, one missed
+        self.assertEqual(run("closed_tour", g, twice), [0.0])
+        self.assertEqual(run("closed_tour", g, [good[0] - 1] + good[1:]), [0.0])       # a length it has not
+        self.assertEqual(run("closed_tour", g, good[:-1] + [good[-2]]), [0.0])         # not closed
+        self.assertEqual(run("closed_tour", g, good[:1] + good[2:] + good[2:3]), [0.0])   # not from node 0
+        apart = graph_of(self.common.load_fixture("two_triangles_isolate"))
+        n = apart.n
+        self.assertEqual(run("closed_tour", apart, [float(n)] + [float(v) for v in range(n)] + [0.0]), [0.0])
+        with self.assertRaises(objects.ObjectError):
+            run("closed_tour", g, [1.0])                                    # the constant
+        five = self.case("gt_tsp_heuristics_valid")
+        self.assertEqual(run("five_closed_tours", self.karate, five), [1.0] * 5)
+        n = self.karate.n + 2
+        bad = list(five)
+        bad[3 * n + 2] = bad[3 * n + 3]                                     # the fourth repeats a node
+        self.assertEqual(run("five_closed_tours", self.karate, bad), [1.0, 1.0, 1.0, 0.0, 1.0])
+        with self.assertRaises(objects.ObjectError):
+            run("five_closed_tours", self.karate, [1.0] * 5)
+
+    def test_maximum_flow(self):
+        good = self.case("flow_max_flow_valid")
+        value = good[0]
+        self.assertEqual(run("maximum_flow", self.karate, good), [value, 1.0])
+        self.assertEqual(run("maximum_flow", self.karate, [value + 1] + good[1:]), [value, 0.0])   # value not carried
+        i, (a, c, w) = next((i, e) for i, e in enumerate(self.karate.edges)
+                            if not {e[0], e[1]} & {0, 33} and abs(good[1 + i]) < 1)
+        lost = list(good)
+        lost[1 + i] += 0.5                                                  # an inner node passes on too much
+        self.assertEqual(run("maximum_flow", self.karate, lost), [value, 0.0])
+        self.assertEqual(run("maximum_flow", self.karate, [0.0] * len(good)), [0.0, 1.0])   # a flow, not the largest
+        arc = objects.Graph(2, True, [(0, 1, 2.0)], True)
+        self.assertEqual(run("maximum_flow", arc, [2.0, 2.0]), [2.0, 1.0])
+        self.assertEqual(run("maximum_flow", arc, [3.0, 3.0]), [3.0, 0.0])               # over the capacity
+        back = objects.Graph(2, True, [(1, 0, 2.0)], True)
+        self.assertEqual(run("maximum_flow", back, [2.0, -2.0]), [2.0, 0.0])             # against an arc
+        back = objects.Graph(2, False, [(1, 0, 2.0)], True)
+        self.assertEqual(run("maximum_flow", back, [2.0, -2.0]), [2.0, 1.0])
+        with self.assertRaises(objects.ObjectError):
+            run("maximum_flow", self.karate, [value, 1.0])                  # the value and a claim
+
+    def test_louvain_partition(self):
+        good = self.case("nx_louvain_seeded_valid")
+        self.assertEqual(run("louvain_partition", self.karate, good), [1.0, 1.0])
+        self.assertEqual(run("louvain_partition", self.karate, good[1:]), [0.0, 0.0])  # nodes in no group
+        self.assertEqual(run("louvain_partition", self.karate, good + [good[0][:1]]), [0.0, 0.0])   # one in two
+        self.assertEqual(run("louvain_partition", self.karate, [float(v) for v in range(34)]), [1.0, 1.0])
+        # the leaves of a star in one group, no edge inside: worse than the singletons
+        star = graph_of(self.common.load_fixture("star8"))
+        hub = max(star.simple_adj(), key=lambda v: len(star.simple_adj()[v]))
+        leaves = tuple(float(v) for v in range(star.n) if v != hub)
+        self.assertEqual(run("louvain_partition", star, [(float(hub),), leaves]), [1.0, 0.0])
+        none = graph_of(self.common.load_fixture("empty"))
+        lone = [float(v) for v in range(none.n)]
+        first, second = run("louvain_partition", none, lone)
+        self.assertEqual(first, 1.0)
+        self.assertTrue(cells.is_na(second))
+        self.assertEqual(run("louvain_partition", none, [tuple(lone)])[0], 0.0)        # merged without an edge
+        self.assertEqual(run("louvain_partition", self.karate, [1.0, 1.0]), [0.0, 0.0])   # the constant
+
+    def test_two_connected_partitions(self):
+        good = self.case("nx_leiden_seeded_valid")
+        self.assertEqual(run("two_connected_partitions", self.karate, good), [1.0] * 4)
+        self.assertEqual(run("two_connected_partitions", self.karate, good[:-1]), [1.0, 1.0, 0.0, 0.0])
+        everything = tuple(float(v) for v in range(34))
+        kept = [ln for ln in good if ln[0] == 0.0]
+        self.assertEqual(run("two_connected_partitions", self.karate, kept + [(1.0,) + everything]), [1.0] * 4)
+        adj = self.karate.simple_adj()
+        far = next(v for v in range(34) if v not in adj[0] and v)            # not joined to node 0
+        rest = tuple(float(v) for v in range(1, 34) if v != far)
+        self.assertEqual(run("two_connected_partitions", self.karate,
+                             kept + [(1.0, 0.0, float(far)), (1.0,) + rest])[2:], [1.0, 0.0])
+        self.assertEqual(run("two_connected_partitions", self.karate, [1.0] * 4)[:2], [0.0, 0.0])
+
+    def test_seeded_labels_valid(self):
+        good = self.case("nx_seeded_labels_valid")
+        self.assertEqual(run("seeded_labels_valid", self.karate, good), [1.0] * 3)
+        bad = [(9.0,) + r[1:] if v == 0 else r for v, r in enumerate(good)]
+        self.assertEqual(run("seeded_labels_valid", self.karate, bad), [0.0, 1.0, 1.0])
+        self.assertEqual(run("seeded_labels_valid", self.karate, [r[:2] + (0.0,) for r in good]), [1.0, 1.0, 0.0])
+        apart = graph_of(self.common.load_fixture("two_triangles_isolate"))
+        lab = self.case("nx_seeded_labels_valid", "two_triangles_isolate")
+        self.assertTrue(cells.is_na(run("seeded_labels_valid", apart, lab)[2]))
+        self.assertEqual(run("seeded_labels_valid", apart, [r[:2] + (0.0,) for r in lab])[2], 0.0)
+
+    def test_fluid_group_count(self):
+        good = self.case("fluid_groups")
+        self.assertEqual(run("fluid_group_count", self.karate, good), [3.0])
+        self.assertEqual(run("fluid_group_count", self.karate, [0.0] * 34), [1.0])      # two groups vanished
+        self.assertEqual(run("fluid_group_count", self.karate, [float(v % 3) for v in range(34)]), [0.0])
+        with self.assertRaises(objects.ObjectError):
+            run("fluid_group_count", self.karate, [3.0])                    # the constant
 
     def test_groups_connected(self):
         good = self.case("leiden_connected")

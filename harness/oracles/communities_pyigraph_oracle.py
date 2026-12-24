@@ -260,10 +260,7 @@ def compute(e, fx):
     g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=fx.directed)
     memb = cpu_limit.held(lambda: g.community_optimal_modularity(resolution=res).membership,
                           "community_optimal_modularity's integer program", fx.name)
-    q = g.modularity(memb, resolution=res)
-    if math.isnan(q):
-        raise unit.Refused("no edge: modularity divides by 2m = 0")
-    return [float(q)]
+    return [float(g.modularity(memb, resolution=res))]      # nan without edges (0 / 0), as igraph gives it
 
 
 def version() -> str:

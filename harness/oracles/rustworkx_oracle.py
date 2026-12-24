@@ -123,12 +123,9 @@ def perron_root(fx, weighted) -> float:
 
 def steiner_edges(fx, e):
     """Edge positions of rx.steiner_tree (Mehlhorn's 2-approximation) on the
-    simple reading, terminals every third node; nothing where the steiner
-    entries compare nothing (steiner_definition_oracle.unusable)."""
-    from steiner_definition_oracle import terminal_list, unusable
+    simple reading, terminals every third node."""
+    from steiner_definition_oracle import terminal_list
     wt = bool(e.get("weighted"))
-    if unusable(fx, wt):
-        raise unit.Refused("no single answer: a disconnected network, a parallel edge or a negative weight")
     g = rx.PyGraph()
     g.add_nodes_from(list(range(fx.n)))
     position = {}
@@ -159,6 +156,8 @@ def compute(variant: str, spec: dict, fx):
         g = build(fx, edges=edges + [(v, v, w) for v, w in loops.items()])
         return [float(x) for x in np.asarray(rx.adjacency_matrix(g, weight_fn=float)).ravel()]
     if fn == "steiner_tree" and e.get("method") == "mehlhorn" and e.get("stat") == "edges":
+        if unit.declared_undefined(spec["oracles"][ORACLE], fx):
+            raise unit.Refused("no single answer (undefined_when of the entry in manifest/steiner.yaml)")
         return steiner_edges(fx, e)
     if fn == "betweenness" and not wt:
         g = build(fx)

@@ -1015,13 +1015,13 @@ optimal_modularity_weighted:
       undefined_reason: as for optimal_modularity
 
 optimal_modularity_resolution:
+  non_numbers: [nan]
   params: {fn: optimal_modularity, resolution: 0.5, skip: *optimal_skip}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
       call: "exhaustive or integer-programming maximum of exact modularity with resolution 0.5"
-      undefined_when: [edgeless]
       undefined_on: *optimal_skip
       undefined_reason: >-
         The fixtures of the entry's skip list (49 to 200 nodes among the real small networks): the
@@ -1029,17 +1029,12 @@ optimal_modularity_resolution:
         program of Brandes et al. solved only up to 36 (its n(n-1)(n-2)/2 triangle constraints:
         21,420 at 36 nodes, 3,940,200 at 200), and the skip keeps the job's time, so no
         reference is written, as for igraph.
-        Without edges 2m = 0 and modularity is 0 / 0 for every partition: there is nothing to
-        maximize and no value (both scripts wrote -1 until 24 December 2026).
     pyigraph:
       call: "g.modularity(g.community_optimal_modularity(resolution=0.5).membership, resolution=0.5) (python-igraph's GLPK integer program)"
-      undefined_when: [edgeless]
       undefined_on: *optimal_skip
       undefined_reason: >-
         the exact search is not run on these larger fixtures (see the
         note above), and GLPK would take too long on several of them
-        Without edges 2m = 0 and modularity is 0 / 0 for every partition: there is nothing to
-        maximize and no value (both scripts wrote -1 until 24 December 2026).
 
 # ---- Fluid communities --------------------------------------------------------------
 
@@ -1049,11 +1044,26 @@ fluid_groups:
   params: {fn: fluid_communities, k: 3, output: groups, seed: 1}
   applies_to: undirected
   tolerance: {rel: 0, abs: 0}
+  object:
+    check: fluid_group_count
+    lines: "one line per node: its group; NA alone where the method does not apply"
   oracles:
     definition:
-      call: "k = 3 groups on connected networks of at least 3 nodes (no community can vanish); NA where the method does not apply"
+      call: >-
+        the runner's check of the answer itself (runner/objects.py
+        fluid_group_count): the number of groups when no node has a
+        neighbouring group of larger density (the state in which the method
+        stops), 0 otherwise; no community can vanish on a connected network,
+        so it is k = 3; the oracle checks no answer and writes 3, or NA
+        where the method does not apply (not connected, or fewer than 3
+        nodes)
     networkx:
-      call: "number of groups of asyn_fluidc(simple graph, 3, seed = 1); NA where nx.is_connected is false or the network has fewer than 3 nodes (communities_networkx_oracle.py). Exact property: fluid communities keep all k groups on a connected network"
+      call: >-
+        number of groups of asyn_fluidc(simple graph, 3, seed = 1); NA where
+        NetworkX raises: 'Fluid Communities require connected Graphs.' or 'k
+        cannot be bigger than the number of nodes.'
+        (communities_networkx_oracle.py). Exact property: fluid communities
+        keep all k groups on a connected network
 
 # The mean modularity over seeds of fluid communities is checked by law instead: fluid_seeds
 # (the randomized lane, below).
@@ -1699,7 +1709,9 @@ compare_vi:
         Two partitions of no nodes: the measure is 0 / 0, undefined, where igraph gives a
         value.
     cdlib:
-      call: "cdlib.evaluation.variation_of_information(blocks, stripes)"
+      call: >-
+        cdlib.evaluation.variation_of_information(blocks, stripes) times ln
+        2 (cdlib takes logarithms to base 2, this entry natural ones)
 
 compare_nmi:
   params: {fn: compare_partitions, method: nmi}

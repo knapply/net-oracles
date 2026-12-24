@@ -3,9 +3,18 @@ the corpus where the entry has a reference: NetworkX's maximal independent sets,
 equitable colourings, clique_removal sets and label propagation partitions, and igraph's
 feedback arc and vertex sets and Leiden partitions, each built exactly as the entry's own oracle
 builds the object it checks (harness/oracles/*_networkx_oracle.py,
-graph_theory_pyigraph_oracle.py; the Leiden call is communities_pyigraph_oracle.py's).
+graph_theory_pyigraph_oracle.py; the Leiden call is communities_pyigraph_oracle.py's). NetworkX's
+maximum flows, threshold creation orders, tours, seeded Louvain, Leiden, label propagation and fluid communities are
+built as graph_theory_networkx_oracle.py, community_nx_networkx_oracle.py and
+communities_networkx_oracle.py build them. JGraphT's matchings and Held-Karp tours are the ones its
+own driver checks, written by it when it is given a third argument:
 
-    python3 -m runner.tests.object_cases > runner/tests/data/object_cases.json
+    javac -d CLASSES -cp JARS harness/oracles/system/jgrapht/Oracle.java
+    java -cp JARS:CLASSES Oracle harness/fixtures OUT objects
+    python3 -m runner.tests.object_cases [OUT] > NEW; mv NEW runner/tests/data/object_cases.json
+
+(JARS: the three jars harness/oracles/jgrapht_oracle.py names, pinned in harness/tools/locks/
+downloads.txt). Without OUT the recorded JGraphT objects are kept.
 
 The recorded file is what runner/tests/test_objects.py reads (igraph is not installed where the
 runner's tests run); its header names the library versions that wrote it. NetworkX is installed
@@ -25,6 +34,11 @@ ENTRIES = ("mis_check", "color_independent_set_valid", "color_smallest_last_vali
            "label_prop_fixed_point_weighted", "gt_fas_valid", "gt_fas_eades_valid", "gt_fas_eades_bound",
            "gt_fvs_valid", "leiden_connected", "leiden_connected_cpm")
 NX_ENTRIES = ENTRIES[:12]
+NX_ANSWERS = ("gt_threshold_valid", "gt_tsp_heuristics_valid", "nx_seeded_labels_valid", "nx_louvain_seeded_valid",
+              "nx_leiden_seeded_valid", "fluid_groups", "flow_max_flow_valid", "flow_max_flow_valid_multi")
+JGRAPHT_ENTRIES = ("gt_match_valid", "gt_tsp_exact_valid")
+JGRAPHT_VERSION = "1.5.2"
+CASES = os.path.join(REPO, "runner", "tests", "data", "object_cases.json")
 
 
 def _fixtures():
@@ -48,10 +62,102 @@ def _simple(nx, fx, weighted=False):
     return g
 
 
+def _oracle(name):
+    """A NetworkX oracle script of the harness as a module: its own graph builders are used, so the
+    object is the one the script checks."""
+    import importlib
+    for d in (HARNESS, os.path.join(HARNESS, "oracles")):
+        if d not in sys.path:
+            sys.path.insert(0, d)
+    return importlib.import_module(name)
+
+
+def nx_answer(entry, fx):
+    """NetworkX's answer for an entry of NX_ANSWERS as the entry's `object` describes it, None where
+    NetworkX has none (NA in its reference)."""
+    import random
+
+    import networkx as nx
+    com = nx.community
+    if entry == "gt_threshold_valid":
+        from networkx.algorithms import threshold
+        g = _oracle("graph_theory_networkx_oracle").simple_undirected(fx)
+        order = threshold.creation_sequence(dict(g.degree()), with_labels=True)
+        return None if order is None else [(v, int(kind == "d")) for v, kind in order]
+    if entry == "gt_tsp_heuristics_valid":
+        m = _oracle("graph_theory_networkx_oracle")
+        if fx.n < 3 or "negative_weights" in fx.tags:
+            return None
+        gg = m.closure(fx)
+        apx = nx.approximation
+        try:
+            tours = [apx.christofides(gg, weight="weight"), apx.greedy_tsp(gg, weight="weight", source=0),
+                     apx.greedy_tsp(gg, weight="weight", source=fx.n - 1),
+                     apx.simulated_annealing_tsp(gg, "greedy", weight="weight", source=0, seed=7),
+                     apx.threshold_accepting_tsp(gg, "greedy", weight="weight", source=0, seed=7)]
+        except nx.NetworkXError:
+            return None
+        return [x for t in map(m.rotate, tours) for x in [m.length(gg, t)] + t]
+    if entry.startswith("flow_max_flow_valid"):
+        m = _oracle("flow_networkx_oracle")
+        problem = m.problem(fx, entry.endswith("_multi"))
+        if problem is None or "negative_weights" in fx.tags:
+            return None
+        s, t, cap, _cost = problem
+        g, src, snk = m.with_terminals(m.flow_graph(fx, cap), s, t)
+        value, flow = nx.maximum_flow(g, src, snk, capacity="capacity")
+        lines = [value]
+        for a, c, w in zip(fx.src, fx.tgt, cap):          # parallel edges are one in NetworkX's graph: filled in turn
+            f = 0.0
+            if a != c:
+                net = flow[a][c] - (0 if fx.directed else flow[c][a])
+                f = max(-w, min(w, net))
+                flow[a][c] -= f
+            lines.append(f)
+        return lines
+    if entry == "fluid_groups":
+        g = _simple(nx, fx)
+        try:
+            groups = list(com.asyn_fluidc(g, 3, seed=1))
+        except nx.NetworkXException:
+            return None
+        where = {v: i for i, c in enumerate(groups) for v in c}
+        return [where[v] for v in range(fx.n)]
+    m = _oracle("community_nx_networkx_oracle")
+    if entry == "nx_seeded_labels_valid":
+        a, f, c = m._seeded_runs(fx)
+        return [(a[v], f[v], None if c is None else c[v]) for v in range(fx.n)]
+    g = m.simple(fx)
+    if entry == "nx_louvain_seeded_valid":
+        return [tuple(sorted(c)) for c in com.louvain_communities(g, seed=random.Random(7))]
+    if entry == "nx_leiden_seeded_valid":
+        return [(k,) + tuple(sorted(c)) for k, metric in enumerate(("cpm", "modularity"))
+                for c in com.leiden_communities(g, seed=random.Random(7), metric=metric)]
+    return None
+
+
+def jgrapht_cases(out, fixtures):
+    """The JGraphT cases: read from the driver's output directory `out`, or the recorded ones."""
+    if not out:
+        with open(CASES) as f:
+            return [c for c in json.load(f)["cases"] if c["source"] == "jgrapht"]
+    cases = []
+    for entry in JGRAPHT_ENTRIES:
+        for fx in fixtures:
+            p = os.path.join(out, fx.name, entry + ".object.csv")
+            if os.path.isfile(p):
+                with open(p) as f:
+                    cases.append({"entry": entry, "fixture": fx.name, "source": "jgrapht",
+                                  "lines": [float(x) for x in f.read().split()[1:]]})
+    return cases
+
+
 def nx_object(entry, fx):
     """The object NetworkX gives for `entry` on fixture `fx` (its lines), or None where the entry's
     NetworkX oracle has none."""
     import networkx as nx
+    if entry in NX_ANSWERS:
+        return nx_answer(entry, fx)
     apx = nx.algorithms.approximation
     sorted_graph = nx.Graph()
     sorted_graph.add_nodes_from(range(fx.n))
@@ -137,14 +243,14 @@ def _jsonable(lines):
     return [list(x) if isinstance(x, tuple) else x for x in lines]
 
 
-def build(manifest):
+def build(manifest, jgrapht=None):
     """{"versions": ..., "cases": [{entry, fixture, source, lines}]} over the fixtures each entry
     applies to."""
     import networkx as nx
     import igraph as ig
     common, fixtures = _fixtures()
     cases = []
-    for entry in ENTRIES:
+    for entry in ENTRIES + NX_ANSWERS:
         spec = manifest[entry]
         for fx in fixtures:
             kind = spec.get("applies_to", "any")
@@ -154,17 +260,19 @@ def build(manifest):
                 continue
             if any(fx.name in (o or {}).get("undefined_on", []) for o in spec["oracles"].values()):
                 continue
-            src = "networkx" if entry in NX_ENTRIES else "igraph"
+            src = "networkx" if entry in NX_ENTRIES + NX_ANSWERS else "igraph"
             obj = nx_object(entry, fx) if src == "networkx" else ig_object(entry, fx)
             if obj is not None:
                 cases.append({"entry": entry, "fixture": fx.name, "source": src, "lines": _jsonable(obj)})
-    return {"versions": {"networkx": nx.__version__, "igraph": ig.__version__}, "cases": cases}
+    cases += jgrapht_cases(jgrapht, fixtures)
+    return {"versions": {"networkx": nx.__version__, "igraph": ig.__version__, "jgrapht": JGRAPHT_VERSION},
+            "cases": cases}
 
 
 def main():
     sys.path.insert(0, HARNESS)
     import common
-    data = build(common.load_manifest())
+    data = build(common.load_manifest(), sys.argv[1] if len(sys.argv) > 1 else None)
     json.dump(data, sys.stdout, sort_keys=True, separators=(",", ":"))
     sys.stdout.write("\n")
     return 0

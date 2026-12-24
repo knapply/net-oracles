@@ -93,18 +93,19 @@ def weighted_graph(fx):
 
 
 def closure(fx):
-    """The complete graph of shortest-path distances, built as
-    traveling_salesman_problem builds it, or None."""
-    if fx.directed or fx.n < 3:
-        return None
+    """The graph of shortest-path distances, built as traveling_salesman_problem builds it: an edge
+    between every two nodes that a path joins, so the complete graph where the network is connected.
+    Where it is not, NetworkX's tour functions are given the graph that lacks those edges and say so
+    themselves ("G must be a complete graph.")."""
+    if fx.n < 3:
+        raise unit.Refused("fewer than three nodes: a tour is a cycle, and there is none to ask for")
     g = weighted_graph(fx)
-    if not nx.is_connected(g):
-        return None
     dist = {n: d for n, (d, _) in nx.all_pairs_dijkstra(g, weight="weight")}
     gg = nx.Graph()
+    gg.add_nodes_from(g)
     for u in g.nodes:
         for v in g.nodes:
-            if u != v:
+            if u != v and v in dist[u]:
                 gg.add_edge(u, v, weight=dist[u][v])
     return gg
 
@@ -123,18 +124,20 @@ def length(gg, tour):
 @measure("gt_tsp_nn_tour")
 def _tsp_nn(fx, e):
     gg = closure(fx)
-    if gg is None:
-        return [NA]         # no tour
-    tour = nx.approximation.greedy_tsp(gg, weight="weight", source=0)
+    try:
+        tour = nx.approximation.greedy_tsp(gg, weight="weight", source=0)
+    except nx.NetworkXError:
+        return [NA]         # NetworkX's own answer: "G must be a complete graph."
     return [length(gg, tour)] + tour
 
 
 @measure("gt_tsp_christofides_tour")
 def _tsp_christofides(fx, e):
     gg = closure(fx)
-    if gg is None:
-        return [NA]         # no tour
-    tour = rotate(nx.approximation.christofides(gg, weight="weight"))
+    try:
+        tour = rotate(nx.approximation.christofides(gg, weight="weight"))
+    except nx.NetworkXError:
+        return [NA]         # NetworkX's own answer: "G must be a complete graph."
     return [length(gg, tour)] + tour
 
 

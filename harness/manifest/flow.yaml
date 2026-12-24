@@ -104,14 +104,25 @@ flow_max_flow_valid:
   params: {fn: max_flow_check}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  object:
+    check: maximum_flow
+    lines: "the value of the flow, then the flow on each input edge in input order: along the edge as given, negative against it on an undirected edge"
   oracles:
     networkx:
-      call: "[nx.maximum_flow_value(G, 0, n - 1), 1]: the answer's edge flows must respect
-        capacities, conserve flow, and carry the maximum value"
+      call: >-
+        value, flow = nx.maximum_flow(G, 0, n - 1): [value, 1 when the edge
+        flows it answers with respect the capacities, conserve flow at every
+        node but the terminals and carry that value (derived/flow_check.py),
+        0 otherwise]
       undefined_when: [negative_weights, null_graph, one_node]
       undefined_reason: *negcap
     pyigraph:
-      call: "[g.maxflow_value(0, n - 1, capacity), 1] on the network without self-loops (parallel capacities add)"
+      call: >-
+        flow = g.maxflow(0, n - 1, capacity) on the network without
+        self-loops (parallel capacities add): [value, 1 when the edge flows
+        it answers with respect the capacities, conserve flow at every node
+        but the terminals and carry that value (derived/flow_check.py), 0
+        otherwise]
       undefined_when: [negative_weights, null_graph, one_node]
       undefined_reason: *negcap
 
@@ -119,13 +130,25 @@ flow_max_flow_valid_multi:
   params: {fn: max_flow_check, multi: true}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-9}
+  object:
+    check: maximum_flow
+    lines: "the value of the flow, then the flow on each input edge in input order: along the edge as given, negative against it on an undirected edge"
   oracles:
     networkx:
-      call: "[nx.maximum_flow_value(H, 'S', 'T'), 1] with H as for flow_max_value_multi"
+      call: >-
+        value, flow = nx.maximum_flow(H, 'S', 'T'), H as for
+        flow_max_value_multi: [value, 1 when the edge flows it answers with
+        respect the capacities, conserve flow at every node but the
+        terminals and carry that value (derived/flow_check.py), 0 otherwise]
       undefined_when: [negative_weights, null_graph, one_node, two_nodes, three_nodes]
       undefined_reason: *negcap
     pyigraph:
-      call: "[g.maxflow_value(S, T, capacity), 1] with arcs S -> 0, S -> 1, n - 2 -> T, n - 1 -> T of the total capacity plus one (no cut reaches it)"
+      call: >-
+        flow = g.maxflow(S, T, capacity) with arcs S -> 0, S -> 1, n - 2 ->
+        T, n - 1 -> T of the total capacity plus one (no cut reaches it):
+        [value, 1 when the edge flows it answers with respect the
+        capacities, conserve flow at every node but the terminals and carry
+        that value (derived/flow_check.py), 0 otherwise]
       undefined_when: [negative_weights, null_graph, one_node, two_nodes, three_nodes]
       undefined_reason: *negcap
 
@@ -236,12 +259,24 @@ flow_min_node_cut:
         as for flow_max_value. With one node (or none) node 0 is node n - 1: no two terminals to
         separate.
     networkx:
-      call: "len(nx.connectivity.minimum_st_node_cut(G, 0, n - 1)) on the simple graph; NA (no node set separates adjacent nodes) if G.has_edge(0, n - 1)"
+      call: >-
+        len(nx.connectivity.minimum_st_node_cut(G, 0, n - 1)) on the simple
+        graph; not asked of adjacent terminals
       undefined_when: [null_graph, one_node]
       undefined_reason: >-
-        With one node (or none) node 0 is node n - 1: no two terminals to separate.
+        With one node (or none) node 0 is node n - 1: no two terminals to
+        separate. On the listed networks 0 -> n - 1 is an edge, so no set of
+        other nodes separates the two; NetworkX documents its answer there,
+        the empty set, for adjacent terminals and for terminals that no path
+        joins alike, so the size of its answer says nothing.
+      undefined_on: [complete5_dir, complete6, gnp_dir_dense, pair, real_small_senate_month, real_small_state_migration, real_weights_und, star8]
     pyigraph:
-      call: "g.maxflow_value(0B, (n-1)A) on the split digraph of the simple graph (vA -> vB of capacity 1, uB -> vA per arc u -> v of a capacity no cut reaches); NA (no node set separates adjacent nodes) if 0 -> n - 1 is an edge"
+      call: >-
+        g.maxflow_value(0B, (n-1)A) on the split digraph of the simple graph
+        (vA -> vB of capacity 1, uB -> vA per arc u -> v of a capacity
+        larger than all the nodes' together); NA where the flow is that
+        large: it passes through no node, as 0 -> n - 1 is an edge and no
+        node set separates the two
       undefined_when: [null_graph, one_node]
       undefined_reason: >-
         With one node (or none) node 0 is node n - 1: no two terminals to separate.
@@ -260,7 +295,12 @@ flow_min_node_cut_weighted:
         as for flow_max_value. With one node (or none) node 0 is node n - 1: no two terminals to
         separate.
     networkx:
-      call: "nx.minimum_cut_value(H, '0B', '(n-1)A') on the split digraph H: arcs vA -> vB of capacity (v mod 3) + 1 and uB -> vA for each arc u -> v without a capacity (infinite)"
+      call: >-
+        nx.minimum_cut_value(H, '0B', '(n-1)A') on the split digraph H: arcs
+        vA -> vB of capacity (v mod 3) + 1 and uB -> vA for each arc u -> v
+        without a capacity (infinite); NA where NetworkX raises 'Infinite
+        capacity path, flow unbounded above.' (0 -> n - 1 is an edge: no
+        node set separates the two)
       undefined_when: [null_graph, one_node]
       undefined_reason: >-
         With one node (or none) node 0 is node n - 1: no two terminals to separate.

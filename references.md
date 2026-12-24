@@ -433,6 +433,7 @@ Every cited package and paper. Keys match `data/references.bib`.
 - <a id="tool_cpnet"></a>`tool_cpnet` (n.d.) cpnet: Core-periphery detection in networks. https://pypi.org/project/cpnet/
 - <a id="tool_deepwalk"></a>`tool_deepwalk` (n.d.) DeepWalk: Online learning of social representations. https://github.com/phanein/deepwalk
 - <a id="tool_egor"></a>`tool_egor` (n.d.) egor: Import and Analyse Ego-Centered Network Data. https://cran.r-project.org/package=egor
+- <a id="tool_eon"></a>`tool_eon` (n.d.) EoN: Epidemics on Networks. https://epidemicsonnetworks.readthedocs.io/
 - <a id="tool_gergm"></a>`tool_gergm` (n.d.) GERGM: Estimation and Fit Diagnostics for Generalized Exponential Random Graph Models. https://github.com/matthewjdenny/GERGM
 - <a id="tool_goldfish"></a>`tool_goldfish` (n.d.) goldfish: Statistical Models for Dynamic Network Data. https://cran.r-project.org/package=goldfish
 - <a id="tool_graphlayouts"></a>`tool_graphlayouts` (n.d.) graphlayouts: Additional Layout Algorithms for Network Visualizations. https://cran.r-project.org/package=graphlayouts

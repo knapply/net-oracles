@@ -519,6 +519,19 @@
   "api_listing": null
  },
  {
+  "id": "eon",
+  "name": "EoN",
+  "library": "eon",
+  "language": "Python",
+  "version_tested": "2.0",
+  "license": "MIT",
+  "homepage": "https://epidemicsonnetworks.readthedocs.io/",
+  "citation_key": "tool_eon",
+  "role": "checked",
+  "how_run": "Called from Python on NetworkX graphs (harness/oracles/epidemics_eon_oracle.py), its random generator wrapped (finding F300).",
+  "api_listing": null
+ },
+ {
   "id": "netseg",
   "name": "netseg",
   "library": "netseg",

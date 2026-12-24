@@ -206,7 +206,9 @@ betweenness:
     pyigraph:
       call: "python-igraph: gu.betweenness(directed=d)"
     netrankr:
-      call: "aggregate_positions(indirect_relations(g, 'depend_sp'), 'sum')"
+      call: >-
+        aggregate_positions(indirect_relations(g, 'depend_sp'), 'sum') / 2
+        (netrankr counts each unordered pair of ends twice)
       undefined_when: [directed]
       undefined_on: [single_node]
       undefined_reason: >-
@@ -220,14 +222,18 @@ betweenness:
         dropped), while the definition counts parallel edges as distinct shortest paths. The
         oracle halves netrankr's sum over ordered pairs.
     networkit:
-      call: "nk.centrality.Betweenness(G, normalized = False)"
+      call: >-
+        nk.centrality.Betweenness(G, normalized = False), halved when
+        undirected (NetworKit counts each unordered pair of ends twice)
       undefined_when: [null_graph]
       undefined_reason: >-
         On a graph without nodes NetworKit stops the process ("node not in the graph").
     rustworkx:
       call: "rx.betweenness_centrality(G, normalized = False) on a multigraph"
     bctpy:
-      call: "bct.betweenness_bin(A binary, no diagonal)"
+      call: >-
+        bct.betweenness_bin(A binary, no diagonal), halved when undirected
+        (BCT counts each unordered pair of ends twice)
       expect: [{same_as: networkx}]
       differs_when: [multi_edges]
       reason: >-
@@ -278,10 +284,14 @@ betweenness_normalized:
         others.
     networkit:
       call: "nk.centrality.Betweenness(G, normalized = True)"
-      undefined_when: [null_graph, one_node, two_nodes]
+      expect: [{values: [nan]}]
+      differs_when: [one_node, two_nodes]
+      reason: >-
+        With fewer than three nodes the normalizing constant (n - 1)(n - 2) is zero. NetworKit gives
+        NaN (0 / 0); NetworkX and the definition give 0, since no node can lie between two others.
+      undefined_when: [null_graph]
       undefined_reason: >-
-        With fewer than three nodes the normalization divides by (n - 1)(n - 2) = 0, and on a graph
-        without nodes NetworKit stops the process ("node not in the graph").
+        On a graph without nodes NetworKit stops the process ("node not in the graph").
     rustworkx:
       call: "rx.betweenness_centrality(G, normalized = True) on a multigraph"
     published:
@@ -388,7 +398,9 @@ betweenness_weighted:
         (both small networks that have one are listed), so the real networks of the sized tier are
         covered too.
     networkit:
-      call: "nk.centrality.Betweenness(G_weighted, normalized = False)"
+      call: >-
+        nk.centrality.Betweenness(G_weighted, normalized = False), halved
+        when undirected (NetworKit counts each unordered pair of ends twice)
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -410,7 +422,9 @@ betweenness_weighted:
         do not tie: 16,870.5294 at one node, where path counting in exact integer lengths gives
         16,870.0588, as igraph does.
     bctpy:
-      call: "bct.betweenness_wei(L), L = shortest parallel edge as length"
+      call: >-
+        bct.betweenness_wei(L), L = shortest parallel edge as length, halved
+        when undirected (BCT counts each unordered pair of ends twice)
       expect: [{same_as: definition/betweenness_weighted_as_bctpy}]
       differs_when: [multi_edges, zero_weights]
       reason: >-
@@ -505,7 +519,10 @@ betweenness_weighted_strength:
         the same on every input with a negative weight (both small networks that have one are
         listed), so the real networks of the sized tier are covered too.
     networkx:
-      call: "nx.betweenness_centrality(G, weight = 1/w, normalized = False)"
+      call: >-
+        nx.betweenness_centrality(G, weight = 1/w, normalized = False); an
+        edge of weight 0 is left out of the graph NetworkX is given (length
+        1/0: on no path)
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-

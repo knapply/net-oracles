@@ -405,7 +405,10 @@ dm_wiener_strength:
         shortest paths with the weights as lengths are not defined: relaxation never settles
         on a minimum.
     networkx:
-      call: "nx.wiener_index(G, weight = 'length') with length = 1 / weight"
+      call: >-
+        nx.wiener_index(G, weight = 'length') with length = 1 / weight; an
+        edge of weight 0 is left out of the graph NetworkX is given (length
+        1/0: on no path)
       undefined_on: [real_small_senate_month]
       undefined_when: [null_graph]
       undefined_reason: >-

@@ -118,6 +118,8 @@ jobs:
         run: python scripts/key_teeth.py check
       - name: Documented differences are the declared ones, tags that never differ and unchecked declarations refused (plants; the unchecked list may only shrink)
         run: python scripts/declared.py check
+      - name: Every scale a script puts on a tool's answer is printed with the call
+        run: python scripts/tool_arithmetic.py check
       - name: Measures whose reference is one constant everywhere (the listed ones may only shrink)
         run: python scripts/golden_audit.py constant
       - name: Non-numbers are out of band and declared by their entry (the listed in-band markers may only shrink)

@@ -184,10 +184,6 @@ def compute(variant: str, spec: dict, fx):
         return None  # edge ids are ambiguous for parallel edges
     if fn == "betweenness" and n == 0:
         return None  # NetworKit stops the process ("node not in the graph")
-    if fn == "betweenness" and e.get("normalized") and n < 3:
-        return None
-    if fn == "closeness" and e.get("unreachable") == "ignore" and n < 2:
-        return None  # refused as disconnected
     if fn == "degree":
         g = build(fx)
         mode = e["mode"]
@@ -243,6 +239,8 @@ def compute(variant: str, spec: dict, fx):
         # whatever `normalized` says; the unnormalized one is that over n - 1.
         c = scores(nk.centrality.Closeness(g, True, variant_))
         if unreach == "ignore" and not e["normalized"]:
+            if n < 2:
+                return None  # the 0 NetworKit gives cannot be divided by n - 1 = 0
             c = [x / (n - 1) for x in c]
         return c
     if fn == "eigenvector":

@@ -1309,3 +1309,8 @@ row	real_small_state_migration	gmx_incidence
 scope	entry	eigenvector_networkx
 row	empty	eigenvector_networkx
 row	single_node	eigenvector_networkx
+# Two rows of flow_min_node_cut (real_small_senate_month, real_small_state_migration): the terminals are
+# adjacent there, NetworkX answers the empty set for that and for terminals no path joins alike, and the
+# NA counted as its answer was the script's. python-igraph's unbounded flow is the one source left.
+row	real_small_state_migration	flow_min_node_cut
+row	real_small_senate_month	flow_min_node_cut
