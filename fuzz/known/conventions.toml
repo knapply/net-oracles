@@ -680,20 +680,3 @@ when = ["zero_weights"]
 within = {abs = 0.0, nonfinite = "other"}
 what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
 
-[[key]]
-entry = "gm_modularity_weighted"
-tool = "networkx"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-within = {abs = 0.0, nonfinite = "any"}
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
-entry = "gmx_modularity_weighted"
-tool = "networkx"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-within = {abs = 0.0, nonfinite = "any"}
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"

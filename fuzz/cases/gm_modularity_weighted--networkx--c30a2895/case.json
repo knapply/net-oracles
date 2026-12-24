@@ -1,9 +1,0 @@
-{
- "also": [
-  "gmx_modularity_weighted"
- ],
- "class": "convention",
- "entry": "gm_modularity_weighted",
- "group": "C21",
- "tool": "networkx"
-}
