@@ -37,7 +37,10 @@
 # directed system written out from its code ([[restated]]). They are new; no entry lost a source.
 # 154 to 157 (key-teeth), a raise: gb_dedensify, centralization_degree and motif_census_4_directed restate one
 # tool by rule 4b of agreement/lineage.toml and had been counted as two sources. No value changed.
-uncorroborated_entries = 157
+# 157 to 174 (key-teeth), a raise: 17 of 19 further entries of the same kind (matrices, spectra and largest
+# eigenvalues with NetworkX's loops, assortativity_degree_weighted, centralization_degree_in). The other two,
+# gm_normalized_laplacian and its weighted form, keep graspologic on undirected graphs. No value changed.
+uncorroborated_entries = 174
 no_reference_entries = 37
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
@@ -326,7 +329,11 @@ no_reference_entries = 37
 # that hold one tool's own rule, written out so that its difference can be tested (concor_missing 29,
 # concor_missing_depth2 28, pn_centrality*_coupled 48; [[restated]]).
 # 5900 to 5990 (key-teeth): the 90 rows of the three entries above (37, 37 and 16).
-uncorroborated_rows = 5990
+# 5990 to 6401 (key-teeth): 411 rows of 19 further [[restated]] entries, twins of listed ones: gm_* matrices 148
+# (adjacency 37 and 12, modularity 34 and 12, incidence 37, normalized Laplacian 12 and 4, its directed rows
+# only: graspologic holds the 31 undirected ones), gmx_* and gsp_* matrices and spectra 174, largest
+# eigenvalues 61, all on NetworkX, and assortativity_degree_weighted 12 on NetworkX, centralization_degree_in 16 on igraph.
+uncorroborated_rows = 6401
 unexplained_entries = 0
 # 52 to 54 (def-fix-2): leiden_connected and leiden_connected_cpm, which held one tool's count of pieces
 # as the definition's value, are object checks now (the share of connected groups of the answered
