@@ -590,6 +590,33 @@ leiden_modularity:
         uniform_weights (platforms run 49483039874). Settled where the
         manifest still compares: davis_twomode and southern_women 74 against
         43 (p 0.003), multi_loops_und 185 of 200.
+    leidenalg:
+      call: "leidenalg.find_partition(g, ModularityVertexPartition, n_iterations = -1, seed = s) for s = 0..199; its quality() (the modularity) of the outcome most seeds reach (communities_leidenalg_oracle.py)"
+      only_on: [complete6, florentine, karate, kite, les_miserables, path10, real_small_senate_month, real_weights_und, star8, two_triangles_isolate, twomode_random, twomode_weighted]
+      undefined_reason: &leiden_mode_reason >-
+        A second and a third library for the outcome most seeds reach, held only where that
+        outcome is settled for the library by the test of python-igraph's side (a lead over the
+        next outcome with a one-sided binomial probability below 0.05) and the graph is simple:
+        self-loops and parallel edges are conventions of each tool's own. Elsewhere the seed-1
+        value is not uniquely defined: the libraries' most frequent outcomes are draws that
+        another 200 seeds, another build or another library's refinement rule
+        (harness/randomized.md) can change. harness/tools/leiden_modes.py prints every count
+        (most frequent against next of 200 seeds, leidenalg 0.12.0 and NetworKit 11.3 on Linux).
+        leidenalg, not settled: davis_twomode and southern_women 52 against 49 (p 0.42; its most
+        frequent, 0.33449, is neither python-igraph's 0.33601 nor NetworKit's 0.32016),
+        gnp_und_dense 12 against 11, gnp_und_sparse 13 against 12, real_small_activsg200 30
+        against 23 (0.21), uniform_weights 24 against 15 (0.10), weighted_und 13 against 9
+        (0.26). NetworKit, not settled: davis_twomode and southern_women 54 against 48 (0.31),
+        gnp_und_dense 9 against 9, gnp_und_sparse 12 against 12, real_weights_und 33 against 29
+        (0.35), uniform_weights 17 against 13 (0.29), weighted_und 13 against 11 (0.42); on
+        real_small_activsg200 its outcome is settled (52 against 33, p 0.025) with no other side
+        to hold it against (python-igraph 49 against 40 and leidenalg 30 against 23 reach the same
+        value, 0.79612, neither settled), so it is left out. Where both are held, every library's
+        outcome is python-igraph's.
+    networkit:
+      call: "NetworKit: ParallelLeiden(G, randomize = True, iterations = 100, gamma = 1) on one thread after setSeed(s, False), s = 0..199; Modularity().getQuality of the outcome most seeds reach (communities_networkit_oracle.py)"
+      only_on: [complete6, florentine, karate, kite, les_miserables, path10, real_small_senate_month, star8, two_triangles_isolate, twomode_random, twomode_weighted]
+      undefined_reason: *leiden_mode_reason
 
 leiden_modularity_weighted:
   randomized: {returns: value}
@@ -619,10 +646,36 @@ leiden_modularity_weighted:
         on the others: weighted_und 80 against 48 (p 0.003),
         real_small_activsg200 79 against 49 (0.005), real_weights_und 42
         against 26 (0.034), les_miserables 189 against 11.
+      expect: [{same_as: leidenalg}]
       differs_on: [weighted_und]
       reason: >-
         As for leiden_modularity: weighted_und 0.42504 in 80 of 200 seeds
         against the candidate's 0.42562 in 15.
+    leidenalg:
+      call: "as for leiden_modularity, with weights = the edge weights"
+      only_on: [les_miserables, twomode_weighted, weighted_und]
+      expect: [{same_as: pyigraph}]
+      differs_on: [weighted_und]
+      reason: &leiden_mode_w_differs >-
+        As for python-igraph's side: the library's most frequent outcome on weighted_und is
+        python-igraph's, 0.42504 (leidenalg in 49 of 200 seeds, NetworKit in 66), and the
+        candidate's seed-1 value, 0.42562, is another outcome of the method.
+      undefined_reason: &leiden_mode_w_reason >-
+        As for leiden_modularity (held where the library's most frequent outcome is settled, on
+        simple graphs with positive weights; harness/tools/leiden_modes.py). leidenalg, not
+        settled: real_small_activsg200 28 against 17 of 200 seeds (p 0.068), real_weights_und 26
+        against 15 (0.059), uniform_weights 24 against 15 (0.10); settled on weighted_und (49
+        against 29, p 0.015). NetworKit, not settled: uniform_weights 17 against 13 (0.29);
+        settled on real_small_activsg200 (160 against 33), real_weights_und (47 against 27,
+        p 0.013) and weighted_und (66 against 40, p 0.007). Where held, every library's outcome is
+        python-igraph's, and on the three fixtures not held too (the same value, not settled).
+    networkit:
+      call: "as for leiden_modularity, with the edge weights"
+      only_on: [les_miserables, real_small_activsg200, real_weights_und, twomode_weighted, weighted_und]
+      expect: [{same_as: pyigraph}]
+      differs_on: [weighted_und]
+      reason: *leiden_mode_w_differs
+      undefined_reason: *leiden_mode_w_reason
 
 leiden_cpm:
   randomized: {returns: value}
@@ -660,6 +713,24 @@ leiden_cpm:
         49483039874), weighted_und 25 against 15 (0.077). Settled where the
         manifest still compares: real_weights_und 57 against 39 (p 0.041);
         the others by wider leads.
+    leidenalg:
+      call: "leidenalg.find_partition(g, CPMVertexPartition, resolution_parameter = 0.1, n_iterations = -1, seed = s) for s = 0..199; (quality() - 0.1 n) / 2m, python-igraph's (1/2m) sum_ij (A_ij - 0.1) delta, of the outcome most seeds reach (communities_leidenalg_oracle.py)"
+      only_on: [complete6, davis_twomode, florentine, gnp_und_dense, karate, kite, les_miserables, path10, real_small_senate_month, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights]
+      expect: [{same_as: pyigraph}]
+      differs_on: [davis_twomode, southern_women, florentine, path10]
+      reason: >-
+        As for python-igraph's side: leidenalg's most frequent outcome is python-igraph's
+        (davis_twomode and southern_women 0.54719 in 121 of 200 seeds, florentine 0.5475 in 136,
+        path10 0.61111 in 159), and the candidate's seed-1 value is another outcome both
+        libraries reach.
+      undefined_reason: >-
+        As for leiden_modularity (held where leidenalg's most frequent outcome is settled, on
+        simple graphs; harness/tools/leiden_modes.py). Not settled, most frequent against next of
+        200 seeds: gnp_und_sparse 21 against 15 (p 0.20), real_small_activsg200 16 against 16,
+        real_weights_und 29 against 29, weighted_und 16 against 14 (0.43). Settled by the
+        narrowest leads on davis_twomode and southern_women (121 against 73, p 0.0004) and
+        uniform_weights (72 against 36, p 0.0003). Where held, leidenalg's outcome is
+        python-igraph's on every fixture. NetworKit's ParallelLeiden has no constant Potts model.
 
 leiden_connected:
   randomized: {returns: value}
@@ -1243,15 +1314,17 @@ louvain_seeds_resolution:
       differs_on: [florentine]
       reason: *louvain_half_reason
 
-# The Leiden method iterated until an iteration changes nothing (n_iterations = -1): python-igraph's
-# community_leiden and leidenalg, the method's authors' own library (GPL: a black box). Every
-# answer is held to what a stable Leiden iteration guarantees (Traag, Waltman and van Eck 2019):
-# connected groups, no single node that gains by moving (node optimality), no two groups that
-# gain by merging (gamma-separation), and a merge tree of well-connected parts for every group of
-# at most 12 nodes (`dense`, runner/layers.py: what the refinement phase builds, decided exactly).
-# The two libraries' samples pass all four on every lane fixture (NetworKit 11.3's ParallelLeiden
-# too, NetworkX 3.7 and scikit-network 0.33.5 do not: harness/randomized.md). Their laws of
-# quality and groups agree except where the refinement rules part (below).
+# The Leiden method iterated until an iteration changes nothing: python-igraph's community_leiden
+# (n_iterations = -1), leidenalg, the method's authors' own library (GPL: a black box), and, for
+# modularity, NetworKit's ParallelLeiden. Every answer is held to what a stable Leiden iteration
+# guarantees (Traag, Waltman and van Eck 2019): connected groups, no single node that gains by
+# moving (node optimality), no two groups that gain by merging (gamma-separation), and a merge
+# tree of well-connected parts for every group (`dense`, runner/layers.py: what the refinement
+# phase builds, decided exactly or reported as not decided). The three libraries' samples pass
+# all four on every lane fixture (NetworkX 3.7 and scikit-network 0.33.5 do not:
+# harness/randomized.md). Their laws of quality and groups agree except where the refinement
+# rules part: a fixture where any two of the libraries differ is declared on every side
+# (differs_on), since the law is not uniquely defined there.
 leiden_seeds:
   params: {fn: leiden, objective: modularity, resolution: 1.0, weighted: false, output: seed_sample, seeds: 200}
   applies_to: undirected
@@ -1274,24 +1347,40 @@ leiden_seeds:
       call: "python-igraph: community_leiden(objective_function = 'modularity', weights = None, n_iterations = -1) after random.seed(s), s = 0..199; g.modularity of the partition and its number of groups"
       undefined_when: *lane_off
       undefined_reason: *lane_off_reason
-      differs_on: &leiden_law [real_small_activsg200, real_weights_und, twomode_weighted]
+      differs_on: &leiden_law [davis_twomode, florentine, real_small_activsg200, real_weights_und, southern_women, twomode_random, twomode_weighted]
       reason: &leiden_law_reason >-
-        Not unique: past what a stable iteration guarantees, which both libraries' answers meet on
-        every seed (connected, node optimal, gamma-separated, dense), the law of the outcome depends
-        on how the refinement picks the part a node merges into, which the two libraries document
-        differently: python-igraph draws among the merges that do not lower the quality at random
-        (its beta, 0.01, the "parameter affecting the randomness in the Leiden algorithm. This
-        affects only the refinement step of the algorithm"), leidenalg merges a node into one of its
-        neighbouring communities that improves the quality (Optimiser.merge_nodes_constrained,
-        refine_consider_comms ALL_NEIGH_COMMS) and documents no such draw. Here python-igraph 1.0.0
-        and leidenalg 0.12.0 reach the same outcomes with frequencies that differ beyond chance
-        (chi-square on the modularity of 200 seeds each, Holm over the pair's four tests):
-        real_small_activsg200 p 1.6e-4 (Kolmogorov-Smirnov p 9.7e-5; means 0.79512 and 0.79459),
-        real_weights_und p 1.2e-5 (means 0.38960 and 0.38767), twomode_weighted p 3.3e-5 (means
-        0.21794 and 0.21711), the best of 200 seeds the same on all three (0.79612, 0.39677,
-        0.22359); python3 -m runner randomized --references lists every pair.
+        Not unique: past what a stable iteration guarantees, which every library's answers meet
+        on every seed (connected, node optimal, gamma-separated, dense), the law of the outcome
+        depends on how the refinement picks the part a node merges into, and the three libraries
+        pick differently: python-igraph draws among the merges that do not lower the quality at
+        random (its beta, 0.01, the "parameter affecting the randomness in the Leiden algorithm.
+        This affects only the refinement step of the algorithm"), leidenalg merges a node into one
+        of its neighbouring communities that improves the quality
+        (Optimiser.merge_nodes_constrained, refine_consider_comms ALL_NEIGH_COMMS) and documents
+        no such draw, and NetworKit's ParallelLeiden moves a node to the neighbouring part of
+        largest gain (its source, MIT). A fixture is listed, on every side, when any two of
+        python-igraph 1.0.0, leidenalg 0.12.0 and NetworKit 11.3 reach the outcomes with
+        frequencies that differ beyond chance (the lane's tests on the modularity and the groups
+        of 200 seeds each, Holm over the pair's four tests; the smallest p of the pair):
+        python-igraph against leidenalg on real_small_activsg200 (9.7e-5; means 0.79512 and
+        0.79459), real_weights_und (1.2e-5; 0.38960 and 0.38767) and twomode_weighted (3.3e-5;
+        0.21794 and 0.21711); NetworKit against both on davis_twomode and southern_women (3e-19
+        and 1.2e-21; its mean 0.32779 against 0.33218 and 0.33113) and florentine (8.4e-9 and
+        3.2e-10; 0.39799 against 0.39768 and 0.39765), against python-igraph on real_weights_und
+        (2.1e-4; 0.38870) and against leidenalg on twomode_random (5.1e-8; 0.31315 against
+        0.30892). The best of 200 seeds is the same for the three on every listed fixture but
+        davis_twomode and southern_women, where NetworKit's 200 seeds stop at 0.33449 and the
+        other two reach 0.33601. python3 -m runner randomized --references lists every pair; a
+        pair that agrees on a listed fixture is reported as such, and a listed fixture where no
+        pair differs fails as a stale declaration.
     leidenalg:
       call: "leidenalg.find_partition(g, ModularityVertexPartition, n_iterations = -1, seed = s), s = 0..199; its quality() (the modularity) and the number of groups"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+      differs_on: *leiden_law
+      reason: *leiden_law_reason
+    networkit:
+      call: "NetworKit: ParallelLeiden(G, randomize = True, iterations = 100, gamma = 1) on one thread after setSeed(s, False), s = 0..199; Modularity().getQuality of the partition and its number of groups (communities_networkit_oracle.py)"
       undefined_when: *lane_off
       undefined_reason: *lane_off_reason
       differs_on: *leiden_law
@@ -1313,15 +1402,23 @@ leiden_seeds_weighted:
       undefined_reason: *lane_off_reason
       differs_on: &leiden_w_law [real_small_activsg200, real_weights_und, weighted_und]
       reason: &leiden_w_law_reason >-
-        Not unique, as for leiden_seeds (the refinement's choice of merge, documented differently by
-        the two libraries; every answer of both meets the guarantees): python-igraph 1.0.0 and
-        leidenalg 0.12.0 reach the outcomes with frequencies that differ beyond chance on
-        real_small_activsg200 (chi-square p 2.4e-24 on the modularity, 5.9e-9 on the groups; means
-        0.86620 and 0.86594), real_weights_und (p 8.7e-12; means 0.42416 and 0.42409) and
-        weighted_und (p 3e-8; means 0.42516 and 0.42440), with the same best of 200 seeds on all
-        three (0.86630, 0.43069, 0.42606).
+        Not unique, as for leiden_seeds (the refinement's choice of merge, which the three
+        libraries make differently; every answer of each meets the guarantees). The smallest p of
+        each pair that differs: python-igraph 1.0.0 against leidenalg 0.12.0 on
+        real_small_activsg200 (2.4e-24 on the modularity, 5.9e-9 on the groups; means 0.86620 and
+        0.86594), real_weights_und (8.7e-12; 0.42416 and 0.42409) and weighted_und (3e-8; 0.42516
+        and 0.42440); NetworKit 11.3 against python-igraph on real_small_activsg200 (1.6e-19; its
+        mean 0.86626) and against leidenalg on all three (2.2e-48, 1.1e-9 and 2.2e-7; its means
+        0.86626, 0.42488 and 0.42463). The best of 200 seeds is the same for the three on all
+        three fixtures (0.86630, 0.43069, 0.42606).
     leidenalg:
       call: "leidenalg.find_partition(g, ModularityVertexPartition, weights = the edge weights, n_iterations = -1, seed = s), s = 0..199; its quality() and the number of groups"
+      undefined_when: *lane_off
+      undefined_reason: *lane_off_reason
+      differs_on: *leiden_w_law
+      reason: *leiden_w_law_reason
+    networkit:
+      call: "NetworKit: ParallelLeiden(G, randomize = True, iterations = 100, gamma = 1) with the edge weights, on one thread after setSeed(s, False), s = 0..199; Modularity().getQuality of the partition and its number of groups"
       undefined_when: *lane_off
       undefined_reason: *lane_off_reason
       differs_on: *leiden_w_law

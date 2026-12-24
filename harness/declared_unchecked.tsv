@@ -188,13 +188,14 @@ leading_eigen_membership	igraph	tags
 leading_eigen_weighted	igraph	tags+fixtures
 leiden_cpm	pyigraph	fixtures
 leiden_modularity	pyigraph	fixtures
-leiden_modularity_weighted	pyigraph	fixtures
 leiden_quality	networkx	tags
 leiden_seeds	leidenalg	fixtures
+leiden_seeds	networkit	fixtures
 leiden_seeds	pyigraph	fixtures
 leiden_seeds_cpm	leidenalg	fixtures
 leiden_seeds_cpm	pyigraph	fixtures
 leiden_seeds_weighted	leidenalg	fixtures
+leiden_seeds_weighted	networkit	fixtures
 leiden_seeds_weighted	pyigraph	fixtures
 louvain_quality	gephi	fixtures
 louvain_seeds	networkx	fixtures
@@ -287,8 +288,6 @@ steiner_mehlhorn_weighted	rustworkx	fixtures
 swap_directed	networkx	fixtures
 symmetrize_max	igraph	tags
 symmetrize_min	igraph	tags
-symmetrize_strong	igraph	tags
-symmetrize_strong	networkx	tags
 symmetrize_weak	igraph	tags
 symmetrize_weak	networkx	tags
 transitivity	bct	fixtures

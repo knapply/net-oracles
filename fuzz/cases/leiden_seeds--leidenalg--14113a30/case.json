@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "leiden_seeds",
+ "group": "C34",
+ "tool": "leidenalg"
+}

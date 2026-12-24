@@ -10,4 +10,8 @@
 # that evaluates the tool's reading, the marker or end of range it returns, the error a stopping rule
 # or a dense solve leaves), each tried on the committed networks and, where it reaches the entry, on the
 # graphs of one fuzz run.
-unchecked = 303
+# 303 to 302 (batch-2, merge of leiden-more): NetworKit's two seed samples join the list (a law that is
+# each library's own has no form). Three leave it: python-igraph's leiden_modularity_weighted (the
+# outcome most seeds reach is leidenalg's) and symmetrize_strong of igraph and NetworkX (each keeps
+# every edge it is given, so each equals the other: the same ties on 5,000 random graphs too).
+unchecked = 302

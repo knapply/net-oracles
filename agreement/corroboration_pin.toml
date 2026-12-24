@@ -223,6 +223,13 @@ no_reference_entries = 37
 # (dm_gutman, dm_hyper_wiener, dm_hyper_wiener_networkx, dm_schultz, dm_wiener_strength). 40 of
 # them are rows of the raise and leave corroboration_raise.tsv.
 # 1528 to 1466 (batch-2): recounted on the merge with graphtool-more; its 62 rows above fall in full.
-uncorroborated_rows = 1466
+# 2387 to 2379 (leiden-more): leidenalg and NetworKit's ParallelLeiden are a second and a third
+# library for the outcome most of 200 seeds reach in the seed-1 Leiden entries, held only where
+# that outcome is settled for the library (harness/tools/leiden_modes.py): leiden_cpm gains
+# davis_twomode, southern_women, florentine, path10 and real_small_senate_month (leidenalg's
+# outcome is python-igraph's), leiden_modularity real_small_senate_month, leiden_modularity_weighted
+# real_small_activsg200 (NetworKit) and weighted_und (both).
+# 1466 to 1458 (batch-2): recounted on the merge with leiden-more; its 8 rows above fall in full.
+uncorroborated_rows = 1458
 unexplained_entries = 0
 constant_entries = 52

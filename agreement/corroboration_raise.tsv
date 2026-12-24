@@ -81,7 +81,6 @@ row	real_small_activsg200	latent_loglik_d2
 row	real_small_activsg200	latent_loglik_d3
 row	real_small_activsg200	latent_move_delta_d2
 row	real_small_activsg200	leading_eigen_weighted
-row	real_small_activsg200	leiden_modularity_weighted
 row	real_small_activsg200	lr_qap
 row	real_small_activsg200	lr_qap_p
 row	real_small_activsg200	nx_edge_current_flow_partition
@@ -419,8 +418,6 @@ row	real_small_senate_month	lambda_sets
 row	real_small_senate_month	latent_loglik_d2
 row	real_small_senate_month	latent_loglik_d3
 row	real_small_senate_month	leading_eigen_weighted
-row	real_small_senate_month	leiden_cpm
-row	real_small_senate_month	leiden_modularity
 row	real_small_senate_month	nx_edge_current_flow_partition
 row	real_small_senate_month	nx_greedy_modularity_res
 row	real_small_senate_month	nx_label_propagation

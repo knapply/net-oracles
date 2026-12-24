@@ -270,13 +270,17 @@ def judge_group(refs_dir, group, recs_by_id, blobs, gcache, corpus, pins=None):
         elif r["returns"] == "quality_labels":
             res.append(("recompute", False, "no partition"))
         for name, ok, detail in res:
-            c = checks.setdefault(name, [0, None])
+            c = checks.setdefault(name, [0, None, 0, None])
             if not ok:
                 c[0] += 1
                 c[1] = c[1] or f"seed {sd[i]}: {detail}"
-    for name, (bad, detail) in checks.items():
+            elif detail:                            # passed with a reservation (`dense`: groups not decided)
+                c[2] += 1
+                c[3] = c[3] or f"seed {sd[i]}: {detail}"
+    for name, (bad, detail, noted, note) in checks.items():
+        passed = f"{len(answers)} answers" + (f"; {noted} of them with a reservation, the first: {note}" if noted else "")
         rows.append(judgemod.Row(f"{base}/{name}", LANE, FAIL if bad else MATCH,
-                                 f"{bad} of {len(answers)} answers: {detail}" if bad else f"{len(answers)} answers"))
+                                 f"{bad} of {len(answers)} answers: {detail}" if bad else passed))
     sample = None
     if r.get("statistics") and checks.get("partition", [1])[0] == 0:
         sample = {s: [layers.statistic(s, g, lab, r) for _q, lab in answers] for s in r["statistics"]}
@@ -454,8 +458,11 @@ def plant_targets(rows):
 def reference_rows(refs_dir):
     """Every pair of oracle samples of an entry from different libraries, per lane fixture, by the
     same two tests (Holm per entry): the reference tools against each other. A pair that differs
-    where neither side is declared away fails, and so does a pair a side lists in differs_on that
-    the tests cannot tell apart (a stale declaration)."""
+    where neither side is declared away fails. A fixture a side lists in differs_on is one where
+    the law is not uniquely defined: with two libraries their pair must differ there, and with
+    three or more every side lists the fixture when any two differ, so a pair the tests cannot
+    tell apart on a listed fixture is a stale declaration only when no pair of the entry differs
+    there (otherwise it is reported as agreeing where another pair differs)."""
     from runner import verify
     try:
         import json as _json
@@ -502,10 +509,14 @@ def reference_rows(refs_dir):
                 if bad:
                     k_rows[k].outcome = FAIL
                     k_rows[k].detail += ("; " if k_rows[k].detail else "") + d
+        split = {row.id.split("/")[2] for row in k_rows if row.outcome == FAIL}    # a pair differs there
         for row in k_rows:
             if row.outcome == FAIL and row.info.get("doc"):
                 row.outcome = DOC
                 row.detail = "differs (declared: " + row.info["doc"][:120] + "): " + row.detail
+            elif row.outcome == MATCH and row.info.get("on") and row.id.split("/")[2] in split:
+                row.detail = ("indistinguishable at family-wise " + str(r["alpha"]) + " over the pair's tests"
+                              " (the fixture is listed in differs_on for another pair of the entry's libraries)")
             elif row.outcome == MATCH and row.info.get("on"):
                 row.outcome = FAIL
                 row.detail = ("stale declaration: listed in differs_on, but indistinguishable at family-wise "

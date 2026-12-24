@@ -644,3 +644,12 @@ class = "convention"
 group = "C33"
 when = ["zero_weights", "negative_weights"]
 what = "NetworkX's modularity returns 0 where the total weight is 0 (its code: if m == 0: return 0), where modularity is 0/0: the definition oracle and igraph give NaN; with edges a total of 0 needs ties of weight 0 or weights that cancel, so the key is scoped to zero_weights and negative_weights (no tag marks a total weight of 0)"
+
+# Triaged from a local fuzz run of the Leiden scripts (seed 20261223000; fuzz.md C34).
+[[key]]
+entry = "leiden_seeds"
+tool = "leidenalg"
+class = "convention"
+group = "C34"
+against = ["networkit"]
+what = "The law of the Leiden method's outcome is not unique past its guarantees (connected, node optimal, gamma-separated, dense groups): the refinement picks the part a node merges into differently in each library (python-igraph draws at random, leidenalg takes a neighbouring community that improves the quality, NetworKit the one of largest gain; harness/randomized.md), so two libraries' seed samples may differ beyond chance: on a 12-node random graph (seed 20261223000, s008_gnp_dense) leidenalg and NetworKit reach the same six modularities, the best (0.07012) in 69 and 48 of 200 seeds (chi-square p 3.3e-5)"

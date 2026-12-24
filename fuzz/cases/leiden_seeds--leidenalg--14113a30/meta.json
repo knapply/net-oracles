@@ -1,0 +1,9 @@
+{
+  "n": 12,
+  "directed": false,
+  "weighted": false,
+  "tags": [
+    "onemode"
+  ],
+  "source": "case leiden_seeds--any--14113a30"
+}
