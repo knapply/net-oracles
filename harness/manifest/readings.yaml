@@ -92,6 +92,10 @@ pagerank_as_sknetwork:
         y_i, y the restart distribution. The rank of a node without out-links is not spread over
         y, so where one exists the matrix is not stochastic and its leading eigenvalue is not 1.
         The adjacency matrix holds an undirected loop once. (entry pagerank)
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        scikit-network rejects an adjacency matrix without entries ('The input matrix is
+        empty').
 
 pagerank_networkx_as_sknetwork:
   params: {fn: reading, of: pagerank_networkx, tool: sknetwork, rule: sknetwork_pagerank}
@@ -106,6 +110,10 @@ pagerank_networkx_as_sknetwork:
         y_i, y the restart distribution. The rank of a node without out-links is not spread over
         y, so where one exists the matrix is not stochastic and its leading eigenvalue is not 1.
         The adjacency matrix holds an undirected loop once. (entry pagerank_networkx)
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        scikit-network rejects an adjacency matrix without entries ('The input matrix is
+        empty').
 
 pagerank_personalized_as_sknetwork:
   params: {fn: reading, of: pagerank_personalized, tool: sknetwork, rule: sknetwork_pagerank}
@@ -120,6 +128,10 @@ pagerank_personalized_as_sknetwork:
         y_i, y the restart distribution. The rank of a node without out-links is not spread over
         y, so where one exists the matrix is not stochastic and its leading eigenvalue is not 1.
         The adjacency matrix holds an undirected loop once. (entry pagerank_personalized)
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        scikit-network rejects an adjacency matrix without entries ('The input matrix is
+        empty').
 
 pagerank_personalized_networkx_as_sknetwork:
   params: {fn: reading, of: pagerank_personalized_networkx, tool: sknetwork, rule: sknetwork_pagerank}
@@ -135,6 +147,10 @@ pagerank_personalized_networkx_as_sknetwork:
         y, so where one exists the matrix is not stochastic and its leading eigenvalue is not 1.
         The adjacency matrix holds an undirected loop once. (entry
         pagerank_personalized_networkx)
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        scikit-network rejects an adjacency matrix without entries ('The input matrix is
+        empty').
 
 pagerank_weighted_as_sknetwork:
   params: {fn: reading, of: pagerank_weighted, tool: sknetwork, rule: sknetwork_pagerank}
@@ -150,8 +166,10 @@ pagerank_weighted_as_sknetwork:
         y_i, y the restart distribution. The rank of a node without out-links is not spread over
         y, so where one exists the matrix is not stochastic and its leading eigenvalue is not 1.
         The adjacency matrix holds an undirected loop once. (entry pagerank_weighted)
-      undefined_when: [negative_weights]
-      undefined_reason: As for the definition of pagerank_weighted, whose undefined_reason says why.
+      undefined_when: [edgeless, negative_weights]
+      undefined_reason: >-
+        scikit-network rejects an adjacency matrix without entries ('The input matrix is
+        empty'), and a negative weight is no transition probability.
 
 bonacich_weighted_as_igraph:
   params: {fn: reading, of: bonacich_weighted, tool: igraph, rule: igraph_bonacich}
@@ -596,8 +614,6 @@ nxo_directed_clustering_weighted_as_graphblas:
         start from the transposed matrix keep its diagonal, so a loop stands for a side of a
         triangle (finding F106); the degrees leave loops out. 0 where no triangle is counted.
         (entry nxo_directed_clustering_weighted)
-      undefined_when: [negative_weights]
-      undefined_reason: As for the definition of nxo_directed_clustering_weighted, whose undefined_reason says why.
 
 square_clustering_as_graphblas:
   params: {fn: reading, of: square_clustering, tool: graphblas, rule: graphblas_square_clustering}
@@ -641,8 +657,9 @@ kpp_distance_fragmentation_single_weighted_as_keyplayer:
         over m, m taken from the whole network also where a node is left out. In double
         precision, as the tool. (entry kpp_distance_fragmentation_single_weighted)
       undefined_when: [zero_weights, negative_weights]
-      undefined_on: [real_small_activsg200]
-      undefined_reason: As for the definition of kpp_distance_fragmentation_single_weighted, whose undefined_reason says why.
+      undefined_reason: >-
+        Weights are path lengths: a negative length leaves shortest paths undefined, and a
+        length of 0 puts two nodes at distance 0, whose reciprocal is not finite.
 
 information_centrality_weighted_as_sna:
   params: {fn: reading, of: information_centrality_weighted, tool: sna, graph: [no_zero_weights, unit_weights, union]}
@@ -670,64 +687,75 @@ centralization_betweenness_as_sna:
         edges as one; loops left out
 
 flow_betweenness_as_sna:
-  params: {fn: reading, of: flow_betweenness, tool: sna, graph: [one_edge]}
+  params: {fn: reading, of: flow_betweenness, tool: sna, rule: sna_flow}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
       call: >-
-        the definition of flow_betweenness on the network as sna reads it: parallel edges as one
-      undefined_on: [karate, southern_women, davis_twomode, les_miserables, gnp_dir_sparse, gnp_dir_dense, gnp_und_sparse, gnp_und_dense, weighted_dir, weighted_und, uniform_weights, real_weights_dir, real_weights_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration]
-      undefined_reason: As for the definition of flow_betweenness, whose undefined_reason says why.
+        sna's flowbet reads the adjacency matrix, one tie per pair of nodes: the entry's flow
+        table on that network. The definition stops at 25 nodes; a network of up to 200 edges is
+        computed here too, whatever its size. (entry flow_betweenness)
+      undefined_on: [gnp_dir_dense, gnp_und_dense, les_miserables, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, weighted_dir]
+      undefined_reason: >-
+        The brute-force maximum flows are limited to networks of at most 25 nodes or 200 ties.
 
 flow_betweenness_all_pairs_as_sna:
-  params: {fn: reading, of: flow_betweenness_all_pairs, tool: sna, graph: [one_edge]}
+  params: {fn: reading, of: flow_betweenness_all_pairs, tool: sna, rule: sna_flow}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
       call: >-
-        the definition of flow_betweenness_all_pairs on the network as sna reads it: parallel
-        edges as one
-      undefined_on: [karate, southern_women, davis_twomode, les_miserables, gnp_dir_sparse, gnp_dir_dense, gnp_und_sparse, gnp_und_dense, weighted_dir, weighted_und, uniform_weights, real_weights_dir, real_weights_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration]
-      undefined_reason: As for the definition of flow_betweenness_all_pairs, whose undefined_reason says why.
+        sna's flowbet reads the adjacency matrix, one tie per pair of nodes: the entry's flow
+        table on that network. The definition stops at 25 nodes; a network of up to 200 edges is
+        computed here too, whatever its size. (entry flow_betweenness_all_pairs)
+      undefined_on: [gnp_dir_dense, gnp_und_dense, les_miserables, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, weighted_dir]
+      undefined_reason: >-
+        The brute-force maximum flows are limited to networks of at most 25 nodes or 200 ties.
 
 flow_betweenness_normalized_as_sna:
-  params: {fn: reading, of: flow_betweenness_normalized, tool: sna, graph: [one_edge]}
+  params: {fn: reading, of: flow_betweenness_normalized, tool: sna, rule: sna_flow}
   applies_to: any
   non_numbers: [nan]
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
       call: >-
-        the definition of flow_betweenness_normalized on the network as sna reads it: parallel
-        edges as one
-      undefined_on: [karate, southern_women, davis_twomode, les_miserables, gnp_dir_sparse, gnp_dir_dense, gnp_und_sparse, gnp_und_dense, weighted_dir, weighted_und, uniform_weights, real_weights_dir, real_weights_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration]
-      undefined_reason: As for the definition of flow_betweenness_normalized, whose undefined_reason says why.
+        sna's flowbet reads the adjacency matrix, one tie per pair of nodes: the entry's flow
+        table on that network. The definition stops at 25 nodes; a network of up to 200 edges is
+        computed here too, whatever its size. (entry flow_betweenness_normalized)
+      undefined_on: [gnp_dir_dense, gnp_und_dense, les_miserables, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, weighted_dir]
+      undefined_reason: >-
+        The brute-force maximum flows are limited to networks of at most 25 nodes or 200 ties.
 
 flow_betweenness_fractional_as_sna:
-  params: {fn: reading, of: flow_betweenness_fractional, tool: sna, graph: [one_edge]}
+  params: {fn: reading, of: flow_betweenness_fractional, tool: sna, rule: sna_flow}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
       call: >-
-        the definition of flow_betweenness_fractional on the network as sna reads it: parallel
-        edges as one
-      undefined_on: [karate, southern_women, davis_twomode, les_miserables, gnp_dir_sparse, gnp_dir_dense, gnp_und_sparse, gnp_und_dense, weighted_dir, weighted_und, uniform_weights, real_weights_dir, real_weights_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration]
-      undefined_reason: As for the definition of flow_betweenness_fractional, whose undefined_reason says why.
+        sna's flowbet reads the adjacency matrix, one tie per pair of nodes: the entry's flow
+        table on that network. The definition stops at 25 nodes; a network of up to 200 edges is
+        computed here too, whatever its size. (entry flow_betweenness_fractional)
+      undefined_on: [gnp_dir_dense, gnp_und_dense, les_miserables, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, weighted_dir]
+      undefined_reason: >-
+        The brute-force maximum flows are limited to networks of at most 25 nodes or 200 ties.
 
 flow_betweenness_max_as_sna:
-  params: {fn: reading, of: flow_betweenness_max, tool: sna, graph: [one_edge]}
+  params: {fn: reading, of: flow_betweenness_max, tool: sna, rule: sna_flow}
   applies_to: any
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
       call: >-
-        the definition of flow_betweenness_max on the network as sna reads it: parallel edges as
-        one
-      undefined_on: [karate, southern_women, davis_twomode, les_miserables, gnp_dir_sparse, gnp_dir_dense, gnp_und_sparse, gnp_und_dense, weighted_dir, weighted_und, uniform_weights, real_weights_dir, real_weights_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration]
-      undefined_reason: As for the definition of flow_betweenness_max, whose undefined_reason says why.
+        sna's flowbet reads the adjacency matrix, one tie per pair of nodes: the entry's flow
+        table on that network. The definition stops at 25 nodes; a network of up to 200 edges is
+        computed here too, whatever its size. (entry flow_betweenness_max)
+      undefined_on: [gnp_dir_dense, gnp_und_dense, les_miserables, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, weighted_dir]
+      undefined_reason: >-
+        The brute-force maximum flows are limited to networks of at most 25 nodes or 200 ties.
 
 dichotomize_density_as_sna:
   params: {fn: reading, of: dichotomize_density, tool: sna, rule: sna_quantile}
@@ -1212,6 +1240,10 @@ bb_mlf_as_backbone:
         the definition of bb_mlf on the network as backbone reads it: parallel edges as one of
         their summed weight; edges of weight 0 left out; each parallel edge given its pair's
         value
+      undefined_when: [fractional_weights, negative_weights]
+      undefined_reason: >-
+        The marginal likelihood filter is a binomial model of whole-number, nonnegative weights;
+        backbone refuses others.
 
 bb_mlf_directed_as_backbone:
   params: {fn: reading, of: bb_mlf_directed, tool: backbone, graph: [sum_edges, no_zero_weights], edges: each}
@@ -1225,8 +1257,12 @@ bb_mlf_directed_as_backbone:
         the definition of bb_mlf_directed on the network as backbone reads it: parallel edges as
         one of their summed weight; edges of weight 0 left out; each parallel edge given its
         pair's value
-      undefined_on: [real_small_bea_use71, real_small_state_migration]
-      undefined_reason: As for the definition of bb_mlf_directed, whose undefined_reason says why.
+      undefined_when: [fractional_weights, negative_weights]
+      undefined_on: [real_small_state_migration]
+      undefined_reason: >-
+        The marginal likelihood filter is a binomial model of whole-number, nonnegative weights;
+        backbone refuses others. state_migration (2,704 arcs): the exact probabilities take
+        longer than 900 s, as for the definition of bb_mlf_directed.
 
 bb_disparity_directed_as_backbone:
   params: {fn: reading, of: bb_disparity_directed, tool: backbone, graph: [sum_edges, no_zero_weights], edges: each}

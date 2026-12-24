@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import math
 import sys
+import zlib
 from dataclasses import replace
 from fractions import Fraction
 from functools import lru_cache
@@ -108,6 +109,12 @@ def edges_of(fx):
     return list(zip(fx.src, fx.tgt, ws))
 
 
+def renamed(fx, *content):
+    """A name of its own for a network read another way: a definition oracle that keeps results by
+    fixture name (resilience_definition_oracle._FLOWS) would hand one reading another's."""
+    return f"{fx.name}'{zlib.crc32(repr(content).encode()):08x}"
+
+
 def with_edges(fx, edges, directed=None):
     """`fx` with these edges, its structure tags computed again. The name is another one: a
     definition oracle's declarations (`undefined_on`) and its caches are of the network as given."""
@@ -116,7 +123,7 @@ def with_edges(fx, edges, directed=None):
     ws = [w for _a, _b, w in edges] if fx.weights is not None else None
     types = [0] if "twomode" in fx.tags else None
     tags = common.structure_tags(fx.n, list(zip(src, tgt)), directed, ws, types)
-    return replace(fx, name=fx.name + "'", src=src, tgt=tgt, weights=ws, directed=directed,
+    return replace(fx, name=renamed(fx, src, tgt, ws, directed), src=src, tgt=tgt, weights=ws, directed=directed,
                    weighted=fx.weights is not None, tags=sorted(tags))
 
 
@@ -147,7 +154,7 @@ def half_loops(fx):
     that count twice reads weights: every edge at its weight (1 when unweighted), a loop at half; a
     directed loop is one arc either way."""
     ws = [w / 2 if a == b and not fx.directed else float(w) for a, b, w in edges_of(fx)]
-    return replace(fx, name=fx.name + "'", weights=ws, weighted=True)
+    return replace(fx, name=renamed(fx, fx.src, fx.tgt, ws, fx.directed), weights=ws, weighted=True)
 
 
 STEPS = {
@@ -185,7 +192,7 @@ def evaluated(fx, e):
     if not common.applies(spec, fx):
         return None
     values = UNITS[area].cell(e["of"], spec, fx)
-    if values is None or "edges" not in e:
+    if not values or "edges" not in e:         # no value, or the definition declines (an empty answer)
         return values
     return per_edge(given, fx, values, e["edges"], e.get("absent", math.nan))
 
@@ -653,6 +660,25 @@ def sna_quantile(fx, e):
         return None
     cut = np.quantile(m, 1 - base_params(e)["value"])
     return [(i, j) for i in range(fx.n) for j in range(0 if fx.directed else i, fx.n) if m[i, j] > cut]
+
+
+FLOW_MAX_EDGES = 200
+
+
+@rule("sna_flow")
+def sna_flow(fx, e):
+    """sna's flowbet reads the adjacency matrix, one tie per pair of nodes: the entry's flow table on
+    that network. The definition stops at 25 nodes; a network of up to 200 edges is computed here
+    too, whatever its size."""
+    g = STEPS["one_edge"](fx)
+    if g.n > resilience_definition_oracle.FLOW_MAX_NODES and len(g.src) > FLOW_MAX_EDGES:
+        return None
+    if g.name not in _FLOW:
+        _FLOW[g.name] = resilience_definition_oracle.flow_table(g, False)
+    return _FLOW[g.name][base_params(e).get("scale", "raw")]
+
+
+_FLOW: dict = {}
 
 
 def version() -> str:

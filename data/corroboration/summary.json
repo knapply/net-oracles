@@ -29,14 +29,16 @@
   "corroborated": 1089,
   "no-reference": 37,
   "partial": 320,
+  "reading": 114,
   "uncorroborated": 8
  },
  "rows": {
   "constant": 1428,
   "corroborated": 34517,
+  "reading": 2987,
   "single": 1109,
   "split": 422,
-  "unchecked": 6666
+  "unchecked": 6833
  },
  "vectors": {
   "value": 85854,
@@ -269,6 +271,9 @@
    "constant": 3,
    "corroborated": 3,
    "partial": 2
+  },
+  "readings": {
+   "reading": 114
   },
   "rem": {
    "corroborated": 40,
@@ -35207,8 +35212,8 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "525631dc527784f461cc7d516c9337c14e1787420a26750c3b695ecf14f8ee51",
-   "lines": 44142
+   "sha256": "b4a9866baa73f880ebebddbc7cd59159012c6f08ffa9fe9601af37a175c46973",
+   "lines": 47296
   }
  }
 }

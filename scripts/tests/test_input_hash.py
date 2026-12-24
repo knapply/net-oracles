@@ -66,6 +66,20 @@ class InputHash(unittest.TestCase):
         self.assertNotEqual(self.digest("gephi_oracle.py"), self.digest("gephi_oracle.py", system))
         self.assertEqual(self.digest("infomap_oracle.py"), self.digest("infomap_oracle.py", system))
 
+    def test_a_reading_follows_the_entry_it_reads(self):
+        """readings_definition_oracle.py evaluates entries of other manifests under their parameters.
+        The plant: a parameter of an entry that is read, then of one that is not."""
+        roles, real = ROOT / "harness" / "manifest" / "roles.yaml", Path.read_text
+        got = []
+        for a, b in (("", ""), ("fn: edge_betweenness, weighted: false, normalized: true", "fn: planted"),
+                     ("\nedge_betweenness_weighted:", "\nzz_plant: {params: {fn: x}, oracles: {}}\nedge_betweenness_weighted:")):
+            self.assertIn(a, real(roles))
+            with mock.patch.object(Path, "read_text", lambda path, *x, a=a, b=b, **k: (
+                    real(path, *x, **k).replace(a, b, 1) if path == roles else real(path, *x, **k))):
+                got.append(self.digest("readings_definition_oracle.py"))
+        self.assertNotEqual(got[0], got[1])
+        self.assertEqual(got[0], got[2])
+
     def test_entries_in_areas_limit_the_manifests_hashed(self):
         """'# oracle-entries: NAME in AREA ...': a script that computes only some areas of an oracle's
         entries reruns only when an entry of those areas changes (the two graph-tool scripts). The
