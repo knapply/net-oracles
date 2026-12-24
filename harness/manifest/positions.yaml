@@ -28,6 +28,7 @@ constraint:
     igraph:
       call: "igraph::constraint(g) on a copy without the weight attribute"
       witness: [eigenvector_ucinet--sna--f9a8759c]
+      expect: [{values: [0]}]
       differs_when: [loops]
       reason: >-
         A node whose only tie is a self-loop has no neighbours, so Burt's
@@ -36,6 +37,7 @@ constraint:
     pyigraph:
       call: "python-igraph: gu.constraint()"
       witness: [eigenvector_ucinet--sna--f9a8759c]
+      expect: [{values: [0]}]
       differs_when: [loops]
       reason: >-
         A node whose only tie is a self-loop has no neighbours, so Burt's
@@ -44,6 +46,7 @@ constraint:
     manynet:
       call: "manynet::node_constraint(g) (node_by_constraint in newer versions)"
       witness: [eigenvector_ucinet--sna--f9a8759c]
+      expect: [{values: [0]}]
       differs_when: [isolates]
       reason: >-
         A node without ties to other nodes (one whose only tie is a self-loop)
@@ -83,22 +86,30 @@ constraint_weighted:
       undefined_reason: >-
         As for the definition: with ties summing to zero or less Burt's proportions are not
         defined (senate_month); the tool's numbers there are not the measure's.
+      expect: [{ge: true}, {values: [0]}]
       differs_when: [loops]
       reason: >-
-        A node whose only tie is a self-loop has no neighbours, so Burt's
-        constraint is undefined for the candidate and the definition oracle;
-        igraph reports 0.
+        igraph keeps a neighbour joined only by ties of weight 0 as a contact, which the definition
+        leaves out (its p_ij is 0; see hierarchy_weighted): its squared indirect term is added, so the
+        value is never the smaller. The definition with those contacts kept gives igraph's values on
+        bea_use71 and state_migration (118 and 254 arcs of weight 0) to 4e-16. A node whose only tie is
+        a self-loop has no neighbours, so Burt's constraint is undefined for the candidate and the
+        definition oracle; igraph reports 0.
     pyigraph:
       call: "python-igraph: g.constraint(weights=w)"
       undefined_on: [real_small_senate_month]
       undefined_reason: >-
         As for the definition: with ties summing to zero or less Burt's proportions are not
         defined (senate_month); the tool's numbers there are not the measure's.
+      expect: [{ge: true}, {values: [0]}]
       differs_when: [loops]
       reason: >-
-        A node whose only tie is a self-loop has no neighbours, so Burt's
-        constraint is undefined for the candidate and the definition oracle;
-        python-igraph reports 0.
+        python-igraph keeps a neighbour joined only by ties of weight 0 as a contact, which the
+        definition leaves out (its p_ij is 0; see hierarchy_weighted): its squared indirect term is
+        added, so the value is never the smaller. The definition with those contacts kept gives
+        python-igraph's values on bea_use71 and state_migration (118 and 254 arcs of weight 0) to 4e-16.
+        A node whose only tie is a self-loop has no neighbours, so Burt's constraint is undefined for
+        the candidate and the definition oracle; python-igraph reports 0.
 effective_size:
   non_numbers: [nan]
   params: {fn: effective_size, weighted: false}
@@ -118,12 +129,12 @@ effective_size:
       call: "manynet::node_effsize(g) (node_by_effsize in newer versions)"
       differs_when: [directed, loops, multi_edges, edge_case]
       reason: >-
-        manynet (netrics) returns a different value from the candidate on
-        directed networks, on multigraphs with loops, and on the two-node
-        network (about half the candidate's on a directed cycle and on
-        directed random graphs); the cause was not traced. Simple
-        undirected networks agree.
-
+        manynet (netrics) reads the contacts of a node from its outgoing ties alone and applies the
+        formula for a binary network, k - 2t / k with k the nodes it sends a tie to and 2t the arcs
+        among them (NaN when it sends none), where the candidate takes Burt's p_ij from the ties in both
+        directions. That reading gives manynet's values exactly on every directed fixture but
+        multi_loops_dir and bea_use71, where loops and parallel edges change its counts further, by a
+        rule not established. Simple undirected networks agree.
 effective_size_weighted:
   params: {fn: effective_size, weighted: true}
   applies_to: any
@@ -167,12 +178,14 @@ efficiency:
       call: "manynet::node_efficiency(g) (node_by_efficiency in newer versions)"
       differs_when: [directed, loops, multi_edges, edge_case]
       reason: >-
-        manynet (netrics) returns a different value from the candidate on
-        directed networks, on multigraphs with loops, and on the two-node
-        network (about half the candidate's on a directed cycle and on
-        directed random graphs); the cause was not traced. Simple
-        undirected networks agree.
-
+        manynet (netrics) reads the contacts of a node from its outgoing ties alone and applies the
+        formula for a binary network, k - 2t / k with k the nodes it sends a tie to and 2t the arcs
+        among them (NaN when it sends none), where the candidate takes Burt's p_ij from the ties in both
+        directions. That reading gives manynet's values exactly on every directed fixture but
+        multi_loops_dir and bea_use71, where loops and parallel edges change its counts further, by a
+        rule not established. For the efficiency manynet divides that effective size by the node's in-
+        plus out-degree (1/8 on the complete digraph of 5 nodes against 1/4), the candidate by its
+        number of contacts. Simple undirected networks agree.
 brokerage:
   params: {fn: brokerage, groups: mod3}
   applies_to: any
@@ -202,12 +215,13 @@ structural_equivalence_euclidean:
         The oracle script does not call blockmodeling on a network of one
         node: sedist compares pairs of nodes, and there is no pair.
       reason: >-
-        On a symmetric matrix (every undirected fixture and complete5_dir)
-        blockmodeling::sedist agrees with the candidate. On an asymmetric one it
-        compares full row and column profiles including the entries for the
-        two nodes themselves (k = i, j), where the candidate, like sna::sedist,
-        leaves them out; node 0 against node 1 on cycle7_dir is 2 against
-        sqrt(2), and on pair 0 against sqrt(2).
+        On a symmetric matrix (every undirected fixture and complete5_dir) blockmodeling::sedist agrees
+        with the candidate. On an asymmetric one it compares full row and column profiles including the
+        entries for the two nodes themselves (k = i, j), where the candidate, like sna::sedist, leaves
+        them out: blockmodeling gives 2 for nodes 0 and 1 of cycle7_dir against sqrt(2), and sqrt(2) on
+        pair against 0. The entries it adds are squares under the root, so its distance is never the
+        smaller.
+      expect: [{ge: true}]
       differs_when: [directed]
 
 structural_equivalence_correlation:
@@ -249,12 +263,13 @@ structural_equivalence_euclidean_weighted:
     blockmodeling:
       call: "blockmodeling::sedist(W, method = 'euclidean')"
       reason: >-
-        On a symmetric matrix (every undirected fixture and complete5_dir)
-        blockmodeling::sedist agrees with the candidate. On an asymmetric one it
-        compares full row and column profiles including the entries for the
-        two nodes themselves (k = i, j), where the candidate, like sna::sedist,
-        leaves them out; node 0 against node 1 on cycle7_dir is 2 against
-        sqrt(2), and on pair 0 against sqrt(2).
+        On a symmetric matrix (every undirected fixture and complete5_dir) blockmodeling::sedist agrees
+        with the candidate. On an asymmetric one it compares full row and column profiles including the
+        entries for the two nodes themselves (k = i, j), where the candidate, like sna::sedist, leaves
+        them out: blockmodeling gives 2 for nodes 0 and 1 of cycle7_dir against sqrt(2), and sqrt(2) on
+        pair against 0. The entries it adds are squares under the root, so its distance is never the
+        smaller.
+      expect: [{ge: true}]
       differs_when: [directed]
 
 concor:

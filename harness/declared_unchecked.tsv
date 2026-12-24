@@ -60,13 +60,8 @@ clustering_zero	jgrapht	fixtures
 color_connected_sequential_bfs	networkx	tags
 color_connected_sequential_dfs	networkx	tags
 conn_k_components	pyigraph	fixtures
-constraint	igraph	tags
-constraint	manynet	tags
 constraint	networkx	tags
-constraint	pyigraph	tags
-constraint_weighted	igraph	tags
 constraint_weighted	networkx	tags
-constraint_weighted	pyigraph	tags
 core_corona_k1	networkx	tags
 core_corona_k2	networkx	tags
 core_crust	networkx	tags
@@ -317,8 +312,6 @@ st_triads	definition	tags
 st_tsp	networkx	fixtures
 steiner_mehlhorn	rustworkx	fixtures
 steiner_mehlhorn_weighted	rustworkx	fixtures
-structural_equivalence_euclidean	blockmodeling	tags
-structural_equivalence_euclidean_weighted	blockmodeling	tags
 swap_directed	networkx	fixtures
 symmetrize_max	igraph	tags
 symmetrize_min	igraph	tags
