@@ -53,6 +53,12 @@ class Pairs(unittest.TestCase):
         self.assertEqual(sorted(r["group"] for r in ag.known_for(known, "e", "y", "x", {"loops"})), ["O1"])
         # `against` of a `*` key names the other side of the pair
         self.assertEqual(ag.known_for(known, "e", "q", "z", set()), [])
+        nan = float("nan")      # against_gives: only where the other side has no value
+        o1 = {("e", "x"): [{"group": "O1", "against": ["y"], "against_gives": [nan]}]}
+        self.assertEqual(len(ag.known_for(o1, "e", "x", "y", set(), ([1e-8], [nan], False, False))), 1)
+        self.assertEqual(len(ag.known_for(o1, "e", "y", "x", set(), ([nan], [1e-8], False, False))), 1)
+        self.assertEqual(ag.known_for(o1, "e", "x", "y", set(), ([1e-8], [0.0], False, False)), [])
+        self.assertEqual(ag.known_for(o1, "e", "x", "y", set()), [])
 
     def test_known_key_within(self):
         # a key bound by `within` explains a disagreement of the size it records, not a larger one

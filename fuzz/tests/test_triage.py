@@ -65,6 +65,19 @@ class Within(unittest.TestCase):
             self.assertEqual(run({"x": wrong, "y": [1.0, 2.0]}, [key]), {("x", "y"): "unknown"}, wrong)
         self.assertEqual(run({"x": [1.0, 2.0], "y": [0.0, 0.0]}, [key]), {("x", "y"): "unknown"})
 
+    def test_against_gives_nan_cannot_excuse_a_number(self):
+        """The plant: a key that holds only where the definition has no value (O1) leaves a number
+        that differs from the definition's number unknown, however small."""
+        nan = float("nan")
+        key = dict(KEY, against=["y"], against_gives=[nan])
+        self.assertEqual(run({"x": [1.5e-8], "y": [nan]}, [key]), {("x", "y"): "known"})
+        for own, other in (([1.5e-8], [0.0]), ([nan], [0.3]), ([0.5, 1.0], [0.5, nan])):
+            self.assertEqual(run({"x": own, "y": other}, [key]), {("x", "y"): "unknown"}, (own, other))
+        o1 = [r for rs in triage.load_known().values() for r in rs if r["group"] == "O1"]
+        self.assertEqual(len(o1), 5)
+        for r in o1:
+            self.assertTrue(r["against_gives"] == [r["against_gives"][0]] and r["against_gives"][0] != r["against_gives"][0], r)
+
     def test_the_igraph_eigenvector_keys_excuse_zeros_only(self):
         known = triage.load_known(ROOT / "fuzz" / "known")
         for entry in ("eigenvector", "eigenvector_weighted"):

@@ -138,10 +138,11 @@ def load_known(kdir: Path = KNOWN) -> dict[tuple[str, str], list[dict]]:
             if w is not None and not (isinstance(w, dict) and set(w) <= {"rel", "abs"} and w
                                       and all(isinstance(x, (int, float)) and x >= 0 for x in w.values())):
                 raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `within` is not {{rel, abs}}")
-            c = r.get("gives")
-            if c is not None and not (isinstance(c, list) and c and r.get("tool") != ANY
-                                      and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in c)):
-                raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `gives` is a list of numbers, of one tool")
+            for f in ("gives", "against_gives"):
+                c = r.get(f)
+                if c is not None and not (isinstance(c, list) and c and r.get("tool") != ANY
+                                          and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in c)):
+                    raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `{f}` is a list of numbers, of one tool")
             why = scope_problem(r)
             if why:
                 raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: {why}")
@@ -150,13 +151,15 @@ def load_known(kdir: Path = KNOWN) -> dict[tuple[str, str], list[dict]]:
     return out
 
 
-def gives(r: dict, values) -> bool:
+def gives(r: dict, values, field: str = "gives") -> bool:
     """Whether the blamed tool's `values` are the wrong output the key names (its `gives`: every
-    value one of the constants, nan matching nan); True for a key without it."""
-    if r.get("gives") is None:
+    value one of the constants, nan matching nan); True for a key without it. `against_gives` asks
+    the same of the other side: [nan] is a key that holds only where that side has no value, so it
+    cannot excuse a wrong number."""
+    if r.get(field) is None:
         return True
     flat = [x for v in values or [] for x in (v if isinstance(v, tuple) else (v,))]
-    return bool(flat) and all(any(x == c or (x != x and c != c) for c in r["gives"]) for x in flat)
+    return bool(flat) and all(any(x == c or (x != x and c != c) for c in r[field]) for x in flat)
 
 
 def scope_problem(r: dict) -> str:
@@ -468,7 +471,7 @@ def resolve(known, entry, a, b, outcomes, st, tags=frozenset(), fits=None) -> tu
                 continue
             if "within" in r and not (fits is not None and fits(r)):
                 continue
-            if not gives(r, st.get(side)):
+            if not gives(r, st.get(side)) or not gives(r, st.get(other), "against_gives"):
                 continue
             if against is None or other in against:
                 recs.append(r)

@@ -413,10 +413,17 @@ def compare_sides(spec: dict, va, vb, pa: bool, pb: bool, tol: dict) -> tuple[st
     return compare_values(va, vb, pa, pb, tol)
 
 
+def only_values(constants, own) -> bool:
+    """Whether every value of a side is one of the constants (nan matching nan); True without any."""
+    return constants is None or bool(own) and all(any(x == c or (x != x and c != c) for c in constants)
+                                                  for x in own)
+
+
 def known_for(known: dict, entry: str, a: str, b: str, tags: set, values=None) -> list[dict]:
     """Known keys explaining a disagreement of sides a and b (the fuzz triage's rule). A key
     bound by `within` ({rel, abs}) explains it only when `values` (va, vb, pa, pb) lie within, one with
-    `gives` ([c, ...]) only when every value of its tool is one of those constants."""
+    `gives` ([c, ...]) only when every value of its tool is one of those constants, one with
+    `against_gives` only when every value of the other side is."""
     recs = []
     for i, (side, other) in enumerate(((a, b), (b, a), (ANY, None))):
         for r in known.get((entry, side), []):
@@ -427,10 +434,9 @@ def known_for(known: dict, entry: str, a: str, b: str, tags: set, values=None) -
                 if values is None or compare_values(*values, {"rel": float(w.get("rel", 0)),
                                                               "abs": float(w.get("abs", 0))})[0] != "agree":
                     continue
-            if r.get("gives") is not None:
-                own = values[i] if values is not None and i < 2 else None
-                if not own or not all(any(x == c or (x != x and c != c) for c in r["gives"]) for x in own):
-                    continue
+            if not all(only_values(r.get(f), values[j] if values is not None and i < 2 else None)
+                       for f, j in (("gives", i), ("against_gives", 1 - i))):
+                continue
             if r.get("against") is None or other in r["against"]:
                 recs.append(r)
     return recs

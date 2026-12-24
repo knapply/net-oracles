@@ -8,7 +8,7 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O1"
 against = ["definition"]
-when = ["symmetric_nodes"]
+against_gives = [nan]
 what = "NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
 
 [[key]]
@@ -17,7 +17,7 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O1"
 against = ["definition"]
-when = ["symmetric_nodes"]
+against_gives = [nan]
 what = "NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
 
 [[key]]
@@ -26,7 +26,7 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O1"
 against = ["definition"]
-when = ["symmetric_nodes"]
+against_gives = [nan]
 what = "NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
 
 [[key]]
@@ -35,7 +35,7 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O1"
 against = ["definition", "graphtool"]
-when = ["symmetric_nodes"]
+against_gives = [nan]
 what = "NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
 
 [[key]]
@@ -44,7 +44,7 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O1"
 against = ["definition", "graphtool"]
-when = ["symmetric_nodes"]
+against_gives = [nan]
 what = "NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
 
 [[key]]
