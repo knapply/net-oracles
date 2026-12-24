@@ -100,10 +100,6 @@ cx_reaching_local_weighted	networkx	tags
 cx_voterank	networkx	fixtures
 cyc_basis	definition	tags
 cyc_basis	networkx	tags
-cyc_basis_check	networkx	tags
-cyc_girth	networkx	tags
-cyc_girth	pyigraph	tags
-cyc_min_basis_check	networkx	tags
 cyc_min_basis_weights	networkx	tags
 cyc_min_basis_weights_weighted	networkx	tags
 dag_closure_never	graphtool	tags

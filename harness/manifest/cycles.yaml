@@ -50,9 +50,11 @@ cyc_basis_check:
       call: "[m - n + c, 1]; the runner checks every list is a cycle and the set is independent modulo 2 (cycles_definition_oracle.py)"
     networkx:
       call: "the count and the cycle/independence tests of nx.cycle_basis(G)"
+      expect: [{le: true}]
       differs_when: [multi_edges]
-      reason: as for cyc_basis
-
+      reason: >-
+        as for cyc_basis. The simple graph's basis has no more cycles than the multigraph's (m - n + c
+        with fewer edges).
 cyc_min_basis_weights:
   params: {fn: min_basis_weights}
   applies_to: undirected
@@ -119,9 +121,11 @@ cyc_min_basis_check:
         senate_month: 2,791 edges on 130 nodes. A minimum cycle basis of a graph this size
         (Horton's candidate set, then Gaussian elimination over all candidate cycles) did
         not finish within 90 s in a measured run on either side, so it is not computed here.
+      expect: [{le: true}]
       differs_when: [multi_edges]
-      reason: as for cyc_basis
-
+      reason: >-
+        as for cyc_basis. The simple graph's basis has no more cycles than the multigraph's (m - n + c
+        with fewer edges).
 cyc_simple:
   params:
     fn: simple_cycles
@@ -264,21 +268,21 @@ cyc_girth:
       undefined_when: [directed]
       undefined_reason: NetworkX's girth is not implemented for directed graphs.
       witness: [cx_cfb_raw--netrankr--cbbc628d]
+      expect: [{ge: true}, {values: [-2]}]
       differs_when: [multi_edges]
       reason: >-
-        Parallel edges form a cycle of length 2 in the candidate's multigraph;
-        NetworkX's simple graph merges them.
+        Parallel edges form a cycle of length 2 in the candidate's multigraph; NetworkX's simple graph
+        merges them. The shortest cycle left is never shorter; -2 when none is left.
     pyigraph:
       call: "g.girth() on the multigraph; -2 for an acyclic graph (cycles_pyigraph_oracle.py)"
       undefined_when: [directed]
       undefined_reason: igraph's girth reads every graph as undirected
+      expect: [{ge: true}, {values: [-2]}]
       differs_when: [loops]
       reason: >-
-        igraph's girth ignores self-loops and parallel edges (as its
-        documentation says), so it is the length of a shortest cycle of at
-        least three nodes; the candidate and NetworkX count a self-loop as a
-        cycle of length 1.
-
+        igraph's girth ignores self-loops and parallel edges (as its documentation says), so it is the
+        length of a shortest cycle of at least three nodes; the candidate and NetworkX count a self-loop
+        as a cycle of length 1. The shortest cycle left is never shorter; -2 when none is left.
 cyc_find_cycle:
   params: {fn: find_cycle, orientation: original}
   applies_to: any

@@ -6,4 +6,4 @@
 # NetworkX procedures whose answer follows the node order, a value that is not unique
 # (harness/declared.md, section 5). birank/definition declares none any more, one line fewer: its
 # witness showed only a marker of non-convergence.
-unchecked = 357
+unchecked = 353
