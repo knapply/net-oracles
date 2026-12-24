@@ -104,7 +104,7 @@ What the tools return where they differ:
 - pagerank: igraph for Python is held to one thread in both modes: its PageRank would use more, its other calls would not. networkit, graph-tool and the GAP kernel each stop by a rule of their own and are compared with nothing.
 - triangles: Some tools return the number of triangles at every node, others the local clustering coefficient; both are held to the triangles listed from the graph. The GAP kernel returns one total and is not compared with them.
 - betweenness (16 sources): igraph for R is not timed: betweenness() there takes no sources (its arguments in 1.6.0 and in 2.3.4 are graph, v, directed, weights, normalized, cutoff), so it cannot be given this work. networkit and the GAP kernel draw their own sources.
-- closeness: The tools make the same searches and treat nodes that cannot be reached differently. With r the number of other nodes a node reaches and s the sum of the distances to them: igraph and graph-tool give r / s, NetworkX and NetworKit (r / (n - 1)) (r / s), sna (n - 1) / s and 0 for every node when some pair is unreachable. Each is held to its own formula over the distances computed from the graph; sna, whose 0 everywhere shows no work, is not compared.
+- closeness: The tools make the same searches and treat nodes that cannot be reached differently. With r the number of other nodes a node reaches and s the sum of the distances to them: igraph and graph-tool give r / s, NetworkX and NetworKit (r / (n - 1)) (r / s), sna (n - 1) / s and 0 for a node that does not reach every other. Each is held to its own formula over the distances computed from the graph; sna, whose zeros show no work, is not compared.
 
 ### d8, one thread: betweenness (16 sources)
 
@@ -247,25 +247,25 @@ What the tools return where they differ:
 | dgnm10 | a search from every node along out-arcs (every edge when undirected) | networkit 11.3 | 1.0 | 0.0284 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dgnm10 | a search from every node along out-arcs (every edge when undirected) | networkx 3.7 | 1.0 | 0.366 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dgnm10 | a search from every node along out-arcs (every edge when undirected) | pyigraph 1.0.0 | 1.0 | 0.0283 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
-| dgnm10 | a search from every node along out-arcs (every edge when undirected); Freeman, 0 when any pair is unreachable | sna 2.7.2 | 1.0 | 0.337 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
+| dgnm10 | a search from every node along out-arcs (every edge when undirected); Freeman, 0 for a node that does not reach every other | sna 2.7.2 | 1.0 | 0.337 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dgnm8 | a search from every node along out-arcs (every edge when undirected) | graphtool 4.6 | 1.0 | 0.00171 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dgnm8 | a search from every node along out-arcs (every edge when undirected) | igraph 1.6.0 | 1.0 | 0.00263 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dgnm8 | a search from every node along out-arcs (every edge when undirected) | networkit 11.3 | 1.0 | 0.0016 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dgnm8 | a search from every node along out-arcs (every edge when undirected) | networkx 3.7 | 1.0 | 0.0193 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dgnm8 | a search from every node along out-arcs (every edge when undirected) | pyigraph 1.0.0 | 1.0 | 0.00163 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
-| dgnm8 | a search from every node along out-arcs (every edge when undirected); Freeman, 0 when any pair is unreachable | sna 2.7.2 | 1.0 | 0.0118 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
+| dgnm8 | a search from every node along out-arcs (every edge when undirected); Freeman, 0 for a node that does not reach every other | sna 2.7.2 | 1.0 | 0.0118 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dkron10 | a search from every node along out-arcs (every edge when undirected) | graphtool 4.6 | 1.0 | 0.0165 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dkron10 | a search from every node along out-arcs (every edge when undirected) | igraph 1.6.0 | 1.0 | 0.0311 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dkron10 | a search from every node along out-arcs (every edge when undirected) | networkit 11.3 | 1.0 | 0.0158 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dkron10 | a search from every node along out-arcs (every edge when undirected) | networkx 3.7 | 1.0 | 0.296 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dkron10 | a search from every node along out-arcs (every edge when undirected) | pyigraph 1.0.0 | 1.0 | 0.0189 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
-| dkron10 | a search from every node along out-arcs (every edge when undirected); Freeman, 0 when any pair is unreachable | sna 2.7.2 | 1.0 | 0.352 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
+| dkron10 | a search from every node along out-arcs (every edge when undirected); Freeman, 0 for a node that does not reach every other | sna 2.7.2 | 1.0 | 0.352 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dkron8 | a search from every node along out-arcs (every edge when undirected) | graphtool 4.6 | 1.0 | 0.000964 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dkron8 | a search from every node along out-arcs (every edge when undirected) | igraph 1.6.0 | 1.0 | 0.00212 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dkron8 | a search from every node along out-arcs (every edge when undirected) | networkit 11.3 | 1.0 | 0.000806 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dkron8 | a search from every node along out-arcs (every edge when undirected) | networkx 3.7 | 1.0 | 0.0211 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dkron8 | a search from every node along out-arcs (every edge when undirected) | pyigraph 1.0.0 | 1.0 | 0.00123 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
-| dkron8 | a search from every node along out-arcs (every edge when undirected); Freeman, 0 when any pair is unreachable | sna 2.7.2 | 1.0 | 0.0116 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
+| dkron8 | a search from every node along out-arcs (every edge when undirected); Freeman, 0 for a node that does not reach every other | sna 2.7.2 | 1.0 | 0.0116 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 
 ### d8, all cores: closeness
 
@@ -276,25 +276,25 @@ What the tools return where they differ:
 | dgnm10 | a search from every node along out-arcs (every edge when undirected) | networkit 11.3 | 3.9 | 0.00904 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dgnm10 | a search from every node along out-arcs (every edge when undirected) | networkx 3.7 | 1.0 (one core used) | 0.363 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dgnm10 | a search from every node along out-arcs (every edge when undirected) | pyigraph 1.0.0 | 1.0 (one core used) | 0.0282 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
-| dgnm10 | a search from every node along out-arcs (every edge when undirected); Freeman, 0 when any pair is unreachable | sna 2.7.2 | 1.0 (one core used) | 0.347 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
+| dgnm10 | a search from every node along out-arcs (every edge when undirected); Freeman, 0 for a node that does not reach every other | sna 2.7.2 | 1.0 (one core used) | 0.347 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dgnm8 | a search from every node along out-arcs (every edge when undirected) | graphtool 4.6 | 1.0 (one core used) | 0.00171 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dgnm8 | a search from every node along out-arcs (every edge when undirected) | igraph 1.6.0 | 1.0 (one core used) | 0.00262 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dgnm8 | a search from every node along out-arcs (every edge when undirected) | networkit 11.3 | 3.9 | 0.000537 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dgnm8 | a search from every node along out-arcs (every edge when undirected) | networkx 3.7 | 1.0 (one core used) | 0.0191 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dgnm8 | a search from every node along out-arcs (every edge when undirected) | pyigraph 1.0.0 | 1.0 (one core used) | 0.00163 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
-| dgnm8 | a search from every node along out-arcs (every edge when undirected); Freeman, 0 when any pair is unreachable | sna 2.7.2 | 1.0 (one core used) | 0.0118 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
+| dgnm8 | a search from every node along out-arcs (every edge when undirected); Freeman, 0 for a node that does not reach every other | sna 2.7.2 | 1.0 (one core used) | 0.0118 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dkron10 | a search from every node along out-arcs (every edge when undirected) | graphtool 4.6 | 3.8 | 0.00601 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dkron10 | a search from every node along out-arcs (every edge when undirected) | igraph 1.6.0 | 1.0 (one core used) | 0.0311 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dkron10 | a search from every node along out-arcs (every edge when undirected) | networkit 11.3 | 4.0 | 0.00579 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dkron10 | a search from every node along out-arcs (every edge when undirected) | networkx 3.7 | 1.0 (one core used) | 0.295 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dkron10 | a search from every node along out-arcs (every edge when undirected) | pyigraph 1.0.0 | 1.0 (one core used) | 0.019 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
-| dkron10 | a search from every node along out-arcs (every edge when undirected); Freeman, 0 when any pair is unreachable | sna 2.7.2 | 1.0 (one core used) | 0.356 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
+| dkron10 | a search from every node along out-arcs (every edge when undirected); Freeman, 0 for a node that does not reach every other | sna 2.7.2 | 1.0 (one core used) | 0.356 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dkron8 | a search from every node along out-arcs (every edge when undirected) | graphtool 4.6 | 1.0 (one core used) | 0.000958 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dkron8 | a search from every node along out-arcs (every edge when undirected) | igraph 1.6.0 | 1.0 (one core used) | 0.00212 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dkron8 | a search from every node along out-arcs (every edge when undirected) | networkit 11.3 | 4.0 | 0.000334 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dkron8 | a search from every node along out-arcs (every edge when undirected) | networkx 3.7 | 1.0 (one core used) | 0.0212 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | dkron8 | a search from every node along out-arcs (every edge when undirected) | pyigraph 1.0.0 | 1.0 (one core used) | 0.00124 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
-| dkron8 | a search from every node along out-arcs (every edge when undirected); Freeman, 0 when any pair is unreachable | sna 2.7.2 | 1.0 (one core used) | 0.0109 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
+| dkron8 | a search from every node along out-arcs (every edge when undirected); Freeman, 0 for a node that does not reach every other | sna 2.7.2 | 1.0 (one core used) | 0.0109 (batched) |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 
 ### d8, one thread: components
 
@@ -765,7 +765,7 @@ What the tools return where they differ:
 | road12 | a search from every node along out-arcs (every edge when undirected) | networkit 11.3 | 1.0 | 0.306 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | road12 | a search from every node along out-arcs (every edge when undirected) | networkx 3.7 | 1.0 | 7.44 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | road12 | a search from every node along out-arcs (every edge when undirected) | pyigraph 1.0.0 | 1.0 | 0.475 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
-| road12 | a search from every node along out-arcs (every edge when undirected); Freeman, 0 when any pair is unreachable | sna 2.7.2 | 1.0 | 3.54 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
+| road12 | a search from every node along out-arcs (every edge when undirected); Freeman, 0 for a node that does not reach every other | sna 2.7.2 | 1.0 | 3.54 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | urand12 | a search from every node along out-arcs (every edge when undirected) | graphtool 4.6 | 1.0 | 0.678 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | urand12 | a search from every node along out-arcs (every edge when undirected) | igraph 1.6.0 | 1.0 | 1.05 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | urand12 | a search from every node along out-arcs (every edge when undirected) | networkit 11.3 | 1.0 | 0.646 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
@@ -801,7 +801,7 @@ What the tools return where they differ:
 | road12 | a search from every node along out-arcs (every edge when undirected) | networkit 11.3 | 4.0 | 0.112 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | road12 | a search from every node along out-arcs (every edge when undirected) | networkx 3.7 | 1.0 (one core used) | 7.35 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | road12 | a search from every node along out-arcs (every edge when undirected) | pyigraph 1.0.0 | 1.0 (one core used) | 0.469 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
-| road12 | a search from every node along out-arcs (every edge when undirected); Freeman, 0 when any pair is unreachable | sna 2.7.2 | 1.0 (one core used) | 3.49 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
+| road12 | a search from every node along out-arcs (every edge when undirected); Freeman, 0 for a node that does not reach every other | sna 2.7.2 | 1.0 (one core used) | 3.49 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | urand12 | a search from every node along out-arcs (every edge when undirected) | graphtool 4.6 | 4.0 | 0.271 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | urand12 | a search from every node along out-arcs (every edge when undirected) | igraph 1.6.0 | 1.0 (one core used) | 1.05 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |
 | urand12 | a search from every node along out-arcs (every edge when undirected) | networkit 11.3 | 4.0 | 0.262 |  |  |  | 3 | flagged (work-unproven (its digest lacks id_sum, at_sources)) |  |

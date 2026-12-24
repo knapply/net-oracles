@@ -17,7 +17,7 @@ so that zeroing, scaling, exchanging or replacing the values is seen, not only a
   0 below two neighbours: both of the simple undirected skeleton. A tool that returns one total: `triangles`.
 - closeness: from r(v), the number of other nodes v reaches along out-arcs, and s(v), the sum of the
   distances to them: `reachable` r / s, `wasserman-faust` (r / (n - 1)) (r / s), both 0 where r = 0, and
-  `freeman` (n - 1) / s, 0 for every node when some pair is unreachable. The searches are the same.
+  `freeman` (n - 1) / s where r = n - 1, else 0. The searches are the same.
 - pagerank: damping 0.85, the mass of nodes without out-arcs spread evenly. `solved` is the fixed point,
   `iterated` the power iteration from the uniform vector, stopped at the first step whose change (sum of
   absolute differences) is below n x 1e-6, at most 100 steps: a run with fewer steps gives other values.
@@ -246,7 +246,7 @@ def closeness(g):
     some = np.maximum(s, 1)
     reach = r / some
     forms = {"reachable": reach, "wasserman-faust": r / max(g.n - 1, 1) * reach,
-             "freeman": (g.n - 1) / some if (r == g.n - 1).all() else np.zeros(g.n)}
+             "freeman": np.where(r == g.n - 1, (g.n - 1) / some, 0.0)}
     return {k: {"rtol": rounding(g.n, 0)} | digest(x, g.sources) for k, x in forms.items()}
 
 

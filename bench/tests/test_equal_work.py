@@ -93,7 +93,7 @@ class EveryMeasureEveryTool(unittest.TestCase):
                             good = {k: of[k] for k in x["keys"]} | {"form": form}
                             if any(np.any(good[k]) for k in x["keys"]):
                                 self.assertEqual(flag(m, t, good, ref), "")
-                            else:  # sna's closeness on a graph with unreachable pairs: 0 for every node
+                            else:  # sna's closeness on a graph where no node reaches every other: 0 throughout
                                 self.assertIn("work-unproven", flag(m, t, good, ref))
                             for k in x["keys"]:
                                 v = good[k]
@@ -122,6 +122,12 @@ class EveryMeasureEveryTool(unittest.TestCase):
         self.assertIn("work-unproven", flag("triangles", "networkx", {"triangles": 0}, tri))
         self.assertIn("unequal-work", flag("closeness", "networkx", same | {"form": "wasserman-faust"}, close))
         self.assertIn("work-unproven", flag("closeness", "networkx", {"unreached": 4, "unreached_id_sum": 5, "sum": 123.0}, close))
+
+    def test_freemans_zero_is_a_nodes_own(self):
+        """Arcs 0 -> 1 -> 2: only node 0 reaches both others, 2 / (1 + 2). sna said so of the one such node of dgnm10
+        (run 51677195660), and the reference had 0 for every node because some pair is unreachable."""
+        ref = R.reference("closeness", R.Graph(3, True, np.array([[0, 1], [1, 2]], dtype=np.uint32), [0, 1, 2]))["freeman"]
+        self.assertEqual(ref["at_sources"], [2 / 3, 0.0, 0.0])
 
     def test_a_tool_is_held_to_its_own_convention(self):
         g = GRAPHS[True]

@@ -79,7 +79,7 @@ What no run can bring back as things stand:
 - networkit's betweenness (draws its own sources) and gapbs's (draws its own, divides the scores by the largest).
 - networkit's, graphtool's and gapbs's PageRank: each stops by a rule of its own, and nothing else runs under that rule.
 - gapbs's triangles: one total for the graph, a class of its own.
-- sna's closeness, except on graphs where every node reaches every other: elsewhere its right answer is 0 throughout.
+- sna's closeness: it is 0 for a node that does not reach every other, so it proves less than the other tools' values, and sna has a class of its own.
 - igraph for R has no betweenness from given sources.
 - Triangles on graphs that have none (`road8`): a right 0 shows no work.
 - gapbs on small graphs: its timer counts in steps of 10 microseconds, so calls under 0.2 ms have no ratio.
