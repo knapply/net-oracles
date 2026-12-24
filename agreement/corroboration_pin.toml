@@ -211,6 +211,9 @@ no_reference_entries = 37
 # corroborate-6's 819, so both falls hold in full (2358 less 8 less 819).
 # 2358 to 2357 (numeric-floors-2): hierarchy_weighted is undefined on negative weights by rule
 # (Burt's proportions), so its one-source row on bea_use71 (an arc of weight -156) is gone.
-uncorroborated_rows = 1531
+# 1531 to 1528 (batch-2): the row of numeric-floors-2 above, and the rows of constraint_weighted and
+# effective_size_weighted on bea_use71, undefined on negative weights by the same rule (the tools
+# differed on both).
+uncorroborated_rows = 1528
 unexplained_entries = 0
 constant_entries = 52

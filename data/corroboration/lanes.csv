@@ -85,8 +85,8 @@ N11b,trees_random,rst_edge_freq_nx,random_spanning_tree,partial,21,4,answers:no_
 N11b,trees_random,rst_edge_freq_nx_weighted,random_spanning_tree,partial,6,1,definition;networkx,documented: boost graphtool igraph
 N11b,trees_random,rst_pair_freq,random_spanning_tree,partial,21,18,answers:no_edge_forced;definition;networkx,documented: boost graphtool igraph
 N11b,trees_random,rst_valid,random_spanning_tree,partial,21,16,definition;networkx,documented: boost graphtool igraph
-N11c,bipartite_nx,maximal_extendability,maximal_extendability,partial,21,20,definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11c,bipartite_nx,nx_eppstein,nx_eppstein,partial,17,16,answers:matching_and_clique_traces;answers:top_not_a_side;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11c,bipartite_nx,maximal_extendability,maximal_extendability,partial,7,6,answers:extendability_zero;definition;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
+N11c,bipartite_nx,nx_eppstein,nx_eppstein,partial,2,1,answers:matching_and_clique_traces;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,combinatorial,max_weight_clique_nodes,max_weight_clique_nodes,partial,15,2,answers:matching_and_clique_traces;answers:no_edge_forced;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11c,connectivity,conn_edge_cut,edge_cut,partial,37,34,definition;igraph;networkx,documented: networkit
 N11c,connectivity,conn_k_components,k_components,partial,21,14,definition;igraph;networkx,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
@@ -290,9 +290,9 @@ N11d,layout,layout_stress_vs_kamada_kawai,layout_stress_quality,no-reference,0,0
 N11d,layout,layout_stress_vs_kamada_kawai_weighted,layout_stress_quality,no-reference,0,0,-,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,positions,concor,concor,partial,37,2,answers:concor_star;answers:one_node_forced;definition,documented: ucinet
 N11d,positions,concor_depth2,concor,partial,35,2,answers:concor_star;answers:one_node_forced;definition,documented: ucinet
-N11d,positions,constraint_weighted,constraint,partial,11,9,definition;igraph;networkx,run: manynet (already an oracle of this measure on other entries); documented: ucinet
+N11d,positions,constraint_weighted,constraint,partial,10,9,definition;igraph;networkx,run: manynet (already an oracle of this measure on other entries); documented: ucinet
 N11d,positions,effective_size,effective_size,partial,37,34,definition;igraph;networkx,run: manynet (already an oracle of this measure on other entries); documented: ucinet
-N11d,positions,effective_size_weighted,effective_size,partial,11,9,definition;networkx,run: manynet (already an oracle of this measure on other entries); documented: ucinet
+N11d,positions,effective_size_weighted,effective_size,partial,10,9,definition;networkx,run: manynet (already an oracle of this measure on other entries); documented: ucinet
 N11d,positions,efficiency,efficiency,partial,37,33,definition;igraph;networkx,run: manynet (already an oracle of this measure on other entries); documented: ucinet
 N11d,positions,structural_equivalence_correlation,structural_equivalence,partial,37,36,definition;sna,run: blockmodeling (already an oracle of this measure on other entries); documented: ucinet
 N11d,resilience,flow_betweenness,flow_betweenness,partial,37,34,definition;igraph;sna,documented: ucinet
@@ -320,7 +320,7 @@ N11d,roles,block_density_loops,block_density,partial,37,36,blockmodeling;definit
 N11d,roles,block_density_mod2,block_density,partial,37,36,blockmodeling;definition;sna,documented: ucinet
 N11d,roles,block_fit,,partial,37,36,definition;sna,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,roles,bridging_centrality,bridging_centrality,partial,37,35,definition;networkx,documented: ucinet
-N11d,roles,hierarchy_weighted,hierarchy,partial,11,9,definition;networkx,documented: igraph sna ucinet
+N11d,roles,hierarchy_weighted,hierarchy,partial,10,9,definition;networkx,documented: igraph sna ucinet
 N11d,roles,information_centrality,information_centrality,partial,37,32,answers:no_ties_trivial;definition;netrankr;networkx;sna,documented: ucinet
 N11d,roles,reach_weighted,reach,partial,11,10,definition;networkx,run: igraph (already an oracle of this measure on other entries); documented: rustworkx sna ucinet
 N11d,roles,reach_weighted_strength,reach,partial,11,10,definition;networkx,run: igraph (already an oracle of this measure on other entries); documented: rustworkx sna ucinet

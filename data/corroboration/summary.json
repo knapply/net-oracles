@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 1531,
+  "uncorroborated_rows": 1528,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 1531,
+  "uncorroborated_rows": 1528,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 534,
+  "rows": 531,
   "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -33,16 +33,16 @@
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 34517,
+  "corroborated": 34348,
   "single": 1109,
-  "split": 422,
-  "unchecked": 6666
+  "split": 419,
+  "unchecked": 6838
  },
  "vectors": {
-  "value": 85854,
-  "uncorroborated": 1547,
+  "value": 85539,
+  "uncorroborated": 1544,
   "uncorroborated_by_oracle": {
-   "definition": 1145,
+   "definition": 1142,
    "networkx": 266,
    "pyigraph": 64,
    "ergm": 34,
@@ -915,6 +915,21 @@
    "signed_by": []
   },
   {
+   "id": "extendability_zero",
+   "measure": "maximal_extendability (bipartite_nx.yaml): the largest k such that every k disjoint edges of the bipartite double cover lie in a perfect matching",
+   "cases": 3,
+   "path": "answers/families/extendability_zero.toml",
+   "graphs": [
+    "florentine",
+    "kite",
+    "weighted_und"
+   ],
+   "verified_by": [
+    "worked by hand from the definition; the cycle covers and leaves read off the edge lists"
+   ],
+   "signed_by": []
+  },
+  {
    "id": "greedy_colour_orders",
    "measure": "greedy colourings (color_smallest_last, color_independent_set)",
    "cases": 4,
@@ -1069,12 +1084,11 @@
   {
    "id": "matching_and_clique_traces",
    "measure": "nx_hk_mates, nx_eppstein (bipartite_nx.yaml); max_weight_clique_nodes, nx_cliques_order (combinatorial.yaml)",
-   "cases": 7,
+   "cases": 5,
    "path": "answers/families/matching_and_clique_traces.toml",
    "graphs": [
     "complete6",
     "path10",
-    "star8",
     "two_triangles_isolate"
    ],
    "verified_by": [
@@ -1551,32 +1565,6 @@
    ],
    "verified_by": [
     "worked by hand from the definitions; compared with the definition oracle's goldens"
-   ],
-   "signed_by": []
-  },
-  {
-   "id": "top_not_a_side",
-   "measure": "NetworkX's Eppstein and Hopcroft-Karp maximum matchings with a fixed top node set; [-1] when top is not one side of a bipartition",
-   "cases": 28,
-   "path": "answers/families/top_not_a_side.toml",
-   "graphs": [
-    "complete6",
-    "florentine",
-    "gnp_und_dense",
-    "gnp_und_sparse",
-    "karate",
-    "kite",
-    "les_miserables",
-    "multi_loops_und",
-    "real_small_activsg200",
-    "real_weights_und",
-    "southern_women",
-    "two_triangles_isolate",
-    "uniform_weights",
-    "weighted_und"
-   ],
-   "verified_by": [
-    "witness edges checked against the edge lists; compared with NetworkX's goldens"
    ],
    "signed_by": []
   },
@@ -2520,15 +2508,6 @@
    "of": 16
   },
   {
-   "family": "top_not_a_side",
-   "fixture": "complete6",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
    "family": "nx_communities_forced",
    "fixture": "complete6",
    "entry": "nx_greedy_modularity",
@@ -2545,15 +2524,6 @@
    "outcome": "agree",
    "positions": 6,
    "of": 6
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "complete6",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
   },
   {
    "family": "nx_communities_seeded_forced",
@@ -5265,19 +5235,10 @@
    "of": 15
   },
   {
-   "family": "top_not_a_side",
+   "family": "extendability_zero",
    "fixture": "florentine",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "florentine",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
+   "entry": "maximal_extendability",
+   "against": "definition",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -5403,24 +5364,6 @@
    "family": "nonplanar_embeddings",
    "fixture": "gnp_dir_sparse",
    "entry": "st_embedding",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "gnp_und_dense",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "gnp_und_dense",
-   "entry": "nx_hk_mates",
    "against": "networkx",
    "outcome": "agree",
    "positions": 1,
@@ -5557,24 +5500,6 @@
    "fixture": "gnp_und_sparse",
    "entry": "gt_tsp_heuristics_valid",
    "against": "definition",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "gnp_und_sparse",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "gnp_und_sparse",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -5652,24 +5577,6 @@
    "of": 1
   },
   {
-   "family": "top_not_a_side",
-   "fixture": "karate",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "karate",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
    "family": "nonplanar_embeddings",
    "fixture": "karate",
    "entry": "pl_embedding",
@@ -5724,19 +5631,10 @@
    "of": 4
   },
   {
-   "family": "top_not_a_side",
+   "family": "extendability_zero",
    "fixture": "kite",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "kite",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
+   "entry": "maximal_extendability",
+   "against": "definition",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -5785,24 +5683,6 @@
    "outcome": "agree",
    "positions": 2,
    "of": 2
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "les_miserables",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "les_miserables",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
   },
   {
    "family": "nonplanar_embeddings",
@@ -5998,24 +5878,6 @@
    "fixture": "multi_loops_und",
    "entry": "gt_tsp_heuristics_valid",
    "against": "definition",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "multi_loops_und",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "multi_loops_und",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -8577,24 +8439,6 @@
    "of": 100
   },
   {
-   "family": "top_not_a_side",
-   "fixture": "real_small_activsg200",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "real_small_activsg200",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
    "family": "nonplanar_embeddings",
    "fixture": "real_small_activsg200",
    "entry": "pl_embedding",
@@ -8976,24 +8820,6 @@
    "family": "nonplanar_embeddings",
    "fixture": "real_weights_dir",
    "entry": "st_embedding",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "real_weights_und",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "real_weights_und",
-   "entry": "nx_hk_mates",
    "against": "networkx",
    "outcome": "agree",
    "positions": 1,
@@ -10755,24 +10581,6 @@
    "of": 1
   },
   {
-   "family": "top_not_a_side",
-   "fixture": "southern_women",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "southern_women",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
    "family": "nonplanar_embeddings",
    "fixture": "southern_women",
    "entry": "pl_embedding",
@@ -11259,15 +11067,6 @@
    "of": 1
   },
   {
-   "family": "matching_and_clique_traces",
-   "fixture": "star8",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
    "family": "nx_communities_forced",
    "fixture": "star8",
    "entry": "nx_greedy_modularity",
@@ -11284,15 +11083,6 @@
    "outcome": "agree",
    "positions": 8,
    "of": 8
-  },
-  {
-   "family": "matching_and_clique_traces",
-   "fixture": "star8",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
   },
   {
    "family": "nx_communities_seeded_forced",
@@ -12375,15 +12165,6 @@
    "of": 7
   },
   {
-   "family": "top_not_a_side",
-   "fixture": "two_triangles_isolate",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
    "family": "nx_communities_forced",
    "fixture": "two_triangles_isolate",
    "entry": "nx_greedy_modularity",
@@ -12400,15 +12181,6 @@
    "outcome": "agree",
    "positions": 7,
    "of": 7
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "two_triangles_isolate",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
   },
   {
    "family": "nx_communities_seeded_forced",
@@ -13122,24 +12894,6 @@
    "of": 40
   },
   {
-   "family": "top_not_a_side",
-   "fixture": "uniform_weights",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "uniform_weights",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
    "family": "nonplanar_embeddings",
    "fixture": "uniform_weights",
    "entry": "pl_embedding",
@@ -13230,19 +12984,10 @@
    "of": 1
   },
   {
-   "family": "top_not_a_side",
+   "family": "extendability_zero",
    "fixture": "weighted_und",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "outcome": "agree",
-   "positions": 1,
-   "of": 1
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "weighted_und",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
+   "entry": "maximal_extendability",
+   "against": "definition",
    "outcome": "agree",
    "positions": 1,
    "of": 1
@@ -14737,27 +14482,6 @@
    "why": "the clique listed once"
   },
   {
-   "family": "top_not_a_side",
-   "fixture": "complete6",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "complete6",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "an empty matching"
-  },
-  {
    "family": "nx_communities_forced",
    "fixture": "complete6",
    "entry": "nx_greedy_modularity",
@@ -14798,27 +14522,6 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "two triangles"
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "complete6",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "complete6",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "an empty matching"
   },
   {
    "family": "nx_communities_seeded_forced",
@@ -19324,46 +19027,36 @@
    "why": "largest-first order (degree descending) instead of smallest-last"
   },
   {
-   "family": "top_not_a_side",
+   "family": "extendability_zero",
    "fixture": "florentine",
-   "entry": "nx_eppstein",
-   "against": "networkx",
+   "entry": "maximal_extendability",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true
   },
   {
-   "family": "top_not_a_side",
+   "family": "extendability_zero",
    "fixture": "florentine",
-   "entry": "nx_eppstein",
-   "against": "networkx",
+   "entry": "maximal_extendability",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "an empty matching"
+   "why": "NetworkX's error read as the sentinel this entry wrote until 23 December 2026"
   },
   {
-   "family": "top_not_a_side",
+   "family": "extendability_zero",
    "fixture": "florentine",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "florentine",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "named1",
+   "entry": "maximal_extendability",
+   "against": "definition",
+   "plant": "named2",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "an empty matching"
+   "why": "1-extendable, every edge taken to lie in a perfect matching"
   },
   {
    "family": "vertex_orders_small_graphs",
@@ -19672,48 +19365,6 @@
    "why": "an empty embedding written for a graph that is not planar"
   },
   {
-   "family": "top_not_a_side",
-   "fixture": "gnp_und_dense",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "gnp_und_dense",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "an empty matching"
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "gnp_und_dense",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "gnp_und_dense",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "an empty matching"
-  },
-  {
    "family": "nonplanar_embeddings",
    "fixture": "gnp_und_dense",
    "entry": "pl_embedding",
@@ -19950,48 +19601,6 @@
    "why": "an empty answer"
   },
   {
-   "family": "top_not_a_side",
-   "fixture": "gnp_und_sparse",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "gnp_und_sparse",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "an empty matching"
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "gnp_und_sparse",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "gnp_und_sparse",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "an empty matching"
-  },
-  {
    "family": "nonplanar_embeddings",
    "fixture": "gnp_und_sparse",
    "entry": "pl_embedding",
@@ -20150,48 +19759,6 @@
    "why": "an empty answer"
   },
   {
-   "family": "top_not_a_side",
-   "fixture": "karate",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "karate",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "an empty matching"
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "karate",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "karate",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "an empty matching"
-  },
-  {
    "family": "nonplanar_embeddings",
    "fixture": "karate",
    "entry": "pl_embedding",
@@ -20318,46 +19885,36 @@
    "why": "the second matching kept when the two weigh the same"
   },
   {
-   "family": "top_not_a_side",
+   "family": "extendability_zero",
    "fixture": "kite",
-   "entry": "nx_eppstein",
-   "against": "networkx",
+   "entry": "maximal_extendability",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true
   },
   {
-   "family": "top_not_a_side",
+   "family": "extendability_zero",
    "fixture": "kite",
-   "entry": "nx_eppstein",
-   "against": "networkx",
+   "entry": "maximal_extendability",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "an empty matching"
+   "why": "NetworkX's error read as the sentinel this entry wrote until 23 December 2026"
   },
   {
-   "family": "top_not_a_side",
+   "family": "extendability_zero",
    "fixture": "kite",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "kite",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "named1",
+   "entry": "maximal_extendability",
+   "against": "definition",
+   "plant": "named2",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "an empty matching"
+   "why": "1-extendable, every edge taken to lie in a perfect matching"
   },
   {
    "family": "vertex_order_tie_rules",
@@ -20442,48 +19999,6 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "0-5-6 used for d(0,6)"
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "les_miserables",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "les_miserables",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "an empty matching"
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "les_miserables",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "les_miserables",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "an empty matching"
   },
   {
    "family": "nonplanar_embeddings",
@@ -20879,48 +20394,6 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty answer"
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "multi_loops_und",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "multi_loops_und",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "an empty matching"
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "multi_loops_und",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "multi_loops_und",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "an empty matching"
   },
   {
    "family": "nonplanar_embeddings",
@@ -26236,48 +25709,6 @@
    "why": "the window ignored (contacts before 2 used): 0 reaches 1"
   },
   {
-   "family": "top_not_a_side",
-   "fixture": "real_small_activsg200",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "real_small_activsg200",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "an empty matching"
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "real_small_activsg200",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "real_small_activsg200",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "an empty matching"
-  },
-  {
    "family": "nonplanar_embeddings",
    "fixture": "real_small_activsg200",
    "entry": "pl_embedding",
@@ -27239,48 +26670,6 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "an empty embedding written for a graph that is not planar"
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "real_weights_und",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "real_weights_und",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "an empty matching"
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "real_weights_und",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "real_weights_und",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "an empty matching"
   },
   {
    "family": "nonplanar_embeddings",
@@ -28863,21 +28252,22 @@
    "fixture": "single_node",
    "entry": "nx_hk_mates",
    "against": "networkx",
-   "plant": "ulp",
+   "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
-   "ok": true
+   "ok": true,
+   "why": "the node matched with itself"
   },
   {
    "family": "no_edge_forced",
    "fixture": "single_node",
    "entry": "nx_hk_mates",
    "against": "networkx",
-   "plant": "named1",
+   "plant": "named2",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "the node matched with itself"
+   "why": "the -1 the entry wrote for an unmatched node until 23 December 2026"
   },
   {
    "family": "one_node_forced",
@@ -30426,48 +29816,6 @@
    "why": "no partition (the node left out)"
   },
   {
-   "family": "top_not_a_side",
-   "fixture": "southern_women",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "southern_women",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "an empty matching"
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "southern_women",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "southern_women",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "an empty matching"
-  },
-  {
    "family": "nonplanar_embeddings",
    "fixture": "southern_women",
    "entry": "pl_embedding",
@@ -31391,27 +30739,6 @@
    "why": "module codebooks without the exit code word: p_i = 9/14, 3/14, 1/7 and the index term q H(Q) alone"
   },
   {
-   "family": "matching_and_clique_traces",
-   "fixture": "star8",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "matching_and_clique_traces",
-   "fixture": "star8",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "the empty matching's encoding instead of the no-side encoding"
-  },
-  {
    "family": "nx_communities_forced",
    "fixture": "star8",
    "entry": "nx_greedy_modularity",
@@ -31452,27 +30779,6 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "the centre with one leaf"
-  },
-  {
-   "family": "matching_and_clique_traces",
-   "fixture": "star8",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "matching_and_clique_traces",
-   "fixture": "star8",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "the side not checked: the centre matched to its first leaf"
   },
   {
    "family": "nx_communities_seeded_forced",
@@ -33307,27 +32613,6 @@
    "why": "a triangle split"
   },
   {
-   "family": "top_not_a_side",
-   "fixture": "two_triangles_isolate",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "two_triangles_isolate",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "an empty matching"
-  },
-  {
    "family": "nx_communities_forced",
    "fixture": "two_triangles_isolate",
    "entry": "nx_greedy_modularity",
@@ -33390,27 +32675,6 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "one triangle split"
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "two_triangles_isolate",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "two_triangles_isolate",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "an empty matching"
   },
   {
    "family": "nx_communities_seeded_forced",
@@ -34825,48 +34089,6 @@
    "why": "the self path counted as one"
   },
   {
-   "family": "top_not_a_side",
-   "fixture": "uniform_weights",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "uniform_weights",
-   "entry": "nx_eppstein",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "an empty matching"
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "uniform_weights",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "uniform_weights",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "named1",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true,
-   "why": "an empty matching"
-  },
-  {
    "family": "nonplanar_embeddings",
    "fixture": "uniform_weights",
    "entry": "pl_embedding",
@@ -35100,46 +34322,36 @@
    "why": "an empty embedding written for a graph that is not planar"
   },
   {
-   "family": "top_not_a_side",
+   "family": "extendability_zero",
    "fixture": "weighted_und",
-   "entry": "nx_eppstein",
-   "against": "networkx",
+   "entry": "maximal_extendability",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true
   },
   {
-   "family": "top_not_a_side",
+   "family": "extendability_zero",
    "fixture": "weighted_und",
-   "entry": "nx_eppstein",
-   "against": "networkx",
+   "entry": "maximal_extendability",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "an empty matching"
+   "why": "NetworkX's error read as the sentinel this entry wrote until 23 December 2026"
   },
   {
-   "family": "top_not_a_side",
+   "family": "extendability_zero",
    "fixture": "weighted_und",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "ulp",
-   "expect": "contradicted",
-   "outcome": "contradicted",
-   "ok": true
-  },
-  {
-   "family": "top_not_a_side",
-   "fixture": "weighted_und",
-   "entry": "nx_hk_mates",
-   "against": "networkx",
-   "plant": "named1",
+   "entry": "maximal_extendability",
+   "against": "definition",
+   "plant": "named2",
    "expect": "contradicted",
    "outcome": "contradicted",
    "ok": true,
-   "why": "an empty matching"
+   "why": "1-extendable, every edge taken to lie in a perfect matching"
   },
   {
    "family": "nonplanar_embeddings",
@@ -35207,7 +34419,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "525631dc527784f461cc7d516c9337c14e1787420a26750c3b695ecf14f8ee51",
+   "sha256": "9bf63b55657bab6582c8b7ca480171e91992b947641f955b1b7d34434ca6cc3a",
    "lines": 44142
   }
  }
