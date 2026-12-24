@@ -397,6 +397,7 @@ girvan_newman,networkx,checked-convention,34,1,0,0,0,0,0,5,0,0,0,2,0,0,0
 girvan_newman_cut,igraph,not-judged,17,0,0,3,0,0,0,0,0,0,0,1,3,0,0
 girvan_newman_cut,networkx,checked-agrees,17,0,0,0,0,0,0,0,0,0,0,4,0,0,0
 gm_adjacency,networkx,checked-agrees,49,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+gm_adjacency,rustworkx,checked-defect,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 gm_aperiodic,networkx,checked-agrees,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 gm_bethe_hessian,networkx,checked-agrees,27,0,0,0,0,0,0,0,0,0,0,1,0,0,0
 gm_class_matrix,networkx,checked-agrees,49,0,0,0,0,0,0,0,0,0,0,0,0,0,0

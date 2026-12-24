@@ -84,8 +84,10 @@ leiden_modularity	pyigraph	fixtures
 leiden_quality	networkx	tags
 leiden_seeds	leidenalg	fixtures
 leiden_seeds	networkit	fixtures
+leiden_seeds	networkx	fixtures
 leiden_seeds	pyigraph	fixtures
 leiden_seeds_cpm	leidenalg	fixtures
+leiden_seeds_cpm	networkx	fixtures
 leiden_seeds_cpm	pyigraph	fixtures
 leiden_seeds_weighted	leidenalg	fixtures
 leiden_seeds_weighted	networkit	fixtures

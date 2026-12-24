@@ -389,15 +389,27 @@ group_closeness_weighted:
     definition:
       call: "as group_closeness with weights as path lengths (no value unless the group reaches every non-member and the distances do not all vanish)"
       undefined_when: [negative_weights]
-      undefined_reason: Weights are path lengths, and a negative length leaves shortest paths undefined.
+      undefined_reason: >-
+        Weights are path lengths. Lengths of 0 belong to the domain (the value is missing only where
+        the sum of the distances from the group is 0). A negative length does not: a negative cycle
+        leaves no shortest distance (senate_month), and without one the sum can be negative and is
+        no measure of nearness (on bea_use71 NetworkX gives -0.81).
     networkx:
       call: "nx.group_closeness_centrality(G (reversed if directed), C, weight = 'weight')"
       undefined_when: [negative_weights]
-      undefined_reason: Weights are path lengths, and a negative length leaves shortest paths undefined.
+      undefined_reason: >-
+        Weights are path lengths. Lengths of 0 belong to the domain (the value is missing only where
+        the sum of the distances from the group is 0). A negative length does not: a negative cycle
+        leaves no shortest distance (senate_month), and without one the sum can be negative and is
+        no measure of nearness (on bea_use71 NetworkX gives -0.81).
     networkit:
       call: "nk.centrality.GroupCloseness(G_weighted, k = 3).scoreOfGroup(S)"
       undefined_when: [negative_weights]
-      undefined_reason: Weights are path lengths, and a negative length leaves shortest paths undefined.
+      undefined_reason: >-
+        Weights are path lengths. Lengths of 0 belong to the domain (the value is missing only where
+        the sum of the distances from the group is 0). A negative length does not: a negative cycle
+        leaves no shortest distance (senate_month), and without one the sum can be negative and is
+        no measure of nearness (on bea_use71 NetworkX gives -0.81).
 
 group_betweenness:
   non_numbers: [nan]

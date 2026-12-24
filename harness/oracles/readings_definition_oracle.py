@@ -734,18 +734,6 @@ def bct_assortativity_weighted(fx, e):
                     for a, b, w in edges_of(g) if w > 0])]
 
 
-@rule("graspologic_laplacian", "source")
-def graspologic_laplacian(fx, e):
-    """graspologic's to_laplacian, form I-DAD (graspologic/utils/utils.py, MIT): D^-1/2 (D - A) D^-1/2
-    with D the in-degrees (column sums) also on a digraph, 1 / sqrt(0) read as 0."""
-    a = spectral_definition_oracle.adjacency(fx, base_params(e).get("weighted", False), "once")
-    d = a.sum(axis=0)
-    if (d < 0).any():
-        return None
-    h = np.array([1.0 / math.sqrt(x) if x > 0 else 0.0 for x in d])
-    return [float(x) for x in (h[:, None] * (np.diag(d) - a) * h[None, :]).ravel()]
-
-
 @rule("jgrapht_clustering", "output")
 def jgrapht_clustering(fx, e):
     """JGraphT's ClusteringCoefficient (finding F051; the tool as a black box, the rule fitted to its output): the neighbours of a

@@ -135,6 +135,12 @@ def compute(variant: str, spec: dict, fx):
         return [float(f(a)[0])]
     if fn == "coreness" and e["mode"] == "all":
         return vec(bct.kcoreness_centrality_bu(symmetric(fx))[0])
+    if variant == "assortativity_degree_weighted":
+        pairs = {frozenset(p) for p in zip(fx.src, fx.tgt)}
+        if fx.directed or min(fx.weights, default=0) <= 0 or len(pairs) < len(fx.src) \
+                or any(len(p) == 1 for p in pairs):
+            return None
+        return [float(bct.assortativity_wei(summed(fx), flag=0))]
     if fn == "assort" and e.get("coefficient") == "degree" and not e.get("subset") \
             and not fx.directed and not e.get("x"):
         if wt:

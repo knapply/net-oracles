@@ -72,12 +72,12 @@ entry = "centralization_eigenvector"
 tool = "definition"
 class = "harness"
 group = "H4"
-against = ["igraph"]
+against = ["graphtool", "igraph"]
 when = ["symmetric_nodes"]
 # the bound: n differences, each within the measure's relative tolerance 1e-12 of an eigenvector entry
 # of at most 1, for the n of at most 100 the definition oracle runs on (largest seen 1.2e-13)
 within = {abs = 1.0e-10}
-alone = ["igraph"]
+alone = ["graphtool", "igraph"]
 what = "A centralization that is exactly 0 (a regular graph) computed from an eigenvector in floating point: on a 60-node cycle the definition oracle's sum of n differences leaves 3.8e-14, over the absolute tolerance of 1e-14"
 
 # Triaged from fuzz run 48888001837 (seed 20261211000; fuzz.md, groups below). H5
@@ -110,6 +110,7 @@ class = "harness"
 group = "H11"
 against = ["definition", "pyigraph"]
 when = ["loops"]
+other = [1]
 within = {nonfinite = "tool"}
 gives = [nan]
 cause = "no_ties"
@@ -151,6 +152,7 @@ class = "harness"
 group = "H11"
 against = ["definition", "pyigraph"]
 when = ["loops"]
+other = [1]
 within = {nonfinite = "tool"}
 gives = [nan]
 cause = "no_ties"

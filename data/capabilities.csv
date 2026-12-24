@@ -1733,7 +1733,7 @@ gm_adjacency,igraph,reported-in-docs,as_adjacency_matrix,0,0,API listing
 gm_adjacency,networkit,reported-in-docs,adjacencyMatrix,0,0,API listing
 gm_adjacency,networkx,checked-agrees,adjacency_graph; adjacency_matrix,49,0,
 gm_adjacency,pyigraph,reported-in-docs,get_adjacency; get_adjacency_sparse,0,0,API listing
-gm_adjacency,rustworkx,reported-in-docs,adjacency_matrix; digraph_adjacency_matrix; graph_adjacency_matrix,0,0,API listing
+gm_adjacency,rustworkx,checked-defect,adjacency_matrix; digraph_adjacency_matrix; graph_adjacency_matrix,0,0,API listing
 gm_aperiodic,networkx,checked-agrees,,16,0,
 gm_bethe_hessian,networkx,checked-agrees,bethe_hessian_matrix,27,0,
 gm_class_matrix,networkx,checked-agrees,attr_matrix,49,0,

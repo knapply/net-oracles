@@ -225,9 +225,7 @@ definition	closeness_normalized		41	the script answers small graphs only: a cap 
 definition	closeness_sna		41	the script answers small graphs only: a cap on its size
 definition	closeness_ucinet		41	the script answers small graphs only: a cap on its size
 definition	closeness_ucinet_in	directed	0	open: not traced to a property of the graph
-definition	closeness_weighted	weighted	0	open: not traced to a property of the graph
 definition	closeness_wf		41	the script answers small graphs only: a cap on its size
-definition	closeness_wf_weighted	weighted	0	open: not traced to a property of the graph
 definition	clustering		41	the script answers small graphs only: a cap on its size
 definition	clustering_barrat	undirected	0	open: not traced to a property of the graph
 definition	clustering_onnela	undirected	0	open: not traced to a property of the graph
@@ -784,7 +782,6 @@ definition	project_second_product	weighted	0	open: not traced to a property of t
 definition	proximity_knn_lonlat		41	the script answers small graphs only: a cap on its size
 definition	proximity_knn_planar		41	the script answers small graphs only: a cap on its size
 definition	proximity_prestige		41	the script answers small graphs only: a cap on its size
-definition	proximity_prestige_weighted	weighted	0	open: not traced to a property of the graph
 definition	proximity_within_lonlat		41	the script answers small graphs only: a cap on its size
 definition	proximity_within_planar		41	the script answers small graphs only: a cap on its size
 definition	radius		41	the script answers small graphs only: a cap on its size
@@ -1643,3 +1640,17 @@ stats	lr_qap_null	zero_weights	0	the script or the tool gives no value with weig
 tnet	betweenness_weighted_strength	no_two_paths	0	the script or the tool gives no value without a connected triple
 tnet	clustering_barrat	undirected	0	open: not traced to a property of the graph
 tnet	strength_all	weighted	0	open: not traced to a property of the graph
+definition	closeness_weighted		41	the script answers small graphs only: a cap on its size
+definition	closeness_weighted	zero_weights	0	the measure has no value where the distances from a node to all it reaches are 0: their sum has no reciprocal
+definition	closeness_wf_weighted		41	the script answers small graphs only: a cap on its size
+definition	closeness_wf_weighted	zero_weights	0	the measure has no value where the distances from a node to all it reaches are 0: their sum has no reciprocal
+definition	proximity_prestige_weighted		41	the script answers small graphs only: a cap on its size
+definition	proximity_prestige_weighted	zero_weights	0	the measure has no value where the distances from a node to all it reaches are 0: their sum has no reciprocal
+graphtool	closeness_weighted	zero_weights	0	the measure has no value where the distances from a node to all it reaches are 0: their sum has no reciprocal (graph-tool gives Infinity)
+networkit	gm_fiedler_vector	null_graph	0	the script or the tool gives no value on the graph without nodes
+pyigraph	gm_modularity_weighted	negative_weights	0	the weights add up to 0, where the modularity matrix is 0/0 and igraph writes infinities: the script declines
+pyigraph	gm_modularity_weighted	zero_weights	0	the weights add up to 0, where the modularity matrix is 0/0 and igraph writes infinities: the script declines
+pyigraph	gmx_modularity_weighted	negative_weights	0	the weights add up to 0, where the modularity matrix is 0/0 and igraph writes infinities: the script declines
+pyigraph	gmx_modularity_weighted	zero_weights	0	the weights add up to 0, where the modularity matrix is 0/0 and igraph writes infinities: the script declines
+pyigraph	cx_bc_sampled_weighted	fractional_weights	0	an edge shorter than 1e-9 of the longest distance, which igraph cannot tell from length 0 (F100): the script declines
+pyigraph	cx_bc_subset_nx_weighted	fractional_weights	0	an edge shorter than 1e-9 of the longest distance, which igraph cannot tell from length 0 (F100): the script declines

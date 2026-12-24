@@ -54,15 +54,14 @@ betweenness_networkx_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
+        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
+        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
+        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
+        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
     pyigraph:
       call: "g.simplify(combine_edges = 'min'); g.betweenness(directed, weights = 'weight'): parallel edges merged into the lightest, as NetworkX's shortest paths use it"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
@@ -512,60 +511,68 @@ closeness_weighted:
   oracles:
     definition:
       call: "reached / sum of exact weighted distances"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        Lengths of 0 belong to the domain: the distance is still the shortest, 0 is a term of the
+        sum like any other, and only a node whose whole sum is 0 has no reciprocal. A negative
+        length does not. On bea_use71 one arc has the length -156 and no cycle is negative, so the
+        distances exist, but a node's sum can be negative, whose reciprocal ranks the nearest node
+        as the farthest, or 0; NetworkX 3.7 and NetworKit 11.3 give 0 where the sum is not positive,
+        igraph and graph-tool refuse. On senate_month cycles of negative length leave no shortest
+        distance at all (NetworKit's search did not end there). The tag negative_weights declares
+        the same on every input with a negative weight, so the real networks of the sized tier are
+        covered too.
     igraph:
       call: "igraph::closeness(g, mode = 'out', weights = E(g)$weight, normalized = TRUE)"
       distance_offset: 1
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        Lengths of 0 belong to the domain: the distance is still the shortest, 0 is a term of the
+        sum like any other, and only a node whose whole sum is 0 has no reciprocal. A negative
+        length does not. On bea_use71 one arc has the length -156 and no cycle is negative, so the
+        distances exist, but a node's sum can be negative, whose reciprocal ranks the nearest node
+        as the farthest, or 0; NetworkX 3.7 and NetworKit 11.3 give 0 where the sum is not positive,
+        igraph and graph-tool refuse. On senate_month cycles of negative length leave no shortest
+        distance at all (NetworKit's search did not end there). The tag negative_weights declares
+        the same on every input with a negative weight, so the real networks of the sized tier are
+        covered too. On state_migration the measure has a value and igraph gives none: it refuses a
+        length of 0 ('Weight vector must be positive', closeness.c). This is a limitation of the
+        tool; the definition, NetworKit, JGraphT and graph-tool agree there.
     pyigraph:
       call: "python-igraph: g.closeness(mode=\"out\", weights=w, normalized=True)"
       distance_offset: 1
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        Lengths of 0 belong to the domain: the distance is still the shortest, 0 is a term of the
+        sum like any other, and only a node whose whole sum is 0 has no reciprocal. A negative
+        length does not. On bea_use71 one arc has the length -156 and no cycle is negative, so the
+        distances exist, but a node's sum can be negative, whose reciprocal ranks the nearest node
+        as the farthest, or 0; NetworkX 3.7 and NetworKit 11.3 give 0 where the sum is not positive,
+        igraph and graph-tool refuse. On senate_month cycles of negative length leave no shortest
+        distance at all (NetworKit's search did not end there). The tag negative_weights declares
+        the same on every input with a negative weight, so the real networks of the sized tier are
+        covered too. On state_migration the measure has a value and igraph gives none: it refuses a
+        length of 0 ('Weight vector must be positive', closeness.c). This is a limitation of the
+        tool; the definition, NetworKit, JGraphT and graph-tool agree there.
     networkit:
       call: "nk.centrality.Closeness(G_weighted, True, ClosenessVariant.STANDARD)"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [disconnected, not_strongly_connected, negative_weights, null_graph, one_node]
       undefined_reason: >-
         NetworKit's standard closeness refuses a graph that is not (strongly) connected ('the
         standard definition of closeness is not defined on disconnected graphs'), and a single node
-        has no distances. bea_use71, senate_month, state_migration: zero weights taken as path
-        lengths. The closeness sums need strictly positive lengths, and igraph refuses zero or
-        negative ones ('Weight vector must be positive'): zero-length arcs put two distinct nodes at
-        distance 0 (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
-        edges).
+        has no distances. Lengths of 0 belong to the domain: the distance is still the shortest, 0 is
+        a term of the sum like any other, and only a node whose whole sum is 0 has no reciprocal. A
+        negative length does not. On bea_use71 one arc has the length -156 and no cycle is negative,
+        so the distances exist, but a node's sum can be negative, whose reciprocal ranks the nearest
+        node as the farthest, or 0; NetworkX 3.7 and NetworKit 11.3 give 0 where the sum is not
+        positive, igraph and graph-tool refuse. On senate_month cycles of negative length leave no
+        shortest distance at all (NetworKit's search did not end there). The tag negative_weights
+        declares the same on every input with a negative weight, so the real networks of the sized
+        tier are covered too.
     jgrapht:
       call: 'JGraphT 1.5.2: new ClosenessCentrality<>(g_weighted, false, true) on a pseudograph
         (oracles/system/jgrapht/Oracle.java)'
@@ -576,30 +583,31 @@ closeness_weighted:
         node of a one-node network gets NaN (0 / 0, normalized by n - 1); the definition uses the
         reachable nodes only (unreachable: ignore) and marks a node that reaches no other as undefined.
       undefined_when: [negative_weights]
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        Lengths of 0 belong to the domain: the distance is still the shortest, 0 is a term of the
+        sum like any other, and only a node whose whole sum is 0 has no reciprocal. A negative
+        length does not. On bea_use71 one arc has the length -156 and no cycle is negative, so the
+        distances exist, but a node's sum can be negative, whose reciprocal ranks the nearest node
+        as the farthest, or 0; NetworkX 3.7 and NetworKit 11.3 give 0 where the sum is not positive,
+        igraph and graph-tool refuse. On senate_month cycles of negative length leave no shortest
+        distance at all (NetworKit's search did not end there). The tag negative_weights declares
+        the same on every input with a negative weight, so the real networks of the sized tier are
+        covered too.
     graphtool:
       call: "gt.closeness(g, weight = g.ep.weight, norm = True) (graphtool_core_oracle.py)"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
-      undefined_when: [negative_weights, zero_weights]
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths (graph-tool
-        refuses negative lengths ('edge weights must be non-negative'), and with zero weights as
-        lengths the number of shortest paths is not defined, as the definition oracle declares here;
-        the tag negative_weights covers every input with a negative weight.) A zero weight is a zero
-        length, which the definition declares outside the measure's domain on its real networks
-        (zero-length arcs make the number of shortest paths, and the distance between two distinct
-        nodes, undefined); the tag zero_weights declares the same for graph-tool on every input (on
-        the fuzz run's graphs with zero weights it differs, by 1387.75 against 1388.5 on one edge).
+        Lengths of 0 belong to the domain: the distance is still the shortest, 0 is a term of the
+        sum like any other, and only a node whose whole sum is 0 has no reciprocal. A negative
+        length does not. On bea_use71 one arc has the length -156 and no cycle is negative, so the
+        distances exist, but a node's sum can be negative, whose reciprocal ranks the nearest node
+        as the farthest, or 0; NetworkX 3.7 and NetworKit 11.3 give 0 where the sum is not positive,
+        igraph and graph-tool refuse. On senate_month cycles of negative length leave no shortest
+        distance at all (NetworKit's search did not end there). The tag negative_weights declares
+        the same on every input with a negative weight, so the real networks of the sized tier are
+        covered too.
 
 closeness_wf_weighted:
   params: {fn: closeness, mode: in, weighted: true, normalized: true, unreachable: wasserman_faust}
@@ -609,46 +617,46 @@ closeness_wf_weighted:
   oracles:
     definition:
       call: "Wasserman-Faust closeness on exact weighted distances from other nodes"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        Lengths of 0 belong to the domain: the distance is still the shortest, 0 is a term of the
+        sum like any other, and only a node whose whole sum is 0 has no reciprocal. A negative
+        length does not. On bea_use71 one arc has the length -156 and no cycle is negative, so the
+        distances exist, but a node's sum can be negative, whose reciprocal ranks the nearest node
+        as the farthest, or 0; NetworkX 3.7 and NetworKit 11.3 give 0 where the sum is not positive,
+        igraph and graph-tool refuse. On senate_month cycles of negative length leave no shortest
+        distance at all (NetworKit's search did not end there). The tag negative_weights declares
+        the same on every input with a negative weight, so the real networks of the sized tier are
+        covered too.
     networkx:
       call: "nx.closeness_centrality(G, distance = 'weight')"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        Lengths of 0 belong to the domain: the distance is still the shortest, 0 is a term of the
+        sum like any other, and only a node whose whole sum is 0 has no reciprocal. A negative
+        length does not. On bea_use71 one arc has the length -156 and no cycle is negative, so the
+        distances exist, but a node's sum can be negative, whose reciprocal ranks the nearest node
+        as the farthest, or 0; NetworkX 3.7 and NetworKit 11.3 give 0 where the sum is not positive,
+        igraph and graph-tool refuse. On senate_month cycles of negative length leave no shortest
+        distance at all (NetworKit's search did not end there). The tag negative_weights declares
+        the same on every input with a negative weight, so the real networks of the sized tier are
+        covered too.
     networkit:
       call: "nk.centrality.Closeness(reversed G_weighted, True, ClosenessVariant.GENERALIZED)"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        Lengths of 0 belong to the domain: the distance is still the shortest, 0 is a term of the
+        sum like any other, and only a node whose whole sum is 0 has no reciprocal. A negative
+        length does not. On bea_use71 one arc has the length -156 and no cycle is negative, so the
+        distances exist, but a node's sum can be negative, whose reciprocal ranks the nearest node
+        as the farthest, or 0; NetworkX 3.7 and NetworKit 11.3 give 0 where the sum is not positive,
+        igraph and graph-tool refuse. On senate_month cycles of negative length leave no shortest
+        distance at all (NetworKit's search did not end there). The tag negative_weights declares
+        the same on every input with a negative weight, so the real networks of the sized tier are
+        covered too.
 
 closeness_weighted_strength:
   non_numbers: [nan]
@@ -809,87 +817,81 @@ harmonic_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. The sum has
+        the term 1/d(i, j), and two distinct nodes joined by a path of length 0 are at distance 0,
+        where the term is 1/0 and the measure has no value; igraph refuses lengths of 0 or below
+        ('Weight vector must be positive'). A negative length can cancel to a distance of 0 or give
+        a negative term (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
     networkx:
       call: "nx.harmonic_centrality(G.reverse(), distance = 'weight')"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. The sum has
+        the term 1/d(i, j), and two distinct nodes joined by a path of length 0 are at distance 0,
+        where the term is 1/0 and the measure has no value; igraph refuses lengths of 0 or below
+        ('Weight vector must be positive'). A negative length can cancel to a distance of 0 or give
+        a negative term (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
     igraph:
       call: "igraph::harmonic_centrality(g, mode = 'out', weights = E(g)$weight)"
       distance_offset: 1
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. The sum has
+        the term 1/d(i, j), and two distinct nodes joined by a path of length 0 are at distance 0,
+        where the term is 1/0 and the measure has no value; igraph refuses lengths of 0 or below
+        ('Weight vector must be positive'). A negative length can cancel to a distance of 0 or give
+        a negative term (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
     pyigraph:
       call: "python-igraph: g.harmonic_centrality(mode=\"out\", weights=w, normalized=False)"
       distance_offset: 1
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. The sum has
+        the term 1/d(i, j), and two distinct nodes joined by a path of length 0 are at distance 0,
+        where the term is 1/0 and the measure has no value; igraph refuses lengths of 0 or below
+        ('Weight vector must be positive'). A negative length can cancel to a distance of 0 or give
+        a negative term (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
     centiserve:
       call: "centiserve::closeness.latora(g, mode = 'out', weights = E(g)$weight, normalized = FALSE)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. The sum has
+        the term 1/d(i, j), and two distinct nodes joined by a path of length 0 are at distance 0,
+        where the term is 1/0 and the measure has no value; igraph refuses lengths of 0 or below
+        ('Weight vector must be positive'). A negative length can cancel to a distance of 0 or give
+        a negative term (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
     networkit:
       call: "nk.centrality.HarmonicCloseness(G_weighted, normalized = False)"
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths.
-        Counting shortest paths (Brandes) and the closeness and harmonic sums need strictly
-        positive lengths, and igraph refuses zero or negative ones ('Weight vector must be
-        positive'): zero-length arcs make the number of shortest paths between two nodes
-        undefined (a zero-length cycle gives infinitely many shortest walks) and put two
-        distinct nodes at distance 0 (bea_use71 has 118, senate_month has 70,
-        state_migration has 254 zero-weight edges). The tag negative_weights declares the same on
-        every input with a negative weight (both small networks that have one are listed), so the
-        real networks of the sized tier are covered too.
+        bea_use71, senate_month, state_migration: zero weights taken as path lengths. The sum has
+        the term 1/d(i, j), and two distinct nodes joined by a path of length 0 are at distance 0,
+        where the term is 1/0 and the measure has no value; igraph refuses lengths of 0 or below
+        ('Weight vector must be positive'). A negative length can cancel to a distance of 0 or give
+        a negative term (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges). The tag negative_weights declares the same on every input with a negative weight
+        (both small networks that have one are listed), so the real networks of the sized tier are
+        covered too.
     graphtool:
       call: >-
         gt.closeness(g, weight = g.ep.weight, harmonic = True, norm = False)
@@ -897,14 +899,11 @@ harmonic_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights, zero_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths (graph-tool
-        refuses negative lengths ('edge weights must be non-negative'), and with zero weights as
-        lengths the number of shortest paths is not defined, as the definition oracle declares here;
-        the tag negative_weights covers every input with a negative weight.) A zero weight is a zero
-        length, which the definition declares outside the measure's domain on its real networks
-        (zero-length arcs make the number of shortest paths, and the distance between two distinct
-        nodes, undefined); the tag zero_weights declares the same for graph-tool on every input (on
-        the fuzz run's graphs with zero weights it differs, by 1387.75 against 1388.5 on one edge).
+        Weights are taken as path lengths. Two distinct nodes joined by a path of length 0 are at
+        distance 0, and the term 1/d(i, j) of the sum is 1/0: the measure has no value, on
+        state_migration (254 weights of 0) and on every input with a weight of 0 that a shortest
+        path uses alone (tag zero_weights). graph-tool refuses negative lengths ('edge weights must
+        be non-negative'): bea_use71, senate_month and the tag negative_weights.
 
 eigenvector:
   params: {fn: eigenvector, mode: in, scale: max, loops: twice}
@@ -1459,6 +1458,8 @@ centralization_degree_in:
       call: "as centralization_degree, in-degree"
     igraph:
       call: "igraph::centr_degree(g, mode = 'in', loops = TRUE, normalized = TRUE)$centralization"
+    sna:
+      call: "sna::centralization(counts, sna::degree, mode = 'digraph', diag = TRUE, cmode = 'indegree'): sna's own scores and maximum with self-ties allowed, counts the number of arcs of each pair"
 
 centralization_degree_sna:
   non_numbers: [nan]
@@ -1523,6 +1524,8 @@ centralization_closeness:
       only_on: [star8, complete6]
       tolerance: {rel: 0, abs: 1.0e-12}
       undefined_reason: Freeman's extreme cases are the star and the complete graph
+    graphtool:
+      call: "sum(max - c) over the entry's divisor, c of graph_tool.centrality.closeness(g, norm = True)"
 
 centralization_closeness_sna:
   non_numbers: [nan]
@@ -1534,6 +1537,8 @@ centralization_closeness_sna:
       call: "sum of differences from the largest sna closeness (0 when any node is unreachable), over sna's divisor: undirected (n-1)(n-2)/(2n-3), Freeman's maximum (the star gives 1); directed (n-1)^2/n, sna's own, not a maximum (the out-star on 4 nodes gives 4/3)"
     sna:
       call: "sna::centralization(m, sna::closeness, mode = gmode)"
+    graphtool:
+      call: "sum(max - c) over the entry's divisor, c of graph_tool.centrality.closeness(g, norm = True) on the simple graph, 0 at a node that does not reach every other (count_reachable)"
 
 centralization_closeness_ucinet:
   non_numbers: [nan, inf]

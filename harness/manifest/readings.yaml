@@ -1613,31 +1613,6 @@ pagerank_as_gephi:
         findings F017 and F105); the iteration ends at the first step in which no score grows. Fitted to
         its output. (entry pagerank)
 
-gm_normalized_laplacian_as_graspologic:
-  params: {fn: reading, of: gm_normalized_laplacian, tool: graspologic, rule: graspologic_laplacian}
-  applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
-  oracles:
-    definition:
-      call: >-
-        graspologic's to_laplacian, form I-DAD (graspologic/utils/utils.py, MIT): D^-1/2 (D - A)
-        D^-1/2 with D the in-degrees (column sums) also on a digraph, 1 / sqrt(0) read as 0.
-        (entry gm_normalized_laplacian)
-
-gm_normalized_laplacian_weighted_as_graspologic:
-  params: {fn: reading, of: gm_normalized_laplacian_weighted, tool: graspologic, rule: graspologic_laplacian}
-  applies_to: any
-  requires_weights: true
-  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
-  oracles:
-    definition:
-      call: >-
-        graspologic's to_laplacian, form I-DAD (graspologic/utils/utils.py, MIT): D^-1/2 (D - A)
-        D^-1/2 with D the in-degrees (column sums) also on a digraph, 1 / sqrt(0) read as 0.
-        (entry gm_normalized_laplacian_weighted)
-      undefined_on: [real_small_senate_month]
-      undefined_reason: As for the definition of gm_normalized_laplacian_weighted, whose undefined_reason says why.
-
 modularity_weighted_as_graspologic:
   params: {fn: reading, of: modularity_weighted, tool: graspologic, rule: graspologic_modularity}
   applies_to: any

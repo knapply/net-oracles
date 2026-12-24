@@ -18,6 +18,10 @@ gm_adjacency:
       call: "A[u][v] += 1 per edge (both ways when undirected; an undirected self-loop once)"
     networkx:
       call: "nx.adjacency_matrix(G, weight = None).toarray()"
+    graphtool:
+      call: "graph_tool.spectral.adjacency(g) transposed (graph-tool writes the arc j -> i at row i), the undirected graph read as its symmetric digraph, a self-loop as one arc: its own undirected graph enters a loop twice"
+    rustworkx:
+      call: "rx.adjacency_matrix(g, weight_fn = 1): parallel edges added up, an undirected self-loop once; the self-loops of one node are given as one edge of their total, because rustworkx adds the second and every further one twice in an undirected graph (finding F210)"
 
 gm_adjacency_weighted:
   params: {fn: gm_adjacency, weighted: true}
@@ -29,6 +33,10 @@ gm_adjacency_weighted:
       call: "A[u][v] += w per edge"
     networkx:
       call: "nx.adjacency_matrix(G, weight = 'weight').toarray()"
+    graphtool:
+      call: "graph_tool.spectral.adjacency(g, weight) transposed (graph-tool writes the arc j -> i at row i), the undirected graph read as its symmetric digraph, a self-loop as one arc: its own undirected graph enters a loop twice"
+    rustworkx:
+      call: "rx.adjacency_matrix(g, weight_fn = the weight): parallel edges added up, an undirected self-loop once; the self-loops of one node are given as one edge of their total, because rustworkx adds the second and every further one twice in an undirected graph (finding F210)"
 
 gm_laplacian:
   params: {fn: gm_laplacian}
@@ -61,14 +69,16 @@ gm_normalized_laplacian:
     networkx:
       call: "nx.normalized_laplacian_matrix(G, weight = None).toarray()"
     graspologic:
-      call: "graspologic.utils.to_laplacian(A, form = 'I-DAD')"
-      expect: [{same_as: definition/gm_normalized_laplacian_as_graspologic}]
-      differs_when: [directed]
+      call: "graspologic.utils.to_laplacian(A', form = 'I-DAD') transposed: the tool scales by in-degrees, which are the out-degrees when every arc is reversed"
+    graphtool:
+      call: "graph_tool.spectral.laplacian(g, deg = 'out', norm = True) transposed, g the symmetric digraph of an undirected graph"
+      differs_when: [loops]
+      expect: [{values: [1]}]
       reason: >-
-        For a directed graph graspologic's 'I-DAD' form is D_in^-1/2 (D_in - A) D_in^-1/2
-        with in-degrees (graspologic/utils/utils.py, to_laplacian), and a node without
-        in-links gets 0 on the diagonal; the definition, like NetworkX's
-        normalized_laplacian_matrix, normalizes by out-degrees. Undirected fixtures agree.
+        graph-tool leaves the self-loops out of the normalized Laplacian (its documented formula has
+        D on the diagonal and -A off it): 1 on the diagonal where D^-1/2 (D - A) D^-1/2 has
+        1 - a_vv / d_v. An undirected graph is given as its symmetric digraph, a loop one arc, so
+        that d_v is the entry's and every other cell agrees.
 
 gm_normalized_laplacian_weighted:
   params: {fn: gm_laplacian, normalized: true, weighted: true}
@@ -96,8 +106,7 @@ gm_normalized_laplacian_weighted:
         whose weighted degrees are all positive, the formula's real matrix. Neither is a value
         of the measure.
     graspologic:
-      call: "graspologic.utils.to_laplacian(W, form = 'I-DAD')"
-      expect: [{same_as: definition/gm_normalized_laplacian_weighted_as_graspologic}]
+      call: "graspologic.utils.to_laplacian(W', form = 'I-DAD') transposed: the tool scales by in-degrees, which are the out-degrees when every arc is reversed"
       undefined_when: [negative_weights]
       undefined_reason: >-
         Outside the definition's domain (weights >= 0, see the definition). The tool returns a
@@ -105,12 +114,19 @@ gm_normalized_laplacian_weighted:
         NetworkX in 1,825 and graspologic in 7,491 of the 16,900 entries), and on bea_use71,
         whose weighted degrees are all positive, the formula's real matrix. Neither is a value
         of the measure.
-      differs_when: [directed]
+    graphtool:
+      call: "graph_tool.spectral.laplacian(g, deg = 'out', norm = True, weight) transposed, g the symmetric digraph of an undirected graph"
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        Outside the definition's domain (weights >= 0, see the definition): D^(-1/2) is not real
+        where a weighted degree is negative.
+      differs_when: [loops]
+      expect: [{values: [1]}]
       reason: >-
-        For a directed graph graspologic's 'I-DAD' form is D_in^-1/2 (D_in - A) D_in^-1/2
-        with in-degrees (graspologic/utils/utils.py, to_laplacian), and a node without
-        in-links gets 0 on the diagonal; the definition, like NetworkX's
-        normalized_laplacian_matrix, normalizes by out-degrees. Undirected fixtures agree.
+        graph-tool leaves the self-loops out of the normalized Laplacian (its documented formula has
+        D on the diagonal and -A off it): 1 on the diagonal where D^-1/2 (D - A) D^-1/2 has
+        1 - a_vv / d_v. An undirected graph is given as its symmetric digraph, a loop one arc, so
+        that d_v is the entry's and every other cell agrees.
 
 gm_incidence:
   params: {fn: gm_incidence}
@@ -121,6 +137,13 @@ gm_incidence:
       call: "1 at both endpoints of each edge's column; self-loops empty"
     networkx:
       call: "nx.incidence_matrix(G, edgelist = the fixture's edges in order).toarray()"
+    graphtool:
+      call: "graph_tool.spectral.incidence(g) of the edges read without direction, one column per edge in the fixture's order"
+      differs_when: [loops]
+      expect: [{values: [2]}]
+      reason: >-
+        graph-tool writes 2 at the node of a self-loop, whose column the entry leaves empty as
+        NetworkX does; other columns agree.
 
 gm_incidence_oriented_weighted:
   params: {fn: gm_incidence, oriented: true, weighted: true}
@@ -171,9 +194,20 @@ gm_modularity:
       call: "nx.modularity_matrix(G) or nx.directed_modularity_matrix(G)"
       undefined_when: [multi_edges]
       undefined_reason: NetworkX does not implement the modularity matrices for multigraphs.
+    graphtool:
+      call: "graph_tool.spectral.modularity_matrix(g) transposed, the undirected graph read as its symmetric digraph, a self-loop as one arc: its own undirected graph enters a loop twice, as igraph's does"
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        Without edges the matrix is 0/0 (nan in the entry); graph-tool fills it with zeros, so it is not
+        asked there, nor where the weights add up to 0.
+    pyigraph:
+      call: "Graph.modularity_matrix(directed) of the graph as it is; an undirected graph with self-loops as its symmetric digraph, each loop one arc, because igraph's undirected matrix enters a loop twice (Newman's convention), the entry once"
 
 gm_modularity_weighted:
   params: {fn: gm_modularity, weighted: true}
+  # each side within the rounding of its sums and of A - k k' / m, which nearly cancel where one edge
+  # holds nearly the whole weight (fuzz.md, conditioned tolerances)
+  conditioned: modularity_matrix
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
@@ -184,6 +218,14 @@ gm_modularity_weighted:
       call: "nx.modularity_matrix(G, weight = 'weight') or the directed version"
       undefined_when: [multi_edges]
       undefined_reason: NetworkX does not implement the modularity matrices for multigraphs.
+    graphtool:
+      call: "graph_tool.spectral.modularity_matrix(g, weight) transposed, the undirected graph read as its symmetric digraph, a self-loop as one arc: its own undirected graph enters a loop twice, as igraph's does"
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        Without edges the matrix is 0/0 (nan in the entry); graph-tool fills it with zeros, so it is not
+        asked there, nor where the weights add up to 0.
+    pyigraph:
+      call: "Graph.modularity_matrix(weights, directed) of the graph as it is; an undirected graph with self-loops as its symmetric digraph, each loop one arc, because igraph's undirected matrix enters a loop twice (Newman's convention), the entry once"
 
 gm_fiedler_value:
   non_numbers: [NA]
@@ -230,6 +272,13 @@ gm_fiedler_vector:
         gives the unit vector with its first entry negative.
       expect: [{values: [1, -1]}]
       differs_when: [two_nodes]
+    networkit:
+      call: "nk.algebraic.laplacianEigenvectors(G, cutoff = 1, reverse = True), the second, signed as the entry; G without directions and loops, the edges of a pair as one of their number; NA where G is not connected or the second eigenvalue is repeated"
+      tolerance: {rel: 1.0e-7, abs: 1.0e-7}
+      undefined_when: [one_node, two_nodes]
+      undefined_reason: >-
+        The Krylov solver behind the call finds fewer eigenvectors than the network has nodes: two
+        of them need three nodes.
 
 gm_fiedler_vector_normalized:
   non_numbers: [NA]
@@ -253,6 +302,13 @@ gm_fiedler_vector_normalized:
         vector with its first entry negative.
       expect: [{values: [1, -1]}]
       differs_when: [two_nodes]
+    sknetwork:
+      call: "Spectral(n_components = 1, regularization = 0, normalized = False).fit_transform(A)[:, 0] * sqrt(degree), signed as the entry; A without directions and loops; NA where the network is not connected or the second eigenvalue is repeated"
+      tolerance: {rel: 1.0e-7, abs: 1.0e-7}
+      undefined_when: [one_node, two_nodes]
+      undefined_reason: >-
+        The Krylov solver behind the call finds fewer eigenvectors than the network has nodes: two
+        of them need three nodes.
 
 gm_aperiodic:
   non_numbers: [NA]
@@ -274,6 +330,8 @@ gm_class_matrix:
       call: "edges between classes v % 3 (both entries for undirected edges across classes, once within)"
     networkx:
       call: "nx.attr_matrix(G, node_attr = lambda v: v % 3, rc_order = [0, 1, 2])"
+    graphtool:
+      call: "graph_tool.correlations.corr_hist(g, class, class), three bins, g with every edge as one arc; undirected, the two cells of a pair of classes added and written in both"
 
 gm_class_matrix_weighted:
   params: {fn: gm_class_matrix, weighted: true}
@@ -285,3 +343,5 @@ gm_class_matrix_weighted:
       call: "as gm_class_matrix summing weights"
     networkx:
       call: "nx.attr_matrix(G, edge_attr = 'weight', node_attr = lambda v: v % 3, rc_order = [0, 1, 2])"
+    graphtool:
+      call: "graph_tool.correlations.corr_hist(g, class, class, weight), as gm_class_matrix"

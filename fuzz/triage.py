@@ -932,6 +932,8 @@ def pin_problems(kdir: Path = KNOWN, cases: Path | None = None) -> list[str]:
     found = excuses(load_known(kdir), load_silences(kdir)[1], cases or CASES)
     if "toothless_keys" in pins:        # keys listed as explaining a gross error (scripts/key_teeth.py)
         found["toothless_keys"] = len(table(kdir / "toothless.tsv", ("entry", "tool", "group", "reason")))
+    if "loose_keys" in pins:            # keys listed as excusing another error where their defect is at work
+        found["loose_keys"] = len(table(kdir / "loose.tsv", ("entry", "tool", "group", "plants", "reason")))
     return check_pins(found, pins)
 
 

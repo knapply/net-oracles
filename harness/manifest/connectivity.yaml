@@ -417,6 +417,8 @@ conn_condensation_input:
       call: "nx.condensation(G).graph['mapping']"
     definition:
       call: "components by mutual reachability, numbered by the rank of the time a depth-first search (roots 0..n-1, successors where their first arc appears) finishes each component's first-discovered node, the order in which NetworkX's strongly_connected_components emits them (connectivity_definition_oracle.py, NetworkX not called)"
+    graphtool:
+      call: "graph_tool.topology.label_components(g), g the digraph whose arcs are added in the entry's neighbour order: the numbers follow the order in which its depth-first search completes the components"
 
 conn_condensation_sorted:
   params: {fn: condensation, order: sorted}
@@ -427,6 +429,8 @@ conn_condensation_sorted:
       call: "nx.condensation(H).graph['mapping'], H built from the edges in increasing order"
     definition:
       call: "the same numbering with successors in increasing order (connectivity_definition_oracle.py, NetworkX not called)"
+    graphtool:
+      call: "graph_tool.topology.label_components(g), the arcs added in increasing order: the numbers follow the order in which its depth-first search completes the components"
 
 conn_strong_partition:
   params: {fn: strong_partition}
@@ -456,6 +460,8 @@ conn_attracting:
       call: "nx.attracting_components(G), labelled by nx.condensation(G).graph['mapping'], -1 elsewhere"
     definition:
       call: "the same numbering (successors where their first arc appears) on components that reach no other node, -1 elsewhere (connectivity_definition_oracle.py, NetworkX not called)"
+    graphtool:
+      call: "graph_tool.topology.label_components(g, attractors = True), -1 for a component that is no attractor"
 
 conn_attracting_flags:
   params: {fn: attracting_flags}
