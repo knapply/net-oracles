@@ -16,7 +16,7 @@ bench_main(
     components = function(G, ctx) list(components = components(G, mode = "weak")$no),
     pagerank = function(G, ctx) vec(page_rank(G, damping = 0.85)$vector),
     triangles = function(G, ctx) list(clustering_mean = sig(mean(transitivity(G, type = "local", isolates = "zero")))),
-    betweenness = function(G, ctx) unsupported("no source subset in the R interface"),
+    # no betweenness: the R interface takes no list of sources, so it cannot be given the shared ones
     # mode = "out": the distances from each node along out-arcs (the direction every tool is pinned to)
     closeness = function(G, ctx) closeness_digest(closeness(G, mode = "out", normalized = TRUE)),
     # an unnamed vector in MAN order

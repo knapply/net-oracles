@@ -142,6 +142,26 @@ def closeness_digest(values):
     return vec(vals) | {"unreached": len(dead), "unreached_id_sum": sum(dead)}
 
 
+def betweenness_digest(values, ctx, halved=False, sampled=False):
+    """The digest of a betweenness from the shared sources (bench/reference.py: pair_sum, id_sum,
+    at_sources), node v at values[v], with the tool's documented normalization undone, so that each
+    ordered pair counts once:
+    - `halved`: on an undirected graph the tool counts a pair of nodes once, not once per order;
+    - `sampled`: the tool scales a sum over k pivots to a mean. A node that is no pivot is divided by
+      k (n - 2); a pivot, which cannot be inside its own pairs, by (k - 1) (n - 2)."""
+    import numpy as np
+
+    import reference
+    x = np.array(values, dtype=np.float64)
+    if halved and not ctx.directed:
+        x *= 2
+    if sampled:
+        k = len(ctx.sources)
+        x *= k * (ctx.n - 2)
+        x[ctx.sources] *= (k - 1) / k
+    return reference.digest(x, ctx.sources)
+
+
 # Holland and Leinhardt's 16 triad types in MAN order (the order of measures.yaml triad_census).
 MAN = ["003", "012", "102", "021D", "021U", "021C", "111D", "111U", "030T", "030C", "201", "120D", "120U", "120C", "210", "300"]
 

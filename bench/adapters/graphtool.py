@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # An adapter named like its tool (networkx.py) must not shadow the tool itself.
 sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != HERE]
 sys.path.insert(0, os.path.join(HERE, ".."))
-from common import Adapter, closeness_digest, main, sig, vec  # noqa: E402
+from common import Adapter, betweenness_digest, closeness_digest, main, sig, vec  # noqa: E402
 
 
 class GraphTool(Adapter):
@@ -28,7 +28,8 @@ class GraphTool(Adapter):
             "components": components,
             "pagerank": lambda G, c: (lambda r: lambda: vec(r.a))(gt.pagerank(G, damping=0.85, epsilon=1e-6, max_iter=100)),
             "triangles": self._triangles,
-            "betweenness": lambda G, c: (lambda r: lambda: {"sum": sig(float(r[0].a.sum()))})(gt.betweenness(G, pivots=[G.vertex(s) for s in c.sources])),
+            # its default normalization over pivots, as its published sums show it (tests/test_betweenness.py)
+            "betweenness": lambda G, c: (lambda r: lambda: betweenness_digest(r[0].a, c, sampled=True))(gt.betweenness(G, pivots=[G.vertex(s) for s in c.sources])),
             # on a directed graph graph-tool's closeness uses the distances from each node along out-arcs
             "closeness": lambda G, c: (lambda r: lambda: closeness_digest(r.a))(gt.closeness(G)),
         }

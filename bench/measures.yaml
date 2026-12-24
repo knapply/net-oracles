@@ -100,20 +100,33 @@ measures:
   betweenness:
     label: "betweenness (16 sources)"
     reps: 1
-    what: "Betweenness summed over 16 seeded sources (tools without a source list: 16 random samples, or unsupported)."
+    what: >-
+      Betweenness summed over 16 seeded sources, the same for every tool that can be given them (tools
+      that draw their own: 16 sources of theirs, timed and never compared; or unsupported).
+    # Equal work is held to a reference, not to the other tools: bench/reference.py computes from the
+    # graph file and the shared sources what the digest must be, with the tool's normalization undone.
+    # `pair_sum`, the sum over the nodes, is the whole number that the distances alone give; `id_sum`
+    # (each value times its node's id) and `at_sources` (the values at the 16 sources) see a value that
+    # sits on the wrong node, which the sum does not. A run from other sources is not equal work.
     work:
       default: "exact shortest paths from the 16 shared sources"
       tools:
         networkit: "16 sampled sources (not the shared ones)"
-        nx_parallel: "16 sampled sources (not the shared ones)"
         gapbs: "16 sampled sources (not the shared ones)"
+      reference: [pair_sum, id_sum, at_sources]
+      # digest key -> the class it gives a tool's cell away as: nx-parallel drew its own sources until 2026-12-24
+      marks: {sum_sampled: "16 sampled sources (not the shared ones)"}
+      # tools that cannot be put on this work, and why: their times stand, they never get a ratio
+      no_proof:
+        networkit: "EstimateBetweenness draws its own sources and neither takes nor reports them"
+        gapbs: "bc draws its own sources and divides its scores by the largest one"
     calls:
       networkx: "betweenness_centrality_subset(G, sources, nodes)"
       pyigraph: "G.betweenness(sources=sources)"
       networkit: "centrality.EstimateBetweenness(G, 16, False, True).run()"
       graphtool: "betweenness(G, pivots=sources)"
       gapbs: "bc -i 16"
-      nx-parallel: "betweenness_centrality(G, k=16, backend='parallel')"
+      nx-parallel: "betweenness_centrality(G, k=16, seed=<the shared sources>, backend='parallel')"
   closeness:
     label: closeness
     reps: 1

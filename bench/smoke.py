@@ -2,7 +2,8 @@
 """Per-tool smoke test: the tool installs, answers every measure documented for it in measures.yaml,
 and produces valid rows, through both paths (one-shot run.py and the session protocol of rounds.py).
 Exit 1, with a GitHub error annotation per problem, when anything documented does not come out `ok`,
-or comes out without the digest that proves equal work (verdict.py `work-unproven`).
+or comes out without the digest that proves equal work (verdict.py `work-unproven`), except where
+measures.yaml says why the tool cannot give one (`no_proof`).
 
     python3 bench/smoke.py --tool networkx [--out DIR]
 """
@@ -91,7 +92,8 @@ def main():
                               f"{' '.join(c.get('note', '') for c in mine)[-200:]}")
                 bad += 1
             unproven = [c["graph"]["name"] for c in mine if any(f.startswith("work-unproven") for f in c["flags"])]
-            if unproven:
+            why = ((meas["measures"][mid].get("work") or {}).get("no_proof") or {}).get(a.tool)
+            if unproven and not why:
                 error(a.tool, f"session {mid}: no proof of equal work on {', '.join(unproven)} (the digest lacks the check key)")
                 bad += 1
             for c in mine:

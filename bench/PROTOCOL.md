@@ -52,6 +52,17 @@ the next subject's time.
 | `calib` | none | `seconds` of an empty call (the adapter's own overhead) |
 | `quit` | none | `ok`, then the process exits |
 
+Betweenness is held to the graph itself: the runner computes from the edge file and `PATH.sources` what
+the digest must hold, and records it with the cell (`reference`, `bench/reference.py`). The digest needs
+three things, in full double precision, not rounded, not normalized and with every ordered pair (s, t)
+counted once, on an undirected graph too (double the values of a tool that halves them):
+`pair_sum`, the sum over all nodes, which must be the sum of d(s, t) - 1 over the sources s and the nodes
+t != s they reach; `id_sum`, the sum of each value times its node's id; and `at_sources`, the list of the
+values at the sources, in the order of `PATH.sources`. Each must be within `reference.rtol` of the
+recorded number (8 (n + arcs + 16) 2^-53, the rounding of the sums in double precision). A digest that
+misses is `unequal-work`, which includes a run from other sources; one without the three is
+`work-unproven`.
+
 The `load` answer is checked against the file: a subject whose `n`, `m` or `deg_sq` differs, or on a
 directed graph whose `out_sq` differs (a graph read backwards or symmetrized), or whose `directed`
 differs from the file's flag, is refused for that graph (status `wrong-graph`). The `directed` of the
@@ -84,7 +95,7 @@ class, `samples` (the subject's seconds per call in each timed round, in round o
 and `foreign` (the runner's measurements of the same requests, per call), `order` (position in each
 round), threads, `cpus_allowed` (the CPUs the subject's tasks may run on, read back), repeats
 (`batched` when a call under 50 ms was repeated within one request to at least 50 ms, so that the
-clock, thread and load checks have something to measure), the warm-up, the digest, `memory` and a
+clock, thread and load checks have something to measure), the warm-up, the digest, `reference` (betweenness: what the graph says the digest must be), `memory` and a
 note. A job line (`kind: job`) carries the environment, the mode, the CPU the subjects were held to
 and the load limit; a `refused` line a graph that was not timed, and why. Records never carry
 verdicts: `verdict.py` derives them, and `published.py` derives every published file from the

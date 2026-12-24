@@ -44,7 +44,7 @@ Checklist, for people and for language models:
 2. Implement `version()`, `load(ctx)` (build the tool's graph from `ctx.edges`, an `(m, 2)` uint32 array; `ctx.n`, `ctx.directed`) and `threads(requested)` (0 means every CPU offered; return the number used).
 3. Put one callable per measure in `calls`, `calls[id](G, ctx) -> digest dict` (the call is what is timed). Measure ids are the keys of `measures.yaml`. Leave out what the tool cannot do, or `raise NotImplementedError("why")`: that is recorded as `unsupported`, not as a failure.
 4. Use the tool only through its public interface, and apply the conventions in `measures.yaml` (damping 0.85, tolerance 1e-6, at most 100 iterations; BFS from `ctx.sources[0]`; betweenness from `ctx.sources`).
-5. Digest: small, deterministic numbers (counts, sums rounded to 6 digits with `sig`, `vec`) so tools can be compared; the runner warns when two tools differ on a shared key.
+5. Digest: small, deterministic numbers (counts, sums rounded to 6 digits with `sig`, `vec`) so tools can be compared; the runner warns when two tools differ on a shared key. Betweenness is not rounded: `betweenness_digest(values, ctx)` gives the numbers it is held to (`bench/reference.py`) and undoes the two usual normalizations.
 6. Add the call text per measure under the tool's name in `measures.yaml`, then `python3 bench/run.py --check` and `python3 bench/run.py --suite tiny --tools <tool> --out /tmp/t.csv`.
 7. Name the tool in `data/tools.json` if it is not there, and run `python3 scripts/build.py --check`.
 

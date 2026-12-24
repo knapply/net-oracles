@@ -2,12 +2,28 @@
  {
   "date": "2026-12-24",
   "flag": "work-unproven",
-  "change": "A cell whose digest holds none of its measure's check keys gets no ratio: nothing shows that it did the same work as the cells it was compared with. Its times stay. Until this date such cells had ratios.",
+  "change": "A cell whose digest holds none of its measure's check keys gets no ratio: nothing shows that it did the same work as the cells it was compared with. Its times stay. Until this date such cells had ratios. Betweenness is held to numbers computed from the graph (bench/reference.py): the sum over the nodes, the sum weighted by node id and the values at the shared sources. The records made before that hold a sum rounded to six digits, or a sum from sources the tool drew itself, or nothing, so none of their betweenness cells has a ratio.",
   "cells": {
    "gapbs": {
+    "betweenness": 162,
     "bfs": 162,
     "components": 162,
     "triangles": 162
+   },
+   "graphtool": {
+    "betweenness": 162
+   },
+   "networkit": {
+    "betweenness": 162
+   },
+   "networkx": {
+    "betweenness": 90
+   },
+   "nx_parallel": {
+    "betweenness": 138
+   },
+   "pyigraph": {
+    "betweenness": 162
    }
   }
  }

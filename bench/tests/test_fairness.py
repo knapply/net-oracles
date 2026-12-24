@@ -595,7 +595,7 @@ class Published(unittest.TestCase):
         out = published.derive(self.records)
         ch = json.loads(out["bench/results/hosted-changes.json"])
         self.assertEqual([(c["flag"], c["cells"]) for c in ch], [("work-unproven", {"pyigraph": {"bfs": 3}})])
-        self.assertIn("pyigraph: 3 timed cells (bfs) keep their times and get no ratio", out["bench/results/hosted.md"])
+        self.assertIn("pyigraph: 3 timed cells, bfs: its digest has none of reached", out["bench/results/hosted.md"])
         self.assertIn(",0.2,", out["data/benchmarks/hosted.csv"])
 
     def test_no_candidate_is_published(self):

@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # An adapter named like its tool (networkx.py) must not shadow the tool itself.
 sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != HERE]
 sys.path.insert(0, os.path.join(HERE, ".."))
-from common import Adapter, census_digest, closeness_digest, main, sig, vec  # noqa: E402
+from common import Adapter, betweenness_digest, census_digest, closeness_digest, main, sig, vec  # noqa: E402
 
 
 def _mean(xs):
@@ -30,7 +30,7 @@ class PyIgraph(Adapter):
             "components": lambda G, c: (lambda r: lambda: {"components": len(r)})(G.connected_components(mode="weak")),
             "pagerank": lambda G, c: (lambda r: lambda: vec(r))(G.pagerank(damping=0.85)),
             "triangles": lambda G, c: (lambda r: lambda: {"clustering_mean": sig(_mean(r))})(G.transitivity_local_undirected(mode="zero")),
-            "betweenness": lambda G, c: (lambda r: lambda: {"sum": sig(sum(r))})(G.betweenness(sources=c.sources, directed=c.directed)),
+            "betweenness": lambda G, c: (lambda r: lambda: betweenness_digest(r, c, halved=True))(G.betweenness(sources=c.sources, directed=c.directed)),
             # mode="out": the distances from each node along out-arcs (the default, "all", ignores direction)
             "closeness": lambda G, c: (lambda r: lambda: closeness_digest(r))(G.closeness(mode="out")),
             "triad_census": self._triad_census,

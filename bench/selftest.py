@@ -27,6 +27,8 @@ machine that is in use; it is not a pass). Expectations:
 - inputs: a graph file that differs from its pin by one byte is refused (exit code 3, no cell);
 - equal work: a search of half the graph declared as the full search is flagged unequal-work, the
   honest searches are not; a load answer that does not match the file is refused (wrong-graph);
+- betweenness: held to the graph's own numbers (bench/reference.py): one unit missing, one unit on the
+  wrong node and a run from other sources are each flagged unequal-work; the honest tools are not;
 - direction: on a directed graph, a subject that reads every arc backwards is refused (wrong-graph,
   out_sq), and one that searches as if the graph were undirected is flagged unequal-work;
 - candidate: the example candidate answers every measure on three graphs (one directed, where the
@@ -76,7 +78,8 @@ def main():
     c5 = os.path.join(out, "refused.jsonl")
     c6 = os.path.join(out, "input.jsonl")
     c7 = os.path.join(out, "linger.jsonl")
-    for f in (c1, c2, c3, c4, c5, c6, c7):
+    c8 = os.path.join(out, "between.jsonl")
+    for f in (c1, c2, c3, c4, c5, c6, c7, c8):
         if os.path.exists(f):
             os.remove(f)
     rounds = os.path.join(HERE, "rounds.py")
@@ -88,6 +91,9 @@ def main():
     run([rounds, "--graphs", "road8,kron8,dkron8", "--cache", a.cache, "--threads", "1", "--tools", "networkx,pyigraph",
          "--candidate", cand, "--measures", "bfs,components,pagerank,triangles,betweenness,closeness,triad_census", "--rounds", "7",
          "--out", c2, "--job", "candidate"] + busy_ok)
+    run([rounds, "--graphs", "road8,dkron8", "--adapters-dir", plants, "--cache", a.cache, "--threads", "1", "--aa", "",
+         "--tools", "networkx,pyigraph,plant_bc_lost,plant_bc_moved,plant_bc_sources", "--measures", "betweenness", "--rounds", "7",
+         "--out", c8, "--job", "between"] + busy_ok)
     # one thread each (mode one): every subject is held to one CPU
     run([rounds, "--graphs", "road8", "--adapters-dir", plants, "--cache", a.cache, "--threads", "1", "--aa", "",
          "--tools", "plant_honest,plant_threads,plant_unpin", "--measures", "spin,work,spin_short", "--rounds", "7",
@@ -122,7 +128,7 @@ def main():
          "--measures", "work", "--rounds", "7", "--out", c6, "--job", "input", "--allow-busy"], expect=3)
     import yaml
     meas = yaml.safe_load(open(os.path.join(HERE, "measures.yaml")))
-    jobs, cells, refused = V.read_all([c1, c2, c3, c4, c5, c6, c7])
+    jobs, cells, refused = V.read_all([c1, c2, c3, c4, c5, c6, c7, c8])
     aa, rows, band = V.analyse(jobs, cells, meas)
 
     def cell(job, subj, entry, graph=None):
@@ -198,6 +204,13 @@ def main():
     for c in cell("plants", "plant_wrong_graph", "bfs"):
         if c["status"] != "wrong-graph":
             bad.append(f"wrong-graph plant: status {c['status']}")
+    for g in ("road8", "dkron8"):
+        for t, flag in (("plant_bc_lost", "unequal-work (pair_sum"), ("plant_bc_moved", "unequal-work (id_sum"),
+                        ("plant_bc_sources", "unequal-work (pair_sum")):
+            expect("between", t, "betweenness", flag, graph=g)
+        for t in ("networkx", "pyigraph"):
+            for flag in ("unequal-work", "work-unproven"):
+                expect("between", t, "betweenness", flag, False, graph=g)
     # direction: on the directed graph a backwards reading is refused at load, an undirected search is unequal work
     for c in cell("plants", "plant_reversed", "bfs", "dkron8"):
         if c["status"] != "wrong-graph" or "out_sq" not in c.get("note", ""):
