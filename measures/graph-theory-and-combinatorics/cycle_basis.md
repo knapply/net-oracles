@@ -70,7 +70,7 @@ Measure id: `basis`. Original family: Graph theory and combinatorics.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-basis-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> NetworkX works on the simple network, so parallel edges and repeated self-loops are merged; in the reference value each of them closes a cycle of its own, so its basis has more cycles. NetworkX 3.7 was run. Of 21 comparisons with the reference value 20 agree and 1 differs.
+- <a id="why-basis-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> NetworkX works on the simple network, so parallel edges and repeated self-loops are merged; in the reference value each of them closes a cycle of its own, so its basis has more cycles. NetworkX 3.7 was run. Of 21 comparisons with the reference value 20 agree and 1 differs, on multi\_loops\_und.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

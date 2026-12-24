@@ -48,7 +48,7 @@ Measure id: `saom_sim_mean`. Original family: Statistical fitting.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-saom_sim_mean-rsiena"></a>**[RSiena](../../tools/rsiena.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> When every observed wave is symmetric RSiena takes the network as undirected and simulates its undirected model (F085), a mean of about 5.0 arcs against 9.3 for the directed one. With one arc of the second wave changed, which does not enter the simulation, the two agree. RSiena 1.6.6 was run. Of 28 comparisons with the reference value 24 agree and 4 differ, on complete5\_dir. Findings: [F085](../../findings.html#f085).
+- <a id="why-saom_sim_mean-rsiena"></a>**[RSiena](../../tools/rsiena.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> When every observed wave is symmetric RSiena takes the network as undirected and simulates its undirected model (F085), a mean of about 5.0 arcs against 9.3 for the directed one. With one arc of the second wave changed, which does not enter the simulation, the two agree. RSiena 1.6.6 was run. Of 28 comparisons with the reference value 24 agree and 4 differ, on complete5\_dir and real\_small\_state\_migration. Findings: [F085](../../findings.html#f085).
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

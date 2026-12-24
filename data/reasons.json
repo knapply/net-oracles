@@ -121,7 +121,7 @@
   "measure": "assort",
   "tool": "bctpy",
   "state": "checked-convention",
-  "reason": "BCT works on a binary matrix, so parallel edges count as one tie and the degree is the number of distinct neighbours; the reference value, like NetworkX, counts every edge. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's where they differ. bctpy 0.6.1 was run. Of 28 comparisons with the reference value 26 agree and 2 differ.",
+  "reason": "BCT works on a binary matrix, so parallel edges count as one tie and the degree is the number of distinct neighbours; the reference value, like NetworkX, counts every edge. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's on the networks where that was checked (multi_loops_und). bctpy 0.6.1 was run. Of 28 comparisons with the reference value 26 agree and 2 differ, on multi_loops_und and real_small_senate_month.",
   "short": "Different convention (parallel edges): BCT works on a binary matrix, so parallel edges count as one tie and the degree is the number of distinct neighbours; the reference value, like NetworkX, counts every edge.",
   "reason_incomplete": false,
   "tool_version": "0.6.1",
@@ -145,7 +145,10 @@
     "tags": [
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "multi_loops_und",
+     "real_small_senate_month"
+    ]
    },
    "no_value": {
     "tags": [
@@ -224,7 +227,7 @@
   "measure": "assortativity_degree",
   "tool": "bct",
   "state": "checked-convention",
-  "reason": "BCT puts out-degree and in-degree into Newman's formula for undirected networks, which pools both ends of every arc; the reference value is the correlation of the out-degree at the source with the in-degree at the target (F058). BCT works on a binary matrix, so parallel edges and self-loops are not counted. In a regular network all degrees are equal and the coefficient is 0 / 0: BCT returns NaN, and there is no reference value. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's where they differ. BCT (Octave) 2019-03-03 was run. Of 37 comparisons with the reference value 25 agree and 12 differ, on complete5_dir, complete6, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse and 7 more.",
+  "reason": "BCT puts out-degree and in-degree into Newman's formula for undirected networks, which pools both ends of every arc; the reference value is the correlation of the out-degree at the source with the in-degree at the target (F058). BCT works on a binary matrix, so parallel edges and self-loops are not counted. In a regular network all degrees are equal and the coefficient is 0 / 0: BCT returns NaN, and there is no reference value. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's on the networks where that was checked (multi_loops_und). BCT (Octave) 2019-03-03 was run. Of 37 comparisons with the reference value 25 agree and 12 differ, on gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, real_small_bea_use71, real_small_borders_africa and 6 more.",
   "short": "Different convention (direction): BCT puts out-degree and in-degree into Newman's formula for undirected networks, which pools both ends of every arc; the reference value is the correlation of the out-degree at the source with the in-degree at the target (F058).",
   "reason_incomplete": false,
   "tool_version": "2019-03-03",
@@ -247,18 +250,17 @@
    "differs": {
     "tags": [],
     "named": [
-     "complete5_dir",
-     "complete6",
-     "cycle7_dir",
-     "empty",
      "gnp_dir_dense",
      "gnp_dir_sparse",
      "multi_loops_dir",
      "multi_loops_und",
-     "pair",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_glottolog_chibchan",
+     "real_small_go_slim",
+     "real_small_osm_village",
      "real_weights_dir",
-     "single_node",
-     "two_triangles_isolate",
      "weighted_dir"
     ]
    },
@@ -321,7 +323,7 @@
   "measure": "assortativity_nominal",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "Without edges the coefficient is 0 / 0: NetworkX returns 0, the reference value and igraph NaN. NetworkX 3.7 was run. Of 37 comparisons with the reference value 35 agree and 2 differ.",
+  "reason": "Without edges the coefficient is 0 / 0: NetworkX returns 0, the reference value and igraph NaN. NetworkX 3.7 was run. Of 37 comparisons with the reference value 35 agree and 2 differ, on empty and single_node.",
   "short": "Different convention (undefined values): Without edges the coefficient is 0 / 0: NetworkX returns 0, the reference value and igraph NaN.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -333,7 +335,10 @@
     "tags": [
      "edge_case"
     ],
-    "named": []
+    "named": [
+     "empty",
+     "single_node"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -481,7 +486,7 @@
   "measure": "average_clustering",
   "tool": "bct",
   "state": "checked-convention",
-  "reason": "On directed networks BCT gives Fagiolo's directed coefficients, which weigh the kinds of directed triangles over the total degree; the reference value ignores the direction of ties among neighbours. On undirected simple networks the two agree. BCT (Octave) 2019-03-03 was run. Of 37 comparisons with the reference value 27 agree and 10 differ, on gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_weights_dir and weighted_dir.",
+  "reason": "On directed networks BCT gives Fagiolo's directed coefficients, which weigh the kinds of directed triangles over the total degree; the reference value ignores the direction of ties among neighbours. On undirected simple networks the two agree. BCT (Octave) 2019-03-03 was run. Of 37 comparisons with the reference value 27 agree and 10 differ, on gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe and 4 more.",
   "short": "Different convention (direction): On directed networks BCT gives Fagiolo's directed coefficients, which weigh the kinds of directed triangles over the total degree; the reference value ignores the direction of ties among neighbours.",
   "reason_incomplete": false,
   "tool_version": "2019-03-03",
@@ -495,6 +500,11 @@
      "gnp_dir_dense",
      "gnp_dir_sparse",
      "multi_loops_dir",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_go_slim",
+     "real_small_osm_village",
      "real_weights_dir",
      "weighted_dir"
     ]
@@ -593,7 +603,7 @@
   "measure": "average_clustering",
   "tool": "gephi",
   "state": "checked-convention",
-  "reason": "Gephi counts a self-loop as a neighbour of its node; the reference value leaves loops out. With the loops removed the values are equal, and parallel edges make no difference. Nodes with fewer than two neighbours are left out of Gephi's average. Gephi toolkit 0.11.3 was run. Of 37 comparisons with the reference value 33 agree and 4 differ, on multi_loops_dir and multi_loops_und.",
+  "reason": "Gephi counts a self-loop as a neighbour of its node; the reference value leaves loops out. With the loops removed the values are equal, and parallel edges make no difference. Nodes with fewer than two neighbours are left out of Gephi's average. Gephi toolkit 0.11.3 was run. Of 37 comparisons with the reference value 33 agree and 4 differ, on multi_loops_dir, multi_loops_und, real_small_bea_use71 and real_small_state_migration.",
   "short": "Different convention (self-loops): Gephi counts a self-loop as a neighbour of its node; the reference value leaves loops out.",
   "reason_incomplete": false,
   "tool_version": "0.11.3",
@@ -605,7 +615,9 @@
     "tags": [],
     "named": [
      "multi_loops_dir",
-     "multi_loops_und"
+     "multi_loops_und",
+     "real_small_bea_use71",
+     "real_small_state_migration"
     ]
    },
    "no_value": {
@@ -645,7 +657,7 @@
   "measure": "average_clustering",
   "tool": "jgrapht",
   "state": "checked-convention",
-  "reason": "On a directed network JGraphT counts ordered pairs of neighbours, where the reference value, like NetworkX and igraph, ignores direction, so its value is half as large unless every arc is returned. It also counts parallel edges and self-loops as extra neighbours; the reference value counts each neighbour once. JGraphT 1.5.2 was run. Of 37 comparisons with the reference value 25 agree and 12 differ, on gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, real_weights_dir and weighted_dir.",
+  "reason": "On a directed network JGraphT counts ordered pairs of neighbours, where the reference value, like NetworkX and igraph, ignores direction, so its value is half as large unless every arc is returned. It also counts parallel edges and self-loops as extra neighbours; the reference value counts each neighbour once. JGraphT 1.5.2 was run. Of 37 comparisons with the reference value 25 agree and 12 differ, on gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, real_small_bea_use71, real_small_borders_africa and 6 more.",
   "short": "Different convention (direction, parallel edges and self-loops): On a directed network JGraphT counts ordered pairs of neighbours, where the reference value, like NetworkX and igraph, ignores direction, so its value is half as large unless every arc is returned.",
   "reason_incomplete": false,
   "tool_version": "1.5.2",
@@ -662,6 +674,12 @@
      "gnp_dir_sparse",
      "multi_loops_dir",
      "multi_loops_und",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_go_slim",
+     "real_small_osm_village",
+     "real_small_state_migration",
      "real_weights_dir",
      "weighted_dir"
     ]
@@ -739,7 +757,7 @@
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "With parallel edges NetworkX adds up the degrees of distinct neighbours but divides by a degree that counts every edge; the reference value counts every edge in both. NetworkX 3.7 was run. Of 118 comparisons with the reference value 111 agree and 7 differ.",
+   "reason": "With parallel edges NetworkX adds up the degrees of distinct neighbours but divides by a degree that counts every edge; the reference value counts every edge in both. NetworkX 3.7 was run. Of 118 comparisons with the reference value 111 agree and 7 differ, on multi_loops_dir, multi_loops_und and real_small_go_slim.",
    "short": "Different convention (parallel edges): With parallel edges NetworkX adds up the degrees of distinct neighbours but divides by a degree that counts every edge; the reference value counts every edge in both.",
    "reason_incomplete": false,
    "tool_version": "3.7",
@@ -751,7 +769,11 @@
      "tags": [
       "multi_edges"
      ],
-     "named": []
+     "named": [
+      "multi_loops_dir",
+      "multi_loops_und",
+      "real_small_go_slim"
+     ]
     },
     "no_value": {
      "tags": [],
@@ -861,7 +883,7 @@
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "With parallel edges NetworkX adds up the degrees of distinct neighbours but divides by a degree that counts every edge; the reference value counts every edge in both. NetworkX 3.7 was run. Of 134 comparisons with the reference value 125 agree and 9 differ.",
+   "reason": "With parallel edges NetworkX adds up the degrees of distinct neighbours but divides by a degree that counts every edge; the reference value counts every edge in both. NetworkX 3.7 was run. Of 134 comparisons with the reference value 125 agree and 9 differ, on multi_loops_dir, multi_loops_und and real_small_go_slim.",
    "short": "Different convention (parallel edges): With parallel edges NetworkX adds up the degrees of distinct neighbours but divides by a degree that counts every edge; the reference value counts every edge in both.",
    "reason_incomplete": false,
    "tool_version": "3.7",
@@ -873,7 +895,11 @@
      "tags": [
       "multi_edges"
      ],
-     "named": []
+     "named": [
+      "multi_loops_dir",
+      "multi_loops_und",
+      "real_small_go_slim"
+     ]
     },
     "no_value": {
      "tags": [],
@@ -993,7 +1019,7 @@
   "measure": "basis",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "NetworkX works on the simple network, so parallel edges and repeated self-loops are merged; in the reference value each of them closes a cycle of its own, so its basis has more cycles. NetworkX 3.7 was run. Of 21 comparisons with the reference value 20 agree and 1 differs.",
+  "reason": "NetworkX works on the simple network, so parallel edges and repeated self-loops are merged; in the reference value each of them closes a cycle of its own, so its basis has more cycles. NetworkX 3.7 was run. Of 21 comparisons with the reference value 20 agree and 1 differs, on multi_loops_und.",
   "short": "Different convention (parallel edges): NetworkX works on the simple network, so parallel edges and repeated self-loops are merged; in the reference value each of them closes a cycle of its own, so its basis has more cycles.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -1005,7 +1031,9 @@
     "tags": [
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "multi_loops_und"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -1039,7 +1067,7 @@
   "measure": "betweenness",
   "tool": "bct",
   "state": "checked-convention",
-  "reason": "BCT counts both orderings of a pair of nodes, so on an undirected network its value is exactly twice the reference value. BCT works on a binary matrix, which holds one tie per pair and no self-loops; the reference value counts every edge, parallel edges and loops included. Under the tool's convention, both orderings of an undirected pair) on the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped, the reference value equals the tool's where they differ, for betweenness. Under the tool's convention, both orderings of an undirected pair, the reference value equals the tool's where they differ, for betweenness_weighted. BCT (Octave) 2019-03-03 was run. Of 46 comparisons with the reference value 21 agree and 25 differ, on multi_loops_dir.",
+  "reason": "BCT counts both orderings of a pair of nodes, so on an undirected network its value is exactly twice the reference value. BCT works on a binary matrix, which holds one tie per pair and no self-loops; the reference value counts every edge, parallel edges and loops included. Under the tool's convention, both orderings of an undirected pair) on the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped, the reference value equals the tool's on the networks where that was checked, for betweenness (davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 11 more). Under the tool's convention, both orderings of an undirected pair, the reference value equals the tool's on the networks where that was checked, for betweenness_weighted (les_miserables, real_weights_und, twomode_weighted, uniform_weights and weighted_und). BCT (Octave) 2019-03-03 was run. Of 46 comparisons with the reference value 21 agree and 25 differ, on davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 13 more.",
   "short": "Different convention (normalization, parallel edges and self-loops): BCT counts both orderings of a pair of nodes, so on an undirected network its value is exactly twice the reference value.",
   "reason_incomplete": false,
   "tool_version": "2019-03-03",
@@ -1076,7 +1104,25 @@
      "undirected"
     ],
     "named": [
-     "multi_loops_dir"
+     "davis_twomode",
+     "florentine",
+     "gnp_und_dense",
+     "gnp_und_sparse",
+     "karate",
+     "kite",
+     "les_miserables",
+     "multi_loops_dir",
+     "multi_loops_und",
+     "path10",
+     "real_small_activsg200",
+     "real_small_senate_month",
+     "real_weights_und",
+     "southern_women",
+     "star8",
+     "twomode_random",
+     "twomode_weighted",
+     "uniform_weights",
+     "weighted_und"
     ]
    },
    "no_value": {
@@ -1175,7 +1221,7 @@
   "measure": "betweenness",
   "tool": "bctpy",
   "state": "checked-convention",
-  "reason": "BCT counts both orderings of a pair of nodes, so on an undirected network its value is exactly twice the reference value. It works on a connection matrix, so parallel edges count as one tie (with lengths, the shortest one); the reference value counts each edge. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's where they differ, for betweenness. bctpy 0.6.1 was run. Of 46 comparisons with the reference value 44 agree and 2 differ.",
+  "reason": "BCT counts both orderings of a pair of nodes, so on an undirected network its value is exactly twice the reference value. It works on a connection matrix, so parallel edges count as one tie (with lengths, the shortest one); the reference value counts each edge. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's on the networks where that was checked, for betweenness (multi_loops_dir and multi_loops_und). bctpy 0.6.1 was run. Of 46 comparisons with the reference value 44 agree and 2 differ, on multi_loops_dir and multi_loops_und.",
   "short": "Different convention (normalization and parallel edges): BCT counts both orderings of a pair of nodes, so on an undirected network its value is exactly twice the reference value.",
   "reason_incomplete": false,
   "tool_version": "0.6.1",
@@ -1200,7 +1246,10 @@
     "tags": [
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "multi_loops_dir",
+     "multi_loops_und"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -1263,7 +1312,7 @@
   "measure": "betweenness",
   "tool": "boost",
   "state": "checked-convention",
-  "reason": "Boost's relative_betweenness_centrality divides by (n-1)(n-2)/2 on directed networks too, so its value there is exactly twice the normalized reference value; undirected networks agree. With fewer than three nodes it is 0 / 0 = NaN, where the reference value is 0. Under the tool's convention, normalized by (n-1)(n-2)/2 whatever the direction, the reference value equals the tool's where they differ. Boost Graph Library 1.92 was run. Of 83 comparisons with the reference value 69 agree and 14 differ, on cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_weights_dir and 2 more.",
+  "reason": "Boost's relative_betweenness_centrality divides by (n-1)(n-2)/2 on directed networks too, so its value there is exactly twice the normalized reference value; undirected networks agree. With fewer than three nodes it is 0 / 0 = NaN, where the reference value is 0. Under the tool's convention, normalized by (n-1)(n-2)/2 whatever the direction, the reference value equals the tool's on the networks where that was checked (cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_weights_dir and weighted_dir). Boost Graph Library 1.92 was run. Of 83 comparisons with the reference value 69 agree and 14 differ, on cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71 and 8 more.",
   "short": "Different convention (normalization and undefined values): Boost's relative_betweenness_centrality divides by (n-1)(n-2)/2 on directed networks too, so its value there is exactly twice the normalized reference value; undirected networks agree.",
   "reason_incomplete": false,
   "tool_version": "1.92",
@@ -1292,6 +1341,12 @@
      "gnp_dir_sparse",
      "multi_loops_dir",
      "pair",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_glottolog_chibchan",
+     "real_small_go_slim",
+     "real_small_osm_village",
      "real_weights_dir",
      "single_node",
      "weighted_dir"
@@ -1356,7 +1411,7 @@
   "measure": "betweenness",
   "tool": "gephi",
   "state": "checked-convention",
-  "reason": "With fewer than three nodes the normalizing constant is 0: Gephi returns NaN, the reference value 0, since no node can lie between two others. Gephi toolkit 0.11.3 was run. Of 74 comparisons with the reference value 72 agree and 2 differ.",
+  "reason": "With fewer than three nodes the normalizing constant is 0: Gephi returns NaN, the reference value 0, since no node can lie between two others. Gephi toolkit 0.11.3 was run. Of 74 comparisons with the reference value 72 agree and 2 differ, on pair and single_node.",
   "short": "Different convention (undefined values): With fewer than three nodes the normalizing constant is 0: Gephi returns NaN, the reference value 0, since no node can lie between two others.",
   "reason_incomplete": false,
   "tool_version": "0.11.3",
@@ -1368,7 +1423,10 @@
     "tags": [
      "edge_case"
     ],
-    "named": []
+    "named": [
+     "pair",
+     "single_node"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -1412,7 +1470,7 @@
   "measure": "betweenness",
   "tool": "igraph",
   "state": "checked-convention",
-  "reason": "With fewer than three nodes the normalizing constant is 0: igraph returns NaN, the reference value 0, since no node can lie between two others. igraph (R) 2.3.4 was run. Of 93 comparisons with the reference value 91 agree and 2 differ.",
+  "reason": "With fewer than three nodes the normalizing constant is 0: igraph returns NaN, the reference value 0, since no node can lie between two others. igraph (R) 2.3.4 was run. Of 93 comparisons with the reference value 91 agree and 2 differ, on pair and single_node.",
   "short": "Different convention (undefined values): With fewer than three nodes the normalizing constant is 0: igraph returns NaN, the reference value 0, since no node can lie between two others.",
   "reason_incomplete": false,
   "tool_version": "2.3.4",
@@ -1424,7 +1482,10 @@
     "tags": [
      "edge_case"
     ],
-    "named": []
+    "named": [
+     "pair",
+     "single_node"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -1458,7 +1519,7 @@
   "measure": "betweenness",
   "tool": "jgrapht",
   "state": "checked-convention",
-  "reason": "JGraphT divides undirected betweenness by (n-1)(n-2) rather than (n-1)(n-2)/2, so its normalized value is exactly half the reference value. The values without normalization agree. Under the tool's convention, normalized by (n-1)(n-2) whatever the direction, the reference value equals the tool's where they differ. JGraphT 1.5.2 was run. Of 83 comparisons with the reference value 65 agree and 18 differ.",
+  "reason": "JGraphT divides undirected betweenness by (n-1)(n-2) rather than (n-1)(n-2)/2, so its normalized value is exactly half the reference value. The values without normalization agree. Under the tool's convention, normalized by (n-1)(n-2) whatever the direction, the reference value equals the tool's on the networks where that was checked (davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 10 more). JGraphT 1.5.2 was run. Of 83 comparisons with the reference value 65 agree and 18 differ, on davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 12 more.",
   "short": "Different convention (normalization): JGraphT divides undirected betweenness by (n-1)(n-2) rather than (n-1)(n-2)/2, so its normalized value is exactly half the reference value.",
   "reason_incomplete": false,
   "tool_version": "1.5.2",
@@ -1482,7 +1543,26 @@
     "tags": [
      "undirected"
     ],
-    "named": []
+    "named": [
+     "davis_twomode",
+     "florentine",
+     "gnp_und_dense",
+     "gnp_und_sparse",
+     "karate",
+     "kite",
+     "les_miserables",
+     "multi_loops_und",
+     "path10",
+     "real_small_activsg200",
+     "real_small_senate_month",
+     "real_weights_und",
+     "southern_women",
+     "star8",
+     "twomode_random",
+     "twomode_weighted",
+     "uniform_weights",
+     "weighted_und"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -1546,7 +1626,7 @@
   "measure": "betweenness",
   "tool": "netrankr",
   "state": "checked-convention",
-  "reason": "netrankr reads the network as simple and undirected, with parallel edges as one tie and no self-loops; the reference value counts parallel edges as distinct shortest paths. netrankr's sum counts both orderings of a pair and is halved before the comparison. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's where they differ. netrankr 2.0.0 was run. Of 20 comparisons with the reference value 19 agree and 1 differs.",
+  "reason": "netrankr reads the network as simple and undirected, with parallel edges as one tie and no self-loops; the reference value counts parallel edges as distinct shortest paths. netrankr's sum counts both orderings of a pair and is halved before the comparison. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's on the networks where that was checked (multi_loops_und). netrankr 2.0.0 was run. Of 20 comparisons with the reference value 19 agree and 1 differs, on multi_loops_und.",
   "short": "Different convention (parallel edges and self-loops): netrankr reads the network as simple and undirected, with parallel edges as one tie and no self-loops.",
   "reason_incomplete": false,
   "tool_version": "2.0.0",
@@ -1572,7 +1652,9 @@
      "loops",
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "multi_loops_und"
+    ]
    },
    "no_value": {
     "tags": [
@@ -1635,7 +1717,7 @@
   "measure": "betweenness",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "NetworkX counts parallel edges between two nodes as one shortest path; the reference value, like igraph, counts each parallel edge as a path of its own. With weights, path lengths that are equal in exact arithmetic (1/3 + 1/6 and 1/2) can differ in the last bit; NetworkX compares them exactly and drops one of the tied paths, where the reference value compares with a tolerance. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's where they differ, for betweenness and betweenness_normalized. NetworkX 3.7 was run. Of 93 comparisons with the reference value 86 agree and 7 differ.",
+  "reason": "NetworkX counts parallel edges between two nodes as one shortest path; the reference value, like igraph, counts each parallel edge as a path of its own. With weights, path lengths that are equal in exact arithmetic (1/3 + 1/6 and 1/2) can differ in the last bit; NetworkX compares them exactly and drops one of the tied paths, where the reference value compares with a tolerance. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's on the networks where that was checked, for betweenness and betweenness_normalized (multi_loops_dir and multi_loops_und). NetworkX 3.7 was run. Of 93 comparisons with the reference value 86 agree and 7 differ, on multi_loops_dir, multi_loops_und, real_small_osm_village, weighted_dir and weighted_und.",
   "short": "Different convention (parallel edges and rounding): NetworkX counts parallel edges between two nodes as one shortest path; the reference value, like igraph, counts each parallel edge as a path of its own.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -1671,7 +1753,13 @@
      "integer_weights",
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "multi_loops_dir",
+     "multi_loops_und",
+     "real_small_osm_village",
+     "weighted_dir",
+     "weighted_und"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -1815,7 +1903,7 @@
   "measure": "betweenness",
   "tool": "sna",
   "state": "checked-convention",
-  "reason": "sna works on an adjacency matrix, so parallel edges count as one tie; the reference value counts each edge. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's where they differ. sna 2.8 was run. Of 37 comparisons with the reference value 35 agree and 2 differ.",
+  "reason": "sna works on an adjacency matrix, so parallel edges count as one tie; the reference value counts each edge. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's on the networks where that was checked (multi_loops_dir and multi_loops_und). sna 2.8 was run. Of 37 comparisons with the reference value 35 agree and 2 differ, on multi_loops_dir and multi_loops_und.",
   "short": "Different convention (parallel edges): sna works on an adjacency matrix, so parallel edges count as one tie; the reference value counts each edge.",
   "reason_incomplete": false,
   "tool_version": "2.8",
@@ -1839,7 +1927,10 @@
     "tags": [
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "multi_loops_dir",
+     "multi_loops_und"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -1925,7 +2016,7 @@
   "measure": "betweenness_approx",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "NetworkX counts parallel edges between two nodes as one shortest path; the reference value, like igraph, counts each parallel edge as a path of its own. NetworkX 3.7 was run. Of 46 comparisons with the reference value 44 agree and 2 differ.",
+  "reason": "NetworkX counts parallel edges between two nodes as one shortest path; the reference value, like igraph, counts each parallel edge as a path of its own. NetworkX 3.7 was run. Of 46 comparisons with the reference value 44 agree and 2 differ, on multi_loops_dir and multi_loops_und.",
   "short": "Different convention (parallel edges): NetworkX counts parallel edges between two nodes as one shortest path; the reference value, like igraph, counts each parallel edge as a path of its own.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -1937,7 +2028,10 @@
     "tags": [
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "multi_loops_dir",
+     "multi_loops_und"
+    ]
    },
    "no_value": {
     "tags": [
@@ -2152,7 +2246,7 @@
   "measure": "bonacich",
   "tool": "igraph",
   "state": "checked-convention",
-  "reason": "igraph's power_centrality has no argument for weights and counts edges, so on a weighted network it returns the unweighted scores. sna's bonpow uses the weights and agrees with the reference value. igraph (R) 2.3.4 was run. Of 165 comparisons with the reference value 135 agree and 30 differ.",
+  "reason": "igraph's power_centrality has no argument for weights and counts edges, so on a weighted network it returns the unweighted scores. sna's bonpow uses the weights and agrees with the reference value. igraph (R) 2.3.4 was run. Of 165 comparisons with the reference value 135 agree and 30 differ, on les_miserables, real_small_activsg200, real_small_osm_village, real_small_state_migration, real_weights_dir, real_weights_und and 4 more.",
   "short": "Different convention (weights): igraph's power_centrality has no argument for weights and counts edges, so on a weighted network it returns the unweighted scores. sna's bonpow uses the weights and agrees with the reference value.",
   "reason_incomplete": false,
   "tool_version": "2.3.4",
@@ -2164,7 +2258,18 @@
     "tags": [
      "weighted"
     ],
-    "named": []
+    "named": [
+     "les_miserables",
+     "real_small_activsg200",
+     "real_small_osm_village",
+     "real_small_state_migration",
+     "real_weights_dir",
+     "real_weights_und",
+     "twomode_weighted",
+     "uniform_weights",
+     "weighted_dir",
+     "weighted_und"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -12830,7 +12935,7 @@
   "measure": "centralization:betweenness",
   "tool": "sna",
   "state": "checked-convention",
-  "reason": "sna works on an adjacency matrix, so parallel edges count as one tie; the reference value counts each edge. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's where they differ. sna 2.8 was run. Of 37 comparisons with the reference value 35 agree and 2 differ.",
+  "reason": "sna works on an adjacency matrix, so parallel edges count as one tie; the reference value counts each edge. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's on the networks where that was checked (multi_loops_dir and multi_loops_und). sna 2.8 was run. Of 37 comparisons with the reference value 35 agree and 2 differ, on multi_loops_dir and multi_loops_und.",
   "short": "Different convention (parallel edges): sna works on an adjacency matrix, so parallel edges count as one tie; the reference value counts each edge.",
   "reason_incomplete": false,
   "tool_version": "2.8",
@@ -12854,7 +12959,10 @@
     "tags": [
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "multi_loops_dir",
+     "multi_loops_und"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -13084,7 +13192,7 @@
   "measure": "closeness",
   "tool": "boost",
   "state": "checked-convention",
-  "reason": "Boost's closeness is 1 / (sum of distances), with a huge number standing for a missing path, so a node that cannot reach every other node gets practically 0, and the only node of a one-node network infinity. The reference value sums over the nodes that can be reached, and is undefined for a node that reaches none. Under the tool's convention, 0 for a node that does not reach every other node, as sna, the reference value equals the tool's where they differ. Boost Graph Library 1.92 was run. Of 37 comparisons with the reference value 23 agree and 14 differ, on empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair and 3 more.",
+  "reason": "Boost's closeness is 1 / (sum of distances), with a huge number standing for a missing path, so a node that cannot reach every other node gets practically 0, and the only node of a one-node network infinity. The reference value sums over the nodes that can be reached, and is undefined for a node that reaches none. Under the tool's convention, 0 for a node that does not reach every other node, as sna, the reference value equals the tool's on the networks where that was checked (empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair and 2 more). Boost Graph Library 1.92 was run. Of 37 comparisons with the reference value 23 agree and 14 differ, on empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair and 8 more.",
   "short": "Different convention (unreachable nodes): Boost's closeness is 1 / (sum of distances), with a huge number standing for a missing path, so a node that cannot reach every other node gets practically 0, and the only node of a one-node network infinity.",
   "reason_incomplete": false,
   "tool_version": "1.92",
@@ -13113,6 +13221,11 @@
      "multi_loops_dir",
      "multi_loops_und",
      "pair",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_glottolog_chibchan",
+     "real_small_go_slim",
      "single_node",
      "two_triangles_isolate",
      "weighted_dir"
@@ -13190,7 +13303,7 @@
   "measure": "closeness",
   "tool": "gephi",
   "state": "checked-convention",
-  "reason": "Gephi gives 0 to a node that reaches no other node; the reference value is undefined there. For every other node the two agree. Under the tool's convention, nodes reached / sum of distances, and 0 for a node that reaches no other node, the reference value equals the tool's where they differ. Gephi toolkit 0.11.3 was run. Of 53 comparisons with the reference value 37 agree and 16 differ, on empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair, single_node and 2 more.",
+  "reason": "Gephi gives 0 to a node that reaches no other node; the reference value is undefined there. For every other node the two agree. Under the tool's convention, nodes reached / sum of distances, and 0 for a node that reaches no other node, the reference value equals the tool's on the networks where that was checked (empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair, single_node and 2 more). Gephi toolkit 0.11.3 was run. Of 53 comparisons with the reference value 37 agree and 16 differ, on empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair, real_small_bea_use71 and 7 more.",
   "short": "Different convention (unreachable nodes): Gephi gives 0 to a node that reaches no other node; the reference value is undefined there.",
   "reason_incomplete": false,
   "tool_version": "0.11.3",
@@ -13219,6 +13332,11 @@
      "gnp_und_sparse",
      "multi_loops_und",
      "pair",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_glottolog_chibchan",
+     "real_small_go_slim",
      "single_node",
      "two_triangles_isolate",
      "weighted_dir"
@@ -13322,7 +13440,7 @@
   "measure": "closeness",
   "tool": "jgrapht",
   "state": "checked-convention",
-  "reason": "JGraphT gives 0 to a node that does not reach every other node, and infinity to the only node of a one-node network. The reference value sums over the nodes that can be reached, and is undefined for a node that reaches none. Under the tool's convention, 0 for a node that does not reach every other node, as sna, the reference value equals the tool's where they differ. JGraphT 1.5.2 was run. Of 99 comparisons with the reference value 61 agree and 38 differ, on empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair and 3 more.",
+  "reason": "JGraphT gives 0 to a node that does not reach every other node, and infinity to the only node of a one-node network. The reference value sums over the nodes that can be reached, and is undefined for a node that reaches none. Under the tool's convention, 0 for a node that does not reach every other node, as sna, the reference value equals the tool's on the networks where that was checked (empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair and 2 more). JGraphT 1.5.2 was run. Of 99 comparisons with the reference value 61 agree and 38 differ, on empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair and 8 more.",
   "short": "Different convention (unreachable nodes): JGraphT gives 0 to a node that does not reach every other node, and infinity to the only node of a one-node network.",
   "reason_incomplete": false,
   "tool_version": "1.5.2",
@@ -13354,6 +13472,11 @@
      "multi_loops_dir",
      "multi_loops_und",
      "pair",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_glottolog_chibchan",
+     "real_small_go_slim",
      "single_node",
      "two_triangles_isolate",
      "weighted_dir"
@@ -13524,7 +13647,7 @@
   "measure": "closeness",
   "tool": "netrankr",
   "state": "checked-convention",
-  "reason": "netrankr gives 0 to a node that does not reach every other node, since the sum of distances is then infinite. The reference value sums over the nodes that can be reached, and is undefined for a node that reaches none. Under the tool's convention, 0 for a node that does not reach every other node, as sna, the reference value equals the tool's where they differ. netrankr 2.0.0 was run. Of 20 comparisons with the reference value 17 agree and 3 differ.",
+  "reason": "netrankr gives 0 to a node that does not reach every other node, since the sum of distances is then infinite. The reference value sums over the nodes that can be reached, and is undefined for a node that reaches none. Under the tool's convention, 0 for a node that does not reach every other node, as sna, the reference value equals the tool's on the networks where that was checked (gnp_und_sparse, multi_loops_und and two_triangles_isolate). netrankr 2.0.0 was run. Of 20 comparisons with the reference value 17 agree and 3 differ, on gnp_und_sparse, multi_loops_und and two_triangles_isolate.",
   "short": "Different convention (unreachable nodes): netrankr gives 0 to a node that does not reach every other node, since the sum of distances is then infinite.",
   "reason_incomplete": false,
   "tool_version": "2.0.0",
@@ -13548,7 +13671,11 @@
     "tags": [
      "disconnected"
     ],
-    "named": []
+    "named": [
+     "gnp_und_sparse",
+     "multi_loops_und",
+     "two_triangles_isolate"
+    ]
    },
    "no_value": {
     "tags": [
@@ -13630,7 +13757,7 @@
   "measure": "closeness",
   "tool": "sknetwork",
   "state": "checked-convention",
-  "reason": "scikit-network gives 0 to a node that does not reach every other node. The reference value sums over the nodes that can be reached, and is undefined for a node that reaches none. Under the tool's convention, 0 for a node that does not reach every other node, as sna, the reference value equals the tool's where they differ. scikit-network 0.33.5 was run. Of 30 comparisons with the reference value 23 agree and 7 differ, on gnp_dir_sparse, multi_loops_dir, pair and weighted_dir.",
+  "reason": "scikit-network gives 0 to a node that does not reach every other node. The reference value sums over the nodes that can be reached, and is undefined for a node that reaches none. Under the tool's convention, 0 for a node that does not reach every other node, as sna, the reference value equals the tool's on the networks where that was checked (gnp_dir_sparse, multi_loops_dir, pair and weighted_dir). scikit-network 0.33.5 was run. Of 30 comparisons with the reference value 23 agree and 7 differ, on gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71, real_small_borders_europe, real_small_glottolog_chibchan and 1 more.",
   "short": "Different convention (unreachable nodes): scikit-network gives 0 to a node that does not reach every other node.",
   "reason_incomplete": false,
   "tool_version": "0.33.5",
@@ -13656,6 +13783,9 @@
      "gnp_dir_sparse",
      "multi_loops_dir",
      "pair",
+     "real_small_bea_use71",
+     "real_small_borders_europe",
+     "real_small_glottolog_chibchan",
      "weighted_dir"
     ]
    },
@@ -13795,7 +13925,7 @@
   "measure": "clustering",
   "tool": "bct",
   "state": "checked-convention",
-  "reason": "On directed networks BCT gives Fagiolo's directed coefficients, which weigh the kinds of directed triangles over the total degree; the reference value ignores the direction of ties among neighbours. On undirected simple networks the two agree. Under Fagiolo's directed clustering (NetworkX's clustering of a DiGraph) the reference value equals the tool's where they differ. BCT (Octave) 2019-03-03 was run. Of 37 comparisons with the reference value 27 agree and 10 differ, on gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_weights_dir and weighted_dir.",
+  "reason": "On directed networks BCT gives Fagiolo's directed coefficients, which weigh the kinds of directed triangles over the total degree; the reference value ignores the direction of ties among neighbours. On undirected simple networks the two agree. Under Fagiolo's directed clustering (NetworkX's clustering of a DiGraph) the reference value equals the tool's on the networks where that was checked (gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_weights_dir and weighted_dir). BCT (Octave) 2019-03-03 was run. Of 37 comparisons with the reference value 27 agree and 10 differ, on gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe and 4 more.",
   "short": "Different convention (direction): On directed networks BCT gives Fagiolo's directed coefficients, which weigh the kinds of directed triangles over the total degree; the reference value ignores the direction of ties among neighbours.",
   "reason_incomplete": false,
   "tool_version": "2019-03-03",
@@ -13821,6 +13951,11 @@
      "gnp_dir_dense",
      "gnp_dir_sparse",
      "multi_loops_dir",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_go_slim",
+     "real_small_osm_village",
      "real_weights_dir",
      "weighted_dir"
     ]
@@ -13955,7 +14090,7 @@
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "Gephi counts a self-loop as a neighbour of its node; the reference value leaves loops out. With the loops removed the values are equal, and parallel edges make no difference. Gephi toolkit 0.11.3 was run. Of 37 comparisons with the reference value 33 agree and 4 differ, on multi_loops_dir and multi_loops_und.",
+   "reason": "Gephi counts a self-loop as a neighbour of its node; the reference value leaves loops out. With the loops removed the values are equal, and parallel edges make no difference. Gephi toolkit 0.11.3 was run. Of 37 comparisons with the reference value 33 agree and 4 differ, on multi_loops_dir, multi_loops_und, real_small_bea_use71 and real_small_state_migration.",
    "short": "Different convention (self-loops): Gephi counts a self-loop as a neighbour of its node; the reference value leaves loops out.",
    "reason_incomplete": false,
    "tool_version": "0.11.3",
@@ -13967,7 +14102,9 @@
      "tags": [],
      "named": [
       "multi_loops_dir",
-      "multi_loops_und"
+      "multi_loops_und",
+      "real_small_bea_use71",
+      "real_small_state_migration"
      ]
     },
     "no_value": {
@@ -14029,7 +14166,7 @@
   "measure": "clustering",
   "tool": "jgrapht",
   "state": "checked-convention",
-  "reason": "On a directed network JGraphT counts ordered pairs of neighbours, where the reference value, like NetworkX and igraph, ignores direction, so its value is half as large unless every arc is returned. It also counts parallel edges and self-loops as extra neighbours; the reference value counts each neighbour once. JGraphT 1.5.2 was run. Of 37 comparisons with the reference value 25 agree and 12 differ, on gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, real_weights_dir and weighted_dir.",
+  "reason": "On a directed network JGraphT counts ordered pairs of neighbours, where the reference value, like NetworkX and igraph, ignores direction, so its value is half as large unless every arc is returned. It also counts parallel edges and self-loops as extra neighbours; the reference value counts each neighbour once. JGraphT 1.5.2 was run. Of 37 comparisons with the reference value 25 agree and 12 differ, on gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, real_small_bea_use71, real_small_borders_africa and 6 more.",
   "short": "Different convention (direction, parallel edges and self-loops): On a directed network JGraphT counts ordered pairs of neighbours, where the reference value, like NetworkX and igraph, ignores direction, so its value is half as large unless every arc is returned.",
   "reason_incomplete": false,
   "tool_version": "1.5.2",
@@ -14046,6 +14183,12 @@
      "gnp_dir_sparse",
      "multi_loops_dir",
      "multi_loops_und",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_go_slim",
+     "real_small_osm_village",
+     "real_small_state_migration",
      "real_weights_dir",
      "weighted_dir"
     ]
@@ -14316,7 +14459,7 @@
   "measure": "compare_partitions",
   "tool": "igraph",
   "state": "checked-convention",
-  "reason": "On two nodes, each in a group of its own, the adjusted Rand index is 0 / 0: igraph returns NaN, the reference value 1, as for every other pair of identical partitions. Partitions of no nodes are undefined for the reference value, while igraph returns a value, and for fewer than two nodes igraph's Rand index stops with an error. igraph (R) 2.3.4 was run. Of 183 comparisons with the reference value 182 agree and 1 differs.",
+  "reason": "On two nodes, each in a group of its own, the adjusted Rand index is 0 / 0: igraph returns NaN, the reference value 1, as for every other pair of identical partitions. Partitions of no nodes are undefined for the reference value, while igraph returns a value, and for fewer than two nodes igraph's Rand index stops with an error. igraph (R) 2.3.4 was run. Of 183 comparisons with the reference value 182 agree and 1 differs, on pair.",
   "short": "Different convention (undefined values): On two nodes, each in a group of its own, the adjusted Rand index is 0 / 0: igraph returns NaN, the reference value 1, as for every other pair of identical partitions.",
   "reason_incomplete": false,
   "tool_version": "2.3.4",
@@ -14328,7 +14471,9 @@
     "tags": [
      "two_nodes"
     ],
-    "named": []
+    "named": [
+     "pair"
+    ]
    },
    "no_value": {
     "tags": [
@@ -14666,7 +14811,7 @@
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "NetworkX counts a self-loop in a node's ties, so a loop lowers the share of every other tie, and a node whose only tie is a loop has a value. Burt's measure is about ties to others: the reference value and igraph leave loops out. NetworkX 3.7 was run. Of 48 comparisons with the reference value 42 agree and 6 differ.",
+   "reason": "NetworkX counts a self-loop in a node's ties, so a loop lowers the share of every other tie, and a node whose only tie is a loop has a value. Burt's measure is about ties to others: the reference value and igraph leave loops out. NetworkX 3.7 was run. Of 48 comparisons with the reference value 42 agree and 6 differ, on multi_loops_dir, multi_loops_und, real_small_bea_use71 and real_small_state_migration.",
    "short": "Different convention (self-loops): NetworkX counts a self-loop in a node's ties, so a loop lowers the share of every other tie, and a node whose only tie is a loop has a value.",
    "reason_incomplete": false,
    "tool_version": "3.7",
@@ -14678,7 +14823,12 @@
      "tags": [
       "loops"
      ],
-     "named": []
+     "named": [
+      "multi_loops_dir",
+      "multi_loops_und",
+      "real_small_bea_use71",
+      "real_small_state_migration"
+     ]
     },
     "no_value": {
      "tags": [],
@@ -14855,7 +15005,7 @@
   "measure": "core_subset",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "NetworkX's core_number refuses self-loops and parallel edges, so it was run on the simple network; the reference value, like igraph, counts each parallel edge and each loop in the degree. On a directed network NetworkX finds the core by the total degree but then counts outgoing ties only for the k-corona, so it can miss nodes. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's where they differ, for core_crust and core_shell. NetworkX 3.7 was run. Of 167 comparisons with the reference value 157 agree and 10 differ.",
+  "reason": "NetworkX's core_number refuses self-loops and parallel edges, so it was run on the simple network; the reference value, like igraph, counts each parallel edge and each loop in the degree. On a directed network NetworkX finds the core by the total degree but then counts outgoing ties only for the k-corona, so it can miss nodes. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's on the networks where that was checked, for core_crust and core_shell (multi_loops_dir and multi_loops_und). NetworkX 3.7 was run. Of 167 comparisons with the reference value 157 agree and 10 differ, on multi_loops_dir, multi_loops_und and real_small_go_slim.",
   "short": "Different convention (parallel edges, self-loops and direction): NetworkX's core_number refuses self-loops and parallel edges, so it was run on the simple network; the reference value, like igraph, counts each parallel edge and each loop in the degree.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -14883,7 +15033,11 @@
      "loops",
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "multi_loops_dir",
+     "multi_loops_und",
+     "real_small_go_slim"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -15038,7 +15192,7 @@
   "measure": "coreness",
   "tool": "bct",
   "state": "checked-convention",
-  "reason": "BCT works on a binary matrix, which holds one tie per pair and no self-loops; the reference value counts every edge, parallel edges and loops included. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's where they differ. BCT (Octave) 2019-03-03 was run. Of 21 comparisons with the reference value 20 agree and 1 differs, on multi_loops_und.",
+  "reason": "BCT works on a binary matrix, which holds one tie per pair and no self-loops; the reference value counts every edge, parallel edges and loops included. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's on the networks where that was checked (multi_loops_und). BCT (Octave) 2019-03-03 was run. Of 21 comparisons with the reference value 20 agree and 1 differs, on multi_loops_und.",
   "short": "Different convention (parallel edges and self-loops): BCT works on a binary matrix, which holds one tie per pair and no self-loops; the reference value counts every edge, parallel edges and loops included.",
   "reason_incomplete": false,
   "tool_version": "2019-03-03",
@@ -15118,7 +15272,7 @@
   "measure": "coreness",
   "tool": "bctpy",
   "state": "checked-convention",
-  "reason": "BCT's function takes a binary undirected matrix, so an arc and its return arc are one tie, and so are parallel edges; the reference value, like igraph, counts every edge, in and out. Under the binary undirected reading (as the adjacency-matrix reading, and a directed network symmetrized) the reference value equals the tool's where they differ. bctpy 0.6.1 was run. Of 37 comparisons with the reference value 25 agree and 12 differ.",
+  "reason": "BCT's function takes a binary undirected matrix, so an arc and its return arc are one tie, and so are parallel edges; the reference value, like igraph, counts every edge, in and out. Under the binary undirected reading (as the adjacency-matrix reading, and a directed network symmetrized) the reference value equals the tool's on the networks where that was checked (complete5_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und and real_weights_dir). bctpy 0.6.1 was run. Of 37 comparisons with the reference value 25 agree and 12 differ, on complete5_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, real_small_bea_use71 and 6 more.",
   "short": "Different convention (direction, parallel edges and self-loops): BCT's function takes a binary undirected matrix, so an arc and its return arc are one tie, and so are parallel edges; the reference value, like igraph, counts every edge, in and out.",
   "reason_incomplete": false,
   "tool_version": "0.6.1",
@@ -15145,7 +15299,20 @@
      "directed",
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "complete5_dir",
+     "gnp_dir_dense",
+     "gnp_dir_sparse",
+     "multi_loops_dir",
+     "multi_loops_und",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_go_slim",
+     "real_small_osm_village",
+     "real_small_state_migration",
+     "real_weights_dir"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -15217,7 +15384,7 @@
   "measure": "coreness",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "NetworkX's core_number refuses self-loops and parallel edges, so it was run on the simple network; the reference value, like igraph, counts each parallel edge and each loop in the degree. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's where they differ. NetworkX 3.7 was run. Of 37 comparisons with the reference value 32 agree and 5 differ.",
+  "reason": "NetworkX's core_number refuses self-loops and parallel edges, so it was run on the simple network; the reference value, like igraph, counts each parallel edge and each loop in the degree. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's on the networks where that was checked (multi_loops_dir and multi_loops_und). NetworkX 3.7 was run. Of 37 comparisons with the reference value 32 agree and 5 differ, on multi_loops_dir, multi_loops_und, real_small_bea_use71, real_small_go_slim and real_small_state_migration.",
   "short": "Different convention (parallel edges and self-loops): NetworkX's core_number refuses self-loops and parallel edges, so it was run on the simple network; the reference value, like igraph, counts each parallel edge and each loop in the degree.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -15243,7 +15410,13 @@
      "loops",
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "multi_loops_dir",
+     "multi_loops_und",
+     "real_small_bea_use71",
+     "real_small_go_slim",
+     "real_small_state_migration"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -15290,7 +15463,7 @@
   "measure": "coreness",
   "tool": "rustworkx",
   "state": "checked-convention",
-  "reason": "rustworkx counts distinct neighbours, whatever the number or direction of the ties to them, and drops self-loops; the reference value, like igraph, counts every edge, in and out, and a loop twice. Under the binary undirected reading (as the adjacency-matrix reading, and a directed network symmetrized) the reference value equals the tool's where they differ. rustworkx 0.18.1 was run. Of 37 comparisons with the reference value 25 agree and 12 differ.",
+  "reason": "rustworkx counts distinct neighbours, whatever the number or direction of the ties to them, and drops self-loops; the reference value, like igraph, counts every edge, in and out, and a loop twice. Under the binary undirected reading (as the adjacency-matrix reading, and a directed network symmetrized) the reference value equals the tool's on the networks where that was checked (complete5_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und and real_weights_dir). rustworkx 0.18.1 was run. Of 37 comparisons with the reference value 25 agree and 12 differ, on complete5_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, real_small_bea_use71 and 6 more.",
   "short": "Different convention (direction, parallel edges and self-loops): rustworkx counts distinct neighbours, whatever the number or direction of the ties to them, and drops self-loops; the reference value, like igraph, counts every edge, in and out, and a loop twice.",
   "reason_incomplete": false,
   "tool_version": "0.18.1",
@@ -15318,7 +15491,20 @@
      "loops",
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "complete5_dir",
+     "gnp_dir_dense",
+     "gnp_dir_sparse",
+     "multi_loops_dir",
+     "multi_loops_und",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_go_slim",
+     "real_small_osm_village",
+     "real_small_state_migration",
+     "real_weights_dir"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -15370,7 +15556,7 @@
   "measure": "coreness",
   "tool": "sknetwork",
   "state": "checked-convention",
-  "reason": "scikit-network uses the outgoing ties only, and its sparse matrix counts parallel edges as one; the reference value counts every edge, in and out. scikit-network 0.33.5 was run. Of 37 comparisons with the reference value 21 agree and 16 differ.",
+  "reason": "scikit-network uses the outgoing ties only, and its sparse matrix counts parallel edges as one; the reference value counts every edge, in and out. scikit-network 0.33.5 was run. Of 37 comparisons with the reference value 21 agree and 16 differ, on complete5_dir, cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und and 10 more.",
   "short": "Different convention (direction and parallel edges): scikit-network uses the outgoing ties only, and its sparse matrix counts parallel edges as one; the reference value counts every edge, in and out.",
   "reason_incomplete": false,
   "tool_version": "0.33.5",
@@ -15384,7 +15570,24 @@
      "directed",
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "complete5_dir",
+     "cycle7_dir",
+     "gnp_dir_dense",
+     "gnp_dir_sparse",
+     "multi_loops_dir",
+     "multi_loops_und",
+     "pair",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_glottolog_chibchan",
+     "real_small_go_slim",
+     "real_small_osm_village",
+     "real_small_state_migration",
+     "real_weights_dir",
+     "weighted_dir"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -15524,7 +15727,7 @@
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "NetworkX counts parallel edges between two nodes as one shortest path and shares the value among them; the reference value, like igraph, counts each parallel edge as a path of its own. Under the tool's convention, a pair joined by parallel edges is one shortest path, the reference value equals the tool's where they differ, for cx_bc_all_distinct. Under the tool's convention, the pair's credit shared equally among its parallel edges, the reference value equals the tool's where they differ, for cx_ebc_all_distinct. NetworkX 3.7 was run. Of 363 comparisons with the reference value 359 agree and 4 differ.",
+   "reason": "NetworkX counts parallel edges between two nodes as one shortest path and shares the value among them; the reference value, like igraph, counts each parallel edge as a path of its own. Under the tool's convention, a pair joined by parallel edges is one shortest path, the reference value equals the tool's on the networks where that was checked, for cx_bc_all_distinct (multi_loops_dir and multi_loops_und). Under the tool's convention, the pair's credit shared equally among its parallel edges, the reference value equals the tool's on the networks where that was checked, for cx_ebc_all_distinct (multi_loops_dir and multi_loops_und). NetworkX 3.7 was run. Of 363 comparisons with the reference value 359 agree and 4 differ, on multi_loops_dir and multi_loops_und.",
    "short": "Different convention (parallel edges): NetworkX counts parallel edges between two nodes as one shortest path and shares the value among them; the reference value, like igraph, counts each parallel edge as a path of its own.",
    "reason_incomplete": false,
    "tool_version": "3.7",
@@ -15558,7 +15761,10 @@
      "tags": [
       "multi_edges"
      ],
-     "named": []
+     "named": [
+      "multi_loops_dir",
+      "multi_loops_und"
+     ]
     },
     "no_value": {
      "tags": [],
@@ -15670,7 +15876,7 @@
   "measure": "cx_communicability",
   "tool": "netrankr",
   "state": "checked-convention",
-  "reason": "netrankr reads the network as simple, with parallel edges as one tie and no self-loops; the reference value counts them. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's where they differ. netrankr 2.0.0 was run. Of 20 comparisons with the reference value 19 agree and 1 differs.",
+  "reason": "netrankr reads the network as simple, with parallel edges as one tie and no self-loops; the reference value counts them. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's on the networks where that was checked (multi_loops_und). netrankr 2.0.0 was run. Of 20 comparisons with the reference value 19 agree and 1 differs, on multi_loops_und.",
   "short": "Different convention (parallel edges and self-loops): netrankr reads the network as simple, with parallel edges as one tie and no self-loops; the reference value counts them.",
   "reason_incomplete": false,
   "tool_version": "2.0.0",
@@ -15696,7 +15902,9 @@
      "loops",
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "multi_loops_und"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -16193,7 +16401,7 @@
   "measure": "degree",
   "tool": "bct",
   "state": "checked-convention",
-  "reason": "BCT works on a binary matrix, which holds one tie per pair and no self-loops; the reference value counts every edge, parallel edges and loops included. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's where they differ. BCT (Octave) 2019-03-03 was run. Of 69 comparisons with the reference value 58 agree and 11 differ, on multi_loops_dir and multi_loops_und.",
+  "reason": "BCT works on a binary matrix, which holds one tie per pair and no self-loops; the reference value counts every edge, parallel edges and loops included. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's on the networks where that was checked (multi_loops_dir and multi_loops_und). BCT (Octave) 2019-03-03 was run. Of 69 comparisons with the reference value 58 agree and 11 differ, on multi_loops_dir, multi_loops_und, real_small_bea_use71, real_small_go_slim and real_small_state_migration.",
   "short": "Different convention (parallel edges and self-loops): BCT works on a binary matrix, which holds one tie per pair and no self-loops; the reference value counts every edge, parallel edges and loops included.",
   "reason_incomplete": false,
   "tool_version": "2019-03-03",
@@ -16220,7 +16428,10 @@
     "tags": [],
     "named": [
      "multi_loops_dir",
-     "multi_loops_und"
+     "multi_loops_und",
+     "real_small_bea_use71",
+     "real_small_go_slim",
+     "real_small_state_migration"
     ]
    },
    "no_value": {
@@ -16353,7 +16564,7 @@
   "measure": "degree",
   "tool": "sna",
   "state": "checked-convention",
-  "reason": "sna works on an adjacency matrix, so parallel edges count as one tie, and it leaves self-loops out by default; the reference value counts each edge. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's where they differ. sna 2.8 was run. Of 106 comparisons with the reference value 90 agree and 16 differ.",
+  "reason": "sna works on an adjacency matrix, so parallel edges count as one tie, and it leaves self-loops out by default; the reference value counts each edge. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's on the networks where that was checked (multi_loops_dir and multi_loops_und). sna 2.8 was run. Of 106 comparisons with the reference value 90 agree and 16 differ, on multi_loops_dir, multi_loops_und, real_small_bea_use71, real_small_go_slim and real_small_state_migration.",
   "short": "Different convention (parallel edges and self-loops): sna works on an adjacency matrix, so parallel edges count as one tie, and it leaves self-loops out by default; the reference value counts each edge.",
   "reason_incomplete": false,
   "tool_version": "2.8",
@@ -16382,7 +16593,13 @@
      "loops",
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "multi_loops_dir",
+     "multi_loops_und",
+     "real_small_bea_use71",
+     "real_small_go_slim",
+     "real_small_state_migration"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -16557,7 +16774,7 @@
   "measure": "density",
   "tool": "ergm",
   "state": "checked-convention",
-  "reason": "A network object of statnet holds each tie once and no self-loops, so its edge count is lower than the reference value's where there are parallel edges or loops. For a network of one node ergm gives no density. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's where they differ. ergm (statnet) 4.12.0 was run. Of 72 comparisons with the reference value 67 agree and 5 differ.",
+  "reason": "A network object of statnet holds each tie once and no self-loops, so its edge count is lower than the reference value's where there are parallel edges or loops. For a network of one node ergm gives no density. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's on the networks where that was checked (multi_loops_dir and multi_loops_und). ergm (statnet) 4.12.0 was run. Of 72 comparisons with the reference value 67 agree and 5 differ, on multi_loops_dir, multi_loops_und, real_small_bea_use71, real_small_go_slim and real_small_state_migration.",
   "short": "Different convention (parallel edges and self-loops): A network object of statnet holds each tie once and no self-loops, so its edge count is lower than the reference value's where there are parallel edges or loops.",
   "reason_incomplete": false,
   "tool_version": "4.12.0",
@@ -16583,7 +16800,13 @@
      "loops",
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "multi_loops_dir",
+     "multi_loops_und",
+     "real_small_bea_use71",
+     "real_small_go_slim",
+     "real_small_state_migration"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -16658,7 +16881,7 @@
   "measure": "density",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "For a network of one node, where no edge is possible, NetworkX returns 0; the reference value, igraph and sna give no number. NetworkX 3.7 was run. Of 74 comparisons with the reference value 72 agree and 2 differ.",
+  "reason": "For a network of one node, where no edge is possible, NetworkX returns 0; the reference value, igraph and sna give no number. NetworkX 3.7 was run. Of 74 comparisons with the reference value 72 agree and 2 differ, on single_node.",
   "short": "Different convention (undefined values): For a network of one node, where no edge is possible, NetworkX returns 0; the reference value, igraph and sna give no number.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -16670,7 +16893,9 @@
     "tags": [
      "edge_case"
     ],
-    "named": []
+    "named": [
+     "single_node"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -16729,7 +16954,7 @@
   "measure": "density",
   "tool": "sna",
   "state": "checked-convention",
-  "reason": "sna works on an adjacency matrix, so parallel edges count as one tie and self-loops are left out. Its value is the density of the simplified network. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's where they differ. sna 2.8 was run. Of 74 comparisons with the reference value 69 agree and 5 differ.",
+  "reason": "sna works on an adjacency matrix, so parallel edges count as one tie and self-loops are left out. Its value is the density of the simplified network. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's on the networks where that was checked (multi_loops_dir and multi_loops_und). sna 2.8 was run. Of 74 comparisons with the reference value 69 agree and 5 differ, on multi_loops_dir, multi_loops_und, real_small_bea_use71, real_small_go_slim and real_small_state_migration.",
   "short": "Different convention (parallel edges and self-loops): sna works on an adjacency matrix, so parallel edges count as one tie and self-loops are left out.",
   "reason_incomplete": false,
   "tool_version": "2.8",
@@ -16755,7 +16980,13 @@
      "loops",
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "multi_loops_dir",
+     "multi_loops_und",
+     "real_small_bea_use71",
+     "real_small_go_slim",
+     "real_small_state_migration"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -16967,7 +17198,7 @@
   "measure": "diameter",
   "tool": "boost",
   "state": "checked-convention",
-  "reason": "Boost gives infinity (the largest double) when some node cannot reach another; the reference value is the longest shortest path that exists. Under the tool's convention, infinity when some pair is not joined, the reference value equals the tool's where they differ. Boost Graph Library 1.92 was run. Of 37 comparisons with the reference value 24 agree and 13 differ, on empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair and 2 more.",
+  "reason": "Boost gives infinity (the largest double) when some node cannot reach another; the reference value is the longest shortest path that exists. Under the tool's convention, infinity when some pair is not joined, the reference value equals the tool's on the networks where that was checked (empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair and 2 more). Boost Graph Library 1.92 was run. Of 37 comparisons with the reference value 24 agree and 13 differ, on empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair and 7 more.",
   "short": "Different convention (unreachable nodes): Boost gives infinity (the largest double) when some node cannot reach another; the reference value is the longest shortest path that exists.",
   "reason_incomplete": false,
   "tool_version": "1.92",
@@ -16996,6 +17227,11 @@
      "multi_loops_dir",
      "multi_loops_und",
      "pair",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_glottolog_chibchan",
+     "real_small_go_slim",
      "two_triangles_isolate",
      "weighted_dir"
     ]
@@ -17068,7 +17304,7 @@
   "measure": "diameter",
   "tool": "jgrapht",
   "state": "checked-convention",
-  "reason": "JGraphT gives infinity when some node cannot reach another; the reference value is the longest shortest path that exists. Under the tool's convention, infinity when some pair is not joined, the reference value equals the tool's where they differ. JGraphT 1.5.2 was run. Of 37 comparisons with the reference value 24 agree and 13 differ, on empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair and 2 more.",
+  "reason": "JGraphT gives infinity when some node cannot reach another; the reference value is the longest shortest path that exists. Under the tool's convention, infinity when some pair is not joined, the reference value equals the tool's on the networks where that was checked (empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair and 2 more). JGraphT 1.5.2 was run. Of 37 comparisons with the reference value 24 agree and 13 differ, on empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair and 7 more.",
   "short": "Different convention (unreachable nodes): JGraphT gives infinity when some node cannot reach another; the reference value is the longest shortest path that exists.",
   "reason_incomplete": false,
   "tool_version": "1.5.2",
@@ -17097,6 +17333,11 @@
      "multi_loops_dir",
      "multi_loops_und",
      "pair",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_glottolog_chibchan",
+     "real_small_go_slim",
      "two_triangles_isolate",
      "weighted_dir"
     ]
@@ -17387,7 +17628,7 @@
   "measure": "dm_local_efficiency",
   "tool": "bct",
   "state": "checked-convention",
-  "reason": "BCT works on a binary matrix, which holds one tie per pair and no self-loops; the reference value counts every edge, parallel edges and loops included. Under the tool's convention, a binary matrix has no diagonal, the reference value equals the tool's where they differ. BCT (Octave) 2019-03-03 was run. Of 21 comparisons with the reference value 20 agree and 1 differs, on multi_loops_und.",
+  "reason": "BCT works on a binary matrix, which holds one tie per pair and no self-loops; the reference value counts every edge, parallel edges and loops included. Under the tool's convention, a binary matrix has no diagonal, the reference value equals the tool's on the networks where that was checked (multi_loops_und). BCT (Octave) 2019-03-03 was run. Of 21 comparisons with the reference value 20 agree and 1 differs, on multi_loops_und.",
   "short": "Different convention (parallel edges and self-loops): BCT works on a binary matrix, which holds one tie per pair and no self-loops; the reference value counts every edge, parallel edges and loops included.",
   "reason_incomplete": false,
   "tool_version": "2019-03-03",
@@ -17458,7 +17699,7 @@
   "measure": "dm_local_efficiency",
   "tool": "bctpy",
   "state": "checked-convention",
-  "reason": "A self-loop makes a node its own neighbour in the reference value, as in NetworkX; BCT's matrix has no diagonal, so loops do not count. Under the tool's convention, a binary matrix has no diagonal, the reference value equals the tool's where they differ. bctpy 0.6.1 was run. Of 42 comparisons with the reference value 41 agree and 1 differs.",
+  "reason": "A self-loop makes a node its own neighbour in the reference value, as in NetworkX; BCT's matrix has no diagonal, so loops do not count. Under the tool's convention, a binary matrix has no diagonal, the reference value equals the tool's on the networks where that was checked (multi_loops_und). bctpy 0.6.1 was run. Of 42 comparisons with the reference value 41 agree and 1 differs, on multi_loops_und.",
   "short": "Different convention (self-loops): A self-loop makes a node its own neighbour in the reference value, as in NetworkX; BCT's matrix has no diagonal, so loops do not count.",
   "reason_incomplete": false,
   "tool_version": "0.6.1",
@@ -17482,7 +17723,9 @@
     "tags": [
      "loops"
     ],
-    "named": []
+    "named": [
+     "multi_loops_und"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -17602,7 +17845,7 @@
   "measure": "eccentricity",
   "tool": "bct",
   "state": "checked-convention",
-  "reason": "BCT gives NaN to a node that reaches no other node. On directed networks it follows the direction of arcs, which the reference value ignores here. Under the tool's convention, largest finite distance along arcs, undefined for a node reaching none, the reference value equals the tool's where they differ. BCT (Octave) 2019-03-03 was run. Of 37 comparisons with the reference value 20 agree and 17 differ, on cycle7_dir, empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und and 5 more.",
+  "reason": "BCT gives NaN to a node that reaches no other node. On directed networks it follows the direction of arcs, which the reference value ignores here. Under the tool's convention, largest finite distance along arcs, undefined for a node reaching none, the reference value equals the tool's on the networks where that was checked (cycle7_dir, empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und and 5 more). BCT (Octave) 2019-03-03 was run. Of 37 comparisons with the reference value 20 agree and 17 differ, on cycle7_dir, empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und and 11 more.",
   "short": "Different convention (direction and unreachable nodes): BCT gives NaN to a node that reaches no other node.",
   "reason_incomplete": false,
   "tool_version": "2019-03-03",
@@ -17633,6 +17876,12 @@
      "multi_loops_dir",
      "multi_loops_und",
      "pair",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_glottolog_chibchan",
+     "real_small_go_slim",
+     "real_small_osm_village",
      "real_weights_dir",
      "single_node",
      "two_triangles_isolate",
@@ -17720,7 +17969,7 @@
   "measure": "eccentricity",
   "tool": "boost",
   "state": "checked-convention",
-  "reason": "Boost follows the direction of arcs and gives infinity (the largest double) to a node that cannot reach every other node; the reference value ignores direction here and takes the nodes that can be reached. Under the tool's convention, infinity when some node cannot be reached, following arcs, the reference value equals the tool's where they differ. Boost Graph Library 1.92 was run. Of 53 comparisons with the reference value 27 agree and 26 differ, on cycle7_dir, empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und and 4 more.",
+  "reason": "Boost follows the direction of arcs and gives infinity (the largest double) to a node that cannot reach every other node; the reference value ignores direction here and takes the nodes that can be reached. Under the tool's convention, infinity when some node cannot be reached, following arcs, the reference value equals the tool's on the networks where that was checked (cycle7_dir, empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und and 4 more). Boost Graph Library 1.92 was run. Of 53 comparisons with the reference value 27 agree and 26 differ, on cycle7_dir, empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und and 10 more.",
   "short": "Different convention (direction and unreachable nodes): Boost follows the direction of arcs and gives infinity (the largest double) to a node that cannot reach every other node; the reference value ignores direction here and takes the nodes that can be reached.",
   "reason_incomplete": false,
   "tool_version": "1.92",
@@ -17752,6 +18001,12 @@
      "multi_loops_dir",
      "multi_loops_und",
      "pair",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_glottolog_chibchan",
+     "real_small_go_slim",
+     "real_small_osm_village",
      "real_weights_dir",
      "two_triangles_isolate",
      "weighted_dir"
@@ -17856,7 +18111,7 @@
   "measure": "eccentricity",
   "tool": "jgrapht",
   "state": "checked-convention",
-  "reason": "JGraphT follows the direction of arcs and gives infinity to a node that cannot reach every other node; the reference value ignores direction here and takes the nodes that can be reached. Under the tool's convention, infinity when some node cannot be reached, following arcs, the reference value equals the tool's where they differ. JGraphT 1.5.2 was run. Of 53 comparisons with the reference value 27 agree and 26 differ, on cycle7_dir, empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und and 4 more.",
+  "reason": "JGraphT follows the direction of arcs and gives infinity to a node that cannot reach every other node; the reference value ignores direction here and takes the nodes that can be reached. Under the tool's convention, infinity when some node cannot be reached, following arcs, the reference value equals the tool's on the networks where that was checked (cycle7_dir, empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und and 4 more). JGraphT 1.5.2 was run. Of 53 comparisons with the reference value 27 agree and 26 differ, on cycle7_dir, empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und and 10 more.",
   "short": "Different convention (direction and unreachable nodes): JGraphT follows the direction of arcs and gives infinity to a node that cannot reach every other node; the reference value ignores direction here and takes the nodes that can be reached.",
   "reason_incomplete": false,
   "tool_version": "1.5.2",
@@ -17888,6 +18143,12 @@
      "multi_loops_dir",
      "multi_loops_und",
      "pair",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_glottolog_chibchan",
+     "real_small_go_slim",
+     "real_small_osm_village",
      "real_weights_dir",
      "two_triangles_isolate",
      "weighted_dir"
@@ -18022,7 +18283,7 @@
   "measure": "edge_betweenness",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "NetworkX counts parallel edges between two nodes as one shortest path but gives each of them the whole value, so together they carry more paths than there are; the reference value treats them as distinct shortest paths that share it. With weights, path lengths that are equal in exact arithmetic (1/3 + 1/6 and 1/2) can differ in the last bit; NetworkX compares them exactly and drops one of the tied paths, where the reference value compares with a tolerance. NetworkX 3.7 was run. Of 89 comparisons with the reference value 82 agree and 7 differ.",
+  "reason": "NetworkX counts parallel edges between two nodes as one shortest path but gives each of them the whole value, so together they carry more paths than there are; the reference value treats them as distinct shortest paths that share it. With weights, path lengths that are equal in exact arithmetic (1/3 + 1/6 and 1/2) can differ in the last bit; NetworkX compares them exactly and drops one of the tied paths, where the reference value compares with a tolerance. NetworkX 3.7 was run. Of 89 comparisons with the reference value 82 agree and 7 differ, on multi_loops_dir, multi_loops_und, real_small_osm_village, weighted_dir and weighted_und.",
   "short": "Different convention (parallel edges and rounding): NetworkX counts parallel edges between two nodes as one shortest path but gives each of them the whole value, so together they carry more paths than there are; the reference value treats them as distinct shortest paths that share it.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -18036,7 +18297,13 @@
      "integer_weights",
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "multi_loops_dir",
+     "multi_loops_und",
+     "real_small_osm_village",
+     "weighted_dir",
+     "weighted_und"
+    ]
    },
    "no_value": {
     "tags": [
@@ -18164,7 +18431,7 @@
   "measure": "effective_size",
   "tool": "manynet",
   "state": "checked-convention",
-  "reason": "manynet takes a node's contacts from its outgoing ties only: its value is k - t / k for k contacts with t arcs among them. The reference value takes every contact, in or out, and adds the two directions of a tie. That formula gives manynet's values on every directed network compared without self-loops and parallel edges; how it treats those is not known. On undirected simple networks the two agree. manynet 2.5.0 (netrics 1.2.0) was run. Of 37 comparisons with the reference value 23 agree and 14 differ.",
+  "reason": "manynet takes a node's contacts from its outgoing ties only: its value is k - t / k for k contacts with t arcs among them. The reference value takes every contact, in or out, and adds the two directions of a tie. That formula gives manynet's values on every directed network compared without self-loops and parallel edges; how it treats those is not known. On undirected simple networks the two agree. manynet 2.5.0 (netrics 1.2.0) was run. Of 37 comparisons with the reference value 23 agree and 14 differ, on cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, pair and 8 more.",
   "short": "Different convention (direction): manynet takes a node's contacts from its outgoing ties only: its value is k - t / k for k contacts with t arcs among them.",
   "reason_incomplete": false,
   "tool_version": "manynet 2.5.0 (netrics 1.2.0)",
@@ -18179,7 +18446,22 @@
      "loops",
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "cycle7_dir",
+     "gnp_dir_dense",
+     "gnp_dir_sparse",
+     "multi_loops_dir",
+     "multi_loops_und",
+     "pair",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_glottolog_chibchan",
+     "real_small_go_slim",
+     "real_small_osm_village",
+     "real_weights_dir",
+     "weighted_dir"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -18235,7 +18517,7 @@
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "NetworkX counts a self-loop in a node's ties, where it can even be the strongest one, and with weights it counts a neighbour's loop as redundancy; the reference value leaves loops out. NetworkX 3.7 was run. Of 48 comparisons with the reference value 42 agree and 6 differ.",
+   "reason": "NetworkX counts a self-loop in a node's ties, where it can even be the strongest one, and with weights it counts a neighbour's loop as redundancy; the reference value leaves loops out. NetworkX 3.7 was run. Of 48 comparisons with the reference value 42 agree and 6 differ, on multi_loops_dir, multi_loops_und, real_small_bea_use71 and real_small_state_migration.",
    "short": "Different convention (self-loops): NetworkX counts a self-loop in a node's ties, where it can even be the strongest one, and with weights it counts a neighbour's loop as redundancy; the reference value leaves loops out.",
    "reason_incomplete": false,
    "tool_version": "3.7",
@@ -18247,7 +18529,12 @@
      "tags": [
       "loops"
      ],
-     "named": []
+     "named": [
+      "multi_loops_dir",
+      "multi_loops_und",
+      "real_small_bea_use71",
+      "real_small_state_migration"
+     ]
     },
     "no_value": {
      "tags": [],
@@ -18310,7 +18597,7 @@
   "measure": "efficiency",
   "tool": "manynet",
   "state": "checked-convention",
-  "reason": "manynet takes a node's contacts from its outgoing ties only: its value is k - t / k for k contacts with t arcs among them. The reference value takes every contact, in or out, and adds the two directions of a tie. That formula gives manynet's values on every directed network compared without self-loops and parallel edges; how it treats those is not known. On undirected simple networks the two agree. Its efficiency divides by the total degree, in and out, where the reference value divides by the number of contacts. manynet 2.5.0 (netrics 1.2.0) was run. Of 37 comparisons with the reference value 21 agree and 16 differ.",
+  "reason": "manynet takes a node's contacts from its outgoing ties only: its value is k - t / k for k contacts with t arcs among them. The reference value takes every contact, in or out, and adds the two directions of a tie. That formula gives manynet's values on every directed network compared without self-loops and parallel edges; how it treats those is not known. On undirected simple networks the two agree. Its efficiency divides by the total degree, in and out, where the reference value divides by the number of contacts. manynet 2.5.0 (netrics 1.2.0) was run. Of 37 comparisons with the reference value 21 agree and 16 differ, on complete5_dir, cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und and 10 more.",
   "short": "Different convention (direction): manynet takes a node's contacts from its outgoing ties only: its value is k - t / k for k contacts with t arcs among them.",
   "reason_incomplete": false,
   "tool_version": "manynet 2.5.0 (netrics 1.2.0)",
@@ -18325,7 +18612,24 @@
      "loops",
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "complete5_dir",
+     "cycle7_dir",
+     "gnp_dir_dense",
+     "gnp_dir_sparse",
+     "multi_loops_dir",
+     "multi_loops_und",
+     "pair",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_glottolog_chibchan",
+     "real_small_go_slim",
+     "real_small_osm_village",
+     "real_small_state_migration",
+     "real_weights_dir",
+     "weighted_dir"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -18363,7 +18667,7 @@
   "measure": "efficiency",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "NetworkX counts a self-loop in a node's ties when it computes the effective size; the reference value leaves loops out. NetworkX 3.7 was run. Of 37 comparisons with the reference value 33 agree and 4 differ.",
+  "reason": "NetworkX counts a self-loop in a node's ties when it computes the effective size; the reference value leaves loops out. NetworkX 3.7 was run. Of 37 comparisons with the reference value 33 agree and 4 differ, on multi_loops_dir, multi_loops_und, real_small_bea_use71 and real_small_state_migration.",
   "short": "Different convention (self-loops): NetworkX counts a self-loop in a node's ties when it computes the effective size; the reference value leaves loops out.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -18375,7 +18679,12 @@
     "tags": [
      "loops"
     ],
-    "named": []
+    "named": [
+     "multi_loops_dir",
+     "multi_loops_und",
+     "real_small_bea_use71",
+     "real_small_state_migration"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -18529,7 +18838,7 @@
   "measure": "ei_index",
   "tool": "egor",
   "state": "checked-convention",
-  "reason": "egor counts neighbours: each one once, whatever the number or direction of the ties to it, and no self-loop. The reference value counts ties: every edge in either direction, and a loop as an internal tie. A node without neighbours has no value in either. Under the binary undirected reading (as the adjacency-matrix reading, and a directed network symmetrized): each alter counted once whatever the number or direction of ties the reference value equals the tool's where they differ. egor 1.25.10 was run. Of 37 comparisons with the reference value 26 agree and 11 differ.",
+  "reason": "egor counts neighbours: each one once, whatever the number or direction of the ties to it, and no self-loop. The reference value counts ties: every edge in either direction, and a loop as an internal tie. A node without neighbours has no value in either. Under the binary undirected reading (as the adjacency-matrix reading, and a directed network symmetrized): each alter counted once whatever the number or direction of ties the reference value equals the tool's on the networks where that was checked (gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, real_weights_dir and weighted_dir). egor 1.25.10 was run. Of 37 comparisons with the reference value 26 agree and 11 differ, on gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, real_small_bea_use71, real_small_borders_africa and 5 more.",
   "short": "Different convention (direction, parallel edges and self-loops): egor counts neighbours: each one once, whatever the number or direction of the ties to it, and no self-loop.",
   "reason_incomplete": false,
   "tool_version": "1.25.10",
@@ -18558,7 +18867,19 @@
      "loops",
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "gnp_dir_dense",
+     "gnp_dir_sparse",
+     "multi_loops_dir",
+     "multi_loops_und",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_osm_village",
+     "real_small_state_migration",
+     "real_weights_dir",
+     "weighted_dir"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -18660,7 +18981,7 @@
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "Gephi runs a fixed number of steps without testing for convergence, so its values are up to about 0.01 away from the eigenvector and are compared within 0.02. It counts an undirected self-loop once, where the reference value counts it twice, merges a pair of opposite arcs into one edge, ignores weights, and gives 0 on a network without edges. Under the tool's convention, Gephi counts an undirected self-loop once, the reference value equals the tool's where they differ, for eigenvector. Under the binary undirected reading (as the adjacency-matrix reading, and a directed network symmetrized): Gephi's undirected view merges a pair of opposite arcs the reference value equals the tool's where they differ, for eigenvector_undirected. Gephi toolkit 0.11.3 was run. Of 64 comparisons with the reference value 33 agree and 31 differ, on gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, real_weights_dir and weighted_dir.",
+   "reason": "Gephi runs a fixed number of steps without testing for convergence, so its values are up to about 0.01 away from the eigenvector and are compared within 0.02. It counts an undirected self-loop once, where the reference value counts it twice, merges a pair of opposite arcs into one edge, ignores weights, and gives 0 on a network without edges. Under the tool's convention, Gephi counts an undirected self-loop once, the reference value equals the tool's on the networks where that was checked, for eigenvector (multi_loops_und). Under the binary undirected reading (as the adjacency-matrix reading, and a directed network symmetrized): Gephi's undirected view merges a pair of opposite arcs the reference value equals the tool's on the networks where that was checked, for eigenvector_undirected (gnp_dir_dense, gnp_dir_sparse, real_weights_dir and weighted_dir). Gephi toolkit 0.11.3 was run. Of 64 comparisons with the reference value 33 agree and 31 differ, on empty, gnp_dir_dense, gnp_dir_sparse, les_miserables, multi_loops_dir, multi_loops_und and 15 more.",
    "short": "Different convention (a fixed number of steps, self-loops, direction and weights): Gephi runs a fixed number of steps without testing for convergence, so its values are up to about 0.01 away from the eigenvector and are compared within 0.02.",
    "reason_incomplete": false,
    "tool_version": "0.11.3",
@@ -18699,12 +19020,27 @@
       "weighted"
      ],
      "named": [
+      "empty",
       "gnp_dir_dense",
       "gnp_dir_sparse",
+      "les_miserables",
       "multi_loops_dir",
       "multi_loops_und",
+      "real_small_activsg200",
+      "real_small_bea_use71",
+      "real_small_borders_africa",
+      "real_small_borders_europe",
+      "real_small_glottolog_chibchan",
+      "real_small_go_slim",
+      "real_small_osm_village",
+      "real_small_senate_month",
+      "real_small_state_migration",
       "real_weights_dir",
-      "weighted_dir"
+      "real_weights_und",
+      "single_node",
+      "twomode_weighted",
+      "weighted_dir",
+      "weighted_und"
      ]
     },
     "no_value": {
@@ -18809,7 +19145,7 @@
   "measure": "eigenvector",
   "tool": "graphblas",
   "state": "checked-convention",
-  "reason": "graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge. Under NetworkX's Graph/DiGraph reading (parallel edges collapse, one self-loop per node kept) the reference value equals the tool's where they differ, for eigenvector_networkx. graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0) was run. Of 46 comparisons with the reference value 43 agree and 3 differ.",
+  "reason": "graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge. Under NetworkX's Graph/DiGraph reading (parallel edges collapse, one self-loop per node kept) the reference value equals the tool's on the networks where that was checked, for eigenvector_networkx (multi_loops_dir and multi_loops_und). graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0) was run. Of 46 comparisons with the reference value 43 agree and 3 differ, on multi_loops_dir, multi_loops_und and real_small_activsg200.",
   "short": "Different convention (parallel edges): graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge.",
   "reason_incomplete": false,
   "tool_version": "graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0)",
@@ -18833,7 +19169,11 @@
     "tags": [
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "multi_loops_dir",
+     "multi_loops_und",
+     "real_small_activsg200"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -18928,7 +19268,7 @@
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "The leading eigenvector is not unique when several components share the largest eigenvalue: the split between them then depends on where the solver starts. Where the eigenvalue is simple the two agree, except on a weighted network whose directed cycles make the values alternate, where igraph returns 0 at every node (F104). igraph (R) 2.3.4 was run. Of 65 comparisons with the reference value 63 agree and 2 differ.",
+   "reason": "The leading eigenvector is not unique when several components share the largest eigenvalue: the split between them then depends on where the solver starts. Where the eigenvalue is simple the two agree, except on a weighted network whose directed cycles make the values alternate, where igraph returns 0 at every node (F104). igraph (R) 2.3.4 was run. Of 65 comparisons with the reference value 63 agree and 2 differ, on real_small_osm_village and two_triangles_isolate.",
    "short": "Different convention (several valid answers): The leading eigenvector is not unique when several components share the largest eigenvalue: the split between them then depends on where the solver starts.",
    "reason_incomplete": false,
    "tool_version": "2.3.4",
@@ -18941,7 +19281,10 @@
       "disconnected",
       "not_strongly_connected"
      ],
-     "named": []
+     "named": [
+      "real_small_osm_village",
+      "two_triangles_isolate"
+     ]
     },
     "no_value": {
      "tags": [],
@@ -19491,7 +19834,7 @@
   "measure": "flow_betweenness",
   "tool": "sna",
   "state": "checked-convention",
-  "reason": "sna works on an adjacency matrix, so parallel edges become one tie; the reference value adds their capacities. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's where they differ, for flow_betweenness, flow_betweenness_fractional and flow_betweenness_normalized. sna 2.8 was run. Of 172 comparisons with the reference value 160 agree and 12 differ.",
+  "reason": "sna works on an adjacency matrix, so parallel edges become one tie; the reference value adds their capacities. Under the adjacency-matrix reading (parallel edges collapse into one tie, self-loops dropped) the reference value equals the tool's on the networks where that was checked, for flow_betweenness, flow_betweenness_fractional and flow_betweenness_normalized (multi_loops_dir and multi_loops_und). sna 2.8 was run. Of 172 comparisons with the reference value 160 agree and 12 differ, on multi_loops_dir, multi_loops_und and real_small_go_slim.",
   "short": "Different convention (parallel edges): sna works on an adjacency matrix, so parallel edges become one tie; the reference value adds their capacities.",
   "reason_incomplete": false,
   "tool_version": "2.8",
@@ -19517,7 +19860,11 @@
     "tags": [
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "multi_loops_dir",
+     "multi_loops_und",
+     "real_small_go_slim"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -21108,7 +21455,7 @@
   "measure": "gm_fiedler",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "An eigenvector has no fixed sign or length: for two nodes NetworkX returns [1, -1], the reference value the vector of length 1 whose first entry is negative. NetworkX 3.7 was run. Of 123 comparisons with the reference value 121 agree and 2 differ.",
+  "reason": "An eigenvector has no fixed sign or length: for two nodes NetworkX returns [1, -1], the reference value the vector of length 1 whose first entry is negative. NetworkX 3.7 was run. Of 123 comparisons with the reference value 121 agree and 2 differ, on pair.",
   "short": "Different convention (normalization): An eigenvector has no fixed sign or length: for two nodes NetworkX returns [1, -1], the reference value the vector of length 1 whose first entry is negative.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -21120,7 +21467,9 @@
     "tags": [
      "two_nodes"
     ],
-    "named": []
+    "named": [
+     "pair"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -21244,7 +21593,7 @@
   "measure": "gm_laplacian",
   "tool": "graspologic",
   "state": "checked-convention",
-  "reason": "For a directed network graspologic normalizes by in-degrees and gives a node without incoming ties 0 on the diagonal; the reference value, like NetworkX, normalizes by out-degrees. Undirected networks agree. graspologic 3.4.4 was run. Of 48 comparisons with the reference value 31 agree and 17 differ.",
+  "reason": "For a directed network graspologic normalizes by in-degrees and gives a node without incoming ties 0 on the diagonal; the reference value, like NetworkX, normalizes by out-degrees. Undirected networks agree. graspologic 3.4.4 was run. Of 48 comparisons with the reference value 31 agree and 17 differ, on gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71, real_small_borders_africa and 7 more.",
   "short": "Different convention (direction): For a directed network graspologic normalizes by in-degrees and gives a node without incoming ties 0 on the diagonal; the reference value, like NetworkX, normalizes by out-degrees.",
   "reason_incomplete": false,
   "tool_version": "3.4.4",
@@ -21256,7 +21605,21 @@
     "tags": [
      "directed"
     ],
-    "named": []
+    "named": [
+     "gnp_dir_dense",
+     "gnp_dir_sparse",
+     "multi_loops_dir",
+     "pair",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_glottolog_chibchan",
+     "real_small_go_slim",
+     "real_small_osm_village",
+     "real_small_state_migration",
+     "real_weights_dir",
+     "weighted_dir"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -21480,7 +21843,7 @@
   "measure": "greedy_color",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "The colouring depends on the order in which nodes are visited. NetworkX visits neighbours in the order their edges were added, the reference value in the order of their numbers; the two agree on connected networks whose edges are listed in order. NetworkX 3.7 was run. Of 116 comparisons with the reference value 114 agree and 2 differ.",
+  "reason": "The colouring depends on the order in which nodes are visited. NetworkX visits neighbours in the order their edges were added, the reference value in the order of their numbers; the two agree on connected networks whose edges are listed in order. NetworkX 3.7 was run. Of 116 comparisons with the reference value 114 agree and 2 differ, on multi_loops_und.",
   "short": "Different convention (order of the nodes): The colouring depends on the order in which nodes are visited.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -21493,7 +21856,9 @@
      "disconnected",
      "unsorted_edges"
     ],
-    "named": []
+    "named": [
+     "multi_loops_und"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -21722,7 +22087,7 @@
   "measure": "harmonic",
   "tool": "gephi",
   "state": "checked-convention",
-  "reason": "Gephi divides the sum of 1/d by the number of nodes that can be reached, the reference value by n - 1. The two agree when every node reaches every other. Under the tool's convention, the sum of 1/d divided by the number of nodes reached, 0 if none, not by n - 1, the reference value equals the tool's where they differ. Gephi toolkit 0.11.3 was run. Of 37 comparisons with the reference value 27 agree and 10 differ, on gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und and two_triangles_isolate.",
+  "reason": "Gephi divides the sum of 1/d by the number of nodes that can be reached, the reference value by n - 1. The two agree when every node reaches every other. Under the tool's convention, the sum of 1/d divided by the number of nodes reached, 0 if none, not by n - 1, the reference value equals the tool's on the networks where that was checked (gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und and two_triangles_isolate). Gephi toolkit 0.11.3 was run. Of 37 comparisons with the reference value 27 agree and 10 differ, on gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, real_small_bea_use71, real_small_borders_africa and 4 more.",
   "short": "Different convention (normalization): Gephi divides the sum of 1/d by the number of nodes that can be reached, the reference value by n - 1.",
   "reason_incomplete": false,
   "tool_version": "0.11.3",
@@ -21749,6 +22114,11 @@
      "gnp_und_sparse",
      "multi_loops_dir",
      "multi_loops_und",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_glottolog_chibchan",
+     "real_small_go_slim",
      "two_triangles_isolate"
     ]
    },
@@ -21804,7 +22174,7 @@
   "measure": "harmonic",
   "tool": "sna",
   "state": "checked-convention",
-  "reason": "For a network of one node sna divides 0 by n - 1 = 0 and returns NaN; the reference value and igraph return 0, since there are no other nodes. sna 2.8 was run. Of 37 comparisons with the reference value 36 agree and 1 differs.",
+  "reason": "For a network of one node sna divides 0 by n - 1 = 0 and returns NaN; the reference value and igraph return 0, since there are no other nodes. sna 2.8 was run. Of 37 comparisons with the reference value 36 agree and 1 differs, on single_node.",
   "short": "Different convention (undefined values): For a network of one node sna divides 0 by n - 1 = 0 and returns NaN; the reference value and igraph return 0, since there are no other nodes.",
   "reason_incomplete": false,
   "tool_version": "2.8",
@@ -21816,7 +22186,9 @@
     "tags": [
      "edge_case"
     ],
-    "named": []
+    "named": [
+     "single_node"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -21938,7 +22310,7 @@
   "measure": "hits",
   "tool": "gephi",
   "state": "checked-convention",
-  "reason": "Gephi scales the scores to length 1 and leaves self-loops out; the reference value scales them to a maximum of 1 and counts loops. Without edges Gephi returns 0, where the scores are undefined. Under the tool's convention, unit Euclidean length) and (Gephi's HITS ignores self-loops, the reference value equals the tool's where they differ. Gephi toolkit 0.11.3 was run. Of 70 comparisons with the reference value 2 agree and 68 differ.",
+  "reason": "Gephi scales the scores to length 1 and leaves self-loops out; the reference value scales them to a maximum of 1 and counts loops. Without edges Gephi returns 0, where the scores are undefined. Under the tool's convention, unit Euclidean length) and (Gephi's HITS ignores self-loops, the reference value equals the tool's on the networks where that was checked (complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense and 20 more). Gephi toolkit 0.11.3 was run. Of 70 comparisons with the reference value 2 agree and 68 differ, on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 28 more.",
   "short": "Different convention (normalization, self-loops and undefined values): Gephi scales the scores to length 1 and leaves self-loops out; the reference value scales them to a maximum of 1 and counts loops.",
   "reason_incomplete": false,
   "tool_version": "0.11.3",
@@ -21966,7 +22338,42 @@
      "directed",
      "undirected"
     ],
-    "named": []
+    "named": [
+     "complete5_dir",
+     "complete6",
+     "cycle7_dir",
+     "davis_twomode",
+     "empty",
+     "florentine",
+     "gnp_dir_dense",
+     "gnp_dir_sparse",
+     "gnp_und_dense",
+     "gnp_und_sparse",
+     "karate",
+     "kite",
+     "les_miserables",
+     "multi_loops_dir",
+     "multi_loops_und",
+     "path10",
+     "real_small_activsg200",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_go_slim",
+     "real_small_osm_village",
+     "real_small_state_migration",
+     "real_weights_dir",
+     "real_weights_und",
+     "single_node",
+     "southern_women",
+     "star8",
+     "two_triangles_isolate",
+     "twomode_random",
+     "twomode_weighted",
+     "uniform_weights",
+     "weighted_dir",
+     "weighted_und"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -22094,12 +22501,13 @@
   "measure": "hits",
   "tool": "graphblas",
   "state": "checked-convention",
-  "reason": "graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge. Without edges it returns 0 for every node, where the scores are undefined. Under NetworkX's Graph/DiGraph reading (parallel edges collapse, one self-loop per node kept) the reference value equals the tool's where they differ. graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0) was run. Of 74 comparisons with the reference value 45 agree and 29 differ, on empty and single_node.",
-  "short": "Different convention (parallel edges and undefined values): graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge.",
+  "reason": "graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge. Without edges it returns 0 for every node, where the scores are undefined. Where the largest singular value of the adjacency matrix is repeated, as on undirected two-mode networks, the scores are not unique and depend on the start. Under NetworkX's Graph/DiGraph reading (parallel edges collapse, one self-loop per node kept) the reference value equals the tool's on the networks where that was checked (multi_loops_dir and multi_loops_und). graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0) was run. Of 74 comparisons with the reference value 45 agree and 29 differ, on cycle7_dir, davis_twomode, empty, multi_loops_dir, multi_loops_und, path10 and 9 more.",
+  "short": "Different convention (parallel edges, several valid answers and undefined values): graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge.",
   "reason_incomplete": false,
   "tool_version": "graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0)",
   "convention": [
    "parallel edges",
+   "several valid answers",
    "undefined values"
   ],
   "mapping": [
@@ -22121,8 +22529,21 @@
      "multi_edges"
     ],
     "named": [
+     "cycle7_dir",
+     "davis_twomode",
      "empty",
-     "single_node"
+     "multi_loops_dir",
+     "multi_loops_und",
+     "path10",
+     "real_small_glottolog_chibchan",
+     "real_small_go_slim",
+     "real_small_senate_month",
+     "single_node",
+     "southern_women",
+     "star8",
+     "two_triangles_isolate",
+     "twomode_random",
+     "twomode_weighted"
     ]
    },
    "no_value": {
@@ -22196,7 +22617,7 @@
     }
    }
   ],
-  "why": "graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge. Without edges it returns 0 for every node, where the scores are undefined."
+  "why": "graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge. Without edges it returns 0 for every node, where the scores are undefined. Where the largest singular value of the adjacency matrix is repeated, as on undirected two-mode networks, the scores are not unique and depend on the start."
  },
  {
   "measure": "hits",
@@ -22212,7 +22633,7 @@
   "measure": "hits",
   "tool": "igraph",
   "state": "checked-convention",
-  "reason": "Hub and authority scores are not unique when the largest singular value of the adjacency matrix is repeated, as on undirected two-mode networks, networks with equal components and the directed cycle: which vector a tool returns then depends on its start. Without edges the scores are undefined, and igraph returns numbers. igraph (R) 2.3.4 was run. Of 70 comparisons with the reference value 50 agree and 20 differ.",
+  "reason": "Hub and authority scores are not unique when the largest singular value of the adjacency matrix is repeated, as on undirected two-mode networks, networks with equal components and the directed cycle: which vector a tool returns then depends on its start. Without edges the scores are undefined, and igraph returns numbers. igraph (R) 2.3.4 was run. Of 70 comparisons with the reference value 50 agree and 20 differ, on cycle7_dir, davis_twomode, empty, path10, single_node, southern_women and 4 more.",
   "short": "Different convention (several valid answers and undefined values): Hub and authority scores are not unique when the largest singular value of the adjacency matrix is repeated, as on undirected two-mode networks, networks with equal components and the directed cycle: which vector a tool returns then...",
   "reason_incomplete": false,
   "tool_version": "2.3.4",
@@ -22228,7 +22649,18 @@
      "edge_case",
      "symmetric_nodes"
     ],
-    "named": []
+    "named": [
+     "cycle7_dir",
+     "davis_twomode",
+     "empty",
+     "path10",
+     "single_node",
+     "southern_women",
+     "star8",
+     "two_triangles_isolate",
+     "twomode_random",
+     "twomode_weighted"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -22421,7 +22853,7 @@
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "Hub and authority scores are not unique when the largest singular value of the adjacency matrix is repeated, as on undirected two-mode networks, networks with equal components and the directed cycle: which vector a tool returns then depends on its start. Without edges the scores are undefined, and igraph returns numbers. igraph (Python) 1.0.0 was run. Of 72 comparisons with the reference value 50 agree and 22 differ.",
+   "reason": "Hub and authority scores are not unique when the largest singular value of the adjacency matrix is repeated, as on undirected two-mode networks, networks with equal components and the directed cycle: which vector a tool returns then depends on its start. Without edges the scores are undefined, and igraph returns numbers. igraph (Python) 1.0.0 was run. Of 72 comparisons with the reference value 50 agree and 22 differ, on cycle7_dir, davis_twomode, empty, path10, real_small_senate_month, single_node and 5 more.",
    "short": "Different convention (several valid answers and undefined values): Hub and authority scores are not unique when the largest singular value of the adjacency matrix is repeated, as on undirected two-mode networks, networks with equal components and the directed cycle: which vector a tool returns then...",
    "reason_incomplete": false,
    "tool_version": "1.0.0",
@@ -22437,7 +22869,19 @@
       "edge_case",
       "symmetric_nodes"
      ],
-     "named": []
+     "named": [
+      "cycle7_dir",
+      "davis_twomode",
+      "empty",
+      "path10",
+      "real_small_senate_month",
+      "single_node",
+      "southern_women",
+      "star8",
+      "two_triangles_isolate",
+      "twomode_random",
+      "twomode_weighted"
+     ]
     },
     "no_value": {
      "tags": [],
@@ -22804,7 +23248,7 @@
   "measure": "information_centrality",
   "tool": "sna",
   "state": "checked-convention",
-  "reason": "On a network with more than one component the matrix of the formula is singular, and sna stops or returns rounding noise (F041). It counts parallel edges as one tie, and on a weighted directed network it uses only which pairs are tied, not the weights. On connected undirected networks the two agree. sna 2.8 was run. Of 44 comparisons with the reference value 36 agree and 8 differ.",
+  "reason": "On a network with more than one component the matrix of the formula is singular, and sna stops or returns rounding noise (F041). It counts parallel edges as one tie, and on a weighted directed network it uses only which pairs are tied, not the weights. On connected undirected networks the two agree. sna 2.8 was run. Of 44 comparisons with the reference value 36 agree and 8 differ, on gnp_und_sparse, multi_loops_und, real_small_borders_africa, real_small_go_slim, real_small_osm_village, real_small_state_migration and 2 more.",
   "short": "Different convention (several components, direction, weights and parallel edges): On a network with more than one component the matrix of the formula is singular, and sna stops or returns rounding noise (F041).",
   "reason_incomplete": false,
   "tool_version": "2.8",
@@ -22822,7 +23266,16 @@
      "loops",
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "gnp_und_sparse",
+     "multi_loops_und",
+     "real_small_borders_africa",
+     "real_small_go_slim",
+     "real_small_osm_village",
+     "real_small_state_migration",
+     "real_weights_dir",
+     "weighted_dir"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -23540,7 +23993,7 @@
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "graphblas-algorithms drops the constant term for nodes without incoming ties, so they, and nodes reached only from them, score too little; Katz's definition gives every node at least that constant. Parallel edges also collapse into one. graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0) was run. Of 47 comparisons with the reference value 35 agree and 12 differ, on empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair and 2 more.",
+   "reason": "graphblas-algorithms drops the constant term for nodes without incoming ties, so they, and nodes reached only from them, score too little; Katz's definition gives every node at least that constant. Parallel edges also collapse into one. graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0) was run. Of 47 comparisons with the reference value 35 agree and 12 differ, on empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair and 6 more.",
    "short": "Different convention (nodes without incoming ties and parallel edges): graphblas-algorithms drops the constant term for nodes without incoming ties, so they, and nodes reached only from them, score too little; Katz's definition gives every node at least that constant.",
    "reason_incomplete": false,
    "tool_version": "graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0)",
@@ -23560,6 +24013,10 @@
       "multi_loops_dir",
       "multi_loops_und",
       "pair",
+      "real_small_borders_africa",
+      "real_small_borders_europe",
+      "real_small_glottolog_chibchan",
+      "real_small_go_slim",
       "single_node",
       "two_triangles_isolate"
      ]
@@ -23707,7 +24164,7 @@
   "measure": "kpp_single:distance_fragmentation",
   "tool": "keyplayer",
   "state": "checked-convention",
-  "reason": "keyplayer multiplies every reciprocal distance by the smallest tie value of the network, which keeps its weighted scores between 0 and 1 (F012). Divided by that value they equal the reference value. The measure is undefined in keyplayer when the network left after a node is removed has no ties, and it is compared on undirected networks only. keyplayer 1.0.4 was run. Of 25 comparisons with the reference value 22 agree and 3 differ, on real_weights_und and uniform_weights.",
+  "reason": "keyplayer multiplies every reciprocal distance by the smallest tie value of the network, which keeps its weighted scores between 0 and 1 (F012). Divided by that value they equal the reference value. The measure is undefined in keyplayer when the network left after a node is removed has no ties, and it is compared on undirected networks only. keyplayer 1.0.4 was run. Of 25 comparisons with the reference value 22 agree and 3 differ, on real_small_activsg200, real_weights_und and uniform_weights.",
   "short": "Different convention (normalization and undefined values): keyplayer multiplies every reciprocal distance by the smallest tie value of the network, which keeps its weighted scores between 0 and 1 (F012).",
   "reason_incomplete": false,
   "tool_version": "1.0.4",
@@ -23719,6 +24176,7 @@
    "differs": {
     "tags": [],
     "named": [
+     "real_small_activsg200",
      "real_weights_und",
      "uniform_weights"
     ]
@@ -23792,7 +24250,7 @@
   "measure": "kpp_single:distance_reach",
   "tool": "keyplayer",
   "state": "checked-convention",
-  "reason": "keyplayer multiplies every reciprocal distance by the smallest tie value of the network, which keeps its weighted scores between 0 and 1 (F012). Divided by that value they equal the reference value. For a network without edges keyplayer returns -1, where Borgatti's measure is defined. keyplayer 1.0.4 was run. Of 60 comparisons with the reference value 55 agree and 5 differ, on real_weights_dir, real_weights_und and uniform_weights.",
+  "reason": "keyplayer multiplies every reciprocal distance by the smallest tie value of the network, which keeps its weighted scores between 0 and 1 (F012). Divided by that value they equal the reference value. For a network without edges keyplayer returns -1, where Borgatti's measure is defined. keyplayer 1.0.4 was run. Of 60 comparisons with the reference value 55 agree and 5 differ, on real_small_activsg200, real_small_bea_use71, real_weights_dir, real_weights_und and uniform_weights.",
   "short": "Different convention (normalization and undefined values): keyplayer multiplies every reciprocal distance by the smallest tie value of the network, which keeps its weighted scores between 0 and 1 (F012).",
   "reason_incomplete": false,
   "tool_version": "1.0.4",
@@ -23804,6 +24262,8 @@
    "differs": {
     "tags": [],
     "named": [
+     "real_small_activsg200",
+     "real_small_bea_use71",
      "real_weights_dir",
      "real_weights_und",
      "uniform_weights"
@@ -23910,7 +24370,7 @@
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "Connectedness of one node, where there is no pair to be connected: sna gives 1, the reference value NaN. sna reads a weighted network as ties and no ties, so an edge of weight 0 disappears. Its least upper bounds follow another rule than its help page states (F260). sna 2.8 was run. Of 74 comparisons with the reference value 57 agree and 17 differ.",
+   "reason": "Connectedness of one node, where there is no pair to be connected: sna gives 1, the reference value NaN. sna reads a weighted network as ties and no ties, so an edge of weight 0 disappears. Its least upper bounds follow another rule than its help page states (F260). sna 2.8 was run. Of 74 comparisons with the reference value 57 agree and 17 differ, on empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, real_small_bea_use71 and 7 more.",
    "short": "Differs: Connectedness of one node, where there is no pair to be connected: sna gives 1, the reference value NaN. sna reads a weighted network as ties and no ties, so an edge of weight 0 disappears.",
    "reason_incomplete": false,
    "tool_version": "2.8",
@@ -23927,7 +24387,21 @@
       "one_node",
       "null_graph"
      ],
-     "named": []
+     "named": [
+      "empty",
+      "gnp_dir_sparse",
+      "gnp_und_sparse",
+      "multi_loops_dir",
+      "multi_loops_und",
+      "real_small_bea_use71",
+      "real_small_borders_africa",
+      "real_small_borders_europe",
+      "real_small_glottolog_chibchan",
+      "real_small_go_slim",
+      "single_node",
+      "two_triangles_isolate",
+      "weighted_dir"
+     ]
     },
     "no_value": {
      "tags": [],
@@ -24545,7 +25019,7 @@
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "igraph starts from the connected components, the reference value from the whole network as in Newman's method, so an isolated node is a group of its own in igraph only. Each division follows the signs of an eigenvector, which is not unique, or has entries near 0, on some networks. igraph's division also counts a self-loop once, where its own modularity counts it twice. igraph (R) 2.3.4 was run. Of 40 comparisons with the reference value 37 agree and 3 differ, on mid_plc_und_5000 and mid_plc_und_real_3000.",
+   "reason": "igraph starts from the connected components, the reference value from the whole network as in Newman's method, so an isolated node is a group of its own in igraph only. Each division follows the signs of an eigenvector, which is not unique, or has entries near 0, on some networks. igraph's division also counts a self-loop once, where its own modularity counts it twice. igraph (R) 2.3.4 was run. Of 40 comparisons with the reference value 37 agree and 3 differ, on gnp_und_sparse, les_miserables and real_small_activsg200.",
    "short": "Different convention (several valid answers, several components and self-loops): igraph starts from the connected components, the reference value from the whole network as in Newman's method, so an isolated node is a group of its own in igraph only.",
    "reason_incomplete": false,
    "tool_version": "2.3.4",
@@ -24561,8 +25035,9 @@
       "symmetric_nodes"
      ],
      "named": [
-      "mid_plc_und_5000",
-      "mid_plc_und_real_3000"
+      "gnp_und_sparse",
+      "les_miserables",
+      "real_small_activsg200"
      ]
     },
     "no_value": {
@@ -25128,7 +25603,7 @@
   "measure": "louvain_modularity",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "Without edges modularity is 0 / 0: NetworkX returns 0, the reference value NaN. NetworkX 3.7 was run. Of 84 comparisons with the reference value 50 agree and 34 differ.",
+  "reason": "Without edges modularity is 0 / 0: NetworkX returns 0, the reference value NaN. NetworkX 3.7 was run. Of 84 comparisons with the reference value 50 agree and 34 differ, on davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, les_miserables and 11 more.",
   "short": "Different convention (undefined values): Without edges modularity is 0 / 0: NetworkX returns 0, the reference value NaN.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -25141,7 +25616,25 @@
      "edge_case",
      "edgeless"
     ],
-    "named": []
+    "named": [
+     "davis_twomode",
+     "florentine",
+     "gnp_und_dense",
+     "gnp_und_sparse",
+     "karate",
+     "les_miserables",
+     "multi_loops_und",
+     "path10",
+     "real_small_activsg200",
+     "real_small_senate_month",
+     "real_weights_und",
+     "single_node",
+     "southern_women",
+     "twomode_random",
+     "twomode_weighted",
+     "uniform_weights",
+     "weighted_und"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -25372,7 +25865,7 @@
   "measure": "louvain_quality",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "Without edges modularity is 0 / 0: NetworkX returns 0, the reference value NaN. With weights two random procedures are compared by the mean modularity over many seeds, which agrees within the tolerance on most networks but not on all. NetworkX 3.7 was run. Of 28 comparisons with the reference value 27 agree and 1 differs.",
+  "reason": "Without edges modularity is 0 / 0: NetworkX returns 0, the reference value NaN. With weights two random procedures are compared by the mean modularity over many seeds, which agrees within the tolerance on most networks but not on all. NetworkX 3.7 was run. Of 28 comparisons with the reference value 27 agree and 1 differs, on single_node.",
   "short": "Different convention (undefined values and random choices): Without edges modularity is 0 / 0: NetworkX returns 0, the reference value NaN. With weights two random procedures are compared by the mean modularity over many seeds, which agrees within the tolerance on most networks but not on all.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -25388,7 +25881,9 @@
      "edgeless",
      "undirected"
     ],
-    "named": []
+    "named": [
+     "single_node"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -25454,7 +25949,7 @@
   "measure": "lr_qap",
   "tool": "sna",
   "state": "checked-convention",
-  "reason": "Where every pair of nodes is tied, or none is, the likelihood has no finite maximum: the reference value is undefined there, while sna returns p-values all the same. On the other networks the two agree within the error of the 1,000 permutations. sna 2.8 was run. Of 100 comparisons with the reference value 91 agree and 9 differ, on cycle7_dir, davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 17 more.",
+  "reason": "Where every pair of nodes is tied, or none is, the likelihood has no finite maximum: the reference value is undefined there, while sna returns p-values all the same. On the other networks the two agree within the error of the 1,000 permutations. sna 2.8 was run. Of 100 comparisons with the reference value 91 agree and 9 differ, on complete5_dir, complete6 and empty.",
   "short": "Different convention (undefined values): Where every pair of nodes is tied, or none is, the likelihood has no finite maximum: the reference value is undefined there, while sna returns p-values all the same.",
   "reason_incomplete": false,
   "tool_version": "2.8",
@@ -25462,29 +25957,9 @@
    "differs": {
     "tags": [],
     "named": [
-     "cycle7_dir",
-     "davis_twomode",
-     "florentine",
-     "gnp_dir_dense",
-     "gnp_dir_sparse",
-     "gnp_und_dense",
-     "gnp_und_sparse",
-     "karate",
-     "kite",
-     "les_miserables",
-     "multi_loops_dir",
-     "multi_loops_und",
-     "path10",
-     "real_weights_dir",
-     "real_weights_und",
-     "southern_women",
-     "star8",
-     "two_triangles_isolate",
-     "twomode_random",
-     "twomode_weighted",
-     "uniform_weights",
-     "weighted_dir",
-     "weighted_und"
+     "complete5_dir",
+     "complete6",
+     "empty"
     ]
    },
    "no_value": {
@@ -25854,7 +26329,7 @@
   "measure": "min_basis",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "NetworkX works on the simple network, so parallel edges and repeated self-loops are merged; in the reference value each of them closes a cycle of its own, so its basis has more cycles. NetworkX 3.7 was run. Of 20 comparisons with the reference value 19 agree and 1 differs.",
+  "reason": "NetworkX works on the simple network, so parallel edges and repeated self-loops are merged; in the reference value each of them closes a cycle of its own, so its basis has more cycles. NetworkX 3.7 was run. Of 20 comparisons with the reference value 19 agree and 1 differs, on multi_loops_und.",
   "short": "Different convention (parallel edges): NetworkX works on the simple network, so parallel edges and repeated self-loops are merged; in the reference value each of them closes a cycle of its own, so its basis has more cycles.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -25866,7 +26341,9 @@
     "tags": [
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "multi_loops_und"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -25900,7 +26377,7 @@
   "measure": "min_basis_weights",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "Two parallel edges form a cycle, and so do two parallel self-loops. NetworkX's simple graph keeps one edge per pair of nodes and has no such cycle; the reference value counts it. Under NetworkX's Graph/DiGraph reading (parallel edges collapse, one self-loop per node kept) the reference value equals the tool's where they differ, for cyc_min_basis_weights. NetworkX 3.7 was run. Of 23 comparisons with the reference value 22 agree and 1 differs.",
+  "reason": "Two parallel edges form a cycle, and so do two parallel self-loops. NetworkX's simple graph keeps one edge per pair of nodes and has no such cycle; the reference value counts it. Under NetworkX's Graph/DiGraph reading (parallel edges collapse, one self-loop per node kept) the reference value equals the tool's on the networks where that was checked, for cyc_min_basis_weights (multi_loops_und). NetworkX 3.7 was run. Of 23 comparisons with the reference value 22 agree and 1 differs, on multi_loops_und.",
   "short": "Different convention (parallel edges and self-loops): Two parallel edges form a cycle, and so do two parallel self-loops.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -25925,7 +26402,9 @@
     "tags": [
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "multi_loops_und"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -26127,7 +26606,7 @@
   "measure": "modularity",
   "tool": "cdlib",
   "state": "checked-convention",
-  "reason": "cdlib counts parallel edges inside a community once, while the total and the degrees count every one; the reference value and NetworkX count every edge in all three. Self-loops alone make no difference. cdlib 0.4.1 was run. Of 20 comparisons with the reference value 19 agree and 1 differs.",
+  "reason": "cdlib counts parallel edges inside a community once, while the total and the degrees count every one; the reference value and NetworkX count every edge in all three. Self-loops alone make no difference. cdlib 0.4.1 was run. Of 20 comparisons with the reference value 19 agree and 1 differs, on multi_loops_und.",
   "short": "Different convention (parallel edges): cdlib counts parallel edges inside a community once, while the total and the degrees count every one; the reference value and NetworkX count every edge in all three.",
   "reason_incomplete": false,
   "tool_version": "0.4.1",
@@ -26139,7 +26618,9 @@
     "tags": [
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "multi_loops_und"
+    ]
    },
    "no_value": {
     "tags": [
@@ -26206,7 +26687,7 @@
   "measure": "modularity",
   "tool": "graspologic",
   "state": "checked-convention",
-  "reason": "graspologic counts an undirected self-loop once in the weight inside its community but twice in the degree; the reference value, igraph and NetworkX count it twice in both. graspologic 3.4.4 was run. Of 47 comparisons with the reference value 45 agree and 2 differ.",
+  "reason": "graspologic counts an undirected self-loop once in the weight inside its community but twice in the degree; the reference value, igraph and NetworkX count it twice in both. graspologic 3.4.4 was run. Of 47 comparisons with the reference value 45 agree and 2 differ, on multi_loops_und.",
   "short": "Different convention (self-loops): graspologic counts an undirected self-loop once in the weight inside its community but twice in the degree; the reference value, igraph and NetworkX count it twice in both.",
   "reason_incomplete": false,
   "tool_version": "3.4.4",
@@ -26218,7 +26699,9 @@
     "tags": [
      "loops"
     ],
-    "named": []
+    "named": [
+     "multi_loops_und"
+    ]
    },
    "no_value": {
     "tags": [
@@ -26339,7 +26822,7 @@
   "measure": "modularity",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "When the weights add up to 0, as without edges, modularity is 0 / 0: NetworkX returns 0, the reference value NaN. NetworkX 3.7 was run. Of 86 comparisons with the reference value 82 agree and 4 differ.",
+  "reason": "When the weights add up to 0, as without edges, modularity is 0 / 0: NetworkX returns 0, the reference value NaN. NetworkX 3.7 was run. Of 86 comparisons with the reference value 82 agree and 4 differ, on empty and single_node.",
   "short": "Different convention (undefined values): When the weights add up to 0, as without edges, modularity is 0 / 0: NetworkX returns 0, the reference value NaN.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -26352,7 +26835,10 @@
      "edge_case",
      "edgeless"
     ],
-    "named": []
+    "named": [
+     "empty",
+     "single_node"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -26419,7 +26905,7 @@
   "measure": "modularity",
   "tool": "sknetwork",
   "state": "checked-convention",
-  "reason": "scikit-network counts an undirected self-loop once, both inside its community and in the degree; the reference value, igraph and NetworkX count it twice in both. scikit-network 0.33.5 was run. Of 81 comparisons with the reference value 79 agree and 2 differ.",
+  "reason": "scikit-network counts an undirected self-loop once, both inside its community and in the degree; the reference value, igraph and NetworkX count it twice in both. scikit-network 0.33.5 was run. Of 81 comparisons with the reference value 79 agree and 2 differ, on multi_loops_und.",
   "short": "Different convention (self-loops): scikit-network counts an undirected self-loop once, both inside its community and in the degree; the reference value, igraph and NetworkX count it twice in both.",
   "reason_incomplete": false,
   "tool_version": "0.33.5",
@@ -26431,7 +26917,9 @@
     "tags": [
      "loops"
     ],
-    "named": []
+    "named": [
+     "multi_loops_und"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -26747,7 +27235,7 @@
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge. It also counts a self-loop as the side of a triangle (F106). graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0) was run. Of 21 comparisons with the reference value 16 agree and 5 differ.",
+   "reason": "graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge. It also counts a self-loop as the side of a triangle (F106). graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0) was run. Of 21 comparisons with the reference value 16 agree and 5 differ, on multi_loops_dir, real_small_bea_use71 and real_small_state_migration.",
    "short": "Differs: graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge.",
    "reason_incomplete": false,
    "tool_version": "graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0)",
@@ -26760,7 +27248,11 @@
      "tags": [
       "multi_edges"
      ],
-     "named": []
+     "named": [
+      "multi_loops_dir",
+      "real_small_bea_use71",
+      "real_small_state_migration"
+     ]
     },
     "no_value": {
      "tags": [],
@@ -27003,7 +27495,7 @@
   "measure": "nxs_cd_index",
   "tool": "networkx",
   "state": "checked-convention",
-  "reason": "NetworkX counts every citer published up to the end of the window, also those published before the focal paper, and every citer of a reference whatever its date. Funk and Owen-Smith, and the reference value, count only papers published after the focal paper and within the window. With NetworkX's window the reference value equals NetworkX's, which is rounded to two decimals. Under the tool's convention, citers up to the end of the window, earlier ones included; every citer of a reference in the pool, the reference value equals the tool's where they differ. NetworkX 3.7 was run. Of 48 comparisons with the reference value 3 agree and 45 differ.",
+  "reason": "NetworkX counts every citer published up to the end of the window, also those published before the focal paper, and every citer of a reference whatever its date. Funk and Owen-Smith, and the reference value, count only papers published after the focal paper and within the window. With NetworkX's window the reference value equals NetworkX's, which is rounded to two decimals. Under the tool's convention, citers up to the end of the window, earlier ones included; every citer of a reference in the pool, the reference value equals the tool's on the networks where that was checked (complete5_dir, cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair and 2 more). NetworkX 3.7 was run. Of 48 comparisons with the reference value 3 agree and 45 differ, on complete5_dir, cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair and 9 more.",
   "short": "Different convention (the window of citers): NetworkX counts every citer published up to the end of the window, also those published before the focal paper, and every citer of a reference whatever its date.",
   "reason_incomplete": false,
   "tool_version": "3.7",
@@ -27029,7 +27521,23 @@
     "tags": [
      "directed"
     ],
-    "named": []
+    "named": [
+     "complete5_dir",
+     "cycle7_dir",
+     "gnp_dir_dense",
+     "gnp_dir_sparse",
+     "multi_loops_dir",
+     "pair",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_glottolog_chibchan",
+     "real_small_go_slim",
+     "real_small_osm_village",
+     "real_small_state_migration",
+     "real_weights_dir",
+     "weighted_dir"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -27534,7 +28042,7 @@
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "In the undirected reading of a directed network Gephi merges a pair of opposite arcs into one edge, while the reference value counts each arc. PageRank on the network with such pairs merged gives Gephi's values to 1e-16. Gephi toolkit 0.11.3 was run. Of 62 comparisons with the reference value 45 agree and 17 differ, on gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_weights_dir and weighted_dir.",
+   "reason": "In the undirected reading of a directed network Gephi merges a pair of opposite arcs into one edge, while the reference value counts each arc. PageRank on the network with such pairs merged gives Gephi's values to 1e-16. Gephi toolkit 0.11.3 was run. Of 62 comparisons with the reference value 45 agree and 17 differ, on gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, real_small_bea_use71, real_small_borders_africa and 6 more.",
    "short": "Different convention (direction): In the undirected reading of a directed network Gephi merges a pair of opposite arcs into one edge, while the reference value counts each arc.",
    "reason_incomplete": false,
    "tool_version": "0.11.3",
@@ -27548,6 +28056,13 @@
       "gnp_dir_dense",
       "gnp_dir_sparse",
       "multi_loops_dir",
+      "multi_loops_und",
+      "real_small_bea_use71",
+      "real_small_borders_africa",
+      "real_small_borders_europe",
+      "real_small_go_slim",
+      "real_small_osm_village",
+      "real_small_state_migration",
       "real_weights_dir",
       "weighted_dir"
      ]
@@ -27620,7 +28135,7 @@
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge. Without edges it returns 0 for every node, where PageRank is the same positive value for all. Under NetworkX's Graph/DiGraph reading (parallel edges collapse, one self-loop per node kept) the reference value equals the tool's where they differ, for pagerank, pagerank_networkx, pagerank_personalized, pagerank_personalized_networkx and pagerank_uniform_dangling. graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0) was run. Of 195 comparisons with the reference value 170 agree and 25 differ, on empty and single_node.",
+   "reason": "graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge. Without edges it returns 0 for every node, where PageRank is the same positive value for all. Under NetworkX's Graph/DiGraph reading (parallel edges collapse, one self-loop per node kept) the reference value equals the tool's on the networks where that was checked, for pagerank, pagerank_networkx, pagerank_personalized, pagerank_personalized_networkx and pagerank_uniform_dangling (multi_loops_dir and multi_loops_und). graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0) was run. Of 195 comparisons with the reference value 170 agree and 25 differ, on empty, multi_loops_dir, multi_loops_und, real_small_go_slim and single_node.",
    "short": "Different convention (parallel edges and undefined values): graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one and the last weight wins; the reference value counts each edge.",
    "reason_incomplete": false,
    "tool_version": "graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0)",
@@ -27651,6 +28166,9 @@
      ],
      "named": [
       "empty",
+      "multi_loops_dir",
+      "multi_loops_und",
+      "real_small_go_slim",
       "single_node"
      ]
     },
@@ -27912,7 +28430,7 @@
   "measure": "pagerank",
   "tool": "rustworkx",
   "state": "checked-convention",
-  "reason": "rustworkx counts an undirected self-loop once, as NetworkX does; the reference value, like igraph, counts it twice. On networks of thousands of nodes its iteration also stops a few parts in 10^9 short of the exact solution. Under the tool's convention, an undirected self-loop is one arc, the reference value equals the tool's where they differ, for pagerank and pagerank_personalized. rustworkx 0.18.1 was run. Of 195 comparisons with the reference value 193 agree and 2 differ, on mid_messy_dir_int_2000 and mid_plc_dir_4000.",
+  "reason": "rustworkx counts an undirected self-loop once, as NetworkX does; the reference value, like igraph, counts it twice. On networks of thousands of nodes its iteration also stops a few parts in 10^9 short of the exact solution. Under the tool's convention, an undirected self-loop is one arc, the reference value equals the tool's on the networks where that was checked, for pagerank and pagerank_personalized (multi_loops_und). rustworkx 0.18.1 was run. Of 195 comparisons with the reference value 193 agree and 2 differ, on multi_loops_und.",
   "short": "Different convention (self-loops): rustworkx counts an undirected self-loop once, as NetworkX does; the reference value, like igraph, counts it twice.",
   "reason_incomplete": false,
   "tool_version": "0.18.1",
@@ -27938,8 +28456,7 @@
      "loops"
     ],
     "named": [
-     "mid_messy_dir_int_2000",
-     "mid_plc_dir_4000"
+     "multi_loops_und"
     ]
    },
    "no_value": {
@@ -28103,7 +28620,7 @@
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "scikit-network does not spread the rank of nodes without outgoing ties over the network, so where there are such nodes its scores are not the PageRank the reference value and NetworkX compute. Elsewhere the two agree. scikit-network 0.33.5 was run. Of 150 comparisons with the reference value 105 agree and 45 differ, on gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair, two_triangles_isolate and weighted_dir.",
+   "reason": "scikit-network does not spread the rank of nodes without outgoing ties over the network, so where there are such nodes its scores are not the PageRank the reference value and NetworkX compute. Elsewhere the two agree. scikit-network 0.33.5 was run. Of 150 comparisons with the reference value 105 agree and 45 differ, on gnp_dir_sparse, gnp_und_sparse, multi_loops_und, pair, real_small_bea_use71, real_small_borders_africa and 5 more.",
    "short": "Different convention (nodes without outgoing ties): scikit-network does not spread the rank of nodes without outgoing ties over the network, so where there are such nodes its scores are not the PageRank the reference value and NetworkX compute.",
    "reason_incomplete": false,
    "tool_version": "0.33.5",
@@ -28118,6 +28635,11 @@
       "gnp_und_sparse",
       "multi_loops_und",
       "pair",
+      "real_small_bea_use71",
+      "real_small_borders_africa",
+      "real_small_borders_europe",
+      "real_small_glottolog_chibchan",
+      "real_small_go_slim",
       "two_triangles_isolate",
       "weighted_dir"
      ]
@@ -28802,7 +29324,7 @@
   "measure": "pn_centrality",
   "tool": "signnet",
   "state": "checked-convention",
-  "reason": "On a directed network signnet solves another system of equations: a node's value for sent ties is built from the values for received ties of the nodes it sends to, and back (F162). The reference value applies equation 3 of Everett and Borgatti (2014) to the directed matrix. signnet's system gives its values on every directed network compared, and undirected networks agree. signnet 1.1.0 was run. Of 88 comparisons with the reference value 49 agree and 39 differ.",
+  "reason": "On a directed network signnet solves another system of equations: a node's value for sent ties is built from the values for received ties of the nodes it sends to, and back (F162). The reference value applies equation 3 of Everett and Borgatti (2014) to the directed matrix. signnet's system gives its values on every directed network compared, and undirected networks agree. signnet 1.1.0 was run. Of 88 comparisons with the reference value 49 agree and 39 differ, on cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71 and 8 more.",
   "short": "Different convention (direction): On a directed network signnet solves another system of equations: a node's value for sent ties is built from the values for received ties of the nodes it sends to, and back (F162).",
   "reason_incomplete": false,
   "tool_version": "1.1.0",
@@ -28814,7 +29336,22 @@
     "tags": [
      "directed"
     ],
-    "named": []
+    "named": [
+     "cycle7_dir",
+     "gnp_dir_dense",
+     "gnp_dir_sparse",
+     "multi_loops_dir",
+     "pair",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_glottolog_chibchan",
+     "real_small_go_slim",
+     "real_small_osm_village",
+     "real_small_state_migration",
+     "real_weights_dir",
+     "weighted_dir"
+    ]
    },
    "no_value": {
     "tags": [
@@ -29053,7 +29590,7 @@
   "measure": "radius",
   "tool": "bct",
   "state": "checked-convention",
-  "reason": "BCT takes the smallest eccentricity over the nodes that reach at least one other, so isolated nodes do not count, and gives NaN when no node reaches another; the reference value counts an isolated node as 0. On directed networks it follows the direction of arcs, which the reference value ignores here. Under the tool's convention, largest finite distance along arcs, undefined for a node reaching none, the reference value equals the tool's where they differ. BCT (Octave) 2019-03-03 was run. Of 37 comparisons with the reference value 23 agree and 14 differ, on cycle7_dir, empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_und, real_weights_dir and 3 more.",
+  "reason": "BCT takes the smallest eccentricity over the nodes that reach at least one other, so isolated nodes do not count, and gives NaN when no node reaches another; the reference value counts an isolated node as 0. On directed networks it follows the direction of arcs, which the reference value ignores here. Under the tool's convention, largest finite distance along arcs, undefined for a node reaching none, the reference value equals the tool's on the networks where that was checked (cycle7_dir, empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_und, real_weights_dir and 3 more). BCT (Octave) 2019-03-03 was run. Of 37 comparisons with the reference value 23 agree and 14 differ, on cycle7_dir, empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_und, real_small_borders_africa and 8 more.",
   "short": "Different convention (direction and unreachable nodes): BCT takes the smallest eccentricity over the nodes that reach at least one other, so isolated nodes do not count, and gives NaN when no node reaches another; the reference value counts an isolated node as 0.",
   "reason_incomplete": false,
   "tool_version": "2019-03-03",
@@ -29082,6 +29619,11 @@
      "gnp_dir_sparse",
      "gnp_und_sparse",
      "multi_loops_und",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_glottolog_chibchan",
+     "real_small_go_slim",
+     "real_small_osm_village",
      "real_weights_dir",
      "single_node",
      "two_triangles_isolate",
@@ -29162,7 +29704,7 @@
   "measure": "radius",
   "tool": "boost",
   "state": "checked-convention",
-  "reason": "Boost follows the direction of arcs and gives infinity (the largest double) to a node that cannot reach every other node; the reference value ignores direction here and takes the nodes that can be reached. Under the tool's convention, infinity when some node cannot be reached, following arcs, the reference value equals the tool's where they differ. Boost Graph Library 1.92 was run. Of 37 comparisons with the reference value 23 agree and 14 differ, on cycle7_dir, empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und and 3 more.",
+  "reason": "Boost follows the direction of arcs and gives infinity (the largest double) to a node that cannot reach every other node; the reference value ignores direction here and takes the nodes that can be reached. Under the tool's convention, infinity when some node cannot be reached, following arcs, the reference value equals the tool's on the networks where that was checked (cycle7_dir, empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und and 3 more). Boost Graph Library 1.92 was run. Of 37 comparisons with the reference value 23 agree and 14 differ, on cycle7_dir, empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und and 8 more.",
   "short": "Different convention (direction and unreachable nodes): Boost follows the direction of arcs and gives infinity (the largest double) to a node that cannot reach every other node; the reference value ignores direction here and takes the nodes that can be reached.",
   "reason_incomplete": false,
   "tool_version": "1.92",
@@ -29192,6 +29734,11 @@
      "gnp_und_sparse",
      "multi_loops_dir",
      "multi_loops_und",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_glottolog_chibchan",
+     "real_small_go_slim",
+     "real_small_osm_village",
      "real_weights_dir",
      "two_triangles_isolate",
      "weighted_dir"
@@ -29257,7 +29804,7 @@
   "measure": "radius",
   "tool": "jgrapht",
   "state": "checked-convention",
-  "reason": "JGraphT follows the direction of arcs and gives infinity to a node that cannot reach every other node; the reference value ignores direction here and takes the nodes that can be reached. Under the tool's convention, infinity when some node cannot be reached, following arcs, the reference value equals the tool's where they differ. JGraphT 1.5.2 was run. Of 37 comparisons with the reference value 23 agree and 14 differ, on cycle7_dir, empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und and 3 more.",
+  "reason": "JGraphT follows the direction of arcs and gives infinity to a node that cannot reach every other node; the reference value ignores direction here and takes the nodes that can be reached. Under the tool's convention, infinity when some node cannot be reached, following arcs, the reference value equals the tool's on the networks where that was checked (cycle7_dir, empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und and 3 more). JGraphT 1.5.2 was run. Of 37 comparisons with the reference value 23 agree and 14 differ, on cycle7_dir, empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und and 8 more.",
   "short": "Different convention (direction and unreachable nodes): JGraphT follows the direction of arcs and gives infinity to a node that cannot reach every other node; the reference value ignores direction here and takes the nodes that can be reached.",
   "reason_incomplete": false,
   "tool_version": "1.5.2",
@@ -29287,6 +29834,11 @@
      "gnp_und_sparse",
      "multi_loops_dir",
      "multi_loops_und",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_glottolog_chibchan",
+     "real_small_go_slim",
+     "real_small_osm_village",
      "real_weights_dir",
      "two_triangles_isolate",
      "weighted_dir"
@@ -29516,7 +30068,7 @@
   "measure": "reciprocity",
   "tool": "sna",
   "state": "checked-convention",
-  "reason": "On a network of two nodes and one arc the two directions are perfectly anticorrelated, so the correlation is -1; sna reports 0. sna 2.8 was run. Of 59 comparisons with the reference value 58 agree and 1 differs.",
+  "reason": "On a network of two nodes and one arc the two directions are perfectly anticorrelated, so the correlation is -1; sna reports 0. sna 2.8 was run. Of 59 comparisons with the reference value 58 agree and 1 differs, on pair.",
   "short": "Different convention (undefined values): On a network of two nodes and one arc the two directions are perfectly anticorrelated, so the correlation is -1; sna reports 0.",
   "reason_incomplete": false,
   "tool_version": "2.8",
@@ -29528,7 +30080,9 @@
     "tags": [
      "edge_case"
     ],
-    "named": []
+    "named": [
+     "pair"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -29686,7 +30240,7 @@
   "measure": "rem_fit",
   "tool": "remstats",
   "state": "checked-convention",
-  "reason": "Events at the same time enter the likelihood differently: the reference value gives each event a term of its own, remstimate (the package that fits the models of remstats) one term per time point (F093). On a few dense networks the coefficients also differ without simultaneous events, by up to a few percent, because remstimate's optimizer stops early. remstats 4.1.0, remstimate 3.1.0, remify 4.1.0 was run. Of 162 comparisons with the reference value 133 agree and 29 differ, on complete5_dir and gnp_dir_dense.",
+  "reason": "Events at the same time enter the likelihood differently: the reference value gives each event a term of its own, remstimate (the package that fits the models of remstats) one term per time point (F093). On a few dense networks the coefficients also differ without simultaneous events, by up to a few percent, because remstimate's optimizer stops early. remstats 4.1.0, remstimate 3.1.0, remify 4.1.0 was run. Of 162 comparisons with the reference value 133 agree and 29 differ, on complete5_dir, complete6, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse and 18 more.",
   "short": "Different convention (simultaneous events and the optimizer): Events at the same time enter the likelihood differently: the reference value gives each event a term of its own, remstimate (the package that fits the models of remstats) one term per time point (F093).",
   "reason_incomplete": false,
   "tool_version": "remstats 4.1.0, remstimate 3.1.0, remify 4.1.0",
@@ -29699,7 +30253,29 @@
     "tags": [],
     "named": [
      "complete5_dir",
-     "gnp_dir_dense"
+     "complete6",
+     "gnp_dir_dense",
+     "gnp_dir_sparse",
+     "gnp_und_dense",
+     "gnp_und_sparse",
+     "karate",
+     "kite",
+     "les_miserables",
+     "multi_loops_dir",
+     "multi_loops_und",
+     "real_small_activsg200",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_go_slim",
+     "real_small_osm_village",
+     "real_small_state_migration",
+     "real_weights_dir",
+     "real_weights_und",
+     "two_triangles_isolate",
+     "uniform_weights",
+     "weighted_dir",
+     "weighted_und"
     ]
    },
    "no_value": {
@@ -30080,7 +30656,7 @@
   "measure": "saom_sim_mean",
   "tool": "rsiena",
   "state": "checked-convention",
-  "reason": "When every observed wave is symmetric RSiena takes the network as undirected and simulates its undirected model (F085), a mean of about 5.0 arcs against 9.3 for the directed one. With one arc of the second wave changed, which does not enter the simulation, the two agree. RSiena 1.6.6 was run. Of 28 comparisons with the reference value 24 agree and 4 differ, on complete5_dir.",
+  "reason": "When every observed wave is symmetric RSiena takes the network as undirected and simulates its undirected model (F085), a mean of about 5.0 arcs against 9.3 for the directed one. With one arc of the second wave changed, which does not enter the simulation, the two agree. RSiena 1.6.6 was run. Of 28 comparisons with the reference value 24 agree and 4 differ, on complete5_dir and real_small_state_migration.",
   "short": "Different convention (direction): When every observed wave is symmetric RSiena takes the network as undirected and simulates its undirected model (F085), a mean of about 5.0 arcs against 9.3 for the directed one.",
   "reason_incomplete": false,
   "tool_version": "1.6.6",
@@ -30091,7 +30667,8 @@
    "differs": {
     "tags": [],
     "named": [
-     "complete5_dir"
+     "complete5_dir",
+     "real_small_state_migration"
     ]
    },
    "no_value": {
@@ -30482,7 +31059,7 @@
   "measure": "square_clustering",
   "tool": "graphblas",
   "state": "checked-convention",
-  "reason": "graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one; the reference value counts each edge. It also counts a self-loop in the degrees and the triangles, where the reference value leaves loops out. graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0) was run. Of 21 comparisons with the reference value 20 agree and 1 differs.",
+  "reason": "graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one; the reference value counts each edge. It also counts a self-loop in the degrees and the triangles, where the reference value leaves loops out. graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0) was run. Of 21 comparisons with the reference value 20 agree and 1 differs, on multi_loops_und.",
   "short": "Different convention (parallel edges and self-loops): graphblas-algorithms accepts only simple graphs, so parallel edges collapse into one; the reference value counts each edge.",
   "reason_incomplete": false,
   "tool_version": "graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0)",
@@ -30495,7 +31072,9 @@
     "tags": [
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "multi_loops_und"
+    ]
    },
    "no_value": {
     "tags": [
@@ -30990,7 +31569,7 @@
   "measure": "structural_equivalence",
   "tool": "blockmodeling",
   "state": "checked-convention",
-  "reason": "On a network that is not symmetric blockmodeling also compares the entries of the two nodes themselves; the reference value, like sna, leaves them out. On symmetric networks the two agree. blockmodeling 1.1.8 was run. Of 48 comparisons with the reference value 30 agree and 18 differ.",
+  "reason": "On a network that is not symmetric blockmodeling also compares the entries of the two nodes themselves; the reference value, like sna, leaves them out. On symmetric networks the two agree. blockmodeling 1.1.8 was run. Of 48 comparisons with the reference value 30 agree and 18 differ, on cycle7_dir, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71 and 8 more.",
   "short": "Different convention (direction): On a network that is not symmetric blockmodeling also compares the entries of the two nodes themselves; the reference value, like sna, leaves them out.",
   "reason_incomplete": false,
   "tool_version": "1.1.8",
@@ -31002,7 +31581,22 @@
     "tags": [
      "directed"
     ],
-    "named": []
+    "named": [
+     "cycle7_dir",
+     "gnp_dir_dense",
+     "gnp_dir_sparse",
+     "multi_loops_dir",
+     "pair",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_glottolog_chibchan",
+     "real_small_go_slim",
+     "real_small_osm_village",
+     "real_small_state_migration",
+     "real_weights_dir",
+     "weighted_dir"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -31292,7 +31886,7 @@
   "measure": "transitivity",
   "tool": "bct",
   "state": "checked-convention",
-  "reason": "On directed networks BCT gives Fagiolo's directed coefficients, which weigh the kinds of directed triangles over the total degree; the reference value ignores the direction of ties among neighbours. On undirected simple networks the two agree. BCT (Octave) 2019-03-03 was run. Of 37 comparisons with the reference value 27 agree and 10 differ, on gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_weights_dir and weighted_dir.",
+  "reason": "On directed networks BCT gives Fagiolo's directed coefficients, which weigh the kinds of directed triangles over the total degree; the reference value ignores the direction of ties among neighbours. On undirected simple networks the two agree. BCT (Octave) 2019-03-03 was run. Of 37 comparisons with the reference value 27 agree and 10 differ, on gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe and 4 more.",
   "short": "Different convention (direction): On directed networks BCT gives Fagiolo's directed coefficients, which weigh the kinds of directed triangles over the total degree; the reference value ignores the direction of ties among neighbours.",
   "reason_incomplete": false,
   "tool_version": "2019-03-03",
@@ -31306,6 +31900,11 @@
      "gnp_dir_dense",
      "gnp_dir_sparse",
      "multi_loops_dir",
+     "real_small_bea_use71",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_go_slim",
+     "real_small_osm_village",
      "real_weights_dir",
      "weighted_dir"
     ]
@@ -31614,7 +32213,7 @@
   "measure": "triad_census",
   "tool": "igraph",
   "state": "checked-convention",
-  "reason": "igraph's triad census does not support parallel edges, which change its counts; the reference value counts a pair of nodes as tied or not, so parallel edges count once. igraph (R) 2.3.4 was run. Of 37 comparisons with the reference value 34 agree and 3 differ.",
+  "reason": "igraph's triad census does not support parallel edges, which change its counts; the reference value counts a pair of nodes as tied or not, so parallel edges count once. igraph (R) 2.3.4 was run. Of 37 comparisons with the reference value 34 agree and 3 differ, on multi_loops_dir, multi_loops_und and real_small_go_slim.",
   "short": "Different convention (parallel edges): igraph's triad census does not support parallel edges, which change its counts; the reference value counts a pair of nodes as tied or not, so parallel edges count once.",
   "reason_incomplete": false,
   "tool_version": "2.3.4",
@@ -31626,7 +32225,11 @@
     "tags": [
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "multi_loops_dir",
+     "multi_loops_und",
+     "real_small_go_slim"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -31679,7 +32282,7 @@
   "measure": "triad_census",
   "tool": "pyigraph",
   "state": "checked-convention",
-  "reason": "igraph's triad census does not support parallel edges, which change its counts; the reference value counts a pair of nodes as tied or not, so parallel edges count once. igraph (Python) 1.0.0 was run. Of 37 comparisons with the reference value 34 agree and 3 differ.",
+  "reason": "igraph's triad census does not support parallel edges, which change its counts; the reference value counts a pair of nodes as tied or not, so parallel edges count once. igraph (Python) 1.0.0 was run. Of 37 comparisons with the reference value 34 agree and 3 differ, on multi_loops_dir, multi_loops_und and real_small_go_slim.",
   "short": "Different convention (parallel edges): igraph's triad census does not support parallel edges, which change its counts; the reference value counts a pair of nodes as tied or not, so parallel edges count once.",
   "reason_incomplete": false,
   "tool_version": "1.0.0",
@@ -31691,7 +32294,11 @@
     "tags": [
      "multi_edges"
     ],
-    "named": []
+    "named": [
+     "multi_loops_dir",
+     "multi_loops_und",
+     "real_small_go_slim"
+    ]
    },
    "no_value": {
     "tags": [],
@@ -31735,7 +32342,7 @@
   "measure": "triad_census",
   "tool": "sna",
   "state": "checked-convention",
-  "reason": "For a network of fewer than three nodes, which has no triads, sna returns NaN, the reference value counts of 0. For undirected networks sna reports the four undirected classes only, the reference value all 16 with every edge as a mutual tie. sna 2.8 was run. Of 16 comparisons with the reference value 15 agree and 1 differs.",
+  "reason": "For a network of fewer than three nodes, which has no triads, sna returns NaN, the reference value counts of 0. For undirected networks sna reports the four undirected classes only, the reference value all 16 with every edge as a mutual tie. sna 2.8 was run. Of 16 comparisons with the reference value 15 agree and 1 differs, on pair.",
   "short": "Different convention (undefined values and direction): For a network of fewer than three nodes, which has no triads, sna returns NaN, the reference value counts of 0.",
   "reason_incomplete": false,
   "tool_version": "2.8",
@@ -31749,7 +32356,9 @@
      "edge_case",
      "undirected"
     ],
-    "named": []
+    "named": [
+     "pair"
+    ]
    },
    "no_value": {
     "tags": [
@@ -32129,7 +32738,7 @@
   "measure": "voronoi",
   "tool": "igraph",
   "state": "checked-convention",
-  "reason": "igraph looks for the best radius with a local search, the reference value tries every distance, and where they differ the reference value has the higher modularity. igraph also places a node at equal distance from two centres at random. igraph (R) 2.3.4 was run. Of 30 comparisons with the reference value 11 agree and 19 differ.",
+  "reason": "igraph looks for the best radius with a local search, the reference value tries every distance, and where they differ the reference value has the higher modularity. igraph also places a node at equal distance from two centres at random. igraph (R) 2.3.4 was run. Of 30 comparisons with the reference value 11 agree and 19 differ, on davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, kite and 13 more.",
   "short": "Different convention (the search for the radius and random choices): igraph looks for the best radius with a local search, the reference value tries every distance, and where they differ the reference value has the higher modularity. igraph also places a node at equal distance from two centres at random.",
   "reason_incomplete": false,
   "tool_version": "2.3.4",
@@ -32143,7 +32752,27 @@
      "directed",
      "undirected"
     ],
-    "named": []
+    "named": [
+     "davis_twomode",
+     "gnp_dir_dense",
+     "gnp_dir_sparse",
+     "gnp_und_dense",
+     "gnp_und_sparse",
+     "kite",
+     "les_miserables",
+     "real_small_activsg200",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_glottolog_chibchan",
+     "real_small_osm_village",
+     "real_weights_dir",
+     "real_weights_und",
+     "southern_women",
+     "twomode_random",
+     "uniform_weights",
+     "weighted_dir",
+     "weighted_und"
+    ]
    },
    "no_value": {
     "tags": [
@@ -32193,7 +32822,7 @@
   "measure": "voronoi",
   "tool": "pyigraph",
   "state": "checked-convention",
-  "reason": "igraph places a node at equal distance from two centres at random, the reference value by a fixed rule, so the groups are not unique. igraph also looks for the best radius with a local search, where the reference value tries every distance, and on directed networks its edge lengths come from the clustering coefficient of the arc and not of the undirected edge. igraph (Python) 1.0.0 was run. Of 76 comparisons with the reference value 39 agree and 37 differ, on complete5_dir, cycle7_dir, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 13 more.",
+  "reason": "igraph places a node at equal distance from two centres at random, the reference value by a fixed rule, so the groups are not unique. igraph also looks for the best radius with a local search, where the reference value tries every distance, and on directed networks its edge lengths come from the clustering coefficient of the arc and not of the undirected edge. igraph (Python) 1.0.0 was run. Of 76 comparisons with the reference value 39 agree and 37 differ, on complete5_dir, cycle7_dir, davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense and 18 more.",
   "short": "Different convention (several valid answers, random choices and direction): igraph places a node at equal distance from two centres at random, the reference value by a fixed rule, so the groups are not unique. igraph also looks for the best radius with a local search, where the reference value tries every...",
   "reason_incomplete": false,
   "tool_version": "1.0.0",
@@ -32296,6 +32925,11 @@
      "kite",
      "les_miserables",
      "path10",
+     "real_small_activsg200",
+     "real_small_borders_africa",
+     "real_small_borders_europe",
+     "real_small_glottolog_chibchan",
+     "real_small_osm_village",
      "real_weights_dir",
      "real_weights_und",
      "southern_women",
@@ -32351,7 +32985,7 @@
   },
   "beside": {
    "state": "checked-convention",
-   "reason": "Two pairs of groups can be exactly equally close; the reference value then merges in the order of the group numbers, igraph by a rule it does not document. How its random walk treats self-loops and parallel edges is not documented either. On some networks igraph merges a pair that is not the closest (F010). On a disconnected network it returns the components when fewer groups are asked for, where the reference value is undefined. igraph (R) 2.3.4 was run. Of 98 comparisons with the reference value 72 agree and 26 differ, on mid_dense_und_1000, mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, twomode_weighted and weighted_und.",
+   "reason": "Two pairs of groups can be exactly equally close; the reference value then merges in the order of the group numbers, igraph by a rule it does not document. How its random walk treats self-loops and parallel edges is not documented either. On some networks igraph merges a pair that is not the closest (F010). On a disconnected network it returns the components when fewer groups are asked for, where the reference value is undefined. igraph (R) 2.3.4 was run. Of 98 comparisons with the reference value 72 agree and 26 differ, on complete6, davis_twomode, karate, kite, path10, real_small_senate_month and 5 more.",
    "short": "Differs: Two pairs of groups can be exactly equally close; the reference value then merges in the order of the group numbers, igraph by a rule it does not document.",
    "reason_incomplete": false,
    "tool_version": "2.3.4",
@@ -32367,10 +33001,15 @@
       "symmetric_nodes"
      ],
      "named": [
-      "mid_dense_und_1000",
-      "mid_gnm_und_2000",
-      "mid_gnm_und_int_2500",
-      "mid_sbm_und_4000",
+      "complete6",
+      "davis_twomode",
+      "karate",
+      "kite",
+      "path10",
+      "real_small_senate_month",
+      "southern_women",
+      "star8",
+      "twomode_random",
       "twomode_weighted",
       "weighted_und"
      ]

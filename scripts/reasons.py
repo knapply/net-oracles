@@ -83,9 +83,12 @@ def convention_text(r: dict, tool: dict, agree: int, differ: int) -> tuple[str, 
         bits.append("Relation to the reference value: " + sentence(r["relation"]))
     if r.get("mapping"):
         differ_in = {v["variant"] for v in r["variants"] if v["outcome"] == "differs"}
+        on = {v["variant"]: v["mapping"]["inputs"] for v in r["variants"] if v.get("mapping")}
         for what, vs in converted(r["mapping"]):
             some = "" if differ_in <= set(vs) else f", for {words(vs)}"
-            bits.append(f"Under {what} the reference value equals the tool's where they differ{some}.")
+            where = networks({g for v in vs for g in on.get(v, [])})
+            bits.append(f"Under {what} the reference value equals the tool's on the networks where that was checked"
+                        f"{some} ({where}).")
     named = r["inputs"]["differs"]["named"]
     bits.append(f"{label(tool)} was run. " + counted(agree, differ, f", on {networks(named)}" if named else ""))
     return " ".join(bits), short_convention(r)

@@ -48,7 +48,7 @@ Measure id: `gm_fiedler`. Original family: Matrices and spectra.
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-gm_fiedler-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> An eigenvector has no fixed sign or length: for two nodes NetworkX returns \[1, -1\], the reference value the vector of length 1 whose first entry is negative. NetworkX 3.7 was run. Of 123 comparisons with the reference value 121 agree and 2 differ.
+- <a id="why-gm_fiedler-networkx"></a>**[NetworkX](../../tools/networkx.html)** <a class="st st-t st-conv" href="../../method.html#state-checked-convention"><span class="g" aria-hidden="true">≠</span>checked, differs by convention</a> An eigenvector has no fixed sign or length: for two nodes NetworkX returns \[1, -1\], the reference value the vector of length 1 whose first entry is negative. NetworkX 3.7 was run. Of 123 comparisons with the reference value 121 agree and 2 differ, on pair.
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 

@@ -921,6 +921,11 @@ def capabilities(units: list[dict], links: dict, tag: str, manifest: dict) -> tu
         if new == "checked-agrees":
             reasons.pop(k, None)
         elif prev and prev["state"] == new and prev.get("why_from") != "manifest":
+            if new == "checked-convention":              # the networks named are those of the counts
+                inputs = dict(prev["inputs"])
+                inputs["differs"] = dict(inputs["differs"], named=sorted(
+                    {w.split("/", 1)[0] for o in ("convention", "differs") for w in where[k][o]}))
+                prev = dict(prev, inputs=inputs)
             reasons[k] = prev
         elif new == "checked-convention":
             reasons[k] = convention_reason(k, cnt, where[k], manifest)
