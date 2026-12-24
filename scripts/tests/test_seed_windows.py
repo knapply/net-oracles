@@ -91,7 +91,10 @@ class Retired(unittest.TestCase):
                 if sample is None:
                     continue
                 q = [x[0] for x in sample]
-                got = float(common.read_values(oracle, f, entry)[0])
+                got = common.read_values(oracle, f, entry)
+                if got is None:  # not written yet: golden_audit.py missing fails on it
+                    continue
+                got = float(got[0])
                 mean = sum(q) / len(q)
                 var = sum((x - mean) ** 2 for x in q) / (len(q) - 1)
                 self.assertLessEqual(abs(got - mean), 3.9 * math.sqrt(var * (1 / 20 + 1 / len(q))) + 1e-9,
