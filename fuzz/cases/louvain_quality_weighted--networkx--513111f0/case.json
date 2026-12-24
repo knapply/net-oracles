@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "louvain_quality_weighted",
+ "group": "C33",
+ "tool": "networkx"
+}

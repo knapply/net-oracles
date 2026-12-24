@@ -136,6 +136,19 @@ def total_weight_zero(c) -> bool:
 
 
 @cause
+def best_division_missed(c) -> bool:
+    """The 4-cycle whose ties weigh 8, 1, 2 and 5 in turn: a run of the Louvain method ends in its best division,
+    of modularity 7/128, or in one group, of modularity 0. The tool's mean over 20 runs holds one of the second
+    kind at least, the other side's 20 all found the first."""
+    if sorted(w for *_e, w in c.edges) != [1, 2, 5, 8] or c.n != 4 or len(c.t) != 1 or len(c.o) != 1:
+        return False
+    ends = {w: {u, v} for u, v, w in c.edges}
+    ring = all(len(ends[a] & ends[b]) == 1 for a, b in ((8, 1), (1, 2), (2, 5), (5, 8))) and not ends[8] & ends[2]
+    runs = c.t[0][0] / (7 / 128) * 20
+    return ring and abs(runs - round(runs)) <= 1e-9 and 0 <= round(runs) < 20 and abs(c.o[0][0] - 7 / 128) <= 1e-9
+
+
+@cause
 def small_blocks(c) -> bool:
     """Both partitions compared are trivial: every node alone in both (at most three nodes: the
     blocks v % 3 and the stripes (7 v) % 4)."""

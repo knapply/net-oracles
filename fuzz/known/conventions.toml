@@ -111,13 +111,14 @@ entry = "compare_adjusted_rand"
 tool = "igraph"
 class = "convention"
 group = "C5"
-against = ["cdlib"]
+against = ["cdlib", "definition"]
+when = ["two_nodes", "three_nodes"]
 alone = ["cdlib"]
 within = {nonfinite = "tool"}
 gives = [nan]
 other = [1]
 cause = "small_blocks"
-what = "igraph's adjusted Rand index is NaN for two trivial partitions"
+what = "igraph's adjusted Rand index is NaN for two partitions into singletons, 0/0: both fixed partitions are that on two and on three nodes and on no larger graph (the manifest declares it by the same tags)"
 
 [[key]]
 entry = "cx_cfb"
@@ -853,6 +854,20 @@ other = [nan]
 cause = "total_weight_zero"
 what = "As for gm_modularity_weighted, the same functions of NetworkX: a total weight of 0 gives -inf, inf and nan where the modularity matrix is 0/0"
 
+# Triaged from the push fuzz of batch-1 (run 51487411147; fuzz.md C33).
+[[key]]
+entry = "louvain_quality_weighted"
+tool = "networkx"
+class = "convention"
+group = "C33"
+against = ["igraph"]
+when = ["zero_weights"]
+within = {nonfinite = "other"}
+gives = [0.0]
+other = [nan]
+cause = "total_weight_zero"
+what = "NetworkX's modularity of its Louvain partition is 0 where the total weight is 0, 0/0, for which igraph gives NaN: on every graph with edges where the two differ so, all weights are 0 (without edges the manifest declares it, igraph takes no negative weight)"
+
 # Triaged from a local fuzz run of the Leiden scripts (seed 20261223000; fuzz.md C34).
 [[key]]
 entry = "leiden_seeds"
@@ -907,7 +922,7 @@ gives = [nan]
 cause = "no_ties"
 what = "NetworkX's girvan_newman on a network whose only edges are loops, or without any, yields no level (the script writes its no-value), where the definition's division starts, and ends, with every node alone"
 
-# Found when O28 was held to its cause (fuzz.md C36).
+# Triaged from the push fuzz of batch-1 (run 51487411147, s007_gnp_sparse; fuzz.md C36).
 [[key]]
 entry = "leading_eigen"
 tool = "igraph"
@@ -915,6 +930,18 @@ class = "convention"
 group = "C36"
 against = ["definition"]
 when = ["disconnected"]
-within = {abs = 0.5}
+within = {abs = 0.13}
 cause = "divided_from_components"
-what = "igraph's cluster_leading_eigen starts Newman's division from the connected components, the definition from the whole network as Newman (2006) states it: its first split can cut through a component, and the later ones do not mend it (0.2531 against 0.1790 on the 8-node network of the case, igraph's division the better)"
+what = "igraph's leading-eigenvector division starts from the connected components, Newman's (2006) from the whole network: on a disconnected network the two can divide differently, with the higher modularity on either side (0.2531 against 0.1790 on s007_gnp_sparse). Called with start = one community igraph gives the definition's value. The bound is the largest difference on 2,273 random disconnected graphs of 4 to 16 nodes, 0.12"
+
+# Triaged from the push fuzz of batch-1 (run 51487411147, case-st_kl--networkx--9830a4fb; fuzz.md C37).
+[[key]]
+entry = "louvain_quality_weighted"
+tool = "networkx"
+class = "convention"
+group = "C37"
+against = ["igraph"]
+gives = [0.04375]
+cause = "best_division_missed"
+within = {abs = 0.011}
+what = "The mean of 20 seeded Louvain runs is a draw: on the 4-cycle with weights 8, 1, 2, 5 four of the 24 visiting orders end in one community (modularity 0), the others in the best division (7/128), and NetworkX's 20 seeds meet the first 4 times, igraph's never; over 200 and 2,000 seeds both tools have the same law (0 in 21.5% and 15.7%, 4/24 = 16.7%). The key holds for this value alone"

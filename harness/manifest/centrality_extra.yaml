@@ -500,7 +500,9 @@ cx_cfb_raw:
         cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX 4.9e-11. The size allowed is the
         rounding bound of a dense solve, n x 2.2e-16 x the condition number of the Laplacian with one
         node grounded (2874 on activsg200, 591 on senate_month: at most 1.3e-10 relative), and 5e-11 for
-        the value that is 0 but for rounding.
+        the value that is 0 but for rounding. The 5e-11 is measured, not derived: NetworkX subtracts
+        a node index of up to n - 1 = 199 from each sum, so the same bound would allow 1.3e-10 x 199 =
+        2.6e-8 there, which would excuse far more than the solve is seen to do (4.9e-11 at node 34).
     netrankr:
       call: "aggregate_positions(indirect_relations(g, 'depend_curflow'), 'sum')"
       tolerance: {rel: 1.0e-12, abs: 1.0e-9}  # two independent dense solves of the Laplacian: on activsg200 and senate_month (scores up to 4977 and 413) netrankr and NetworkX agree to 4.6e-11 and 2.1e-10 absolute, the rounding of the solve at that scale (at most 5e-13 relative to the largest score)
