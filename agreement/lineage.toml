@@ -67,7 +67,7 @@ why = "SciPy (scipy.io, scipy.spatial): not a network library, its own code"
 id = "stats"
 lineage = "r-stats"
 general = true
-why = "R's stats package where one of its functions returns the value (cmdscale, glm.fit)"
+why = "R's stats package where one of its functions returns the value (cmdscale, glm.fit, cor)"
 
 [[source]]
 id = "powerlaw"
@@ -177,6 +177,12 @@ why = "the deviance of one fit, returned by glm.fit"
 
 [[computes]]
 oracle = "stats"
+entries = ["structural_equivalence_correlation", "structural_equivalence_correlation_missing"]
+function = "stats::cor"
+why = "the correlation of every pair of columns, returned by cor; the script lays the profiles out and leaves out the two nodes' own cells"
+
+[[computes]]
+oracle = "stats"
 entries = ["classical_mds_*"]
 function = "stats::cmdscale"
 why = "the configuration, eigenvalues and goodness of fit that cmdscale returns (the stress is a sum over its configuration)"
@@ -228,7 +234,7 @@ entries = ["nxs_from_prufer", "nxs_tree_lca", "nxs_recursive_cycles", "nxs_cycle
     "nxs_fw_tree_pred", "nxs_fw_tree_pred_negative", "nxs_topological_sorts",
     "nxs_colliders_order", "nxs_v_structures_order", "nxs_euler_circuit"]
 why = "the definition is NetworkX's procedure written out step by step so that the output comes in NetworkX's order: edge_dfs and find_cycle, Paton's cycle basis from NetworkX's root and stack order, Johnson's circuits, the Knuth-Szwarcfiter deque, Hierholzer's walk on a copy of the graph, the tree-based Floyd-Warshall, the Prufer decoding and the lowest-common-ancestor pairs in the order NetworkX yields them"
-corroborated_by = "the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area: the cycles as a set, a basis checked as a basis, a walk checked as an Euler circuit), or a second tool that documents the same output order"
+corroborated_by = "the order-free or validity companion of each entry, which is the corroborated row (the _set, _check and _valid entries of the area: the cycles as a set, a basis checked as a basis, a walk checked as an Euler circuit), or a second tool that documents the same output order; igraph's tree of a Pruefer sequence now gives the same order of edges"
 
 [[restated]]
 area = "nx_shims"
@@ -325,7 +331,7 @@ entries = ["trav_bfs_edges", "trav_bfs_layers", "trav_bfs_labeled", "trav_dfs_ev
     "ord_dijkstra_preds", "ord_bfs_preds", "ord_bellman_ford", "ord_bidir_bfs",
     "ord_bidir_dijkstra", "ord_astar"]
 why = "a textbook search whose reported sequence (edges, layers, predecessors, the order nodes are settled) is fixed by the order in which NetworkX stores each node's neighbours, which the definition rebuilds: with another neighbour order the same algorithm reports another valid sequence"
-corroborated_by = "the order-free content of each entry (the distances, the set of tree edges up to ties, the layers as sets, the reachable set), which a second tool or the exact distances give; the sequence itself only a second tool with the same documented neighbour order; graph-tool's visitors, given each node's arcs in the entry's order, now report the sequence of the breadth-first, depth-first and unit-length entries"
+corroborated_by = "the order-free content of each entry (the distances, the set of tree edges up to ties, the layers as sets, the reachable set), which a second tool or the exact distances give; the sequence itself only a second tool with the same documented neighbour order; graph-tool's visitors, given each node's arcs in the entry's order, now report the sequence of the breadth-first, depth-first and unit-length entries, its Dijkstra search the weighted sequences where no two distances tie, and its one shortest path the paths of the entries of two nodes"
 
 [[restated]]
 area = "trees"
@@ -334,7 +340,7 @@ entries = ["tree_mst_edges_kruskal", "tree_mst_edges_prim", "tree_mst_edges_boru
     "tree_maxst_edges_kruskal", "dag_topological_sort", "dag_all_topological", "dag_longest_path",
     "dag_longest_path_weighted"]
 why = "which minimum spanning forest, topological order or longest path is reported among equally good ones follows NetworkX's edge order and tie rules, restated from its documentation"
-corroborated_by = "the weight of the forest and the length of the path, which are uniquely defined and have their own entries (tree_maxst_weight_weighted and the longest-path lengths), or a validity entry: the edges are a spanning forest of that weight, the order is topological"
+corroborated_by = "the weight of the forest and the length of the path, which are uniquely defined and have their own entries (tree_maxst_weight_weighted and the longest-path lengths), or a validity entry: the edges are a spanning forest of that weight, the order is topological; igraph's spanning forest with the tie rule given as weights without ties, rustworkx's generations with each node's arcs in the entry's order, and rustworkx's longest path where only one exists, now report the same object"
 
 [[restated]]
 area = "cycles"
@@ -507,7 +513,7 @@ area = "isomorphism"
 lineage = "networkx"
 entries = ["could_be_iso_d_perturbed", "could_be_iso_dt_perturbed", "could_be_iso_dtc_perturbed"]
 why = "a family of NetworkX functions and not a measure of the literature: which node properties are tabulated (degree, triangles, maximal cliques) and how the sorted tables are compared are NetworkX's"
-corroborated_by = "the tables themselves compared with a second tool's degrees, triangles and clique counts, or the truth of isomorphism on the same pairs"
+corroborated_by = "the tables themselves compared with a second tool's degrees, triangles and clique counts (igraph's, now), or the truth of isomorphism on the same pairs"
 
 [[restated]]
 area = "roles"
@@ -572,7 +578,7 @@ area = "positions"
 lineage = "sna"
 entries = ["structural_equivalence_correlation"]
 why = "the paper leaves open which cells enter a profile and what a constant profile correlates to; leaving out the two nodes' own cells and writing 0 for the undefined correlation are sna's choices"
-corroborated_by = "a second tool with the same cells, or an entry that gives no value where a profile is constant"
+corroborated_by = "R's own cor on the networks where every profile varies; elsewhere structural_equivalence_correlation_missing, which gives no value for a constant profile and holds every other pair (the 0 itself stays sna's choice)"
 
 [[restated]]
 area = "resilience"
@@ -659,7 +665,7 @@ area = "motifs_directed4"
 lineage = "igraph"
 entries = ["motif_census_4_directed"]
 why = "the counts are independent (every connected set of four nodes, brought to a canonical form), but the order of the 199 classes is igraph's isoclass numbering, read from igraph into the definition: which count belongs to which class rests on igraph alone"
-corroborated_by = "the census keyed by a canonical form of each class (its smallest adjacency code) instead of igraph's number, or a second tool's census mapped by isomorphism"
+corroborated_by = "the census keyed by a canonical form of each class (its smallest adjacency code) instead of igraph's number, or a second tool's census mapped by isomorphism; graph-tool's census, each class found by its isomorphism test among the representatives, now gives the same counts"
 
 # Entered by key-teeth: twins of listed entries, found by reading every definition of matrices with the same
 # conventions. Left out: nx_leiden_seeded_valid, nx_louvain_seeded_valid and nx_seeded_labels_valid, which hold a

@@ -97,6 +97,18 @@ def compute(spec, fx):
     weighted = e.get("weighted", False)
     if fn == "spanning_tree":
         g = multigraph(fx, weighted)
+        if e.get("algorithm"):
+            # The entry's rule for equal weights, given to the algorithm as weights without ties: the
+            # place of each edge in M.edges() sorted stably by weight. Boruvka's takes simple graphs, so
+            # only the first of parallel edges goes in (the others close a cycle with it).
+            place, h = {}, nx.Graph()
+            h.add_nodes_from(g)
+            for i, (u, v, d) in enumerate(sorted(g.edges(data=True), key=lambda x: x[2]["weight"])):
+                if u != v and not h.has_edge(u, v):
+                    h.add_edge(u, v, place=i)
+                    place[i] = (u, v, d["weight"])
+            kept = nx.minimum_spanning_edges(h, algorithm=e["algorithm"], weight="place", data=True)
+            return [edge_tuple(fx, *place[i]) for i in sorted(d["place"] for _, _, d in kept)]
         f = nx.maximum_spanning_edges if e.get("maximum") else nx.minimum_spanning_edges
         return [edge_tuple(fx, u, v, d["weight"])
                 for u, v, k, d in f(g, algorithm="kruskal", keys=True, data=True)]

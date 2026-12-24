@@ -272,6 +272,33 @@ structural_equivalence_correlation:
       undefined_on: [single_node]
       undefined_reason: >-
         sna::sedist() fails on a network with one node.
+    stats:
+      call: "stats::cor(rbind(t(m), m), use = 'pairwise.complete.obs') with the diagonal of m missing (r_positions.R)"
+      undefined_on:
+        [complete5_dir, complete6, empty, florentine, gnp_dir_sparse, gnp_und_sparse, karate,
+        kite, les_miserables, multi_loops_dir, multi_loops_und, pair, path10,
+        real_small_activsg200, real_small_borders_africa, real_small_borders_europe,
+        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+        real_small_senate_month, real_small_state_migration, single_node, star8,
+        two_triangles_isolate, twomode_random, weighted_und]
+      undefined_reason: >-
+        A profile that does not vary over k != i, j (a node tied to nobody else, or to
+        everybody) has no correlation: 0/0, NA in R. The entry writes 0 there, as sna does;
+        R's cor gives no value to compare. structural_equivalence_correlation_missing holds
+        the undefined pairs as undefined and compares all the others.
+
+# The same correlations, with no value where a profile does not vary (its variance is 0 and the quotient is
+# 0/0): the published coefficient without the 0 that sna writes in place of the missing one.
+structural_equivalence_correlation_missing:
+  non_numbers: [nan]
+  params: {fn: structural_equivalence, method: correlation, undefined: missing}
+  applies_to: any
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: "Pearson correlation of row and column profiles over k != i, j, exact moments; nan where a profile is constant"
+    stats:
+      call: "stats::cor(rbind(t(m), m), use = 'pairwise.complete.obs') with the diagonal of m missing (r_positions.R)"
 
 structural_equivalence_hamming:
   params: {fn: structural_equivalence, method: hamming}

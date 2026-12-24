@@ -166,25 +166,26 @@ def profile_pairs(a, i, j):
     return x, y
 
 
-def exact_correlation(x, y) -> float:
+def exact_correlation(x, y, constant=0.0) -> float:
+    """Pearson's correlation of two profiles; `constant` where one of them does not vary (0/0)."""
     m = len(x)
     if m < 2:
-        return 0.0
-    mx = sum(x, Fraction(0)) / m
-    my = sum(y, Fraction(0)) / m
-    sxy = sum(((u - mx) * (v - my) for u, v in zip(x, y)), Fraction(0))
-    sxx = sum(((u - mx) ** 2 for u in x), Fraction(0))
-    syy = sum(((v - my) ** 2 for v in y), Fraction(0))
+        return constant
+    # the moments about the means, exactly: sum (x - mx)(y - my) = (m sum xy - sum x sum y) / m
+    sx, sy = sum(x), sum(y)
+    sxy = Fraction(m * sum(u * v for u, v in zip(x, y)) - sx * sy, m)
+    sxx = Fraction(m * sum(u * u for u in x) - sx * sx, m)
+    syy = Fraction(m * sum(v * v for v in y) - sy * sy, m)
     if sxx == 0 or syy == 0:
-        return 0.0
+        return constant
     # sxy / sqrt(sxx * syy), with a single rounding of the square root.
     return float(sxy) / math.sqrt(float(sxx * syy)) if sxy else 0.0
 
 
-def structural_equivalence(fx, method: str, weighted: bool) -> list:
+def structural_equivalence(fx, method: str, weighted: bool, constant: float = 0.0) -> list:
     a = tie_matrix(fx, weighted)
     if not weighted:
-        a = binary(a)
+        a = [[int(x != 0) for x in row] for row in a]
     n = fx.n
     rows = []
     for i in range(n):
@@ -197,7 +198,7 @@ def structural_equivalence(fx, method: str, weighted: bool) -> list:
                 # sna's diagonal: the profile against itself over k != i.
                 ks = [k for k in range(n) if k != i]
                 x = [v for k in ks for v in (a[i][k], a[k][i])]
-                row.append(1.0 if len(x) >= 2 and len(set(x)) > 1 else 0.0)
+                row.append(1.0 if len(x) >= 2 and len(set(x)) > 1 else constant)
                 continue
             x, y = profile_pairs(a, i, j)
             if method == "euclidean":
@@ -205,7 +206,7 @@ def structural_equivalence(fx, method: str, weighted: bool) -> list:
             elif method == "hamming":
                 row.append(float(sum(abs(u - v) for u, v in zip(x, y))))
             else:
-                row.append(exact_correlation(x, y))
+                row.append(exact_correlation(x, y, constant))
         rows.append(tuple(row))
     return rows
 
@@ -410,7 +411,8 @@ def cell(variant, spec, fx):
     elif fn == "brokerage":
         values = brokerage(fx, e["groups"])
     elif fn == "structural_equivalence":
-        values = structural_equivalence(fx, e["method"], e.get("weighted", False))
+        values = structural_equivalence(fx, e["method"], e.get("weighted", False),
+                                        math.nan if e.get("undefined") == "missing" else 0.0)
     elif e.get("undefined") == "missing":
         values = concor_missing(fx, e["depth"])
     else:

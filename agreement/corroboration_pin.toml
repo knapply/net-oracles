@@ -51,7 +51,11 @@
 # node, neighbour degrees, class matrices, centralizations), igraph (betweenness of chosen sources and targets,
 # assortativity over a subset), NetworKit and scikit-network (Fiedler vectors), sna and igraph (each other's Bonacich
 # convention).
-uncorroborated_entries = 118
+# 118 to 99 (corroborate-9): could_be_iso_*_perturbed (3), nxs_from_prufer and the four spanning forests by igraph; dag_topological_sort and
+# the two longest paths by rustworkx (the paths where only one longest exists); structural_equivalence_correlation by
+# R's cor where every profile varies; motif_census_4_directed, the two Dijkstra and one Bellman-Ford sequence, and the
+# three paths between two nodes by graph-tool (the sequences and paths where they are unique).
+uncorroborated_entries = 99
 no_reference_entries = 37
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
@@ -348,7 +352,10 @@ no_reference_entries = 37
 # 411 rows, 400 leave; what stays is the incidence matrix on the four networks with self-loops (8 rows: graph-tool
 # writes 2 for a loop, R's network 1) and the modularity spectrum on multi_loops_und (3: no tool side).
 # 5817 to 4533 (corroborate-9): 1284 rows of the 33 entries above and of partly corroborated ones of the same kind.
-uncorroborated_rows = 4533
+# 4533 to 4100 (corroborate-9): the rows of the entries above. What stays of them has no unique value: tied longest or
+# shortest paths, search orders where two nodes tie, and the rows where structural_equivalence_correlation writes sna's 0
+# for a correlation that does not exist (structural_equivalence_correlation_missing holds their other pairs).
+uncorroborated_rows = 4100
 unexplained_entries = 0
 # 52 to 54 (def-fix-2): leiden_connected and leiden_connected_cpm, which held one tool's count of pieces
 # as the definition's value, are object checks now (the share of connected groups of the answered

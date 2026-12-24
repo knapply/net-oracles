@@ -2,8 +2,8 @@
 # oracle-env: rustworkx
 """Golden values from rustworkx (Treinish et al. 2022) for the
 lexicographically smallest topological order and the length of a longest
-path of a directed acyclic graph: an independent Rust implementation run as
-a black box.
+path of a directed acyclic graph, the topological order by generations and the
+longest path itself: an independent Rust implementation run as a black box.
 
 The network is the one the area's other oracles read for topological
 orders: the arcs a -> b with a < b of the fixture, each pair once. The
@@ -13,12 +13,20 @@ to ten digits, which sorts as the numbers do. Longest paths run on the
 multigraph of those arcs (parallel arcs kept) with the fixture's weights or
 1 per arc.
 
+The order by generations (dag_topological_sort) follows from the order in which each
+node's arcs are met: rustworkx meets the arc added last first, so the arcs go in
+from the last of the entry's order to the first, and nothing is sorted afterwards. A
+longest path is written only where there is one: `unique_longest` counts them, and
+where several tie the path is a choice of the tool (its length is
+dag_longest_path_length).
+
     ~/oracle-envs/rustworkx/bin/python oracles/trees_rustworkx_oracle.py
 """
 
 from __future__ import annotations
 
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 try:
@@ -56,7 +64,38 @@ def multi_dag(fx, weighted):
     return g
 
 
+def unique_longest(fx, weighted):
+    """Whether one sequence of nodes alone has the greatest length: per node (the numbers are a
+    topological order here) the greatest length of a path that ends there, and how many have it."""
+    heaviest = {}
+    for e, (a, b) in enumerate(zip(fx.src, fx.tgt)):
+        if a < b:
+            w = Fraction(fx.weights[e]) if weighted and fx.weighted else Fraction(1)
+            heaviest[a, b] = max(w, heaviest.get((a, b), w))
+    parents = [[] for _ in range(fx.n)]
+    for (a, b), w in heaviest.items():
+        parents[b].append((a, w))
+    best = []
+    for v in range(fx.n):
+        ends = [(Fraction(0), 1)] + [(best[u][0] + w, best[u][1]) for u, w in parents[v]]
+        top = max(x for x, _ in ends)
+        best.append((top, sum(k for x, k in ends if x == top)))
+    top = max(x for x, _ in best)
+    return sum(k for x, k in best if x == top) == 1
+
+
 def compute(e, fx):
+    if e["fn"] == "topological_sort":
+        g = rx.PyDiGraph(multigraph=False)
+        g.add_nodes_from(range(fx.n))
+        arcs = dict.fromkeys((a, b) for a, b in zip(fx.src, fx.tgt) if a < b)
+        g.add_edges_from([(a, b, None) for a, b in reversed(arcs)])
+        return [float(v) for generation in rx.topological_generations(g) for v in generation]
+    if e["fn"] == "longest_path":
+        weighted = e.get("weighted", False)
+        if fx.n == 0 or not unique_longest(fx, weighted):
+            return None
+        return [float(v) for v in rx.dag_weighted_longest_path(multi_dag(fx, weighted), lambda _a, _b, w: w)]
     if e["fn"] == "longest_length":
         g = multi_dag(fx, e.get("weighted", False))
         return [float(rx.dag_weighted_longest_path_length(g, weight_fn=lambda _a, _b, w: w))]
