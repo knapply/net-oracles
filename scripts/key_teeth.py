@@ -434,7 +434,10 @@ def merged(teeth: dict, more: dict) -> dict:
     out = {p: dict(teeth.get(p, {})) for p in ("graphs", "values", "keys", "defects")}
     for g, rec in more["graphs"].items():
         out["graphs"][g] = rec
-        out["values"][g] = out["values"].get(g, {}) | more["values"][g]
+        had = dict(out["values"].get(g, {}))
+        for e, sides in more["values"][g].items():
+            had[e] = had.get(e, {}) | sides              # the sides another key of the entry refers to stay
+        out["values"][g] = had
     for p in ("keys", "defects"):
         out[p] |= more.get(p, {})
     used = {(g, k.split("/")[0]) for p in ("keys", "defects") for k, v in out[p].items() for g, *_ in v}
