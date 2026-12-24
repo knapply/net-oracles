@@ -150,9 +150,74 @@ class Planted(unittest.TestCase):
         NetworkX pair and recorded 99 values of other scripts as declined."""
         areas = ["layout", "core"]
         f = HARNESS / "oracles" / "layout_random_networkx_oracle.py"
-        self.assertEqual(run_sized.script_area(f, areas), "layout")
-        self.assertEqual(run_sized.script_area(HARNESS / "oracles" / "core_networkx_oracle.py", areas), "core")
-        self.assertIsNone(run_sized.script_area(HARNESS / "oracles" / "networkit_oracle.py", areas))
+        self.assertEqual(run_sized.script_areas(f, areas), {"layout"})
+        self.assertEqual(run_sized.script_areas(HARNESS / "oracles" / "core_networkx_oracle.py", areas), {"core"})
+        self.assertIsNone(run_sized.script_areas(HARNESS / "oracles" / "networkit_oracle.py", areas))
+
+    def test_a_tool_with_several_scripts_plans_each_entry_for_the_script_that_has_it(self):
+        """Run 51556570230: the three graph-tool scripts name several areas each, which was read as none,
+        so each was asked for the entries of all three and 4578 pairs came back without a reason."""
+        import common
+        by_area = common.load_manifest_by_area()
+        named = [run_sized.script_areas(s, list(by_area)) for s, _o in run_sized.scripts_for({"graphtool"}, [])]
+        self.assertGreater(len(named), 2)
+        self.assertNotIn(None, named)
+        self.assertEqual(sum(map(len, named)), len(frozenset().union(*named)), "two scripts share an area")
+
+    def test_every_sized_entry_is_planned_for_a_script(self):
+        """An entry in an area no script of its tool names would leave the plan without a word."""
+        import common
+        by_area = common.load_manifest_by_area()
+        served: dict = {}
+        for s, oracles in run_sized.scripts_for(None, []):
+            own = run_sized.script_areas(s, list(by_area))
+            for o in oracles:
+                served.setdefault(o, set()).update(by_area if own is None else own)
+        lost = sorted((o, a) for a, entries in by_area.items() for spec in entries.values()
+                      for o in spec["oracles"] if o in served and sized.cost_class(spec["params"]) and a not in served[o])
+        self.assertEqual(sorted(set(lost)), [])
+
+    def test_two_scripts_of_one_tool_keep_their_values_and_reasons(self):
+        saved, sized.GOLDEN_SIZED = sized.GOLDEN_SIZED, self.tmp / "packs"
+        try:
+            tasks = []
+            for name, value, declined in (("one", "a", "b"), ("two", "c", "d")):
+                task = run_sized.Task(self.tmp / f"{name}_oracle.py", "fx_planted", "mid",
+                                      {"networkx": list(ENTRIES)}, 30, {}, 10, 10)
+                g = task.dir / "golden" / "networkx" / "fx_planted"
+                g.mkdir(parents=True)
+                (g / f"{value}.csv").write_text("value\n1.0\n")
+                task.skipped["networkx"] = {v: f"declined: {name}_oracle.py cell: {run_sized.NO_CASE} on this input"
+                                            for v in ENTRIES if v != value}
+                task.skipped["networkx"][declined] = f"declined: {name}_oracle.py cell: if fx.directed"
+                run_sized.pack_task(task, dict.fromkeys(ENTRIES, "values"), {})
+                tasks.append(task)
+            pack = sized.read_pack("networkx", "fx_planted", self.tmp / "packs")
+        finally:
+            sized.GOLDEN_SIZED = saved
+        self.assertEqual(sorted(pack["entries"]), ["a", "c"])
+        self.assertEqual(pack["skipped"], {"b": "declined: one_oracle.py cell: if fx.directed",
+                                           "d": "declined: two_oracle.py cell: if fx.directed"})
+        self.assertEqual(run_sized.unreported(tasks), 0)
+
+    def test_a_script_run_that_reports_nothing_fails_with_one_sentence(self):
+        said = []
+        saved, run_sized.log = run_sized.log, said.append
+        try:
+            tasks = []
+            for i in range(3):
+                task = run_sized.Task(self.tmp / "p_oracle.py", f"fx{i}", "mid", {"networkx": ENTRIES}, 30, {}, 10, 10)
+                task.told = 4 if i else 0
+                task.script_errors = [] if i else [f"networkx {v}: {sized.UNEXPLAINED}" for v in ENTRIES]
+                tasks.append(task)
+            self.assertEqual(run_sized.unreported(tasks), 1)
+            self.assertEqual(said, ["FAILED: 3 script runs were planned and 2 reported a value or a reason; "
+                                    "nothing came from fx0/p_oracle"])
+            self.assertEqual(run_sized.unreported(tasks[1:]), 0)
+            self.assertEqual(run_sized.verdict(tasks, []), 1)
+            self.assertEqual(len(said), 3, "one line for the script and the count, not one a pair")
+        finally:
+            run_sized.log = saved
 
     def test_hits_is_not_planned_on_an_undirected_bipartite_network(self):
         """Its leading singular value is repeated: igraph's vector on real_mid_house_session moved by 254 cells
@@ -417,7 +482,7 @@ class RScratchTree(unittest.TestCase):
         served = []
         for script in sorted((HARNESS / "oracles").glob("*.R")):
             text = script.read_text()
-            area = run_sized.script_area(script, list(areas))
+            area = next(iter(run_sized.script_areas(script, list(areas)) or [None]))
             if 'run_oracle("igraph"' not in text or area not in areas:
                 continue
             if not any("igraph" in s["oracles"] and sized.cost_class(s["params"]) for s in areas[area].values()):
