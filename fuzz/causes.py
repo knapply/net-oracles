@@ -454,6 +454,46 @@ def degree_variance_zero(c) -> bool:
     return _constant_ends(c, d) and _rounding_of_nothing(c)
 
 
+def _even_pairs(c, both) -> list:
+    """(degree at the start, degree at the end) of the arcs that leave an even node; `both`: and end at one."""
+    out, into = [0] * c.n, [0] * c.n
+    for u, v, _w in c.edges:
+        out[u] += 1
+        into[v] += 1
+    if not c.directed:
+        out = into = [x + y for x, y in zip(out, into)]
+    ends = [(u, v) for u, v, _w in c.edges]
+    if not c.directed:
+        ends += [(v, u) for u, v in ends if u != v]
+    return [(out[u], into[v]) for u, v in ends if u % 2 == 0 and not (both and v % 2)]
+
+
+def _correlation(pairs) -> float:
+    """Pearson's, from integer sums; nan where a variance is 0."""
+    m, sx, sy = len(pairs), sum(x for x, _ in pairs), sum(y for _, y in pairs)
+    vx, vy = m * sum(x * x for x, _ in pairs) - sx * sx, m * sum(y * y for _, y in pairs) - sy * sy
+    return (m * sum(x * y for x, y in pairs) - sx * sy) / math.sqrt(vx) / math.sqrt(vy) if vx and vy else math.nan
+
+
+@cause
+def even_ends_variance_zero(c) -> bool:
+    """The arcs between even nodes all start, or all end, at the same degree: their coefficient is 0/0."""
+    pairs = _even_pairs(c, True)
+    return bool(pairs) and math.isnan(_correlation(pairs)) and _rounding_of_nothing(c)
+
+
+@cause
+def even_ends_variance_zero_kept(c) -> bool:
+    """As even_ends_variance_zero, against the entry that counts every arc that leaves an even node: NetworkX keeps
+    those between even nodes alone (F133) and leaves the rounding of their 0/0, and the other side's value is the
+    coefficient of the arcs it counts."""
+    pairs = _even_pairs(c, True)
+    if not pairs or not math.isnan(_correlation(pairs)) or len(c.t) != 1 or len(c.o) != 1:
+        return False
+    x, y, r = c.t[0][0], c.o[0][0], _correlation(_even_pairs(c, False))
+    return (math.isinf(x) or abs(x) <= 1e-6) and (y != y if r != r else abs(y - r) <= 1e-9)
+
+
 @cause
 def strength_variance_zero(c) -> bool:
     """As degree_variance_zero, with the weights."""
@@ -918,74 +958,66 @@ def one_arc_back(c) -> bool:
     return c.directed and c.n == 2 and {(u, v) for u, v, _w in c.edges} == {(1, 0)}
 
 
-def _unlinked_pairs(c):
-    e = _simple(c)
-    deg = [0] * c.n
-    for u, v in e:
-        deg[u] += 1
-        deg[v] += 1
-    return e, deg
+def _divisions(c, weighted):
+    """Newman's division of the graph, and the same with every community of two nodes left whole, igraph's
+    (F110): runner/leading_eigen.py, exact values. Where nodes without ties can sit with the pair igraph
+    divides the three or more, so both outcomes stand."""
+    from runner.leading_eigen import Divisions
+
+    class PairsWhole(Divisions):
+        def _reach(self, g):
+            if len(g) == 2 and g not in self._values and self.signs(g) is not None:
+                self._values[g] = {self.part(g)} | (super()._reach(g) if self.isolates else set())
+            return super()._reach(g)
+
+        def _valid(self, g, labels):
+            if len(g) == 2 and self.signs(g) is not None:
+                whole = len({labels[v] for v in g}) == 1
+                if whole or not self.isolates:
+                    return whole, "" if whole else "a community of two nodes is divided"
+            return super()._valid(g, labels)
+    edges, ws = [(u, v) for u, v, _w in c.edges], [w for _u, _v, w in c.edges] if weighted else None
+    return Divisions(c.n, edges, ws), PairsWhole(c.n, edges, ws)
+
+
+def _pair_left_whole(c, weighted) -> bool:
+    from runner.leading_eigen import Unresolved
+    if c.directed or len(c.t) != 1 or len(c.o) != 1:
+        return False
+    t, o = c.t[0][0], c.o[0][0]
+    near = lambda x, div: any(abs(x - float(v)) <= 1e-12 for v in div.values())
+    try:
+        method, pairs = _divisions(c, weighted)
+        return near(o, method) and near(t, pairs) and not near(t, method)
+    except Unresolved:
+        return False
 
 
 @cause
-def divided_from_components(c) -> bool:
-    """The tool's modularity is that of Newman's division started from the connected components, the other side's
-    that of the division started from the whole network, whose first split can cut through one."""
-    e, deg = _unlinked_pairs(c)
-    if not e or len(c.t) != 1 or len(c.o) != 1:
-        return False
-    parts = defaultdict(list)
-    for v, x in enumerate(_components(c.n, e)):
-        parts[x].append(v)
-    return len(parts) > 1 and abs(_divided(c.n, e, deg, list(parts.values())) - c.t[0][0]) <= 1e-9 \
-        and abs(_divided(c.n, e, deg, [list(range(c.n))]) - c.o[0][0]) <= 1e-9
-
-
-def _divided(n, e, deg, queue) -> float:
-    """The modularity of Newman's repeated division by the leading eigenvector, started from the groups `queue`."""
-    import numpy as np
-    a, k, m2, done = np.zeros((n, n)), np.array(deg, dtype=float), 2.0 * len(e), []
-    for u, v in e:
-        a[u, v] = a[v, u] = 1.0
-    while queue:
-        g = queue.pop()
-        b = a[np.ix_(g, g)] - np.outer(k[g], k[g]) / m2
-        b -= np.diag(b.sum(axis=1))
-        vals, vecs = np.linalg.eigh(b)
-        scale, u = np.abs(b).sum() / len(g), vecs[:, -1]
-        u = u if u[np.argmax(np.abs(u))] > 0 else -u
-        s = np.where(u > 1e-12 * np.abs(u).max(), 1.0, -1.0)
-        if vals[-1] <= 1e-10 * scale or abs(s.sum()) == len(g) or s @ b @ s <= 1e-10 * scale * len(g):
-            done.append(g)
-        else:
-            queue += [[g[i] for i in range(len(g)) if s[i] == z] for z in (1.0, -1.0)]
-    return math.fsum(a[np.ix_(g, g)].sum() / m2 - (k[g].sum() / m2) ** 2 for g in done)
+def pair_left_whole(c) -> bool:
+    """The tool's modularity is that of Newman's division with every community of two nodes left whole, the other
+    side's that of the division itself."""
+    return _pair_left_whole(c, False)
 
 
 @cause
-def unlinked_pair_cost(c) -> bool:
-    """The tool's modularity is below the other side's by no more than two unlinked nodes left together cost,
-    k_i k_j / (2 m^2)."""
-    e, deg = _unlinked_pairs(c)
-    if not e:
-        return False
-    cost = max((deg[i] * deg[j] for i in range(c.n) for j in range(i) if (j, i) not in e), default=0) / (2 * len(e) ** 2)
-    return 0 < c.o[0][0] - c.t[0][0] <= cost * (1 + 1e-9)
+def pair_left_whole_weighted(c) -> bool:
+    """As pair_left_whole, with the weights."""
+    return _pair_left_whole(c, True)
 
 
 @cause
-def unlinked_pair_kept(c) -> bool:
-    """The tool's groups are the other side's, but for groups of two unlinked nodes that the other side splits."""
-    e, _deg = _unlinked_pairs(c)
-    a, b = defaultdict(set), defaultdict(set)
-    if len(c.t) != len(c.o) or len(c.t) != c.n:
+def pair_left_whole_groups(c) -> bool:
+    """As pair_left_whole, for the groups themselves."""
+    from runner.leading_eigen import Unresolved
+    if c.directed or len(c.t) != c.n or len(c.o) != c.n:
         return False
-    for v in range(c.n):
-        a[c.t[v]].add(v)
-        b[c.o[v]].add(v)
-    ours, theirs = {frozenset(x) for x in a.values()}, {frozenset(x) for x in b.values()}
-    return all(len(g) == 2 and (min(g), max(g)) not in e and all(frozenset({v}) in theirs for v in g)
-               for g in ours - theirs)
+    t, o = [x[0] for x in c.t], [x[0] for x in c.o]
+    try:
+        method, pairs = _divisions(c, False)
+        return method.valid(o)[0] and pairs.valid(t)[0] and not method.valid(t)[0]
+    except Unresolved:
+        return False
 
 
 @cause

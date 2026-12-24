@@ -66,6 +66,12 @@ class Readings(unittest.TestCase):
         fx.tags.append("negative_weights")
         self.assertIsNone(r.cell(k, man[k], fx))
 
+    def test_igraphs_division_with_pairs_whole_is_igraphs_value(self):
+        """F110, on the two fixtures where igraph's weighted value is not the definition's."""
+        man, k = common.load_manifest(), "leading_eigen_weighted_as_igraph"
+        for name in ("les_miserables", "real_small_activsg200"):
+            tool = (ROOT / "harness/golden/igraph" / name / "leading_eigen_weighted.csv").read_text().split()[-1]
+            self.assertAlmostEqual(r.cell(k, man[k], common.load_fixture(name))[0], float(tool), 12, name)
 
 
 class GraphblasWeighted(unittest.TestCase):
@@ -122,7 +128,7 @@ class Basis(unittest.TestCase):
     output are listed here, and each says so in its own text and in the `call` of every entry that
     uses it: a reader of the manifest must not take such a rule for the tool's documented behaviour."""
     FITTED = ["bct_assortativity", "bct_assortativity_weighted", "bct_betweenness", "graphtool_float_ties",
-              "graspologic_modularity", "igraph_symmetrize", "jgrapht_clustering", "jgrapht_transitivity",
+              "graspologic_modularity", "igraph_pairs_whole", "igraph_symmetrize", "jgrapht_clustering", "jgrapht_transitivity",
               "networkit_diameter", "no_single_nodes"]
 
     def test_every_rule_has_a_basis_and_the_fitted_ones_are_these(self):

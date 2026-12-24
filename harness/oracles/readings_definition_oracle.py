@@ -843,6 +843,16 @@ def networkit_modularity(fx, e):
     return [inside / total - math.fsum((math.fsum(v) / (2 * total)) ** 2 for v in volume)]
 
 
+@rule("igraph_pairs_whole", "output")
+def igraph_pairs_whole(fx, e):
+    """igraph's cluster_leading_eigen started from one community, fitted to its output: Newman's
+    division, but a community of two nodes is never divided (F110)."""
+    try:
+        return groups_definition_oracle.leading_eigen(fx, e.get("weighted", False), "modularity", smallest=3)
+    except groups_definition_oracle.Degenerate:
+        return None
+
+
 @rule("networkit_diameter", "output")
 def networkit_diameter(fx, e):
     """NetworKit's exact weighted diameter (finding F140), fitted to its output: the largest finite

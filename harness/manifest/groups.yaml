@@ -397,7 +397,15 @@ leading_eigen:
       call: "Newman (2006) with numpy.linalg.eigh on each generalized modularity matrix"
 
     igraph:
-      call: "modularity of igraph::cluster_leading_eigen(g) with the weight attribute removed"
+      call: "modularity of igraph::cluster_leading_eigen(g, start = rep(1, n)) with the weight attribute removed"
+      note: >-
+        igraph's default is another procedure on a disconnected network. Without `start` igraph begins
+        from the connected components, where Newman (2006) divides the whole network first; `start` puts
+        every node in one community, so the two sides run one method. A call with the default can end in
+        another division, of higher or lower modularity: 0.2531 against 0.1790 on the 8 nodes 0-3, 0-5,
+        0-6, 1-2, 3-4, 3-5, 3-6, 4-6, 5-7, and it puts each node without ties in a group of its own (14
+        groups against 9 on gnp_und_sparse, the modularity the same). On a connected network the two
+        starts are one. scripts/tests/test_leading_division.py holds both statements.
       undefined_on: [kite, two_triangles_isolate, mid_islands_3000, mid_plc_und_real_3000,
         large_gnm_und_300k]
       undefined_reason: >-
@@ -408,13 +416,6 @@ leading_eigen:
         0.0108997886775665 twice, and on one machine the starts give 73, 74 and 75 groups.
         On mid_islands_3000, mid_plc_und_real_3000 and large_gnm_und_300k the starts give different
         leading vectors, so the values once committed there were one draw each and are withdrawn.
-      differs_when: [loops]
-      witness: [kpp_distance_fragmentation_optimum_k2--keyplayer--95685e66]
-      reason: >-
-        With loops the two can differ as the note on loops of
-        leading_eigen_weighted says: igraph's division takes a loop of weight w as w on the
-        diagonal, where its own modularity() and the definition take 2w (13 of 186 random graphs
-        with loops).
 
 leading_eigen_membership:
   params: {fn: leading_eigen, weighted: false, output: membership}
@@ -437,9 +438,17 @@ leading_eigen_membership:
         (runner/leading_eigen.py).
 
     igraph:
-      call: "igraph::membership(cluster_leading_eigen(g)) with the weight attribute removed"
+      call: "igraph::membership(cluster_leading_eigen(g, start = rep(1, n))) with the weight attribute removed"
+      note: >-
+        igraph's default is another procedure on a disconnected network. Without `start` igraph begins
+        from the connected components, where Newman (2006) divides the whole network first; `start` puts
+        every node in one community, so the two sides run one method. A call with the default can end in
+        another division, of higher or lower modularity: 0.2531 against 0.1790 on the 8 nodes 0-3, 0-5,
+        0-6, 1-2, 3-4, 3-5, 3-6, 4-6, 5-7, and it puts each node without ties in a group of its own (14
+        groups against 9 on gnp_und_sparse, the modularity the same). On a connected network the two
+        starts are one. scripts/tests/test_leading_division.py holds both statements.
       undefined_reason: >-
-        On kite and two_triangles_isolate the side of a node of
+        On gnp_und_sparse, multi_loops_und, kite and two_triangles_isolate the side of a node of
         component zero is not defined (see the definition).
         Where the largest eigenvalue of a community's modularity matrix is repeated the method has no
         one division, and the script declines, whatever the network: it divides from two of ARPACK's
@@ -448,22 +457,8 @@ leading_eigen_membership:
         0.0108997886775665 twice, and on one machine the starts give 73, 74 and 75 groups.
         On mid_islands_3000, mid_plc_und_real_3000 and large_gnm_und_300k the starts give different
         leading vectors, so the values once committed there were one draw each and are withdrawn.
-      undefined_on: [kite, two_triangles_isolate, mid_islands_3000, mid_plc_und_real_3000,
-        large_gnm_und_300k]
-      witness: [kpp_distance_fragmentation_single_weighted--keyplayer--0018b0e8]
-      differs_when: [disconnected, loops]
-      reason: >-
-        On a disconnected network igraph starts from the connected components, Newman's method from
-        the whole network (C36 in fuzz.md), and a division's leading eigenvector can be degenerate,
-        where two solvers split differently. With loops the two can differ as the note on loops of
-        leading_eigen_weighted says: igraph's division takes a loop of weight w as w on the
-        diagonal, where its own modularity() and the definition take 2w (13 of 186 random graphs
-        with loops). An unlinked node is a component, so igraph leaves it a group of its own, where
-        Newman's division leaves it in a group with other nodes, on either side (its component is
-        zero); it adds nothing to the modularity. On a connected network the two agree up to the
-        side of a node of component zero, which the judge accepts on either
-        (runner/leading_eigen.py). Where the leading eigenvalue is repeated the definition declines
-        and nothing is compared.
+      undefined_on: [gnp_und_sparse, multi_loops_und, kite, two_triangles_isolate, mid_islands_3000,
+        mid_plc_und_real_3000, large_gnm_und_300k]
 
 leading_eigen_weighted:
   params: {fn: leading_eigen, weighted: true}
@@ -482,29 +477,25 @@ leading_eigen_weighted:
       # oracle on all five).
 
     igraph:
-      call: "modularity of igraph::cluster_leading_eigen(g, weights = E(g)$weight)"
-      differs_when: [disconnected, loops]
+      call: "modularity of igraph::cluster_leading_eigen(g, start = rep(1, n), weights = E(g)$weight)"
+      note: >-
+        igraph's default is another procedure on a disconnected network. Without `start` igraph begins
+        from the connected components, where Newman (2006) divides the whole network first; `start` puts
+        every node in one community, so the two sides run one method. A call with the default can end in
+        another division, of higher or lower modularity: 0.2531 against 0.1790 on the 8 nodes 0-3, 0-5,
+        0-6, 1-2, 3-4, 3-5, 3-6, 4-6, 5-7, and it puts each node without ties in a group of its own (14
+        groups against 9 on gnp_und_sparse, the modularity the same). On a connected network the two
+        starts are one. scripts/tests/test_leading_division.py holds both statements.
       differs_on: [les_miserables, real_small_activsg200]
+      expect:
+        - {same_as: definition/leading_eigen_weighted_as_igraph}
       reason: >-
-        On a disconnected network the leading eigenvector of a division's modularity matrix can be
-        degenerate (components with equal eigenvalues, zero components for isolated nodes), and the
-        definition oracle declines; igraph's ARPACK vector and another solver's then split
-        differently. Where it is simple they can still differ: igraph starts from the connected
-        components, Newman's method from the whole network (C36 in fuzz.md). On les_miserables igraph's ARPACK eigenvector (default tolerance) places a node
-        whose component is near zero on the other side, giving a slightly lower modularity
-        (0.5404499 against the exact eigenvector's 0.5404514). On the other weighted fixtures igraph
-        agrees with the definition oracle to 1e-15. On activsg200 igraph leaves the unlinked nodes 3
-        and 188 in one community although its leading eigenvalue is positive (F110): 0.8243233898
-        against 0.8243234091.
-        Loops: the definition oracle puts 2w on the diagonal for a loop of weight w, so that a
-        node's row sums to its strength, the convention of igraph's own modularity(). igraph's
-        leading eigenvector division can differ: on two nodes with loops of weight 2 at both and an
-        edge of weight 2 (fuzz seed 20261214000, graph s010_power_law; igraph 1.6.0 locally gives
-        the same) the modularity matrix with 2w on the diagonal is [[1, -1], [-1, 1]], whose leading
-        eigenvalue 2 splits the two nodes (modularity 1/6, the definition oracle's value), and
-        igraph's modularity() scores that split 1/6 too; cluster_leading_eigen keeps one group
-        (modularity 0), as a diagonal of w would, under which the modularity matrix is zero and no
-        split gains.
+        igraph never divides a community of two nodes, also where the leading eigenvalue of its
+        modularity matrix is positive and the division raises the modularity (F110). On activsg200
+        the unlinked nodes 3 and 188 stay together (0.8243233898 against 0.8243234091), on
+        les_miserables one pair does (0.5404499 against 0.5404514). With every community of two nodes
+        left whole Newman's method gives igraph's value on both, and on 1,491 random networks with
+        loops and parallel edges. A loop of weight w counts 2w on the diagonal on both sides.
       undefined_on: [mid_gnm_und_int_2500]
       undefined_when: [negative_weights]
       undefined_reason: >-

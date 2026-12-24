@@ -46,4 +46,7 @@
 # 133 to 131 (review-evidence in batch-4): RSiena simulates the directed model, so its two SAOM rows declare nothing.
 # 131 to 130 (declined-reasons in batch-4): NetworKit's PageRank with loops is held to pagerank_networkx.
 # 130 to 129 (batch-3 in batch-4): igraph's leading-eigenvector modularity declares no difference any more: its script declines where the division is not one.
-unchecked = 129
+# 129 to 126 (eigen-start): igraph's leading-eigenvector division starts from one community, so the unweighted
+# entry and its membership declare no difference any more, and the weighted one is held to
+# leading_eigen_weighted_as_igraph, Newman's method with every community of two nodes left whole (F110).
+unchecked = 126

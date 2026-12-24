@@ -1839,3 +1839,17 @@ transitivity_as_jgrapht:
         is below floor(sqrt(n)), the edges opposite that node count once. No value where two nodes of
         equal least degree would give different counts. Fitted to its output.
         (entry transitivity)
+
+leading_eigen_weighted_as_igraph:
+  params: {fn: reading, of: leading_eigen_weighted, tool: igraph, rule: igraph_pairs_whole, weighted: true}
+  applies_to: undirected
+  requires_weights: true
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        igraph's cluster_leading_eigen started from one community (finding F110; the tool as a black
+        box): Newman's (2006) division with every community of two nodes left whole. Fitted to its
+        output. (entry leading_eigen_weighted)
+      undefined_when: [negative_weights]
+      undefined_reason: As for igraph's side of leading_eigen_weighted, whose undefined_reason says why.
