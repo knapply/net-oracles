@@ -45,7 +45,8 @@
 # 157 to 174 (key-teeth), a raise: 17 of 19 further entries of the same kind (matrices, spectra and largest
 # eigenvalues with NetworkX's loops, assortativity_degree_weighted, centralization_degree_in). The other two,
 # gm_normalized_laplacian and its weighted form, keep graspologic on undirected graphs. No value changed.
-uncorroborated_entries = 163
+# 164 with batch-4 (144 of its own and these 20 of key-teeth); no entry lost a source otherwise.
+uncorroborated_entries = 164
 no_reference_entries = 37
 # 5570 to 5571 (reference format 2): girvan_newman_membership on single_node had "agreed" only because
 # NetworkX's in-band -1 (no level without edges) read as a one-group partition label; it is now NA.
@@ -343,6 +344,7 @@ no_reference_entries = 37
 # eigenvalues 61, all on NetworkX, and assortativity_degree_weighted 12 on NetworkX, centralization_degree_in 16 on igraph.
 # cx_second_order (batch-3) is the walk of the paper that names it, no longer one tool's restated: 4 of its rows have
 # two sources where that walk and NetworkX's are the same. NetworkX's walk is a reading (harness/manifest/readings.yaml).
+# 6080 with batch-4: 5583 of its own, 501 of key-teeth, less these 4.
 uncorroborated_rows = 6080
 # 2358 to 2351 (review-evidence): keyplayer's weighted scores are compared without the factor it
 # multiplies them by (F012), and RSiena simulates the directed model on symmetric first waves (F085).
