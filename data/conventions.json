@@ -1024,7 +1024,7 @@
   "tool": "networkx",
   "scope": "directed",
   "weights_required": false,
-  "call": "nx.attracting_components(G), labelled by nx.condensation(G).graph['mapping'], -1 elsewhere",
+  "call": "nx.attracting_components(G), labelled by nx.condensation(G).graph['mapping'], NA elsewhere",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -1829,7 +1829,7 @@
   "tool": "netrankr",
   "scope": "any",
   "weights_required": false,
-  "call": "aggregate_positions(indirect_relations(g, 'depend_sp'), 'sum')",
+  "call": "aggregate_positions(indirect_relations(g, 'depend_sp'), 'sum') / 2: netrankr sums over ordered pairs, the halving to unordered pairs is our script's",
   "outcome": "differs",
   "differs_when": [
    "loops",
@@ -1847,7 +1847,7 @@
    "ties",
    "weights"
   ],
-  "note": "netrankr reads the simple undirected graph (parallel edges collapsed, loops dropped), while the reference counts parallel edges as distinct shortest paths. The oracle halves netrankr's sum over ordered pairs. netrankr reads the network as undirected, unweighted and simple (the oracle writes nothing for a directed fixture) and has no value for a single node.",
+  "note": "netrankr reads the simple undirected graph (parallel edges collapsed, loops dropped), while the reference counts parallel edges as distinct shortest paths. The oracle halves netrankr's sum over ordered pairs. netrankr reads the network as undirected, unweighted and simple (the oracle writes nothing for a directed fixture) and has no value for a single node. netrankr sums over ordered pairs: the value is halved here to unordered pairs.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-09
@@ -7264,7 +7264,7 @@
   "tool": "netrankr",
   "scope": "undirected",
   "weights_required": false,
-  "call": "aggregate_positions(indirect_relations(g, 'depend_curflow'), 'sum')",
+  "call": "aggregate_positions(indirect_relations(g, 'depend_curflow'), 'sum') / 2: netrankr sums over ordered pairs, the halving to unordered pairs is our script's",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -7277,7 +7277,7 @@
    "direction",
    "weights"
   ],
-  "note": "netrankr reads the network as undirected, unweighted and simple and has no value for a single node; its resistance distance (type = \"dist_resist\", \"depend_curflow\") is defined only for connected graphs and raises an error otherwise.",
+  "note": "netrankr reads the network as undirected, unweighted and simple and has no value for a single node; its resistance distance (type = \"dist_resist\", \"depend_curflow\") is defined only for connected graphs and raises an error otherwise. netrankr sums over ordered pairs: the value is halved here to unordered pairs.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-11
@@ -7800,19 +7800,19 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "nk.centrality.LaplacianCentrality(G, normalized = True)",
-  "outcome": "no-value-on-some-inputs",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "loops",
+   "multi_edges"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "The definition's value on a simple graph, weighted or not. With parallel edges or a loop NetworKit's sum is the loss of no matrix (F231; parallel edges are documented as not supported).",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
-  },
-  "no_value_on_inputs": [
-   "multi_loops_und"
-  ]
+  }
  },
  {
   "measure": "cx_laplacian",
@@ -7822,12 +7822,14 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "nx.laplacian_centrality(G, weight = None)",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "edgeless"
+  ],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "Without edges the share is 0 / 0 and NetworkX raises ZeroDivisionError.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -7841,19 +7843,19 @@
   "scope": "undirected",
   "weights_required": false,
   "call": "nk.centrality.LaplacianCentrality(G, normalized = False)",
-  "outcome": "no-value-on-some-inputs",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "loops",
+   "multi_edges"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "The definition's value on a simple graph, weighted or not. With parallel edges or a loop NetworKit's sum is the loss of no matrix (F231; parallel edges are documented as not supported).",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
-  },
-  "no_value_on_inputs": [
-   "multi_loops_und"
-  ]
+  }
  },
  {
   "measure": "cx_laplacian",
@@ -7882,23 +7884,21 @@
   "scope": "undirected",
   "weights_required": true,
   "call": "nk.centrality.LaplacianCentrality(G_weighted, normalized = True)",
-  "outcome": "no-value-on-some-inputs",
-  "differs_when": [],
-  "undefined_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "loops",
+   "multi_edges"
+  ],
+  "undefined_when": [
+   "negative_weights"
+  ],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "The definition's value on a simple graph, weighted or not. With parallel edges or a loop NetworKit's sum is the loss of no matrix (F231; parallel edges are documented as not supported).",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
-  },
-  "no_value_on_inputs": [
-   "les_miserables",
-   "real_weights_und",
-   "twomode_weighted",
-   "uniform_weights",
-   "weighted_und"
-  ]
+  }
  },
  {
   "measure": "cx_laplacian",
@@ -8006,7 +8006,8 @@
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
-   "one_node"
+   "one_node",
+   "two_nodes"
   ],
   "only_on": [],
   "dimensions": [
@@ -8030,7 +8031,9 @@
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
-   "one_node"
+   "one_node",
+   "two_nodes",
+   "negative_weights"
   ],
   "only_on": [],
   "dimensions": [
@@ -8041,7 +8044,12 @@
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
-  }
+  },
+  "no_value_on_inputs": [
+   "real_small_bea_use71",
+   "real_small_senate_month",
+   "real_small_state_migration"
+  ]
  },
  {
   "measure": "cx_reaching",
@@ -8051,12 +8059,14 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.global_reaching_centrality(G)",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "edgeless"
+  ],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "NetworkX raises NetworkXError on a graph without edges.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -8075,7 +8085,10 @@
    "integer_weights",
    "multi_edges"
   ],
-  "undefined_when": [],
+  "undefined_when": [
+   "negative_weights",
+   "zero_weights"
+  ],
   "only_on": [],
   "dimensions": [
    "direction",
@@ -8097,13 +8110,15 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "nx.local_reaching_centrality(G, v) for every v (an error is undefined)",
-  "outcome": "agrees",
+  "call": "nx.local_reaching_centrality(G, v) for every v",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "edgeless"
+  ],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "NetworkX raises NetworkXError on a graph without edges.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
@@ -8122,7 +8137,10 @@
    "integer_weights",
    "multi_edges"
   ],
-  "undefined_when": [],
+  "undefined_when": [
+   "negative_weights",
+   "zero_weights"
+  ],
   "only_on": [],
   "dimensions": [
    "direction",
@@ -8299,11 +8317,22 @@
    "direction",
    "multi_edges"
   ],
-  "note": "NetworkX's trophic_differences unpacks MultiDiGraph edges as pairs and fails on multigraphs.",
+  "note": "NetworkX's trophic_differences unpacks MultiDiGraph edges as pairs and fails on multigraphs. NetworkX raises an error where no node is without incoming arcs or a node is reached from none of them: there are no levels (Levine 1980).",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
-  }
+  },
+  "no_value_on_inputs": [
+   "complete5_dir",
+   "cycle7_dir",
+   "gnp_dir_dense",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_osm_village",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "weighted_dir"
+  ]
  },
  {
   "measure": "cx_trophic",
@@ -8323,11 +8352,22 @@
    "direction",
    "multi_edges"
   ],
-  "note": "NetworkX's trophic_differences unpacks MultiDiGraph edges as pairs and fails on multigraphs.",
+  "note": "NetworkX's trophic_differences unpacks MultiDiGraph edges as pairs and fails on multigraphs. NetworkX raises an error where no node is without incoming arcs or a node is reached from none of them: there are no levels (Levine 1980).",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
-  }
+  },
+  "no_value_on_inputs": [
+   "complete5_dir",
+   "cycle7_dir",
+   "gnp_dir_dense",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_osm_village",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "weighted_dir"
+  ]
  },
  {
   "measure": "cx_trophic",
@@ -8347,11 +8387,22 @@
    "direction",
    "multi_edges"
   ],
-  "note": "NetworkX's trophic_differences unpacks MultiDiGraph edges as pairs and fails on multigraphs.",
+  "note": "NetworkX's trophic_differences unpacks MultiDiGraph edges as pairs and fails on multigraphs. NetworkX raises an error where no node is without incoming arcs or a node is reached from none of them: there are no levels (Levine 1980).",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
-  }
+  },
+  "no_value_on_inputs": [
+   "complete5_dir",
+   "cycle7_dir",
+   "gnp_dir_dense",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_osm_village",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "weighted_dir"
+  ]
  },
  {
   "measure": "cx_trophic",
@@ -8360,17 +8411,28 @@
   "tool": "networkx",
   "scope": "directed",
   "weights_required": false,
-  "call": "nx.trophic_levels(G) (an error is undefined)",
-  "outcome": "agrees",
+  "call": "nx.trophic_levels(G)",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "NetworkX raises an error where no node is without incoming arcs or a node is reached from none of them: there are no levels (Levine 1980).",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
-  }
+  },
+  "no_value_on_inputs": [
+   "complete5_dir",
+   "cycle7_dir",
+   "gnp_dir_dense",
+   "real_small_bea_use71",
+   "real_small_borders_africa",
+   "real_small_osm_village",
+   "real_small_state_migration",
+   "real_weights_dir",
+   "weighted_dir"
+  ]
  },
  {
   "measure": "cx_trophic",
@@ -8380,16 +8442,24 @@
   "scope": "directed",
   "weights_required": true,
   "call": "nx.trophic_levels(G, weight = 'weight')",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
-  "undefined_when": [],
+  "undefined_when": [
+   "negative_weights",
+   "zero_weights"
+  ],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "NetworkX raises an error where no node is without incoming arcs or a node is reached from none of them: there are no levels (Levine 1980). It takes a weight of 0 or below as well, where the levels need positive weights.",
   "tolerance": {
    "rel": 1e-09,
    "abs": 1e-12
-  }
+  },
+  "no_value_on_inputs": [
+   "real_small_osm_village",
+   "real_weights_dir",
+   "weighted_dir"
+  ]
  },
  {
   "measure": "cx_voterank",
@@ -10142,7 +10212,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "[len(list(nx.edge_disjoint_paths(G, 0, n - 1))), 1], 0 paths on NetworkXNoPath",
+  "call": "[len(P), check] with P = list(nx.edge_disjoint_paths(G, 0, n - 1)), no path on NetworkXNoPath; check, by our script (cut_checks.py): every path runs from 0 to n - 1 along edges and no two share an edge",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -10161,7 +10231,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "[len(list(nx.node_disjoint_paths(G, 0, n - 1))), 1], 0 paths on NetworkXNoPath",
+  "call": "[len(P), check] with P = list(nx.node_disjoint_paths(G, 0, n - 1)), no path on NetworkXNoPath; check, by our script (cut_checks.py): every path runs from 0 to n - 1 along edges and no two share an inner node",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -11977,7 +12047,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "[len(nx.minimum_edge_cut(G)), 1]",
+  "call": "[len(C), check] with C = nx.minimum_edge_cut(G); check, by our script (cut_checks.py): as many distinct edges as the connectivity, and without them the network is not (strongly) connected",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -17034,7 +17104,7 @@
   "tool": "netrankr",
   "scope": "any",
   "weights_required": false,
-  "call": "aggregate_positions(indirect_relations(g, 'dist_resist'), 'invsum')",
+  "call": "n * aggregate_positions(indirect_relations(g, 'dist_resist'), 'invsum'): netrankr gives 1 over the sum of the resistance distances, the factor n is our script's",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -17047,7 +17117,7 @@
    "direction",
    "weights"
   ],
-  "note": "netrankr reads the network as undirected, unweighted and simple and has no value for a single node; its resistance distance (type = \"dist_resist\") is defined only for connected graphs and raises an error otherwise.",
+  "note": "netrankr reads the network as undirected, unweighted and simple and has no value for a single node; its resistance distance (type = \"dist_resist\") is defined only for connected graphs and raises an error otherwise. netrankr returns 1 over the sum of the resistance distances: the value is multiplied by n here.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-14
@@ -20736,7 +20806,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "[len(nx.minimum_node_cut(G)), 1]",
+  "call": "[len(C), check] with C = nx.minimum_node_cut(G); check, by our script (cut_checks.py): as many distinct nodes as the connectivity, and without them the rest is not (strongly) connected or is a single node",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -20759,7 +20829,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "[len(nx.minimum_node_cut(G)), 1]",
+  "call": "[len(C), check] with C = nx.minimum_node_cut(G); check, by our script (cut_checks.py): as many distinct nodes as the connectivity, and without them the rest is not (strongly) connected or is a single node",
   "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [
@@ -21178,16 +21248,42 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.prominent_group(G, 3, greedy = True)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "edgeless"
+  ],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [],
-  "note": "",
+  "dimensions": [
+   "ties"
+  ],
+  "note": "NetworkX raises KeyError on a directed network with a weakly connected part that is not strongly connected (F290), and an error where the network has fewer than 5 nodes. Without edges it returns a group of no nodes (F291). Where two nodes tie for the largest gain the group is not uniquely defined.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
-  }
+  },
+  "no_value_on_inputs": [
+   "gnp_dir_sparse",
+   "multi_loops_dir",
+   "pair",
+   "real_small_bea_use71",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "single_node",
+   "weighted_dir"
+  ],
+  "differs_on_inputs": [
+   "complete5_dir",
+   "complete6",
+   "cycle7_dir",
+   "kite",
+   "path10",
+   "real_small_senate_month",
+   "real_small_state_migration",
+   "star8",
+   "two_triangles_isolate"
+  ]
  },
  {
   "measure": "nxo_prominent",
@@ -21207,11 +21303,23 @@
    "defaults",
    "direction"
   ],
-  "note": "the reference searches the value without endpoints; the direct evaluation of the definition checks it.",
+  "note": "The reference searches the value without endpoints; the direct evaluation of the definition checks it. NetworkX raises KeyError on a directed network with a weakly connected part that is not strongly connected (F290), and an error where the network has fewer than 4 nodes.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
-  }
+  },
+  "no_value_on_inputs": [
+   "gnp_dir_sparse",
+   "multi_loops_dir",
+   "pair",
+   "real_small_bea_use71",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "single_node",
+   "weighted_dir",
+   "real_small_activsg200"
+  ]
  },
  {
   "measure": "nxo_prominent",
@@ -21235,7 +21343,13 @@
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
-  }
+  },
+  "no_value_on_inputs": [
+   "real_small_activsg200",
+   "real_small_osm_village",
+   "real_small_senate_month",
+   "weighted_dir"
+  ]
  },
  {
   "measure": "nxo_prominent",
@@ -21255,11 +21369,22 @@
    "defaults",
    "direction"
   ],
-  "note": "the reference searches the value without endpoints; the direct evaluation of the definition checks it.",
+  "note": "The reference searches the value without endpoints; the direct evaluation of the definition checks it. NetworkX raises KeyError on a directed network with a weakly connected part that is not strongly connected (F290), and an error where the network has fewer than 4 nodes.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
-  }
+  },
+  "no_value_on_inputs": [
+   "gnp_dir_sparse",
+   "multi_loops_dir",
+   "pair",
+   "real_small_bea_use71",
+   "real_small_borders_europe",
+   "real_small_glottolog_chibchan",
+   "real_small_go_slim",
+   "single_node",
+   "weighted_dir"
+  ]
  },
  {
   "measure": "nxo_successor_transitivity",
@@ -28304,7 +28429,7 @@
   "tool": "networkx",
   "scope": "any",
   "weights_required": false,
-  "call": "[len(nx.connectivity.minimum_st_node_cut(G, 0, n - 1)), 1]; -1 if G.has_edge(0, n - 1)",
+  "call": "[len(C), check] with C = nx.connectivity.minimum_st_node_cut(G, 0, n - 1); check, by our script (cut_checks.py): as many distinct nodes as the connectivity, and without them no path leads from 0 to n - 1; NA if G.has_edge(0, n - 1)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -28380,17 +28505,33 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "coefficients of sympy.Poly(nx.chromatic_polynomial(G), x) and of nx.tutte_polynomial(G) in x, y",
-  "outcome": "agrees",
+  "call": "coefficients of sympy.Poly(nx.chromatic_polynomial(G), x) and of nx.tutte_polynomial(G) in x, y; asked up to 20 edges, a limit of the script",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "NetworkX is not asked above 20 edges. That is a limit of this validation's script and no limit of NetworkX: its recursion grows exponentially with the edges, and the direct evaluation that checks it stops there too.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
-  }
+  },
+  "no_value_on_inputs": [
+   "davis_twomode",
+   "gnp_und_dense",
+   "gnp_und_sparse",
+   "karate",
+   "les_miserables",
+   "multi_loops_und",
+   "real_small_activsg200",
+   "real_small_senate_month",
+   "real_weights_und",
+   "southern_women",
+   "twomode_random",
+   "twomode_weighted",
+   "uniform_weights",
+   "weighted_und"
+  ]
  },
  {
   "measure": "st_regular",
@@ -28838,7 +28979,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.connected_double_edge_swap(G, nswap = 20, seed = 7), contract checked on its result",
+  "call": "nx.connected_double_edge_swap(G, nswap = 20, seed = 7); our script compares its result with G: the degrees, whether it is connected, the number of edges; NA where NetworkX raises ('Graph not connected', fewer than four nodes)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -28857,7 +28998,7 @@
   "tool": "networkx",
   "scope": "directed",
   "weights_required": false,
-  "call": "nx.directed_edge_swap(G, nswap = 5, max_tries = 500, seed = 7), contract checked on its result",
+  "call": "nx.directed_edge_swap(G, nswap = 5, max_tries = 500, seed = 7); our script compares its result with G: the in- and out-degrees, the self-loops, the number of arcs; NA where NetworkX raises (500 tries without 5 swaps, fewer than four nodes or three arcs)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -28876,7 +29017,7 @@
   "tool": "networkx",
   "scope": "undirected",
   "weights_required": false,
-  "call": "nx.double_edge_swap(G, nswap = 10, max_tries = 1000, seed = 7), contract checked on its result",
+  "call": "nx.double_edge_swap(G, nswap = 10, max_tries = 100000, seed = 7); our script compares its result with G: the degrees, the self-loops, the number of edges; NA where NetworkX raises: 'Maximum number of swap attempts (100000) exceeded' (complete6, star8: no swap exists) or fewer than four nodes",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],

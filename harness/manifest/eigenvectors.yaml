@@ -169,7 +169,7 @@ eig_normalized_laplacian:
     definition:
       call: "numpy.linalg.eigh(I - D^-1/2 A D^-1/2), zero rows for isolated nodes: the three smallest eigenpairs; written only once every eigenvalue is certified by the residual and orthogonality of the computed vectors, a bound that does not rely on the solver (harness/eigen_check.py)"
     networkx:
-      call: "scipy.linalg.eigh(nx.normalized_laplacian_matrix(G), driver = 'evr'): the three smallest eigenpairs, signed (eigenvectors_networkx_oracle.py)"
+      call: "NetworkX gives the matrix alone, nx.normalized_laplacian_matrix(G); our script solves it with scipy.linalg.eigh(driver = 'evr') and gives the three smallest eigenpairs, signed (eigenvectors_networkx_oracle.py)"
 
 eig_normalized_laplacian_lanczos:
   non_numbers: [NA]
@@ -215,7 +215,7 @@ eig_signless_largest:
     definition:
       call: "numpy.linalg.eigh(D + A): the two largest eigenpairs; written only once every eigenvalue is certified by the residual and orthogonality of the computed vectors, a bound that does not rely on the solver (harness/eigen_check.py)"
     networkx:
-      call: "scipy.linalg.eigh(nx.laplacian_matrix(G) + 2 nx.adjacency_matrix(G), driver = 'evr'): the two largest eigenpairs of D + A, signed (eigenvectors_networkx_oracle.py)"
+      call: "NetworkX gives the matrices alone, nx.laplacian_matrix(G) + 2 nx.adjacency_matrix(G); our script solves the sum with scipy.linalg.eigh(driver = 'evr') and gives the two largest eigenpairs of D + A, signed (eigenvectors_networkx_oracle.py)"
 
 eig_modularity_largest:
   non_numbers: [NA]

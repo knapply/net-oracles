@@ -33,26 +33,9 @@ AREA = "nx_order"
 
 
 def prominent_undefined(fx, k):
-    """Inputs on which NetworkX's prominent_group has no answer."""
-    if fx.n < k + 2:
-        return True
-    if not fx.directed:
-        return False
-    fwd = [set() for _ in range(fx.n)]
-    rev = [set() for _ in range(fx.n)]
-    for a, b in zip(fx.src, fx.tgt):
-        fwd[a].add(b)
-        rev[b].add(a)
-    for adj in (fwd, rev):
-        seen, stack = {0}, [0]
-        while stack:
-            for w in adj[stack.pop()]:
-                if w not in seen:
-                    seen.add(w)
-                    stack.append(w)
-        if len(seen) < fx.n:
-            return True
-    return False
+    """Networks on which the normalized group betweenness has no value: it divides by
+    (n - k)(n - k - 1), the ordered pairs outside the group, and with n < k there is no group."""
+    return fx.n < k + 2
 
 
 def triangles(fx):
@@ -577,8 +560,8 @@ def prominent_weighted_value(fx, k):
     the largest is written, to two decimals as NetworkX reports it."""
     if k != 3:
         raise ValueError("the weighted search is written for k = 3")
-    if prominent_undefined(fx, k):
-        return [NA]
+    if fx.n < k:
+        return [NA]                     # no group of k nodes; nothing is divided by here
     if "multi_edges" in fx.tags:
         return None  # undefined_when multi_edges, as for NetworkX
     lengths = _exact_lengths(fx)

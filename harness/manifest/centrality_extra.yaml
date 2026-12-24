@@ -506,7 +506,9 @@ cx_cfb_raw:
         a node index of up to n - 1 = 199 from each sum, so the same bound would allow 1.3e-10 x 199 =
         2.6e-8 there, which would excuse far more than the solve is seen to do (4.9e-11 at node 34).
     netrankr:
-      call: "aggregate_positions(indirect_relations(g, 'depend_curflow'), 'sum')"
+      call: >-
+        aggregate_positions(indirect_relations(g, 'depend_curflow'), 'sum') / 2: netrankr sums
+        over ordered pairs, the halving to unordered pairs is our script's
       tolerance: {rel: 1.0e-12, abs: 1.0e-9}  # two independent dense solves of the Laplacian: on activsg200 and senate_month (scores up to 4977 and 413) netrankr and NetworkX agree to 4.6e-11 and 2.1e-10 absolute, the rounding of the solve at that scale (at most 5e-13 relative to the largest score)
       undefined_when: [directed, disconnected]
       undefined_on: [single_node]
