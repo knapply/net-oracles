@@ -28,12 +28,13 @@ except ImportError:  # the tool is not installed here
     sys.exit(3)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import applies  # noqa: E402
+from common import NA, applies  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "pyigraph"
 AREA = "flow"
-MISSING = -1.0
+MISSING = NA             # adjacent terminals: no node set separates them (written NA)
+NO_FLOW = "fewer nodes than terminals: a source would be a sink, no flow problem"
 
 
 def max_flow_value(fx, multi):
@@ -103,10 +104,10 @@ def simple_pairs(fx):
 def min_node_cut(fx, weighted):
     """Fewest nodes (or least total node capacity (v mod 3) + 1) separating 0 from n - 1 in the
     simple graph, as a maximum flow on the split graph: node v becomes vA -> vB with its capacity,
-    each arc u -> v becomes uB -> vA with a capacity no cut reaches; -1 if 0 -> n - 1 is an arc."""
+    each arc u -> v becomes uB -> vA with a capacity no cut reaches; NA if 0 -> n - 1 is an arc."""
     n = fx.n
     if n < 2:
-        return MISSING
+        raise unit.Refused(NO_FLOW)
     pairs = simple_pairs(fx)
     if (0, n - 1) in pairs:
         return MISSING
@@ -132,7 +133,7 @@ def min_cut_side(fx, multi, side):
     from the source, and the nodes that cannot reach the sink, are the intersection and the union
     of the source sides of every minimum cut). Undirected edges become an arc each way."""
     if fx.n < (4 if multi else 2):
-        return [MISSING]
+        raise unit.Refused(NO_FLOW)
     edges, caps = capacities(fx)
     arcs, arc_caps = list(edges), list(caps)
     if not fx.directed:
@@ -185,10 +186,14 @@ def compute(e, fx):
         return min_cut_side(fx, e.get("multi", False), e["side"])
     if fn == "max_flow_check":
         value = max_flow_value(fx, e.get("multi", False))
-        return [MISSING, MISSING] if value is None else [float(value), 1.0]
+        if value is None:
+            raise unit.Refused(NO_FLOW)
+        return [float(value), 1.0]
     if fn == "max_flow":
         value = max_flow_value(fx, e.get("multi", False))
-        return [MISSING] if value is None else [float(value)]
+        if value is None:
+            raise unit.Refused(NO_FLOW)
+        return [float(value)]
     if fn == "gomory_hu_values":
         return gomory_hu_values(fx)
     if fn == "gomory_hu":

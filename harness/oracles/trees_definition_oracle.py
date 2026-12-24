@@ -28,12 +28,12 @@ from collections import deque
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import DEFINITION_VERSION, applies  # noqa: E402
+from common import DEFINITION_VERSION, NA, applies  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
 AREA = "trees"
-MISSING = -1.0
+MISSING = NA             # a result that does not exist: no value (written NA)
 BRANCHING_MAX_CHOICES = 300_000
 PATHS_MAX_NODES = 20
 
@@ -216,7 +216,7 @@ def dag_succ(fx):
 def dag_lca(fx):
     """Per pair u <= v (u-major), the lowest common ancestor in the DAG of the
     arcs a -> b with a < b (a node is its own ancestor): the common ancestor
-    none of whose proper descendants is one; -1 when there is no common
+    none of whose proper descendants is one; NA when there is no common
     ancestor. None (undefined) when some pair has two or more lowest common
     ancestors, so that the answer is not unique."""
     n = fx.n

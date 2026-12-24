@@ -7,9 +7,9 @@
 # fixture's weights or 1, costs ((7 e) mod 11) - 3 for edge e, node
 # capacities (v mod 3) + 1.
 #
-# Results that do not exist (too few nodes for the terminals, adjacent
-# terminals for a node cut) are written as -1 by the runner and by every
-# oracle.
+# With fewer nodes than terminals there is no flow problem: every oracle
+# declares it undefined and writes nothing. Adjacent terminals, which no
+# node set separates, are written NA by the node cuts.
 #
 # NetworkX's flow functions refuse multigraphs, so its oracle merges
 # parallel edges into one edge whose capacity is their sum and drops
@@ -29,6 +29,7 @@ flow_max_value:
   oracles:
     definition:
       call: "least capacity of an s-t cut over every node subset (flow_definition_oracle.py)"
+      undefined_when: [null_graph, one_node]
       undefined_on: &large [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
                             gnp_und_sparse, karate, les_miserables, real_small_activsg200,
                             real_small_bea_use71, real_small_borders_africa,
@@ -39,29 +40,34 @@ flow_max_value:
       undefined_reason: >-
         enumerating every node subset is limited to fixtures of at most 20
         nodes
+        With fewer nodes than terminals (n = 1; n < 4 with two sources and two sinks) a source
+        would be a sink: no flow problem, and no value.
     networkx:
       call: "nx.maximum_flow_value(G, 0, n - 1, capacity = 'capacity')"
-      undefined_when: [negative_weights]
+      undefined_when: [negative_weights, null_graph, one_node]
       undefined_reason: &negcap >-
         A capacity cannot be negative: with an edge of capacity -1 (senate_month's votes against;
         bea_use71's arc of -156) not even the zero flow satisfies 0 <= f <= c, so no maximum flow,
         minimum cut or Gomory-Hu tree exists. The tools still answer and disagree (maximum flow
         from 0 to n - 1 on senate_month: NetworkX 10, python-igraph 9; Gomory-Hu values differ on
         4,759 of the 8,385 pairs), as bea_use71's minimum-cost flow is declared below.
+        With fewer nodes than terminals (n = 1; n < 4 with two sources and two sinks) a source would
+        be a sink: no flow problem, and no value.
     pyigraph:
       call: "g.maxflow_value(0, n - 1, capacity) on the network without self-loops (parallel capacities add)"
-      undefined_when: [negative_weights]
+      undefined_when: [negative_weights, null_graph, one_node]
       undefined_reason: *negcap
     graphtool:
       call: >-
         value of gt.push_relabel_max_flow(g, 0, n - 1, cap) (capacity - residual out of the source)
         on the arcs without self-loops, an undirected edge as an arc each way
         (graphtool_core_oracle.py)
-      undefined_when: [negative_weights]
+      undefined_when: [negative_weights, null_graph, one_node]
       undefined_reason: >-
         A capacity cannot be negative: with an edge of capacity -1 (senate_month's votes against;
         bea_use71's arc of -156) not even the zero flow satisfies 0 <= f <= c, so no maximum flow or
-        minimum cut exists (as declared for the other tools); the script declines there.
+        minimum cut exists (as declared for the other tools); the script declines there, and where a
+        source would be a sink (fewer nodes than terminals), which is no flow problem.
 
 flow_max_value_multi:
   params: {fn: max_flow, multi: true}
@@ -70,25 +76,29 @@ flow_max_value_multi:
   oracles:
     definition:
       call: "least capacity of a cut separating {0, 1} from {n - 2, n - 1} over every node subset"
+      undefined_when: [null_graph, one_node, two_nodes, three_nodes]
       undefined_on: *large
-      undefined_reason: as for flow_max_value
+      undefined_reason: >-
+        as for flow_max_value. With fewer nodes than terminals (n = 1; n < 4 with two sources
+        and two sinks) a source would be a sink: no flow problem, and no value.
     networkx:
       call: "nx.maximum_flow_value(H, 'S', 'T'), H = G plus arcs S -> 0, S -> 1, n - 2 -> T, n - 1 -> T without a capacity (infinite)"
-      undefined_when: [negative_weights]
+      undefined_when: [negative_weights, null_graph, one_node, two_nodes, three_nodes]
       undefined_reason: *negcap
     pyigraph:
       call: "g.maxflow_value(S, T, capacity) with arcs S -> 0, S -> 1, n - 2 -> T, n - 1 -> T of the total capacity plus one (no cut reaches it)"
-      undefined_when: [negative_weights]
+      undefined_when: [negative_weights, null_graph, one_node, two_nodes, three_nodes]
       undefined_reason: *negcap
     graphtool:
       call: >-
         value of gt.push_relabel_max_flow(H, S, T, cap), H with arcs S -> 0, S -> 1, n - 2 -> T, n -
         1 -> T of the total capacity plus one (graphtool_core_oracle.py)
-      undefined_when: [negative_weights]
+      undefined_when: [negative_weights, null_graph, one_node, two_nodes, three_nodes]
       undefined_reason: >-
         A capacity cannot be negative: with an edge of capacity -1 (senate_month's votes against;
         bea_use71's arc of -156) not even the zero flow satisfies 0 <= f <= c, so no maximum flow or
-        minimum cut exists (as declared for the other tools); the script declines there.
+        minimum cut exists (as declared for the other tools); the script declines there, and where a
+        source would be a sink (fewer nodes than terminals), which is no flow problem.
 
 flow_max_flow_valid:
   params: {fn: max_flow_check}
@@ -97,11 +107,11 @@ flow_max_flow_valid:
   oracles:
     networkx:
       call: "[nx.maximum_flow_value(G, 0, n - 1), 1]: the candidate's edge flows must respect capacities, conserve flow, and carry the maximum value"
-      undefined_when: [negative_weights]
+      undefined_when: [negative_weights, null_graph, one_node]
       undefined_reason: *negcap
     pyigraph:
       call: "[g.maxflow_value(0, n - 1, capacity), 1] on the network without self-loops (parallel capacities add)"
-      undefined_when: [negative_weights]
+      undefined_when: [negative_weights, null_graph, one_node]
       undefined_reason: *negcap
 
 flow_max_flow_valid_multi:
@@ -111,11 +121,11 @@ flow_max_flow_valid_multi:
   oracles:
     networkx:
       call: "[nx.maximum_flow_value(H, 'S', 'T'), 1] with H as for flow_max_value_multi"
-      undefined_when: [negative_weights]
+      undefined_when: [negative_weights, null_graph, one_node, two_nodes, three_nodes]
       undefined_reason: *negcap
     pyigraph:
       call: "[g.maxflow_value(S, T, capacity), 1] with arcs S -> 0, S -> 1, n - 2 -> T, n - 1 -> T of the total capacity plus one (no cut reaches it)"
-      undefined_when: [negative_weights]
+      undefined_when: [negative_weights, null_graph, one_node, two_nodes, three_nodes]
       undefined_reason: *negcap
 
 flow_min_cut_largest:
@@ -125,25 +135,29 @@ flow_min_cut_largest:
   oracles:
     definition:
       call: "union of the source sides of every minimum cut"
+      undefined_when: [null_graph, one_node]
       undefined_on: *large
-      undefined_reason: as for flow_max_value
+      undefined_reason: >-
+        as for flow_max_value. With fewer nodes than terminals (n = 1; n < 4 with two sources
+        and two sinks) a source would be a sink: no flow problem, and no value.
     networkx:
       call: "nx.minimum_cut(G, 0, n - 1)[1][0] as 1/0 flags"
-      undefined_when: [negative_weights]
+      undefined_when: [negative_weights, null_graph, one_node]
       undefined_reason: *negcap
     pyigraph:
       call: "nodes that cannot reach n - 1 in the residual network of g.maxflow(0, n - 1, capacity) (undirected edges as an arc each way), as 1/0 flags"
-      undefined_when: [negative_weights]
+      undefined_when: [negative_weights, null_graph, one_node]
       undefined_reason: *negcap
     graphtool:
       call: >-
         1 - gt.minimum_st_cut(GraphView(g, reversed = True), n - 1, cap, residual of
         gt.push_relabel_max_flow) as 1/0 flags (graphtool_core_oracle.py)
-      undefined_when: [negative_weights]
+      undefined_when: [negative_weights, null_graph, one_node]
       undefined_reason: >-
         A capacity cannot be negative: with an edge of capacity -1 (senate_month's votes against;
         bea_use71's arc of -156) not even the zero flow satisfies 0 <= f <= c, so no maximum flow or
-        minimum cut exists (as declared for the other tools); the script declines there.
+        minimum cut exists (as declared for the other tools); the script declines there, and where a
+        source would be a sink (fewer nodes than terminals), which is no flow problem.
 
 flow_min_cut_smallest:
   params: {fn: min_cut, side: smallest}
@@ -152,25 +166,29 @@ flow_min_cut_smallest:
   oracles:
     definition:
       call: "intersection of the source sides of every minimum cut"
+      undefined_when: [null_graph, one_node]
       undefined_on: *large
-      undefined_reason: as for flow_max_value
+      undefined_reason: >-
+        as for flow_max_value. With fewer nodes than terminals (n = 1; n < 4 with two sources
+        and two sinks) a source would be a sink: no flow problem, and no value.
     networkx:
       call: "nodes reachable from 0 over arcs with flow < capacity in nx.flow.edmonds_karp(G, 0, n - 1)"
-      undefined_when: [negative_weights]
+      undefined_when: [negative_weights, null_graph, one_node]
       undefined_reason: *negcap
     pyigraph:
       call: "nodes reachable from 0 in the residual network of g.maxflow(0, n - 1, capacity) (undirected edges as an arc each way), as 1/0 flags"
-      undefined_when: [negative_weights]
+      undefined_when: [negative_weights, null_graph, one_node]
       undefined_reason: *negcap
     graphtool:
       call: >-
         gt.minimum_st_cut(g, 0, cap, residual of gt.push_relabel_max_flow) as 1/0 flags
         (graphtool_core_oracle.py)
-      undefined_when: [negative_weights]
+      undefined_when: [negative_weights, null_graph, one_node]
       undefined_reason: >-
         A capacity cannot be negative: with an edge of capacity -1 (senate_month's votes against;
         bea_use71's arc of -156) not even the zero flow satisfies 0 <= f <= c, so no maximum flow or
-        minimum cut exists (as declared for the other tools); the script declines there.
+        minimum cut exists (as declared for the other tools); the script declines there, and where a
+        source would be a sink (fewer nodes than terminals), which is no flow problem.
 
 flow_min_cut_largest_multi:
   params: {fn: min_cut, side: largest, multi: true}
@@ -179,53 +197,77 @@ flow_min_cut_largest_multi:
   oracles:
     definition:
       call: "union of the source sides of every minimum cut separating {0, 1} from {n - 2, n - 1}"
+      undefined_when: [null_graph, one_node, two_nodes, three_nodes]
       undefined_on: *large
-      undefined_reason: as for flow_max_value
+      undefined_reason: >-
+        as for flow_max_value. With fewer nodes than terminals (n = 1; n < 4 with two sources
+        and two sinks) a source would be a sink: no flow problem, and no value.
     networkx:
       call: "nx.minimum_cut(H, 'S', 'T')[1][0] without S, as 1/0 flags"
-      undefined_when: [negative_weights]
+      undefined_when: [negative_weights, null_graph, one_node, two_nodes, three_nodes]
       undefined_reason: *negcap
     pyigraph:
       call: "as flow_min_cut_largest from the super-source S to the super-sink T (arcs of the total capacity plus one), S left out"
-      undefined_when: [negative_weights]
+      undefined_when: [negative_weights, null_graph, one_node, two_nodes, three_nodes]
       undefined_reason: *negcap
     graphtool:
       call: >-
         1 - gt.minimum_st_cut(GraphView(H, reversed = True), T, cap, residual), H as for
         flow_max_value_multi (graphtool_core_oracle.py)
-      undefined_when: [negative_weights]
+      undefined_when: [negative_weights, null_graph, one_node, two_nodes, three_nodes]
       undefined_reason: >-
         A capacity cannot be negative: with an edge of capacity -1 (senate_month's votes against;
         bea_use71's arc of -156) not even the zero flow satisfies 0 <= f <= c, so no maximum flow or
-        minimum cut exists (as declared for the other tools); the script declines there.
+        minimum cut exists (as declared for the other tools); the script declines there, and where a
+        source would be a sink (fewer nodes than terminals), which is no flow problem.
 
 flow_min_node_cut:
+  non_numbers: [NA]
   params: {fn: min_node_cut}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "fewest nodes other than 0 and n - 1 whose removal leaves no path from 0 to n - 1 (every subset); -1 if 0 -> n - 1 is an edge"
+      call: "fewest nodes other than 0 and n - 1 whose removal leaves no path from 0 to n - 1 (every subset); NA (no node set separates adjacent nodes) if 0 -> n - 1 is an edge"
+      undefined_when: [null_graph, one_node]
       undefined_on: *large
-      undefined_reason: as for flow_max_value
+      undefined_reason: >-
+        as for flow_max_value. With one node (or none) node 0 is node n - 1: no two terminals to
+        separate.
     networkx:
-      call: "len(nx.connectivity.minimum_st_node_cut(G, 0, n - 1)) on the simple graph; -1 if G.has_edge(0, n - 1)"
+      call: "len(nx.connectivity.minimum_st_node_cut(G, 0, n - 1)) on the simple graph; NA (no node set separates adjacent nodes) if G.has_edge(0, n - 1)"
+      undefined_when: [null_graph, one_node]
+      undefined_reason: >-
+        With one node (or none) node 0 is node n - 1: no two terminals to separate.
     pyigraph:
-      call: "g.maxflow_value(0B, (n-1)A) on the split digraph of the simple graph (vA -> vB of capacity 1, uB -> vA per arc u -> v of a capacity no cut reaches); -1 if 0 -> n - 1 is an edge"
+      call: "g.maxflow_value(0B, (n-1)A) on the split digraph of the simple graph (vA -> vB of capacity 1, uB -> vA per arc u -> v of a capacity no cut reaches); NA (no node set separates adjacent nodes) if 0 -> n - 1 is an edge"
+      undefined_when: [null_graph, one_node]
+      undefined_reason: >-
+        With one node (or none) node 0 is node n - 1: no two terminals to separate.
 
 flow_min_node_cut_weighted:
+  non_numbers: [NA]
   params: {fn: min_node_cut, weighted: true}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
       call: "least total capacity (v mod 3) + 1 of a node set separating 0 from n - 1 (every subset)"
+      undefined_when: [null_graph, one_node]
       undefined_on: *large
-      undefined_reason: as for flow_max_value
+      undefined_reason: >-
+        as for flow_max_value. With one node (or none) node 0 is node n - 1: no two terminals to
+        separate.
     networkx:
       call: "nx.minimum_cut_value(H, '0B', '(n-1)A') on the split digraph H: arcs vA -> vB of capacity (v mod 3) + 1 and uB -> vA for each arc u -> v without a capacity (infinite)"
+      undefined_when: [null_graph, one_node]
+      undefined_reason: >-
+        With one node (or none) node 0 is node n - 1: no two terminals to separate.
     pyigraph:
       call: "as flow_min_node_cut with node capacities (v mod 3) + 1"
+      undefined_when: [null_graph, one_node]
+      undefined_reason: >-
+        With one node (or none) node 0 is node n - 1: no two terminals to separate.
 
 flow_max_flow_min_cost:
   params: {fn: max_flow_min_cost}
@@ -234,13 +276,17 @@ flow_max_flow_min_cost:
   oracles:
     definition:
       call: "two linear programs (maximum flow, then least cost at that flow) solved by scipy.optimize.linprog(method = 'highs')"
+      undefined_when: [null_graph, one_node]
       undefined_on: [real_small_bea_use71]
       undefined_reason: >-
         bea_use71: a negative weight (one arc of weight -156) is read as an arc capacity,
         and a capacity cannot be negative: NetworkX raises 'has negative capacity' and the
         linear program of the definition oracle has no feasible flow.
+        With fewer nodes than terminals (n = 1; n < 4 with two sources and two sinks) a source
+        would be a sink: no flow problem, and no value.
     networkx:
       call: "F = nx.maximum_flow_value(G, 0, n - 1); nx.min_cost_flow_cost(M) on the multigraph M with demand -F at 0 and F at n - 1"
+      undefined_when: [null_graph, one_node]
       undefined_on: [real_small_bea_use71, real_weights_dir]
       undefined_reason: >-
         NetworkX's network simplex reports this real-valued problem infeasible
@@ -250,6 +296,8 @@ flow_max_flow_min_cost:
         weight -156) is read as an arc capacity, and a capacity cannot be negative: NetworkX
         raises 'has negative capacity' and the linear program of the definition oracle has
         no feasible flow.
+        With fewer nodes than terminals (n = 1; n < 4 with two sources and two sinks) a source
+        would be a sink: no flow problem, and no value.
 
 flow_gomory_hu_tree:
   params: {fn: gomory_hu}

@@ -156,30 +156,32 @@ tree_minimal_branching:
     Edmonds pass ends on (fuzz.md C32); no fixture has such a tie.
 
 tree_max_arborescence:
+  non_numbers: [NA]
   params: {fn: branching, kind: max_arborescence, weighted: true}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "best choice of one incoming arc for all nodes but one root, without a cycle; -1 if none; beyond 300 000 choices of incoming arcs, Chu-Liu/Edmonds (trees_definition_oracle.py, which every run first checks against the enumeration on 1 000 random small multigraphs)"
+      call: "best choice of one incoming arc for all nodes but one root, without a cycle; NA if none; beyond 300 000 choices of incoming arcs, Chu-Liu/Edmonds (trees_definition_oracle.py, which every run first checks against the enumeration on 1 000 random small multigraphs)"
     networkx:
-      call: "nx.maximum_spanning_arborescence(M, attr = 'weight').size(weight = 'weight'); -1 on NetworkXException"
+      call: "nx.maximum_spanning_arborescence(M, attr = 'weight').size(weight = 'weight'); NA on NetworkXException"
       note: >-
-        NetworkX raises (-1 here) on some graphs that have a spanning arborescence, where a
+        NetworkX raises (NA here) on some graphs that have a spanning arborescence, where a
         branching that does not span scores as high under its shifted weights (F114); no
         fixture meets it.
 
 tree_min_arborescence:
+  non_numbers: [NA]
   params: {fn: branching, kind: min_arborescence, weighted: true}
   applies_to: directed
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "least-weight choice of one incoming arc for all nodes but one root, without a cycle; -1 if none; beyond 300 000 choices of incoming arcs, Chu-Liu/Edmonds (trees_definition_oracle.py, which every run first checks against the enumeration on 1 000 random small multigraphs)"
+      call: "least-weight choice of one incoming arc for all nodes but one root, without a cycle; NA if none; beyond 300 000 choices of incoming arcs, Chu-Liu/Edmonds (trees_definition_oracle.py, which every run first checks against the enumeration on 1 000 random small multigraphs)"
     networkx:
-      call: "nx.minimum_spanning_arborescence(M, attr = 'weight').size(weight = 'weight'); -1 on NetworkXException"
+      call: "nx.minimum_spanning_arborescence(M, attr = 'weight').size(weight = 'weight'); NA on NetworkXException"
       note: >-
-        NetworkX raises (-1 here) on some graphs that have a spanning arborescence, where a
+        NetworkX raises (NA here) on some graphs that have a spanning arborescence, where a
         branching that does not span scores as high under its shifted weights (F114); no
         fixture meets it.
 
@@ -366,6 +368,7 @@ dag_longest_length_weighted:
       call: "rx.dag_weighted_longest_path_length(D, weight_fn = the arc's weight) on the multigraph of the arcs a -> b with a < b"
 
 dag_immediate_dominators:
+  non_numbers: [NA]
   params: {fn: idom}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
@@ -373,13 +376,14 @@ dag_immediate_dominators:
     definition:
       call: "the strict dominator of v dominated by all others; d dominates v when v is unreachable from 0 without d"
     networkx:
-      call: "nx.immediate_dominators(G, 0), with 0 for the start and -1 for unreachable nodes"
+      call: "nx.immediate_dominators(G, 0), with 0 for the start and NA for unreachable nodes"
     graphtool:
       call: >-
-        gt.dominator_tree(g, 0), 0 for the start and -1 where gt.label_out_component(g, 0) is false
+        gt.dominator_tree(g, 0), 0 for the start and NA where gt.label_out_component(g, 0) is false
         (graphtool_core_oracle.py)
 
 dag_dominance_frontiers:
+  non_numbers: [NA]
   params: {fn: frontiers}
   applies_to: directed
   tolerance: {rel: 0, abs: 0}
@@ -390,26 +394,27 @@ dag_dominance_frontiers:
       undefined_reason: >-
         The null graph has no start node 0; the candidate rejects the start.
     networkx:
-      call: "nx.dominance_frontiers(G, 0), one sorted tuple per node, (-1) if unreachable"
+      call: "nx.dominance_frontiers(G, 0), one sorted tuple per node, (NA) if unreachable"
     graphtool:
       call: >-
-        gt.dominance_frontiers(g, 0), one sorted tuple per node, (-1) where
+        gt.dominance_frontiers(g, 0), one sorted tuple per node, (NA) where
         gt.label_out_component(g, 0) is false (graphtool_core_oracle.py)
 
 dag_lca:
+  non_numbers: [NA]
   params: {fn: dag_lca, order: input}
   applies_to: any
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "per pair u <= v, the common ancestor (a node is its own) none of whose proper descendants is one, from the ancestor sets of the arcs a -> b, a < b; -1 if none"
+      call: "per pair u <= v, the common ancestor (a node is its own) none of whose proper descendants is one, from the ancestor sets of the arcs a -> b, a < b; NA if none"
       undefined_on: [davis_twomode, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_dir, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_osm_village, real_small_senate_month, real_weights_dir, real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         on these fixtures some pair has two or more lowest common ancestors
         (the definition finds them all), so no single answer is defined; on
         the other ten every pair has at most one
     networkx:
-      call: "dict(nx.all_pairs_lowest_common_ancestor(D, pairs)) for every pair u <= v, -1 if absent"
+      call: "dict(nx.all_pairs_lowest_common_ancestor(D, pairs)) for every pair u <= v, NA if absent"
       reason: >-
         When a pair has several lowest common ancestors NetworkX starts its
         walk from the first common ancestor in Python's set order and the
