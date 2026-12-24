@@ -38,6 +38,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
+import cell_limit  # noqa: E402
 import common  # noqa: E402
 import unit  # noqa: E402
 from common import DEFINITION_VERSION  # noqa: E402
@@ -674,8 +675,10 @@ def sna_flow(fx, e):
     if g.n > resilience_definition_oracle.FLOW_MAX_NODES and len(g.src) > FLOW_MAX_EDGES:
         return None
     if g.name not in _FLOW:
+        _FLOW[g.name] = None                    # stays None when the time limit stops the table
         _FLOW[g.name] = resilience_definition_oracle.flow_table(g, False)
-    return _FLOW[g.name][base_params(e).get("scale", "raw")]
+    table = _FLOW[g.name]
+    return None if table is None else table[base_params(e).get("scale", "raw")]
 
 
 _FLOW: dict = {}
@@ -685,13 +688,35 @@ def version() -> str:
     return DEFINITION_VERSION
 
 
+GENERATED_LIMIT = 20     # seconds per cell on the graphs of a fuzz run (a graph has 180 s in all)
+
+
 def cell(variant, spec, fx):
+    """A graph without nodes, one the reading or the entry it reads declares undefined, and one on
+    which a tool's formula divides by 0 have no value."""
     e = spec["params"]
+    if not fx.n or unit.declared_undefined(spec["oracles"][ORACLE], fx):
+        return None
     if "edgeless" in e and not fx.src:
         return [float(e["edgeless"])] * fx.n
-    if "rule" in e:
-        return RULES[e["rule"]](fx, e)
-    return evaluated(fx, e)
+    if "rule" not in e:
+        return in_time(evaluated, fx, e)
+    try:
+        return in_time(RULES[e["rule"]], fx, e)
+    except ZeroDivisionError:
+        return None
+
+
+def in_time(f, fx, e):
+    """f(fx, e). On a generated graph within GENERATED_LIMIT, or None: a dense one would take the
+    graph's whole time and lose every other reading of it (the pair then stays undecided)."""
+    if common.FIXTURES == common.HERE / "fixtures":
+        return f(fx, e)
+    try:
+        with cell_limit.limit(GENERATED_LIMIT):
+            return f(fx, e)
+    except cell_limit.TimeLimit:
+        return None
 
 
 if __name__ == "__main__":

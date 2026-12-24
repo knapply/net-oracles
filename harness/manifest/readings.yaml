@@ -924,8 +924,11 @@ cyc_min_basis_weights_weighted_as_networkx:
       call: >-
         the definition of cyc_min_basis_weights_weighted on the network as networkx reads it:
         parallel edges as one, with the weight of the last
-      undefined_on: [real_small_senate_month]
-      undefined_reason: As for the definition of cyc_min_basis_weights_weighted, whose undefined_reason says why.
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        A negative edge of an undirected network is a negative cycle (walk along it and back),
+        so shortest paths with the weights as lengths, which choose the candidate cycles, are
+        not defined.
 
 nxo_directed_clustering_weighted_as_networkx:
   params: {fn: reading, of: nxo_directed_clustering_weighted, tool: networkx, graph: [last_edge]}
