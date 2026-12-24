@@ -457,6 +457,11 @@ clustering_barrat:
         Self-loops: a node whose only tie is a loop has no pair of distinct
         neighbours, so the candidate reports it undefined; python-igraph reports
         0.
+      undefined_when: [multi_edges]
+      undefined_reason: >-
+        igraph refuses parallel edges, as for igraph: "Barrat's weighted transitivity measure works
+        only if the graph has no multi-edges" (python-igraph 1.0.0 on three nodes with a doubled
+        edge).
     tnet:
       call: "tnet::clustering_local_w(net, measure = 'am')"
       differs_when: [zero_weights]
@@ -645,10 +650,12 @@ distances_weighted:
         closes no negative cycle, igraph's Bellman-Ford distances are the shortest ones and stay.
     pyigraph:
       call: "python-igraph: flat(g.distances(mode=\"out\", weights=w))"
-      undefined_on: [real_small_senate_month]
+      undefined_on: [real_small_senate_month, real_mid_copenhagen, real_mid_house_session]
       undefined_reason: >-
-        On senate_month: igraph refuses negative lengths ('Negative edge weight (-1) found in
-        undirected graph').
+        A cycle of negative length, so no shortest distance exists, as for igraph: senate_month and
+        house_session are undirected with negative edges ('Negative edge weight (-1) found in
+        undirected graph') and copenhagen has a directed negative cycle ('Negative cycle in graph
+        while calculating distances with Bellman-Ford algorithm').
     networkit:
       call: "nk.distance.APSP(G_weighted).getDistances()"
       undefined_on: [real_small_senate_month]
@@ -727,10 +734,11 @@ distances_weighted_strength:
         the script writes no value).
     pyigraph:
       call: "python-igraph: flat(g.distances( mode=\"out\", weights=[1 / x for x in g.es[\"weight\"]]))"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_when: [zero_weights]
       undefined_reason: >-
-        On bea_use71, senate_month and state_migration: zero weights read as strengths are lengths
-        1/0, where the script divides by zero.
+        Zero weights read as strengths are lengths 1/0, where the script divides by zero (bea_use71,
+        senate_month, state_migration; on the sized tier copenhagen and house_session, whose
+        negative weights leave no shortest distance either).
 mean_distance:
   non_numbers: [nan]
   params: {fn: mean_distance, mode: out, unconnected: true}

@@ -966,8 +966,9 @@ hits_authorities_networkx:
           (the candidate returns 0); the absolute tolerance of 1e-12 for this
           tool covers it.
     rustworkx:
-      call: "rx.hits(G as arcs, max_iter = 1000000, tol = 1e-13)[1]"
+      call: "rx.hits(G as arcs, max_iter = 1000000, tol = 1e-13, or n 2^-52 above 10,000 nodes)[1]"
       power_step: 1.0e-13  # stops when the 1-norm of the step of a (largest 1) falls below tol (src/link_analysis.rs)
+      # above 10,000 nodes n 2^-52: rounding alone moves the 1-norm by more than 1e-13 there and the iteration never stops
       undefined_when: [edgeless]
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
@@ -1088,8 +1089,9 @@ hits_hubs_networkx:
           (the candidate returns 0); the absolute tolerance of 1e-12 for this
           tool covers it.
     rustworkx:
-      call: "rx.hits(G as arcs, max_iter = 1000000, tol = 1e-13)[0]"
+      call: "rx.hits(G as arcs, max_iter = 1000000, tol = 1e-13, or n 2^-52 above 10,000 nodes)[0]"
       power_step: 1.0e-13  # stops when the 1-norm of the step of a (largest 1) falls below tol (src/link_analysis.rs)
+      # above 10,000 nodes n 2^-52: rounding alone moves the 1-norm by more than 1e-13 there and the iteration never stops
       undefined_when: [edgeless]
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-

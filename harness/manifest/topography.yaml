@@ -980,21 +980,25 @@ eigenvector_networkx:
         Two components share the largest eigenvalue, so there is no unique
         leading eigenvector.
     networkx:
-      call: "nx.eigenvector_centrality_numpy(G); it refuses graphs that are not (strongly) connected, which are then not run"
-      undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair, single_node, two_triangles_isolate, weighted_dir]
+      call: "nx.eigenvector_centrality_numpy(G, max_iter = 100000, tol = 0)"
+      undefined_when: [disconnected, not_strongly_connected, one_node]
       undefined_reason: >-
-        NetworkX raises an error: its power iteration does not converge on
-        these networks (disconnected, or without a unique leading
-        eigenvector).
+        NetworkX refuses a graph that is not (strongly) connected, where the leading eigenvector
+        need not be unique (AmbiguousSolution: 'does not give consistent results for disconnected
+        graphs'), and on one node ARPACK is given no room for a vector (TypeError).
     rustworkx:
-      call: "rx.eigenvector_centrality(G, max_iter = 100000, tol = 1e-14)"
+      call: "rx.eigenvector_centrality(G, max_iter = 1000000, tol = 1e-14)"
       power_tol: 1.0e-14
-      undefined_on: [pair, real_small_glottolog_chibchan, real_small_go_slim]
+      undefined_on: [pair, real_small_glottolog_chibchan, real_small_go_slim, real_mid_glottolog_full, real_mid_copenhagen, real_mid_house_session]
       undefined_reason: >-
-        The pair fixture is one arc, so A is nilpotent and rustworkx's shifted power iteration x <-
-        x + A^T x (rustworkx-core centrality.rs) converges only like 1/k; at tol = 1e-14 it raises
-        FailedToConverge after max_iter = 100000 steps. On glottolog_chibchan and go_slim
-        rustworkx's power iteration does not converge in 100000 iterations (FailedToConverge).
+        rustworkx raises FailedToConverge. Without a directed cycle (pair, one arc;
+        glottolog_chibchan, go_slim, glottolog_full) A is nilpotent and the shifted power iteration
+        x <- x + A^T x (rustworkx-core centrality.rs) converges only like 1/k. On copenhagen
+        (parallel contacts, eigenvalues 1440.419 and -1440.307) and house_session (bipartite, 553.09
+        and -553.09) the step stops shrinking at the rounding of sums of that size, above the
+        threshold n 1e-14: a numpy copy of the iteration stays at a step of 1.1e-10 on house_session
+        from 9,000 to 60,000 steps, against a threshold of 1.1e-11, and rustworkx ends on copenhagen
+        at tol 1e-13 but not at 3e-14.
     graphblas:
       call: "nx.eigenvector_centrality(G simple, tol = 1e-14, backend = 'graphblas')"
       power_tol: 1.0e-14
@@ -1059,6 +1063,11 @@ eigenvector_weighted:
         positive weight form no cycle but an arc of weight 0 closes one,
         python-igraph returns 0 at every node, which is no eigenvector (F113);
         no fixture has such a graph.
+      undefined_on: [real_mid_fem_mesh2d]
+      undefined_reason: >-
+        The tool fails, the measure is defined: on fem_mesh2d igraph's ARPACK call reaches its
+        maximum number of iterations, because the second eigenvalue lies 9.5e-8 below the leading
+        one, 8.0203038 (see igraph).
 eigenvector_weighted_networkx:
   params: {fn: eigenvector, mode: in, weighted: true, scale: unit, loops: once}
   # each side within its conditioned bound of the exact eigenvector (fuzz.md, conditioned tolerances):
@@ -1073,16 +1082,18 @@ eigenvector_weighted_networkx:
     networkx:
       call: "nx.eigenvector_centrality_numpy(G, weight = 'weight')"
       tolerance: {rel: 1.0e-9, abs: 5.0e-10}  # activsg200's weighted matrix has eigenvalues 2.36399 and -2.36399: ARPACK's vector there is 2.8e-10 (absolute) from the one rustworkx and graphblas-algorithms agree on to 1e-19; it is theirs that is off (see rustworkx)
-      undefined_on: [weighted_dir]
-      undefined_reason: >-
-        NetworkX's power iteration does not converge on this network.
       differs_on: [real_mid_fem_mesh2d]
       reason: >-
         nx.eigenvector_centrality_numpy calls ARPACK from a random start vector. On this
         mesh the leading eigenvalues lie close together, so the vector it returns varies
         between runs by up to 1e-5 and no single reference value exists.
+      undefined_when: [disconnected, not_strongly_connected, one_node]
+      undefined_reason: >-
+        As for eigenvector_networkx: NetworkX refuses a graph that is not (strongly) connected,
+        where the leading eigenvector need not be unique (AmbiguousSolution: 'does not give
+        consistent results for disconnected graphs').
     rustworkx:
-      call: "rx.eigenvector_centrality(G, weight_fn = float, max_iter = 100000, tol = 1e-14)"
+      call: "rx.eigenvector_centrality(G, weight_fn = float, max_iter = 1000000, tol = 1e-14)"
       power_tol: 1.0e-14
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]

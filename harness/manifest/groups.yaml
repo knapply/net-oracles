@@ -414,6 +414,10 @@ leading_eigen_weighted:
         igraph's modularity() scores that split 1/6 too; cluster_leading_eigen keeps one group
         (modularity 0), as a diagonal of w would, under which the modularity matrix is zero and no
         split gains.
+      undefined_when: [negative_weights]
+      undefined_reason: >-
+        igraph's modularity matrix takes no negative weight ('Negative weight in weight vector',
+        from every one of the 20 starting seeds): the null model's expected weights are not defined.
 
 fast_greedy:
   non_numbers: [nan]

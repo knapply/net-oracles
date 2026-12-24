@@ -7,8 +7,7 @@
 # Requires the igraph and yaml packages (cluster_optimal() needs igraph
 # built with GLPK). Run from the repository root. Undefined modularity
 # (no edges) is written as -1, as the candidate adapters do. A call that
-# igraph rejects, or an argument this igraph version lacks, writes nothing
-# for that fixture.
+# igraph rejects writes nothing for that fixture, and its message is reported.
 
 suppressPackageStartupMessages(library(igraph))
 
@@ -200,5 +199,6 @@ load_fixture <- function(name) {
 run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")), function(variant, spec, fx) {
   if (fx$name %in% unlist(spec$oracles$igraph$undefined_on)) return(NULL)
   set.seed(1)    # igraph's iterative solvers start from R's random numbers
-  tryCatch(igraph_values(spec, fx$g, fx$gu, fx$meta), error = function(err) NULL)
+  # An error of igraph is reported by the loop (unit.R), with its message, and writes nothing.
+  igraph_values(spec, fx$g, fx$gu, fx$meta)
 })

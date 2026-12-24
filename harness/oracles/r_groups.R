@@ -119,14 +119,14 @@ igraph_values <- function(spec, g, meta) {
       # ARPACK starts from a random vector and on a large network may not converge
       # from some of them (error: "ARPACK did not converge"). Retry from fixed
       # seeds, so that a failure of one start does not leave the value unwritten.
-      cl <- NULL
+      # When every start fails, the last error is igraph's answer and is reported.
       for (attempt in 1:20) {
         set.seed(attempt)
         cl <- tryCatch(suppressWarnings(igraph::cluster_leading_eigen(gl, weights = w)),
-                       error = function(err) NULL)
-        if (!is.null(cl)) break
+                       error = function(err) err)
+        if (!inherits(cl, "error")) break
       }
-      if (is.null(cl)) return(NULL)
+      if (inherits(cl, "error")) stop(cl)
       if (identical(e$output, "membership")) {
         as.integer(igraph::membership(cl)) - 1L
       } else {
