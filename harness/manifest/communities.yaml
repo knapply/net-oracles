@@ -84,15 +84,17 @@ walktrap_merges:
       call: "the exact merge sequence, in igraph's numbering (merge i creates group n + i)"
     igraph:
       call: "cluster_walktrap(g, weights = NULL, steps = 4)$merges - 1"
+      expect: [{permutation: true}]
       differs_when: [symmetric_nodes]
       differs_on: [weighted_und, mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
       reason: &walktrap_order_reason >-
-        exact ties between pairs of groups (symmetric positions) occur
-        during the merges, which the candidate breaks by group names and igraph
-        by an undocumented rule; on weighted_und igraph merges a pair that
-        does not have the smallest delta sigma (see the note above the
-        Walktrap entries), an igraph exception listed by name; the same on
-        the mid-size random networks listed by name (finding F-SIZES-1)
+        exact ties between pairs of groups (symmetric positions) occur during the merges, which the
+        candidate breaks by group names and igraph by an undocumented rule; on weighted_und igraph
+        merges a pair that does not have the smallest delta sigma (see the note above the Walktrap
+        entries), an igraph exception listed by name; the same on the mid-size random networks listed by
+        name (finding F-SIZES-1). On the connected networks compared every group but the last is merged
+        exactly once, so however ties are broken the merge lists hold the same group numbers in another
+        order.
       undefined_when: [loops, multi_edges, disconnected]
       undefined_on: [les_miserables, real_small_activsg200]
       undefined_reason: >-
