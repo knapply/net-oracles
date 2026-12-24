@@ -159,7 +159,9 @@ color_largest_first:
   oracles:
     definition:
       call: "the largest_first order, the lowest-numbered node first among equals (a choice of this harness), then the smallest colour no neighbour has; neighbours are those of the underlying undirected graph, an arc of either direction (a colouring gives the two ends of every edge different colours) (matching_definition_oracle.py)"
-      expect: [{same_as: networkx}]
+      # any other answer must be a proper colouring of the underlying graph within the bound, which
+      # NetworkX's on a digraph need not be (F220)
+      expect: [{property: greedy_color_valid}]
       differs_on: [complete5_dir, complete6, cycle7_dir, florentine, gnp_dir_dense,
                    gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
                    multi_loops_dir, pair, path10, real_small_activsg200, real_small_bea_use71,

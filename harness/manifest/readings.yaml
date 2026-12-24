@@ -1563,7 +1563,10 @@ cx_second_order_weighted_as_networkx:
       undefined_when: [one_node, disconnected, negative_weights]
       undefined_reason: >-
         The walk needs a connected network of two nodes or more and weights that are not negative; NetworkX refuses
-        the others or divides by 0.
+        the others or divides by 0. Nor is there a value where ties of weight 0 alone hold the
+        network together (the path 0-1-2-3 with weights 1, 0, 1): the walk never crosses them, and
+        NetworkX's linear system is singular. The oracle finds those networks by their weights; other
+        networks with ties of weight 0 have their value.
 
 average_clustering_zero_as_boost:
   params: {fn: reading, of: average_clustering_zero, tool: boost, rule: boost_clustering}

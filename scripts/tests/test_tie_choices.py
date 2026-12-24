@@ -16,7 +16,7 @@ from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-for p in ("harness", "harness/oracles"):
+for p in ("", "harness", "harness/oracles"):
     sys.path.insert(0, str(ROOT / p))
 import common  # noqa: E402
 import groups_definition_oracle as groups  # noqa: E402
@@ -142,6 +142,24 @@ class DirectedColourings(unittest.TestCase):
         cycle = common.load_fixture("cycle7_dir")
         wrong = matching.compute(cycle, {"fn": "greedy_color", "strategy": "largest_first", "avoid": "successors"})
         self.assertEqual(self.improper(cycle, wrong), 5)
+
+    def test_the_declared_tie_admits_a_colouring_and_not_the_successor_rule(self):
+        """color_largest_first is no unique answer on the listed graphs: another proper colouring within the
+        bound is the declared difference, and what NetworkX gives on a digraph is not."""
+        from runner import declared, objects
+        spec = common.load_area("matching")["color_largest_first"]
+        forms = spec["oracles"]["definition"]["expect"]
+        fx = common.load_fixture("cycle7_dir")
+        g = objects.Graph(fx.n, True, [(a, b, 1.0) for a, b in zip(fx.src, fx.tgt)])
+        x = [float(c) for c in matching.compute(fx, {"fn": "greedy_color", "strategy": "largest_first"})]
+        wrong = [float(c) for c in matching.compute(fx, {"fn": "greedy_color", "strategy": "largest_first", "avoid": "successors"})]
+        near = [{b for a, b in zip(fx.src + fx.tgt, fx.tgt + fx.src) if a == v} for v in range(fx.n)]
+        other = [-1.0] * fx.n
+        for v in reversed(range(fx.n)):            # the highest-numbered node first among equals
+            other[v] = float(next(c for c in range(fx.n) if c not in {other[u] for u in near[v]}))
+        self.assertNotEqual(other, x)
+        for answer, ok in ((other, True), (wrong, False)):
+            self.assertEqual(declared.holds(forms, answer, x, spec["tolerance"], graph=g, params=spec["params"])[0], ok)
 
 
 if __name__ == "__main__":

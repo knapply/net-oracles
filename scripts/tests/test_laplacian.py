@@ -1,6 +1,7 @@
 """harness/laplacian.py against rational arithmetic, and the definition oracles that read it: with weights over
 eleven orders of magnitude a double-precision inverse left them seven digits (fuzz seed 20261230020, s021_cycle)."""
 import importlib.util
+import math
 import sys
 import types
 import unittest
@@ -115,6 +116,21 @@ class Laplacian(unittest.TestCase):
         for got, nx in zip(oracle("readings").networkx_second_order(fx, {"of": "cx_second_order"}), [9.055385138137417] * 3 + [
                 5.830951894845301, 11.40175425099138, 17.944358444926362]):
             self.assertAlmostEqual(got, nx, delta=1e-13)
+
+    def test_a_tie_of_weight_0_that_joins_two_parts_leaves_networkx_no_second_order(self):
+        """The path 0-1-2-3: with weights 1, 0, 1 the walk never crosses the middle tie, and there is no value; a tie of
+        weight 0 beside a path of positive weight changes nothing."""
+        spec = {"params": {"rule": "networkx_second_order", "of": "cx_second_order_weighted"}, "oracles": {"definition": {}}}
+        cell = oracle("readings").cell
+
+        def path(weights, more=()):
+            ends = [(0, 1), (1, 2), (2, 3), *more]
+            return types.SimpleNamespace(n=4, directed=False, weighted=True, weights=weights, src=[u for u, _ in ends],
+                                         tgt=[v for _, v in ends], tags=[], name="path")
+        self.assertIsNone(cell(None, spec, path([1.0, 0.0, 1.0])))
+        whole = cell(None, spec, path([1.0, 2.0, 1.0]))
+        self.assertTrue(all(math.isfinite(x) for x in whole))
+        self.assertEqual(cell(None, spec, path([1.0, 2.0, 1.0, 0.0], [(0, 3)])), whole)
 
     def test_current_flow_betweenness(self):
         """The current of every pair in rationals: half the current at a node over the pairs without it."""

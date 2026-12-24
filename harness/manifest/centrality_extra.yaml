@@ -786,9 +786,8 @@ cx_second_order:
       call: "nx.second_order_centrality(G)"
       expect: [{same_as: definition/cx_second_order_as_networkx}]
       differs_when: [undirected]
-      everywhere: >-
-        whether every edge has an end of the largest degree is no tag of a graph: the graphs where each has one
-        (regular graphs and stars among them) are the exception
+      # every graph of the entry: whether each edge has an end of the largest degree (regular graphs, stars),
+      # where the two walks are the same, is no tag of a graph
       reason: >-
         Another walk with the same stationary law: NetworkX adds a loop of weight d_max - d_i to every node i and takes a
         uniform step, so i goes to a neighbour j with probability 1 / d_max, where the walk of the 2009 paper goes there
