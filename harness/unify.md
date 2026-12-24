@@ -387,7 +387,9 @@ Which tools need care:
      never fail and give the same matrix products everywhere, but their
      determinants and eigenvalues have one set of last digits on the 9V45
      and 9V74 and another on the other four, so fixing one would not make
-     reruns exact either. The kernel is recorded with each group instead
+     reruns exact either (an assumption, not tested: OpenBLAS sizes its
+     blocks from the cache it finds at start, so these two CPUs cut the
+     same work differently). The kernel is recorded with each group instead
      (`host.txt` of its artifact) and reruns are held to a tolerance. Such
      a crash fails the script and its group and is never read as "no
      change": the old file does not pass for a new one,
