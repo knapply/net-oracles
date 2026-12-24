@@ -96,7 +96,7 @@ import tomllib
 
 from runner import hits_spectrum as hsmod  # noqa: E402
 from runner import candidate as candmod, cells, config, declared as declmod, judge as judgemod, objects as objmod, plan as planmod, \
-    references as refs, portable, run as runmod, schema, sized as sizedmod
+    ranges, references as refs, portable, run as runmod, schema, sized as sizedmod
 from runner.schema import Outcome, Status
 
 # Each canary plants one fault in a real candidate cell of one kind of row and names the outcome the
@@ -486,6 +486,8 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                                # (runner/declared.py): the candidate's value on a waived row is
                                # held to it (settle)
                                "expect": os_.get("expect") if waiver in ("tag", "cell") and decl == "differs" else None,
+                               "range": None if not declmod.one_sided(os_.get("expect")) else ranges.of(
+                                   key, int(g["n"]), ranges.file_weights(g["path"])),
                                "overlay": area == refs.OVERLAY_AREA,
                                "has_golden": raw is not None, "pin_id": rid,
                                "constant": gvar in b.constant, "object": spec.get("object"),
@@ -1560,7 +1562,8 @@ def settle(meta, ours, ref, tol, pin, reason):
                 # that differs from the established value (expect): a candidate that carries the
                 # established value stands in that relation to the reference; one that fits
                 # neither the reference nor the relation is wrong, pinned or not
-                fits, why = declmod.holds(meta["expect"], ref, ours, tol, None, meta.get("mode", "values"))
+                fits, why = declmod.holds_for_row(meta["expect"], ref, ours, tol, None, meta.get("mode", "values"),
+                                                  meta.get("range"))
                 if fits is False:
                     return Outcome.mismatch_value, (
                         f"fits neither the reference nor its declared difference ({declmod.text(meta['expect'])}): "

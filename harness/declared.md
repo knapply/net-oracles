@@ -25,10 +25,15 @@ implementation all lanes read). Write t for the block's own value and x for the 
 | `scale: k` | t[i] = k x[i] | another normalization (ordered pairs counted twice: `scale: 2`) |
 | `within: {rel, abs}` | t[i] within that distance of x[i] | a tool's own rounding or stopping error, with its measured size |
 | `values: [c, ...]` | t[i] is one of the constants | a degenerate case the tool fills in (0, nan, inf for a node that reaches nobody) |
-| `ge: true`, `le: true` | t[i] never below, never above x[i] | a search that stops early |
+| `ge: true`, `le: true` | t[i] never below, never above x[i], and both within the measure's range (harness/value_ranges.tsv) | a search that stops early |
 | `permutation: true` | t is x in another order | the same values, listed in the tool's order |
 | `instead: [c, ...]` | t is exactly this whole output, whatever the length of x | a marker the tool's script writes in place of a list (`instead: [-1]` where NetworkX raises) |
-| `same_as: NAME` | t equals another reference output on the fixture | a named alternative oracle: a second tool of another library with the same convention (`same_as: sna`), or the definition evaluated under the tool's convention as another entry (`same_as: definition/density_simple`) |
+| `same_as: NAME` | t equals another reference output on the fixture | a named alternative oracle: a second tool of another library with the same convention (`same_as: sna`), or the definition evaluated under the tool's convention as another entry (`same_as: definition/density_simple`); `2 * networkx` is twice that output, for a tool with two conventions at once |
+
+A one-sided form alone would take a modularity of -7 or a clique of -3 nodes for a search that stopped
+early, so it also holds the range the definition gives the measure, its ends evaluated for the graph
+(runner/ranges.py: `n - 1`, `m`, the sum of the weights). A block with `ge` needs a high end in
+harness/value_ranges.tsv, one with `le` a low end; scripts/declared.py refuses it without.
 
 The first five are element forms: the vectors have the same length, and each element must equal
 x[i] within the comparison's tolerance or fit one of the element forms listed. The last three are
@@ -124,10 +129,13 @@ Most of them are of three kinds.
 - scripts/declared.py check moves one element of every checkable block's output away from both
   the established value and every declared form, and each must be refused; it hands a tagged
   block the established value and expects "agrees on every tagged fixture"; it unlists an
-  unchecked block and expects "no expect". It prints `plants N, flagged N`.
+  unchecked block and expects "no expect". For every one-sided block it also plants a value past the
+  end of the measure's range that the form leaves open (a `ge` value above the high end, a `le` value
+  below the low one). It prints `plants N, flagged N`.
 - scripts/agreement.py: canaries `declared` (a real documented pair, given an `expect` its values
   meet, stays documented) and `undeclared` (one wrong value under that `expect`: differs).
 - python3 -m runner selftest: `VE2` (a waived row whose pinned candidate value fits neither the
   reference nor the declared form: mismatch.value) and `VEH` (the declared relation: documented).
+- scripts/key_teeth.py: the same for the known keys of the fuzz triage (fuzz.md, "Keys with teeth").
 - fuzz/tests/test_triage.py: a tagged graph with a wrong value under an `expect` is `differs`;
   a witness that does not differ fails its case.

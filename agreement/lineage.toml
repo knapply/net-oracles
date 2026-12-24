@@ -639,3 +639,78 @@ lineage = "signnet"
 entries = ["pn_centrality_coupled", "pn_centrality_signed_coupled", "pn_centrality_signed_in_coupled"]
 why = "the coupled system of sent and received ties is taken from signnet's own code (F162); whether Everett and Borgatti (2014) define the index of a directed graph that way was not checked against the paper"
 corroborated_by = "the paper's own definition for directed graphs, which would settle which of the two systems is the measure, or a second tool that solves the coupled system"
+
+[[restated]]
+area = "traversal_b"
+lineage = "networkx"
+entries = ["gb_dedensify"]
+why = "Maccioni and Abadi (2016) give no count to compare, and the two readings that fix it are NetworkX's: the threshold is on in-degree alone, and a compressor stands for one set of nodes with exactly the same high-degree neighbours, kept where it saves edges"
+corroborated_by = "a second implementation of the paper's dedensification, or a worked example whose compressors the paper counts"
+
+[[restated]]
+area = "topography"
+lineage = "igraph"
+entries = ["centralization_degree"]
+why = "the divisor is igraph's: with a loop allowed at every node it is (n - 1) n on an undirected graph, which the star without loops does not attain (Freeman's is (n - 1)(n - 2)), and 2 (n - 1)^2 for the total degree of a directed one"
+corroborated_by = "a second tool with a loop allowed in the maximum; Freeman's own divisor is held by centralization_degree_ucinet and the sna entries"
+
+[[restated]]
+area = "motifs_directed4"
+lineage = "igraph"
+entries = ["motif_census_4_directed"]
+why = "the counts are independent (every connected set of four nodes, brought to a canonical form), but the order of the 199 classes is igraph's isoclass numbering, read from igraph into the definition: which count belongs to which class rests on igraph alone"
+corroborated_by = "the census keyed by a canonical form of each class (its smallest adjacency code) instead of igraph's number, or a second tool's census mapped by isomorphism"
+
+# Entered by key-teeth: twins of listed entries, found by reading every definition of matrices with the same
+# conventions. Left out: nx_leiden_seeded_valid, nx_louvain_seeded_valid and nx_seeded_labels_valid, which hold a
+# tool's own object against the property the definition names, and restate no value.
+
+[[restated]]
+area = "graph_matrices"
+lineage = "networkx"
+entries = ["gm_adjacency", "gm_adjacency_weighted", "gm_modularity", "gm_modularity_weighted"]
+why = "NetworkX's conventions where the papers are silent or differ, as in gmx_adjacency and gmx_modularity: an undirected loop enters the matrix once (Newman's has 2 there) and the degrees are the row sums of that matrix"
+corroborated_by = "a second tool's matrices on loop-free undirected graphs, where they are the textbook ones, or entries with a loop counted twice"
+
+[[restated]]
+area = "graph_matrices"
+lineage = "networkx"
+entries = ["gm_normalized_laplacian", "gm_normalized_laplacian_weighted"]
+why = "as gmx_normalized_laplacian: an undirected loop enters the matrix and its degree once, and a directed Laplacian is scaled by out-degrees on both sides"
+corroborated_by = "graspologic, a second tool with the same reading of undirected graphs, which corroborates those rows; a second tool for the directed ones, where graspologic differs as declared"
+
+[[restated]]
+area = "graph_matrices"
+lineage = "networkx"
+entries = ["gm_incidence"]
+why = "the column of a loop is left empty, as NetworkX leaves it; the oriented incidence matrix of a graph with loops is defined otherwise elsewhere (a 2, a 1 or a half-edge), and the literature's is for simple graphs"
+corroborated_by = "a second tool's incidence matrix, or the identity B B^T = L on loop-free graphs as an exact known answer"
+
+[[restated]]
+area = "spectral_matrices"
+lineage = "networkx"
+entries = ["gmx_normalized_laplacian_weighted", "gmx_transition", "gmx_signless", "gmx_signless_weighted",
+    "gmx_incidence", "gsp_adjacency", "gsp_modularity"]
+why = "as the other gmx entries: an undirected loop enters the matrix and the degrees once, a directed matrix is scaled by out-degrees, the column of a loop is left empty in the incidence matrix, and the spectra are those of these matrices"
+corroborated_by = "a second tool's matrices or spectra on loop-free undirected graphs, where they are the textbook ones, or entries with a loop counted twice"
+
+[[restated]]
+area = "eigenvectors"
+lineage = "networkx"
+entries = ["eig_signless_largest", "eig_modularity_largest", "eig_modularity_largest_lanczos"]
+why = "the largest eigenvalue is of NetworkX's matrix, with an undirected loop entered once in A and in the degrees (gm_modularity, gmx_signless)"
+corroborated_by = "a second tool's largest eigenvalue on loop-free graphs, or closed forms on regular graphs (2 d for the signless Laplacian) as exact known answers"
+
+[[restated]]
+area = "spectral"
+lineage = "networkx"
+entries = ["assortativity_degree_weighted"]
+why = "as assort_degree_weighted: Newman's coefficient applied to the strengths with every edge counted once whatever its weight, the reading of NetworkX's weight argument"
+corroborated_by = "the Brain Connectivity Toolbox's assortativity_wei, which takes the same reading on undirected graphs, run for this entry too; a second tool for the directed ones"
+
+[[restated]]
+area = "topography"
+lineage = "igraph"
+entries = ["centralization_degree_in"]
+why = "as centralization_degree: the divisor is igraph's, with a loop allowed at every node, which the star without loops does not attain"
+corroborated_by = "a second tool with a loop allowed in the maximum; Freeman's own divisor is held by the sna entries"

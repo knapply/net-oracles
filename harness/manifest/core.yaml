@@ -258,6 +258,7 @@ betweenness:
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: betweenness_bin, on the binary adjacency
         matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
+      expect: [{scale: 2}, {same_as: networkx}, {same_as: 2 * networkx}]
       differs_on:
       - multi_loops_dir
       differs_when:

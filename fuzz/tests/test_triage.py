@@ -6,6 +6,7 @@ not explained by it.
 """
 import functools
 import json
+import math
 import sys
 import tempfile
 import unittest
@@ -145,6 +146,19 @@ class Within(unittest.TestCase):
             self.assertEqual(run({"x": wrong, "y": [1.0, 2.0]}, [key]), {("x", "y"): "unknown"}, wrong)
         self.assertEqual(run({"x": [1.0, 2.0], "y": [0.0, 0.0]}, [key]), {("x", "y"): "unknown"})
 
+    def test_a_key_for_no_value_on_the_other_side_cannot_excuse_a_number(self):
+        """The plant: a key that holds only where the definition has no value (O1) leaves a number
+        that differs from the definition's number unknown, however small."""
+        nan = float("nan")
+        key = dict(KEY, against=["y"], other=[nan], within={"nonfinite": "any"})
+        self.assertEqual(run({"x": [1.5e-8], "y": [nan]}, [key]), {("x", "y"): "known"})
+        for own, other in (([1.5e-8], [0.0]), ([nan], [0.3]), ([0.5, 1.0], [0.5, nan])):
+            self.assertEqual(run({"x": own, "y": other}, [key]), {("x", "y"): "unknown"}, (own, other))
+        o1 = [r for rs in triage.load_known().values() for r in rs if r["group"] == "O1"]
+        self.assertEqual(len(o1), 5)
+        for r in o1:
+            self.assertTrue(r["other"] == [r["other"][0]] and r["other"][0] != r["other"][0], r)
+
     def test_the_igraph_eigenvector_keys_excuse_zeros_only(self):
         known = triage.load_known(ROOT / "fuzz" / "known")
         for entry in ("eigenvector", "eigenvector_weighted"):
@@ -213,14 +227,14 @@ def committed_manifest() -> dict:
     return triage.load_manifest(ROOT / "harness" / "manifest")
 
 
-def committed(entry: str, values: dict, edges: list[tuple], n: int, named=None) -> dict:
+def committed(entry: str, values: dict, edges: list[tuple], n: int, named=None, directed=False, tags=("weighted",)) -> dict:
     """{(a, b): status} of the triage of one weighted graph with the committed manifest and keys;
     `named`: {entry: {oracle: values}} of further entries."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         (root / "graphs" / "g").mkdir(parents=True)
         (root / "graphs" / "g" / "meta.json").write_text(json.dumps(
-            {"n": n, "directed": False, "weighted": True, "tags": ["weighted"]}))
+            {"n": n, "directed": directed, "weighted": True, "tags": list(tags)}))
         (root / "graphs" / "g" / "edges.csv").write_text(
             "from,to,weight\n" + "".join(f"{a},{b},{w}\n" for a, b, w in edges))
         for e, sides in {entry: values, **(named or {})}.items():
@@ -239,9 +253,9 @@ class Cause(unittest.TestCase):
     SMALL = [(a, b, 1.0) for a in range(6) for b in range(a + 1, 6)]
     PAIR = ("definition", "networkx")
 
-    def subset(self, values, edges, n, kept):
+    def subset(self, values, edges, n, kept, directed=False):
         named = {"assort_numeric_subset_set_values": {"definition": [kept]}}
-        return committed("assort_numeric_subset", dict(zip(self.PAIR, ([v] for v in values))), edges, n, named)
+        return committed("assort_numeric_subset", dict(zip(self.PAIR, ([v] for v in values))), edges, n, named, directed)
 
     def test_planted_subset_coefficients_are_unknown_where_no_edge_drops(self):
         for d, x in ((0.25, -0.95), (-0.99, 0.25), (0.25, NAN), (NAN, 0.25)):
@@ -270,14 +284,82 @@ class Cause(unittest.TestCase):
                        {"definition": right, "igraph": right, "networkx": [101.0] + right[1:]}, edges, 140)
         self.assertEqual(set(st.values()), {"known"}, st)
 
+    def test_a_coefficient_of_zero_variance_is_known_by_the_variance_and_not_by_a_tag(self):
+        case = ROOT / "fuzz" / "cases" / "assort_numeric_subset--networkx--901bdeb8"
+        star = triage.weighted_edges((case / "edges.csv").read_text())      # every arc ends at node 102
+        # only the arcs that leave an even node end at one value; another arc leaves an odd one
+        part = [(0, 1, 1.0), (2, 1, 1.0), (3, 4, 1.0)]
+        for n, edges in ((184, star), (5, part)):
+            self.assertEqual(self.subset((NAN, 1.48e-08), edges, n, NAN, directed=True), {self.PAIR: "known"})
+            self.assertEqual(self.subset((NAN, 0.3), edges, n, NAN, directed=True), {self.PAIR: "unknown"})
+            self.assertEqual(self.subset((0.2, 1.48e-08), edges, n, NAN, directed=True), {self.PAIR: "unknown"})
+        varied = [(0, 1, 1.0), (2, 3, 1.0), (4, 0, 1.0), (6, 2, 1.0)]
+        for wrong in (1.48e-08, 0.3, -math.inf):
+            self.assertEqual(self.subset((NAN, wrong), varied, 7, NAN, directed=True), {self.PAIR: "unknown"})
+
+    def case(self, name, sides, **kw):
+        """The one status of an entry's pair on a graph of fuzz/cases/."""
+        d = ROOT / "fuzz" / "cases" / name
+        edges, meta = triage.weighted_edges((d / "edges.csv").read_text()), json.loads((d / "meta.json").read_text())
+        got = committed(name.split("--")[0], sides, edges, meta["n"], directed=meta["directed"], tags=meta["tags"], **kw)
+        self.assertEqual(len(got), 1, got)
+        return next(iter(got.values()))
+
+    def test_snas_last_iterate_is_known_and_no_other_vector(self):
+        name = "eigenvector_sna--sna--5f8df88d"
+        perron = [0.585786437626905, 0.643594252905583, 0.266585470839345, 0.414213562373095]
+        last = [0.611809875, 0.611809875, 0.253419947, 0.432614921]
+        for tool, right, want in ((last, perron, "known"), ([0.5] * 4, perron, "unknown"),
+                                  (perron[::-1], perron, "unknown"), (last, [0.5] * 4, "unknown")):
+            with self.subTest(tool=tool, right=right):
+                self.assertEqual(self.case(name, {"definition": right, "sna": tool}), want)
+
+    def test_the_louvain_mean_is_known_on_its_graph_as_its_value(self):
+        name = "louvain_quality_weighted--networkx--9830a4fb"
+        for nx, ig, want in ((0.04375, 7 / 128, "known"), (0.03, 7 / 128, "unknown"), (0.04375, 0.0545, "unknown")):
+            self.assertEqual(self.case(name, {"igraph": [ig], "networkx": [nx]}), want)
+        other = [(0, 1, 8.0), (1, 2, 2.0), (2, 3, 1.0), (3, 0, 5.0)]        # the same weights in another turn
+        got = committed("louvain_quality_weighted", {"igraph": [7 / 128], "networkx": [0.04375]}, other, 4)
+        self.assertEqual(set(got.values()), {"unknown"})
+
+    def test_a_louvain_quality_of_0_is_known_only_where_the_weights_add_to_0(self):
+        name = "louvain_quality_weighted--networkx--513111f0"
+        self.assertEqual(self.case(name, {"igraph": [NAN], "networkx": [0.0]}), "known")
+        self.assertEqual(self.case(name, {"igraph": [NAN], "networkx": [0.2]}), "unknown")
+        got = committed("louvain_quality_weighted", {"igraph": [NAN], "networkx": [0.0]}, [(0, 1, 0.0), (1, 2, 1.0)], 3)
+        self.assertEqual(set(got.values()), {"unknown"})
+
+    def test_igraphs_division_from_the_components_is_known_as_its_value(self):
+        name = "leading_eigen--igraph--f09c48fe"
+        for ig, d, want in ((41 / 162, 29 / 162, "known"), (0.27, 29 / 162, "unknown"), (41 / 162, 0.2, "unknown")):
+            self.assertEqual(self.case(name, {"definition": [d], "igraph": [ig]}), want)
+
+    def test_a_network_joined_by_a_weight_of_0_is_known_only_where_the_definition_has_no_value(self):
+        d = ROOT / "fuzz" / "cases" / "cx_kemeny_weighted--networkx--de0d6d70"
+        cut = triage.weighted_edges((d / "edges.csv").read_text())
+        kept = [(u, v, w or 1.0) for u, v, w in cut] + [(0, 3, 0.0)]      # a weight of 0 that joins nobody
+        for entry, tool, n in (("cx_kemeny_weighted", math.inf, 1), ("cx_cfc_weighted", 1.5e-16, 9),
+                               ("cx_second_order_weighted", 8.05e8, 9)):
+            for edges, right, want in ((cut, NAN, "known"), (cut, 2.5, "unknown"), (kept, NAN, "unknown")):
+                got = committed(entry, {"definition": [right] * n, "networkx": [tool] * n}, edges, 9,
+                                tags=("weighted", "zero_weights"))
+                self.assertEqual(set(got.values()), {want}, (entry, right))
+
+    def test_no_o1_key_leans_on_a_tag(self):
+        keys = [r for rs in triage.load_known().values() for r in rs if r["group"] == "O1"]
+        self.assertEqual(len(keys), 5)
+        for r in keys:
+            self.assertNotIn("when", r)
+            self.assertTrue(all(c.endswith("_variance_zero") for c in triage.cause_names(r)) and triage.cause_names(r))
+
     def test_lost_ties(self):
         # lengths 2 + 2 = 4 add exactly: a tie, and none is lost
-        self.assertFalse(triage.lost_ties(3, False, [(0, 1, 0.5), (1, 2, 0.5), (0, 2, 0.25)]))
+        self.assertFalse(triage.cmod._lost_ties(3, False, ((0, 1, 0.5), (1, 2, 0.5), (0, 2, 0.25))))
         # whole numbers: 1 + 1 + 1/3 and 1/3 + 1 + 1 are one length, two sums in double precision
         ring = [(0, 1, 1.0), (1, 2, 1.0), (2, 3, 3.0), (0, 4, 3.0), (4, 5, 1.0), (5, 3, 1.0)]
-        self.assertTrue(triage.lost_ties(6, False, ring))
+        self.assertTrue(triage.cmod._lost_ties(6, False, tuple(ring)))
         # unequal lengths, no tie at all
-        self.assertFalse(triage.lost_ties(12, False, self.PATH))
+        self.assertFalse(triage.cmod._lost_ties(12, False, tuple(self.PATH)))
 
     def test_communicability_betweenness_is_held_to_its_rounding_bound(self):
         """O9: the key's bound was the gap of the last run (5.3, then 16). On 12 nodes the exponential
@@ -292,9 +374,9 @@ class Cause(unittest.TestCase):
                 st = committed("cx_cbc", {"definition": [0.24778108881921526] * 106, tool: [wild] * 106}, ring(106), 106)
                 self.assertEqual(set(st.values()), {"known"}, (tool, wild))
         # NetworkX measured 9.1e-14 and 1.2e-9 from the exact value
-        self.assertTrue(9.1e-14 < triage.communicability_rounding(20, False, ring(20)) < 1e-7)
-        self.assertTrue(1.2e-9 < triage.communicability_rounding(32, False, ring(32)) < 1)
-        self.assertEqual(triage.communicability_rounding(500, False, ring(500)), float("inf"))
+        self.assertTrue(9.1e-14 < triage.cmod.communicability_rounding(20, False, ring(20)) < 1e-7)
+        self.assertTrue(1.2e-9 < triage.cmod.communicability_rounding(32, False, ring(32)) < 1)
+        self.assertEqual(triage.cmod.communicability_rounding(500, False, ring(500)), float("inf"))
 
     def test_a_key_with_an_unknown_cause_is_refused(self):
         for more in ('cause = "weather"\n', 'same_as = "definition"\n'):

@@ -53,6 +53,8 @@ explains, so that one that grows past the size recorded is no longer known:
     nodes      plus nodes * n
     pairs      plus pairs * n^2 (a raw count of paths or flows, whose other side may be 0)
     cubes      plus cubes * n^3 (a sum over pairs of a resistance or a length, itself up to n)
+    derived    in place of a size, a bound of fuzz/causes.py (DERIVED) on one side's error, computed
+               from the graph: the two values differ by twice it at most
     weighted   true: abs, nodes, pairs and cubes are multiples of the largest |weight| of the graph (at least 1)
     nonfinite  the side that may have a NaN, NA or infinity where the other has none:
                "tool" (the blamed one), "other" or "any"
@@ -60,11 +62,13 @@ explains, so that one that grows past the size recorded is no longer known:
 
 `gives`: [c, ...] (optional) is the whole wrong output the key blames the tool for: beside
 `within` it explains the pair only where every value of the tool is one of these constants, so another
-wrong output of the tool is not known.
+wrong output of the tool is not known. `other`: [c, ...] says the same of the side it is compared with.
+`cause` names a rule of fuzz/causes.py (or a list, all of which must hold) that reads the graph and the two
+values and says whether the disagreement can come from what the key describes. Whatever the key, both values
+must lie in the measure's range (harness/value_ranges.tsv, its ends for the graph: runner/ranges.py);
+`outside = true` lets the blamed tool's leave it (either side's for a key of any side).
+scripts/key_teeth.py plants gross errors on every key and holds that none is known through it.
 
-`cause`: NAME (optional) is a property of the graph computed exactly from its edges (CAUSES), without
-which the tool cannot differ for the key's reason; a graph without it is not the key's, whatever the size of
-the disagreement. A tag of the graph (`when`) says less: the reciprocals of whole numbers may tie, or not.
 `same_as`: ORACLE/ENTRY (optional) names the output, on the same graph, that the tool's whole wrong
 output must equal (at the entry's tolerance), as `expect` does in the manifest.
 
@@ -76,7 +80,7 @@ declare, an input the two scripts build differently).
 
 A disagreement is `known` when one of its sides is the `tool` of a known key of the entry
 whose `against` admits the other side, whose `when` the graph meets and
-whose `within` the two values meet, whose `gives`, `cause` and `same_as` hold, and a third side bears the blame out. Without
+whose `within` the two values meet, whose `gives`, `other`, `cause` and `same_as` hold, and a third side bears the blame out. Without
 that last condition a key on x would explain a new bug of y, wherever the two are compared: so for the
 pair (x, y) of a key that blames x, the third sides with a value there are asked, the definition oracle
 alone where it answered, else every side that is not of the library of x or y (SAME_LIBRARY):
@@ -132,7 +136,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import re
 import sys
 import tomllib
@@ -146,7 +149,9 @@ sys.path.insert(0, str(HERE))
 from compare import (BOUNDS, LAW_ALPHA, between_of, canonical, compare, conditioned_of, difference,  # noqa: E402
                      documented, offset_of, power_step_of, power_tol_of, read_edges, read_values, subspace_of, subspace_valid,
                      tolerance, undefined, uniform, weighted_edges)
+import causes as cmod  # noqa: E402
 from runner import declared as dmod  # noqa: E402
+from runner import ranges  # noqa: E402
 
 KNOWN = HERE / "known"
 CASES = HERE / "cases"
@@ -158,115 +163,6 @@ SAME_LIBRARY = ({"igraph", "pyigraph"},)
 SIDES = ("tool", "other", "any")
 PYTHON_SIDES = (DEFINITION, "networkx", "networkit", "rustworkx", "pyigraph", "cdlib")     # no R script writes them
 SIZES = ("abs", "rel", "peak", "nodes", "pairs", "cubes")
-
-
-def lost_ties(n: int, directed: bool, edges: list[tuple[int, int, float]]) -> bool:
-    """Whether shortest paths under the lengths 1 / w tie otherwise in double precision than exactly: from
-    some source the arcs (u, v) with d(u) + 1 / w = d(v), d the sums a Dijkstra search forms from the source
-    on, are not the arcs that satisfy it in rational arithmetic. A tool that compares lengths with == then drops
-    a path (1/3 + 1/6 against 1/2) or adds one; without it, it counts the exact paths. Edges of weight 0 are
-    no ties and loops lie on no path; a negative weight has no such length (False)."""
-    import heapq
-    from fractions import Fraction
-    if any(w < 0 for *_e, w in edges):
-        return False
-    edges = [(u, v, w) for u, v, w in edges if u != v and w > 0]
-    exact = {w: 1 / Fraction(w) for *_e, w in edges}
-    # multiples of one power of two whose sums fit 53 bits add without rounding: nothing is lost
-    grid = max((x.denominator for x in exact.values()), default=1)
-    if all(x.denominator & (x.denominator - 1) == 0 for x in exact.values()) \
-            and n * max(exact.values(), default=0) * grid < 2 ** 53:
-        return False
-    # lengths as whole numbers of a common unit, where that unit is not absurdly small
-    unit = math.lcm(*(x.denominator for x in exact.values()))
-    if unit.bit_length() < 2000:
-        exact = {w: int(x * unit) for w, x in exact.items()}
-    adj: list[list] = [[] for _ in range(n)]
-    for u, v, w in edges:
-        adj[u].append((v, (1 / w, exact[w])))
-        if not directed:
-            adj[v].append((u, (1 / w, exact[w])))
-
-    def distances(s: int, k: int) -> dict:
-        d = {s: 0 if k else 0.0}
-        heap = [(d[s], s)]
-        while heap:
-            x, u = heapq.heappop(heap)
-            if x > d[u]:
-                continue
-            for v, length in adj[u]:
-                y = x + length[k]
-                if v not in d or y < d[v]:
-                    d[v] = y
-                    heapq.heappush(heap, (y, v))
-        return d
-
-    def lost(s: int) -> bool:
-        d = distances(s, 0)
-        # both sets of tight arcs lie among the arcs within rounding of a tie; one such arc a node is no tie
-        near = [(u, v, length) for u in d for v, length in adj[u] if d[u] + length[0] <= d[v] * (1 + 1e-9)]
-        if len({v for _u, v, _l in near}) == len(near):
-            return False
-        x = distances(s, 1)
-        return any((d[u] + length[0] == d[v]) != (x[u] + length[1] == x[v]) for u, v, length in near)
-    return any(lost(s) for s in range(n))
-
-
-def subset_value_missing(n: int, directed: bool, edges: list[tuple[int, int, float]]) -> bool:
-    """Whether an arc leaves an even node for a node whose value, (7 v) % 5, no even node has (the node set
-    and the values of the assort_*_subset entries): the arc NetworkX drops (F133). From 9 nodes on the even
-    nodes have all five values."""
-    held = {(7 * v) % 5 for v in range(0, n, 2)}
-    arcs = [(u, v) for u, v, _w in edges] + ([] if directed else [(v, u) for u, v, _w in edges])
-    return any(u % 2 == 0 and (7 * v) % 5 not in held for u, v in arcs)
-
-
-def communicability_rounding(n: int, directed: bool, edges: list[tuple[int, int, float]]) -> float:
-    """How far communicability betweenness computed from two matrix exponentials in double precision may lie
-    from its exact value on any node, infinite where nothing holds it.
-
-    The measure averages 1 - H_pq / G_pq over the pairs, G = e^A and H the same without the node's edges. The
-    exponential of a symmetric A has condition number ||A||_2 in the 2-norm (Higham 2008, Functions of
-    Matrices, chapter 10), so a backward stable method leaves eta = n u max(1, ||A||_2) ||e^A||_2 on every element
-    of either (||H|| <= ||G||), and the term of a pair moves by at most 2 eta / (G_pq - eta). Where eta reaches
-    G_pq, which falls like 1 / d! with the distance d, the tool divides one rounding error by another: its
-    value can be anything. G is summed here as a series of non-negative terms, each element accurate."""
-    import numpy as np
-    a = np.zeros((n, n))
-    for u, v, _w in edges:
-        if u != v:
-            a[u, v] = a[v, u] = 1.0
-    if n < 3 or not a.any():
-        return 0.0
-    norm = float(np.linalg.norm(a, 2))
-    if norm > 700:
-        return float("inf")         # e^A overflows
-    eta = n * 2.0 ** -53 * max(1.0, norm) * math.exp(norm)      # ||e^A||_2 = e^||A||_2: A has no negative element
-    joined = a > 0
-    while True:
-        wider = joined | (joined.astype(float) @ joined > 0)
-        if (wider == joined).all():
-            break
-        joined = wider
-    np.fill_diagonal(joined, False)
-    g, term, k = np.eye(n), np.eye(n), 0
-    while (joined & (g == 0)).any() or (term > 2.0 ** -53 * g).any():
-        k += 1
-        term = term @ a / k
-        g += term
-        # the terms left add at most norm^(k + 1) / (k + 1)! (1 + norm / (k + 2) + ...) to any element
-        if k > 2 * norm and (joined & (g == 0)).any() and \
-                math.exp((k + 1) * math.log(norm) - math.lgamma(k + 2)) * 2 <= eta:
-            return float("inf")
-    pairs = g[joined]
-    if pairs.min() <= eta:
-        return float("inf")
-    return float((2 * eta / (pairs - eta)).sum()) / ((n - 1) * (n - 2))
-
-
-# `within = {derived = NAME}`: the largest error of one side, computed from the graph alone
-DERIVED = {"communicability_rounding": communicability_rounding}
-CAUSES = {"lost_ties": lost_ties, "subset_value_missing": subset_value_missing}
 
 
 def load_manifest(mdir: Path) -> dict:
@@ -302,8 +198,16 @@ def load_known(kdir: Path = KNOWN, bounded: bool = True) -> dict[tuple[str, str]
             if c is not None and not (isinstance(c, list) and c and r.get("tool") != ANY
                                       and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in c)):
                 raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `gives` is a list of numbers, of one tool")
-            if r.get("cause", "lost_ties") not in CAUSES:
-                raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `cause` is one of {sorted(CAUSES)}")
+            c = r.get("other")
+            if c is not None and not (isinstance(c, list) and c and all(
+                    isinstance(x, (int, float)) and not isinstance(x, bool) for x in c)):
+                raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `other` is a list of numbers")
+            unknown = [x for x in cause_names(r) if x not in cmod.CAUSES]
+            if unknown or "cause" in r and not cause_names(r):
+                raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `cause` names no rule of "
+                                 f"fuzz/causes.py: {', '.join(unknown)}")
+            if r.get("outside", True) is not True:
+                raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `outside` is true or absent")
             s = r.get("same_as")
             if s is not None and (not isinstance(s, str) or s.count("/") != 1 or r.get("tool") == ANY):
                 raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `same_as` is ORACLE/ENTRY, of one tool")
@@ -312,13 +216,24 @@ def load_known(kdir: Path = KNOWN, bounded: bool = True) -> dict[tuple[str, str]
     return out
 
 
+def cause_names(r: dict) -> list[str]:
+    c = r.get("cause") or []
+    return c if isinstance(c, list) else [c]
+
+
 def gives(r: dict, values) -> bool:
     """Whether the blamed tool's `values` are the wrong output the key names (its `gives`: every
     value one of the constants, nan matching nan); True for a key without it."""
-    if r.get("gives") is None:
-        return True
-    flat = [x for v in values or [] for x in (v if isinstance(v, tuple) else (v,))]
-    return bool(flat) and all(any(x == c or (x != x and c != c) for c in r["gives"]) for x in flat)
+    return r.get("gives") is None or all_of(r["gives"], values)
+
+
+def flat(values) -> list:
+    return [x for v in values or [] for x in (v if isinstance(v, tuple) else (v,))]
+
+
+def all_of(constants, values) -> bool:
+    xs = flat(values)
+    return bool(xs) and all(any(x == c or (x != x and c != c) for c in constants) for x in xs)
 
 
 def table(path: Path, cols: tuple[str, ...]) -> list[dict]:
@@ -368,8 +283,8 @@ def bad_within(w) -> str:
         return "is missing: the size of the disagreement the key explains"
     if set(w) - {*SIZES, "derived", "weighted", "nonfinite", "shape"}:
         return "has an unknown part"
-    if "derived" in w and (w["derived"] not in DERIVED or any(k in w for k in (*SIZES, "weighted", "shape"))):
-        return f"has a derived bound that is not one of {sorted(DERIVED)} or stands beside another bound of size"
+    if "derived" in w and (w["derived"] not in cmod.DERIVED or any(k in w for k in (*SIZES, "weighted", "shape"))):
+        return f"has a derived bound that is not one of {sorted(cmod.DERIVED)} or stands beside another bound of size"
     columns = w.get("abs") if isinstance(w.get("abs"), list) else None
     if columns is not None and (not columns or "weighted" in w or any(k in w for k in SIZES if k != "abs")):
         return "has an abs per column that is empty or stands beside another bound of size"
@@ -399,7 +314,7 @@ def tags_of(meta: dict) -> set[str]:
 
 
 def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None, cond=None, named=None,
-                 law_alpha=LAW_ALPHA) -> tuple[str, str]:
+                 law_alpha=LAW_ALPHA, rng=None) -> tuple[str, str]:
     """`between`: the graph's components and rounding bound (compare.between_of) for an entry
     that declares `between_components`: an element of two nodes in different components, exactly
     0, is judged against 0 on each side within that bound (fuzz/compare.py). `cond`: for an entry
@@ -407,7 +322,8 @@ def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None, cond=Non
     per-element pair bounds (compare.conditioned_of, None where the graph leaves none); a pair that differs under the
     tolerance agrees when every element lies within it or within its bound (detail
     "conditioned"). `named(name)`: the values of another oracle on the graph, for a documenting
-    side whose `expect` names one (as_declared)."""
+    side whose `expect` names one (as_declared). `rng()`: the measure's (low, high) on the graph, which a
+    one-sided `expect` also holds."""
     mode = spec.get("compare", "values")
     ma, mb = oa.get("compare", mode), ob.get("compare", mode)
     if ma in BOUNDS or mb in BOUNDS:
@@ -425,7 +341,7 @@ def pair_outcome(spec, oa, ob, va, vb, graph, tags, a, b, between=None, cond=Non
         if ok:
             return "agree", "conditioned"
     if documented(oa, graph, tags) or documented(ob, graph, tags):
-        ok, why = as_declared(spec, (a, oa, va), (b, ob, vb), graph, tags, 2 * max(ra, rb), 2 * max(aa, ab), named)
+        ok, why = as_declared(spec, (a, oa, va), (b, ob, vb), graph, tags, 2 * max(ra, rb), 2 * max(aa, ab), named, rng)
         if ok:
             return "documented", detail
         return "differs", (detail + "; not the declared difference: " + why)[:400]
@@ -449,7 +365,7 @@ def flat_values(values, mode: str):
     return out, shape
 
 
-def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None) -> tuple[bool, str]:
+def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None, rng=None) -> tuple[bool, str]:
     """Whether a pair that differs, with a side whose block documents a difference on the graph,
     differs as that block declares (its `expect`, runner/declared.py; harness/declared.md). A
     documenting side without an `expect` is taken at its word, as before (the blocks without one
@@ -469,25 +385,25 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None) -> tup
     (fa, sa), (fb, sb) = flats[na], flats[nb]
     if any(dmod.stands_in(o["expect"], flats[n][0]) for n, o in docs.items()):
         return True, ""                # before the lengths are compared: it stands in for a list
-    def look(o):
+    ends = {na: [], nb: []}
+    if sa != sb:                       # rows of another shape: no element form can hold, `same_as` can
+        ends = {na: lambda s: [float(len(s))], nb: lambda s: [float(len(s)), 0.0]}
+        fa, fb = fa + ends[na](sa), fb + ends[nb](sb)
+
+    def look(name, o):
         out = {}
         for nm in dmod.same_as(o["expect"]):
             v = named(nm) if named is not None else None
             f = flat_values(v, base_mode) if isinstance(v, list) else None
-            out[nm] = f[0] if f is not None else None
+            out[nm] = f if f is None else f[0] + (ends[name](f[1]) if ends[name] else [])
         return out
 
-    if sa != sb:                       # rows of another shape: no element form can hold, but a
-        tol = {"abs": abs_, "rel": rel}   # `same_as` compares the side's whole output with the named one
-        for n, o in docs.items():
-            if any(v is not None and dmod.judgemod._same(flats[n][0], v, tol) for v in look(o).values()):
-                return True, ""
-        fa, fb = fa + [float(len(sa))], fb + [float(len(sb)), 0.0]
     ok, why = dmod.holds_pair(docs[na]["expect"] if na in docs else None, fa,
                               docs[nb]["expect"] if nb in docs else None, fb,
                               {"abs": abs_, "rel": rel},
-                              look(docs[na]) if na in docs else None, look(docs[nb]) if nb in docs else None,
-                              base_mode)
+                              look(na, docs[na]) if na in docs else None, look(nb, docs[nb]) if nb in docs else None,
+                              base_mode, rng() if rng is not None and any(
+                                  dmod.one_sided(o.get("expect")) for o in docs.values()) else None)
     return ok is not False, why
 
 
@@ -665,7 +581,8 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
                     else:
                         outcomes[(a, b)] = pair_outcome(spec, oa, ob, st[a], st[b], g, tags, a, b, between,
                                                         cond_of(gdir / g, meta, spec, blocks),
-                                                        named_fn(vdir, g, entry, st), law_alpha)
+                                                        named_fn(vdir, g, entry, st), law_alpha,
+                                                        range_fn(gdir / g, meta, entry, blocks))
             for (a, b), (oc, detail) in outcomes.items():
                 counts[oc] += 1
                 if oc == "subspace":
@@ -683,11 +600,10 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
                     oa, ob = spec["oracles"][a] or {}, spec["oracles"][b] or {}
                     size = within_fn((a, b), st[a], st[b], spec.get("compare", "values"),
                                      bool(oa.get("partial")), bool(ob.get("partial")), between,
-                                     top_weight(gdir / g, meta, blocks), meta["n"], derived_fn(gdir / g, meta, blocks))
-                    cause = cause_fn(gdir / g, meta, blocks)
-                    named = named_fn(vdir, g, entry, st)
-                    status, recs = resolve(known, entry, a, b, outcomes, st, tags, lambda r: (
-                        size(r) and cause(r) and equals_named(r, st.get(r["tool"]), named, spec)))
+                                     top_weight(gdir / g, meta, blocks), meta["n"],
+                                     lambda: graph_of(gdir / g, meta, blocks), pair_tolerance(spec, oa, ob),
+                                     equals_fn(named_fn(vdir, g, entry, st), spec))
+                    status, recs = resolve(known, entry, a, b, outcomes, st, tags, size)
                     row["status"] = status
                     row["class"] = ",".join(sorted({r["class"] for r in recs})) or "-"
                     row["group"] = ",".join(sorted({r["group"] for r in recs})) or "-"
@@ -755,6 +671,25 @@ def cond_of(gpath: Path, meta: dict, spec: dict, cache: dict):
     return cond
 
 
+def graph_of(gpath: Path, meta: dict, cache: dict) -> tuple[list, bool]:
+    """(edges with their weights, 1 without; whether directed) of a graph, for a key's cause."""
+    if "graph" not in cache:
+        text = (gpath / "edges.csv").read_text()
+        cache["graph"] = (weighted_edges(text) if meta["weighted"] else [(u, v, 1.0) for u, v in read_edges(text)])
+    return cache["graph"], meta["directed"]
+
+
+def range_fn(gpath: Path, meta: dict, entry: str, cache: dict):
+    """A function giving the (low, high) of the entry's measure on the graph (runner/ranges.py)."""
+    return lambda: ranges.of(entry, meta["n"], [w for *_e, w in graph_of(gpath, meta, cache)[0]])
+
+
+def pair_tolerance(spec, oa, ob) -> tuple[float, float]:
+    """(rel, abs) of a pair: twice the looser of the two sides' tolerances."""
+    (ra, aa), (rb, ab) = tolerance(spec, oa), tolerance(spec, ob)
+    return 2 * max(ra, rb), 2 * max(aa, ab)
+
+
 def top_weight(gpath: Path, meta: dict, cache: dict) -> float:
     """The largest |weight| of the graph, at least 1."""
     if "top" not in cache:
@@ -763,44 +698,46 @@ def top_weight(gpath: Path, meta: dict, cache: dict) -> float:
     return cache["top"]
 
 
-def cause_fn(gpath: Path, meta: dict, cache: dict):
-    """has(key): whether the graph has the key's `cause` (True for a key without one), computed once a graph."""
-    def has(r: dict) -> bool:
-        c = r.get("cause")
-        if c is None:
-            return True
-        if ("cause", c) not in cache:
-            edges = weighted_edges((gpath / "edges.csv").read_text())
-            cache[("cause", c)] = CAUSES[c](meta["n"], bool(meta["directed"]), edges)
-        return cache[("cause", c)]
-    return has
-
-
-def derived_fn(gpath: Path, meta: dict, cache: dict):
-    """bound(name): the bound DERIVED[name] gives on the graph, computed once a graph."""
-    def bound(name: str) -> float:
-        if ("derived", name) not in cache:
-            edges = weighted_edges((gpath / "edges.csv").read_text())
-            cache[("derived", name)] = DERIVED[name](meta["n"], bool(meta["directed"]), edges)
-        return cache[("derived", name)]
-    return bound
-
-
-def equals_named(r: dict, values, named, spec: dict) -> bool:
-    """Whether the tool's `values` are the output the key's `same_as` names (True for a key without it)."""
-    if r.get("same_as") is None:
-        return True
-    want = named(r["same_as"])
+def equals_fn(named, spec: dict):
+    """equals(key, values): whether the tool's `values` are the output the key's `same_as` names, at the
+    entry's own tolerance (`named(name)`: the values of another oracle on the graph)."""
     tol = {k: float(v) for k, v in (spec.get("tolerance") or {}).items()}
-    return isinstance(values, list) and want is not None and compare(
-        values, want, spec.get("compare", "values"), tol.get("rel", 0.0), tol.get("abs", 0.0))[0]
+
+    def equals(r: dict, values) -> bool:
+        want = named(r["same_as"])
+        return isinstance(values, list) and want is not None and compare(
+            values, want, spec.get("compare", "values"), tol.get("rel", 0.0), tol.get("abs", 0.0))[0]
+    return equals
 
 
-def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=0, derived=None):
-    """fits(key): whether the two values of the sides `names` differ by no more than the key's `within`.
-    `derived`: a function of a name of DERIVED giving that bound on the graph; without it a key with such a
-    bound explains nothing."""
+def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=0, graph=None, tol=(0.0, 0.0),
+              equals=None):
+    """fits(key): whether the values of the sides `names` are ones the key explains: they differ by no more
+    than its `within`, both lie in the measure's range (a blamed one outside it only under `outside`), the
+    side it does not blame gives its `other`, and its `cause` holds on the graph. `graph`: a function giving
+    (the edges with their weights, whether directed), without which no key with a cause fits; `tol`: the
+    pair's (rel, abs) tolerance; `equals`: equals_fn, without which no key with a `same_as` fits."""
     sizes: dict[float, dict] = {}
+
+    def reasons(r: dict) -> bool:
+        i = 0 if r["tool"] == ANY else names.index(r["tool"])
+        t, o = (va, vb) if i == 0 else (vb, va)
+        rng, size = ranges.live().get(r["entry"]), None
+        if rng is not None and graph is not None:
+            size = ranges.size_of(n, [w for *_e, w in graph()[0]])
+        held = (() if r["tool"] == ANY else (o,)) if r.get("outside") else (t, o)
+        if any(ranges.outside(rng, flat(v), size) for v in held):
+            return False
+        if r.get("other") is not None and not all_of(r["other"], o):
+            return False
+        if r.get("same_as") is not None and (equals is None or not equals(r, t)):
+            return False
+        if not cause_names(r):
+            return True
+        if graph is None:
+            return False
+        edges, directed = graph()
+        return all(cmod.holds(c, n, edges, directed, t, o, *tol) for c in cause_names(r))
 
     def fits(r: dict) -> bool:
         w = r["within"]
@@ -813,7 +750,7 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
         blamed = None if r["tool"] == ANY else names.index(r["tool"])
         room = None
         if "derived" in w:
-            room = derived(w["derived"]) if derived else 0.0
+            room = cmod.derived(w["derived"], n, *graph()) if graph else 0.0
             if any(d["nonfinite"]) and room < float("inf"):
                 return False        # rounding leaves every ratio a number there
         for i, odd in enumerate(d["nonfinite"]):
@@ -828,7 +765,7 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
         unit = top if w.get("weighted") else 1.0
         flat = sum(float(w.get(k, 0)) * n ** p for p, k in enumerate(("abs", "nodes", "pairs", "cubes")))
         return d["excess"] <= flat * unit + float(w.get("peak", 0)) * peak
-    return fits
+    return lambda r: fits(r) and reasons(r)
 
 
 def one_library(a: str, b: str) -> bool:
@@ -909,7 +846,10 @@ def check_pins(found: dict[str, int], pins: dict[str, int]) -> list[str]:
 
 def pin_problems(kdir: Path = KNOWN, cases: Path | None = None) -> list[str]:
     pins = tomllib.loads((kdir / "pins.toml").read_text())
-    return check_pins(excuses(load_known(kdir), load_silences(kdir)[1], cases or CASES), pins)
+    found = excuses(load_known(kdir), load_silences(kdir)[1], cases or CASES)
+    if "toothless_keys" in pins:        # keys listed as explaining a gross error (scripts/key_teeth.py)
+        found["toothless_keys"] = len(table(kdir / "toothless.tsv", ("entry", "tool", "group", "reason")))
+    return check_pins(found, pins)
 
 
 def versions_moved(case: dict, versions: dict) -> str:

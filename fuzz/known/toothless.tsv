@@ -1,0 +1,8 @@
+# Known keys that still explain a planted gross error, or that no graph at hand can test (scripts/key_teeth.py
+# check). The list may only shrink (toothless_keys of pins.toml): tie the key to its cause and remove the line.
+entry	tool	group	reason
+flow_betweenness_capacity	*	C21	a negative capacity is outside the domain of a maximum flow: no side is right, so no arithmetic says which values the tools may give; the size is held to 1.7 n^2 and to the finite
+lr_qap	sna	C16	only sna answers on an edgeless network (the definition has no finite estimate there and writes nothing), so no pair can be planted on
+nxo_directed_clustering_weighted	*	C21	the cube root of a negative weight is outside the domain: the definition is undefined there, and no graph of the packs has two other sides with values
+vf2pp_iso	networkx	O25	VF2++ finds none, or some, of the isomorphisms of a digraph with loops, so a tool's 0 is the defect's own value on every such graph; a count above the true one, and any error of the other side, is refused
+vf2pp_iso_labels	networkx	O25	as for vf2pp_iso

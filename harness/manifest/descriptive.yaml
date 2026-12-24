@@ -1200,7 +1200,7 @@ diameter_weighted:
         weighted fixtures listed.
     bctpy:
       call: "bct.charpath(distance_wei(L), include_infinite = False)[4]"
-      expect: [{ge: true}]
+      expect: [{ge: true}, {values: [1.0e+20]}]
       differs_on: [real_small_state_migration, weighted_dir]
       reason: >-
         BCT reads a length matrix in which 0 means no connection, so an edge of length 0 is
@@ -1449,7 +1449,7 @@ radius:
       call: "python-igraph: [gu.radius(mode=\"all\")]"
     bctpy:
       call: "bct.charpath(D, include_infinite = False)[3]"
-      expect: [{ge: true}]
+      expect: [{ge: true}, {values: [1.0e+20]}]
       differs_on: [gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate]
       reason: >-
         bctpy's radius is the smallest of its eccentricities, in which a node that does not reach
