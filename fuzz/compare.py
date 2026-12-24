@@ -151,12 +151,14 @@ def components_and_scale(n: int, edges, iterations: int = 300) -> tuple[list[int
 # own rounding) gets no bound, nor does one whose bound exceeds CONDITIONED_MAX of the values'
 # scale: no digits are left to judge.
 CONDITIONED = ("bonacich", "resistance", "kirchhoff", "closeness", "eigenvector", "eigenpairs", "pagerank", "hits",
-               "group_endpoints", "assortativity")
+               "group_endpoints", "assortativity", "path_sums")
 # The kinds whose bound depends on how each side computes it: an oracle that declares
 # `power_tol: t` stops a power iteration when the 1-norm of its step falls below n t, one that
 # declares `power_step: t` when it falls below t (see _eigen_bound, _hits_bound); every other side
 # is a dense (or Krylov to machine precision) eigensolver or SVD.
 SIDED = ("eigenvector", "eigenpairs", "pagerank", "hits")
+# The kind whose bound depends on the number a side adds to every distance (its `distance_offset`).
+PATH_SUMS = "path_sums"
 CONDITIONED_MAX = 1e-6
 # The eigen kinds' cap. The definition oracles call an eigenvalue simple once its gap exceeds 1e-8
 # of the matrix's scale, and at that gap the rotation r / delta a dense solver may leave (r = n u
@@ -193,14 +195,16 @@ def weighted_edges(text: str) -> list[tuple[int, int, float]]:
 
 
 def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | None = None,
-                      power_tol: float | None = None, candidate: bool = False, power_step: float | None = None):
+                      power_tol: float | None = None, candidate: bool = False, power_step: float | None = None,
+                      offset: float = 0.0):
     """Per-element bounds, shaped as the entry's values (a list of numbers, or of tuples for a
     node-by-node matrix), on how far one correct double-precision side may lie from the exact
     value; None where the graph leaves no such bound. edges: (from, to, weight) triples.
     power_tol: for the eigen kinds, the stopping tolerance of a side that runs a power iteration
     (None: a dense eigensolver). candidate: the side is the candidate of a replay, held to the
     method the entry's parameters name (kind pagerank). power_step: for kind hits, the threshold
-    on the 1-norm of the step itself (NetworkX's and rustworkx's rule; power_tol is n t)."""
+    on the 1-norm of the step itself (NetworkX's and rustworkx's rule; power_tol is n t). offset:
+    for kind path_sums, the number the side adds to every distance."""
     if kind not in CONDITIONED:
         raise ValueError(f"unknown conditioned kind {kind!r}")
     params = params or {}
@@ -219,6 +223,8 @@ def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | N
             return _group_endpoints_bound(n, edges, directed, params)
         if kind == "assortativity":
             return _assortativity_bound(n, edges, directed, params)
+        if kind == PATH_SUMS:
+            return _path_sums_bound(n, edges, directed, params, offset)
         return _laplacian_bound(kind, n, edges, directed, params)
     except (ArithmeticError, ValueError):
         return None
@@ -283,6 +289,69 @@ def _bonacich_bound(n, edges, directed, params):
     if not out.max() <= CONDITIONED_MAX * math.sqrt(n):
         return None
     return [float(v) for v in out]
+
+
+PATH_SUMS_STEPS = 50_000_000      # sources times arcs a bound may relax
+
+
+def _path_sums_bound(n, edges, directed, params, offset):
+    """Harmonic centrality sum_v 1 / d(i, v) and closeness r / sum_v d(i, v) on positive lengths
+    (weights as lengths, or 1 / weight), the sums over the r nodes i reaches.
+
+    Derivation. A search in double precision adds the h lengths of a shortest path one after the
+    other, each sum rounded by u of itself. A side that keeps offset + d for every distance d (so
+    that 0 can mean `not reached`) rounds offset + (part of d) instead, by u (offset + d) each time:
+    its distance comes out within e = (h + 1) u (offset + d) of d, an error absolute in the offset,
+    which a distance far below the offset does not survive: 1 / d moves by e / (d (d - e)). To first
+    order: h is the hops of the shortest path (the most of equally short ones). A length 1 / w is
+    itself rounded, by u of it. The sum of r positive terms adds (r + 3) u of itself (its rounding, and
+    the operations that scale it), and closeness moves by dS / (S - dS) of itself."""
+    import heapq
+    if n * len(edges) > PATH_SUMS_STEPS:
+        return None
+    strength = params.get("weights_as") == "strength"
+    mode = params.get("mode", "out") if directed else "all"
+    out_arcs = [[] for _ in range(n)]
+    for a, b, w in edges:
+        if not w > 0:
+            return None
+        if a == b:
+            continue
+        length = 1.0 / w if strength else w
+        if mode != "in":
+            out_arcs[int(a)].append((int(b), length))
+        if mode != "out":
+            out_arcs[int(b)].append((int(a), length))
+    bounds = []
+    for s in range(n):
+        dist, heap, total, moved, reached = {}, [(0.0, 0, s)], 0.0, 0.0, 0
+        while heap:
+            d, hops, v = heapq.heappop(heap)      # hops negated: the longest of equally short paths first
+            if v in dist:
+                continue
+            dist[v] = d
+            if v != s:
+                e = (1 - hops) * U * (offset + d) + (U * d if strength else 0.0)
+                if not e < d / 2:
+                    return None
+                reached += 1
+                harmonic = params["fn"] == "harmonic"
+                total += 1.0 / d if harmonic else d
+                moved += e / (d * (d - e)) if harmonic else e
+            for t, x in out_arcs[v]:
+                if t not in dist:
+                    heapq.heappush(heap, (d + x, hops - 1, t))
+        if not reached:
+            bounds.append(0.0)
+            continue
+        moved += (reached + 3) * U * total
+        if not moved <= CONDITIONED_MAX * total:
+            return None
+        if params["fn"] == "harmonic":
+            bounds.append(moved / (n - 1) if params.get("normalized") else moved)
+        else:
+            bounds.append((reached if params.get("normalized") else 1.0) / total * (moved / (total - moved) + 3 * U))
+    return bounds
 
 
 def _pagerank_bound(n, edges, directed, params, power_tol, candidate):
@@ -1012,6 +1081,9 @@ def conditioned_of(spec: dict, n: int, edges_text: str, directed: bool, sides=(N
         raise ValueError(f"unknown conditioned kind {kind!r}")
     edges = weighted_edges(edges_text)
     params = spec.get("params") or {}
+    if kind == PATH_SUMS:
+        bs = [conditioned_bound(kind, n, edges, directed, params, offset=offset_of(o)) for o in sides]
+        return None if None in bs else [x + y for x, y in zip(*bs)]
     if kind in SIDED:
         tols = [power_tol_of(o) for o in sides]
         steps = [power_step_of(o) for o in sides]
@@ -1032,6 +1104,11 @@ def power_tol_of(ospec) -> float | None:
     """An oracle's `power_tol` (the stopping tolerance of its power iteration), else None."""
     t = (ospec or {}).get("power_tol")
     return None if t is None else float(t)
+
+
+def offset_of(ospec) -> float:
+    """An oracle's `distance_offset` (the number it adds to every distance it keeps), else 0."""
+    return float((ospec or {}).get("distance_offset", 0))
 
 
 def power_step_of(ospec) -> float | None:

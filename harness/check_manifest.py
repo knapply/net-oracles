@@ -48,7 +48,7 @@ ORACLE_KEYS = {"call", "compare", "differs_when", "differs_on", "reason", "undef
                "undefined_when", "undefined_reason", "note", "only_on", "partial",
                "tolerance", "precision", "tool_version", "pending_on", "pending_reason",
                "size_limit", "size_reason", "lines", "other_side", "exact_on", "sampled",
-               "rerun", "rerun_reason", "convention", "power_tol", "power_step"}
+               "rerun", "rerun_reason", "convention", "power_tol", "power_step", "distance_offset"}
 SIZE_LIMIT_KEYS = {"nodes", "edges", "nm", "n_plus_m"}
 ENTRY_KEYS = {"params", "applies_to", "requires_weights", "tolerance", "compare",
               "oracles", "note", "other_side", "object", "non_numbers", "randomized",
@@ -65,13 +65,16 @@ BETWEEN_COMPONENTS = {"exp"}
 CONDITIONED = {"bonacich": ("bonacich",), "resistance": ("cx_resistance",), "kirchhoff": ("cx_effective_resistance",),
                "closeness": ("cx_current_flow_closeness", "information_centrality"),
                "eigenvector": ("eigenvector",), "eigenpairs": ("graph_eigenvectors",), "pagerank": ("walks_ppr",),
-               "hits": ("hits",), "group_endpoints": ("group",), "assortativity": ("assortativity_degree",)}
+               "hits": ("hits",), "group_endpoints": ("group",), "assortativity": ("assortativity_degree",),
+               "path_sums": ("harmonic", "closeness")}
 # An oracle's `power_tol: t` (on an entry of a sided kind of `conditioned`): the side runs a power
 # iteration that stops when ||x_k - x_{k-1}||_1 < n t (eigenvector: x <- (A + I) x / ||(A + I) x||_2,
 # NetworkX's and rustworkx's eigenvector_centrality; pagerank: NetworkX's pagerank, tol = t), and
 # its conditioned bound is what that rule leaves instead of a dense solver's rounding.
 # On kind hits (with `uniqueness: hits`): `power_tol: t` stops when the step's 1-norm falls below
 # n t (graphblas-algorithms), `power_step: t` when it falls below t (NetworkX's and rustworkx's hits).
+# An oracle's `distance_offset: c` (kind path_sums): the side keeps c + d for every distance d and
+# subtracts c again at the end, so its distances carry the rounding of numbers of the size of c.
 # The non-numbers a reference of the entry may hold (reference format 2, runner/cells.py); none
 # without the key. scripts/golden_audit.py nonnumbers holds every reference to its entry's list.
 NON_NUMBERS = ("nan", "inf", "-inf", "NA")
@@ -343,19 +346,26 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                                                            or params.get("weighted")))
                         or (kind == "assortativity" and (params.get("weighted")
                                                          or not params.get("normalized", True)))
+                        or (kind == "path_sums" and (not params.get("weighted")
+                                                     or params.get("unreachable", "ignore") != "ignore"))
                         or any("compare" in (o or {}) for o in (spec.get("oracles") or {}).values())):
                     problems.append(f"{p}: conditioned must be one of {sorted(CONDITIONED)} on an entry of its "
                                     "function compared by values (bonacich: an unweighted exponent; the "
                                     "Laplacian kinds: undirected; eigenpairs: the adjacency, Laplacian or "
                                     "signless Laplacian; eigenvector: not simple or symmetrized; hits: with "
                                     "uniqueness hits; group_endpoints: unweighted group betweenness; assortativity: "
-                                    "unweighted and normalized)")
+                                    "unweighted and normalized; path_sums: weighted, unreachable nodes ignored)")
             for oracle, ospec in (spec.get("oracles") or {}).items():
                 t = (ospec or {}).get("power_tol")
                 if t is not None and (spec.get("conditioned") not in ("eigenvector", "eigenpairs", "pagerank", "hits")
                                       or isinstance(t, bool) or not isinstance(t, (int, float)) or not 0 < t < 1):
                     problems.append(f"{p}: oracle {oracle}: power_tol must be a number in (0, 1) on an entry "
                                     "whose conditioned kind is eigenvector, eigenpairs, pagerank or hits")
+                t = (ospec or {}).get("distance_offset")
+                if t is not None and (spec.get("conditioned") != "path_sums" or isinstance(t, bool)
+                                      or not isinstance(t, (int, float)) or not 0 < t < float("inf")):
+                    problems.append(f"{p}: oracle {oracle}: distance_offset must be a positive number on an entry "
+                                    "whose conditioned kind is path_sums")
                 t = (ospec or {}).get("power_step")
                 if t is not None and (spec.get("conditioned") != "hits" or "power_tol" in (ospec or {})
                                       or isinstance(t, bool) or not isinstance(t, (int, float)) or not 0 < t < 1):

@@ -565,6 +565,7 @@ closeness_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  conditioned: path_sums  # fuzz.md, conditioned tolerances: igraph keeps 1 + d for a distance d
   oracles:
     definition:
       call: "reached / sum of exact weighted distances"
@@ -582,6 +583,7 @@ closeness_weighted:
         real networks of the sized tier are covered too.
     igraph:
       call: "igraph::closeness(g, mode = 'out', weights = E(g)$weight, normalized = TRUE)"
+      distance_offset: 1
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -596,6 +598,7 @@ closeness_weighted:
         real networks of the sized tier are covered too.
     pyigraph:
       call: "python-igraph: g.closeness(mode=\"out\", weights=w, normalized=True)"
+      distance_offset: 1
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -703,6 +706,7 @@ closeness_weighted_strength:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  conditioned: path_sums  # fuzz.md, conditioned tolerances: igraph keeps 1 + d for a distance d
   oracles:
     definition:
       call: "reached / sum of exact distances with lengths 1/w"
@@ -716,6 +720,7 @@ closeness_weighted_strength:
         listed), so the real networks of the sized tier are covered too.
     igraph:
       call: "igraph::closeness(g, mode = 'out', weights = 1 / E(g)$weight, normalized = TRUE)"
+      distance_offset: 1
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -726,6 +731,7 @@ closeness_weighted_strength:
         listed), so the real networks of the sized tier are covered too.
     pyigraph:
       call: "python-igraph: g.closeness( mode=\"out\", weights=[1 / x for x in g.es[\"weight\"]], normalized=True)"
+      distance_offset: 1
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -836,6 +842,7 @@ harmonic_weighted:
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  conditioned: path_sums  # fuzz.md, conditioned tolerances: igraph keeps 1 + d for a distance d
   oracles:
     definition:
       call: "sum of 1 / exact weighted distance"
@@ -867,6 +874,7 @@ harmonic_weighted:
         real networks of the sized tier are covered too.
     igraph:
       call: "igraph::harmonic_centrality(g, mode = 'out', weights = E(g)$weight)"
+      distance_offset: 1
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -881,6 +889,7 @@ harmonic_weighted:
         real networks of the sized tier are covered too.
     pyigraph:
       call: "python-igraph: g.harmonic_centrality(mode=\"out\", weights=w, normalized=False)"
+      distance_offset: 1
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
