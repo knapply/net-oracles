@@ -239,6 +239,38 @@ def golden(oracle, name, entry):
     return [x for x in p.read_text().split("\n")[1:] if x != ""]
 
 
+class BetheHessian(unittest.TestCase):
+    """The regularizer is the papers': r = sqrt(sum d^2 / sum d - 1) (Le and Levina 2015)."""
+
+    EDGES = [(0, 1), (0, 2), (0, 3), (1, 2)]   # degrees 3, 2, 2, 1 and node 4 alone
+
+    def test_the_square_root_by_hand(self):
+        import graph_matrices_definition_oracle as gm
+        out = gm.bethe(fixture("hh", 5, self.EDGES), False)
+        h = [out[i * 5:(i + 1) * 5] for i in range(5)] if len(out) == 25 else out
+        flat = [x for row in h for x in (row if isinstance(row, (list, tuple)) else [row])]
+        # sum d^2 / sum d - 1 = 18 / 8 - 1 = 5 / 4: r^2 - 1 = 1 / 4, r = sqrt(5) / 2
+        self.assertEqual(len(flat), 25)
+        self.assertAlmostEqual(flat[24], 0.25, places=15)             # the isolated node
+        self.assertAlmostEqual(flat[0], 0.25 + 3, places=15)
+        self.assertAlmostEqual(flat[1], -math.sqrt(5) / 2, places=15)
+        # planted: the ratio without its root (NetworkX's default) gives 0.5625 on that diagonal
+        self.assertNotAlmostEqual(flat[24], 1.25 ** 2 - 1, places=3)
+
+    def test_networkx_at_that_r_is_the_same_matrix(self):
+        import networkx as nx
+        import graph_matrices_definition_oracle as gm
+        g = nx.Graph(self.EDGES)
+        g.add_node(4)
+        ours = gm.bethe(fixture("hh", 5, self.EDGES), False)
+        flat = [x for row in ours for x in (row if isinstance(row, (list, tuple)) else [row])]
+        theirs = nx.bethe_hessian_matrix(g, r=math.sqrt(1.25), nodelist=range(5)).toarray().ravel()
+        for x, y in zip(flat, theirs):
+            self.assertAlmostEqual(x, float(y), places=13)
+        default = nx.bethe_hessian_matrix(g, nodelist=range(5)).toarray()
+        self.assertAlmostEqual(float(default[4, 4]), 0.5625, places=13)   # finding F128
+
+
 class StoppingRuleBounds(unittest.TestCase):
     """The bound NetworkX's stopping rule leaves (manifest `conditioned: nx_power`)."""
 
