@@ -1,6 +1,6 @@
 # Differences between two tools on the mid-size networks (scripts/sized_agreement.py) that no
 # declaration of the manifest and no known key explains, each with its reason. class: convention,
-# tool_defect (with its finding), not_unique (the measure has no single value there) or precision (both
+# tool_defect or limitation (with its finding), not_unique (the measure has no single value there) or precision (both
 # within what their stopping rule or conditioning allows). An explanation that meets no difference
 # fails the check.
 
@@ -8,7 +8,7 @@
 entry = "betweenness_networkx_weighted"
 tools = ["networkx"]
 fixtures = ["real_mid_activsg2000"]
-class = "tool_defect"
+class = "limitation"
 finding = "F137"
 why = """The line lengths are decimals of at most five digits with many equal sums. Read as whole
 numbers of 1e-5 they give, by NetworkX's own algorithm and by python-igraph, 548175.5 at node 743;

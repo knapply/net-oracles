@@ -64,7 +64,7 @@ Measure id: `triad_census`. Original family: Descriptive statistics.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f039">F039</a></td><td>igraph (R)</td><td>defect</td><td>Triad census reads a doubled arc as a mutual tie</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f039">F039</a></td><td>igraph (R)</td><td>limitation</td><td>Triad census counts a doubled arc as a mutual tie</td></tr></tbody></table></div>
 
 **References:** [batagelj2001subquadratic](../../references.html#batagelj2001subquadratic), [holland1976local](../../references.html#holland1976local)
 

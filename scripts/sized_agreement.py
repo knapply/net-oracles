@@ -266,10 +266,10 @@ def load_explained(path: Path = EXPLAINED) -> list[dict]:
     rs = tomllib.loads(path.read_text()).get("explained", []) if path.exists() else []
     for r in rs:
         if not all(r.get(k) for k in ("entry", "tools", "fixtures", "class", "why")) or \
-                r["class"] not in ("convention", "tool_defect", "not_unique", "precision"):
-            raise SystemExit(f"{path}: {r.get('entry')}: needs entry, tools, fixtures, why and class convention, tool_defect, not_unique or precision")
-        if r["class"] == "tool_defect" and not r.get("finding"):
-            raise SystemExit(f"{path}: {r['entry']}: a tool_defect names its finding")
+                r["class"] not in ("convention", "tool_defect", "limitation", "not_unique", "precision"):
+            raise SystemExit(f"{path}: {r.get('entry')}: needs entry, tools, fixtures, why and class convention, tool_defect, limitation, not_unique or precision")
+        if r["class"] in ("tool_defect", "limitation") and not r.get("finding"):
+            raise SystemExit(f"{path}: {r['entry']}: a {r['class']} names its finding")
     return rs
 
 

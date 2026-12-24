@@ -66,11 +66,7 @@ Measure id: `kpp_optimum:distance_reach`. Original family: Centrality.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/keyplayer.html">keyplayer</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Distance-weighted reach has no value on a network without edges; the definition gives 0.4. <a href="#why-kpp_optimum-distance_reach-keyplayer">details</a></td><td></td><td></td></tr></tbody></table></div>
-
-**Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
-
-- <a id="why-kpp_optimum-distance_reach-keyplayer"></a>**[keyplayer](../../tools/keyplayer.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> keyplayer 1.0.4 was run (kpcent with 'mreach.closeness', M = Inf, binary = TRUE) and on the edgeless five-node fixture empty it gives no number for any set of two nodes, where the published definition gives (\|S\| + the sum over the other nodes of 1/d(S, v)) / n = (2 + 0) / 5 = 0.4, as the definition oracle computes: an unreachable node contributes 0. (The -Inf first recorded was the start value of the oracle script's search over the sets, returned when no set scored a number; corrected 14 December 2026, when fuzz seed 20261214000 showed the same on 3-node edgeless graphs.) On every other fixture it agrees with the definition oracle. Finding F091. Findings: [F091](../../findings.html#f091).
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/pyigraph.html">igraph (Python)</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr><tr><td><a href="../../tools/keyplayer.html">keyplayer</a></td><td><a class="st st-t st-ok" href="../../method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a></td><td></td><td></td><td></td></tr></tbody></table></div>
 
 **Conventions and tolerances.** Tolerance is the bound used when comparing a tool's values with the reference value: `abs` and `rel` (0 means exact).
 
@@ -80,7 +76,7 @@ Measure id: `kpp_optimum:distance_reach`. Original family: Centrality.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f091">F091</a></td><td>keyplayer</td><td>defect</td><td>Distance-weighted reach has no value on a network without edges</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f091">F091</a></td><td>keyplayer</td><td>limitation</td><td>Distance-weighted reach has no value on a network without edges</td></tr></tbody></table></div>
 
 **References:** [borgatti2006identifying](../../references.html#borgatti2006identifying), [brandes2008variants](../../references.html#brandes2008variants), [dinic1970algorithm](../../references.html#dinic1970algorithm), [everett1999centrality](../../references.html#everett1999centrality), [everton2012disrupting](../../references.html#everton2012disrupting), [ford1956maximal](../../references.html#ford1956maximal), [freeman1991centrality](../../references.html#freeman1991centrality), [koschutzki2005centrality](../../references.html#koschutzki2005centrality)
 

@@ -8,6 +8,8 @@ Standard library only.
 """
 import csv, io, json, os, re, sys, statistics, collections, glob, html, hashlib
 
+from pathlib import Path
+import defects
 import reproductions
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -69,7 +71,7 @@ def load_csv(p):
 def load_all():
     d = {
         "tools": load_json("tools.json"), "measures": load_json("measures.json"), "concepts": load_json("concepts.json"),
-        "conventions": load_json("conventions.json"), "findings": load_json("findings.json"),
+        "conventions": load_json("conventions.json"), "findings": load_json("findings.json"), "withdrawn": load_json("findings_withdrawn.json"),
         "capabilities": load_csv("capabilities.csv"), "results": load_csv("benchmarks/results.csv"),
         "hosted": load_csv("benchmarks/hosted.csv") if os.path.exists(os.path.join(DATA, "benchmarks", "hosted.csv")) else [],
         "hosted_env": load_json("benchmarks/hosted-environments.json") if os.path.exists(os.path.join(DATA, "benchmarks", "hosted-environments.json")) else [],
@@ -90,7 +92,7 @@ def load_all():
 def check_data(d):
     errs = []
     sch = lambda n: load_json("schema/" + n)
-    for name, f in [("tools", "tools"), ("measures", "measures"), ("concepts", "concepts"), ("conventions", "conventions"), ("findings", "findings"), ("reasons", "reasons"), ("fixtures", "fixtures")]:
+    for name, f in [("tools", "tools"), ("measures", "measures"), ("concepts", "concepts"), ("conventions", "conventions"), ("findings", "findings"), ("withdrawn", "findings_withdrawn"), ("reasons", "reasons"), ("fixtures", "fixtures")]:
         errs += validate(d[name], sch(f + ".schema.json"), name)
     for name, f in [("capabilities", "capabilities"), ("results", "benchmarks-results"), ("hosted", "benchmarks-hosted")]:
         s = sch(f + ".schema.json")
@@ -145,6 +147,7 @@ def check_data(d):
         if f["measure"] is not None and f["measure"] not in meas: errs.append("findings: unknown measure " + f["measure"])
         for k in f["references"]:
             if k not in bib: errs.append("findings: missing bib key " + k)
+    for i in {f["id"] for f in d["findings"]} & {w["id"] for w in d["withdrawn"]}: errs.append("findings: %s is withdrawn" % i)
     errs += ["findings: " + e for e in reproductions.check(d["findings"])]    # a defect without a runnable reproduction is refused
     for r in d["results"]:
         if r["tool"] not in tools: errs.append("benchmarks: unknown tool " + r["tool"])
@@ -157,6 +160,8 @@ def check_data(d):
             if k not in bib: errs.append("fixtures: missing bib key " + k)
     if len({fx["name"] for fx in d["fixtures"]}) != len(d["fixtures"]): errs.append("duplicate fixture names")
     errs += check_reasons(d)
+    if not errs:
+        errs += ["data/%s: the states do not follow from the findings (run: python3 scripts/defects.py write)" % p for p in defects.stale(Path(DATA))]
     errs += check_definitions(d)
     errs += check_imports(d)
     return errs
@@ -330,7 +335,7 @@ def check_reasons(d):
         for f in r.get("findings", []):
             if f not in fids: errs.append("%s: unknown finding %s" % (w, f))
         need = {"checked-convention": ["tool_version", "convention", "variants", "inputs", "comparisons"],
-                "checked-defect": ["tool_version", "observed", "expected", "findings", "inputs", "comparisons"],
+                "checked-defect": ["tool_version", "observed", "expected", "findings", "comparisons"],
                 "checked-no-value": ["tool_version", "inputs", "comparisons"],
                 "reported-in-docs": ["why_not_run", "documentation"],
                 "not-judged": ["comparisons"]}.get(r["state"], [])
@@ -343,8 +348,6 @@ def check_reasons(d):
             if not any(v["outcome"] == "differs" for v in r.get("variants", [])): errs.append(w + ": no variant with outcome differs")
             if not r.get("inputs", {}).get("differs", {}).get("tags") and not r.get("inputs", {}).get("differs", {}).get("named"):
                 errs.append(w + ": no inputs on which the values differ")
-        if r["state"] == "checked-defect" and not (r.get("inputs", {}).get("differs", {}).get("named") or r.get("inputs", {}).get("differs", {}).get("tags")):
-            errs.append(w + ": no inputs on which the value is wrong")
     return errs
 
 
@@ -668,6 +671,7 @@ A tool marked *documented-only* was never run: its entries come from its documen
         ("fixtures.json", "The input graphs used for the comparisons: id, tier, kind, size, direction, weights, source and citation key."),
         ("conventions.json", "Per measure, variant and tool: scope, call, outcome, differing conditions, normalization/direction/weights/self-loops/ties/defaults dimensions, note, tolerance."),
         ("findings.json", "Bugs, disagreements and limitations in other tools."),
+        ("findings_withdrawn.json", "Findings taken back, with the reason."),
         ("benchmarks/results.csv", "Timing and memory of other tools (headline runs); method in `data/benchmarks/method.md`."),
         ("benchmarks/hosted.csv", "The same measures run on GitHub-hosted runners (suite `hosted`), per thread mode, each row from one named job; hardware in `benchmarks/hosted-environments.json`. Derived from the timing records `bench/results/hosted-cells.jsonl.gz`."),
         ("definitions/<family-slug>.json", "Precise definitions per concept of a family: notation, LaTeX formulas, variants per measure, edge cases (what the published definition gives and what each tool does). Cases are defined in `definitions/_vocabulary.json`; procedure in `data/definitions/README.md`."),
@@ -778,7 +782,8 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
                     z = rsn[(m["id"], r["tool"])]
                     body += '- <a id="%s"></a>**[%s](../../tools/%s.html)** %s %s' % (why_id(m["id"], r["tool"]), esc(tid[r["tool"]]["name"]), r["tool"], state_tag(r["state"], "../../"), esc(z["reason"]))
                     if z.get("findings"): body += " Findings: " + ", ".join("[%s](../../findings.html#%s)" % (f, f.lower()) for f in z["findings"]) + "."
-                    if z["reason_incomplete"]: body += " **Reason incomplete:** " + esc(z["missing"])
+                    if z.get("beside"): body += " **State by the comparisons alone** (%s): %s" % (STATE_TXT[z["beside"]["state"]], esc(z["beside"]["reason"]))
+                    if (z.get("beside") or z)["reason_incomplete"]: body += " **Reason incomplete:** " + esc((z.get("beside") or z)["missing"])
                     body += "\n"
             cv = [x for x in conv_by_m.get(m["id"], []) if x["tool"] in tid]
             if cv:
@@ -836,7 +841,7 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
         sec.append("### %s {#state-%s}\n\n%s %s\n\n%s\n\nEntries with this state: **%d**.\n" % (STATE_TXT[k][0].upper() + STATE_TXT[k][1:], k, state_tag(k), code(k), text, ncap[k]))
     state_sec("checked-agrees", "The tool was run, and on **every** fixture that applies to the measure and that the tool accepts, its value equals the reference value within the tolerance recorded for the measure: exactly for integers, sets and discrete labels (partitions up to relabelling), within the absolute and relative tolerances for floating-point values, by seed or by distribution for random and approximate algorithms. The tool's default behaviour is compared as it is: **no convention is mapped for this state**, no input is left out because the tool disagrees, and no tolerance is widened to make the entry agree. Inputs the tool does not accept are not comparisons (see [the inputs](#inputs)). `comparisons_agreeing` counts the agreeing comparisons (variant by fixture) and `comparisons_differing` is 0. Agreement is a statement about the listed fixtures and the tool version tested, not a proof for all graphs.")
     state_sec("checked-convention", "The tool was run and its value differs from the reference value, beyond the tolerance, on at least one fixture it accepts, and the difference is a documented convention: the tool follows a different, defensible reading of the quantity (normalization, direction, weights, self-loops, multi-edges, ties, defaults, scaling, ordering, or the way an undefined value is encoded). Conventions are mapped before comparing **only for this state**: the reference value is recomputed with the tool's convention, and where such a mapping is recorded it is compared with the tool's values on exactly the inputs where the difference occurs, with its own tolerance; a mismatch there would show that the difference is not the named convention alone. The reason states which convention differs, what each side does, the exact relation between the tool's value and the reference value where the sources give it (for example a constant factor), the inputs, and the tolerance before and after mapping. `comparisons_differing` counts the differing comparisons.")
-    state_sec("checked-defect", "The tool was run and on some input its value is wrong under the published definition: it contradicts the definition, as the direct evaluation shows, rather than reading it differently. The reason states what is wrong, on which inputs, the value observed against the value expected, and the tool version, and links the finding that records the observation and, where available, a minimal reproduction. Findings of kind *defect* are listed on the [findings page](findings.html); a finding recorded for an entry of another state is linked from that entry.")
+    state_sec("checked-defect", "The tool gives a wrong result on some input: one that contradicts the published definition or the tool's own documentation, rather than reading the measure differently. The state follows from the [findings](findings.html) by one rule (`scripts/defects.py`): an entry is a defect exactly when a finding of kind *defect* names its measure and tool. Each such finding has a complete program that shows the wrong result on the version tested, so the entry is marked even when no reference network meets the defect, and when the tool agrees everywhere else. The reason gives what is observed and expected, how many comparisons with the reference value agree and differ, and the state the comparisons alone would give; a difference a defect causes on a reference network is counted there as a documented one.")
     state_sec("checked-no-value", "The tool was run for the measure but gave no value on the compared inputs, so no comparison could be made: it raised an error, returned an undefined marker, does not support the type of input, did not finish within the time limit, or its run was declined. The reason states on which inputs and why, with the error text where the sources record it. A tool that gives no value on *some* inputs but values on others is not in this state: its entry is `checked-agrees` or `checked-convention` according to the comparisons made, and the inputs without value are listed in the reason of a `checked-convention` entry (as \"No value\") and in `data/conventions.json` (`no_value_on_inputs`).")
     state_sec("not-judged", "The tool's value for the measure is among the reference outputs, but the cross-tool agreement lane (`scripts/agreement.py`, rows in `data/agreement/`) has no judged row that supports a checked state. Every checked state is generated from that lane: a tool's value is compared on the reference pack's fixtures with the definition oracle where there is one, else with the other tools of other libraries, and nothing else makes an entry checked. An entry is `not-judged` when no other side has a value to compare it with, when the manifest documents a difference that no other side can judge (on a fixture outside the pack's small corpus, for example), or when its value differs from the others with no documented convention. The reason states which, with the fixtures. `comparisons_agreeing` still counts the agreeing comparisons.")
     state_sec("reported-in-docs", "The tool lists the capability in its documentation or public API, but it was **not run** for this measure, so nothing is stated about agreement. The reason says why it was not run and gives the documentation source. Three reasons occur: *not yet wired up* (%d entries: the tool was run in this survey on other measures, but no comparison against the reference value has been set up for this one), *documented-only tool* (%d entries: the tool is documented-only in this survey, so none of its measures was run), and *commercial, closed-source software* (%d entries: UCINET is proprietary Windows software that was never run here; it is never described as checked)." % (nwhy["not-yet-wired"], nwhy["documented-only-tool"], nwhy["commercial-closed-source"]))
@@ -862,16 +867,20 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
     files["method.md"] = page({"title": yq("How entries are labelled"), "layout": "default", "nav_order": 3, "permalink": "/method.html"}, "# How entries are labelled\n\n" + mtxt)
 
     # findings
-    body = "# Findings\n\nBugs, disagreements and limitations observed in other tools. `kind` is *defect* (wrong under the published definition or the tool's own documentation), *convention* (follows another reading) or *limitation* (the input lies outside what the tool or the definition covers). Every defect carries a complete program that shows it and what it prints; the `reproductions` workflow runs them with the tool versions of the locks (`python3 scripts/reproductions.py run --env ENV`). `status` is *reproduced* (such a program is recorded), *observed* (seen on a shared corpus of test graphs) or *reported* (public discussion, not re-measured). Versions are those tested; a finding may not hold in later versions.\n\n"
-    body += table(["Id", "Tool", "Version", "Measure", "Kind", "Status", "Title"], [[
-        "[%s](#%s)" % (f["id"], f["id"].lower()), esc(tid[f["tool"]]["name"]), esc(f["version"]), mlink(f["measure"], "", esc(mid[f["measure"]]["name"])) if f["measure"] else "", f["kind"], f["status"], esc(f["title"])] for f in d["findings"]]) + "\n"
+    body = "# Findings\n\nBugs, disagreements and limitations observed in other tools. `kind` is *defect* (wrong under the published definition or the tool's own documentation), *convention* (follows another reading) or *limitation* (the input lies outside what the tool or the definition covers). Every defect carries a complete program that shows it and what it prints; the `reproductions` workflow runs them with the tool versions of the locks (`python3 scripts/reproductions.py run --env ENV`). `status` is *reproduced* (such a program is recorded), *observed* (seen on a shared corpus of test graphs) or *reported* (public discussion, not re-measured). The version is the one the finding was observed in, which for a defect is the version of the lock; *last tested* is the newest version it was looked for in, with the day, and *fixed in* the version that no longer shows it. The matrix marks every entry with a defect as one.\n\n"
+    body += table(["Id", "Tool", "Version", "Last tested", "Measure", "Kind", "Status", "Title"], [[
+        "[%s](#%s)" % (f["id"], f["id"].lower()), esc(tid[f["tool"]]["name"]), esc(f["version"]), ("fixed in " if f.get("fixed_in") else "") + esc(f["last_tested"]["version"]), mlink(f["measure"], "", esc(mid[f["measure"]]["name"])) if f["measure"] else "", f["kind"], f["status"], esc(f["title"])] for f in d["findings"]]) + "\n"
     for f in d["findings"]:
         body += "\n## %s %s {#%s}\n\nTool: [%s](tools/%s.html) %s. Kind: %s. Status: %s.\n" % (f["id"], esc(f["title"]), f["id"].lower(), esc(tid[f["tool"]]["name"]), f["tool"], esc(f["version"]), f["kind"], f["status"])
+        lt = f["last_tested"]
+        body += "\nLast tested: %s, %s.%s\n" % (esc(lt["version"]), lt["date"] or "day not recorded", " **Fixed in %s:** %s." % (esc(f["fixed_in"]["version"]), esc(f["fixed_in"]["evidence"])) if f.get("fixed_in") else "")
         z = rsn.get((f["measure"], f["tool"])) if f["measure"] else None
         if f["measure"] and (f["measure"], f["tool"]) in cap:
             k = cap[(f["measure"], f["tool"])]
             why = (esc(z["short"]) + " [Full reason](%s#%s)." % (curl(cid_[mid[f["measure"]]["concept"]], ""), why_id(f["measure"], f["tool"]))) if z else "Agrees with the reference value on every compared input."
             body += "\n**Entry:** %s %s %s\n" % (mlink(f["measure"], "", esc(mid[f["measure"]]["name"])), state_tag(k), why)
+        else:
+            body += "\n**Entry:** none. %s\n" % ("The matrix has no entry for this measure and tool." if f["measure"] else "The finding belongs to no measure of the matrix.")
         if f["observed"]: body += "\n**Observed:** %s\n" % esc(f["observed"])
         if f["expected"]: body += "\n**Expected:** %s\n" % esc(f["expected"])
         if f["reproduction"]:
@@ -879,6 +888,7 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
             if f.get("reproduction_output"): body += "\nPrints (environment `%s`):\n\n```\n%s\n```\n" % (f["reproduction_env"], f["reproduction_output"])
         if f["evidence"]: body += "\n**Notes:** %s\n" % esc(f["evidence"])
         if f["references"]: body += "\nReferences: " + ", ".join(cite(k, "") for k in f["references"]) + "\n"
+    body += "\n## Withdrawn findings {#withdrawn}\n\nTheir numbers are not used again.\n\n" + "".join('- <a id="%s"></a>%s: %s\n' % (w["id"].lower(), w["id"], w["why"]) for w in d["withdrawn"])
     files["findings.md"] = page({"title": "Findings", "layout": "default", "nav_order": 6}, body)
 
     # benchmarks
@@ -959,11 +969,11 @@ Source of truth is data/. Pages are generated from it by scripts/build.py (pytho
 - data/concepts.json (data/schema/concepts.schema.json): array of concepts. A concept groups measures that are the same quantity, an alternative algorithm for it, a normalization, direction or weighting option of it, or one tool's function for it; measures that compute different quantities are never merged. Fields: id (snake_case), name, family, subfamily, definition, references (BibTeX keys, union of its measures' keys). The grouping rules are in data/README.md.
 - data/aliases.csv (data/schema/aliases.schema.json, generated by scripts/build.py): one row per measure id. Columns: measure, concept, family, subfamily, page (site-relative path of the concept page), anchor (section of that page for this measure). Use it to map an old measure id, or any measure id found in capabilities.csv, conventions.json, findings.json or benchmarks, to its concept page.
 - data/capabilities.csv (data/schema/capabilities.schema.json): one row per measure and tool. Columns: measure, tool, state, api_names (semicolon separated), comparisons_agreeing, comparisons_differing, source.
-  State vocabulary: reported-in-docs (listed in the tool's documentation or public API, not run); checked-agrees (run, agrees with an independent evaluation within tolerance); checked-convention (run, differs on some inputs by a documented convention); checked-defect (run, wrong under the published definition); checked-no-value (run, returns no value or an error on the compared inputs). Tools with role documented-only only have reported-in-docs. Precise definitions, the comparison rules (tolerances, exact for integers and sets, partitions up to relabelling, ties, sign of eigenvectors, seeds or distributions for random algorithms) and the fixture list are at method.html (How entries are labelled). checked-agrees means the tool equals the reference value on every fixture that applies and that the tool accepts, with no convention mapped; conventions are mapped only for checked-convention. A blank (absent row) means not known to implement it.
-- data/reasons.json (data/schema/reasons.schema.json): one record per capabilities.csv row whose state is not checked-agrees (join: measure, tool). Fields: measure, tool, state, reason (plain words), short (one sentence), convention, relation, inputs, tolerance, finding, source, why_not_run (reported-in-docs only), reason_incomplete, missing.
+  State vocabulary: reported-in-docs (listed in the tool's documentation or public API, not run); checked-agrees (run, agrees with an independent evaluation within tolerance); checked-convention (run, differs on some inputs by a documented convention); checked-defect (gives a wrong result on some input: a finding of kind defect with a runnable program names the measure and tool); checked-no-value (run, returns no value or an error on the compared inputs). Tools with role documented-only only have reported-in-docs. Precise definitions, the comparison rules (tolerances, exact for integers and sets, partitions up to relabelling, ties, sign of eigenvectors, seeds or distributions for random algorithms) and the fixture list are at method.html (How entries are labelled). checked-agrees means the tool equals the reference value on every fixture that applies and that the tool accepts, with no convention mapped; conventions are mapped only for checked-convention. A blank (absent row) means not known to implement it.
+- data/reasons.json (data/schema/reasons.schema.json): one record per capabilities.csv row whose state is not checked-agrees (join: measure, tool). Fields: measure, tool, state, reason (plain words), short (one sentence), convention, relation, inputs, tolerance, findings, observed and expected (checked-defect), beside (checked-defect: the record the comparisons alone give), source, why_not_run (reported-in-docs only), reason_incomplete, missing.
 - data/fixtures.json (data/schema/fixtures.schema.json): the input graphs of the comparisons (id, tier, kind, size, direction, weights, source, citation key).
 - data/conventions.json (data/schema/conventions.schema.json): array of records per measure, variant and tool. Fields: measure, variant, manifest, tool, scope (any | directed | undirected), weights_required, call (how the tool was invoked), outcome (agrees | differs | no-value-on-some-inputs | documented), differs_when and undefined_when (structural conditions such as loops, multi_edges, directed, disconnected, ties), only_on, dimensions (normalization, direction, weights, self_loops, multi_edges, ties, defaults), note, tolerance {{abs, rel}} (0 means exact), optional differs_on_inputs, no_value_on_inputs, reference.
-- data/findings.json (data/schema/findings.schema.json): array of findings. Fields: id, tool, version, measure (nullable), kind (defect | convention | limitation), status (reproduced | observed | reported), title, reproduction (a complete program; every defect has one), reproduction_env, reproduction_output (what it prints), observed, expected, evidence, references.
+- data/findings.json (data/schema/findings.schema.json): array of findings. Fields: id, tool, version, measure (nullable), kind (defect | convention | limitation), status (reproduced | observed | reported), title, reproduction (a complete program; every defect has one), reproduction_env, reproduction_output (what it prints), observed, expected, evidence, last_tested (version, date), fixed_in (version, date, evidence; only when a later version no longer shows it), references. Withdrawn ids: data/findings_withdrawn.json.
 - data/benchmarks/results.csv (data/schema/benchmarks-results.schema.json): timing rows of other tools (headline runs). Columns: suite, graph, nodes, edges, measure, tool, tool_version, seconds (empty when over budget), peak_megabytes, threads (what the tool ran with), thread_mode (one, all or default: one thread, every core offered, the tool's own choice), status. Method: data/benchmarks/method.md.
 - data/benchmarks/hosted.csv (data/schema/benchmarks-hosted.schema.json): the same columns and `job` (the workflow job the row was measured in, group/replicate), suite always `hosted`, measured on GitHub-hosted runners; never combined with results.csv. thread_mode is one (one thread, the tool held to one CPU) or all (every core of the runner offered). peak_megabytes is the peak resident memory of the tool's processes during one call above what they held before the graph was read, empty where it was not taken per call. Derived from the timing records bench/results/hosted-cells.jsonl.gz by bench/published.py. data/benchmarks/hosted-environments.json (data/schema/benchmarks-hosted-environments.schema.json): one record per tool and suite with the runner hardware, date and run id.
 - data/definitions/<family-slug>.json (data/schema/definitions.schema.json): one file per family with the precise definitions of its concepts, keyed by concept id. Per concept: status (complete | partial | name_only), note, notation (symbol, meaning), formulas (name, latex, applies_to, where), variants (measure id -> what changes in the formula), edge_cases (case, definition_gives, tools: tool id -> status agrees | differs | no_value | documented | not_recorded, behaviour, source, optional measure and finding), references (BibTeX keys). The edge-case ids and their meaning are in data/definitions/_vocabulary.json. Procedure: data/definitions/README.md.

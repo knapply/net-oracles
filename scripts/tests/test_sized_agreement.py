@@ -86,7 +86,7 @@ class Explanations(unittest.TestCase):
     def test_plants(self):
         good = 'entry = "e"\ntools = ["q"]\nfixtures = ["g"]\nclass = "precision"\nwhy = "w"\n'
         for text in (good.replace('why = "w"\n', ""), good.replace('fixtures = ["g"]\n', ""),
-                     good.replace("precision", "tool_defect"), good.replace("precision", "whatever")):
+                     good.replace("precision", "tool_defect"), good.replace("precision", "limitation"), good.replace("precision", "whatever")):
             with tempfile.TemporaryDirectory() as t:
                 p = Path(t) / "x.toml"
                 p.write_text("[[explained]]\n" + good)

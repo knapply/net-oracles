@@ -59,7 +59,7 @@ Measure id: `strength`. Original family: Centrality.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f069">F069</a></td><td>NetworKit</td><td>convention</td><td>weightedDegree counts out-edges only; a single node gets 0</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f069">F069</a></td><td>NetworKit</td><td>convention</td><td>weightedDegree counts out-links only</td></tr></tbody></table></div>
 
 **Tools cited:** [bastian2009gephi](../../references.html#bastian2009gephi), [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [csardi2006igraph](../../references.html#csardi2006igraph), [hagberg2008exploring](../../references.html#hagberg2008exploring), [opsahl2010node](../../references.html#opsahl2010node), [staudt2016networkit](../../references.html#staudt2016networkit)
 {% endraw %}

@@ -66,7 +66,7 @@ Measure id: `reciprocity`. Original family: Descriptive statistics.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f044">F044</a></td><td>sna</td><td>convention</td><td>Reciprocity correlation is 0 on a single arc</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f044">F044</a></td><td>sna</td><td>convention</td><td>Reciprocity by correlation is 0 on two nodes with one arc</td></tr></tbody></table></div>
 
 **Tools cited:** [borgatti2002ucinet](../../references.html#borgatti2002ucinet), [butts2008sna](../../references.html#butts2008sna), [csardi2006igraph](../../references.html#csardi2006igraph), [davis2019algorithm](../../references.html#davis2019algorithm), [hagberg2008exploring](../../references.html#hagberg2008exploring), [hunter2008ergm](../../references.html#hunter2008ergm), [peixoto2014graphtool](../../references.html#peixoto2014graphtool)
 

@@ -261,7 +261,7 @@ Measure id: `io_tsplib`. Original family: Input and output.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f130">F130</a></td><td>JGraphT</td><td>defect</td><td>TSPLIBImporter rounds the degrees of GEO coordinates, so its distances are not the library's</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f130">F130</a></td><td>JGraphT</td><td>convention</td><td>TSPLIBImporter rounds the degrees of GEO coordinates to the nearest integer</td></tr></tbody></table></div>
 
 **Tools cited:** [michail2020jgrapht](../../references.html#michail2020jgrapht)
 {% endraw %}

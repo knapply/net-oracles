@@ -378,6 +378,26 @@
    "documentation": {
     "type": "string",
     "description": "reported-in-docs: the documentation or API listing the entry is taken from."
+   },
+   "beside": {
+    "type": "object",
+    "required": [
+     "state",
+     "reason",
+     "short",
+     "reason_incomplete"
+    ],
+    "description": "checked-defect, written by scripts/defects.py: what the comparisons alone say, as the record the entry would have without the finding (the fields of this file without measure and tool). Absent when the comparisons agree.",
+    "properties": {
+     "state": {
+      "enum": [
+       "reported-in-docs",
+       "checked-convention",
+       "checked-no-value",
+       "not-judged"
+      ]
+     }
+    }
    }
   }
  }
