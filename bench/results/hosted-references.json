@@ -1,0 +1,1096 @@
+{
+ "190b91d004c9441ef8d19c8486bd5f4ff21a2938f4a7261c9da7243d952b6b36": {
+  "components": {
+   "number": {
+    "components": 1,
+    "rtol": 0
+   },
+   "parts": {
+    "at_sources": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "components": 1,
+    "id_sum": 0,
+    "rtol": 0,
+    "sum": 0
+   }
+  }
+ },
+ "225251552613d2f320f2528f7842e14366a8710993ead907068ac97e1475fde8": {
+  "components": {
+   "number": {
+    "components": 29,
+    "rtol": 0
+   },
+   "parts": {
+    "at_sources": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "components": 29,
+    "id_sum": 577084681244,
+    "rtol": 0,
+    "sum": 3416696
+   }
+  }
+ },
+ "38e229b741c1293b4d5b8f24c334024fcc1c5319bb55bc36111cda78e05afb48": {
+  "components": {
+   "number": {
+    "components": 18712,
+    "rtol": 0
+   },
+   "parts": {
+    "at_sources": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "components": 18712,
+    "id_sum": 26822185100445,
+    "rtol": 0,
+    "sum": 613685145
+   }
+  }
+ },
+ "4d0c9663c42146f2dede0f117f0d699ba411bd66c808a8a114698253da6aa657": {
+  "components": {
+   "number": {
+    "components": 1,
+    "rtol": 0
+   },
+   "parts": {
+    "at_sources": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "components": 1,
+    "id_sum": 0,
+    "rtol": 0,
+    "sum": 0
+   }
+  }
+ },
+ "4d4d0fc649d3f68311a2d7b3db106e9c9e017821d6bd3a825cb1ece275cd5c3e": {
+  "components": {
+   "number": {
+    "components": 1,
+    "rtol": 0
+   },
+   "parts": {
+    "at_sources": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "components": 1,
+    "id_sum": 0,
+    "rtol": 0,
+    "sum": 0
+   }
+  }
+ },
+ "5a169ea0253cd1e19580f193fa126cd4e3e60a7185eb5f7a93ce66e0bc14d40f": {
+  "components": {
+   "number": {
+    "components": 1,
+    "rtol": 0
+   },
+   "parts": {
+    "at_sources": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "components": 1,
+    "id_sum": 0,
+    "rtol": 0,
+    "sum": 0
+   }
+  }
+ },
+ "5b9c42c5e31dfc23814bbc6249ca341d22c443487506862f07d490ebcd1205d8": {
+  "components": {
+   "number": {
+    "components": 1,
+    "rtol": 0
+   },
+   "parts": {
+    "at_sources": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "components": 1,
+    "id_sum": 0,
+    "rtol": 0,
+    "sum": 0
+   }
+  },
+  "triad_census": {
+   "census": {
+    "census": [
+     170224690,
+     8046211,
+     32630,
+     31463,
+     32251,
+     64023,
+     553,
+     531,
+     509,
+     152,
+     1,
+     1,
+     4,
+     5,
+     0,
+     0
+    ],
+    "rtol": 0
+   }
+  }
+ },
+ "606efe14a889426e6518435dfa562cf996affd00f7fb9e564c88ab446841665d": {
+  "components": {
+   "number": {
+    "components": 2,
+    "rtol": 0
+   },
+   "parts": {
+    "at_sources": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "components": 2,
+    "id_sum": 70224400,
+    "rtol": 0,
+    "sum": 8380
+   }
+  }
+ },
+ "6bff89942c377665afd86048c582a3c3c439401a760a17a5bdb3b694f0a1751a": {
+  "components": {
+   "number": {
+    "components": 1,
+    "rtol": 0
+   },
+   "parts": {
+    "at_sources": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "components": 1,
+    "id_sum": 0,
+    "rtol": 0,
+    "sum": 0
+   }
+  },
+  "triad_census": {
+   "census": {
+    "census": [
+     11311372978,
+     132821345,
+     142201,
+     129890,
+     130059,
+     260675,
+     535,
+     552,
+     485,
+     159,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "rtol": 0
+   }
+  }
+ },
+ "71d41ce2998f8649a8b8648818f35bd3ce0ce63bfb4904bf9819f8d488a20640": {
+  "components": {
+   "number": {
+    "components": 1,
+    "rtol": 0
+   },
+   "parts": {
+    "at_sources": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "components": 1,
+    "id_sum": 0,
+    "rtol": 0,
+    "sum": 0
+   }
+  }
+ },
+ "7dd80b500bdc8cd9c8d2dd6ef461ee7b15ec40fd6e3effa9df12dfd61ec93330": {
+  "components": {
+   "number": {
+    "components": 16,
+    "rtol": 0
+   },
+   "parts": {
+    "at_sources": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "components": 16,
+    "id_sum": 22490802440,
+    "rtol": 0,
+    "sum": 522322
+   }
+  }
+ },
+ "91f2ae097b2d88e1983ba12165d464bf7a8150266c3b8e83c41214d5e7e2d180": {
+  "components": {
+   "number": {
+    "components": 18,
+    "rtol": 0
+   },
+   "parts": {
+    "at_sources": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "components": 18,
+    "id_sum": 314716,
+    "rtol": 0,
+    "sum": 1770
+   }
+  },
+  "triad_census": {
+   "census": {
+    "census": [
+     2309066,
+     309588,
+     65634,
+     9261,
+     9302,
+     18633,
+     12993,
+     13073,
+     1981,
+     604,
+     5334,
+     984,
+     1113,
+     2024,
+     2963,
+     967
+    ],
+    "rtol": 0
+   }
+  }
+ },
+ "921424cdc22090f08841ae98f050719d505e7cfa98394870c4d91e22531a2471": {
+  "components": {
+   "number": {
+    "components": 88268,
+    "rtol": 0
+   },
+   "parts": {
+    "at_sources": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "components": 88268,
+    "id_sum": 2026953045713588,
+    "rtol": 0,
+    "sum": 11594189183
+   }
+  }
+ },
+ "9e3496c9fa93a5c067b202a8f227f3bd3fa8c124da6d61d0883f6565459f971b": {
+  "components": {
+   "number": {
+    "components": 1,
+    "rtol": 0
+   },
+   "parts": {
+    "at_sources": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "components": 1,
+    "id_sum": 0,
+    "rtol": 0,
+    "sum": 0
+   }
+  },
+  "triad_census": {
+   "census": {
+    "census": [
+     730729003109,
+     2141853343,
+     588555,
+     523819,
+     522221,
+     1046641,
+     620,
+     575,
+     519,
+     181,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "rtol": 0
+   }
+  }
+ },
+ "a9d876ebd393c0e9ac6df849f820992256e47b4460400a51e6a3f82fe69a9904": {
+  "components": {
+   "number": {
+    "components": 3867,
+    "rtol": 0
+   },
+   "parts": {
+    "at_sources": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "components": 3867,
+    "id_sum": 344930682003,
+    "rtol": 0,
+    "sum": 31657591
+   }
+  }
+ },
+ "b01154e9b35fb1611b26ae96d14a4cd0775d143e2707bd8bd5dd1fbd6417ffd4": {
+  "components": {
+   "number": {
+    "components": 3867,
+    "rtol": 0
+   },
+   "parts": {
+    "at_sources": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "components": 3867,
+    "id_sum": 344930682003,
+    "rtol": 0,
+    "sum": 31657591
+   }
+  },
+  "triad_census": {
+   "census": {
+    "census": [
+     729460487023,
+     3113520380,
+     226968575,
+     12849641,
+     12586704,
+     25429936,
+     8459460,
+     8601953,
+     869265,
+     290138,
+     1803471,
+     276095,
+     278285,
+     553899,
+     466548,
+     98211
+    ],
+    "rtol": 0
+   }
+  }
+ },
+ "c5c887f124abeb7866c71c132d9c020479cbf27b7b6e880020d9cc3df4b1e5e8": {
+  "components": {
+   "number": {
+    "components": 1,
+    "rtol": 0
+   },
+   "parts": {
+    "at_sources": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "components": 1,
+    "id_sum": 0,
+    "rtol": 0,
+    "sum": 0
+   }
+  }
+ },
+ "c960031a5908efb058aeb8ee1943f1644543b1ef9a0ba18052c970ee8222d057": {
+  "components": {
+   "number": {
+    "components": 18712,
+    "rtol": 0
+   },
+   "parts": {
+    "at_sources": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "components": 18712,
+    "id_sum": 26822185100445,
+    "rtol": 0,
+    "sum": 613685145
+   }
+  }
+ },
+ "c9bd9c4855bf17ebc16f8b07f858e7117c3e449c4962aa9c238e70b6b942bcd7": {
+  "components": {
+   "number": {
+    "components": 88268,
+    "rtol": 0
+   },
+   "parts": {
+    "at_sources": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "components": 88268,
+    "id_sum": 2026953045713588,
+    "rtol": 0,
+    "sum": 11594189183
+   }
+  }
+ },
+ "d154494ea2370af868e25407033bfb0ffeefcc53a599d5b0c4297e150f6c3880": {
+  "components": {
+   "number": {
+    "components": 1,
+    "rtol": 0
+   },
+   "parts": {
+    "at_sources": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "components": 1,
+    "id_sum": 0,
+    "rtol": 0,
+    "sum": 0
+   }
+  },
+  "triad_census": {
+   "census": {
+    "census": [
+     2282184,
+     444040,
+     6942,
+     7222,
+     7129,
+     14477,
+     444,
+     451,
+     443,
+     154,
+     3,
+     6,
+     8,
+     17,
+     0,
+     0
+    ],
+    "rtol": 0
+   }
+  }
+ },
+ "d5ebe5a7fe46a5fe9fb1958ae129848abeb137bc7ba7ff161475e5130889fb07": {
+  "components": {
+   "number": {
+    "components": 742,
+    "rtol": 0
+   },
+   "parts": {
+    "at_sources": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "components": 742,
+    "id_sum": 4184542617,
+    "rtol": 0,
+    "sum": 1532021
+   }
+  }
+ },
+ "da89e3229532f5daf1cfbdb6be8a96d6c4686cfda69b72f97bf9037e2a653810": {
+  "components": {
+   "number": {
+    "components": 1,
+    "rtol": 0
+   },
+   "parts": {
+    "at_sources": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "components": 1,
+    "id_sum": 0,
+    "rtol": 0,
+    "sum": 0
+   }
+  }
+ },
+ "eadb1e84c9aa7be61a496d8d295e4870e4e62619f11ec54f25c99c6496ee46cf": {
+  "components": {
+   "number": {
+    "components": 1,
+    "rtol": 0
+   },
+   "parts": {
+    "at_sources": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "components": 1,
+    "id_sum": 0,
+    "rtol": 0,
+    "sum": 0
+   }
+  },
+  "triad_census": {
+   "census": {
+    "census": [
+     46876000325214,
+     34337974685,
+     1965077,
+     2097117,
+     2096208,
+     4196714,
+     489,
+     454,
+     508,
+     174,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "rtol": 0
+   }
+  }
+ },
+ "f1337ed828b49f2eeb188c273c40fdfc7f012d836174b7b9d5e3ae81889d5175": {
+  "components": {
+   "number": {
+    "components": 1,
+    "rtol": 0
+   },
+   "parts": {
+    "at_sources": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "components": 1,
+    "id_sum": 0,
+    "rtol": 0,
+    "sum": 0
+   }
+  },
+  "triad_census": {
+   "census": {
+    "census": [
+     3001815681993710,
+     549668253344,
+     8125406,
+     8390000,
+     8385445,
+     16779779,
+     500,
+     496,
+     502,
+     162,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "rtol": 0
+   }
+  }
+ },
+ "f716e6e9ceb283048c506840fa018e802f83715824957de2ea1731bd06f40fc7": {
+  "components": {
+   "number": {
+    "components": 131,
+    "rtol": 0
+   },
+   "parts": {
+    "at_sources": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "components": 131,
+    "id_sum": 48608982,
+    "rtol": 0,
+    "sum": 70813
+   }
+  },
+  "triad_census": {
+   "census": {
+    "census": [
+     168635067,
+     7781905,
+     1140466,
+     121533,
+     124995,
+     246994,
+     133215,
+     128878,
+     17793,
+     5959,
+     43096,
+     7806,
+     7682,
+     15512,
+     17350,
+     4773
+    ],
+    "rtol": 0
+   }
+  }
+ },
+ "f7e1d6c0fa07565a2971629d698568a10bb12376d2a633e54feddf81d61348c0": {
+  "components": {
+   "number": {
+    "components": 742,
+    "rtol": 0
+   },
+   "parts": {
+    "at_sources": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "components": 742,
+    "id_sum": 4184542617,
+    "rtol": 0,
+    "sum": 1532021
+   }
+  },
+  "triad_census": {
+   "census": {
+    "census": [
+     11255176313,
+     164542974,
+     16848934,
+     1342019,
+     1307597,
+     2653595,
+     1090388,
+     1118247,
+     131663,
+     43576,
+     299483,
+     46288,
+     48504,
+     94664,
+     92450,
+     22185
+    ],
+    "rtol": 0
+   }
+  }
+ },
+ "fa8cb1967ef982c8a101ef48480710e1e13f4e4db2b1dec9bf7a82308e946c0f": {
+  "components": {
+   "number": {
+    "components": 2,
+    "rtol": 0
+   },
+   "parts": {
+    "at_sources": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "components": 2,
+    "id_sum": 4731238656,
+    "rtol": 0,
+    "sum": 68784
+   }
+  }
+ }
+}

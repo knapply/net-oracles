@@ -57,11 +57,11 @@ def bfs_dist(adj, s):
 
 def components(adj):
     seen = [False] * len(adj)
-    k = 0
-    for s in range(len(adj)):
+    part = [0] * len(adj)
+    for s in range(len(adj)):  # ascending: s is the smallest node of the part it starts
         if seen[s]:
             continue
-        k += 1
+        part[s] = s
         seen[s] = True
         stack = [s]
         while stack:
@@ -69,8 +69,9 @@ def components(adj):
             for v in adj[u]:
                 if not seen[v]:
                     seen[v] = True
+                    part[v] = s
                     stack.append(v)
-    return k
+    return part
 
 
 def pagerank(adj, alpha=0.85, tol=1e-6, max_iter=100):
@@ -203,12 +204,9 @@ def triad_census(adj, und):
     return count
 
 
-def sig(x):
-    return float(f"{x:.6g}")
-
-
-def vec(xs):
-    return {"sum": sig(sum(xs)), "max": sig(max(xs)) if xs else 0.0}
+def held(x, sources):
+    """What the runner holds a value per node to (bench/PROTOCOL.md): nothing is rounded."""
+    return {"sum": sum(x), "id_sum": sum(v * y for v, y in enumerate(x)), "at_sources": [x[s] for s in sources]}
 
 
 def main():
@@ -261,22 +259,20 @@ def main():
             elif op == "fetch":
                 e, r = results.pop(str(req["handle"]))
                 if e == "bfs":
-                    d = {"reached": len(r)}
+                    d = held([r.get(v, -1) for v in range(g["n"])], g["sources"]) | {"reached": len(r)}
                 elif e == "components":
-                    d = {"components": r}
+                    d = held(r, g["sources"]) | {"components": len(set(r))}
                 elif e == "triangles":
-                    tri, nb = r
-                    cc = [2 * t / (len(s) * (len(s) - 1)) if len(s) > 1 else 0.0 for t, s in zip(tri, nb)]
-                    d = {"triangles": sum(tri) // 3, "clustering_mean": sig(sum(cc) / max(len(cc), 1))}
+                    d = held(r[0], g["sources"]) | {"form": "counts"}
                 elif e == "closeness":
                     dead = [i for i, x in enumerate(r) if x == 0]
-                    d = vec(r) | {"unreached": len(dead), "unreached_id_sum": sum(dead)}
+                    d = held(r, g["sources"]) | {"form": "wasserman-faust", "unreached": len(dead), "unreached_id_sum": sum(dead)}
                 elif e == "triad_census":
                     d = {"census": r, "triads": sum(r)}
                 elif e == "betweenness":  # each ordered pair once, not normalized, nothing rounded
-                    d = {"pair_sum": sum(r), "id_sum": sum(v * x for v, x in enumerate(r)), "at_sources": [r[s] for s in g["sources"]]}
-                else:
-                    d = vec(r)
+                    d = held(r, g["sources"])
+                else:  # pagerank
+                    d = held(r, g["sources"]) | {"form": "iterated"}
                 resp["digest"] = d
             elif op == "calib":
                 t = time.perf_counter()
