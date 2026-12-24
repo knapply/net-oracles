@@ -191,9 +191,14 @@ def hits_stopped_between(c) -> bool:
 @cause
 def few_scores_above_zero(c) -> bool:
     """At most half of the other side's scores are above the rounding: a vector whose sign is taken by counting
-    entries can then be turned the wrong way (F120)."""
-    o = c.flat(c.o)
-    return bool(o) and 0 < sum(x > 1e-12 * max(o) for x in o) <= len(o) / 2
+    entries can then be turned the wrong way (F120). The tool then clips every one of those scores to 0 and scales
+    the residue left on the others to sum 1."""
+    o, t = c.flat(c.o), c.flat(c.t)
+    if not o or len(t) != len(o):
+        return False
+    above = [x > 1e-12 * max(o) for x in o]
+    return (0 < sum(above) <= len(o) / 2 and abs(math.fsum(t) - 1) <= 1e-6 and min(t) >= 0
+            and all(x <= 1e-12 for x, a in zip(t, above) if a))
 
 
 @cause
@@ -746,9 +751,10 @@ def division_tie(c) -> bool:
 
 
 def _same_group_counts(c) -> bool:
+    """Both sides number as many groups at each level, 0, 1, 2, ... without a gap."""
     if len(c.t) != len(c.o) or any(len(a) != len(b) for a, b in zip(c.t, c.o)):
         return False
-    return all(len(set(x)) == len(set(y)) for x, y in zip(zip(*c.t), zip(*c.o)))
+    return all(set(x) == set(y) == set(range(len(set(x)))) for x, y in zip(zip(*c.t), zip(*c.o)))
 
 
 @cause
