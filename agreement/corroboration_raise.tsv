@@ -115,7 +115,6 @@ row	real_small_bea_use71	blockmodel_criterion_regular
 row	real_small_bea_use71	blockmodel_criterion_structural
 row	real_small_bea_use71	concor
 row	real_small_bea_use71	concor_depth2
-row	real_small_bea_use71	constraint_weighted
 row	real_small_bea_use71	cx_voterank
 row	real_small_bea_use71	diameter_weighted
 row	real_small_bea_use71	diameter_weighted_strength
@@ -129,7 +128,6 @@ row	real_small_bea_use71	dm_wiener_strength
 row	real_small_bea_use71	eccentricity_weighted
 row	real_small_bea_use71	eccentricity_weighted_strength
 row	real_small_bea_use71	effective_size
-row	real_small_bea_use71	effective_size_weighted
 row	real_small_bea_use71	efficiency
 row	real_small_bea_use71	ei_index_node
 row	real_small_bea_use71	ergm_terms_change_sums_directed

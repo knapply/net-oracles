@@ -62,7 +62,13 @@ constraint_weighted:
     definition:
       call: "Burt's formula in exact arithmetic with weights as tie strengths"
       undefined_on: [real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
+        A negative weight (tag negative_weights) leaves the measure without a value on any network:
+        Burt's proportional tie strength p_ij = z_ij / sum_q z_iq is the share of i's network time
+        and energy invested in j (Burt 1992, Structural Holes, chapter 2), so the tie strengths
+        z_ij = a_ij + a_ji are non-negative by definition (as for hierarchy_weighted). On bea_use71
+        (one arc of weight -156, none back, so z = -156) the tools compute numbers unchecked.
         senate_month: 836 of its 2,791 edges have negative weight. Burt's proportional tie
         strength p_ij = z_ij / sum_q z_iq has a zero denominator for the 4 of the 130 nodes
         whose ties sum to exactly zero (33 more have a negative total, so p is not a
@@ -71,7 +77,13 @@ constraint_weighted:
     networkx:
       call: "nx.constraint(G, weight = 'weight')"
       undefined_on: [real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
+        A negative weight (tag negative_weights) leaves the measure without a value on any network:
+        Burt's proportional tie strength p_ij = z_ij / sum_q z_iq is the share of i's network time
+        and energy invested in j (Burt 1992, Structural Holes, chapter 2), so the tie strengths
+        z_ij = a_ij + a_ji are non-negative by definition (as for hierarchy_weighted). On bea_use71
+        (one arc of weight -156, none back, so z = -156) the tools compute numbers unchecked.
         As for the definition: with ties summing to zero or less Burt's proportions are not
         defined (senate_month); the tool's numbers there are not the measure's.
       differs_when: [loops]
@@ -83,7 +95,13 @@ constraint_weighted:
     igraph:
       call: "igraph::constraint(g, weights = E(g)$weight)"
       undefined_on: [real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
+        A negative weight (tag negative_weights) leaves the measure without a value on any network:
+        Burt's proportional tie strength p_ij = z_ij / sum_q z_iq is the share of i's network time
+        and energy invested in j (Burt 1992, Structural Holes, chapter 2), so the tie strengths
+        z_ij = a_ij + a_ji are non-negative by definition (as for hierarchy_weighted). On bea_use71
+        (one arc of weight -156, none back, so z = -156) the tools compute numbers unchecked.
         As for the definition: with ties summing to zero or less Burt's proportions are not
         defined (senate_month); the tool's numbers there are not the measure's.
       expect: [{ge: true}, {values: [0]}]
@@ -98,7 +116,13 @@ constraint_weighted:
     pyigraph:
       call: "python-igraph: g.constraint(weights=w)"
       undefined_on: [real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
+        A negative weight (tag negative_weights) leaves the measure without a value on any network:
+        Burt's proportional tie strength p_ij = z_ij / sum_q z_iq is the share of i's network time
+        and energy invested in j (Burt 1992, Structural Holes, chapter 2), so the tie strengths
+        z_ij = a_ij + a_ji are non-negative by definition (as for hierarchy_weighted). On bea_use71
+        (one arc of weight -156, none back, so z = -156) the tools compute numbers unchecked.
         As for the definition: with ties summing to zero or less Burt's proportions are not
         defined (senate_month); the tool's numbers there are not the measure's.
       expect: [{ge: true}, {values: [0]}]
@@ -144,7 +168,13 @@ effective_size_weighted:
     definition:
       call: "Burt's formula in exact arithmetic with weights as tie strengths"
       undefined_on: [real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
+        A negative weight (tag negative_weights) leaves the measure without a value on any network:
+        Burt's proportional tie strength p_ij = z_ij / sum_q z_iq is the share of i's network time
+        and energy invested in j (Burt 1992, Structural Holes, chapter 2), so the tie strengths
+        z_ij = a_ij + a_ji are non-negative by definition (as for hierarchy_weighted). On bea_use71
+        (one arc of weight -156, none back, so z = -156) the tools compute numbers unchecked.
         As for constraint_weighted: on senate_month 836 of the 2,791 edges have negative
         weight, the ties of 4 of the 130 nodes sum to exactly zero and 33 more have a negative
         total, so Burt's proportional tie strengths p_iq = z_iq / sum_k z_ik, which weigh the
@@ -153,7 +183,13 @@ effective_size_weighted:
     networkx:
       call: "nx.effective_size(G, weight = 'weight')"
       undefined_on: [real_small_senate_month]
+      undefined_when: [negative_weights]
       undefined_reason: >-
+        A negative weight (tag negative_weights) leaves the measure without a value on any network:
+        Burt's proportional tie strength p_ij = z_ij / sum_q z_iq is the share of i's network time
+        and energy invested in j (Burt 1992, Structural Holes, chapter 2), so the tie strengths
+        z_ij = a_ij + a_ji are non-negative by definition (as for hierarchy_weighted). On bea_use71
+        (one arc of weight -156, none back, so z = -156) the tools compute numbers unchecked.
         As for the definition: with ties summing to zero or less Burt's proportions are not
         defined (senate_month); the tool's numbers there are not the measure's.
       differs_when: [loops]

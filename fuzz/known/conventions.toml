@@ -339,23 +339,7 @@ against = ["sna"]
 what = "Network autocorrelation models are not identified on two nodes or without ties"
 
 [[key]]
-entry = "constraint_weighted"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
 entry = "distances_weighted"
-tool = "*"
-class = "convention"
-group = "C21"
-when = ["negative_weights"]
-what = "Negative weights: outside the measure's domain (lengths, capacities or tie strengths must not be negative)"
-
-[[key]]
-entry = "effective_size_weighted"
 tool = "*"
 class = "convention"
 group = "C21"
