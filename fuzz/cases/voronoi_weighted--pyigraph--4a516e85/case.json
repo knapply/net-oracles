@@ -1,0 +1,6 @@
+{
+ "class": "convention",
+ "entry": "voronoi_weighted",
+ "group": "C50",
+ "tool": "pyigraph"
+}

@@ -1,0 +1,17 @@
+{
+  "n": 7,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "bipartite",
+    "disconnected",
+    "integer_weights",
+    "isolates",
+    "not_strongly_connected",
+    "onemode",
+    "symmetric_nodes",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "case voronoi_radius1--pyigraph--1cedf94d"
+}

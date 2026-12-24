@@ -660,3 +660,52 @@ class = "convention"
 group = "C33"
 when = ["zero_weights", "negative_weights"]
 what = "NetworkX's modularity returns 0 where the total weight is 0 (its code: if m == 0: return 0), where modularity is 0/0: the definition oracle and igraph give NaN; with edges a total of 0 needs ties of weight 0 or weights that cancel, so the key is scoped to zero_weights and negative_weights (no tag marks a total weight of 0)"
+
+# Triaged when communities_pyigraph_oracle.py joined the fuzz (seed 20261224050, 40 graphs; fuzz.md C50, C51).
+[[key]]
+entry = "voronoi_membership"
+tool = "pyigraph"
+class = "convention"
+group = "C50"
+against = ["definition"]
+what = "the method (Deritei et al. 2014) leaves three ties open: which of two nodes of equal local density comes first in the generator search, which generator a node at equal distance from two joins, and which of two radii of equal modularity is kept. igraph breaks the first two at random (its partition changes with the seed), the definition by the smallest index; igraph's search for the radius is Brent's method besides, a local search. On the arc 0 -> 1 (s003_path) both partitions have modularity 0 and igraph gives the definition's with 94 of 200 seeds; on s014_mutual with 11 of 200, on s022_star with 18, on s027_power_law with 200 at the definition's radius"
+
+[[key]]
+entry = "voronoi_membership_all"
+tool = "pyigraph"
+class = "convention"
+group = "C50"
+against = ["definition"]
+what = "the method (Deritei et al. 2014) leaves three ties open: which of two nodes of equal local density comes first in the generator search, which generator a node at equal distance from two joins, and which of two radii of equal modularity is kept. igraph breaks the first two at random (its partition changes with the seed), the definition by the smallest index (s010_power_law, 12 nodes: a node at equal distance from two generators at a radius of the search)"
+
+[[key]]
+entry = "voronoi_radius1"
+tool = "pyigraph"
+class = "convention"
+group = "C50"
+against = ["definition"]
+what = "the method (Deritei et al. 2014) leaves three ties open: which of two nodes of equal local density comes first in the generator search, which generator a node at equal distance from two joins, and which of two radii of equal modularity is kept. igraph breaks the first two at random (its partition changes with the seed), the definition by the smallest index (at radius 1 igraph gives the definition partition with 94, 45, 18 and 92 of 200 seeds on s003_path, s014_mutual, s022_star and s027_power_law)"
+
+[[key]]
+entry = "voronoi_weighted"
+tool = "pyigraph"
+class = "convention"
+group = "C50"
+against = ["definition"]
+what = "the method (Deritei et al. 2014) leaves three ties open: which of two nodes of equal local density comes first in the generator search, which generator a node at equal distance from two joins, and which of two radii of equal modularity is kept. igraph breaks the first two at random (its partition changes with the seed), the definition by the smallest index (committed networks twomode_weighted, uniform_weights and weighted_und; none in the 40 graphs)"
+
+[[key]]
+entry = "louvain_seeds"
+tool = "networkx"
+class = "convention"
+group = "C51"
+against = ["pyigraph"]
+what = "the law of the Louvain method's outcome depends on the order in which nodes are visited and on how equal gains are broken, which neither tool documents, so the two samples of 200 seeds can differ beyond chance while each answer is a correct result of the method (s027_power_law, 11 nodes: modularity 0.17901 in 197 of 200 NetworkX seeds and 139 of igraph, 0.16512 in none and 39; as on florentine and twomode_random)"
+
+[[key]]
+entry = "louvain_seeds_resolution"
+tool = "networkx"
+class = "convention"
+group = "C51"
+against = ["pyigraph"]
+what = "the law of the Louvain method's outcome depends on the order in which nodes are visited and on how equal gains are broken, which neither tool documents, so the two samples of 200 seeds can differ beyond chance while each answer is a correct result of the method (florentine)"

@@ -849,8 +849,8 @@ spinglass_quality:
 
 # ---- Exact maximum modularity -----------------------------------------------------
 # The exact search is run only where it finishes quickly; on the listed
-# larger fixtures it is skipped (the candidate reports -1 there, and so do the
-# oracles).
+# larger fixtures it is skipped and no oracle writes a value (a candidate's
+# parameters name them, and its -1 there is that rule's answer, not a value).
 
 optimal_modularity:
   non_numbers: [nan]
@@ -873,9 +873,8 @@ optimal_modularity:
         The fixtures of the entry's skip list (49 to 200 nodes among the real small networks): the
         exact search is not run. Every partition is enumerated only up to 10 nodes and the integer
         program of Brandes et al. solved only up to 36 (its n(n-1)(n-2)/2 triangle constraints:
-        21,420 at 36 nodes, 3,940,200 at 200), and the skip keeps the job's time; the -1 the
-        script answers there is the parameter's, not a value, so no reference is written, as for
-        igraph.
+        21,420 at 36 nodes, 3,940,200 at 200), and the skip keeps the job's time, so no
+        reference is written, as for igraph.
     igraph:
       call: "modularity(cluster_optimal(g, weights = NULL))"
       undefined_on: *optimal_skip
@@ -899,9 +898,8 @@ optimal_modularity_weighted:
         The fixtures of the entry's skip list (49 to 200 nodes among the real small networks): the
         exact search is not run. Every partition is enumerated only up to 10 nodes and the integer
         program of Brandes et al. solved only up to 36 (its n(n-1)(n-2)/2 triangle constraints:
-        21,420 at 36 nodes, 3,940,200 at 200), and the skip keeps the job's time; the -1 the
-        script answers there is the parameter's, not a value, so no reference is written, as for
-        igraph.
+        21,420 at 36 nodes, 3,940,200 at 200), and the skip keeps the job's time, so no
+        reference is written, as for igraph.
     igraph:
       call: "modularity(cluster_optimal(g, weights = E(g)$weight))"
       undefined_on: *optimal_skip
@@ -920,9 +918,8 @@ optimal_modularity_resolution:
         The fixtures of the entry's skip list (49 to 200 nodes among the real small networks): the
         exact search is not run. Every partition is enumerated only up to 10 nodes and the integer
         program of Brandes et al. solved only up to 36 (its n(n-1)(n-2)/2 triangle constraints:
-        21,420 at 36 nodes, 3,940,200 at 200), and the skip keeps the job's time; the -1 the
-        script answers there is the parameter's, not a value, so no reference is written, as for
-        igraph.
+        21,420 at 36 nodes, 3,940,200 at 200), and the skip keeps the job's time, so no
+        reference is written, as for igraph.
         Without edges 2m = 0 and modularity is 0 / 0 for every partition: there is nothing to
         maximize and no value (both scripts wrote -1 until 24 December 2026).
     pyigraph:

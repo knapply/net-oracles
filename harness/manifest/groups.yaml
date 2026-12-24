@@ -408,15 +408,11 @@ leading_eigen_membership:
       undefined_reason: >-
         as for leading_eigen (the oracle script skips these fixtures; on other
         graphs the tag declarations apply).
-      differs_when: [disconnected, symmetric_nodes]
-      reason: >-
-        igraph puts each isolated node in a group of its own; the candidate
-        leaves isolated nodes, whose eigenvector components are zero, on the
-        non-positive side of each division. Isolated nodes add nothing to
-        modularity, so the modularity of the two partitions is the same
-        (checked by leading_eigen). With symmetric positions the leading
-        eigenvector of a division can be repeated or have zero components,
-        which the two place differently.
+      note: >-
+        igraph puts each isolated node in a group of its own, the definition leaves them on the
+        non-positive side: their components are zero, so either is an answer and the judge accepts it
+        (runner/leading_eigen.py), as it does any side of another node with component zero. Where the
+        leading eigenvalue is repeated the definition declines and nothing is compared.
       undefined_on: [kite, two_triangles_isolate]
 
 leading_eigen_weighted:

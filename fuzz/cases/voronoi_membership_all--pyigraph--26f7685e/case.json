@@ -1,0 +1,9 @@
+{
+ "also": [
+  "voronoi_membership"
+ ],
+ "class": "convention",
+ "entry": "voronoi_membership_all",
+ "group": "C50",
+ "tool": "pyigraph"
+}

@@ -1,0 +1,14 @@
+{
+  "n": 12,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "not_strongly_connected",
+    "onemode",
+    "unsorted_edges",
+    "weighted",
+    "zero_weights"
+  ],
+  "source": "case voronoi_membership_all--pyigraph--26f7685e"
+}

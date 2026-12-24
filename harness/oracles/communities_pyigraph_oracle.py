@@ -22,7 +22,7 @@ the edges in file order, unweighted).
 - Weighted Voronoi communities: igraph's community_voronoi with lengths
   1 / weight (igraph divides them by the ECC) and the weights for the
   generator search, at the largest double below every distinct distance
-  between two nodes (the radii where the partition can change; distances
+  between two nodes and an unbounded one (the radii where the partition can change; distances
   with lengths 1 / (weight ECC), the ECC computed here), keeping the
   partition of highest weighted modularity (igraph's modularity; the
   smallest radius on a tie): the candidate's exhaustive radius search run
@@ -87,6 +87,9 @@ import unit  # noqa: E402
 
 ORACLE = "pyigraph"
 AREA = "communities"
+# The integer program of the exact maximum takes up to a minute at this size and grows
+# exponentially; the definition oracle's own program stops at the same size (partitions_exact.py).
+IP_MAX_NODES = 36
 
 
 def canonical(membership):
@@ -145,10 +148,14 @@ def voronoi_weighted(e, fx):
     and the one of highest weighted modularity (the smallest such radius on a tie)."""
     g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=False)
     w = list(fx.weights)
+    if min(w, default=1.0) <= 0.0:
+        raise unit.Refused("a weight of 0 or below has no finite positive length 1 / w")
     lengths = [1.0 / x for x in w]
     scaled = [a / c for a, c in zip(lengths, edge_clustering(g))]
     radii = sorted({d for row in g.distances(weights=scaled) for d in row
                     if 0.0 < d < math.inf})
+    # past the largest distance every node a generator reaches is its own: one community per component
+    radii.append(math.inf)
     best = None
     for r in radii:
         random.seed(1)
@@ -235,6 +242,8 @@ def compute(e, fx):
         return spinglass_energy(e, fx)
     if e["fn"] != "optimal_modularity" or e.get("weighted"):
         return None
+    if fx.n > IP_MAX_NODES:
+        raise unit.Refused(f"integer program not run above {IP_MAX_NODES} nodes")
     res = float(e.get("resolution", 1.0))
     g = ig.Graph(n=fx.n, edges=list(zip(fx.src, fx.tgt)), directed=fx.directed)
     cl = g.community_optimal_modularity(resolution=res)
@@ -254,7 +263,10 @@ def cell(variant, v, fx):
     if (ospec is None or not applies(v, fx) or fx.name in ospec.get("undefined_on", [])
             or tags & set(ospec.get("undefined_when", []))):
         return None
-    return compute(v["params"], fx)
+    try:
+        return compute(v["params"], fx)
+    except ig.InternalError as exc:     # igraph stops with an error on this input
+        raise unit.Refused(f"igraph: {str(exc).splitlines()[0]}") from exc
 
 
 if __name__ == "__main__":

@@ -121,6 +121,9 @@ def walktrap(fx, steps, weighted):
         total, count = other[v]
         rows[v][v] = rows[v].get(v, 0) + (total / count if count else Fraction(1))
     deg = [sum(r.values()) for r in rows]
+    if any(d == 0 for d in deg):
+        import unit
+        raise unit.Refused("a node whose ties all have weight 0: its step probabilities are 0 / 0")
 
     def walk(i):
         x = {i: Fraction(1)}

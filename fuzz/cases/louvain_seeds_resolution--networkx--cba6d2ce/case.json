@@ -1,0 +1,9 @@
+{
+ "also": [
+  "louvain_seeds"
+ ],
+ "class": "convention",
+ "entry": "louvain_seeds_resolution",
+ "group": "C51",
+ "tool": "networkx"
+}

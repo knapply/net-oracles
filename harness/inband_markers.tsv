@@ -1,7 +1,9 @@
 # In-band markers of reference format 1 that are not migrated yet (scripts/golden_audit.py nonnumbers).
 # May only shrink: a marker found outside this list fails, and a listed line no reference holds any more fails.
 # Every -999, -1000, -1001, -1e9 and -2e9 written as a marker has been migrated to nan, inf, -inf or NA;
-# the lines below are genuine values that equal an old marker (a real network's edge weights).
+# the -999 and -1001 lines below are genuine values that equal an old marker (a real network's edge weights).
+# A reference output whose every cell is -1 has the shape of a marker too, so its (oracle, entry) is listed with
+# what the -1 is: a genuine value, the tool's own return, or a marker still to be migrated.
 oracle	entry	marker	meaning	why it is not migrated
 definition	gm_incidence_oriented_weighted	-999	a genuine value, not a marker: an entry -999 from the edge weight 999 of real_small_bea_use71	not a marker: the network's weights include 999, so the matrix holds it (no non-number is written in band here)
 definition	gm_incidence_oriented_weighted	-1001	a genuine value, not a marker: an entry -1001 from the edge weight 1001 of real_small_bea_use71	not a marker: the network's weights include 1001, so the matrix holds it (no non-number is written in band here)
@@ -19,3 +21,87 @@ networkx	gmx_incidence_oriented_weighted	-999	a genuine value, not a marker: an 
 networkx	gmx_incidence_oriented_weighted	-1001	a genuine value, not a marker: an entry -1001 from the edge weight 1001 of real_small_bea_use71	not a marker: the network's weights include 1001, so the matrix holds it (no non-number is written in band here)
 networkx	gmx_laplacian_weighted	-999	a genuine value, not a marker: an entry -999 from the edge weight 999 of real_small_bea_use71	not a marker: the network's weights include 999, so the matrix holds it (no non-number is written in band here)
 networkx	gmx_laplacian_weighted	-1001	a genuine value, not a marker: an entry -1001 from the edge weight 1001 of real_small_bea_use71	not a marker: the network's weights include 1001, so the matrix holds it (no non-number is written in band here)
+bct	assortativity_degree	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
+bctpy	assort_degree	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
+definition	assort_degree	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
+definition	assort_degree_pearson	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
+definition	assort_degree_subset	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
+definition	assortativity_degree	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
+definition	assortativity_degree_networkx	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
+definition	assortativity_nominal_undirected	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
+definition	bipartite_color	-1	marker: the graph is not bipartite, or the object asked for does not exist	the bipartite entries are being migrated elsewhere
+definition	bonacich_sna	-1	a genuine value, not a marker: the power centrality of a complete graph is -1 at every node (Bonacich 1987)	not a marker: the solution of the linear system on K5 and K6
+definition	bonacich_unit	-1	a genuine value, not a marker: the power centrality of a complete graph is -1 at every node (Bonacich 1987)	not a marker: the solution of the linear system on K5 and K6
+definition	gt_tsp_christofides_ratio	-1	marker: no tour (a disconnected graph, or fewer than two nodes)	the definition of these entries is being changed elsewhere (tours of two nodes)
+definition	gt_tsp_exact_length	-1	marker: no tour (a disconnected graph, or fewer than two nodes)	the definition of these entries is being changed elsewhere (tours of two nodes)
+definition	gt_tsp_exact_valid	-1	marker: no tour (a disconnected graph, or fewer than two nodes)	the definition of these entries is being changed elsewhere (tours of two nodes)
+definition	gt_tsp_heuristics_bound	-1	marker: no tour (a disconnected graph, or fewer than two nodes)	the definition of these entries is being changed elsewhere (tours of two nodes)
+definition	gt_tsp_nn_tour	-1	marker: no tour (a disconnected graph, or fewer than two nodes)	the definition of these entries is being changed elsewhere (tours of two nodes)
+definition	hopcroft_karp	-1	marker: the graph is not bipartite, or the object asked for does not exist	the bipartite entries are being migrated elsewhere
+definition	infomap_codelength	-1	marker: the entry has no value on this graph (no edges, or not connected)	the definition of this entry is being changed elsewhere
+definition	latapy_clustering_dot	-1	marker: the graph is not bipartite, or the object asked for does not exist	the bipartite entries are being migrated elsewhere
+definition	latapy_clustering_max	-1	marker: the graph is not bipartite, or the object asked for does not exist	the bipartite entries are being migrated elsewhere
+definition	latapy_clustering_min	-1	marker: the graph is not bipartite, or the object asked for does not exist	the bipartite entries are being migrated elsewhere
+definition	leiden_cpm	-1	marker: the entry has no value on this graph (no edges, or not connected)	the definition of this entry is being changed elsewhere
+definition	leiden_modularity	-1	marker: the entry has no value on this graph (no edges, or not connected)	the definition of this entry is being changed elsewhere
+definition	maximal_extendability	-1	marker: the graph is not bipartite, or the object asked for does not exist	the bipartite entries are being migrated elsewhere
+definition	min_weight_full_matching	-1	marker: the graph is not bipartite, or the object asked for does not exist	the bipartite entries are being migrated elsewhere
+definition	node_redundancy	-1	marker: the graph is not bipartite, or the object asked for does not exist	the bipartite entries are being migrated elsewhere
+definition	nx_eppstein_size	-1	marker: the graph is not bipartite, or the object asked for does not exist	the bipartite entries are being migrated elsewhere
+definition	reference_lattice	-1	marker: the rewiring refuses the graph	the definition of this entry is being changed elsewhere
+definition	reference_random	-1	marker: the rewiring refuses the graph	the definition of this entry is being changed elsewhere
+definition	spinglass_energy	-1	marker: the entry has no value on this graph (no edges, or not connected)	the definition of this entry is being changed elsewhere
+definition	spinglass_energy_simple	-1	marker: the entry has no value on this graph (no edges, or not connected)	the definition of this entry is being changed elsewhere
+definition	st_intersection	-1	marker: the graph is not bipartite, or the object asked for does not exist	the bipartite entries are being migrated elsewhere
+definition	swap_connected	-1	marker: the rewiring refuses the graph	the definition of this entry is being changed elsewhere
+definition	swap_directed	-1	marker: the rewiring refuses the graph	the definition of this entry is being changed elsewhere
+definition	vertex_cover	-1	marker: the graph is not bipartite, or the object asked for does not exist	the bipartite entries are being migrated elsewhere
+graphtool	assortativity_degree	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
+graphtool	assortativity_degree_networkx	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
+graphtool	assortativity_nominal_undirected	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
+homophily	assortativity_degree	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
+homophily	assortativity_nominal_undirected	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
+igraph	assortativity_degree	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
+igraph	assortativity_nominal_undirected	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
+igraph	bonacich_unit	-1	a genuine value, not a marker: the power centrality of a complete graph is -1 at every node (Bonacich 1987)	not a marker: the solution of the linear system on K5 and K6
+infomap	infomap_codelength	-1	marker: the entry has no value on this graph (no edges, or not connected)	the definition of this entry is being changed elsewhere
+jgrapht	gt_tsp_christofides_ratio	-1	marker: no tour (a disconnected graph, or fewer than two nodes)	the definition of these entries is being changed elsewhere (tours of two nodes)
+jgrapht	gt_tsp_exact_length	-1	marker: no tour (a disconnected graph, or fewer than two nodes)	the definition of these entries is being changed elsewhere (tours of two nodes)
+jgrapht	gt_tsp_exact_valid	-1	marker: no tour (a disconnected graph, or fewer than two nodes)	the definition of these entries is being changed elsewhere (tours of two nodes)
+jgrapht	gt_tsp_heuristics_bound	-1	marker: no tour (a disconnected graph, or fewer than two nodes)	the definition of these entries is being changed elsewhere (tours of two nodes)
+keyplayer	kpp_distance_reach_single	-1	the tool's own return: keyplayer gives -1 on a graph without edges	the entry declares the tool undefined there; the file records what the tool returns
+keyplayer	kpp_distance_reach_single_in	-1	the tool's own return: keyplayer gives -1 on a graph without edges	the entry declares the tool undefined there; the file records what the tool returns
+networkx	assort_degree	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
+networkx	assort_degree_subset	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
+networkx	assortativity_degree_networkx	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
+networkx	bipartite_color	-1	marker: the graph is not bipartite, or the object asked for does not exist	the bipartite entries are being migrated elsewhere
+networkx	gt_tsp_nn_tour	-1	marker: no tour (a disconnected graph, or fewer than two nodes)	the definition of these entries is being changed elsewhere (tours of two nodes)
+networkx	hopcroft_karp	-1	marker: the graph is not bipartite, or the object asked for does not exist	the bipartite entries are being migrated elsewhere
+networkx	latapy_clustering_dot	-1	marker: the graph is not bipartite, or the object asked for does not exist	the bipartite entries are being migrated elsewhere
+networkx	latapy_clustering_max	-1	marker: the graph is not bipartite, or the object asked for does not exist	the bipartite entries are being migrated elsewhere
+networkx	latapy_clustering_min	-1	marker: the graph is not bipartite, or the object asked for does not exist	the bipartite entries are being migrated elsewhere
+networkx	maximal_extendability	-1	marker: the graph is not bipartite, or the object asked for does not exist	the bipartite entries are being migrated elsewhere
+networkx	min_weight_full_matching	-1	marker: the graph is not bipartite, or the object asked for does not exist	the bipartite entries are being migrated elsewhere
+networkx	node_redundancy	-1	marker: the graph is not bipartite, or the object asked for does not exist	the bipartite entries are being migrated elsewhere
+networkx	nx_eppstein	-1	marker: the graph is not bipartite, or the object asked for does not exist	the bipartite entries are being migrated elsewhere
+networkx	nx_eppstein_size	-1	marker: the graph is not bipartite, or the object asked for does not exist	the bipartite entries are being migrated elsewhere
+networkx	nx_hk_mates	-1	marker: the graph is not bipartite, or the object asked for does not exist	the bipartite entries are being migrated elsewhere
+networkx	nx_kernighan_lin	-1	marker: the entry has no value on this graph (no edges, or not connected)	the definition of this entry is being changed elsewhere
+networkx	pl_embedding	-1	marker: not planar, so no embedding	the definition of this entry is being changed elsewhere
+networkx	pl_embedding_smallest	-1	marker: not planar, so no embedding	the definition of this entry is being changed elsewhere
+networkx	reference_lattice	-1	marker: the rewiring refuses the graph	the definition of this entry is being changed elsewhere
+networkx	reference_random	-1	marker: the rewiring refuses the graph	the definition of this entry is being changed elsewhere
+networkx	st_embedding	-1	marker: not planar, so no embedding	the definition of this entry is being changed elsewhere
+networkx	st_intersection	-1	marker: the graph is not bipartite, or the object asked for does not exist	the bipartite entries are being migrated elsewhere
+networkx	st_kfactor_edges	-1	marker: no such factor or tour	the definition of this entry is being changed elsewhere
+networkx	st_tsp	-1	marker: no such factor or tour	the definition of this entry is being changed elsewhere
+networkx	swap_connected	-1	marker: the rewiring refuses the graph	the definition of this entry is being changed elsewhere
+networkx	swap_directed	-1	marker: the rewiring refuses the graph	the definition of this entry is being changed elsewhere
+networkx	vertex_cover	-1	marker: the graph is not bipartite, or the object asked for does not exist	the bipartite entries are being migrated elsewhere
+pyigraph	assortativity_degree	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
+pyigraph	assortativity_nominal_undirected	-1	a genuine value, not a marker: a correlation of -1 (every tie joins opposite ends of the scale)	not a marker: perfect disassortativity
+pyigraph	leiden_cpm	-1	marker: the entry has no value on this graph (no edges, or not connected)	the definition of this entry is being changed elsewhere
+pyigraph	leiden_modularity	-1	marker: the entry has no value on this graph (no edges, or not connected)	the definition of this entry is being changed elsewhere
+pyigraph	spinglass_energy	-1	marker: the entry has no value on this graph (no edges, or not connected)	the definition of this entry is being changed elsewhere
+pyigraph	spinglass_energy_simple	-1	marker: the entry has no value on this graph (no edges, or not connected)	the definition of this entry is being changed elsewhere
+sna	bonacich_sna	-1	a genuine value, not a marker: the power centrality of a complete graph is -1 at every node (Bonacich 1987)	not a marker: the solution of the linear system on K5 and K6
