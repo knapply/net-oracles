@@ -432,19 +432,23 @@ dm_local_efficiency:
       call: "nx.local_efficiency(G)"
     bctpy:
       call: "bct.efficiency_bin(A binary, local = True)"
+      expect: [{same_as: definition/dm_local_efficiency_definition}]
       differs_when: [loops]
       reason: >-
-        This variant follows NetworkX in counting a self-loop as making a node
-        its own neighbour; BCT's matrix has no diagonal.
+        This variant follows NetworkX in counting a self-loop as making a node its own neighbour; BCT's
+        matrix has no diagonal. The definition without that rule, on simple neighbour sets, is the entry
+        dm_local_efficiency_definition.
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: mean(efficiency_bin(A, 1)), on the
         binary adjacency matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
+      expect: [{same_as: definition/dm_local_efficiency_definition}]
       differs_on:
       - multi_loops_und
-      reason: 'A bct call takes a binary adjacency matrix, which cannot carry loops or parallel
-        edges: the driver keeps one arc per ordered pair and drops loops, while the candidate counts
-        every edge.'
-
+      reason: >-
+        A bct call takes a binary adjacency matrix, which cannot carry loops or parallel edges: the
+        driver keeps one arc per ordered pair and drops loops, while the candidate counts every edge.
+        The definition without that rule, on simple neighbour sets, is the entry
+        dm_local_efficiency_definition.
 dm_local_efficiency_definition:
   params: {fn: dm_local_efficiency}
   applies_to: undirected

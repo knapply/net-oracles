@@ -107,8 +107,6 @@ density_simple	bct	fixtures
 dichotomize_density	sna	fixtures
 dm_barycenter_weighted	definition	tags
 dm_barycenter_weighted	networkx	tags
-dm_local_efficiency	bct	fixtures
-dm_local_efficiency	bctpy	tags
 dm_periphery_weighted	definition	tags
 eccentricity	bct	fixtures
 edge_betweenness	networkx	tags
