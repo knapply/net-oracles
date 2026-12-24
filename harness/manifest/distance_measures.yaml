@@ -167,11 +167,16 @@ dm_periphery_weighted:
       call: >-
         gt.periphery(g, weights = w) (graphtool_more_oracle.py)
       expect: [{same_as: definition/dm_periphery_reachable_weighted}]
-      differs_when: [disconnected, not_strongly_connected]
+      differs_when: [disconnected, not_strongly_connected, fractional_weights]
       reason: >-
         Not (strongly) connected: the entry's node set is empty there (every eccentricity is
         infinite), while graph-tool takes eccentricities over the reachable nodes only (on two
         disjoint edges gt.center returns all four nodes): its set is that of dm_periphery_reachable_weighted.
+        Weights that are not whole numbers: two eccentricities equal in exact arithmetic can differ
+        in the last bit of a sum, and NetworkX compares them as they are; on a 30-node graph of the
+        fuzz lane (seed 20261224, m006_gnp_dense) the farthest pair {0, 8} has one distance, which
+        NetworkX's sums from its two ends give one unit in the last place apart: it lists node 8
+        alone, where graph-tool and the exact distances list both.
       undefined_when: [negative_weights]
       undefined_reason: >-
         A negative length: bea_use71 (one arc of -156) and senate_month (836

@@ -190,7 +190,8 @@ def _reaches_all(n: int, adj) -> bool:
 
 def _period(n: int, succ) -> int:
     """The greatest common divisor of the cycle lengths of a strongly connected digraph: of
-    level(u) + 1 - level(v) over its arcs u -> v, the levels a breadth-first search gives."""
+    level(u) + 1 - level(v) over its arcs u -> v but the self-loops, the
+    levels a breadth-first search gives."""
     level = [-1] * n
     level[0] = 0
     queue = [0]
@@ -199,7 +200,7 @@ def _period(n: int, succ) -> int:
             if level[u] < 0:
                 level[u] = level[v] + 1
                 queue.append(u)
-    return math.gcd(*(level[v] + 1 - level[u] for v in range(n) for u in succ[v]))
+    return math.gcd(*(level[v] + 1 - level[u] for v in range(n) for u in succ[v] if u != v))
 
 
 def _two_colourable(n: int, nbrs) -> bool:
