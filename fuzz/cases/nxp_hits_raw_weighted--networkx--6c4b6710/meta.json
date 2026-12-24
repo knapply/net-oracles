@@ -1,14 +1,15 @@
 {
-  "n": 140,
+  "n": 101,
   "directed": false,
   "weighted": true,
   "tags": [
-    "disconnected",
     "fractional_weights",
-    "isolates",
+    "loops",
+    "multi_edges",
     "onemode",
     "symmetric_nodes",
+    "unsorted_edges",
     "weighted"
   ],
-  "source": "case leiden_seeds_weighted--leidenalg--e13cea47"
+  "source": "case nxp_hits_raw_weighted--networkx--6c4b6710"
 }

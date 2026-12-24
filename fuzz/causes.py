@@ -161,7 +161,38 @@ def fewer_than_three_nodes(c) -> bool:
     return c.n < 3
 
 
+@cause
+def hits_stopped_between(c) -> bool:
+    """NetworkX's hits, raw, with weights: its rule (a step below 1e-8) stops within sigma_1^2 1e-8 of an
+    eigenvector, no less than half the gap between the squares of the two leading singular values, so the vector it
+    returns may be any mixture of the two; and both of the tool's vectors do satisfy the rule (the residuals of
+    fuzz/compare.py _hits_bound)."""
+    import numpy as np
+    from runner import hits_spectrum
+    if len(c.t) != 2 * c.n or len(c.o) != 2 * c.n or c.n < 2:
+        return False
+    a = hits_spectrum.hits_matrix(c.n, c.directed, [(u, v) for u, v, _w in c.edges], "once", [w for *_e, w in c.edges])
+    s = np.linalg.svd(a, compute_uv=False)
+    x = np.array(c.flat(c.t))
+    if not np.isfinite(x).all() or x.min() < 0:
+        return False
+    r = s[0] ** 2 * 1e-8 / math.sqrt(1 - 1e-8) + 4 * c.n * 2.0 ** -53 * np.abs(a).sum(axis=0).max() * np.abs(a).sum(axis=1).max()
+    if not s[0] ** 2 - s[1] ** 2 <= 2 * r:
+        return False
+    for m, y in ((a @ a.T, x[:c.n]), (a.T @ a, x[c.n:])):
+        z = m @ y
+        if abs(y.max() - 1) > 1e-12 or np.linalg.norm(z - (y @ z) / (y @ y) * y) > r * np.linalg.norm(y):
+            return False
+    return True
+
+
 # ------------------------------------------------------------ ties of weight 0
+
+@cause
+def zero_loop_rows(c) -> bool:
+    """Per edge: only the loops of weight 0 differ."""
+    return c.rows({i for i, (u, v, w) in enumerate(c.edges) if u == v and w == 0})
+
 
 @cause
 def zero_tie_rows(c) -> bool:
@@ -1279,8 +1310,9 @@ def two_consensus_fits(c) -> bool:
 @cause
 def seed_laws_near(c) -> bool:
     """Two libraries' samples of (modularity, number of groups): at equal ranks at most 0.082 of modularity and
-    three groups apart, the farthest any two seeds were on 121 samples of random graphs and the corpus."""
-    if not c.t or len(c.t) != len(c.o) or any(len(r) != 2 for r in c.t + c.o):
+    three groups apart, the farthest any two seeds were on 121 samples of random graphs and the corpus; and every
+    number of groups one a partition of the nodes has."""
+    if not c.t or len(c.t) != len(c.o) or any(len(r) != 2 or r[1] != r[1] // 1 or not 1 <= r[1] <= c.n for r in c.t + c.o):
         return False
     return all(abs(x - y) <= most for k, most in ((0, 0.0821), (1, 3))
                for x, y in zip(sorted(r[k] for r in c.t), sorted(r[k] for r in c.o)))
@@ -1436,8 +1468,28 @@ def communicability_rounding(n: int, directed: bool, edges: list[tuple[int, int,
     return float((2 * eta / (pairs - eta)).sum()) / ((n - 1) * (n - 2))
 
 
+def _digits_lost(kind, fn):
+    """The conditioned bound `kind` (fuzz/compare.py) without its cap, where the cap refuses it: the largest element.
+    0 where the graph is well enough conditioned for the comparison itself to allow the rounding, or too badly for
+    any bound."""
+    def bound(n: int, directed: bool, edges) -> float:
+        from fuzz import compare
+        params = {"fn": fn, "weighted": True}
+        if compare.conditioned_bound(kind, n, edges, directed, params) is not None:
+            return 0.0
+        b = compare.conditioned_bound(kind, n, edges, directed, params, cap=math.inf)
+        return max((float(x) for r in b or [] for x in (r if isinstance(r, tuple) else (r,))), default=0.0)
+    return bound
+
+
 # `within = {derived = NAME}`: the largest error of one side, computed from the graph alone
-DERIVED = {"communicability_rounding": communicability_rounding}
+DERIVED = {"communicability_rounding": communicability_rounding,
+           "current_flow_digits": _digits_lost("current_flow", "cx_current_flow"),
+           "current_flow_closeness_digits": _digits_lost("closeness", "cx_current_flow_closeness"),
+           "information_digits": _digits_lost("closeness", "information_centrality"),
+           "resistance_digits": _digits_lost("resistance", "cx_resistance"),
+           "effective_resistance_digits": _digits_lost("kirchhoff", "cx_effective_resistance"),
+           "second_order_digits": _digits_lost("second_order", "cx_second_order")}
 
 
 @lru_cache(maxsize=256)

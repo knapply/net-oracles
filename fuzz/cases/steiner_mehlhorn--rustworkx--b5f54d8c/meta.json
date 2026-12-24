@@ -1,0 +1,13 @@
+{
+  "n": 166,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "negative_weights",
+    "onemode",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "case steiner_mehlhorn--rustworkx--b5f54d8c"
+}

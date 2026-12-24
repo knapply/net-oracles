@@ -12,6 +12,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "fuzz"))
 import triage  # noqa: E402
@@ -155,7 +157,7 @@ class Within(unittest.TestCase):
         for own, other in (([1.5e-8], [0.0]), ([nan], [0.3]), ([0.5, 1.0], [0.5, nan])):
             self.assertEqual(run({"x": own, "y": other}, [key]), {("x", "y"): "unknown"}, (own, other))
         o1 = [r for rs in triage.load_known().values() for r in rs if r["group"] == "O1"]
-        self.assertEqual(len(o1), 5)
+        self.assertEqual(len(o1), 6)
         for r in o1:
             self.assertTrue(r["other"] == [r["other"][0]] and r["other"][0] != r["other"][0], r)
 
@@ -267,6 +269,48 @@ class Cause(unittest.TestCase):
         self.assertEqual(self.subset((-0.241, -0.95), self.SMALL, 6, -0.32), {self.PAIR: "unknown"})
         self.assertEqual(self.subset((-0.241, NAN), self.SMALL, 6, -0.32), {self.PAIR: "unknown"})
 
+    def test_an_infinity_for_a_variance_of_zero(self):
+        star = [(i, 0, 1.0) for i in range(1, 12)]
+        for x in (math.inf, -math.inf, 1.5e-8):
+            self.assertEqual(committed("assort_numeric_subset_set_values", {"definition": [NAN], "networkx": [x]}, star, 12,
+                                       directed=True), {self.PAIR: "known"})
+        for v in ([NAN], [0.3]), ([0.1], [math.inf]):
+            self.assertEqual(committed("assort_numeric_subset_set_values", dict(zip(self.PAIR, v)), star, 12, directed=True),
+                             {self.PAIR: "unknown"})
+
+    def test_lost_digits_are_known_only_on_the_graph_that_loses_them(self):
+        """Eight nodes on a cycle with weights over ten orders of magnitude (F191), and the same cycle with weights
+        of one: 5e-7 of the value is lost on the first only, and 1e-3 on neither."""
+        hard = [(3, 6, 0.327684), (2, 3, 420904.0), (2, 7, 6.52942e-05), (1, 7, 0.000656957), (1, 5, 740254.0),
+                (5, 4, 0.686481), (0, 4, 0.0603389), (6, 0, 0.0123183)]
+        mild = [(u, v, 1.0 + i / 8) for i, (u, v, _w) in enumerate(hard)]
+        for edges, off, want in ((hard, 5e-7, "known"), (hard, 1e-3, "unknown"), (mild, 5e-7, "unknown")):
+            x = 4024988.6898921477
+            self.assertEqual(committed("cx_effective_resistance_weighted", {"definition": [x], "networkx": [x * (1 + off)]},
+                                       edges, 8), {self.PAIR: want})
+
+    def test_hits_between_two_vectors_needs_the_gap_and_the_rule(self):
+        import compare
+        case = ROOT / "fuzz" / "cases" / "nxp_hits_raw_weighted--networkx--6c4b6710"
+        n, edges = json.loads((case / "meta.json").read_text())["n"], compare.weighted_edges((case / "edges.csv").read_text())
+        a = np.zeros((n, n))
+        for u, v, w in edges:
+            a[u, v] += w
+            if u != v:
+                a[v, u] += w
+        x = np.linalg.eigh(a @ a)[1]
+        top = np.abs(x[:, -1])
+        mix = np.maximum(top + 1e-3 * x[:, -2], 0.0)
+        far = np.abs(x[:, -1]) + 1e-3 * np.abs(x[:, 5])
+        right, mixed, wrong = ([float(y) for y in v / v.max()] * 2 for v in (top, mix, far))
+        self.assertEqual(committed("nxp_hits_raw_weighted", dict(zip(self.PAIR, (right, mixed))), edges, n), {self.PAIR: "known"})
+        self.assertEqual(committed("nxp_hits_raw_weighted", dict(zip(self.PAIR, (right, wrong))), edges, n), {self.PAIR: "unknown"})
+
+    def test_a_loop_of_length_zero_on_one_node(self):
+        for w, tags, want in ((0.0, ("weighted", "loops", "zero_weights"), "known"), (1.0, ("weighted", "loops"), "unknown")):
+            self.assertEqual(committed("edge_betweenness_weighted", {"definition": [0.0], "networkx": [1.0]}, [(0, 0, w)], 1,
+                                       tags=tags), {self.PAIR: want})
+
     def test_planted_betweenness_is_unknown_where_no_tie_is_lost(self):
         right = [float(i * (11 - i)) for i in range(12)]
         wrong = [x + 4.9 * (i == 5) for i, x in enumerate(right)]
@@ -347,7 +391,7 @@ class Cause(unittest.TestCase):
 
     def test_no_o1_key_leans_on_a_tag(self):
         keys = [r for rs in triage.load_known().values() for r in rs if r["group"] == "O1"]
-        self.assertEqual(len(keys), 5)
+        self.assertEqual(len(keys), 6)
         for r in keys:
             self.assertNotIn("when", r)
             self.assertTrue(all(c.endswith("_variance_zero") for c in triage.cause_names(r)) and triage.cause_names(r))
@@ -495,6 +539,17 @@ class CaseOfADeclaredKey(unittest.TestCase):
             finally:
                 triage.CASES = saved
         return [c["result"] for c in res["cases"]]
+
+    def test_a_settled_case_holds_that_no_side_differs(self):
+        how = {"settled": "the cause was removed"}
+        self.assertEqual(self.case({"definition": [1.0], "x": [1.0]}, {"definition": {}, "x": {}}, **how),
+                         ["settled: the cause was removed"])
+        for values in ({"definition": [1.0], "x": [2.0]}, {"x": [1.0]}):
+            res = self.case(values, {"definition": {}, "x": {}}, **how)
+            self.assertTrue(res[0].startswith("not reproduced: settled"), res)
+        off = {"undefined_when": ["zero_weights"], "undefined_reason": "r"}
+        res = self.case({}, {"definition": off, "x": off}, **how)
+        self.assertEqual(res, ["settled (no value on any side): the cause was removed"])
 
     def test_documented_by_the_tool(self):
         self.assertEqual(self.case({"definition": [1.0], "x": [2.0]},

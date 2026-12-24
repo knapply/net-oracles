@@ -895,6 +895,13 @@ def run_sized(group: str, jobs: int, report: Path | None, written: Path | None) 
     return sized_verdict(group, status, differs, report, hold)
 
 
+def no_value(record) -> bool:
+    """Whether a pack's record holds NA (null) and nothing else: an answer the script marked as absent (an iteration
+    that ran out of steps, before the scripts wrote nothing there), so no value is lost with it."""
+    cells = record.get("full") if isinstance(record, dict) else None
+    return bool(cells) and all(x is None for x in cells)
+
+
 def cmd_guard_sized(allow: bool) -> int:
     out = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", "harness/golden-sized"],
                          cwd=ROOT, capture_output=True, text=True, check=True).stdout
@@ -918,6 +925,11 @@ def cmd_guard_sized(allow: bool) -> int:
                              if str(skipped_after.get(k, "")).startswith(NOT_PLANNED + ":"))
         for k in planned_out:
             print(f"::notice::{path}: {k} is no longer planned ({skipped_after[k]})")
+        # NA alone was committed, and the new pack says why there is no value
+        never = sorted(k for k in set(before) - set(after) - set(planned_out) if no_value(before[k]) and skipped_after.get(k))
+        for k in never:
+            print(f"::notice::{path}: {k} held no value (NA), and has none now ({skipped_after[k]})")
+        planned_out += never
         lost = sorted(set(before) - set(after) - set(planned_out))
         if (after_pack.get("source_sha256") and before_pack.get("source_sha256") != after_pack["source_sha256"]
                 and all(k in after_pack["skipped"] for k in lost)):

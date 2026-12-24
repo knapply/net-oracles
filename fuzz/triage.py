@@ -113,7 +113,9 @@ others decline the input) and that value is the case's `value`; `unstable` when 
 has a value and no other two sides, nor the tool beyond its key's `within`, disagree (the
 value is not unique, or the tool's answer is not reproducible, so the tools may or may not differ from run to run);
 `not_unique` when the entry declares `uniqueness` and every pair of sides on the
-graph is `subspace` (below). An unstable or not runnable case holds for the tool versions it was
+graph is `subspace` (below). `settled` says how the cause of the case's disagreement was removed, on our side or in
+the comparison: the case passes when no two sides differ any more, two of them having values or every one being
+declared undefined there. An unstable or not runnable case holds for the tool versions it was
 measured with (`versions`: {tool: the VERSION it wrote}): a new release may have fixed the bug or learned
 to run the input, and only a measurement tells, so the case fails until it is measured again. fuzz/known/pins.toml
 holds how many cases, keys and silences are of these kinds that excuse without a comparison: more than
@@ -890,9 +892,24 @@ def load_case(path: Path) -> dict:
     if case.get("not_runnable") or case.get("unstable"):
         if not case.get("versions"):
             raise ValueError(f"{path.parent.name}: unstable or not runnable without `versions`")
+    if case.get("settled") and any(case.get(k) for k in ("not_runnable", "unstable", "not_unique")):
+        raise ValueError(f"{path.parent.name}: a settled case has no other excuse")
     if case.get("not_runnable") and set(case.get("value", {})) != set(entries):
         raise ValueError(f"{path.parent.name}: not runnable without the `value` the tool gives on {entries}")
     return case
+
+
+def settled(case: dict, rows: list[dict], sides: dict) -> str:
+    """The result of a case whose disagreement was removed at its cause (`settled` says how): the graph stays to
+    hold that no two sides differ on it, two of them having values or every one of them being declared undefined."""
+    if rows:
+        return "not reproduced: settled, and the sides differ again: " + "; ".join(
+            f"{r['a']}/{r['b']} {r['outcome']} {r.get('detail', '')}" for r in rows)[:300]
+    if sum(isinstance(s, list) for s in sides.values()) >= 2:
+        return "settled: " + case["settled"]
+    if sides and all(s == "undefined" for s in sides.values()):
+        return "settled (no value on any side): " + case["settled"]
+    return "not reproduced: settled, and fewer than two sides ran"
 
 
 def check_cases(graphs, per_graph, known, states=None, subspace=None, versions=None, tols=None) -> list[dict]:
@@ -917,12 +934,13 @@ def check_cases(graphs, per_graph, known, states=None, subspace=None, versions=N
                 hit += [r for r in rows if r["outcome"] == "documented"
                         and case["tool"] in r.get("documented_by", [])]
             sides = (states or {}).get((g, case["entry"]), {})
-            reason = None if hit else excused(case, entry, sides, [r for r in per_graph.get(g, []) if r["entry"] == entry],
+            reason = settled(case, [r for r in per_graph.get(g, []) if r["entry"] == entry], sides) \
+                if case.get("settled") else None if hit else excused(case, entry, sides, [r for r in per_graph.get(g, []) if r["entry"] == entry],
                                               versions or {}, (tols or {}).get(entry, (0.0, 0.0)))
-            if hit:
-                res = "reproduced"
-            elif reason is not None:
+            if reason is not None:
                 res = reason
+            elif hit:
+                res = "reproduced"
             elif case.get("not_unique") and (subspace or {}).get((g, case["entry"]), 0) > 0 and not rows:
                 res = "not unique: " + case["not_unique"]
             elif rows:
@@ -977,7 +995,7 @@ def check_witnesses(graphs, per_graph, manifest: dict, states=None) -> list[dict
 
 
 def passed(case: dict) -> bool:
-    return case["result"] == "reproduced" or case["result"].startswith(("not runnable:", "unstable:", "not unique:"))
+    return case["result"] == "reproduced" or case["result"].startswith(("not runnable:", "unstable:", "not unique:", "settled"))
 
 
 def areas_of(mdir: Path) -> dict[str, str]:

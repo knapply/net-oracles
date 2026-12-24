@@ -519,6 +519,9 @@ cx_cfb_weighted:
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 5.0e-14}
+  # A linear solve or an eigensolver: a pair that differs under the tolerance is judged again within the rounding
+  # the graph's conditioning leaves (fuzz/compare.py _walk_bound)
+  conditioned: current_flow
   oracles:
     definition:
       call: "as cx_cfb with conductances w"
@@ -806,6 +809,9 @@ cx_second_order_weighted:
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  # A linear solve or an eigensolver: a pair that differs under the tolerance is judged again within the rounding
+  # the graph's conditioning leaves (fuzz/compare.py _walk_bound)
+  conditioned: second_order
   oracles:
     definition:
       call: "as cx_second_order with weights"
@@ -1025,6 +1031,9 @@ cx_kemeny_weighted:
   applies_to: undirected
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  # A linear solve or an eigensolver: a pair that differs under the tolerance is judged again within the rounding
+  # the graph's conditioning leaves (fuzz/compare.py _walk_bound)
+  conditioned: kemeny
   oracles:
     definition:
       call: "as cx_kemeny with weights"

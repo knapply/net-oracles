@@ -80,6 +80,7 @@ BETWEEN_COMPONENTS = {"exp"}
 # method may leave, from the graph's conditioning (fuzz/compare.py conditioned_bound). The kind
 # names the system and must match the entry's function.
 CONDITIONED = {"bonacich": ("bonacich",), "resistance": ("cx_resistance",), "kirchhoff": ("cx_effective_resistance",),
+               "current_flow": ("cx_current_flow",), "second_order": ("cx_second_order",), "kemeny": ("cx_kemeny",),
                "closeness": ("cx_current_flow_closeness", "information_centrality"),
                "eigenvector": ("eigenvector",), "eigenpairs": ("graph_eigenvectors",), "pagerank": ("walks_ppr", "pagerank"),
                "hits": ("hits",), "group_endpoints": ("group",), "assortativity": ("assortativity_degree",),
@@ -563,7 +564,7 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                         or (kind == "eigenpairs" and params.get("kind") not in ("adjacency", "laplacian",
                                                                                  "signless_laplacian"))
                         or (kind == "eigenvector" and (params.get("simple") or params.get("symmetrize")))
-                        or (kind in ("resistance", "kirchhoff") and spec.get("applies_to") != "undirected")
+                        or (kind in ("resistance", "kirchhoff", "current_flow", "second_order", "kemeny") and spec.get("applies_to") != "undirected")
                         or (kind == "hits" and spec.get("uniqueness") != "hits")
                         or (kind == "group_endpoints" and (params.get("measure") != "betweenness"
                                                            or params.get("weighted")))

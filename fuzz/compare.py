@@ -150,7 +150,7 @@ def components_and_scale(n: int, edges, iterations: int = 300) -> tuple[list[int
 # singular to working precision (its smallest singular value or Laplacian eigenvalue below its
 # own rounding) gets no bound, nor does one whose bound exceeds CONDITIONED_MAX of the values'
 # scale: no digits are left to judge.
-CONDITIONED = ("bonacich", "resistance", "kirchhoff", "closeness", "eigenvector", "eigenpairs", "pagerank", "hits",
+CONDITIONED = ("bonacich", "resistance", "kirchhoff", "closeness", "current_flow", "second_order", "kemeny", "eigenvector", "eigenpairs", "pagerank", "hits",
                "group_endpoints", "assortativity", "reciprocal_mean", "nx_power",
                "path_sums")
 # The kinds whose bound depends on how each side computes it: an oracle that declares
@@ -202,7 +202,7 @@ def weighted_edges(text: str) -> list[tuple[int, int, float]]:
 
 def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | None = None,
                       power_tol: float | None = None, candidate: bool = False, power_step: float | None = None,
-                      offset: float = 0.0):
+                      offset: float = 0.0, cap: float = CONDITIONED_MAX):
     """Per-element bounds, shaped as the entry's values (a list of numbers, or of tuples for a
     node-by-node matrix), on how far one correct double-precision side may lie from the exact
     value; None where the graph leaves no such bound. edges: (from, to, weight) triples.
@@ -211,7 +211,9 @@ def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | N
     method the entry's parameters name (kind pagerank; kind nx_power: the iteration at the entry's
     `tol`, or the function's default). power_step: for kinds hits and nx_power (HITS), the
     threshold on the 1-norm of the step itself (NetworkX's and rustworkx's rule; power_tol is n t). offset:
-    for kind path_sums, the number the side adds to every distance."""
+    for kind path_sums, the number the side adds to every distance. cap: for the kinds of the Laplacian, the
+    largest bound relative to the measure's scale that is given (infinite: whatever the size, for a known key that
+    names the lost digits: fuzz/causes.py)."""
     if kind not in CONDITIONED:
         raise ValueError(f"unknown conditioned kind {kind!r}")
     params = params or {}
@@ -236,7 +238,9 @@ def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | N
             return _reciprocal_mean_bound(n, edges, directed, params)
         if kind == PATH_SUMS:
             return _path_sums_bound(n, edges, directed, params, offset)
-        return _laplacian_bound(kind, n, edges, directed, params)
+        if kind in ("current_flow", "second_order", "kemeny"):
+            return _walk_bound(kind, n, edges, directed, params, cap)
+        return _laplacian_bound(kind, n, edges, directed, params, cap)
     except (ArithmeticError, ValueError):
         return None
 
@@ -877,7 +881,7 @@ def _assortativity_bound(n, edges, directed, params):
     return [bound]
 
 
-def _laplacian_bound(kind, n, edges, directed, params):
+def _laplacian_bound(kind, n, edges, directed, params, cap):
     """Resistance distances R_ij = (e_i - e_j)^T L^+ (e_i - e_j) per connected component (kind
     resistance, row i element j; infinite between components, judged exactly), and the
     Kirchhoff index (effective graph resistance) sum_{i<j} R_ij (kind kirchhoff, one number,
@@ -966,7 +970,7 @@ def _laplacian_bound(kind, n, edges, directed, params):
                 ssum = r.sum(axis=1)
                 gm = m * U / (1 - m * U)
                 ds = (b.sum(axis=1) + 2 * gm * ssum) * pad
-                if not np.all(ds <= CONDITIONED_MAX * ssum):
+                if not np.all(ds <= cap * ssum):
                     return None
                 scale = float(m) if params.get("fn") == "information_centrality" else 1.0
                 val = scale / ssum
@@ -974,7 +978,7 @@ def _laplacian_bound(kind, n, edges, directed, params):
                 close[nodes] = np.maximum(close[nodes], bc)
                 continue
             if kind == "resistance":
-                if not (b.max() <= CONDITIONED_MAX * max(rmax, 1e-300)):
+                if not (b.max() <= cap * max(rmax, 1e-300)):
                     return None
                 idx = np.ix_(nodes, nodes)
                 out[idx] = np.maximum(out[idx], b)
@@ -985,7 +989,7 @@ def _laplacian_bound(kind, n, edges, directed, params):
                 npairs = m * (m - 1) // 2
                 gam = npairs * U / (1 - npairs * U)
                 kf_bound = (m * t * lmax * (fyp * fy + 1) + gam * kf + float(np.sum(np.triu(form, 1)))) * pad
-                if not kf_bound <= CONDITIONED_MAX * kf:
+                if not kf_bound <= cap * kf:
                     return None
         total = max(total, kf_bound)
     if kind == "kirchhoff":
@@ -993,6 +997,95 @@ def _laplacian_bound(kind, n, edges, directed, params):
     if kind == "closeness":
         return [float(v) for v in close]
     return [tuple(float(v) for v in row) for row in out]
+
+
+def _walk_bound(kind, n, edges, directed, params, cap):
+    """Current-flow betweenness, normalized (kind current_flow), the standard deviation of the return time (kind
+    second_order) and Kemeny's constant (kind kemeny) of a connected undirected network of m = n nodes with weights as
+    conductances, computed in double precision by the methods of NetworkX 3.7 (BSD, read) or a better one. L is the
+    Laplacian, lam_max its largest eigenvalue, d its diagonal, R the resistance distances, g_k = k u / (1 - k u).
+
+    Current flow. One node is grounded and L_1, the rest, inverted. The factors of L_1 satisfy L_1 + E, ||E|| <= t
+    lam_max. For a source s the potentials are at most max R, so ||x_s|| <= sqrt(m) max R, and E moves the current
+    through an edge e by c_e |b_e' G E x_s| <= sqrt(m) t lam_max ||x_s||, since every c_e |b_e' G e_k| is the current
+    a unit from k to the ground sends through e, at most 1. L_1 is a diagonally dominant M-matrix: its factors have
+    no positive element off the diagonal, so the solves with a unit vector add numbers of one sign and are exact to
+    g_4m of each element, which c_e (x_u - x_v) carries as 2 c_e max R g_4m. The error of one source is then eps = m
+    t lam_max max R + 2 c_max max R g_(4m + 4), of a pair of sources 2 eps, of the current through v (half the sum over its
+    q_v edges) q_v eps, and of the measure, the mean over the pairs without v times m / (m - 2) at most, q_v eps m /
+    (m - 2). Its sums, q_v m terms of at most m, round by 2 q_v g_(q_v m + 4) m^2 / ((m - 1) (m - 2)).
+
+    Second order. The walk is on weights raised to d_max at every node by self-loops, P its matrix; for each i the
+    times h_i solve (I - P_i) h_i = 1, P_i being P with column i zero, and the variance is 2 sum_s h_i(s) - m (m +
+    1). The forming and the solve leave (I - P_i + E) h = 1 with |E| <= 2 t as a norm (||I - P_i|| <= 2). The
+    transpose maps 1 to the row of column sums, sum_s (I - P_i)^-1_sk, and the inverse of a reversible walk with
+    equal node weights has those equal to h_i(k) + 1 for k != i (one visit to k before the walk from i returns), and
+    1 for k = i, less than h_i(i) = m. So the sum moves by at most 2 t ||h_i + 1|| ||h_i||, over 1 - 2 t ||(I - P_i)^-1|| for the higher orders, that norm being at most sqrt(m) max h
+    (its row sums are h_i). h_i(s) = d_max / 2 (m R_si + S_i - S_s), S the row sums of R. A square root moves by the
+    variance's error over the root.
+
+    Kemeny's constant is the sum of 1 / mu over the nonzero eigenvalues mu of I - H, H = D^-1/2 A D^-1/2 of norm 1
+    (loops in A once): a symmetric eigensolver moves each by t, forming H and 1 - lambda by 5 u. The mu used here
+    have that error themselves, so mu - 2 (t + 5 u) stands for them, and the constant moves by at most the sum of (t
+    + 5 u) / (mu (mu - t - 5 u)), and g_m of itself."""
+    import numpy as np
+    if directed or n < 2:
+        return None
+    c = _closeness_conductances(n, edges, directed, params)
+    if c is None or max(_labels(c)) != 0:
+        return None
+    t = tau(n)
+    a = c.copy()
+    for u, v, w in edges:
+        if u == v:
+            a[u, u] += w if params.get("weighted") else 1.0
+    if kind == "kemeny":
+        s = 1 / np.sqrt(a.sum(axis=1))
+        e = t + 5 * U
+        mu = 1 - np.linalg.eigvalsh(s[:, None] * a * s[None, :])[:-1] - 2 * e
+        if not mu.min() > 2 * e:
+            return None
+        k = float((1 / mu).sum())
+        b = float((e / (mu * (mu - e))).sum()) + n * U / (1 - n * U) * k
+        return [b] if b <= cap * k else None
+    d = c.sum(axis=1)
+    lap = np.diag(d) - c
+    lam = np.linalg.eigvalsh(lap)
+    lmax = lam[-1] * (1 + n * EPS)
+    lam2 = lam[1] - n * EPS * lam[-1]
+    if not lam2 > 0 or t * lmax / lam2 >= 0.5:
+        return None
+    pad = 1 / (1 - t * lmax / lam2)
+    y = np.linalg.inv(lap + 1.0 / n) - 1.0 / n
+    dy = np.abs(np.diag(y))
+    r = np.maximum(dy[:, None] + dy[None, :] - y - y.T, 0.0)
+    rmax = float(r.max())
+
+    def g(k):
+        return k * U / (1 - k * U)
+    if kind == "current_flow":
+        if n < 3:
+            return [0.0] * n
+        q = (c > 0).sum(axis=1)
+        eps = (n * t * lmax * rmax + 2 * float(c.max()) * rmax * g(4 * n + 4)) * pad
+        b = [float(k) * (eps * n / (n - 2) + 2 * g(int(k) * n + 4) * n * n / ((n - 1) * (n - 2))) for k in q]
+        return b if max(b) <= cap else None
+    sums = r.sum(axis=1)
+    dmax = float(a.sum(axis=1).max())
+    out = []
+    for i in range(n):
+        h = np.maximum(dmax / 2 * (n * r[:, i] + sums[i] - sums), 0.0)
+        h[i] = n
+        var = 2 * float(h.sum()) - n * (n + 1)
+        big = 2 * t * math.sqrt(n) * float(h.max())
+        if big >= 0.5 or not var > 0:
+            return None
+        dv = (4 * t * float((h + 1) @ (h + 1)) / (1 - big) + 2 * g(n + 4) * float(h.sum())) * pad
+        b = dv / math.sqrt(var) + 2 * U * math.sqrt(var)
+        if not b <= cap * math.sqrt(var):
+            return None
+        out.append(b)
+    return out
 
 
 def _closeness_conductances(n, edges, directed, params):

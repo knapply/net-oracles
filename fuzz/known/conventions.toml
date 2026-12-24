@@ -651,7 +651,7 @@ class = "convention"
 group = "C9"
 against = ["networkx"]
 alone = ["networkx"]
-within = {peak = 1.3}
+within = {peak = 1.3, shape = true}
 cause = "two_steiner_trees"
 what = "Ties broken by the tool's own order: Mehlhorn's tree is fixed only up to ties in the Voronoi regions, shortest paths and spanning trees, which rustworkx breaks its own way"
 
@@ -684,7 +684,18 @@ group = "C27"
 when = ["zero_weights"]
 within = {peak = 6.3}
 cause = "zero_length_step"
-what = "Zero lengths are outside NetworkX's documented domain for betweenness ('the edge weights must be greater than zero'): its count follows an edge of length 0 both ways, 1.75 and 7 on the path 1-0-2 with lengths 2 and 0, where an edge of three nodes is on at most 3 shortest paths; the definition counts paths (no node twice): 2 and 2"
+outside = true
+what = "Zero lengths are outside NetworkX's documented domain for betweenness ('the edge weights must be greater than zero'): its count follows an edge of length 0 both ways, 1.75 and 7 on the path 1-0-2 with lengths 2 and 0, where an edge of three nodes is on at most 3 shortest paths; the definition counts paths (no node twice): 2 and 2; on 10 nodes with 22 arcs of length 0 it reaches 212, above the 100 ordered pairs there are"
+
+[[key]]
+entry = "edge_betweenness_weighted"
+tool = "networkx"
+class = "convention"
+group = "C27"
+when = ["zero_weights"]
+within = {pairs = 1.0}
+cause = "zero_loop_rows"
+what = "A loop of length 0 gets a count in NetworkX, whose search follows it as a shortest path from the node to itself (1 on a single node with such a loop); a path visits no node twice, so the definition gives it 0"
 
 [[key]]
 entry = "closeness_weighted_strength"
@@ -838,10 +849,10 @@ what = "NetworkX's modularity of its Louvain partition is 0 where the total weig
 # Triaged from a local fuzz run of the Leiden scripts (seed 20261223000; fuzz.md C34).
 [[key]]
 entry = "leiden_seeds"
-tool = "leidenalg"
+# any side: each library's law is its own, and none is the right one
+tool = "*"
 class = "convention"
 group = "C34"
-against = ["networkit"]
 # a sample holds (modularity, number of communities) per seed. Two seeds of the two libraries are at
 # most 0.042 and 1 apart on the case, and at most 0.082 and 3 on 121 samples of random graphs of 6 to 80
 # nodes (weighted and not) and the 24 samples of the corpus: twice that is allowed, per column
@@ -852,10 +863,10 @@ what = "The law of the Leiden method's outcome is not unique past its guarantees
 # Triaged from hosted fuzz run 51401495935 (fuzz.md C34).
 [[key]]
 entry = "leiden_seeds_weighted"
-tool = "leidenalg"
+# any side: each library's law is its own, and none is the right one
+tool = "*"
 class = "convention"
 group = "C34"
-against = ["networkit"]
 # as for leiden_seeds, measured together; on the case 0.0008 of modularity and the same 126 communities
 within = {abs = [0.164, 6.0]}
 cause = "seed_laws_near"
@@ -947,3 +958,24 @@ other = [nan]
 cause = "zero_tie_joins"
 within = {abs = 0.0, nonfinite = "other"}
 what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
+
+[[key]]
+entry = "cx_cfb_weighted"
+tool = "networkx"
+class = "convention"
+group = "C22"
+when = ["zero_weights"]
+other = [nan]
+cause = "zero_tie_joins"
+within = {abs = 0.0, nonfinite = "other"}
+what = "Zero-strength ties: outside the measure's domain; a tie of weight 0 is a tie for one tool and no tie for another"
+
+[[key]]
+entry = "nxp_hits_raw_weighted"
+tool = "networkx"
+class = "convention"
+group = "C39"
+against = ["definition"]
+within = {abs = 1.0}
+cause = "hits_stopped_between"
+what = "NetworkX's hits stops when a step is below 1e-8 (1-norm), which leaves the vector undetermined where the squares of the two leading singular values lie closer than twice the residual that rule allows: any mixture of the two vectors may meet it (7.06235560 and 7.06235557 on a 101-node tree); the definition solves for the leading one"

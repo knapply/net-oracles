@@ -19,7 +19,20 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O1"
 against = ["definition"]
-within = {nonfinite = "other"}
+# the definition has nan, NetworkX a number or an infinity
+within = {nonfinite = "any"}
+other = [nan]
+cause = "subset_variance_zero"
+what = "NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
+
+[[key]]
+entry = "assort_numeric_subset_set_values"
+tool = "networkx"
+class = "oracle_bug"
+group = "O1"
+against = ["definition"]
+# the definition has nan, NetworkX a number or an infinity
+within = {nonfinite = "any"}
 other = [nan]
 cause = "subset_variance_zero"
 what = "NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
@@ -475,3 +488,56 @@ same_as = "definition/assort_numeric_subset_set_values"
 within = {abs = 2.0, nonfinite = "any"}
 what = "NetworkX's numeric_assortativity_coefficient with nodes= (F133): its table of values is built from the nodes of the set alone, and an edge from one of them to a node whose value no node of the set holds drops out of the mixing matrix without a message; the definition counts every edge that leaves a node of the set. The values are (7 v) % 5 and the set is the even nodes, which hold all five from 9 nodes on, so the two differ on small graphs only (complete6: -0.320 against -0.241)"
 
+[[key]]
+entry = "cx_cfb_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O30"
+against = ["definition"]
+within = {derived = "current_flow_digits"}
+what = "Weights over many orders of magnitude: NetworkX's double-precision factorization of the grounded Laplacian loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191)"
+
+[[key]]
+entry = "cx_cfc_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O30"
+against = ["definition"]
+within = {derived = "current_flow_closeness_digits"}
+what = "Weights over many orders of magnitude: NetworkX's double-precision factorization of the grounded Laplacian loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191)"
+
+[[key]]
+entry = "information_centrality_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O30"
+against = ["definition"]
+within = {derived = "information_digits"}
+what = "Weights over many orders of magnitude: NetworkX's double-precision inverse loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191)"
+
+[[key]]
+entry = "cx_resistance_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O30"
+against = ["definition"]
+within = {derived = "resistance_digits"}
+what = "Weights over many orders of magnitude: NetworkX's double-precision pseudo-inverse loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191)"
+
+[[key]]
+entry = "cx_effective_resistance_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O30"
+against = ["definition"]
+within = {derived = "effective_resistance_digits"}
+what = "Weights over many orders of magnitude: NetworkX's double-precision sum over the Laplacian eigenvalues loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191)"
+
+[[key]]
+entry = "cx_second_order_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O30"
+against = ["definition"]
+within = {derived = "second_order_digits"}
+what = "Weights over many orders of magnitude: NetworkX's double-precision solve loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191)"
