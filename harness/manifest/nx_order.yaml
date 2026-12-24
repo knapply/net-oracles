@@ -178,11 +178,13 @@ nxo_directed_clustering_weighted:
         reproduces bea_use71 and state_migration to 1e-17).
     bctpy:
       call: "bct.clustering_coef_wd(W / max(W))"
+      expect: [{ge: true}]
       differs_on: [real_small_state_migration]
       reason: >-
         BCT reads a weight matrix in which 0 means no arc, so the arcs of weight 0 (254 on
-        state_migration) leave the degrees and the triangles; Fagiolo's formula on the arcs of
-        non-zero summed weight reproduces BCT to 1e-17.
+        state_migration) leave the degrees and the triangles; Fagiolo's formula on the arcs of non-zero
+        summed weight reproduces BCT to 1e-17. An arc of weight 0 adds nothing to the weighted triangles
+        and only raises the number of possible ones, so BCT's value is never the smaller.
       undefined_on: [real_small_bea_use71]
       undefined_reason: >-
         As for the definition: the cube root of a negative weight (bea_use71's -156) is not
@@ -241,17 +243,16 @@ nxo_prominent_value:
     networkx:
       call: "nx.prominent_group(G, 2)[0]"
       witness: [nxo_prominent_value--networkx--ea75acd5]
+      expect: [{le: true}]
       differs_when: [disconnected]
       reason: >-
-        NetworkX's exact search maximizes the group betweenness with endpoints
-        and subtracts the endpoint terms afterwards; on a disconnected graph
-        those terms depend on the group, so NetworkX can return a group that
-        is not the best (a NetworkX defect,
-        docs/drafts/correctness_findings.md), and between equally good groups
-        the two searches, pruned differently, can stop at different ones. The
-        candidate searches the value without endpoints; the definition oracle
-        checks it.
-
+        NetworkX's exact search maximizes the group betweenness with endpoints and subtracts the
+        endpoint terms afterwards; on a disconnected graph those terms depend on the group, so NetworkX
+        can return a group that is not the best (a NetworkX defect,
+        docs/drafts/correctness_findings.md), and between equally good groups the two searches, pruned
+        differently, can stop at different ones. The candidate searches the value without endpoints; the
+        definition oracle checks it. What it returns is the value of a group, never above the best
+        one's.
 nxo_prominent_group:
   non_numbers: [NA]
   params: {fn: nxo_prominent, k: 2}

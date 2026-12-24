@@ -245,12 +245,10 @@ nx_naive_greedy_exact	networkx	fixtures
 nx_naive_greedy_modularity	networkx	tags
 nx_seeded_labels	networkx	fixtures
 nxo_directed_clustering	graphblas	tags
-nxo_directed_clustering_weighted	bctpy	fixtures
 nxo_directed_clustering_weighted	graphblas	tags
 nxo_directed_clustering_weighted	networkx	tags
 nxo_prominent_greedy	networkx	fixtures
 nxo_prominent_group	networkx	tags
-nxo_prominent_value	networkx	tags
 nxo_prominent_value_options	networkx	tags
 nxo_triangles_sorted	gephi	fixtures
 nxs_cd_index_delta0	networkx	tags
