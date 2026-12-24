@@ -359,6 +359,15 @@ quadrature written here would be the definition again."""
 # ---- tool_order: one tool's search order; the value is corroborated elsewhere -----------------
 
 [[entry]]
+entry = "nxo_prominent_group"
+kind = "tool_order"
+values_in = "nxo_prominent_group_members"
+reason = """NetworkX's prominent group of two nodes: the value, then the members in the order its
+branch-and-bound search added them, which is the path of that search and no property of the group. The
+value and the group as a set are checked against the definition's exhaustive search in
+nxo_prominent_value and nxo_prominent_group_members."""
+
+[[entry]]
 entry = "nxo_prominent_group_options"
 kind = "tool_order"
 values_in = "nxo_prominent_value_options"

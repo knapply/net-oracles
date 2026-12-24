@@ -101,7 +101,7 @@ network_error_model	sna	fixtures
 network_lag_model	sna	fixtures
 nx_edge_betweenness_partition	definition	tags
 nx_kernighan_lin	networkx	fixtures
-nxo_prominent_greedy	networkx	fixtures
+nxo_prominent_greedy	networkx	tags+fixtures
 nxo_prominent_group	networkx	tags
 nxo_prominent_group_members	networkx	tags
 nxo_prominent_value_options	networkx	tags
