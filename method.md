@@ -133,9 +133,9 @@ Every entry whose state is not `checked-agrees` has a record in `data/reasons.js
 
 ## Tolerances used {#tolerance-table}
 
-Tolerances of the 1404 convention records, by size of the larger bound.
+Tolerances of the 1405 convention records, by size of the larger bound.
 
-<div class="table-wrapper"><table><thead><tr><th>Class</th><th>Records</th><th>Measures</th><th>Range used</th></tr></thead><tbody><tr><td>exact (abs 0, rel 0)</td><td>561</td><td>231</td><td>abs 0 to 0, rel 0 to 0</td></tr><tr><td>floating point, both bounds at most 1e-12</td><td>474</td><td>127</td><td>abs 0 to 1e-12, rel 1e-15 to 1e-12</td></tr><tr><td>floating point, larger bound above 1e-12 up to 1e-9</td><td>304</td><td>65</td><td>abs 1e-14 to 1e-09, rel 1e-12 to 1e-09</td></tr><tr><td>larger bound above 1e-9 up to 1e-6</td><td>24</td><td>7</td><td>abs 1e-12 to 5e-10, rel 2e-09 to 1e-07</td></tr><tr><td>larger bound above 1e-6 (statistical comparisons)</td><td>41</td><td>16</td><td>abs 1e-09 to 0.5, rel 0 to 0.1</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Class</th><th>Records</th><th>Measures</th><th>Range used</th></tr></thead><tbody><tr><td>exact (abs 0, rel 0)</td><td>561</td><td>231</td><td>abs 0 to 0, rel 0 to 0</td></tr><tr><td>floating point, both bounds at most 1e-12</td><td>475</td><td>127</td><td>abs 0 to 1e-12, rel 1e-15 to 1e-12</td></tr><tr><td>floating point, larger bound above 1e-12 up to 1e-9</td><td>304</td><td>65</td><td>abs 1e-14 to 1e-09, rel 1e-12 to 1e-09</td></tr><tr><td>larger bound above 1e-9 up to 1e-6</td><td>24</td><td>7</td><td>abs 1e-12 to 5e-10, rel 2e-09 to 1e-07</td></tr><tr><td>larger bound above 1e-6 (statistical comparisons)</td><td>41</td><td>16</td><td>abs 1e-09 to 0.5, rel 0 to 0.1</td></tr></tbody></table></div>
 
 0 of the 2066 reasons are marked `reason_incomplete`.
 {% endraw %}

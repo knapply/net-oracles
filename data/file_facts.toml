@@ -1,0 +1,147 @@
+# Sentences of the manifest, data/conventions.json, data/reasons.json and data/findings.json that state
+# a fact about our own reference outputs, each with the test that holds it to the committed files
+# (scripts/file_facts.py says what a line holds). `elsewhere`: the sentence speaks of something the
+# files do not hold.
+
+[[fact]]
+where = "manifest walktrap_merges/igraph"
+says = "the merge sequence is not unique"
+elsewhere = "a count of ties in exact arithmetic; no output is kept on these networks"
+
+[[fact]]
+where = "manifest walktrap_merges/igraph"
+says = "the same hierarchy up to an automorphism"
+elsewhere = "a run on another platform (platforms run 49483039874)"
+
+[[fact]]
+where = "manifest ergm_terms_change_sums_directed/ergm"
+says = "agree on every term but hamming(dbin)"
+elsewhere = "a comparison with another run (verify run 48779367813)"
+
+[[fact]]
+where = "manifest concor/concorr"
+says = "where it must agree everywhere"
+a = "concorr"
+b = "definition"
+entries = ["concor_missing"]
+relation = "same"
+
+[[fact]]
+where = "manifest concor_depth2/concorr"
+says = "where it must agree everywhere"
+a = "concorr"
+b = "definition"
+entries = ["concor_missing_depth2"]
+relation = "same"
+
+[[fact]]
+where = "manifest rem_inertia_decay/remstats"
+says = "the golden values are remstats' scaled by c"
+elsewhere = "how the script writes the values, not a relation between two files"
+
+[[fact]]
+where = "finding F024"
+says = "matches NetworkX on all 28 fixtures (entry cx_ebc_subset_nx)"
+a = "networkx"
+b = "definition"
+entries = ["cx_ebc_subset_nx"]
+relation = "same"
+
+[[fact]]
+where = "finding F024"
+says = "(entry cx_ebc_subset_proportional) matches igraph's edge_betweenness"
+a = "pyigraph"
+b = "definition"
+entries = ["cx_ebc_subset_proportional"]
+relation = "same"
+
+[[fact]]
+where = "finding F093"
+says = "the statistics themselves agree"
+a = "remstats"
+b = "definition"
+entries = ["rem_reciprocity_ties", "rem_transitive_ties"]
+relation = "same"
+
+[[fact]]
+where = "finding F124"
+says = "its reference outputs agree with the definition"
+a = "graphtool"
+b = "definition"
+entries = ["distances_weighted", "distances_weighted_strength"]
+relation = "same"
+
+[[fact]]
+where = "finding F125"
+says = "its reference outputs then agree with both"
+a = "graphtool"
+b = "definition"
+entries = ["paths_bellman_ford_shift", "paths_goldberg_radzik_shift"]
+relation = "same"
+
+[[fact]]
+where = "finding F125"
+says = "its reference outputs then agree with both"
+a = "graphtool"
+b = "networkx"
+entries = ["paths_bellman_ford_shift", "paths_goldberg_radzik_shift"]
+relation = "same"
+
+[[fact]]
+where = "finding F126"
+says = "its reference outputs then agree with both"
+a = "graphtool"
+b = "definition"
+entries = ["paths_count_weighted"]
+relation = "same"
+
+[[fact]]
+where = "finding F126"
+says = "its reference outputs then agree with both"
+a = "graphtool"
+b = "networkx"
+entries = ["paths_count_weighted"]
+relation = "same"
+
+[[fact]]
+where = "finding F133"
+says = "on 35 and 27 fixtures"
+a = "networkx"
+b = "definition"
+entries = ["mixing_degree_subset"]
+relation = "differs"
+fixtures = 35
+
+[[fact]]
+where = "finding F133"
+says = "on 35 and 27 fixtures"
+a = "networkx"
+b = "definition"
+entries = ["assort_degree_subset"]
+relation = "differs"
+fixtures = 27
+
+[[fact]]
+where = "finding F136"
+says = "NetworkX's matrix equals the definition's"
+a = "networkx"
+b = "definition"
+entries = ["gm_bethe_hessian", "gm_bethe_hessian_weighted"]
+relation = "same"
+
+[[fact]]
+where = "finding F139"
+says = "agree with the definition on every network without parallel edges"
+a = "networkx"
+b = "definition"
+entries = ["avg_deg_conn_out_out", "avg_deg_conn_in_in"]
+relation = "same"
+apart = ["multi_loops_dir"]
+
+[[fact]]
+where = "finding F239"
+says = "the scores agree with NetworkX's reading of a loop"
+a = "jgrapht"
+b = "networkx"
+entries = ["pagerank_networkx"]
+relation = "same"

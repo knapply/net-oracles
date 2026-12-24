@@ -2674,7 +2674,7 @@
   "reproduction": "import networkx as nx\nG = nx.DiGraph([(0, 1), (2, 0)])\nprint(sorted(nx.average_degree_connectivity(G).items()))\n# source and target in+out: the total degree of every neighbour, predecessors too\ntotal = dict(G.degree())\nout = {}\nfor v in G:\n    out.setdefault(total[v], []).append(sum(total[u] for u in nx.all_neighbors(G, v)) / total[v])\nprint(sorted((k, sum(x) / len(x)) for k, x in out.items()))",
   "observed": "k_nn(1) = 1.0 and k_nn(2) = 0.5 on the arcs 0 -> 1, 2 -> 0. Node 0 (total degree 2) is credited with its successor 1 alone, of degree 1: 1 / 2. Nodes 1 and 2 (total degree 1): node 1 has no successor, 0 / 1, and node 2 has the successor 0, 2 / 1; their mean is 1.0. The same on the weighted and nodes= variants. On every directed fixture with an arc the value differs from the definition (15 fixtures, complete5_dir included: 4 against 8)",
   "expected": "k_nn(1) = 2 and k_nn(2) = 1: the average degree of the nearest neighbours of the nodes of degree k (Pastor-Satorras, Vazquez and Vespignani 2001; Barrat et al. 2004 for the weighted form). With total degrees a node's neighbours are its predecessors and its successors: nodes 1 and 2 each have the one neighbour 0, of degree 2, and node 0 has the neighbours 1 and 2, each of degree 1. A sum over successors alone divided by the out-degree is the out variant, which NetworkX computes correctly when source = 'out' is asked for",
-  "evidence": "NetworkX's source was read (BSD): for a directed graph the neighbours are taken from G.neighbors (successors) whatever source says, while the degree that divides the sum follows source ('in+out': the total degree), so numerator and denominator count different sets. The entries avg_deg_conn_out_out and avg_deg_conn_in_in, where the two match, agree with the definition. Manifest entries avg_deg_conn, avg_deg_conn_weighted, avg_deg_conn_subset (differs_when directed); test scripts/tests/test_definition_fixed_points.py works the two-arc example by hand",
+  "evidence": "NetworkX's source was read (BSD): for a directed graph the neighbours are taken from G.neighbors (successors) whatever source says, while the degree that divides the sum follows source ('in+out': the total degree), so numerator and denominator count different sets. The entries avg_deg_conn_out_out and avg_deg_conn_in_in, where the two match, agree with the definition on every network without parallel edges. Manifest entries avg_deg_conn, avg_deg_conn_weighted, avg_deg_conn_subset (differs_when directed); test scripts/tests/test_definition_fixed_points.py works the two-arc example by hand",
   "references": [
    "pastorsatorras2001dynamical"
   ],
@@ -3450,6 +3450,26 @@
   "references": [],
   "last_tested": {
    "version": "2.7.2",
+   "date": "2026-12-24"
+  }
+ },
+ {
+  "id": "F280",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "cut_measures",
+  "kind": "convention",
+  "status": "reproduced",
+  "title": "mixing_expansion with weights divides the weighted cut by twice the number of edges, not by twice their weight",
+  "reproduction": "import networkx as nx\nG = nx.Graph()\nG.add_weighted_edges_from([(0, 1, 3), (1, 2, 1), (2, 3, 4)])\nS, T = {0, 2}, {1, 3}\nfor scale in (1, 10):\n    for u, v, d in G.edges(data=True):\n        d['weight'] *= scale\n    cut = nx.cut_size(G, S, T, weight='weight')\n    print('cut', cut, 'total weight', G.size(weight='weight'), 'edges', G.number_of_edges(), 'mixing_expansion', round(nx.mixing_expansion(G, S, T, weight='weight'), 4))",
+  "observed": "On the path 0-1-2-3 with weights 3, 1 and 4, S = {0, 2} and T = the rest, every edge is cut: 1.3333 (8 over twice 3 edges), and 13.3333 with every weight ten times as large",
+  "expected": "0.5 both times where the total is counted in the weights like the cut (8 / 16, 80 / 160), so that an edge of weight w counts as w parallel edges; the documentation names the number of edges",
+  "evidence": "NetworkX's documentation calls the mixing expansion the quotient of the cut size and twice the number of edges in the graph, and says of `weight` only that edges without one count 1; the function returns that quotient, so it does what it documents and the difference is a convention. With weights the result is no share: les_miserables 0.888 where the share is 0.275, bea_use71 1112.17 where it is 0.212 (entry mixing_expansion_weighted, declared there; the tool's reading is the entry mixing_expansion_weighted_as_networkx). The harness divided by the total weight in NetworkX's name until 24 December 2026, so the comparison could not show it.",
+  "references": [],
+  "reproduction_env": "main",
+  "reproduction_output": "cut 8 total weight 8.0 edges 3 mixing_expansion 1.3333\ncut 80 total weight 80.0 edges 3 mixing_expansion 13.3333",
+  "last_tested": {
+   "version": "3.7",
    "date": "2026-12-24"
   }
  }

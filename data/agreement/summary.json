@@ -7,7 +7,7 @@
  },
  "fixtures": 37,
  "fixtures_not_judged": [],
- "known_keys_sha256": "23cf22933c7da96ffe4a1e33de72124de9f09d5ecbbf27f9a259ba4f17f08e33",
+ "known_keys_sha256": "a5d0880d30ffa8921651f3421409ee56b8578cc628c2b40451c31178837c8f1d",
  "pairs": {
   "agree": 74657,
   "bound": 223,
@@ -15,7 +15,7 @@
   "differs": 2,
   "documented": 4238,
   "vacuous": 1537,
-  "value_vs_undefined": 183
+  "value_vs_undefined": 182
  },
  "units": {
   "agree": 44041,
@@ -23,16 +23,15 @@
   "bound": 277,
   "constant": 1042,
   "convention": 1525,
-  "defect": 1,
   "differs": 1,
   "outside": 43,
   "unconfirmed": 44,
-  "undefined": 6724,
+  "undefined": 6725,
   "undefined_valued": 162,
   "vacuous": 1166
  },
- "required": 82291,
- "judged": 82291,
+ "required": 82290,
+ "judged": 82290,
  "stale_waivers": [
   "complete5_dir/assortativity_degree/bct",
   "complete6/assortativity_degree/bct",
@@ -125,11 +124,11 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "61e4043ee768184232c7453d7c2fa0f2b442d234e74d82db06720a30ab613f7d",
-   "lines": 82291
+   "sha256": "481dc806b2df3ca4a71bc4fa0bfc795e6ed5be9d3e2d8ed89797fbd6a3c2a162",
+   "lines": 82290
   },
   "units.csv": {
-   "sha256": "75f3c789e081fbb431411508e9b237e01e68b1be04a1666adc2930c0a2511b09",
+   "sha256": "646ad82a1240c3d29ebf5fc3185e3001f17d0cf4fe5a1ecf49c64260f4bfb88a",
    "lines": 56811
   }
  }

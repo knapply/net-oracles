@@ -6685,16 +6685,21 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.cut_size, volume, normalized_cut_size, conductance, edge_expansion, mixing_expansion, node_expansion, boundary_expansion with S = even nodes, T = the rest",
-  "outcome": "agrees",
+  "outcome": "no-value-on-some-inputs",
   "differs_when": [],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "NetworkX raises ZeroDivisionError where a set has volume 0 or no node, or the network no edge; the reference gives the quotient as an infinity or no number.",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
-  }
+  },
+  "no_value_on_inputs": [
+   "empty",
+   "pair",
+   "single_node"
+  ]
  },
  {
   "measure": "cut_measures",
@@ -6704,6 +6709,30 @@
   "scope": "any",
   "weights_required": false,
   "call": "the same functions with T = nodes v % 3 == 1",
+  "outcome": "no-value-on-some-inputs",
+  "differs_when": [],
+  "undefined_when": [],
+  "only_on": [],
+  "dimensions": [],
+  "note": "NetworkX raises ZeroDivisionError where a set has volume 0 or no node, or the network no edge; the reference gives the quotient as an infinity or no number.",
+  "tolerance": {
+   "rel": 1e-12,
+   "abs": 1e-12
+  },
+  "no_value_on_inputs": [
+   "empty",
+   "pair",
+   "single_node"
+  ]
+ },
+ {
+  "measure": "cut_measures",
+  "variant": "cut_measures_weighted",
+  "manifest": "manifest.d/cut_measures.yaml",
+  "tool": "networkx",
+  "scope": "any",
+  "weights_required": true,
+  "call": "nx.cut_size, volume, normalized_cut_size, conductance, edge_expansion with weight = 'weight'; node_expansion, boundary_expansion (counts of nodes)",
   "outcome": "agrees",
   "differs_when": [],
   "undefined_when": [],
@@ -6717,18 +6746,22 @@
  },
  {
   "measure": "cut_measures",
-  "variant": "cut_measures_weighted",
+  "variant": "mixing_expansion_weighted",
   "manifest": "manifest.d/cut_measures.yaml",
   "tool": "networkx",
   "scope": "any",
   "weights_required": true,
-  "call": "the same functions with weight = 'weight'",
-  "outcome": "agrees",
-  "differs_when": [],
+  "call": "nx.mixing_expansion(G, S, T, weight = 'weight')",
+  "outcome": "differs",
+  "differs_when": [
+   "weighted"
+  ],
   "undefined_when": [],
   "only_on": [],
-  "dimensions": [],
-  "note": "",
+  "dimensions": [
+   "weights"
+  ],
+  "note": "NetworkX divides the weighted cut by twice the number of edges, as its documentation says; the reference value divides it by twice their total weight. With every weight 1 the two are equal (finding F280).",
   "tolerance": {
    "rel": 1e-12,
    "abs": 1e-12
@@ -27394,12 +27427,14 @@
   "scope": "any",
   "weights_required": false,
   "call": "nx.transitivity and the mean of nx.shortest_path_length over connected pairs (simple undirected graph)",
-  "outcome": "agrees",
-  "differs_when": [],
+  "outcome": "differs",
+  "differs_when": [
+   "no_two_paths"
+  ],
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "Without a path of two edges the transitivity is 0 / 0: NetworkX returns 0, the reference gives no value.",
   "tolerance": {
    "rel": 1e-13,
    "abs": 1e-15
