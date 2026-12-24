@@ -205,6 +205,10 @@ def paths(e, fx):
         if fn == "paths_predecessors":
             return [tuple(v * (n + 1) + int(u) for u in sorted(set(allp[v]))) or (v * (n + 1) + n,)
                     for v in range(n)]
+        targets = range(n) if fn == "paths_count" else [n - 1]
+        if on_zero_cycle(allp, targets):
+            raise ValueError("a cycle of length 0 on the shortest paths: gt.all_shortest_paths walks "
+                             "it without end and crashes")
         reach = as_row(dist.a, n, w)
 
         def shortest(t):
@@ -221,6 +225,30 @@ def paths(e, fx):
         seqs = sorted({tuple(int(v) for v in p) for p in shortest(n - 1)})
         return [tuple(i * n + v for i, v in enumerate(p)) for p in seqs]
     return None
+
+
+def on_zero_cycle(preds, targets):
+    """Whether the arcs from a node to its shortest-path predecessors (preds[v], graph-tool's
+    all_predecessors) close a cycle that can be reached from one of the targets: a cycle whose
+    edges sum to 0, since each arc keeps the distance exact."""
+    state = {}                        # 1 on the current walk, 2 finished
+    for t in targets:
+        if t in state:
+            continue
+        state[t] = 1
+        stack = [(t, iter(set(map(int, preds[t]))))]
+        while stack:
+            v, it = stack[-1]
+            u = next(it, None)
+            if u is None:
+                state[v] = 2
+                stack.pop()
+            elif state.get(u) == 1:
+                return True
+            elif u not in state:
+                state[u] = 1
+                stack.append((u, iter(set(map(int, preds[u])))))
+    return False
 
 
 # ------------------------------------------------------------------ shared builders

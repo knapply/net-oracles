@@ -44,7 +44,9 @@ any) and `when`: graph tags of which the graph must carry at least one
 (default any graph). Every key has `within`, the size of the disagreement it
 explains, so that one that grows past the size recorded is no longer known:
 
-    abs        |a - b| <= abs, element by element
+    abs        |a - b| <= abs, element by element; [x, y, ...] bounds column by column rows of that
+               many numbers (a seed sample's quality and number of groups), and no other bound of size
+               stands beside it
     rel        plus rel * max(|a|, |b|) (below 1: at 1 it bounds nothing)
     peak       plus peak * the largest finite magnitude of the side the key does not blame
                (of the smaller side for a key of any side)
@@ -63,6 +65,9 @@ must lie in the measure's range (harness/value_ranges.tsv, its ends for the grap
 `outside = true` lets the blamed tool's leave it (either side's for a key of any side).
 scripts/key_teeth.py plants gross errors on every key and holds that none is known through it.
 
+`same_as`: ORACLE/ENTRY (optional) names the output, on the same graph, that the tool's whole wrong
+output must equal (at the entry's tolerance), as `expect` does in the manifest.
+
 Classes: `oracle_bug` (a tool, or the oracle script
 that feeds it, gives a wrong value), `convention` (the tool follows another
 convention, or the input is outside the measure's domain) and `harness`
@@ -71,7 +76,7 @@ declare, an input the two scripts build differently).
 
 A disagreement is `known` when one of its sides is the `tool` of a known key of the entry
 whose `against` admits the other side, whose `when` the graph meets and
-whose `within` the two values meet, whose `gives`, `other` and `cause` they meet, and a third side bears the blame out. Without
+whose `within` the two values meet, whose `gives`, `other`, `cause` and `same_as` hold, and a third side bears the blame out. Without
 that last condition a key on x would explain a new bug of y, wherever the two are compared: so for the
 pair (x, y) of a key that blames x, the third sides with a value there are asked, the definition oracle
 alone where it answered, else every side that is not of the library of x or y (SAME_LIBRARY):
@@ -200,6 +205,9 @@ def load_known(kdir: Path = KNOWN, bounded: bool = True) -> dict[tuple[str, str]
                                  f"fuzz/causes.py: {', '.join(unknown)}")
             if r.get("outside", True) is not True:
                 raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `outside` is true or absent")
+            s = r.get("same_as")
+            if s is not None and (not isinstance(s, str) or s.count("/") != 1 or r.get("tool") == ANY):
+                raise ValueError(f"{p.name}: {r.get('entry')}/{r.get('tool')}: `same_as` is ORACLE/ENTRY, of one tool")
             r = dict(r, file=p.name)
             out[(r["entry"], r["tool"])].append(r)
     return out
@@ -272,7 +280,10 @@ def bad_within(w) -> str:
         return "is missing: the size of the disagreement the key explains"
     if set(w) - {*SIZES, "weighted", "nonfinite", "shape"}:
         return "has an unknown part"
-    nums = [w[k] for k in SIZES if k in w]
+    columns = w.get("abs") if isinstance(w.get("abs"), list) else None
+    if columns is not None and (not columns or "weighted" in w or any(k in w for k in SIZES if k != "abs")):
+        return "has an abs per column that is empty or stands beside another bound of size"
+    nums = [w[k] for k in SIZES if k in w and not (k == "abs" and columns)] + (columns or [])
     if any(isinstance(x, bool) or not isinstance(x, (int, float)) or not 0 <= x < float("inf") for x in nums):
         return "has a bound that is no finite number of at least 0"
     if w.get("rel", 0) >= 1:
@@ -584,7 +595,8 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
                     size = within_fn((a, b), st[a], st[b], spec.get("compare", "values"),
                                      bool(oa.get("partial")), bool(ob.get("partial")), between,
                                      top_weight(gdir / g, meta, blocks), meta["n"],
-                                     lambda: graph_of(gdir / g, meta, blocks), pair_tolerance(spec, oa, ob))
+                                     lambda: graph_of(gdir / g, meta, blocks), pair_tolerance(spec, oa, ob),
+                                     equals_fn(named_fn(vdir, g, entry, st), spec))
                     status, recs = resolve(known, entry, a, b, outcomes, st, tags, size)
                     row["status"] = status
                     row["class"] = ",".join(sorted({r["class"] for r in recs})) or "-"
@@ -676,12 +688,25 @@ def top_weight(gpath: Path, meta: dict, cache: dict) -> float:
     return cache["top"]
 
 
-def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=0, graph=None, tol=(0.0, 0.0)):
+def equals_fn(named, spec: dict):
+    """equals(key, values): whether the tool's `values` are the output the key's `same_as` names, at the
+    entry's own tolerance (`named(name)`: the values of another oracle on the graph)."""
+    tol = {k: float(v) for k, v in (spec.get("tolerance") or {}).items()}
+
+    def equals(r: dict, values) -> bool:
+        want = named(r["same_as"])
+        return isinstance(values, list) and want is not None and compare(
+            values, want, spec.get("compare", "values"), tol.get("rel", 0.0), tol.get("abs", 0.0))[0]
+    return equals
+
+
+def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=0, graph=None, tol=(0.0, 0.0),
+              equals=None):
     """fits(key): whether the values of the sides `names` are ones the key explains: they differ by no more
     than its `within`, both lie in the measure's range (a blamed one outside it only under `outside`), the
     side it does not blame gives its `other`, and its `cause` holds on the graph. `graph`: a function giving
     (the edges with their weights, whether directed), without which no key with a cause fits; `tol`: the
-    pair's (rel, abs) tolerance."""
+    pair's (rel, abs) tolerance; `equals`: equals_fn, without which no key with a `same_as` fits."""
     sizes: dict[float, dict] = {}
 
     def reasons(r: dict) -> bool:
@@ -694,6 +719,8 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
         if any(ranges.outside(rng, flat(v), size) for v in held):
             return False
         if r.get("other") is not None and not all_of(r["other"], o):
+            return False
+        if r.get("same_as") is not None and (equals is None or not equals(r, t)):
             return False
         if not cause_names(r):
             return True
@@ -715,6 +742,8 @@ def within_fn(names, va, vb, mode, pa=False, pb=False, between=None, top=1.0, n=
             side = "any" if blamed is None else "tool" if i == blamed else "other"
             if odd and w.get("nonfinite") not in ("any", side):
                 return False
+        if isinstance(w.get("abs"), list):
+            return len(d["columns"]) == len(w["abs"]) and all(x <= y for x, y in zip(d["columns"], w["abs"]))
         peak = min(d["peak"]) if blamed is None else d["peak"][1 - blamed]
         unit = top if w.get("weighted") else 1.0
         most = (float(w.get("abs", 0)) + float(w.get("pairs", 0)) * n * n) * unit + float(w.get("peak", 0)) * peak

@@ -59,7 +59,7 @@ MOST = 60               # nodes of a recorded graph
 PAIRS = 2               # pairs of a key for every side
 # keys as they stood before they named a cause (O28 and C32 of fuzz.md)
 FALSE_KEYS = (("leading_eigen", "igraph", "O28"), ("tree_minimal_branching", "networkx", "C32"))
-TIGHT = ("cause", "gives", "other")
+TIGHT = ("cause", "gives", "other", "same_as")
 
 
 def key_id(r: dict) -> str:
@@ -81,7 +81,8 @@ def allowed(r: dict, n: int, top: float, peak: float) -> float:
     """The distance the key's `within` allows an element of magnitude `peak` (fuzz/triage.py, Keys)."""
     w = r["within"]
     unit = max(1.0, top) if w.get("weighted") else 1.0
-    return unit * (w.get("abs", 0.0) + w.get("pairs", 0.0) * n * n) + (w.get("peak", 0.0) + w.get("rel", 0.0)) * peak
+    most = w.get("abs", 0.0)            # a bound per column: the widest
+    return unit * ((max(most) if isinstance(most, list) else most) + w.get("pairs", 0.0) * n * n) + (w.get("peak", 0.0) + w.get("rel", 0.0)) * peak
 
 
 def plants(v: list, mode: str, rng, size=0.0) -> list[tuple[str, list]]:
@@ -151,7 +152,7 @@ def judge(known, spec, g: Graph, sides: dict, x: str, o: str) -> tuple[str, list
     oa, ob = spec["oracles"][a] or {}, spec["oracles"][b] or {}
     fits = triage.within_fn((a, b), sides[a], sides[b], spec.get("compare", "values"), bool(oa.get("partial")),
                             bool(ob.get("partial")), None, triage.top_weight(g.path, g.meta, g.cache), g.meta["n"],
-                            g.edges, triage.pair_tolerance(spec, oa, ob))
+                            g.edges, triage.pair_tolerance(spec, oa, ob), triage.equals_fn(g.named.get, spec))
     return triage.resolve(known, spec["entry"], a, b, oc, sides, g.tags, fits)
 
 
@@ -206,10 +207,12 @@ def lacks_cause(r: dict, g: Graph, v: list) -> bool | None:
     return True if True in said else None if None in said or not said else False
 
 
-def other_entries(spec: dict, vdir: Path, graph: str, entry: str) -> dict:
-    """The outputs of other entries that a `same_as` form of the entry's oracles names."""
+def other_entries(spec: dict, vdir: Path, graph: str, r: dict) -> dict:
+    """The outputs of other entries that the key's `same_as`, or that form of the entry's oracles, names."""
+    entry = r["entry"]
     named = triage.named_fn(vdir, graph, entry, {})
     got = {nm: named(nm) for b in spec["oracles"].values() for nm in dmod.same_as((b or {}).get("expect")) if "/" in nm}
+    got |= {nm: named(nm) for nm in [r.get("same_as")] if nm}
     return {nm: v for nm, v in got.items() if v is not None}
 
 
@@ -224,6 +227,10 @@ def build(packs: list[Path], known: dict, manifest: dict) -> dict:
             if (d / "meta.json").exists():
                 g = Graph(d, d.name)
                 # two runs name their graphs alike: the recorded name says which one it is
+                # a tag of the vocabulary that is newer than the pack
+                g.meta["tags"] = sorted(set(g.meta["tags"]) | structure_tags(
+                    g.meta["n"], [e[:2] for e in g.edges()[0]], g.meta["directed"], None, None) - {"onemode", "edgeless"})
+                g.tags = triage.tags_of(g.meta)
                 g.source, g.name = g.name, digest([g.meta["n"], g.meta["directed"], (d / "edges.csv").read_text()])
                 graphs.append((g, p / "values"))
     graphs.sort(key=lambda gv: (gv[0].meta["n"], len(gv[0].edges()[0]), gv[0].name))
@@ -242,7 +249,7 @@ def build(packs: list[Path], known: dict, manifest: dict) -> dict:
                     continue
                 st = triage.side_states(spec, g.source, g.tags, vdir, r["entry"])
                 sides = {o: v for o, v in st.items() if isinstance(v, list)}
-                g.named = other_entries(spec, vdir, g.source, r["entry"])
+                g.named = other_entries(spec, vdir, g.source, r)
                 for x, o in pairs_of(r, sides):
                     status, recs = judge({(r["entry"], r["tool"]): [r]}, spec, g, sides, x, o)
                     if status == "agree" and sides[o]:
@@ -259,7 +266,7 @@ def build(packs: list[Path], known: dict, manifest: dict) -> dict:
                     "meta": {k: g.meta[k] for k in ("n", "directed", "weighted", "tags")},
                     "edges": (g.path / "edges.csv").read_text().splitlines()})
                 out["values"].setdefault(g.name, {})[r["entry"]] = {
-                    k: encode(v) for k, v in sorted({**sides, **other_entries(spec, vdirs[id(g)], g.source, r["entry"])}.items())}
+                    k: encode(v) for k, v in sorted({**sides, **other_entries(spec, vdirs[id(g)], g.source, r)}.items())}
                 out["keys"].setdefault(key_id(r), []).append([g.name, x, o])
     return {k: dict(sorted(v.items())) for k, v in out.items()}
 
@@ -318,7 +325,7 @@ def said(row: dict) -> str:
 def problems(rows: list[dict], listed: list[dict], pin: int | None) -> list[str]:
     fails = {r["key"]: said(r) for r in rows if said(r)}
     names = [key_id(x) for x in listed]
-    out = [f"{k}: {why}; tie it to its cause (cause, gives, other: fuzz/causes.py), or list it in {LIST.name}"
+    out = [f"{k}: {why}; tie it to its cause (cause, gives, other, same_as: fuzz/causes.py), or list it in {LIST.name}"
            for k, why in sorted(fails.items()) if k not in names]
     out += [f"{LIST.name}: {k} explains no plant by now, or is gone: remove the line" for k in names if k not in fails]
     out += [f"{LIST.name}: {k} is listed twice" for k, n in collections.Counter(names).items() if n > 1]

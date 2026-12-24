@@ -1396,6 +1396,7 @@ def difference(a, b, mode: str, partial_a: bool = False, partial_b: bool = False
     """How far apart the values a and b are, for the bounds of a known key (fuzz/triage.py, `within`):
 
     excess     the largest |a_i - b_i| - rel * max(|a_i|, |b_i|) over the elements finite on both sides
+    columns    the same by column of the rows, empty where the rows are of more than one length
     peak       the largest finite magnitude of each side, a then b
     nonfinite  per side, whether it has a NaN, NA or infinity where the other side has not the same
     shape      whether the two are no lists of numbers in the same places: another length, or labels
@@ -1406,12 +1407,14 @@ def difference(a, b, mode: str, partial_a: bool = False, partial_b: bool = False
     base = "values" if mode in BOUNDS or mode == "distribution" else mode
     a, b = canonical(uniform(a, base), base), canonical(uniform(b, base), base)
     ta, tb = [v if isinstance(v, tuple) else (v,) for v in a], [v if isinstance(v, tuple) else (v,) for v in b]
-    out = {"excess": 0.0, "peak": (_peak(ta), _peak(tb)), "nonfinite": (False, False), "shape": False}
+    out = {"excess": 0.0, "peak": (_peak(ta), _peak(tb)), "nonfinite": (False, False), "shape": False, "columns": []}
     if mode in ("partition", "sets") or len(ta) != len(tb) or any(len(x) != len(y) for x, y in zip(ta, tb)):
         return dict(out, shape=True)
     if mode != "values" or partial_a or partial_b:
         between = None
     odd_a = odd_b = False
+    if len({len(x) for x in ta}) == 1:
+        out["columns"] = [0.0] * len(ta[0])
     for i, (x, y) in enumerate(zip(ta, tb)):
         for j, (p, q) in enumerate(zip(x, y)):
             if partial_a and p != p or partial_b and q != q:
@@ -1420,7 +1423,10 @@ def difference(a, b, mode: str, partial_a: bool = False, partial_b: bool = False
                     and between[0][i] != between[0][j] and near_zero(p, between[1]) and near_zero(q, between[1]):
                 continue
             if math.isfinite(p) and math.isfinite(q):
-                out["excess"] = max(out["excess"], abs(p - q) - rel * max(abs(p), abs(q)))
+                gap = abs(p - q) - rel * max(abs(p), abs(q))
+                out["excess"] = max(out["excess"], gap)
+                if out["columns"]:
+                    out["columns"][j] = max(out["columns"][j], gap)
             elif not close(p, q, 0.0, 0.0):
                 odd_a, odd_b = odd_a or not math.isfinite(p), odd_b or not math.isfinite(q)
     return dict(out, nonfinite=(odd_a, odd_b))

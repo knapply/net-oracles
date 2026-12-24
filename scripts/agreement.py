@@ -442,7 +442,8 @@ def known_for(known: dict, entry: str, a: str, b: str, tags: set, values=None, m
     constants of `gives`, where the key has it.
     `graph`: its number of nodes and the largest |weight|, for the bounds given per pair or per weight, and
     a function giving its weighted edges and whether it is directed, without which no key with a cause fits.
-    `tol`: the pair's {abs, rel}."""
+    `tol`: the pair's {abs, rel}. A key with `same_as` explains nothing here: the manifest's own `expect`
+    names the fixtures."""
     fits = None
     if values is not None:
         va, vb, pa, pb = values

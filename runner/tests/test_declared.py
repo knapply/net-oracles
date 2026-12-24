@@ -1,7 +1,11 @@
 """runner/declared.py: the forms of a documented difference (`expect`, harness/declared.md) and
 their verdict on a tool's vector against the established one."""
+import json
 import math
 import unittest
+from pathlib import Path
+
+import yaml
 
 from runner import declared as d
 
@@ -88,6 +92,37 @@ class Holds(unittest.TestCase):
         self.assertEqual(d.holds_pair([{"values": [0]}], a, [{"scale": 2}], [1.0, 2.0, 7.0], TOL)[0], False)
         self.assertEqual(d.holds_pair([{"values": [0]}], a, None, X, TOL)[0], True)
         self.assertIsNone(d.holds_pair(None, a, None, b, TOL)[0])
+
+
+class CurrentFlowRests(unittest.TestCase):
+    """The current-flow entries that subtract a constant from a throughput declare the solve's
+    rounding relative to the throughput (an absolute part), not to the small rest: every committed
+    value holds at the runner's one-sided tolerance, and ten times the bound does not."""
+
+    def test_the_bound_holds_and_ten_times_it_does_not(self):
+        root = Path(__file__).resolve().parent.parent.parent
+        manifest = yaml.safe_load((root / "harness" / "manifest" / "centrality_extra.yaml").read_text())
+        fixture = "real_small_senate_month"
+        n = json.loads((root / "harness" / "fixtures" / fixture / "meta.json").read_text())["n"]
+
+        def golden(tool, entry):
+            path = root / "harness" / "golden" / tool / fixture / f"{entry}.csv"
+            return [float(x) for x in path.read_text().split()[1:]]
+        for entry, term in (("cx_cfb_subset_nx", 1 / (n - 2)),
+                            ("cx_cfb_subset", 107 / (2 * (n - 1) * (n - 2)))):
+            spec = manifest[entry]
+            block = spec["oracles"]["networkx"]
+            within = block["expect"][0]["within"]
+            self.assertLessEqual(within["abs"], within["rel"] * term, entry)     # derived, not fitted
+            tol = {k: float(v) for k, v in spec["tolerance"].items()}
+            exact, tool = golden("definition", entry), golden("networkx", entry)
+            self.assertIs(d.holds(block["expect"], tool, exact, tol)[0], True, entry)
+            for i in (111, 102, 0):
+                bound = within["abs"] + within["rel"] * abs(exact[i])
+                for sign in (1, -1):
+                    planted = list(exact)
+                    planted[i] += math.copysign(10 * bound, sign)
+                    self.assertIs(d.holds(block["expect"], planted, exact, tol)[0], False, (entry, i))
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@
   "weighted": false,
   "tags": [
     "onemode",
+    "periodic",
     "symmetric_nodes"
   ],
   "source": "synthetic"

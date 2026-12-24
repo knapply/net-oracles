@@ -21,7 +21,7 @@ from __future__ import annotations
 import math
 from collections import defaultdict
 from fractions import Fraction
-from functools import cached_property
+from functools import cached_property, lru_cache
 
 CAUSES: dict = {}
 
@@ -361,10 +361,12 @@ def parallel_on_cycle(c) -> bool:
 
 # ------------------------------------------------------------ variances that are 0
 
-def _constant_ends(c, value) -> bool:
+def _constant_ends(c, value, keep=lambda u: True) -> bool:
+    """Whether the arcs that leave a node of `keep` all start, or all end, at one value."""
     ends = [(u, v) for u, v, _w in c.edges]
     if not c.directed:
         ends += [(v, u) for u, v in ends]
+    ends = [e for e in ends if keep(e[0])]
     if not ends:
         return True
     src, tgt = [value(u, 0) for u, _v in ends], [value(v, 1) for _u, v in ends]
@@ -403,6 +405,12 @@ def strength_variance_zero(c) -> bool:
 def value_variance_zero(c) -> bool:
     """Every edge starts, or every edge ends, at the same node value (7 v) % 5: the coefficient is 0/0."""
     return _constant_ends(c, lambda v, _end: (7 * v) % 5) and _rounding_of_nothing(c)
+
+
+@cause
+def subset_variance_zero(c) -> bool:
+    """As value_variance_zero, over the arcs that leave an even node (the node set of the entry)."""
+    return _constant_ends(c, lambda v, _end: (7 * v) % 5, lambda u: u % 2 == 0) and _rounding_of_nothing(c)
 
 
 # ------------------------------------------------------------ eigenvalues
@@ -1275,11 +1283,11 @@ def two_consensus_fits(c) -> bool:
 
 @cause
 def seed_laws_near(c) -> bool:
-    """Two libraries' samples of (modularity, number of groups): at equal ranks at most 0.05 of modularity and
-    two groups apart."""
+    """Two libraries' samples of (modularity, number of groups): at equal ranks at most 0.082 of modularity and
+    three groups apart, the farthest any two seeds were on 121 samples of random graphs and the corpus."""
     if not c.t or len(c.t) != len(c.o) or any(len(r) != 2 for r in c.t + c.o):
         return False
-    return all(abs(x - y) <= most for k, most in ((0, 0.05), (1, 2))
+    return all(abs(x - y) <= most for k, most in ((0, 0.0821), (1, 3))
                for x, y in zip(sorted(r[k] for r in c.t), sorted(r[k] for r in c.o)))
 
 
@@ -1288,3 +1296,101 @@ def few_relabelings(c) -> bool:
     """At most five nodes: 120 relabelings or fewer, so that the ones that tie with the observed statistic, or
     leave the regression without an estimate, are a visible share of them."""
     return 2 <= c.n <= 5
+
+
+@lru_cache(maxsize=256)
+def _lost_ties(n: int, directed: bool, edges: tuple) -> bool:
+    """Whether shortest paths under the lengths 1 / w tie otherwise in double precision than exactly: from
+    some source the arcs (u, v) with d(u) + 1 / w = d(v), d the sums a Dijkstra search forms from the source
+    on, are not the arcs that satisfy it in rational arithmetic. A tool that compares lengths with == then drops
+    a path (1/3 + 1/6 against 1/2) or adds one; without it, it counts the exact paths. Edges of weight 0 are
+    no ties and loops lie on no path; a negative weight has no such length (False)."""
+    import heapq
+    if any(w < 0 for *_e, w in edges):
+        return False
+    edges = [(u, v, w) for u, v, w in edges if u != v and w > 0]
+    exact = {w: 1 / Fraction(w) for *_e, w in edges}
+    # multiples of one power of two whose sums fit 53 bits add without rounding: nothing is lost
+    grid = max((x.denominator for x in exact.values()), default=1)
+    if all(x.denominator & (x.denominator - 1) == 0 for x in exact.values()) \
+            and n * max(exact.values(), default=0) * grid < 2 ** 53:
+        return False
+    # lengths as whole numbers of a common unit, where that unit is not absurdly small
+    unit = math.lcm(*(x.denominator for x in exact.values()))
+    if unit.bit_length() < 2000:
+        exact = {w: int(x * unit) for w, x in exact.items()}
+    adj: list[list] = [[] for _ in range(n)]
+    for u, v, w in edges:
+        adj[u].append((v, (1 / w, exact[w])))
+        if not directed:
+            adj[v].append((u, (1 / w, exact[w])))
+
+    def distances(s: int, k: int) -> dict:
+        d = {s: 0 if k else 0.0}
+        heap = [(d[s], s)]
+        while heap:
+            x, u = heapq.heappop(heap)
+            if x > d[u]:
+                continue
+            for v, length in adj[u]:
+                y = x + length[k]
+                if v not in d or y < d[v]:
+                    d[v] = y
+                    heapq.heappush(heap, (y, v))
+        return d
+
+    def lost(s: int) -> bool:
+        d = distances(s, 0)
+        # both sets of tight arcs lie among the arcs within rounding of a tie; one such arc a node is no tie
+        near = [(u, v, length) for u in d for v, length in adj[u] if d[u] + length[0] <= d[v] * (1 + 1e-9)]
+        if len({v for _u, v, _l in near}) == len(near):
+            return False
+        x = distances(s, 1)
+        return any((d[u] + length[0] == d[v]) != (x[u] + length[1] == x[v]) for u, v, length in near)
+    return any(lost(s) for s in range(n))
+
+
+@cause
+def lost_ties(c) -> bool:
+    """A tie of path lengths 1 / w that double precision loses, on some shortest path (_lost_ties)."""
+    return _lost_ties(c.n, c.directed, tuple(c.edges))
+
+
+@cause
+def subset_value_missing(c) -> bool:
+    """An arc leaves an even node for a node whose value, (7 v) % 5, no even node has (the node set and the
+    values of the assort_*_subset entries): the arc NetworkX drops (F133). From 9 nodes on the even nodes have
+    all five values."""
+    held = {(7 * v) % 5 for v in range(0, c.n, 2)}
+    arcs = [(u, v) for u, v, _w in c.edges] + ([] if c.directed else [(v, u) for u, v, _w in c.edges])
+    return any(u % 2 == 0 and (7 * v) % 5 not in held for u, v in arcs)
+
+
+@cause
+def period_iterate(c) -> bool:
+    """The digraph's cycle lengths share a divisor, the other side's value is its Perron vector (unit length,
+    nonnegative), and the tool's is the iterate x <- A x from the uniform vector that an iteration of 100,000
+    steps stops at (or one step to either side), which alternates."""
+    import numpy as np
+    if not c.directed or len(c.t) != c.n or len(c.o) != c.n or any(len(r) != 1 for r in c.t + c.o):
+        return False
+    a = np.zeros((c.n, c.n))
+    for u, v, _w in c.ties:
+        a[u, v] = 1.0
+    t, o = (np.array([r[0] for r in s]) for s in (c.t, c.o))
+    if not (np.isfinite(t).all() and np.isfinite(o).all()) or o.min() < -1e-9 or abs(np.linalg.norm(o) - 1) > 1e-6:
+        return False
+    if np.abs(a @ o - (o @ a @ o) * o).max() > 1e-6 * max(1.0, a.sum(axis=1).max()):
+        return False
+    power, x, k = a, np.ones(c.n), 99_999          # A^k by squaring, scaled as it goes
+    while k:
+        if k % 2:
+            x = power @ x
+            if not x.max() > 0:
+                return False
+            x /= x.max()
+        k //= 2
+        power = power @ power
+        power /= max(power.max(), 1e-300)
+    steps = [x, a @ x, a @ (a @ x)]
+    return min(np.abs(y / np.linalg.norm(y) - t).max() for y in steps) <= 1e-6

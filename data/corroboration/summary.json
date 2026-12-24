@@ -2,21 +2,21 @@
  "schema": 1,
  "rule": "agreement/lineage.toml; corroborated = two or more lineages agree",
  "counts": {
-  "uncorroborated_entries": 157,
+  "uncorroborated_entries": 154,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5990,
+  "uncorroborated_rows": 5900,
   "unexplained_entries": 0,
   "constant_entries": 54
  },
  "pin": {
-  "uncorroborated_entries": 157,
+  "uncorroborated_entries": 154,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 5990,
+  "uncorroborated_rows": 5900,
   "unexplained_entries": 0,
   "constant_entries": 54
  },
  "raise": {
-  "rows": 1657,
+  "rows": 1632,
   "entries": 3,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -29,23 +29,23 @@
  },
  "entries": {
   "constant": 54,
-  "corroborated": 975,
+  "corroborated": 978,
   "no-reference": 37,
   "partial": 303,
-  "uncorroborated": 157
+  "uncorroborated": 154
  },
  "rows": {
   "constant": 1470,
-  "corroborated": 29996,
-  "single": 5526,
+  "corroborated": 30086,
+  "single": 5436,
   "split": 464,
   "unchecked": 7175
  },
  "corroborated_by": {
   "value_checked_rows": 35986,
-  "corroborated_rows": 29996,
+  "corroborated_rows": 30086,
   "two_tools": 10316,
-  "definition_tool": 19083,
+  "definition_tool": 19173,
   "tool_answer": 308,
   "definition_answer": 289,
   "definition_tool_in_tool_area": 2510,
@@ -711,6 +711,16 @@
   },
   {
    "fixture": "complete5_dir",
+   "entry": "motif_census_4_directed",
+   "a": "definition",
+   "b": "igraph",
+   "plant": "ulp",
+   "expect": "differs",
+   "outcome": "differs",
+   "ok": true
+  },
+  {
+   "fixture": "complete5_dir",
    "entry": "network_autocorrelation_correlation",
    "a": "definition",
    "b": "sna",
@@ -1131,15 +1141,15 @@
   }
  ],
  "vectors": {
-  "value": 88725,
-  "uncorroborated": 10535,
+  "value": 88715,
+  "uncorroborated": 10339,
   "uncorroborated_by_oracle": {
-   "definition": 5530,
-   "networkx": 3853,
+   "definition": 5440,
+   "networkx": 3816,
    "stats": 213,
-   "pyigraph": 210,
+   "pyigraph": 194,
    "homophily": 183,
-   "igraph": 165,
+   "igraph": 112,
    "sna": 110,
    "ergm": 96,
    "concorr": 57,
@@ -1339,7 +1349,7 @@
    "uncorroborated": 2
   },
   "motifs_directed4": {
-   "uncorroborated": 1
+   "corroborated": 1
   },
   "nx_order": {
    "corroborated": 7,
@@ -1441,17 +1451,16 @@
    "partial": 9
   },
   "topography": {
-   "corroborated": 38,
+   "corroborated": 39,
    "partial": 3,
-   "uncorroborated": 2
+   "uncorroborated": 1
   },
   "traversal": {
    "uncorroborated": 19
   },
   "traversal_b": {
-   "corroborated": 25,
-   "partial": 2,
-   "uncorroborated": 1
+   "corroborated": 26,
+   "partial": 2
   },
   "trees": {
    "corroborated": 21,
@@ -1476,8 +1485,8 @@
  "lanes": {
   "N11a": 20,
   "N11b": 76,
-  "N11c": 148,
-  "N11d": 253
+  "N11c": 147,
+  "N11d": 251
  },
  "no_second_source": {
   "kinds": {
@@ -1557,10 +1566,6 @@
    "centralization_closeness_sna": {
     "kind": "restated",
     "reason": "the divisor on directed graphs is sna's (n - 1)^2 / n, which is not a maximum of the index it divides (the out-star on four nodes gives 4/3) What would corroborate it: the undivided sum of differences compared with a second tool, or a maximum derived by enumeration for directed graphs"
-   },
-   "centralization_degree": {
-    "kind": "restated",
-    "reason": "the divisor is igraph's: with a loop allowed at every node it is (n - 1) n on an undirected graph, which the star without loops does not attain (Freeman's is (n - 1)(n - 2)), and 2 (n - 1)^2 for the total degree of a directed one What would corroborate it: a second tool with a loop allowed in the maximum; Freeman's own divisor is held by centralization_degree_ucinet and the sna entries"
    },
    "centralization_eigenvector": {
     "kind": "restated",
@@ -1790,10 +1795,6 @@
     "kind": "undefined",
     "reason": "These ergm pages are valued-only (B wraps binary terms for valued models): they need a valued network with a response, and every ergm network here is binary, so every fixture is declared undefined and there is no value to corroborate."
    },
-   "gb_dedensify": {
-    "kind": "restated",
-    "reason": "Maccioni and Abadi (2016) give no count to compare, and the two readings that fix it are NetworkX's: the threshold is on in-degree alone, and a compressor stands for one set of nodes with exactly the same high-degree neighbours, kept where it saves edges What would corroborate it: a second implementation of the paper's dedensification, or a worked example whose compressors the paper counts"
-   },
    "gen_gale_ryser": {
     "kind": "restated",
     "reason": "the theorems of Gale and Ryser prove that a realization exists; which one is built rests on the row order and the choice among equal columns, and the one written is the one igraph documents for its largest-first method What would corroborate it: a property entry (a simple bipartite graph with the asked degrees), which any realization passes, or a second tool with the same documented order"
@@ -1953,10 +1954,6 @@
    "mixing_degree_subset_both_ends": {
     "kind": "restated",
     "reason": "NetworkX's reading of a set of nodes, against its own documentation (F133): an edge counts only when both ends are in the set, or when the value at its other end is one the set holds; written out so that the tool's declared difference in the plain entries is held to a value What would corroborate it: nothing needs to: the entries exist to test NetworkX's declared difference, and mixing_degree_subset, assort_degree_subset and assort_numeric_subset are the measures a tool should be held to"
-   },
-   "motif_census_4_directed": {
-    "kind": "restated",
-    "reason": "the counts are independent (every connected set of four nodes, brought to a canonical form), but the order of the 199 classes is igraph's isoclass numbering, read from igraph into the definition: which count belongs to which class rests on igraph alone What would corroborate it: the census keyed by a canonical form of each class (its smallest adjacency code) instead of igraph's number, or a second tool's census mapped by isomorphism"
    },
    "nx_edge_betweenness_partition": {
     "kind": "restated",
@@ -2275,14 +2272,14 @@
   "unexplained": []
  },
  "restated": {
-  "entries": 178,
+  "entries": 175,
   "by_status": {
    "constant": 1,
    "corroborated": 3,
    "partial": 33,
-   "uncorroborated": 141
+   "uncorroborated": 138
   },
-  "rows_one_source": 4563
+  "rows_one_source": 4473
  },
  "families": [
   {
@@ -37121,7 +37118,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "deee5adfd9edb41b847f86b4e1bd0574ff0da115ab48578d66dee75bcbdc2781",
+   "sha256": "2077476f763919a3d86bd847394ad44c16cdec51b3eb3dbc03ebe95ed0caf692",
    "lines": 44631
   }
  }

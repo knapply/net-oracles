@@ -267,10 +267,10 @@ def explains(x: dict, spec: dict, t, o, tol: dict, partial=(False, False)) -> st
 
 def summary_keys(known: dict, e: str, a: str, b: str, tags: set) -> list[dict]:
     """The known keys of a pair by their `when` and `against` alone (scripts/agreement.py known_for reads
-    the sizes from full vectors). A key with `gives`, `other` or a `cause` is left out: a
+    the sizes from full vectors). A key with `gives`, `other`, a `cause` or `same_as` is left out: a
     summary does not show every value, and the sized lane reads no edges."""
     return [r for side, other in ((a, b), (b, a), (ag.ANY, None)) for r in known.get((e, side), [])
-            if r.get("gives") is None and not r.get("cause") and r.get("other") is None and ("when" not in r or set(r["when"]) & tags)
+            if not any(r.get(k) for k in ("gives", "other", "cause", "same_as")) and ("when" not in r or set(r["when"]) & tags)
             and (r.get("against") is None or other in r["against"])]
 
 
@@ -279,6 +279,8 @@ def summary_within(r: dict, spec: dict, va, vb, a: str, n: int, partial) -> bool
     (fuzz/triage.py): `peak` reads the summaries' extremes, weights count as 1 (`weighted` can only
     narrow), and a NaN or an infinity on one side alone is never within."""
     w = r.get("within") or {}
+    if isinstance(w.get("abs"), list):          # bounds by column, which a summary does not keep apart
+        return False
     if va[0] != vb[0]:
         return bool(w.get("shape"))
     if va[1]["n"] != vb[1]["n"] or va[1]["kind"] == "tuple" or vb[1]["kind"] == "tuple":

@@ -1190,8 +1190,10 @@ eigenvector_networkx:
         x + A^T x (rustworkx-core centrality.rs) converges only like 1/k; at tol = 1e-14 it raises
         FailedToConverge after max_iter = 100000 steps. On glottolog_chibchan and go_slim
         rustworkx's power iteration does not converge in 100000 iterations (FailedToConverge).
-        On copenhagen, glottolog_full, house_session and minnesota rustworkx's power iteration does
-        not converge in 100000 steps either (FailedToConverge, sized run 51437316063).
+        On copenhagen, glottolog_full, house_session and minnesota the script's stopping rule, tol =
+        1e-14 within 100000 steps, is not met either (FailedToConverge, sized run 51437316063). That is
+        the rule of the script, not a vector left undefined: rustworkx converges on copenhagen and
+        glottolog_full at tol = 1e-13 and on house_session at 1e-12.
     graphblas:
       call: "nx.eigenvector_centrality(G simple, tol = 1e-14, backend = 'graphblas')"
       power_tol: 1.0e-14
