@@ -46,14 +46,19 @@ nxp_eigenvector:
       power_tol: 1.0e-6
       tolerance: {rel: 0, abs: 8.4e-4}  # the largest stopping-rule bound over the fixtures (gnp_dir_sparse); measured at most 2.3e-5 (gnp_und_sparse)
       undefined_when: [multi_edges]
-      undefined_on: [pair, real_small_activsg200, real_small_glottolog_chibchan, real_small_osm_village, real_small_senate_month]
+      undefined_on: [pair, real_small_activsg200, real_small_glottolog_chibchan, real_small_osm_village, real_small_senate_month,
+        real_mid_fem_mesh2d, real_mid_minnesota, real_mid_us_counties]
       undefined_reason: >-
         NetworkX does not implement eigenvector_centrality for multigraphs.
         On the fixtures listed its iteration has not met the stopping rule
         after 100 steps and it raises PowerIterationFailedConvergence: no
         value from the tool. The vector exists on activsg200, osm_village and
         senate_month (the definition gives it); pair and glottolog_chibchan
-        have none.
+        have none. Our call passes max_iter 100 and tol 1e-6 (NetworkX's
+        defaults). The three mid networks have the vector too: their largest
+        eigenvalue is simple (8.99396 before 8.98490 on fem_mesh2d, 3.23240
+        before 3.23194 on minnesota, 6.73143 before 6.65743 on us_counties),
+        and the iteration closes gaps this small in more than 100 steps.
 
 nxp_eigenvector_weighted_capped:
   non_numbers: [NA]
@@ -82,13 +87,17 @@ nxp_eigenvector_weighted_capped:
       power_tol: 1.0e-6
       tolerance: {rel: 0, abs: 5.5e-4}  # the largest stopping-rule bound over the fixtures (les_miserables); measured at most 1.3e-5 (les_miserables)
       undefined_when: [multi_edges, negative_weights]
-      undefined_on: [real_small_activsg200, real_small_osm_village, real_small_state_migration, real_weights_und, twomode_weighted, uniform_weights, weighted_und]
+      undefined_on: [real_small_activsg200, real_small_osm_village, real_small_state_migration, real_weights_und, twomode_weighted, uniform_weights, weighted_und,
+        mid_plc_und_real_3000, real_mid_clics3]
       undefined_reason: >-
         NetworkX does not implement eigenvector_centrality for multigraphs,
         and a negative weight leaves no Perron vector. On the fixtures listed
         its iteration has not met the stopping rule after 21 steps and it
         raises PowerIterationFailedConvergence: no value from the tool, though
-        the vector exists (the definition gives it).
+        the vector exists (the definition gives it). Our call passes max_iter
+        21 and tol 1e-6. On the two mid networks the largest eigenvalue is
+        simple as well (27.69 before 22.19 on plc_und_real_3000, 124.30 before
+        119.42 on clics3), so the vector exists there.
 
 nxp_katz:
   non_numbers: [NA]
@@ -104,13 +113,15 @@ nxp_katz:
       power_tol: 1.0e-6
       tolerance: {rel: 0, abs: 1.3e-6}  # the largest stopping-rule bound over the fixtures (les_miserables); measured at most 1.2e-7 (les_miserables)
       undefined_when: [multi_edges]
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration, mid_dense_und_1000, real_mid_hemibrain_mb]
       undefined_reason: >-
         NetworkX does not implement katz_centrality for multigraphs. On the
         fixtures listed alpha rho(A) >= 1, the series diverges (the definition
         reports no value, NA), and NetworkX's iteration runs out of its 1000
         steps and raises PowerIterationFailedConvergence: no value from the
-        tool, and no statement from it that none exists.
+        tool, and no statement from it that none exists. Our call passes alpha
+        0.05, max_iter 1000 and tol 1e-6; on the mid networks rho(A) is 120.8
+        (dense_und_1000) and 84.5 (hemibrain_mb), so alpha rho(A) is 6.0 and 4.2.
 
 nxp_katz_weighted_raw:
   non_numbers: [NA]
@@ -132,14 +143,17 @@ nxp_katz_weighted_raw:
       power_tol: 1.0e-6
       tolerance: {rel: 0, abs: 9.2e-6}  # the largest stopping-rule bound over the fixtures (activsg200); measured at most 1.6e-6 (weighted_und)
       undefined_when: [multi_edges, negative_weights]
-      undefined_on: [les_miserables, real_small_osm_village, real_small_state_migration]
+      undefined_on: [les_miserables, real_small_osm_village, real_small_state_migration, mid_gnm_und_int_2500, real_mid_clics3, real_mid_hemibrain_mb]
       undefined_reason: >-
         NetworkX does not implement katz_centrality for multigraphs, and a
         negative weight leaves no Katz centrality (NetworkX returns numbers
         on senate_month all the same). On the fixtures listed alpha rho(A) >=
         1, the series diverges (the definition reports NA), and NetworkX's
         iteration runs out of its 1000 steps and raises
-        PowerIterationFailedConvergence: no value from the tool.
+        PowerIterationFailedConvergence: no value from the tool. Our call
+        passes alpha 0.02, max_iter 1000 and tol 1e-6; on the mid networks
+        alpha rho(A) is 1.2 (gnm_und_int_2500), 2.5 (clics3) and 18
+        (hemibrain_mb).
 
 nxp_pagerank:
   params: {fn: nxp_pagerank}
@@ -199,13 +213,18 @@ nxp_hits:
       call: "nx.hits(G) (h <- A A'h / max from uniform until sum |change| < tol, tol = 1e-8, at most 100 steps; graph read without weights)"
       power_step: 1.0e-8
       tolerance: {rel: 0, abs: 1.3e-6}  # the largest stopping-rule bound over the fixtures (go_slim); measured at most 1.6e-9 (go_slim)
-      undefined_on: [empty, single_node, real_small_activsg200, real_small_osm_village]
+      undefined_on: [empty, single_node, real_small_activsg200, real_small_osm_village, real_mid_activsg10k, real_mid_activsg2000,
+        real_mid_copenhagen, real_mid_fem_mesh2d, real_mid_minnesota, real_mid_osm_town, real_mid_us_counties]
       undefined_reason: >-
         NetworkX's iteration has not met its stopping rule after 100 steps
         and it raises PowerIterationFailedConvergence: no value from the
         tool. Without an edge (empty, single_node) it divides by a largest
         element of 0 and never meets the rule; on activsg200 and osm_village
-        the vectors exist (the definition gives them).
+        the vectors exist (the definition gives them). Our call passes
+        max_iter 100 and tol 1e-8 (NetworkX's defaults). On the seven mid
+        networks the leading singular value of A is simple, so the vectors
+        exist, but the second one is at 0.93 (osm_town) to 0.99993
+        (activsg2000) of it, too close for 100 steps.
 
 nxp_hits_raw_weighted:
   non_numbers: [NA]
@@ -231,14 +250,19 @@ nxp_hits_raw_weighted:
       power_step: 1.0e-8
       tolerance: {rel: 0, abs: 1.0e-7}  # the largest stopping-rule bound over the fixtures (real_weights_und); measured at most 2.0e-9 (real_weights_dir)
       undefined_when: [negative_weights]
-      undefined_on: [real_small_activsg200, real_small_state_migration]
+      undefined_on: [real_small_activsg200, real_small_state_migration, mid_gnm_dir_real_2500, mid_messy_dir_int_2000,
+        real_mid_activsg2000, real_mid_clics3, real_mid_osm_town]
       undefined_reason: >-
         With a negative weight there are no hubs and authorities (NetworkX
         returns numbers, some negative, on bea_use71 and senate_month). On
         activsg200 and state_migration its iteration has not met the stopping
         rule after 100 steps and it raises PowerIterationFailedConvergence:
         no value from the tool (on state_migration the vectors exist and the
-        definition gives them).
+        definition gives them). Our call passes max_iter 100 and tol 1e-8
+        (NetworkX's defaults). On the five mid networks the leading singular
+        value of the weighted A is simple, so the vectors exist, but the
+        second one is at 0.91 (gnm_dir_real_2500) to 0.9999998 (activsg2000)
+        of it, too close for 100 steps.
 
 nxp_google:
   params: {fn: nxp_google}

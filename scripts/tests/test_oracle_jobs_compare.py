@@ -336,6 +336,11 @@ if __name__ == "__main__":
 
 
 class PrecisionRule(unittest.TestCase):
+    # A value (not a bound) whose rerun may move more than 1e-7: an optimizer of the tool that stops
+    # where the processor's kernels lead it. The band is held to the side's own tolerance against
+    # the definition, so a rerun is never accepted that the judge would refuse. The list only shrinks.
+    FOLLOWS_THE_PROCESSOR = {("core_periphery_minres_coreness", "psych")}
+
     def test_a_rerun_of_an_exact_side_is_held_to_1e_9(self):
         tol, _mode, _dw, _u = oracle_jobs.entry_rules("harness/golden/definition/karate/rst_edge_freq.csv")
         # the rerun rule (TOL, 1e-9), far below the old pinv's 5e-5 on karate's first edge
@@ -361,6 +366,10 @@ class PrecisionRule(unittest.TestCase):
                         side = oe.get("tolerance") or e.get("tolerance") or {}
                         for k, t in zip(("abs", "rel"), tol):
                             self.assertLessEqual(t, max(1e-7, float(side.get(k, 0)) / 10), (key, oracle, k))
+                    elif (key, oracle) in self.FOLLOWS_THE_PROCESSOR:
+                        side = oe.get("tolerance") or {}
+                        for k, t in zip(("abs", "rel"), tol):
+                            self.assertLessEqual(t, max(oracle_jobs.TOL, float(side.get(k, 0))), (key, oracle, k))
                     else:
                         self.assertLessEqual(max(tol), 1e-7, (key, oracle))
                 elif not (isinstance(oe, dict) and oe.get("sampled")):
