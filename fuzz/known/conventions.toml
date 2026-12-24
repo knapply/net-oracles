@@ -112,8 +112,6 @@ tool = "igraph"
 class = "convention"
 group = "C5"
 against = ["cdlib", "definition"]
-when = ["two_nodes", "three_nodes"]
-alone = ["cdlib"]
 within = {nonfinite = "tool"}
 gives = [nan]
 other = [1]
@@ -861,6 +859,8 @@ tool = "networkx"
 class = "convention"
 group = "C33"
 against = ["igraph"]
+# the two alone answer this entry; the cause checks igraph's value as well
+alone = ["igraph"]
 when = ["zero_weights"]
 within = {nonfinite = "other"}
 gives = [0.0]
@@ -941,6 +941,8 @@ tool = "networkx"
 class = "convention"
 group = "C37"
 against = ["igraph"]
+# the two alone answer this entry; the cause checks igraph's value as well
+alone = ["igraph"]
 gives = [0.04375]
 cause = "best_division_missed"
 within = {abs = 0.011}

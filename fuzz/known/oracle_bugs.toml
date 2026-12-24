@@ -42,7 +42,8 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O1"
 against = ["definition", "graphtool"]
-within = {abs = 3.2e-11, nonfinite = "any"}
+within = {nonfinite = "any"}
+other = [nan]
 cause = "degree_variance_zero"
 what = "NetworkX returns round-off or -inf where the assortativity coefficient is undefined (a variance that is zero in exact arithmetic)"
 

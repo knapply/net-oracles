@@ -114,6 +114,19 @@ class Within(unittest.TestCase):
             self.assertEqual(run({"x": wrong, "y": [1.0, 2.0]}, [key]), {("x", "y"): "unknown"}, wrong)
         self.assertEqual(run({"x": [1.0, 2.0], "y": [0.0, 0.0]}, [key]), {("x", "y"): "unknown"})
 
+    def test_a_key_for_no_value_on_the_other_side_cannot_excuse_a_number(self):
+        """The plant: a key that holds only where the definition has no value (O1) leaves a number
+        that differs from the definition's number unknown, however small."""
+        nan = float("nan")
+        key = dict(KEY, against=["y"], other=[nan], within={"nonfinite": "any"})
+        self.assertEqual(run({"x": [1.5e-8], "y": [nan]}, [key]), {("x", "y"): "known"})
+        for own, other in (([1.5e-8], [0.0]), ([nan], [0.3]), ([0.5, 1.0], [0.5, nan])):
+            self.assertEqual(run({"x": own, "y": other}, [key]), {("x", "y"): "unknown"}, (own, other))
+        o1 = [r for rs in triage.load_known().values() for r in rs if r["group"] == "O1"]
+        self.assertEqual(len(o1), 5)
+        for r in o1:
+            self.assertTrue(r["other"] == [r["other"][0]] and r["other"][0] != r["other"][0], r)
+
     def test_the_igraph_eigenvector_keys_excuse_zeros_only(self):
         known = triage.load_known(ROOT / "fuzz" / "known")
         for entry in ("eigenvector", "eigenvector_weighted"):
@@ -177,14 +190,14 @@ class Scope(unittest.TestCase):
         self.assertGreater(len(triage.load_known(ROOT / "fuzz" / "known")), 100)
 
 
-def committed(entry: str, values: dict, edges: list[tuple], n: int, named=None, directed=False) -> dict:
+def committed(entry: str, values: dict, edges: list[tuple], n: int, named=None, directed=False, tags=("weighted",)) -> dict:
     """{(a, b): status} of the triage of one weighted graph with the committed manifest and keys;
     `named`: {entry: {oracle: values}} of further entries."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         (root / "graphs" / "g").mkdir(parents=True)
         (root / "graphs" / "g" / "meta.json").write_text(json.dumps(
-            {"n": n, "directed": directed, "weighted": True, "tags": ["weighted"]}))
+            {"n": n, "directed": directed, "weighted": True, "tags": list(tags)}))
         (root / "graphs" / "g" / "edges.csv").write_text(
             "from,to,weight\n" + "".join(f"{a},{b},{w}\n" for a, b, w in edges))
         for e, sides in {entry: values, **(named or {})}.items():
@@ -246,6 +259,43 @@ class Cause(unittest.TestCase):
         varied = [(0, 1, 1.0), (2, 3, 1.0), (4, 0, 1.0), (6, 2, 1.0)]
         for wrong in (1.48e-08, 0.3, -math.inf):
             self.assertEqual(self.subset((NAN, wrong), varied, 7, NAN, directed=True), {self.PAIR: "unknown"})
+
+    def case(self, name, sides, **kw):
+        """The one status of an entry's pair on a graph of fuzz/cases/."""
+        d = ROOT / "fuzz" / "cases" / name
+        edges, meta = triage.weighted_edges((d / "edges.csv").read_text()), json.loads((d / "meta.json").read_text())
+        got = committed(name.split("--")[0], sides, edges, meta["n"], directed=meta["directed"], tags=meta["tags"], **kw)
+        self.assertEqual(len(got), 1, got)
+        return next(iter(got.values()))
+
+    def test_snas_last_iterate_is_known_and_no_other_vector(self):
+        name = "eigenvector_sna--sna--5f8df88d"
+        perron = [0.585786437626905, 0.643594252905583, 0.266585470839345, 0.414213562373095]
+        last = [0.611809875, 0.611809875, 0.253419947, 0.432614921]
+        for tool, right, want in ((last, perron, "known"), ([0.5] * 4, perron, "unknown"),
+                                  (perron[::-1], perron, "unknown"), (last, [0.5] * 4, "unknown")):
+            with self.subTest(tool=tool, right=right):
+                self.assertEqual(self.case(name, {"definition": right, "sna": tool}), want)
+
+    def test_the_louvain_mean_is_known_on_its_graph_as_its_value(self):
+        name = "louvain_quality_weighted--networkx--9830a4fb"
+        for nx, ig, want in ((0.04375, 7 / 128, "known"), (0.03, 7 / 128, "unknown"), (0.04375, 0.0545, "unknown")):
+            self.assertEqual(self.case(name, {"igraph": [ig], "networkx": [nx]}), want)
+        other = [(0, 1, 8.0), (1, 2, 2.0), (2, 3, 1.0), (3, 0, 5.0)]        # the same weights in another turn
+        got = committed("louvain_quality_weighted", {"igraph": [7 / 128], "networkx": [0.04375]}, other, 4)
+        self.assertEqual(set(got.values()), {"unknown"})
+
+    def test_a_louvain_quality_of_0_is_known_only_where_the_weights_add_to_0(self):
+        name = "louvain_quality_weighted--networkx--513111f0"
+        self.assertEqual(self.case(name, {"igraph": [NAN], "networkx": [0.0]}), "known")
+        self.assertEqual(self.case(name, {"igraph": [NAN], "networkx": [0.2]}), "unknown")
+        got = committed("louvain_quality_weighted", {"igraph": [NAN], "networkx": [0.0]}, [(0, 1, 0.0), (1, 2, 1.0)], 3)
+        self.assertEqual(set(got.values()), {"unknown"})
+
+    def test_igraphs_division_from_the_components_is_known_as_its_value(self):
+        name = "leading_eigen--igraph--f09c48fe"
+        for ig, d, want in ((41 / 162, 29 / 162, "known"), (0.27, 29 / 162, "unknown"), (41 / 162, 0.2, "unknown")):
+            self.assertEqual(self.case(name, {"definition": [d], "igraph": [ig]}), want)
 
     def test_no_o1_key_leans_on_a_tag(self):
         keys = [r for rs in triage.load_known().values() for r in rs if r["group"] == "O1"]

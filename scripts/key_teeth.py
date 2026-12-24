@@ -48,6 +48,7 @@ sys.path[:0] = [str(ROOT / "fuzz"), str(ROOT)]
 
 import causes  # noqa: E402
 import triage  # noqa: E402
+from harness.common import structure_tags  # noqa: E402
 from runner import declared as dmod, ranges  # noqa: E402
 
 KNOWN = ROOT / "fuzz" / "known"

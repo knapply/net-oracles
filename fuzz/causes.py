@@ -150,9 +150,9 @@ def best_division_missed(c) -> bool:
 
 @cause
 def small_blocks(c) -> bool:
-    """Both partitions compared are trivial: every node alone in both (at most three nodes: the
-    blocks v % 3 and the stripes (7 v) % 4)."""
-    return c.n <= 3
+    """Both partitions compared are trivial: every node alone in both, which the blocks
+    floor(3 v / n) and the stripes (7 v) % 4 give on two and three nodes and on no more."""
+    return c.n in (2, 3)
 
 
 @cause
