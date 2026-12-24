@@ -309,6 +309,17 @@ class SizedTest(unittest.TestCase):
                 self.pack(root, {"a": why})
                 self.assertEqual(len(ga.sized_problems(root, {})[0]), 1, why)
 
+    def test_the_listed_pairs_without_a_reason_may_only_fall(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.pack(root, {"a": "declined: the oracle script wrote no value for this input"})
+            self.assertEqual(ga.sized_problems(root, {}, {("t", "a"): 1})[0], [])
+            self.assertIn("lower the line", ga.sized_problems(root, {}, {("t", "a"): 2})[0][0])
+            self.pack(root, {"a": "declined: the oracle script wrote no value for this input", "b": "declined"})
+            self.assertIn("t b: no value and no reason on 1", ga.sized_problems(root, {}, {("t", "a"): 1})[0][0])
+            self.pack(root, {"a": "unexplained: the oracle script wrote no value for this input and gave no reason"})
+            self.assertEqual(len(ga.sized_problems(root, {}, {("t", "a"): 1})[0]), 2)   # never covered by the list
+
     def test_a_kept_value_must_be_listed_and_a_stale_line_goes(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
