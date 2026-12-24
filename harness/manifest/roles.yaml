@@ -459,12 +459,14 @@ information_centrality_weighted:
       undefined_reason: "Negative weights: as for the definition."
       differs_when: [directed, disconnected]
       reason: >-
-        For valued directed networks sna symmetrizes the tie values
-        differently from this candidate, and on disconnected networks its matrix
-        is singular (sna's known behaviour on singular inputs); on connected
-        undirected valued networks the two agree, and the definition oracle
-        agrees with this candidate throughout.
-
+        On a directed network sna::infocent symmetrizes first (cmode = "weak"), and the result is the
+        0/1 matrix of the pairs joined by a tie of non-zero weight: the tie values are lost, and its
+        scores are Stephenson and Zelen's for the unweighted network. That reading gives sna's values on
+        weighted_dir, real_weights_dir, osm_village and state_migration to 3e-15 (on the first three the
+        entry information_centrality; state_migration has 254 arcs of weight 0, which make no tie). On
+        disconnected networks its matrix is singular (sna's known behaviour on singular inputs); on
+        connected undirected valued networks the two agree, and the definition oracle agrees with this
+        candidate throughout.
 # ---- Bridging and hierarchy ------------------------------------------------
 
 bridging_coefficient:
