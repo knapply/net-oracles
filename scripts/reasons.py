@@ -72,7 +72,7 @@ def converted(mapping: list[dict]) -> list[tuple[str, list[str]]]:
     """[(the convention the reference value was computed under, the variants it was done for)]."""
     out: dict[str, list[str]] = {}
     for m in mapping:
-        s = re.sub(r"^the tool's convention \((.*)\)$", r"the tool's convention, \1,", m["description"])
+        s = re.sub(r"^the tool's convention \(([^()]*)\)", r"the tool's convention, \1,", m["description"])
         out.setdefault(s, []).extend(m["variants"])
     return list(out.items())
 
