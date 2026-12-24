@@ -530,12 +530,14 @@ rem_shared_in_binary_decay:
       call: remstats::remstats(reh, tie_effects = ~ isp(unique = TRUE), memory = "decay", memory_value = 5)
       undefined_on: [pair]
       undefined_reason: remify rejects a stream this short (one edge).
+      expect: [{le: true}]
       differs_on: [real_small_bea_use71, real_small_senate_month]
       reason: >-
-        remstats counts a past event only while its decay weight, evaluated one time unit
-        early, is positive in double precision, so events more than about 5,370 time units old
-        drop out (F107); that rule reproduces remstats exactly on bea_use71 and senate_month,
-        whose streams span longer than that.
+        remstats counts a past event only while its decay weight, evaluated one time unit early, is
+        positive in double precision, so events more than about 5,370 time units old drop out (F107);
+        that rule reproduces remstats exactly on bea_use71 and senate_month, whose streams span longer
+        than that. The statistic counts partners with a past event and only loses events, so no row, sum
+        or sum of squares exceeds the definition's.
       note: >-
         The binary statistic counts shared partners with any past event, which the
         decay weights (all positive) do not change, so no decay scale applies.
@@ -690,6 +692,7 @@ rem_recency_dyad_ties:
         Events come in simultaneous pairs (time floor(k / 2) + 1); remstats states
         the statistics once per time point, and both events of a time point take its
         row.
+      expect: [{le: true}]
       differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense,
                    gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
                    multi_loops_dir, multi_loops_und, path10, real_small_activsg200,
@@ -699,15 +702,16 @@ rem_recency_dyad_ties:
                    real_weights_und, southern_women, star8, two_triangles_isolate, twomode_random,
                    twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       reason: >-
-        remstats leaves the events of the first time point out of the recency history: on every
-        fixture its values equal the definition's computed with the events at time 1 left out of the
-        history (checked line by line on all 25 fixtures with more than one time point, hosted run
-        48789087007). Without simultaneous events (rem_recency_dyad) and for the counts with them
-        (rem_reciprocity_ties, rem_transitive_ties) remstats keeps the first time point, so the
-        omission is specific to recency with ties; findings F092. The nine real networks listed were
-        checked the same way: the definition with the first time point left out of the recency
-        history equals remstats on every event row within 4e-16 relative.
-
+        remstats leaves the events of the first time point out of the recency history: on every fixture
+        its values equal the definition's computed with the events at time 1 left out of the history
+        (checked line by line on all 25 fixtures with more than one time point, hosted run 48789087007).
+        Without simultaneous events (rem_recency_dyad) and for the counts with them
+        (rem_reciprocity_ties, rem_transitive_ties) remstats keeps the first time point, so the omission
+        is specific to recency with ties; findings F092. The nine real networks listed were checked the
+        same way: the definition with the first time point left out of the recency history equals
+        remstats on every event row within 4e-16 relative. Leaving events out of a history cannot raise
+        a recency (1 over the time since the last event of the dyad, 0 without one), so no row, sum or
+        sum of squares of the statistic exceeds the definition's.
 rem_fit_basic:
   non_numbers: [nan, NA]
   params: {fn: rem_fit, stats: [inertia, reciprocity, receiver_in, transitive]}

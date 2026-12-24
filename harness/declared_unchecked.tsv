@@ -291,8 +291,6 @@ rem_fit_activity	remstats	fixtures
 rem_fit_basic	remstats	fixtures
 rem_fit_closure	remstats	fixtures
 rem_fit_ties	remstats	fixtures
-rem_recency_dyad_ties	remstats	fixtures
-rem_shared_in_binary_decay	remstats	fixtures
 rw_end	networkx	tags
 rws_visits	networkx	tags
 saom_sim_density	rsiena	fixtures
