@@ -235,8 +235,8 @@ core_crust_k1,cores,N11d,partial,37,36,0,1,0,definition;networkx,definition;netw
 core_k2,cores,N11d,partial,37,36,0,1,0,definition;networkx,definition;networkx,-,-
 core_periphery,groups,N11d,corroborated,12,12,0,0,0,definition;r-stats,definition;r-stats,-,-
 core_periphery_correlation,groups,N11d,corroborated,34,34,0,0,0,answers:kplex_and_coreness_small_graphs;definition;r-stats,answers:kplex_and_coreness_small_graphs;definition;r-stats,kplex_and_coreness_small_graphs,-
-core_periphery_minres,groups,N11d,partial,14,1,13,0,0,answers:core_periphery_minres_small_graphs;definition,answers:core_periphery_minres_small_graphs;definition,core_periphery_minres_small_graphs,-
-core_periphery_minres_coreness,groups,N11d,partial,14,1,13,0,0,answers:core_periphery_minres_small_graphs;definition,answers:core_periphery_minres_small_graphs;definition,core_periphery_minres_small_graphs,-
+core_periphery_minres,groups,N11d,corroborated,28,28,0,0,0,answers:core_periphery_minres_small_graphs;definition;psych,answers:core_periphery_minres_small_graphs;definition;psych,core_periphery_minres_small_graphs,-
+core_periphery_minres_coreness,groups,N11d,corroborated,27,27,0,0,0,answers:core_periphery_minres_small_graphs;definition;psych,answers:core_periphery_minres_small_graphs;definition;psych,core_periphery_minres_small_graphs,-
 core_periphery_minres_vs_cpnet,groups,N11d,no-reference,0,0,0,0,0,-,-,-,bound
 core_periphery_ones,groups,N11d,corroborated,12,12,0,0,0,definition;r-stats,definition;r-stats,-,-
 core_periphery_ones_vs_cpnet,groups,N11d,no-reference,0,0,0,0,0,-,-,-,bound
@@ -768,8 +768,8 @@ io_partition_formats_membership,io_formats,N11d,corroborated,1,1,0,0,0,definitio
 io_snap,io_formats,N11d,corroborated,1,1,0,0,0,definition;networkit,definition;networkit,-,-
 io_tsplib,io_formats,N11d,corroborated,1,1,0,0,0,definition;jgrapht,definition;jgrapht,-,-
 io_tsplib_explicit,io_formats,N11d,corroborated,1,1,0,0,0,answers:io_text_readings;definition,answers:io_text_readings;definition,io_text_readings,-
-k_plexes_2,groups,N11d,partial,33,6,27,0,0,answers:kplex_and_coreness_small_graphs;definition,answers:kplex_and_coreness_small_graphs;definition,kplex_and_coreness_small_graphs,-
-k_plexes_3_min5,groups,N11d,partial,30,5,25,0,0,answers:kplex_and_coreness_small_graphs;definition,answers:kplex_and_coreness_small_graphs;definition,kplex_and_coreness_small_graphs,-
+k_plexes_2,groups,N11d,partial,33,9,24,0,0,answers:kplex_and_coreness_small_graphs;definition,answers:kplex_and_coreness_small_graphs;definition,kplex_and_coreness_small_graphs,-
+k_plexes_3_min5,groups,N11d,partial,30,9,21,0,0,answers:kplex_and_coreness_small_graphs;definition,answers:kplex_and_coreness_small_graphs;definition,kplex_and_coreness_small_graphs,-
 k_truss_3_edges,cores,N11d,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 k_truss_3_nodes,cores,N11d,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 k_truss_4_edges,cores,N11d,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
@@ -804,7 +804,7 @@ label_prop_retention_seeds,communities,N11b,corroborated,18,18,0,0,0,definition;
 label_prop_seeds,communities,N11b,corroborated,18,18,0,0,0,definition;igraph,definition;igraph,-,-
 label_prop_semisync,communities,N11b,partial,20,4,16,0,0,answers:community_quality_forced;answers:one_node_forced;networkx,answers:community_quality_forced;answers:one_node_forced;networkx,community_quality_forced;one_node_forced,-
 lambda_connectivity,groups,N11d,corroborated,37,37,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
-lambda_sets,groups,N11d,partial,37,36,1,0,0,definition;networkx,definition;networkx,-,-
+lambda_sets,groups,N11d,corroborated,37,37,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 latapy_clustering_dot,bipartite_nx,N11c,corroborated,21,21,0,0,0,definition;networkx,definition;networkx,-,-
 latapy_clustering_max,bipartite_nx,N11c,corroborated,21,21,0,0,0,definition;networkx,definition;networkx,-,-
 latapy_clustering_min,bipartite_nx,N11c,corroborated,21,21,0,0,0,definition;networkx,definition;networkx,-,-
@@ -936,14 +936,14 @@ node_clique_number,combinatorial,N11c,corroborated,21,21,0,0,0,definition;networ
 node_redundancy,bipartite_nx,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 nx_cliques_order,combinatorial,N11c,partial,21,1,20,0,0,answers:matching_and_clique_traces;networkx,answers:matching_and_clique_traces;networkx,matching_and_clique_traces,-
 nx_edge_betweenness_partition,community_nx,N11b,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
-nx_edge_current_flow_partition,community_nx,N11b,partial,24,3,21,0,0,answers:current_flow_partition_forced;networkx,answers:current_flow_partition_forced;networkx,current_flow_partition_forced,-
+nx_edge_current_flow_partition,community_nx,N11b,partial,30,29,1,0,0,answers:current_flow_partition_forced;definition;networkx,answers:current_flow_partition_forced;definition;networkx,current_flow_partition_forced,-
 nx_eppstein,bipartite_nx,N11c,partial,21,16,5,0,0,answers:matching_and_clique_traces;answers:top_not_a_side;networkx,answers:matching_and_clique_traces;answers:top_not_a_side;networkx,matching_and_clique_traces;top_not_a_side,-
 nx_eppstein_size,bipartite_nx,N11c,corroborated,21,21,0,0,0,definition;networkx,definition;networkx,-,-
 nx_girvan_newman,community_nx,N11b,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 nx_greedy_modularity,community_nx,N11b,partial,37,5,32,0,0,answers:edgeless_and_pair_forced;answers:nx_communities_forced;answers:one_node_forced;networkx,answers:edgeless_and_pair_forced;answers:nx_communities_forced;answers:one_node_forced;networkx,edgeless_and_pair_forced;nx_communities_forced;one_node_forced,-
 nx_greedy_modularity_res,community_nx,N11b,partial,37,5,32,0,0,answers:edgeless_and_pair_forced;answers:nx_communities_forced;answers:one_node_forced;networkx,answers:edgeless_and_pair_forced;answers:nx_communities_forced;answers:one_node_forced;networkx,edgeless_and_pair_forced;nx_communities_forced;one_node_forced,-
 nx_hk_mates,bipartite_nx,N11c,partial,21,16,5,0,0,answers:matching_and_clique_traces;answers:top_not_a_side;networkx,answers:matching_and_clique_traces;answers:top_not_a_side;networkx,matching_and_clique_traces;top_not_a_side,-
-nx_k_clique_communities,community_nx,N11b,partial,37,35,2,0,0,definition;networkx,definition;networkx,-,-
+nx_k_clique_communities,community_nx,N11b,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 nx_kernighan_lin,community_nx,N11b,partial,21,4,17,0,0,answers:nx_communities_seeded_forced;networkx,answers:nx_communities_seeded_forced;networkx,nx_communities_seeded_forced,-
 nx_label_propagation,community_nx,N11b,partial,37,4,33,0,0,answers:nx_communities_forced;answers:one_node_forced;networkx,answers:nx_communities_forced;answers:one_node_forced;networkx,nx_communities_forced;one_node_forced,-
 nx_leiden_seeded,community_nx,N11b,partial,37,4,33,0,0,answers:nx_communities_seeded_forced;networkx,answers:nx_communities_seeded_forced;networkx,nx_communities_seeded_forced,-
@@ -999,7 +999,7 @@ nxs_cycle_basis,nx_shims,N11c,corroborated,21,21,0,0,0,definition;networkx,defin
 nxs_cycle_basis_check,nx_shims,N11c,corroborated,21,21,0,0,0,definition;networkx,definition;networkx,-,-
 nxs_dag_reachability,nx_shims,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 nxs_digraphical,nx_shims,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
-nxs_euler_circuit,nx_shims,N11c,partial,33,31,2,0,0,definition;networkx,definition;networkx,-,-
+nxs_euler_circuit,nx_shims,N11c,corroborated,31,31,0,0,0,definition;networkx,definition;networkx,-,-
 nxs_euler_valid,nx_shims,N11c,constant,0,0,0,0,35,-,-,-,-
 nxs_find_cycle_check_ignore,nx_shims,N11c,corroborated,16,16,0,0,0,definition;networkx,definition;networkx,-,-
 nxs_find_cycle_check_ignore_source,nx_shims,N11c,corroborated,16,16,0,0,0,definition;networkx,definition;networkx,-,-

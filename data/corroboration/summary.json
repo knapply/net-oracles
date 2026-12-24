@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2358,
+  "uncorroborated_rows": 2300,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2358,
+  "uncorroborated_rows": 2300,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 721,
+  "rows": 707,
   "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -26,24 +26,24 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 1052,
+  "corroborated": 1057,
   "no-reference": 37,
-  "partial": 357,
+  "partial": 352,
   "uncorroborated": 8
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 34032,
-  "single": 1905,
+  "corroborated": 34121,
+  "single": 1847,
   "split": 453,
-  "unchecked": 6324
+  "unchecked": 6293
  },
  "vectors": {
-  "value": 82666,
-  "uncorroborated": 2374,
+  "value": 82791,
+  "uncorroborated": 2316,
   "uncorroborated_by_oracle": {
-   "definition": 1614,
-   "networkx": 624,
+   "definition": 1578,
+   "networkx": 602,
    "pyigraph": 64,
    "ergm": 34,
    "igraph": 15,
@@ -112,9 +112,9 @@
    "partial": 23
   },
   "community_nx": {
-   "corroborated": 9,
+   "corroborated": 10,
    "no-reference": 1,
-   "partial": 10
+   "partial": 9
   },
   "connectivity": {
    "corroborated": 21,
@@ -189,9 +189,9 @@
    "partial": 10
   },
   "groups": {
-   "corroborated": 19,
+   "corroborated": 22,
    "no-reference": 5,
-   "partial": 12
+   "partial": 9
   },
   "implicit": {
    "corroborated": 12,
@@ -246,8 +246,8 @@
   },
   "nx_shims": {
    "constant": 1,
-   "corroborated": 54,
-   "partial": 5
+   "corroborated": 55,
+   "partial": 4
   },
   "orderings": {
    "corroborated": 2,
@@ -359,9 +359,9 @@
  },
  "lanes": {
   "N11a": 31,
-  "N11b": 66,
-  "N11c": 92,
-  "N11d": 213
+  "N11b": 65,
+  "N11c": 91,
+  "N11d": 210
  },
  "no_second_source": {
   "kinds": {
@@ -983,14 +983,16 @@
   {
    "id": "kplex_and_coreness_small_graphs",
    "measure": "k_plexes_2 (maximal 2-plexes of at least 3 nodes), k_plexes_3_min5 (maximal 3-plexes of at least 5 nodes), core_periphery_correlation (groups.yaml)",
-   "cases": 14,
+   "cases": 21,
    "path": "answers/families/kplex_and_coreness_small_graphs.toml",
    "graphs": [
     "complete5_dir",
     "complete6",
     "cycle7_dir",
+    "empty",
     "pair",
     "path10",
+    "single_node",
     "star8",
     "two_triangles_isolate"
    ],
@@ -3037,6 +3039,15 @@
    "of": 30
   },
   {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "k_plexes_3_min5",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
    "family": "map_equation_partitions",
    "fixture": "cycle7_dir",
    "entry": "map_equation",
@@ -4243,6 +4254,24 @@
    "of": 5
   },
   {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "empty",
+   "entry": "k_plexes_2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "empty",
+   "entry": "k_plexes_3_min5",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
    "family": "latent_empty",
    "fixture": "empty",
    "entry": "latent_loglik_case_control_all",
@@ -4295,6 +4324,15 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "current_flow_partition_forced",
+   "fixture": "empty",
+   "entry": "nx_edge_current_flow_partition",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
   },
   {
    "family": "current_flow_partition_forced",
@@ -5953,6 +5991,15 @@
    "of": 1
   },
   {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "pair",
+   "entry": "core_periphery_minres",
+   "against": "psych",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "cycle_ratio_forced_cycles",
    "fixture": "pair",
    "entry": "cr_cycle_valid",
@@ -6133,6 +6180,24 @@
    "of": 342
   },
   {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "pair",
+   "entry": "k_plexes_2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "pair",
+   "entry": "k_plexes_3_min5",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
    "family": "latent_pair",
    "fixture": "pair",
    "entry": "latent_loglik_case_control_all",
@@ -6176,6 +6241,15 @@
    "outcome": "agree",
    "positions": 5,
    "of": 5
+  },
+  {
+   "family": "current_flow_partition_forced",
+   "fixture": "pair",
+   "entry": "nx_edge_current_flow_partition",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 2,
+   "of": 2
   },
   {
    "family": "current_flow_partition_forced",
@@ -8959,6 +9033,24 @@
    "of": 1
   },
   {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "single_node",
+   "entry": "k_plexes_2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "single_node",
+   "entry": "k_plexes_3_min5",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 0,
+   "of": 0
+  },
+  {
    "family": "one_node_forced",
    "fixture": "single_node",
    "entry": "label_prop_semisync",
@@ -11128,6 +11220,15 @@
    "of": 1
   },
   {
+   "family": "core_periphery_minres_small_graphs",
+   "fixture": "two_triangles_isolate",
+   "entry": "core_periphery_minres",
+   "against": "psych",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
    "family": "disconnected_undefined",
    "fixture": "two_triangles_isolate",
    "entry": "cx_cfb",
@@ -11405,6 +11506,15 @@
    "outcome": "agree",
    "positions": 2,
    "of": 2
+  },
+  {
+   "family": "current_flow_partition_forced",
+   "fixture": "two_triangles_isolate",
+   "entry": "nx_edge_current_flow_partition",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 7,
+   "of": 7
   },
   {
    "family": "current_flow_partition_forced",
@@ -14748,6 +14858,17 @@
    "why": "the wrap-around runs left out"
   },
   {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "cycle7_dir",
+   "entry": "k_plexes_3_min5",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the whole cycle listed, two neighbours each taken as enough"
+  },
+  {
    "family": "map_equation_partitions",
    "fixture": "cycle7_dir",
    "entry": "map_equation",
@@ -16881,6 +17002,28 @@
    "why": "nan for an isolate"
   },
   {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "empty",
+   "entry": "k_plexes_2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "any three nodes taken as a set, the neighbour condition left out"
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "empty",
+   "entry": "k_plexes_3_min5",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the five nodes taken as a set, the neighbour condition left out"
+  },
+  {
    "family": "latent_empty",
    "fixture": "empty",
    "entry": "latent_loglik_case_control_all",
@@ -17050,7 +17193,7 @@
    "family": "current_flow_partition_forced",
    "fixture": "empty",
    "entry": "nx_edge_current_flow_partition",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -17060,7 +17203,7 @@
    "family": "current_flow_partition_forced",
    "fixture": "empty",
    "entry": "nx_edge_current_flow_partition",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -20479,6 +20622,28 @@
    "why": "the ATSP matrix read transposed"
   },
   {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "pair",
+   "entry": "k_plexes_2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the tied pair listed, the minimum size left out"
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "pair",
+   "entry": "k_plexes_3_min5",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the tied pair listed, the minimum size left out"
+  },
+  {
    "family": "latent_pair",
    "fixture": "pair",
    "entry": "latent_loglik_case_control_all",
@@ -20637,7 +20802,7 @@
    "family": "current_flow_partition_forced",
    "fixture": "pair",
    "entry": "nx_edge_current_flow_partition",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -20647,7 +20812,7 @@
    "family": "current_flow_partition_forced",
    "fixture": "pair",
    "entry": "nx_edge_current_flow_partition",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -26728,6 +26893,28 @@
    "why": "nan for an isolate"
   },
   {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "single_node",
+   "entry": "k_plexes_2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node listed as a set of one"
+  },
+  {
+   "family": "kplex_and_coreness_small_graphs",
+   "fixture": "single_node",
+   "entry": "k_plexes_3_min5",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the node listed as a set of one"
+  },
+  {
    "family": "one_node_forced",
    "fixture": "single_node",
    "entry": "label_prop_semisync",
@@ -31279,7 +31466,7 @@
    "family": "current_flow_partition_forced",
    "fixture": "two_triangles_isolate",
    "entry": "nx_edge_current_flow_partition",
-   "against": "networkx",
+   "against": "definition",
    "plant": "ulp",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -31289,7 +31476,7 @@
    "family": "current_flow_partition_forced",
    "fixture": "two_triangles_isolate",
    "entry": "nx_edge_current_flow_partition",
-   "against": "networkx",
+   "against": "definition",
    "plant": "named1",
    "expect": "contradicted",
    "outcome": "contradicted",
@@ -33197,7 +33384,7 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "99d1d011928918efedd5d7f45b7f68374799d1fbe774db394892c382e80360c7",
+   "sha256": "cfb220eeec7e958104f1d639ded863f17514153fccbe5c148bf69ad6d433b762",
    "lines": 44142
   }
  }
