@@ -33,9 +33,9 @@ def pack(oracle, fixture, entries, skipped, sha=None):
 class CarryOver(unittest.TestCase):
     areas = {"clique_number": "subgroups", "betweenness": "paths", "triad_census": "core"}
 
-    def test_networkx_subgroups_declined_are_kept(self):
-        old = pack("networkx", "mid_x", {"clique_number": REC, "betweenness": REC}, {})
-        new = pack("networkx", "mid_x", {}, {"clique_number": DECLINED, "betweenness": DECLINED})
+    def test_declined_values_of_a_kept_area_are_kept(self):
+        old = pack("definition", "mid_x", {"clique_number": REC, "betweenness": REC}, {})
+        new = pack("definition", "mid_x", {}, {"clique_number": DECLINED, "betweenness": DECLINED})
         self.assertEqual(oracle_jobs.carry_over(old, new, self.areas), ["clique_number"])
         self.assertEqual(new["entries"], {"clique_number": REC})
         self.assertEqual(new["skipped"], {"betweenness": DECLINED})   # another area: not kept
@@ -44,8 +44,8 @@ class CarryOver(unittest.TestCase):
         self.assertIn("not recomputed: its script stays with the candidates", new["carried"]["clique_number"])
 
     def test_a_value_the_script_computed_is_not_replaced(self):
-        old = pack("networkx", "mid_x", {"clique_number": REC}, {})
-        new = pack("networkx", "mid_x", {"clique_number": {"full": [2.0]}}, {})
+        old = pack("definition", "mid_x", {"clique_number": REC}, {})
+        new = pack("definition", "mid_x", {"clique_number": {"full": [2.0]}}, {})
         self.assertEqual(oracle_jobs.carry_over(old, new, self.areas), [])
         self.assertEqual(new["entries"]["clique_number"], {"full": [2.0]})
         self.assertNotIn("carried", new)
@@ -61,13 +61,13 @@ class CarryOver(unittest.TestCase):
         self.assertIn("triad_census", new["skipped"])
 
     def test_a_tool_failure_is_not_kept(self):
-        old = pack("networkx", "mid_x", {"clique_number": REC}, {})
-        new = pack("networkx", "mid_x", {}, {"clique_number": "tool error: boom"})
+        old = pack("definition", "mid_x", {"clique_number": REC}, {})
+        new = pack("definition", "mid_x", {}, {"clique_number": "tool error: boom"})
         self.assertEqual(oracle_jobs.carry_over(old, new, self.areas), [])
 
     def test_nothing_is_carried_from_another_source_file(self):
-        old = pack("networkx", "real_mid_x", {"clique_number": REC}, {}, sha="aa")
-        new = pack("networkx", "real_mid_x", {}, {"clique_number": DECLINED}, sha="bb")
+        old = pack("definition", "real_mid_x", {"clique_number": REC}, {}, sha="aa")
+        new = pack("definition", "real_mid_x", {}, {"clique_number": DECLINED}, sha="bb")
         self.assertEqual(oracle_jobs.carry_over(old, new, self.areas), [])
         self.assertEqual(oracle_jobs.carry_over(None, new, self.areas), [])
         self.assertNotIn("clique_number", new["entries"])
@@ -167,14 +167,14 @@ class GuardAfterUpdate(unittest.TestCase):
     def run_guard(self, carry):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
-            rel = "harness/golden-sized/networkx/mid_x.json.gz"
+            rel = "harness/golden-sized/definition/mid_x.json.gz"
             (root / rel).parent.mkdir(parents=True)
-            old = pack("networkx", "mid_x", {"clique_number": REC, "kept": REC}, {})
+            old = pack("definition", "mid_x", {"clique_number": REC, "kept": REC}, {})
             (root / rel).write_bytes(gzip.compress(json.dumps(old).encode()))
             for cmd in (["init", "-q"], ["add", "."], ["-c", "user.name=t", "-c", "user.email=t@example.org",
                                                         "commit", "-q", "-m", "x"]):
                 subprocess.run(["git", *cmd], cwd=root, check=True)
-            new = pack("networkx", "mid_x", {"kept": REC}, {"clique_number": DECLINED})
+            new = pack("definition", "mid_x", {"kept": REC}, {"clique_number": DECLINED})
             if carry:
                 oracle_jobs.carry_over(old, new, {"clique_number": "subgroups"})
             new["entries"]["kept"] = {"full": [9.0]}        # a changed value is no loss

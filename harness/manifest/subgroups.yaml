@@ -21,13 +21,12 @@ coreness_all:
     pyigraph:
       call: "python-igraph: g.coreness(mode=\"all\")"
     networkit:
-      call: "nk.centrality.CoreDecomposition(G simple undirected)"
-      undefined_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, pair, real_weights_dir, weighted_dir]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
+      call: "nk.centrality.CoreDecomposition(undirected graph with one edge per edge or arc, without loops)"
+      differs_when: [loops]
+      reason: >-
+        CoreDecomposition's documentation allows no self-loops, so they are left out; this candidate
+        and igraph count a loop in the node's degree (2 in undirected networks, 1 in and 1 out in
+        directed networks).
     rustworkx:
       call: "rx.core_number(G simple undirected)"
       differs_when: [directed, multi_edges, loops]
@@ -113,12 +112,6 @@ max_cliques:
       call: "python-igraph: [tuple(sorted(c)) for c in g.maximal_cliques(min=0)]"
     networkit:
       call: "nk.clique.MaximalCliques(G simple undirected).getCliques()"
-      undefined_on: [empty, gnp_und_sparse, multi_loops_dir, multi_loops_und, single_node, two_triangles_isolate]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
     jgrapht:
       call: 'JGraphT 1.5.2: new BronKerboschCliqueFinder<>(g) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
       undefined_reason: BronKerboschCliqueFinder throws 'Graph must be simple' on loops or parallel
@@ -146,12 +139,6 @@ max_cliques_min3:
       call: "python-igraph: [tuple(sorted(c)) for c in g.maximal_cliques(min=3)]"
     networkit:
       call: "nk.clique.MaximalCliques(G simple undirected).getCliques(), size >= 3"
-      undefined_on: [empty, gnp_und_sparse, multi_loops_dir, multi_loops_und, single_node, two_triangles_isolate]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
 
 clique_number:
   params: {fn: clique_number}
@@ -207,12 +194,19 @@ modularity:
       call: "python-igraph: [g.modularity(blocks, weights=None, resolution=1.0, directed=True)]"
     networkit:
       call: "nk.community.Modularity().getQuality(blocks3 partition, G)"
-      undefined_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, multi_loops_und, pair, real_weights_dir, single_node, weighted_dir]
+      undefined_when: [directed, edgeless]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
+        NetworKit documents Newman's undirected formula (the squared volume of a group over 4 m^2)
+        and evaluates it on a directed graph too, with out-degrees for volumes, which is the
+        modularity of neither the directed nor the undirected reading (a directed cycle of 7 nodes:
+        0.4847, where the directed modularity is 0.2245). Without edges it raises ('Coverage is
+        undefined for graphs without edges').
+      differs_when: [loops]
+      reason: >-
+        A self-loop is not counted twice in both the internal weight and the volumes in NetworKit as
+        it is in the candidate, igraph and NetworkX: one node with loops has modularity 0, NetworKit
+        gives 0.4375 and 0.5556 (fuzz seed 20270101); without loops the values agree, parallel edges
+        included.
     sknetwork:
       call: "sknetwork.clustering.get_modularity(A, blocks3 labels)"
       differs_when: [loops]
@@ -325,12 +319,19 @@ modularity_weighted:
         covered too.
     networkit:
       call: "nk.community.Modularity().getQuality(blocks3 partition, G_weighted)"
-      undefined_on: [real_weights_dir, weighted_dir]
+      undefined_when: [directed, edgeless]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
+        NetworKit documents Newman's undirected formula (the squared volume of a group over 4 m^2)
+        and evaluates it on a directed graph too, with out-degrees for volumes, which is the
+        modularity of neither the directed nor the undirected reading (a directed cycle of 7 nodes:
+        0.4847, where the directed modularity is 0.2245). Without edges it raises ('Coverage is
+        undefined for graphs without edges').
+      differs_when: [loops]
+      reason: >-
+        A self-loop is not counted twice in both the internal weight and the volumes in NetworKit as
+        it is in the candidate, igraph and NetworkX: one node with loops has modularity 0, NetworKit
+        gives 0.4375 and 0.5556 (fuzz seed 20270101); without loops the values agree, parallel edges
+        included.
     sknetwork:
       call: "sknetwork.clustering.get_modularity(W, blocks3 labels)"
       differs_when: [loops]

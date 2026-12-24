@@ -42,8 +42,8 @@ that failed), unless --allow-fewer; a pack now computed on a pinned real-network
 that the committed one did not record may lose values only where each is recorded as
 skipped with its reason; the update job runs it before committing.
 `run` of a sized group keeps, in the packs it writes, the committed values that no
-regeneration here can write (carry_over): the networkx values of the subgroups area
-(their scripts stay with the candidates) and the sna triad census that a hosted
+regeneration here can write (carry_over): the areas whose scripts stay with the candidates
+(KEPT_WITH_CANDIDATES) and the sna triad census that a hosted
 runner cannot finish in the tier's time limit (SLOW_ON_HOSTED).
 
 Hosted jobs (`matrix`, the `oracles` workflow's matrix) cut the small corpus finer than the
@@ -181,8 +181,7 @@ TOL = 1e-9
 # subgroups quality checks). Those scripts stay with the candidates, so a run
 # of this repository never writes these files; they are expected here, and an
 # update keeps the committed values (carry_over).
-KEPT_WITH_CANDIDATES = {("definition", "communities"), ("definition", "subgroups"),
-                        ("networkx", "subgroups")}
+KEPT_WITH_CANDIDATES = {("definition", "communities"), ("definition", "subgroups")}
 # Sized values a hosted runner cannot finish within the tier's time limit
 # (measured: the run of 9 December 2026 timed both out at 180 s); the reference
 # value was computed with a longer limit and is kept, also by an update.

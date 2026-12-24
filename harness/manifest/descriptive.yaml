@@ -863,12 +863,10 @@ diameter:
       call: "python-igraph: [gu.diameter(directed=True, unconn=True)]"
     networkit:
       call: "nk.distance.Diameter(G simple, algo = DiameterAlgo.EXACT)"
-      undefined_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_weights_dir, weighted_dir]
+      undefined_when: [directed, null_graph]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
+        NetworKit refuses a directed graph ('Error, the diameter of directed graphs cannot be
+        computed yet.'); a graph without nodes has no diameter.
     bctpy:
       call: "bct.charpath(D, include_infinite = False)[4]"
       undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair,
@@ -1016,15 +1014,18 @@ diameter_weighted:
         the sized tier are covered too.
     networkit:
       call: "nk.distance.Diameter(G_weighted simple (shortest parallel edge), algo = DiameterAlgo.EXACT)"
-      undefined_on: [les_miserables, real_small_senate_month, real_weights_dir, real_weights_und,
-                     twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      undefined_when: [disconnected, not_strongly_connected, negative_weights, null_graph]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
-        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
-        standard closeness), so no value is compared; see docs/drafts/convention_atlas.md.
-        senate_month: every negative edge of an undirected network is a negative cycle, so the
-        diameter of shortest distances is not defined (as for the definition); the oracle writes no
-        value.
+        NetworKit refuses a weighted graph that is not (strongly) connected ('Graph not connected -
+        diameter is infinite'), where the entry takes the largest finite distance. With a negative
+        length its search does not end (measured on a path of three nodes, one length -1), and every
+        negative edge of an undirected network is a negative cycle, so the diameter of shortest
+        distances is not defined (as for the definition). A graph without nodes has no diameter.
+      differs_when: [fractional_weights]
+      reason: >-
+        F140: the exact weighted diameter is returned cut to a whole number (a path of two edges of
+        lengths 1.5 and 2.25 has diameter 3.75, NetworKit gives 3). With whole-number lengths it is
+        the largest distance.
     bctpy:
       call: "bct.charpath(distance_wei(L), include_infinite = False)[4]"
       differs_on: [real_small_state_migration]
@@ -1060,13 +1061,7 @@ eccentricity:
     pyigraph:
       call: "python-igraph: gu.eccentricity(mode=\"all\")"
     networkit:
-      call: "nk.distance.Eccentricity.getValue(G simple, v)"
-      undefined_on: [complete5_dir, cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, real_weights_dir, weighted_dir]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
+      call: "nk.distance.Eccentricity.getValue(G simple, v); a directed network enters as its undirected reading (mode 'all')"
     bctpy:
       call: "bct.charpath(D, include_infinite = False)[2]"
       undefined_on: [gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate]

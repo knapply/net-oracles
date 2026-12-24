@@ -49,21 +49,11 @@ pagerank:
     pyigraph:
       call: "python-igraph: g.pagerank(damping=0.85, weights=None)"
     networkit:
-      call: "nk.centrality.PageRank(G, damp = 0.85, tol = 1e-15, distributeSinks = SinkHandling.DISTRIBUTE_SINKS)"
-      differs_when: [loops, multi_edges, isolates, disconnected, edge_case]
+      call: "nk.centrality.PageRank(G, damp = 0.85, tol = 1e-15, distributeSinks = SinkHandling.DISTRIBUTE_SINKS); an undirected network with a node without edges enters as its arcs (sinks are distributed on directed graphs only)"
+      differs_when: [loops]
       reason: >-
-        NetworKit 11 reads self-loops, parallel edges and nodes without out-
-        links differently (docs/drafts/convention_atlas.md), so on graphs with
-        any of them, and on graphs too small for its conventions, its scores
-        differ.
-      undefined_on: [empty, gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md. (the oracle
-        script skips these fixtures; on other graphs the tag declarations
-        apply)
+        The entry counts an undirected self-loop twice (loops: twice); NetworKit counts it once
+        (pagerank_networkx, which counts it once, agrees with NetworKit on such networks).
     rustworkx:
       tolerance: {rel: 5.0e-8, abs: 5.0e-11}  # rx.pagerank stops on its own L1 test: on the 97k-node ukwiki fixture its top scores sit 6e-9 (relative) from the candidate and NetworkX, which agree to 1e-9; twice the spread of the sized tier, 3.5e-12 on the small corpus
       call: "rx.pagerank(G as arcs, alpha = 0.85, tol = 1e-14, max_iter = 100000)"
@@ -117,13 +107,7 @@ pagerank_networkx:
         off by 3.4e-11 absolute (4.2e-9 relative), the candidate by 1.8e-12 (2.1e-10).
       call: "nx.pagerank(MultiGraph/MultiDiGraph, alpha = 0.85, weight = None, tol = 1e-14)"
     networkit:
-      call: "nk.centrality.PageRank(G, damp = 0.85, tol = 1e-15, distributeSinks = SinkHandling.DISTRIBUTE_SINKS)"
-      undefined_on: [empty, gnp_und_sparse, multi_loops_und, single_node, two_triangles_isolate]
-      undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops
-        and parallel edges, directed input, isolated nodes, fewer than three
-        nodes, or a disconnected graph for the standard closeness), so no
-        value is compared; see docs/drafts/convention_atlas.md.
+      call: "nk.centrality.PageRank(G, damp = 0.85, tol = 1e-15, distributeSinks = SinkHandling.DISTRIBUTE_SINKS); an undirected network with a node without edges enters as its arcs (sinks are distributed on directed graphs only)"
     rustworkx:
       tolerance: {rel: 5.0e-8, abs: 5.0e-11}  # rx.pagerank stops on its own L1 test: on the 97k-node ukwiki fixture its top scores sit 6e-9 (relative) from the candidate and NetworkX, which agree to 1e-9; twice the spread of the sized tier, 3.5e-12 on the small corpus
       differs_on: [mid_messy_dir_int_2000, mid_plc_dir_4000]
@@ -220,7 +204,7 @@ pagerank_weighted:
         probabilities, attenuated walks): the candidate declines (no value) where
         the oracle computes numbers from them.
     networkit:
-      call: "nk.centrality.PageRank(G_weighted, damp = 0.85, tol = 1e-15, distributeSinks = SinkHandling.DISTRIBUTE_SINKS)"
+      call: "nk.centrality.PageRank(G_weighted, damp = 0.85, tol = 1e-15, distributeSinks = SinkHandling.DISTRIBUTE_SINKS); an undirected network with a node without edges enters as its arcs (sinks are distributed on directed graphs only)"
       undefined_when: [zero_weights, negative_weights]
       undefined_reason: >-
         NetworKit returns no value when an edge weight is zero or negative.

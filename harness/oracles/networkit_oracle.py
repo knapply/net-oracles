@@ -137,10 +137,9 @@ def compute(variant: str, spec: dict, fx):
     wt = bool(e.get("weighted"))
     pairs = [(a, b) if fx.directed or a <= b else (b, a) for a, b in zip(fx.src, fx.tgt)]
     messy = len(set(pairs)) < len(pairs) or any(a == b for a, b in pairs)
-    # Left out, with the reason in docs/drafts/convention_atlas.md: edge
-    # betweenness (scores follow NetworKit's own edge order), Katz, eigenvector
-    # centrality (power iteration stops near 1e-7), degree assortativity, and
-    # the loop and parallel-edge, directed and degenerate cases below.
+    # Left out: Katz, eigenvector centrality (power iteration stops near 1e-7) and
+    # degree assortativity. An input a measure below returns nothing for is declared
+    # by its tag in the manifest (undefined_when) with the reason.
     if fn in ("katz", "eigenvector", "assortativity_degree"):
         return None
     if fn == "group_closeness" and e.get("stat") == "nodes":
@@ -161,24 +160,17 @@ def compute(variant: str, spec: dict, fx):
                 for a, b in zip(fx.src, fx.tgt)]
     if fn == "edge_betweenness" and messy:
         return None  # edge ids are ambiguous for parallel edges
-    if messy and (fn in ("betweenness", "cx_laplacian", "modularity", "max_cliques", "coreness")
-                  or (fn == "degree" and not fx.directed)):
+    if messy and fn == "cx_laplacian":
         return None
-    if fn == "coreness" and fx.directed:
+    if fn == "transitivity" and (not fx.src or n < 3):
         return None
-    if fn in ("max_cliques", "transitivity") and (not fx.src or (fn == "transitivity" and n < 3)):
-        return None
+    if fn == "betweenness" and n == 0:
+        return None  # NetworKit stops the process ("node not in the graph")
     if fn == "betweenness" and e.get("normalized") and n < 3:
         return None
-    if fn == "pagerank" and len(set(fx.src) | set(fx.tgt)) < n:
-        return None  # rank lost at isolated nodes is spread differently
     if fn in ("density", "closeness", "harmonic") and n < 2:
         return None
-    if fn == "max_cliques" and len(set(fx.src) | set(fx.tgt)) < n:
-        return None  # MaximalCliques omits isolated nodes
-    if (fn == "diameter" or fn == "cx_laplacian") and wt:
-        return None
-    if fn == "strength" and fx.directed and messy:
+    if fn == "cx_laplacian" and wt:
         return None
     if fn == "degree":
         g = build(fx)
@@ -191,7 +183,9 @@ def compute(variant: str, spec: dict, fx):
             return [g.degreeIn(v) for v in range(n)]
         if fx.directed:
             return [g.degreeIn(v) + g.degreeOut(v) for v in range(n)]
-        return [g.degree(v) for v in range(n)]
+        # G.degree counts a self-loop once; weightedDegree with countSelfLoopsTwice on the
+        # unweighted graph is the degree with a loop counted at both of its ends.
+        return [g.weightedDegree(v, True) for v in range(n)]
     if fn == "strength":
         g = build(fx, weighted=True)
         if fx.directed:
@@ -249,7 +243,17 @@ def compute(variant: str, spec: dict, fx):
     if fn == "pagerank":
         if e.get("personalization") or e.get("directed") is False:
             return None
-        g = build(fx, weighted=wt)
+        # DISTRIBUTE_SINKS is documented for directed graphs, and on an undirected one the
+        # rank of a node without edges is lost (the scores do not sum to 1). An undirected
+        # network with such a node therefore enters as its arcs: each edge in both
+        # directions, a loop once.
+        if not fx.directed and len(set(fx.src) | set(fx.tgt)) < n:
+            arcs = []
+            for a, b, w in zip(fx.src, fx.tgt, weights(fx)):
+                arcs += [(a, b, w)] if a == b else [(a, b, w), (b, a, w)]
+            g = build(fx, weighted=wt, edges=arcs, directed=True)
+        else:
+            g = build(fx, weighted=wt)
         pr = nk.centrality.PageRank(g, damp=e.get("damping", 0.85), tol=1e-15,
                                     normalized=False,
                                     distributeSinks=distribute_sinks())
@@ -272,9 +276,11 @@ def compute(variant: str, spec: dict, fx):
         if e["mode"] != "all":
             return None
         # CoreDecomposition crashes (segmentation fault) on a directed
-        # graph in NetworKit 11, so directed fixtures enter as their
-        # undirected simple reading.
-        g = build(fx, edges=simple_edges(fx, undirected=True), directed=False)
+        # graph in NetworKit 11, so a directed fixture enters as the undirected
+        # graph with one edge per arc (in- plus out-degree); its documentation
+        # allows no self-loops, so they are left out.
+        g = build(fx, edges=[(a, b, 1.0) for a, b in zip(fx.src, fx.tgt) if a != b],
+                  directed=False)
         return scores(nk.centrality.CoreDecomposition(g))
     if fn == "clustering":
         if e.get("weighting") != "none":
@@ -315,8 +321,10 @@ def compute(variant: str, spec: dict, fx):
         d = apsp.getDistances()
         return [tuple(math.inf if x > 1e300 else float(x) for x in d[i]) for i in range(n)]
     if fn == "diameter":
-        if e["mode"] != "out" or not e.get("unconnected") or fx.directed:
+        if e["mode"] != "out" or not e.get("unconnected") or n == 0:
             return None
+        if wt and any(w < 0 for w in weights(fx)):
+            return None  # the search does not end on a negative length (nor on a 3-node path)
         g = build(fx, weighted=wt, edges=simple_edges(fx, keep="min"))
         if g.numberOfEdges() == 0:
             return [0.0]
@@ -324,9 +332,9 @@ def compute(variant: str, spec: dict, fx):
         dm.run()
         return [float(dm.getDiameter()[0])]
     if fn == "eccentricity":
-        if fx.directed or wt:
+        if wt or (fx.directed and e.get("mode") != "all"):
             return None
-        g = build(fx, edges=simple_edges(fx))
+        g = build(fx, edges=simple_edges(fx, undirected=True), directed=False)
         return [float(nk.distance.Eccentricity.getValue(g, v)[1]) for v in range(n)]
     if fn == "density":
         if e.get("loops") or not e.get("simple"):
@@ -341,11 +349,11 @@ def compute(variant: str, spec: dict, fx):
         mc = nk.clique.MaximalCliques(g)
         mc.run()
         cl = [tuple(sorted(c)) for c in mc.getCliques()]
-        cl += [(v,) for v in range(n) if g.degree(v) == 0]
         if fn == "clique_number":
             return [max((len(c) for c in cl), default=0)]
         return [c for c in cl if len(c) >= e.get("min_size", 0)]
     if fn == "modularity":
+        # The documented formula is the undirected one (volumes over 2 m), whatever the graph.
         if fx.directed or e.get("resolution", 1.0) != 1.0:
             return None
         g = build(fx, weighted=wt)
@@ -377,9 +385,8 @@ def compute(variant: str, spec: dict, fx):
         a.run()
         return [a.getCoefficient()]
     if fn == "bicomponents":
-        if fx.directed:
-            return None
-        g = build(fx, edges=simple_edges(fx))
+        # Defined for undirected graphs: a directed fixture enters as its undirected reading.
+        g = build(fx, edges=simple_edges(fx, undirected=True), directed=False)
         bc = nk.components.BiconnectedComponents(g)
         bc.run()
         return [tuple(sorted(c)) for c in bc.getComponents()]

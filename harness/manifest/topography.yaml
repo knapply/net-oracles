@@ -286,16 +286,11 @@ closeness:
       differs_when: [disconnected]
     networkit:
       call: "nk.centrality.Closeness(G, True, ClosenessVariant.STANDARD) divided by n - 1 (NetworKit 11 returns the normalized value whatever the flag says)"
-      undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair,
-                     real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-                     real_small_glottolog_chibchan, real_small_go_slim, single_node,
-                     two_triangles_isolate, weighted_dir]
+      undefined_when: [disconnected, not_strongly_connected, null_graph, one_node]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
-        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
-        standard closeness), so no value is compared; see docs/drafts/convention_atlas.md. On the
-        real small networks named here NetworKit refuses the graph as disconnected ('the standard
-        definition of closeness is not defined on disconnected graphs'): borders_africa and go_slim (directed) have several weak components, and bea_use71, borders_europe and glottolog_chibchan are weakly but not strongly connected.
+        NetworKit's standard closeness refuses a graph that is not (strongly) connected ('the
+        standard definition of closeness is not defined on disconnected graphs'), and a single node
+        has no distances.
     jgrapht:
       call: 'JGraphT 1.5.2: new ClosenessCentrality<>(g, false, false) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
       differs_on:
@@ -373,16 +368,11 @@ closeness_normalized:
       call: "python-igraph: g.closeness(mode=\"out\", weights=None, normalized=True)"
     networkit:
       call: "nk.centrality.Closeness(G, True, ClosenessVariant.STANDARD)"
-      undefined_on: [empty, gnp_dir_sparse, gnp_und_sparse, multi_loops_dir, multi_loops_und, pair,
-                     real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-                     real_small_glottolog_chibchan, real_small_go_slim, single_node,
-                     two_triangles_isolate, weighted_dir]
+      undefined_when: [disconnected, not_strongly_connected, null_graph, one_node]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
-        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
-        standard closeness), so no value is compared; see docs/drafts/convention_atlas.md. On the
-        real small networks named here NetworKit refuses the graph as disconnected ('the standard
-        definition of closeness is not defined on disconnected graphs'): borders_africa and go_slim (directed) have several weak components, and bea_use71, borders_europe and glottolog_chibchan are weakly but not strongly connected.
+        NetworKit's standard closeness refuses a graph that is not (strongly) connected ('the
+        standard definition of closeness is not defined on disconnected graphs'), and a single node
+        has no distances.
     sknetwork:
       call: "sknetwork.ranking.Closeness(method = 'exact').fit_predict(A simple)"
       differs_on: [gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71,
@@ -444,15 +434,11 @@ closeness_in:
       call: "python-igraph: g.closeness(mode=\"in\", weights=None, normalized=True)"
     networkit:
       call: "nk.centrality.Closeness(reversed G, True, ClosenessVariant.STANDARD)"
-      undefined_on: [empty, gnp_dir_sparse, multi_loops_dir, pair, real_small_bea_use71,
-                     real_small_borders_africa, real_small_borders_europe,
-                     real_small_glottolog_chibchan, real_small_go_slim, weighted_dir]
+      undefined_when: [disconnected, not_strongly_connected, null_graph, one_node]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
-        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
-        standard closeness), so no value is compared; see docs/drafts/convention_atlas.md. On the
-        real small networks named here NetworKit refuses the graph as disconnected ('the standard
-        definition of closeness is not defined on disconnected graphs'): borders_africa and go_slim (directed) have several weak components, and bea_use71, borders_europe and glottolog_chibchan are weakly but not strongly connected.
+        NetworKit's standard closeness refuses a graph that is not (strongly) connected ('the
+        standard definition of closeness is not defined on disconnected graphs'), and a single node
+        has no distances.
     jgrapht:
       call: 'JGraphT 1.5.2: new ClosenessCentrality<>(g, true, true) on a pseudograph (oracles/system/jgrapht/Oracle.java)'
       differs_on:
@@ -495,13 +481,11 @@ closeness_all:
       call: "python-igraph: g.closeness(mode=\"all\", weights=None, normalized=True)"
     networkit:
       call: "nk.centrality.Closeness(undirected G, True, ClosenessVariant.STANDARD)"
-      undefined_on: [empty, real_small_borders_africa, real_small_go_slim]
+      undefined_when: [disconnected, null_graph, one_node]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel edges,
-        directed input, isolated nodes, fewer than three nodes, or a disconnected graph for the
-        standard closeness), so no value is compared; see docs/drafts/convention_atlas.md. On the
-        real small networks named here NetworKit refuses the graph as disconnected ('the standard
-        definition of closeness is not defined on disconnected graphs'): borders_africa and go_slim (directed) have several weak components, and bea_use71, borders_europe and glottolog_chibchan are weakly but not strongly connected.
+        NetworKit's standard closeness refuses a disconnected graph ('the standard definition of
+        closeness is not defined on disconnected graphs'), here the undirected reading, and a single
+        node has no distances.
 
 closeness_wf:
   params: {fn: closeness, mode: in, normalized: true, unreachable: wasserman_faust}
@@ -610,22 +594,16 @@ closeness_weighted:
         real networks of the sized tier are covered too.
     networkit:
       call: "nk.centrality.Closeness(G_weighted, True, ClosenessVariant.STANDARD)"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration,
-                     weighted_dir]
-      undefined_when: [negative_weights]
+      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_when: [disconnected, not_strongly_connected, negative_weights, null_graph, one_node]
       undefined_reason: >-
-        NetworKit 11 returns a different value or none on these inputs (loops and parallel
-        edges, directed input, isolated nodes, fewer than three nodes, or a disconnected
-        graph for the standard closeness), so no value is compared; see
-        docs/drafts/convention_atlas.md. bea_use71, senate_month, state_migration: zero
-        weights taken as path lengths. Counting shortest paths (Brandes) and the closeness
-        and harmonic sums need strictly positive lengths, and igraph refuses zero or
-        negative ones ('Weight vector must be positive'): zero-length arcs make the number
-        of shortest paths between two nodes undefined (a zero-length cycle gives infinitely
-        many shortest walks) and put two distinct nodes at distance 0 (bea_use71 has 118,
-        senate_month has 70, state_migration has 254 zero-weight edges).
-        The tag negative_weights declares the same on every input with a negative weight (both small
-        networks that have one are listed), so the real networks of the sized tier are covered too.
+        NetworKit's standard closeness refuses a graph that is not (strongly) connected ('the
+        standard definition of closeness is not defined on disconnected graphs'), and a single node
+        has no distances. bea_use71, senate_month, state_migration: zero weights taken as path
+        lengths. The closeness sums need strictly positive lengths, and igraph refuses zero or
+        negative ones ('Weight vector must be positive'): zero-length arcs put two distinct nodes at
+        distance 0 (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
+        edges).
     jgrapht:
       call: 'JGraphT 1.5.2: new ClosenessCentrality<>(g_weighted, false, true) on a pseudograph
         (oracles/system/jgrapht/Oracle.java)'
