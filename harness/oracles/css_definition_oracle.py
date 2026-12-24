@@ -32,6 +32,10 @@ AREA = "css"
 MAX_NODES = 200
 CELL_TIME_LIMIT = 300
 NAN = float("nan")
+# A posterior this near 1/2 at the fixed point decides nothing (romney_batchelder). On the fixtures
+# of up to 40 nodes the nearest other one is 0.3 away (complete5_dir); `pair` is 2.5e-13 away in
+# doubles, 0 exactly.
+UNDECIDED = 1e-9
 
 
 def reports(fx):
@@ -106,7 +110,13 @@ def romney_batchelder(rep, tol=1e-12, max_iter=100000):
     of -251.375 while 165 of 300 uniform random starts reach -247.734 (10 of 56 dyads
     differ), a fit of less able informants (mean h - f 0.37 against 0.61); on kite, path10
     and florentine none of 300 random starts passes it. The entry is this procedure, with
-    its start, and sna's own fit (iterative, capped at 30 steps) is its second source."""
+    its start, and sna's own fit (iterative, capped at 30 steps) is its second source.
+
+    No consensus (None) where a posterior ends at 1/2: the model does not say whether that dyad is
+    a tie, and which side a float lands on is rounding. On `pair` (one arc 0 -> 1; informant 0
+    reports it, informant 1 reports nothing) the start p = (1/2, 0) is an exact fixed point: h =
+    (1, 0), f = (1/3, 0), pi = 1/4 give the posterior (1/4 * 1 * 1) / (1/4 * 1 * 1 + 3/4 * 1/3 * 1)
+    = 1/2 for dyad (0, 1) again (scripts/tests/test_definition_fixed_points.py, in fractions)."""
     import numpy as np
     r = np.array(rep, dtype=float)
     n = r.shape[1]
@@ -125,6 +135,8 @@ def romney_batchelder(rep, tol=1e-12, max_iter=100000):
         p = new
         if done:
             break
+    if np.any(np.abs(p - 0.5) < UNDECIDED):
+        return None
     c = np.zeros((n, n))
     c[off] = (p > 0.5) * 1.0
     return [tuple(float(v) for v in row) for row in c]

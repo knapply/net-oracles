@@ -217,11 +217,24 @@ def per_edge(given, fx, values, how, absent):
 # ------------------------------------------------------------ the tools' own formulas
 
 RULES = {}
+# Where each rule comes from. `source`: the tool's code, read under a permissive licence, which the
+# rule's text names. `documentation`: what the tool's documentation states. `output`: fitted to what
+# the tool returned (a tool under the GPL or LGPL is run as a black box, and a behaviour its
+# documentation does not state can be had no other way); such a rule says "fitted to its output"
+# in its text and in the `call` of every entry that uses it (scripts/tests/test_readings.py lists
+# them), and is evidence of what the tool did on the graphs tried, not of a rule it follows.
+BASES = ("source", "documentation", "output")
+BASIS = {}
+FITTED = "fitted to its output"
 
 
-def rule(name):
+def rule(name, basis):
+    if basis not in BASES:
+        raise ValueError(basis)
+
     def add(f):
         RULES[name] = f
+        BASIS[name] = basis
         return f
     return add
 
@@ -230,7 +243,7 @@ def base_params(e):
     return dict(entry_of(e["of"])[1]["params"], **e.get("with", {}))
 
 
-@rule("sknetwork_pagerank")
+@rule("sknetwork_pagerank", "source")
 def sknetwork_pagerank(fx, e):
     """scikit-network's random surfer (sknetwork/linalg/ppr_solver.py, BSD): the leading eigenvector
     of d P^T + b 1^T, scaled to sum 1, with P the row-normalized adjacency matrix (a zero row for a
@@ -256,7 +269,7 @@ def sknetwork_pagerank(fx, e):
     return [float(v) for v in x / x.sum()]
 
 
-@rule("networkx_cd_index")
+@rule("networkx_cd_index", "source")
 def networkx_cd_index(fx, e):
     """NetworkX's cd_index (its source, BSD): with T the focal node's time plus the window, the
     numerator sums over every citer of the node published by T, before the node too, and the pool
@@ -279,7 +292,7 @@ def networkx_cd_index(fx, e):
     return out
 
 
-@rule("networkx_holes")
+@rule("networkx_holes", "source")
 def networkx_holes(fx, e):
     """NetworkX's constraint and effective_size (their source, BSD): Burt's formulas on
     z = A + A^T with its diagonal kept, so a self-loop is a tie of the node to itself. It enters
@@ -324,7 +337,7 @@ def networkx_holes(fx, e):
     return out
 
 
-@rule("sknetwork_core")
+@rule("sknetwork_core", "source")
 def sknetwork_core(fx, e):
     """scikit-network's get_core_decomposition (sknetwork/topology/core.pyx and minheap.pyx, BSD),
     on the matrix the oracle script hands it (one entry per pair, a loop one entry too): a node's
@@ -382,7 +395,7 @@ def sknetwork_core(fx, e):
     return core
 
 
-@rule("networkx_corona")
+@rule("networkx_corona", "source")
 def networkx_corona(fx, e):
     """NetworkX's k_corona (networkx/algorithms/core.py, BSD) on the graph without loops and parallel
     edges: the nodes of core number k (total degree, in plus out, on a digraph) with exactly k
@@ -409,7 +422,7 @@ def ends(fx, kind, weighted):
     return assortativity_definition_oracle.degrees(fx, kind, weighted)
 
 
-@rule("networkx_neighbours")
+@rule("networkx_neighbours", "source")
 def networkx_neighbours(fx, e):
     """NetworkX's average_neighbor_degree and average_degree_connectivity (their source, BSD): the sum
     over a node's distinct neighbours of their degrees, each times the weight of the edge, over the
@@ -444,7 +457,7 @@ def networkx_neighbours(fx, e):
     return sorted((float(x), float(top[x] / under[x] if under[x] else top[x])) for x in top)
 
 
-@rule("networkx_square_clustering")
+@rule("networkx_square_clustering", "source")
 def networkx_square_clustering(fx, e):
     """NetworkX's square_clustering (networkx/algorithms/cluster.py, BSD) on successor sets without
     loops: with d the number of a node's successors, squares the sum over the other nodes reached
@@ -471,7 +484,7 @@ def networkx_square_clustering(fx, e):
     return out
 
 
-@rule("networkx_second_order")
+@rule("networkx_second_order", "source")
 def networkx_second_order(fx, e):
     """NetworkX's second_order_centrality (networkx/algorithms/second_order.py, BSD): each edge at a node
     is taken with probability w / d_max, d_max the largest degree (a loop once), by a loop of weight
@@ -488,7 +501,7 @@ def networkx_second_order(fx, e):
     return centrality_extra_definition_oracle.return_deviation(a - np.diag(np.diag(a)), row)
 
 
-@rule("igraph_bonacich")
+@rule("igraph_bonacich", "documentation")
 def igraph_bonacich(fx, e):
     """igraph's power_centrality has no weights: it reads the graph as edge counts, whatever the
     weights. The oracle script passes it the exponent of the weighted entry, a fraction of the
@@ -499,7 +512,7 @@ def igraph_bonacich(fx, e):
     return sp.bonacich(fx, dict(p, weighted=False, exponent=exponent))
 
 
-@rule("bct_eccentricity")
+@rule("bct_eccentricity", "documentation")
 def bct_eccentricity(fx, e):
     """BCT's charpath on the binary matrix without loops, infinite distances left out: a node's
     longest finite distance along the arcs to another node, NaN for a node that reaches nobody;
@@ -514,16 +527,16 @@ def bct_eccentricity(fx, e):
     return [min((x for x in ecc if x == x), default=math.nan)]
 
 
-@rule("bct_betweenness")
+@rule("bct_betweenness", "output")
 def bct_betweenness(fx, e):
-    """BCT's betweenness_bin on the binary matrix without loops: the sum over ordered pairs, twice
+    """BCT's betweenness_bin on the binary matrix without loops, fitted to its output: the sum over ordered pairs, twice
     the measure's sum over unordered ones on an undirected network."""
     g = STEPS["one_edge"](STEPS["no_loops"](fx))
     x = core_definition_oracle.cell(e["of"], entry_of(e["of"])[1], g)
     return None if x is None else [v if fx.directed else 2.0 * v for v in x]
 
 
-@rule("graphblas_katz")
+@rule("graphblas_katz", "source")
 def graphblas_katz(fx, e):
     """graphblas-algorithms' katz_centrality (Apache-2.0): the iteration x <- alpha A^T x + beta on
     sparse vectors, where beta is added only where A^T x has an entry. A node keeps an entry while
@@ -551,7 +564,7 @@ def graphblas_katz(fx, e):
     return [float(v) for v in x]
 
 
-@rule("fagiolo")
+@rule("fagiolo", "documentation")
 def fagiolo(fx, e):
     """BCT's directed coefficients (Fagiolo 2007) on the binary matrix without loops: t_i =
     (A + A^T)^3_ii / 2 over d_i (d_i - 1) - 2 b_i. The mean of t_i / that (0 where it is 0), and
@@ -574,9 +587,10 @@ def fagiolo(fx, e):
     return [float(sum(vals) / len(vals))]
 
 
-@rule("bct_assortativity")
+@rule("bct_assortativity", "output")
 def bct_assortativity(fx, e):
-    """BCT's assortativity_bin on the binary matrix without loops: Newman's (2002) undirected
+    """BCT's assortativity_bin on the binary matrix without loops, fitted to its output (its
+    documentation says a correlation of the degrees at the two ends of a link, not which): Newman's (2002) undirected
     formula over the ties, (E[jk] - E[(j + k) / 2]^2) / (E[(j^2 + k^2) / 2] - E[(j + k) / 2]^2),
     with j the out-degree at the source and k the in-degree at the target when directed (one mean
     and one variance for both, where a correlation keeps them apart; finding F058). NaN without
@@ -597,17 +611,22 @@ def newman(pairs):
     return float(top / var) if var else math.nan
 
 
-@rule("bct_assortativity_weighted")
+@rule("bct_assortativity_weighted", "output")
 def bct_assortativity_weighted(fx, e):
-    """BCT's assortativity_wei on the matrix of summed weights: Newman's formula of the strengths
-    (every tie counted) over the ties of positive weight only."""
-    g = STEPS["sum_edges"](fx)
-    strength = spectral_definition_oracle.adjacency(g, True, "once").sum(axis=1)
+    """BCT's assortativity_wei on the matrix of summed weights without self-connections, as its
+    documentation asks (the oracle script removes the diagonal before the call): Newman's formula
+    of the strengths (every tie counted) over the ties of positive weight only. Undirected (flag 0),
+    the only form the oracle script calls. That only ties of positive weight count is fitted to its
+    output on one signed network (senate_month); its documentation does not say it."""
+    if fx.directed:
+        return None
+    g = STEPS["sum_edges"](STEPS["no_loops"](fx))
+    strength = spectral_definition_oracle.adjacency(g, True, "ignore").sum(axis=1)
     return [newman([(Fraction(float(strength[a])), Fraction(float(strength[b])))
                     for a, b, w in edges_of(g) if w > 0])]
 
 
-@rule("graspologic_laplacian")
+@rule("graspologic_laplacian", "source")
 def graspologic_laplacian(fx, e):
     """graspologic's to_laplacian, form I-DAD (graspologic/utils/utils.py, MIT): D^-1/2 (D - A) D^-1/2
     with D the in-degrees (column sums) also on a digraph, 1 / sqrt(0) read as 0."""
@@ -619,9 +638,9 @@ def graspologic_laplacian(fx, e):
     return [float(x) for x in (h[:, None] * (np.diag(d) - a) * h[None, :]).ravel()]
 
 
-@rule("jgrapht_clustering")
+@rule("jgrapht_clustering", "output")
 def jgrapht_clustering(fx, e):
-    """JGraphT's ClusteringCoefficient (finding F051; the tool as a black box): the neighbours of a
+    """JGraphT's ClusteringCoefficient (finding F051; the tool as a black box, the rule fitted to its output): the neighbours of a
     node are its in- and out-neighbours, and the node itself when it has a loop; the distinct arcs
     among them, loops included (an undirected edge is two arcs, a loop one), over k (k - 1); 0
     below two neighbours."""
@@ -639,9 +658,9 @@ def jgrapht_clustering(fx, e):
     return [float(x) for x in out]
 
 
-@rule("jgrapht_transitivity")
+@rule("jgrapht_transitivity", "output")
 def jgrapht_transitivity(fx, e):
-    """JGraphT's getGlobalClusteringCoefficient (finding F172), found by running the tool on small random
+    """JGraphT's getGlobalClusteringCoefficient (finding F172), fitted to its output on small random
     pseudographs: 3 T / sum of d (d - 1) / 2, d the degree with parallel edges counted and a loop twice.
     T counts a triangle once per choice of its parallel edges; but where the degree of its node of least
     degree is below floor(sqrt(n)), the edges opposite that node count once, however many are parallel.
@@ -674,7 +693,7 @@ def jgrapht_transitivity(fx, e):
     return [float(Fraction(3 * total, pairs))]
 
 
-@rule("boost_clustering")
+@rule("boost_clustering", "source")
 def boost_clustering(fx, e):
     """The Boost Graph Library's clustering_coefficient (boost/graph/clustering_coefficient.hpp, Boost
     licence) on its adjacency list, where a parallel edge is a neighbour again and an undirected loop
@@ -740,21 +759,21 @@ def float_ties(fx, merge, of_edges):
     return [float(x if fx.directed else x / 2) for x in out]
 
 
-@rule("networkx_float_ties")
+@rule("networkx_float_ties", "source")
 def networkx_float_ties(fx, e):
     """NetworkX's betweenness (networkx/algorithms/centrality/betweenness.py, BSD): float_ties on one arc
     per pair of nodes, the shortest of the parallel edges."""
     return float_ties(fx, True, base_params(e)["fn"] == "edge_betweenness")
 
 
-@rule("graphtool_float_ties")
+@rule("graphtool_float_ties", "output")
 def graphtool_float_ties(fx, e):
-    """graph-tool's betweenness as its outputs show it: float_ties with every parallel edge a path of its
+    """graph-tool's betweenness, fitted to its output: float_ties with every parallel edge a path of its
     own."""
     return float_ties(fx, False, base_params(e)["fn"] == "edge_betweenness")
 
 
-@rule("networkx_onnela")
+@rule("networkx_onnela", "documentation")
 def networkx_onnela(fx, e):
     """NetworkX divides the weights by the largest of the network, a self-loop's included (its
     documentation): the coefficient over ties, times their largest weight over that one."""
@@ -764,9 +783,9 @@ def networkx_onnela(fx, e):
     return x if x is None or not ties or every <= 0 else [v * (max(ties) / every) for v in x]
 
 
-@rule("igraph_symmetrize")
+@rule("igraph_symmetrize", "output")
 def igraph_symmetrize(fx, e):
-    """igraph's as_undirected on the matrix of summed weights without its diagonal: only arcs that
+    """igraph's as_undirected on the matrix of summed weights without its diagonal, fitted to its output: only arcs that
     are present (weight not 0) are combined. `max` keeps a pair with either arc at the larger weight
     present, `min` (mode mutual) a pair with both arcs at the smaller."""
     method = base_params(e)["method"]
@@ -780,16 +799,16 @@ def igraph_symmetrize(fx, e):
     return out
 
 
-@rule("no_single_nodes")
+@rule("no_single_nodes", "output")
 def no_single_nodes(fx, e):
-    """The sets of the entry without those of one node."""
+    """The sets of the entry without those of one node (graph-tool's maximal cliques, fitted to its output)."""
     x = evaluated(fx, {"of": e["of"]})
     return None if x is None else [s for s in x if len(s) > 1]
 
 
-@rule("graspologic_modularity")
+@rule("graspologic_modularity", "output")
 def graspologic_modularity(fx, e):
-    """graspologic-native adds an undirected loop's weight once to its group's internal weight and
+    """Fitted to its output: graspologic-native adds an undirected loop's weight once to its group's internal weight and
     twice to the node's degree: modularity less the loops' share w / 2m of the internal weight."""
     x = evaluated(fx, {"of": e["of"]})
     total = 2 * math.fsum(w for _a, _b, w in edges_of(fx))
@@ -798,17 +817,20 @@ def graspologic_modularity(fx, e):
     return [float(x[0]) - math.fsum(w for a, b, w in edges_of(fx) if a == b) / total]
 
 
-@rule("networkit_modularity")
+@rule("networkit_modularity", "source")
 def networkit_modularity(fx, e):
-    """NetworKit counts every undirected loop once in the total and in the internal weight, and adds
-    to a node's degree, where each loop counts once, the weight of its first loop: with one loop
-    per node that is Newman's degree, with several the others count once only. A directed graph is
-    put into the same formula with out-degrees for the volumes (F233)."""
+    """NetworKit's Modularity::getQuality (networkit/cpp/community/Modularity.cpp, MIT): the coverage
+    less the sum over groups of (volume / 2m)^2, where a node adds to its group's volume
+    G.weightedDegree(v) + G.weight(v, v): every undirected loop counts once in the total, in the
+    internal weight and in the degree, and the weight of one loop of the node, the first, is added
+    again. With one loop per node that is Newman's degree, with several the others count once only.
+    Without edge weight the tool raises ('Modularity is undefined for graphs without edges'): no
+    value. A directed graph is put into the same formula with out-degrees for the volumes (F233)."""
     p = base_params(e)
     edges = edges_of(fx) if p.get("weighted") else [(a, b, 1.0) for a, b, _w in edges_of(fx)]
     total = math.fsum(w for _a, _b, w in edges)
     if not total:
-        return [math.nan]
+        return None                                       # the tool raises
     label = [3 * v // fx.n for v in range(fx.n)]          # partition blocks3
     volume, first = [[] for _ in range(3)], set()
     for a, b, w in edges:
@@ -821,16 +843,39 @@ def networkit_modularity(fx, e):
     return [inside / total - math.fsum((math.fsum(v) / (2 * total)) ** 2 for v in volume)]
 
 
-@rule("networkit_diameter")
+@rule("networkit_diameter", "output")
 def networkit_diameter(fx, e):
-    """The exact weighted diameter cut to a whole number (F140)."""
+    """NetworKit's exact weighted diameter (finding F140), fitted to its output: the largest finite
+    distance as a Dijkstra search from each source sums it in double precision (d(v) the least
+    d(u) + w over the arcs into v, which no order of the search changes, since adding a weight in
+    doubles keeps order), cut to a whole number. A path of lengths 0.7, 0.6, 0.7 sums to
+    1.9999999999999998 from either end and is returned as 1, where the exact 2 would be 2."""
     x = evaluated(fx, {"of": e["of"]})
-    return x if not x else [float(math.floor(v * (1 + 1e-12))) if math.isfinite(v) else v for v in x]
+    if not x or not math.isfinite(x[0]):
+        return x
+    near = [{} for _ in range(fx.n)]
+    for a, b, w in edges_of(fx):
+        if a != b:
+            for u, v in [(a, b)] if fx.directed else [(a, b), (b, a)]:
+                near[u][v] = min(float(w), near[u].get(v, math.inf))
+    far = 0.0
+    for s in range(fx.n):
+        dist, heap = {s: 0.0}, [(0.0, s)]
+        while heap:
+            d, u = heapq.heappop(heap)
+            if d > dist[u]:
+                continue
+            for v, w in near[u].items():
+                if v not in dist or d + w < dist[v]:
+                    dist[v] = d + w
+                    heapq.heappush(heap, (d + w, v))
+        far = max(far, max(dist.values()))
+    return [float(math.floor(far))]
 
 
-@rule("networkx_ppr")
+@rule("networkx_ppr", "source")
 def networkx_ppr(fx, e):
-    """NetworkX's personalized PageRank of the entry (restart 2 at node 0, 1 at node n - 1; the rank
+    """NetworkX's personalized PageRank (algorithms/link_analysis/pagerank_alg.py, BSD) of the entry (restart 2 at node 0, 1 at node n - 1; the rank
     of a node without out-links goes to the restart): the linear system on the network with an
     undirected loop counted once, as NetworkX's adjacency holds it."""
     p, n = base_params(e), fx.n
@@ -846,9 +891,9 @@ def networkx_ppr(fx, e):
     return [float(v) for v in np.linalg.solve(np.eye(n) - d * pt.T, (1 - d) * y)]
 
 
-@rule("networkit_pagerank")
+@rule("networkit_pagerank", "source")
 def networkit_pagerank(fx, e):
-    """NetworKit spreads the rank of a node without out-links on a directed graph only, whatever
+    """NetworKit (networkit/cpp/centrality/PageRank.cpp, MIT) spreads the rank of a node without out-links on a directed graph only, whatever
     distributeSinks says (its iteration: x <- d P^T x + (1 - d) / n, plus the rank of the sinks when
     directed): on an undirected graph the rank of a node without edges is lost, and the scores sum
     to less than 1 (F068). An undirected loop counts once."""
@@ -865,9 +910,9 @@ def networkit_pagerank(fx, e):
     return [float(v) for v in np.linalg.solve(np.eye(n) - d * pt.T, np.full(n, (1 - d) / n))]
 
 
-@rule("networkit_katz")
+@rule("networkit_katz", "source")
 def networkit_katz(fx, e):
-    """NetworKit iterates x <- alpha A^T (x + 1) + beta, so its scores solve x = alpha A^T x + beta +
+    """NetworKit (networkit/cpp/centrality/KatzCentrality.cpp, MIT) iterates x <- alpha A^T (x + 1) + beta, so its scores solve x = alpha A^T x + beta +
     alpha s with s the in-strengths, not x = alpha A^T x + beta (F063). Unit norm, beta 1, alpha as
     in the entry."""
     p = base_params(e)
@@ -879,9 +924,9 @@ def networkit_katz(fx, e):
     return [float(v) for v in x / np.linalg.norm(x)]
 
 
-@rule("networkit_eigenvector")
+@rule("networkit_eigenvector", "source")
 def networkit_eigenvector(fx, e):
-    """NetworKit's power iteration from all ones, stopped when the lengths of two successive
+    """NetworKit's power iteration (networkit/cpp/centrality/EigenvectorCentrality.cpp, MIT) from all ones, stopped when the lengths of two successive
     iterates differ by at most tol = 1e-9 (its default): the vector itself may still move, and on a
     bipartite graph it goes on alternating between two vectors, neither of them the eigenvector
     (F064). An undirected loop counts once. Largest entry 1; on a graph without edges the unit
@@ -903,9 +948,9 @@ def networkit_eigenvector(fx, e):
     return None
 
 
-@rule("networkit_assortativity")
+@rule("networkit_assortativity", "source")
 def networkit_assortativity(fx, e):
-    """NetworKit's Assortativity on the degrees: the Pearson correlation over the edges as stored,
+    """NetworKit's Assortativity (networkit/cpp/correlation/Assortativity.cpp, MIT) on the degrees: the Pearson correlation over the edges as stored,
     each read once, from the end with the larger node number to the other. An undirected edge has no
     first end, so the value changes when the nodes are numbered in another way (F230)."""
     if fx.directed:
@@ -921,9 +966,9 @@ def networkit_assortativity(fx, e):
     return [float(top) / math.sqrt(var) if var else math.nan]
 
 
-@rule("networkit_laplacian")
+@rule("networkit_laplacian", "source")
 def networkit_laplacian(fx, e):
-    """NetworKit's LaplacianCentrality adds, for a node i of strength x_i (a loop counted once),
+    """NetworKit's LaplacianCentrality (networkit/cpp/centrality/LaplacianCentrality.cpp, MIT) adds, for a node i of strength x_i (a loop counted once),
     x_i^2 and for every edge to j, one by one, 2 w^2 + x_j^2 - (x_j - w)^2; a loop is taken as an
     edge to i itself. On a simple graph that is the loss of Laplacian energy when i goes; with a
     loop or a parallel edge it is the loss of no matrix (F231). Normalized by the energy it finds,
@@ -947,13 +992,15 @@ def networkit_laplacian(fx, e):
     return out
 
 
-@rule("graphblas_directed_clustering")
+@rule("graphblas_directed_clustering", "source")
 def graphblas_directed_clustering(fx, e):
     """graphblas-algorithms' clustering_directed (algorithms/cluster.py, Apache-2.0) on a DiGraph
     (the last parallel arc kept): of Fagiolo's triangle products, the ones that start from the
     transposed matrix keep its diagonal, so a loop stands for a side of a triangle (finding F106);
     the degrees leave loops out. 0 where no triangle is counted, one of weight 0 being counted; a
-    loop counted at a node without two neighbours is divided by 0 (infinite, or NaN at weight 0)."""
+    loop counted at a node without two neighbours is divided by 0 (infinite, or NaN at weight 0).
+    With weights and no arc between two nodes (loops alone, or no arc at all) the tool raises
+    (GrB_EMPTY_OBJECT: the largest weight of an empty matrix; finding F245): no value."""
     if not fx.directed:
         return None
     weighted = base_params(e).get("weighted", False)
@@ -964,7 +1011,9 @@ def graphblas_directed_clustering(fx, e):
         full[a, b] = w if weighted else 1.0
         tie[a, b] = True
     off = tie & ~np.eye(n, dtype=bool)
-    if weighted and off.any():
+    if weighted and not off.any():
+        return None                                       # the tool raises
+    if weighted:
         full = np.cbrt(full / full[off].max())
     a, at = np.where(off, full, 0.0), full.T
 
@@ -979,7 +1028,7 @@ def graphblas_directed_clustering(fx, e):
             for t, h, k in zip(tri, held, pairs)]
 
 
-@rule("graphblas_square_clustering")
+@rule("graphblas_square_clustering", "source")
 def graphblas_square_clustering(fx, e):
     """graphblas-algorithms' square_clustering (algorithms/cluster.py, Apache-2.0) on the simple graph
     with its loops, which the tool leaves in the matrix and in the degrees: squares over
@@ -998,7 +1047,7 @@ def graphblas_square_clustering(fx, e):
     return [float(Fraction(int(q), int(u))) if q and u else 0.0 for q, u in zip(squares, under)]
 
 
-@rule("sna_quantile")
+@rule("sna_quantile", "documentation")
 def sna_quantile(fx, e):
     """sna's event2dichot(method = "quantile", leq = FALSE) on the matrix of summed weights: the cells
     strictly above the (1 - value) quantile of every cell, the diagonal and the absent ties
@@ -1013,7 +1062,7 @@ def sna_quantile(fx, e):
 FLOW_MAX_EDGES = 200
 
 
-@rule("sna_flow")
+@rule("sna_flow", "documentation")
 def sna_flow(fx, e):
     """sna's flowbet reads the adjacency matrix, one tie per pair of nodes: the entry's flow table on
     that network. The definition stops at 25 nodes; a network of up to 200 edges is computed here

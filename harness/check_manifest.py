@@ -28,7 +28,11 @@ exactly the fixtures whose leading singular value the classifier finds not simpl
 only fixtures without edges), read from hits_uniqueness.tsv, the classifier's evidence per fixture,
 which must be current (recomputed here where NumPy is installed, and by runner/tests). An oracle of such an entry whose values follow another convention than the entry's (Gephi's
 unit length, loops ignored) says so in `convention: {loops, scale}`, read when its own values are
-checked against the leading singular subspace (scripts/oracle_jobs.py compare).
+checked against the leading singular subspace (scripts/oracle_jobs.py compare). Hubs and
+authorities of one oracle must there be one answer, not only each valid; an oracle whose tool has no
+call that returns both says `pair: separate`, with a note, and is judged vector by vector; one whose
+call may return the two from blocks apart (a defect) says `pair: opposite_signs`, and its note names
+the finding.
 On an entry with `conditioned: hits`, a side that runs a power iteration (`power_step`, `power_tol`)
 stops short of the exact vector by what its stopping rule leaves, which depends on the graph's
 singular gap; its absolute tolerance is derived from that rule, not fitted to the differences seen:
@@ -77,7 +81,7 @@ ORACLE_KEYS = {"call", "compare", "differs_when", "differs_on", "reason", "undef
                "tolerance", "precision", "tool_version", "pending_on", "pending_reason",
                "size_limit", "size_reason", "lines", "other_side", "exact_on", "sampled",
                "rerun", "rerun_reason", "convention", "power_tol", "power_step", "distance_offset",
-               "expect", "witness", "everywhere"}
+               "expect", "witness", "everywhere", "pair"}
 SIZE_LIMIT_KEYS = {"nodes", "edges", "nm", "n_plus_m"}
 ENTRY_KEYS = {"params", "applies_to", "requires_weights", "tolerance", "compare",
               "oracles", "note", "other_side", "object", "non_numbers", "randomized",
@@ -366,6 +370,12 @@ def uniqueness_problems(p: str, spec: dict) -> list[str]:
     for oracle, ospec in (spec.get("oracles") or {}).items():
         if not isinstance(ospec, dict):
             continue
+        if "pair" in ospec and (ospec["pair"] not in ("separate", "opposite_signs") or not ospec.get("note")
+                                or ospec["pair"] == "opposite_signs" and not re.search(r"\bF\d{3}\b", ospec["note"])):
+            out.append(f"{p}: oracle {oracle}: pair is `separate` (the tool has no call that returns hubs and "
+                       "authorities together, so each is judged alone), with a note that says so, or "
+                       "`opposite_signs` (its one call may return the two from blocks apart), with a note that "
+                       "names the finding")
         conv = ospec.get("convention")
         if conv is not None and (not isinstance(conv, dict) or not conv or set(conv) - {"loops", "scale"}
                                  or conv.get("loops", "twice") not in ("twice", "once", "ignore")
@@ -664,6 +674,9 @@ def check(allowed_open: set[tuple[str, str]] | None = None) -> list[str]:
                            for o in (spec.get("oracles") or {}).values())):
                 problems.append(f"{p}: between_components must be one of {sorted(BETWEEN_COMPONENTS)}, on an "
                                 "undirected entry compared by values on every side, none partial")
+            if spec.get("uniqueness") != "hits" and any("pair" in (o or {})
+                                                        for o in (spec.get("oracles") or {}).values()):
+                problems.append(f"{p}: an oracle's pair belongs on an entry with uniqueness: hits")
             if "conditioned" in spec:
                 kind = spec["conditioned"]
                 params = spec.get("params") or {}

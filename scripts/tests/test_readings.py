@@ -117,6 +117,71 @@ class GraphblasWeighted(unittest.TestCase):
                 self.assertTrue(self.close([float(x) for x in text], tool, 1e-9), entry)
 
 
+class Basis(unittest.TestCase):
+    """Where each rule comes from (readings_definition_oracle.BASIS). The rules fitted to a tool's
+    output are listed here, and each says so in its own text and in the `call` of every entry that
+    uses it: a reader of the manifest must not take such a rule for the tool's documented behaviour."""
+    FITTED = ["bct_assortativity", "bct_assortativity_weighted", "bct_betweenness", "graphtool_float_ties",
+              "graspologic_modularity", "igraph_symmetrize", "jgrapht_clustering", "jgrapht_transitivity",
+              "networkit_diameter", "no_single_nodes"]
+
+    def test_every_rule_has_a_basis_and_the_fitted_ones_are_these(self):
+        self.assertEqual(set(r.BASIS), set(r.RULES))
+        self.assertTrue(set(r.BASIS.values()) <= set(r.BASES))
+        self.assertEqual(sorted(k for k, b in r.BASIS.items() if b == "output"), self.FITTED)
+
+    def test_a_fitted_rule_says_so_in_its_text_and_in_every_call(self):
+        flat = lambda t: " ".join(t.split()).lower()  # noqa: E731
+        for name in self.FITTED:
+            self.assertIn(r.FITTED, flat(r.RULES[name].__doc__), name)
+        seen = set()
+        for k, v in common.load_manifest().items():
+            name = v["params"].get("rule")
+            if v["params"].get("fn") == "reading" and name in self.FITTED:
+                seen.add(name)
+                self.assertIn(r.FITTED, flat(v["oracles"]["definition"]["call"]), k)
+        self.assertEqual(sorted(seen), self.FITTED)
+
+    def test_a_rule_from_source_names_the_file_or_the_licence(self):
+        for name, basis in r.BASIS.items():
+            if basis == "source":
+                doc = " ".join(r.RULES[name].__doc__.split())
+                self.assertTrue(any(w in doc for w in ("BSD", "MIT", "Apache", "Boost licence")), name)
+
+
+class ToolsAsCalled(unittest.TestCase):
+    """Readings of what a tool returns as the oracle script calls it."""
+    def test_bct_weighted_assortativity_reads_the_matrix_without_its_diagonal(self):
+        """The oracle script removes the diagonal before bct.assortativity_wei (BCT's documentation:
+        the main diagonal should be empty), so a loop changes nothing: bctpy gave
+        -0.8181818181818182 for both networks."""
+        e = {"of": "assort_degree_weighted"}
+        plain = r.bct_assortativity_weighted(net([(0, 1, 1), (1, 2, 2)], n=3), e)[0]
+        looped = r.bct_assortativity_weighted(net([(0, 1, 1), (1, 2, 2), (0, 0, 1)], n=3), e)[0]
+        self.assertAlmostEqual(plain, -9 / 11, 14)
+        self.assertEqual(looped, plain)
+        self.assertIsNone(r.bct_assortativity_weighted(net([(0, 1, 1), (1, 2, 2)], n=3, directed=True), e))
+
+    def test_networkit_diameter_cuts_the_double_sum(self):
+        """NetworKit 11.3 gave 1 for the path of lengths 0.7, 0.6, 0.7 (1.9999999999999998 in doubles
+        from either end, 2 exactly) and 3 for 1.5, 2.25."""
+        e = {"of": "diameter_weighted"}
+        self.assertEqual(0.7 + 0.6 + 0.7, 1.9999999999999998)
+        self.assertEqual(r.networkit_diameter(net([(0, 1, 0.7), (1, 2, 0.6), (2, 3, 0.7)]), e), [1.0])
+        self.assertEqual(r.networkit_diameter(net([(0, 1, 1.5), (1, 2, 2.25)], n=3), e), [3.0])
+        self.assertEqual(r.networkit_diameter(net([(0, 1, 2), (1, 2, 3), (0, 2, 9), (0, 1, 7)], n=3), e), [5.0])
+
+    def test_no_value_where_the_tool_raises(self):
+        """graphblas-algorithms raises GrB_EMPTY_OBJECT on a weighted digraph without an arc between two
+        nodes; NetworKit's Modularity raises without edge weight."""
+        e = {"of": "nxo_directed_clustering_weighted"}
+        self.assertIsNone(r.graphblas_directed_clustering(net([(1, 1, 1.5)], n=2, directed=True), e))
+        self.assertEqual(r.graphblas_directed_clustering(net([(1, 1, 1.5), (0, 1, 2)], n=2, directed=True), e),
+                         [0.0, 0.0])
+        self.assertIsNone(r.networkit_modularity(net([(0, 1, 0), (1, 2, 0)], n=3), {"of": "modularity_weighted"}))
+        self.assertIsNotNone(r.networkit_modularity(net([(0, 1, 1), (1, 2, 0)], n=3), {"of": "modularity_weighted"}))
+
+
 class JgraphtTransitivity(unittest.TestCase):
     """The values JGraphT 1.5.2 gave (finding F172): the edges opposite a triangle's node of least degree
     count once where that degree is below floor(sqrt(n))."""

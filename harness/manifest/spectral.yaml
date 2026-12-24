@@ -969,7 +969,7 @@ hits_authorities:
         (runner/hits_spectrum.py subspace_check), and a rerun of this oracle passes where
         its vector passes that check.
     igraph:
-      call: "igraph::authority_score(g, weights = NA)$vector"
+      call: "igraph::hits_scores(g, weights = NA)$authority, one call for both vectors"
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         Not uniquely defined: the largest singular value of A is repeated on every listed
@@ -995,6 +995,12 @@ hits_authorities:
         now names those fixtures).
     pyigraph:
       call: "python-igraph: random.seed(1); gu.authority_score(scale=True)"
+      pair: separate
+      note: >-
+        python-igraph offers no call that returns hubs and authorities together: authority_score gives
+        one vector and hub_score the other, each from a solve of its own. Where the largest singular
+        value is repeated the two may belong to different solutions (cycle7_dir does), so each is
+        judged alone and the tool is never credited with a pair.
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         Not uniquely defined: the largest singular value of A is repeated on every listed
@@ -1071,7 +1077,7 @@ hits_hubs:
         (runner/hits_spectrum.py subspace_check), and a rerun of this oracle passes where
         its vector passes that check.
     igraph:
-      call: "igraph::hub_score(g, weights = NA)$vector"
+      call: "igraph::hits_scores(g, weights = NA)$hub, one call for both vectors"
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         Not uniquely defined: the largest singular value of A is repeated on every listed
@@ -1097,6 +1103,12 @@ hits_hubs:
         now names those fixtures).
     pyigraph:
       call: "python-igraph: random.seed(1); gu.hub_score(scale=True)"
+      pair: separate
+      note: >-
+        python-igraph offers no call that returns hubs and authorities together: hub_score gives
+        one vector and authority_score the other, each from a solve of its own. Where the largest singular
+        value is repeated the two may belong to different solutions (cycle7_dir does), so each is
+        judged alone and the tool is never credited with a pair.
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_reason: >-
         Not uniquely defined: the largest singular value of A is repeated on every listed
@@ -1212,7 +1224,12 @@ hits_authorities_networkx:
         of the same subspace; on every fixture whose leading singular value is simple
         rustworkx agrees with the definition.
     sknetwork:
-      call: "sknetwork.ranking.HITS(solver = LanczosSVD with init_vector = ones).fit(A).scores_col_, scaled to sum 1"
+      call: "sknetwork.ranking.HITS(solver = LanczosSVD with init_vector = ones).fit(A).scores_col_, scaled to sum 1, one fit for both vectors"
+      pair: opposite_signs
+      note: >-
+        HITS.fit chooses the sign of each of its two vectors apart, so where the largest singular
+        value is repeated one fit may return the hubs of some blocks and the authorities of the
+        others (F120): each vector is valid and the two are no answer together.
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_when: [edgeless, one_node]
       undefined_reason: >-
@@ -1366,7 +1383,12 @@ hits_hubs_networkx:
         of the same subspace; on every fixture whose leading singular value is simple
         rustworkx agrees with the definition.
     sknetwork:
-      call: "sknetwork.ranking.HITS(solver = LanczosSVD with init_vector = ones).fit(A).scores_row_, scaled to sum 1"
+      call: "sknetwork.ranking.HITS(solver = LanczosSVD with init_vector = ones).fit(A).scores_row_, scaled to sum 1, one fit for both vectors"
+      pair: opposite_signs
+      note: >-
+        HITS.fit chooses the sign of each of its two vectors apart, so where the largest singular
+        value is repeated one fit may return the hubs of some blocks and the authorities of the
+        others (F120): each vector is valid and the two are no answer together.
       undefined_on: [cycle7_dir, davis_twomode, path10, southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted, real_small_glottolog_chibchan, real_small_senate_month]
       undefined_when: [edgeless, one_node]
       undefined_reason: >-

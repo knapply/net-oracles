@@ -129,7 +129,10 @@ returns the one its start picks. There two sides are not compared value by
 value: each side is checked against the subspace within its tolerance
 (compare.subspace_valid), and the pair is `subspace` when both pass (counted,
 like `agree`, as no disagreement), else `documented` or `differs`, naming the
-side that is off the subspace, and triaged as any difference. On an entry with
+side that is off the subspace, and triaged as any difference. Hubs and authorities of one tool, each in
+the subspace, must also be one answer (the hubs a multiple of A times the authorities): where they are
+not, both entries differ, unless the tool has no call that returns both (`pair: separate`); `pair: opposite_signs` documents hubs and
+authorities that share no block, a tool's own defect, and no other mismatch. On an entry with
 `uniqueness: leading_eigen` (runner/leading_eigen.py) the freedom is another
 one: a node with component zero in the leading eigenvector of a division may go
 to either side. The outcome has the same name and the same rule: a side passes
@@ -157,7 +160,7 @@ from compare import (BOUNDS, LAW_ALPHA, between_of, canonical, compare, conditio
                      documented, offset_of, power_step_of, power_tol_of, read_edges, read_values, subspace_of, subspace_valid,
                      tolerance, undefined, uniform, weighted_edges)
 import causes as cmod  # noqa: E402
-from runner import declared as dmod  # noqa: E402
+from runner import declared as dmod, not_unique  # noqa: E402
 from runner import ranges  # noqa: E402
 
 KNOWN = HERE / "known"
@@ -422,22 +425,39 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None, rng=No
     return ok is not False, why
 
 
-def subspace_pair(spec, oa, ob, va, vb, graph, tags, a, b, sp) -> tuple[str, str]:
+def subspace_pair(spec, oa, ob, va, vb, graph, tags, a, b, sp, other=None) -> tuple[str, str]:
     """The outcome of two sides on a graph whose value is not unique (the entry's `uniqueness`,
     compare.subspace_of): `subspace` when both are valid answers (vectors of the leading singular
     subspace, divisions the nodes of zero component allow: two different ones are no disagreement), else `documented` (a side's own convention
-    difference) or `differs`, naming the side whose value is no answer."""
-    bad = []
+    difference) or `differs`, naming the side whose value is no answer. `other(name)`: the oracle's other
+    HITS vector on the graph (other_vector), with which its value must be one answer."""
+    bad, known = [], True
     for name, o, v in ((a, oa, va), (b, ob, vb)):
-        ok, why = subspace_valid(spec, o, sp, v)
+        ok, why = subspace_valid(spec, o, sp, v, other(name) if other is not None else None)
         if not ok:
             bad.append(f"{name} {why}")
+            known = known and not_unique.known_apart(o, why)
     if not bad:
         return "subspace", ""
     detail = ("not unique (" + sp.summary()[:120] + "); " + "; ".join(bad))[:300]
-    if documented(oa, graph, tags) or documented(ob, graph, tags):
+    if known or documented(oa, graph, tags) or documented(ob, graph, tags):
         return "documented", detail
     return "differs", detail
+
+
+def other_vector(manifest: dict, entry: str, graph: str, tags, vdir: Path):
+    """A function giving (entry, oracle block, values) of an oracle's other HITS vector on the graph (the
+    authorities of an entry of hubs, runner/not_unique.py partner), None where it has none."""
+    key = not_unique.partner(manifest, entry)
+    if key is None:
+        return None
+    spec = manifest[key]
+    st = side_states(spec, graph, tags, vdir, key)
+
+    def other(name: str):
+        v = st.get(name)
+        return (spec, spec["oracles"][name] or {}, v) if isinstance(v, list) else None
+    return other
 
 
 def side_states(spec, graph, tags, vdir: Path, entry: str):
@@ -588,6 +608,7 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
             sub = None
             if spec.get("uniqueness"):
                 sub = free_of(gdir / g, meta, spec, blocks, st, g, tags)
+            other = other_vector(manifest, entry, g, tags, vdir) if sub is not None else None
             if g.startswith("case-"):
                 states[(g, entry)] = dict(st)
             for o, s in st.items():
@@ -603,7 +624,8 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
                     oa = (spec["oracles"][a] or {})
                     ob = (spec["oracles"][b] or {})
                     if sub is not None:
-                        outcomes[(a, b)] = subspace_pair(spec, oa, ob, st[a], st[b], g, tags, a, b, sub)
+                        outcomes[(a, b)] = subspace_pair(spec, oa, ob, st[a], st[b], g, tags, a, b, sub,
+                                                         other)
                     else:
                         outcomes[(a, b)] = pair_outcome(spec, oa, ob, st[a], st[b], g, tags, a, b, between,
                                                         cond_of(gdir / g, meta, spec, blocks),

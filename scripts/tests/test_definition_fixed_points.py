@@ -199,6 +199,38 @@ class PowerFixedPoints(unittest.TestCase):
                     self.assertAlmostEqual(s[u * n + v], want, delta=1e-13)
 
 
+class ConsensusNotDetermined(unittest.TestCase):
+    """The Romney-Batchelder consensus on `pair` (one arc 0 -> 1): informant 0 reports the arc,
+    informant 1 nothing. The start of EM is an exact fixed point at which the posterior of the dyad
+    is 1/2, so the model does not say whether it is a tie."""
+    def test_the_start_is_an_exact_fixed_point_with_a_posterior_of_one_half(self):
+        import css_definition_oracle as css
+        fx = common.load_fixture("pair")
+        rep = css.reports(fx)
+        self.assertEqual(rep, [[[0, 1], [0, 0]], [[0, 0], [0, 0]]])
+        dyads = [(0, 1), (1, 0)]
+        x = [[Fr(s[i][j]) for i, j in dyads] for s in rep]
+        p = [sum(x[k][t] for k in range(2)) / 2 for t in range(2)]
+        self.assertEqual(p, [Fr(1, 2), Fr(0)])
+        h = [sum(x[k][t] * p[t] for t in range(2)) / sum(p) for k in range(2)]
+        f = [sum(x[k][t] * (1 - p[t]) for t in range(2)) / (2 - sum(p)) for k in range(2)]
+        pi = sum(p) / 2
+        self.assertEqual((h, f, pi), ([Fr(1), Fr(0)], [Fr(1, 3), Fr(0)], Fr(1, 4)))
+        new = []
+        for t in range(2):
+            a, b = pi, 1 - pi
+            for k in range(2):
+                a *= h[k] if x[k][t] else 1 - h[k]
+                b *= f[k] if x[k][t] else 1 - f[k]
+            new.append(a / (a + b))
+        self.assertEqual(new, p)
+        self.assertIsNone(css.romney_batchelder(rep))
+
+    def test_a_decided_consensus_is_kept(self):
+        import css_definition_oracle as css
+        self.assertIsNotNone(css.romney_batchelder(css.reports(common.load_fixture("kite"))))
+
+
 class ClosedForms(unittest.TestCase):
     def harmonic_by_fractions(self, fx):
         n, m = fx.n, adjacency(fx)

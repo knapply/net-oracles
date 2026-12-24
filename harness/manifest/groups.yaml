@@ -408,12 +408,10 @@ leading_eigen:
         0.0108997886775665 twice, and on one machine the starts give 73, 74 and 75 groups.
         On mid_islands_3000, mid_plc_und_real_3000 and large_gnm_und_300k the starts give different
         leading vectors, so the values once committed there were one draw each and are withdrawn.
-      differs_when: [disconnected, loops]
+      differs_when: [loops]
       witness: [kpp_distance_fragmentation_optimum_k2--keyplayer--95685e66]
       reason: >-
-        On a disconnected network igraph starts from the connected components, Newman's method from
-        the whole network (C36 in fuzz.md), and a division's leading eigenvector can be degenerate,
-        where two solvers split differently. With loops the two can differ as the note on loops of
+        With loops the two can differ as the note on loops of
         leading_eigen_weighted says: igraph's division takes a loop of weight w as w on the
         diagonal, where its own modularity() and the definition take 2w (13 of 186 random graphs
         with loops).

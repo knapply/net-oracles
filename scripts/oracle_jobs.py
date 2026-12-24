@@ -94,7 +94,12 @@ singular value is repeated, so every vector of its subspace is an answer and the
 follows its start and the machine's rounding) is reported as `subspace` when the rerun's vector lies
 in the leading singular subspace with the oracle's sign and scale within its tolerance (its block's
 `convention` over the entry's params), and as `differs` otherwise: such a file need not reproduce,
-but it must be an answer. A differing file on an input that the manifest declares
+but it must be an answer. Hubs and authorities of one oracle must also be one answer, the hubs a
+multiple of A times the authorities, or the rewritten file `differs` (not where the oracle's block says
+`pair: separate`: the tool has no call that returns both; `pair: opposite_signs` allows the one
+mismatch it names). Where the committed file was no answer by
+these rules and the rerun's is one, the outcome is `subspace, committed not valid`: it passes and
+keep-committed leaves the new file. A differing file on an input that the manifest declares
 undefined for this very oracle (`undefined_on`, or `undefined_when` meeting the input's tags in
 the oracle's own block) is reported as `documented input`; another oracle's declaration and a
 `differs_when` convention difference (which a rerun reproduces) excuse nothing. Only `differs` and `removed`
@@ -1111,6 +1116,9 @@ def _rows(data: bytes, name: str) -> list[list[str]] | None:
 
 
 INT_RE = re.compile(r"[+-]?\d+")
+# the committed file of a value that is not unique was no answer (off the subspace, or hubs and
+# authorities of two solutions) and the rerun's is one: it passes, and is written, not put back
+MENDED = "subspace, committed not valid"
 
 
 def _close(a: str, b: str, tol: tuple[float, float], exact_int: bool = False) -> bool:
@@ -1156,17 +1164,23 @@ def _canonical_partition(rows: list[list[str]]) -> list[list[str]]:
 
 
 def classify(path: str) -> str:
-    p = ROOT / path
-    old = subprocess.run(["git", "show", f"HEAD:{path}"], cwd=ROOT, capture_output=True)
-    if old.returncode:
+    def read(side: str, name: str) -> bytes | None:
+        if side == "new":
+            return (ROOT / name).read_bytes() if (ROOT / name).exists() else None
+        old = subprocess.run(["git", "show", f"HEAD:{name}"], cwd=ROOT, capture_output=True)
+        return None if old.returncode else old.stdout
+    old, new = read("old", path), read("new", path)
+    if old is None:
         return "new"
-    if not p.exists():
+    if new is None:
         return "removed"
-    return compare_bytes(old.stdout, p.read_bytes(), path)
+    return compare_bytes(old, new, path, read)
 
 
-def compare_bytes(old: bytes, new: bytes, path: str) -> str:
-    """The outcome of `new` against `old` for the reference output `path`, by the rerun rule."""
+def compare_bytes(old: bytes, new: bytes, path: str, read=None) -> str:
+    """The outcome of `new` against `old` for the reference output `path`, by the rerun rule.
+    `read(side, path)`: the bytes of another output on the side `old` or `new` (None without one), for
+    the other vector of a HITS pair."""
     if new == old:
         return "identical"
     tol, mode, differs_when, undefined = entry_rules(path)
@@ -1183,7 +1197,9 @@ def compare_bytes(old: bytes, new: bytes, path: str) -> str:
         if _same(a, b, tol, exact_int=not sampled(path)):
             return "within tolerance"
     if subspace_rule(path) is not None:
-        return "subspace" if subspace_holds(new, path) else "differs"
+        if not subspace_holds(new, path, read and (lambda p: read("new", p))):
+            return "differs"
+        return "subspace" if subspace_holds(old, path, read and (lambda p: read("old", p))) else MENDED
     return "documented input" if documented_input(path) else "differs"
 
 
@@ -1213,21 +1229,46 @@ def subspace_rule(path: str):
     return e, oe, d, params
 
 
-def subspace_holds(new: bytes, path: str) -> bool:
+def subspace_holds(new: bytes, path: str, read=None) -> bool:
     """Whether the rewritten output `new` is one of the valid answers by the oracle's convention (its
-    block's `convention` over the entry's params), within the oracle's tolerance (runner/not_unique.py)."""
+    block's `convention` over the entry's params), within the oracle's tolerance (runner/not_unique.py).
+    `read(path)` gives the bytes of the oracle's other HITS vector from the same run: hubs and
+    authorities that are each valid must also be one answer (runner/hits_spectrum.py pair_check),
+    unless the oracle's block says `pair: separate` or declares the mismatch (`pair: opposite_signs`:
+    a rerun may meet the tool's defect or not, as the rounding falls). An invalid other vector is its own file's fault."""
+    from runner import hits_spectrum, not_unique
     e, oe, d, params = subspace_rule(path)
-    from runner import not_unique
-    rows = _rows(new, path)
-    if not rows or len(rows) < 2:
-        return False
-    try:
-        vals = [float(r[0]) for r in rows[1:]]
-    except (ValueError, IndexError):
-        return False
-    t = oe.get("tolerance") or e.get("tolerance") or {}
     spec = {"uniqueness": e["uniqueness"], "params": params}
-    return not_unique.check(spec, not_unique.find(spec, d), vals, float(t.get("rel", 0)), float(t.get("abs", 0)))[0]
+
+    def valid(data, name, block, entry, spec):
+        rows = _rows(data, name) if data is not None else None
+        if not rows or len(rows) < 2:
+            return None
+        try:
+            vals = [float(r[0]) for r in rows[1:]]
+        except (ValueError, IndexError):
+            return None
+        t = block.get("tolerance") or entry.get("tolerance") or {}
+        rel, abs_ = float(t.get("rel", 0)), float(t.get("abs", 0))
+        return (vals, rel, abs_) if not_unique.check(spec, not_unique.find(spec, d), vals, rel, abs_)[0] else None
+    mine = valid(new, path, oe, e, spec)
+    if mine is None:
+        return False
+    oracle, _fixture, key = parse_path(path)
+    other = not_unique.partner(entries(), key) if read is not None else None
+    e2 = entries().get(other) or {}
+    oe2 = (e2.get("oracles") or {}).get(oracle)
+    if oe2 is None or not not_unique.joint(oe, oe2):
+        return True
+    path2 = path.rpartition("/")[0] + "/" + other + path.rpartition("/")[2][len(key):]
+    spec2 = {"uniqueness": e2["uniqueness"], "params": dict(e2["params"], **(oe2.get("convention") or {}))}
+    second = valid(read(path2), path2, oe2, e2, spec2)
+    if second is None:
+        return True
+    hubs, authorities = (mine, second) if params["which"] == "hubs" else (second, mine)
+    ok, why = hits_spectrum.pair_check(not_unique.find(spec, d), hubs[0], authorities[0], max(mine[1], second[1]),
+                                       max(mine[2], second[2]))
+    return ok or not_unique.known_apart(oe, why)
 
 
 def changed_outputs(records: bool = False) -> list[str]:
@@ -1290,7 +1331,7 @@ def cmd_compare(report: Path | None, summary: Path | None) -> int:
     for _, c in data:
         counts[c] = counts.get(c, 0) + 1
     bad = [(p, c) for p, c in data if c in ("differs", "removed")]
-    notes = [(p, c) for p, c in data if c in ("bound", "documented input", "subspace")]
+    notes = [(p, c) for p, c in data if c in ("bound", "documented input", "subspace", MENDED)]
     lines = ["| Outcome | Files |", "|---|---|"]
     lines += [f"| {k} | {v} |" for k, v in sorted(counts.items())]
     # every changed file is counted: a run that wrote only a tool's VERSION and its input record
@@ -1326,7 +1367,7 @@ def cmd_compare(report: Path | None, summary: Path | None) -> int:
     return 1 if bad or versions else 0
 
 
-PROTOCOL_PASS = ("identical", "within tolerance", "bound", "documented input", "subspace")   # what compare passes
+PROTOCOL_PASS = ("identical", "within tolerance", "bound", "documented input", "subspace", MENDED)   # what compare passes
 
 
 def protocol_check(tool: str, emit: Path, written: set[str]) -> list[tuple[str, str]]:
@@ -1337,6 +1378,10 @@ def protocol_check(tool: str, emit: Path, written: set[str]) -> list[tuple[str, 
     `missing` when the tree has no such file, `bytes differ` for a written file not byte for byte."""
     out = []
     base = emit / tool
+
+    def read(side: str, name: str) -> bytes | None:
+        p = ROOT / name if side == "old" else emit / Path(name).relative_to("harness/golden")
+        return p.read_bytes() if p.is_file() else None
     for f in sorted(x for x in base.rglob("*") if x.is_file()):
         rel = f"harness/golden/{tool}/{f.relative_to(base).as_posix()}"
         g = ROOT / rel
@@ -1345,7 +1390,7 @@ def protocol_check(tool: str, emit: Path, written: set[str]) -> list[tuple[str, 
         elif rel in written:
             out.append((rel, "identical" if f.read_bytes() == g.read_bytes() else "bytes differ"))
         else:
-            out.append((rel, compare_bytes(g.read_bytes(), f.read_bytes(), rel)))
+            out.append((rel, compare_bytes(g.read_bytes(), f.read_bytes(), rel, read)))
     return out
 
 

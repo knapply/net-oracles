@@ -205,7 +205,7 @@ assort_degree_weighted:
         arithmetic. The rounding is the tool's own: the looser tolerance applies to it
         alone.
     bctpy:
-      call: "bct.assortativity_wei(W summed, flag = 0)"
+      call: "bct.assortativity_wei(W, flag = 0), W the matrix of summed weights with its diagonal removed by the oracle script (BCT's functions take a matrix without self-connections)"
       expect: [{same_as: definition/assort_degree_weighted_as_bctpy}]
       differs_on: [real_small_senate_month]
       reason: >-

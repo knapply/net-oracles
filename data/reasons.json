@@ -17440,8 +17440,8 @@
   "short": "Wrong on some inputs: Exact weighted diameter is cut to a whole number (F140).",
   "reason_incomplete": false,
   "tool_version": "11.3",
-  "observed": "F140: 3 on the path of lengths 1.5 and 2.25, 0 on one edge of length 0.5, 12 on two edges of length 6.25",
-  "expected": "F140: 3.75, 0.5 and 12.5: the largest shortest-path distance, which NetworKit's own APSP gives",
+  "observed": "F140: 3 on the path of lengths 1.5 and 2.25, 0 on one edge of length 0.5, 12 on two edges of length 6.25; 1 on the path of lengths 0.7, 0.6, 0.7",
+  "expected": "F140: 3.75, 0.5 and 12.5: the largest shortest-path distance, which NetworKit's own APSP gives; 2 on the path of lengths 0.7, 0.6, 0.7",
   "findings": [
    "F140"
   ],
@@ -23025,7 +23025,7 @@
   "short": "Wrong on some inputs: HITS can return normalized rounding noise instead of the scores (F120).",
   "reason_incomplete": false,
   "tool_version": "0.33.5",
-  "observed": "F120: In 97 of 400 calls with the default solver node 0, the only authority with two links, gets a score near 0 and the largest score is noise of the size 1e-17 brought to unit length. On the real network go_slim the default solver is wrong in 85 of 300 calls.",
+  "observed": "F120: In 97 of 400 calls with the default solver node 0, the only authority with two links, gets a score near 0 and the largest score is noise of the size 1e-17 brought to unit length. On the real network go_slim the default solver is wrong in 85 of 300 calls. The two signs are also chosen apart: on the undirected path 0 - 1 - 2, where the leading singular value is repeated, 212 of 400 default calls return hubs that are no multiple of A times the authorities, so the two are not one answer.",
   "expected": "F120: The nonnegative leading singular vectors of A: the vector whose nonzero entries are positive",
   "findings": [
    "F120"
@@ -27290,14 +27290,15 @@
   "measure": "nxo_directed_clustering",
   "tool": "graphblas",
   "state": "checked-defect",
-  "reason": "GraphBLAS algorithms gives a wrong result on some inputs. Directed clustering counts self-loops as triangle sides and exceeds 1 (F106). Each finding has a program that shows it, with what it prints and the versions it was run on. graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0) was run for the comparisons. Of 21 comparisons with the reference value 16 agree and 5 differ.",
-  "short": "Wrong on some inputs: Directed clustering counts self-loops as triangle sides and exceeds 1 (F106).",
+  "reason": "GraphBLAS algorithms gives a wrong result on some inputs. Directed clustering counts self-loops as triangle sides and exceeds 1 (F106); Weighted clustering of a digraph without an arc between two nodes raises GrB_EMPTY_OBJECT (F245). Each finding has a program that shows it, with what it prints and the versions it was run on. graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0) was run for the comparisons. Of 21 comparisons with the reference value 16 agree and 5 differ.",
+  "short": "Wrong on some inputs: Directed clustering counts self-loops as triangle sides and exceeds 1 (F106); Weighted clustering of a digraph without an arc between two nodes raises GrB_EMPTY_OBJECT (F245).",
   "reason_incomplete": false,
   "tool_version": "graphblas-algorithms 2023.10.0 (python-graphblas 2026.11.0, SuiteSparse:GraphBLAS 10.5.2.0)",
-  "observed": "F106: {0: 1.5, 1: 1.125, 2: 1.125}; with arcs 0>1, 1>2, 2>0 and the loop 0>0: {0: 0.5, 1: 1.0, 2: 0.5}",
-  "expected": "F106: {0: 1.0, 1: 1.0, 2: 1.0} and {0: 0.5, 1: 0.5, 2: 0.5}, as NetworkX gives: a complete digraph has clustering 1 and a self-loop is no side of a triangle",
+  "observed": "F106: {0: 1.5, 1: 1.125, 2: 1.125}; with arcs 0>1, 1>2, 2>0 and the loop 0>0: {0: 0.5, 1: 1.0, 2: 0.5} F245: EmptyObject (GraphBLAS error GrB_EMPTY_OBJECT) from nx.clustering(G, weight='weight', backend='graphblas') on a DiGraph whose only arc is a loop, and on one without arcs",
+  "expected": "F106: {0: 1.0, 1: 1.0, 2: 1.0} and {0: 0.5, 1: 0.5, 2: 0.5}, as NetworkX gives: a complete digraph has clustering 1 and a self-loop is no side of a triangle F245: 0 for every node, which the same call gives without weights and with one more arc, and which NetworkX gives",
   "findings": [
-   "F106"
+   "F106",
+   "F245"
   ],
   "comparisons": {
    "agreeing": 16,

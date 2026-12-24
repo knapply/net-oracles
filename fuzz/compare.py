@@ -1441,12 +1441,17 @@ def subspace_of(spec: dict, n: int, edges, directed: bool, params: dict | None =
     return sp if sp.cls in ("not_unique", "unresolved") else None
 
 
-def subspace_valid(spec: dict, ospec: dict, sp, values) -> tuple[bool, str]:
+def subspace_valid(spec: dict, ospec: dict, sp, values, other=None) -> tuple[bool, str]:
     """(True, "") when an oracle's values on a graph whose value is not unique (subspace_of) are a
     valid answer: a vector of the oracle's convention in the leading singular subspace, nonnegative,
     with its scale, within the oracle's tolerance (runner.hits_spectrum.subspace_check), or a division
-    the nodes of zero component allow (runner.leading_eigen.check)."""
-    from runner import hits_spectrum, leading_eigen
+    the nodes of zero component allow (runner.leading_eigen.check).
+
+    `other`: (entry, oracle block, values) of the same tool's other HITS vector on the graph. Hubs and
+    authorities that are each valid must also be one answer (runner.hits_spectrum.pair_check), else
+    neither passes; a tool that has no call for the pair (`pair: separate`) is judged vector by vector,
+    and an `other` that is no valid vector is its own entry's finding."""
+    from runner import hits_spectrum, leading_eigen, not_unique
     params = dict(spec.get("params") or {}, **(ospec.get("convention") or {}))
     rel, abs_ = tolerance(spec, ospec)
     if spec["uniqueness"] == leading_eigen.KIND:
@@ -1454,8 +1459,17 @@ def subspace_valid(spec: dict, ospec: dict, sp, values) -> tuple[bool, str]:
     flat = [v[0] if isinstance(v, tuple) and len(v) == 1 else v for v in values]
     if any(isinstance(v, tuple) for v in flat):
         return False, "not a vector"
-    return hits_spectrum.subspace_check(sp, flat, params["which"], params["scale"], rel, abs_,
-                                        power_residual(ospec, sp))
+    residual = power_residual(ospec, sp)
+    ok, why = hits_spectrum.subspace_check(sp, flat, params["which"], params["scale"], rel, abs_, residual)
+    if not ok or other is None or not not_unique.joint(ospec, other[1]):
+        return ok, why
+    if not subspace_valid(other[0], other[1], sp, other[2])[0]:
+        return True, ""
+    second = [v[0] if isinstance(v, tuple) else v for v in other[2]]
+    hubs, authorities = (flat, second) if params["which"] == "hubs" else (second, flat)
+    rel2, abs2 = tolerance(other[0], other[1])
+    return hits_spectrum.pair_check(sp, hubs, authorities, max(rel, rel2), max(abs_, abs2),
+                                    max(residual, power_residual(other[1], sp)))
 
 
 def power_residual(ospec: dict, sp) -> float:
