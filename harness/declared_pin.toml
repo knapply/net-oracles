@@ -52,4 +52,5 @@
 # 126 to 121 (batch-5, counted after its branches met): lane-more's readings of Gephi hold its declarations, graspologic's
 # normalized Laplacian agrees on directed graphs too once it is given the reversed arcs, and the Leiden seed samples of
 # NetworkX, declared different since tolerance-bounds, join the other tools' samples: a law, held by the randomized lane.
-unchecked = 121
+# 121 to 120: igraph's power-law cut-off is held to its own rule (gt_plfit_xmin_as_igraph, F108).
+unchecked = 120

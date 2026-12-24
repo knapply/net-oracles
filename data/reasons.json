@@ -30023,7 +30023,7 @@
   "reason_incomplete": false,
   "tool_version": "1.0.0",
   "observed": "F108: xmin 3 (D 0.2091), although its own fit at the cut-off 5 has D 0.1400 (1: 0.4868, 4: 0.3553). On real_small_osm_village it returns 2 (D 0.2086) where its fit at 6 has D 0.0537.",
-  "expected": "F108: the cut-off whose fit has the smallest Kolmogorov-Smirnov distance (Clauset, Shalizi and Newman): 5 here and 6 on osm_village, as the definition finds; at each fixed cut-off igraph's distance equals the definition's",
+  "expected": "F108: the cut-off whose fit has the smallest Kolmogorov-Smirnov distance (Clauset, Shalizi and Newman): 5 here and 6 on osm_village, as the definition finds",
   "findings": [
    "F108"
   ],

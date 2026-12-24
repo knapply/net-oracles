@@ -2572,7 +2572,7 @@ Last tested: 1.0.0, 2026-12-24.
 
 **Observed:** xmin 3 (D 0.2091), although its own fit at the cut-off 5 has D 0.1400 (1: 0.4868, 4: 0.3553). On real\_small\_osm\_village it returns 2 (D 0.2086) where its fit at 6 has D 0.0537.
 
-**Expected:** the cut-off whose fit has the smallest Kolmogorov-Smirnov distance (Clauset, Shalizi and Newman): 5 here and 6 on osm\_village, as the definition finds; at each fixed cut-off igraph's distance equals the definition's
+**Expected:** the cut-off whose fit has the smallest Kolmogorov-Smirnov distance (Clauset, Shalizi and Newman): 5 here and 6 on osm\_village, as the definition finds
 
 **Reproduction:**
 
@@ -2595,7 +2595,7 @@ Prints (environment `pyigraph`):
 5 0.14
 ```
 
-**Notes:** The rule the search follows instead is not identified: neither the first local minimum nor dropping the last cut-off reproduces it on random degree lists.
+**Notes:** The rule, found from its output: the search never tries the largest degree, nor the second largest where the third largest occurs once. Among the cut-offs left igraph's own distances give its choice on 2,500 of 2,500 random degree lists. Its distance at a fixed cut-off is also not always the definition's: it takes the gap between the two distribution functions just below each observed degree and not the one at it. On southern\_women that makes the distance of the cut-off 8 0.124 for 0.171.
 
 ## F109 Communicability betweenness subtracts nearly equal matrix exponentials and loses its digits on dense networks {#f109}
 

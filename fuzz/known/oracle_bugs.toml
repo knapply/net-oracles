@@ -581,9 +581,10 @@ tool = "pyigraph"
 class = "oracle_bug"
 group = "O40"
 against = ["definition"]
-# a cut-off is a degree: 26 for 98 on senate_month is the largest share seen (0.73)
+# igraph's own cut-off, exactly: `within` bounds only its distance from the definition's (26 for 98 on senate_month)
+same_as = "definition/gt_plfit_xmin_as_igraph"
 within = {rel = 0.75}
-what = "igraph's power_law_fit returns a cut-off whose distance is not the smallest (F108), by its own fits at the fixed cut-offs: for the degrees 1, 2, 3 it returns 1 (distance 0.2641) where its fit at 2 has 0.1941"
+what = "igraph's power_law_fit never tries the largest degree as a cut-off, nor the second largest where the third largest occurs once, and measures the gap only just below each degree (F108): for the degrees 1, 2, 3 it returns 1 (distance 0.2641) where its fit at 2 has 0.1941"
 
 [[key]]
 entry = "conn_k_components"

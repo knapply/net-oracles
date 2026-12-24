@@ -60,6 +60,7 @@ import descriptive_definition_oracle  # noqa: E402
 import descriptive_more_definition_oracle  # noqa: E402
 import eigenvectors_definition_oracle  # noqa: E402
 import graph_matrices_definition_oracle  # noqa: E402
+import graph_theory_definition_oracle  # noqa: E402
 import groups_definition_oracle  # noqa: E402
 import matching_definition_oracle  # noqa: E402
 import nx_order_definition_oracle  # noqa: E402
@@ -656,6 +657,29 @@ def gephi_eigenvector(fx, e, runs=10 ** 6, first=4000):
                 break
         z, k = y[-1], k + size
     return [float(t) for t in z / z.max()]
+
+
+@rule("igraph_powerlaw_cutoff", "output")
+def igraph_powerlaw_cutoff(fx, e):
+    """igraph's power-law cut-off, fitted to its output (finding F108; on 2,500 random degree lists igraph's own
+    distances at the fixed cut-offs give its choice every time): the smallest distance, ties to the smaller,
+    among the distinct degrees but the largest, and but the second largest too where the third largest occurs
+    once. The distance of a cut-off takes the gap just below each observed degree and not the one at it."""
+    fit = graph_theory_definition_oracle
+    xs = sorted(x for x in fit.degrees(fx) if x >= 1)
+    values = sorted(set(xs))
+    if len(values) < 2:
+        raise unit.Refused("no cut-off with two distinct degrees in its tail")
+    last = 2 if len(values) > 2 and xs.count(values[-3]) == 1 else 1
+    best = None
+    for cut in values[:-last]:
+        tail = [x for x in xs if x >= cut]
+        alpha = fit.alpha_discrete(tail, cut)
+        norm = fit.zeta(alpha, cut)
+        d = max(abs(sum(y < x for y in tail) / len(tail) - 1 + fit.zeta(alpha, x) / norm) for x in set(tail))
+        if best is None or d < best[0] - 1e-9:
+            best = (d, cut)
+    return [float(best[1])]
 
 
 @rule("strict_eccentricity", "documentation")

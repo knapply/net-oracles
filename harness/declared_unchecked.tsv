@@ -71,7 +71,6 @@ flow_betweenness_capacity	sna	tags
 girvan_newman	igraph	tags
 girvan_newman_membership	igraph	tags
 group_betweenness_weighted	networkx	tags
-gt_plfit_xmin	pyigraph	fixtures
 hierarchy_weighted	networkx	tags
 infomap_codelength	infomap	fixtures
 infomap_quality	igraph	tags

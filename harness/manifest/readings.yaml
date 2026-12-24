@@ -1589,6 +1589,19 @@ eigenvector_as_gephi:
         is z = z + A x, x = z / max z, from z = 0 and x = 1, a million of them; an undirected loop
         once; 0 without edges (F014). (entry eigenvector)
 
+gt_plfit_xmin_as_igraph:
+  params: {fn: reading, of: gt_plfit_xmin, tool: pyigraph, rule: igraph_powerlaw_cutoff}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        igraph's cut-off, fitted to its output: the smallest distance among the distinct degrees but
+        the largest, and but the second largest too where the third largest occurs once, the distance
+        taken just below each observed degree and not at it (F108). (entry gt_plfit_xmin)
+      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, pair, real_small_state_migration, single_node, two_triangles_isolate]
+      undefined_reason: As for the definition of gt_plfit_xmin, whose undefined_reason says why.
+
 pagerank_undirected_as_gephi:
   params: {fn: reading, of: pagerank_undirected, tool: gephi, rule: gephi_pagerank}
   applies_to: directed
