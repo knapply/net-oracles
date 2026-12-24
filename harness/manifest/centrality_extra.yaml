@@ -609,7 +609,7 @@ cx_cfb_subset_nx:
         raises an error otherwise (the candidate returns NaN on disconnected
         networks); on a single node NetworkX divides by (n - 1)(n - 2) = 0
         or forms a random walk without steps.
-      expect: [{within: {rel: 1.7e-11}}]
+      expect: [{within: {rel: 1.7e-11, abs: 1.3e-13}}]
       differs_on: [real_small_senate_month]
       reason: >-
         NetworkX's dense solves round beyond this entry's tolerance on the two real networks above 100
@@ -621,7 +621,12 @@ cx_cfb_subset_nx:
         NetworkX 0.0071551791785762556) relative, the definition within 1e-14; on activsg200 node 34 of
         cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX 4.9e-11. The size allowed is the
         rounding bound of a dense solve, n x 2.2e-16 x the condition number of the Laplacian with one
-        node grounded (591 on senate_month: 1.7e-11 relative).
+        node grounded (591 on senate_month: 1.7e-11 relative). That bound is relative to
+        the throughput the solve gives, not to the value: the entry subtracts 1 / (n - 2) = 1/128 =
+        0.0078 from every node, so node 111 (throughput 0.0076861) is left with -0.00012637083809288444
+        (exact, 200-bit integers), where NetworkX has -0.00012637083808113639, off by 1.2e-14: 9.3e-11 of
+        the small rest and 1.5e-12 of the throughput. The absolute part is that term's share, 1.7e-11 / 128. The
+        entry reads the network unweighted; its negative weights play no part.
     definition:
       call: "as cx_cfb_subset, with each endpoint credited half the unit current over the pairs it ends, then 1 / (n - 2) subtracted from every node (NetworkX's all-pairs endpoint correction, applied to the subsets)"
       undefined_on: [single_node]
@@ -1472,7 +1477,7 @@ cx_cfb_subset:
       undefined_reason: >-
         NetworkX defines the measure for connected simple graphs and raises an error otherwise;
         on a single node it divides by (n - 1)(n - 2) = 0.
-      expect: [{within: {rel: 1.7e-11}}]
+      expect: [{within: {rel: 1.7e-11, abs: 5.5e-14}}]
       differs_on: [real_small_senate_month]
       reason: >-
         NetworkX's dense solves round beyond this entry's tolerance on the two real networks above 100
@@ -1484,7 +1489,10 @@ cx_cfb_subset:
         NetworkX 0.0071551791785762556) relative, the definition within 1e-14; on activsg200 node 34 of
         cx_cfb_raw is 2.4e-33, the definition 2.6e-12, NetworkX 4.9e-11. The size allowed is the
         rounding bound of a dense solve, n x 2.2e-16 x the condition number of the Laplacian with one
-        node grounded (591 on senate_month: 1.7e-11 relative).
+        node grounded (591 on senate_month: 1.7e-11 relative). That bound is relative to
+        the throughput with the endpoints NetworkX counts, of which this conversion takes off up to
+        107 / (2 x 129 x 128) = 0.00324 (a node that ends 107 of the pairs); the absolute part is that
+        term's share, 1.7e-11 x 0.00324.
 cx_ecfb_subset:
   non_numbers: [nan]
   params: {fn: cx_current_flow_subset, output: edges}
