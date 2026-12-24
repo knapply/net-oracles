@@ -175,6 +175,7 @@ construct_hypercube:
       call: "dimension min(n, 8); nodes joined when their numbers differ in one bit"
     networkx:
       call: "nx.hypercube_graph(d) relabelled by the bits of the coordinates, first coordinate most significant"
+      expect: [{values: [0]}]
       differs_when: [null_graph]
       reason: >-
         NetworkX defines the 0-dimensional hypercube as the null graph

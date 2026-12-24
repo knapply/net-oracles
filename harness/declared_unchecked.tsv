@@ -69,7 +69,6 @@ constraint	pyigraph	tags
 constraint_weighted	igraph	tags
 constraint_weighted	networkx	tags
 constraint_weighted	pyigraph	tags
-construct_hypercube	networkx	tags
 core_corona_k1	networkx	tags
 core_corona_k2	networkx	tags
 core_crust	networkx	tags
