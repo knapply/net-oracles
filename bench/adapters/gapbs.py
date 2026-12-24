@@ -44,6 +44,27 @@ def build():
     open(os.path.join(DIR, ".pin-" + pin()), "w").close()
 
 
+def all_nodes(sg, n):
+    """Give the serialized graph `sg` its n nodes. The suite's converter takes the largest id that has an edge for
+    the last node, so nodes without an edge at the end are lost: kron14 had one component too few. The file is a
+    direction byte, the number of arcs and of nodes (64 bits each), then per direction the node offsets (64 bits,
+    one more than nodes) and the arc heads (32 bits)."""
+    with open(sg, "rb") as f:
+        data = f.read()
+    directed, arcs, has = data[0], int.from_bytes(data[1:9], "little"), int.from_bytes(data[9:17], "little")
+    index, heads, sides = 8 * (has + 1), 4 * arcs, 2 if directed else 1
+    if directed > 1 or has > n or len(data) != 17 + sides * (index + heads):
+        raise ValueError(f"{sg}: not the serialized graph this adapter knows")
+    if has == n:
+        return
+    with open(sg + ".part", "wb") as f:
+        f.write(data[:9] + n.to_bytes(8, "little"))
+        for side in range(sides):
+            at = 17 + side * (index + heads)
+            f.write(data[at:at + index] + data[at + index - 8:at + index] * (n - has) + data[at + index:at + index + heads])
+    os.replace(sg + ".part", sg)
+
+
 def prepare(path):
     import numpy as np
     build()
@@ -58,6 +79,7 @@ def prepare(path):
         outs.append((path + ".sym.sg", ["-s"]))
     for out, flags in outs:
         subprocess.run([os.path.join(DIR, "converter"), "-f", el, *flags, "-b", out], check=True, stdout=subprocess.DEVNULL)
+        all_nodes(out, n)
     os.remove(el)
 
 
@@ -68,10 +90,7 @@ RESOLUTION = 1e-5  # the suite prints each trial time with five decimals
 
 
 # measure -> (digest key, what the analysis (-a) prints); the counts do not depend on the run.
-#
-# UNSEEN: these patterns, the verifier's line in `digest_from` and what is said of `bc` below were written
-# from memory of the suite's output, not from a run of it. They stand as unseen until the job
-# `smoke / gapbs` of the bench workflow has run; then this paragraph goes. A pattern that does not match
+# Seen in runs of the pinned commit on kron10 and dkron8 (24 December 2026). A pattern that does not match
 # gives no digest, so the cell is flagged `work-unproven` and the smoke test fails: it cannot give a
 # wrong proof.
 #
@@ -146,7 +165,7 @@ def session():
         resp = {"op": op, "ok": True}
         if op == "hello":
             resp |= {"name": "gapbs", "version": pin()[:12], "protocol": 1, "entries": sorted(KERNELS), "work": {}, "outside_clock": OUTSIDE,
-                     "clock_resolution": RESOLUTION}
+                     "clock_resolution": RESOLUTION, "kernel": "child"}  # each kernel is a process of its own
         elif op == "load":
             graph = req["path"]
             threads = int(req.get("threads") or 0) or len(os.sched_getaffinity(0))

@@ -26,7 +26,7 @@ bench_main(
       r <- transitivity(G, type = "local", isolates = "zero")
       function() node_digest(r, ctx, form = "clustering")
     },
-    betweenness = function(G, ctx) unsupported("no source subset in the R interface"),
+    # no betweenness: igraph's betweenness() in R takes no sources (measures.yaml says so)
     # mode = "out": the distances from each node along out-arcs (the direction every tool is pinned to)
     closeness = function(G, ctx) { r <- closeness(G, mode = "out", normalized = TRUE); function() closeness_digest(r, ctx, "reachable") },
     # an unnamed vector in MAN order

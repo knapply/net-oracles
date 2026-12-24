@@ -106,7 +106,9 @@ bench_session <- function(tool, version, load, calls, threads = function(t) 1L, 
     resp <- tryCatch({
       if (identical(op, "hello")) {
         list(op = op, ok = TRUE, name = tool, version = as.character(version()), protocol = 1,
-             entries = as.list(sort(c("load", names(calls)))), work = structure(list(), names = character()), outside_clock = "")
+             entries = as.list(sort(c("load", names(calls)))), work = structure(list(), names = character()), outside_clock = "", forget = TRUE)
+      } else if (identical(op, "forget")) {  # nothing is kept with the graph: free the memory of earlier calls
+        invisible(gc()); list(op = op, ok = TRUE)
       } else if (identical(op, "load")) {
         used <- threads(as.integer(if (is.null(req$threads)) 0 else req$threads))
         d <- read_edges(req$path); m <- d$m

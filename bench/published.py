@@ -68,6 +68,13 @@ CHANGES = [
      "change": "In mode all, these cells declare several threads and used one core (CPU time over wall time under 1.5). They were "
                "published as having used every core, and compared with tools that had. They are now marked as one core used and "
                "compared, where at all, with tools that used one."},
+    {"date": "2026-12-24", "flag": "memory-of-imports",
+     "change": "These memory figures are withdrawn. The memory before the graph was read was taken before the adapters imported what "
+               "they need: numpy for the Python tools and GAP (about 12 to 20 MB of every figure), a compiled library for graphblas "
+               "(150 MB on a graph of 256 nodes), SciPy on the first PageRank of NetworkX (13 MB), and what graph-tool (8 MB), "
+               "igraph for R (25 MB) and nx-parallel (7 MB) load on a first call. In 491 of 810 GAP cells no sample saw the kernel's "
+               "process at all, only the wrapper's. What is left (networkit, sna) has nothing equal to stand beside. New records take "
+               "the figure after every call has been made on a small graph, and hold none when the kernel was not seen."},
 ]
 # Published files that no page builds on any more, and why.
 WITHDRAWN = [
@@ -167,6 +174,8 @@ def changes(cells):
 
 
 def carries(cell, flag):
+    if flag == "memory-of-imports":  # the record holds a figure that is not published
+        return cell["status"] == "ok" and (cell.get("memory") or {}).get("above_preload_mb") is not None and not V.memory_of(cell)
     if flag == "one-core-used":  # not a flag of the cell: it is compared, with its like
         return cell["status"] == "ok" and cell["entry"] != "load" and V.mode_of(cell) == "all" \
             and (cell.get("threads") or 1) > 1 and V.ran_on(cell) == "one"
@@ -230,7 +239,7 @@ def protocol_problems(recs, rows=None):
     many("have no load during their timed requests",
          [c for c in timed if not c.get("foreign") or len(c["foreign"]) != len(c.get("samples") or [])
           or any(x is None for x in c["foreign"])])
-    many("have no memory of their call", [c for c in timed if (c.get("memory") or {}).get("above_preload_mb") is None])
+    many("have no memory of their call", [c for c in timed if not c.get("memory")])
     verdicts = [r for r in rows if r["verdict"].startswith(("faster", "slower", "within band"))]
     odd = [r for r in verdicts if r.get("ran_on") is None or r["ran_on"] != r.get("reference_ran_on")
            or (r["mode"] == "one" and r["threads"] != 1)]

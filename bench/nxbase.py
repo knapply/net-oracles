@@ -60,6 +60,10 @@ class NetworkXBase(Adapter):
         }
         self.calls = {k: f for k, f in calls.items() if self.measures is None or k in self.measures}
 
+    def forget(self, G):
+        self.undirected = None  # its converted copy goes with it
+        getattr(G, "__networkx_cache__", {}).clear()
+
     def _skeleton(self, G):
         """The undirected view of a directed graph (no copy), one object for all calls: a backend keeps its
         converted graph with the object it was given."""

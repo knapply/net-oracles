@@ -60,10 +60,40 @@ Model fits are measures with `model: true` in `measures.yaml`; they run on the g
 
 Seeds, burn-in, interval, sample size, iteration limits and RSiena's `nsub` and `n3` are fixed under `controls` in `measures.yaml`; the runner writes them with the model to `PATH.model`, which the adapters read. The digest of a fit has `coef` and `se` (term order) plus iteration counts; the runner compares two tools' fits as the largest coefficient difference in standard errors against `agreement` in `measures.yaml` (printed as `AGREEMENT` lines and stored in the raw file), not as equality. `--adapters-dir` may also hold `measures.overlay.yaml` (`calls: {measure: {tool: text}}`, `suite_tools: [names]`) to document the calls of extra tools and add them to the statnet suites. The ergm adapter records the number of MCMLE rounds and the nominal MCMC steps (rounds times burn-in plus sample size times interval).
 
+## What the next hosted run must record
+
+A measure has ratios when the records of at least two tools prove the same work on the same kind of cores. The records of run 51388136035 do that for two measures; the adapters now send, and `rounds.py` now records, what the others need: the digest named below, the `reference` beside it, the CPU time of requests of at least 50 ms, and `first`, `memory` (`primed`, `kernel_seen`) and the `commit`. `smoke.py` fails a tool whose answer is not the reference's or proves nothing, so a run that passes brings these back:
+
+| Measure | Digest | Tools that can be compared |
+|---|---|---|
+| `bfs` | depths: `reached`, `sum`, `id_sum`, `at_sources`; gapbs: `reached`, after its verifier passed | networkx, pyigraph, networkit, graphtool, graphblas, igraph, gapbs |
+| `components` | smallest node of each part: `components`, `sum`, `id_sum`, `at_sources`; gapbs: `components`, verified | pyigraph, networkit, graphtool, igraph, sna, gapbs; networkx and nx_parallel (the number alone) with each other |
+| `pagerank` | `sum`, `id_sum`, `at_sources`, `form` | pyigraph and igraph (solved); networkx and graphblas (iterated) |
+| `triangles` | the same, `form` counts or clustering | networkx, graphblas, nx_parallel, pyigraph, igraph; networkit and graphtool on undirected graphs |
+| `betweenness` | `sum`, `id_sum`, `at_sources` | networkx, nx_parallel, pyigraph, graphtool |
+| `closeness` | the same, `form` | networkx, networkit, pyigraph, igraph, graphtool |
+| `triad_census` | `census` | networkx, pyigraph, igraph, sna |
+
+What no run can bring back as things stand:
+
+- networkit's betweenness (draws its own sources) and gapbs's (draws its own, divides the scores by the largest).
+- networkit's, graphtool's and gapbs's PageRank: each stops by a rule of its own, and nothing else runs under that rule.
+- gapbs's triangles: one total for the graph, a class of its own.
+- sna's closeness, except on graphs where every node reaches every other: elsewhere its right answer is 0 throughout.
+- igraph for R has no betweenness from given sources.
+- Triangles on graphs that have none (`road8`): a right 0 shows no work.
+- gapbs on small graphs: its timer counts in steps of 10 microseconds, so calls under 0.2 ms have no ratio.
+- The fits (ergm, latentnet, tergm, RSiena) and the building of a network object: one tool each.
+- A tool in mode `all` that is the only one of its measure to use several cores, or to use one.
+
+`reference.py --group G` computes what the answers must be once per graph, in the workflow's `references` job; the group jobs take the files and compute nothing.
+
 ## GitHub-hosted limits (as met by the `bench` workflow, December 2026)
 
 - `ubuntu-latest` was Ubuntu 26.04: 4 cores, 15.7 GB of memory, about 88 GB of free disk (more than the 14 GB guaranteed; do not rely on it). The CPU model differs from job to job (AMD EPYC 7763, 9V74, 9V45; Intel Xeon 8573C, 6973P, 6975P), which is why ratios are only taken within one job.
 - Job times with 7 rounds (runs 47657431804 and 47660415391): g12 9 to 13 minutes, g14 19 to 31, g16 22 to 27, g18 8 to 10 (most cells are size-gated), statnet 12 to 15; a full run of 5 groups times 3 replicates took 26 to 31 minutes of wall time. Closeness on the scale-16 graphs and the latent space fit on faux.mesa.high run out of the per-call budget and are recorded as `over-budget`. Nothing came near the 6-hour job limit or the memory limit (at most about 1.3 GB in use at the end of a job), so larger groups fit; the per-call budget (60 s) and the cell budget (300 s for all rounds) are what bound a job.
 - Since 22 December 2026 a job runs its group in both thread modes and repeats calls under 50 ms to 50 ms requests: d8 took 4 minutes per mode and g12 20 minutes per mode (run 50986781834), about twice the time per mode of the figures above, so about four times per job; still far from the job limit.
+- Run 51388136035 (23 December 2026, both modes, every measure): d8 9 to 10 minutes per job, g12 41 to 43, g14 103 to 113, g16 68 to 72, g18 45 to 59, statnet 25 to 26, of 340 allowed. What has come since costs little there: calling everything on the 40-node graph takes the nine tools together 2.2 s of CPU time per graph and mode. The references (`reference.py`) are computed in a job of their own, once per graph: about 5 s of CPU time for all of g12, 45 s for g14, 4 minutes for g18 and 9 minutes for g16, 8 of them closeness on road16, measured on a loaded machine (limit 60 minutes).
+- The converter of the GAP suite takes the largest node id that has an edge for the last node, so kron14 and dkron14 lost their last node, which has none (found on 24 December 2026, when `cc` was held to the graph: 3,866 components for 3,867). The adapter now gives the serialized graph all its nodes; the published gapbs times of these two graphs are for 16,383 of 16,384 nodes.
 - Free accounts run at most 20 jobs at once: 15 group jobs, 14 smoke jobs and the self-test queue a little.
 - Kinks met and fixed: NetworkX's PageRank needs SciPy (was `error`); graphblas-algorithms and nx-parallel implement only some measures, and graphblas-algorithms runs OpenMP threads (now declared); the conda graph-tool environment restored from the cache failed once (now built fresh, about a minute); CRAN binaries of igraph need the system GLPK library; R's `proc.time` counts milliseconds only (now `Sys.time`); igraph's PageRank uses OpenMP threads, caught by the thread check (the Python adapter now keeps igraph to one thread); sna's closeness needs memory in n squared (now size-gated); the commit job failed once on a tool id (`nx_parallel`, fixed before this rework).

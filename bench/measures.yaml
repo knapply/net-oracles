@@ -31,7 +31,7 @@ timing_exclude: [network, ergm, latentnet, tergm, rsiena]
 conversion: [graphblas]
 measures:
   load:
-    label: "load (read and build; memory = resident graph)"
+    label: "load (build the graph from arrays in memory; memory = resident graph)"
     reps: 3
     what: Build the tool's graph from the edge arrays already in memory; memory is the resident graph.
     work: {default: "build the tool's graph from edge arrays in memory"}
@@ -56,7 +56,7 @@ measures:
     calls:
       networkx: "single_source_shortest_path_length(G, s)"
       pyigraph: "G.bfs(s)"
-      networkit: "distance.BFS(G, s, storePaths=False).run()"
+      networkit: "b = distance.BFS(G, s, storePaths=False); b.run(); b.getDistances()"
       graphtool: "shortest_distance(G, source=s)"
       igraph: "bfs(g, s, mode='out', unreachable=FALSE, dist=TRUE)"
       gapbs: "bfs -r s (the suite's own timer)"
@@ -82,7 +82,7 @@ measures:
     calls:
       networkx: "number_connected_components(G) (number_weakly_connected_components if directed)"
       pyigraph: "G.connected_components(mode='weak')"
-      networkit: "components.ConnectedComponents(G).run()"
+      networkit: "c = components.ConnectedComponents(G); c.run(); c.getPartition().getVector()"
       graphtool: "label_components(G, directed=False)"
       igraph: "components(g, mode='weak')"
       sna: "component.dist(el, connected='weak')"
@@ -92,6 +92,9 @@ measures:
     label: pagerank
     reps: 3
     what: PageRank, damping 0.85, tolerance 1e-6 and at most 100 iterations where the tool takes them.
+    stated: >-
+      igraph for Python is held to one thread in both modes: its PageRank would use more, its other calls would not.
+      networkit, graph-tool and the GAP kernel each stop by a rule of their own and are compared with nothing.
     work:
       default: "power iteration, damping 0.85, tolerance 1e-6, at most 100 iterations"
       tools:
@@ -113,7 +116,7 @@ measures:
     calls:
       networkx: "pagerank(G, alpha=0.85, tol=1e-6, max_iter=100)"
       pyigraph: "G.pagerank(damping=0.85)"
-      networkit: "centrality.PageRank(G, damp=0.85, tol=1e-6).run()"
+      networkit: "centrality.PageRank(G, damp=0.85, tol=1e-6).run().scores()"
       graphtool: "pagerank(G, damping=0.85, epsilon=1e-6, max_iter=100)"
       igraph: "page_rank(g, damping=0.85)"
       gapbs: "pr (the suite's defaults)"
@@ -153,7 +156,11 @@ measures:
     reps: 1
     what: >-
       Betweenness summed over 16 seeded sources, the same for every tool that can be given them (tools
-      that draw their own: 16 sources of theirs, timed and never compared; or unsupported).
+      that draw their own: 16 sources of theirs, timed and never compared).
+    stated: >-
+      igraph for R is not timed: betweenness() there takes no sources (its arguments in 1.6.0 and in 2.3.4 are
+      graph, v, directed, weights, normalized, cutoff), so it cannot be given this work. networkit and the GAP kernel
+      draw their own sources.
     # Equal work is held to a reference, not to the other tools: bench/reference.py computes from the
     # graph file and the shared sources what the digest must be, with the tool's normalization undone.
     # `sum`, over the nodes, is the whole number that the distances alone give. A run from other sources is
@@ -174,7 +181,7 @@ measures:
     calls:
       networkx: "betweenness_centrality_subset(G, sources, nodes)"
       pyigraph: "G.betweenness(sources=sources)"
-      networkit: "centrality.EstimateBetweenness(G, 16, False, True).run()"
+      networkit: "centrality.EstimateBetweenness(G, 16, False, True).run().scores()"
       graphtool: "betweenness(G, pivots=sources)"
       gapbs: "bc -i 16"
       nx-parallel: "betweenness_centrality(G, k=16, seed=<the shared sources>, backend='parallel')"

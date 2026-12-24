@@ -49,6 +49,7 @@ import hashlib
 import json
 import os
 import sys
+import time
 
 import numpy as np
 
@@ -392,16 +393,37 @@ def of_file(path, sha256, measures):
     have = have if have.get("key") == key else {"key": key}
     for m in measures:
         if m not in have:
+            t = time.process_time()
             have[m] = reference(m, g)
+            have.setdefault("cpu_seconds", {})[m] = round(time.process_time() - t, 2)
     with open(kept + ".part", "w") as f:
         json.dump(have, f)
     os.replace(kept + ".part", kept)
     return {m: have[m] for m in measures}
 
 
+def of_group(names, spec, cache):
+    """Compute and keep every reference of these graphs (the bench workflow does it once per group, in a job of
+    its own, and hands the PATH.reference.json files to the jobs that time)."""
+    import graphs
+    import yaml
+    with open(os.path.join(HERE, "measures.yaml")) as f:
+        measures = yaml.safe_load(f)["measures"]
+    for name in names:
+        path = graphs.materialize(name, spec["graphs"][name], spec["seed"], cache)
+        directed, model = common.read_header(path)[1], bool(spec["graphs"][name].get("model"))
+        t = time.process_time()
+        of_file(path, graphs.sha256(path), [m for m, d in measures.items() if (d.get("work") or {}).get("reference") and bool(d.get("model")) == model
+                                            and (directed or d.get("applies_to") != "directed")])
+        with open(path + ".reference.json") as f:
+            took = json.load(f)["cpu_seconds"]
+        print(f"{name}: {time.process_time() - t:.0f} s of CPU time (" + ", ".join(f"{m} {s:.0f}" for m, s in took.items() if s >= 1) + ")", flush=True)
+
+
 def main():
-    """Write bench/results/hosted-references.json: the references of the published records that were made
-    before a record held its own, for the measures whose digest in them is whole."""
+    """Without --group: write bench/results/hosted-references.json, the references of the published records that
+    were made before a record held its own, for the measures whose digest in them is whole. With --group: compute
+    the references of every graph of a group of graphs.yaml and keep them beside the graphs in the cache."""
     import gzip
 
     import graphs
@@ -410,15 +432,18 @@ def main():
     ap.add_argument("--records", default=os.path.join(HERE, "results", "hosted-cells.jsonl.gz"))
     ap.add_argument("--cache", default=os.environ.get("BENCH_CACHE", os.path.expanduser("~/.cache/net-oracles-bench")))
     ap.add_argument("--out", default=os.path.join(HERE, "results", "hosted-references.json"))
+    ap.add_argument("--group", help="graph group of graphs.yaml")
     a = ap.parse_args()
+    with open(os.path.join(HERE, "graphs.yaml")) as f:
+        spec = yaml.safe_load(f)
+    if a.group:
+        return of_group(spec["groups"][a.group]["graphs"], spec, a.cache)
     whole = {"components": "components", "triad_census": "census"}  # measure -> the digest key that is all of an answer
     want = {}
     with gzip.open(a.records, "rt") as f:
         for r in map(json.loads, f):
             if r["kind"] == "cell" and "reference" not in r and whole.get(r["entry"]) in (r.get("digest") or {}):
                 want.setdefault((r["graph"]["name"], r["graph"]["sha256"]), set()).add(r["entry"])
-    with open(os.path.join(HERE, "graphs.yaml")) as f:
-        spec = yaml.safe_load(f)
     out = {}
     for (name, sha), measures in sorted(want.items()):
         path = graphs.materialize(name, spec["graphs"][name], spec["seed"], a.cache)

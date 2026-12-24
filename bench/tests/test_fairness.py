@@ -317,7 +317,7 @@ class Threads(unittest.TestCase):
         self.assertIn("### j, one thread: bfs", page)
         self.assertIn("### j, all cores: bfs", page)
         self.assertIn("| Cores used |", page)
-        self.assertIn("| b | 1.0 (one core used) |", page)
+        self.assertIn("| b 1 | 1.0 (one core used) |", page)
 
     @unittest.skipUnless(LINUX and hasattr(os, "sched_setaffinity") and len(os.sched_getaffinity(0)) > 1, "needs two CPUs and /proc")
     def test_a_pinned_subject_is_held_and_one_that_lifts_the_pin_is_seen(self):
@@ -417,7 +417,7 @@ class Memory(unittest.TestCase):
 
     def test_records_without_memory_per_call_publish_none(self):
         old = cell(memory_mb=84.7)  # the session's high-water mark, as the records before 22 December 2026 held it
-        new = cell(memory_mb=12.5, memory=rounds.cell_memory(50.0, 60.0, 62.5, 1, "hwm+sampled"))
+        new = cell(memory_mb=12.5, memory=rounds.cell_memory(50.0, 60.0, 62.5, 1, "hwm+sampled", primed=True))
         self.assertEqual([r["peak_megabytes"] for r in V.legacy_rows([old, new])], ["", "12.5"])
 
     @unittest.skipUnless(LINUX, "needs /proc")

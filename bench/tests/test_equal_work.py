@@ -150,7 +150,7 @@ class Adapters(unittest.TestCase):
     by one number or moved by one node on their way into the digest, flagged in every measure."""
     PLANTS = {"none": lambda x: x, "zeroed": np.zeros_like, "one number": lambda x: np.full_like(x, 123), "moved": lambda x: np.roll(x, 1)}
 
-    def make(self, name):
+    def make(self, name):  # self: any TestCase
         path = os.path.join(BENCH, "adapters", name + ".py")
         spec = importlib.util.spec_from_file_location("adapter_" + name, path)
         mod = importlib.util.module_from_spec(spec)
@@ -267,8 +267,8 @@ class CoresUsed(unittest.TestCase):
         self.assertEqual((got["igraph"]["reference"], got["graphtool"]["reference"]), ("igraph", "igraph"))
         self.assertAlmostEqual(got["graphtool"]["reference_cores"], 3.1, places=1)
         page = V.page({}, [], rows, band, [])
-        self.assertIn("| networkit | 1.0 (one core used) |", page)
-        self.assertIn("| graphtool | 3.6 |", page)
+        self.assertIn("| networkit 1 | 1.0 (one core used) |", page)
+        self.assertIn("| graphtool 1 | 3.6 |", page)
 
     def test_too_little_cpu_time_to_tell(self):
         c = timed("networkit", 1, 4, inner=0.002)
@@ -297,15 +297,197 @@ class Conversion(unittest.TestCase):
                 self.assertNotIn("leaves no choice", f.read())
 
 
+class FirstCall(unittest.TestCase):
+    """What a user pays once per graph is measured and shown beside the timed calls."""
+
+    def test_the_page_shows_it_and_only_when_nothing_was_kept(self):
+        a = timed("graphblas", 1, 1, conversion="cached") | {"first": {"seconds": 0.75, "fresh": True, "start": 2.0}}
+        b = timed("pyigraph", 1, 1) | {"first": {"seconds": 0.5, "fresh": False, "start": None}}
+        _, rows, band = V.analyse({}, [a, b], MEAS)
+        page = V.page({}, [], rows, band, [])
+        self.assertIn("| Median s | First call s |", page)
+        self.assertIn("| 0.2 | 0.75 |", page)
+        self.assertIsNone(next(r for r in rows if r["subject"] == "pyigraph")["first_seconds"])
+        self.assertEqual({r["tool"]: r["first_call_seconds"] for r in V.legacy_rows([a, b])}, {"graphblas": "0.75", "pyigraph": ""})
+
+    def test_after_forget_graphblas_converts_again(self):
+        a = Adapters.make(self, "graphblas")
+        g = GRAPHS[True]
+        ctx = common.Context(g.n, True, g.edges.astype(np.uint32), SOURCES, 1)
+        G = a.load(ctx)
+        backend = a.nx.utils.backends._load_backend("graphblas")
+        real, n = backend.convert_from_nx, []
+        with mock.patch.object(backend, "convert_from_nx", lambda *x, **k: (n.append(1), real(*x, **k))[1]):
+            for m in ("bfs", "pagerank", "triangles"):
+                a.forget(G)
+                n.clear()
+                a.calls[m](G, ctx)()
+                self.assertGreaterEqual(len(n), 1, m)
+
+
+KERNEL = """
+import json, subprocess, sys
+for line in sys.stdin:
+    r = json.loads(line)
+    if r["op"] == "call":
+        subprocess.run(["sleep", r["entry"]])
+    print(json.dumps({"op": r["op"], "ok": True, "status": "ok"}), flush=True)
+"""
+
+
+@unittest.skipUnless(os.path.isdir("/proc/self/task"), "sessions need /proc")
+class Memory(unittest.TestCase):
+    def test_no_figure_unless_primed_and_the_kernel_was_seen(self):
+        m = {"primed": True, "kernel_seen": True, "above_preload_mb": 5.0, "call_mb": 1.0}
+        for change, want in (({}, "5"), ({"primed": False}, ""), ({"kernel_seen": False}, "")):
+            c = timed("gapbs", 1, 1) | {"memory": m | change}
+            self.assertEqual(V.legacy_rows([c])[0]["peak_megabytes"], want)
+        old = timed("pyigraph", 1, 1) | {"memory": {"above_preload_mb": 19.2, "call_mb": 0.1, "processes": 1}}
+        _, rows, band = V.analyse({}, [old], MEAS)
+        self.assertIsNone(rows[0]["peak_mb"])
+        self.assertIn("No memory figure is published", V.page({}, [], rows, band, []))
+        self.assertTrue(published.carries(old, "memory-of-imports"))
+
+    def test_the_sampler_says_whether_it_saw_the_kernels_process(self):
+        import rounds
+        import session
+        s = session.Session([sys.executable, "-c", KERNEL])
+        s.kernel = "child"
+        try:
+            s.request({"op": "hello"}, 60)
+            for seconds, seen in (("0.2", True), (None, False)):
+                base = s.memory_mark()
+                s.request({"op": "call", "entry": seconds} if seconds else {"op": "forget"}, 60, watch=True)
+                peak, method = s.memory_peak()
+                got = rounds.cell_memory(base, base, peak, s.watch_procs, method, True, s.kernel_seen)
+                self.assertEqual((got["kernel_seen"], "above_preload_mb" in got), (seen, seen))
+                if seen:  # the wrapper is in the reading before: the figure is that of `sleep`
+                    self.assertTrue(0 < got["above_preload_mb"] < 8, got)
+        finally:
+            s.close()
+
+    def test_imports_are_in_no_figure(self):
+        import json
+        import subprocess
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "c.jsonl")
+            p = subprocess.run([sys.executable, os.path.join(BENCH, "rounds.py"), "--graphs", "dgnm8", "--cache", d, "--threads", "1", "--tools", "networkx",
+                                "--aa", "", "--rounds", "7", "--measures", "bfs,pagerank", "--allow-busy", "--out", out, "--job", "t"],
+                               capture_output=True, text=True)
+            self.assertEqual(p.returncode, 0, p.stderr[-500:])
+            with open(out) as f:
+                job, *cells = map(json.loads, f)
+        self.assertRegex(job["commit"], r"^[0-9a-f]{40}(\+changes)?$")
+        for c in cells:  # 18.4 and 31.3 MB in the published records, numpy and SciPy
+            if c["status"] != "ok" and "ModuleNotFound" in c["note"]:
+                self.skipTest(c["note"])
+            self.assertLess(V.memory_of(c)["above_preload_mb"], 6, c["entry"])
+            self.assertGreater(c["first"]["seconds"], 0)
+
+
+class GapGraph(unittest.TestCase):
+    def test_nodes_without_an_edge_at_the_end_are_kept(self):
+        """The suite's converter drops them: 3 nodes, one arc 0 -> 1 (undirected: both ways), written as 2 nodes."""
+        import struct
+        import tempfile
+        spec = importlib.util.spec_from_file_location("adapter_gapbs", os.path.join(BENCH, "adapters", "gapbs.py"))
+        gap = importlib.util.module_from_spec(spec)
+        keep = list(sys.path)
+        spec.loader.exec_module(gap)
+        sys.path[:] = keep
+        und = struct.pack("<?qq3q2i", False, 2, 2, 0, 1, 2, 1, 0)
+        want = struct.pack("<?qq4q2i", False, 2, 3, 0, 1, 2, 2, 1, 0)
+        dire = struct.pack("<?qq3qi3qi", True, 1, 2, 0, 1, 1, 1, 0, 0, 1, 0)
+        dwant = struct.pack("<?qq4qi4qi", True, 1, 3, 0, 1, 1, 1, 1, 0, 0, 1, 1, 0)
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "g.sg")
+            for data, good in ((und, want), (want, want), (dire, dwant)):
+                with open(p, "wb") as f:
+                    f.write(data)
+                gap.all_nodes(p, 3)
+                with open(p, "rb") as f:
+                    self.assertEqual(f.read(), good)
+            with open(p, "wb") as f:
+                f.write(und[:-1])
+            with self.assertRaises(ValueError):
+                gap.all_nodes(p, 3)
+
+
+class Page(unittest.TestCase):
+    def cells(self):
+        jobs, out = {}, []
+        for i, (cpu, sec) in enumerate((("A", 0.2), ("B", 0.3), ("C", 0.8))):
+            jobs[(f"j/r{i}", "all")] = {"job": f"j/r{i}", "mode": "all", "environment": {"cpu": cpu}, "commit": "c" * 40}
+            for t, x in (("pyigraph", 0.1), ("igraph", sec)):
+                c = timed(t, 1, 1, inner=x) | {"job": f"j/r{i}"}
+                c["subject"]["version"] = {"pyigraph": "1.0.0", "igraph": "1.6.0"}[t]
+                out.append(c)
+        return jobs, out
+
+    def test_versions_commit_and_the_range_over_processors(self):
+        jobs, cells = self.cells()
+        aa, rows, band = V.analyse(jobs, cells, MEAS)
+        page = V.page(jobs, aa, rows, band, [], cells)
+        self.assertIn("| igraph 1.6.0 |", page)
+        self.assertIn("| 3 (2 to 8, by processor) |", page)
+        self.assertIn("`" + "c" * 40 + "`", page)
+        for j in jobs.values():
+            j["environment"]["cpu"] = "A"
+        self.assertNotIn("by processor) |", V.page(jobs, *V.analyse(jobs, cells, MEAS)[:2], band, [], cells))
+
+    def test_the_interval_says_what_it_held(self):
+        aa = [{"lo": 0.9, "hi": 1.1}] * 3 + [{"lo": 1.1, "hi": 1.2}]
+        self.assertIn("held 1 in 75% of the A/A pairs", V.interval_name(aa))
+        with open(os.path.join(BENCH, "results", "hosted.md")) as f:
+            text = f.read()
+        self.assertNotIn("95% interval |", text)
+        self.assertIn("held 1 in 78% of the A/A pairs", text)
+
+    def test_r_packages_are_the_current_ones(self):
+        with open(os.path.join(BENCH, "install.sh")) as f:
+            self.assertNotIn("r-cran-", f.read().replace("r-lib", ""))
+        with open(os.path.join(ROOT, "data", "benchmarks", "method.md")) as f:
+            self.assertIn("igraph 1.6.0 and sna 2.7.2 came from the runner's Ubuntu packages", f.read())
+
+    def test_the_answer_is_handed_over_inside_the_clock(self):
+        a = Adapters.make(self, "networkit")
+        g = GRAPHS[False]
+        ctx = common.Context(g.n, False, g.edges.astype(np.uint32), SOURCES, 1)
+        G = a.load(ctx)
+        for m, call in a.calls.items():
+            held = [x.cell_contents for x in call(G, ctx).__closure__]
+            self.assertFalse([x for x in held if hasattr(x, "run")], m)  # an algorithm object: its answer not taken yet
+
+
+def site():
+    spec = importlib.util.spec_from_file_location("site_build", os.path.join(ROOT, "scripts", "build.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class Medians(unittest.TestCase):
+    def test_only_over_graphs_that_every_tool_finished(self):
+        def row(tool, graph, sec, **kw):
+            return {"entry": "bfs", "label": "bfs", "mode": "one", "class": "c", "ran_on": "one", "subject": tool, "version": "1", "graph": graph, "ratio": "1",
+                    "median_seconds": str(sec), "first_seconds": "", "peak_mb": ""} | kw
+        # slow is slower on both graphs it finished, and never tried the large ones
+        rows = [row("slow", "g1", 3), row("slow", "g2", 5)] + [row("fast", f"g{i}", s) for i, s in ((1, 1), (2, 2), (3, 50), (4, 60))]
+        rows += [row("other", "g9", 9, **{"class": "other work"}), row("flagged", "g1", 7, ratio="")]
+        got = []
+        text = site().hosted_medians(rows, lambda head, body: got.append(body) or "", {})
+        self.assertEqual(got, [[["fast", "1", 4, "1.5", "", ""], ["slow", "1", 2, "4", "", ""]]])
+        self.assertIn("2 graphs", text)
+
+
 class Withdrawn(unittest.TestCase):
     def test_nothing_is_built_from_the_withdrawn_table(self):
-        spec = importlib.util.spec_from_file_location("site_build", os.path.join(ROOT, "scripts", "build.py"))
-        site = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(site)
-        d = site.load_all()
+        s = site()
+        d = s.load_all()
         self.assertTrue(d["results"])  # the file stays
-        with_it = site.build(d)
-        without = site.build(d | {"results": []})
+        with_it = s.build(d)
+        without = s.build(d | {"results": []})
         self.assertEqual([p for p in with_it if with_it[p] != without[p]], [])
         page = with_it["benchmarks.md"]
         self.assertLess(page.index("**Withdrawn: `data/benchmarks/results.csv`"), 200)
@@ -322,6 +504,27 @@ class Withdrawn(unittest.TestCase):
         off = [max(a[1], b[1]) / min(a[1], b[1]) for v in at.values() for a, b in [(v.get("all"), v.get("default"))] if a and b and a[0] == b[0]]
         said = next(w["change"] for w in published.WITHDRAWN if w["file"].endswith("results.csv"))
         self.assertIn(f"in {sum(x > 10 for x in off)} of {len(off)} GAP rows and by up to {round(max(off)):,} times", said)
+
+
+class ComputedOnce(unittest.TestCase):
+    def test_references_are_kept_beside_the_graph_and_the_workflow_hands_them_over(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "g.edges")
+            g = GRAPHS[True]
+            common.write_edges(p, g.n, True, g.edges[:, 0], g.edges[:, 1])
+            with open(p + ".sources", "w") as f:
+                f.write("3 1 7")
+            first = R.of_file(p, "x", ["bfs"])
+            with mock.patch.object(R, "reference", side_effect=AssertionError("computed again")):
+                self.assertEqual(R.of_file(p, "x", ["bfs"]), first)
+                with self.assertRaises(AssertionError):  # another graph under the same name
+                    R.of_file(p, "y", ["bfs"])
+        with open(os.path.join(ROOT, ".github", "workflows", "bench.yml")) as f:
+            jobs = yaml.safe_load(f)["jobs"]
+        self.assertIn("references", jobs["group"]["needs"])
+        self.assertTrue(any("reference.py --group" in s.get("run", "") for s in jobs["references"]["steps"]))
+        self.assertTrue(any((s.get("with") or {}).get("name", "").startswith("references-") for s in jobs["group"]["steps"]))
 
 
 class OldRecords(unittest.TestCase):

@@ -12,6 +12,7 @@
   "tool",
   "tool_version",
   "seconds",
+  "first_call_seconds",
   "peak_megabytes",
   "threads",
   "cores_used",
@@ -46,6 +47,10 @@
    "type": "string"
   },
   "seconds": {
+   "type": "string",
+   "pattern": "^([0-9.eE+-]+)?$"
+  },
+  "first_call_seconds": {
    "type": "string",
    "pattern": "^([0-9.eE+-]+)?$"
   },

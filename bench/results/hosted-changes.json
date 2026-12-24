@@ -121,6 +121,102 @@
  },
  {
   "date": "2026-12-24",
+  "flag": "memory-of-imports",
+  "change": "These memory figures are withdrawn. The memory before the graph was read was taken before the adapters imported what they need: numpy for the Python tools and GAP (about 12 to 20 MB of every figure), a compiled library for graphblas (150 MB on a graph of 256 nodes), SciPy on the first PageRank of NetworkX (13 MB), and what graph-tool (8 MB), igraph for R (25 MB) and nx-parallel (7 MB) load on a first call. In 491 of 810 GAP cells no sample saw the kernel's process at all, only the wrapper's. What is left (networkit, sna) has nothing equal to stand beside. New records take the figure after every call has been made on a small graph, and hold none when the kernel was not seen.",
+  "cells": {
+   "ergm": {
+    "ergm_mcmle": 36,
+    "ergm_mple": 36
+   },
+   "gapbs": {
+    "betweenness": 162,
+    "bfs": 162,
+    "components": 162,
+    "pagerank": 162,
+    "triangles": 162
+   },
+   "graphblas": {
+    "bfs": 138,
+    "load": 138,
+    "pagerank": 138,
+    "triangles": 138
+   },
+   "graphtool": {
+    "betweenness": 162,
+    "bfs": 162,
+    "closeness": 97,
+    "components": 162,
+    "load": 162,
+    "pagerank": 162,
+    "triangles": 90
+   },
+   "igraph": {
+    "bfs": 162,
+    "closeness": 96,
+    "components": 162,
+    "load": 162,
+    "pagerank": 162,
+    "triad_census": 58,
+    "triangles": 162
+   },
+   "latentnet": {
+    "latent_fit": 12
+   },
+   "network": {
+    "network_build": 36,
+    "network_frame": 36
+   },
+   "networkit": {
+    "betweenness": 162,
+    "bfs": 162,
+    "closeness": 97,
+    "components": 162,
+    "load": 162,
+    "pagerank": 162,
+    "triangles": 90
+   },
+   "networkx": {
+    "betweenness": 90,
+    "bfs": 90,
+    "closeness": 60,
+    "components": 90,
+    "load": 90,
+    "pagerank": 90,
+    "triad_census": 38,
+    "triangles": 90
+   },
+   "nx_parallel": {
+    "betweenness": 138,
+    "components": 78,
+    "load": 138,
+    "triangles": 138
+   },
+   "pyigraph": {
+    "betweenness": 162,
+    "bfs": 162,
+    "closeness": 96,
+    "components": 162,
+    "load": 162,
+    "pagerank": 162,
+    "triad_census": 58,
+    "triangles": 162
+   },
+   "rsiena": {
+    "siena_mom": 6
+   },
+   "sna": {
+    "closeness": 30,
+    "components": 90,
+    "load": 90,
+    "triad_census": 12
+   },
+   "tergm": {
+    "tergm_fit": 6
+   }
+  }
+ },
+ {
+  "date": "2026-12-24",
   "file": "data/benchmarks/results.csv",
   "change": "The headline table is withdrawn. The same tool, version and thread count timed twice (thread modes all and default) differ by more than 10 times in 56 of 114 GAP rows and by up to 1,440 times; tools that run one thread, said to have one value in every mode, differ by up to 149 times. There are no raw records to tell which value is right. The file stays as it was; no table, median or claim uses it. A new run under the present protocol will replace it."
  }

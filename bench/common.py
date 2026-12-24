@@ -217,6 +217,10 @@ class Adapter:
     def prepare(self, graph_path):
         pass
 
+    def forget(self, G):
+        """Drop what earlier calls kept with the graph (a copy converted for an engine), so that the next
+        call costs what a first call on this graph costs."""
+
 
 def report(a, args, extra):
     row = {"tool": a.tool, "tool_version": "", "measure": args.measure, "graph": os.path.basename(args.graph),
@@ -244,6 +248,22 @@ def digest_of(r):
     return (r() if callable(r) else r) or {}
 
 
+def own_imports():
+    """What this wrapper itself needs, imported before any memory is read, so that it is in no tool's figure."""
+    import numpy  # noqa: F401
+    import reference  # noqa: F401
+
+
+def release():
+    """Give freed memory back to the system: what an earlier call left behind is not in the next call's figure."""
+    gc.collect()
+    try:
+        import ctypes
+        ctypes.CDLL(None).malloc_trim(0)
+    except (OSError, AttributeError):  # no glibc
+        pass
+
+
 def session(cls, stdin=None, stdout=None):
     """Serve protocol 1 (bench/PROTOCOL.md) on stdin/stdout until `quit` or end of input."""
     stdin = stdin or sys.stdin
@@ -259,15 +279,22 @@ def session(cls, stdin=None, stdout=None):
         resp = {"op": op}
         try:
             if op == "hello":
+                own_imports()
                 a = cls()
                 resp |= {"ok": True, "name": a.tool, "version": a.version(), "protocol": 1,
                          "entries": sorted(["load"] + list(a.calls)), "work": dict(getattr(a, "work", {}) or {}),
-                         "outside_clock": getattr(a, "outside_clock", "")}
+                         "outside_clock": getattr(a, "outside_clock", ""), "forget": True}
                 if getattr(a, "clock_resolution", None):
                     resp["clock_resolution"] = a.clock_resolution
                 if getattr(a, "conversion", ""):
                     resp["conversion"] = a.conversion
+            elif op == "forget":
+                a.forget(G)
+                release()
+                resp["ok"] = True
             elif op == "load":
+                G = ctx = None
+                results.clear()
                 used = a.threads(int(req.get("threads") or 0))
                 n, directed, edges = read_edges(req["path"])
                 proof = degree_proof(edges, n, directed)
@@ -347,6 +374,7 @@ def _main(cls):
     try:
         version = a.version()
         used = a.threads(args.threads)
+        own_imports()
     except Exception as e:  # tool missing or broken
         report(a, args, {"status": "error", "note": f"{type(e).__name__}: {str(e)[:200]}"})
         return 0
