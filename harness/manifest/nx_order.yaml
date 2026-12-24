@@ -305,12 +305,12 @@ nxo_prominent_group_members:
         back, returns another group. activsg200 (200 nodes, 245 edges), senate_month (130
         nodes, 2791 edges): the measure is an exhaustive search (its cost grows exponentially
         or with a high power of the size), and it did not finish within 90 s in a measured
-        run on these networks, so it is not computed here (NetworkX finishes senate_month;
-        the definition does not).
+        run on these networks, so it is not computed here (NetworkX's own search finishes
+        senate_month, and its answer there is held in nxo_prominent_group; with no second
+        source it is not written here).
     networkx:
       call: "nx.prominent_group(G, 2), value then sorted(group)"
-      undefined_on: [complete5_dir, complete6, cycle7_dir, path10, real_small_activsg200,
-                     real_small_state_migration, star8, two_triangles_isolate]
+      undefined_on: *prominent_group_ties
       undefined_reason: *prominent_group_ties_reason
       differs_when: [disconnected]
       reason: >-

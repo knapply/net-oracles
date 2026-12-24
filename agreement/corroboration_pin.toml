@@ -171,6 +171,15 @@ no_reference_entries = 37
 # within 0.004 of R igraph's on every undirected fixture with an edge (the entry's tolerance is
 # 0.03); its 17 uncorroborated rows, real_small_activsg200 and real_small_senate_month among them,
 # leave the list.
-uncorroborated_rows = 2387
+# 2387 to 2326 (corroborate-7): 61 rows gained a second source. positions 80 to 29: concorR
+# (CONCOR's published R implementation, GPL, run as a black box) agrees with the definition's
+# partition on 27 fixtures of concor and 24 of concor_depth2; where a correlation is missing it
+# keeps it missing (F126), and that rule is written out and compared in concor_missing and
+# concor_missing_depth2. groups 106 to 101: igraph's edge-betweenness membership agrees with
+# NetworkX's on the five networks of girvan_newman_membership the definition does not reach.
+# signed 39 to 34: ergm's balance statistic agrees with the definition's balanced_triads on the
+# five real small directed networks. The new entries (concor_missing*, pn_centrality*_coupled,
+# nxo_prominent_group_members) add no uncorroborated row.
+uncorroborated_rows = 2326
 unexplained_entries = 0
 constant_entries = 52

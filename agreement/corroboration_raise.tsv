@@ -40,8 +40,6 @@ row	real_small_activsg200	color_independent_set
 row	real_small_activsg200	color_smallest_last
 row	real_small_activsg200	compare_ami
 row	real_small_activsg200	compare_split_join
-row	real_small_activsg200	concor
-row	real_small_activsg200	concor_depth2
 row	real_small_activsg200	conn_k_components
 row	real_small_activsg200	css_consensus_romney_batchelder
 row	real_small_activsg200	cx_cfb_approx
@@ -58,7 +56,6 @@ row	real_small_activsg200	flow_betweenness_fractional
 row	real_small_activsg200	flow_betweenness_max
 row	real_small_activsg200	flow_betweenness_normalized
 row	real_small_activsg200	fluid_groups
-row	real_small_activsg200	girvan_newman_membership
 row	real_small_activsg200	group_betweenness_weighted
 row	real_small_activsg200	grpcl_greedy
 row	real_small_activsg200	gt_match_path_growing
@@ -126,13 +123,10 @@ row	real_small_activsg200	temporal_inter_event_nodes
 row	real_small_activsg200	voronoi_membership
 row	real_small_activsg200	voronoi_radius1
 row	real_small_activsg200	voronoi_weighted
-row	real_small_bea_use71	balanced_triads
 row	real_small_bea_use71	blockmodel_criterion_regular
 row	real_small_bea_use71	blockmodel_criterion_structural
 row	real_small_bea_use71	compare_ami
 row	real_small_bea_use71	compare_split_join
-row	real_small_bea_use71	concor
-row	real_small_bea_use71	concor_depth2
 row	real_small_bea_use71	constraint_weighted
 row	real_small_bea_use71	cx_voterank
 row	real_small_bea_use71	diameter_weighted
@@ -253,11 +247,8 @@ row	real_small_bea_use71	vf2pp_iso
 row	real_small_bea_use71	vf2pp_iso_labels
 row	real_small_bea_use71	walks_ppr_exact
 row	real_small_bea_use71	walks_ppr_push
-row	real_small_borders_africa	balanced_triads
 row	real_small_borders_africa	compare_ami
 row	real_small_borders_africa	compare_split_join
-row	real_small_borders_africa	concor
-row	real_small_borders_africa	concor_depth2
 row	real_small_borders_africa	conn_edge_cut
 row	real_small_borders_africa	conn_node_cut
 row	real_small_borders_africa	core_periphery_minres
@@ -307,10 +298,8 @@ row	real_small_borders_africa	temporal_burstiness_pairs
 row	real_small_borders_africa	temporal_inter_event_nodes
 row	real_small_borders_africa	voronoi_membership
 row	real_small_borders_africa	voronoi_radius1
-row	real_small_borders_europe	balanced_triads
 row	real_small_borders_europe	compare_ami
 row	real_small_borders_europe	compare_split_join
-row	real_small_borders_europe	concor
 row	real_small_borders_europe	concor_depth2
 row	real_small_borders_europe	ei_index_node
 row	real_small_borders_europe	ergm_terms_change_sums_directed
@@ -358,7 +347,6 @@ row	real_small_borders_europe	voronoi_membership
 row	real_small_borders_europe	voronoi_radius1
 row	real_small_glottolog_chibchan	ap_tw_min_degree
 row	real_small_glottolog_chibchan	automorphic_equivalence
-row	real_small_glottolog_chibchan	balanced_triads
 row	real_small_glottolog_chibchan	compare_ami
 row	real_small_glottolog_chibchan	compare_split_join
 row	real_small_glottolog_chibchan	concor
@@ -428,7 +416,6 @@ row	real_small_go_slim	avg_nbr_deg_out_in
 row	real_small_go_slim	avg_nbr_deg_total
 row	real_small_go_slim	compare_ami
 row	real_small_go_slim	compare_split_join
-row	real_small_go_slim	concor
 row	real_small_go_slim	concor_depth2
 row	real_small_go_slim	conn_edge_cut
 row	real_small_go_slim	conn_node_cut
@@ -500,8 +487,6 @@ row	real_small_go_slim	vf2pp_iso
 row	real_small_go_slim	vf2pp_iso_labels
 row	real_small_osm_village	compare_ami
 row	real_small_osm_village	compare_split_join
-row	real_small_osm_village	concor
-row	real_small_osm_village	concor_depth2
 row	real_small_osm_village	css_consensus_romney_batchelder
 row	real_small_osm_village	eigenvector_sna
 row	real_small_osm_village	ergm_terms_change_sums_directed
@@ -572,8 +557,6 @@ row	real_small_senate_month	color_independent_set
 row	real_small_senate_month	color_smallest_last
 row	real_small_senate_month	compare_ami
 row	real_small_senate_month	compare_split_join
-row	real_small_senate_month	concor
-row	real_small_senate_month	concor_depth2
 row	real_small_senate_month	conn_k_components
 row	real_small_senate_month	cx_cbc
 row	real_small_senate_month	cx_cfb_approx
@@ -674,7 +657,6 @@ row	real_small_senate_month	vf2pp_iso_labels
 row	real_small_senate_month	voronoi_radius1
 row	real_small_state_migration	ap_node_connectivity_any
 row	real_small_state_migration	ap_tw_min_degree
-row	real_small_state_migration	balanced_triads
 row	real_small_state_migration	bb_disparity_directed
 row	real_small_state_migration	bb_lans_directed
 row	real_small_state_migration	bb_mlf_directed

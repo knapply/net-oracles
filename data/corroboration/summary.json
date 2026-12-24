@@ -4,19 +4,19 @@
  "counts": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2387,
+  "uncorroborated_rows": 2326,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "pin": {
   "uncorroborated_entries": 8,
   "no_reference_entries": 37,
-  "uncorroborated_rows": 2387,
+  "uncorroborated_rows": 2326,
   "unexplained_entries": 0,
   "constant_entries": 52
  },
  "raise": {
-  "rows": 724,
+  "rows": 706,
   "entries": 0,
   "scope": [
    "gmx_non_backtracking_ones",
@@ -26,24 +26,24 @@
  },
  "entries": {
   "constant": 52,
-  "corroborated": 1043,
+  "corroborated": 1050,
   "no-reference": 37,
-  "partial": 366,
+  "partial": 365,
   "uncorroborated": 8
  },
  "rows": {
   "constant": 1428,
-  "corroborated": 33986,
-  "single": 1951,
-  "split": 436,
-  "unchecked": 6341
+  "corroborated": 34190,
+  "single": 1884,
+  "split": 442,
+  "unchecked": 6357
  },
  "vectors": {
-  "value": 82480,
-  "uncorroborated": 2403,
+  "value": 82814,
+  "uncorroborated": 2342,
   "uncorroborated_by_oracle": {
-   "definition": 1593,
-   "networkx": 627,
+   "definition": 1537,
+   "networkx": 622,
    "pyigraph": 78,
    "ergm": 34,
    "igraph": 24,
@@ -238,7 +238,7 @@
    "corroborated": 1
   },
   "nx_order": {
-   "corroborated": 12,
+   "corroborated": 13,
    "partial": 4,
    "uncorroborated": 1
   },
@@ -265,7 +265,7 @@
    "partial": 2
   },
   "positions": {
-   "corroborated": 5,
+   "corroborated": 7,
    "partial": 7
   },
   "random_walks": {
@@ -293,7 +293,8 @@
    "corroborated": 12
   },
   "signed": {
-   "partial": 4
+   "corroborated": 4,
+   "partial": 3
   },
   "similarity": {
    "constant": 1,
@@ -363,7 +364,7 @@
   "N11a": 31,
   "N11b": 74,
   "N11c": 92,
-  "N11d": 214
+  "N11d": 213
  },
  "no_second_source": {
   "kinds": {
@@ -662,6 +663,23 @@
    ],
    "verified_by": [
     "worked by hand from the stopping rules and the quality functions"
+   ],
+   "signed_by": []
+  },
+  {
+   "id": "concor_missing_unsplit",
+   "measure": "concor_missing, concor_missing_depth2 (positions.yaml), compared as partitions",
+   "cases": 10,
+   "path": "answers/families/concor_missing_unsplit.toml",
+   "graphs": [
+    "complete5_dir",
+    "complete6",
+    "empty",
+    "real_small_state_migration",
+    "single_node"
+   ],
+   "verified_by": [
+    "worked by hand from the definition"
    ],
    "signed_by": []
   },
@@ -1770,6 +1788,24 @@
    "of": 4
   },
   {
+   "family": "concor_missing_unsplit",
+   "fixture": "complete5_dir",
+   "entry": "concor_missing",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "complete5_dir",
+   "entry": "concor_missing_depth2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
    "family": "core_periphery_minres_small_graphs",
    "fixture": "complete5_dir",
    "entry": "core_periphery_minres",
@@ -2277,6 +2313,24 @@
    "family": "greedy_colour_small_graphs",
    "fixture": "complete6",
    "entry": "color_smallest_last",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "complete6",
+   "entry": "concor_missing",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 6,
+   "of": 6
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "complete6",
+   "entry": "concor_missing_depth2",
    "against": "definition",
    "outcome": "agree",
    "positions": 6,
@@ -4009,6 +4063,24 @@
    "outcome": "agree",
    "positions": 1,
    "of": 1
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "empty",
+   "entry": "concor_missing",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "empty",
+   "entry": "concor_missing_depth2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 5,
+   "of": 5
   },
   {
    "family": "core_periphery_minres_small_graphs",
@@ -8394,6 +8466,24 @@
    "of": 1
   },
   {
+   "family": "concor_missing_unsplit",
+   "fixture": "real_small_state_migration",
+   "entry": "concor_missing",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 52,
+   "of": 52
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "real_small_state_migration",
+   "entry": "concor_missing_depth2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 52,
+   "of": 52
+  },
+  {
    "family": "directed_girth",
    "fixture": "real_small_state_migration",
    "entry": "cyc_girth",
@@ -8703,6 +8793,24 @@
    "family": "one_node_forced",
    "fixture": "single_node",
    "entry": "concor_depth2",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "single_node",
+   "entry": "concor_missing",
+   "against": "definition",
+   "outcome": "agree",
+   "positions": 1,
+   "of": 1
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "single_node",
+   "entry": "concor_missing_depth2",
    "against": "definition",
    "outcome": "agree",
    "positions": 1,
@@ -12366,6 +12474,70 @@
    "why": "node 3 for node 4"
   },
   {
+   "family": "concor_missing_unsplit",
+   "fixture": "complete5_dir",
+   "entry": "concor_missing",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "complete5_dir",
+   "entry": "concor_missing",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "split in halves"
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "complete5_dir",
+   "entry": "concor_missing",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the first node against the rest"
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "complete5_dir",
+   "entry": "concor_missing_depth2",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "complete5_dir",
+   "entry": "concor_missing_depth2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "split in halves"
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "complete5_dir",
+   "entry": "concor_missing_depth2",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the first node against the rest"
+  },
+  {
    "family": "core_periphery_minres_small_graphs",
    "fixture": "complete5_dir",
    "entry": "core_periphery_minres",
@@ -13248,6 +13420,70 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "coloured in the removal order instead of its reverse"
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "complete6",
+   "entry": "concor_missing",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "complete6",
+   "entry": "concor_missing",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "split in halves"
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "complete6",
+   "entry": "concor_missing",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the first node against the rest"
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "complete6",
+   "entry": "concor_missing_depth2",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "complete6",
+   "entry": "concor_missing_depth2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "split in halves"
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "complete6",
+   "entry": "concor_missing_depth2",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the first node against the rest"
   },
   {
    "family": "kplex_and_coreness_small_graphs",
@@ -16345,6 +16581,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "0 for no centralization"
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "empty",
+   "entry": "concor_missing",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "empty",
+   "entry": "concor_missing",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "every isolate a block of its own"
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "empty",
+   "entry": "concor_missing_depth2",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "empty",
+   "entry": "concor_missing_depth2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "every isolate a block of its own"
   },
   {
    "family": "core_periphery_minres_small_graphs",
@@ -25579,6 +25857,70 @@
    "why": "an empty embedding written for a graph that is not planar"
   },
   {
+   "family": "concor_missing_unsplit",
+   "fixture": "real_small_state_migration",
+   "entry": "concor_missing",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "real_small_state_migration",
+   "entry": "concor_missing",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "split in halves"
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "real_small_state_migration",
+   "entry": "concor_missing",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the first node against the rest"
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "real_small_state_migration",
+   "entry": "concor_missing_depth2",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "real_small_state_migration",
+   "entry": "concor_missing_depth2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "split in halves"
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "real_small_state_migration",
+   "entry": "concor_missing_depth2",
+   "against": "definition",
+   "plant": "named2",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "the first node against the rest"
+  },
+  {
    "family": "directed_girth",
    "fixture": "real_small_state_migration",
    "entry": "cyc_girth",
@@ -26198,6 +26540,48 @@
    "outcome": "contradicted",
    "ok": true,
    "why": "no block (the correlation of one profile undefined)"
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "single_node",
+   "entry": "concor_missing",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "single_node",
+   "entry": "concor_missing",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "no block (the correlation of one profile does not exist)"
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "single_node",
+   "entry": "concor_missing_depth2",
+   "against": "definition",
+   "plant": "ulp",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true
+  },
+  {
+   "family": "concor_missing_unsplit",
+   "fixture": "single_node",
+   "entry": "concor_missing_depth2",
+   "against": "definition",
+   "plant": "named1",
+   "expect": "contradicted",
+   "outcome": "contradicted",
+   "ok": true,
+   "why": "no block (the correlation of one profile does not exist)"
   },
   {
    "family": "core_periphery_minres_small_graphs",
@@ -33199,8 +33583,8 @@
  ],
  "tables": {
   "rows.csv": {
-   "sha256": "480525638596a844f3d26e92e1172e981543104717986de11e68f3f0c4b3bd73",
-   "lines": 44142
+   "sha256": "2a7457e655a54362e53a743ca539e7a0162b85186990fb43cf75ed412b522920",
+   "lines": 44301
   }
  }
 }

@@ -302,7 +302,7 @@ N11d,groups,core_periphery_zeros_vs_cpnet,core_periphery,no-reference,0,0,-,run:
 N11d,groups,fast_greedy,fast_greedy,partial,21,16,definition;igraph;networkx,documented: ucinet
 N11d,groups,fast_greedy_membership,fast_greedy,partial,21,15,definition;networkx,run: igraph (already an oracle of this measure on other entries); documented: pyigraph ucinet
 N11d,groups,fast_greedy_resolution,fast_greedy,partial,21,18,definition;networkx,run: igraph (already an oracle of this measure on other entries); documented: pyigraph ucinet
-N11d,groups,girvan_newman_membership,girvan_newman,partial,20,14,definition;networkx,run: igraph (already an oracle of this measure on other entries); documented: jgrapht pyigraph ucinet
+N11d,groups,girvan_newman_membership,girvan_newman,partial,20,19,definition;igraph;networkx,documented: jgrapht ucinet
 N11d,groups,k_plexes_2,k_plexes,partial,33,6,answers:kplex_and_coreness_small_graphs;definition,documented: ucinet
 N11d,groups,k_plexes_3_min5,k_plexes,partial,30,5,answers:kplex_and_coreness_small_graphs;definition,documented: ucinet
 N11d,groups,lambda_sets,lambda_sets,partial,37,36,definition;networkx,documented: ucinet
@@ -319,8 +319,8 @@ N11d,inference,network_lag_model,,partial,34,30,definition;sna,"known-answer fam
 N11d,io_formats,io_invalid,,uncorroborated,1,0,definition,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,layout,layout_stress_vs_kamada_kawai,layout_stress_quality,no-reference,0,0,-,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,layout,layout_stress_vs_kamada_kawai_weighted,layout_stress_quality,no-reference,0,0,-,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
-N11d,positions,concor,concor,partial,37,2,answers:concor_star;answers:one_node_forced;definition,documented: ucinet
-N11d,positions,concor_depth2,concor,partial,35,2,answers:concor_star;answers:one_node_forced;definition,documented: ucinet
+N11d,positions,concor,concor,partial,37,29,answers:concor_star;answers:one_node_forced;concorr;definition,documented: ucinet
+N11d,positions,concor_depth2,concor,partial,35,26,answers:concor_star;answers:one_node_forced;concorr;definition,documented: ucinet
 N11d,positions,constraint_weighted,constraint,partial,11,9,definition;igraph;networkx,run: manynet (already an oracle of this measure on other entries); documented: ucinet
 N11d,positions,effective_size,effective_size,partial,37,34,definition;igraph;networkx,run: manynet (already an oracle of this measure on other entries); documented: ucinet
 N11d,positions,effective_size_weighted,effective_size,partial,11,9,definition;networkx,run: manynet (already an oracle of this measure on other entries); documented: ucinet
@@ -358,7 +358,6 @@ N11d,roles,information_centrality,information_centrality,partial,37,32,answers:n
 N11d,roles,reach_weighted,reach,partial,11,10,definition;networkx,run: igraph (already an oracle of this measure on other entries); documented: rustworkx sna ucinet
 N11d,roles,reach_weighted_strength,reach,partial,11,10,definition;networkx,run: igraph (already an oracle of this measure on other entries); documented: rustworkx sna ucinet
 N11d,roles,regular_equivalence_weighted,regular_equivalence,partial,12,1,answers:regular_equivalence_uniform_weights;definition,run: sna (already an oracle of this measure on other entries); documented: blockmodeling ucinet
-N11d,signed,balanced_triads,,partial,33,28,answers:one_node_forced;definition;ergm,"known-answer family (small graphs from harness/fixtures worked by hand, covering direction, weights, loops and parallel edges where the measure takes them)"
 N11d,signed,pn_centrality,pn_centrality,partial,36,24,answers:pn_centrality_directed;definition;signnet,documented: ucinet
 N11d,signed,pn_centrality_signed,pn_centrality,partial,36,25,answers:pn_centrality_directed;definition;signnet,documented: ucinet
 N11d,signed,pn_centrality_signed_in,pn_centrality,partial,16,5,answers:pn_centrality_directed;definition;signnet,documented: ucinet

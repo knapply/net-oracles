@@ -66,7 +66,7 @@ avg_nbr_deg_out_in,assortativity,N11d,partial,16,14,0,2,0,definition;networkx,de
 avg_nbr_deg_subset,assortativity,N11d,partial,37,35,0,2,0,definition;networkx,definition;networkx,-,-
 avg_nbr_deg_total,assortativity,N11d,partial,16,14,0,2,0,definition;networkx,definition;networkx,-,-
 avg_nbr_deg_weighted,assortativity,N11d,corroborated,12,12,0,0,0,definition;networkx,definition;networkx,-,-
-balanced_triads,signed,N11d,partial,33,28,5,0,0,answers:one_node_forced;definition;ergm,answers:one_node_forced;definition;ergm,one_node_forced,-
+balanced_triads,signed,N11d,corroborated,33,33,0,0,0,answers:one_node_forced;definition;ergm,answers:one_node_forced;definition;ergm,one_node_forced,-
 bb_disparity,backbone,N11d,corroborated,6,6,0,0,0,backbone;definition;networkit,backbone;definition;networkit,-,-
 bb_disparity_directed,backbone,N11d,partial,4,3,0,1,0,backbone;definition,backbone;definition,-,-
 bb_disparity_kept,backbone,N11d,corroborated,6,6,0,0,0,backbone;definition,backbone;definition,-,-
@@ -179,8 +179,10 @@ compare_split_join,communities,N11b,partial,37,28,9,0,0,definition;igraph,defini
 compare_vi,communities,N11b,corroborated,37,37,0,0,0,cdlib;definition;igraph,cdlib;definition;igraph,-,-
 components_strong,topography,N11d,corroborated,37,37,0,0,0,definition;gephi;igraph;networkit;networkx;rustworkx;sknetwork,definition;gephi;igraph;networkit;networkx;rustworkx;sknetwork,-,-
 components_weak,topography,N11d,corroborated,37,37,0,0,0,definition;gephi;igraph;networkit;networkx;rustworkx;sknetwork,definition;gephi;igraph;networkit;networkx;rustworkx;sknetwork,-,-
-concor,positions,N11d,partial,37,2,35,0,0,answers:concor_star;answers:one_node_forced;definition,answers:concor_star;answers:one_node_forced;definition,concor_star;one_node_forced,-
-concor_depth2,positions,N11d,partial,35,2,33,0,0,answers:concor_star;answers:one_node_forced;definition,answers:concor_star;answers:one_node_forced;definition,concor_star;one_node_forced,-
+concor,positions,N11d,partial,37,29,6,2,0,answers:concor_star;answers:one_node_forced;concorr;definition,answers:concor_star;answers:one_node_forced;concorr;definition,concor_star;one_node_forced,-
+concor_depth2,positions,N11d,partial,35,26,5,4,0,answers:concor_star;answers:one_node_forced;concorr;definition,answers:concor_star;answers:one_node_forced;concorr;definition,concor_star;one_node_forced,-
+concor_missing,positions,N11d,corroborated,34,34,0,0,0,answers:concor_missing_unsplit;concorr;definition,answers:concor_missing_unsplit;concorr;definition,concor_missing_unsplit,-
+concor_missing_depth2,positions,N11d,corroborated,33,33,0,0,0,answers:concor_missing_unsplit;concorr;definition,answers:concor_missing_unsplit;concorr;definition,concor_missing_unsplit,-
 conn_all_pairs_node,connectivity,N11c,corroborated,37,37,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 conn_attracting,connectivity,N11c,corroborated,16,16,0,0,0,definition;networkx,definition;networkx,-,-
 conn_attracting_flags,connectivity,N11c,corroborated,16,16,0,0,0,definition;networkx,definition;networkx,-,-
@@ -613,7 +615,7 @@ gen_windmill,generators_ext,N11d,corroborated,1,1,0,0,0,definition;networkx,defi
 generalized_degree,matching,N11c,corroborated,21,21,0,0,0,definition;graphblas;networkx,definition;graphblas;networkx,-,-
 girvan_newman,groups,N11d,corroborated,20,20,0,0,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 girvan_newman_cut3,communities,N11b,corroborated,17,17,0,0,0,igraph;networkx,igraph;networkx,-,-
-girvan_newman_membership,groups,N11d,partial,20,14,5,1,0,definition;networkx,definition;networkx,-,-
+girvan_newman_membership,groups,N11d,partial,20,19,0,1,0,definition;igraph;networkx,definition;igraph;networkx,-,-
 gm_adjacency,graph_matrices,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 gm_adjacency_weighted,graph_matrices,N11c,corroborated,12,12,0,0,0,definition;networkx,definition;networkx,-,-
 gm_aperiodic,graph_matrices,N11c,corroborated,16,16,0,0,0,definition;networkx,definition;networkx,-,-
@@ -969,6 +971,7 @@ nxo_local_global_weighted,nx_order,N11c,corroborated,6,6,0,0,0,definition;networ
 nxo_node_reciprocity,nx_order,N11c,corroborated,16,16,0,0,0,definition;graphblas;networkx,definition;graphblas;networkx,-,-
 nxo_prominent_greedy,nx_order,N11c,corroborated,28,28,0,0,0,answers:prominent_group_undefined;definition;networkx,answers:prominent_group_undefined;definition;networkx,prominent_group_undefined,-
 nxo_prominent_group,nx_order,N11c,partial,30,1,29,0,0,answers:prominent_group_undefined;networkx,answers:prominent_group_undefined;networkx,prominent_group_undefined,-
+nxo_prominent_group_members,nx_order,N11c,corroborated,28,28,0,0,0,definition;networkx,definition;networkx,-,-
 nxo_prominent_group_options,nx_order,N11c,uncorroborated,7,0,7,0,0,networkx,-,-,tool_order
 nxo_prominent_value,nx_order,N11c,partial,37,35,2,0,0,definition;networkx,definition;networkx,-,-
 nxo_prominent_value_options,nx_order,N11c,partial,9,5,2,2,0,definition;networkx,definition;networkx,-,-
@@ -1126,8 +1129,11 @@ pl_outerplanar,planarity,N11c,corroborated,37,37,0,0,0,definition;networkx,defin
 pl_outerplanar_valid,planarity,N11c,corroborated,37,37,0,0,0,definition;networkx,definition;networkx,-,-
 pl_planar,planarity,N11c,corroborated,37,37,0,0,0,boost;definition;networkx,boost;definition;networkx,-,-
 pn_centrality,signed,N11d,partial,36,24,0,12,0,answers:pn_centrality_directed;definition;signnet,answers:pn_centrality_directed;definition;signnet,pn_centrality_directed,-
+pn_centrality_coupled,signed,N11d,corroborated,16,16,0,0,0,definition;signnet,definition;signnet,-,-
 pn_centrality_signed,signed,N11d,partial,36,25,0,11,0,answers:pn_centrality_directed;definition;signnet,answers:pn_centrality_directed;definition;signnet,pn_centrality_directed,-
+pn_centrality_signed_coupled,signed,N11d,corroborated,16,16,0,0,0,definition;signnet,definition;signnet,-,-
 pn_centrality_signed_in,signed,N11d,partial,16,5,0,11,0,answers:pn_centrality_directed;definition;signnet,answers:pn_centrality_directed;definition;signnet,pn_centrality_directed,-
+pn_centrality_signed_in_coupled,signed,N11d,corroborated,16,16,0,0,0,definition;signnet,definition;signnet,-,-
 project_first,twomode,N11d,corroborated,4,4,0,0,0,definition;igraph;networkx;tnet,definition;igraph;networkx;tnet,-,-
 project_first_correlation,twomode,N11d,corroborated,4,4,0,0,0,definition;networkx,definition;networkx,-,-
 project_first_cosine,twomode,N11d,corroborated,4,4,0,0,0,definition;networkx,definition;networkx,-,-
