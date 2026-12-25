@@ -4,7 +4,8 @@
     python3 scripts/key_teeth.py check                 # fail on a key that explains a planted gross error, unless listed
     python3 scripts/key_teeth.py survey [--known DIR]  # every key: its graphs, its plants, the ones it explained
     python3 scripts/key_teeth.py build DIR...          # rewrite fuzz/known/teeth.json from extracted fuzz packs
-                                                       # --add: only the keys that have no graph yet
+                                                       # --add: only the keys that have no graph yet, also
+                                                       # where another key of their entry, tool and group has
                                                        # --defects: only the graphs that show the disagreements
 
 A known key (fuzz/known/*.toml) excuses a disagreement. What it must not excuse is a new error of the tool it
@@ -52,6 +53,9 @@ refuses a key that leaves one out (left_out), but for a tool of the same library
 fixtures, and one that is declared different on every graph and held to its own reading. Each tool named that no
 recorded graph has a value of is stood in for: it is given the right side's value on the graphs that show the defect,
 where the pair must be known through the key, and no plant but the ones listed for the key.
+
+Keys that share entry, tool and group share their line of teeth.json, and each needs a graph that speaks of it (its
+`when`, its tool, `against`): a key without one is refused by its number, `entry/tool/group (2)`.
 
 The check plants its own faults: the keys of FALSE_KEYS as they were before they named a cause, which excused any
 wrong value of their size, must each be flagged, and so must those of LOOSE_KEYS, without their cause, on the graphs
@@ -439,8 +443,9 @@ def build(packs: list[Path], known: dict, manifest: dict) -> dict:
     return {k: dict(sorted(v.items())) for k, v in out.items()}
 
 
-def merged(teeth: dict, more: dict) -> dict:
-    """The graphs and values of both, `more` first, without what no key refers to."""
+def merged(teeth: dict, more: dict, beside=()) -> dict:
+    """The graphs and values of both, `more` first, without what no key refers to. `beside`: the ids of which only some
+    keys were sought: what is recorded for the others stays."""
     out = {p: dict(teeth.get(p, {})) for p in ("graphs", "values", "keys", "defects")}
     for g, rec in more["graphs"].items():
         out["graphs"][g] = rec
@@ -449,7 +454,7 @@ def merged(teeth: dict, more: dict) -> dict:
             had[e] = had.get(e, {}) | sides              # the sides another key of the entry refers to stay
         out["values"][g] = had
     for p in ("keys", "defects"):
-        out[p] |= more.get(p, {})
+        out[p] |= {k: [x for x in out[p].get(k, []) if x not in v] + v if k in beside else v for k, v in more.get(p, {}).items()}
     used = {(g, k.split("/")[0]) for p in ("keys", "defects") for k, v in out[p].items() for g, *_ in v}
     out["values"] = {g: w for g, v in out["values"].items() if (w := {e: x for e, x in v.items() if (g, e) in used})}
     out["graphs"] = {g: r for g, r in out["graphs"].items() if g in out["values"]}
@@ -467,9 +472,29 @@ def text_of(teeth: dict) -> str:
 
 # ----------------------------------------------------------------- the check
 
+def numbered(rs: list[dict]) -> list[tuple[str, dict]]:
+    """The keys of one entry and tool, each with a name of its own: the second of one group is `entry/tool/group (2)`."""
+    seen: dict = collections.Counter()
+    out = []
+    for r in rs:
+        k = key_id(r)
+        seen[k] += 1
+        out.append((k if seen[k] == 1 else f"{k} ({seen[k]})", r))
+    return out
+
+
+def meets(r: dict, g: Graph, x: str, o: str) -> bool:
+    """Whether the key can speak of the pair on this graph: its tags, its tool and the tools it is against. On another
+    graph no plant could be excused through it, which shows nothing of it."""
+    return not (r.get("when") and not set(r["when"]) & g.tags) and (
+        {x, o} <= set(r.get("against", (x, o))) if r["tool"] == triage.ANY else
+        r["tool"] == x and o in r.get("against", (o,)))
+
+
 def survey(known: dict, manifest: dict, teeth: dict, part: str = "keys") -> list[dict]:
-    """One row per key: its graphs, how many plants made a pair differ, and the ones it explained. `part`: the graphs
-    without its cause (keys), or those that show its disagreement (defects; `stale` where one no longer does)."""
+    """One row per entry, tool and group: the graphs of its keys, how many plants made a pair differ, and the ones a key
+    explained. `part`: the graphs without its cause (keys), or those that show its disagreement (defects; `stale` where
+    one no longer does). `bare`: the keys (numbered) that none of the graphs says anything about."""
     out = []
     with tempfile.TemporaryDirectory() as tmp:
         graphs = {}
@@ -480,9 +505,9 @@ def survey(known: dict, manifest: dict, teeth: dict, part: str = "keys") -> list
             (d / "edges.csv").write_text("\n".join(rec["edges"]) + "\n")
             graphs[name] = Graph(d, name)
         for rs in known.values():
-            for r in rs:
+            for name_of, r in numbered(rs):
                 spec = manifest.get(r["entry"], {})
-                row = {"key": key_id(r), "graphs": 0, "plants": 0, "explained": [], "stale": []}
+                row = {"key": key_id(r), "graphs": 0, "plants": 0, "explained": [], "stale": [], "bare": [name_of]}
                 out.append(row)
                 for name, x, o in teeth.get(part, {}).get(key_id(r), []):
                     st = {k: decode(v) for k, v in teeth["values"][name][r["entry"]].items()}
@@ -492,6 +517,10 @@ def survey(known: dict, manifest: dict, teeth: dict, part: str = "keys") -> list
                              and not triage.undefined(spec["oracles"][k] or {}, name, g.tags)}
                     if x not in sides or o not in sides:
                         continue            # declared undefined since
+                    if not meets(r, g, x, o):
+                        if part == "defects":
+                            row["stale"].append(f"{name}:{x}/{o}")
+                        continue
                     if part == "defects" and not shows(r, spec, g, sides, x, o):
                         row["stale"].append(f"{name}:{x}/{o}")
                         continue
@@ -499,15 +528,23 @@ def survey(known: dict, manifest: dict, teeth: dict, part: str = "keys") -> list
                     row["graphs"] += n > 0
                     row["plants"] += n
                     row["explained"] += [f"{name}:{b}" for b in bad]
+                    row["bare"] = [] if row["plants"] else row["bare"]
     merged: dict = {}               # keys that share entry, tool and group explain their graphs between them
     for r in out:
         if r["key"] in merged:
             m = merged[r["key"]]
-            merged[r["key"]] = {"key": r["key"], **{k: m[k] + r[k] for k in ("graphs", "plants", "explained")},
+            merged[r["key"]] = {"key": r["key"], **{k: m[k] + r[k] for k in ("graphs", "plants", "explained", "bare")},
                                 "stale": [x for x in m["stale"] if x in r["stale"]]}
         else:
             merged[r["key"]] = r
     return list(merged.values())
+
+
+def bare_problems(rows: list[dict], part: str) -> list[str]:
+    """The keys that share entry, tool and group with one that has graphs and have none themselves."""
+    return [f"{k}: no recorded graph " + ("is without its cause" if part == "keys" else "shows its disagreement") +
+            f", only those of another key of its group: key_teeth.py build --add{' --defects' * (part == 'defects')}"
+            for r in rows if r["plants"] for k in r["bare"]]
 
 
 def left_out(r: dict, spec: dict) -> list[str]:
@@ -625,12 +662,14 @@ def main(argv=None) -> int:
         for part in ("keys", "defects"):
             teeth[part] = {k: v for k, v in teeth.get(part, {}).items() if k in ids}
         part, make = ("defects", build_defects) if a.defects else ("keys", build)
-        want = ids
+        want, beside = {n for rs in known.values() for n, _r in numbered(rs)}, set()
         if a.add:
-            want = {r["key"] for r in survey(known, manifest, teeth, part) if not r["plants"]}
+            rows = survey(known, manifest, teeth, part)
+            want = {n for r in rows for n in r["bare"]}
+            beside = {r["key"] for r in rows if r["plants"]}
         elif a.defects:
             teeth["defects"] = {}
-        teeth = merged(teeth, make(a.packs, {k: [r for r in rs if key_id(r) in want] for k, rs in known.items()}, manifest))
+        teeth = merged(teeth, make(a.packs, {k: [r for n, r in numbered(rs) if n in want] for k, rs in known.items()}, manifest), beside)
         TEETH.write_text(text_of(teeth))
         return 0
     teeth = json.loads(TEETH.read_text())
@@ -648,6 +687,7 @@ def main(argv=None) -> int:
     pins = tomllib.loads((KNOWN / "pins.toml").read_text())
     bad = problems(rows, triage.table(LIST, COLS), pins.get("toothless_keys"))
     at_work = survey(known, manifest, teeth, "defects")
+    bad += bare_problems(rows, "keys") + bare_problems(at_work, "defects")
     bad += loose_problems(at_work, triage.table(LOOSE, LOOSE_COLS), pins.get("loose_keys"))
     bad += [f"{key_id(r)}: leaves out {o}, a tool of the entry: name it in `against`, its values judged by the cause"
             for rs in known.values() for r in rs for o in left_out(r, manifest.get(r["entry"], {"oracles": {}}))]

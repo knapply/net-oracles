@@ -114,7 +114,7 @@ def form_problems(specs: dict, rows: list, range_at) -> list[str]:
                     open_.append("ge" if f.get("ge") else "le")
                 if max(w.get("abs", 0), w.get("rel", 0)) >= WIDE:
                     open_.append(f"within {max(w.get('abs', 0), w.get('rel', 0)):g}")
-                for g in covered[(e, o)] if w.get("abs") else ():
+                for g in w.get("only_on", covered[(e, o)]) if w.get("abs") else ():
                     low, high = range_at(e, g) or (-math.inf, math.inf)
                     if w["abs"] >= high - low:
                         out.append(f"{e}/{o}: expect within {w['abs']:g} is the whole range of the measure on {g} "

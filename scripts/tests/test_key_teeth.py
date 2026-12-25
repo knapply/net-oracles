@@ -107,6 +107,28 @@ class Teeth(unittest.TestCase):
             (r,) = kt.survey({(ENTRY, "x"): keys}, {ENTRY: SPEC}, teeth, "defects")
             self.assertEqual((r["stale"], r["graphs"]), (stale, int(not stale)))
 
+    def test_a_second_key_of_a_group_is_not_covered_by_the_graphs_of_the_first(self):
+        """The planted case: two keys share entry, tool and group, the graphs speak of the first alone."""
+        first = dict(KEY, gives=[0], other=[0.6])
+        plain = dict(TEETH, values={"g": {ENTRY: {"definition": [0.6], "x": [0.0]}}},
+                     defects={f"{ENTRY}/x/C0": [["g", "x", "definition"]]})
+        for part in ("keys", "defects"):
+            for second, bare in (({"when": ["loops"]}, True), ({"against": ["y"]}, True), ({}, False)):
+                known = {(ENTRY, "x"): [first, dict(first, **second)]}
+                rows = kt.survey(known, {ENTRY: SPEC}, plain, part)
+                self.assertEqual(rows[0]["bare"], [f"{ENTRY}/x/C0 (2)"] if bare else [])
+                self.assertEqual(len(kt.bare_problems(rows, part)), int(bare))
+        self.assertIn("C0 (2): no recorded graph shows", kt.bare_problems(
+            kt.survey({(ENTRY, "x"): [first, dict(first, when=["loops"])]}, {ENTRY: SPEC}, plain, "defects"), "defects")[0])
+
+    def test_add_keeps_the_graphs_of_the_other_key_of_the_group(self):
+        more = {"graphs": {"h": TEETH["graphs"]["g"]}, "values": {"h": TEETH["values"]["g"]},
+                "keys": {f"{ENTRY}/x/C0": [["h", "x", "definition"]]}}
+        name = f"{ENTRY}/x/C0"
+        self.assertEqual(kt.merged(TEETH, more, {name})["keys"][name], [["g", "x", "definition"], ["h", "x", "definition"]])
+        self.assertEqual(sorted(kt.merged(TEETH, more, {name})["graphs"]), ["g", "h"])
+        self.assertEqual(kt.merged(TEETH, more)["keys"][name], [["h", "x", "definition"]])     # sought anew
+
     def test_defect_plants_are_neither_the_defect_nor_the_right_value(self):
         t, o = [(0.0,), (0.5,), (0.25,)], [(1.0,), (0.5,), (0.25,)]
         got = kt.defect_plants(t, o, "values", (0.0, 1.0))

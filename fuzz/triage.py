@@ -416,7 +416,8 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None, rng=No
     did not run there, which leaves the pair documented, undecided). (ok, why not)."""
     mode = spec.get("compare", "values")
     base_mode = "values" if mode in BOUNDS else mode
-    docs = {n: o for n, o, _v in (side_a, side_b) if documented(o, graph, tags)}
+    docs = {n: dict(o, expect=dmod.forms_on(o["expect"], graph)) if "expect" in o else o
+            for n, o, _v in (side_a, side_b) if documented(o, graph, tags)}
     if any("expect" not in o or graph in o.get("pending_on", []) for o in docs.values()):
         return True, ""
     flats = {n: flat_values(v, base_mode) for n, _o, v in (side_a, side_b)}
@@ -448,7 +449,7 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None, rng=No
     if ok is False and hasattr(named, "bounds") and mode == "values":
         # equal to the named output within the rounding that the graph's conditioning leaves both
         for n, o, v in (side_a, side_b):
-            for nm in [f["same_as"] for f in o["expect"] if "*" not in f.get("same_as", "*")] if n in docs else ():
+            for nm in [f["same_as"] for f in docs[n]["expect"] if "*" not in f.get("same_as", "*")] if n in docs else ():
                 bounds, w = named.bounds(nm, o), named(nm)
                 if bounds is not None and isinstance(w, list) and compare(v, w, mode, rel, abs_, False, False,
                                                                           (n, nm), None, bounds)[0]:

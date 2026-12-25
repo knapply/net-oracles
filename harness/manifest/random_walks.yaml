@@ -80,8 +80,13 @@ rw_end:
         NetworkX's simple graph keeps one edge of a parallel pair; the definition's walker
         leaves along each parallel edge
     pyigraph:
-      call: "share of the end nodes of 20000 walks g.random_walk(0, 4, mode = 'out', stuck = 'return') on the arcs as a directed graph (an undirected edge two arcs, a loop one; random.seed(1))"
+      call: "share of the end nodes of 20000 walks g.random_walk(0, 4, mode = 'out', stuck = 'return') (random.seed(1))"
       tolerance: {rel: 0, abs: 0.025}
+      differs_when: [loops]
+      expect: [{same_as: definition/rw_end_as_pyigraph}]
+      reason: >-
+        An undirected self-loop is two of the ways out of its node to igraph, one to the entry.
+        Without such a loop the two agree.
 
 rw_end_weighted:
   params: {fn: random_walk, stat: end, weighted: true}
@@ -100,8 +105,13 @@ rw_end_weighted:
       undefined_when: [null_graph, isolates, not_strongly_connected, negative_weights, zero_weights]
       undefined_reason: "NetworkX fails at a node with no way out, and at negative or zero total weight"
     pyigraph:
-      call: "as rw_end with weights = the arc weights"
+      call: "as rw_end with weights = the arc weights; edges of weight 0, which are never taken, are left out"
       tolerance: {rel: 0, abs: 0.025}
+      differs_when: [loops]
+      expect: [{same_as: definition/rw_end_weighted_as_pyigraph}]
+      reason: >-
+        An undirected self-loop is two of the ways out of its node to igraph, one to the entry.
+        Without such a loop the two agree.
       undefined_when: [negative_weights]
       undefined_reason: "igraph refuses a negative weight (Weights must be non-negative): it is no transition probability"
 

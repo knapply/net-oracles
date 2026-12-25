@@ -219,6 +219,17 @@ alone = ["graphtool", "netrankr"]
 cause = "zero_eigenvalue_inverted"
 what = "NetworkX's resistance distance inverts the Laplacian's zero eigenvalue when eigh returns it above pinv's cutoff (-1.4e-14 against 1.2e-14 on a 12-node graph), leaving about three digits: 0.185546875 against 0.18539540914665847 (F102)"
 
+# Found on s126_gnp_sparse of seed 472 (two nodes with loops) and s127_gnp_dense of seed 471; fuzz.md, O13.
+[[key]]
+entry = "cx_resistance_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O13"
+against = ["definition", "graphtool"]
+within = {derived = "inverted_zero_digits"}
+cause = "zero_eigenvalue_inverted_weighted"
+what = "As for cx_resistance (F102): the Laplacian's zero eigenvalue comes out above pinv's cutoff and is inverted, here because the conductances of self-loops are added to the degrees and taken off again: 2.375 for the one tie of resistance 2.35864 between two nodes with loops"
+
 [[key]]
 entry = "st_kl"
 tool = "networkx"
@@ -545,8 +556,9 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O30"
 against = ["definition", "graphtool"]
+outside = true
 within = {derived = "current_flow_digits"}
-what = "Weights over many orders of magnitude: NetworkX's double-precision factorization of the grounded Laplacian loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191)"
+what = "Weights over many orders of magnitude: NetworkX's double-precision factorization of the grounded Laplacian loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191); what every pair crosses, 1 in exact arithmetic, can come out above 1, the end of the range: 1.0000000126710955 at the centre of a star of six nodes with weights from 0.0016 to 1.2e5 (seed 472, s175_star)"
 
 [[key]]
 entry = "cx_cfb_weighted"

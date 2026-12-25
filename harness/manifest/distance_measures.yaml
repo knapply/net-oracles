@@ -856,7 +856,7 @@ dm_closeness_vitality_weighted:
         on an undirected graph, finding F127), so the script raises before calling them. On
         senate_month a negative edge is moreover a negative cycle, so the measure itself is
         undefined, as for the definition oracle.
-      expect: [{within: {abs: 1.0e-11}}, {instead: [0]}]
+      expect: [{within: {abs: 1.0e-11, only_on: [real_small_activsg200]}}, {instead: [0]}]
       differs_when: [one_node]
       differs_on: [real_small_activsg200]
       reason: >-

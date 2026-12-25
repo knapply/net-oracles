@@ -23,6 +23,10 @@ that object check on the graph; `same_as` a reading of the tool in another entry
                                 established value its output agrees: narrow the tags, drop them, or
                                 name in `witness` a graph of fuzz/cases/ that carries a tag and on
                                 which the fuzz lane must find the difference (fuzz/triage.py)
+  a bound without its network   a `within` lists its networks (`only_on`), and on one of them the tool agrees at the
+                                row's own tolerance, fits another form of the block, or has nothing to be
+                                compared with: nothing there needs the bound. Where no output of the tool
+                                for the entry is committed yet, the list waits (`bounds_waiting`)
   every fixture                 `differs_when` or `undefined_when` names both `directed` and
                                 `undirected`, every fixture there is, without an `everywhere`
                                 text saying why no narrower set exists
@@ -190,10 +194,11 @@ def survey(harness: Path = HARNESS, mutate=None) -> tuple[dict, dict]:
             others = {p: value(p) for p in pool}
             if mutate is not None:
                 t = mutate(e, o, g, t, others)
-            check = dmod.property_of(block.get("expect"))
+            forms = dmod.forms_on(block.get("expect"), g)
+            check = dmod.property_of(forms)
             graph = graph_of(tree, g) if check else None
             named = {}
-            for nm in dmod.same_as(block.get("expect")):
+            for nm in dmod.same_as(forms):
                 src, var = refs.golden_source(nm, e)
                 if "/" not in nm and nm in group:
                     named[nm] = value(nm)
@@ -205,7 +210,7 @@ def survey(harness: Path = HARNESS, mutate=None) -> tuple[dict, dict]:
             if not pool:
                 cell["state"] = "no_comparator"
                 tol = agr.pair_tol(r, r, agr.precision(spec, o), agr.precision(spec, o))
-                fits, detail = dmod.holds_alone(block.get("expect"), t, tol, named, graph, spec.get("params"))
+                fits, detail = dmod.holds_alone(forms, t, tol, named, graph, spec.get("params"))
                 if fits is not None:
                     cell.update(state="alone", tool=t, others={}, mode=mode, named=named, tol=tol, fits=fits,
                                 detail="" if fits else detail)
@@ -226,13 +231,45 @@ def survey(harness: Path = HARNESS, mutate=None) -> tuple[dict, dict]:
             if "expect" not in block:
                 continue
             cell["named"] = named
-            rng = range_on(harness, e, g) if dmod.one_sided(block["expect"]) else None
-            verdicts = [dmod.holds_for_row(block["expect"], t, others[p], r, named, mode, graph,
+            rng = range_on(harness, e, g) if dmod.one_sided(forms) else None
+            verdicts = [dmod.holds_for_row(forms, t, others[p], r, named, mode, graph,
                                            spec.get("params"), rng) for p in pool]
+            if g in listed_networks(block):
+                rest = dmod.forms_on(block["expect"], None)
+                cell["needless"] = all(dmod.holds_for_row(rest, t, others[p], r, named, mode, graph,
+                                                          spec.get("params"), rng)[0] for p in pool)
             cell["fits"] = (False if any(v is False for v, _d in verdicts)
                             else None if any(v is None for v, _d in verdicts) else True)
             cell["detail"] = "; ".join(f"against {p}: {d}" for p, (v, d) in zip(pool, verdicts) if v is not True)
     return decls, dict(cells)
+
+
+def listed_networks(block: dict) -> list[str]:
+    """The networks that a form of the block lists as the only ones it holds on."""
+    return sorted({g for f in block.get("expect") or [] for g in dmod.networks(f)})
+
+
+def bound_problems(decls: dict, cells: dict) -> list[str]:
+    """The listed networks (`only_on`) on which nothing needs the bound."""
+    out = []
+    for k, b in sorted(decls.items()):
+        on = listed_networks(b)
+        at = {c["fixture"]: c for c in cells.get(k, [])}
+        if not on or waits(at):
+            continue
+        for g in on:
+            c = at.get(g, {"state": "no_output"})
+            why = ("the tool agrees there without it" if c["state"] == "agrees" else
+                   "another form of the block fits there without it" if c.get("needless") else
+                   None if c["state"] == "differs" else f"nothing to compare there ({c['state']})")
+            if why:
+                out.append(f"{k[0]}/{k[1]}: expect within on {g}: {why}: drop the network from the list")
+    return out
+
+
+def waits(at: dict) -> bool:
+    """Whether no output of the tool for the entry is committed, on any network of its declaration."""
+    return all(c["state"] == "no_output" for c in at.values())
 
 
 def graph_of(tree, g: str) -> objmod.Graph:
@@ -354,7 +391,7 @@ def problems(decls: dict, cells: dict, listed: dict, pin: int | None, cases: dic
         if not b.get("everywhere"):
             out.append(f"{k[0]}/{k[1]}: undefined_when names both directed and undirected, every fixture: "
                        "say in `everywhere` why the oracle has no value on any graph")
-    return out + range_problems(decls)
+    return out + range_problems(decls) + bound_problems(decls, cells)
 
 
 def moved(t: list, x: list | None, forms: set, mode: str):
@@ -443,7 +480,7 @@ def range_plants(decls: dict, cells: dict, harness: Path) -> tuple[int, list[str
             rng = ranges.of(e, 6, [1.0] * 8)
             x = [next(v for v in (1.0, 0.0, 0.5) if rng and rng[0] <= v <= rng[1])] if rng else [1.0]
             w = past_the_range(x, x, b["expect"], rng)
-            ok = w is not None and dmod.holds(b["expect"], w, x, {"abs": 0.0, "rel": 1e-9}, rng=rng)[0] is False
+            ok = w is not None and dmod.holds(dmod.forms_on(b["expect"], None), w, x, {"abs": 0.0, "rel": 1e-9}, rng=rng)[0] is False
         if not ok:
             missed.append(f"{e}/{o} on {done.get((e, o), 'no fixture')}: a value outside the measure's range was not refused")
     return n, missed
@@ -481,15 +518,16 @@ def plants(decls: dict, cells: dict, harness: Path = HARNESS) -> tuple[int, int,
             continue
         for c in cells.get(k, []):
             if c["state"] in ("differs", "alone") and c.get("fits") is True:
-                graph = graph_of(tree, c["fixture"]) if dmod.property_of(b["expect"]) else None
-                w = wrong(c["tool"], next(iter(c["others"].values()), None), b["expect"], c["mode"], graph,
+                forms = dmod.forms_on(b["expect"], c["fixture"])
+                graph = graph_of(tree, c["fixture"]) if dmod.property_of(forms) else None
+                w = wrong(c["tool"], next(iter(c["others"].values()), None), forms, c["mode"], graph,
                           params.get(k[0]), c.get("named"), c.get("tol", PLANT_TOL))
                 if w is not None:
                     target[k] = (c["fixture"], w)
                     break
         for c in cells.get(k, []):
             if c["state"] == "differs" and c.get("fits") is True and c["mode"] == "values":
-                w = between(c, b["expect"])
+                w = between(c, dmod.forms_on(b["expect"], c["fixture"]))
                 if w is not None:
                     near[k] = (c["fixture"], w)
                     break
@@ -543,6 +581,13 @@ def plants(decls: dict, cells: dict, harness: Path = HARNESS) -> tuple[int, int,
         if not any(p.startswith(f"{k[0]}/{k[1]}: a declared difference with no expect")
                    for p in problems(decls, cells, less, len(less), cases, {})):
             missed.append(f"{k[0]}/{k[1]}: a declaration with no expect and no line was not refused")
+    for k, b in sorted(decls.items()):      # the tool made to agree on a network its bound lists
+        for g in listed_networks(b):
+            if any(c["fixture"] == g and c["state"] == "differs" for c in cells.get(k, [])):
+                n += 1
+                same = {k: [dict(c, state="agrees") if c["fixture"] == g else c for c in cells[k]]}
+                if not any(f"on {g}: the tool agrees" in p for p in bound_problems({k: b}, same)):
+                    missed.append(f"{k[0]}/{k[1]}: a bound on {g}, where the tool agrees, was not refused")
     k, out = range_plants(decls, cells, harness)
     n, missed = n + k, missed + out
     return n, n - len(missed), missed
@@ -553,6 +598,9 @@ def counts(decls: dict, cells: dict) -> dict:
     c["declarations"] = len(decls)
     c["with_expect"] = sum("expect" in b for b in decls.values())
     c["both_directions"] = sum(BOTH <= set(b.get("differs_when") or []) for b in decls.values())
+    c["bounds_on_listed_networks"] = sum(bool(listed_networks(b)) for b in decls.values())
+    c["bounds_waiting"] = sum(bool(listed_networks(b)) and waits({x["fixture"]: x for x in cells.get(k, [])})
+                              for k, b in decls.items())
     c["witnessed"] = sum(bool(b.get("witness")) for b in decls.values())
     for k, cs in cells.items():
         for x in cs:

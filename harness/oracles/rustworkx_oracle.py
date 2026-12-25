@@ -144,17 +144,8 @@ def compute(variant: str, spec: dict, fx):
     n = fx.n
     wt = bool(e.get("weighted"))
     if fn == "gm_adjacency" or (fn == "matrix_operators" and e.get("kind") == "adjacency"):
-        # parallel edges are added up and an undirected self-loop is entered once, but the second and
-        # every further loop of a node twice (finding F210): a node's loops go in as one edge
-        loops: dict[int, float] = {}
-        edges = []
-        for a, b, w in zip(fx.src, fx.tgt, weights(fx) if wt else [1.0] * len(fx.src)):
-            if a == b:
-                loops[a] = loops.get(a, 0.0) + w
-            else:
-                edges.append((a, b, w))
-        g = build(fx, edges=edges + [(v, v, w) for v, w in loops.items()])
-        return [float(x) for x in np.asarray(rx.adjacency_matrix(g, weight_fn=float)).ravel()]
+        # the second and every further self-loop of a node is added twice (finding F210, declared)
+        return [float(x) for x in np.asarray(rx.adjacency_matrix(build(fx), weight_fn=wfn(wt))).ravel()]
     if fn == "steiner_tree" and e.get("method") == "mehlhorn" and e.get("stat") == "edges":
         if unit.declared_undefined(spec["oracles"][ORACLE], fx):
             raise unit.Refused("no single answer (undefined_when of the entry in manifest/steiner.yaml)")

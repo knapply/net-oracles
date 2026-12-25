@@ -454,6 +454,20 @@ class SidesOfAKeyThatNamesNone(unittest.TestCase):
         self.assertEqual(got[("networkx", "pyigraph")], "unknown")
 
 
+class CurrentsOfAStar(unittest.TestCase):
+    """cx_cfb_weighted on a star of six nodes with weights from 0.0016 to 1.2e5 (O30): the leaves carry nothing and the centre
+    1, the end of the range, and NetworkX lies within the bound computed from the Laplacian (4.9e-5), above the range too."""
+    STAR = [(4, 5, 10589.9), (5, 2, 0.00231692), (5, 0, 123253.0), (5, 1, 241.804), (3, 5, 0.00160134)]
+
+    def test_known_within_the_bound_alone(self):
+        right = [0.0] * 5 + [1.0]
+        tool = [4.470348358154297e-09, 0.0, 2.2204460492503132e-17, 1.7763568394002506e-16, 3.380833391020133e-11, 1.0000000126710955]
+        for t, o, want in ((tool, right, "known"), ([*tool[:5], 1.0002], right, "unknown"), ([2e-4, *tool[1:]], right, "unknown"),
+                           (right[::-1], right, "unknown")):
+            got = committed("cx_cfb_weighted", {"definition": o, "networkx": t}, self.STAR, 6)
+            self.assertEqual(got[("definition", "networkx")], want, t)
+
+
 class SubsetAgainstTwoSides(unittest.TestCase):
     """assort_numeric_subset: python-igraph and the definition count every arc out of an even node (O29)."""
 
@@ -773,6 +787,17 @@ class Cause(unittest.TestCase):
         for t, o, want in ((tool, right, True), (right + 1e-3, right, False), (tool + 10 / 1024, right, False), (tool, tool, False)):
             self.assertEqual(causes.holds("zero_eigenvalue_inverted", 12, ties, False, rows(t), rows(o)), want)
 
+    def test_a_weighted_resistance_is_known_only_as_a_multiple_of_the_lost_digit(self):
+        """O13: one tie of 2.35864 between two nodes with loops. The plants: the value moved off the multiples of the lost
+        digit, moved too far on them, a wrong value on the other side, a wrong tie, and a network that falls apart."""
+        ties = [(0, 0, 18306.7), (0, 0, 49.5396), (0, 1, 2.35864), (0, 0, 0.0262372), (1, 1, 0.00577436)]
+        pair = lambda x: [(0.0, x), (x, 0.0)]  # noqa: E731
+        for t, o, want in ((2.375, 2.35864, True), (2.3586273193359375, 2.35864, True), (2.37512345678901, 2.35864, False),
+                           (3.5, 2.35864, False), (0.0, 2.35864, False), (2.375, 2.375, False), (2.375, 2.35865, False)):
+            self.assertEqual(causes.holds("zero_eigenvalue_inverted_weighted", 2, ties, False, pair(t), pair(o)), want, (t, o))
+        self.assertEqual(causes.derived("inverted_zero_digits", 2, ties, False), 6 * 0.125)
+        self.assertEqual(causes.derived("inverted_zero_digits", 3, ties, False), 0.0)
+
     def test_the_heaviest_branching_is_that_of_every_choice_of_arcs(self):
         rng = random.Random(5)
         for _ in range(200):
@@ -984,6 +1009,7 @@ class Cause(unittest.TestCase):
         self.assertTrue(9.1e-14 < triage.cmod.communicability_rounding(20, False, ring(20)) < 1e-7)
         self.assertTrue(1.2e-9 < triage.cmod.communicability_rounding(32, False, ring(32)) < 1)
         self.assertEqual(triage.cmod.communicability_rounding(500, False, ring(500)), float("inf"))
+        self.assertEqual(triage.cmod.communicability_rounding(4, False, [(1, 1, 1.0)], 2.0), 0.0)       # loops alone
 
     def test_a_key_with_an_unknown_cause_is_refused(self):
         for more in ('cause = "weather"\n', 'same_as = "definition"\n'):

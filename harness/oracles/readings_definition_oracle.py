@@ -197,6 +197,16 @@ def half_loops(fx):
     return replace(fx, name=renamed(fx, fx.src, fx.tgt, ws, fx.directed), weights=ws, weighted=True)
 
 
+def further_loops_twice(fx):
+    """The second and every further self-loop of a node of an undirected network twice (finding F210)."""
+    seen, out = set(), []
+    for a, b, w in edges_of(fx):
+        out += [(a, b, w)] * (2 if a == b and a in seen and not fx.directed else 1)
+        if a == b:
+            seen.add(a)
+    return with_edges(fx, out)
+
+
 STEPS = {
     "one_edge": lambda fx: merged(fx, lambda ws: ws[0]),       # parallel edges once
     "last_edge": lambda fx: merged(fx, lambda ws: ws[-1]),     # parallel edges once, the last weight
@@ -211,6 +221,7 @@ STEPS = {
     "reversed": lambda fx: with_edges(fx, [(b, a, w) for a, b, w in edges_of(fx)]),
     "over_smallest_weight": over_smallest,
     "loops_twice": lambda fx: with_edges(fx, [e for e in edges_of(fx) for _ in range(1 if fx.directed or e[0] != e[1] else 2)]),
+    "further_loops_twice": further_loops_twice,
     "half_loops": half_loops,                                  # use with weighted: true
 }
 
@@ -771,8 +782,10 @@ def igraph_strength_assortativity(fx, e):
     """igraph's assortativity coefficient of the strengths, fitted to its output, which it gives to the last bit on 20,000
     random lists of end values (finding F361): five running sums over the arcs in double precision, x y, x, y, x^2, y^2,
     then (S_xy - S_x S_y / m) / (sqrt(S_xx - S_x^2 / m) sqrt(S_yy - S_y^2 / m)). Where all arcs start, or end, at one strength
-    that is no whole number the differences are rounding, and so is their quotient. An undirected edge counts once each way,
-    a loop once; a strength is summed over the edges in order, those of the node as larger end first."""
+    that is no whole number the differences are rounding, and so is their quotient. Undirected, Newman's (2002, eq. 4)
+    formula over the edges, fitted in the same way: P = sum x y / m, Q = sum (x^2 + y^2) / 2m, S = (sum (x + y) / 2m)^2 and
+    (P - S) / (Q - S), so a self-loop counts in both orientations as every edge does. A strength is summed over the edges in
+    order, those of the node as larger end first."""
     n, ends = fx.n, list(zip(fx.src, fx.tgt, fx.weights))
     out, into = [0.0] * n, [0.0] * n
     if fx.directed:
@@ -783,8 +796,16 @@ def igraph_strength_assortativity(fx, e):
         for first in (max, min):
             for a, b, w in ends:
                 out[first(a, b)] += w
-        into = out
-        ends += [(b, a, w) for a, b, w in ends if a != b]
+        if not ends:
+            return [math.nan]
+        m, xy, both, squares = len(ends), 0.0, 0.0, 0.0
+        for a, b, _w in ends:
+            xy += out[a] * out[b]
+            both += out[a] + out[b]
+            squares += out[a] * out[a] + out[b] * out[b]
+        mean = (both / (2.0 * m)) ** 2
+        top, below = xy / m - mean, squares / (2.0 * m) - mean
+        return [top / below if below else math.nan if top == 0 or top != top else math.copysign(math.inf, top)]
     m, xy, x, y, xx, yy = len(ends), 0.0, 0.0, 0.0, 0.0, 0.0
     if not m:
         return [math.nan]

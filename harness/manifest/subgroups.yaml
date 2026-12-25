@@ -34,10 +34,10 @@ coreness_all:
       expect: [{same_as: bctpy}]
       differs_when: [directed, multi_edges, loops]
       reason: >-
-        rx.core_number() counts distinct neighbours and drops self-loops: given the
-        fixture's multigraph it counts parallel edges once and ignores loops, and it reads a
-        directed graph's in- and out-neighbours as one neighbourhood; the definition's mode
-        'all' counts in- plus out-degree with every edge, a loop twice (igraph's
+        rx.core_number() counts distinct neighbours, so parallel edges once, and reads a directed
+        graph's in- and out-neighbours as one neighbourhood; its documentation allows no
+        self-loops, so they are left out. The definition's mode 'all' counts in- plus out-degree
+        with every edge, a loop twice (igraph's
         convention).
     sknetwork:
       call: "sknetwork.topology.get_core_decomposition(A)"
