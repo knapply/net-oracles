@@ -138,8 +138,8 @@ class Right:
             return len(flat) == self.fewest_arcs(arcs, g.directed)
         if check == "fas_eades_bound":
             return len(lines) == self.fewest_arcs([(a, c) for a, c in loose if (c, a) not in loose or a < c], True)
-        if check == "feedback_vertex_set":
-            return not flat
+        if check == "feedback_vertex_set":                   # a node with a loop is in every set: equal sizes prove it
+            return len(flat) == len({a for a, c in arcs if a == c})
         if check in ("mis_check", "threshold_order"):
             return self.edgeless if check == "mis_check" or name == "nobody joins" else self.complete
         if check in ("greedy_color_valid", "st_coloring_valid"):
