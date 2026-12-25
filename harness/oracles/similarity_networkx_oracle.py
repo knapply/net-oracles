@@ -117,8 +117,7 @@ def compute(fx, e):
             out[v] = x
         return out
     if fn == "ged":
-        if fx.n > GED_MAX_NODES:
-            return None
+        unit.within(fx.n, GED_MAX_NODES)
         g1, g2 = ged_graphs(fx, e["labels"])
         lab = e.get("labels", "none")
         same = lambda a, b: a["label"] == b["label"]  # noqa: E731

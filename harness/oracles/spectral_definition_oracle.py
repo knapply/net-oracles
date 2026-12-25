@@ -393,11 +393,15 @@ UNCAPPED = {"mixing_matrix", "ei_index", "group_shares", "assortativity_values",
 
 def cell(variant, v, fx):
     cap = HITS_MAX_NODES if v["params"]["fn"] == "hits" else MAX_NODES
-    if fx.n == 0 or (fx.n > cap and v["params"]["fn"] not in UNCAPPED):
-        return None
+    if fx.n == 0:
+        raise unit.Declined("no nodes")
+    if v["params"]["fn"] not in UNCAPPED:
+        unit.within(fx.n, cap)
     values = compute(fx, v["params"])
     if values is None:
-        return None
+        raise unit.Declined({"bonacich": "the system I - beta A is singular within rounding",
+                             "hits": "the largest singular value is repeated: hubs and authorities are not unique",
+                             }.get(v["params"]["fn"], "no unique value"))
     return defined(values)
 
 

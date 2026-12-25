@@ -66,7 +66,7 @@ def compute(variant: str, spec: dict, fx):
     n = fx.n
     wt = bool(e.get("weighted"))
     if n == 0:
-        return None
+        raise unit.Declined("no nodes")
     if fn == "clustering" and (not fx.directed or e.get("weighting") == "none"):
         if e.get("weighting") == "none" and e.get("undefined") == "zero":
             return vec(bct.clustering_coef_bu(symmetric(fx)))
@@ -134,7 +134,7 @@ def compute(variant: str, spec: dict, fx):
         pairs = {frozenset(p) for p in zip(fx.src, fx.tgt)}
         if fx.directed or min(fx.weights, default=0) <= 0 or len(pairs) < len(fx.src) \
                 or any(len(p) == 1 for p in pairs):
-            return None
+            raise unit.Declined("no ties, or parallel ones, loops or a strength that is not positive")
         return [float(bct.assortativity_wei(summed(fx), flag=0))]
     if fn == "assort" and e.get("coefficient") == "degree" and not e.get("subset") \
             and not fx.directed and not e.get("x"):

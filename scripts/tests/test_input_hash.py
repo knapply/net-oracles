@@ -67,11 +67,11 @@ class InputHash(unittest.TestCase):
             self.assertIn(ROOT / "runner" / name, got)
 
     def test_the_files_an_r_script_sources_are_inputs(self):
-        """The plant: a line appended to a helper of oracles/r_lib/, which 21 R scripts source and
+        """The plant: a line appended to a helper of oracles/r_lib/, which 21 R scripts sourced (some through harness/unit.R now) and
         no hash held until 23 December 2026."""
         lib = ro.ORACLES / "r_lib"
         users = [s for s in sorted(ro.ORACLES.glob("*.R")) if "r_lib" in s.read_text()]
-        self.assertGreater(len(users), 20)
+        self.assertGreater(len(users), 15)
         for s in users:
             named = [p for p in sorted(lib.glob("*.R")) if f'"{p.name}"' in s.read_text()]
             self.assertTrue(named, s.name)

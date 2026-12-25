@@ -194,9 +194,10 @@ def panther(fx, steps=5):
     return out
 
 
-def ged(fx, labels, max_nodes=7):
-    if fx.n > max_nodes:
-        return None
+GED_MAX_NODES = 7
+
+
+def ged(fx, labels):
     n1 = fx.n
     e1 = list(zip(fx.src, fx.tgt))
     e2 = e1[1:]
@@ -283,6 +284,7 @@ def cell(variant, v, fx):
     elif e["fn"] == "panther":
         values = panther(fx)
     elif e["fn"] == "ged":
+        unit.within(fx.n, GED_MAX_NODES)
         values = ged(fx, e.get("labels", "none"))
     else:
         values = None

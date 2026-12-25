@@ -545,14 +545,13 @@ betweenness_weighted_strength:
         the same on every input with a negative weight (both small networks that have one are
         listed), so the real networks of the sized tier are covered too.
     pyigraph:
-      call: "python-igraph: g.betweenness( directed=d, weights=[1 / x for x in g.es[\"weight\"]])"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      call: "python-igraph: g.betweenness( directed=d, weights=[1 / x for x in g.es[\"weight\"]]), without the ties of weight 0 (infinitely long)"
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
         bea_use71, senate_month: negative weights read as strengths give negative lengths 1 / w; the
         betweenness, closeness and harmonic measures need strictly positive lengths (igraph refuses
-        them: 'Weight vector must be positive'). On state_migration: zero weights read as strengths
-        are lengths 1/0, where the script divides by zero. The tag negative_weights declares the
+        them: 'Weight vector must be positive'). The tag negative_weights declares the
         same on every input with a negative weight (both small networks that have one are listed),
         so the real networks of the sized tier are covered too.
     tnet:

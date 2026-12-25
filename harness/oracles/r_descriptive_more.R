@@ -226,7 +226,7 @@ sna_values <- function(variant, e, m0, W, Wd, meta, tie) {
 
 attempt <- function(oracle, variant, name, expr) {
   tryCatch(expr, error = function(err) {
-    message(sprintf("%s %s on %s failed: %s", oracle, variant, name, conditionMessage(err)))
+    refused_line(oracle, variant, name, err)
     NULL
   })
 }
@@ -262,7 +262,7 @@ load_fixture <- function(name) {
     if (meta$weighted) igraph::E(g)$weight <- e$weight
   }
   # The simple unweighted reading: parallel edges once, loops dropped.
-  gs <- igraph::simplify(if (meta$weighted) igraph::delete_edge_attr(g, "weight") else g)
+  gs <- igraph::simplify(without_weight(g))
   # Summed weights with the diagonal (W) and without it (Wd); an undirected
   # edge fills both triangles, a loop the diagonal once.
   W <- matrix(0, n, n)
@@ -295,5 +295,6 @@ run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")),
            })
 run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")),
            function(variant, spec, fx) {
-             if (fx$n > 0) sna_values(variant, spec$params, fx$m0, fx$W, fx$Wd, fx$meta, fx$tie)
+             if (fx$n > 0) sna_values(variant, spec$params, fx$m0, fx$W, fx$Wd, fx$meta, fx$tie) else
+               decline("no nodes")
            })

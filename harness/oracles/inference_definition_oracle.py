@@ -443,26 +443,37 @@ def lnam(fx, e):
     return [tuple(float(b) for b in beta), (rho, sigma, ll)]
 
 
+NO_FIT = "the logistic likelihood has no maximum: separated or collinear covariates"
+
+
 def compute(fx, e: dict):
     fn = e["fn"]
     if fn == "lr_qap":
         if fx.n < 2:
-            return None
+            raise unit.Declined("fewer than two nodes: no dyads")
         if e.get("exhaustive"):
-            if fx.n > MAX_EXACT:
-                return None
+            unit.within(fx.n, MAX_EXACT)
             return lr_qap_exact(fx, e.get("method", "dsp"))
         if e.get("part") in ("p", "p_reported"):
-            return lr_qap_monte_carlo(fx, e.get("method", "dsp"), int(e["reps"]), int(e["seed"]))
+            v = lr_qap_monte_carlo(fx, e.get("method", "dsp"), int(e["reps"]), int(e["seed"]))
+            if v is None:
+                raise unit.Declined(NO_FIT)
+            return v
         fit = lr_qap_fit(fx)
         if fit is None:
-            return None
+            raise unit.Declined(NO_FIT)
         return fit[4:] if e.get("part") == "null_deviance" else fit[:4]
     if fn == "network_autocorrelation_model":
-        return lnam(fx, e)
+        v = lnam(fx, e)
+        if v is None:
+            raise unit.Declined("no ties, or a model that fits the data exactly: the likelihood has no maximum")
+        return v
     if fn == "network_autocorrelation":
         if e.get("exhaustive"):
-            return nacf_exact(fx, e) if fx.n <= MAX_EXACT else None
+            unit.within(fx.n, MAX_EXACT)
+            return nacf_exact(fx, e)
+        if fx.n == 0:
+            raise unit.Declined("no nodes")
         return nacf(fx, e)
     return None
 
@@ -477,8 +488,7 @@ def version() -> str:
 
 def cell(variant, v, fx):
     fixture = fx.name
-    if fx.n > MAX_NODES:
-        return None
+    unit.within(fx.n, MAX_NODES)
     o = v["oracles"][ORACLE]
     if fixture in o.get("undefined_on", []) or ("only_on" in o and fixture not in o["only_on"]):
         return None

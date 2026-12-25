@@ -96,7 +96,7 @@ igraph_values <- function(variant, g, meta) {
 
 ucinet_closeness <- function(m, meta, out) {
   n <- meta$n
-  if (n < 2) return(NULL)
+  if (n < 2) return(decline("fewer than two nodes"))
   d <- sna::geodist(m, inf.replace = Inf)$gdist
   if (!out) d <- t(d)
   longest <- max(c(0, d[is.finite(d)]))
@@ -199,7 +199,7 @@ run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")),
            })
 run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")),
            function(variant, spec, fx) {
-             if (fx$n == 0) return(NULL)
+             if (fx$n == 0) return(decline("no nodes"))
              if (variant == "centralization_degree_in") return(sna_degree_in_loops(fx))
              sna_values(variant, fx$m, fx$meta)
            })

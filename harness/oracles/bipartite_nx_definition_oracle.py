@@ -467,16 +467,16 @@ def _me_large(n, cover):
             continue
         pairs += 1
         if pairs > PAIR_CAP:
-            return None
+            raise unit.Declined(f"no extension is ruled out after {PAIR_CAP} pairs of edges")
         if not extends([e, f]):
             return [1]
-    return None
+    raise unit.Declined("every two disjoint edges lie in a perfect matching: a larger k is not searched")
 
 
 @measure("maximal_extendability")
 def _me(fx, e):
     if fx.n == 0:
-        return None                     # no edges, no perfect matching to extend to
+        raise unit.Declined("no edges: no perfect matching to extend to")
     succ, _ = sets(fx)
     edges = sorted({(min(a, b), max(a, b)) for a in range(fx.n) for b in succ[a]})
     n = 2 * fx.n

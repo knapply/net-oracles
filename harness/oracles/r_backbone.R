@@ -130,12 +130,16 @@ run_oracle <- function(oracle, version, compute) {
       spec <- manifest[[variant]]
       if (!(oracle %in% names(spec$oracles)) || !applies(spec, fx) ||
           declared_skip(spec, oracle, name, fixtures_dir)) next
+      said$why <- NULL
       v <- tryCatch(suppressWarnings(compute(variant, spec, fx)), error = function(err) {
         errors <<- errors + 1L
-        message(sprintf("  %s on %s: %s", variant, name, conditionMessage(err)))
+        refused_line(oracle, variant, name, err)
         NULL
       })
-      if (is.null(v)) next
+      if (is.null(v)) {
+        declined_line(oracle, variant, name)
+        next
+      }
       write_values(oracle, name, variant, v)
       count <- count + 1L
     }
@@ -193,16 +197,21 @@ pvalue_matrix <- function(W, model) {
 
 compute <- function(variant, spec, fx) {
   e <- spec$params
-  if (e$fn != "weighted_backbone" || fx$n < 2) return(NULL)
+  if (e$fn != "weighted_backbone") return(NULL)
+  if (fx$n < 2) return(decline("fewer than two nodes"))
   model <- if (is.null(e$model)) "disparity" else e$model
-  if (model == "mlf" && any(fx$weight != round(fx$weight))) return(NULL)
+  if (model == "mlf" && any(fx$weight != round(fx$weight))) {
+    return(decline("the marginal likelihood filter counts unit weights: a fractional weight is no count"))
+  }
   W <- adjacency(fx, weighted = TRUE, loops = FALSE)
   # backbone takes the direction from the matrix: a symmetric one is read as
   # undirected (a directed network whose arcs are all mutual with equal
   # weights got the undirected MLF p-values, 7/27 = P(Bin(3, 1/3) >= 2)
   # where the directed model gives P(Bin(6, 1/6) >= 2) = 0.2632), so such a
   # network has no directed answer from it.
-  if (isTRUE(fx$directed) && isSymmetric(unname(W))) return(NULL)
+  if (isTRUE(fx$directed) && isSymmetric(unname(W))) {
+    return(decline("a directed network with a symmetric matrix, which backbone reads as undirected"))
+  }
   stat <- if (is.null(e$stat)) "pvalues" else e$stat
   if (stat == "kept") {
     B <- as.matrix(limited(backbone::backbone_from_weighted(W, model = model, alpha = e$alpha)))

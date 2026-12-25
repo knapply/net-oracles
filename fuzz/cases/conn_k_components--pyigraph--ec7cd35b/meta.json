@@ -1,0 +1,11 @@
+{
+  "n": 6,
+  "directed": false,
+  "weighted": false,
+  "tags": [
+    "bipartite",
+    "onemode",
+    "symmetric_nodes"
+  ],
+  "source": "case conn_k_components--pyigraph--ec7cd35b"
+}

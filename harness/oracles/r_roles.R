@@ -149,7 +149,8 @@ sna_values <- function(variant, spec, binary, valued, meta) {
       # Overall density from sna::gden; the fit is the squared Pearson
       # correlation (stats::cor) of each off-diagonal tie with its block's
       # density from sna::blockmodel, NaN where either side is constant.
-      if (isTRUE(e$loops) || isTRUE(e$weighted) || meta$n < 2) return(NULL)
+      if (isTRUE(e$loops) || isTRUE(e$weighted)) return(NULL)
+      if (meta$n < 2) return(decline("fewer than two nodes"))
       classes <- partition_for(e$partition, meta$n) + 1L
       bm <- sna::blockmodel(binary, classes, block.content = "density", mode = gmode, diag = FALSE)
       dens <- unname(as.matrix(bm$block.model))
@@ -266,7 +267,7 @@ geo_values <- function(variant, spec, e_df, meta) {
   e <- spec$params
   crs <- e$crs
   n <- meta$n
-  if (n == 0) return(NULL)
+  if (n == 0) return(decline("no nodes"))
   xy <- coordinates(crs, n)
   pts <- geo_points(crs, xy)
   switch(e$fn,
@@ -369,7 +370,7 @@ run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")), func
   igraph_values(variant, spec, fx$g, fx$meta)
 })
 run_oracle("sna", sprintf("sna %s", utils::packageVersion("sna")), function(variant, spec, fx) {
-  if (fx$n > 0) sna_values(variant, spec, fx$binary, fx$valued, fx$meta)
+  if (fx$n > 0) sna_values(variant, spec, fx$binary, fx$valued, fx$meta) else decline("no nodes")
 })
 run_oracle("stats", sprintf("R %s stats::cmdscale stats::glm.fit stats::cor", getRversion()),
            function(variant, spec, fx) {

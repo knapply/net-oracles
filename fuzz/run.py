@@ -83,7 +83,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(HERE))
 
 from generators import FAMILIES, SMALL_ONLY, TIERS, FuzzGraph, draw  # noqa: E402
-from unit import CELL_ERROR, CELL_ERRORS  # noqa: E402
+from unit import CELL_DECLINED, CELL_ERROR, CELL_ERRORS, ORACLE_RE  # noqa: E402
 
 # Areas whose oracles are stochastic, need derived inputs that do not exist
 # for generated graphs (event streams, contact times, models), or are far too
@@ -317,19 +317,26 @@ def cell_errors(text: str) -> tuple[list[tuple[str, str]], bool]:
     return [(m.group(1), m.group(3)) for m in found], bool(found) and CELL_ERRORS in text
 
 
+def cells_declined(text: str, oracle: str = "") -> list[tuple[str, str, str]]:
+    """[(entry, oracle, "declined: REASON" or "refused: REASON")] of the entries a script wrote nothing for and
+    said why. `oracle`: the tool of a Python unit; an R script, which runs several, names it in the line."""
+    found = [m for m in map(CELL_DECLINED.match, text.splitlines()) if m]
+    return [(m.group(3), m.group(2) or oracle, f"{m.group(1)}: {m.group(5)}") for m in found]
+
+
 # A Java machine reserves address space for its whole heap (a quarter of the machine's memory
 # unless told), its classes and its compiled code before it starts, more than MEM_LIMIT_MB allows.
 JAVA = "-Xmx1536m -XX:CompressedClassSpaceSize=128m -XX:ReservedCodeCacheSize=128m -XX:+UseSerialGC"
 
 
-def run_script(script: Path, fixdir: Path, goldir: Path, timeout: float,
-               build: Path | None = None) -> tuple[str, str, list[tuple[str, str]]]:
-    """(status, last lines of output, the entries that ended in an error); status ok, timeout, skipped,
+def run_script(script: Path, fixdir: Path, goldir: Path, timeout: float, build: Path | None = None):
+    """(status, last lines of output, the entries that ended in an error, the entries it gave a reason
+    for not answering: cells_declined); status ok, timeout, skipped,
     cells (it went on to its end past those entries) or error (it stopped)."""
     from run_oracles import CPU_KERNEL, interpreter
     cmd, why = interpreter(script)
     if cmd is None:
-        return "skipped", why, []
+        return "skipped", why, [], []
     env = dict(os.environ, NETORACLES_FIXTURES_DIR=str(fixdir), NETORACLES_GOLDEN_DIR=str(goldir),
                NETORACLES_SKIP_DECLARED="1", PYTHONHASHSEED="0", OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1",
                JAVA_TOOL_OPTIONS=JAVA, **CPU_KERNEL)
@@ -340,16 +347,18 @@ def run_script(script: Path, fixdir: Path, goldir: Path, timeout: float,
         env["NETORACLES_MANIFEST_ONLY"] = ",".join(ENTRIES[script.name])
     code, text = run_bounded(cmd + [str(script)], env, timeout)
     cells, ended = cell_errors(text)
+    own = ORACLE_RE.search(script.read_text(encoding="utf-8")) if script.suffix == ".py" else None
+    why_not = cells_declined(text, own.group(1) if own else "")
     if code is None:
-        return "timeout", "", cells
+        return "timeout", "", cells, why_not
     tail = " | ".join(text.strip().splitlines()[-3:])[-500:]
     if code == 3:
-        return "skipped", tail, []
+        return "skipped", tail, [], []
     if code and ended:
-        return "cells", tail, cells
+        return "cells", tail, cells, why_not
     if code:
-        return "error", tail or f"exit status {code} without output", cells
-    return "ok", tail, []
+        return "error", tail or f"exit status {code} without output", cells, why_not
+    return "ok", tail, [], why_not
 
 
 def collect(src: Path, dest: Path, too_large: list[str]) -> list[str]:
@@ -399,7 +408,8 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
     spent: dict[str, float] = {s.name: 0.0 for s in scripts}
     ran: dict[str, int] = {s.name: 0 for s in scripts}    # graphs run to an end (ok or error)
     fruitless: dict[str, int] = {s.name: 0 for s in scripts}   # of them, with an error and no value
-    status = {s.name: {"status": "ok", "secs": 0.0, "errors": [], "timeouts": [], "conflicts": []}
+    status = {s.name: {"status": "ok", "secs": 0.0, "errors": [], "timeouts": [], "conflicts": [],
+                      "declined": [], "not_given": []}
               for s in scripts}
     too_large: list[str] = []
     lock = threading.Lock()
@@ -410,7 +420,9 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
         script, nm = job
         rec = status[script.name]
         if script.name in own and nm.startswith("case-") and not case_entries(nm) & own[script.name]:
-            return                                # a case of another area: nothing of this script's to check
+            with lock:
+                rec["not_given"].append(nm)       # a case of another area: nothing of this script's to check
+            return
         # The budget stops generated graphs only: a known-key case always runs.
         if not nm.startswith("case-") and spent[script.name] > budget * BUDGET_SCALE.get(script.name, 1):
             with lock:
@@ -419,8 +431,8 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
             return
         t0 = time.monotonic()
         dest = work / "out" / script.stem / nm
-        st, tail, cells = run_script(script, work / "in" / nm, dest, max(timeout, TIMEOUT.get(script.name, 0)),
-                                     work / "build")
+        st, tail, cells, why_not = run_script(script, work / "in" / nm, dest,
+                                              max(timeout, TIMEOUT.get(script.name, 0)), work / "build")
         secs = time.monotonic() - t0
         with lock:
             spent[script.name] += secs
@@ -436,6 +448,7 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
             if cells:
                 rec["errors"] += [{"graph": nm, "entry": e, "tail": why} for e, why in cells]
                 rec["status"] = "partial"
+            rec["declined"] += [{"graph": nm, "entry": e, "oracle": o, "tail": why} for e, o, why in why_not]
             if st in ("ok", "error", "cells"):
                 ran[script.name] += 1
                 fruitless[script.name] += st != "ok" and not any(dest.glob("*/*/*.csv"))
@@ -449,6 +462,8 @@ def run_group(group: str, graphs: Path, out: Path, timeout: float, budget: float
         list(pool.map(one, todo))
     for name, s in sorted(status.items()):
         s["errors"].sort(key=lambda e: (e["graph"], e.get("entry", "")))
+        s["declined"].sort(key=lambda e: (e["graph"], e["entry"]))
+        s["not_given"].sort()
         s["timeouts"].sort()
         log(f"{name}: {s['status']}, {s['secs']:.0f}s, {len(s['errors'])} errors, "
             f"{len(s['timeouts'])} graphs timed out")

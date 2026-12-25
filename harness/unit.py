@@ -21,7 +21,9 @@ tool has no answer on that input (undefined_on, undefined_when, only_on) and as
 that the manifest does not record yet or an error of the script that looks like
 one (a wrong parameter name, a changed signature); with NETORACLES_UNDECLARED=fail
 in the environment (the hosted oracle jobs: scripts/oracle_jobs.py run --no-skips)
-it fails the run after every cell was tried. Any other exception is an error of that cell alone:
+it fails the run after every cell was tried. It may raise unit.Declined(reason) where it would return
+None, to say why the script itself has no value there (a size limit, an input outside the definition):
+nothing is written, the reason is printed, and the run does not fail. Any other exception is an error of that cell alone:
 it is printed (`error: ENTRY on FIXTURE: ...`, the traceback on stderr), the other cells run, and
 the run fails at its end; the hard limit (TimeoutError) ends it at once. A unit must not depend on which cells ran before it. TIME_LIMIT (seconds), when the
 unit names one, is a hard limit on the whole loop.
@@ -70,6 +72,17 @@ ORACLE_RE = re.compile(r"^ORACLE\s*=\s*[\"']([A-Za-z0-9_.-]+)[\"']", re.M)
 
 class Refused(Exception):
     """The tool rejects this input: no value, and the reason why."""
+
+
+class Declined(Exception):
+    """The script has no value on this input, and says why: as `return None`, with its reason."""
+
+
+def within(n: int, limit: int, what: str = "nodes") -> None:
+    """Declines an input of more than `limit` nodes. Every script says its size limits by this one
+    sentence, which fuzz/known/stops.tsv lists with the number."""
+    if n > limit:
+        raise Declined(f"more than {limit} {what}")
 
 
 def manifest_of(mod) -> dict:
@@ -121,6 +134,9 @@ def golden_text(rows) -> str:
 
 CELL_ERROR = re.compile(r"^  error: (\S+) on (\S+): (.*)$")
 CELL_ERRORS = "cell(s) ended in an error"
+# A cell without a value whose reason the script gives (fuzz/run.py reads these lines). The R scripts, which
+# run several tools, name the tool in brackets (oracles/r_lib/declared.R refused_line).
+CELL_DECLINED = re.compile(r"^  (declined|refused)(?: \((?:un)?declared\)| \[(\S+)\])?: (\S+) on (\S+): (.*)$")
 
 
 def error_line(variant: str, name: str, exc: BaseException) -> str:
@@ -147,7 +163,7 @@ def emit(mod) -> int:
         signal.alarm(int(limit))
     manifest = manifest_of(mod)
     skip_all = bool(os.environ.get("NETORACLES_SKIP_DECLARED"))
-    wrote, declined, skipped, refused, errors = 0, 0, 0, [], 0
+    wrote, declined, skipped, refused, errors, why_not = 0, 0, 0, [], 0, []
     for name in common.fixture_names():
         fx = common.load_fixture(name)
         for variant, spec in manifest.items():
@@ -161,6 +177,10 @@ def emit(mod) -> int:
             except Refused as exc:
                 how = "declared" if declared_undefined(spec["oracles"][oracle], fx) else "undeclared"
                 refused.append((variant, name, how, str(exc)[:200]))
+                continue
+            except Declined as exc:
+                declined += 1
+                why_not.append((variant, name, " ".join(str(exc).split())[:200]))
                 continue
             except TimeoutError:
                 raise
@@ -183,6 +203,8 @@ def emit(mod) -> int:
           f"{'here' if skip_all else 'on the real small networks'} (not run)")
     for variant, name, how, why in refused:
         print(f"  refused ({how}): {variant} on {name}: {why}")
+    for variant, name, why in why_not:
+        print(f"  declined: {variant} on {name}: {why}")
     if hasattr(mod, "finish"):
         mod.finish()
     if errors:

@@ -269,7 +269,9 @@ def compute(spec: dict, fx):
     if fn == "girvan_newman":
         if g.number_of_edges() == 0:
             # no edge to remove: no level, so no membership (no value); its modularity is 0 / 0 (nan)
-            return None if e.get("output") == "membership" else [math.nan]
+            if e.get("output") == "membership":
+                raise unit.Declined("no ties: no level of removals")
+            return [math.nan]
         parts = [list(nx.connected_components(g))] + [list(c) for c in nx.community.girvan_newman(g)]
         qs = [nx.community.modularity(g, c) for c in parts]
         if e.get("output") == "membership":
@@ -326,7 +328,7 @@ def cell(variant, spec, fx):
     try:
         return compute(spec, fx)
     except TieBreak:
-        raise unit.Refused("a tied merger decides the value (list the fixture under differs_on)")
+        raise unit.Declined("a tie between best mergers, broken otherwise than by the definition's rule") from None
 
 
 if __name__ == "__main__":

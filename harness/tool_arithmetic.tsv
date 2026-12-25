@@ -100,10 +100,11 @@ flow_networkx_oracle.py	h.add_edge(f"{v}A", f"{v}B", capacity=float(v % 3 + 1))	
 flow_networkx_oracle.py	mg.nodes[s[0]]["demand"] = -value	input	-	input, numbering or bound: no answer is changed
 flow_pyigraph_oracle.py	big = sum(caps) + 1.0	input	-	input, numbering or bound: no answer is changed
 flow_pyigraph_oracle.py	big = sum(node_cap) + 1.0	input	-	count, numbering or bound: no answer is changed
-flow_pyigraph_oracle.py	eps = 16 * len(arcs) * 2.0 ** -53 * max(arc_caps, default=0.0)	input	-	tolerance or guard
+flow_pyigraph_oracle.py	eps = unit_ * max(c, largest)	input	-	tolerance or guard
 flow_pyigraph_oracle.py	keep = set(range(total)) - reach(snk, back)	formula	-	nodes of the source side: a set difference
 flow_pyigraph_oracle.py	return MISSING if flow >= big else flow	scale	flow_min_node_cut,flow_min_node_cut_weighted	NA where the flow is that large | as flow_min_node_cut
 flow_pyigraph_oracle.py	return answer(g, s, t, arc_caps, len(arcs) - 4, [0, 1], [fx.n - 2, fx.n - 1], fx.n)	input	-	size, count or bound
+flow_pyigraph_oracle.py	unit_ = 16 * len(arcs) * 2.0 ** -53	input	-	tolerance or guard
 generators_ext_networkx_oracle.py	edges = [(a[0] * nb + a[1], b[0] * nb + b[1]) for a, b in p.edges()]	input	-	numbering of nodes, edges or pairs
 graph_matrices_networkx_oracle.py	L = h[:, None] * L * h[None, :]	input	-	input, numbering or bound: no answer is changed
 graph_matrices_networkx_oracle.py	h = 1 / np.sqrt(np.diag(L))	input	-	input, numbering or bound: no answer is changed
@@ -134,7 +135,7 @@ graphtool_core_oracle.py	outside = row[i + 1:].sum() if scope == "group" else ro
 graphtool_core_oracle.py	return [0.0 if v == 0 else float(dom[v]) if reach[v] else MISSING for v in range(n)]	input	-	a node the search does not reach has no dominator
 graphtool_core_oracle.py	return [float(v) for v in (x / top if top else x)]	scale	eigenvector,eigenvector_networkx,eigenvector_weighted,eigenvector_weighted_networkx,eigenvector_undirected	scaled to largest 1 | scaled to unit length
 graphtool_core_oracle.py	return [float(x) - 1 for x in gt.count_reachable(g).a[:n]]	scale	reachability,reachability_in,reachability_all	- 1
-graphtool_core_oracle.py	return [sum(c) / n] if n else None	formula	-	mean over the nodes
+graphtool_core_oracle.py	return [sum(c) / n]	formula	-	mean over the nodes
 graphtool_core_oracle.py	return [sum(kept) / len(kept) if kept else math.nan]	formula	-	mean over the nodes with two neighbours or more
 graphtool_core_oracle.py	return float((1 - c / c.max()).sum() / (n - 2))	formula	-	centralization: sum of the distances to the largest score over n - 2
 graphtool_core_oracle.py	return math.fsum(max(c) - x for x in c) / top	formula	-	centralization: sum of the distances to the largest score over the entry's divisor
@@ -247,17 +248,15 @@ pyigraph_oracle.py	[(7 * v) % 11 for v in v0], [(3 * v) % 5 for v in v0], direct
 pyigraph_oracle.py	[(7 * v) % 11 for v in v0], directed=True, normalized=False)],	input	-	attribute or weight given to the tool
 pyigraph_oracle.py	at[edge if fx.directed else tuple(sorted(edge))] = twice * x / (k * (n - 1)) if n > 1 else math.nan	scale	cx_ebc_sampled	over 7 (n - 1)
 pyigraph_oracle.py	cr = sum(h.transitivity_undirected() for h in refs) / len(refs)	formula	-	small-world ratio, over rewired copies
-pyigraph_oracle.py	directed=d, weights=[1 / x for x in g.es["weight"]]),	input	-	edge lengths given to the tool: reciprocal weights
 pyigraph_oracle.py	everything = max(n, 1)	input	-	input, numbering or bound: no answer is changed
 pyigraph_oracle.py	frac[v] += lost / f	formula	-	flow betweenness, from maximum flows
 pyigraph_oracle.py	h.rewire(n=2 * niter * g.ecount(), allowed_edge_types="simple")	input	-	input, numbering or bound: no answer is changed
 pyigraph_oracle.py	h.rewire(n=int(e["q"]) * g.ecount(), allowed_edge_types="simple")	input	-	input, numbering or bound: no answer is changed
+pyigraph_oracle.py	lengths = [1 / x for x in strong.es["weight"]]	input	-	edge lengths given to the tool: reciprocal weights
 pyigraph_oracle.py	lost = f - g.maxflow_value(i, j, capacity=without[v])	formula	-	flow betweenness, from maximum flows
 pyigraph_oracle.py	lr = sum(h.average_path_length() for h in refs) / len(refs)	formula	-	small-world ratio, over rewired copies
 pyigraph_oracle.py	m = len(colour) - 1	input	-	size, count or bound
 pyigraph_oracle.py	mean = [t / int(e["n_samples"]) for t in total]	formula	-	rich-club coefficient, mean over rewired copies
-pyigraph_oracle.py	mode="out", weights=[1 / x for x in g.es["weight"]])),	input	-	edge lengths given to the tool: reciprocal weights
-pyigraph_oracle.py	mode="out", weights=[1 / x for x in g.es["weight"]], normalized=True),	input	-	edge lengths given to the tool: reciprocal weights
 pyigraph_oracle.py	mult[key(a, b)] = mult.get(key(a, b), 0) + 1	input	-	input, numbering or bound: no answer is changed
 pyigraph_oracle.py	mult[key] = mult.get(key, 0) + 1	input	-	input, numbering or bound: no answer is changed
 pyigraph_oracle.py	norm = [raw[v] / (total - involved[v]) if total - involved[v] > 0 else math.nan	formula	-	flow betweenness, from maximum flows
@@ -286,7 +285,6 @@ r_automorphisms.R	rev_edges <- function(n, from, to) list(perm = rev(seq_len(n))
 r_automorphisms.R	set.seed(1000L * nchar(name) + s)	input	-	input, numbering or bound: no answer is changed
 r_backbone.R	adiff = abs(outer(num7(n), num7(n), "-")), stop("unknown dyad rule ", rule))	input	-	a covariate given to the tool
 r_backbone.R	if (model == "lans" && fx$directed) P <- pmin(P, t(pvalue_matrix(t(W), model)))	formula	-	the smaller of the p-values at the two ends of an arc
-r_backbone.R	if (model == "mlf" && any(fx$weight != round(fx$weight))) return(NULL)	input	-	a guard on the weights
 r_centiserve.R	alpha <- if (lam > 0) e$alpha_fraction / lam else e$alpha_fraction	input	-	damping or attenuation given to the tool
 r_centrality_extra.R	l - rowSums(r) - colSums(r) - 1	scale	cx_load_weighted_definition	less the endpoint credit
 r_communities.R	(2 * inside - gamma * sum(sizes^2)) / (2 * m)	formula	-	CPM quality of the partition
@@ -375,7 +373,6 @@ r_inference.R	d <- draws[!is.na(draws)]	input	-	a draw or fit without a value is
 r_inference.R	f$coefficients / sqrt(diag(cov))	formula	-	z: coefficient over its standard error
 r_inference.R	h <- 1e-9 * max(1, abs(t0[k]))	input	-	tolerance or guard
 r_inference.R	if (!f$converged || f$rank < ncol(x) || any(abs(f$coefficients) > 50))	input	-	a draw or fit without a value is left out of the tail count, or a guard
-r_inference.R	return(if (f$converged && all(is.finite(z_of(x, y)))) f$deviance else NULL)	input	-	a draw or fit without a value is left out of the tail count, or a guard
 r_inference.R	tail_of(function(x, o, h) abs(x) >= abs(o) - h))	input	-	input, numbering or bound: no answer is changed
 r_inference.R	tol <- 1e-10 * max(1, abs(observed))	input	-	tolerance or guard
 r_inference.R	tol <- ifelse(is.finite(t0), 1e-10 * pmax(1, abs(t0)), 0)	input	-	tolerance or guard
@@ -593,3 +590,6 @@ twomode_networkx_oracle.py	out.append(nx.density(h) if h.number_of_nodes() > 1 e
 twomode_networkx_oracle.py	return sum(g[u][e]["weight"] * g[v][e]["weight"] for e in set(g[u]) & set(g[v]))	formula	-	cosine, from the biadjacency matrix
 worlds_networkx_oracle.py	out.append([float(xs.mean()), float(xs.std(ddof=1)) if len(xs) > 1 else np.nan, len(xs)] + [float(q) for q in qs])	formula	-	mean, standard deviation, count and quantiles of one node's values over the worlds
 worlds_networkx_oracle.py	return [float(len(nx.node_connected_component(g, v)) - 1) for v in range(n)]	scale	worlds_reach	minus 1
+flow_pyigraph_oracle.py	largest = max((abs(f) for f in flow), default=0.0)	input	-	tolerance or guard
+r_backbone.R	if (model == "mlf" && any(fx$weight != round(fx$weight))) {	input	-	a guard on the weights
+r_inference.R	return(if (f$converged && all(is.finite(z_of(x, y)))) f$deviance else	input	-	a draw or fit without a value is left out of the tail count, or a guard

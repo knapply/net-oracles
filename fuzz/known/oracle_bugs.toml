@@ -617,6 +617,8 @@ tool = "pyigraph"
 class = "oracle_bug"
 group = "O32"
 against = ["definition", "networkx"]
+# the definition stops at 5,000 edges or 20 seconds; the cause proves each set igraph lacks by its node connectivity
+alone = ["networkx"]
 # a list of node sets has no size of difference
 within = {shape = true}
 cause = "blocks_not_maximal"

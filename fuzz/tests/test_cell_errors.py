@@ -25,11 +25,12 @@ SCRIPT = """import sys, types
 sys.path.insert(0, {harness!r})
 import unit
 unit.manifest_of = lambda mod: {manifest!r}
+ORACLE = "plant"
 def cell(variant, spec, fx):
     if variant == "a":
         {plant}
     return ["1.0"]
-sys.exit(unit.emit(types.SimpleNamespace(ORACLE="plant", AREA="paths", cell=cell, version=lambda: "0")))
+sys.exit(unit.emit(types.SimpleNamespace(ORACLE=ORACLE, AREA="paths", cell=cell, version=lambda: "0")))
 """
 
 
@@ -80,12 +81,25 @@ class Run(unittest.TestCase):
             root = Path(tmp)
             script = root / "plant_oracle.py"
             script.write_text(SCRIPT.format(harness=str(ROOT / "harness"), manifest=MANIFEST, plant=plant))
-            status, tail, cells = run.run_script(script, graphs(root), root / "golden", 60)
+            status, _tail, cells, why = run.run_script(script, graphs(root), root / "golden", 60)
+            self.why = why
             return status, cells, sorted(p.stem for p in (root / "golden").rglob("*.csv"))
 
     def test_an_entry_in_error_is_told_from_a_script_that_stopped(self):
         self.assertEqual(self.ends("raise KeyError(7)"), ("cells", [("a", "KeyError: 7")], ["b"]))
         self.assertEqual(self.ends("sys.exit('planted end')"), ("error", [], []))
+
+    def test_a_planted_reason_is_read_and_fails_nothing(self):
+        for plant, want in (("raise unit.Declined('more than 5 nodes')", "declined: more than 5 nodes"),
+                            ("raise unit.Refused('no loops, please')", "refused: no loops, please")):
+            self.assertEqual(self.ends(plant), ("ok", [], ["b"]))
+            self.assertEqual(self.why, [("a", "plant", want)])
+        self.assertEqual((self.ends("return None"), self.why), (("ok", [], ["b"]), []))      # a silence without one
+
+    def test_the_line_of_an_r_script_names_its_tool(self):
+        text = "  refused [sna]: e on g: object 'x' not found\n  declined [igraph]: e on g: no edges\n  e on g: old\n"
+        self.assertEqual(run.cells_declined(text), [("e", "sna", "refused: object 'x' not found"),
+                                                    ("e", "igraph", "declined: no edges")])
 
     def test_broken_is_a_script_that_never_wrote(self):
         n = run.BROKEN_MIN_GRAPHS

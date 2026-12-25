@@ -161,12 +161,16 @@ run_oracle <- function(oracle, version, compute) {
       spec <- manifest[[variant]]
       if (!(oracle %in% names(spec$oracles)) || !applies(spec, fx) ||
           declared_skip(spec, oracle, name, fixtures_dir)) next
+      said$why <- NULL
       v <- tryCatch(suppressWarnings(compute(variant, spec, fx)), error = function(err) {
         errors <<- errors + 1L
-        message(sprintf("  %s on %s: %s", variant, name, conditionMessage(err)))
+        refused_line(oracle, variant, name, err)
         NULL
       })
-      if (is.null(v)) next
+      if (is.null(v)) {
+        declined_line(oracle, variant, name)
+        next
+      }
       write_values(oracle, name, variant, v)
       count <- count + 1L
     }
@@ -183,7 +187,7 @@ lambda_max <- function(m) if (length(m)) max(Mod(eigen(m, only.values = TRUE)$va
 
 compute <- function(variant, spec, fx) {
   e <- spec$params
-  if (fx$n < 2) return(NULL)
+  if (fx$n < 2) return(decline("fewer than two nodes"))
   w <- isTRUE(e$weighted)
   g <- as_igraph(fx, weighted = w)
   wts <- if (w) igraph::E(g)$weight else NULL

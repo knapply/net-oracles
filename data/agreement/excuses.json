@@ -22,14 +22,14 @@
    "elsewhere": 3219
   },
   "sides": {
-   "value": 92287,
+   "value": 92297,
    "bound": 1016,
    "tested": 3729,
    "untested": 755,
-   "missing": 589,
+   "missing": 583,
    "not_computed": 2548,
    "outside": 303,
-   "undefined": 6681,
+   "undefined": 6677,
    "elsewhere": 7299
   }
  },

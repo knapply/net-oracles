@@ -244,8 +244,7 @@ def compute(fx, e):
     if fn == "vf2pp":
         if e["problem"] == "iso":
             n = fx.n
-            if n > ISO_MAX_NODES:
-                return None  # every permutation is tried: the manifest runs it on at most 8 nodes
+            unit.within(n, ISO_MAX_NODES)     # every permutation is tried: the manifest runs it on at most 8 nodes
             other = (n, [(n - 1 - a, n - 1 - b) for a, b in pf][::-1])
             c = count_isos(fx, other, e.get("labels"))
         else:
@@ -255,18 +254,18 @@ def compute(fx, e):
     if fn == "could_be_iso":
         n = fx.n
         if n == 0 and e["against"] == "perturbed":
-            return None  # perturbed(fixture) adds the arc (0, n - 1): no such nodes
+            raise unit.Declined("no nodes")  # perturbed(fixture) adds the arc (0, n - 1): no such nodes
         other = ([(n - 1 - a, n - 1 - b) for a, b in pf][::-1] if e["against"] == "rev"
                  else pf[1:] + [(0, n - 1)])
         try:
             a = props(n, pf, fx.directed, e["properties"])
             b = props(n, other, fx.directed, e["properties"])
         except TooManyCliques:
-            return None
+            raise unit.Declined(f"more than {MAX_CLIQUES} maximal cliques") from None
         return [int(all(x == y for x, y in zip(a, b)))]
     if fn == "tree_iso":
         if fx.n == 0:
-            return None  # the trees are spanning trees from node 0: no such node
+            raise unit.Declined("no nodes")  # the trees are spanning trees from node 0: no such node
         t1, t3 = tree(fx, False), tree(fx, True)
         k = len(t1)
         t2 = [set() for _ in range(k)]

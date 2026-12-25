@@ -93,7 +93,7 @@ def betweenness(fx, weighted: bool, normalized: bool, strength: bool = False) ->
                         if isinstance(v, int):
                             bc[v] += Fraction(k, count[t])
         except listed_paths.TooMany:
-            return None
+            raise unit.Declined("more shortest paths over lengths of 0 than are listed one by one") from None
     for s in range(0 if listed else n):
         ds, ss = table[s]
         for t in range(n):
@@ -193,12 +193,13 @@ def version() -> str:
 
 
 def cell(variant, spec, fx):
-    if fx.n > MAX_NODES:
-        return None
+    unit.within(fx.n, MAX_NODES)
     e = spec["params"]
     if e["fn"] == "betweenness":
         values = betweenness(fx, e["weighted"], e["normalized"],
                              e.get("weights_as") == "strength")
+        if values is None:
+            raise unit.Declined("a negative weight: no shortest paths")
     elif e["fn"] == "degree":
         values = degree(fx, e["mode"], e["loops"])
     elif e["fn"] == "triad_census":

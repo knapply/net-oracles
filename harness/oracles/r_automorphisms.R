@@ -221,7 +221,7 @@ run_oracle("igraph", sprintf("igraph %s", utils::packageVersion("igraph")), func
       }
     }
   }, error = function(err) {
-    message(sprintf("igraph %s on %s failed: %s", variant, name, conditionMessage(err)))
+    refused_line("igraph", variant, name, err)
     NULL
   })
 })

@@ -219,7 +219,12 @@ def evaluated(fx, e):
     spec = dict(spec, params=dict(spec["params"], **e.get("with", {})))
     if not common.applies(spec, fx):
         return None
-    values = UNITS[area].cell(e["of"], spec, fx)
+    try:
+        values = UNITS[area].cell(e["of"], spec, fx)
+    except (unit.Declined, unit.Refused):
+        values = None
+    if values is None:                         # its own script says why
+        raise unit.Declined("the definition of the entry it reads has no value there")
     if not values or "edges" not in e:         # no value, or the definition declines (an empty answer)
         return values
     return per_edge(given, fx, values, e["edges"], e.get("absent", math.nan))

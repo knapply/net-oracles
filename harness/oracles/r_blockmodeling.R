@@ -150,12 +150,16 @@ run_oracle <- function(oracle, version, compute) {
       spec <- manifest[[variant]]
       if (!(oracle %in% names(spec$oracles)) || !applies(spec, fx) ||
           declared_skip(spec, oracle, name, fixtures_dir)) next
+      said$why <- NULL
       v <- tryCatch(suppressWarnings(compute(variant, spec, fx)), error = function(err) {
         errors <<- errors + 1L
-        message(sprintf("  %s on %s: %s", variant, name, conditionMessage(err)))
+        refused_line(oracle, variant, name, err)
         NULL
       })
-      if (is.null(v)) next
+      if (is.null(v)) {
+        declined_line(oracle, variant, name)
+        next
+      }
       write_values(oracle, name, variant, v)
       count <- count + 1L
     }
@@ -182,7 +186,7 @@ limited <- function(expr) {
 compute <- function(variant, spec, fx) {
   e <- spec$params
   n <- fx$n
-  if (n < 2) return(NULL)
+  if (n < 2) return(decline("fewer than two nodes"))
   w <- isTRUE(e$weighted)
   blockmodel <- e$fn %in% c("blockmodel_criterion", "blockmodel_search")
   m <- adjacency(fx, weighted = w, loops = isTRUE(e$loops) || blockmodel, simple = !w)
@@ -206,7 +210,7 @@ compute <- function(variant, spec, fx) {
     },
     blockmodel_search = {
       k <- as.integer(e$k)
-      if (n < k) return(NULL)
+      if (n < k) return(decline("fewer nodes than groups"))
       set.seed(as.integer(e$seed))
       utils::capture.output(res <- limited(blockmodeling::optRandomParC(
         m, k = k, rep = as.integer(e$oracle_starts), approaches = "bin",

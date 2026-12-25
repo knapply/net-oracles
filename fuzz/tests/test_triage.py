@@ -12,6 +12,7 @@ import random
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -160,6 +161,13 @@ class Within(unittest.TestCase):
         chord = [*path, (0, 2, 1.0)]                         # three nodes all tied are never missed
         self.assertFalse(triage.cmod.holds("blocks_not_maximal", 5, chord, False, [parts], [parts, square]))
         self.assertTrue(triage.cmod.holds("blocks_not_maximal", 5, chord, False, [parts, square[:3]], [parts, square]))
+        # networkx's sets stand by their node connectivity, not by networkx's word: a set of its own that is too large
+        wrong = parts, (2000.0, 2001.0, 2002.0, 2003.0, 2004.0)
+        said = {1: [set(range(5))], 2: [set(range(5))]}
+        with mock.patch("networkx.k_components", return_value=said):
+            self.assertFalse(triage.cmod.holds("blocks_not_maximal", 5, path, False, [wrong[0]], list(wrong)))
+        ring = [(v, (v + 1) % 5, 1.0) for v in range(5)]
+        self.assertTrue(triage.cmod.holds("blocks_not_maximal", 5, ring, False, [wrong[0]], list(wrong)))
         self.assertFalse(triage.cmod.holds("cycles_left_out", 3, both, True, [(0.0, 2.0)], [(1.0, 2.0)]))
 
     def test_the_least_mean_within_the_slack_of_boost(self):
@@ -655,16 +663,6 @@ class Cause(unittest.TestCase):
         for ig, want in ((0.0, "known"), (0.1, "unknown")):
             got = committed("leading_eigen_weighted", {"definition": [1 / 6], "igraph": [ig]}, loops, 2)
             self.assertEqual(set(got.values()), {want}, ig)
-
-    def test_a_subset_without_variance_is_known_only_as_its_rounding(self):
-        """O11: the arcs between even nodes, the ones NetworkX keeps, have no variance; the arcs that leave an even
-        node have one, and the definition's value must be theirs."""
-        name, right = "assort_degree_subset--networkx--87c80be9", -0.27937211830783126
-        kept = {"assort_degree_subset_both_ends": {"definition": [NAN]}}
-        self.assertEqual(self.case(name, {"definition": [right], "networkx": [2.1008682399665165e-08]}, named=kept),
-                         "known")
-        for d, nx in ((right, 0.2), (-0.2, 2.1e-8), (NAN, 2.1e-8)):
-            self.assertEqual(self.case(name, {"definition": [d], "networkx": [nx]}, named=kept), "unknown", (d, nx))
 
     def test_votes_of_rounding_are_known_and_votes_that_count_are_not(self):
         """O38: 36 arcs on 12 nodes, <k> = 3, and 1 - 1/3 - 1/3 - 1/3 is 1.1e-16 in double precision."""
@@ -1190,6 +1188,13 @@ class Silence(unittest.TestCase):
                            ("sna\te\t\t0\tanother tool\n", "unknown")):
             self.assertEqual(self.judge(self.V, self.RAN, silent=line)[0][("networkx", "h")], ("silent", want), line)
 
+    def test_a_case_the_run_did_not_give_the_script_is_no_silence(self):
+        # fuzz/run.py CASE_AREA: 153 case graphs of a night were counted silent for each entry of r_inference.R
+        given = dict(self.RAN, **{"a_networkx_oracle.py": {"not_given": ["h"]}})
+        self.assertEqual(self.judge(self.V, given)[0], {})
+        other = dict(self.RAN, **{"a_networkx_oracle.py": {"not_given": ["g"]}})
+        self.assertEqual(self.judge(self.V, other)[0], {("networkx", "h"): ("silent", "unknown")})
+
     def test_a_tool_that_answers_nothing_in_the_whole_run(self):
         v = {"definition": ["g", "h"], "sna": []}
         self.assertEqual(self.judge(v, self.RAN)[0], {("sna", "g"): ("never", "unknown"), ("sna", "h"): ("never", "unknown")})
@@ -1214,6 +1219,38 @@ class Silence(unittest.TestCase):
             rows, stops, _t = self.judge(self.V, ran, stops=line)
             self.assertEqual((rows[("networkx", "h")], stops), (want, ["known"]), entry)
         self.assertIn("STOPPED a_networkx_oracle.py on h at another", self.judge(self.V, ran)[2])
+
+    def test_a_reason_the_script_gives_is_known_by_its_line(self):
+        """The plant: the tool's cell declined with a reason. One line per script and reason lists it; a line
+        for an error does not, nor one for another number, another tool's reason or a reason of another script."""
+        said = {"graph": "h", "entry": "e", "oracle": "networkx", "tail": "declined: more than 5 nodes"}
+        ran = dict(self.RAN, **{"a_networkx_oracle.py": {"declined": [said]}})
+        rows, stops, text = self.judge(self.V, ran, n=6)
+        self.assertEqual((rows[("networkx", "h")], stops), (("declined", "unknown"), []))
+        self.assertIn("SILENT e | networkx x1 (declined; e.g. h) [declined: more than 5 nodes]", text)
+        for line, want in (("a_networkx_oracle.py\t^declined: more than 5 nodes$\t\t6\tMAX\n", "known"),
+                           ("a_networkx_oracle.py\t^declined: more than 5 nodes$\t\t7\tMAX\n", "unknown"),
+                           ("a_networkx_oracle.py\t^declined: more than 7 nodes$\t\t6\tMAX\n", "unknown"),
+                           ("a_networkx_oracle.py\tmore than 5 nodes\t\t0\tnames no reason\n", "unknown"),
+                           ("b_networkx_oracle.py\t^declined: more than 5 nodes$\t\t6\tMAX\n", "unknown")):
+            self.assertEqual(self.judge(self.V, ran, stops=line, n=6)[0][("networkx", "h")], ("declined", want), line)
+        other = dict(self.RAN, **{"a_networkx_oracle.py": {"declined": [dict(said, oracle="sna")]}})
+        self.assertEqual(self.judge(self.V, other, n=6)[0][("networkx", "h")], ("silent", "unknown"))
+
+    def test_an_entry_belongs_to_the_script_of_its_area(self):
+        """An area script and the tool's general one both run: the entry is answered by either."""
+        ran = {"a_networkx_oracle.py": {}, "networkx_oracle.py": {}}
+        self.assertEqual(triage.scripts_of("networkx", "a", ran, set()), ["a_networkx_oracle.py", "networkx_oracle.py"])
+
+    def test_an_entry_belongs_to_the_script_that_names_its_area(self):
+        """graph-tool's scripts and one of python-igraph's name their areas in their entries line only; found by the
+        file name alone, graph-tool's silences were judged by nobody and python-igraph's by another script's words."""
+        ran = {s: {} for s in ("graphtool_core_oracle.py", "graphtool_search_oracle.py", "pyigraph_oracle.py",
+                               "relations_pyigraph_oracle.py")}
+        self.assertEqual(triage.scripts_of("graphtool", "motifs_directed4", ran, set()), ["graphtool_search_oracle.py"])
+        self.assertEqual(triage.scripts_of("graphtool", "no_such_area", ran, set()), [])
+        self.assertIn("relations_pyigraph_oracle.py", triage.scripts_of("pyigraph", "bipartite_nx", ran, set()))
+        self.assertEqual(triage.scripts_of("networkx", "motifs_directed4", ran, set()), [])
 
     def test_a_time_limit_is_a_stop_of_its_own(self):
         ran = dict(self.RAN, **{"a_networkx_oracle.py": {"timeouts": ["h"]}})

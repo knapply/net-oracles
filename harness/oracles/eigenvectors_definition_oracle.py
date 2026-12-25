@@ -109,8 +109,7 @@ def version() -> str:
 
 
 def cell(variant, v, fx):
-    if fx.n > MAX_NODES:
-        return None
+    unit.within(fx.n, MAX_NODES)
     return eigenpairs(fx, v["params"])
 
 

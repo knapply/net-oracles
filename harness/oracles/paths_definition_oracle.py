@@ -220,6 +220,10 @@ def simple_paths(n, arc_list, s, t):
     return sorted(out)
 
 
+NEGATIVE = "a cycle of negative length: no shortest distances"
+MANY = "edges of length 0 tie more shortest paths than are listed"
+
+
 def compute(spec, fx):
     e = spec["params"]
     fn = e["fn"]
@@ -231,17 +235,19 @@ def compute(spec, fx):
         return None if x is None or (cutoff is not None and x > Fraction(cutoff)) else x
 
     if n == 0 and fn == "paths_k_shortest":
-        return None                     # no node 0 to start from
+        raise unit.Declined("no nodes")
     # relax gives None where a source reaches a cycle of negative length: no shortest distances
     if n and fn in ("paths_predecessors", "paths_count", "paths_all_shortest") and relax(n, a, [0]) is None:
-        return None
+        raise unit.Declined(NEGATIVE)
     if fn == "paths_sssp":
         rows = [relax(n, a, [s]) for s in range(n)]
-        return None if None in rows else [tuple(mark(cut(x)) for x in d) for d in rows]
+        if None in rows:
+            raise unit.Declined(NEGATIVE)
+        return [tuple(mark(cut(x)) for x in d) for d in rows]
     if fn == "paths_multi_source":
         d0, d1 = relax(n, a, [0]), relax(n, a, [n - 1])
         if d0 is None or d1 is None:
-            return None
+            raise unit.Declined(NEGATIVE)
         return [mark(min((x for x in (p, q) if x is not None), default=None))
                 for p, q in zip(d0, d1)]
     if fn == "paths_predecessors":
@@ -272,7 +278,9 @@ def compute(spec, fx):
     if fn == "paths_count":
         d = relax(n, a, [0])
         sigma = count_paths(n, predecessors(n, a, d), 0)
-        return None if sigma is None else [float(x) for x in sigma]
+        if sigma is None:
+            raise unit.Declined(MANY)
+        return [float(x) for x in sigma]
     if fn == "paths_all_shortest":
         d = relax(n, a, [0])
         if d[n - 1] is None:
@@ -297,7 +305,7 @@ def compute(spec, fx):
 
         back([n - 1])
         if steps > ENUM_MAX_STEPS or len(paths) > ENUM_MAX_PATHS:
-            return None                 # edges of length 0 can tie more paths than can be listed
+            raise unit.Declined(MANY)
         return [tuple(i * n + v for i, v in enumerate(p)) for p in paths]
     if fn == "paths_k_shortest":
         k = int(e.get("k", 10))
@@ -314,10 +322,7 @@ def version() -> str:
 
 
 def cell(variant, spec, fx):
-    if fx.n > MAX_NODES:
-        return None
-    if spec["params"]["fn"] == "paths_k_shortest" and fx.n > MAX_NODES_ENUMERATION:
-        return None
+    unit.within(fx.n, MAX_NODES_ENUMERATION if spec["params"]["fn"] == "paths_k_shortest" else MAX_NODES)
     return compute(spec, fx)
 
 

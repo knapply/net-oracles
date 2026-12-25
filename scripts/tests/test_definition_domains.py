@@ -37,6 +37,7 @@ import topography_definition_oracle as topography  # noqa: E402
 import traversal_b_definition_oracle as traversal_b  # noqa: E402
 import trees_definition_oracle as trees  # noqa: E402
 import twomode_definition_oracle as twomode  # noqa: E402
+import unit  # noqa: E402
 
 
 class Graph:
@@ -234,7 +235,8 @@ class Domains(unittest.TestCase):
         self.assertEqual(value("gb_disjoint_paths", two_arcs, nodes=False), [2.0])
         two_edges = Graph(2, [(0, 1), (0, 1)], False, [2.0, 3.0])
         self.assertEqual(value("gb_stoer_wagner", two_edges), [5.0])
-        self.assertIsNone(value("gb_mcb_weight", two_edges))
+        with self.assertRaisesRegex(unit.Declined, "parallel edges"):
+            value("gb_mcb_weight", two_edges)
         fractional = Graph(3, [(0, 1), (1, 2), (0, 2)], True, [0.25, 0.5, 1.0])
         self.assertEqual(value("gb_mincost", fractional), [0.75])
 
