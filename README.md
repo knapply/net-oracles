@@ -231,7 +231,9 @@ naming each file, when the candidate's own copies differ. A change to them goes
 through `--accept-expect-change`, which prints their diff for a human to review,
 and `expect/budget.toml` caps the rows of each class that is not value-checked.
 
-What a verdict says. A row that passes agreed with the established answer, is valid only (an
+What a verdict says. A row that passes agreed with the established answer (of an object: it is a valid
+answer with the property the entry states, and the entry's `proves` says where that does not show that the
+method it is named after made it), is valid only (an
 object with the property asked for, which one that takes no work has too, `runner/standing.py`),
 is undecided (the runner's own check stopped), differs as the manifest documents, differs by the candidate's own declaration,
 was not judged or was declined, and the last line of a run counts each apart: "gate passes

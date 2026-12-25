@@ -138,6 +138,9 @@ The first lines are your library by measure:
   in a documented way. They are neither right nor wrong, and the verdict line counts them apart from the rows that
   agree.
 
+A row that agrees on an object (a partition, a tour, a colouring) says that yours is a valid answer with the property
+the measure states. Where that does not show that the method in the measure's name made it, the row's `detail` says so.
+
 - `VALID ONLY` counts answers that are objects (a set, a tour, a partition) with the property asked for that a program
   doing no work could have given: one group for all nodes, the nodes in index order. Where the runner can neither show
   the answer to be the best nor better than those, the row proves nothing and is not counted as agreed.

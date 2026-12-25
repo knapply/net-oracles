@@ -573,6 +573,7 @@ nx_louvain_seeded_valid:
   object:
     check: louvain_partition
     lines: "one line per group: its nodes"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
       call: >-
@@ -626,6 +627,7 @@ nx_leiden_seeded_valid:
   object:
     check: two_connected_partitions
     lines: "one line per group: 0 for the constant Potts model or 1 for modularity, then its nodes"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
       call: >-

@@ -1760,7 +1760,9 @@ SIZE_LIMITED = "size_limited"              # a sized row not run: the reference 
 # candidate that returns the constant without computing anything matches it, so it is no value check
 MATCH_CONSTANT = "match_constant"
 # a match of the checks the runner computed from the candidate's returned object (runner/objects.py,
-# the entry's `object` declaration): the candidate's object was checked, not its claim
+# the entry's `object` declaration): the candidate's object was checked, not its claim. It is a
+# valid answer with the property the entry states; where that does not show the method the entry is named after, the
+# entry says so (`object.proves`), and so does the row
 OBJECT_CHECKED = "object_checked"
 # such a match that proves nothing of the answer: the object has the property every answer has, and so has one that
 # takes no work (runner/standing.py says which, and why the optimum is not established)
@@ -2069,6 +2071,11 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
                     r.outcome, r.detail, r.info["class"] = Outcome.undecided, found["undecided"], UNDECIDED
                 continue
             ours, only = found["values"], found["only"]
+            if m["decl"] == "undefined" and m["object"]["check"] in objmod.ALWAYS_AN_ANSWER and 0.0 in ours:
+                r.outcome = Outcome.mismatch_value
+                r.detail = "no reference here, and the runner's check finds the answer wrong whatever it would be"
+                r.info["class"] = str(r.outcome)
+                continue
         key = (m["fixture"], m["entry"], m["oracle"])
         pin = (overlay or {}).get(m["pin_id"], pins.get(m["pin_id"]))
         out, detail, cls = settle(m, ours, ref, tol, pin, reasons.get(key))
@@ -2077,6 +2084,8 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
         r.outcome, r.detail, r.info["class"] = out, detail, value_class(m, cls)
         if only and r.info["class"] == OBJECT_CHECKED:
             r.outcome, r.detail, r.info["class"] = Outcome.valid_only, "valid only: " + only, VALID_ONLY
+        elif r.info["class"] == OBJECT_CHECKED and m["object"].get("proves"):
+            r.detail = "shows " + m["object"]["proves"]
         if needs_pin(m, ours, ref):
             raw, _ = row_raw(m, ours, ref, tol)
             r.info["pin_now"] = {"relation": relation(m, ours, ref, raw), "values": list(ours)}
@@ -2658,7 +2667,7 @@ def _row_items(verdict, plan, records, blobs, b):
 # (verdict_groups, verdict_line):
 #
 #   agreed       the candidate's value equals the established answer within tolerance (match,
-#                object_checked, subspace_checked, match_constant, the published entries of a partial
+#                object_checked: a valid answer with the property the entry states, not that a method ran, subspace_checked, match_constant, the published entries of a partial
 #                table, a waived cell that matches) or lies in an interval proven on both sides (bounded)
 #   valid_only   the candidate's object has the property asked of it, and that proves nothing: an object that takes no
 #                work has it too, and no optimum or bound tells them apart here (runner/standing.py)
@@ -3144,8 +3153,8 @@ def main(argv=None):
     print("classes: " + ", ".join(f"{n} {o}" for o, n in sorted(summary["classes"].items(), key=lambda x: -x[1])))
     nv = {c: n for c, n in summary["classes"].items() if c in NOT_VALUE_CHECKED or c == UNPINNED}
     print(f"value-checked {summary['classes'].get('match', 0)} rows (equal within tolerance at every index); "
-          f"object-checked {summary['classes'].get(OBJECT_CHECKED, 0)} (the runner's checks of the candidate's "
-          f"object match and prove its answer); valid only {summary['classes'].get(VALID_ONLY, 0)}; undecided "
+          f"object-checked {summary['classes'].get(OBJECT_CHECKED, 0)} (the candidate's object is a valid "
+          f"answer with the property its entry states, whatever method made it); valid only {summary['classes'].get(VALID_ONLY, 0)}; undecided "
           f"{summary['classes'].get(UNDECIDED, 0)}; subspace-checked {summary['classes'].get(SUBSPACE_CHECKED, 0)} (a value that is not "
           f"unique, in its leading singular subspace); not value-checked {sum(nv.values())}: "
           + (", ".join(f"{n} {c}" for c, n in sorted(nv.items())) or "none"))

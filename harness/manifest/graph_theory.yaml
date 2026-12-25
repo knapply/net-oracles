@@ -153,6 +153,7 @@ gt_fas_eades_valid:
   object:
     check: feedback_arc_set
     lines: "one line per removed edge, its position in the fixture's edge list (0-based)"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
       call: "the runner's check of the answer's Eades-Lin-Smyth set (runner/objects.py feedback_arc_set): distinct edges whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected), every loop and at most half of the other arcs, m - n + c when undirected; the arcs of one direction of the index order, which can meet that without a search, are valid only (runner/standing.py) unless there is no smaller set; the oracle writes 1"
@@ -167,6 +168,7 @@ gt_fas_eades_bound:
   object:
     check: fas_eades_bound
     lines: "one line per arc the answer's Eades-Lin-Smyth heuristic removes from the simple digraph without 2-cycles, `source target`"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
       call: "1: the heuristic removes at most m / 2 - n / 6 arcs of a digraph without 2-cycles
@@ -249,6 +251,7 @@ gt_match_valid:
   object:
     check: two_matchings_valid
     lines: "the number of edges of the greedy matching, then their input positions, one per line; the same for the path-growing matching"
+    proves: "a valid answer with this property, not that growing paths made the second matching"
   oracles:
     definition:
       call: >-
@@ -257,7 +260,8 @@ gt_match_valid:
         node, every positive-weight non-loop edge meets an edge of the
         matching that weighs no less, no two edges of the path-growing
         matching share a node and it weighs at least half of the greedy
-        one]; the oracle
+        one]; the greedy matching given twice is valid only
+        (runner/standing.py), unless growing paths gives it; the oracle
         checks no answer and writes [1, 1, 1], as both methods always end so
         (Preis 1999; Drake and Hougardy 2003)
     jgrapht:
@@ -550,6 +554,7 @@ gt_tsp_heuristics_valid:
   object:
     check: five_closed_tours
     lines: "five tours, each its length and then its n + 1 nodes, one per line: greedy edge, 2-opt, annealing (seed 7), nearest neighbour, Christofides; NA alone where no tour exists"
+    proves: "a valid answer with this property, not that annealing made its tour or Christofides' procedure its own"
   oracles:
     definition:
       call: >-
@@ -561,7 +566,9 @@ gt_tsp_heuristics_valid:
         leaves holds: the edges a greedy choice, no exchange of two edges
         shorter, each step to a nearest node, Christofides within 3/2 of the
         shortest known tour and twice the least spanning tree; a tour not
-        shown to be within twice the shortest, or the index order, is valid
+        shown to be within twice the shortest, or the index order, or an
+        annealing or Christofides tour that is another's again and not shown
+        to be the shortest, is valid
         only (runner/standing.py); the oracle checks
         no answer and writes [1, 1, 1, 1, 1], or NA (no tour) if disconnected
         or under three nodes

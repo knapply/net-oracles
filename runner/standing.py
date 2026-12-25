@@ -71,6 +71,26 @@ def is_index_tour(tour):
     return n < 4 or any(all((c - a) % n == step for a, c in zip(tour, tour[1:] + tour[:1])) for step in (1, n - 1))
 
 
+# ------------------------------------------------------------------ colourings
+
+def _by_saturation(g, col):
+    if objects._by_saturation(g, g.simple_adj(), objects.labels(g, col)) is None:
+        return "some order of the nodes gives the colouring, and whether one by saturation does was not settled"
+    return ""
+
+
+@rule("greedy_color_valid")
+def _greedy(g, params, lines):
+    if params.get("strategy") != "saturation_largest_first":
+        return ""
+    return _by_saturation(g, [x for ln in lines for x in objects.group(ln)])
+
+
+@rule("st_coloring_valid")
+def _five_colourings(g, params, lines):
+    return _by_saturation(g, [x for ln in lines for x in objects.group(ln)][2 * g.n:3 * g.n])
+
+
 # ------------------------------------------------------------------ feedback sets
 
 @rule("feedback_arc_set")
@@ -241,6 +261,16 @@ def _codelength(g, params, lines):
     return f"its codelength is not below that of {name}, and that this is the shortest was not established"
 
 
+# ------------------------------------------------------------------ matchings
+
+@rule("two_matchings_valid")
+def _matchings(g, params, lines):
+    greedy, growing = (set(map(int, x)) for x in objects._counted(lines, 2))
+    if greedy != growing or objects.grows(g, growing):
+        return ""
+    return "the path-growing matching is the greedy one again, and is not shown to be what growing paths gives"
+
+
 # ------------------------------------------------------------------ closed tours
 
 def _at_least(g, d, known):
@@ -277,10 +307,18 @@ def _exact_tour(g, params, lines):
 def _five(g, params, lines):
     d, _unit = objects.closure(g)
     names = ("greedy edge", "2-opt", "annealing", "nearest neighbour", "Christofides")
-    for name, tour in zip(names, objects._stated_tours(g, lines, 5)):
-        why = _tour(g, d, tour, objects.shortest_known(g, d), True)
+    known, tours = objects.shortest_known(g, d), objects._stated_tours(g, lines, 5)
+    for name, tour in zip(names, tours):
+        why = _tour(g, d, tour, known, True)
         if why:
             return f"{name}: {why}"
+    # greedy edge, 2-opt and nearest neighbour are each held to a rule of their own; the other two to what any short
+    # tour has, so one that is another's again shows nothing, unless no tour is shorter
+    round_ = lambda t: frozenset(map(frozenset, zip(t, t[1:] + t[:1])))  # noqa: E731
+    for i in (2, 4):
+        for j in (0, 1, 3, 2):
+            if j != i and round_(tours[i]) == round_(tours[j]) and _tour(g, d, tours[i], known, False):
+                return f"{names[i]}: the tour of {names[j]} again, and not shown to be the shortest"
     return ""
 
 
@@ -300,9 +338,10 @@ def _anneal(g, params, lines):
 
 @rule("spanning_trees_valid")
 def _trees(g, params, lines):
-    if len({frozenset(objects.group(ln)) for ln in lines}) > 1:
+    kinds = len({frozenset(objects.group(ln)) for ln in lines})
+    if kinds > 2 or kinds == 2 and objects.sample_unlikely(g, bool(params.get("weighted")), 1, objects.TREES_DRAWN):
         return ""
     edges = [e for e in g.edges if e[0] != e[1] and (e[2] != 0 or not params.get("weighted"))]
     if len(edges) == g.n - 1:
         return ""                                  # the network is a tree: one spanning tree
-    return "one tree drawn over and over, which a sample of these weights may give"
+    return f"{kinds} tree{'s' * (kinds > 1)} drawn over and over, which a sample of these weights may give"

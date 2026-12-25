@@ -339,6 +339,7 @@ ap_nx_anneal_valid:
   object:
     check: anneal_tours_valid
     lines: "ap_nx_anneal's answer: each of the four tours as its number of nodes, then the nodes in order; NA where there is no tour"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
       call: "the runner's checks of the answered tours (runner/objects.py anneal_tours_valid): 1 for each tour that starts and ends at the same node and visits every node once and is no longer than (ceil(log2 n) + 1) / 2 times the shortest, the ratio of the nearest-neighbour tour that annealing starts from; the nodes in index order, unless that is a shortest tour, are valid only (runner/standing.py); the oracle writes four ones, and NA (no tour) if disconnected or under three nodes"

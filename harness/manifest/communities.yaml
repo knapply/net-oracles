@@ -247,6 +247,7 @@ label_prop_fixed_point:
   object:
     check: label_prop_fixed_point
     lines: "one line per node, its label (the answer's partition)"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
       call: "fraction of nodes whose label is dominant among their neighbors in the answered partition (seed 1). A fixed point inside the components of the network; one label for each component is one on every graph and takes no propagation, so such an answer is valid only (runner/standing.py) unless it is the network's one fixed point"
@@ -269,6 +270,7 @@ label_prop_fixed_point_retention:
   object:
     check: label_prop_fixed_point
     lines: "one line per node, its label (the answer's partition)"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
       call: "fraction of nodes with a dominant label in the answered retention partition (seed 1), as label_prop_fixed_point"
@@ -291,6 +293,7 @@ label_prop_fixed_point_fast:
   object:
     check: label_prop_fixed_point
     lines: "one line per node, its label (the answer's partition)"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
       call: "fraction of nodes with a dominant label in the answered fast partition (seed 1), as label_prop_fixed_point"
@@ -313,6 +316,7 @@ label_prop_fixed_point_semisync:
   object:
     check: label_prop_fixed_point
     lines: "one line per node, its label (the answer's partition)"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
       call: "fraction of nodes with a dominant label in the answered semi-synchronous partition, as label_prop_fixed_point"
@@ -336,6 +340,7 @@ label_prop_fixed_point_weighted:
   object:
     check: label_prop_fixed_point
     lines: "one line per node, its label (the answer's partition)"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
       call: "fraction of nodes with a dominant label by total weight in the answered partition, as label_prop_fixed_point"
@@ -454,6 +459,7 @@ infomap_codelength_of_partition:
   object:
     check: codelength_of_partition
     lines: "the codelength in bits, then the module of each node, one per line"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
       call: "1: the codelength stated is that of the partition stated, which the runner computes from the map equation (Rosvall and Bergstrom 2008; runner/objects.py codelength_of_partition). A partition whose codelength is not below that of every node alone, of one module and of one module per component, and is not shown to be the shortest, is valid only (runner/standing.py); infomap_codelength holds the shortest length there is on graphs of at most 10 nodes"
@@ -813,6 +819,7 @@ leiden_connected:
   object:
     check: groups_connected
     lines: "one line per node, its group (the partition the tool's Leiden returns, seed 1)"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
       call: "share of the groups of the answered partition whose induced subgraph is connected: every group of a Leiden partition is connected (Traag, Waltman and van Eck 2019), so 1; and no two of its groups can be merged for a larger quality, or the share is 0. The runner computes both from the labels (runner/objects.py groups_connected); a partition no better than every node alone, one group or one group per component is valid only (runner/standing.py)"
@@ -831,6 +838,7 @@ leiden_connected_cpm:
   object:
     check: groups_connected
     lines: "one line per node, its group (the partition the tool's Leiden returns with the CPM objective at resolution 0.05, seed 1)"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
       call: "share of connected groups of the answered CPM partition (resolution 0.05), as leiden_connected, no merge raising the constant Potts quality: 1"
@@ -935,6 +943,7 @@ spinglass_energy_of_partition:
   object:
     check: energy_of_partition
     lines: "the energy, then the group of each node, one per line"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
       call: "1: the energy stated is that of the partition stated, which the runner computes from the Hamiltonian (Reichardt and Bornholdt 2006; runner/objects.py energy_of_partition). A partition whose energy is not below that of every node alone, of one group and of one group per component, and is not shown to be the least, is valid only (runner/standing.py); spinglass_energy holds the least energy there is on connected graphs of at most 10 nodes"

@@ -33,8 +33,9 @@ gives the zero it must.
 """
 import heapq
 import math
+import random
 from fractions import Fraction
-from itertools import combinations
+from itertools import combinations, product
 
 from runner import cells, layers, optima
 
@@ -260,11 +261,31 @@ def _mis(g, params, lines):
     return [(b(independent(adj, s)), b(maximal), b(set(start) <= s))]
 
 
-def _first_fit(adj, col):
+def degree_readings(g):
+    """What the degree of a node may be, one list per reading: its neighbours in the simple graph; the ends of
+    edges at it, as written, without loops, with parallel edges as one, and with both (an arc and its reverse
+    are two edges)."""
+    adj, out = g.simple_adj(), []
+    pairs = [(a, c) for a, c, _w in g.edges]
+    once = list(dict.fromkeys(pairs if g.directed else [(min(e), max(e)) for e in pairs]))
+    for edges in (pairs, [e for e in pairs if e[0] != e[1]], once, [e for e in once if e[0] != e[1]]):
+        d = [0] * g.n
+        for a, c in edges:
+            d[a] += 1
+            d[c] += 1
+        out.append(d)
+    first = [len(adj[v]) for v in range(g.n)]
+    return [first] + [d for i, d in enumerate(out) if d != first and d not in out[:i]]
+
+
+def _first_fit(adj, col, degree=None):
     """Whether some order of the nodes gives this colouring when each takes the first colour that no
     earlier neighbour has: the colours can be put in a row so that every node has a neighbour in each
-    colour before its own. Colours are names: their numbers are not read."""
-    near = [{col[w] for w in adj[v]} for v in adj]
+    colour before its own. With `degree`, some order of falling degree (ties in any order): the neighbour in
+    each colour before has at least the node's own degree. That is exact: it must hold, since only nodes of no
+    smaller degree come before one, and where it holds the order by degree, and by colour among equals, gives
+    the colouring. Colours are names: their numbers are not read."""
+    near = [{col[w] for w in adj[v] if degree is None or degree[w] >= degree[v]} for v in range(len(adj))]
     classes = {}
     for v, c in enumerate(col):
         classes.setdefault(c, []).append(v)
@@ -284,6 +305,75 @@ def _first_fit(adj, col):
         for s in before.values():
             s.difference_update(free)
     return True
+
+
+ORDER_WORK = 15_000_000          # of the search for a saturation order, nodes and edges read: a few seconds
+SHORT_ORDERS = 60
+
+
+def saturation_order(adj, col, work=None):
+    """Whether the colouring is one that DSATUR gives (Brelaz 1979): some order of the nodes in which each is, among
+    those not yet coloured, one of most colours among its neighbours, and takes the first colour none of them
+    has. Any of several such nodes may be next (Brelaz takes the one of largest degree among the nodes left,
+    NetworkX that of largest degree). None: not settled in `work`. Where the nodes left fall into parts with no
+    edge between them, one part goes first: an order of each part can be merged into one of all, the node of
+    most colours first. Short searches with the two authors' ties, the rest drawn, go before the full one."""
+    each = max(1, len(adj) + sum(map(len, adj.values())))
+    most, short = (ORDER_WORK if work is None else work) // each, 3 * len(adj) + 10
+    runs = min(SHORT_ORDERS, max(1, most // (2 * short)))
+    for k in range(runs):
+        ties = random.Random(k)
+        found = _order_search(adj, col, min(short, most), lambda v, left, k=k, ties=ties: (
+            len(adj[v] & left if k % 2 else adj[v]), ties.random()))
+        if found is not None:
+            return found
+    return _order_search(adj, col, most - runs * short, lambda v, left: (len(adj[v]), v))
+
+
+def _order_search(adj, col, steps, rank):
+    """saturation_order within `steps` states; `rank`: of several nodes of most colours, that of the highest is tried first."""
+    stack, met = [(frozenset(adj), ())], set()                 # the nodes left; the colours met, in turn
+    while stack:
+        left, row = stack.pop()
+        if not left:
+            return True
+        if (left, row) in met:
+            continue
+        met.add((left, row))
+        if len(met) > steps:
+            return None
+        part = min(pieces({v: adj[v] & left for v in left}), key=lambda c: (len(c), min(c)))
+        seen = {v: {col[w] for w in adj[v] if w not in left} for v in part}
+        most, nexts = max(map(len, seen.values())), []
+        for v in sorted((v for v in part if len(seen[v]) == most), key=lambda v: rank(v, left)):
+            at = row.index(col[v]) if col[v] in row else len(row)
+            if seen[v].issuperset(row[:at]):
+                nexts.append((left - {v}, row if at < len(row) else row + (col[v],)))
+                if at < len(row) and all(col[v] in seen[w] for w in adj[v] & left):
+                    # it tells no other node anything new, so any order that is left also goes with it first
+                    nexts = nexts[-1:]
+                    break
+        stack += nexts
+    return False
+
+
+def _by_saturation(g, adj, col):
+    """saturation_order, kept: whether the search was cut short is asked again (runner/standing.py)."""
+    key = "saturation", tuple(col)
+    if key not in g.found:
+        g.found[key] = saturation_order(adj, col)
+    return g.found[key]
+
+
+def _strategy_gives(g, adj, col, strategy):
+    """Whether some run of the greedy strategy gives the proper colouring `col`, as far as the runner can tell: exact for
+    largest first and for the saturation order (None there: the search was cut short); of the other two
+    only what any order of the nodes gives."""
+    if strategy == "largest_first":
+        return any(_first_fit(adj, col, degree) for degree in degree_readings(g))
+    if not _first_fit(adj, col):
+        return False
+    return _by_saturation(g, adj, col) if strategy == "saturation_largest_first" else True
 
 
 def _largest_first_bound(adj):
@@ -326,7 +416,10 @@ def _greedy_colour(g, params, lines):
     """[a proper colouring that a greedy procedure gives, colours within the bound] of the candidate's
     colouring of the simple graph. Greedy: the colours can be put in a row so that every node has a
     neighbour in each colour before its own, true of every colouring that gives each node in turn
-    the first free colour (and of the one that takes maximal independent sets away). The bound is the
+    the first free colour (and of the one that takes maximal independent sets away). `largest_first` and
+    `saturation_largest_first` are held to their own order: some order of falling degree (_first_fit; of any
+    reading of the degree, degree_readings), some
+    order of most colours among the neighbours (saturation_order), gives the colouring. The bound is the
     strategy's own: the degeneracy + 1 for `smallest_last`, max over i of min(i, d_i + 1) over the falling
     degrees for `largest_first` (Welsh and Powell 1967), 2 on a bipartite graph for
     `saturation_largest_first` (Brelaz 1979), and otherwise the largest degree + 1.
@@ -335,15 +428,22 @@ def _greedy_colour(g, params, lines):
     col = labels(g, [x for ln in lines for x in group(ln)])
     if col is None:
         raise ObjectError(f"a colour per node is due ({g.n} finite numbers)")
-    return [b(proper(adj, col) and _first_fit(adj, col)),
-            b(len(set(col)) <= _colour_bound(adj, params.get("strategy")))]
+    strategy = params.get("strategy")
+    given = proper(adj, col) and _strategy_gives(g, adj, col, strategy) is not False
+    return [b(given), b(_few_colours(adj, col, strategy, given))]
+
+
+def _few_colours(adj, col, strategy, given):
+    """Whether the colouring is within its bound: that of largest first is proved for the degree of the simple graph, and
+    holds in the terms of another reading of the degree where that one gives the colouring."""
+    return given and strategy == "largest_first" or len(set(col)) <= _colour_bound(adj, strategy)
 
 
 @check("st_coloring_valid")
 def _st_colouring(g, params, lines):
     """1 per colouring of the five (greedy largest first, largest first with interchange, DSATUR,
     equitable with D + 1 colours, equitable with D + 3, D the largest degree of the simple graph):
-    proper; the first and the third colourings of a greedy procedure within their bounds, as
+    proper; the first and the third colourings that their own order gives, within their bounds, as
     greedy_color_valid; the second within the bound of largest first, which an interchange can only
     lower; the equitable ones of at most k colours, the k class sizes (empty classes included) differing
     by at most one. Colours are any numbers. Object: the five colourings one after another, n values
@@ -358,8 +458,9 @@ def _st_colouring(g, params, lines):
         col = labels(g, vals[i * g.n:(i + 1) * g.n])
         ok = proper(adj, col)
         if ok and i < 3:
-            ok = (len(set(col)) <= _colour_bound(adj, "saturation_largest_first" if i == 2 else "largest_first")
-                  and (i == 1 or _first_fit(adj, col)))
+            order = "saturation_largest_first" if i == 2 else "largest_first"
+            given = i != 1 and _strategy_gives(g, adj, col, order) is not False
+            ok = (given or i == 1) and _few_colours(adj, col, order, given)
         elif ok:
             k, size = big + (1 if i == 3 else 3), {}
             for c in col:
@@ -1261,11 +1362,11 @@ TREES_DRAWN, TREES_AGAIN = 50, 5
 @check("spanning_trees_valid")
 def _spanning_trees(g, params, lines):
     """[every one of the 50 trees is a spanning tree: n - 1 distinct input positions of edges, no
-    cycle, so every node is met; the five trees drawn again equal the first five, and the 50 are not one
-    tree 50 times, where a sample has that with a probability under 1e-12] of 55 answered trees. A
-    tree is drawn in proportion to the product of its weights (1 each in the unweighted sample), so 50
-    draws are alike with probability at most p^49, p the probability of the likeliest tree (Kirchhoff). Edges of weight 0 are in no tree of a weighted sample (probability 0). Object: a line per
-    tree, the input positions of its edges: seeds 1 .. 50, then seeds 1 .. 5 drawn a second time."""
+    cycle, so every node is met; the five trees drawn again equal the first five, and the 50 are neither
+    too few different trees nor one of them too often, where a sample has that with a probability under
+    1e-12 (sample_unlikely)] of 55 answered trees. A tree is drawn in proportion to the product of its
+    weights (1 each in the unweighted sample), so edges of weight 0 are in no tree of a weighted sample.
+    Object: a line per tree, the input positions of its edges: seeds 1 .. 50, then seeds 1 .. 5 drawn a second time."""
     if len(lines) != TREES_DRAWN + TREES_AGAIN:
         raise ObjectError(f"{TREES_DRAWN} trees and {TREES_AGAIN} of them drawn again are due, {len(lines)} lines given")
     weighted = bool((params or {}).get("weighted"))
@@ -1276,15 +1377,21 @@ def _spanning_trees(g, params, lines):
         ok = ok and acyclic(g.n, [g.edges[i][:2] for i in idx], False)
         ok = ok and not (weighted and any(g.edges[i][2] == 0 for i in idx))
         trees.append((ok, sorted(i for i in idx if i is not None)))
-    alike = all(tree == trees[0][1] for _ok, tree in trees)
-    return [b(all(ok for ok, _ in trees[:TREES_DRAWN])),
-            b(all(trees[i][1] == trees[TREES_DRAWN + i][1] for i in range(TREES_AGAIN))
-              and not (alike and trees[0][0] and one_tree_unlikely(g, weighted)))]
+    count = {}
+    for _ok, tree in trees[:TREES_DRAWN]:
+        count[tuple(tree)] = count.get(tuple(tree), 0) + 1
+    drawn = all(ok for ok, _ in trees[:TREES_DRAWN])
+    return [b(drawn), b(all(trees[i][1] == trees[TREES_DRAWN + i][1] for i in range(TREES_AGAIN))
+                        and not (drawn and sample_unlikely(g, weighted, len(count), max(count.values()))))]
 
 
-def one_tree_unlikely(g, weighted):
-    """Whether a sample of TREES_DRAWN spanning trees is one tree over and over with probability under
-    1e-12, with parallel edges as they are and as one edge, of their largest or of their summed weight."""
+def sample_unlikely(g, weighted, kinds, often, under=1e-12):
+    """Whether a sample of TREES_DRAWN spanning trees has so few as `kinds` different ones, or one of them as often
+    as `often`, with probability below `under`. With p the probability of the likeliest tree (Kirchhoff), a
+    draw repeats one of k trees with probability at most k p, and at most k different trees leave N - k
+    draws that repeat an earlier one: at most C(N - 1, N - k) (k p)^(N - k). One tree k times: at most C(N, k)
+    p^(k - 1), since the probabilities add up to 1. With parallel edges as they are and as one edge, of their
+    largest or of their summed weight: unlikely in every reading."""
     many = [(a, c, w if weighted else 1.0) for a, c, w in g.edges if a != c]
     most, whole = {}, {}
     for a, c, w in many:
@@ -1293,8 +1400,11 @@ def one_tree_unlikely(g, weighted):
     readings = [many] + ([[(*e, w) for e, w in x.items()] for x in (most, whole)] if len(most) < len(many) else [])
     if not weighted:
         readings = readings[:2]
-    return all((TREES_DRAWN - 1) * (optima.log_heaviest_tree(g.n, r) - optima.log_trees(g.n, r)) < math.log(1e-12)
-               for r in readings)
+
+    def unlikely(p):                                    # p: the logarithm of the likeliest tree's probability
+        few = math.log(math.comb(TREES_DRAWN - 1, TREES_DRAWN - kinds)) + (TREES_DRAWN - kinds) * (math.log(kinds) + p)
+        return min(few, math.log(math.comb(TREES_DRAWN, often)) + (often - 1) * p) < math.log(under)
+    return all(unlikely(min(0.0, optima.log_heaviest_tree(g.n, r) - optima.log_trees(g.n, r))) for r in readings)
 
 
 @check("anneal_tours_valid")
@@ -1374,9 +1484,42 @@ def _two_matchings(g, params, lines):
     return [b(greedy is not None), b(led), b(half)]
 
 
+def grows(g, edges):
+    """Whether growing paths gives these edges (their positions in the input): from a node, along the heaviest edge
+    to a node not yet met, taking the edges for two matchings in turn, until none is left; then from the next
+    node; the heavier matching at the end (Drake and Hougardy 2003). Tried with the nodes in index order from
+    each node, with the first or the last of equal edges, and with each path's first edge put where the path before
+    it ended or always in the first matching."""
+    near = {v: [] for v in range(g.n)}
+    for i, (a, c, w) in enumerate(g.edges):
+        if a != c and w > 0:
+            near[a].append((w, i, c))
+            near[c].append((w, i, a))
+    want = {i for i in edges if g.edges[i][2] > 0}
+    for sign in (1, -1):
+        for v in near:
+            near[v].sort(key=lambda e: (e[0], sign * e[1]))
+        for first, anew in product(range(min(g.n, 200)), (False, True)):
+            left, two, k = set(range(g.n)), (set(), set()), 0
+            for v in [*range(first, g.n), *range(first)]:
+                k = 0 if anew else k
+                while v in left:
+                    left.discard(v)
+                    x = next((e for e in reversed(near[v]) if e[2] in left), None)
+                    if x is None:
+                        break
+                    two[k].add(x[1])
+                    k, v = 1 - k, x[2]
+            weight = [sum(written(g.edges[i][2]) for i in m) for m in two]
+            if any(two[i] == want and weight[i] >= weight[1 - i] for i in (0, 1)):
+                return True
+    return False
+
+
 def closure(g):
     """The shortest-path distances of the weighted graph (the lightest of parallel edges, loops dropped; the
-    weights as they are written, in decimals) in whole numbers and the factor that made them so (optima.whole), or None where a pair has no path."""
+    weights as they are written, in decimals) in whole numbers and the factor that made them so (optima.whole),
+    or None where a pair has no path."""
     if "closure" not in g.found:
         near = {v: {} for v in range(g.n)}
         for a, c, w in g.edges:
@@ -1846,7 +1989,8 @@ def only_division(adj, levels=None, count=None):
 def _girvan_newman(g, params, lines):
     """[a lawful division] of the candidate's partitions of the simple undirected graph: the first
     `level` partitions, or the first with at least `k` components. Every partition that some choice
-    among tied edges reaches is right.
+    among tied edges reaches is right. Before the search: a level has one group more than the one before
+    it, each group is connected and inside one of the level before.
     Object: one line per node, its group (at each level: as many levels as removals make)."""
     adj = g.simple_adj()
     rows = [group(ln) for ln in lines]
@@ -1858,6 +2002,14 @@ def _girvan_newman(g, params, lines):
         for v, r in enumerate(rows):
             members.setdefault(r[i], set()).add(v)
         want.append(frozenset(map(frozenset, members.values())))
+    # one edge less makes one group more at most: how many groups each partition has is known before any search
+    parts = pieces(adj)
+    due = ([min(max(params["k"], len(parts)), g.n)] if params.get("k") is not None else
+           [len(parts) + i + 1 for i in range(min(params["level"], g.n - len(parts)))])
+    above = [parts] + want
+    if g.n and ([len(p) for p in want] != due or any(not any(c <= a for a in up) for up, p in zip(above, above[1:]) for c in p)
+                or not all(connected(adj, sorted(c)) for p in want for c in p)):
+        return [0.0]
     try:
         return [b(any(out == tuple(want) for out in
                       divisions(adj, params.get("level"), params.get("k"), tuple(want) or None)))]
@@ -2003,6 +2155,9 @@ def _energy_of_partition(g, params, lines):
 
 # ------------------------------------------------------------------ evaluation
 
+# Checks whose object exists on every graph: a cell the manifest declares undefined lacks a reference there, never
+# an answer, so an answer that the check finds wrong is wrong (runner/verify.py settle_rows).
+ALWAYS_AN_ANSWER = frozenset({"girvan_newman"})
 FREE_NUMBERS = 100_000           # an answer up to this length is read whatever it should be: that takes no time
 READ_NUMBERS = 20_000_000        # and none beyond this one, right or not
 
