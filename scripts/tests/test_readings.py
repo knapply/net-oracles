@@ -40,6 +40,17 @@ class Readings(unittest.TestCase):
             self.assertTrue(set(p.get("graph", [])) <= set(r.STEPS), k)
             self.assertTrue(p.get("rule") is None or p["rule"] in r.RULES, k)
 
+    def test_a_lookup_reads_the_manifest_once(self):
+        """Every reading looks its entry up; with the files parsed anew for each entry a graph of one node took 21 seconds
+        and the script lost its budget on the small graphs of a fuzz (seed 20261231232: 19 pairs without the reading)."""
+        import yaml
+        r.entries.cache_clear()
+        with unittest.mock.patch.object(yaml, "load", wraps=yaml.load) as load:
+            self.assertEqual(r.entry_of("betweenness")[0], "core")
+            r.entry_of("gt_plfit_xmin")
+        self.assertEqual(load.call_count, len(list(common.manifest_files())))
+        self.assertRaises(KeyError, r.entry_of, "no_such_entry")
+
     def test_steps(self):
         fx = net([(0, 1, 2), (1, 0, 3), (1, 1, 5), (2, 3, 0)])
         self.assertEqual([w for _a, _b, w in ties(r.STEPS["one_edge"](fx))][0], 2.0)

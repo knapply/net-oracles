@@ -1707,7 +1707,7 @@
   "reproduction_output": "from 2 to 3: distance 4 over 2 paths\n5 5 6 4 9",
   "observed": "counts[2, 3] = 2 for the undirected valued 4-node network of the program, with gdist[2, 3] = 4. loadcent and betweenness with ignore.eval = FALSE take over the counts.",
   "expected": "1: the walks from node 2 to node 3 are 2-3 (5), 2-1-3 (5), 2-4-3 (6) and 2-1-4-3 (2 + 1 + 1 = 4), so one shortest path, of length 4.",
-  "evidence": "The distances are right and only the path counts are wrong. An evaluation in exact arithmetic and NetworkX agree with each other on every weighted network compared. sna 2.7.2 and 2.8 give the same; the cause is not known: the tool was run as a black box.",
+  "evidence": "The distances are right and only the path counts are wrong. An evaluation in exact arithmetic and NetworkX agree with each other on every weighted network compared. sna 2.7.2 and 2.8 give the same. The tool was run as a black box. One rule gives all its counts and loads on every network tried (11,298 rows of counts and the loads of 1,431 weighted networks, sna 2.7.2): the nodes wait in a list sorted by distance, and a node whose distance falls while it is first in the list, with others behind it, is not taken out, so that its arcs are gone through a second time and every shortest path through it counts twice.",
   "references": [
    "brandes2001faster",
    "butts2008sna"
@@ -3873,6 +3873,26 @@
   "last_tested": {
    "version": "11.3",
    "date": "2026-12-24"
+  }
+ },
+ {
+  "id": "F381",
+  "tool": "graphblas",
+  "version": "2023.10.0",
+  "measure": "eigenvector",
+  "kind": "limitation",
+  "status": "reproduced",
+  "title": "With negative weights eigenvector centrality can be the vector of another eigenvalue",
+  "reproduction": "import networkx as nx\nG = nx.Graph()\nG.add_edge(0, 1, weight=-0.5)\nfor backend in ('graphblas', None):\n    x = nx.eigenvector_centrality(G, weight='weight', backend=backend)\n    x = {v: round(float(s), 4) for v, s in x.items()}\n    print(backend or 'networkx', x, 'eigenvalue', -0.5 * x[1] / x[0])",
+  "reproduction_env": "graphblas",
+  "reproduction_output": "graphblas {0: 0.7071, 1: 0.7071} eigenvalue -0.5\nnetworkx {0: 0.7071, 1: 0.7071} eigenvalue -0.5",
+  "observed": "Two equal scores, which solve lambda x = A x for lambda = -0.5. NetworkX's own eigenvector_centrality returns the same.",
+  "expected": "The documentation asks for the vector of the eigenvalue of largest modulus that is positive: 0.5, whose vector is (0.7071, -0.7071) or its negative, or a refusal.",
+  "evidence": "The power iteration on A + I starts from a vector of equal numbers and never leaves the vectors orthogonal to the leading one where the leading one sums to 0. The documentation calls that start \"a safe choice\" with which a projection on the leading vector \"certainly happens\"; that holds for weights that are not negative (Perron and Frobenius), and it promises nonnegative values. So a negative weight is outside what it covers, a missing input check, and this is a limitation. The vector is wrong, not only its sign. NetworkX's eigenvector_centrality_numpy does not iterate from that start. No sign of a vector whose entries sum to 0 is documented, so the definition of eigenvector_weighted_networkx gives no value there.",
+  "references": [],
+  "last_tested": {
+   "version": "2023.10.0",
+   "date": "2026-12-25"
   }
  },
  {

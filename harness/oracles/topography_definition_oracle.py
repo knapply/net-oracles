@@ -503,7 +503,14 @@ def eigenvector(fx, e):
             return None
         x = x / x[int(np.argmax(np.abs(x)))]
     else:
+        # Unit norm, the sum positive. NetworkX documents nonnegative values, which fixes the sign of a vector without
+        # entries of both signs; for one with both (negative weights) no document names a sign, and the sum decides, as in
+        # NetworkX's code (norm = sign(sum) * ||x||) and in every power iteration from a vector of equal numbers. Where
+        # the sum is 0 to the rounding of an eigensolver nothing fixes the sign: no value (the edge 0 - 1 of weight -0.15:
+        # (1, -1) / sqrt(2) or its negative). A power iteration from equal numbers misses the vector there (F381).
         x = x / np.linalg.norm(x)
+        if (x < 0).any() and abs(x.sum()) <= n * 1e-13 + 2 * math.sqrt(n) * angle(m, undirected):
+            return None
     return [float(v) for v in x]
 
 
@@ -519,7 +526,19 @@ DETERMINED = 1e-5
 
 def determined(m, vals, vecs, k, symmetric):
     """Whether double precision determines the eigenvector k of m (eigenpairs vals, vecs) to an
-    angle of DETERMINED: n u ||m||_2 ||S||_2 <= DETERMINED, S the group inverse of m - lambda I."""
+    angle of DETERMINED."""
+    return angle_of(m, vals, vecs, k, symmetric) <= DETERMINED
+
+
+def angle(m, symmetric):
+    """angle_of the leading eigenvector of m."""
+    vals, vecs = np.linalg.eigh(m) if symmetric else np.linalg.eig(m)
+    return angle_of(m, vals, vecs, int(np.argmax(vals.real)), symmetric) if len(vals) > 1 else 0.0
+
+
+def angle_of(m, vals, vecs, k, symmetric):
+    """n u ||m||_2 ||S||_2, S the group inverse of m - lambda I: the angle a backward-stable solver may leave between the
+    eigenvector k it returns and the exact one; infinite where S has no value."""
     n = m.shape[0]
     u = 2.0 ** -53
     norm = float(np.linalg.norm(m, 2))
@@ -533,14 +552,14 @@ def determined(m, vals, vecs, k, symmetric):
         y = yl[:, int(np.argmin(np.abs(wl - lam)))]
         yx = complex(y @ x)
         if abs(yx) == 0:
-            return False
+            return math.inf
         p = np.outer(x, y) / yx
         try:
             s = np.linalg.inv(m - lam * np.eye(n) + p) - p
         except np.linalg.LinAlgError:
-            return False
+            return math.inf
         s_norm = float(np.linalg.norm(s, 2))
-    return n * u * norm * s_norm <= DETERMINED
+    return n * u * norm * s_norm
 
 
 # ---- Driver --------------------------------------------------------------------

@@ -135,6 +135,7 @@ class = "oracle_bug"
 group = "O11"
 against = ["definition", "pyigraph"]
 # the definition counts more arcs than NetworkX (F133), so its coefficient can exist: any value of [-1, 1]
+# a coefficient is at most 1, and the residue that stands in its place at most 1e-6 (the cause bounds it on the graph)
 within = {abs = 1.000001, nonfinite = "any"}
 cause = "even_ends_variance_zero_kept"
 what = "NetworkX returns a coefficient where it is 0/0: when the arcs between even nodes, the ones it keeps, all end at one degree the variance is 0 and the coefficient is undefined, but NetworkX's floating-point sums leave a value near 0 (2.8e-8); the definition, which counts every arc that leaves an even node, is undefined too or has a value of its own"
@@ -178,10 +179,11 @@ tool = "sna"
 class = "oracle_bug"
 group = "O12"
 against = ["definition"]
-within = {pairs = 0.52}
+# what sna's rule costs on the graph itself, its values worked out node by node
+within = {derived = "sna_load_gap"}
 outside = true
-cause = "valued_or_one_way"
-what = "sna's valued load centrality: geodist's shortest-path counts are wrong on valued networks (F094), and loadcent on a digraph with a single arc gives each end 1 where its own endpoint credit is 2 (F101)"
+cause = "loads_of_sna"
+what = "sna's valued load centrality: a node whose distance falls while it heads the list of nodes to visit stays in the list, and its arcs are gone through a second time, so its paths count twice (F094), and loadcent on a digraph with a single arc gives each end 1 where its own endpoint credit is 2 (F101)"
 
 [[key]]
 entry = "cx_resistance"
@@ -346,6 +348,7 @@ class = "oracle_bug"
 group = "O41"
 against = ["definition"]
 within = {derived = "shifted_weight_digits"}
+cause = "lightest_of_shifted_weights"
 what = "NetworkX overwrites the weights by 2 max - min + 1 - w and takes the shift off again in the result, in double precision (F270): weights far below the largest come back without their digits. On seven nodes with weights from 1.6e-5 to 8.4e5 the arborescence of weight 0.0076926781 weighs 0.0076926784"
 
 [[key]]
@@ -355,6 +358,7 @@ class = "oracle_bug"
 group = "O41"
 against = ["definition"]
 within = {derived = "shifted_weight_digits"}
+cause = "heaviest_of_shifted_weights"
 what = "As for tree_min_arborescence (F270), with the shift w - 2 min + max + 1: the arcs 0 -> 1 (0.001) and 1 -> 2 (1e12) come back with 0.0009765625 for the first"
 
 # The manifest declares the difference on graphs with fractional weights, where it is held to the same reading.
@@ -378,7 +382,7 @@ tool = "networkx"
 class = "oracle_bug"
 group = "O23"
 when = ["directed"]
-within = {abs = 0.06}
+within = {derived = "greedy_group_gap"}
 cause = "group_updated_twice"
 what = "As for nxo_prominent_value_options (F115), with greedy = True: the greedy search updates the path betweenness after each member with the same guard, so on directed graphs the value it reports for its group is too large; on s031_mutual (11 nodes, 44 arcs) NetworkX reports 0.47 for the group [0, 5, 2], whose exact group betweenness (group_betweenness_centrality, NetworkX's own) is 24.714 over 8 * 7 ordered pairs, 0.44, the definition oracle's value"
 
@@ -574,6 +578,7 @@ class = "oracle_bug"
 group = "O31"
 against = ["definition", "networkx", "graphblas", "rustworkx"]
 # scores that add to 1: the residue, scaled to sum 1, against the vector
+# two vectors without a negative element, each of sum 1, and one may be all at one node (the case): no less will do
 within = {abs = 1.0}
 cause = "few_scores_above_zero"
 what = "scikit-network's HITS (F120): the sign of a singular vector is the one more of its entries have, the rounding residue on entries that are exactly 0 counted, so where few hub scores are nonzero the vector is taken with the wrong sign, clipped to 0, and the residue is what is returned, scaled to sum 1"
@@ -585,6 +590,7 @@ class = "oracle_bug"
 group = "O31"
 against = ["definition", "networkx", "graphblas", "rustworkx"]
 # scores that add to 1: the residue, scaled to sum 1, against the vector
+# two vectors without a negative element, each of sum 1, and one may be all at one node (the case): no less will do
 within = {abs = 1.0}
 cause = "few_scores_above_zero"
 what = "scikit-network's HITS (F120): the sign of a singular vector is the one more of its entries have, the rounding residue on entries that are exactly 0 counted, so where few authority scores are nonzero the vector is taken with the wrong sign, clipped to 0, and the residue is what is returned, scaled to sum 1"
