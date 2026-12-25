@@ -1436,11 +1436,11 @@ eigenvector_undirected:
       call: >-
         gt.eigenvector(g read undirected, epsilon = 1e-15)[1], signed to a positive sum, scaled to largest 1
         (graphtool_core_oracle.py)
-      differs_when: [edgeless]
-      reason: >-
-        Without edges every vector is an eigenvector of the zero matrix and the entry takes all ones
-        (as igraph). graph-tool documents the zero vector there and writes it for a directed
-        network, but for an undirected one an arbitrary unit vector (Defect F406).
+      undefined_when: [edgeless]
+      undefined_reason: >-
+        Without edges every vector is an eigenvector of the zero matrix, and the definition and igraph
+        have no value either. graph-tool documents the zero vector there and writes it for a directed
+        network, but for the undirected reading taken here an arbitrary unit vector (Defect F406).
 eigenvector_sna:
   params: {fn: eigenvector, mode: out, scale: unit, loops: ignore, simple: true}
   applies_to: any
