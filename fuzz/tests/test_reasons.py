@@ -42,6 +42,8 @@ def values(node: ast.expr, names: dict[str, list[ast.expr]]) -> list:
     if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Pow, ast.Mult)):
         a, b = (values(e, names)[0] for e in (node.left, node.right))
         return [a ** b if isinstance(node.op, ast.Pow) else a * b]
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        return [a + b for a in values(node.left, names) for b in values(node.right, names)]
     if isinstance(node, ast.Name):
         return [v for e in names.get(node.id, []) for v in values(e, names)]
     if isinstance(node, ast.IfExp):
@@ -63,8 +65,8 @@ def values(node: ast.expr, names: dict[str, list[ast.expr]]) -> list:
     return []
 
 
-def reasons(script: Path) -> set[str]:
-    """What the script can say after `declined: `."""
+def reasons(script: Path, call_of: str = "unit.Declined") -> set[str]:
+    """What the script can say after `declined: `, or with unit.Refused after `refused: `."""
     text = script.read_text(encoding="utf-8")
     if script.suffix == ".R":
         return set(re.findall(r'\bdecline\(\s*"([^"]+)"', text))
@@ -72,9 +74,9 @@ def reasons(script: Path) -> set[str]:
     names = assigned(tree)
     for call in ast.walk(tree):
         what = ast.unparse(call.func) if isinstance(call, ast.Call) else ""
-        if what == "unit.Declined":
+        if what == call_of:
             found = [v for v in values(call.args[0], names) if v]
-        elif what == "unit.within":
+        elif what == "unit.within" and call_of == "unit.Declined":
             unit = values(call.args[2], names)[0] if len(call.args) > 2 else "nodes"
             found = [f"more than {v} {unit}" for v in values(call.args[1], names)]
         else:
@@ -102,7 +104,34 @@ def problems(scripts: list[Path], stops: list[dict]) -> list[str]:
     return out
 
 
+def refusals(scripts: list[Path], stops: list[dict]) -> list[str]:
+    """A definition calls no tool, so what it says after `refused: ` is its own words too: the same two
+    directions, by the text alone (a line may ask for a tag)."""
+    out = []
+    for s in scripts:
+        lines = [r for r in stops if r["script"] == s.name and r["output"].pattern.startswith("^refused: ")]
+        said = {f"refused: {x}" for x in reasons(s, "unit.Refused")}
+        out += [f"{s.name}: no line for: {x}" for x in sorted(said) if not any(r["output"].search(x) for r in lines)]
+        out += [f"{s.name}: the script never says {r['output'].pattern}" for r in lines
+                if not any(r["output"].search(x) for x in said)]
+    return out
+
+
 class Reasons(unittest.TestCase):
+    def test_every_refusal_of_a_definition_has_its_line(self):
+        scripts = [s for s in sorted(ORACLES.glob("*definition_oracle.py")) if run.selected(s)]
+        self.assertGreater(sum(1 for s in scripts if reasons(s, "unit.Refused")), 15)
+        self.assertEqual(refusals(scripts, triage.load_silences()[0]), [])
+
+    def test_a_planted_refusal_is_seen(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s = Path(tmp) / "plant_definition_oracle.py"
+            s.write_text('NO = "no ties"\ndef cell(v, s, fx):\n    raise unit.Refused(NO + (" left" if v else ""))\n')
+            line = {"script": s.name, "output": re.compile("^refused: no ties( left)?$"), "min_n": 0}
+            self.assertEqual(refusals([s], [line]), [])
+            self.assertEqual(len(refusals([s], [])), 2)
+            self.assertEqual(len(refusals([s], [line, dict(line, output=re.compile("^refused: no nodes$"))])), 1)
+
     def test_every_reason_of_the_lane_has_its_line(self):
         scripts = [s for s in sorted(ORACLES.iterdir()) if s.suffix in (".py", ".R") and run.selected(s)]
         self.assertGreater(sum(1 for s in scripts if reasons(s)), 40)

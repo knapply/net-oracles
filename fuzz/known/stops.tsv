@@ -445,3 +445,29 @@ graphtool_matrices_oracle.py	^declined: no nodes$		0	the measure is of what the 
 graphtool_matrices_oracle.py	^declined: the weights add up to 0: 0/0, which graph-tool fills with zeros$		0	the formula divides by the value
 graphtool_core_oracle.py	time limit		127	the time limit of one graph: a dense graph of 127 nodes reached it in a hosted run of 250 graphs, none of fewer nodes
 graphtool_more_oracle.py	time limit		107	the time limit of one graph: five graphs of 107 to 140 nodes reached it in a hosted run of 250 graphs, none of fewer nodes
+approx_centrality_definition_oracle.py	^refused: group closeness needs a connected network of two nodes or more$		0	the measure is not defined on such a graph, and the definition says so
+approximation_definition_oracle.py	^refused: fewer than three nodes: a source would be its own target$		0	the measure is of what the graph lacks
+backbone_definition_oracle.py	^refused: the marginal likelihood filter counts unit weights: a fractional weight is no count$		0	the null model is of counts
+bipartite_nx_definition_oracle.py	^refused: an edge joins two nodes of one side of the split: not a bipartition$		0	the measure is not defined on such a graph, and the definition says so
+bipartite_nx_definition_oracle.py	^refused: no matching covers the smaller side: no full matching$		0	the measure is not defined on such a graph, and the definition says so
+bipartite_nx_definition_oracle.py	^refused: one side of the split is empty: no biadjacency to rank$		0	the measure is not defined on such a graph, and the definition says so
+bipartite_nx_definition_oracle.py	^refused: the double cover is disconnected or has no perfect matching: extendability is not defined$		0	the measure is not defined on such a graph, and the definition says so
+bipartite_nx_definition_oracle.py	^refused: the graph has an odd cycle [(]or a loop[)]: not bipartite$		0	the measure is not defined on such a graph, and the definition says so
+bmatching_definition_oracle.py	^refused: edges of equal weight compete for a node: the greedy matching is not fixed by the weights$		0	the answer is not one value there
+community_nx_definition_oracle.py	^refused: fewer nodes than the sets asked for$		0	the measure is of what the graph lacks
+flow_definition_oracle.py	^refused: fewer nodes than terminals: a source would be a sink, no flow problem$		0	the measure is of what the graph lacks
+graph_theory_definition_oracle.py	^refused: no cut-off with two distinct degrees in its tail$		0	the fit has no maximum there
+graph_theory_definition_oracle.py	^refused: no cut-off with two distinct degrees in its tail and an exponent in the bound$		0	the fit has no maximum there
+graph_theory_definition_oracle.py	^refused: no degree above the cut-off: the likelihood has no maximum$		0	the fit has no maximum there
+graph_theory_definition_oracle.py	^refused: one observation: the corrected exponent is 1, where no distribution exists$		0	the fit has no maximum there
+inference_definition_oracle.py	^refused: one node: nacf's divisor n - 1 is 0$		0	the measure is of what the graph lacks
+nx_shims_definition_oracle.py	^refused: not enumerated above twelve nodes$		13	size limit of the script: every cycle, order or path is listed
+random_walks_definition_oracle.py	^refused: a negative weight is no step probability$		0	the formula has no real value or no probability there
+readings_definition_oracle.py	^refused: no cut-off with two distinct degrees in its tail$		0	the fit has no maximum there
+rewiring_definition_oracle.py	^refused: a self-loop: the coefficient is defined on simple graphs$		0	the measure is not defined on such a graph, and the definition says so
+roles_definition_oracle.py	^refused: k dimensions need more than k nodes$		0	the measure is of what the graph lacks
+spectral_matrices_definition_oracle.py	^refused: a negative weight can make a degree negative, whose square root is not real$		0	the formula has no real value or no probability there
+spectral_matrices_definition_oracle.py	^refused: the Ihara-Bass formula with the simple adjacency matrix holds on simple graphs only$		0	the measure is not defined on such a graph, and the definition says so
+spectral_matrices_definition_oracle.py	^refused: the modularity matrix A - k k' / 2m divides by zero without edges$		0	the formula divides by the value
+steiner_definition_oracle.py	^refused: no single answer: a disconnected network, a parallel edge or a negative weight$		0	the answer is not one value there
+trees_random_definition_oracle.py	^refused: a disconnected network has no spanning tree$		0	the measure is not defined on such a graph, and the definition says so
