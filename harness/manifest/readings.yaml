@@ -3076,3 +3076,54 @@ centralization_closeness_sna_as_sna:
         divided by (n-1)^2/n on a digraph, the value sna's closeness gives for tmaxdev = TRUE
         (finding F043), and by (n-1)(n-2)/(2n-3) on an undirected network (entry
         centralization_closeness_sna)
+
+cx_cfb_raw_as_netrankr:
+  params: {fn: reading, of: cx_cfb_raw, tool: netrankr, graph: [one_edge, no_loops]}
+  applies_to: undirected
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-9}
+  oracles:
+    definition:
+      call: >-
+        the definition of cx_cfb_raw on the network as netrankr reads it: parallel edges as
+        one, and no loops
+      undefined_when: [directed, disconnected]
+      undefined_on: [single_node]
+      undefined_reason: As for netrankr's side of cx_cfb_raw, whose undefined_reason says why.
+
+gb_cycle_count_as_ergm:
+  params: {fn: reading, of: gb_cycle_count, tool: ergm, graph: [one_edge, no_loops]}
+  applies_to: any
+  non_numbers: [NA]
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        the definition of gb_cycle_count on the network as our script hands it to ergm: parallel
+        edges as one, and no loops
+
+project_first_as_igraph:
+  params: {fn: reading, of: project_first, tool: igraph, graph: [unit_weights], with: {weight: product}}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        igraph's multiplicity, fitted to its output: the number of paths of two edges that join two
+        nodes of the first mode, each of several parallel edges its own, so m_ik m_jk for every shared
+        partner k (entry project_first)
+      undefined_when: [onemode]
+      undefined_reason: Projections apply to two-mode networks only.
+
+project_second_as_igraph:
+  params: {fn: reading, of: project_second, tool: igraph, graph: [unit_weights], with: {weight: product}}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        igraph's multiplicity, fitted to its output: the number of paths of two edges that join two
+        nodes of the second mode, each of several parallel edges its own, so m_ik m_jk for every shared
+        partner k (entry project_second)
+      undefined_when: [onemode]
+      undefined_reason: Projections apply to two-mode networks only.

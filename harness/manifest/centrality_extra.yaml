@@ -626,6 +626,11 @@ cx_cfb_raw:
         has no value for a single node; its resistance distance
         (type = "dist_resist", "depend_curflow") is defined only for
         connected graphs and raises an error otherwise.
+      expect: [{same_as: definition/cx_cfb_raw_as_netrankr}]
+      differs_when: [multi_edges]
+      reason: >-
+        netrankr reads the network as simple, so parallel edges carry the current of one; the
+        definition gives each its conductance of 1.
 
 cx_cfb_weighted:
   non_numbers: [nan]

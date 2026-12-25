@@ -243,6 +243,12 @@ gb_cycle_count:
       call: "len(list(nx.simple_cycles(M)))"
     ergm:
       call: "sum(summary(nw ~ cycle(2:n))) directed, cycle(3:n) undirected"
+      expect: [{same_as: definition/gb_cycle_count_as_ergm}]
+      differs_when: [loops, multi_edges]
+      reason: >-
+        The network our script builds has neither loops nor parallel edges, and the term counts cycles
+        from length 2 (directed) or 3: a loop and a pair joined by parallel undirected edges, one
+        cycle each by the definition, are not in its count.
 
 gb_mcb_weight:
   non_numbers: [NA]

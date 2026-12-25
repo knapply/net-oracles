@@ -81,7 +81,9 @@ import spectral_definition_oracle  # noqa: E402
 import structure_nx_definition_oracle  # noqa: E402
 import subgroups_definition_oracle  # noqa: E402
 import topography_definition_oracle  # noqa: E402
+import traversal_b_definition_oracle  # noqa: E402
 import trees_definition_oracle  # noqa: E402
+import twomode_definition_oracle  # noqa: E402
 
 ORACLE = "definition"
 AREA = "readings"
@@ -117,7 +119,9 @@ UNITS = {
     "structure_nx": structure_nx_definition_oracle,
     "subgroups": subgroups_definition_oracle,
     "topography": topography_definition_oracle,
+    "traversal_b": traversal_b_definition_oracle,
     "trees": trees_definition_oracle,
+    "twomode": twomode_definition_oracle,
 }
 
 

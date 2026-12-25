@@ -559,9 +559,12 @@ louvain_quality_weighted:
     gephi:
       call: "Gephi toolkit 0.11.3: mean over 20 runs, on the main thread of a fresh JVM, of Modularity (setRandom(false), setUseWeight(true), setResolution(1.0)).getModularity() (oracles/system/gephi/Oracle.java, Louvain20.java)"
       expect: [{le: true}]
+      differs_when: [loops]
       differs_on: [real_small_activsg200]
       reason: >-
-        Gephi's search stops at a poorer partition of this network. All 20 of its runs
+        With a loop Gephi reports the modularity of the network without it: on cut_node_multi (a node with
+        loops of weight 4 and 1) 10/49, the highest there is without the loops, where NetworkX and igraph
+        count each loop and reach 0.292. On activsg200 Gephi's search stops at a poorer partition of the network. All 20 of its runs
         (setRandom(false), so the nodes in order) end at the same partition, 0.85877, against a mean
         of 0.86576 for NetworkX (2,000 seeds: 0.86374 to 0.86625, never as low) and 0.86585 for
         igraph. It is the partition and not the scale: the modularity of Gephi's own partitions,

@@ -463,7 +463,7 @@ why = "The rows say which reference values that look like the marker -1 are genu
 items = [
   "harness/inband_markers.tsv: rows of bct: + bct / assortativity_degree / -1",
   "harness/inband_markers.tsv: rows of bctpy: + bctpy / assort_degree / -1",
-  "harness/inband_markers.tsv: rows of definition: + definition / assort_degree / -1, definition / assort_degree_pearson / -1, definition / assort_degree_subset / -1, definition / assort_degree_subset_both_ends / -1, definition / assortativity_degree / -1, definition / assortativity_degree_networkx / -1 and 3 more (de8fe4fe3e)",
+  "harness/inband_markers.tsv: rows of definition: + definition / assort_degree / -1, definition / assort_degree_as_bctpy / -1, definition / assort_degree_pearson / -1, definition / assort_degree_subset / -1, definition / assort_degree_subset_both_ends / -1, definition / assortativity_degree / -1 and 6 more (85fe4715e4)",
   "harness/inband_markers.tsv: rows of graphtool: + graphtool / assortativity_degree / -1, graphtool / assortativity_degree_networkx / -1, graphtool / assortativity_nominal_undirected / -1",
   "harness/inband_markers.tsv: rows of homophily: + homophily / assortativity_degree / -1, homophily / assortativity_nominal_undirected / -1",
   "harness/inband_markers.tsv: rows of igraph: + igraph / assortativity_degree / -1, igraph / assortativity_nominal_undirected / -1, igraph / bonacich_sna / -1, igraph / bonacich_unit / -1",
@@ -1107,15 +1107,6 @@ items = [
 ]
 
 [[loosened]]
-from = "commit"
-why = "Non-numbers in the sized values are held to what the entry declares; graph-tool's Onnela clustering without a positive weight. graph-tool divides by 0 where no weight is above 0 and gives -inf to every node in a triangle: declared, with a case. The bctpy script gives no value there, where it had left out the scaling the toolbox asks for. golden_audit nonnumbers reads harness/golden-sized too, with planted faults."
-commits = ["fc3fccc09"]
-items = [
-  "average_clustering_onnela: non_numbers: + -inf",
-  "clustering_onnela: non_numbers: + -inf",
-]
-
-[[loosened]]
 from = "item"
 why = "ergm's triad census is written for directed networks and its transitivity ratio for undirected ones, as the list of networks and its reason said before. Four networks came later and were not on the lists; the tag names the condition, so the next network needs no line. No network that had a value loses it."
 items = [
@@ -1130,6 +1121,15 @@ why = "The step called its fixtures by `ls`, which took LICENCES.txt for a netwo
 items = [
   "replay.yml: commands: - echo \"verify exit $?\"",
   "replay.yml: commands: - python -m runner verify --candidate cand --refs harness --pin --jobs 4... (b6ae04c11e)",
+]
+
+[[loosened]]
+from = "commit"
+why = "Non-numbers in the sized values are held to what the entry declares; graph-tool's Onnela clustering without a positive weight. graph-tool divides by 0 where no weight is above 0 and gives -inf to every node in a triangle: declared, with a case. The bctpy script gives no value there, where it had left out the scaling the toolbox asks for. golden_audit nonnumbers reads harness/golden-sized too, with planted faults."
+commits = ["fc3fccc09"]
+items = [
+  "average_clustering_onnela: non_numbers: + -inf",
+  "clustering_onnela: non_numbers: + -inf",
 ]
 
 [[loosened]]
