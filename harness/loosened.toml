@@ -2238,3 +2238,18 @@ items = [
   "walktrap_weighted/igraph: differs_when: + loops, multi_edges",
   "worlds_closeness/networkx: differs_when: + directed, undirected",
 ]
+
+[[loosened]]
+from = "item"
+why = "graphblas-algorithms' two HITS vectors are held to the leading singular subspace of the network it is given, whose parallel edges are one edge. The same number of vectors passes: on a network without parallel edges the rule is the old one, and on one with them the vectors of the graph that counts each edge no longer pass."
+items = [
+  "hits_authorities_networkx/graphblas: convention: none -> {\"parallel\": \"once\"}",
+  "hits_hubs_networkx/graphblas: convention: none -> {\"parallel\": \"once\"}",
+]
+
+[[loosened]]
+from = "item"
+why = "The run's values are asked for in two parts, whose patterns together hold every entry once (runner/tests/test_units.py), and its wall limit of a cell rises from 1800 to 3600 s, since NetworkX's small-world omega on real_small_senate_month was stopped at 1800 s. The step compares bytes and measures no speed."
+items = [
+  "runner.yml: commands: - python -m runner emit --tool \"$TOOL\" --out harness/golden --jobs 4 --w... (47ae1a0ba5)",
+]
