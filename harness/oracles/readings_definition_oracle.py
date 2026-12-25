@@ -206,14 +206,21 @@ STEPS = {
 
 
 @lru_cache(maxsize=None)
-def entry_of(name: str):
-    """(area, spec) of a manifest entry, read whatever NETORACLES_MANIFEST_ONLY narrows a run to."""
+def entries() -> dict[str, tuple[str, dict]]:
+    """{entry: (area, spec)} of the whole manifest. Read once: a reading looks its entry up, some 190 of them on every
+    graph, and to read the files anew for each took 20 of the 21 seconds of a graph of one node, so that a deep fuzz
+    (seed 20261231232) spent its time for this script on the small graphs and had no reading of the others."""
     import yaml
+    out: dict = {}
     for p in common.manifest_files():
-        spec = (yaml.load(p.read_text(), getattr(yaml, "CSafeLoader", yaml.SafeLoader)) or {}).get(name)
-        if spec is not None:
-            return p.stem, spec
-    raise KeyError(name)
+        for name, spec in (yaml.load(p.read_text(), getattr(yaml, "CSafeLoader", yaml.SafeLoader)) or {}).items():
+            out.setdefault(name, (p.stem, spec))
+    return out
+
+
+def entry_of(name: str):
+    """(area, spec) of a manifest entry, read whatever NETORACLES_MANIFEST_ONLY narrows a run to. Not to be written to."""
+    return entries()[name]
 
 
 def evaluated(fx, e):

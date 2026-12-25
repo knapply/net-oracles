@@ -23,4 +23,5 @@ toothless_keys = 3
 # 29 to 24 (fuzz-last4): five whose causes compute the value
 # 24 to 24 (fuzz-last5): five went, whose graphs were found or whose pair of tools got a key of its own (C34, H15, O27); five came
 # (O9 for both tools, O47, O50, C53)
-loose_keys = 24
+# 24 to 23 (fuzz-last6): sna's loads are worked out (O12)
+loose_keys = 23

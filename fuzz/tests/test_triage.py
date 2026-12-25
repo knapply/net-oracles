@@ -414,7 +414,7 @@ class SidesOfAKeyThatNamesNone(unittest.TestCase):
     def test_two_laws_apart_bear_out_the_third_sides_fault(self):
         from fuzz import leiden_runs
         a, b = self.sample((5, 190), (3, 10)), self.sample((4, 150), (5, 50))
-        one = leiden_runs.networkx_rows(60, tuple((u, v, 1) for u, v, _w in self.CYCLE), ("cpm", 0.1), 200)
+        one = list(leiden_runs.networkx_rows(60, tuple((u, v, 1) for u, v, _w in self.CYCLE), ("cpm", 0.1), 200))
         got = self.judged(a, b, one)
         self.assertEqual(got, {("leidenalg", "networkx"): "known", ("leidenalg", "pyigraph"): "known", ("networkx", "pyigraph"): "known"})
         # a sample as short of both that is not what one iteration gives
@@ -705,7 +705,7 @@ class Cause(unittest.TestCase):
             sides = {"leidenalg": other, "networkx": nx, "pyigraph": other}
             return committed("leiden_seeds_cpm", sides, edges, meta["n"], tags=meta["tags"]).get(("leidenalg", "networkx"))
         ties = triage.weighted_edges((ROOT / "fuzz" / "cases" / name / "edges.csv").read_text())
-        one = leiden_runs.networkx_rows(60, tuple((u, v, 1) for u, v, _w in ties), ("cpm", 0.1), 200)
+        one = list(leiden_runs.networkx_rows(60, tuple((u, v, 1) for u, v, _w in ties), ("cpm", 0.1), 200))
         self.assertEqual(status(one), "known")
         self.assertEqual(status([less] * 150 + [least] * 50), "unknown")                           # as short, another sample
         self.assertEqual(status([*one[:199], best]), "unknown")                                    # one seed of 200 is off
@@ -833,7 +833,8 @@ class Cause(unittest.TestCase):
                 held = entry == "tree_minimal_branching"
                 got = committed(entry, {"definition": [0.001], "networkx": [0.0009765625]}, [(0, 1, 0.001), (0, 1, 1e12)], 2, directed=True,
                                 named={f"{entry}_as_networkx": {"definition": [reading]}} if held else None)
-                self.assertEqual(set(got.values()), {want if held else "known"}, entry)
+                # the greatest of the two arcs is 1e12: 0.001 is nobody's value there
+                self.assertEqual(set(got.values()), {want if held else "unknown" if entry == "tree_max_arborescence" else "known"}, entry)
         import networkx as nx
         sys.path[:0] = [str(ROOT / "harness"), str(ROOT / "harness" / "oracles")]
         import readings_definition_oracle as readings
@@ -891,7 +892,9 @@ class Cause(unittest.TestCase):
                                       "3,4,1.943725\n")
         tags = ["fractional_weights", "loops", "not_strongly_connected", "onemode", "unsorted_edges", "weighted"]
         hubs = [0.0, 0.1339745962155, 3.4e-13, 0.0, 3.4e-13, 0.3660254037842, 0.5, 0.0]
-        for sk, want in (([0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.5], "known"), ([0.0, 0.2, 0.3, 0.0, 0.0, 0.0, 0.0, 0.5], "unknown"),
+        for sk, want in (([0.0, 0.0, 0.5, 0.0, 0.25, 0.0, 0.0, 0.25], "known"),
+                         ([0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.5], "unknown"),      # of two signs the one more entries have: 3
+                         ([0.0, 0.2, 0.3, 0.0, 0.0, 0.0, 0.0, 0.5], "unknown"),
                          ([0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0], "unknown")):
             got = committed("hits_hubs_networkx", {"definition": [x if x > 1e-9 else 0.0 for x in hubs], "graphblas": hubs,
                                                    "sknetwork": sk}, edges, 8, directed=True, tags=tags)
