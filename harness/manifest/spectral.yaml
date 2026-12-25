@@ -201,13 +201,14 @@ pagerank_weighted:
     networkx:
       note: The stopping rule and its bound are those of pagerank_networkx.
       call: "nx.pagerank(G, weight = 'weight', tol = 1e-13 / max(n, 10))"
-      undefined_on: [real_small_senate_month]
+      undefined_on: [cut_node_multi, real_small_senate_month]
       undefined_reason: >-
         Negative weights are outside the measure's domain (lengths, transition
         probabilities, attenuated walks): no value is defined, although the oracle computes
         numbers from them. senate_month: negative weights. A random-walk transition matrix
         needs non-negative weights; with negative ones the power iteration does not converge
-        (NetworkX: PowerIterationFailedConvergence).
+        (NetworkX: PowerIterationFailedConvergence). cut_node_multi: NetworkX's walk takes a loop of an
+        undirected network once, the entry twice, so the script writes nothing where one is.
       undefined_when: [negative_weights]
     pyigraph:
       call: "python-igraph: g.pagerank(damping=0.85, weights=w)"

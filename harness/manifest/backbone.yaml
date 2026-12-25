@@ -35,6 +35,7 @@
 #   stat   runner only: pvalues (default) | kept
 
 bb_disparity:
+  non_numbers: [nan]
   params: {fn: weighted_backbone, model: disparity}
   applies_to: undirected
   requires_weights: true
@@ -124,6 +125,7 @@ bb_disparity_directed:
         formula on the arcs of non-zero weight reproduces backbone to 1e-16 there.
 
 bb_lans:
+  non_numbers: [nan]
   params: {fn: weighted_backbone, model: lans}
   applies_to: undirected
   requires_weights: true
@@ -183,6 +185,7 @@ bb_lans_directed:
         (Serrano et al.).
 
 bb_mlf:
+  non_numbers: [nan]
   params: {fn: weighted_backbone, model: mlf}
   applies_to: undirected
   requires_weights: true

@@ -477,13 +477,12 @@ clustering_onnela:
         4-4 3.778844, 0-4 0.118693, 2-3 3.21633) node 0 has one triangle, 0-1-4, and
         cbrt(2.974064 x 2.669365 x 0.118693) = 0.980380; over the loop's 3.778844 that is
         0.259439 (NetworkX), over 3.21633 it is 0.304813 (the definition). NetworkX leaves the
-        loop out of the degree, so the scale is the only difference; no fixture is weighted,
-        undirected and has loops.
+        loop out of the degree, so the scale is the only difference; the one small fixture
+        that is weighted, undirected and has loops, cut_node_multi, has parallel edges too.
       undefined_reason: >-
         nx.clustering refuses a multigraph (NetworkXNotImplemented), and a Graph keeps one weight
-        per pair of nodes, so parallel weighted edges cannot be handed to it. Seen on
-        real_mid_activsg2000 and real_mid_activsg10k; no small fixture is weighted, undirected and
-        has parallel edges.
+        per pair of nodes, so parallel weighted edges cannot be handed to it. So on
+        cut_node_multi, real_mid_activsg2000 and real_mid_activsg10k.
     bctpy:
       call: "bct.clustering_coef_wu(W / max(W))"
       expect: [{same_as: definition/clustering_onnela_as_bctpy}]
@@ -519,13 +518,12 @@ average_clustering_onnela:
         4-4 3.778844, 0-4 0.118693, 2-3 3.21633) node 0 has one triangle, 0-1-4, and
         cbrt(2.974064 x 2.669365 x 0.118693) = 0.980380; over the loop's 3.778844 that is
         0.259439 (NetworkX), over 3.21633 it is 0.304813 (the definition). NetworkX leaves the
-        loop out of the degree, so the scale is the only difference; no fixture is weighted,
-        undirected and has loops.
+        loop out of the degree, so the scale is the only difference; the one small fixture
+        that is weighted, undirected and has loops, cut_node_multi, has parallel edges too.
       undefined_reason: >-
         nx.clustering refuses a multigraph (NetworkXNotImplemented), and a Graph keeps one weight
-        per pair of nodes, so parallel weighted edges cannot be handed to it. Seen on
-        real_mid_activsg2000 and real_mid_activsg10k; no small fixture is weighted, undirected and
-        has parallel edges.
+        per pair of nodes, so parallel weighted edges cannot be handed to it. So on
+        cut_node_multi, real_mid_activsg2000 and real_mid_activsg10k.
     bctpy:
       call: "mean(bct.clustering_coef_wu(W / max(W)))"
       expect: [{same_as: definition/average_clustering_onnela_as_bctpy}]

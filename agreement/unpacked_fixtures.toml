@@ -6,3 +6,8 @@
 name = "two_cliques"
 why = "Tells apart measures that agreed on every other network (harness/inseparable.toml); its reference values join the next pack."
 added = "2026-12-24"
+
+[[fixture]]
+name = "cut_node_multi"
+why = "Has a repeated edge, loops and weights together, and tells apart readings that agreed on every other network (harness/inseparable.toml); its reference values join the next pack."
+added = "2026-12-25"

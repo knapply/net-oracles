@@ -11,7 +11,7 @@
 # A block names every pair of its `entries`, or, where it has `with`, every pair of one of its
 # `entries` and one of `with`.
 
-open_pairs = 192
+open_pairs = 154
 
 # ------------------------------------------------------------------ one matrix, distance or path
 
@@ -520,43 +520,75 @@ reason = "The same greedy merging, a merge scored by its gain in the one and by 
 
 [[open]]
 entries = ["voronoi_membership"]
-with = ["label_prop_semisync", "nx_edge_current_flow_partition", "nx_greedy_modularity", "nx_greedy_modularity_res", "nx_label_propagation", "nx_louvain_seeded", "nx_naive_greedy_exact"]
-reason = "two_cliques parts them, and one of the two is a value of NetworkX's that its oracle script has not written there yet: the next run of the oracles takes these lines away."
+with = ["label_prop_semisync", "nx_greedy_modularity", "nx_greedy_modularity_res", "nx_label_propagation", "nx_louvain_seeded", "nx_naive_greedy_exact"]
+reason = "two_cliques parts them, with a value of a tool that its oracle script has not written there yet: the next run of the oracles takes these lines away."
 
 [[open]]
 entries = ["nx_louvain_seeded"]
-with = ["components_strong", "girvan_newman_membership", "label_prop_semisync", "nx_edge_current_flow_partition", "voronoi_radius1", "walktrap_membership"]
-reason = "two_cliques parts them, and one of the two is a value of NetworkX's that its oracle script has not written there yet: the next run of the oracles takes these lines away."
-
-[[open]]
-entries = ["label_prop_semisync", "nx_label_propagation"]
-with = ["fast_greedy_membership", "nx_naive_greedy_exact"]
-reason = "two_cliques parts them, and one of the two is a value of NetworkX's that its oracle script has not written there yet: the next run of the oracles takes these lines away."
+with = ["components_strong", "girvan_newman_membership", "label_prop_semisync", "voronoi_radius1", "walktrap_membership"]
+reason = "two_cliques parts them, with a value of a tool that its oracle script has not written there yet: the next run of the oracles takes these lines away."
 
 [[open]]
 entries = ["voronoi_modularity"]
-with = ["leiden_quality", "louvain_quality"]
-reason = "two_cliques parts them, and one of the two is a value of NetworkX's that its oracle script has not written there yet: the next run of the oracles takes these lines away."
+with = ["leiden_modularity", "leiden_quality", "louvain_quality", "small_world_omega"]
+reason = "two_cliques parts them, with a value of a tool that its oracle script has not written there yet: the next run of the oracles takes these lines away."
+
+[[open]]
+entries = ["label_prop_semisync"]
+with = ["fast_greedy_membership", "nx_greedy_modularity", "nx_naive_greedy_exact"]
+reason = "two_cliques parts them, with a value of a tool that its oracle script has not written there yet: the next run of the oracles takes these lines away."
+
+[[open]]
+entries = ["nx_label_propagation"]
+with = ["fast_greedy_membership", "nx_naive_greedy_exact"]
+reason = "two_cliques parts them, with a value of a tool that its oracle script has not written there yet: the next run of the oracles takes these lines away."
 
 [[open]]
 entries = ["conn_edge_cut", "conn_node_cut_networkx"]
-reason = "two_cliques parts them, and one of the two is a value of NetworkX's that its oracle script has not written there yet: the next run of the oracles takes these lines away."
+reason = "two_cliques parts them, with a value of a tool that its oracle script has not written there yet: the next run of the oracles takes these lines away."
 
 [[open]]
-entries = ["color_saturation_largest_first", "concor"]
-reason = "two_cliques parts them, and one of the two is a value of NetworkX's that its oracle script has not written there yet: the next run of the oracles takes these lines away."
+entries = ["fast_greedy_membership"]
+with = ["nx_greedy_modularity", "nx_louvain_seeded", "nx_naive_greedy_exact"]
+reason = "cut_node_multi parts them, with a value of a tool that its oracle script has not written there yet: the next run of the oracles takes these lines away."
 
 [[open]]
-entries = ["label_prop_semisync", "nx_greedy_modularity"]
-reason = "two_cliques parts them, and one of the two is a value of NetworkX's that its oracle script has not written there yet: the next run of the oracles takes these lines away."
+entries = ["betweenness_networkx_weighted"]
+with = ["bcapprox_all_weighted", "betweenness_weighted", "cx_bc_all_distinct_weighted"]
+reason = "cut_node_multi parts them, with a value of a tool that its oracle script has not written there yet: the next run of the oracles takes these lines away."
+
+[[open]]
+entries = ["leiden_modularity_weighted"]
+with = ["louvain_quality_weighted", "optimal_modularity_weighted"]
+reason = "cut_node_multi parts them, with a value of a tool that its oracle script has not written there yet: the next run of the oracles takes these lines away."
+
+[[open]]
+entries = ["diameter_weighted_as_networkit", "small_world_sigma"]
+reason = "cut_node_multi parts them, with a value of a tool that its oracle script has not written there yet: the next run of the oracles takes these lines away."
+
+[[open]]
+entries = ["leiden_modularity", "optimal_modularity"]
+reason = "cut_node_multi parts them, with a value of a tool that its oracle script has not written there yet: the next run of the oracles takes these lines away."
+
+[[open]]
+entries = ["leading_eigen_membership", "nx_louvain_seeded"]
+reason = "cut_node_multi parts them, with a value of a tool that its oracle script has not written there yet: the next run of the oracles takes these lines away."
+
+[[open]]
+entries = ["bcapprox_all_weighted", "betweenness_weighted_as_bctpy"]
+reason = "cut_node_multi parts them, with a value of a tool that its oracle script has not written there yet: the next run of the oracles takes these lines away."
 
 [[open]]
 entries = ["ap_node_connectivity_any", "conn_node"]
 reason = "The approximation is exact on every network of the harness: one where its bound stays above the connectivity."
 
 [[open]]
-entries = ["cx_cbc", "cx_second_order_as_networkx"]
-with = ["automorphic_equivalence", "automorphism_orbits", "automorphism_orbits_multi"]
+entries = ["cx_cbc", "automorphism_orbits"]
+reason = "Compared as partitions, the scores of a centrality are labels, and equivalent nodes have equal scores: a network where two nodes that are not equivalent have the same score, or where equivalence reads a repeated edge otherwise than the score."
+
+[[open]]
+entries = ["cx_second_order_as_networkx"]
+with = ["automorphic_equivalence", "automorphism_orbits_multi"]
 reason = "Compared as partitions, the scores of a centrality are labels, and equivalent nodes have equal scores: a network where two nodes that are not equivalent have the same score, or where equivalence reads a repeated edge otherwise than the score."
 
 [[open]]
@@ -586,7 +618,7 @@ reason = "One of the two is a seeded or order-dependent routine, which has a ref
 
 [[open]]
 entries = ["nx_louvain_seeded"]
-with = ["conn_strong_partition", "fast_greedy_membership", "leading_eigen_membership", "voronoi_membership_all"]
+with = ["conn_strong_partition", "voronoi_membership_all"]
 reason = "One of the two is a seeded or order-dependent routine, which has a reference only on the few networks where every choice ends at one answer, and there the answer is a plain one (the components, one block, a node each): a network where the routine is forced to an answer that is none of these."
 
 [[open]]
@@ -598,106 +630,16 @@ entries = ["nx_label_propagation", "voronoi_membership_all"]
 reason = "One of the two is a seeded or order-dependent routine, which has a reference only on the few networks where every choice ends at one answer, and there the answer is a plain one (the components, one block, a node each): a network where the routine is forced to an answer that is none of these."
 
 [[open]]
+entries = ["nx_louvain_seeded", "nx_edge_current_flow_partition"]
+reason = "One of the two is a seeded or order-dependent routine, which has a reference only on the few networks where every choice ends at one answer, and there the answer is a plain one (the components, one block, a node each): a network where the routine is forced to an answer that is none of these."
+
+[[open]]
 entries = ["average_clustering_onnela", "average_clustering_onnela_as_bctpy"]
 reason = "The reading takes an edge of weight 0 as no edge: an undirected network with such an edge at a node that has a triangle."
 
 [[open]]
 entries = ["clustering_onnela", "clustering_onnela_as_bctpy"]
 reason = "The reading takes an edge of weight 0 as no edge: an undirected network with such an edge at a node that has a triangle."
-
-[[open]]
-entries = ["pagerank_weighted_as_jgrapht", "pagerank_weighted_as_networkit", "pagerank_weighted_as_rustworkx"]
-with = ["pagerank_weighted", "pagerank_weighted_as_graphblas"]
-reason = "The two are readings of loops, of repeated edges and of their weights, and no weighted network of the harness has a loop or a repeated edge: one that has both."
-
-[[open]]
-entries = ["modularity_weighted", "nx_modularity_nx"]
-with = ["modularity_weighted_as_graspologic", "modularity_weighted_as_networkit"]
-reason = "The two are readings of loops, of repeated edges and of their weights, and no weighted network of the harness has a loop or a repeated edge: one that has both."
-
-[[open]]
-entries = ["betweenness_networkx_weighted", "betweenness_weighted_as_bctpy"]
-with = ["betweenness_weighted", "cx_bc_all_distinct_weighted"]
-reason = "The two are readings of loops, of repeated edges and of their weights, and no weighted network of the harness has a loop or a repeated edge: one that has both."
-
-[[open]]
-entries = ["katz_weighted", "katz_weighted_as_graphblas", "katz_weighted_as_graphtool"]
-reason = "The two are readings of loops, of repeated edges and of their weights, and no weighted network of the harness has a loop or a repeated edge: one that has both."
-
-[[open]]
-entries = ["eigenvector_weighted_networkx_as_graphblas"]
-with = ["eigenvector_weighted_networkx", "nxp_eigenvector_weighted_capped"]
-reason = "The two are readings of loops, of repeated edges and of their weights, and no weighted network of the harness has a loop or a repeated edge: one that has both."
-
-[[open]]
-entries = ["clustering_onnela_as_networkx"]
-with = ["clustering_onnela", "clustering_onnela_as_bctpy"]
-reason = "The two are readings of loops, of repeated edges and of their weights, and no weighted network of the harness has a loop or a repeated edge: one that has both."
-
-[[open]]
-entries = ["average_clustering_onnela_as_networkx"]
-with = ["average_clustering_onnela", "average_clustering_onnela_as_bctpy"]
-reason = "The two are readings of loops, of repeated edges and of their weights, and no weighted network of the harness has a loop or a repeated edge: one that has both."
-
-[[open]]
-entries = ["bb_disparity", "bb_disparity_as_backbone"]
-reason = "The two are readings of loops, of repeated edges and of their weights, and no weighted network of the harness has a loop or a repeated edge: one that has both."
-
-[[open]]
-entries = ["map_equation_weighted", "map_equation_weighted_as_infomap"]
-reason = "The two are readings of loops, of repeated edges and of their weights, and no weighted network of the harness has a loop or a repeated edge: one that has both."
-
-[[open]]
-entries = ["bb_disparity_kept", "bb_disparity_kept_as_backbone"]
-reason = "The two are readings of loops, of repeated edges and of their weights, and no weighted network of the harness has a loop or a repeated edge: one that has both."
-
-[[open]]
-entries = ["bb_lans", "bb_lans_as_backbone"]
-reason = "The two are readings of loops, of repeated edges and of their weights, and no weighted network of the harness has a loop or a repeated edge: one that has both."
-
-[[open]]
-entries = ["bb_mlf", "bb_mlf_as_backbone"]
-reason = "The two are readings of loops, of repeated edges and of their weights, and no weighted network of the harness has a loop or a repeated edge: one that has both."
-
-[[open]]
-entries = ["cx_second_order_weighted", "cx_second_order_weighted_as_networkx"]
-reason = "The two are readings of loops, of repeated edges and of their weights, and no weighted network of the harness has a loop or a repeated edge: one that has both."
-
-[[open]]
-entries = ["rws_visits", "rws_visits_as_networkx"]
-reason = "The two are readings of loops, of repeated edges and of their weights, and no weighted network of the harness has a loop or a repeated edge: one that has both."
-
-[[open]]
-entries = ["avg_nbr_deg_weighted", "avg_nbr_deg_weighted_as_networkx"]
-reason = "The two are readings of loops, of repeated edges and of their weights, and no weighted network of the harness has a loop or a repeated edge: one that has both."
-
-[[open]]
-entries = ["modularity_weighted_as_graspologic", "modularity_weighted_as_networkit"]
-reason = "The two are readings of loops, of repeated edges and of their weights, and no weighted network of the harness has a loop or a repeated edge: one that has both."
-
-[[open]]
-entries = ["edge_betweenness_weighted_strength_as_graphtool", "edge_betweenness_weighted_strength_as_networkx"]
-reason = "The two are readings of loops, of repeated edges and of their weights, and no weighted network of the harness has a loop or a repeated edge: one that has both."
-
-[[open]]
-entries = ["pagerank_weighted", "pagerank_weighted_as_graphblas"]
-reason = "The two are readings of loops, of repeated edges and of their weights, and no weighted network of the harness has a loop or a repeated edge: one that has both."
-
-[[open]]
-entries = ["betweenness_weighted_strength_as_graphtool", "betweenness_weighted_strength_as_networkx"]
-reason = "The two are readings of loops, of repeated edges and of their weights, and no weighted network of the harness has a loop or a repeated edge: one that has both."
-
-[[open]]
-entries = ["katz_alpha_080_weighted", "katz_alpha_080_weighted_as_graphtool"]
-reason = "The two are readings of loops, of repeated edges and of their weights, and no weighted network of the harness has a loop or a repeated edge: one that has both."
-
-[[open]]
-entries = ["cyc_min_basis_weights_weighted", "cyc_min_basis_weights_weighted_as_networkx"]
-reason = "The two are readings of loops, of repeated edges and of their weights, and no weighted network of the harness has a loop or a repeated edge: one that has both."
-
-[[open]]
-entries = ["pagerank_weighted_networkx_damping_060", "pagerank_weighted_networkx_damping_060_as_graphtool"]
-reason = "The two are readings of loops, of repeated edges and of their weights, and no weighted network of the harness has a loop or a repeated edge: one that has both."
 
 [[open]]
 entries = ["bb_mlf_directed", "bb_mlf_directed_as_backbone"]
@@ -722,22 +664,12 @@ entries = ["twomode_closeness", "twomode_closeness_ignore"]
 reason = "The two-mode networks are connected and simple: one of two parts and with a repeated tie."
 
 [[open]]
-entries = ["bcapprox_all_weighted"]
-with = ["betweenness_networkx_weighted", "betweenness_weighted_as_bctpy"]
-reason = "A repeated edge is two shortest paths in the one and one in the others, and no weighted network of the harness has a repeated edge."
-
-[[open]]
 entries = ["betweenness_networkx_weighted", "betweenness_weighted_as_bctpy"]
 reason = "The reading takes a length of 0 as no connection: a weighted network with an edge of weight 0 on a shortest path."
 
 [[open]]
 entries = ["canonical_pairs", "canonical_pairs_colored"]
 reason = "A network that is isomorphic to its copy with one edge moved, but only by maps that mix the even with the odd nodes."
-
-[[open]]
-entries = ["canonical_pairs_multi"]
-with = ["canonical_pairs", "canonical_pairs_colored"]
-reason = "On every network of the harness with a repeated edge the two comparisons fail alike: one with a repeated edge that the changed copy no longer has."
 
 [[open]]
 entries = ["color_saturation_largest_first"]
@@ -750,18 +682,26 @@ with = ["concor", "concor_missing"]
 reason = "The colouring has a reference only where it depends on no tie, on few networks: one where the order is forced and the two rules part."
 
 [[open]]
+entries = ["color_saturation_largest_first", "concor"]
+reason = "The colouring has a reference only where it depends on no tie, on few networks: one where the order is forced and the two rules part."
+
+[[open]]
 entries = ["voronoi_membership_all"]
 with = ["components_strong", "components_weak", "conn_attracting", "conn_condensation_input", "conn_condensation_sorted", "conn_k_edge_components_2", "conn_k_edge_components_3", "conn_strong_partition", "core_periphery_minres_coreness", "eigenvector_sna", "nx_greedy_modularity", "nx_greedy_modularity_res", "nx_naive_greedy_exact", "pagerank_as_sknetwork", "pagerank_networkx_as_sknetwork", "voronoi_all_radius1", "voronoi_membership", "voronoi_radius1"]
 reason = "The Voronoi partition has a reference only where the method meets no tie, mostly networks that it leaves whole or splits into their components: a network without a tie that it splits otherwise, a directed one for the entries that take no other."
 
 [[open]]
 entries = ["voronoi_modularity"]
-with = ["leiden_modularity", "louvain_modularity", "nxo_flow_hierarchy", "small_world_omega", "spinglass_quality"]
+with = ["louvain_modularity", "nxo_flow_hierarchy", "spinglass_quality"]
 reason = "The Voronoi partition has a reference only where the method meets no tie, mostly networks that it leaves whole or splits into their components: a network without a tie that it splits otherwise, a directed one for the entries that take no other."
 
 [[open]]
 entries = ["voronoi_membership"]
 with = ["conn_attracting", "conn_condensation_input", "conn_condensation_sorted", "conn_strong_partition", "voronoi_all_radius1"]
+reason = "The Voronoi partition has a reference only where the method meets no tie, mostly networks that it leaves whole or splits into their components: a network without a tie that it splits otherwise, a directed one for the entries that take no other."
+
+[[open]]
+entries = ["voronoi_membership", "nx_edge_current_flow_partition"]
 reason = "The Voronoi partition has a reference only where the method meets no tie, mostly networks that it leaves whole or splits into their components: a network without a tie that it splits otherwise, a directed one for the entries that take no other."
 
 [[open]]
@@ -782,16 +722,23 @@ with = ["cx_trophic_levels", "nxs_cd_index_delta0"]
 reason = "The weighted levels have a reference on few directed networks: one where the weights change the levels, with every level defined."
 
 [[open]]
-entries = ["diameter_weighted_as_networkit", "small_world_sigma"]
-reason = "Two unrelated numbers that lie within the wide tolerance of a mean over random draws on the one network both cover: any small weighted connected network."
+entries = ["spinglass_quality"]
+with = ["leiden_modularity", "leiden_quality", "louvain_modularity", "optimal_modularity"]
+reason = "A search for the partition of highest quality has a reference only where all its runs end at one quality, which is there the highest there is: a network where every run of the one stops short of the other."
 
 [[open]]
-entries = ["leiden_modularity", "leiden_quality", "louvain_modularity", "optimal_modularity", "spinglass_quality"]
+entries = ["louvain_modularity"]
+with = ["leiden_modularity", "leiden_quality", "optimal_modularity"]
+reason = "A search for the partition of highest quality has a reference only where all its runs end at one quality, which is there the highest there is: a network where every run of the one stops short of the other."
+
+[[open]]
+entries = ["leiden_quality"]
+with = ["leiden_modularity", "optimal_modularity"]
 reason = "A search for the partition of highest quality has a reference only where all its runs end at one quality, which is there the highest there is: a network where every run of the one stops short of the other."
 
 [[open]]
 entries = ["optimal_modularity_weighted"]
-with = ["fast_greedy_weighted", "leiden_modularity_weighted", "louvain_quality_weighted", "walktrap_weighted"]
+with = ["fast_greedy_weighted", "louvain_quality_weighted"]
 reason = "A search for the partition of highest quality has a reference only where all its runs end at one quality, which is there the highest there is: a network where every run of the one stops short of the other."
 
 [[open]]
@@ -805,21 +752,12 @@ with = ["fast_greedy_resolution", "optimal_modularity_resolution"]
 reason = "A search for the partition of highest quality has a reference only where all its runs end at one quality, which is there the highest there is: a network where every run of the one stops short of the other."
 
 [[open]]
-entries = ["leiden_modularity_weighted", "louvain_quality_weighted"]
-reason = "A search for the partition of highest quality has a reference only where all its runs end at one quality, which is there the highest there is: a network where every run of the one stops short of the other."
-
-[[open]]
 entries = ["leiden_quality", "louvain_quality"]
 reason = "A search for the partition of highest quality has a reference only where all its runs end at one quality, which is there the highest there is: a network where every run of the one stops short of the other."
 
 [[open]]
 entries = ["leiden_cpm", "leiden_cpm_quality"]
 reason = "A search for the partition of highest quality has a reference only where all its runs end at one quality, which is there the highest there is: a network where every run of the one stops short of the other."
-
-[[open]]
-entries = ["fast_greedy_membership"]
-with = ["nx_greedy_modularity", "nx_naive_greedy_exact"]
-reason = "The greedy partitions differ where parallel edges weigh in one and are merged in the other: a network with a repeated edge on which no step of the merging is tied."
 
 [[open]]
 entries = ["ged", "ged_node_labels"]
@@ -846,3 +784,13 @@ reason = "They part where a node without edges loses its rank: a weighted undire
 [[open]]
 entries = ["small_world_omega", "twomode_density"]
 reason = "Two unrelated numbers that lie within the wide tolerance of a mean over random draws on the one network both cover: a further connected two-mode network on which the first has a reference."
+
+[[open]]
+entries = ["ged"]
+with = ["diameter_weighted_strength", "group_betweenness_weighted"]
+reason = "Two unrelated numbers that are equal on the one network both cover: any other small weighted network."
+
+[[open]]
+entries = ["ged_node_labels"]
+with = ["diameter_weighted_strength", "group_betweenness_weighted"]
+reason = "Two unrelated numbers that are equal on the one network both cover: any other small weighted network."

@@ -28,6 +28,25 @@
   "references": []
  },
  {
+  "name": "cut_node_multi",
+  "tier": "small",
+  "nodes": 6,
+  "edges": 11,
+  "directed": false,
+  "weights": "integer",
+  "tags": [
+   "integer_weights",
+   "loops",
+   "multi_edges",
+   "onemode",
+   "symmetric_nodes",
+   "unsorted_edges",
+   "weighted"
+  ],
+  "description": "A block of four nodes and a triangle that share node 0, which cuts the graph: a repeated edge, two loops at one node, whole-number weights; node connectivity 1, edge connectivity 2",
+  "references": []
+ },
+ {
   "name": "cycle7_dir",
   "tier": "small",
   "nodes": 7,

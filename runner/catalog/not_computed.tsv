@@ -2033,6 +2033,7 @@ optimal_modularity_weighted	igraph	uniform_weights
 optimal_modularity_weighted	igraph	weighted_dir
 optimal_modularity_weighted	igraph	weighted_und
 pagerank	gephi	real_small_senate_month
+pagerank_weighted	networkx	cut_node_multi
 panther	definition	complete5_dir
 panther	definition	cycle7_dir
 panther	definition	davis_twomode
@@ -2262,7 +2263,6 @@ st_polynomials	networkx	real_small_activsg200
 st_polynomials	networkx	real_small_senate_month
 st_polynomials	networkx	real_weights_und
 st_polynomials	networkx	southern_women
-st_polynomials	networkx	two_cliques
 st_polynomials	networkx	twomode_random
 st_polynomials	networkx	twomode_weighted
 st_polynomials	networkx	uniform_weights

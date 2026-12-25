@@ -221,12 +221,12 @@ ap_nx_ramsey:
       expect: [{property: nx_ramsey_valid}]
       differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine,
         gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
-        multi_loops_dir, multi_loops_und, pair, path10, two_cliques, real_small_activsg200,
-        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-        real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und,
-        southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted,
-        uniform_weights, weighted_dir, weighted_und]
+        multi_loops_dir, multi_loops_und, pair, path10, two_cliques, cut_node_multi,
+        real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+        real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+        real_small_osm_village, real_small_senate_month, real_small_state_migration,
+        real_weights_dir, real_weights_und, southern_women, star8, two_triangles_isolate,
+        twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows which node
         ramsey_R2, clique_removal and the routines built on them take first, set by the
@@ -271,9 +271,9 @@ ap_nx_random:
     networkx:
       call: "with seed=7: maximal_independent_set, average_clustering(trials=200) closed pairs, diameter (NA if disconnected), randomized_partitioning and one_exchange (cut size, then the sorted cut)"
       differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate,
-        kite, les_miserables, multi_loops_und, path10, two_cliques, real_small_activsg200,
-        real_small_senate_month, real_weights_und, southern_women, star8, two_triangles_isolate,
-        twomode_random, twomode_weighted, uniform_weights, weighted_und]
+        kite, les_miserables, multi_loops_und, path10, two_cliques, cut_node_multi,
+        real_small_activsg200, real_small_senate_month, real_weights_und, southern_women, star8,
+        two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights, weighted_und]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the draws of
         Python's generator, applied to the nodes in the order in which NetworkX iterates
@@ -318,7 +318,7 @@ ap_nx_anneal:
         distances: the script does not call the annealers, and nothing is written.
       expect: [{property: anneal_tours_valid}]
       differs_on: [complete6, davis_twomode, florentine, gnp_und_dense, karate, kite,
-        les_miserables, two_cliques, real_small_activsg200, real_small_senate_month,
+        les_miserables, two_cliques, cut_node_multi, real_small_activsg200, real_small_senate_month,
         real_weights_und, southern_women, star8, twomode_random, twomode_weighted, uniform_weights,
         weighted_und]
       reason: >-
@@ -364,7 +364,7 @@ ap_tw_min_degree:
       call: "nx.approximation.treewidth_min_degree(G_sorted): the width, the bags in decomposition order (sorted), then (-1, i, j) per edge"
       expect: [{property: tree_decomposition_valid}]
       differs_on: [cycle7_dir, davis_twomode, empty, florentine, gnp_dir_dense, gnp_dir_sparse,
-        gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, two_cliques,
+        gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, two_cliques, cut_node_multi,
         real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
         real_small_borders_europe, real_small_go_slim, real_small_osm_village,
         real_small_senate_month, real_weights_dir, real_weights_und, southern_women, star8,

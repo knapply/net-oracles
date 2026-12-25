@@ -1727,6 +1727,7 @@ clustering_zero_as_jgrapht:
         (entry clustering_zero)
 
 bb_disparity_as_backbone:
+  non_numbers: [nan]
   params: {fn: reading, of: bb_disparity, tool: backbone, graph: [sum_edges, no_zero_weights], edges: each}
   applies_to: undirected
   requires_weights: true
@@ -1741,6 +1742,7 @@ bb_disparity_as_backbone:
       undefined_reason: As for the definition of bb_disparity, whose undefined_reason says why.
 
 bb_lans_as_backbone:
+  non_numbers: [nan]
   params: {fn: reading, of: bb_lans, tool: backbone, graph: [sum_edges, no_zero_weights], edges: each}
   applies_to: undirected
   requires_weights: true
@@ -1755,6 +1757,7 @@ bb_lans_as_backbone:
       undefined_reason: As for the definition of bb_lans, whose undefined_reason says why.
 
 bb_mlf_as_backbone:
+  non_numbers: [nan]
   params: {fn: reading, of: bb_mlf, tool: backbone, graph: [sum_edges, no_zero_weights], edges: each}
   applies_to: undirected
   requires_weights: true

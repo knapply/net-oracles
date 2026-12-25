@@ -65,10 +65,11 @@ st_kl:
         differs from the definition on most inputs anyway (the reason below), so the three large
         networks would add only more differing rows.
       expect: [{ge: true}]
-      differs_on: [davis_twomode, florentine, gnp_dir_sparse, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und,
-                   real_small_activsg200, real_small_borders_africa, real_small_borders_europe,
-                   real_small_go_slim, real_small_osm_village, real_weights_dir, real_weights_und,
-                   southern_women, twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
+      differs_on: [davis_twomode, florentine, gnp_dir_sparse, gnp_und_sparse, karate, kite,
+        les_miserables, multi_loops_dir, multi_loops_und, cut_node_multi, real_small_activsg200,
+        real_small_borders_africa, real_small_borders_europe, real_small_go_slim,
+        real_small_osm_village, real_weights_dir, real_weights_und, southern_women, twomode_random,
+        twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       reason: >-
         F097: kl_connected_subgraph documents paths of length at most k but counts paths of any length,
         found one after another in the whole input graph rather than in the subgraph being built, so it
@@ -216,8 +217,8 @@ st_embedding:
     networkx:
       call: "check_planarity(G)[1].get_data(): each node's neighbours clockwise, flat with a count first; NA if not planar"
       expect: [{property: planar_embedding_valid}]
-      differs_on: [florentine, kite, real_small_glottolog_chibchan, real_small_go_slim,
-        real_small_osm_village, star8]
+      differs_on: [florentine, kite, cut_node_multi, real_small_glottolog_chibchan,
+        real_small_go_slim, real_small_osm_village, star8]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
@@ -277,12 +278,12 @@ st_mwm_pairs:
       call: "sorted oriented pairs of max_weight_matching(G), then of (G, True), then of min_weight_matching(G), each list with its length first"
       differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense,
         gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
-        multi_loops_dir, multi_loops_und, pair, path10, two_cliques, real_small_activsg200,
-        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
-        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-        real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und,
-        southern_women, star8, two_triangles_isolate, twomode_random, twomode_weighted,
-        uniform_weights, weighted_dir, weighted_und]
+        multi_loops_dir, multi_loops_und, pair, path10, two_cliques, cut_node_multi,
+        real_small_activsg200, real_small_bea_use71, real_small_borders_africa,
+        real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
+        real_small_osm_village, real_small_senate_month, real_small_state_migration,
+        real_weights_dir, real_weights_und, southern_women, star8, two_triangles_isolate,
+        twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows which optimal
         matching is returned and the orientation of each pair, set by the order in which
@@ -380,11 +381,12 @@ st_coloring:
       expect: [{property: st_coloring_valid}]
       differs_on: [cycle7_dir, davis_twomode, empty, florentine, gnp_dir_dense, gnp_dir_sparse,
         gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir,
-        multi_loops_und, path10, two_cliques, real_small_activsg200, real_small_bea_use71,
-        real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan,
-        real_small_go_slim, real_small_osm_village, real_small_senate_month, real_weights_dir,
-        real_weights_und, southern_women, two_triangles_isolate, twomode_random, twomode_weighted,
-        uniform_weights, weighted_dir, weighted_und]
+        multi_loops_und, path10, two_cliques, cut_node_multi, real_small_activsg200,
+        real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
+        real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
+        real_small_senate_month, real_weights_dir, real_weights_und, southern_women,
+        two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights, weighted_dir,
+        weighted_und]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows the order in
         which Python iterates the nodes (set and dict order), which decides its ties and
@@ -453,7 +455,7 @@ st_polynomials:
     networkx:
       call: "coefficients of sympy.Poly(nx.chromatic_polynomial(G), x) and of nx.tutte_polynomial(G) in x, y; asked up to 20 edges, a limit of the script"
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables,
-        multi_loops_und, two_cliques, real_small_activsg200, real_small_senate_month,
+        multi_loops_und, real_small_activsg200, real_small_senate_month,
         real_weights_und, southern_women, twomode_random, twomode_weighted, uniform_weights,
         weighted_und]
       undefined_reason: >-
@@ -602,7 +604,7 @@ st_chordal_order:
       call: "nx.chordal_graph_cliques(nx.complete_to_chordal_graph(G)[0]): each clique sorted, in NetworkX's order"
       expect: [{property: chordal_cliques_valid}]
       differs_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
-        les_miserables, multi_loops_und, path10, two_cliques, real_small_activsg200,
+        les_miserables, multi_loops_und, path10, two_cliques, cut_node_multi, real_small_activsg200,
         real_small_senate_month, real_weights_und, southern_women, star8, two_triangles_isolate,
         twomode_random, twomode_weighted, uniform_weights, weighted_und]
       reason: >-
@@ -630,7 +632,7 @@ st_junction:
       call: "nx.junction_tree(G): per node (0 clique / 1 sepset, members), then (-1, i, j) per edge, in NetworkX's order"
       expect: [{property: junction_tree_valid}]
       differs_on: [davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate, kite,
-        les_miserables, multi_loops_und, path10, two_cliques, real_small_activsg200,
+        les_miserables, multi_loops_und, path10, two_cliques, cut_node_multi, real_small_activsg200,
         real_small_senate_month, real_weights_und, southern_women, star8, two_triangles_isolate,
         twomode_random, twomode_weighted, uniform_weights, weighted_und]
       reason: >-
