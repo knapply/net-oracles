@@ -205,6 +205,7 @@ proximity_prestige_weighted:
         covered too.
       expect: [{values: [0]}]
       differs_when: [isolates, not_strongly_connected]
+      witness: [dichotomize_density--sna--021a4cf2]
       reason: >-
         No node reaches it, so there is no distance to average: 0 / 0, no value. NetworkX writes 0.
     networkit:
@@ -223,6 +224,7 @@ proximity_prestige_weighted:
         covered too.
       expect: [{values: [0]}]
       differs_when: [isolates, not_strongly_connected]
+      witness: [dichotomize_density--sna--021a4cf2]
       reason: >-
         No node reaches it, so there is no distance to average: 0 / 0, no value. NetworKit writes 0.
 

@@ -374,6 +374,7 @@ cx_ebc_sampled:
       call: "nx.edge_betweenness_centrality(G, k = 7, seed = 3)"
       expect: [{values: [0]}]
       differs_when: [one_node]
+      witness: [kpp_distance_reach_single--keyplayer--737241fd]
       reason: >-
         One node has no pair, and a loop's share of no pair is 0/0. NetworkX writes 0.
     pyigraph:
@@ -710,7 +711,7 @@ cx_ecfb_raw:
         number of the Laplacian with one node grounded (591 on senate_month: 1.7e-11 relative).
 cx_cfb_subset_nx:
   non_numbers: [nan]
-  params: {fn: cx_current_flow_subset}
+  params: {fn: cx_current_flow_subset, as_returned: true}   # as_returned: the tool's value as it gives it
   applies_to: undirected
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:

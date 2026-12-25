@@ -2,7 +2,7 @@
 
     python3 -m runner.garbage [--refs DIR] [--list FILE] [--fixtures A,B]
 
-It answers every cell with a vector that is no answer (v * 1.5 + 7 for each value v of one source, 5 for a
+It answers every cell with a vector that is no answer (abs(v) * 1.5 + 7 for each value v of one source, 5 for a
 NaN or an infinity, 3 where the sources give nothing; for a partition one group, or two where one is right;
 for a colouring one colour),
 pins its own answers, and declares for every row every reading the manifest documents for the measure, every
@@ -79,12 +79,12 @@ def _toml(v):
 
 
 def nonsense(vals, mode, colouring=False):
-    """None where every answer is right: the partition of one node."""
+    """None where every answer is right: the partition of one node. A number is moved by 7 or more, whatever its sign."""
     if mode == "partition" and len(vals) > 0:
         return None if len(vals) == 1 else [float(i % 2 if len(set(vals)) == 1 else 0) for i in range(len(vals))]
     if colouring:
         return [7.0] * max(1, len(vals))
-    return [v * 1.5 + 7 if math.isfinite(v) else 5.0 for v in vals] or [3.0]
+    return [abs(v) * 1.5 + 7 if math.isfinite(v) else 5.0 for v in vals] or [3.0]
 
 
 def flat_of(b, rid):
