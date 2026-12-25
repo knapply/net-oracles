@@ -108,7 +108,11 @@ lr_qap_p:
     standard deviations of the difference (manifest header).
   oracles:
     sna:
-      call: "sna::netlogit(..., nullhyp = 'qapspp', reps = 1000): pleeq, pgreq, pgreqabs"
+      call: >-
+        the 1000 draws and the observed statistics of sna::netlogit(..., nullhyp = 'qapspp', reps =
+        1000) (its dist and tstat), the shares at or below, at or above and at least as large in
+        size counted by r_inference.R, a draw within 1e-10 max(1, |observed|) of the observed value
+        counted as equal to it; netlogit's own pleeq, pgreq and pgreqabs are in lr_qap_p_netlogit
       undefined_on: [complete5_dir, complete6, empty, pair, real_small_activsg200,
                      real_small_state_migration, single_node]
       undefined_reason: >-
@@ -127,6 +131,37 @@ lr_qap_p:
         no residual degrees of freedom.
         state_migration is a complete digraph (2,652 of 2,652 arcs; every dyad tied).
 
+lr_qap_p_netlogit:
+  params: {fn: lr_qap, method: dsp, reps: 1000, seed: 1, part: p_reported}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0.1}
+  note: >-
+    What netlogit prints, beside lr_qap_p, where the script counts the tails of the same draws with ties
+    settled. Monte Carlo on both sides with 1000 draws each: abs 0.1 is about 4.5 standard deviations of
+    the difference (manifest header).
+  oracles:
+    sna:
+      call: "sna::netlogit(..., nullhyp = 'qapspp', reps = 1000): its own pleeq, pgreq, pgreqabs, as returned"
+      undefined_on: [complete5_dir, complete6, cycle7_dir, empty, pair, real_small_activsg200,
+                     real_small_state_migration, single_node, two_triangles_isolate]
+      undefined_reason: >-
+        No finite maximum likelihood estimate or no residual degrees of freedom (every dyad tied, or
+        none).
+        On cycle7_dir, two_triangles_isolate some of the 1000 draws reproduce the observed statistic, or its size, up to
+        rounding (within 1e-9); netlogit compares exactly, so its shares there follow the last bit and
+        with it the processor: with nullhyp = 'qapy' on cycle7_dir 51 of the 1000 draws are such ties, and the first
+        pleeq came out 0.139 on one runner (run 49143269771) and 0.152 in the values committed before. The script then
+        records none.
+        On activsg200 (200 nodes) the 1000 permutations come near the time limit of a fit, so whether a
+        value exists would depend on the load of the machine (lr_qap_p).
+    definition:
+      call: "the Monte Carlo of lr_qap_p: ties within rounding counted as equal (inference_definition_oracle.py)"
+      undefined_on: [complete5_dir, complete6, empty, pair,
+                     real_small_state_migration, single_node]
+      undefined_reason: >-
+        No finite maximum likelihood estimate (every dyad tied, or none) or
+        no residual degrees of freedom.
+
 lr_qap_y_p:
   params: {fn: lr_qap, method: y, reps: 1000, seed: 1, part: p}
   applies_to: any
@@ -136,7 +171,11 @@ lr_qap_y_p:
     standard deviations of the difference (manifest header).
   oracles:
     sna:
-      call: "sna::netlogit(..., nullhyp = 'qapy', reps = 1000): pleeq, pgreq, pgreqabs"
+      call: >-
+        the 1000 draws and the observed statistics of sna::netlogit(..., nullhyp = 'qapy', reps =
+        1000) (its dist and tstat), the shares at or below, at or above and at least as large in
+        size counted by r_inference.R, a draw within 1e-10 max(1, |observed|) of the observed value
+        counted as equal to it; netlogit's own pleeq, pgreq and pgreqabs are in lr_qap_y_p_netlogit
       undefined_on: [complete5_dir, complete6, empty, pair, real_small_state_migration, single_node]
       undefined_reason: >-
         No finite maximum likelihood estimate or no residual degrees of
@@ -151,6 +190,37 @@ lr_qap_y_p:
         No finite maximum likelihood estimate (every dyad tied, or none) or
         no residual degrees of freedom.
         state_migration is a complete digraph (2,652 of 2,652 arcs; every dyad tied).
+
+lr_qap_y_p_netlogit:
+  params: {fn: lr_qap, method: y, reps: 1000, seed: 1, part: p_reported}
+  applies_to: any
+  tolerance: {rel: 0, abs: 0.1}
+  note: >-
+    What netlogit prints, beside lr_qap_y_p, where the script counts the tails of the same draws with ties
+    settled. Monte Carlo on both sides with 1000 draws each: abs 0.1 is about 4.5 standard deviations of
+    the difference (manifest header).
+  oracles:
+    sna:
+      call: "sna::netlogit(..., nullhyp = 'qapy', reps = 1000): its own pleeq, pgreq, pgreqabs, as returned"
+      undefined_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, empty, kite, multi_loops_dir, pair,
+                     path10, real_small_glottolog_chibchan, real_small_go_slim,
+                     real_small_state_migration, single_node, southern_women, star8,
+                     two_triangles_isolate, twomode_random]
+      undefined_reason: >-
+        No finite maximum likelihood estimate or no residual degrees of freedom (every dyad tied, or
+        none).
+        On cycle7_dir, davis_twomode, kite, multi_loops_dir, path10, real_small_glottolog_chibchan, real_small_go_slim, southern_women, star8, two_triangles_isolate, twomode_random some of the 1000 draws reproduce the observed statistic, or its size, up to
+        rounding (within 1e-9); netlogit compares exactly, so its shares there follow the last bit and
+        with it the processor: with nullhyp = 'qapy' on cycle7_dir 51 of the 1000 draws are such ties, and the first
+        pleeq came out 0.139 on one runner (run 49143269771) and 0.152 in the values committed before. The script then
+        records none.
+    definition:
+      call: "the Monte Carlo of lr_qap_y_p: ties within rounding counted as equal (inference_definition_oracle.py)"
+      undefined_on: [complete5_dir, complete6, empty, pair,
+                     real_small_state_migration, single_node]
+      undefined_reason: >-
+        No finite maximum likelihood estimate (every dyad tied, or none) or
+        no residual degrees of freedom.
 
 lr_qap_exact:
   params: {fn: lr_qap, method: dsp, exhaustive: true, part: p}
@@ -196,7 +266,8 @@ network_autocorrelation_moran:
     lag 0 (the sum of squared deviations over n), which is (n / S0) (sum of products) / (sum of
     squares), Moran's I term by term. It was an entry of its own until it was seen to be this
     one; as a second entry it counted one agreement twice, so it is a name of this entry now and
-    adds no row. What nacf(type = 'correlation') itself returns is neither: 1 at lag 0 and, at
+    adds no row. What nacf(type = 'correlation') itself returns is another number, recorded in
+    network_autocorrelation_correlation_sna: 1 at lag 0 and, at
     every other lag, the autocovariance (divisor: the pairs) over var(num7) (divisor: n - 1),
     which is (n - 1) / n times Moran's I (path of 7 nodes, lag 1: -0.41879 against -0.48858).
   oracles:
@@ -228,6 +299,26 @@ network_autocorrelation_geary:
         network) has no value: S0 = 0. The definition oracle gives NaN; sna's nacf reports 0
         there, so the oracle script writes NaN at a lag where sna::neighborhood (nacf's own
         pairs: partial, the same neighbourhood type and mode) has none.
+      undefined_when: [one_node]
+      undefined_reason: >-
+        The oracle script does not call sna on a network of one node.
+
+network_autocorrelation_correlation_sna:
+  params: {fn: network_autocorrelation, kind: correlation, neighborhood: out, lag_max: 3}
+  applies_to: any
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  note: >-
+    The number sna's function reports under the name correlation, as it reports it. Its help page
+    defines the autocorrelation as the autocovariance at the lag over the one at lag 0
+    (network_autocorrelation_moran holds that); the function divides by the variance of num7 with
+    divisor n - 1, writes 1 at lag 0 all the same, and writes 0 at a lag without pairs.
+  oracles:
+    definition:
+      call: "sna's rule written out from its output: 1 at lag 0, 0 at a lag without pairs, else (n - 1) / S0 times the sum of products of deviations over the sum of squares, exact rationals (inference_definition_oracle.py)"
+      undefined_when: [one_node]
+      undefined_reason: On one node the variance with divisor n - 1 is 0 / 0.
+    sna:
+      call: "sna::nacf(m, num7, lag.max = 3, type = 'correlation', neighborhood.type = 'out', mode = mode), as returned"
       undefined_when: [one_node]
       undefined_reason: >-
         The oracle script does not call sna on a network of one node.

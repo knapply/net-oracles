@@ -292,9 +292,10 @@ r_groups.R	s0 <- (a + t(a)) / 2	input	-	ties given to the tool
 r_groups.R	ss <- sum(yc * yc)	input	-	step of the search for the best core, on the ties
 r_groups.R	u0 <- log(pmax(c0, max(c0) * 1e-30))	input	-	tolerance or guard
 r_groups.R	y <- if (max(abs(d)) < 0.5) d[I] + d[J] + d[I] * d[J] else (c[I] / m) * (c[J] / m)	input	-	step of the search for the best core, on the ties
+r_inference.R	!is.finite(t0[k]) || any(abs(d[, k] - t0[k]) <= h | abs(abs(d[, k]) - abs(t0[k])) <= h)	input	-	says where no value is written: a draw equal to the observed statistic up to rounding
 r_inference.R	c(mean(d <= observed + tol), mean(d >= observed - tol), mean(abs(d) >= abs(observed) - tol))	input	-	tolerance or guard
 r_inference.R	f$coefficients / sqrt(diag(cov))	formula	-	z: coefficient over its standard error
-r_inference.R	s / s[1L]	formula	-	autocorrelation: covariance over its value at lag 0 (no entry asks for it)
+r_inference.R	h <- 1e-9 * max(1, abs(t0[k]))	input	-	tolerance or guard
 r_inference.R	tail_of(function(x, o, h) abs(x) >= abs(o) - h))	input	-	input, numbering or bound: no answer is changed
 r_inference.R	tol <- 1e-10 * max(1, abs(observed))	input	-	tolerance or guard
 r_inference.R	tol <- ifelse(is.finite(t0), 1e-10 * pmax(1, abs(t0)), 0)	input	-	tolerance or guard

@@ -26794,7 +26794,7 @@
   "measure": "lr_qap",
   "tool": "sna",
   "state": "checked-convention",
-  "reason": "Where every pair of nodes is tied, or none is, the likelihood has no finite maximum: the reference value is undefined there, while sna returns p-values all the same. On the other networks the two agree within the error of the 1,000 permutations. sna 2.8 was run. Of 100 comparisons with the reference value 91 agree and 9 differ, on complete5_dir, complete6 and empty.",
+  "reason": "Where every pair of nodes is tied, or none is, the likelihood has no finite maximum: the reference value is undefined there, while sna returns p-values all the same. On the other networks the two agree within the error of the 1,000 permutations. The p-values compared are counted by our script from netlogit's own draws and statistics, a draw equal to the observed value up to rounding counted as equal; netlogit compares exactly, so on a network with such ties its own p-values follow the processor (on cycle7_dir 0.139 on one runner and 0.152 on another). They are recorded beside ours where no draw ties. sna 2.8 was run. Of 100 comparisons with the reference value 91 agree and 9 differ, on complete5_dir, complete6 and empty.",
   "short": "Different convention (undefined values): Where every pair of nodes is tied, or none is, the likelihood has no finite maximum: the reference value is undefined there, while sna returns p-values all the same.",
   "reason_incomplete": false,
   "tool_version": "2.8",
@@ -26875,7 +26875,7 @@
     }
    }
   ],
-  "why": "Where every pair of nodes is tied, or none is, the likelihood has no finite maximum: the reference value is undefined there, while sna returns p-values all the same. On the other networks the two agree within the error of the 1,000 permutations.",
+  "why": "Where every pair of nodes is tied, or none is, the likelihood has no finite maximum: the reference value is undefined there, while sna returns p-values all the same. On the other networks the two agree within the error of the 1,000 permutations. The p-values compared are counted by our script from netlogit's own draws and statistics, a draw equal to the observed value up to rounding counted as equal; netlogit compares exactly, so on a network with such ties its own p-values follow the processor (on cycle7_dir 0.139 on one runner and 0.152 on another). They are recorded beside ours where no draw ties.",
   "convention": [
    "undefined values"
   ]
