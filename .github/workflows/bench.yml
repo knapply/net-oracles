@@ -237,15 +237,19 @@ jobs:
           name: references-${{ matrix.group }}
           path: ${{ env.BENCH_CACHE }}
       - name: Interleaved rounds
+        env:
+          PLANNED: ${{ github.event_name == 'push' && '["r1"]' || github.event.inputs.replicates || '["r1", "r2", "r3"]' }}
         run: |
           export GRAPH_TOOL_PY="${MAMBA_ROOT_PREFIX:-/none}/envs/gt/bin/python"
           mkdir -p cells
           job="${{ matrix.group }}-${{ matrix.replicate }}"
           rc=0
+          # every replicate this run plans: one that never reports is then missing, not forgotten (bench/verdict.py)
+          planned=$(jq -r --arg g "${{ matrix.group }}" 'map($g + "/" + .) | join(",")' <<< "$PLANNED")
           # one thread each (held to one CPU), then every core offered: two modes, never compared with each other
           for threads in 1 0; do
             python bench/rounds.py --group "${{ matrix.group }}" --threads "$threads" --rounds "${{ github.event.inputs.rounds || '7' }}" \
-              --candidate bench/example_candidate --cell-budget 300 --job "${{ matrix.group }}/${{ matrix.replicate }}" \
+              --candidate bench/example_candidate --cell-budget 300 --job "${{ matrix.group }}/${{ matrix.replicate }}" --planned "$planned" \
               --out "cells/cells-$job.jsonl" --env-out "cells/env-hosted__$job.json" || rc=$?
           done
           python bench/verdict.py rows "cells/cells-$job.jsonl" -o "cells/rows-hosted__$job.csv"

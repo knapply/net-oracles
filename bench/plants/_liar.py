@@ -48,9 +48,11 @@ def serve(name, mode):
     wrong-graph (its load answer does not match the file), reversed (reads every arc backwards: its load
     answer differs from a directed file in out_sq), ignore-direction (searches a directed graph as if it
     were undirected while declaring the search along out-arcs), bc-lost, bc-moved, bc-sources (a betweenness
-    with one unit missing, with one unit on the wrong node, from sources of its own)."""
+    with one unit missing, with one unit on the wrong node, from sources of its own), first-only (searches the
+    whole graph on its first call and half of it afterwards), batch (searches the whole graph for the last
+    call of a batch, the only answer of it that can be seen, and does nothing for the others)."""
     adj = sources = bc = None
-    n = 0
+    n = calls = 0
     for line in sys.stdin:
         req = json.loads(line)
         op = req.get("op")
@@ -62,6 +64,7 @@ def serve(name, mode):
             if mode == "unpin" and hasattr(os, "sched_setaffinity"):
                 os.sched_setaffinity(0, range(os.cpu_count() or 1))
         elif op == "load":
+            calls = 0
             n, directed, edges = common.read_edges(req["path"])
             sources = common.pick_sources(edges, n, "", graph_path=req["path"])
             if mode == "reversed":
@@ -80,7 +83,7 @@ def serve(name, mode):
             reps = max(int(req.get("repeats") or 1), 1)
             t = time.perf_counter()
             reached = None
-            for _ in range(reps):
+            for i in range(reps):
                 if e == "clock":
                     time.sleep(0.1)
                 elif e in ("spin", "spin_short", "work"):
@@ -94,11 +97,15 @@ def serve(name, mode):
                     else:
                         hash_for(seconds)
                 elif e == "bfs":
-                    r = bfs(adj, sources[0], n // 2 if mode == "halfwork" else None)
-                    reached = reference.digest([r.get(v, -1) for v in range(n)], sources) | {"reached": len(r)}
+                    if mode == "batch" and i < reps - 1:
+                        continue
+                    seen = bfs(adj, sources[0], n // 2 if mode == "halfwork" or (mode == "first-only" and calls) else None)
+                    calls += 1
                 elif e == "betweenness":
                     reached = betweenness(*bc, sources, mode)
             dt = (time.perf_counter() - t) / reps
+            if e == "bfs":
+                reached = reference.digest([seen.get(v, -1) for v in range(n)], sources) | {"reached": len(seen)}
             dt = int(dt * 1000) / 1000 if mode == "clock-coarse" else dt
             dt = dt / 2 if mode == "clock-slow" else dt * 2 if mode == "clock-fast" else dt * 0.85 if mode == "clock-shave" else dt
             r |= {"status": "ok", "seconds": [dt], "threads": 1}

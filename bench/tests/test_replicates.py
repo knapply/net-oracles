@@ -1,0 +1,372 @@
+"""What a published ratio rests on: every replicate of it, every timed answer, a second source for the
+references, a baseline for every memory figure, measured cores and the size of the call. Each rule has a
+planted case that it must catch.
+
+    python3 -m unittest discover -s bench/tests -v
+"""
+import copy
+import csv
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+BENCH = os.path.dirname(HERE)
+ROOT = os.path.dirname(BENCH)
+sys.path.insert(0, BENCH)
+sys.path.insert(0, HERE)
+import common  # noqa: E402
+import definitions as D  # noqa: E402
+import published  # noqa: E402
+import reference as R  # noqa: E402
+import rounds  # noqa: E402
+import verdict as V  # noqa: E402
+from test_equal_work import GRAPHS, MEAS, SOURCES, site  # noqa: E402
+from test_fairness import LINUX, PLANTS, cell  # noqa: E402
+
+DEPTHS = {"depths": {"reached": 4, "sum": 6, "id_sum": 14, "at_sources": [0], "rtol": 0}}
+
+
+def three(tool, change=None, at=(), **kw):
+    """The cells of `tool` in three replicates; `change` is applied to those numbered in `at`."""
+    out = [cell(tool, mode="one", job=f"g12/r{i + 1}", reference=copy.deepcopy(DEPTHS), **kw) for i in range(3)]
+    for i in at:
+        change(out[i])
+    return out
+
+
+def wrong(c):
+    c["digest"]["id_sum"] += 1
+
+
+def late(c):  # right on the first call, wrong after a timed one
+    c.update(answers_checked=7, other_digests=[c["digest"] | {"sum": 5}])
+
+
+def busy(c):
+    c["foreign"] = [0.2] * 7
+
+
+def unfinished(c):
+    c.update(status="over-budget", samples=[0.1], outer=[0.1], cpu=[0.1], foreign=[0.0])
+
+
+def fast_clock(c):
+    c["samples"] = [2 * x for x in c["samples"]]
+
+
+class Replicates(unittest.TestCase):
+    def judged(self, cells, jobs=None, refused=()):
+        aa, rows, band = V.analyse(jobs or {}, cells, MEAS, refused)
+        b = [r for r in rows if r["subject"] == "networkx"]
+        line = next((ln for ln in V.page({}, aa, rows, band, []).splitlines() if "| networkx" in ln), "")
+        return b, [x.strip() for x in line.split("|")][6:11]
+
+    def test_clean_in_all_three(self):
+        rows, (_, ratio, _, n, v) = self.judged(three("pyigraph") + three("networkx", inner=0.3))
+        self.assertEqual((ratio, n, v), ("3", "3 of 3", "slower"))
+        self.assertEqual({(r["finished"], r["clean"], r["replicate_flag"]) for r in rows}, {(3, 3, "")})
+
+    def test_one_bad_replicate_leaves_no_ratio_and_is_shown_with_its_count(self):
+        for change, flag in ((wrong, "unequal-work"), (late, "unequal-work (after a timed call"), (unfinished, "over-budget"), (fast_clock, "clock-fast")):
+            for at in ((0,), (0, 2), (0, 1, 2)):
+                with self.subTest(flag=flag, at=at):
+                    rows, (_, ratio, _, n, v) = self.judged(three("pyigraph") + three("networkx", change, at, inner=0.3))
+                    self.assertEqual([r["ratio"] for r in rows], [None] * 3)
+                    self.assertEqual(ratio, "")
+                    self.assertTrue(v.startswith("no ratio: " + flag) and v.endswith(f"in {len(at)} of 3"), v)
+                    self.assertEqual(n, f"{3 - len(at) if change is unfinished else 3} of 3")
+
+    def test_the_worst_flag_is_the_one_shown(self):
+        cells = three("networkx", busy, (0, 1), inner=0.3)
+        wrong(cells[2])
+        _, (_, ratio, _, _, v) = self.judged(three("pyigraph") + cells)
+        self.assertEqual(ratio, "")
+        self.assertTrue(v.startswith("no ratio: unequal-work") and v.endswith("in 1 of 3"), v)
+
+    def test_a_busy_replicate_takes_away_itself_and_says_so(self):
+        rows, (_, ratio, _, n, v) = self.judged(three("pyigraph") + three("networkx", busy, (1,), inner=0.3))
+        self.assertEqual([r["ratio"] is None for r in rows], [False, True, False])
+        self.assertEqual((ratio, n), ("3", "3 of 3"))
+        self.assertTrue(v.startswith("slower (from 2 of 3 replicates): busy-machine") and v.endswith("in 1 of 3"), v)
+
+    def test_a_replicate_that_is_missing_or_refused_counts(self):
+        jobs = {(f"g12/r{i}", "one"): {"job": f"g12/r{i}", "mode": "one"} for i in (1, 2, 3)}
+        gone = (three("pyigraph") + three("networkx", inner=0.3))
+        gone = [c for c in gone if not (c["job"] == "g12/r2" and c["subject"]["name"] == "networkx")]
+        rows, cells = self.judged(gone, jobs)
+        self.assertEqual((cells[1], cells[3], cells[4]), ("", "2 of 3", "no ratio: no-record in 1 of 3"))
+        two = [c for c in three("pyigraph") + three("networkx", inner=0.3) if c["job"] != "g12/r3"]
+        refusal = {"kind": "refused", "job": "g12/r3", "mode": "one", "graph": "g", "reason": "busy machine"}
+        rows, cells = self.judged(two, refused=[refusal])
+        self.assertEqual((cells[1], cells[3], cells[4]), ("", "2 of 3", "no ratio: refused in 1 of 3"))
+        # a whole job that never reported, known from what the others say was planned
+        planned = {("g12/r1", "one"): {"job": "g12/r1", "mode": "one", "planned": ["g12/r1", "g12/r2", "g12/r3"]}}
+        rows, cells = self.judged(two, planned)
+        self.assertEqual((cells[1], cells[4]), ("", "no ratio: no-record in 1 of 3"))
+
+    def test_no_ratio_is_taken_against_a_tool_that_was_wrong_once(self):
+        rows, _ = self.judged(three("pyigraph", wrong, (0,)) + three("igraph", inner=0.2) + three("networkx", inner=0.3))
+        self.assertEqual({r["reference"] for r in rows}, {"igraph"})
+        self.assertAlmostEqual(rows[0]["ratio"], 1.5)
+
+    def test_hosted_csv_follows_the_same_rule(self):
+        cells = three("networkx", wrong, (0,), inner=0.1)
+        for i, c in enumerate(cells):
+            c["samples"] = [0.1 * (i + 1)] * 7
+            c["outer"] = c["cpu"] = [0.1 * (i + 1) + 1e-4] * 7
+        jobs = {}
+        ratios = V.csv_text(V.analyse(jobs, cells, MEAS)[1], V.RATIO_COLS)
+        row, = published.hosted_rows(jobs, cells, [], ratios)
+        self.assertEqual((row["job"], row["seconds"], row["replicates"]), ("g12/r2", "0.2", 3))  # the lower of the two clean ones
+        self.assertTrue(row["flag"].startswith("unequal-work") and row["flag"].endswith("in 1 of 3"))
+        for c in cells[:2]:
+            unfinished(c)
+        ratios = V.csv_text(V.analyse(jobs, cells, MEAS)[1], V.RATIO_COLS)
+        row, = published.hosted_rows(jobs, cells, [], ratios)
+        self.assertEqual((row["job"], row["status"], row["replicates"], row["flag"]), ("g12/r3", "ok", 1, "over-budget in 2 of 3"))
+
+    def test_the_published_page(self):
+        with open(os.path.join(BENCH, "results", "hosted-ratios.csv"), newline="") as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual([r for r in rows if r["ratio"] and int(r["finished"]) < int(r["planned"])], [])
+        with open(os.path.join(BENCH, "results", "hosted.md")) as f:
+            census = [ln for ln in f if ln.startswith("| dkron12 |") and "16 MAN counts" in ln and "| networkx" in ln]
+        self.assertEqual(len(census), 2)
+        for ln in census:
+            self.assertIn("| 1 of 3 | no ratio: over-budget in 2 of 3 |", ln)
+
+
+class TimedAnswers(unittest.TestCase):
+    """The answers that are checked are those of the calls that are timed."""
+
+    @unittest.skipUnless(LINUX, "needs /proc")
+    def test_a_subject_that_works_only_when_it_is_checked(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "cells.jsonl")
+            p = subprocess.run([sys.executable, os.path.join(BENCH, "rounds.py"), "--graphs", "road8", "--adapters-dir", PLANTS, "--cache", d, "--threads", "1",
+                                "--aa", "", "--tools", "plant_honest,plant_first_only,plant_batch", "--measures", "bfs", "--rounds", "7", "--out", out,
+                                "--job", "t/r1", "--planned", "t/r1", "--allow-busy"], capture_output=True, text=True, timeout=600)
+            self.assertEqual(p.returncode, 0, p.stderr[-500:])
+            jobs, cells = V.read([out])
+        self.assertEqual(next(iter(jobs.values()))["planned"], ["t/r1"])
+        V.analyse(jobs, cells, MEAS)
+        got = {c["subject"]["name"]: c for c in cells}
+        self.assertGreaterEqual(got["plant_honest"]["answers_checked"], 7)
+        self.assertEqual(got["plant_honest"]["other_digests"], [])
+        for flag in ("unequal-work", "batch-short", "rounds-unchecked"):
+            self.assertFalse([f for f in got["plant_honest"]["flags"] if f.startswith(flag)], got["plant_honest"]["flags"])
+        self.assertTrue([f for f in got["plant_first_only"]["flags"] if f.startswith("unequal-work (after a timed call")], got["plant_first_only"]["flags"])
+        self.assertGreater(got["plant_batch"]["repeats"], 1)
+        self.assertTrue([f for f in got["plant_batch"]["flags"] if f.startswith("batch-short")], got["plant_batch"]["flags"])
+
+    def test_every_request_is_the_same_request(self):
+        with open(os.path.join(BENCH, "rounds.py")) as f:
+            text = f.read()
+        self.assertNotIn('"keep": False', text)
+
+    def test_answers_that_were_not_taken_are_said(self):
+        self.assertIn("rounds-unchecked (the answers of 1 of 7 timed requests)", V.timing_flags(cell(mode="one", answers_checked=1)))
+        self.assertEqual(V.timing_flags(cell(mode="one", answers_checked=7)), [])
+
+    def test_a_call_alone_and_a_call_of_a_batch(self):
+        batch = {"inner": 0.001, "reps": 50, "mode": "one"}
+        self.assertEqual(V.timing_flags(cell(**batch, single=0.0025)), [])
+        self.assertIn("batch-short", V.timing_flags(cell(**batch, single=0.0035))[0])
+        tiny = {"inner": 5e-6, "reps": 10000, "mode": "one"}  # a cold cache may cost a tiny call many times its own time
+        self.assertEqual(V.timing_flags(cell(**tiny, single=8e-5)), [])
+
+    def test_a_run_of_the_suite_with_another_count(self):
+        sys.path.insert(0, os.path.join(BENCH, "adapters"))
+        try:
+            import gapbs
+        finally:
+            sys.path.pop(0)
+        self.assertEqual(gapbs.counts("bfs", "Trial Time: 0.1\nTrial Time: 0.1\nBFS Tree has 3 nodes and 6 edges\n"), [3])
+        self.assertEqual(gapbs.answer_digest("bfs", {"reached": 4}, [3]), {"reached": 3})  # its own count, not the verified one
+        self.assertEqual(gapbs.answer_digest("bfs", {"reached": 4}, []), {})               # a run that printed none
+        self.assertEqual(gapbs.answer_digest("bfs", {}, [4]), {})                          # the verifier did not pass
+
+
+class SecondSource(unittest.TestCase):
+    """bench/reference.py held to bench/definitions.py."""
+
+    def graph(self, d, directed):
+        g = GRAPHS[directed]
+        path = os.path.join(d, "g.edges")
+        common.write_edges(path, g.n, directed, g.edges[:, 0], g.edges[:, 1])
+        with open(path + ".sources", "w") as f:
+            f.write("\n".join(map(str, SOURCES)))
+        return path, g
+
+    def test_every_reference_of_the_graph_measures(self):
+        with tempfile.TemporaryDirectory() as d:
+            for directed in (True, False):
+                path, g = self.graph(d, directed)
+                second = D.of_file(path)
+                for m in D.MEASURES:
+                    if m == "triad_census" and not directed:
+                        continue
+                    ref = R.reference(m, g)
+                    self.assertEqual(set(second[m]), set(ref), m)
+                    for form, x in second[m].items():
+                        for k, v in x.items():
+                            got = ref[form][k]
+                            for a, b in zip(*(y if isinstance(y, list) else [y] for y in (v, got))):
+                                self.assertTrue(V.within(a, b, ref[form]["rtol"], (ref[form].get("atol") or {}).get(k, 0)), (directed, m, form, k, a, b))
+
+    def sna(self, freeman):
+        """sna's cell on dgnm10, where one node alone reaches every other, against a reference."""
+        sha = next(k for k, v in V.definitions().items() if v["graph"] == "dgnm10")
+        right = V.definitions()[sha]["closeness"]["freeman"]
+        self.assertGreater(right["sum"], 0)
+        c = cell("sna", mode="one", entry="closeness", graph="dgnm10", digest=right | {"form": "freeman"}, reference={"freeman": (freeman or right) | {"rtol": 1e-9}})
+        c["graph"]["sha256"] = sha
+        return c
+
+    def test_the_wrong_reference_that_was_published_is_found(self):
+        old = self.sna({"sum": 0.0, "id_sum": 0.0, "at_sources": [0.0] * 16})
+        self.assertEqual(V.reference_sources([old], MEAS), [("dgnm10", "closeness", "freeman", "differs", [])])
+        self.assertIn("differ from the definition", "\n".join(V.sources_text([old], MEAS)))
+        self.assertTrue(any("closeness (freeman) on dgnm10 is not what the definition gives" in w for w in published.protocol_problems([old])))
+        new = self.sna(None)
+        self.assertEqual(V.reference_sources([new], MEAS), [("dgnm10", "closeness", "freeman", "agrees", ["sna"])])
+
+    def test_a_reference_with_no_second_source_is_named(self):
+        c = self.sna(None)
+        c["graph"] |= {"sha256": "f" * 64, "name": "large"}
+        self.assertIn("1 more by at least one tool", "\n".join(V.sources_text([c], MEAS)))
+        c["digest"] = {}
+        self.assertIn("1 by neither: closeness (freeman) on large.", "\n".join(V.sources_text([c], MEAS)))
+
+    def test_the_file_covers_the_small_bench_graphs(self):
+        import yaml
+        with open(os.path.join(BENCH, "graphs.yaml")) as f:
+            groups = yaml.safe_load(f)["groups"]
+        have = {v["graph"]: set(v) - {"graph"} for v in V.definitions().values()}
+        for g in groups["d8"]["graphs"] + groups["g12"]["graphs"]:
+            self.assertEqual(have.get(g), set(D.MEASURES) - (set() if g.startswith("d") else {"triad_census"}), g)
+
+
+class Memory(unittest.TestCase):
+    MEM = {"primed": True, "kernel_seen": True, "preload_mb": 313.5, "above_preload_mb": 0.2, "call_mb": 0.2}
+
+    def row(self, **kw):
+        c = cell(mode="one", memory=self.MEM | kw)
+        aa, rows, band = V.analyse({}, [c], MEAS)
+        page = V.page({}, aa, rows, band, [])
+        return next(ln for ln in page.splitlines() if ln.startswith("| g |")), page, c
+
+    def test_a_pool_taken_earlier_shows_in_the_baseline_beside_the_figure(self):
+        # a tool that takes 300 MB on its first call and works in them: 0.2 MB, read alone, would say it needs none
+        line, page, c = self.row()
+        self.assertTrue(line.endswith("| 314 | under 1 (not resolved) |"), line)
+        self.assertIn("| Baseline MB | Peak MB above it |", page)
+        self.assertTrue(self.row(above_preload_mb=57.31)[0].endswith("| 314 | 57.3 |"))
+        self.assertEqual([(r["baseline_megabytes"], r["peak_megabytes"]) for r in V.legacy_rows([c])], [("313.5", "0.2")])
+
+    def test_no_ratio_of_memory(self):
+        head = next(ln for ln in self.row()[1].splitlines() if ln.startswith("| Graph |"))
+        self.assertEqual(head.lower().count("ratio"), 1)
+        self.assertFalse([c for c in V.RATIO_COLS if "mb" in c and "ratio" in c])
+
+    @unittest.skipUnless(LINUX, "needs /proc")
+    def test_the_loader_is_not_in_the_memory_of_load(self):
+        stub = ("import json, sys\nheld = None\nfor line in sys.stdin:\n    op = json.loads(line)['op']\n    r = {'op': op, 'ok': True}\n"
+                "    if op == 'hello':\n        r |= {'name': 'x', 'version': '1', 'protocol': 1, 'entries': ['load'], 'forget': True}\n"
+                "    elif op == 'load':\n        held = bytearray(b'x') * (60 << 20)\n        r |= {'n': 2, 'm': 1, 'deg_sq': 2, 'deg_max': 1, 'directed': False, 'seconds': [0.1]}\n"
+                "    elif op == 'forget':\n        held = None\n    print(json.dumps(r), flush=True)\n")
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "g.edges")
+            common.write_edges(path, 2, False, np.array([0]), np.array([1]))
+            s = rounds.Subject("x", "x", "tool", [sys.executable, "-c", stub], dict(os.environ))
+            try:
+                self.assertTrue(s.start(path, 1, {"n": 2, "m": 1, "deg_sq": 2, "deg_max": 1, "directed": False}, 60), s.failure)
+                self.assertLess(s.loaded_mb - s.preload_mb, 5)
+            finally:
+                s.stop()
+
+
+class Cores(unittest.TestCase):
+    def rows(self, *cells):
+        return {(r["job"], r["subject"]): r for r in V.analyse({}, list(cells), MEAS)[1]}
+
+    def cell(self, tool, cores, job="j/r1", **kw):
+        return cell(tool, inner=0.2, cpu=0.2 * cores, threads=4, cpus_allowed=4, job=job, reference=copy.deepcopy(DEPTHS), **kw)
+
+    def test_a_tool_that_uses_a_part_of_a_second_core_is_not_one_that_uses_one(self):
+        # nx-parallel's triangles used 1.34 to 2.8 cores by graph and were cut at 1.5
+        got = self.rows(self.cell("networkit", 3.9), self.cell("nx_parallel", 1.34))
+        r = got[("j/r1", "nx_parallel")]
+        self.assertEqual((r["ran_on"], r["reference"]), ("several", "networkit"))
+        aa, rows, band = V.analyse({}, [self.cell("networkit", 3.9), self.cell("nx_parallel", 1.34)], MEAS)
+        self.assertIn("(cores 1.34 against 3.90)", V.page({}, aa, rows, band, []))
+
+    def test_no_all_cores_ratio_on_one_core_in_any_replicate(self):
+        for used in (1.0, 1.05, 1.1):
+            r = self.rows(self.cell("networkit", 3.9), self.cell("graphtool", used))[("j/r1", "graphtool")]
+            self.assertEqual((r["ratio"], r["verdict"]), (None, "one core used"), used)
+        got = self.rows(*[self.cell(t, c, job=j) for t, j, c in (("networkit", "j/r1", 3.9), ("networkit", "j/r2", 3.9), ("graphtool", "j/r1", 2.0), ("graphtool", "j/r2", 1.0))])
+        self.assertEqual([got[(j, "graphtool")]["ratio"] for j in ("j/r1", "j/r2")], [None, None])
+
+    def test_one_thread_only_where_the_process_was_held(self):
+        for allowed in (None, 4):
+            c = cell(mode="one", cpus_allowed=allowed)
+            self.assertIsNone(V.ran_on(c))
+            self.assertIn("not-pinned", V.timing_flags(c)[0])
+        self.assertEqual(V.ran_on(cell(mode="one")), "one")
+
+    def test_the_limit_is_above_all_that_one_core_ever_showed(self):
+        held = [x for x in published.load(published.RECORDS) if x["kind"] == "cell" and x["status"] == "ok" and x["entry"] != "load" and x.get("mode") == "one"]
+        used = [u for u in map(V.cpu_cores, held) if u is not None]
+        self.assertGreater(len(used), 3000)
+        self.assertAlmostEqual(max(used), 1.05, places=2)  # as the page and verdict.py say
+        self.assertTrue(any("used more than the limit for one core" in w for w in published.protocol_problems([cell(mode="one", cpu=0.115)])))
+
+
+class CallOverhead(unittest.TestCase):
+    def test_a_ratio_to_a_very_short_call_is_marked_and_in_no_summary(self):
+        for sec, marked in ((5e-5, True), (2e-4, False)):
+            cells = [cell("pyigraph", mode="one", inner=sec, reps=1000, reference=copy.deepcopy(DEPTHS)),
+                     cell("networkx", mode="one", inner=sec * 20, reps=100, reference=copy.deepcopy(DEPTHS))]
+            aa, rows, band = V.analyse({}, cells, MEAS)
+            self.assertEqual("(mostly call overhead) |" in V.page({}, aa, rows, band, []), marked)
+            table = list(csv.DictReader(io.StringIO(V.csv_text(rows, V.RATIO_COLS))))
+            got = []
+            site().hosted_medians(table, lambda head, body: got.append(body) or "", {})
+            self.assertEqual(got == [], marked)
+
+
+class Kept(unittest.TestCase):
+    def test_what_a_tool_keeps_beyond_the_graph_is_said_with_both_times(self):
+        c = cell("graphblas", mode="one", rebuilt={"with": [0.2] * 5, "without": [0.3] * 5})
+        c["subject"] |= {"conversion": "cached", "keeps": "matrices derived from the graph"}
+        aa, rows, band = V.analyse({}, [c], MEAS)
+        self.assertIn("- graphblas, bfs: 1.5 times as long (cells 1.5 to 1.5); it keeps matrices derived from the graph", V.page({}, aa, rows, band, [], [c]))
+
+    def test_only_the_derived_part_is_dropped(self):
+        try:
+            import graphblas_algorithms  # noqa: F401
+        except ImportError:
+            self.skipTest("graphblas-algorithms is not installed")
+        from test_equal_work import Adapters
+        a = Adapters.make(self, "graphblas")
+        g = GRAPHS[False]
+        ctx = common.Context(g.n, False, g.edges.astype(np.uint32), SOURCES, 1)
+        G = a.load(ctx)
+        a.calls["triangles"](G, ctx)()
+        converted = [x for b in G.__networkx_cache__["backends"].values() for x in b.values()]
+        self.assertTrue(converted and any(x._cache for x in converted))
+        a.forget_derived(G)
+        self.assertFalse(any(x._cache for x in converted))
+        self.assertEqual([x for b in G.__networkx_cache__["backends"].values() for x in b.values()], converted)
+
+
+if __name__ == "__main__":
+    unittest.main()
