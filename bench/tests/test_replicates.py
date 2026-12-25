@@ -152,9 +152,11 @@ class Replicates(unittest.TestCase):
         self.assertEqual([r for r in rows if r["ratio"] and int(r["finished"]) < int(r["planned"])], [])
         with open(os.path.join(BENCH, "results", "hosted.md")) as f:
             census = [ln for ln in f if ln.startswith("| dkron12 |") and "16 MAN counts" in ln and "| networkx" in ln]
-        self.assertEqual(len(census), 2)
-        for ln in census:
-            self.assertIn("| 1 of 3 | no ratio: over-budget in 2 of 3 |", ln)
+        cut = [r for r in rows if (r["graph"], r["entry"], r["subject"]) == ("dkron12", "triad_census", "networkx")]
+        self.assertEqual(len(census), len({r["mode"] for r in cut}))
+        for ln, mode in zip(census, ("one", "all")):  # the longest calls of the published run: not finished in every replicate
+            r = next(r for r in cut if r["mode"] == mode)
+            self.assertIn(f"| {r['finished']} of {r['planned']} | " + (f"no ratio: {r['replicate_flag']} |" if r["replicate_flag"] else ""), ln)
 
 
 class JointError(unittest.TestCase):
@@ -463,8 +465,88 @@ class Cores(unittest.TestCase):
         held = [x for x in published.load(published.RECORDS) if x["kind"] == "cell" and x["status"] == "ok" and x["entry"] != "load" and x.get("mode") == "one"]
         used = [u for u in map(V.cpu_cores, held) if u is not None]
         self.assertGreater(len(used), 3000)
-        self.assertAlmostEqual(max(used), 1.05, places=2)  # as the page and verdict.py say
+        self.assertEqual([c["graph"]["name"] for c in held if (V.cpu_cores(c) or 0) > V.cores_limit(c, 1)], [])
+        self.assertIn(f"which cannot use more than 1, read up to {max(used):.2f}", V.held_text(held))
+
+    def test_what_the_rounding_of_the_clock_can_make_of_one_core_is_no_fault(self):
+        # graphblas, pagerank on dkron14, held to one CPU in run 51712761019: 7 requests of 53 ms, 1.12 on a clock of 10 ms steps
+        c = cell("graphblas", mode="one", inner=0.0532 / 17, reps=17)
+        c["cpu"] = [x / 17 for x in (0.05, 0.06, 0.07, 0.06, 0.06, 0.06, 0.06)]
+        self.assertGreater(V.cpu_cores(c), V.MORE_THAN_ONE)
+        said = lambda c: [w for w in published.protocol_problems([c]) if "used more than the limit" in w]
+        self.assertEqual(said(c), [])
+        c["cpu"] = [0.07 / 17] * 7
+        self.assertEqual(len(said(c)), 1)
+        c = cell(mode="all", inner=0.0532 / 17, reps=17, threads=1, cpu=0.06 / 17)
+        self.assertNotIn("threads-exceed", V.timing_flags(c))
+        self.assertIn("threads-exceed", V.timing_flags(cell(mode="all", inner=1.0, threads=1, cpu=1.17)))  # ergm's helper, over whole seconds
+
         self.assertTrue(any("used more than the limit for one core" in w for w in published.protocol_problems([cell(mode="one", cpu=0.115)])))
+
+
+class Hosted(unittest.TestCase):
+    """What the first full run (51712761019) showed the bench itself to get wrong."""
+
+    def test_the_publishing_step_commits_every_file_it_writes(self):
+        # index.md counts the rows; it was not in the commit, and `git pull --rebase` refuses a changed tree
+        with open(os.path.join(BENCH, "..", ".github", "workflows", "bench.yml")) as f:
+            step = f.read().partition("- name: Commit (main only)")[2]
+        order = [step.index(x) for x in ("scripts/build.py\n", "git add -u\n", "git commit ", "git pull --rebase", "git push")]
+        self.assertEqual(order, sorted(order))
+
+    def test_a_clock_of_coarse_steps_does_not_run_fast(self):
+        c = cell("gapbs", mode="one", inner=1.0e-5, outer=0.7e-5, reps=4989)  # prints 10 us for a call of 7
+        c["subject"]["clock_resolution"] = 1e-5
+        self.assertEqual([f.split(" ")[0] for f in V.timing_flags(c)], ["clock-resolution"])
+        c["samples"] = [2.5e-5] * 7  # more than a step ahead
+        self.assertIn("clock-fast", V.timing_flags(c))
+        del c["subject"]["clock_resolution"]
+        c["samples"] = [1.0e-5] * 7
+        self.assertIn("clock-fast", V.timing_flags(c))
+
+    def test_a_reference_with_nothing_beside_it_has_no_ratio(self):
+        aa, rows, band = V.analyse({}, [cell("pyigraph", mode="one", reference=copy.deepcopy(DEPTHS))], MEAS)
+        self.assertEqual(rows[0]["joint_verdict"], "nothing to compare with")
+        line = next(ln for ln in V.page({}, aa, rows, band, []).splitlines() if "| pyigraph" in ln)
+        self.assertEqual([x.strip() for x in line.split("|")][7:10], ["", "", ""])
+
+    @unittest.skipUnless(LINUX, "needs /proc")
+    def test_no_collection_before_a_call_alone_and_batches_after_a_slow_conversion(self):
+        # its first call converts the graph (1.1 s), the others take 5 ms; it says how many calls came right after a collection
+        stub = ("""import json, sys, time
+first, fresh, n = True, False, []
+for line in sys.stdin:
+    q = json.loads(line); op = q['op']; r = {'op': op, 'ok': True}
+    if op == 'hello':
+        r |= {'name': 'x', 'version': '1', 'protocol': 1, 'entries': ['work'], 'collect': True, 'conversion': 'cached'}
+    elif op == 'collect':
+        fresh = True
+    elif op == 'call':
+        t = time.perf_counter(); time.sleep(1.1 if first else 0.005 * q['repeats']); dt = time.perf_counter() - t
+        n.append((q['repeats'], fresh)); first = fresh = False
+        r |= {'status': 'ok', 'threads': 1, 'seconds': [dt / q['repeats']], 'handle': '1'}
+    elif op == 'fetch':
+        r['digest'] = {'calls': n}
+    print(json.dumps(r), flush=True)
+""")
+        s = rounds.Subject("x", "x", "tool", [sys.executable, "-c", stub], dict(os.environ))
+        try:
+            s.s = rounds.Session(s.cmd, env=s.env, cwd=s.cwd)
+            s.hello = s.s.request({"op": "hello"}, 60)[0]
+            s.s.kernel = "own"
+            call = {"op": "call", "entry": "work", "repeats": 1, "keep": True}
+            inner = rounds.seconds_of(s.s.request(call, 60)[0])[0]
+            self.assertGreater(inner, 1.0)
+            reps = rounds.size_batch(s, call, inner, rounds.batch_repeats(inner), 60)
+            self.assertIn(reps, range(7, 11))  # calls of 5 to 7 ms
+            sized = len(s.answer("1", 60)["calls"])
+            w = {"reps": reps, "answers": 0, "digest": {}, "others": []}
+            rounds.after_rounds(s, w, "g/work", "work", type("A", (), {"threads": 1, "budget": 60}))
+            calls = s.answer("1", 60)["calls"]
+        finally:
+            s.stop()
+        self.assertTrue(all(fresh for _, fresh in calls[1:sized]), calls)  # as the timed calls are
+        self.assertEqual(calls[sized:], [[1, False]] * rounds.AFTER)
 
 
 class CallOverhead(unittest.TestCase):
