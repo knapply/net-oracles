@@ -3,57 +3,57 @@
  "networks": 41,
  "entries": {
   "measures": 1534,
-  "readings": 245
+  "readings": 241
  },
  "applies": {
   "measures": 50074,
-  "readings": 7089
+  "readings": 6966
  },
  "measures": {
   "cells": {
-   "value": 41603,
+   "value": 41571,
    "bound": 907,
-   "tested": 808,
-   "untested": 196,
+   "tested": 838,
+   "untested": 190,
    "missing": 125,
    "not_computed": 687,
    "outside": 179,
-   "undefined": 1975,
+   "undefined": 1983,
    "elsewhere": 3594
   },
   "sides": {
-   "value": 103325,
+   "value": 103273,
    "bound": 1143,
-   "tested": 4482,
-   "untested": 776,
+   "tested": 4515,
+   "untested": 770,
    "missing": 1006,
    "not_computed": 2641,
    "outside": 303,
-   "undefined": 6769,
-   "elsewhere": 8753
+   "undefined": 6793,
+   "elsewhere": 8754
   }
  },
  "readings": {
   "cells": {
-   "value": 6048,
+   "value": 5926,
    "bound": 0,
    "tested": 0,
    "untested": 0,
    "missing": 602,
    "not_computed": 30,
    "outside": 49,
-   "undefined": 289,
+   "undefined": 288,
    "elsewhere": 71
   },
   "sides": {
-   "value": 6048,
+   "value": 5926,
    "bound": 0,
    "tested": 0,
    "untested": 0,
    "missing": 602,
    "not_computed": 30,
    "outside": 49,
-   "undefined": 289,
+   "undefined": 288,
    "elsewhere": 71
   }
  }

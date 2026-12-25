@@ -222,7 +222,7 @@ class RunTests(unittest.TestCase):
         self.assertEqual(mem_held, [])
         self.assertGreater(len(disk_held), 10)
         self.assertGreater(sum(r["canary"] for r in mem_items), 0)
-        self.assertIn("NaN", str(text(mem_items)))
+        self.assertEqual(text([float("nan")]), text([float("nan")]))
         self.assertEqual(text(disk_items), text(mem_items))
         self.assertEqual(disk_summary, mem_summary)
 

@@ -291,8 +291,7 @@ st_mwm_pairs:
   oracles:
     definition:
       call: "where each of the three matchings is the only best one (every matching weighed in whole numbers): its pairs, sorted, each smaller end first, with their count before them"
-      only_on: [empty, pair, path10, real_weights_und, repeated_arc_dir, single_node,
-        twomode_split]
+      only_on: [empty, pair, path10, real_weights_und, repeated_arc_dir, single_node]
       undefined_reason: >-
         Several matchings are equally good for one of the three, and NetworkX's search order
         chooses, or the search over them did not end within its limit (50,000 parts: gnp_dir_dense,
@@ -305,14 +304,13 @@ st_mwm_pairs:
       expect: [{property: three_matchings_valid}]
       everywhere: "no definition singles out one answer outside held_on, where the method leaves no choice; differs_on lists where renaming the nodes changes it"
       differs_when: [directed, undirected]
-      held_on: [empty, pair, path10, real_weights_und, repeated_arc_dir, single_node,
-        twomode_split]
+      held_on: [empty, pair, path10, real_weights_und, repeated_arc_dir, single_node]
       differs_on: [complete5_dir, complete6, cycle7_dir, davis_twomode, florentine, gnp_dir_dense,
         gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
-        multi_loops_dir, multi_loops_und, real_small_bea_use71, real_small_borders_africa,
+        multi_loops_dir, multi_loops_und, real_small_borders_africa,
         real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
         real_small_osm_village, real_small_senate_month, southern_women, star8, two_cliques,
-        two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights,
+        two_triangles_isolate, twomode_random, twomode_split, twomode_weighted, uniform_weights,
         weighted_dir, weighted_und]
       reason: >-
         Not uniquely defined on the listed fixtures: NetworkX's answer follows which optimal
