@@ -35,6 +35,11 @@ decline <- function(why) {
 run_oracle <- function(oracle, version, compute) {
   if (exists("unit_register", mode = "function")) return(unit_register(oracle, version, compute))
   env <- parent.frame()
+  # As harness/unit.py: the cells of the file NETORACLES_SKIP_CELLS are left out, and each cell is
+  # named in the file NETORACLES_PROGRESS before it runs (fuzz/run.py).
+  left_out <- Sys.getenv("NETORACLES_SKIP_CELLS")
+  left_out <- if (nzchar(left_out)) readLines(left_out) else character()
+  progress <- Sys.getenv("NETORACLES_PROGRESS")
   count <- 0L
   errors <- 0L
   fixtures_dir <- get("fixtures_dir", envir = env)
@@ -46,6 +51,9 @@ run_oracle <- function(oracle, version, compute) {
       spec <- manifest[[variant]]
       if (!(oracle %in% names(spec$oracles)) || !get("applies", envir = env)(spec, fx)) next
       if (declared_skip(spec, oracle, name, fixtures_dir)) next
+      cell <- paste(oracle, variant, name)
+      if (cell %in% left_out) next
+      if (nzchar(progress)) cat(cell, "\n", sep = "", file = progress, append = TRUE)
       said$why <- NULL
       v <- pair_call(sprintf("%s %s on %s", oracle, variant, name), function() tryCatch(
         compute(variant, spec, fx), error = function(err) {
@@ -61,6 +69,7 @@ run_oracle <- function(oracle, version, compute) {
       count <- count + 1L
     }
   }
+  if (nzchar(progress)) cat("\n", file = progress, append = TRUE)
   golden_dir <- get("golden_dir", envir = env)
   dir.create(file.path(golden_dir, oracle), recursive = TRUE, showWarnings = FALSE)
   writeLines(version, file.path(golden_dir, oracle, "VERSION"))

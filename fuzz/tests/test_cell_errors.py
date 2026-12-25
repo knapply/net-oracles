@@ -5,9 +5,12 @@ stop there, and every later entry of it was lost on the graph, right or wrong.
 """
 import contextlib
 import io
+import json
 import os
+import shutil
 import sys
 import tempfile
+import time
 import types
 import unittest
 from pathlib import Path
@@ -30,6 +33,28 @@ def cell(variant, spec, fx):
         {plant}
     return ["1.0"]
 sys.exit(unit.emit(types.SimpleNamespace(ORACLE="plant", AREA="paths", cell=cell, version=lambda: "0")))
+"""
+
+
+R_SCRIPT = """root <- "%(harness)s"
+setwd(root)
+source("unit.R")
+fixtures_dir <- Sys.getenv("NETORACLES_FIXTURES_DIR")
+golden_dir <- Sys.getenv("NETORACLES_GOLDEN_DIR")
+manifest <- list(a = list(oracles = list(plant = list())), b = list(oracles = list(plant = list())),
+                 c = list(oracles = list(plant = list())))
+load_fixture <- function(name) list(name = name)
+applies <- function(spec, fx) TRUE
+declared_skip <- function(...) FALSE
+write_values <- function(oracle, fixture, variant, values) {
+  d <- file.path(golden_dir, oracle, fixture)
+  dir.create(d, recursive = TRUE, showWarnings = FALSE)
+  writeLines(c("value", values), file.path(d, paste0(variant, ".csv")))
+}
+run_oracle("plant", "0", function(variant, spec, fx) {
+  if (variant == "a") Sys.sleep(60)
+  "1"
+})
 """
 
 
@@ -75,17 +100,65 @@ class Unit(unittest.TestCase):
 
 
 class Run(unittest.TestCase):
-    def ends(self, plant: str):
+    def ends(self, plant: str, limit: float = 60):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             script = root / "plant_oracle.py"
             script.write_text(SCRIPT.format(harness=str(ROOT / "harness"), manifest=MANIFEST, plant=plant))
-            status, tail, cells = run.run_script(script, graphs(root), root / "golden", 60)
+            status, tail, cells = run.run_script(script, graphs(root), root / "golden", limit)
             return status, cells, sorted(p.stem for p in (root / "golden").rglob("*.csv"))
 
     def test_an_entry_in_error_is_told_from_a_script_that_stopped(self):
         self.assertEqual(self.ends("raise KeyError(7)"), ("cells", [("a", "KeyError: 7")], ["b"]))
-        self.assertEqual(self.ends("sys.exit('planted end')"), ("error", [], []))
+
+    def test_an_entry_that_ends_the_script_costs_that_entry_only(self):
+        self.assertEqual(self.ends("sys.exit('planted end')"), ("cells", [("a", "planted end")], ["b"]))
+        self.assertEqual(self.ends("import os; os._exit(9)"),
+                         ("cells", [("a", "exit status 9 without output")], ["b"]))
+
+    def test_an_entry_at_the_time_limit_costs_that_entry_only(self):
+        """The half-written file of the entry goes; its reason is the limit."""
+        self.assertEqual(self.ends("import time; unit.common.write_values('plant', fx.name, 'a', ['1.0']); time.sleep(60)", 4),
+                         ("cells", [("a", run.TIME_LIMIT)], ["b"]))
+
+    def test_a_script_that_ends_before_its_first_entry_or_after_its_last_is_an_error(self):
+        with mock.patch.dict(globals(), SCRIPT="raise SystemExit('planted import')  # {harness}{manifest}{plant}"):
+            self.assertEqual(self.ends(""), ("error", [], []))
+        with mock.patch.dict(globals(), SCRIPT=SCRIPT.replace('version=lambda: "0"', "version=lambda: sys.exit('v')")):
+            self.assertEqual(self.ends("pass"), ("error", [], ["a", "b"]))
+
+    def test_the_r_loop_names_and_leaves_out_its_cells(self):
+        if shutil.which("Rscript") is None:
+            self.skipTest("no R")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            script = root / "plant.R"
+            script.write_text(R_SCRIPT % {"harness": str(ROOT / "harness")})
+            with mock.patch("run_oracles.interpreter", lambda s: (["Rscript", "--vanilla"], "")):
+                status, _tail, cells = run.run_script(script, graphs(root), root / "golden", 12)
+            self.assertEqual((status, cells, sorted(p.stem for p in (root / "golden").rglob("*.csv"))),
+                             ("cells", [("a", run.TIME_LIMIT)], ["b", "c"]))
+
+    def test_the_saved_cases_do_not_use_up_the_budget_of_the_graphs(self):
+        """A case takes longer than the budget; every generated graph still runs until the graphs have used it."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            d = graphs(root)
+            for nm in ("case-x", "h", "k"):
+                shutil.copytree(d / "g", d / nm)
+            script = root / "plant_oracle.py"
+            script.write_text("")
+            ran = []
+
+            def slow(script, fixdir, goldir, timeout, build=None):
+                ran.append(fixdir.name)
+                time.sleep(0.3)
+                return "ok", "", []
+            with mock.patch.object(run, "groups", lambda: {"plant": [script]}), \
+                    mock.patch.object(run, "run_script", slow):
+                run.run_group("plant", d, root / "out", 60, 0.2, 1)
+            rec = json.loads((root / "out" / "status.json").read_text())["scripts"][script.name]
+        self.assertEqual((ran, rec["over_budget"], rec["timeouts"]), (["case-x", "g"], ["h", "k"], []))
 
     def test_broken_is_a_script_that_never_wrote(self):
         n = run.BROKEN_MIN_GRAPHS

@@ -270,7 +270,8 @@ def table(path: Path, cols: tuple[str, ...]) -> list[dict]:
 
 STOP_COLS = ("script", "output", "when", "min_n", "reason")
 SILENT_COLS = ("tool", "entry", "when", "min_n", "reason")
-TIME_LIMIT = "time limit"       # the `output` of a script that ran out of time
+TIME_LIMIT = "time limit"       # the `output` of a script, or of an entry of it, that ran out of time
+OVER_BUDGET = "time limit (the graph was not begun: the budget of the script was spent)"
 NEVER = "never"                 # the `when` of a tool that answers the entry on no generated graph
 
 
@@ -585,12 +586,13 @@ def stop_rows(ran: dict, metas: dict, stops: list[dict]) -> list[dict]:
     for s, rec in sorted(ran.items()):
         ends = [(e["graph"], e.get("entry", "-"), e["tail"]) for e in rec.get("errors", [])]
         ends += [(g, "-", TIME_LIMIT) for g in rec.get("timeouts", [])]
+        ends += [(g, "-", OVER_BUDGET) for g in rec.get("over_budget", [])]
         for g, entry, tail in ends:
             if g not in metas:
                 continue
             tags, n = tags_of(metas[g]), metas[g]["n"]
             hit = [r for r in stops if r["script"] in (s, ANY) and meets(r, tags, n)
-                   and (r["output"].pattern == TIME_LIMIT) == (tail == TIME_LIMIT) and r["output"].search(tail)]
+                   and (r["output"].pattern == TIME_LIMIT) == (tail in (TIME_LIMIT, OVER_BUDGET)) and r["output"].search(tail)]
             out.append({"graph": g, "script": s, "entry": entry, "output": tail[-200:],
                         "status": "known" if hit else "unknown"})
     return out
@@ -1203,6 +1205,14 @@ def summary(res: dict) -> str:
     return "\n".join(lines)
 
 
+def failing(res: dict, on: set) -> bool:
+    """Whether the triage holds something of the kinds `on` (unknown, changed, cases)."""
+    return (("unknown" in on and any(k["key_status"] == "unknown" for k in res["keys"]))
+            or ("changed" in on and any(k["key_status"] == "changed" for k in res["keys"]))
+            or ("unknown" in on and any(s["status"] == "unknown" for s in res["silences"] + res["stops"]))
+            or ("cases" in on and not all(passed(c) for c in res["cases"])))
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("dir")
@@ -1226,11 +1236,7 @@ def main(argv=None) -> int:
         with open(a.summary, "a") as f:
             f.write("```\n" + text + "\n```\n")
     fail = set(a.fail_on.split(",")) if a.fail_on else set()
-    bad = (("unknown" in fail and any(k["key_status"] == "unknown" for k in res["keys"]))
-           or ("changed" in fail and any(k["key_status"] == "changed" for k in res["keys"]))
-           or ("unknown" in fail and any(s["status"] == "unknown" for s in res["silences"] + res["stops"]))
-           or ("cases" in fail and not all(passed(c) for c in res["cases"])))
-    return 1 if bad else 0
+    return 1 if failing(res, fail) else 0
 
 
 if __name__ == "__main__":
