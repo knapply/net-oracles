@@ -115,6 +115,14 @@ class Runs(Tree):
         self.assertRaises(SystemExit, pv.machine, "base", ENV, "")
         self.assertRaises(SystemExit, pv.machine, "base", {k: v for k, v in ENV.items() if k != "ImageVersion"}, CPU)
 
+    def test_a_kernel_the_processor_chooses_is_recorded_as_that(self):
+        free = {k: v for k, v in ENV.items() if k != "OPENBLAS_CORETYPE"}       # as the hosted jobs run
+        self.assertEqual(pv.machine("base", free, CPU)["job"]["blas_kernel"], pv.BY_CPU)
+        host = "OpenBLAS in python: Core: Zen \nOpenBLAS in Rscript: Core: Haswell \nOpenBLAS in x: not loaded\n"
+        self.assertEqual(pv.kernel(pv.BY_CPU, host), "chosen by the processor: Haswell, Zen")
+        self.assertEqual(pv.kernel(pv.BY_CPU, "OpenBLAS in python: not loaded\n"), pv.BY_CPU)
+        self.assertEqual(pv.kernel("Haswell", host), "Haswell")                 # a fixed one is the one that ran
+
     def test_values_no_script_writes_are_named(self):
         f = pv.prov(self.root) / "unmade.tsv"
         f.write_text("file\treason\ngolden/t/karate/*\tits script is gone\n")
@@ -154,6 +162,17 @@ class Record(Tree):
         self.assertEqual(rows[self.b][1:], ("77/base", "78/up"))          # the older bytes stay, the rerun is named
         self.assertEqual(runs["78"]["jobs"]["up"]["cpu"], "AMD EPYC 7763 64-Core Processor")
         self.assertEqual(self.problems(runs), ([], []))
+
+    def test_the_kernel_openblas_chose_reaches_the_run(self):
+        self.put(self.a, "new")
+        art = self.artifacts(changed=[self.a], written=[self.a])
+        f = art / "oracles-up" / "machine-up.json"
+        me = json.loads(f.read_text())
+        me["job"]["blas_kernel"] = pv.BY_CPU
+        f.write_text(json.dumps(me))
+        (art / "oracles-up" / "host.txt").write_text("### host of up\nOpenBLAS in python: Core: SkylakeX \n")
+        pv.record(art, ["up"], self.root)
+        self.assertEqual(pv.read_runs(self.root)["78"]["jobs"]["up"]["blas_kernel"], "chosen by the processor: SkylakeX")
 
     def test_the_first_update_gives_every_value_a_run(self):
         pv.write_listing(self.root, {p: (s, "-", "-") for p, s in pv.tree_values(self.root).items()})
