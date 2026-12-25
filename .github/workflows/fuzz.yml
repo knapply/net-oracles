@@ -45,6 +45,10 @@ on:
       - "runner/objects.py"
       - "runner/ranges.py"
       - "harness/perron.py"          # fuzz/causes.py reads it
+      - "harness/laplacian.py"       # fuzz/compare.py reads it
+      - "runner/guarded.py"
+      - "runner/optima.py"
+      - "runner/standing.py"
       - "harness/value_ranges.tsv"
       - "runner/schema.py"
       - "runner/sized.py"

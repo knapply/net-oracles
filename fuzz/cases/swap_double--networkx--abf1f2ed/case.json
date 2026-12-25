@@ -1,0 +1,5 @@
+{
+ "class": "convention",
+ "entry": "swap_double",
+ "tool": "networkx"
+}

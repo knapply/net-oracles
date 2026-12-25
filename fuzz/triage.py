@@ -753,6 +753,10 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
                                          lambda: graph_of(gdir / g, meta, blocks), pair_tolerance(spec, ox, oy),  # noqa: B023
                                          equals_fn(named_fn(vdir, g, entry, st), spec))  # noqa: B023
                     status, recs = resolve(known, entry, a, b, outcomes, st, tags, size(a, b), size)
+                    if status == "unknown":
+                        lost = unread(known, entry, (a, b), named_fn(vdir, g, entry, st))
+                        if lost:
+                            detail = row["detail"] = f"{detail}; no value here of {', '.join(lost)}, which a known key compares with"
                     row["status"] = status
                     row["class"] = ",".join(sorted({r["class"] for r in recs})) or "-"
                     row["group"] = ",".join(sorted({r["group"] for r in recs})) or "-"
@@ -879,6 +883,13 @@ def equals_fn(named, spec: dict):
         return isinstance(values, list) and want is not None and compare(
             values, want, spec.get("compare", "values"), tol.get("rel", 0.0), tol.get("abs", 0.0))[0]
     return equals
+
+
+def unread(known: dict, entry: str, pair, named) -> list[str]:
+    """The outputs that known keys of the pair name in `same_as` and that have no value on the graph (the script that
+    writes them was stopped, say): such a key explains nothing there, whatever the tools gave."""
+    return sorted({r["same_as"] for side in (*pair, ANY) for r in known.get((entry, side), [])
+                   if r.get("same_as") and named(r["same_as"]) is None})
 
 
 def left_out(tool, other, mode: str) -> bool:

@@ -1509,6 +1509,32 @@ class MinimumCutsAreExact(unittest.TestCase):
         g.weights = [0.3, 0.1, 0.2000000000001]
         self.assertEqual(self.side(g, "largest"), [1.0, 0.0, 0.0])
 
+    def test_the_flow_in_whole_numbers_finds_the_cuts_the_subsets_give(self):
+        import random
+        import flow_definition_oracle as fd
+        rng = random.Random(5)
+        for i in range(120):
+            n = rng.randint(4, 9)
+            g = graph(n, [(rng.randrange(n), rng.randrange(n)) for _ in range(rng.randint(3, 3 * n))], i % 2 == 0)
+            for multi in (False, True):
+                s, t, _cap, _cost = fd.problem(g, multi)
+                cap = [rng.randint(0, 12) / rng.choice([1, 10, 1000]) for _ in g.src]
+                a, b = fd.min_cuts(g, s, t, cap), fd.whole_flow(g, s, t, cap)
+                self.assertEqual(a[1:], b[1:])
+                self.assertAlmostEqual(a[0], b[0], places=9)
+
+    def test_capacities_as_whole_numbers(self):
+        from derived.flow_check import is_exact_flow, whole_capacities
+        # the arc of 1e16 lies in no minimum cut: the arcs out of node 0 carry 9 at most; it counts as 10
+        arcs = [(0, 1, 3.0), (0, 2, 6.0), (2, 1, 1e16)]
+        self.assertEqual(whole_capacities(arcs, [0], [1]), ([3, 6, 10], 10))
+        self.assertEqual(whole_capacities([(0, 1, 0.1), (0, 1, 0.2), (1, 2, 0.3)], [0], [2]), ([1, 2, 3], 4))
+        self.assertIsNone(whole_capacities([(0, 1, 1e9), (1, 2, 1e9 + 1e-7)], [0], [2]))
+        whole = [(0, 1, 3), (0, 2, 6), (2, 1, 10)]
+        self.assertTrue(is_exact_flow(whole, [3, 6, 6], {0}, 0, 1))
+        for flow, cut in (([3, 5, 5], {0}), ([3, 6, 5], {0}), ([3, 6, 6], {0, 2}), ([3, 6, 6], {0, 1})):
+            self.assertFalse(is_exact_flow(whole, flow, cut, 0, 1), (flow, cut))
+
 
 class SampledPairsOnLoops(unittest.TestCase):
     """The pairs of cx_cfb_approx were drawn from an ordering of the graph without its loops, NetworkX's from one with

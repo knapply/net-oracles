@@ -43,7 +43,7 @@ entry = "assort_degree"
 tool = "networkx"
 class = "oracle_bug"
 group = "O1"
-against = ["definition"]
+against = ["definition", "bctpy"]
 # the definition has nan, NetworkX a number or an infinity
 within = {nonfinite = "any"}
 other = [nan]
@@ -267,8 +267,10 @@ tool = "igraph"
 class = "oracle_bug"
 group = "O17"
 when = ["zero_weights"]
-within = {pairs = 0.53}
+# the order of the nodes at infinite distance sets the size: 2.1 times the pairs on 166 nodes with 147 such ties
+within = {derived = "infinite_length_tally_edges"}
 cause = "infinite_lengths_edges"
+outside = true
 what = "igraph's weighted edge betweenness with an infinite (or very long) length: a tie of strength 0 has length 1/0 = Inf, and igraph gives 2.5 and 1.75 on the two edges of the path 1-0-2 with lengths 0.5 and Inf, matching neither reading (edge absent: 1 and 0; length growing without bound: 2 and 2); with the finite length 1e300 it gives the same 2.5 and 1.75, with 1e6 the right 2 and 2"
 
 [[key]]
@@ -444,9 +446,9 @@ entry = "hits_authorities"
 tool = "pyigraph"
 class = "oracle_bug"
 group = "O27"
-against = ["definition", "igraph"]
+against = ["definition"]
 when = ["two_nodes"]
-within = {abs = 2.0, nonfinite = "other"}
+within = {abs = 2.0}
 gives = [0]
 cause = "authority_of_one_arc"
 what = "python-igraph's HITS on the two-node digraph 1 -> 0 (F122): hub_score gives (1, 0) and authority_score (0, 0), where A = [[0, 0], [1, 0]] has the single singular value 1 with left vector e_1 and right vector e_0, so the hubs are (0, 1) and the authorities (1, 0) (the definition oracle); on 0 -> 1, on every one-arc digraph of three or four nodes and on larger graphs it is right, so the two-node case takes a path of its own"
@@ -456,12 +458,23 @@ entry = "hits_authorities"
 tool = "igraph"
 class = "oracle_bug"
 group = "O27"
-against = ["definition", "pyigraph"]
+against = ["definition"]
 when = ["two_nodes"]
 within = {nonfinite = "tool"}
 gives = [nan]
 cause = "authority_of_one_arc"
 what = "R igraph's HITS on the two-node digraph 1 -> 0 (F122): hub_score gives 1 at node 0 and authority_score NaN, where the hubs are (0, 1) and the authorities (1, 0); python-igraph is wrong there too, differently (hubs (1, 0), authorities (0, 0))"
+
+[[key]]
+entry = "hits_authorities"
+tool = "*"
+class = "oracle_bug"
+group = "O27"
+against = ["igraph", "pyigraph"]
+when = ["two_nodes"]
+within = {nonfinite = "any"}
+cause = "authorities_of_one_arc"
+what = "R igraph and python-igraph on the two-node digraph 1 -> 0 (F122), both wrong and each in its way: authority_score gives NaN at both nodes in R and (0, 0) in Python, where the authorities are (1, 0)"
 
 # Triaged from the push fuzz of leiden-second-source (run 51185355566, seed 20261222202, m008_power_law); fuzz.md, O28.
 [[key]]
@@ -522,7 +535,7 @@ entry = "information_centrality_weighted"
 tool = "networkx"
 class = "oracle_bug"
 group = "O30"
-against = ["definition"]
+against = ["definition", "sna"]
 within = {derived = "information_digits"}
 what = "Weights over many orders of magnitude: NetworkX's double-precision inverse loses the digits the Laplacian's condition number takes, more than 1e-6 of the value by the bound a correct solve is allowed, and the definition, which computes in decimal arithmetic, has them all (F191)"
 
@@ -593,7 +606,7 @@ entry = "gt_plfit_distance"
 tool = "pyigraph"
 class = "oracle_bug"
 group = "O40"
-against = ["definition"]
+against = ["definition", "powerlaw"]
 # the largest gap is 1 at most; the cause computes both sides
 within = {abs = 0.5}
 cause = "gap_below_the_degrees"
@@ -616,7 +629,7 @@ entry = "conn_k_components"
 tool = "pyigraph"
 class = "oracle_bug"
 group = "O32"
-against = ["definition", "networkx"]
+against = ["definition", "networkx", "graphtool"]
 # the definition stops at 5,000 edges or 20 seconds; the cause proves each set igraph lacks by its node connectivity
 alone = ["networkx"]
 # a list of node sets has no size of difference
@@ -759,7 +772,7 @@ entry = "paths_goldberg_radzik_potential"
 tool = "networkx"
 class = "oracle_bug"
 group = "O39"
-against = ["definition"]
+against = ["definition", "graphtool"]
 when = ["loops"]
 # one mark in place of n distances
 within = {shape = true}
@@ -808,8 +821,300 @@ entry = "gt_plfit_distance"
 tool = "powerlaw"
 class = "oracle_bug"
 group = "O44"
-against = ["definition"]
+against = ["definition", "pyigraph"]
 # the largest gap is 1 at most; the cause computes both sides
 within = {abs = 0.5}
 cause = "gap_below_the_degrees"
 what = "The powerlaw package measures the Kolmogorov-Smirnov distance of a fit only just below each data point and misses the gap at the point itself (F371): the degrees 2 (four times), 3 and 4 give 0.0478 where the distance is 0.0635"
+
+# Triaged from the deep fuzz of seed 20261230929 (case tree_minimal_branching--networkx--d28cd5fd); fuzz.md, O45.
+[[key]]
+entry = "closeness_weighted_strength"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O45"
+against = ["definition", "graphtool"]
+# the cause gives igraph's own value at every node; a distance that is kept is at least 2.2e-16, one that is lost below it
+within = {peak = 1.0, nonfinite = "tool"}
+cause = "closeness_from_one_strength"
+what = "igraph adds 1 to every distance and takes it off again, so a length far below 1 loses its digits (F190): an arc of strength 1e16 has the length 1e-16, its distance comes out 0 and the node without a closeness, where it is 1e16"
+
+[[key]]
+entry = "closeness_weighted_strength"
+tool = "igraph"
+class = "oracle_bug"
+group = "O45"
+against = ["definition", "graphtool"]
+# the cause gives igraph's own value at every node; a distance that is kept is at least 2.2e-16, one that is lost below it
+within = {peak = 1.0, nonfinite = "tool"}
+cause = "closeness_from_one_strength"
+what = "igraph adds 1 to every distance and takes it off again, so a length far below 1 loses its digits (F190): an arc of strength 1e16 has the length 1e-16, its distance comes out 0 and the node without a closeness, where it is 1e16"
+
+[[key]]
+entry = "closeness_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O45"
+against = ["definition", "networkit", "jgrapht", "graphtool"]
+# the cause gives igraph's own value at every node; a distance that is kept is at least 2.2e-16, one that is lost below it
+within = {peak = 1.0, nonfinite = "tool"}
+cause = "closeness_from_one"
+what = "igraph adds 1 to every distance and takes it off again, so a length far below 1 loses its digits (F190): at a length of 1e-16 the distance comes out 0 and the node without a closeness, where it is 1e16"
+
+[[key]]
+entry = "closeness_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O45"
+against = ["definition", "networkit", "jgrapht", "graphtool"]
+# the cause gives igraph's own value at every node; a distance that is kept is at least 2.2e-16, one that is lost below it
+within = {peak = 1.0, nonfinite = "tool"}
+cause = "closeness_from_one"
+what = "igraph adds 1 to every distance and takes it off again, so a length far below 1 loses its digits (F190): at a length of 1e-16 the distance comes out 0 and the node without a closeness, where it is 1e16"
+
+[[key]]
+entry = "harmonic_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O45"
+against = ["definition", "networkx", "centiserve", "networkit", "graphtool"]
+# the cause gives igraph's own value at every node; a distance that is kept is at least 2.2e-16, one that is lost below it
+within = {peak = 1.0, nonfinite = "tool"}
+cause = "harmonic_from_one"
+what = "igraph adds 1 to every distance and takes it off again, so a length far below 1 loses its digits (F190): at a length of 1e-16 the distance comes out 0 and the harmonic centrality infinite, where it is 1e16"
+
+[[key]]
+entry = "harmonic_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O45"
+against = ["definition", "networkx", "centiserve", "networkit", "graphtool"]
+# the cause gives igraph's own value at every node; a distance that is kept is at least 2.2e-16, one that is lost below it
+within = {peak = 1.0, nonfinite = "tool"}
+cause = "harmonic_from_one"
+what = "igraph adds 1 to every distance and takes it off again, so a length far below 1 loses its digits (F190): at a length of 1e-16 the distance comes out 0 and the harmonic centrality infinite, where it is 1e16"
+
+# Found when m001_path of seed 20261225000 was settled; fuzz.md, O46.
+[[key]]
+entry = "betweenness_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O46"
+against = ["definition", "networkx", "networkit", "bctpy", "jgrapht", "boost", "bct", "graphtool"]
+outside = true
+# twice the largest of 12,000 results on 3,000 random networks, 1.16 at a node and 0.67 at an edge
+within = {pairs = 2.4}
+cause = "lengths_tied"
+what = "igraph takes two path lengths within 1e-10 of their sum for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
+
+[[key]]
+entry = "betweenness_weighted"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O46"
+against = ["definition", "networkx", "networkit", "bctpy", "jgrapht", "boost", "bct", "graphtool"]
+outside = true
+within = {pairs = 2.4}
+cause = "lengths_tied"
+what = "igraph takes two path lengths within 1e-10 of their sum for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
+
+[[key]]
+entry = "betweenness_weighted_strength"
+tool = "igraph"
+class = "oracle_bug"
+group = "O46"
+against = ["definition", "networkx", "graphtool", "tnet"]
+outside = true
+within = {pairs = 2.4}
+cause = "lengths_tied_strength"
+what = "igraph takes two path lengths within 1e-10 of their sum for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
+
+[[key]]
+entry = "betweenness_weighted_strength"
+tool = "pyigraph"
+class = "oracle_bug"
+group = "O46"
+against = ["definition", "networkx", "graphtool", "tnet"]
+outside = true
+within = {pairs = 2.4}
+cause = "lengths_tied_strength"
+what = "igraph takes two path lengths within 1e-10 of their sum for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
+
+[[key]]
+entry = "betweenness_weighted_strength"
+tool = "tnet"
+class = "oracle_bug"
+group = "O46"
+against = ["definition", "networkx", "graphtool", "igraph", "pyigraph"]
+outside = true
+within = {pairs = 2.4}
+cause = "lengths_tied_strength"
+what = "igraph takes two path lengths within 1e-10 of their sum for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it (tnet computes with igraph)"
+
+[[key]]
+entry = "edge_betweenness_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O46"
+against = ["definition", "networkx", "graphtool"]
+outside = true
+within = {pairs = 1.4}
+cause = "lengths_tied_edges"
+what = "igraph takes two path lengths within 1e-10 of their sum for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
+
+[[key]]
+entry = "edge_betweenness_weighted_strength"
+tool = "igraph"
+class = "oracle_bug"
+group = "O46"
+against = ["definition", "networkx", "graphtool"]
+outside = true
+within = {pairs = 1.4}
+cause = "lengths_tied_edges_strength"
+what = "igraph takes two path lengths within 1e-10 of their sum for equal (F100): past a distance D it counts routes that go over an edge shorter than about 2e-10 D and back. On a path of 27 nodes with lengths from 1.75e-6 to 8e5 the node between the first 9 and the last 17 gets 148.5 where every one of its 153 pairs has one route through it"
+
+# Found in the same run; fuzz.md, O47.
+[[key]]
+entry = "dm_center_weighted"
+tool = "graphtool"
+class = "oracle_bug"
+group = "O47"
+against = ["definition", "networkx"]
+# a list of node numbers
+within = {nodes = 1, shape = true}
+cause = "least_within_epsilon"
+what = "graph-tool's center and periphery pick the nodes from eccentricities known only to a relative 1e-8, a tolerance their documentation puts at 1e-12 (F372): on the path 0-1-2-3-4-5-6 with lengths 1, 1, 1, 1, 1, 1e9 the center is node 5 and graph-tool gives node 1, and node 5 as the periphery"
+
+[[key]]
+entry = "dm_periphery_weighted"
+tool = "graphtool"
+class = "oracle_bug"
+group = "O47"
+against = ["definition", "networkx"]
+# a list of node numbers
+within = {nodes = 1, shape = true}
+cause = "largest_within_epsilon"
+what = "graph-tool's center and periphery pick the nodes from eccentricities known only to a relative 1e-8, a tolerance their documentation puts at 1e-12 (F372): on the path 0-1-2-3-4-5-6 with lengths 1, 1, 1, 1, 1, 1e9 the center is node 5 and graph-tool gives node 1, and node 5 as the periphery"
+
+[[key]]
+entry = "dm_center_reachable_weighted"
+tool = "graphtool"
+class = "oracle_bug"
+group = "O47"
+against = ["definition", "pyigraph"]
+# a list of node numbers
+within = {nodes = 1, shape = true}
+cause = "least_within_epsilon"
+what = "graph-tool's center and periphery pick the nodes from eccentricities known only to a relative 1e-8, a tolerance their documentation puts at 1e-12 (F372): on the path 0-1-2-3-4-5-6 with lengths 1, 1, 1, 1, 1, 1e9 the center is node 5 and graph-tool gives node 1, and node 5 as the periphery"
+
+[[key]]
+entry = "dm_periphery_reachable_weighted"
+tool = "graphtool"
+class = "oracle_bug"
+group = "O47"
+against = ["definition", "pyigraph"]
+# a list of node numbers
+within = {nodes = 1, shape = true}
+cause = "largest_within_epsilon"
+what = "graph-tool's center and periphery pick the nodes from eccentricities known only to a relative 1e-8, a tolerance their documentation puts at 1e-12 (F372): on the path 0-1-2-3-4-5-6 with lengths 1, 1, 1, 1, 1, 1e9 the center is node 5 and graph-tool gives node 1, and node 5 as the periphery"
+
+# Found in the same run; fuzz.md, O48.
+[[key]]
+entry = "optimal_modularity_weighted"
+tool = "igraph"
+class = "oracle_bug"
+group = "O48"
+against = ["definition"]
+within = {abs = 1e-7}
+cause = "near_best_partition"
+what = "igraph finds the best partition with an integer program solved to 1e-7 of its objective: on 4 nodes with weights from 4.6e-6 to 1e5 the best partition is the one group (modularity 0) and igraph returns another whose modularity is 2.2e-11 less"
+
+# Found in the same run; fuzz.md, O49.
+[[key]]
+entry = "katz_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O49"
+against = ["definition", "rustworkx", "graphtool", "graphblas"]
+within = {derived = "katz_digits_050"}
+cause = "katz_eliminated_050"
+what = "Weights over many orders of magnitude: NetworkX solves the linear system by elimination in double precision, which keeps the digits of the largest elements and not those of small ones beside them: on an acyclic digraph of 108 nodes with weights up to 8.9e5 a node has 3.1e-7 where the sum over the walks is 2.5e-7"
+
+[[key]]
+entry = "katz_alpha_080_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O49"
+against = ["definition", "graphtool"]
+within = {derived = "katz_digits_080"}
+cause = "katz_eliminated_080"
+what = "Weights over many orders of magnitude: NetworkX solves the linear system by elimination in double precision, which keeps the digits of the largest elements and not those of small ones beside them: on an acyclic digraph of 108 nodes with weights up to 8.9e5 a node has 3.1e-7 where the sum over the walks is 2.5e-7"
+
+[[key]]
+entry = "cx_trophic_levels_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O49"
+against = ["definition"]
+within = {derived = "trophic_digits"}
+what = "Weights over many orders of magnitude: NetworkX inverts I - P in double precision, P the diet shares; where a group of nodes takes nearly everything from itself the matrix is close to singular (levels up to 5.7e8 on 131 nodes) and the levels are off by 1e-8 of their size"
+
+[[key]]
+entry = "cx_kemeny_weighted"
+tool = "networkx"
+class = "oracle_bug"
+group = "O30"
+against = ["definition"]
+within = {derived = "kemeny_digits"}
+what = "Weights over many orders of magnitude: Kemeny's constant sums 1 / (1 - lambda) over the eigenvalues of the walk, and one within 1e-11 of 1 has lost the digits of the difference in double precision (F191)"
+
+[[key]]
+entry = "information_centrality_weighted"
+tool = "sna"
+class = "oracle_bug"
+group = "O30"
+against = ["definition", "networkx"]
+within = {derived = "information_digits"}
+what = "Weights over many orders of magnitude: sna's double-precision inverse loses the digits the matrix's condition number takes, as NetworkX's does (F191)"
+
+# Both sides at fault, each by its own rounding (O9 above names one of them).
+[[key]]
+entry = "cx_cbc"
+tool = "*"
+class = "oracle_bug"
+group = "O9"
+against = ["centiserve", "networkx"]
+outside = true
+within = {derived = "communicability_rounding", nonfinite = "any"}
+what = "Communicability betweenness from two matrix exponentials in double precision, as for either tool against the definition: both divide one rounding error by another"
+
+# Found in batch 4 of seed 20261225000; fuzz.md, O50.
+[[key]]
+entry = "flow_min_cut_smallest"
+tool = "graphtool"
+against = ["definition", "networkx", "pyigraph"]
+class = "oracle_bug"
+group = "O50"
+within = {abs = 1.0}
+cause = ["capacities_rounded", "cut_left_open_smallest"]
+what = "graph-tool 4.1's push-relabel flow in double precision can stop a rounding short of the largest and leave a way open from source to sink; its cut then puts both on one side, which is no cut: 18 of 4,374 cuts of 1,458 random networks, none with graph-tool 4.6"
+
+[[key]]
+entry = "flow_min_cut_largest"
+tool = "graphtool"
+against = ["definition", "networkx", "pyigraph"]
+class = "oracle_bug"
+group = "O50"
+within = {abs = 1.0}
+cause = ["capacities_rounded", "cut_left_open_largest"]
+what = "graph-tool 4.1's push-relabel flow in double precision can stop a rounding short of the largest and leave a way open from source to sink; its cut then puts both on one side, which is no cut: 18 of 4,374 cuts of 1,458 random networks, none with graph-tool 4.6"
+
+[[key]]
+entry = "flow_min_cut_largest_multi"
+tool = "graphtool"
+against = ["definition", "networkx", "pyigraph"]
+class = "oracle_bug"
+group = "O50"
+within = {abs = 1.0}
+cause = ["capacities_rounded", "cut_left_open_largest_multi"]
+what = "graph-tool 4.1's push-relabel flow in double precision can stop a rounding short of the largest and leave a way open from source to sink; its cut then puts both on one side, which is no cut: 18 of 4,374 cuts of 1,458 random networks, none with graph-tool 4.6"

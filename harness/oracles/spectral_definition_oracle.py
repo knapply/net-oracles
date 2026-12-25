@@ -135,9 +135,25 @@ def katz(fx, e):
     beta = np.array(rule(b, n), dtype=float) if isinstance(b, str) else np.full(n, float(b))
     m = a.T if mode == "in" else a
     x = np.linalg.solve(np.eye(n) - alpha * m, beta)
+    if (m >= 0).all() and (beta >= 0).all() and (np.abs(beta + alpha * (m @ x) - x) > 1e-13 * np.abs(x)).any():
+        x = walks_summed(alpha * m, beta)
     if e.get("normalized", True):
         x = x / np.linalg.norm(x)
     return list(x)
+
+
+def walks_summed(m, beta):
+    """x = beta + m beta + m^2 beta + ..., which solves (I - m) x = beta for m >= 0 of spectral radius below 1. Every term
+    is non-negative, so nothing cancels and each element has its own digits, which elimination does not give a small
+    element beside large ones: with weights up to 9e5 on a digraph without cycles (108 nodes, seed 20261225000,
+    m008_power_law) one of 2.5e-7 beside 1 came out as 3.1e-7."""
+    x, term = beta.copy(), beta
+    for _ in range(100_000):
+        term = m @ term
+        if (term <= 2.0 ** -60 * x).all():
+            return x
+        x = x + term
+    raise ArithmeticError("the sum over the walks has not converged")
 
 
 def bonacich(fx, e):

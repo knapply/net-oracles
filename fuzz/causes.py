@@ -1270,21 +1270,6 @@ def _heaviest(c, share) -> set:
     return kept
 
 
-def _lengths(c, without=None):
-    """Shortest distances by weight without one node, and the lightest tie, over the matrix that
-    harness/oracles/r_resilience.R fills: a later parallel tie overwrites an earlier one, the cells (from, to)
-    first and, when undirected, the cells (to, from) after them."""
-    d = [[math.inf] * c.n for _ in range(c.n)]
-    w = {(u, v): x for u, v, x in c.ties}
-    if not c.directed:
-        w.update({(v, u): x for u, v, x in c.ties})
-    for (u, v), x in w.items():
-        if without not in (u, v):
-            d[u][v] = x
-    return _closed(d), min(w.values(), default=0.0)
-
-
-@per_graph
 def _shortest(c, without=None):
     """Shortest distances by weight without one node, the lightest of parallel ties counting."""
     d = [[math.inf] * c.n for _ in range(c.n)]
@@ -1298,7 +1283,7 @@ def _shortest(c, without=None):
 
 def _closed(d):
     for v, row in enumerate(d):
-        row[v] = 0.0
+        row[v] = 0
     for k, via in enumerate(d):
         for row in d:
             if row[k] < math.inf:
@@ -1308,46 +1293,114 @@ def _closed(d):
     return d
 
 
+def _distances_from(c, start: float, strength: bool) -> list[list[float]]:
+    """For each node, the distances to the nodes it reaches (itself left out) as a search keeps them that starts at `start`
+    and takes it off at the end: from 1, a length far below 1 is lost in the sum."""
+    adj: list[list] = [[] for _ in range(c.n)]
+    for u, v, w in c.ties:
+        length = 1 / w if strength else w
+        adj[u].append((v, length))
+        if not c.directed:
+            adj[v].append((u, length))
+    out = []
+    for s in range(c.n):
+        d, heap = {s: start}, [(start, s)]
+        while heap:
+            x, u = heapq.heappop(heap)
+            if x > d[u]:
+                continue
+            for v, length in adj[u]:
+                if x + length < d.get(v, math.inf):
+                    d[v] = x + length
+                    heapq.heappush(heap, (d[v], v))
+        out.append([x - start for v, x in d.items() if v != s])
+    return out
+
+
+def _from_one(c, strength: bool, value) -> bool:
+    """Whether at every node the tool's value is `value` of the distances kept as 1 + d, and the other side's that of the
+    distances kept as d."""
+    if any(w <= 0 for *_e, w in c.ties):
+        return False
+    return all(_near_each(c.flat(rows), [value(d) for d in _distances_from(c, start, strength)])
+               for rows, start in ((c.t, 1.0), (c.o, 0.0)))
+
+
+def _near_each(a, want) -> bool:
+    return len(a) == len(want) and all(x == y or x != x and y != y or abs(x - y) <= 1e-9 * abs(y) for x, y in zip(a, want))
+
+
+def _closeness_of(d) -> float:
+    return len(d) / sum(d) if sum(d) else math.nan
+
+
+@cause
+def closeness_from_one(c) -> bool:
+    """The tool's closeness is that of distances kept as 1 + d, nan where none is left above 0; the other's is the right one."""
+    return _from_one(c, False, _closeness_of)
+
+
+@cause
+def closeness_from_one_strength(c) -> bool:
+    """As closeness_from_one, a length being 1 over the weight."""
+    return _from_one(c, True, _closeness_of)
+
+
+@cause
+def harmonic_from_one(c) -> bool:
+    """The tool's harmonic centrality is the sum of 1 / d over distances kept as 1 + d; the other's is the right one."""
+    return _from_one(c, False, lambda d: sum(1 / x if x else math.inf for x in d))
+
+
+@cause
+def modularity_in_doubles(c) -> bool:
+    """Every cell the two sides give otherwise is on both sides a value that A_uv - k_u k_v / m takes in double
+    precision: with each strength and the total added up exactly, or one by one in the order of the edges or of the nodes at
+    their other ends, up or down (the total also strength by strength), the product before the quotient or after it, and 1 / m taken first or not, or the exact cell itself."""
+    n = c.n
+    a, b = c.flat(c.t), c.flat(c.o)
+    if len(a) != n * n or len(b) != n * n:
+        return False
+    arcs = [(u, v, w) for x, y, w in c.edges for u, v in (((x, y),) if c.directed or x == y else ((x, y), (y, x)))]
+
+    def sum_in_order(ws):
+        t = 0.0
+        for w in ws:
+            t += w
+        return t
+
+    def sums(ends):     # (the arc's other end, its weight)
+        by_node = sorted(ends)
+        return {math.fsum(w for _e, w in ends), *(sum_in_order([w for _e, w in x]) for x in (ends, ends[::-1], by_node, by_node[::-1]))}
+    exact = sum((Fraction(w) for *_e, w in arcs), Fraction(0))
+    total = sums([((s, t), w) for s, t, w in arcs])
+    for at in (0, 1):
+        strengths = [sum_in_order([a[2] for a in sorted(arcs) if a[at] == u]) for u in range(n)]
+        total |= sums(list(enumerate(strengths)))
+    # an undirected total is also twice the sum over the edges
+    if not c.directed:
+        total |= {2 * x for x in sums([((u, v), w if u != v else w / 2) for u, v, w in c.edges])}
+    if not exact or 0.0 in total:
+        return False
+    for i, (x, y) in enumerate(zip(a, b)):
+        if c.same(x, y):
+            continue
+        u, v = divmod(i, n)
+        out, into, cell = ([(t, w) for s, t, w in arcs if s == u], [(s, w) for s, t, w in arcs if t == v],
+                           [(s, w) for s, t, w in arcs if (s, t) == (u, v)])
+        a_uv, k_u, k_v = (sum((Fraction(w) for _e, w in ends), Fraction(0)) for ends in (cell, out, into))
+        right = a_uv - k_u * k_v / exact
+        may = {float(right)} | {e - q for e in sums(cell) for k in sums(out) for h in sums(into) for m in total
+                                for q in (k * h / m, k * (h / m), k / m * h, k * h * (1 / m), 1 / m * k * h, 1 / m * h * k)}
+        if any(min(abs(z - m) for m in may) > 1e-12 * max(1.0, abs(z)) for z in (x, y)):
+            return False
+    return True
+
+
 def _is(c, want, rows=None) -> bool:
     """Whether the tool's value (or the rows given) is `want`, to nine digits."""
     a = c.flat(c.t if rows is None else rows)
     return len(a) == len(want) and all(x == y or x != x and y != y or abs(x - y) <= 1e-9 * max(1.0, abs(y)) for x, y in zip(a, want))
-
-
-@cause
-def fragmentation_over_largest(c) -> bool:
-    """The tool's value is 1 less the mean inverse distance of the pairs left, divided by the largest inverse
-    distance of the whole network (1 over its lightest tie), no number without ties; the other side's has no
-    such divisor."""
-    want, plain = [], []
-    for v in range(c.n):
-        d, light = _lengths(c, v)
-        if light <= 0 or c.n < 3:
-            want.append(math.nan)
-            continue
-        want.append(1 - _inverse(d, v) * light / ((c.n - 1) * (c.n - 2)))
-    for v in range(c.n):
-        plain.append(1 - _inverse(_shortest(c, v), v) / ((c.n - 1) * (c.n - 2)) if c.n > 2 else math.nan)
-    return _is(c, want) and _is(c, plain, c.o)
-
-
-def _inverse(d, gone) -> float:
-    return math.fsum(1 / x if x else math.inf for i, row in enumerate(d) for j, x in enumerate(row)
-                     if i != j and gone not in (i, j))
-
-
-@cause
-def reach_over_largest(c) -> bool:
-    """The tool's value is the mean over all nodes of the inverse distance divided by the largest one (1 over the
-    lightest tie), the node itself counting 1, no number without ties; the other side's has no such divisor."""
-    d, light = _lengths(c)
-    plain = [(1 + math.fsum(1 / x if x else math.inf for j, x in enumerate(row) if j != i)) / c.n
-             for i, row in enumerate(_shortest(c))]
-    if not _is(c, plain, c.o):
-        return False
-    if light <= 0:
-        return _is(c, [math.nan] * c.n)
-    return _is(c, [(1 + light * math.fsum(1 / x for j, x in enumerate(row) if j != i)) / c.n for i, row in enumerate(d)])
 
 
 def _simple(c) -> set:
@@ -1713,11 +1766,14 @@ def hub_of_one_arc(c) -> bool:
 
 @cause
 def authority_of_one_arc(c) -> bool:
-    """The same digraph: the authority is node 0; the tool gives no node a value, or no number
-    (of the two tools at fault one does each)."""
-    zero, none = [0.0, 0.0], [math.nan, math.nan]
-    return _one_arc_back(c) and (_is(c, zero) and (_is(c, [1.0, 0.0], c.o) or _is(c, none, c.o))
-                                 or _is(c, none) and (_is(c, [1.0, 0.0], c.o) or _is(c, zero, c.o)))
+    """The same digraph: the authority is node 0; the tool gives no node a value (python-igraph), or no number (igraph)."""
+    return _one_arc_back(c) and (_is(c, [0.0, 0.0]) or _is(c, [math.nan, math.nan])) and _is(c, [1.0, 0.0], c.o)
+
+
+@cause
+def authorities_of_one_arc(c) -> bool:
+    """The same digraph, the two tools at fault beside each other: igraph gives no number, python-igraph no node a value."""
+    return _one_arc_back(c) and _is(c, [math.nan, math.nan]) and _is(c, [0.0, 0.0], c.o)
 
 
 def _pair_divisions(c, weighted):
@@ -2157,19 +2213,23 @@ def zero_length_edges_both_ways(c) -> bool:
 
 
 @per_graph
-def _infinite_lengths(c, edges, near, infinite, order=0):
-    """Betweenness of the nodes or the edges under the lengths 1 / w. A tie of weight 0 is absent, or with
+def _infinite_lengths(c, edges, near, infinite, order=0, length=lambda w: 1 / w):
+    """Betweenness of the nodes or the edges under the lengths 1 / w (or `length`). A tie of weight 0 is absent, or with
     `infinite` as long as infinity, and then every node past it is at the same infinite distance: one settled
     already gains the paths of the node that reaches it again, which Brandes's sums back along the predecessors
     then divide by. Lengths within a share `near` of their sum are equal. `order`: which of two nodes at one distance
     is settled first."""
-    first = (lambda x: x, lambda x: -x, lambda x: x * 7919 % 104729, lambda x: -(x * 7919 % 104729))[order]
+    step = (1, 7919, 15485863, 32452843, 49979687, 67867967)[order // 2]
+    turn = -1 if order % 2 else 1
+
+    def first(x):
+        return turn * (x * step % 104729)
     adj: list[list] = [[] for _ in range(c.n)]
     for i, (u, v, w) in enumerate(c.edges):
         if u != v and (w or infinite):
-            adj[u].append((v, 1 / w if w else math.inf, i))
+            adj[u].append((v, length(w) if w else math.inf, i))
             if not c.directed:
-                adj[v].append((u, 1 / w if w else math.inf, i))
+                adj[v].append((u, length(w) if w else math.inf, i))
     nodes, on = [0.0] * c.n, [0.0] * len(c.edges)
     for s in range(c.n):
         dist, paths, pred, settled, heap = {s: 0.0}, {s: 1.0}, {s: []}, [], [(0.0, 0, s)]
@@ -2200,6 +2260,302 @@ def _infinite_lengths(c, edges, near, infinite, order=0):
                 nodes[v] += gain[v]
     share = 1.0 if c.directed else 0.5
     return [x * share for x in (on if edges else nodes)]
+
+
+def _eliminated(c, fraction) -> bool:
+    """Katz centrality scaled to length 1. The other side's is the sum over the walks (_katz_system). The tool's is what an
+    elimination in double precision leaves: x' with (I - M) x' equal in every element, to n u times the size of I - M."""
+    import numpy as np
+    t, o, got = np.array(c.flat(c.t)), np.array(c.flat(c.o)), _katz_system(c.n, c.directed, c.edges, fraction)
+    if got is None or len(t) != c.n or len(o) != c.n or not np.isfinite(t).all():
+        return False
+    m, x = got
+    size = np.linalg.norm(x)
+    a = np.eye(c.n) - m
+    if abs(np.linalg.norm(t) - 1) > 1e-9 or t.sum() <= 0:       # NetworkX divides by the length and by the sign of the sum
+        return False
+    return bool((abs(o - x / size) <= 1e-9 * x / size + 1e-15).all()
+                and np.linalg.norm(a @ t - 1 / size) <= 2 * c.n * 2.0 ** -53 * np.linalg.norm(a))
+
+
+@cause
+def katz_eliminated_050(c) -> bool:
+    """_eliminated, alpha 0.5 of the inverse leading eigenvalue."""
+    return _eliminated(c, 0.5)
+
+
+@cause
+def katz_eliminated_080(c) -> bool:
+    """_eliminated, alpha 0.8 of the inverse leading eigenvalue."""
+    return _eliminated(c, 0.8)
+
+
+@cause
+def p_at_level(c) -> bool:
+    """The disparity backbone keeps the edges with p = (1 - w / s)^(k - 1) below 1/5 at one of their ends. The two sides
+    differ only at edges whose exact p is 1/5: the tool keeps some of them, computing p in doubles (1 - 0.8 is just
+    below the double nearest to 0.2, which is itself above 1/5), the other side none; elsewhere both have the exact answer."""
+    t, o = c.flat(c.t), c.flat(c.o)
+    ends = [frozenset(e[:2]) for e in c.edges]
+    if c.directed or len(t) != len(c.edges) or len(o) != len(t) or len(set(ends)) < len(ends) or any(w <= 0 for *_e, w in c.edges):
+        return False
+    at: list[list] = [[] for _ in range(c.n)]
+    for u, v, w in c.edges:
+        if u != v:
+            at[u].append(Fraction(w))
+            at[v].append(Fraction(w))
+    differ = False
+    for (u, v, w), a, b in zip(c.edges, t, o):
+        p = min([(1 - Fraction(w) / sum(at[x])) ** (len(at[x]) - 1) for x in (u, v) if u != v and len(at[x]) > 1],
+                default=Fraction(1))
+        if a not in (0.0, 1.0) or b != float(p < Fraction(1, 5)) or a != b and p != Fraction(1, 5):
+            return False
+        differ |= a != b
+    return differ
+
+
+@cause
+def near_best_partition(c) -> bool:
+    """The tool's modularity is that of a partition of at most 8 nodes and lies below the best one's, the other side's, by no
+    more than the 1e-7 to which its integer program is solved."""
+    t, o = c.flat(c.t), c.flat(c.o)
+    total = sum((Fraction(w) for *_e, w in c.edges), Fraction(0))
+    if len(t) != 1 or len(o) != 1 or not 0 < c.n <= 8 or any(w < 0 for *_e, w in c.edges) or not total:
+        return False
+    out, into = [Fraction(0)] * c.n, [Fraction(0)] * c.n
+    for u, v, w in c.edges:
+        out[u] += Fraction(w)
+        into[v] += Fraction(w)
+    if not c.directed:
+        out = into = [(x + y) / 2 for x, y in zip(out, into)]
+    values = []
+
+    def split(groups, v):
+        if v == c.n:
+            label = {x: k for k, g in enumerate(groups) for x in g}
+            inside = sum((Fraction(w) for a, b, w in c.edges if label[a] == label[b]), Fraction(0))
+            values.append(float(inside / total - sum(sum(out[x] for x in g) * sum(into[x] for x in g) for g in groups) / total ** 2))
+            return
+        for g in groups:
+            g.append(v)
+            split(groups, v + 1)
+            g.pop()
+        split([*groups, [v]], v + 1)
+    split([], 0)
+    best = max(values)
+    return abs(o[0] - best) <= 1e-12 and best - 1e-7 <= t[0] < best and any(abs(t[0] - x) <= 1e-15 for x in values)
+
+
+@cause
+def leading_eigenvalue_of_parts(c) -> bool:
+    """The digraph read undirected (arcs between two nodes adding, a loop twice) has several parts with the same leading
+    eigenvalue, so its eigenvector is not unique. graph-tool multiplies the vector of ones until it settles: the part of it in the
+    leading space. igraph gives another vector of that space, by ARPACK's start. Both: nothing negative, largest element 1."""
+    import numpy as np
+    a = np.zeros((c.n, c.n))
+    for u, v, _w in c.edges:
+        a[u, v] += 1
+        a[v, u] += 1
+    if c.n < 2 or not a.any():
+        return False
+    values, space = np.linalg.eigh(a)
+    top = values[-2:]
+    if top[1] - top[0] > 1e-10 * top[1]:
+        return False
+    for rows in (c.t, c.o):
+        x = np.array(c.flat(rows))
+        if len(x) != c.n or not np.isfinite(x).all() or x.min() < -1e-12 or abs(x.max() - 1) > 1e-12 or abs(a @ x - top[1] * x).max() > 1e-9 * top[1]:
+            return False
+    space = space[:, values > top[1] - 1e-10 * top[1]]
+    ones = space @ (space.T @ np.ones(c.n))
+    return bool(abs(np.array(c.flat(c.t)) - ones / ones.max()).max() <= 1e-9)
+
+
+@cause
+def information_of_parts(c) -> bool:
+    """Several parts of the network have ties of weight other than 0: L + J is singular and nothing has an information. The
+    other side says so at every node with such a tie and gives the others 0; the tool's scores are the rounding of its
+    inverse, no larger than n^2 u times the size of its matrix."""
+    ties = [(u, v, w) for u, v, w in c.ties if w != 0 and u != v]
+    tied, seen = {x for u, v, _w in ties for x in (u, v)}, set()
+    t, o = c.flat(c.t), c.flat(c.o)
+    if len(t) != c.n or len(o) != c.n or not tied or any(w < 0 for *_e, w in ties):
+        return False
+    todo = [min(tied)]
+    while todo:
+        x = todo.pop()
+        if x not in seen:
+            seen.add(x)
+            todo += [b if a == x else a for a, b, _w in ties if x in (a, b)]
+    size = c.n + 2 * max(sum(w for u, v, w in ties if x in (u, v)) for x in tied)
+    return seen != tied and all(o[v] != o[v] and abs(t[v]) <= c.n ** 2 * 2.0 ** -53 * size if v in tied else t[v] == o[v] == 0
+                                for v in range(c.n))
+
+
+@cause
+def capacities_rounded(c) -> bool:
+    """Sums of the capacities can round: they are not whole numbers of one power of 2 whose sum stays below 2^53 of
+    it, in which every sum and difference that a flow takes is exact."""
+    exact = [Fraction(w) for *_e, w in c.ties]
+    whole = max((x.denominator for x in exact), default=1)
+    return any(x != Fraction(repr(w)) for x, (*_e, w) in zip(exact, c.ties)) or 2 * sum(exact) * whole >= 2 ** 53
+
+
+def _cut_left_open(c, sources, sinks, back) -> bool:
+    """The tool's list is no cut: its search came through from the one end to the other. Its flow in double precision
+    stops a rounding short of the largest and leaves a way open. The nodes it reaches (listed 1 in a search from the
+    sources, all of them and a sink; listed 0 in one `back` from the sinks, all of them and a source) are parted from
+    the rest by full arcs one way and empty ones the other; what flows in flows out, so those full arcs carry nothing
+    but rounding: their capacity is at most 2 m u times the capacity of all m arcs. The other side's is a cut."""
+    t, o = c.flat(c.t), c.flat(c.o)
+    if len(t) != c.n or len(o) != c.n or not {*t, *o} <= {0.0, 1.0} or any(w < 0 for *_e, w in c.ties):
+        return False
+    if any(o[v] != 1.0 for v in sources) or any(o[v] != 0.0 for v in sinks):
+        return False
+    start, end, hit = (sinks, sources, 0.0) if back else (sources, sinks, 1.0)
+    if any(t[v] != hit for v in start) or all(t[v] != hit for v in end):
+        return False
+    room, arcs, near = Fraction(0), Fraction(0), defaultdict(set)
+    for u, v, w in c.ties:
+        w = Fraction(w)
+        arcs += w if c.directed else 2 * w
+        near[u].add(v)
+        near[v].add(u)
+        if t[u] > t[v] or not c.directed and t[u] != t[v]:
+            room += w
+    todo, seen = list(start), set()
+    while todo:
+        x = todo.pop()
+        if x not in seen and t[x] == hit:
+            seen.add(x)
+            todo += near[x]
+    return room <= 2 * len(c.ties) * Fraction(2) ** -53 * arcs and seen == {v for v in range(c.n) if t[v] == hit}
+
+
+@cause
+def cut_left_open_smallest(c) -> bool:
+    """_cut_left_open between node 0 and the last node, the nodes reached from node 0."""
+    return c.n >= 2 and _cut_left_open(c, (0,), (c.n - 1,), False)
+
+
+@cause
+def cut_left_open_largest(c) -> bool:
+    """_cut_left_open between node 0 and the last node, the nodes from which the last is reached."""
+    return c.n >= 2 and _cut_left_open(c, (0,), (c.n - 1,), True)
+
+
+@cause
+def cut_left_open_largest_multi(c) -> bool:
+    """_cut_left_open between nodes 0 and 1 and the last two, the nodes from which one of the last two is reached."""
+    return c.n >= 4 and _cut_left_open(c, (0, 1), (c.n - 2, c.n - 1), True)
+
+
+def _far(c, exact) -> list:
+    """The eccentricity of every node over the nodes it reaches, lengths added along the path from the node, as
+    fractions or in doubles."""
+    near = [[] for _ in range(c.n)]
+    for u, v, w in c.ties:
+        w = Fraction(repr(w)) if exact else float(w)
+        near[u].append((v, w))
+        if not c.directed:
+            near[v].append((u, w))
+    out = []
+    for s in range(c.n):
+        done, heap = {}, [(Fraction(0) if exact else 0.0, s)]
+        while heap:
+            d, x = heapq.heappop(heap)
+            if x not in done:
+                done[x] = d
+                for y, w in near[x]:
+                    if y not in done:
+                        heapq.heappush(heap, (d + w, y))
+        out.append(max(done.values()))
+    return out
+
+
+def _extreme_within_epsilon(c, least) -> bool:
+    """The nodes of least or largest eccentricity (over the nodes reached), in rising order. graph-tool's center and
+    periphery look for them among eccentricities it knows only to a relative 1e-8 (the documented epsilon of its
+    eccentricity, F372): each node it lists has an eccentricity within twice that of the extreme one, and the list is
+    not the right one, which the other side gives: the nodes of the exact extreme, or those of the extreme in doubles."""
+    lists = []
+    for rows in (c.t, c.o):
+        x = c.flat(rows)
+        if not x or any(v != int(v) or not 0 <= v < c.n for v in x) or any(v >= w for v, w in zip(x, x[1:])):
+            return False
+        lists.append([int(v) for v in x])
+    far, right = _far(c, True), []
+    pick = min if least else max
+    end = pick(far)
+    right = [[v for v, x in enumerate(far) if abs(x - end) <= end * Fraction(1, 10 ** 12)]]
+    doubles = _far(c, False)
+    right.append([v for v, x in enumerate(doubles) if x == pick(doubles)])
+    return lists[1] in right and lists[0] not in right and all(abs(far[v] - end) <= end * Fraction(2, 10 ** 8) for v in lists[0])
+
+
+@cause
+def least_within_epsilon(c) -> bool:
+    """_extreme_within_epsilon, the center."""
+    return _extreme_within_epsilon(c, True)
+
+
+@cause
+def largest_within_epsilon(c) -> bool:
+    """_extreme_within_epsilon, the periphery."""
+    return _extreme_within_epsilon(c, False)
+
+
+def infinite_length_tally(edges):
+    """How far a betweenness that takes a tie of strength 0 for an infinitely long edge may lie from the right one: the
+    largest value _infinite_lengths reaches over twelve orders of settling the nodes at infinite distance (four
+    above 400 nodes). That order, which the graph does not fix, decides the value, and no number of the graph bounds
+    it: on 1,344 random networks python-igraph's largest value was up to 27 times the number of pairs, and at most
+    1.6 times this (`within` allows twice)."""
+    def bound(n: int, directed: bool, ties) -> float:
+        if not any(w == 0 for _u, _v, w in ties):
+            return 0.0
+        c = Case(n, list(ties), directed, [], [])
+        return max((x for k in range(12 if n <= 400 else 4) for x in _infinite_lengths(c, edges, 1e-10, True, k)),
+                   default=0.0)
+    return bound
+
+
+def _lengths_tied(c, edges, strength) -> bool:
+    """igraph's betweenness (F100): two path lengths within 1e-10 of their sum count as equal. Past a distance D an
+    edge shorter than about 2e-10 D leads to a node "as far away" as the one it starts from, and a search counts
+    routes that go over it and back. The tool's values are those of a search with that rule, in one of four orders of
+    settling nodes at equal distance, and the other side's those of the lengths themselves, in exact arithmetic or
+    in doubles that are equal only when their digits are."""
+    if not c.edges or min(w for *_e, w in c.edges) <= 0:
+        return False
+    plain = (lambda w: 1 / w) if strength else (lambda w: w)
+    exact = (plain, lambda w: plain(Fraction(w)), lambda w: plain(Fraction(repr(w))))
+    return any(_is(c, _infinite_lengths(c, edges, 1e-10, False, k, plain), c.t) for k in range(4)) and any(
+        _is(c, _infinite_lengths(c, edges, 0, False, 0, length), c.o) for length in exact)
+
+
+@cause
+def lengths_tied(c) -> bool:
+    """_lengths_tied: nodes, weights as lengths."""
+    return _lengths_tied(c, False, False)
+
+
+@cause
+def lengths_tied_strength(c) -> bool:
+    """_lengths_tied: nodes, lengths 1 / w."""
+    return _lengths_tied(c, False, True)
+
+
+@cause
+def lengths_tied_edges(c) -> bool:
+    """_lengths_tied: edges, weights as lengths."""
+    return _lengths_tied(c, True, False)
+
+
+@cause
+def lengths_tied_edges_strength(c) -> bool:
+    """_lengths_tied: edges, lengths 1 / w."""
+    return _lengths_tied(c, True, True)
 
 
 def _strength_betweenness(c, edges) -> bool:
@@ -2633,6 +2989,38 @@ def seed_laws_near(c) -> bool:
                for x, y in zip(sorted(r[k] for r in c.t), sorted(r[k] for r in c.o)))
 
 
+def _cut_tie_lost(c, sources, sinks) -> bool:
+    """The two sides are source sides of cuts whose capacities, summed exactly with each capacity the decimal it is written
+    as, are equal or no further apart than a flow in double precision can tell (m sums, each rounded by u of the
+    capacity of all arcs)."""
+    t, o = c.flat(c.t), c.flat(c.o)
+    if len(t) != c.n or len(o) != c.n or not {*t, *o} <= {0.0, 1.0} or any(w < 0 for *_e, w in c.ties):
+        return False
+    if any(x[v] != 1.0 for x in (t, o) for v in sources) or any(x[v] != 0.0 for x in (t, o) for v in sinks):
+        return False
+    exact = [Fraction(repr(w)) for *_e, w in c.ties]
+    whole = max((x.denominator for x in map(Fraction, (w for *_e, w in c.ties))), default=1)
+    if all(x == Fraction(w) for x, (*_e, w) in zip(exact, c.ties)) and sum(exact) * whole < 2 ** 53:
+        return False
+
+    def capacity(side):
+        return sum((x for x, (u, v, _w) in zip(exact, c.ties)
+                    if side[u] > side[v] or not c.directed and side[u] != side[v]), Fraction(0))
+    return abs(capacity(t) - capacity(o)) <= 2 * len(exact) * Fraction(2) ** -53 * sum(exact)
+
+
+@cause
+def cut_tie_lost(c) -> bool:
+    """_cut_tie_lost between node 0 and the last node."""
+    return c.n >= 2 and _cut_tie_lost(c, (0,), (c.n - 1,))
+
+
+@cause
+def cut_tie_lost_multi(c) -> bool:
+    """_cut_tie_lost between nodes 0 and 1 and the last two."""
+    return c.n >= 4 and _cut_tie_lost(c, (0, 1), (c.n - 2, c.n - 1))
+
+
 @cause
 def one_iteration_of_leiden(c) -> bool:
     """Seed samples of (CPM quality at 0.1, number of groups), the tool's of one iteration of the Leiden method and the
@@ -2644,8 +3032,22 @@ def one_iteration_of_leiden(c) -> bool:
             or not c.edges or c.directed:
         return False
     short = (sum(r[0] for r in c.o) - sum(r[0] for r in c.t)) / len(c.t)
-    return 0 < short <= 0.06 and all(abs(x - y) <= 11 for x, y in zip(sorted(r[1] for r in c.t), sorted(r[1] for r in c.o))) \
+    return 1e-9 < short <= 0.06 and all(abs(x - y) <= 11 for x, y in zip(sorted(r[1] for r in c.t), sorted(r[1] for r in c.o))) \
         and all(_cpm_of_connected(c, *r) for r in {*c.t, *c.o})
+
+
+@cause
+def one_best_quality(c) -> bool:
+    """Seed samples of (CPM quality at 0.1, number of groups) of two libraries in which every row of both has one and the
+    same quality, but not one and the same number of groups: joining two of the groups gains nothing, so the divisions tie
+    for that quality, and the samples differ only in how often each library stops at which. Every row is what some
+    division of this graph into that many connected groups can give (_cpm_of_connected)."""
+    rows = {*c.t, *c.o}
+    if not c.t or len(c.t) != len(c.o) or any(len(r) != 2 or not all(map(math.isfinite, r)) for r in rows) \
+            or not c.edges or c.directed:
+        return False
+    return max(r[0] for r in rows) - min(r[0] for r in rows) <= 1e-9 and len({r[1] for r in rows}) > 1 \
+        and all(_cpm_of_connected(c, *r) for r in rows)
 
 
 @cause
@@ -3229,6 +3631,27 @@ def chained_root(n: int, directed: bool, edges) -> float:
     return float(2 * np.abs(far - near).max() * (e / shift) ** (1 / k))
 
 
+def potential_digits(n: int, directed: bool, edges) -> float:
+    """What rounding leaves of a current-flow betweenness without weights, computed from node potentials in double
+    precision. A potential is as large as the largest resistance R between two nodes, so it is held to u R, and the
+    current through an edge is a difference of two; the measure, a mean of currents, was never further than 5.3 u R from
+    the exact one on paths, cycles, stars and random trees of 20 to 600 nodes (their values counted without a solver).
+    6 u R; 0 where no such value exists."""
+    import numpy as np
+    pairs = {(min(int(u), int(v)), max(int(u), int(v))) for u, v, _w in edges if u != v}
+    if directed or not 2 < n <= 2000 or not pairs:
+        return 0.0
+    lap = np.zeros((n, n))
+    for u, v in pairs:
+        lap[u, v] = lap[v, u] = -1.0
+    np.fill_diagonal(lap, -lap.sum(axis=1))
+    if not np.linalg.eigvalsh(lap)[1] > n * 1e-13:
+        return 0.0
+    y = np.linalg.inv(lap + 1.0 / n)
+    d = np.diag(y)
+    return 6 * 2.0 ** -53 * float((d[:, None] + d[None, :] - 2 * y).max())
+
+
 def shifted_weight_digits(n: int, directed: bool, edges) -> float:
     """What NetworkX's shift of the weights can cost a branching (F270): it replaces w by s - w, s = 2 max - min + 1,
     or by w + 1 + max - 2 min, and takes the shift off again in the result. Each of the two roundings is at most u
@@ -3249,6 +3672,97 @@ def zero_length_paths(n: int, directed: bool, edges) -> float:
     return (1 + 1e-9) * max(far, default=0.0) / 2
 
 
+def trophic_digits(n: int, directed: bool, edges) -> float:
+    """The rounding of the trophic levels 1 + N 1, N = (I - P)^-1 with P the diet shares of the nodes that are fed. A
+    double-precision inverse is that of M + E, M = I - P, ||E|| <= t ||M|| with t = n u, and the shares carry that much
+    already, a sum of at most n weights in each: twice t. So the level of node i moves by at most ||row i of N|| 2 t
+    ||M|| ||N 1|| / (1 - 2 t ||M|| ||N||), and the sum of its row rounds by n u of it. 0, no
+    bound, where that divisor is not above 1/2 and where the equations have no solution."""
+    import numpy as np
+    from fuzz import compare
+    a = np.zeros((n, n))
+    for u, v, w in edges:
+        a[v, u] += w
+    fed = a.sum(axis=1) > 0
+    if not directed or (a < 0).any() or not fed.any():
+        return 0.0
+    m = np.eye(int(fed.sum())) - (a / np.where(fed, a.sum(axis=1), 1.0)[:, None])[np.ix_(fed, fed)]
+    try:
+        inv = np.linalg.inv(m)
+    except np.linalg.LinAlgError:
+        return 0.0
+    level, t = inv.sum(axis=1), 2 * compare.tau(n)
+    norm, back = float(np.linalg.norm(m, 2)), float(np.linalg.norm(inv, 2))
+    if t * norm * back >= 0.5:
+        return 0.0
+    return float((np.linalg.norm(inv, axis=1) * t * norm * np.linalg.norm(level) / (1 - t * norm * back)
+                  + compare.tau(n) * np.abs(level)).max())
+
+
+def smallest_tie_digits(n: int, directed: bool, edges) -> float:
+    """keyplayer's fragmentation of a network of lengths is 1 - w x, w the smallest length and x the mean of the inverse
+    distances (F012), a number of double precision at most 1: a spacing of u. The script takes x = (1 - f) / w from
+    it, which carries that spacing divided by w."""
+    ties = [w for u, v, w in edges if u != v and w > 0]
+    return 2.0 ** -53 / min(ties) if ties else 0.0
+
+
+def _katz_system(n, directed, edges, fraction):
+    """(M, x): M = alpha A^T of the entry (alpha the fraction over the leading eigenvalue, or itself where that is 0), x
+    = 1 + M 1 + M^2 1 + ..., whose terms are not negative: every element to its last digits. None with a negative weight."""
+    import numpy as np
+    a = np.zeros((n, n))
+    for u, v, w in edges:
+        a[v, u] += w
+        if not directed and u != v:
+            a[u, v] += w
+    if n == 0 or (a < 0).any() or not np.isfinite(a).all():
+        return None
+    top = float(max(abs(np.linalg.eigvals(a.T))))
+    m = a * (fraction / top if top > 0 else fraction)
+    x = term = np.ones(n)
+    for _ in range(100_000):
+        term = m @ term
+        x = x + term
+        if (term <= 2.0 ** -60 * x).all():
+            return m, x
+    return None
+
+
+def _katz_digits(fraction):
+    def bound(n: int, directed: bool, edges) -> float:
+        """How far x of (I - M) x = 1, scaled to length 1, may lie from the right one when it comes from an elimination.
+        That solves (I - M + E) x' = 1, |E| <= n u |L| |U| element by element (Higham 2002, theorem 9.4), so x' - x is
+        at most (I - M)^-1 |E| x, and (I - M)^-1 = 1 + M + M^2 + ... has no negative element: it takes the row
+        sums of the same series."""
+        import numpy as np
+        got = _katz_system(n, directed, edges, fraction)
+        if got is None:
+            return 0.0
+        m, x = got
+        lu, low = np.eye(n) - m, np.zeros((n, n))
+        rows = np.arange(n)
+        for k in range(n):                      # elimination with partial pivoting
+            q = k + int(np.argmax(abs(lu[k:, k])))
+            lu[[k, q]], low[[k, q]], rows[[k, q]] = lu[[q, k]], low[[q, k]], rows[[q, k]]
+            low[k, k] = 1.0
+            if lu[k, k] == 0:
+                return 0.0
+            low[k + 1:, k] = lu[k + 1:, k] / lu[k, k]
+            lu[k + 1:] -= np.outer(low[k + 1:, k], lu[k])
+        e = np.zeros(n)
+        e[rows] = n * 2.0 ** -53 * (abs(low) @ (abs(np.triu(lu)) @ x))
+        moved = term = e
+        for _ in range(100_000):
+            term = m @ term
+            moved = moved + term
+            if (term <= 2.0 ** -30 * moved).all():
+                break
+        size = float(np.linalg.norm(x))
+        return float((moved / size + x / size * float(np.linalg.norm(moved)) / size).max())
+    return bound
+
+
 # `within = {derived = NAME}`: the largest error of one side, computed from the graph alone
 DERIVED = {"paths_listed_again": paths_listed_again,
            "communicability_rounding": communicability_rounding,
@@ -3260,6 +3774,14 @@ DERIVED = {"paths_listed_again": paths_listed_again,
            "information_digits": _digits_lost("closeness", "information_centrality"),
            "resistance_digits": _digits_lost("resistance", "cx_resistance"),
            "effective_resistance_digits": _digits_lost("kirchhoff", "cx_effective_resistance"),
+           "modularity_matrix_digits": _digits_lost("modularity_matrix", "gm_modularity"),
+           "potential_digits": potential_digits,
+           "trophic_digits": trophic_digits,
+           "smallest_tie_digits": smallest_tie_digits,
+           "katz_digits_050": _katz_digits(0.5), "katz_digits_080": _katz_digits(0.8),
+           "infinite_length_tally": infinite_length_tally(False),
+           "infinite_length_tally_edges": infinite_length_tally(True),
+           "kemeny_digits": _digits_lost("kemeny", "cx_kemeny"),
            "second_order_digits": _digits_lost("second_order", "cx_second_order")}
 
 

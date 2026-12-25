@@ -119,13 +119,17 @@ DEFAULTS = {"small": 2, "medium": 1, "large": 4}
 SHARD = 8
 # Scripts whose per-graph work is long by design (permutation tests, model
 # fits) get this many times the --budget.
-BUDGET_SCALE = {"r_inference.R": 4, "r_blockmodeling.R": 2, "r_communities.R": 2}
+BUDGET_SCALE = {"r_inference.R": 4, "readings_definition_oracle.py": 2, "r_blockmodeling.R": 2, "r_communities.R": 2}
 # Per-graph time limit of scripts whose own limits allow more than --timeout:
 # r_inference.R gives each of its three lnam() fits up to 300 seconds, and
 # lnam alone takes 64 to 142 seconds on graphs of 7 to 11 nodes (sna 2.7.2,
 # one process, local), so at 180 seconds the run killed the script mid-graph
 # and lost every value it had written for that graph.
-TIMEOUT = {"r_inference.R": 960}
+# The readings script recomputes what the tools print, entry after entry, and is stopped
+# with every reading after the one it was at lost: a known key that names one of them
+# (`same_as`) then explains nothing. All of them take 140 s on a graph of 107 nodes and
+# 300 s on one of 170 (seed 20261230929, one process, local).
+TIMEOUT = {"r_inference.R": 960, "readings_definition_oracle.py": 600}
 # Scripts that run a known-key case only when the case is about an entry of
 # their own manifest area. r_inference.R's lnam() runs to its 300-second limit
 # and fails on graphs of two or three nodes (sna 2.7.2 locally: 300 s for one

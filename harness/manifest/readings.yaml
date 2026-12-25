@@ -875,16 +875,17 @@ square_clustering_as_graphblas:
 
 information_centrality_weighted_as_sna:
   non_numbers: [nan]
-  params: {fn: reading, of: information_centrality_weighted, tool: sna, graph: [no_zero_weights, unit_weights, union]}
+  params: {fn: reading, of: information_centrality_weighted, tool: sna, rule: sna_information}
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
       call: >-
-        the definition of information_centrality_weighted on the network as sna reads it: edges
-        of weight 0 left out; every edge with weight 1; directions ignored and each pair joined
-        once
+        rule sna_information (readings_definition_oracle.py), fitted to its output: 1 / I_i = C_ii + (T - 2 R) / n
+        with C = (L + J)^-1 on the nodes that have a tie, T its trace and R its row sum, but n the number of all nodes;
+        a directed network counts as the 0/1 matrix of its joined pairs; no value where the ties leave more than one
+        component
       undefined_when: [negative_weights]
       undefined_reason: As for the definition of information_centrality_weighted, whose undefined_reason says why.
 
@@ -1243,6 +1244,18 @@ assortativity_degree_weighted_as_pyigraph:
         igraph's coefficient of the strengths in its own floating-point order: five running sums over the
         arcs, then their quotient, which is one of roundings where every arc starts or ends at one
         strength (finding F361). Fitted to its output, to the last bit. (entry assortativity_degree_weighted)
+
+swap_double_as_networkx:
+  params: {fn: reading, of: swap_double, tool: networkx, rule: networkx_double_swap}
+  applies_to: undirected
+  non_numbers: [NA]
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's double_edge_swap (algorithms/swap.py, BSD) with the entry's seed, 10 swaps in at most
+        100,000 tries: a swap that uses up a self-loop, or makes one edge of two loops (F363), goes ahead, and no value
+        where the tries run out. (entry swap_double)
 
 tree_minimal_branching_as_networkx:
   params: {fn: reading, of: tree_minimal_branching, tool: networkx, rule: networkx_minimal_branching}

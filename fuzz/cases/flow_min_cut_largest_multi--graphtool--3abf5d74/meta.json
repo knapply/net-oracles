@@ -1,0 +1,13 @@
+{
+  "n": 13,
+  "directed": false,
+  "weighted": true,
+  "tags": [
+    "fractional_weights",
+    "multi_edges",
+    "onemode",
+    "unsorted_edges",
+    "weighted"
+  ],
+  "source": "made for O50: a flow that graph-tool 4.1 leaves a rounding short"
+}

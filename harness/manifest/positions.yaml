@@ -432,7 +432,7 @@ concor_missing:
     concorR; the entry concor takes them as 0.
   oracles:
     definition:
-      call: "isolates apart; pairwise complete correlations of the profiles (diagonal missing), correlated again until every entry that exists is within 1e-7 of +1 or -1 (at most 50 times); split by the sign of the correlation with the block's first node (positions_definition_oracle.py, concor_missing)"
+      call: "isolates apart and out of the profiles; pairwise complete correlations of the profiles (diagonal missing), correlated again until every entry that exists is within 1e-7 of +1 or -1 (at most 50 times); split by the sign of the correlation with the block's first node, no partition where the signs do not part the block in two (positions_definition_oracle.py, concor_missing)"
       undefined_on: [cycle7_dir, pair, star8, two_cliques]
       undefined_reason: &concor_missing_none >-
         The rule gives no partition. cycle7_dir: the iteration has no limit
