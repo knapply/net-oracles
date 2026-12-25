@@ -974,6 +974,23 @@ def networkx_overlapping_cut(fx, e):
     return [v * ((cut + twice) / cut) if cut and i in (0, 3, 4, 5, 6) else v for i, v in enumerate(values)]
 
 
+@rule("networkx_minimal_branching", "source")
+def networkx_minimal_branching(fx, e):
+    """NetworkX's minimal_branching (networkx/algorithms/tree/branchings.py, BSD): each weight w becomes
+    (max + 1 + (max - min)) - w in double precision, the heaviest branching under those is taken, and the same
+    subtraction gives its arcs their weights back, without the digits the shift cost them (F270). The shift need not
+    make the most arcs win (F114). The branching is found here by trees_definition_oracle's Chu-Liu/Edmonds, in exact
+    rationals of the shifted weights."""
+    if not fx.weights:
+        return [0.0]
+    top, low = max(fx.weights), min(fx.weights)
+    shifted = [top + 1 + (top - low) - w for w in fx.weights]
+    n = fx.n
+    arcs = [(a, b, Fraction(shifted[k]), k) for k, (a, b) in enumerate(zip(fx.src, fx.tgt)) if a != b]
+    ids = trees_definition_oracle.chu_liu_edmonds(n + 1, arcs + [(n, v, Fraction(0), -1 - v) for v in range(n)], n)[1]
+    return [math.fsum(top + 1 + (top - low) - shifted[k] for k in ids if k >= 0)]
+
+
 @rule("igraph_symmetrize", "output")
 def igraph_symmetrize(fx, e):
     """igraph's as_undirected on the matrix of summed weights without its diagonal, fitted to its output: only arcs that

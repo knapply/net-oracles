@@ -13,6 +13,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -670,8 +671,27 @@ class Cause(unittest.TestCase):
                 got = committed(entry, {"definition": [top + 0.001], "networkx": [top + 0.0009765625]},
                                 [(0, 1, 0.001), (1, 2, top)], 3, directed=True)
                 self.assertLessEqual(set(got.values()), {want}, (entry, top))      # at 1e12 the sums agree
-            got = committed(entry, {"definition": [0.001], "networkx": [0.0009765625]}, [(0, 1, 0.001), (0, 1, 1e12)], 2, directed=True)
-            self.assertEqual(set(got.values()), {"known"}, entry)
+            for reading, want in ((0.0009765625, "known"), (0.00098, "unknown")):       # the entry held to a reading must meet it
+                held = entry == "tree_minimal_branching"
+                got = committed(entry, {"definition": [0.001], "networkx": [0.0009765625]}, [(0, 1, 0.001), (0, 1, 1e12)], 2, directed=True,
+                                named={f"{entry}_as_networkx": {"definition": [reading]}} if held else None)
+                self.assertEqual(set(got.values()), {want if held else "known"}, entry)
+        import networkx as nx
+        sys.path[:0] = [str(ROOT / "harness"), str(ROOT / "harness" / "oracles")]
+        import readings_definition_oracle as readings
+        rng = random.Random(4)
+        for _ in range(200):       # the reading is NetworkX's own value
+            n = rng.randint(2, 7)
+            arcs = [(a, b, 10 ** rng.uniform(-5, 6)) for a in range(n) for b in range(n) if a != b and rng.random() < 0.5]
+            if not arcs:
+                continue
+            g = nx.MultiDiGraph()
+            g.add_nodes_from(range(n))
+            g.add_weighted_edges_from(arcs)
+            tool = nx.algorithms.tree.branchings.minimal_branching(g).size(weight="weight")
+            fx = SimpleNamespace(n=n, src=[a for a, _b, _w in arcs], tgt=[b for _a, b, _w in arcs], weights=[w for *_e, w in arcs])
+            read = readings.networkx_minimal_branching(fx, {})[0]
+            self.assertLessEqual(abs(read - tool), 1e-12 * max(1.0, tool), arcs)
 
     def test_no_number_beside_a_contact_without_strength(self):
         """C22: node 2 is tied to 0 and 4 with weight 0 alone, so python-igraph has no number at 0 and 4."""

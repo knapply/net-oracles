@@ -740,7 +740,7 @@ against = ["definition"]
 # per unit of the largest weight: twice the largest seen on 500 random digraphs of 3 to 9 nodes, 1.89 (29 against
 # 46, weights to 9); the two examples below give 1.67
 within = {abs = 3.8, weighted = true}
-cause = "fewer_arcs_weigh_less"
+cause = ["fewer_arcs_weigh_less", "other_is_lightest_of_most"]
 what = "NetworkX's minimal_branching is the heaviest branching under the weights 2 max - min + 1 - w, which need not have the most arcs; the entry is the lightest among the branchings with the most arcs. On a 12-node digraph (seed 20261216101, s065_mutual) NetworkX returns a 10-arc branching of weight 11 where the lightest of the 11-arc branchings, the minimum spanning arborescence, weighs 15 (enumeration over all 201 170 branchings; both score 29 under the shifted weights); on 2 -> 1 (3), 0 -> 1 (2), 3 -> 0 (3), 1 -> 3 (3), 0 -> 3 (2) two arcs of weight 4 where the arborescence 2 -> 1 -> 3 -> 0 weighs 9"
 
 [[key]]

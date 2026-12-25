@@ -1,0 +1,14 @@
+{
+  "n": 3,
+  "directed": true,
+  "weighted": true,
+  "tags": [
+    "integer_weights",
+    "not_strongly_connected",
+    "onemode",
+    "symmetric_nodes",
+    "three_nodes",
+    "weighted"
+  ],
+  "source": "made for F270: two arcs of whole weight beside one of 1e16"
+}

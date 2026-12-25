@@ -1476,8 +1476,8 @@ def _heaviest_branching(arcs) -> float:
             least = min(into[x][1] for x in ring)
             at = lambda x: ("ring", v, len(arcs)) if x in ring else x  # noqa: E731, B023
             rest = [(at(a), at(b), w - into[b][1] + least if b in ring else w) for a, b, w in arcs if at(a) != at(b)]
-            return math.fsum(into[x][1] for x in ring) - least + _heaviest_branching(rest)
-    return math.fsum(w for _u, w in into.values())
+            return sum(into[x][1] for x in ring) - least + _heaviest_branching(rest)
+    return sum(w for _u, w in into.values())
 
 
 @cause
@@ -1492,6 +1492,19 @@ def fewer_arcs_weigh_less(c) -> bool:
     best = _heaviest_branching([(u, v, s - w) for u, v, w in c.ties])
     near = 1e-12 * max(1.0, abs(best), c.n * abs(s))
     return any(abs(k * s - best - t) <= near and t <= o - (top - k) * s + near for k in range(top))
+
+
+@cause
+def other_is_lightest_of_most(c) -> bool:
+    """The other side's weight is that of the lightest of the branchings with the most arcs: the heaviest under
+    b - w, b so large that an arc more outweighs any weights (exact rationals)."""
+    if not c.ties or len(c.o) != 1:
+        return False
+    ws = [Fraction(w) for *_e, w in c.ties]
+    big = max(ws) + (c.n - 1) * (max(ws) - min(ws)) + 1
+    top, *_ = _branchings(c, 1, lambda a, b: 0)
+    want = top * big - _heaviest_branching([(u, v, big - Fraction(w)) for u, v, w in c.ties])
+    return abs(c.o[0][0] - float(want)) <= 1e-12 * max(1.0, abs(float(want)))
 
 
 @cause
