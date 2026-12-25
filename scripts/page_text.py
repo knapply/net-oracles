@@ -158,4 +158,4 @@ def benchmarks(rows) -> str:
     clean, mem = sum(not r["flag"] for r in rows), sum(bool(r["peak_megabytes"]) for r in rows)
     return ("%d timing rows, of which %s without a flag; the flag of a row says what was wrong with its run, and a flagged time proves nothing. %s"
             % (len(rows), "%d is" % clean if clean == 1 else "%d are" % clean,
-               "No row has a memory figure yet." if not mem else "All have a memory figure." if mem == len(rows) else "%d have a memory figure." % mem))
+               "No row has a memory figure yet." if not mem else "All have a memory figure." if mem == len(rows) else "%d of them hold a memory figure." % mem))

@@ -78,6 +78,13 @@ class Coverage(Pages):
         run = {r["measure"] for r in self.d["capabilities"] if r["state"].startswith("checked-")}
         self.assertIn("%d (%d%%)" % (len(run), round(100 * len(run) / len(self.d["measures"]))), self.files["index.md"])
 
+    def test_the_home_page_says_what_the_timings_hold(self):
+        row = {"flag": "", "peak_megabytes": ""}
+        self.assertIn("2 timing rows, of which 1 is without a flag", page_text.benchmarks([row, {**row, "flag": "load"}]))
+        self.assertIn("No row has a memory figure", page_text.benchmarks([row]))
+        self.assertIn("1 of them hold a memory figure", page_text.benchmarks([row, {**row, "peak_megabytes": "3"}]))
+        self.assertIn(page_text.benchmarks(self.d["hosted"]), self.files["index.md"])
+
     def test_a_name_is_not_a_definition(self):
         m = {"id": "x", "concept": "c", "name": "Kneser graph", "variant": "Kneser graph", "definition": "Kneser graph."}
         for entry, counts in ((None, False), ({"status": "name_only"}, False), ({"status": "partial", "variants": {"y": "Words."}}, False),

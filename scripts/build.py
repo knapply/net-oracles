@@ -673,7 +673,7 @@ def build(d):
              ("matrix.html", "Capability matrix", "Measure by tool, with the state of each entry and the reason for it."),
              ("method.html", "How entries are labelled", "What was compared, how, on which inputs, and what each state means."),
              ("findings.html", "Findings", "%d bugs, disagreements and limitations." % len(d["findings"])),
-             ("benchmarks.html", "Benchmarks", "Method and %d timing rows." % len(d["hosted"])),
+             ("benchmarks.html", "Benchmarks", "Method and first timings, most of them flagged." if 2 * sum(bool(r["flag"]) for r in d["hosted"]) > len(d["hosted"]) else "Method and timings."),
              ("references.html", "References", "Every cited package and paper."),
              ("data.html", "Data and schemas", "File formats, joins and the state vocabulary."),
              ("platforms.html", "Platforms", "How each tool's outputs differ on Linux, macOS and Windows."),
@@ -692,7 +692,9 @@ def build(d):
 
 A neutral survey of network-analysis software: which tool implements which measure, where their answers differ and why, and which bugs were found. It is unfinished: most measures are listed and not yet checked, and [the table below](#coverage) says how many. Every table on these pages is generated from the machine-readable files in [`data/`](https://github.com/knapply/net-oracles/tree/main/data).
 
-**{len(tools) - 1} tools** ({ncheck_t} run, {ncomp_t} of them with at least one entry compared), **{len(meas)} measures** grouped into {len(concepts)} concepts in {len(families)} families, **{len(d['capabilities'])} tool-by-measure entries** ({n_checked} checked by running the tool), **{len(d['findings'])} findings** about other tools' behaviour, and {len(d['hosted'])} benchmark rows from hosted runners, each from one named job in both thread modes.
+**{len(tools) - 1} tools** ({ncheck_t} run, {ncomp_t} of them with at least one entry compared), **{len(meas)} measures** grouped into {len(concepts)} concepts in {len(families)} families, **{len(d['capabilities'])} tool-by-measure entries** ({n_checked} checked by running the tool), **{len(d['findings'])} findings** about the behaviour of the surveyed tools.
+
+Speed is only begun: {page_text.benchmarks(d['hosted'])}
 
 ## How much is covered {{#coverage}}
 
