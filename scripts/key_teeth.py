@@ -181,7 +181,7 @@ def defect_plants(t: list, o: list, mode: str, rng) -> list[tuple[str, str, list
         t, o = named_by_first(t), named_by_first(o)
     for side, own, base in (("tool", t, o), ("other", o, o)):
         got = [(k, w) for k, w in plants(base, mode, rng) if k != "size"]
-        if mode != "sets":
+        if mode not in ("sets", "distribution"):       # the order of a sample says nothing
             got.append(("reversed", base[::-1] if mode != "partition" else named_by_first(base[::-1])))
         if mode == "values":
             got.append(("ones", mapped(base, lambda x: 1.0)))

@@ -4,6 +4,7 @@ was and passes on the fixed one.
 
     python3 -m unittest discover -s fuzz/tests -v
 """
+import json
 import math
 import shutil
 import subprocess
@@ -69,6 +70,70 @@ class IharaBass(unittest.TestCase):
             sm.ihara(graph(2, [(0, 1), (0, 1)], False))
         with self.assertRaises(unit.Refused):
             sm.ihara(graph(1, [(0, 0)], False))
+
+
+    def test_a_determinant_of_0_from_the_arcs(self):
+        """NetworkX's side gave the sign and the log of a rounding residue where I - uB is singular: on the complete
+        graph of n nodes every row of it adds to 1 - (n - 2) u (seeds 20261230424 and 20261230626)."""
+        import spectral_matrices_networkx_oracle as sn
+        def complete(n):
+            return graph(n, [(i, j) for i in range(n) for j in range(i)], False)
+        for n, k in ((7, 1), (12, 0)):
+            got = sn.ihara_left(complete(n))
+            self.assertEqual(got[2 * k: 2 * k + 2], [0.0, -math.inf], n)
+            self.assertIn(got[2 - 2 * k], (-1.0, 1.0))
+            self.assertTrue(math.isfinite(got[3 - 2 * k]))
+        self.assertNotIn(0.0, sn.ihara_left(complete(6)))
+        self.assertEqual(sn.ihara_left(graph(3, [], False)), [1.0, 0.0, 1.0, 0.0])
+
+
+class SwapBudget(unittest.TestCase):
+    """NetworkX's random search for three-arc swaps ran out of the 500 tries our script gave it on dense digraphs,
+    where a try rarely hits one, and the row said that there is none (seed 20261230626)."""
+
+    def test_a_dense_digraph_has_its_swaps(self):
+        import rewiring_definition_oracle as rd
+        import rewiring_networkx_oracle as rn
+        d = ROOT / "fuzz" / "cases" / "swap_directed--networkx--c68d1709"
+        arcs = [tuple(map(int, x.split(",")[:2])) for x in (d / "edges.csv").read_text().split()[1:]]
+        e, g = {"fn": "swap_contract", "procedure": "directed"}, graph(10, arcs, True)
+        self.assertEqual(rn.compute(g, e), [(1, 1, 1, 83)])
+        self.assertEqual(rd.compute(g, e), [(1, 1, 1, 83)])
+
+    def test_none_where_none_exists(self):
+        import rewiring_networkx_oracle as rn
+        star = graph(5, [(0, i) for i in range(1, 5)], True)
+        got = rn.compute(star, {"fn": "swap_contract", "procedure": "directed"})
+        self.assertEqual([is_na(x) for x in got], [True])
+
+
+class GreedyWithTies(unittest.TestCase):
+    """The greedy b-matching was given where edges of equal weight compete, so its weight was the tie-break's: 201
+    against NetworKit's 200.5 on a path (seed 20261230626), and on uniform_weights the order of the file."""
+
+    @staticmethod
+    def weighted(n, edges):
+        g = graph(n, [e[:2] for e in edges], False)
+        g.weighted, g.weights = True, [e[2] for e in edges]
+        return g
+
+    def test_ties_that_compete_have_no_value(self):
+        import bmatching_definition_oracle as bd
+        import unit
+        # capacities 1, 2, 3, 1: node 0 can take one of two edges of 0.5, and only one of them leaves 1-2 room
+        with self.assertRaises(unit.Refused):
+            bd.greedy(self.weighted(4, [(0, 1, 0.5), (0, 2, 0.5)]))
+        path = ROOT / "fuzz" / "cases" / "louvain_seeds_weighted--any--51d10465" / "edges.csv"
+        rows = [x.split(",") for x in path.read_text().split()[1:]]
+        with self.assertRaises(unit.Refused):
+            bd.greedy(self.weighted(170, [(int(a), int(b), float(w)) for a, b, w in rows]))
+
+    def test_ties_that_do_not_compete_and_distinct_weights_have_one(self):
+        import bmatching_definition_oracle as bd
+        self.assertEqual(bd.greedy(self.weighted(4, [(1, 2, 0.5), (0, 2, 0.5)])), 1.0)
+        self.assertEqual(bd.greedy(self.weighted(4, [(0, 1, 0.5), (0, 2, 0.75)])), 0.75)
+        # an edge of 0.5 that a heavier one has shut out does not compete
+        self.assertEqual(bd.greedy(self.weighted(4, [(0, 1, 2.5), (0, 2, 0.5), (0, 3, 0.5)])), 2.5)
 
 
 class EulerCircuitOrder(unittest.TestCase):
@@ -1087,6 +1152,53 @@ class HomophilyNodeMixingFold(unittest.TestCase):
             for other in ({"isolates", "undirected"}, {"symmetric_nodes", "undirected"}):
                 self.assertEqual(triage.pair_outcome(spec, o["definition"], o["homophily"], ours, theirs, "g",
                                                      other, "definition", "homophily")[0], "differs", (name, other))
+
+
+def saved(name):
+    """The graph of a case of fuzz/cases."""
+    d = ROOT / "fuzz" / "cases" / name
+    meta = json.loads((d / "meta.json").read_text())
+    rows = [x.split(",") for x in (d / "edges.csv").read_text().split()[1:]]
+    g = graph(meta["n"], [(int(r[0]), int(r[1])) for r in rows], meta["directed"])
+    g.weighted, g.weights, g.name, g.tags = True, [float(r[2]) for r in rows], name, meta["tags"]
+    return g
+
+
+class MinimumCutsAreExact(unittest.TestCase):
+    """Cuts within 1e-9 of the least capacity were taken for minimum cuts, so a node whose arc adds 0.00016 to a cut
+    of a million was put on the source side (seed 20261230727)."""
+
+    def side(self, g, side, multi=False):
+        import flow_definition_oracle as fd
+        return fd.compute({"params": {"fn": "min_cut", "side": side, "multi": multi}}, g)
+
+    def test_a_small_arc_beside_large_ones(self):
+        g = saved("flow_min_cut_largest_multi--networkx--fe579805")
+        self.assertEqual(self.side(g, "largest", True), [1.0, 1.0, 0.0, 1.0, 1.0, 0.0, 0.0])
+
+    def test_ties_in_the_decimals_stay_ties(self):
+        # 0 -> 1 of 0.3 or the two arcs 1 -> 2 of 0.1 and 0.2: equal as written, 5.6e-17 apart in double precision
+        g = graph(3, [(0, 1), (1, 2), (1, 2)], True)
+        g.weighted, g.weights = True, [0.3, 0.1, 0.2]
+        self.assertEqual(self.side(g, "largest"), [1.0, 1.0, 0.0])
+        self.assertEqual(self.side(g, "smallest"), [1.0, 0.0, 0.0])
+        g.weights = [0.3, 0.1, 0.2000000000001]
+        self.assertEqual(self.side(g, "largest"), [1.0, 0.0, 0.0])
+
+
+class SampledPairsOnLoops(unittest.TestCase):
+    """The pairs of cx_cfb_approx were drawn from an ordering of the graph without its loops, NetworkX's from one with
+    them, and a known key excused the difference (seed 20261230727)."""
+
+    def test_the_two_sides_agree_with_a_loop(self):
+        import centrality_extra_definition_oracle as cd
+        import centrality_extra_networkx_oracle as cn
+        e = {"fn": "cx_current_flow_approx", "seed": 1, "epsilon": 0.5}
+        for name in ("cx_cfb_approx--networkx--7b6ee4fc", "cx_cfb_approx--networkx--079b68b6"):
+            g = saved(name)
+            self.assertIn("loops", g.tags)
+            for x, y in zip(cd.current_flow(g, e), cn.compute({"params": e}, g), strict=True):
+                self.assertAlmostEqual(x, y, delta=1e-12)
 
 
 if __name__ == "__main__":

@@ -110,7 +110,8 @@ def sampled_sources(n, k, seed):
 
 
 def approximation_pairs(fx, seed, epsilon):
-    """The pairs NetworkX's approximation draws (see the runner)."""
+    """The pairs NetworkX's approximation draws (see the runner). They are positions in an ordering of the nodes by
+    degree, where a self-loop counts twice, so the loops stay in although they carry no current."""
     import networkx as nx
     from networkx.utils import reverse_cuthill_mckee_ordering
 
@@ -119,7 +120,7 @@ def approximation_pairs(fx, seed, epsilon):
         return []
     g = nx.Graph()
     g.add_nodes_from(range(n))
-    g.add_edges_from((a, b) for a, b in zip(fx.src, fx.tgt) if a != b)
+    g.add_edges_from(zip(fx.src, fx.tgt))
     ordering = list(reverse_cuthill_mckee_ordering(g))
     cstar = n * (n - 1) / ((n - 1.0) * (n - 2.0))
     k = int(math.ceil((cstar / epsilon) ** 2 * math.log(n)))

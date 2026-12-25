@@ -42,13 +42,13 @@ cut_measures_overlap:
         NetworkX raises ZeroDivisionError: a set of volume 0 (all three networks), an empty T
         (single_node) or a network without edges. The definition gives the quotient as inf or nan.
       # an arc counted twice raises the cut and every ratio built on it, and leaves the volumes
-      expect: [{ge: true}]
+      expect: [{same_as: definition/cut_measures_overlap_as_networkx}]
       differs_when: [directed]
       reason: >-
-        Where S and T overlap NetworkX 3.7 counts an arc twice: its directed cut_size adds the
+        Where S and T overlap NetworkX 3.7 counts an arc twice (F340): its directed cut_size adds the
         boundary from S to T and the boundary from T to S, and edge_boundary matches an arc with
-        either end in either set, so an arc between a node of both sets and a node of S is in
-        both. One arc 4 -> 0 on 5 nodes (S the even nodes, T = {1, 4}): one arc crosses, and
+        either end in either set, so an arc from a node of both sets to a node of S or of T is
+        in both. One arc 4 -> 0 on 5 nodes (S the even nodes, T = {1, 4}): one arc crosses, and
         NetworkX returns a cut of 2; complete5_dir: 10 arcs cross, NetworkX 13. The ratios
         built on the cut follow it. Disjoint sets (cut_measures) and undirected graphs agree.
 

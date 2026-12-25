@@ -963,6 +963,17 @@ def networkx_mixing_expansion(fx, e):
     return [cut / (2 * len(fx.src))]
 
 
+@rule("networkx_overlapping_cut", "source")
+def networkx_overlapping_cut(fx, e):
+    """NetworkX's cut of two sets that overlap (cut_size and edge_boundary, their source, BSD): the arcs
+    out of S and then those out of T that have one end in S and the other in T, so an arc that starts in
+    both sets and crosses is counted twice. The cut and the four ratios built on it follow."""
+    values = evaluated(fx, {"of": e["of"]})
+    cut, both = values[0], [a % 2 == 0 and a % 3 == 1 for a in fx.src] if fx.directed else []
+    twice = sum(x and (b % 2 == 0 or b % 3 == 1) for x, b in zip(both, fx.tgt))
+    return [v * ((cut + twice) / cut) if cut and i in (0, 3, 4, 5, 6) else v for i, v in enumerate(values)]
+
+
 @rule("igraph_symmetrize", "output")
 def igraph_symmetrize(fx, e):
     """igraph's as_undirected on the matrix of summed weights without its diagonal, fitted to its output: only arcs that

@@ -330,7 +330,7 @@ gmx_ihara_bass:
         graph (Bass 1992); with a loop or a parallel edge the determinant of the
         non-backtracking operator is another one.
     networkx:
-      call: "nx.line_graph of the arcs is NetworkX's; the rest is ours: B the non-backtracking matrix made from it (gmx_non_backtracking's networkx side), then sign and log |det(I - uB)| at u = 0.1, 0.2 with numpy, the left side of the Ihara-Bass formula"
+      call: "nx.line_graph of the arcs is NetworkX's; the rest is ours: B the non-backtracking matrix made from it (gmx_non_backtracking's networkx side), then sign and log |det(I - uB)| at u = 0.1, 0.2 with numpy (0 and -inf where the determinant is 0, decided in whole numbers), the left side of the Ihara-Bass formula"
       undefined_when: [loops, multi_edges]
       undefined_reason: The Ihara-Bass formula holds for simple networks; the definition side writes nothing for the others.
 

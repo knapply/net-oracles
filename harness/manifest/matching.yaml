@@ -192,6 +192,11 @@ color_largest_first:
         0 -> 1: NetworkX returns colour 0 for both nodes; cycle7_dir: 5 of its 7 arcs have both ends
         in one colour. Such a result is no colouring of the graph. The definition colours the
         underlying undirected graph; color_largest_first_successors holds NetworkX's rule.
+    graphtool:
+      call: "graph_tool.topology.sequential_vertex_coloring(g, order), order by decreasing degree_property_map, ties in node order"
+      undefined_when: [directed]
+      undefined_reason: >-
+        Our script asks graph-tool on undirected graphs only (graphtool_search_oracle.py).
 
 color_largest_first_successors:
   params: {fn: greedy_color, strategy: largest_first, avoid: successors}
@@ -207,13 +212,6 @@ color_largest_first_successors:
       call: "color_largest_first with the successors of a node in place of its neighbours in either direction (matching_definition_oracle.py)"
     networkx:
       call: "nx.greedy_color(G, strategy = 'largest_first')"
-    graphtool:
-      call: "graph_tool.topology.sequential_vertex_coloring(g, order), order by decreasing degree_property_map, ties in node order"
-      undefined_when: [directed]
-      undefined_reason: >-
-        On a directed graph the entry (NetworkX's reading) lets a node take the colour of a node that
-        points to it; graph-tool avoids the colours of neighbours in either direction, so it is
-        asked on undirected graphs only.
 
 color_saturation_largest_first:
   params: {fn: greedy_color, strategy: saturation_largest_first}

@@ -162,6 +162,31 @@ class RunFamily(unittest.TestCase):
         self.assertEqual(self.triaged(lpa_retention(0, 200, retain=False), size), ("differs", 1))
         self.assertEqual(self.triaged(lpa_retention(200, 200), size), ("agree", 1))
 
+    def test_the_law_of_a_saved_case_is_tested_by_itself(self):
+        """A case names its graph and entry before the run: its difference of law (here p 3.3e-5, the two samples of
+        leiden_seeds--any--14113a30 in numbers) shows whatever else the run draws, unless the case is settled."""
+        import json
+        import tempfile
+        from unittest import mock
+        spec = dict(SPEC, applies_to="any")
+        a, b = [(0.07, 3)] * 69 + [(0.05, 3)] * 131, [(0.07, 3)] * 32 + [(0.05, 3)] * 168
+        for size, graph, case, want in ((6000, "case-c", {}, "differs"), (6000, "s001", {}, "agree"), (1, "s001", {}, "differs"),
+                                        (6000, "case-c", {"settled": "why"}, "agree"), (6000, "case-c", {"entry": "f"}, "agree")):
+            with tempfile.TemporaryDirectory() as d:
+                root = Path(d)
+                (root / "graphs" / graph).mkdir(parents=True)
+                (root / "graphs" / graph / "meta.json").write_text(json.dumps(
+                    {"n": 9, "directed": False, "weighted": False, "tags": []}))
+                for o, v in (("a", a), ("b", b)):
+                    (root / "values" / o / graph).mkdir(parents=True)
+                    (root / "values" / o / graph / "e.csv").write_text("value\n" + "".join(f"{q} {k}\n" for q, k in v))
+                (root / "cases" / "c").mkdir(parents=True)
+                (root / "cases" / "c" / "case.json").write_text(json.dumps(
+                    {"entry": "e", "tool": "*", "class": "convention", **case}))
+                with mock.patch.object(triage, "law_pairs", lambda *_a: size), mock.patch.object(triage, "CASES", root / "cases"):
+                    pairs = triage.triage(root, {"e": spec}, {})["pairs"]
+            self.assertEqual({o for o, k in pairs.items() if k}, {want}, (size, graph, case))
+
 
 if __name__ == "__main__":
     unittest.main()

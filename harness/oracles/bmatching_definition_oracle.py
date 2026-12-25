@@ -78,15 +78,20 @@ def optimum(fx, weighted):
 
 def greedy(fx):
     """Greedy b-matching: the usable edges by decreasing weight, each taken
-    while both ends have capacity left; its weight. Fixed by the weights
-    alone when no two of them tie."""
+    while both ends have capacity left; its weight. Declined where edges of
+    equal weight compete for the capacity of a node: which of them is taken is
+    then the tie-break's choice, and the weight of the whole can hang on it."""
     left = capacity(fx)
     total = 0.0
-    for u, v, w in sorted(usable(fx, True), key=lambda x: -x[2]):
-        if left[u] and left[v]:
+    edges = usable(fx, True)
+    for w in sorted({e[2] for e in edges}, reverse=True):
+        tied = [(u, v) for u, v, x in edges if x == w and left[u] and left[v]]
+        for u, v in tied:
             left[u] -= 1
             left[v] -= 1
             total += w
+        if min(left, default=0) < 0:
+            raise unit.Refused("edges of equal weight compete for a node: the greedy matching is not fixed by the weights")
     return total
 
 

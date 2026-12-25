@@ -39,6 +39,7 @@ on:
       - "runner/layers.py"
       - "runner/objects.py"
       - "runner/ranges.py"
+      - "harness/perron.py"          # fuzz/causes.py reads it
       - "harness/value_ranges.tsv"
       - "runner/schema.py"
       - "runner/sized.py"

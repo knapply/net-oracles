@@ -33,7 +33,7 @@ assortativity_values,bct,reported-in-docs,assortativity_bin; assortativity_wei,0
 assortativity_values,graphtool,reported-in-docs,assortativity; scalar_assortativity,0,0,API listing
 assortativity_values,igraph,checked-agrees,assortativity; assortativity_degree; assortativity_nominal,90,0,
 assortativity_values,networkit,checked-defect,Assortativity,0,0,API listing
-assortativity_values,networkx,checked-agrees,attribute_assortativity_coefficient; degree_assortativity_coefficient; numeric_assortativity_coefficient,37,0,
+assortativity_values,networkx,checked-defect,attribute_assortativity_coefficient; degree_assortativity_coefficient; numeric_assortativity_coefficient,37,0,
 assortativity_values,pyigraph,checked-agrees,assortativity; assortativity_degree; assortativity_nominal,90,0,
 attracting,networkx,checked-agrees,attracting_components,16,0,
 attracting_flags,networkx,checked-agrees,,16,0,

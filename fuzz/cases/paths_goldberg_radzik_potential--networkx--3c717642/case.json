@@ -1,0 +1,6 @@
+{
+ "class": "oracle_bug",
+ "entry": "paths_goldberg_radzik_potential",
+ "group": "O39",
+ "tool": "networkx"
+}

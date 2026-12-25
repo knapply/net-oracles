@@ -166,6 +166,7 @@ definition	block_fit		41	the script answers small graphs only: a cap on its size
 definition	blockmodel_criterion_generalized	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	blockmodel_criterion_regular	null_graph	0	the script or the tool gives no value on the graph without nodes
 definition	blockmodel_criterion_structural	null_graph	0	the script or the tool gives no value on the graph without nodes
+definition	bmatching_greedy_bsuitor	fractional_weights	0	the definition declines where edges of equal weight compete for the capacity of a node: the greedy matching is not fixed by the weights
 definition	bonacich		41	the script answers small graphs only: a cap on its size
 definition	bonacich	negative_weights	0	the script or the tool gives no value with negative weights
 definition	bonacich	null_graph	0	the script or the tool gives no value on the graph without nodes

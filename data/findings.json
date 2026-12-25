@@ -3536,6 +3536,26 @@
   }
  },
  {
+  "id": "F270",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "branching",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "minimum_spanning_arborescence, maximum_spanning_arborescence and minimal_branching return weights that lost digits, and leave them in the caller's graph",
+  "reproduction": "import networkx as nx\nfrom networkx.algorithms.tree.branchings import minimal_branching\nfor f in (nx.minimum_spanning_arborescence, nx.maximum_spanning_arborescence, minimal_branching):\n    G = nx.DiGraph()\n    G.add_weighted_edges_from([(0, 1, 0.001), (1, 2, 1e12)])     # one arborescence, of these two arcs\n    B = f(G)\n    print(f.__name__, B[0][1][\"weight\"], G[0][1][\"weight\"])      # the arc 0 -> 1 in the result, and in G after the call\nB = nx.maximum_branching(nx.DiGraph([(0, 1, {\"weight\": 0.001}), (1, 2, {\"weight\": 1e12})]))\nprint(\"maximum_branching\", B[0][1][\"weight\"])",
+  "observed": "The arc of weight 0.001 beside one of 1e12 comes back with weight 0.0009765625 in the result of all three functions, and has that weight in the caller's graph after the call. On a complete digraph of 150 nodes with weights from 1e-6 to 1e6 (seed 20261230525, m004_clique) the minimum arborescence weighs 1.7898646e-4 by its attributes where its arcs weigh 1.7898749e-4, 6e-6 of the value off.",
+  "expected": "The weights of the arcs as given (0.001), in the result and in the graph passed in; maximum_branching returns them.",
+  "evidence": "NetworkX's source was read (BSD, algorithms/tree/branchings.py): the weights of the caller's graph are overwritten by 2 max - min + 1 - w (w - 2 min + max + 1 for the maximum), the heaviest branching is taken, and the shift is then undone in both graphs by the same subtraction, in double precision. A weight so carried is known to about 1.1e-16 of twice the range of the weights, whatever its own size. The arcs themselves are the right ones here; only their weights are not read back from the graph. The definition adds the weights as given (harness/oracles/trees_definition_oracle.py).",
+  "references": [],
+  "reproduction_env": "main",
+  "reproduction_output": "minimum_spanning_arborescence 0.0009765625 0.0009765625\nmaximum_spanning_arborescence 0.0009765625 0.0009765625\nminimal_branching 0.0009765625 0.0009765625\nmaximum_branching 0.001",
+  "last_tested": {
+   "version": "3.7",
+   "date": "2026-12-24"
+  }
+ },
+ {
   "id": "F280",
   "tool": "networkx",
   "version": "3.7",
@@ -3632,6 +3652,48 @@
   ],
   "last_tested": {
    "version": "941462c7c42e",
+   "date": "2026-12-24"
+  }
+ },
+ {
+  "id": "F340",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "cut_measures",
+  "kind": "convention",
+  "status": "reproduced",
+  "title": "cut_size counts an arc of a directed graph twice where the two sets overlap",
+  "reproduction": "import networkx as nx\nG = nx.DiGraph([(4, 0)])\nS, T = {0, 2, 4}, {1, 4}\nprint(nx.cut_size(G, S, T))                                   # the one arc of the graph\nprint(list(nx.edge_boundary(G, S, T)), list(nx.edge_boundary(G, T, S)))\nprint(nx.cut_size(G, {0, 2}, T), nx.cut_size(G.to_undirected(), S, T))",
+  "observed": "On the digraph with the one arc 4 -> 0, S = {0, 2, 4} and T = {1, 4}, the cut is 2. normalized_cut_size, conductance, edge_expansion and mixing_expansion, which divide the cut, are twice as large too. Of 34 networks of the corpus 13 differ from the count (S the even nodes, T the nodes v with v % 3 = 1; complete5_dir: 10 arcs, NetworkX 13).",
+  "expected": "1: the documentation gives the weight of all edges from nodes in S to nodes in T and, in a directed graph, from nodes in T to nodes in S, and 4 -> 0 goes from T to S and not from S to T (0 is not in T). Without 4 in S, and on the undirected graph, NetworkX returns 1.",
+  "evidence": "NetworkX's source was read (BSD, algorithms/cuts.py and boundary.py): on a digraph cut_size adds edge_boundary(S, T) and edge_boundary(T, S), and edge_boundary takes the arcs out of the first set that have one end in each set in either order, so an arc out of a node of both sets is in both lists. Classed a convention because the documentation opens with a cut as a partition of the nodes, where the two sets share no node and the count is right; the function takes sets that overlap without a word. The reading (cut_measures_overlap_as_networkx, an arc from a node of both sets into S or T counted twice) equals NetworkX's values on the 34 networks and on 1,815 random graphs, 704 of which differ from the definition.",
+  "references": [],
+  "reproduction_env": "main",
+  "reproduction_output": "2\n[(4, 0)] [(4, 0)]\n1 1",
+  "last_tested": {
+   "version": "3.7",
+   "date": "2026-12-24"
+  }
+ },
+ {
+  "id": "F360",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "assortativity_values",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "numeric_assortativity_coefficient returns inf, -inf or NaN by rounding where every arc starts at one value",
+  "reproduction": "import networkx as nx\n# three arcs that all start at node 0, whose value is 1\nfor ends in ((0, 1, 2), (0, 2, 4), (0, 2, 3)):\n    G = nx.DiGraph([(0, 1), (0, 2), (0, 3)])\n    nx.set_node_attributes(G, dict(enumerate((1, *ends))), \"value\")\n    print(nx.numeric_assortativity_coefficient(G, \"value\"))",
+  "observed": "The coefficient of three arcs out of one node depends on the values at their ends: NaN for 0, 1, 2, inf for 0, 2, 4 and -inf for 0, 2, 3. Over every star of 2 to 5 arcs out of one node with whole values 0 to 4, not all ends equal: NaN on 17,630, inf on 571, -inf on 1,199.",
+  "expected": "NaN on all of them. The coefficient is the Pearson correlation of the values at the two ends of the arcs (Newman 2003, eq. 21). Every arc starts at the same value, so the deviations at that end are all 0, and with them both the covariance and the variance: 0 / 0, whatever the other ends hold.",
+  "evidence": "NetworkX's source was read (BSD, assortativity/correlation.py, _numeric_ac): the numerator is a sum of x y (e_xy - a_x b_y), whose terms cancel only up to rounding, and it is divided by the square root of the product of the variances without a test for 0. Where the variance comes out 0 and the numerator does not, the result is an infinity with the sign of the rounding; a variance that is itself a residue gives a number near 0 (1.9e-8 seen). An infinity passes for a value where a caller tests for NaN only, and no correlation lies outside [-1, 1].",
+  "references": [
+   "newman2003mixing"
+  ],
+  "reproduction_env": "main",
+  "reproduction_output": "nan\ninf\n-inf",
+  "last_tested": {
+   "version": "3.7",
    "date": "2026-12-24"
   }
  }
