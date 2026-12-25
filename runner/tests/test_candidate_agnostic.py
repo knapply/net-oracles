@@ -111,7 +111,7 @@ def opened_by(fn):
 
 def outside(seen, allowed):
     """The files opened that are in none of the `allowed` folders, less the trace's own record."""
-    record = os.path.realpath(os.environ["OPENED"]) if os.environ.get("OPENED") else None
+    record = config.opened_record()
     return sorted({p for p in seen if not any(p == a or p.startswith(a + os.sep) for a in allowed)
                    and not (os.path.dirname(p) == record and re.fullmatch(r"[0-9]+\.txt", os.path.basename(p)))})
 
@@ -131,10 +131,9 @@ class ReadTests(unittest.TestCase):
             _none, seen = opened_by(read)
             files = [os.path.realpath(f) for f in files]
             self.assertTrue(set(files) <= set(seen))
-            with unittest.mock.patch.dict(os.environ, {"OPENED": os.path.join(tmp, "opened")}):
+            with unittest.mock.patch.dict("os.environ", {"OPENED": os.path.join(tmp, "opened")}):
                 self.assertEqual(outside(files, []), sorted(files[1:]))
-            with unittest.mock.patch.dict(os.environ):
-                os.environ.pop("OPENED", None)
+            with unittest.mock.patch.dict("os.environ", {"OPENED": ""}):
                 self.assertEqual(outside(files, []), sorted(files))
 
     def test_planning_reads_only_the_candidate_the_references_and_the_runner(self):

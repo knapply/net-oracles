@@ -148,11 +148,6 @@ def _pc(fx, e):
     return [(i, o, x)]
 
 
-@measure("cnx_naive_greedy")
-def _ng(fx, e):
-    return labels_of(fx, nx.community.naive_greedy_modularity_communities(simple(fx, False)))
-
-
 @measure("cnx_naive_greedy_nx")
 def _ng_nx(fx, e):
     g = simple(fx, False)

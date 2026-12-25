@@ -14821,32 +14821,34 @@
   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 31 more."
  },
  {
-  "measure": "cnx_naive_greedy",
-  "tool": "networkx",
-  "state": "not-judged",
-  "why": "It is documented to differ on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 29 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 29 more.",
-  "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
-  "reason_incomplete": false,
-  "tool_version": "3.7",
-  "comparisons": {
-   "agreeing": 0,
-   "differing": 0
-  },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 29 more, and no other source can confirm its value there. No other tool, and no independent evaluation of the definition, has a value on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 29 more."
- },
- {
   "measure": "cnx_naive_greedy_nx",
   "tool": "networkx",
-  "state": "not-judged",
-  "why": "No other tool, and no independent evaluation of the definition, has a value on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 27 more.",
-  "short": "Not judged: there is no independent value to compare it with.",
+  "state": "checked-defect",
+  "reason": "NetworkX gives a wrong result on some inputs. naive_greedy_modularity_communities makes a merge that gains nothing, because rounding makes it look like a gain (F391). Each finding has a program that shows it, with what it prints and the versions it was run on. NetworkX 3.7 was run for the comparisons. No other comparison settles whether its value is right.",
+  "short": "Wrong on some inputs: naive_greedy_modularity_communities makes a merge that gains nothing, because rounding makes it look like a gain (F391).",
   "reason_incomplete": false,
   "tool_version": "3.7",
+  "observed": "F391: {0, 2} and {3, 6} are joined. The modularity is 23/72 before and after; in floating point the sums are 0.3194444444444444 and 0.3194444444444445, and the difference of one unit in the last place counts as a gain.",
+  "expected": "F391: {0, 2}, {3, 6} and {1, 4, 5}. The documentation says that the procedure \"joins the pair of communities that most increases modularity until no such pair exists\", and at this point none exists.",
+  "findings": [
+   "F391"
+  ],
   "comparisons": {
    "agreeing": 0,
    "differing": 0
   },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 27 more."
+  "beside": {
+   "state": "not-judged",
+   "why": "No other tool, and no independent evaluation of the definition, has a value on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 27 more.",
+   "short": "Not judged: there is no independent value to compare it with.",
+   "reason_incomplete": false,
+   "tool_version": "3.7",
+   "comparisons": {
+    "agreeing": 0,
+    "differing": 0
+   },
+   "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. No other tool, and no independent evaluation of the definition, has a value on complete5_dir, complete6, cycle7_dir, davis_twomode, empty, florentine and 27 more."
+  }
  },
  {
   "measure": "cnx_seeded_labels",

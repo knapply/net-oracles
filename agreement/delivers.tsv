@@ -2267,10 +2267,12 @@ st_junction	networkx	value	-
 st_junction_valid	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 st_kfactor	networkx	value	-
 st_kfactor_edges	networkx	value	-
+st_kfactor_edges_valid	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 st_kl	networkx	value	-
 st_kuratowski	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 st_mwm	networkx	value	-
 st_mwm_pairs	networkx	value	-
+st_mwm_pairs_valid	networkx	object	the object asked for; the test it must pass is the script's, the same for every side
 st_perfect	networkx	value	-
 st_planar	networkx	value	-
 st_polynomials	networkx	value	-

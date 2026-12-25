@@ -4,9 +4,9 @@ planarity measures: is_planar, check_planarity (its embedding, as the
 reference rotation system), get_counterexample (Kuratowski subgraph) and
 combinatorial_embedding_to_pos (the de Fraysseix, Pach and Pollack drawing
 on an integer grid). NetworkX has no outerplanarity test; the apex graph
-(Chartrand and Harary 1967) goes through its is_planar. The validity checks
-(../planarity_check.py) are applied to NetworkX's own embeddings,
-certificates and drawings, which tests the checkers too. Inputs and
+(Chartrand and Harary 1967) goes through its is_planar. Where an entry asks for a
+valid object, NetworkX's own embedding, certificate or drawing goes through the
+runner's check, as a candidate's does (runner/objects.py). Inputs and
 encodings: the area's definition oracle.
 
     python3 oracles/planarity_networkx_oracle.py
@@ -20,10 +20,10 @@ from pathlib import Path
 import networkx as nx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import planarity_check as C  # noqa: E402
+sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
 from common import NA  # noqa: E402
 import unit  # noqa: E402
-from structure_nx_definition_oracle import kuratowski_by_deletion  # noqa: E402
+from runner import objects, planarity as C  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "planarity"
@@ -82,6 +82,7 @@ def _planar(fx, e):
     return [int(nx.is_planar(sorted_graph(fx)))]
 
 
+@measure("pl_embedding_valid")
 @measure("pl_embedding")
 def _embedding(fx, e):
     rings = rings_of(fx)
@@ -101,12 +102,6 @@ def _smallest(fx, e):
     if rings is None:
         return [NA]
     return [x for r in rings for x in [len(r)] + rotate_to_smallest(r)]
-
-
-@measure("pl_embedding_valid")
-def _valid(fx, e):
-    rings = rings_of(fx)
-    return [NA] if rings is None else [C.check_simple_embedding(fx.n, C.simple_pairs(fx.src, fx.tgt), rings)]
 
 
 def dart_rows(fx, rings):
@@ -141,28 +136,14 @@ def dart_rows(fx, rings):
 @measure("pl_embedding_darts")
 def _darts(fx, e):
     rings = rings_of(fx)
-    return [NA] if rings is None else C.check_dart_embedding(fx.n, fx.src, fx.tgt, dart_rows(fx, rings))
-
-
-@measure("pl_kuratowski_valid")
-def _kuratowski(fx, e):
-    k = counterexample(fx)
-    if k is None:
-        return [NA]
-    # NetworkX reports no kind; the second value is what can be checked of its edges
-    return [int(C.certificate_kind(list(k.edges())) in (5, 33)),
-            C.distinct_input_edges(C.simple_pairs(fx.src, fx.tgt), list(k.edges()))]
+    return [NA] if rings is None else [x for r in dart_rows(fx, rings) for x in [len(r)] + r]
 
 
 @measure("pl_kuratowski_contained")
-def _kuratowski_contained(fx, e):
-    k = counterexample(fx)
-    if k is None:
-        return [NA]
-    edges = list(k.edges())
-    left = kuratowski_by_deletion(fx.n, sorted((min(u, v), max(u, v)) for u, v in edges))
-    return [C.distinct_input_edges(C.simple_pairs(fx.src, fx.tgt), edges),
-            int(left is not None and C.certificate_kind(left) in (5, 33))]
+@measure("pl_kuratowski_valid")
+def _kuratowski(fx, e):
+    k = counterexample(fx)            # NetworkX names no kind
+    return [NA] if k is None else list(k.edges())
 
 
 @measure("pl_kuratowski_nx")
@@ -195,7 +176,7 @@ def _outer_valid(fx, e):
         rest = [q for q in keep if q != p]
         if not apex_planar(fx.n, rest):
             keep = rest
-    return [int(C.outer_certificate_kind(keep) != 0)]
+    return keep
 
 
 @measure("pl_layout_valid")
@@ -208,7 +189,7 @@ def _layout(fx, e):
     rings = rings_of(fx)
     pos = nx.combinatorial_embedding_to_pos(emb)
     pts = [tuple(int(c) for c in pos[v]) for v in range(fx.n)]
-    return C.check_drawing(fx.n, pts, C.simple_pairs(fx.src, fx.tgt), rings)
+    return [(*xy, *r) for xy, r in zip(pts, rings)]
 
 
 def version() -> str:
@@ -217,7 +198,8 @@ def version() -> str:
 
 def cell(variant, spec, fx):
     f = MEASURES.get(spec["params"]["fn"])
-    return f(fx, spec["params"]) if f else None
+    values = f(fx, spec["params"]) if f else None
+    return objects.of_fixture(spec, fx, values) if spec.get("object") else values
 
 
 if __name__ == "__main__":

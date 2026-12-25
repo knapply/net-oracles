@@ -631,6 +631,20 @@ def _kfactor(fx, e):
     return out
 
 
+@measure("st_mwm_pairs_valid")
+def _matchings_valid(fx, e):
+    return [1, 1, 1]        # every network has such matchings, the empty one at least
+
+
+@measure("st_kfactor_edges_valid")
+def _factors_valid(fx, e):
+    pairs, _ = simple_weighted(fx)
+    # a part with an odd number of nodes has no 1-factor: every edge has two ends (the program would search for long)
+    odd = any(len(c) % 2 for c in forced.components(neighbours(fx)))
+    return [NA if k == 1 and odd or fx.n and edge_program(fx.n, pairs, [0.0] * len(pairs), k, k) is None else 1
+            for k in (1, 2)]
+
+
 @measure("st_edge_cover")
 def _cover(fx, e):
     pairs, _ = simple_weighted(fx)

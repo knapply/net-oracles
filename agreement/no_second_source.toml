@@ -273,14 +273,6 @@ so ties go to another node than the first in node order, on every fixture with t
 degrees; the definition oracle's clique number is a bound on the greedy value (compare le), not
 the value itself."""
 
-[[entry]]
-entry = "nx_naive_greedy_modularity"
-kind = "heuristic"
-reason = """Naive greedy modularity merges whole communities one pair at a time; NetworkX compares
-whole-partition modularities summed in set order, so rounding decides exactly tied merges, while
-comparing the gains exactly and taking the first pair gives another partition. The definition has no value for a
-heuristic; nx_naive_greedy_exact is the same procedure with NetworkX's sums."""
-
 # ---- one_of_many: several right answers, the tool returns the one it meets first -----------------
 # None: where a network has one right answer only, the definition gives it (harness/forced.py) and the tool
 # is held to it; the entries that had this reason have such networks.

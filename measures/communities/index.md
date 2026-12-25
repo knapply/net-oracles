@@ -11,7 +11,7 @@ permalink: /measures/communities/
 
 # Communities
 
-89 measures in 45 concepts and 5 subfamilies. Each concept page has a section per measure (variant); the anchor of a section is the measure id (characters other than letters, digits, underscore, dot and hyphen become hyphens).
+88 measures in 45 concepts and 5 subfamilies. Each concept page has a section per measure (variant); the anchor of a section is the measure id (characters other than letters, digits, underscore, dot and hyphen become hyphens).
 
 ## Graph bisection and partitioning
 
@@ -19,7 +19,7 @@ permalink: /measures/communities/
 
 ## Modularity-based detection
 
-<div class="table-wrapper"><table><thead><tr><th>Concept</th><th>Measures</th><th>Tools</th><th>Formulas</th><th>Definition</th></tr></thead><tbody><tr><td><a href="modularity_maximization.html">Modularity maximization (Louvain, Leiden, greedy, spectral, exact)</a></td><td>13</td><td>9</td><td>partly written</td><td>A partition of maximum modularity found exactly by Russian doll search.</td></tr><tr><td><a href="spinglass.html">Spinglass</a></td><td>1</td><td>1</td><td>written</td><td>Spinglass communities of a connected network by simulated annealing of a Potts Hamiltonian (Reichardt and Bornholdt).</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Concept</th><th>Measures</th><th>Tools</th><th>Formulas</th><th>Definition</th></tr></thead><tbody><tr><td><a href="modularity_maximization.html">Modularity maximization (Louvain, Leiden, greedy, spectral, exact)</a></td><td>12</td><td>9</td><td>partly written</td><td>A partition of maximum modularity found exactly by Russian doll search.</td></tr><tr><td><a href="spinglass.html">Spinglass</a></td><td>1</td><td>1</td><td>written</td><td>Spinglass communities of a connected network by simulated annealing of a Potts Hamiltonian (Reichardt and Bornholdt).</td></tr></tbody></table></div>
 
 ## Other detection algorithms
 

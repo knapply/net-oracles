@@ -10,8 +10,6 @@ nav_exclude: true
 
 # Spanners {#concept-top}
 
-**Not established: the comparison checks nothing.** [Spanner ok](#gb_spanner_ok): see the first lines there.
-
 Family: [Graph theory and combinatorics](index.html). Subfamily: Spanners, contraction and reduction. Concept id: `spanners`. 2 measures.
 
 ## Notation {#concept-notation}
@@ -53,8 +51,6 @@ Measure id: `cat_greedy_multiplicative_spanner`. Original family: Graph theory a
 **Tools cited:** [michail2020jgrapht](../../references.html#michail2020jgrapht)
 
 ## Spanner ok {#gb_spanner_ok}
-
-**Not established: the comparison checks nothing.** The reference is the same on every network, so a match says nothing about the tool (`gb_spanner_ok`).
 
 Measure id: `gb_spanner_ok`. Original family: Traversal, trees and DAGs.
 

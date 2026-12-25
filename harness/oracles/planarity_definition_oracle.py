@@ -7,8 +7,8 @@ outerplanar exactly when G plus a node joined to every node is planar),
 NetworkX's Kuratowski subgraph by its edge-deletion order (the edges left
 depend on the order alone, not on the planarity test), and the properties every correct embedding, Kuratowski certificate and drawing
 has (expected values of the validity entries; the checkers themselves are
-in ../planarity_check.py and are run on NetworkX's and Boost's results by
-the other oracles). Inputs and encodings: manifest/planarity.yaml.
+in runner/objects.py and are run on NetworkX's and Boost's results by
+the other oracles, and on a candidate's). Inputs and encodings: manifest/planarity.yaml.
 
     python3 oracles/planarity_definition_oracle.py
 """

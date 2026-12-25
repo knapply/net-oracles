@@ -11,6 +11,7 @@ test_check_manifest.py	323
 test_ci_coverage.py	1
 test_compact_goldens.py	28
 test_conda_lock.py	1
+test_conventions.py	5
 test_corroboration.py	47
 test_declared.py	0
 test_defects.py	2
@@ -42,6 +43,7 @@ test_marker_migration.py	0
 test_mutation_campaign.py	1
 test_nightly.py	0
 test_opened.py	0
+test_oracle_arguments.py	3
 test_oracle_jobs_compare.py	4
 test_oracle_jobs_jobs.py	1
 test_oracle_jobs_run.py	1

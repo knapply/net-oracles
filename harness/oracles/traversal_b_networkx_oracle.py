@@ -15,8 +15,10 @@ import networkx as nx
 from networkx.algorithms.flow import edmonds_karp
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
 import unit  # noqa: E402
 from common import NA  # noqa: E402
+from runner import objects  # noqa: E402
 
 ORACLE = "networkx"
 AREA = "traversal_b"
@@ -164,10 +166,7 @@ def compute(spec, fx):
         G = nx.Graph(M)
         k = spec["params"].get("stretch", 3)
         S = nx.spanner(G, k, weight="weight", seed=1)
-        dist = dict(nx.all_pairs_dijkstra_path_length(S, weight="weight"))
-        ok = all(u == v or dist[u].get(v, float("inf")) <= k * d["weight"] * (1 + 1e-12)
-                 for u, v, d in G.edges(data=True))
-        return [1.0 if ok else 0.0]
+        return objects.of_fixture(spec, fx, list(S.edges()))
     if fn == "gb_k_edge_subgraphs":
         if any(len(d) > 1 for _, nbrs in M.adj.items() for d in nbrs.values()):
             return NONE
