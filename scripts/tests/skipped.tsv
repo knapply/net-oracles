@@ -3,4 +3,3 @@
 suite	test	why
 bench	test_equal_work.Adapters.test_graphtool	graph-tool is a conda package, not on PyPI; its adapter runs in the job smoke of graphtool
 scripts	test_readings.GraphblasWeighted.test_the_tool_gives_these_values	graphblas-algorithms needs NetworkX 3.2 and so an environment of its own (harness/oracles/envs/graphblas.txt); the job of that environment in oracles.yml makes the values anew every week
-scripts	test_seed_windows.Retired.test_networkx_leiden	NetworkX's Leiden samples are not made yet: the next hosted update of the reference outputs writes them, and this line goes with it

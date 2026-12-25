@@ -205,7 +205,6 @@ proximity_prestige_weighted:
         covered too.
       expect: [{values: [0]}]
       differs_when: [isolates, not_strongly_connected]
-      witness: [dichotomize_density--sna--021a4cf2]
       reason: >-
         No node reaches it, so there is no distance to average: 0 / 0, no value. NetworkX writes 0.
     networkit:
@@ -224,7 +223,6 @@ proximity_prestige_weighted:
         covered too.
       expect: [{values: [0]}]
       differs_when: [isolates, not_strongly_connected]
-      witness: [dichotomize_density--sna--021a4cf2]
       reason: >-
         No node reaches it, so there is no distance to average: 0 / 0, no value. NetworKit writes 0.
 
@@ -611,7 +609,6 @@ centralization_eigenvector:
         the next 0; the two triangles are identical components, gap 0), so the principal
         eigenvector, and the centralization built from it, is not unique and depends on the
         starting vector.
-      witness: [ged_labels--networkx--f9a8759c]
       differs_when: [disconnected, two_nodes, edgeless]
       reason: >-
         On a disconnected graph the leading eigenvalue need not be simple, so the

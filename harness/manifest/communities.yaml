@@ -46,7 +46,6 @@ walktrap:
       call: "Pons and Latapy (2006) in exact arithmetic; exact modularity of the best level"
     igraph:
       call: "max(modularity(cluster_walktrap(g, weights = NULL, steps = 4)))"
-      witness: [cx_cbc--centiserve--f3e6da1b, betweenness_networkx_weighted--networkx--2e57bd00]
       differs_when: &walktrap_ties [symmetric_nodes, loops, multi_edges]
       differs_on: [karate, davis_twomode, southern_women, mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
       reason: &walktrap_tie_reason >-
@@ -399,7 +398,6 @@ map_equation_weighted:
     infomap:
       call: "as map_equation with link weights (infomap_oracle.py)"
       expect: [{same_as: definition/map_equation_weighted_as_infomap}]
-      witness: [cx_cfb--networkx--079b68b6]
       differs_when: [edgeless, loops, zero_weights]
       reason: "As map_equation; the weights of an undirected network may also all be 0."
       undefined_when: [negative_weights]

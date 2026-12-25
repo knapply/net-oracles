@@ -1107,6 +1107,25 @@ items = [
 ]
 
 [[loosened]]
+from = "commit"
+why = "Non-numbers in the sized values are held to what the entry declares; graph-tool's Onnela clustering without a positive weight. graph-tool divides by 0 where no weight is above 0 and gives -inf to every node in a triangle: declared, with a case. The bctpy script gives no value there, where it had left out the scaling the toolbox asks for. golden_audit nonnumbers reads harness/golden-sized too, with planted faults."
+commits = ["fc3fccc09"]
+items = [
+  "average_clustering_onnela: non_numbers: + -inf",
+  "clustering_onnela: non_numbers: + -inf",
+]
+
+[[loosened]]
+from = "commit"
+why = "Merge the outputs of hosted run 51777419395 (update-51777419395, e20b5edf1), and what they showed. igraph's leading eigenvector: a computed test decides on each sized network whether there is one division, the manifest no longer lists networks for it, and guard-sized and reproduce.py take the script's test for what it is. Where ARPACK converges from none of 20 starts, igraph's message is the reason. The 17 pairs of the four new networks that have no value say why;"
+commits = ["859902bb4"]
+items = [
+  "transitivity/ergm: undefined_when: + directed",
+  "transitivity_networkx/ergm: undefined_when: + directed",
+  "triad_census/ergm: undefined_when: + undirected",
+]
+
+[[loosened]]
 from = "beside"
 items = [
   "agreement/lineage.toml: [[restated]]: + area=approximation lineage=networkx ap_densest, area=approximation lineage=networkx ap_dominating_set, area=approximation lineage=networkx ap_local_connectivity, area=approximation lineage=networkx ap_node_connectivity, area=approximation lineage=networkx ap_node_connectivity_any, area=approximation lineage=networkx ap_node_connectivity_any_networkx and 156 more (75ef95140c)",
@@ -1148,6 +1167,7 @@ items = [
   "avg_nbr_deg_subset/networkx: differs_when: + isolates, loops, not_strongly_connected",
   "avg_nbr_deg_total/networkx: differs_when: + isolates",
   "avg_nbr_deg_weighted/networkx: differs_when: + isolates, loops, negative_weights, not_strongly_connected, zero_weights",
+  "bb_disparity_kept/backbone: differs_when: + undirected",
   "bb_mlf/definition: undefined_when: + fractional_weights",
   "bb_mlf_directed/definition: undefined_when: + fractional_weights",
   "betweenness/bct: differs_when: + multi_edges",
@@ -1166,7 +1186,7 @@ items = [
   "bipartite_color/definition: undefined_when: + loops",
   "bipartite_color/networkx: undefined_on: + complete5_dir, complete6, cycle7_dir, florentine, gnp_dir_dense, gnp_dir_sparse and 18 more (80e68755fc)",
   "bipartite_color/networkx: undefined_when: + loops",
-  "bipartite_modularity/networkx: differs_when: + edgeless",
+  "bipartite_modularity/networkx: differs_when: + edgeless, isolates",
   "birank: tolerance abs: 1e-14 -> 5e-07",
   "bmatching_greedy_bsuitor/definition: undefined_on: + uniform_weights",
   "bmatching_greedy_bsuitor/networkit: undefined_on: + uniform_weights",
@@ -1224,6 +1244,7 @@ items = [
   "color_saturation_largest_first/networkx: differs_when: + directed, undirected",
   "color_smallest_last/definition: undefined_on: + complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse and 17 more (293cbdf2ad)",
   "compare_adjusted_rand/cdlib: differs_when: + three_nodes, two_nodes",
+  "concor/definition: undefined_on: + cycle7_dir",
   "conn_average_node/networkx: differs_when: + null_graph, one_node",
   "conn_node/definition: undefined_when: + null_graph",
   "conn_node_cut/definition: undefined_when: + null_graph",
@@ -1240,11 +1261,11 @@ items = [
   "core_periphery_minres_vs_cpnet/cpnet: undefined_when: + edgeless, null_graph, one_node",
   "core_periphery_ones_vs_cpnet/cpnet: undefined_on: + complete5_dir, complete6, real_small_state_migration",
   "core_periphery_ones_vs_cpnet/cpnet: undefined_when: + edgeless, null_graph, one_node, two_nodes",
-  "core_periphery_vs_cpnet/cpnet: undefined_on: + complete5_dir, complete6, real_small_state_migration",
+  "core_periphery_vs_cpnet/cpnet: undefined_on: + complete5_dir, complete6, cut_node_multi, real_small_state_migration, twomode_split",
   "core_periphery_vs_cpnet/cpnet: undefined_when: + edgeless, null_graph, one_node, two_nodes",
-  "core_periphery_weighted_vs_cpnet/cpnet: undefined_on: + les_miserables",
+  "core_periphery_weighted_vs_cpnet/cpnet: undefined_on: + cut_node_multi, les_miserables, twomode_split",
   "core_periphery_weighted_vs_cpnet/cpnet: undefined_when: + edgeless, null_graph, one_node, two_nodes",
-  "core_periphery_zeros_vs_cpnet/cpnet: undefined_on: + complete5_dir, complete6, les_miserables, real_small_state_migration",
+  "core_periphery_zeros_vs_cpnet/cpnet: undefined_on: + complete5_dir, complete6, cut_node_multi, les_miserables, real_small_state_migration",
   "core_periphery_zeros_vs_cpnet/cpnet: undefined_when: + edgeless, null_graph, one_node, two_nodes",
   "coreness_all/bct: differs_when: + loops, multi_edges",
   "coreness_all/bctpy: differs_when: + loops",
@@ -1316,7 +1337,7 @@ items = [
   "density/igraph: differs_when: + loops",
   "density/networkx: differs_when: + loops",
   "density/pyigraph: differs_when: + loops",
-  "density_simple/networkit: differs_when: + one_node",
+  "density_simple/networkit: differs_when: + null_graph, one_node",
   "diameter/bct: differs_when: + edgeless, loops",
   "diameter/bctpy: differs_when: + isolates, not_strongly_connected",
   "diameter/boost: differs_when: + disconnected, not_strongly_connected",
@@ -1371,6 +1392,7 @@ items = [
   "effective_size_weighted/definition: undefined_when: + negative_weights",
   "effective_size_weighted/networkx: undefined_when: + negative_weights",
   "eig_normalized_embedding/definition: undefined_when: + one_node",
+  "eig_normalized_embedding/sknetwork: undefined_when: + isolates",
   "eigenvector/definition: undefined_on: + pair, real_small_glottolog_chibchan, real_small_go_slim",
   "eigenvector/definition: undefined_when: + edgeless",
   "eigenvector/gephi: differs_when: + directed, undirected",
@@ -1415,8 +1437,9 @@ items = [
   "ergm_terms_change_sums_directed/ergm: differs_on: + multi_loops_dir",
   "ergm_terms_change_sums_undirected/ergm: differs_when: + undirected",
   "ergm_terms_stats_directed/ergm: undefined_on: + pair",
+  "ergm_terms_stats_undirected/definition: undefined_when: + null_graph, one_node, two_nodes",
   "ergm_terms_stats_undirected/ergm: differs_when: + undirected",
-  "ergm_terms_stats_undirected/ergm: undefined_on: + single_node",
+  "ergm_terms_stats_undirected/ergm: undefined_when: + null_graph, one_node, two_nodes",
   "fast_greedy/definition: differs_on: + davis_twomode, gnp_und_dense, gnp_und_sparse, path10, real_small_activsg200, real_weights_und and 4 more (17be030b43)",
   "fast_greedy/networkx: differs_on: + davis_twomode, gnp_und_dense, gnp_und_sparse, path10, real_small_activsg200, real_weights_und and 4 more (17be030b43)",
   "fast_greedy_membership/definition: undefined_on: + davis_twomode, gnp_und_dense, gnp_und_sparse, kite, path10, real_small_activsg200 and 6 more (da0bba450b)",
@@ -1467,6 +1490,8 @@ items = [
   "fuzz/known/undeclared_in_manifest.tsv: rows of cr_mean_weighted_min: + cr_mean_weighted_min / boost / undeclared",
   "fuzz/known/undeclared_in_manifest.tsv: rows of cr_ratio_max: + cr_ratio_max / boost / undeclared",
   "fuzz/known/undeclared_in_manifest.tsv: rows of cr_ratio_min: + cr_ratio_min / boost / undeclared",
+  "fuzz/known/undeclared_in_manifest.tsv: rows of cyc_chordless_bound5_digest: + cyc_chordless_bound5_digest / networkx / undeclared",
+  "fuzz/known/undeclared_in_manifest.tsv: rows of cyc_chordless_digest: + cyc_chordless_digest / networkx / undeclared",
   "fuzz/known/undeclared_in_manifest.tsv: rows of pagerank_networkx: + pagerank_networkx / jgrapht / undeclared",
   "gb_edge_disjoint/networkx: differs_when: + multi_edges",
   "gb_edge_disjoint/pyigraph: differs_when: + multi_edges",
@@ -1538,6 +1563,7 @@ items = [
   "gt_tsp_nn_tour/networkx: undefined_when: + one_node, two_nodes",
   "harmonic_normalized/gephi: differs_when: + disconnected, not_strongly_connected, one_node",
   "harmonic_normalized/igraph: differs_when: + one_node",
+  "harmonic_normalized/networkit: differs_when: + one_node",
   "harmonic_normalized/pyigraph: differs_when: + one_node",
   "harness/constant_references.tsv: rows: + ap_nx_anneal_valid, bipartite_color, color_largest_first_valid, color_saturation_largest_first_valid, fluid_groups, gb_d_separated and 28 more (86b1c027ee)",
   "harness/platforms/reasons.tsv: rows of windows: + windows / script:graphtool_core_oracle.py / *",
@@ -1587,7 +1613,9 @@ items = [
   "infomap_native_weighted/infomap: undefined_when: + edgeless",
   "infomap_partition/infomap: undefined_when: + edgeless",
   "infomap_partition_weighted/infomap: undefined_when: + edgeless",
-  "information_centrality/sna: undefined_on: + real_small_go_slim",
+  "information_centrality/sna: undefined_on: + real_small_go_slim, twomode_split",
+  "information_centrality_weighted/sna: undefined_on: + twomode_split",
+  "katz_igraph/centiserve: undefined_on: + repeated_arc_dir",
   "katz_weighted/graphblas: differs_when: + isolates, multi_edges, not_strongly_connected",
   "katz_weighted/graphblas: undefined_when: + negative_weights",
   "known key assort_degree/networkx/O1: + known",
@@ -1635,6 +1663,10 @@ items = [
   "known key cx_second_order_weighted/networkx/O30: + known",
   "known key cx_trophic_levels_weighted/networkx/O49: + known",
   "known key cx_voterank/networkx/O38: + known",
+  "known key cyc_chordless/networkx/O51: + known",
+  "known key cyc_chordless_bound5/networkx/O51: + known",
+  "known key cyc_chordless_bound5_digest/networkx/O51: + known",
+  "known key cyc_chordless_digest/networkx/O51: + known",
   "known key cyc_simple/pyigraph/O37: + known",
   "known key cyc_simple_bound4/pyigraph/O37: + known",
   "known key dm_center_reachable_weighted/graphtool/O47: + known",
@@ -1660,6 +1692,7 @@ items = [
   "known key flow_min_cut_smallest/graphtool/O50: + known",
   "known key flow_min_cut_smallest/networkx/C9: + known",
   "known key ged_labels/networkx/C12: class: convention -> oracle_bug",
+  "known key girvan_newman/networkx/C24 (2): + known",
   "known key girvan_newman_membership/networkx/C38: + known",
   "known key gm_modularity_weighted/*/H18: + known",
   "known key gm_modularity_weighted/networkx/C33: + known",
@@ -1682,8 +1715,10 @@ items = [
   "known key leading_eigen/igraph/O28: + known",
   "known key leading_eigen_membership/igraph/O28: + known",
   "known key leading_eigen_weighted/igraph/O28: + known",
+  "known key leiden_seeds/*/C34 (2): + known",
   "known key leiden_seeds/*/C34: + known",
   "known key leiden_seeds_cpm/*/C34 (2): + known",
+  "known key leiden_seeds_cpm/*/C34 (3): + known",
   "known key leiden_seeds_cpm/*/C34: + known",
   "known key leiden_seeds_cpm/networkx/O42: + known",
   "known key leiden_seeds_weighted/*/C34: + known",
@@ -1693,6 +1728,7 @@ items = [
   "known key louvain_seeds_resolution/*/C51: + known",
   "known key louvain_seeds_weighted/*/C51: + known",
   "known key nxo_prominent_group_members/networkx/H15: + known",
+  "known key nxp_hits/networkx/C39: + known",
   "known key nxp_hits_raw_weighted/networkx/C39: + known",
   "known key optimal_modularity_weighted/igraph/O48: + known",
   "known key pagerank_networkx/jgrapht/O35: + known",
@@ -1730,10 +1766,9 @@ items = [
   "layout_stress_vs_kamada_kawai/networkx: rerun rel: none -> 1e-06",
   "layout_stress_vs_kamada_kawai_weighted/networkx: rerun abs: none -> 1e-09",
   "layout_stress_vs_kamada_kawai_weighted/networkx: rerun rel: none -> 0.001",
-  "leading_eigen/igraph: undefined_on: + large_gnm_und_300k, mid_islands_3000, mid_plc_und_5000, mid_plc_und_real_3000, real_mid_clics3, real_mid_string_ecoli",
+  "leading_eigen/igraph: undefined_on: + large_messy_und_int_200k",
   "leading_eigen_membership/definition: undefined_on: + gnp_und_sparse, multi_loops_und",
-  "leading_eigen_membership/igraph: undefined_on: + gnp_und_sparse, large_gnm_und_300k, mid_islands_3000, mid_plc_und_5000, mid_plc_und_real_3000, multi_loops_und and 2 more (2c0f00e99b)",
-  "leading_eigen_weighted/igraph: undefined_on: + mid_gnm_und_int_2500, real_mid_clics3",
+  "leading_eigen_membership/igraph: undefined_on: + gnp_und_sparse, large_messy_und_int_200k, multi_loops_und",
   "leiden_cpm/definition: only_on: everywhere -> complete6, kite, path10, star8, two_cliques, two_triangles_isolate",
   "leiden_cpm/pyigraph: differs_on: + karate, les_miserables, twomode_random, twomode_weighted, uniform_weights",
   "leiden_cpm/pyigraph: size_limit: none -> {\"nodes\": 500}",
@@ -2120,5 +2155,6 @@ items = [
   "walktrap_merges/igraph: undefined_on: + large_plc_und_300k",
   "walktrap_steps2/igraph: differs_on: + davis_twomode, southern_women",
   "walktrap_steps2/igraph: differs_when: + loops, multi_edges",
+  "walktrap_weighted/igraph: differs_when: + loops, multi_edges",
   "worlds_closeness/networkx: differs_when: + directed, undirected",
 ]

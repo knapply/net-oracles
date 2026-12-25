@@ -356,7 +356,7 @@ r_groups.R	if (!meta$directed) a <- pmax(a, t(a))	input	-	the two ends of an edg
 r_groups.R	if (identical(e$output, "coreness")) coreness / sqrt(sum(coreness^2)) else best	formula	-	coreness at unit length
 r_groups.R	if (is.infinite(best)) NaN else best	formula	-	the best over the script's own search; nan where no pattern varies
 r_groups.R	if (length(c) != n || !all(is.finite(c))) next	input	-	guard of the search, or the margin of a sign
-r_groups.R	if (min(entry[entry > 0]) > SIGN_MARGIN * d) next	input	-	tolerance or guard
+r_groups.R	if (least > SIGN_MARGIN * d) next	input	-	tolerance or guard
 r_groups.R	if (ru$value >= fu(pu) - 1e-13) break	input	-	tolerance or guard
 r_groups.R	list(r = r, grad = 2 * t * dc, dc = dc)	input	-	step of the search for the best core, on the ties
 r_groups.R	mean((1 / d)[row(d) != col(d)])	formula	-	mean reciprocal distance

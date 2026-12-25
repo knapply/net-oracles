@@ -5768,8 +5768,8 @@
      "definition_gives": "\\(\\nu=1\\).",
      "tools": {
       "networkx": {
-       "status": "not_recorded",
-       "behaviour": "No comparison of this tool on this kind of input.",
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (star8).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -5791,7 +5791,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (davis_twomode, twomode_random).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -6331,7 +6331,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (davis_twomode, twomode_random).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (davis_twomode, southern_women, twomode_random).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -6884,7 +6884,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (empty, single_node, two_triangles_isolate, gnp_und_sparse).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node, two_triangles_isolate). It differs as the manifest declares on others (empty: lp_jaccard_all, lp_jaccard_non_edges; gnp_und_sparse: lp_jaccard_all, lp_jaccard_non_edges).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -6906,7 +6906,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, gnp_und_sparse, multi_loops_und).",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (two_triangles_isolate, multi_loops_und). It differs as the manifest declares on others (gnp_und_sparse: lp_jaccard_all, lp_jaccard_non_edges).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }

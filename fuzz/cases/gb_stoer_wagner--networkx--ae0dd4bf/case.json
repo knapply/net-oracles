@@ -1,0 +1,5 @@
+{
+ "class": "convention",
+ "entry": "gb_stoer_wagner",
+ "tool": "networkx"
+}

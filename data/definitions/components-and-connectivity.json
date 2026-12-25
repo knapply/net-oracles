@@ -2628,8 +2628,8 @@
      "definition_gives": "No pair.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (single_node: conn_average_node).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }

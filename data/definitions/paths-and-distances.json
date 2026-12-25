@@ -1799,8 +1799,8 @@
      "definition_gives": "No pairs: \\(W=0\\); the harmonic form is 0/0.",
      "tools": {
       "networkx": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (single_node).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (single_node: dm_global_efficiency).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }

@@ -183,7 +183,6 @@ color_largest_first:
       # arcs 0 -> 1, 0 -> 2, 2 -> 0: the degrees 3, 1, 2 leave one order (0, 2, 1); NetworkX
       # gives node 1 the colour of node 0, which points to it (0, 0, 1), the definition 0, 1, 1.
       # On the fixtures the directed rows are not uniquely defined (ties in degree).
-      witness: [eigenvector_sna--sna--5105ec66]
       differs_when: [directed]
       reason: >-
         F220: on a DiGraph NetworkX's greedy_color lets a node avoid the colours of its successors

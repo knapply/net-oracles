@@ -98,7 +98,6 @@ eig_laplacian_weighted:
     networkit:
       call: "nk.algebraic.laplacianEigenvectors on the weighted graph, at unit length, signed"
       tolerance: {rel: 1.0e-7, abs: 1.0e-7}
-      witness: [betweenness_weighted_strength--networkx--a9fc0937]
       differs_when: [multi_edges, loops, disconnected, zero_weights]
       reason: >-
         NetworKit's adjacency matrix keeps one entry per node pair and

@@ -602,7 +602,6 @@ fast_greedy_membership:
     networkx:
       call: "membership of nx.community.greedy_modularity_communities(multigraph)"
       everywhere: exactly tied mergers occur on any kind of graph, and no fixture tag marks one
-      witness: [centralization_eigenvector--definition--75f6dd2d]
       differs_when: [directed, undirected]
       reason: >-
         For generated networks only: exactly tied mergers can end at another partition (on the
