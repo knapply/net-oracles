@@ -186,16 +186,22 @@ def changed(before: dict, after: dict, same: set) -> dict[str, list[str]]:
 
 # ------------------------------------------------------- the entries
 
-def writers(tree: Path, scripts: list[str], areas: list[str], oracles_of) -> list[tuple[str, set | None, str | None]]:
-    """[(script, its tools or None for any, its area or None for every one)], as the text of the scripts says.
-    A script that says neither is held to write everything: refusing too much is safe."""
+def literals(source: str) -> set[str]:
+    return {n.value for n in ast.walk(ast.parse(source)) if isinstance(n, ast.Constant) and isinstance(n.value, str)}
+
+
+def writers(tree: Path, scripts: list[str], areas: list[str], oracles_of) -> list[tuple]:
+    """[(script, its tools or None for any, its area or None for every one, the strings of its source or None)], as
+    the text of the scripts says. A script that reads every manifest file (AREA = None) under the name of an area
+    writes that area's entries and those of another whose `fn` its source names; one that is named for no area
+    is held to write everything of its tool: refusing too much is safe."""
     import run_oracles
     out = []
     for s in scripts:
         p = tree / "harness" / "oracles" / s
         if not p.is_file():
             continue
-        tools = oracles_of(p)
+        tools, named = oracles_of(p), None
         if p.suffix == ".R":
             area = run_oracles.area_of(p, areas)
         else:
@@ -205,17 +211,23 @@ def writers(tree: Path, scripts: list[str], areas: list[str], oracles_of) -> lis
             except (ValueError, SyntaxError):
                 area = None
             area = area if isinstance(area, str) else None
-        out.append((s, set(tools) if tools else None, area))
+            if area is None and (own := run_oracles.area_of(p, areas)):
+                area, named = own, literals(p.read_text())
+        out.append((s, set(tools) if tools else None, area, named))
     return out
+
+
+def writes(w: tuple, tool: str, area: str | None, spec: dict) -> bool:
+    """Whether a script of `writers` can write the tool's values of the entry."""
+    _s, tools, own, named = w
+    return (tools is None or tool in tools) and (
+        own is None or own == area or (named is not None and (spec.get("params") or {}).get("fn") in named))
 
 
 def refusals(old: dict, new: dict, areas: dict, wrote: list, moved: dict) -> dict[str, str]:
     """{entry: why it is not judged}. `old`, `new`: the manifests of the values and of this tree; `areas`: {entry:
     the manifest file it is in}; `wrote`: writers of both trees; `moved`: changed()."""
-    by_area: dict = {}
-    for s, tools, area in wrote:
-        if s in moved:
-            by_area.setdefault(area, []).append((s, tools))
+    suspects = [w for w in wrote if w[0] in moved]
     out = {}
     for e, spec in new.items():
         if not spec.get("oracles"):
@@ -237,8 +249,7 @@ def refusals(old: dict, new: dict, areas: dict, wrote: list, moved: dict) -> dic
             if keys:
                 out[e] = f"{tool}: {', '.join(keys)} changed"
                 break
-            hit = [s for ar in {None, areas.get(e)} for s, tools in by_area.get(ar, [])
-                   if tools is None or tool in tools]
+            hit = [w[0] for w in suspects if writes(w, tool, areas.get(e), spec)]
             if hit:
                 s = sorted(hit)[0]
                 out[e] = f"{tool}: {s} changed ({', '.join(moved[s][:3])}{', ...' if len(moved[s]) > 3 else ''})"

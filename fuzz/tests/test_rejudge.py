@@ -102,7 +102,8 @@ class Entries(unittest.TestCase):
         new = json.loads(json.dumps(self.OLD))
         if change:
             change(new)
-        wrote = [("a_networkx_oracle.py", {"networkx"}, "a"), ("tool_oracle.py", {"definition"}, None), ("r_b.R", None, "b")]
+        wrote = [("a_networkx_oracle.py", {"networkx"}, "a", None), ("tool_oracle.py", {"definition"}, None, None),
+                 ("r_b.R", None, "b", None), ("c_sna_oracle.py", {"sna"}, "c", {"y", "z"})]
         return rejudge.refusals(self.OLD, new, {"x": "a", "y": "b"}, wrote, {s: ["f"] for s in moved or ()})
 
     def test_only_the_entries_a_changed_script_writes(self):
@@ -110,6 +111,7 @@ class Entries(unittest.TestCase):
         self.assertEqual(self.refused(moved=["a_networkx_oracle.py"]), {"x": "networkx: a_networkx_oracle.py changed (f)"})
         self.assertEqual(list(self.refused(moved=["tool_oracle.py"])), ["x"])
         self.assertEqual(list(self.refused(moved=["r_b.R"])), ["y"])
+        self.assertEqual(list(self.refused(moved=["c_sna_oracle.py"])), ["y"])      # of another area, by its fn
 
     def test_the_call_and_the_declarations_that_keep_a_tool_from_being_asked(self):
         self.assertEqual(self.refused(lambda m: m["x"]["params"].update(k=1)), {"x": "its params changed"})
@@ -122,6 +124,37 @@ class Entries(unittest.TestCase):
             m["x"]["tolerance"] = {"rel": 1e-9}
             m["x"]["oracles"]["networkx"].update(call="b", reason="c", differs_when=["loops"])
         self.assertEqual(self.refused(change), {})
+
+
+class Writers(unittest.TestCase):
+    def test_what_the_scripts_of_every_area_write_is_foreseen(self):
+        """Run on a small graph, a script with AREA = None writes no entry that `writes` does not give it."""
+        import os
+        try:
+            import networkx  # noqa: F401
+            import scipy  # noqa: F401
+        except ImportError:
+            self.skipTest("networkx, scipy")
+        import triage
+        from run_oracles import declared_oracles
+        mdir = ROOT / "harness" / "manifest"
+        manifest, areas = triage.load_manifest(mdir), triage.areas_of(mdir)
+        names = [p.name for p in (ROOT / "harness" / "oracles").glob("*_oracle.py")]
+        wide = [w for w in rejudge.writers(ROOT, names, sorted(set(areas.values())), declared_oracles) if w[3] is not None]
+        self.assertGreaterEqual(len(wide), 5)
+        for w in wide:
+            with self.subTest(w[0]), tempfile.TemporaryDirectory() as tmp:
+                for tags, directed in (("g", False), ("d", True)):
+                    d = Path(tmp) / "in" / tags
+                    d.mkdir(parents=True)
+                    (d / "edges.csv").write_text("from,to,weight\n0,1,1.0\n1,2,2.0\n2,0,1.0\n2,3,1.0\n3,4,3.0\n")
+                    (d / "meta.json").write_text(json.dumps({"n": 5, "directed": directed, "weighted": True,
+                                                             "tags": ["weighted", "onemode"], "source": "plant"}))
+                subprocess.run([sys.executable, str(ROOT / "harness" / "oracles" / w[0])], capture_output=True, timeout=300,
+                               env=dict(os.environ, NETORACLES_FIXTURES_DIR=tmp + "/in", NETORACLES_GOLDEN_DIR=tmp + "/out"))
+                wrote = {(f.parts[-3], f.stem) for f in (Path(tmp) / "out").rglob("*.csv")}
+                self.assertTrue(wrote)
+                self.assertEqual(sorted(e for o, e in wrote if not rejudge.writes(w, o, areas[e], manifest[e])), [])
 
 
 def pack_of(files: dict, dest: Path) -> Path:
