@@ -343,7 +343,7 @@ def build(manifest, jgrapht=None):
             if spec.get("requires_weights") and not fx.weighted:
                 continue
             if entry not in ("classical_mds_points", "spinglass_energy_of_partition") and any(
-                    fx.name in (o or {}).get("undefined_on", []) for o in spec["oracles"].values()):
+                    common.declared_undefined(spec, o, fx) for o in spec["oracles"]):
                 continue
             src = "networkx" if entry in NX_ENTRIES + NX_ANSWERS else "igraph"
             if entry == "infomap_codelength_of_partition":
