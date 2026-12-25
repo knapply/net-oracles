@@ -1,8 +1,24 @@
 {
- "inputs": "fcd004bb024d247800d25c3f2ebe6ba762afa152a2e0b50ebad166f632e6518a",
+ "inputs": "010674bcfd4e9e2b64c9a601afc4a0058bfc2c4e97a4da57a4f630dd592a30b4",
  "oracles": [
   "concorr",
   "igraph",
-  "sna"
+  "sna",
+  "stats"
+ ],
+ "parts": {
+  "script": "5c3689e9846ac9200b259956d3bf209e220247a8dfc6ea21a6279b900e9ef425",
+  "helpers": "437f198728a4c25432f491bd77cb73edcc900a47e24d33dff54b1f1d53714fdc",
+  "lock": "0462a34c4cfc8ee10b8b190d36da117339d372d845794f49431bed12a2f92152",
+  "fixtures": "8da27ed683b10db355b420a0001dde76728c7d0f896c65495378ca7b28c6d0f3",
+  "manifest": "e3d4dff2aa6a869b385b23a188f17da0fec63d13c398eee68ce8a7e17416ffb5"
+ },
+ "tools": [
+  "--args==missing",
+  "concorR==0.2.1",
+  "igraph==2.3.4",
+  "sna==2.8",
+  "stats==4.6.2",
+  "yaml==2.3.12"
  ]
 }

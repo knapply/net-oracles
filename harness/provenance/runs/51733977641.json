@@ -1,0 +1,16 @@
+{
+ "commit": "ad940228ff23e54159f5a8ccd1338011546869ee",
+ "jobs": {
+  "r-1of8": {
+   "arch": "x86_64",
+   "attempt": "1",
+   "blas_kernel": "Haswell",
+   "cpu": "Intel(R) Xeon(R) 6975P-C",
+   "image": "ubuntu24",
+   "image_version": "20261129.29.1",
+   "outcome": "success",
+   "python": "3.12.16"
+  }
+ },
+ "repository": "knapply/net-oracles"
+}

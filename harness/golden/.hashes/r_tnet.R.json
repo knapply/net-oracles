@@ -1,6 +1,19 @@
 {
- "inputs": "da5df912da24e4dd0f6f980fba695afc53b1356c3a46b07b1a23f4c6b9bdfeb7",
+ "inputs": "50f4ddc1064658c1e3f9cc2bc2d97975a218747c816460404a741946cc84f322",
  "oracles": [
   "tnet"
+ ],
+ "parts": {
+  "script": "532ba9cc2d5d32b6541b20976232522b0cebe5f5e4fa366bdbb8b3d1119de31d",
+  "helpers": "c107d636ccd86fee4dfbee4d798f147d2e909eef94865cda3cbff39a8e21e7af",
+  "lock": "0462a34c4cfc8ee10b8b190d36da117339d372d845794f49431bed12a2f92152",
+  "fixtures": "8da27ed683b10db355b420a0001dde76728c7d0f896c65495378ca7b28c6d0f3",
+  "manifest": "bf5a28d1431231060bcfab6711e40b045d1e6d0509f5285deb71bbfb8cd975ed"
+ },
+ "tools": [
+  "--args==missing",
+  "igraph==2.3.4",
+  "tnet==3.0.16",
+  "yaml==2.3.12"
  ]
 }

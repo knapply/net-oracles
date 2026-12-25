@@ -1,6 +1,18 @@
 {
- "inputs": "d64954215f4105ebd56129f1d6411c18da4b834bad908c59fc0161a1899e65c0",
+ "inputs": "81345146022364ea3f3fdc0419c91da8926c152a4238b4c455d849834457b334",
  "oracles": [
   "backbone"
+ ],
+ "parts": {
+  "script": "6ec1c975fbbcbd5a5533f9b3d7f1f6b2c9390fa5b8297880bd4db9111b94c21a",
+  "helpers": "c107d636ccd86fee4dfbee4d798f147d2e909eef94865cda3cbff39a8e21e7af",
+  "lock": "0462a34c4cfc8ee10b8b190d36da117339d372d845794f49431bed12a2f92152",
+  "fixtures": "8da27ed683b10db355b420a0001dde76728c7d0f896c65495378ca7b28c6d0f3",
+  "manifest": "006947d0aa5e55db196d6b55d2a9c8ccb93dadaa29a575f2b8c23392237203a2"
+ },
+ "tools": [
+  "--args==missing",
+  "backbone==3.0.4",
+  "yaml==2.3.12"
  ]
 }

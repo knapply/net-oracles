@@ -7,5 +7,5 @@
 name = "the first update that records its runs"
 why = "Values written before 25 December 2026 name no run, commit, runner image or processor; the input records do not say the hash of each part; the sized packs do not name their network; the R lock has no hash of its packages. An update of every group with `all` brings them."
 added = "2026-12-25"
-waits = ["values", "inputs", "sized-graphs", "r-packages"]
+waits = ["values", "inputs", "sized-graphs"]
 scripts = ["*"]

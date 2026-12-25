@@ -1,6 +1,19 @@
 {
- "inputs": "a8a53b3f7ede496534c40fd37b44b647062cc1809f613d75db2879d38d54c39b",
+ "inputs": "08677feeed630f2ab4f54f32c946bf069b18f78ec0db68678314bf361d62a636",
  "oracles": [
   "signnet"
+ ],
+ "parts": {
+  "script": "85e0f74ca01cb4cc0e2467013386134ceabdc40515ce67341e67d7d3d8432f53",
+  "helpers": "c107d636ccd86fee4dfbee4d798f147d2e909eef94865cda3cbff39a8e21e7af",
+  "lock": "0462a34c4cfc8ee10b8b190d36da117339d372d845794f49431bed12a2f92152",
+  "fixtures": "8da27ed683b10db355b420a0001dde76728c7d0f896c65495378ca7b28c6d0f3",
+  "manifest": "8d27554961a4b1d5df69c3fa2a8c011c3c2ffc55e183e5443a527cfc4763d0a9"
+ },
+ "tools": [
+  "--args==missing",
+  "igraph==2.3.4",
+  "signnet==1.1.0",
+  "yaml==2.3.12"
  ]
 }

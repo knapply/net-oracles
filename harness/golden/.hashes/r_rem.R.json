@@ -1,7 +1,22 @@
 {
- "inputs": "672bca8948a7777d97257fe26014a7f00d10304b0cc11140cfe9500e775f6d57",
+ "inputs": "1ffb35146dbb68511c5fa770337177e48044cf788e213a4a9f5aefb3f89ae43c",
  "oracles": [
   "remstats",
   "survival"
+ ],
+ "parts": {
+  "script": "21ccf7066b0a3aa7ddae3ae15c5db7a97313d2e72ce859dc501fc9c809219c2b",
+  "helpers": "c0164a4a0a881388c1118951cfb331e1c74ac7e9e46e429a830dbdc5c6cbc496",
+  "lock": "0462a34c4cfc8ee10b8b190d36da117339d372d845794f49431bed12a2f92152",
+  "fixtures": "8da27ed683b10db355b420a0001dde76728c7d0f896c65495378ca7b28c6d0f3",
+  "manifest": "6cb8c916f2044202d5c145eba175c80bd8be81038768ac49e1fd93574f37afa1"
+ },
+ "tools": [
+  "--args==missing",
+  "remify==4.1.0",
+  "remstats==4.1.0",
+  "remstimate==3.1.0",
+  "survival==3.8.12",
+  "yaml==2.3.12"
  ]
 }

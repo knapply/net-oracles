@@ -1,8 +1,23 @@
 {
- "inputs": "fa14c60020e6495c1e880acbce6d5da17dd8b4e95ad2110c049193beb253617b",
+ "inputs": "1b4f3c34628e6cf57ccca4bae89818b0728173d3b6239ca12335a546df0cf11a",
  "oracles": [
   "homophily",
   "igraph",
   "sna"
+ ],
+ "parts": {
+  "script": "15aa5747fc84e26de148e887b7a3c0b906c42bbad478fcb906285827287d08ac",
+  "helpers": "437f198728a4c25432f491bd77cb73edcc900a47e24d33dff54b1f1d53714fdc",
+  "lock": "0462a34c4cfc8ee10b8b190d36da117339d372d845794f49431bed12a2f92152",
+  "fixtures": "8da27ed683b10db355b420a0001dde76728c7d0f896c65495378ca7b28c6d0f3",
+  "manifest": "2e3f99ce3dcda5a7221ac004412f6e8f23900d6b39f8d3512f5b468dbc052684"
+ },
+ "tools": [
+  "--args==missing",
+  "homophily==0.0.0.9000",
+  "igraph==2.3.4",
+  "remotes==2.5.0",
+  "sna==2.8",
+  "yaml==2.3.12"
  ]
 }

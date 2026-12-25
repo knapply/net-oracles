@@ -1,6 +1,21 @@
 {
- "inputs": "2ce9c886b5016657bb8f20304cd23603b4801bb0c6e7c931796350ed51545c64",
+ "inputs": "c4c28d5f21326854b83458c63cf158bd82cf95d87be802b777e6ea5dd6075d68",
  "oracles": [
   "tsna"
+ ],
+ "parts": {
+  "script": "017e2726777135ac8e81acdb2a9fac6cacb474d6827d5eff448f6461fa19f7d7",
+  "helpers": "437f198728a4c25432f491bd77cb73edcc900a47e24d33dff54b1f1d53714fdc",
+  "lock": "0462a34c4cfc8ee10b8b190d36da117339d372d845794f49431bed12a2f92152",
+  "fixtures": "8da27ed683b10db355b420a0001dde76728c7d0f896c65495378ca7b28c6d0f3",
+  "manifest": "884dcab4ca4fb781f77cd2ba571275c3380f0e396fe17f91862312c23faf1343"
+ },
+ "tools": [
+  "--args==missing",
+  "network==1.20.0",
+  "networkDynamic==0.12.0",
+  "stats==4.6.2",
+  "tsna==0.3.6",
+  "yaml==2.3.12"
  ]
 }
