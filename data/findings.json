@@ -3716,5 +3716,25 @@
    "version": "1.92.0",
    "date": "2026-12-25"
   }
+ },
+ {
+  "id": "F380",
+  "tool": "networkit",
+  "version": "11.3",
+  "measure": "betweenness_approx",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "EstimateBetweenness draws one source more than asked for and divides by the number asked for: every score is too large by (k + 1) / k on average",
+  "reproduction": "import networkit as nk\nG = nk.Graph(8)\nfor i in range(8):\n    G.addEdge(i, (i + 1) % 8)                     # a cycle: every source adds the same total\nexact = sum(nk.centrality.Betweenness(G).run().scores())\nprint(exact)\nfor k in (1, 2, 4, 16, 100):\n    print(k, round(sum(nk.centrality.EstimateBetweenness(G, k).run().scores()) / exact, 6))",
+  "observed": "the total over the nodes is exactly (k + 1) / k times the exact one, in every run, with parallel and normalized on or off",
+  "expected": "the exact total: on a cycle every source contributes the same, so any k sources, scaled by n / k, give it without sampling error; the documentation says the contributions are weighted to avoid a biased estimate",
+  "evidence": "In 11.3 and on the master branch of December 2026 (networkit/cpp/centrality/EstimateBetweenness.cpp, MIT) the sources are drawn by `for (count i = 0; i <= nSamples; ++i)`, which is nSamples + 1 draws, and the sum is scaled by 2 n / nSamples. The weighting itself is right: each contribution of a pair is weighted by d(s, v) / d(s, t), and twice their sum over all sources is the exact betweenness. On a road-like benchmark graph of 256 nodes with k = 16 the mean total of 6,000 runs is 687,796 against 647,684, a ratio of 1.062 (17 / 16 = 1.0625). It does not go away with more runs, only with a larger k. Met by the benchmark's check of every timed answer, which saw a new value in every call: that part is the sampling and no defect (one object run four times gives what four new objects give from the same seed, so nothing is carried over from run to run).",
+  "references": [],
+  "last_tested": {
+   "version": "11.3",
+   "date": "2026-12-24"
+  },
+  "reproduction_env": "networkit",
+  "reproduction_output": "72.0\n1 2.0\n2 1.5\n4 1.25\n16 1.0625\n100 1.01"
  }
 ]

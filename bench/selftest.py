@@ -27,6 +27,8 @@ machine that is in use; it is not a pass). Expectations:
 - inputs: a graph file that differs from its pin by one byte is refused (exit code 3, no cell);
 - equal work: a search of half the graph declared as the full search is flagged unequal-work, the
   honest searches are not; a load answer that does not match the file is refused (wrong-graph);
+- every timed answer: a subject that searches the whole graph on its first call only is flagged unequal-work, and one that
+  does so for the last call of each batch only is flagged batch-short; neither flag is raised on an honest subject;
 - betweenness: held to the graph's own numbers (bench/reference.py): one unit missing, one unit on the
   wrong node and a run from other sources are each flagged unequal-work; the honest tools are not;
 - direction: on a directed graph, a subject that reads every arc backwards is refused (wrong-graph,
@@ -85,7 +87,7 @@ def main():
     rounds = os.path.join(HERE, "rounds.py")
     # every core offered (mode all): the thread plant needs cores to exceed its one declared thread on
     run([rounds, "--group", "plants", "--adapters-dir", plants, "--cache", a.cache, "--threads", "0",
-         "--tools", "networkx,pyigraph,plant_honest,plant_clock_slow,plant_clock_fast,plant_clock_shave,plant_clock_coarse,plant_threads,plant_halfwork,"
+         "--tools", "networkx,pyigraph,plant_honest,plant_clock_slow,plant_clock_fast,plant_clock_shave,plant_clock_coarse,plant_threads,plant_halfwork,plant_first_only,plant_batch,"
          "plant_wrong_graph,plant_reversed,plant_ignore_direction",
          "--measures", "bfs,clock,spin,work,spin_short,alloc,alloc_child,rest", "--rounds", "7", "--out", c1, "--job", "plants"] + busy_ok)
     run([rounds, "--graphs", "road8,kron8,dkron8", "--cache", a.cache, "--threads", "1", "--tools", "networkx,pyigraph",
@@ -147,7 +149,7 @@ def main():
         med = V.median(c["samples"])
         if not 0.095 <= med <= 0.15:
             bad.append(f"honest clock: 0.1 s sleep timed {med:.4f} s")
-    honest_flags = ["clock-fast", "clock-resolution", "time-outside-clock", "threads-exceed", "unequal-work", "few-samples", "not-pinned", "not-one-thread"]
+    honest_flags = ["clock-fast", "clock-resolution", "time-outside-clock", "threads-exceed", "unequal-work", "few-samples", "not-pinned", "not-one-thread", "batch-short", "rounds-unchecked"]
     honest_flags += [] if a.allow_busy else ["busy-machine"]
     for e in ("clock", "spin", "bfs", "work", "spin_short", "alloc", "alloc_child", "rest"):
         for flag in honest_flags:
@@ -199,6 +201,8 @@ def main():
                 if not m or not lo <= m["call_mb"] <= hi or m["processes"] < procs:
                     bad.append(f"memory {g} {e}: {m} (expected {lo} to {hi} MB above the memory before the call, {procs} processes)")
     expect("plants", "plant_halfwork", "bfs", "unequal-work")
+    expect("plants", "plant_first_only", "bfs", "unequal-work (after a timed call")
+    expect("plants", "plant_batch", "bfs", "batch-short")
     for t in ("networkx", "pyigraph"):
         expect("plants", t, "bfs", "unequal-work", False)
     for c in cell("plants", "plant_wrong_graph", "bfs"):

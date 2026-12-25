@@ -80,7 +80,7 @@ betweenness,tnet,checked-agrees,betweenness_w,10,0,
 betweenness,ucinet,reported-in-docs,"Betweenness: Freeman nodes, edges, normalized (percent), distance-weighted betweenness (6.798 fixes), flow betweenness, Newman random-walk betweenness, induced ; betw",0,0,published documentation
 betweenness_approx,boost,reported-in-docs,betweenness_centrality_clustering,0,0,API listing
 betweenness_approx,jgrapht,reported-in-docs,ApBetweennessCentrality,0,0,API listing
-betweenness_approx,networkit,reported-in-docs,ApproxBetweenness; ApproxGroupBetweenness; DynApproxBetweenness; EstimateBetweenness; KadabraBetweenness,0,0,API listing
+betweenness_approx,networkit,checked-defect,ApproxBetweenness; ApproxGroupBetweenness; DynApproxBetweenness; EstimateBetweenness; KadabraBetweenness,0,0,API listing
 betweenness_approx,networkx,checked-convention,,44,2,
 betweenness_approx,pyigraph,checked-agrees,,46,0,
 betweenness_simple,networkx,checked-agrees,,46,0,

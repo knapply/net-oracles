@@ -131,6 +131,11 @@ def digest_from(measure, text):
     return {key: int(found[0])} if len(found) == 1 else {}
 
 
+def answer_digest(measure, verified, seen):
+    """The digest of a request: the count of its own answer, where the verifier has passed on this graph."""
+    return {PROOF[measure][0]: seen[0]} if verified and len(seen) == 1 else {}
+
+
 def proof(graph, measure, threads):
     """The digest of one untimed run of the kernel with the suite's analysis and verifier on."""
     if measure not in PROOF:
@@ -143,20 +148,26 @@ def proof(graph, measure, threads):
     return digest_from(measure, p.stdout) if p.returncode == 0 else {}
 
 
+def counts(measure, text):
+    """What the suite's analysis (-a) counted: it runs after the last trial. [] for a kernel without a PROOF."""
+    return [int(x) for x in re.findall(PROOF[measure][1], text, re.M)] if measure in PROOF else []
+
+
 def kernel(graph, measure, threads, reps):
-    """(trial seconds, error note) of one run of the suite's kernel binary."""
-    cmd = command(graph, measure, reps)
+    """(trial seconds, the counts of its answer, error note) of one run of the suite's kernel binary.
+    The analysis runs after the suite has stopped its clock."""
+    cmd = command(graph, measure, reps) + (["-a"] if measure in PROOF else [])
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ, OMP_NUM_THREADS=str(threads)))
     except OSError as e:
-        return [], str(e)[:200]
+        return [], [], str(e)[:200]
     times = [float(x) for x in re.findall(r"Trial Time:\s+([0-9.eE+-]+)", p.stdout)]
-    return times, ((p.stderr or p.stdout)[-200:] if p.returncode or not times else "")
+    return times, counts(measure, p.stdout), ((p.stderr or p.stdout)[-200:] if p.returncode or not times else "")
 
 
 def session():
     """Protocol 1 (bench/PROTOCOL.md): the kernel binary runs once per call."""
-    graph, threads, kept = None, 1, None
+    graph, threads, kept, proved = None, 1, None, {}
     for line in sys.stdin:
         if not line.strip():
             continue
@@ -168,6 +179,7 @@ def session():
                      "clock_resolution": RESOLUTION, "kernel": "child"}  # each kernel is a process of its own
         elif op == "load":
             graph = req["path"]
+            proved.clear()
             threads = int(req.get("threads") or 0) or len(os.sched_getaffinity(0))
             try:
                 if not os.path.exists(graph + ".sg"):
@@ -180,12 +192,18 @@ def session():
             if req["entry"] not in KERNELS:
                 resp |= {"status": "unsupported", "seconds": []}
             else:
-                times, err = kernel(graph, req["entry"], threads, max(int(req.get("repeats") or 1), 1))
+                reps = max(int(req.get("repeats") or 1), 1)
+                times, seen, err = kernel(graph, req["entry"], threads, reps)
                 resp |= {"status": "error" if err else "ok", "seconds": times, "threads": threads, "note": err}
                 if req.get("keep"):
-                    resp["handle"], kept = "0", req["entry"]
+                    resp["handle"], kept = "0", (req["entry"], seen)
         elif op == "fetch":
-            resp["digest"] = proof(graph, kept, threads)
+            # the verifier, a serial search, runs once per graph, in a run of its own; the answer of every request
+            # must then have the count that it passed
+            measure, seen = kept
+            if measure not in proved:
+                proved[measure] = proof(graph, measure, threads)
+            resp["digest"] = answer_digest(measure, proved[measure], seen)
         elif op == "calib":
             resp["seconds"] = [0.0]
         elif op == "quit":
@@ -211,11 +229,11 @@ def main():
     threads = args.threads or len(os.sched_getaffinity(0))
     row["threads"] = threads
     row["note"] = "kernel time as printed by the suite; its default parameters (its default PageRank parameters)"
-    row["seconds"], err = kernel(args.graph, args.measure, threads, args.reps)
+    row["seconds"], seen, err = kernel(args.graph, args.measure, threads, args.reps)
     if err:
         row["status"], row["note"] = "error", err
     else:
-        row["digest"] = proof(args.graph, args.measure, threads)
+        row["digest"] = answer_digest(args.measure, proof(args.graph, args.measure, threads), seen)
     print(json.dumps(row))
 
 

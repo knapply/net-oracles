@@ -168,7 +168,7 @@ measures:
     work:
       default: "exact shortest paths from the 16 shared sources"
       tools:
-        networkit: "16 sampled sources (not the shared ones)"
+        networkit: "17 sampled sources (not the shared ones; asked for 16, F380)"
         gapbs: "16 sampled sources (not the shared ones)"
       reference:
         pairs: {keys: [sum, id_sum, at_sources]}
@@ -176,7 +176,7 @@ measures:
       marks: {sum_sampled: "16 sampled sources (not the shared ones)"}
       # tools that cannot be put on this work, and why: their times stand, they never get a ratio
       no_proof:
-        networkit: "EstimateBetweenness draws its own sources and neither takes nor reports them"
+        networkit: "EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them"
         gapbs: "bc draws its own sources and divides its scores by the largest one"
     calls:
       networkx: "betweenness_centrality_subset(G, sources, nodes)"
@@ -195,25 +195,25 @@ measures:
     stated: >-
       The tools make the same searches and treat nodes that cannot be reached differently. With r the number
       of other nodes a node reaches and s the sum of the distances to them: igraph and graph-tool give r / s,
-      NetworkX and NetworKit (r / (n - 1)) (r / s), sna (n - 1) / s and 0 for every node when some pair is
-      unreachable. Each is held to its own formula over the distances computed from the graph; sna, whose 0
-      everywhere shows no work, is not compared.
+      NetworkX and NetworKit (r / (n - 1)) (r / s), sna (n - 1) / s and 0 for a node that does not reach
+      every other. Each is held to its own formula over the distances computed from the graph; sna, whose zeros
+      show no work, is not compared.
     # The tools search the same way and differ in what they make of nodes that cannot be reached, with r the
     # number of other nodes v reaches and s the sum of the distances to them:
     #   reachable         r / s                    igraph, graph-tool
     #   wasserman-faust   (r / (n - 1)) (r / s)    NetworkX, NetworKit (its GENERALIZED variant)
-    #   freeman           (n - 1) / s, 0 for every node when some pair is unreachable    sna
+    #   freeman           (n - 1) / s, 0 for a node that does not reach every other    sna
     # Each tool's values are held to its own formula over the distances of the graph (along out-arcs), so all
-    # are proved to have made the same searches. An undefined value (r = 0) counts as 0. Freeman's 0
-    # everywhere proves nothing, hence a class of its own and, there, no ratio.
+    # are proved to have made the same searches. An undefined value (r = 0) counts as 0. Freeman's zeros
+    # prove nothing, hence a class of its own and, there, no ratio.
     work:
       default: "a search from every node along out-arcs (every edge when undirected)"
       tools:
-        sna: "a search from every node along out-arcs (every edge when undirected); Freeman, 0 when any pair is unreachable"
+        sna: "a search from every node along out-arcs (every edge when undirected); Freeman, 0 for a node that does not reach every other"
       reference:
         reachable: {keys: [sum, id_sum, at_sources]}
         wasserman-faust: {keys: [sum, id_sum, at_sources]}
-        freeman: {keys: [sum, id_sum, at_sources], class: "a search from every node along out-arcs (every edge when undirected); Freeman, 0 when any pair is unreachable"}
+        freeman: {keys: [sum, id_sum, at_sources], class: "a search from every node along out-arcs (every edge when undirected); Freeman, 0 for a node that does not reach every other"}
       forms: {igraph: reachable, pyigraph: reachable, graphtool: reachable, networkx: wasserman-faust, networkit: wasserman-faust, sna: freeman}
     calls:
       networkx: "closeness_centrality(G), or closeness_centrality(reverse_view(G)) if directed (out-arcs)"

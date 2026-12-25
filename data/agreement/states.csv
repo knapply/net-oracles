@@ -60,6 +60,7 @@ betweenness,pyigraph,checked-defect,55,0,0,0,0,0,0,0,0,0,0,6,0,0,0
 betweenness,rustworkx,checked-agrees,74,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 betweenness,sna,checked-convention,35,2,0,1,0,0,0,0,0,0,0,0,0,0,0
 betweenness,tnet,checked-agrees,10,0,0,0,0,0,0,0,0,0,0,2,0,0,0
+betweenness_approx,networkit,checked-defect,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 betweenness_approx,networkx,checked-convention,44,2,0,1,0,0,0,0,0,0,0,3,0,0,0
 betweenness_approx,pyigraph,checked-agrees,46,0,0,0,0,0,0,0,0,0,0,3,0,0,0
 betweenness_simple,networkx,checked-agrees,46,0,0,0,0,0,0,0,0,0,0,3,0,0,0

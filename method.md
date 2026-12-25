@@ -91,7 +91,7 @@ Entries with this state: **121**.
 
 The tool gives a wrong result on some input: one that contradicts the published definition or the tool's own documentation, rather than reading the measure differently. The state follows from the [findings](findings.html) by one rule (`scripts/defects.py`): an entry is a defect exactly when a finding of kind *defect* names its measure and tool. Each such finding has a complete program that shows the wrong result on the version tested, so the entry is marked even when no reference network meets the defect, and when the tool agrees everywhere else. The reason gives what is observed and expected, how many comparisons with the reference value agree and differ, and the state the comparisons alone would give; a difference a defect causes on a reference network is counted there as a documented one.
 
-Entries with this state: **67**.
+Entries with this state: **68**.
 
 ### Checked, no value on some inputs {#state-checked-no-value}
 
@@ -113,9 +113,9 @@ Entries with this state: **109**.
 
 <a class="st st-t st-docs" href="method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> `reported-in-docs`
 
-The tool lists the capability in its documentation or public API, but it was **not run** for this measure, so nothing is stated about agreement. The reason says why it was not run and gives the documentation source. Three reasons occur: *not compared yet* (1557 entries: the tool was run in this survey on other measures, but no comparison against the reference value has been set up for this one), *documented-only tool* (51 entries: the tool is documented-only in this survey, so none of its measures was run), and *commercial, closed-source software* (162 entries: UCINET is proprietary Windows software that was never run here; it is never described as checked).
+The tool lists the capability in its documentation or public API, but it was **not run** for this measure, so nothing is stated about agreement. The reason says why it was not run and gives the documentation source. Three reasons occur: *not compared yet* (1556 entries: the tool was run in this survey on other measures, but no comparison against the reference value has been set up for this one), *documented-only tool* (51 entries: the tool is documented-only in this survey, so none of its measures was run), and *commercial, closed-source software* (162 entries: UCINET is proprietary Windows software that was never run here; it is never described as checked).
 
-Entries with this state: **1770**.
+Entries with this state: **1769**.
 
 ### Blank
 

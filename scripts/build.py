@@ -983,7 +983,7 @@ Source of truth is data/. Pages are generated from it by scripts/build.py (pytho
 - data/conventions.json (data/schema/conventions.schema.json): array of records per measure, variant and tool. Fields: measure, variant, manifest, tool, scope (any | directed | undirected), weights_required, call (how the tool was invoked), outcome (agrees | differs | no-value-on-some-inputs | documented), differs_when and undefined_when (structural conditions such as loops, multi_edges, directed, disconnected, ties), only_on, dimensions (normalization, direction, weights, self_loops, multi_edges, ties, defaults), note, tolerance {{abs, rel}} (0 means exact), optional differs_on_inputs, no_value_on_inputs, reference.
 - data/findings.json (data/schema/findings.schema.json): array of findings. Fields: id, tool, version, measure (nullable), kind (defect | convention | limitation), status (reproduced | observed | reported), title, reproduction (a complete program; every defect has one), reproduction_env, reproduction_output (what it prints), observed, expected, evidence, last_tested (version, date), fixed_in (version, date, evidence; only when a later version no longer shows it), references. Withdrawn ids: data/findings_withdrawn.json.
 - data/benchmarks/results.csv (data/schema/benchmarks-results.schema.json): withdrawn: the rows contradict their own repeats (bench/results/hosted-changes.json); do not use them. Columns: suite, graph, nodes, edges, measure, tool, tool_version, seconds (empty when over budget), peak_megabytes, threads (what the tool ran with), thread_mode (one, all or default: one thread, every core offered, the tool's own choice), status. Method: data/benchmarks/method.md.
-- data/benchmarks/hosted.csv (data/schema/benchmarks-hosted.schema.json): the same columns, `first_call_seconds` (wall time of the first call on the graph with nothing kept from earlier calls, a conversion included), `cores_used` (CPU time over wall time of the timed calls, measured) and `job` (the workflow job the row was measured in, group/replicate), suite always `hosted`, measured on GitHub-hosted runners; never combined with results.csv. thread_mode is one (one thread, the tool held to one CPU) or all (every core of the runner offered). peak_megabytes is the peak resident memory of the tool's processes during one call above what they held before the graph was read, empty where it was not taken per call. Derived from the timing records bench/results/hosted-cells.jsonl.gz by bench/published.py. data/benchmarks/hosted-environments.json (data/schema/benchmarks-hosted-environments.schema.json): one record per tool and suite with the runner hardware, date and run id.
+- data/benchmarks/hosted.csv (data/schema/benchmarks-hosted.schema.json): the same columns, `first_call_seconds` (wall time of the first call on the graph with nothing kept from earlier calls, a conversion included), `cores_used` (CPU time over wall time of the timed calls, measured) `job` (the workflow job the row was measured in, group/replicate), `replicates` (how many of the planned replicates finished) and `flag` (the worst thing wrong with any planned replicate, with its count; empty when all are clean), suite always `hosted`, measured on GitHub-hosted runners; never combined with results.csv. thread_mode is one (one thread, the tool held to one CPU) or all (every core of the runner offered). peak_megabytes is the peak resident memory of the tool's processes during one call above what they held before the graph was read, empty where it was not taken per call; baseline_megabytes is what they held then, and a figure under 1 is below what the method resolves. Derived from the timing records bench/results/hosted-cells.jsonl.gz by bench/published.py. data/benchmarks/hosted-environments.json (data/schema/benchmarks-hosted-environments.schema.json): one record per tool and suite with the runner hardware, date and run id.
 - data/definitions/<family-slug>.json (data/schema/definitions.schema.json): one file per family with the precise definitions of its concepts, keyed by concept id. Per concept: status (complete | partial | name_only), note, notation (symbol, meaning), formulas (name, latex, applies_to, where), variants (measure id -> what changes in the formula), edge_cases (case, definition_gives, tools: tool id -> status agrees | differs | no_value | documented | not_recorded, behaviour, source, optional measure and finding), references (BibTeX keys). The edge-case ids and their meaning are in data/definitions/_vocabulary.json. Procedure: data/definitions/README.md.
 - data/references.bib: BibTeX for every key used above.
 
@@ -1059,14 +1059,15 @@ def load_ratios():
 
 def hosted_medians(rows, table, mode_label):
     """Median seconds side by side, only for what may stand side by side: one measure, thread mode, work class
-    and kind of cores, cells that have a ratio, and the graphs that every tool of the table finished."""
+    and kind of cores, cells that have a ratio, are clean in every replicate and take more than a call's overhead, and the
+    graphs that every tool of the table finished."""
     labels = {r["entry"]: r["label"] for r in rows}
     at = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.defaultdict(list)))
     for r in rows:
-        if r["ratio"]: at[(r["entry"], r["mode"], r["class"], r["ran_on"])][(r["subject"], r["version"])][r["graph"]].append(r)
+        if r["ratio"] and not r["replicate_flag"] and r["call_overhead"] != "True": at[(r["entry"], r["mode"], r["class"], r["ran_on"])][(r["subject"], r["version"])][r["graph"]].append(r)
     text = ("### Median time per measure (hosted)\n\nOnly tools that did the same proved work on the same kind of cores stand in one table, and only "
             "over the graphs that every tool of the table finished: medians over different graphs can put the slower tool first. The number of those "
-            "graphs is in the heading; a tool that finished more is compared graph by graph in `bench/results/hosted.md`. Measures not listed have no "
+            "graphs is in the heading; graphs on which any replicate is flagged, or the reference's call takes under 0.1 ms, are left out; a tool that finished more is compared graph by graph in `bench/results/hosted.md`. Measures not listed have no "
             "two tools with proved equal work in these records.\n\n")
     num = lambda xs: "%.4g" % statistics.median(xs) if xs else ""
     for (entry, mode, cls, on), tools in sorted(at.items(), key=lambda kv: (kv[0][0], kv[0][1] != "one", kv[0][2:])):
@@ -1075,10 +1076,10 @@ def hosted_medians(rows, table, mode_label):
         out = []
         for (t, v), g in sorted(tools.items()):
             per = lambda col: [statistics.median(x) for x in ([float(r[col]) for r in g[n] if r[col]] for n in common) if x]
-            out.append([esc(t), esc(v), len(g), num(per("median_seconds")), num(per("first_seconds")), num(per("peak_mb"))])
+            out.append([esc(t), esc(v), len(g), num(per("median_seconds")), num(per("first_seconds")), num(per("baseline_mb")), num(per("peak_mb"))])
         text += "#### %s, %s, %s: %d graph%s\n\n%s: %s.\n\n" % (esc(labels[entry]), "one thread" if mode == "one" else mode_label.get(mode, mode), "one core used" if on == "one" else "several cores used",
                                                           len(common), "" if len(common) == 1 else "s", esc(cls), ", ".join(common))
-        text += table(["Tool", "Version", "Graphs it finished", "Median seconds", "Median first call, seconds", "Median peak MB"], out) + "\n\n"
+        text += table(["Tool", "Version", "Graphs it finished", "Median seconds", "Median first call, seconds", "Median baseline MB", "Median peak MB above it"], out) + "\n\n"
     return text
 
 

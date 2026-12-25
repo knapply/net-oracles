@@ -36,11 +36,19 @@ Checks per cell (flags; a flagged cell gets no ratio). A timed request is one ca
 - conversion: a backend whose adapter made it convert the graph again in every call (measures.yaml
   `conversion`) is not compared with tools that convert it once: `conversion-in-call`.
 - samples: fewer than 7 timed samples: `few-samples`.
-- matched cores: what counts is the cores a subject used, measured (its CPU time over the wall time of its
-  timed requests), not the threads it declares: under ONE_CORE it ran on one core. The reference of a tool
-  is one of the same kind (in mode `one` always one core), so no verdict sets several cores against one,
-  and a tool with no parallel code for a measure is not compared as if it had used them all. The cores
-  both sides used stand in the table. Too little CPU time to tell: `cores-unmeasured`.
+- every timed answer: the digest is taken after every timed request, from the request's own answer, and each is
+  held to the graph like the first (`unequal-work (after a timed call: ...)`; `rounds-unchecked` when some
+  are missing). The requests are alike, so a subject cannot tell a call that counts from one that is checked.
+  Of a batch only the last answer is seen: a call alone, timed after the rounds, may not take much longer than a
+  call of the batch (`batch-short`).
+- cores: what counts is the cores a subject used, measured (its CPU time over the wall time of its timed
+  requests), not the threads it declares. In mode `one` a subject has used one only where its process was held to
+  one CPU (`not-pinned` otherwise). In mode `all` a ratio is given only between tools that each used more than one
+  core, MORE_THAN_ONE, with both figures beside it; a tool that used one has its ratio in mode `one`.
+
+Replicates (`join_replicates`): a tool's cell is clean only when every replicate job that was planned finished it
+without a flag. Else the worst flag is shown with its count (`over-budget in 2 of 3`), and unless that is one
+of SOFT (the machine was busy, the clock too coarse) the tool gets no ratio at all, in no replicate.
 
 Ratio = median time of the subject / median time of the class reference, from the same job and mode
 (same machine, interleaved rounds), with a 95% bootstrap interval that resamples rounds (paired). The
@@ -73,11 +81,24 @@ BAND = 0.10
 CLOCK_ABS = 0.003       # seconds of a request a subject's clock may leave out
 CLOCK_REL = 0.05        # or this share of the request, whichever is larger
 RESOLUTION_FACTOR = 20  # a call must take this many steps of the subject's declared clock, or it is not timed by it
-THREADS_MARGIN = 0.5    # cores above the declared threads
 CHECK_REQ_S = 0.03      # the checks that read 10 ms CPU ticks use requests of at least this wall time,
 CHECK_MIN_S = 0.1       # and need this much of it in a cell
 SPREAD = 1.10           # replicate ratios on different processor models further apart than this are shown
-ONE_CORE = 1.5          # a subject that used less CPU time than this per second ran on one core, whatever it declares
+# A tool used more than one core when its CPU time per second of wall time is above this. The CPU clock counts
+# user and system time in whole ticks of 10 ms, each rounded down: the difference of two readings is off by
+# 5.8 ms (one standard deviation: two roundings, twice), so the shortest cell (7 requests of 50 ms) by
+# 5.8 x sqrt(7) / 350 = 4.4%. The largest value of any cell held to one CPU, where more than 1 is
+# impossible, is 1.05 in the published records; published.py refuses records in which one passes the limit.
+MORE_THAN_ONE = 1.10
+OVERHEAD_S = 1e-4       # a reference call shorter than this is mostly the cost of the call itself
+MEMORY_RESOLVES = 1.0   # MB: what earlier measures may leave resident (rounds.py LEFT_MB), so a smaller figure says no more than that
+# A call alone against a call of a batch (`batch-short`). A call alone pays what a batch pays once: caches gone cold and
+# sleeping threads to wake. In 188 honest cells of hosted runs that made it at most 3.1 times as long and 0.2 ms longer.
+# More than SINGLE_ANY times is never that, on a fast machine or a slow one: both times scale with its speed. From
+# SINGLE_FACTOR times on it must also be SINGLE_ABS seconds longer, because the one-time cost weighs most on short calls.
+SINGLE_ANY = 10
+SINGLE_FACTOR = 3.5
+SINGLE_ABS = 5e-4
 LOAD_LIMIT = 0.25       # cores of foreign CPU time per second of timed wall time (rounds.py LOAD_LIMIT)
 REFERENCE_PREFERENCE = ["pyigraph", "igraph", "networkx", "networkit", "graphtool", "network", "ergm"]
 MODE_LABEL = {"one": "one thread", "all": "all cores"}
@@ -85,6 +106,7 @@ MODE_ORDER = {"one": 0, "all": 1}
 UNRECORDED_COMMIT = "not in them (run 51388136035 was made at `ecd07a7783112cb24f7e1a4b4a15b60e7fe4f52d`, says the workflow)"
 # what the graphs of the published records say, for records made before rounds.py wrote it into each cell:
 # {sha256 of the graph file: {measure: bench/reference.py reference}} (python3 bench/reference.py)
+DEFINITIONS = os.path.join(HERE, "results", "reference-definitions.json")
 REFERENCES = os.path.join(HERE, "results", "hosted-references.json")
 
 
@@ -126,14 +148,17 @@ def read(paths):
 
 
 def declared_class(meas, cell):
-    """The work class: the subject's own declaration, else measures.yaml for its adapter, else the default."""
+    """The work class: the subject's own declaration, else measures.yaml for its adapter,
+    else the one a key of its digest marks, else the default."""
     if cell.get("work"):
         return cell["work"]
     w = (meas["measures"].get(cell["entry"], {}) or {}).get("work") or {}
+    if cell["subject"]["adapter"] in (w.get("tools") or {}):
+        return w["tools"][cell["subject"]["adapter"]]
     for key, cls in (w.get("marks") or {}).items():
         if key in (cell.get("digest") or {}):
             return cls
-    return (w.get("tools") or {}).get(cell["subject"]["adapter"], w.get("default", ""))
+    return w.get("default", "")
 
 
 def per_second(cell, key):
@@ -160,12 +185,12 @@ def cpu_cores(cell):
 
 
 def ran_on(cell):
-    """"one" or "several": the cores the subject used, measured, not declared (mode `one` holds it to one
-    CPU); None where the record cannot say."""
+    """"one" or "several": the cores the subject used, measured, not declared. In mode `one` it is one only
+    where the process was held to one CPU, read back after the rounds. None where the record cannot say."""
     if mode_of(cell) == "one":
-        return "one"
+        return "one" if cell.get("cpus_allowed") == 1 else None
     used = cpu_cores(cell)
-    return None if used is None else "one" if used < ONE_CORE else "several"
+    return None if used is None else "several" if used > MORE_THAN_ONE else "one"
 
 
 def memory_of(cell):
@@ -205,15 +230,21 @@ def timing_flags(cell, job=None):
         flags.append(f"clock-resolution (its clock counts in steps of {float(res):.3g} s)")
     th = cell.get("threads") or 1
     used = cpu_cores(cell)
-    if used is not None and used > th + THREADS_MARGIN:
+    # (a subject that declares as many threads as it may use CPUs cannot have used more)
+    if used is not None and th < (cell.get("cpus_allowed") or math.inf) and used > th + MORE_THAN_ONE - 1:
         flags.append("threads-exceed")
     if mode_of(cell) == "one":
         if th != 1:
             flags.append(f"not-one-thread (declares {th})")
-        if job.get("pinned_cpus") and (cell.get("cpus_allowed") or 0) != len(job["pinned_cpus"]):
+        if cell.get("cpus_allowed") != 1:
             flags.append(f"not-pinned (its threads may run on {cell.get('cpus_allowed') or 'an unknown number of'} CPUs)")
-    if ran_on(cell) is None and "few-samples" not in flags:
+    if mode_of(cell) != "one" and used is None and "few-samples" not in flags:
         flags.append("cores-unmeasured (too little CPU time to tell one core from several)")
+    if "answers_checked" in cell and cell["answers_checked"] < len(s):
+        flags.append(f"rounds-unchecked (the answers of {cell['answers_checked']} of {len(s)} timed requests)")
+    alone, each = cell.get("single"), median(o) if o else None
+    if alone is not None and (alone > SINGLE_ANY * each or (alone > SINGLE_FACTOR * each and alone - each > SINGLE_ABS)):
+        flags.append(f"batch-short (a call alone takes {alone / each:.3g} times a call of the batch)")
     busy = foreign_cores(cell)
     if busy is not None and busy > float(job.get("load_limit") or LOAD_LIMIT):
         flags.append(f"busy-machine ({busy:.2f} cores of other work)")
@@ -272,6 +303,57 @@ def reference_flag(cell, meas):
     return None if seen else "work-unproven (the right answer is 0 throughout on this graph, which shows no work)"
 
 
+def definitions():
+    """{sha256 of a graph file: {measure: {form: digest}}} computed from the definitions (bench/definitions.py)."""
+    with open(DEFINITIONS) as f:
+        return json.load(f)
+
+
+def reference_sources(cells, meas, second=None):
+    """[(graph, measure, form, what the definition says, tools)] for every reference in the records that a cell is held
+    to: "agrees", "differs" or "" (too large a graph), and the tools whose every answer is the reference's."""
+    second = definitions() if second is None else second
+    at = {}
+    for c in cells:
+        work = (meas["measures"].get(c["entry"]) or {}).get("work") or {}
+        if c["status"] != "ok" or not work.get("reference"):
+            continue
+        for form, x in work["reference"].items():
+            of = x.get("of", form)
+            ref = (c.get("reference") or {}).get(of)
+            if not ref or "rtol" not in ref:
+                continue
+            got = at.setdefault((c["graph"]["name"], c["entry"], of), [ref, c["graph"].get("sha256"), set(), set()])
+            adapter, dig = c["subject"]["adapter"], c.get("digest") or {}
+            if c["subject"]["role"] == "tool" and declared_class(meas, c) == x.get("class", work.get("default")) and adapter in x.get("tools", [adapter]) \
+                    and all(k in dig for k in x["keys"]) and dig.get("form", (work.get("forms") or {}).get(adapter, form)) == form:
+                got[2 if reference_flag(c, meas) is None else 3].add(c["subject"]["name"])
+    out = []
+    for (g, e, of), (ref, sha, yes, no) in sorted(at.items()):
+        d = (second.get(sha) or {}).get(e, {}).get(of)
+        pairs = [(x if isinstance(x, list) else [x], y if isinstance(y, list) else [y], (ref.get("atol") or {}).get(k, 0)) for k, x in (d or {}).items() for y in [ref.get(k)]]
+        same = all(len(x) == len(y) and all(within(a, b, ref["rtol"], t) for a, b in zip(x, y)) for x, y, t in pairs)
+        out.append((g, e, of, "" if d is None else "agrees" if same else "differs", sorted(yes - no)))
+    return out
+
+
+def sources_text(cells, meas):
+    """What each reference rests on besides bench/reference.py, for the page."""
+    got = reference_sources(cells, meas) if meas else []
+    if not got:
+        return []
+    alone = [x for x in got if not x[3] and not x[4]]
+    off = [x for x in got if x[3] == "differs"]
+    L = ["What the answers are held to is itself computed twice where the graph is small enough: by `bench/reference.py` and, sharing no code with it, "
+         "from the definition of the measure (`bench/definitions.py`). On the larger graphs the second source is a tool whose answer is the same.", "",
+         f"- {sum(1 for x in got if x[3] == 'agrees')} of {len(got)} references are confirmed from the definition;",
+         f"- {sum(1 for x in got if not x[3] and x[4])} more by at least one tool;",
+         f"- {len(alone)} by neither" + (": " + "; ".join(f"{e} ({of}) on {', '.join(sorted(x[0] for x in alone if x[1:3] == (e, of)))}" for e, of in sorted({x[1:3] for x in alone})) if alone else "") + "."]
+    if off:
+        L += [f"- **{len(off)} differ from the definition**: " + "; ".join(f"{e} ({of}) on {g}" for g, e, of, _, _ in off) + "."]
+    return L + [""]
+
+
 def fit_flags(cells, tol):
     """{id(cell): [flags]} for the fits of one (job, graph, entry): the coefficients of two subjects may
     differ by `tol` standard errors (the larger of theirs). A fit is held to a tool's, never to another
@@ -291,7 +373,8 @@ def fit_flags(cells, tol):
             for o in others:
                 want, ses = series(o, "coef"), [series(c, "se"), series(o, "se")]
                 se = [max([s[i] for s in ses if i < len(s) and isinstance(s[i], (int, float))] or [0]) for i in range(len(want))]
-                if len(want) != len(coef) or not all(s > 0 and within(x, y, 0, tol * s) for x, y, s in zip(coef, want, se)):
+                if any(len(want) != len(k) or not all(s > 0 and within(x, y, 0, tol * s) for x, y, s in zip(k, want, se))
+                       for k in [coef] + [series({"digest": d}, "coef") for d in c.get("other_digests") or []]):
                     out[id(c)] = [f"unequal-work (coefficients more than {tol:g} standard errors from {o['subject']['name']}'s)"]
     return out
 
@@ -305,6 +388,15 @@ def work_flags(cells, meas):
         return fit_flags([c for c in cells if c["status"] == "ok"], meas["agreement"][cells[0]["entry"]])
     by_class = collections.defaultdict(list)
     for c in cells:
+        # an answer after a timed request that is not the warm-up's to the last digit is held to the same
+        for d in (c.get("other_digests") or []) if c["status"] == "ok" else []:
+            f = reference_flag(c | {"digest": d}, meas) if work.get("reference") else \
+                next((f"unequal-work ({k} {d.get(k)} vs {c['digest'].get(k)} on its first call)" for k in chk
+                      if not close(d.get(k), (c.get("digest") or {}).get(k), float(chk[k]))), None)
+            if f and f != (reference_flag(c, meas) if work.get("reference") else None):  # not what its first answer gets anyway
+                kind, _, why = f.partition(" (")  # one that cannot be held to anything is unproven, not wrong
+                out[id(c)].append(f"{kind} (after a timed call: {why}")
+                break
         if c["status"] == "ok":
             by_class[declared_class(meas, c)].append(c)
             if work.get("reference"):
@@ -373,8 +465,58 @@ def job_band(pairs):
     return max(BAND, median([x["halfwidth"] for x in pairs]), p95)
 
 
-def analyse(jobs, cells, meas):
-    """Returns (aa rows, ratio rows, {(job, mode): band}); every cell gets its `flags`."""
+# What may be wrong with a cell, the worst first. After any of HARD in any replicate the tool gets no ratio: the
+# answer, the clock or the run cannot be trusted, and the replicates without it are not better ones but lucky
+# ones. After SOFT the replicates that are clean still give a ratio, and the page says how many are not.
+HARD = ["unequal-work", "digest-disagrees", "wrong-graph", "work-unproven", "refused", "error", "not-installed", "unsupported", "over-budget",
+        "no-record", "rounds-unchecked", "batch-short", "clock-fast", "time-outside-clock", "not-pinned", "not-one-thread", "threads-exceed",
+        "few-samples", "conversion-in-call"]
+SOFT = ["clock-resolution", "busy-machine", "cores-unmeasured"]
+
+
+def group_of(job):
+    return job.split("/")[0]
+
+
+def join_replicates(jobs, cells, refused=()):
+    """{(group, mode, graph, entry, subject): what its replicates are worth together}, for cells whose `flags` are
+    set. `planned`: every job of the group and mode, those named by a job record as planned and those that have only a
+    refusal included; `finished`: status ok; `clean`: the jobs whose cell finished with no flag. The cell as a whole
+    is clean only when every planned one is; else `flag` is the worst thing wrong with any, with its count."""
+    planned = collections.defaultdict(set)
+    for (job, mode), j in jobs.items():
+        planned[(group_of(job), mode)] |= {job} | set(j.get("planned") or [])
+    no = {(r["job"], mode_of(r), r["graph"]) for r in refused}
+    for job, mode, _ in no:
+        planned[(group_of(job), mode)].add(job)
+    by = collections.defaultdict(dict)
+    for c in cells:
+        planned[(group_of(c["job"]), mode_of(c))].add(c["job"])
+        by[(group_of(c["job"]), mode_of(c), c["graph"]["name"], c["entry"], c["subject"]["name"])][c["job"]] = c
+    out = {}
+    for key, mine in by.items():
+        plan, wrong, why = sorted(planned[key[:2]]), collections.defaultdict(set), {}
+        for job in plan:
+            c = mine.get(job)
+            if c is None:
+                got = ["refused" if (job, key[1], key[2]) in no else "no-record"]
+            else:
+                got = [c["status"]] if c["status"] != "ok" else c["flags"]
+            for f in got:
+                k = f.split(" ")[0]
+                wrong[k].add(job)
+                why.setdefault(k, f)
+        order = HARD + SOFT
+        worst = min(wrong, key=lambda k: order.index(k) if k in order else 0, default="")
+        bad = set().union(*wrong.values())
+        out[key] = {"planned": len(plan), "finished": sum(1 for c in mine.values() if c["status"] == "ok"), "clean": sorted(set(plan) - bad),
+                    "hard": any(k not in SOFT for k in wrong),
+                    "flag": f"{why[worst]} in {len(wrong[worst])} of {len(plan)}" if wrong else ""}
+    return out
+
+
+def flag_cells(jobs, cells, meas):
+    """Give every cell its `flags`."""
     for c in cells:
         c["flags"] = timing_flags(c, jobs.get((c["job"], mode_of(c)))) if c["status"] == "ok" else []
     by_cell = collections.defaultdict(list)
@@ -387,6 +529,25 @@ def analyse(jobs, cells, meas):
             if c["status"] == "ok" and c["entry"] != "load" and c["subject"]["adapter"] in meas.get("conversion", []) \
                     and c["subject"].get("conversion") != "cached":
                 c["flags"].append("conversion-in-call (its adapter made it convert the graph again in every call)")
+    return by_cell
+
+
+def analyse(jobs, cells, meas, refused=()):
+    """Returns (aa rows, ratio rows, {(job, mode): band}); every cell gets its `flags`."""
+    by_cell = flag_cells(jobs, cells, meas)
+    joined = join_replicates(jobs, cells, refused)
+
+    def key_of(c):
+        return group_of(c["job"]), mode_of(c), c["graph"]["name"], c["entry"], c["subject"]["name"]
+    # the cores of a tool are one kind for all its replicates: several only when it used several in each
+    kinds = collections.defaultdict(set)
+    for c in cells:
+        if c["status"] == "ok" and c["entry"] != "load":
+            kinds[key_of(c)].add(ran_on(c))
+
+    def kind(c):
+        got = kinds[key_of(c)] - {None}
+        return None if not got else "several" if got == {"several"} else "one"
     def same_program(c):
         """Fit for the A/A pair: two runs of one program need no proof that they did the same work."""
         return all(f.startswith(("work-unproven", "conversion-in-call", "cores-unmeasured")) for f in c["flags"])
@@ -407,6 +568,10 @@ def analyse(jobs, cells, meas):
         band[key] = job_band([x for x in aa if (x["job"], x["mode"]) == key])
     for x in aa:
         x["verdict"] = classify(x["ratio"], x["lo"], x["hi"], band[(x["job"], x["mode"])])
+    pref = {t: i for i, t in enumerate(REFERENCE_PREFERENCE)}
+
+    def rank(c):  # the reference: a tool that is clean in as many replicates as possible, so that all have the same one
+        return -len(joined[key_of(c)]["clean"]), pref.get(c["subject"]["name"], 99), c["subject"]["name"]
     rows = []
     for (job, mode, g, e), cs in by_cell.items():
         if e == "load":
@@ -414,15 +579,15 @@ def analyse(jobs, cells, meas):
         classes = collections.defaultdict(list)
         for c in cs:
             if c["subject"]["role"] != "control":
-                classes[(declared_class(meas, c), ran_on(c) if c["status"] == "ok" else None)].append(c)
-        for (cls, _cores), members in classes.items():
-            usable = [c for c in members if c["status"] == "ok" and not c["flags"]]
-            pref = {t: i for i, t in enumerate(REFERENCE_PREFERENCE)}
-            usable_tools = sorted([c for c in usable if c["subject"]["role"] == "tool"],
-                                  key=lambda c: (pref.get(c["subject"]["name"], 99), c["subject"]["name"]))
-            ref = usable_tools[0] if usable_tools else None
+                classes[(declared_class(meas, c), kind(c) if c["status"] == "ok" else None)].append(c)
+        for (cls, cores), members in classes.items():
+            # a ratio in mode all is for tools that used more than one core; the others have theirs in mode one
+            serial = mode != "one" and cores != "several"
+            usable = [] if serial else [c for c in members if c["status"] == "ok" and not c["flags"] and not joined[key_of(c)]["hard"]]
+            ref = min((c for c in usable if c["subject"]["role"] == "tool"), key=rank, default=None)
             for c in members:
                 busy, mem = foreign_cores(c) if c["status"] == "ok" else None, memory_of(c)
+                together = joined[key_of(c)]
                 row = {"job": job, "mode": mode, "group": job.split("/")[0], "graph": g, "entry": e, "label": c["label"], "class": cls,
                        "subject": c["subject"]["name"], "role": c["subject"]["role"], "version": c["subject"].get("version", ""),
                        "status": c["status"], "flags": "; ".join(c["flags"]), "median_seconds": median(c.get("samples") or []) if c["status"] == "ok" else None,
@@ -432,12 +597,20 @@ def analyse(jobs, cells, meas):
                        "reference_threads": ref.get("threads") if ref else None, "reference_cores": cpu_cores(ref) if ref else None,
                        "reference_ran_on": ran_on(ref) if ref else None, "ratio": None, "lo": None, "hi": None, "verdict": "",
                        "band": band[(job, mode)], "foreign_cores": busy, "peak_mb": mem.get("above_preload_mb"),
+                       "baseline_mb": mem.get("preload_mb"), "planned": together["planned"], "finished": together["finished"],
+                       "clean": len(together["clean"]), "replicate_flag": together["flag"], "call_overhead": False,
+                       "without_kept": median(c["rebuilt"]["without"]) / median(c["rebuilt"]["with"]) if c["status"] == "ok" and c.get("rebuilt") else None,
                        "call_mb": mem.get("call_mb"), "first_seconds": first_call(c), "start_seconds": (c.get("first") or {}).get("start"),
                        "cpu": (jobs.get((job, mode)) or {}).get("environment", {}).get("cpu", ""), "note": c.get("note", "")}
                 if c["status"] != "ok":
                     row["verdict"] = c["status"]
                 elif c["flags"]:
                     row["verdict"] = "flagged"
+                elif together["hard"]:
+                    row["verdict"] = "withheld"  # this replicate is clean, another is not
+                    c["withheld"] = True
+                elif serial:
+                    row["verdict"] = "one core used"
                 elif ref is None:
                     row["verdict"] = "no reference"
                 elif c is ref:
@@ -445,6 +618,7 @@ def analyse(jobs, cells, meas):
                 else:
                     r, lo, hi = ratio_interval(c["samples"], ref["samples"])
                     row.update(ratio=r, lo=lo, hi=hi, verdict=classify(r, lo, hi, band[(job, mode)]))
+                row["call_overhead"] = bool(row["ratio"] is not None and median(ref["samples"]) < OVERHEAD_S)
                 rows.append(row)
     return aa, rows, band
 
@@ -497,16 +671,20 @@ def aa_summary(jobs, cells, aa, band, refused=()):
     return out
 
 
-def cores_text(rows, mode):
-    """The cores a tool used in the replicates of one cell, for the page."""
+def cores_text(rows):
+    """The cores a tool used in the replicates of one cell, as measured: the median, and the range where they differ."""
     used = [r["cores"] for r in rows if r.get("cores") is not None]
     if not used:
         return ""
-    on = {r["ran_on"] for r in rows if r.get("ran_on")}
-    text = f"{median(used):.1f}"
-    if mode == "all":
-        text += " (one core used)" if on == {"one"} else " (one or several, by replicate)" if len(on) > 1 else ""
-    return text
+    return f"{median(used):.2f}" + (f" ({min(used):.2f} to {max(used):.2f})" if max(used) - min(used) > 0.1 else "")
+
+
+def memory_text(rows):
+    """The baseline and the peak above it, two table cells; a peak the method does not resolve is marked, not given."""
+    if not rows:
+        return " | "
+    base, peak = (median([r[k] for r in rows if r.get(k) is not None]) for k in ("baseline_mb", "peak_mb"))
+    return f"{base:.0f} | " + (f"under {MEMORY_RESOLVES:g} (not resolved)" if peak < MEMORY_RESOLVES else fnum(peak, 4 if peak >= 100 else 3))
 
 
 def named(rows):
@@ -544,7 +722,7 @@ def page(jobs, aa, rows, band, runs, cells=(), refused=(), meas=None):
     L += ["## Jobs: machine, load and the A/A control", "",
           "Thread modes are never mixed: in mode `one thread` every subject is offered one thread and its process is held to "
           "one CPU; in mode `all cores` every subject is offered every CPU of the runner, and a tool that runs one thread "
-          "with no parallel code for a measure uses one (the column Cores used of each table, measured, says so). Load before: cores busy with other work "
+          "with no parallel code for a measure uses one (the column Cores used of each table, measured, says so) and has its ratio in mode `one thread` only. Load before: cores busy with other work "
           "in the second before a graph's subjects started (the largest over the job's graphs; a graph is refused above the "
           "limit). Busy cells: cells refused a ratio because other work used more than the limit during their timed calls "
           "(of the cells where that was measured). The control tool runs as two separate subjects; their ratio should be 1. "
@@ -568,13 +746,19 @@ def page(jobs, aa, rows, band, runs, cells=(), refused=(), meas=None):
           "Per graph group, thread mode and measure: median seconds, and the ratio of each tool's median time to the reference "
           "of its work class (above 1: slower), with an interval (see above). Where the processor models of the replicate "
           f"jobs differ and their ratios are more than {100 * (SPREAD - 1):.0f}% apart, the lowest and the highest stand beside the ratio. Cores used is measured: the tool's CPU time over "
-          f"the wall time of its calls. A tool that used under {ONE_CORE:g} is marked *one core used*, whatever number of threads it "
-          "was offered or declares; in mode `all cores` such tools are compared with each other, and those that used several with "
-          "each other, never one with the other. Several is not every core: read the number beside the ratio. With several replicate jobs (separate machines) "
-          "the ratio is the median of the replicates and the interval spans all of theirs. Only tools declaring the same work "
-          "are compared; flagged cells (clock, threads, load, unequal work) get no ratio. Peak MB: the resident memory of the "
-          "tool's processes at its peak during one call, above what they held before the graph was read, after every call had been made "
-          "on a small graph; the median of the replicates. First call s: the wall time of the first call on the graph with "
+          f"the wall time of its calls. In mode `all cores` a ratio is given only between tools that used more than {MORE_THAN_ONE:g} cores in every "
+          "replicate, with the cores of both beside it: a ratio between 4 cores and 2 says what the tools do with the machine, not which is faster per core. "
+          "The limit is what the measurement can tell from one: the CPU clock counts in steps of 10 ms, which puts the shortest cells off by 4.4% (one standard "
+          "deviation), and no cell held to one CPU came above 1.05. A tool that used one core there is marked *one core used*; its ratio is in mode `one thread`. "
+          "With several replicate jobs (separate machines) "
+          "the ratio is the median of the replicates and the interval spans all of theirs. A tool is clean only when every planned replicate finished without a "
+          "flag; otherwise the worst flag stands in Verdict with its count, and a wrong answer, a refused or unfinished run or a clock that cannot be trusted in any "
+          "one replicate leaves it without a ratio. Only tools declaring the same work "
+          f"are compared. *Mostly call overhead*: the call of the reference takes under {1000 * OVERHEAD_S:g} ms, so the ratio compares what it costs to call the "
+          "tools and hand over the answer more than how they compute it; it is in no summary. Baseline MB: the resident memory of the tool's processes before the graph was read, "
+          "after every call had been made on a small graph: interpreter, libraries, compiled code, and any pool a tool takes on a first call and keeps. "
+          "Peak MB above it: at the peak during one call; the medians of the replicates. The two belong together, a pool in the first is missing in the second, and no memory ratio is given. "
+          f"Under {MEMORY_RESOLVES:g} MB the method resolves nothing. First call s: the wall time of the first call on the graph with "
           "nothing kept from earlier calls. A tool that converts the graph on its first call (graphblas) or reads it in every process "
           "(gapbs) shows that cost here and not in Median s: a user pays it once per graph, or in every process.", ""]
     if not any(r.get("peak_mb") is not None for r in rows):
@@ -605,6 +789,16 @@ def page(jobs, aa, rows, band, runs, cells=(), refused=(), meas=None):
               "converted graph by default; the adapter that made these records switched that off. No other tool converts the graph "
               "inside its calls, so these times are not compared with anything. The adapter now leaves the default on: the first "
               "call converts, before the timed ones, and the record says so.", ""]
+    kept = collections.defaultdict(list)
+    for r in rows:
+        if r["role"] == "tool" and r.get("without_kept") and not r["flags"]:
+            kept[(r["subject"], r["entry"])].append(r["without_kept"])
+    if kept:
+        what = {c["subject"]["name"]: c["subject"].get("keeps") for c in cells if c["subject"].get("keeps")}
+        L += ["Some tools keep more than the converted graph between calls, so a repeated call is cheaper than a call on a graph that is already converted. "
+              "The timed calls use what is kept, as they do for a user. Timed in turn with it and with it dropped before the call, the converted graph kept both times:", ""]
+        L += [f"- {name}, {e}: {median(xs):.3g} times as long (cells {min(xs):.3g} to {max(xs):.3g}); it keeps {what.get(name)}" for (name, e), xs in sorted(kept.items())] + [""]
+    L += sources_text(cells, meas)
     stated = [(m["label"], m["stated"]) for mid, m in ((meas or {}).get("measures") or {}).items()
               if m.get("stated") and any(r["entry"] == mid for r in rows)]
     if stated:
@@ -621,29 +815,38 @@ def page(jobs, aa, rows, band, runs, cells=(), refused=(), meas=None):
     for (gp, mode, e) in sorted(by, key=lambda k: (k[0], k[2], MODE_ORDER.get(k[1], 9), k[1])):
         label = by[(gp, mode, e)][0][3][0]["label"]
         L += [f"### {gp}, {MODE_LABEL.get(mode, mode)}: {label}", "",
-              f"| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | {interval} | Replicates | Verdict | Peak MB |",
-              "|---|---|---|---|---|---|---|---|---|---|---|"]
+              f"| Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | {interval} | Replicates finished | Verdict | Baseline MB | Peak MB above it |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for g, cls, s, rs in sorted(by[(gp, mode, e)], key=lambda x: (x[0], x[1], x[3][0]["verdict"] != "reference", x[2])):
             ok = [r for r in rs if r["ratio"] is not None]
-            med = [r["median_seconds"] for r in rs if r["median_seconds"] is not None]
-            mem = [r["peak_mb"] for r in rs if r.get("peak_mb") is not None and r["status"] == "ok"]
-            th = cores_text(rs, mode)
+            timed = [r for r in rs if r["median_seconds"] is not None]
+            # the times of the clean replicates; of all that finished where there is none
+            timed = [r for r in timed if not r["flags"]] or timed
+            med = [r["median_seconds"] for r in timed]
+            mem = [r for r in rs if r.get("peak_mb") is not None and r["status"] == "ok"]
+            flag, rt, iv = rs[0]["replicate_flag"], "", ""
             if len({r["reference"] for r in ok}) > 1:
-                rt, iv, v = "", "", "references differ between replicates (" + ", ".join(sorted({r["reference"] for r in ok})) + ")"
+                v = "references differ between replicates (" + ", ".join(sorted({r["reference"] for r in ok})) + ")"
             elif ok:
                 ratio = median([r["ratio"] for r in ok])
                 lo, hi = min(r["lo"] for r in ok), max(r["hi"] for r in ok)
                 b = max(r["band"] for r in ok)
                 v = "reference" if all(r["verdict"] == "reference" for r in ok) else classify(ratio, lo, hi, b)
                 iv = "" if v == "reference" else f"[{lo:.3g}, {hi:.3g}]"
-                rt = "1" if v == "reference" else f"{ratio:.3g}" + by_processor(ok)
+                cores = f" (cores {median([r['cores'] for r in ok]):.2f} against {median([r['reference_cores'] for r in ok]):.2f})" \
+                    if mode != "one" and v != "reference" else ""
+                rt = "1" if v == "reference" else f"{ratio:.3g}" + cores + by_processor(ok)
+                if v != "reference" and any(r["call_overhead"] for r in ok):
+                    rt += " (mostly call overhead)"
+                if len(ok) < rs[0]["planned"]:
+                    v += f" (from {len(ok)} of {rs[0]['planned']} replicates)"
             else:
-                rt, iv = "", ""
-                v = "; ".join(sorted({(r["verdict"] + (f" ({r['flags']})" if r["flags"] else "")) for r in rs}))
+                v = "no ratio" if flag else "; ".join(sorted({r["verdict"] for r in rs}))
+            v += f": {flag}" if flag else ""
             batched = " (batched)" if any(r["batched"] for r in rs) else ""
             first = [r["first_seconds"] for r in rs if r.get("first_seconds") is not None]
-            L.append(f"| {g} | {cls} | {named(rs)} | {th} | {fnum(median(med)) if med else ''}{batched} | {fnum(median(first)) if first else ''} | {rt} | {iv} | {len(rs)} | {v} | "
-                     f"{fnum(median(mem), 4) if mem else ''} |")
+            L.append(f"| {g} | {cls} | {named(rs)} | {cores_text(rs)} | {fnum(median(med)) if med else ''}{batched} | {fnum(median(first)) if first else ''} | {rt} | {iv} | "
+                     f"{rs[0]['finished']} of {rs[0]['planned']} | {v} | {memory_text(mem)} |")
         L.append("")
     L += ["(batched): a call shorter than the batch length of its job (50 ms; 1 ms in records made before 22 December 2026), "
           "repeated within one request to about that length; the time is the mean of the batch.", "", "{% endraw %}", ""]
@@ -667,11 +870,12 @@ def write_csv(path, rows, cols):
 
 
 RATIO_COLS = ["job", "mode", "group", "graph", "entry", "label", "class", "subject", "role", "version", "status", "samples", "batched", "threads", "cores", "ran_on",
-              "median_seconds", "reference", "reference_threads", "reference_cores", "ratio", "lo", "hi", "band", "verdict", "flags", "foreign_cores", "peak_mb", "call_mb",
+              "median_seconds", "reference", "reference_threads", "reference_cores", "ratio", "lo", "hi", "band", "call_overhead", "verdict", "flags", "planned", "finished", "clean",
+              "replicate_flag", "foreign_cores", "baseline_mb", "peak_mb", "call_mb", "without_kept",
               "first_seconds", "start_seconds", "cpu"]
 AA_COLS = ["job", "mode", "graph", "entry", "tool", "median_seconds", "ratio", "lo", "hi", "halfwidth", "batched", "verdict"]
-LEGACY = ["suite", "graph", "nodes", "edges", "measure", "tool", "tool_version", "seconds", "first_call_seconds", "peak_megabytes", "threads", "cores_used", "thread_mode",
-          "job", "status"]
+LEGACY = ["suite", "graph", "nodes", "edges", "measure", "tool", "tool_version", "seconds", "first_call_seconds", "baseline_megabytes", "peak_megabytes", "threads", "cores_used", "thread_mode",
+          "job", "status", "replicates", "flag"]
 TOOL_ID = {"nx_parallel": "nx-parallel"}
 
 
@@ -700,11 +904,13 @@ def legacy_rows(cells):
                     "tool_version": c["subject"].get("version", ""),
                     "seconds": f"{statistics.median(s):.6g}" if s and c["status"] == "ok" else "",
                     "first_call_seconds": f"{first:.6g}" if first is not None else "",
+                    "baseline_megabytes": f"{memory_of(c)['preload_mb']:.6g}" if mem is not None and "preload_mb" in memory_of(c) else "",
                     "peak_megabytes": f"{mem:.6g}" if mem is not None and c["status"] == "ok" else "",
                     "threads": c.get("threads") if c.get("threads") is not None else "",
                     "cores_used": f"{cpu_cores(c):.3g}" if c["status"] == "ok" and cpu_cores(c) is not None else "",
                     "thread_mode": mode_of(c), "job": c["job"],
-                    "status": st.get(c["status"], "error")})
+                    "status": st.get(c["status"], "error"), "replicates": 1 if c["status"] == "ok" else 0,
+                    "flag": "; ".join(c.get("flags") or [])})
     return out
 
 
@@ -714,7 +920,7 @@ def outputs(paths, runs=None):
     with open(os.path.join(HERE, "measures.yaml")) as f:
         meas = yaml.safe_load(f)
     jobs, cells, refused = read_all(paths)
-    aa, rows, band = analyse(jobs, cells, meas)
+    aa, rows, band = analyse(jobs, cells, meas, refused)
     if runs is None:
         runs = sorted({str(j["run"]) for j in jobs.values() if j.get("run")})
     return {"page": page(jobs, aa, rows, band, runs, cells, refused, meas), "ratios": csv_text(sort_ratios(rows), RATIO_COLS),

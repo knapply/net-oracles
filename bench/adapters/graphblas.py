@@ -16,7 +16,15 @@ class Graphblas(NetworkXBase):
     tool = "graphblas"
     package = "graphblas-algorithms"
     backend = 'graphblas'
+    # graphblas-algorithms stores in the converted graph what its calls derive from it and uses it again
+    keeps = "matrices derived from the graph (its triangular halves, the matrix without the diagonal, row sums)"
     measures = {"bfs", "pagerank", "triangles"}  # what graphblas-algorithms implements of the measures
+
+    def forget_derived(self, G):
+        for owner in (G, self.undirected[1] if self.undirected else None):
+            for of_backend in getattr(owner, "__networkx_cache__", {}).get("backends", {}).values():
+                for converted in of_backend.values():
+                    converted._cache.clear()
 
     def threads(self, requested):
         """SuiteSparse:GraphBLAS runs OpenMP threads (every CPU offered by default): set and report them."""
