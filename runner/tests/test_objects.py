@@ -16,6 +16,8 @@ CASES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "object
 
 # Entries whose objects are not in data/object_cases.json but tested here: NetworkX's committed
 # ap_nx_ramsey and ap_nx_anneal goldens, its trees drawn in the test, the hand-traced realizations.
+# the tool whose exact answers are recorded; the definition's side is an answer's property, on every fixture
+EXACT_TOOL = {"gt_fas_valid": "pyigraph", "gt_fvs_valid": "pyigraph", "gt_tsp_exact_valid": "jgrapht"}
 OWN_TESTS = {"ap_nx_ramsey_valid", "ap_nx_anneal_valid", "rst_valid", "rst_valid_weighted",
              "gen_havel_hakimi", "gen_kleitman_wang"}
 REALIZATIONS = os.path.join(os.path.dirname(CASES), "degree_realizations.json")
@@ -94,6 +96,10 @@ class OtherLineages(unittest.TestCase):
             if entry in OWN_TESTS:
                 continue
             for p in glob.glob(os.path.join(HARNESS, "golden", "*", "*", entry + ".csv")):
+                oracle, fixture = p.split(os.sep)[-3:-1]
+                if oracle == "definition" and entry in EXACT_TOOL and not os.path.exists(
+                        refs.golden_path(HARNESS, EXACT_TOOL[entry], fixture, entry)):
+                    continue                # the one tool with an exact search does not run it there
                 if not no_value(p):
                     self.assertIn((entry, p.split(os.sep)[-2]), have, p)
 
@@ -898,6 +904,20 @@ class HoldsWhatItSays(unittest.TestCase):
         for length, right in ((4e-10, 1.0), (0.0, 0.0), (-5e-10, 0.0), (4e-10 * (1 + 1e-12), 1.0)):
             self.assertEqual(flags("closed_tour", tiny, [length, 0.0, 1.0, 2.0, 0.0]), [right], length)
 
+    def test_a_tie_that_rounding_breaks_is_a_tie(self):
+        """0.1 + 0.2 is above 0.3 in floating point: a tool may take two such distances in either order."""
+        unit = 10**16
+        for off, right in ((0, True), (5, True), (unit // 1000, False)):
+            # every pair at distance 1 but 2-3 at 2, and 0-1 longer by `off`: each start of the round 0-1-2-3
+            # goes over 0-1 while another node is at distance 1
+            d = [[0, unit + off, unit, unit], [unit + off, 0, unit, unit], [unit, unit, 0, 2 * unit],
+                 [unit, unit, 2 * unit, 0]]
+            self.assertEqual(objects._nearest_neighbour(d, [0, 1, 2, 3]), right, off)
+            line = [[0, unit, unit + off, unit], [unit, 0, 9 * unit, 9 * unit],
+                    [unit + off, 9 * unit, 0, 9 * unit], [unit, 9 * unit, 9 * unit, 0]]
+            # node 0 is near the three others: the greedy tour takes any two of them that tie
+            self.assertEqual(objects._greedy_edge(line, [0, 2, 3, 1]), right, off)
+
     def test_a_flow_keeps_every_capacity_and_may_be_rounded(self):
         g = objects.Graph(3, True, [(0, 1, 1e15), (1, 2, 1.0)], True)
         self.assertEqual(flags("maximum_flow", g, [4.0, 4.0, 4.0]), [4.0, 0.0])
@@ -926,7 +946,7 @@ class HoldsWhatItSays(unittest.TestCase):
     def test_a_copy_of_an_edge_is_a_number(self):
         double = objects.Graph(2, False, [(0, 1, 1.0), (0, 1, 1.0)])
         self.assertEqual(flags("euler_circuit", double, [(k % 2, 1 - k % 2, float(k)) for k in range(4)]), [1.0] * 3)
-        self.assertIn(0.0, flags("euler_circuit", double, [(k % 2, 1 - k % 2, math.nan) for k in range(4)]))
+        self.assertIn(0.0, flags("euler_circuit", double, [(k % 2, 1 - k % 2, float("nan")) for k in range(4)]))
 
     def test_no_edge_no_component(self):
         none = objects.Graph(3, False, [])

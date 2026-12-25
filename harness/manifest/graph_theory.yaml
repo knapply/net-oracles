@@ -143,15 +143,10 @@ gt_fas_valid:
   oracles:
     definition:
       call: "the runner's check of the answer's set (runner/objects.py feedback_arc_set): distinct edges whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected), none of which can be put back, and as few as the runner finds (runner/optima.py; m - n + c when undirected); where its search is stopped a set is valid only (runner/standing.py); the oracle writes 1"
-      undefined_on: [gnp_dir_dense, gnp_dir_sparse, real_small_bea_use71,
-                     real_small_borders_africa, real_small_borders_europe,
-                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-                     real_small_state_migration, real_weights_dir, weighted_dir]
-      undefined_reason: the definition's exact search over node subsets takes 2^n steps and is run up to 22 nodes on a directed graph
     pyigraph:
       call: "1 when removing g.feedback_arc_set(method = 'ip') leaves no cycle (g.is_dag(); a forest when undirected) and its arcs are distinct: the property asked of an answer, checked on igraph's set"
-      undefined_on: [gnp_dir_dense, gnp_dir_sparse, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_state_migration, real_weights_dir, weighted_dir]
-      undefined_reason: as for the definition oracle
+      undefined_on: [gnp_dir_dense, real_small_bea_use71]
+      undefined_reason: a set exists; igraph's integer program for the smallest had not finished after a minute of processor time (igraph 1.0.0)
 
 gt_fas_eades_valid:
   params: {fn: gt_fas_eades_valid}
@@ -223,18 +218,11 @@ gt_fvs_valid:
   oracles:
     definition:
       call: "the runner's check of the answer's set (runner/objects.py feedback_vertex_set): distinct nodes whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected), none of which can be put back, and as few as the runner finds (runner/optima.py); where its search is stopped a set is valid only (runner/standing.py); the oracle writes 1"
-      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
-                     karate, les_miserables, real_small_activsg200, real_small_bea_use71,
-                     real_small_borders_africa, real_small_borders_europe,
-                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-                     real_small_senate_month, real_small_state_migration,
-                     real_weights_dir, real_weights_und,
-                     southern_women, uniform_weights, weighted_dir, weighted_und]
-      undefined_reason: the definition's exact search over node subsets takes 2^n steps and is run up to 22 nodes
     pyigraph:
       call: "1 when removing g.feedback_vertex_set() leaves no cycle (g.is_dag(); a forest when undirected) and its members are distinct: the property asked of an answer, checked on igraph's set"
-      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, uniform_weights, weighted_dir, weighted_und]
-      undefined_reason: as for the definition oracle
+      undefined_on: [gnp_und_dense, les_miserables, real_small_senate_month, real_weights_und,
+                     weighted_und]
+      undefined_reason: a set exists; igraph's integer program for the smallest had not finished after a minute of processor time (igraph 1.0.0)
 
 gt_match_greedy:
   params: {fn: gt_match_greedy}
@@ -461,16 +449,8 @@ gt_tsp_exact_valid:
         beyond), 0 otherwise; a tour not shown to be the shortest is valid
         only (runner/standing.py); the oracle checks no answer
         and writes 1, or NA (no tour) if disconnected or under three nodes
-      undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables,
-                     multi_loops_und, real_small_activsg200, real_small_bea_use71,
-                     real_small_borders_africa, real_small_borders_europe,
-                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-                     real_small_senate_month, real_small_state_migration,
-                     real_weights_und, southern_women,
-                     twomode_random, uniform_weights, weighted_und]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        The definition's recurrence over node subsets takes n^2 2^n steps and is run up to 18 nodes.
         Negative weights: on an undirected network an edge of negative weight is a cycle of
         negative length (walked along and back), so no closure distance, tour or tour length
         exists, and Floyd-Warshall's numbers follow its order of updates (the definition's
@@ -480,7 +460,8 @@ gt_tsp_exact_valid:
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_und]
       undefined_when: [negative_weights, one_node, two_nodes]
       undefined_reason: >-
-        Run up to 18 nodes, as for the definition oracle. Negative weights:
+        A tour exists; the driver runs HeldKarpTSP, whose recurrence takes n^2 2^n
+        steps, up to 18 nodes. Negative weights:
         on an undirected network an edge of negative weight is a cycle of
         negative length (walked along and back), so no closure distance,
         tour or tour length exists, and Floyd-Warshall's numbers follow its

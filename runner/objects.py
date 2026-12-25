@@ -1424,9 +1424,14 @@ def _closed_tour(g, params, lines):
     return [b(optima.length_of(d, tour) <= shortest_known(g, d))]
 
 
+# Two distances this close, as one part in TIED, may change places in a tool's order: it adds the weights of a path
+# in floating point, and the sums of two paths of one length differ in their last digits.
+TIED = 10**12
+
+
 def _greedy_edge(d, tour):
     """Whether taking the pairs by rising length, each that leaves no node with three and closes no cycle, can
-    give the tour: every pair outside it has, among the tour's own pairs that are no longer, two at one of
+    give the tour: every pair outside it has, among the tour's own pairs that are no longer (TIED), two at one of
     its ends or a path between them."""
     n = len(tour)
     if n < 4:
@@ -1439,7 +1444,8 @@ def _greedy_edge(d, tour):
             x = parent[x]
         return x
     own = {frozenset(e) for e in zip(tour, tour[1:] + tour[:1])}
-    pairs = sorted((d[a][c], frozenset((a, c)) not in own, a, c) for a in range(n) for c in range(a))
+    pairs = sorted((d[a][c] * (TIED + (frozenset((a, c)) not in own)), frozenset((a, c)) not in own, a, c)
+                   for a in range(n) for c in range(a))
     for _x, outside, a, c in pairs:                  # the tour's pairs before the others of the same length
         if not outside:
             degree[a] += 1
@@ -1464,14 +1470,14 @@ def _two_optimal(d, tour):
 
 def _nearest_neighbour(d, tour):
     """Whether from some node and in one of the two directions each next node of the tour is a nearest one of
-    those not yet met."""
+    those not yet met (TIED)."""
     n = len(tour)
     for turn in (tour, tour[::-1]):
         for s in range(n):
             line, left = turn[s:] + turn[:s], set(tour)
             for a, c in zip(line, line[1:]):
                 left.discard(a)
-                if any(d[a][w] < d[a][c] for w in left):
+                if any(d[a][w] * (TIED + 1) < d[a][c] * TIED for w in left):
                     break
             else:
                 return True

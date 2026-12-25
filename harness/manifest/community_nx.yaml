@@ -638,6 +638,9 @@ nx_leiden_seeded_valid:
         oracle checks no answer and writes [1, 1, 1, 1]
     networkx:
       call: "the same checks on NetworkX's communities"
+      note: >-
+        NetworkX's Leiden can leave two communities that a merge improves (F251), on none of these
+        networks at these seeds.
 
 nx_naive_greedy_exact:
   params: {fn: cnx_naive_greedy_nx}

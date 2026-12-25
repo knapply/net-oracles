@@ -60,8 +60,7 @@ class Rows(unittest.TestCase):
         self.assertIn("refused: ", row.detail)
 
     def test_one_arc_over_and_over_is_read_in_time_in_step_with_its_length(self):
-        ring = objects.Graph(300, True, [(i, (i + 1) % 300, 1.0) for i in range(300)] +
-                             [(i, (i + 7) % 300, 1.0) for i in range(300)])
+        ring = objects.Graph(500, True, [(i, (i + k) % 500, 1.0) for i in range(500) for k in range(1, 21)])
         t = time.process_time()
         try:
             objects.evaluate({"check": "fas_eades_bound"}, ring, {}, [-math.inf, 90_000.0] + [2.0, 0.0, 1.0] * 90_000)
