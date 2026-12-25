@@ -13,6 +13,7 @@ import sys
 import tempfile
 import textwrap
 import unittest
+import unittest.mock
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -1549,6 +1550,60 @@ class SampledPairsOnLoops(unittest.TestCase):
             self.assertIn("loops", g.tags)
             for x, y in zip(cd.current_flow(g, e), cn.compute({"params": e}, g), strict=True):
                 self.assertAlmostEqual(x, y, delta=1e-12)
+
+
+
+class TheWindowOfAContactSequence(unittest.TestCase):
+    """A loop is a contact of the sequence, though no walk takes it: reticula's side of the temporal entries took
+    the window from the contacts between two nodes, so its latest departures and closenesses differed from the
+    definition's and tsna's where the first or the last contact is a loop (seed 20261230000, s015_messy)."""
+
+    def test_both_sides_take_the_same_window(self):
+        import common
+        import temporal_definition_oracle as definition
+        with unittest.mock.patch.dict(sys.modules, {"reticula": unittest.mock.MagicMock()}):
+            sys.modules.pop("temporal_reticula_oracle", None)
+            import temporal_reticula_oracle as ret
+        try:
+            loops = 0
+            for m in range(1, 9):
+                for at in range(m):
+                    src = [0] * m
+                    tgt = [0 if c == at else 1 for c in range(m)]
+                    fx = common.Fixture("t", 2, True, False, [], src, tgt, None)
+                    for e in ({}, {"traversal": "duration"}, {"traversal": 1}, {"instantaneous": True}, {"end": 2}):
+                        model = definition.Model(fx, e)
+                        _net, _adjacency, lo, hi = ret.build(fx, dict(e, strict=True))
+                        self.assertEqual((lo, hi), (model.lo, model.hi), (m, at, e))
+                        kept = [(s, a) for _u, _v, s, a in ret.arcs_of(fx, e)]
+                        loops += bool(kept) and (min(s for s, _ in kept), max(a for _, a in kept)) != (lo, hi)
+            self.assertGreater(loops, 0)        # the window of the contacts between two nodes is another one
+        finally:
+            sys.modules.pop("temporal_reticula_oracle", None)
+
+
+class WeakSymmetrizationInErgm(unittest.TestCase):
+    """ergm 4.12.0 (F404): the change statistics of Symmetrize(~triangle, rule = "weak") read a network without the
+    pairs tied both ways. By hand: 1 <-> 2 -> 3, where the tie 1 -> 3 closes a triangle and ergm's change is 0."""
+
+    def test_the_reading_and_the_definition(self):
+        import common
+        import numpy as np
+        import ergm_definition_oracle as ergm
+        term = 'Symmetrize(~triangle, rule = "weak")'
+        fx = lambda edges: common.Fixture("t", 3, True, False, [], *map(list, zip(*edges)), None)  # noqa: E731
+        params = {"fn": "oracle_only", "kind": "change_sums", "terms": [term, "cycle(3:4)"]}
+        mutual, single = [(0, 1), (1, 0), (1, 2)], [(0, 1), (1, 2)]
+        # 1 -> 3 and 3 -> 1, neither tied: one triangle each; the tie 2 -> 3 and the pair 1, 2 close none
+        self.assertEqual(ergm.catalog_value(params, fx(mutual))[0], [2.0])
+        self.assertEqual(ergm.catalog_value(dict(params, written="ergm"), fx(mutual))[0], [0.0])
+        self.assertEqual(ergm.catalog_value(dict(params, written="ergm"), fx(single))[0], [2.0])
+        self.assertEqual([len(ergm.catalog_value(dict(params, **w), fx(single))[1]) for w in ({}, {"written": "ergm"})], [2, 1])
+        g = common.load_fixture("multi_loops_dir")
+        a = np.array(ergm.adjacency_of(g.n, True, ergm.simple_pairs(g)), dtype=int)
+        entry = common.load_manifest()["ergm_terms_change_sums_directed"]["params"]["terms"]
+        want = common.read_values("ergm", "multi_loops_dir", "ergm_terms_change_sums_directed")[entry.index(term)]
+        self.assertEqual([ergm.weak_triangle_changes_without_mutual(a)], [float(x) for x in (want if isinstance(want, (list, tuple)) else [want])])
 
 
 if __name__ == "__main__":

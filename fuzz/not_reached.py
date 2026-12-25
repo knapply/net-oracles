@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import sys
 from collections import defaultdict
+from functools import lru_cache
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -28,8 +29,10 @@ PAGE = ROOT / "fuzz.md"
 DIRECTIONS = {"any": {"directed", "undirected"}, "directed": {"directed"}, "undirected": {"undirected"}}
 
 
-def one_line(text: str) -> str:
-    return " ".join(str(text or "").split()).rstrip(".")
+@lru_cache(maxsize=1)
+def tree() -> tuple[dict, dict]:
+    """({script: (its tools, its areas)}, {entry: its area})."""
+    return value_trail.script_areas(ROOT), oracle_jobs.entry_areas()
 
 
 def side_reason(entry: str, spec: dict, side: str, scripts: dict, areas: dict) -> str | None:
@@ -38,7 +41,7 @@ def side_reason(entry: str, spec: dict, side: str, scripts: dict, areas: dict) -
     if "only_on" in block and not block.get("random_graphs"):
         return "named networks only (`only_on`)"
     if DIRECTIONS[spec.get("applies_to", "any")] <= set(block.get("undefined_when") or []):
-        return "declared without a value on every graph (`undefined_when`)"
+        return "no one value to compare on any graph (`undefined_when`): the tool returns one of several right answers, or its own form of one"
     mine = value_trail.scripts_of(side, entry, scripts, areas)
     why = [run.LEFT_OUT.get(s) or run.entries_left_out(s, [entry]).get(entry) for s in mine]
     return None if not why or None in why else why[0]
@@ -48,8 +51,7 @@ def entries_not_reached(manifest: dict | None = None, scripts: dict | None = Non
                         areas: dict | None = None) -> dict[str, dict[str, str]]:
     """{entry: {side: why}} of the entries with two sides or more of which fewer than two run on a random graph."""
     manifest = run.manifest_entries() if manifest is None else manifest
-    scripts = value_trail.script_areas(ROOT) if scripts is None else scripts
-    areas = oracle_jobs.entry_areas() if areas is None else areas
+    scripts, areas = (tree()[0] if scripts is None else scripts), (tree()[1] if areas is None else areas)
     out = {}
     for e, spec in manifest.items():
         sides = [o for o in spec.get("oracles") or {} if "/" not in o]
@@ -60,7 +62,7 @@ def entries_not_reached(manifest: dict | None = None, scripts: dict | None = Non
 
 
 def text() -> str:
-    areas = oracle_jobs.entry_areas()
+    areas = tree()[1]
     out = ["Scripts that do not run:", ""]
     present = {s.name for scripts in oracle_jobs.groups().values() for s in scripts}
     out += [f"- `{s}`: {why}." for s, why in sorted(run.LEFT_OUT.items()) if s in present]

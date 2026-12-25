@@ -953,9 +953,10 @@ def directed_cycles(a, k):
     return count
 
 
-def directed_term(term, a, cov, census=None):
+def directed_term(term, a, cov, census=None, written=None):
     """The statistics of one ergm term (the manifest's spelling) on the 0/1
-    matrix `a` of a directed graph without loops."""
+    matrix `a` of a directed graph without loops. `written: ergm`: as ergm writes them, no statistic for a
+    cycle longer than there are nodes."""
     n = a.shape[0]
     ind, outd = a.sum(0), a.sum(1)
     ei, ej = np.nonzero(a)
@@ -1036,7 +1037,7 @@ def directed_term(term, a, cov, census=None):
                         out[typ] += len({e1, (j, k), e3}) == 3
         return [float(out[t]) for t in ("RRR", "RRL", "LRR", "LRL")]
     if name == "cycle":
-        return [float(directed_cycles(a, k)) for k in term_numbers(args)]
+        return [float(directed_cycles(a, k)) for k in term_numbers(args) if not (written == "ergm" and k > n)]
     if name in ("triangle", "ttriple", "ctriple"):
         tt, ct = triples(a * same if same is not None else a)
         return [{"triangle": tt + ct, "ttriple": tt, "ctriple": ct}[name]]
@@ -1469,6 +1470,17 @@ def bipartite_value(e, fx):
     return out
 
 
+def weak_triangle_changes_without_mutual(a):
+    """The change sum of Symmetrize(~triangle, rule = "weak") as ergm gives it, seen in its output: over the
+    ordered pairs without the reverse tie, the shared partners of the pair in the weakly symmetrized network
+    less the pairs tied both ways. The definition counts the partners in the whole of it, and so does ergm's own
+    statistic: its difference at each pair is the definition's change."""
+    one_way = ((a + a.T) == 1).astype(int)
+    shared = one_way @ one_way
+    np.fill_diagonal(shared, 0)
+    return float((shared * (a.T == 0)).sum())
+
+
 def catalog_value(e, fx):
     """Every term of the list on the fixture: g(x) (kind stats), or the sum
     over ordered pairs of g(x with the tie) - g(x without it) (change_sums)."""
@@ -1482,14 +1494,18 @@ def catalog_value(e, fx):
     a = np.array(adjacency_of(n, True, simple_pairs(fx)), dtype=int)
     cov = dyadic_covariates(n)
     if e.get("kind") != "change_sums":
-        return [directed_term(t, a, cov) for t in e["terms"]]
+        return [directed_term(t, a, cov, written=e.get("written")) for t in e["terms"]]
     out = []
     for t in e["terms"]:
-        total = np.zeros(len(directed_term(t, a, cov)))        # what a sum over no pair leaves
+        if e.get("written") == "ergm" and t.startswith("Symmetrize("):
+            out.append([weak_triangle_changes_without_mutual(a)])
+            continue
+        total = np.zeros(len(directed_term(t, a, cov, written=e.get("written"))))        # what a sum over no pair leaves
         for i, j in dyads(n, True):
             hi, lo = a.copy(), a.copy()
             hi[i, j], lo[i, j] = 1, 0
-            d = np.array(directed_term(t, hi, cov), float) - np.array(directed_term(t, lo, cov), float)
+            d = (np.array(directed_term(t, hi, cov, written=e.get("written")), float)
+                 - np.array(directed_term(t, lo, cov, written=e.get("written")), float))
             total = total + d
         out.append(list(total))
     return out

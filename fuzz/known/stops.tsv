@@ -480,3 +480,11 @@ twomode_networkx_oracle.py	^refused: the normalization divides by the largest be
 flow_definition_oracle.py	^declined: a capacity below 0 admits no flow$	negative_weights	0	no flow f satisfies 0 <= f <= c where a capacity c is negative
 flow_pyigraph_oracle.py	^declined: the capacities, as whole numbers of one unit, need more than the 53 bits igraph computes with$	fractional_weights	0	the side of a cut is read from an exact flow, which doubles do not hold there
 flow_pyigraph_oracle.py	^declined: igraph.s flow in doubles is not a maximum flow of the capacities as whole numbers$	fractional_weights	0	sums of capacities that need more than 53 bits: the flow is rounded, and no cut is proved by it
+r_rem.R	^declined: no events: the packages are not handed an empty stream$		0	a network without a tie between two nodes has no event
+r_rem.R	^refused: The 'first' value cannot be smaller than the 'last' value\.$		0	remify refuses a stream of one event
+r_ergm.R	^declined: no node: a network object needs one$	null_graph	0	the tool takes no network without nodes
+r_ergm.R	^declined: no pair of nodes that could be tied$	edge_case	0	the density divides by the number of pairs
+r_ergm.R	^declined: (the density with loops, which a network object drops|the triad census of a directed network|the share of mutual ties of a directed network|the triangles of an undirected network)$		0	the tool's statistic is not the measure on such a graph
+r_ergm.R	^declined: (fewer than three nodes: no triad|no tie between two nodes|no two-path)$		0	the measure is of what the graph lacks
+r_temporal.R	^declined: no node: a network object needs one$	null_graph	0	the tool takes no network without nodes
+graphtool_oracle.py	^declined: fewer than two nodes: no partition to score$	edge_case	0	the script does not ask graph-tool to score the one partition of one node

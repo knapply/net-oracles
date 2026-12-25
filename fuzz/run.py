@@ -109,12 +109,11 @@ LEFT_OUT = {
 # {script: {pattern of entry names: why no random graph is given to them}}.
 _FIT = "an estimate: the maximum of a likelihood need not exist on a random graph, and a fit then returns wherever it stopped"
 _SIM = "means of a simulation, within a sampling error"
-_ERGM_OUT = {"ergm_mple_*": _FIT, "ergm_fit_*": _FIT, "ergm_mcmle_*": _FIT + "; found by simulation", "ergm_sim_*": _SIM,
-             "saom_sim_*": _SIM}
+_ERGM_OUT = {"ergm_mple_*": _FIT, "ergm_fit_*": _FIT, "ergm_mcmle_*": _FIT + "; found by simulation", "ergm_sim_*": _SIM}
 _REM_OUT = {"rem_fit_*": _FIT}
 _REDRAWS = "redraws without an end on some graphs"
 ENTRIES_LEFT_OUT = {
-    "ergm_definition_oracle.py": _ERGM_OUT,
+    "ergm_definition_oracle.py": {**_ERGM_OUT, "saom_sim_*": _SIM},
     "r_ergm.R": {**_ERGM_OUT,
                  "ergm_terms_valued_only": "ergm is the only side", "ergm_terms_operators": "ergm is the only side",
                  "ergm_terms_tergm_undefined": "ergm is the only side"},

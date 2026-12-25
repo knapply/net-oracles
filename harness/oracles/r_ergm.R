@@ -444,7 +444,7 @@ catalog_value <- function(variant, spec, fx) {
   e <- spec$params
   o <- spec$oracles$ergm
   if (is.null(e$terms)) return(NULL)
-  if (!is.null(o$only_on) && !(fx$name %in% unlist(o$only_on))) return(NULL)
+  if (elsewhere(o, fx$name, fx$n, fixtures_dir)) return(NULL)
   bip <- identical(e$mode, "bipartite")
   env <- catalog_network(fx, if (bip) read_types(fx$name) else NULL)
   t0 <- Sys.time()
@@ -488,24 +488,26 @@ compute <- function(variant, spec, fx) {
   e <- spec$params
   n <- fx$n
   if (e$fn == "oracle_only") return(catalog_value(variant, spec, fx))
-  if (n < 1) return(NULL)
+  if (n < 1) return(decline("no node: a network object needs one"))
   nw <- as_network(fx)
   if (startsWith(e$fn, "ergm_")) return(model_value(spec, fx, nw))
   switch(e$fn,
-    triad_census = if (fx$directed && n >= 3) stat(nw, nw ~ triadcensus(0:15)),
+    triad_census = if (!fx$directed) decline("the triad census of a directed network") else
+      if (n < 3) decline("fewer than three nodes: no triad") else stat(nw, nw ~ triadcensus(0:15)),
     density = if (!isTRUE(e$loops) && n >= 2) {
       pairs <- if (fx$directed) n * (n - 1) else n * (n - 1) / 2
       stat(nw, nw ~ edges) / pairs
-    },
+    } else if (isTRUE(e$loops)) decline("the density with loops, which a network object drops") else
+      decline("no pair of nodes that could be tied"),
     reciprocity = if (fx$directed && identical(e$mode, "default")) {
       m <- stat(nw, nw ~ edges)
-      if (m > 0) 2 * stat(nw, nw ~ mutual) / m
-    },
+      if (m > 0) 2 * stat(nw, nw ~ mutual) / m else decline("no tie between two nodes")
+    } else decline("the share of mutual ties of a directed network"),
     transitivity = if (!fx$directed) {
       k2 <- stat(nw, nw ~ kstar(2))
       if (k2 > 0) 3 * stat(nw, nw ~ triangle) / k2 else
-        if (identical(e$undefined, "zero")) 0
-    },
+        if (identical(e$undefined, "zero")) 0 else decline("no two-path")
+    } else decline("the triangles of an undirected network"),
     # Counted only up to max_nodes nodes; beyond that the measure has
     # no value (NA), as for every oracle (cycle enumeration is exponential).
     gb_cycle_count = if (n > e$max_nodes) NO_VALUE else if (n < 2) 0 else {
