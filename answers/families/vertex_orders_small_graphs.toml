@@ -236,3 +236,133 @@ value = [2]
 [[case.plant]]
 why = "the width taken as the degeneracy plus one (3)"
 value = [3]
+
+# The four networks drawn by hand to hold what the others lack: a cut node with a repeated edge and loops, a two-mode
+# network in two parts, two cliques that share a node, a digraph with a repeated arc.
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "ord_degeneracy_order"
+derivation = """Simple degrees 4 3 2 3 2 2. Remove 2 (1 and 3 fall to 2), 1 (0 to 3, 3 to 1), 3 (0 to 2); 0, 4, 5
+are left with 2 each: 0, 4, 5."""
+value = [2, 1, 3, 0, 4, 5]
+[[case.plant]]
+why = "degrees not updated: sorted by the first degree"
+value = [2, 4, 5, 1, 3, 0]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "ord_degeneracy_order"
+derivation = """Degrees 2 2 1 2 1 2 3 1 2. Remove 2 (6 falls to 2), 4 (8 to 1), 7 (3 to 1), 3 (8 to 0), 8; the
+4-cycle 0-5-1-6 is left: 0 (5 and 6 fall to 1), 5 (1 falls to 1), 1, 6."""
+value = [2, 4, 7, 3, 8, 0, 5, 1, 6]
+[[case.plant]]
+why = "degrees not updated"
+value = [2, 4, 7, 0, 1, 3, 5, 8, 6]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "ord_degeneracy_order"
+derivation = """Nodes 0, 4, 6 have degree 3, 1, 3, 5, 7 degree 4, 2 degree 7. Remove 0, 4, 6 (2 falls to 4); the
+clique 1 2 3 5 7 follows in order."""
+value = [0, 4, 6, 1, 2, 3, 5, 7]
+[[case.plant]]
+why = "degrees not updated: node 2 last"
+value = [0, 4, 6, 1, 3, 5, 7, 2]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "ord_degeneracy_order"
+derivation = """The triangles 0 1 2 and 1 3 4. Remove 0 (2 falls to 1, 1 to 3), 2 (1 falls to 2); 1, 3, 4 are left
+with 2 each: 1, 3, 4."""
+value = [0, 2, 1, 3, 4]
+[[case.plant]]
+why = "degrees not updated: node 1 last"
+value = [0, 2, 3, 4, 1]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "ord_mcs_order"
+derivation = """Visit 0; 1, 3, 4, 5 have one visited neighbour: 1; 3 now has two: 3; 2 has two: 2; then 4, 5."""
+value = [0, 1, 3, 2, 4, 5]
+[[case.plant]]
+why = "breadth-first order"
+value = [0, 1, 3, 4, 5, 2]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "ord_mcs_width"
+derivation = """Counts at the visits of ord_mcs_order: 0, 1, 2 (node 3), 2 (node 2), 1, 2 (node 5): 2."""
+value = [2]
+[[case.plant]]
+why = "the largest degree"
+value = [4]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "ord_mcs_order"
+derivation = """Visit 0; 5 and 6 have one: 5; 1 and 6 have one: 1; 6 has two: 6; 2; nothing of the other part is
+seen: 3; 7 and 8 have one: 7, 8, then 4."""
+value = [0, 5, 1, 6, 2, 3, 7, 8, 4]
+[[case.plant]]
+why = "the second part searched by id alone"
+value = [0, 5, 1, 6, 2, 3, 4, 7, 8]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "ord_mcs_width"
+derivation = """Counts at the visits: 0, 1, 1, 2 (node 6, seen from 0 and 1), 1, 0, 1, 1, 1: 2."""
+value = [2]
+[[case.plant]]
+why = "the network read as two trees"
+value = [1]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "ord_mcs_order"
+derivation = """Visit 0; 2, 4, 6 have one: 2; 4 and 6 have two, 1, 3, 5, 7 one: 4, then 6 with three; then 1, 3, 5,
+7, each adjacent to all visited before it in its clique."""
+value = [0, 2, 4, 6, 1, 3, 5, 7]
+[[case.plant]]
+why = "ties by the largest id"
+value = [0, 6, 4, 2, 7, 5, 3, 1]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "ord_mcs_width"
+derivation = """Node 7 is visited last with 1, 2, 3, 5 before it: 4, the size of the largest clique less one (the
+network is chordal)."""
+value = [4]
+[[case.plant]]
+why = "the size of the largest clique"
+value = [5]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "ord_mcs_order"
+derivation = """Visit 0; 1 and 2 have one: 1; 2 has two, 3 and 4 one: 2; 3, 4."""
+value = [0, 1, 2, 3, 4]
+[[case.plant]]
+why = "the search started at the largest degree"
+value = [1, 0, 2, 3, 4]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "ord_mcs_width"
+derivation = """Counts at the visits: 0, 1, 2, 1, 2: 2."""
+value = [2]
+[[case.plant]]
+why = "arcs counted: 0>1 and 1>0 twice, 4>1 twice"
+value = [3]

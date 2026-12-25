@@ -75,3 +75,46 @@ value = [1, 2]
 [[case.plant]]
 why = "only the start"
 value = [1, 1]
+
+# The four networks drawn by hand to hold what the others lack: a cut node with a repeated edge and loops, a two-mode
+# network in two parts, two cliques that share a node, a digraph with a repeated arc.
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "rws_nodes"
+derivation = """Connected: node 0 reaches all 6 nodes, min(5, 6) = 5."""
+value = [1, 5]
+[[case.plant]]
+why = "the whole reach"
+value = [1, 6]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "rws_nodes"
+derivation = """Node 0 reaches 5 and 6, from there 1 and 2: {0, 1, 2, 5, 6}, min(5, 5) = 5."""
+value = [1, 5]
+[[case.plant]]
+why = "the start not counted"
+value = [1, 4]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "rws_nodes"
+derivation = """Node 0 reaches 2, 4, 6 and through 2 the other four: all 8 nodes, min(5, 8) = 5."""
+value = [1, 5]
+[[case.plant]]
+why = "the first clique alone"
+value = [1, 4]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "rws_nodes"
+derivation = """The arcs lead from 0 to 1 and 2, from 1 to 0 and 2, and from 2 nowhere: {0, 1, 2}, min(5, 3) = 3."""
+value = [1, 3]
+[[case.plant]]
+why = "the arcs read as undirected"
+value = [1, 5]

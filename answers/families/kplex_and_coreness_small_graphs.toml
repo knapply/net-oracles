@@ -201,3 +201,169 @@ value = []
 [[case.plant]]
 why = "five consecutive nodes taken for a 3-plex (its ends have one neighbour inside)"
 value = [[0, 1, 2, 3, 4]]
+
+# The four networks drawn by hand to hold what the others lack: a cut node with a repeated edge and loops, a two-mode
+# network in two parts, two cliques that share a node, a digraph with a repeated arc.
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "k_plexes_2"
+derivation = """Simple neighbours 0: 1 3 4 5; 1: 0 2 3; 2: 1 3; 3: 0 1 2; 4: 0 5; 5: 0 4. Four nodes need two
+neighbours each inside: {0, 1, 2, 3} (a 4-cycle with the chord 1-3); a set of four with 4 or 5 has both and 0, and
+the fourth node has only 0 inside. Three nodes need one each, so they are connected; those outside {0, 1, 2, 3} are
+{0, 4, 5} and 0 with one of 4, 5 and one of 1, 3."""
+value = [
+    [0, 1, 2, 3],
+    [0, 1, 4],
+    [0, 1, 5],
+    [0, 3, 4],
+    [0, 3, 5],
+    [0, 4, 5],
+]
+[[case.plant]]
+why = "the maximal cliques of three"
+value = [[0, 1, 3], [0, 4, 5], [1, 2, 3]]
+[[case.plant]]
+why = "subsets of a larger 2-plex listed"
+value = [
+    [0, 1, 2],
+    [0, 1, 2, 3],
+    [0, 1, 4],
+    [0, 1, 5],
+    [0, 3, 4],
+    [0, 3, 5],
+    [0, 4, 5],
+]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "k_plexes_2"
+derivation = """Parts 0-5, 0-6, 1-5, 1-6, 2-6 and 7-3-8-4. Four nodes with two neighbours each inside: the 4-cycle
+{0, 1, 5, 6} only. Connected sets of three outside it: {0, 2, 6}, {1, 2, 6} in the first part, {3, 7, 8}, {3, 4, 8}
+in the second."""
+value = [
+    [0, 1, 5, 6],
+    [0, 2, 6],
+    [1, 2, 6],
+    [3, 4, 8],
+    [3, 7, 8],
+]
+[[case.plant]]
+why = "only the 4-cycle"
+value = [[0, 1, 5, 6]]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "k_plexes_2"
+derivation = """The cliques {0, 2, 4, 6} and {1, 2, 3, 5, 7} are maximal (a node of the other clique misses three of
+them). A set with nodes a, b on both sides, neither node 2: a is not adjacent to b nor counts itself, so there is at
+most one on each side, and node 2 is the third: {a, 2, b} for a in 0, 4, 6 and b in 1, 3, 5, 7, twelve sets."""
+value = [
+    [0, 1, 2],
+    [0, 2, 3],
+    [0, 2, 4, 6],
+    [0, 2, 5],
+    [0, 2, 7],
+    [1, 2, 3, 5, 7],
+    [1, 2, 4],
+    [1, 2, 6],
+    [2, 3, 4],
+    [2, 3, 6],
+    [2, 4, 5],
+    [2, 4, 7],
+    [2, 5, 6],
+    [2, 6, 7],
+]
+[[case.plant]]
+why = "the two cliques alone"
+value = [[0, 2, 4, 6], [1, 2, 3, 5, 7]]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "k_plexes_2"
+derivation = """The triangles {0, 1, 2} and {1, 3, 4} of the undirected reading. Four nodes hold one of 0, 2, 3, 4
+without its triangle partner, or miss node 1, and that node has at most one neighbour inside: none. Connected sets
+of three: the triangles and node 1 with one node of each."""
+value = [
+    [0, 1, 2],
+    [0, 1, 3],
+    [0, 1, 4],
+    [1, 2, 3],
+    [1, 2, 4],
+    [1, 3, 4],
+]
+[[case.plant]]
+why = "the triangles alone"
+value = [[0, 1, 2], [1, 3, 4]]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "k_plexes_3_min5"
+derivation = """Five nodes need two neighbours each inside. With 4 or 5 comes the other one and 0 (their only
+neighbours), and with 2 come 1 and 3 (its only ones): {0, 1, 3, 4, 5} is the one set of five that has them, each of
+1 and 3 adjacent to the other and to 0. Six nodes would need three each: node 2 has two."""
+value = [[0, 1, 3, 4, 5]]
+[[case.plant]]
+why = "the size limit read as at most 5: none"
+value = []
+[[case.plant]]
+why = "all six nodes"
+value = [[0, 1, 2, 3, 4, 5]]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "k_plexes_3_min5"
+derivation = """Five nodes need two neighbours each inside; only the 4-cycle {0, 1, 5, 6} has such nodes: none."""
+value = []
+[[case.plant]]
+why = "the first part, where node 2 has one neighbour"
+value = [[0, 1, 2, 5, 6]]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "k_plexes_3_min5"
+derivation = """The clique {1, 2, 3, 5, 7}. A set with a nodes of {0, 4, 6} and b of {1, 3, 5, 7}, both at least 1:
+each node misses at most two others, so a, b <= 2, and five nodes need a = b = 2 with node 2: 3 * 6 = 18 sets. None
+can grow."""
+value = [
+    [0, 1, 2, 3, 4],
+    [0, 1, 2, 3, 6],
+    [0, 1, 2, 4, 5],
+    [0, 1, 2, 4, 7],
+    [0, 1, 2, 5, 6],
+    [0, 1, 2, 6, 7],
+    [0, 2, 3, 4, 5],
+    [0, 2, 3, 4, 7],
+    [0, 2, 3, 5, 6],
+    [0, 2, 3, 6, 7],
+    [0, 2, 4, 5, 7],
+    [0, 2, 5, 6, 7],
+    [1, 2, 3, 4, 6],
+    [1, 2, 3, 5, 7],
+    [1, 2, 4, 5, 6],
+    [1, 2, 4, 6, 7],
+    [2, 3, 4, 5, 6],
+    [2, 3, 4, 6, 7],
+    [2, 4, 5, 6, 7],
+]
+[[case.plant]]
+why = "the clique alone"
+value = [[1, 2, 3, 5, 7]]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "k_plexes_3_min5"
+derivation = """All five nodes of the two triangles that share node 1: each has at least 2 = 5 - 3 neighbours: one
+set."""
+value = [[0, 1, 2, 3, 4]]
+[[case.plant]]
+why = "no set of five"
+value = []

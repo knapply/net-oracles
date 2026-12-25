@@ -1,0 +1,1924 @@
+# Known answers: four small networks drawn by hand, read as contact sequences: paths under a strict and a bounded waiting
+# rule, average temporal distance and closeness, aggregation, event timing. Format: answers/README.md. Checked by
+# scripts/corroboration.py.
+
+[family]
+id = "temporal_hand_networks"
+title = "Four small networks with a cut node, loops, repeated contacts and two parts as contact sequences"
+area = "temporal"
+measure = "latest departure and fastest paths under the strict duration rule and bounded waits; Pan and Saramaki average temporal distance and closeness; aggregation, whole and in a window; burstiness, memory and inter-event times"
+covers = ["undirected and directed contacts", "loops (no step of a path, an event of their node once)", "repeated contacts of a pair, in both directions of an undirected one", "several walks for a pair, each best for some starting times", "unreachable pairs, two parts", "a contact active at the window's edge", "gaps that are all equal (B = -1)"]
+source = """Definitions: Holme and Saramaki (2012), Temporal Networks, Physics Reports 519(3), section 4
+(`holme2012temporal`); Pan and Saramaki (2011), Path lengths, correlations, and centrality in temporal networks,
+Phys. Rev. E 84, 016105, Eqs. 1 and 2 (`pan2011path`); Goh and Barabasi (2008), Burstiness and memory in complex
+systems, EPL 81, 48002, Eqs. 1 and 4 (`goh2008burstiness`). No published table gives these values: the contacts are
+the harness's own (harness/derived/temporal.py)."""
+method = """Edge e of a network with m edges is a contact from s_e = (37 e + 11) mod p, p = max(3, floor(m/3) + 2), to
+s_e + (0, 1, 0, 2, 3, 0, 1)[e mod 7]. The contacts, in the order of the edge list:
+
+  cut_node_multi (undirected, 6 nodes, 11 edges, p = 5; window [0, 4], by duration [0, 7]): 0-3 [1,1], 0-3
+    [3,4], 2-2 [0,0], 2-1 [2,4], 3-2 [4,7], 1-0 [1,1], 2-2 [3,4], 5-4 [0,0], 0-5 [2,3], 3-1 [4,4], 4-0 [1,3].
+  twomode_split (undirected, 9 nodes, 9 edges, p = 5; window [0, 4], by duration [0, 7]): 0-5 [1,1], 1-5 [3,4],
+    0-6 [0,0], 1-6 [2,4], 0-5 [4,7], 2-6 [1,1], 3-7 [3,4], 3-8 [0,0], 4-8 [2,3].
+  two_cliques (undirected, 8 nodes, 16 edges, p = 7; window [0, 6], by duration [0, 8]): 5-7 [4,4], 0-2 [6,7],
+    0-4 [1,1], 0-6 [3,5], 1-2 [5,8], 1-3 [0,0], 1-5 [2,3], 1-7 [4,4], 2-3 [6,7], 2-4 [1,1], 2-5 [3,5], 2-6
+    [5,8], 2-7 [0,0], 3-5 [2,3], 3-7 [4,4], 4-6 [6,7].
+  repeated_arc_dir (directed, 5 nodes, 8 arcs, p = 4; window [0, 3], by duration [0, 6]): 3-1 [3,3], 1-0 [0,1],
+    0-2 [1,1], 4-1 [2,4], 3-4 [3,6], 1-2 [0,0], 4-1 [1,2], 0-1 [2,2].
+
+A contact of an undirected network can be used both ways. A walk leaves at its first contact's start and arrives at its
+last contact's start (traversal zero) or end (traversal by duration); each contact starts no earlier than the arrival
+before it, or after it under the strict rule, and within the stated bounds of the wait. Matrices are written row by row,
+row = origin; inf where no walk leads (-inf for a latest departure).
+
+Average temporal distance: for a start time x in the window [a, b] of length S the latency is the least arrival, over
+the walks that leave at x or later, less x; after the last departure the walks of the next period serve, the least
+arrival of all plus S less x. The distance is its mean over the window: with the departures of the walks listed as cuts,
+each piece from x0 to x1 adds (x1 - x0) (arrival - (x0 + x1)/2), and the sum is divided by S. Closeness of i: the sum of
+1 / tau(i, j) over the other nodes, 0 for an unreachable one, over n - 1."""
+verified_by = ["computed in exact fractions by a separate enumeration of all walks, written from these rules alone; the walks and gaps are printed with each case, so that each value can be followed by hand"]
+signed_by = []
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "temporal_latest_departure_duration_strict"
+derivation = """Each contact arrives at its end and the next one starts after that; the window ends at 7, the last
+end, which stands on the diagonal. The value of a pair is the largest departure. The walks as departure>arrival,
+those that no other walk beats in both, after the node they reach: from 0: 1 1>1, 2 1>4, 3 1>1 3>4, 4 1>3, 5 2>3.
+from 1: 0 1>1, 2 2>4, 3 4>4, 5 1>3. from 2: 1 2>4, 3 4>7. from 3: 0 1>1 3>4, 1 4>4, 2 4>7, 5 1>3. from 4: 0 1>3, 5
+0>0. from 5: 0 2>3, 4 0>0."""
+value = [
+    7, 1, 1, 3, 1, 2,
+    1, 7, 2, 4, "-inf", 1,
+    "-inf", 2, 7, 4, "-inf", "-inf",
+    3, 4, 4, 7, "-inf", 1,
+    1, "-inf", "-inf", "-inf", 7, 0,
+    2, "-inf", "-inf", "-inf", 0, 7,
+]
+[[case.plant]]
+why = "a contact that starts at the end of the one before allowed"
+value = [
+    7, 3, 3, 3, 1, 2,
+    1, 7, 4, 4, 1, 1,
+    "-inf", 2, 7, 4, "-inf", "-inf",
+    3, 4, 4, 7, 1, 1,
+    1, 1, 1, 1, 7, 0,
+    2, 2, 2, 2, 0, 7,
+]
+[[case.plant]]
+why = "the window end with traversal zero, the last start, on the diagonal"
+value = [
+    4, 1, 1, 3, 1, 2,
+    1, 4, 2, 4, "-inf", 1,
+    "-inf", 2, 4, 4, "-inf", "-inf",
+    3, 4, 4, 4, "-inf", 1,
+    1, "-inf", "-inf", "-inf", 4, 0,
+    2, "-inf", "-inf", "-inf", 0, 4,
+]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "temporal_latest_departure_max_wait"
+derivation = """Traversal zero, a wait of 0 or 1 at each node; the window ends at 4, the last start. The value of a
+pair is the largest departure. The walks as departure>arrival, those that no other walk beats in both, after the
+node they reach: from 0: 1 1>1 3>4, 2 1>2 3>4, 3 1>1 3>3, 4 1>1, 5 2>2. from 1: 0 1>1, 2 2>2 4>4, 3 1>1 4>4, 4 1>1,
+5 1>2. from 2: 1 2>2 4>4, 3 4>4. from 3: 0 1>1 3>3, 1 1>1 4>4, 2 1>2 4>4, 4 1>1, 5 1>2. from 4: 0 1>1, 1 1>1, 2 1>2,
+3 1>1, 5 0>0 1>2. from 5: 0 0>1 2>2, 1 0>1 2>4, 2 0>2 2>4, 3 0>1 2>3, 4 0>0."""
+value = [
+    4, 3, 3, 3, 1, 2,
+    1, 4, 4, 4, 1, 1,
+    "-inf", 4, 4, 4, "-inf", "-inf",
+    3, 4, 4, 4, 1, 1,
+    1, 1, 1, 1, 4, 1,
+    2, 2, 2, 2, 0, 4,
+]
+[[case.plant]]
+why = "no wait allowed"
+value = [
+    4, 1, "-inf", 3, 1, 2,
+    1, 4, 4, 4, 1, "-inf",
+    "-inf", 4, 4, 4, "-inf", "-inf",
+    3, 4, 4, 4, 1, "-inf",
+    1, 1, "-inf", 1, 4, 0,
+    2, "-inf", "-inf", "-inf", 0, 4,
+]
+[[case.plant]]
+why = "the diagonal at the window start"
+value = [
+    0, 3, 3, 3, 1, 2,
+    1, 0, 4, 4, 1, 1,
+    "-inf", 4, 0, 4, "-inf", "-inf",
+    3, 4, 4, 0, 1, 1,
+    1, 1, 1, 1, 0, 1,
+    2, 2, 2, 2, 0, 0,
+]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "temporal_fastest_duration_strict"
+derivation = """Each contact arrives at its end and the next one starts after that. The value of a pair is the least
+arrival less departure. The walks as departure>arrival, those that no other walk beats in both, after the node they
+reach: from 0: 1 1>1, 2 1>4, 3 1>1 3>4, 4 1>3, 5 2>3. from 1: 0 1>1, 2 2>4, 3 4>4, 5 1>3. from 2: 1 2>4, 3 4>7. from
+3: 0 1>1 3>4, 1 4>4, 2 4>7, 5 1>3. from 4: 0 1>3, 5 0>0. from 5: 0 2>3, 4 0>0."""
+value = [
+    0, 0, 3, 0, 2, 1,
+    0, 0, 2, 0, "inf", 2,
+    "inf", 2, 0, 3, "inf", "inf",
+    0, 0, 3, 0, "inf", 2,
+    2, "inf", "inf", "inf", 0, 0,
+    1, "inf", "inf", "inf", 0, 0,
+]
+[[case.plant]]
+why = "a contact that starts at the end of the one before allowed"
+value = [
+    0, 0, 3, 0, 2, 1,
+    0, 0, 2, 0, 2, 2,
+    "inf", 2, 0, 2, "inf", "inf",
+    0, 0, 3, 0, 2, 2,
+    2, 3, 6, 3, 0, 0,
+    1, 2, 5, 2, 0, 0,
+]
+[[case.plant]]
+why = "traversal zero"
+value = [
+    0, 0, 1, 0, 0, 0,
+    0, 0, 0, 0, 0, 1,
+    "inf", 0, 0, 0, "inf", "inf",
+    0, 0, 0, 0, 0, 1,
+    0, 0, 1, 0, 0, 0,
+    0, 1, 2, 1, 0, 0,
+]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "temporal_fastest_max_wait"
+derivation = """Traversal zero, a wait of 1 or 2 at each node. The value of a pair is the least arrival less
+departure. The walks as departure>arrival, those that no other walk beats in both, after the node they reach: from
+0: 1 1>1 3>4, 2 1>2 3>4, 3 1>1 3>3, 4 1>1, 5 2>2. from 1: 0 1>1, 2 2>2, 3 1>3 4>4, 5 1>2. from 2: 1 2>2, 3 4>4. from
+3: 0 1>1 3>3, 1 4>4, 2 4>4, 5 1>2. from 4: 0 1>1, 1 1>4, 2 1>4, 3 1>3, 5 0>0 1>2. from 5: 0 0>1 2>2, 1 2>4, 2 2>4, 3
+2>3, 4 0>0."""
+value = [
+    0, 0, 1, 0, 0, 0,
+    0, 0, 0, 0, "inf", 1,
+    "inf", 0, 0, 0, "inf", "inf",
+    0, 0, 0, 0, "inf", 1,
+    0, 3, 3, 2, 0, 0,
+    0, 2, 2, 1, 0, 0,
+]
+[[case.plant]]
+why = "a wait of 0 allowed"
+value = [
+    0, 0, 1, 0, 0, 0,
+    0, 0, 0, 0, 0, 1,
+    "inf", 0, 0, 0, "inf", "inf",
+    0, 0, 0, 0, 0, 1,
+    0, 0, 1, 0, 0, 0,
+    0, 1, 2, 1, 0, 0,
+]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "temporal_average_distance"
+derivation = """Traversal zero, no limit on the wait, window [0, 4], S = 4. The walks as departure>arrival, those
+that no other walk beats in both, after the node they reach: from 0: 1 1>1 3>4, 2 1>2 3>4, 3 1>1 3>3, 4 1>1, 5 2>2.
+from 1: 0 1>1, 2 2>2 4>4, 3 1>1 4>4, 4 1>1, 5 1>2. from 2: 1 2>2 4>4, 3 4>4. from 3: 0 1>1 3>3, 1 1>1 4>4, 2 1>2
+4>4, 4 1>1, 5 1>2. from 4: 0 1>1, 1 1>1, 2 1>2, 3 1>1, 5 0>0 1>2. from 5: 0 0>1 2>2, 1 0>1 2>4, 2 0>2 2>4, 3 0>1
+2>3, 4 0>0."""
+value = [
+    0, "3/2", 2, 1, 2, 2,
+    2, 0, 1, "5/4", 2, 3,
+    "inf", 1, 0, 2, "inf", "inf",
+    1, "5/4", "3/2", 0, 2, 3,
+    2, 2, 3, 2, 0, "3/2",
+    "3/2", "5/2", 3, 2, 2, 0,
+]
+[[case.plant]]
+why = "the fastest duration alone"
+value = [
+    0, 0, 1, 0, 0, 0,
+    0, 0, 0, 0, 0, 1,
+    "inf", 0, 0, 0, "inf", "inf",
+    0, 0, 0, 0, 0, 1,
+    0, 0, 1, 0, 0, 0,
+    0, 1, 2, 1, 0, 0,
+]
+[[case.plant]]
+why = "the latency for a start at the window start only"
+value = [
+    0, 1, 2, 1, 1, 2,
+    1, 0, 2, 1, 1, 2,
+    "inf", 2, 0, 4, "inf", "inf",
+    1, 1, 2, 0, 1, 2,
+    1, 1, 2, 1, 0, 0,
+    1, 1, 2, 1, 0, 0,
+]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "temporal_closeness"
+derivation = """The distances of temporal_average_distance, window [0, 4], S = 4. The distances tau, row by row: 0:
+- 3/2 2 1 2 2; 1: 2 - 1 5/4 2 3; 2: inf 1 - 2 inf inf; 3: 1 5/4 3/2 - 2 3; 4: 2 2 3 2 - 3/2; 5: 3/2 5/2 3 2 2 -.
+Each sum of 1 / tau is divided by n - 1 = 5."""
+value = ["19/30", "47/75", "3/10", "33/50", "1/2", "12/25"]
+[[case.plant]]
+why = "not divided by n - 1"
+value = ["19/6", "47/15", "3/2", "33/10", "5/2", "12/5"]
+[[case.plant]]
+why = "the reciprocal of the mean distance to the nodes reached"
+value = ["10/17", "20/37", "2/3", "4/7", "10/21", "5/11"]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "temporal_closeness_pan_saramaki"
+derivation = """Each contact arrives at its end and the next one starts after that; window [0, 7], S = 7. The walks
+as departure>arrival, those that no other walk beats in both, after the node they reach: from 0: 1 1>1, 2 1>4, 3 1>1
+3>4, 4 1>3, 5 2>3. from 1: 0 1>1, 2 2>4, 3 4>4, 5 1>3. from 2: 1 2>4, 3 4>7. from 3: 0 1>1 3>4, 1 4>4, 2 4>7, 5 1>3.
+from 4: 0 1>3, 5 0>0. from 5: 0 2>3, 4 0>0. The distances tau, row by row: 0: - 7/2 13/2 33/14 11/2 9/2; 1: 7/2 -
+11/2 7/2 inf 11/2; 2: inf 11/2 - 13/2 inf inf; 3: 33/14 7/2 13/2 - inf 11/2; 4: 11/2 inf inf inf - 7/2; 5: 9/2 inf
+inf inf 7/2 -. Each sum of 1 / tau is divided by n - 1 = 5."""
+value = ["11422/45045", "72/385", "48/715", "628/3003", "36/385", "32/315"]
+[[case.plant]]
+why = "the default rule of temporal_closeness"
+value = ["19/30", "47/75", "3/10", "33/50", "1/2", "12/25"]
+[[case.plant]]
+why = "a contact that starts at the end of the one before allowed"
+value = ["3562/12375", "168958/587125", "276/3355", "86054/276375", "16746/95095", "11654/58905"]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "temporal_closeness_max_wait"
+derivation = """Traversal zero, a wait of at most 2 at each node, window [0, 12], S = 12. The walks as
+departure>arrival, those that no other walk beats in both, after the node they reach: from 0: 1 1>1 3>4, 2 1>2 3>4,
+3 1>1 3>3, 4 1>1, 5 2>2. from 1: 0 1>1, 2 2>2 4>4, 3 1>1 4>4, 4 1>1, 5 1>2. from 2: 1 2>2 4>4, 3 4>4. from 3: 0 1>1
+3>3, 1 1>1 4>4, 2 1>2 4>4, 4 1>1, 5 1>2. from 4: 0 1>1, 1 1>1, 2 1>2, 3 1>1, 5 0>0 1>2. from 5: 0 0>1 2>2, 1 0>1
+2>4, 2 0>2 2>4, 3 0>1 2>3, 4 0>0. The distances tau, row by row: 0: - 9/2 16/3 13/3 6 6; 1: 6 - 13/3 15/4 6 7; 2:
+inf 13/3 - 6 inf inf; 3: 13/3 15/4 9/2 - 6 7; 4: 6 6 7 6 - 31/6; 5: 31/6 11/2 19/3 16/3 6 -. Each sum of 1 / tau is
+divided by n - 1 = 5."""
+value = ["1823/9360", "443/2275", "31/390", "8429/40950", "363/2170", "275983/1554960"]
+[[case.plant]]
+why = "the default window"
+value = ["19/30", "47/75", "3/10", "33/50", "1/2", "12/25"]
+[[case.plant]]
+why = "not divided by n - 1"
+value = ["1823/1872", "443/455", "31/78", "8429/8190", "363/434", "275983/310992"]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "temporal_aggregate"
+derivation = """One line per pair of the contact table, in the order of its first contact there: (from, to,
+contacts, total duration, first start, last end). 0-3 has 2 contacts, durations adding up to 1. 2-2 has 2 contacts,
+durations adding up to 1."""
+value = [
+    [0, 3, 2, 1, 1, 4],
+    [2, 2, 2, 1, 0, 4],
+    [2, 1, 1, 2, 2, 4],
+    [3, 2, 1, 3, 4, 7],
+    [1, 0, 1, 0, 1, 1],
+    [5, 4, 1, 0, 0, 0],
+    [0, 5, 1, 1, 2, 3],
+    [3, 1, 1, 0, 4, 4],
+    [4, 0, 1, 2, 1, 3],
+]
+[[case.plant]]
+why = "the last start for the last end"
+value = [
+    [0, 3, 2, 1, 1, 3],
+    [2, 2, 2, 1, 0, 3],
+    [2, 1, 1, 2, 2, 2],
+    [3, 2, 1, 3, 4, 4],
+    [1, 0, 1, 0, 1, 1],
+    [5, 4, 1, 0, 0, 0],
+    [0, 5, 1, 1, 2, 2],
+    [3, 1, 1, 0, 4, 4],
+    [4, 0, 1, 2, 1, 1],
+]
+[[case.plant]]
+why = "the total duration over the span, first start to last end"
+value = [
+    [0, 3, 2, 3, 1, 4],
+    [2, 2, 2, 4, 0, 4],
+    [2, 1, 1, 2, 2, 4],
+    [3, 2, 1, 3, 4, 7],
+    [1, 0, 1, 0, 1, 1],
+    [5, 4, 1, 0, 0, 0],
+    [0, 5, 1, 1, 2, 3],
+    [3, 1, 1, 0, 4, 4],
+    [4, 0, 1, 2, 1, 3],
+]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "temporal_aggregate_window"
+derivation = """The contacts active in [1, 4), an instantaneous one if its time is in it and another if it starts
+before 4 and ends after 1: 0-3 [1, 1], 0-3 [3, 4], 2-1 [2, 4], 1-0 [1, 1], 2-2 [3, 4], 0-5 [2, 3], 4-0 [1, 3].
+Durations are clipped to the window, the first start and the last end are not."""
+value = [
+    [0, 3, 2, 1, 1, 4],
+    [2, 1, 1, 2, 2, 4],
+    [1, 0, 1, 0, 1, 1],
+    [2, 2, 1, 1, 3, 4],
+    [0, 5, 1, 1, 2, 3],
+    [4, 0, 1, 2, 1, 3],
+]
+[[case.plant]]
+why = "the window ignored"
+value = [
+    [0, 3, 2, 1, 1, 4],
+    [2, 2, 2, 1, 0, 4],
+    [2, 1, 1, 2, 2, 4],
+    [3, 2, 1, 3, 4, 7],
+    [1, 0, 1, 0, 1, 1],
+    [5, 4, 1, 0, 0, 0],
+    [0, 5, 1, 1, 2, 3],
+    [3, 1, 1, 0, 4, 4],
+    [4, 0, 1, 2, 1, 3],
+]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "temporal_burstiness_nodes"
+derivation = """Starts of each node's contacts, a loop once, and the gaps between them: 0: 1 1 1 2 3 (gaps 0 0 1 1);
+1: 1 2 4 (gaps 1 2); 2: 0 2 3 4 (gaps 2 1 1); 3: 1 3 4 4 (gaps 2 1 0); 4: 0 1 (gaps 1); 5: 0 2 (gaps 2). B = (sigma
+- mu) / (sigma + mu) of the gaps, sigma the population standard deviation, no value for fewer than two gaps or where
+all are 0; M the correlation of each gap with the next, no value for fewer than three gaps or where either side does
+not vary."""
+value = [
+    [5, 0, "1/2"],
+    [3, "-1/2", "nan"],
+    [4, "(sqrt(2/9) - 4/3)/(sqrt(2/9) + 4/3)", "nan"],
+    [4, "(sqrt(2/3) - 1)/(sqrt(2/3) + 1)", 1],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+]
+[[case.plant]]
+why = "B with the sample standard deviation"
+value = [
+    [5, "(sqrt(1/3) - 1/2)/(sqrt(1/3) + 1/2)", "1/2"],
+    [3, "(sqrt(1/2) - 3/2)/(sqrt(1/2) + 3/2)", "nan"],
+    [4, "(sqrt(1/3) - 4/3)/(sqrt(1/3) + 4/3)", "nan"],
+    [4, 0, 1],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+]
+[[case.plant]]
+why = "contacts at one time counted once"
+value = [
+    [3, -1, "nan"],
+    [3, "-1/2", "nan"],
+    [4, "(sqrt(2/9) - 4/3)/(sqrt(2/9) + 4/3)", "nan"],
+    [3, "-1/2", "nan"],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "temporal_burstiness_pairs"
+derivation = """One line per pair of the contact table, in the order of its first contact there. 0-3 has 2 contacts,
+one gap. 2-2 has 2 contacts, one gap. B needs two gaps and M three: no value for any pair."""
+value = [
+    [0, 3, 2, "nan", "nan"],
+    [2, 2, 2, "nan", "nan"],
+    [2, 1, 1, "nan", "nan"],
+    [3, 2, 1, "nan", "nan"],
+    [1, 0, 1, "nan", "nan"],
+    [5, 4, 1, "nan", "nan"],
+    [0, 5, 1, "nan", "nan"],
+    [3, 1, 1, "nan", "nan"],
+    [4, 0, 1, "nan", "nan"],
+]
+[[case.plant]]
+why = "pairs in node order"
+value = [
+    [0, 3, 2, "nan", "nan"],
+    [0, 5, 1, "nan", "nan"],
+    [1, 0, 1, "nan", "nan"],
+    [2, 1, 1, "nan", "nan"],
+    [2, 2, 2, "nan", "nan"],
+    [3, 1, 1, "nan", "nan"],
+    [3, 2, 1, "nan", "nan"],
+    [4, 0, 1, "nan", "nan"],
+    [5, 4, 1, "nan", "nan"],
+]
+[[case.plant]]
+why = "B = -1 where there is no spread to measure"
+value = [
+    [0, 3, 2, -1, "nan"],
+    [2, 2, 2, -1, "nan"],
+    [2, 1, 1, -1, "nan"],
+    [3, 2, 1, -1, "nan"],
+    [1, 0, 1, -1, "nan"],
+    [5, 4, 1, -1, "nan"],
+    [0, 5, 1, -1, "nan"],
+    [3, 1, 1, -1, "nan"],
+    [4, 0, 1, -1, "nan"],
+]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "temporal_inter_event_nodes"
+derivation = """Starts of each node's contacts, a loop once, and the gaps between them: 0: 1 1 1 2 3 (gaps 0 0 1 1);
+1: 1 2 4 (gaps 1 2); 2: 0 2 3 4 (gaps 2 1 1); 3: 1 3 4 4 (gaps 2 1 0); 4: 0 1 (gaps 1); 5: 0 2 (gaps 2). One line
+(node, gap) for each gap, by node and then time."""
+value = [
+    [0, 0],
+    [0, 0],
+    [0, 1],
+    [0, 1],
+    [1, 1],
+    [1, 2],
+    [2, 2],
+    [2, 1],
+    [2, 1],
+    [3, 2],
+    [3, 1],
+    [3, 0],
+    [4, 1],
+    [5, 2],
+]
+[[case.plant]]
+why = "contacts at one time counted once"
+value = [
+    [0, 1],
+    [0, 1],
+    [1, 1],
+    [1, 2],
+    [2, 2],
+    [2, 1],
+    [2, 1],
+    [3, 2],
+    [3, 1],
+    [4, 1],
+    [5, 2],
+]
+[[case.plant]]
+why = "the gaps in the order of the edge list"
+value = [
+    [0, 2],
+    [0, 2],
+    [0, 1],
+    [0, 1],
+    [1, 1],
+    [1, 3],
+    [2, 2],
+    [2, 2],
+    [2, 1],
+    [3, 2],
+    [3, 1],
+    [3, 0],
+    [4, 1],
+    [5, 2],
+]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "temporal_latest_departure_duration_strict"
+derivation = """Each contact arrives at its end and the next one starts after that; the window ends at 7, the last
+end, which stands on the diagonal. The value of a pair is the largest departure. The walks as departure>arrival,
+those that no other walk beats in both, after the node they reach: from 0: 1 1>4, 2 0>1, 5 1>1 4>7, 6 0>0. from 1: 5
+3>4, 6 2>4. from 2: 1 1>4, 6 1>1. from 3: 4 0>3, 7 3>4, 8 0>0. from 4: 8 2>3. from 5: 0 1>1 4>7, 1 3>4. from 6: 0
+0>0, 1 2>4, 2 1>1, 5 0>1. from 7: 3 3>4. from 8: 3 0>0, 4 2>3, 7 0>4."""
+value = [
+    7, 1, 0, "-inf", "-inf", 4, 0, "-inf", "-inf",
+    "-inf", 7, "-inf", "-inf", "-inf", 3, 2, "-inf", "-inf",
+    "-inf", 1, 7, "-inf", "-inf", "-inf", 1, "-inf", "-inf",
+    "-inf", "-inf", "-inf", 7, 0, "-inf", "-inf", 3, 0,
+    "-inf", "-inf", "-inf", "-inf", 7, "-inf", "-inf", "-inf", 2,
+    4, 3, "-inf", "-inf", "-inf", 7, "-inf", "-inf", "-inf",
+    0, 2, 1, "-inf", "-inf", 0, 7, "-inf", "-inf",
+    "-inf", "-inf", "-inf", 3, "-inf", "-inf", "-inf", 7, "-inf",
+    "-inf", "-inf", "-inf", 0, 2, "-inf", "-inf", 0, 7,
+]
+[[case.plant]]
+why = "a contact that starts at the end of the one before allowed"
+value = [
+    7, 1, 0, "-inf", "-inf", 4, 0, "-inf", "-inf",
+    3, 7, "-inf", "-inf", "-inf", 3, 2, "-inf", "-inf",
+    "-inf", 1, 7, "-inf", "-inf", "-inf", 1, "-inf", "-inf",
+    "-inf", "-inf", "-inf", 7, 0, "-inf", "-inf", 3, 0,
+    "-inf", "-inf", "-inf", "-inf", 7, "-inf", "-inf", "-inf", 2,
+    4, 3, "-inf", "-inf", "-inf", 7, "-inf", "-inf", "-inf",
+    0, 2, 1, "-inf", "-inf", 0, 7, "-inf", "-inf",
+    "-inf", "-inf", "-inf", 3, "-inf", "-inf", "-inf", 7, "-inf",
+    "-inf", "-inf", "-inf", 0, 2, "-inf", "-inf", 0, 7,
+]
+[[case.plant]]
+why = "the window end with traversal zero, the last start, on the diagonal"
+value = [
+    4, 1, 0, "-inf", "-inf", 4, 0, "-inf", "-inf",
+    "-inf", 4, "-inf", "-inf", "-inf", 3, 2, "-inf", "-inf",
+    "-inf", 1, 4, "-inf", "-inf", "-inf", 1, "-inf", "-inf",
+    "-inf", "-inf", "-inf", 4, 0, "-inf", "-inf", 3, 0,
+    "-inf", "-inf", "-inf", "-inf", 4, "-inf", "-inf", "-inf", 2,
+    4, 3, "-inf", "-inf", "-inf", 4, "-inf", "-inf", "-inf",
+    0, 2, 1, "-inf", "-inf", 0, 4, "-inf", "-inf",
+    "-inf", "-inf", "-inf", 3, "-inf", "-inf", "-inf", 4, "-inf",
+    "-inf", "-inf", "-inf", 0, 2, "-inf", "-inf", 0, 4,
+]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "temporal_latest_departure_max_wait"
+derivation = """Traversal zero, a wait of 0 or 1 at each node; the window ends at 4, the last start. The value of a
+pair is the largest departure. The walks as departure>arrival, those that no other walk beats in both, after the
+node they reach: from 0: 1 0>2, 2 0>1, 5 1>1 4>4, 6 0>0. from 1: 0 3>4, 5 3>3, 6 2>2. from 2: 0 1>4, 1 1>2, 5 1>3, 6
+1>1. from 3: 7 3>3, 8 0>0. from 4: 8 2>2. from 5: 0 1>1 4>4, 1 3>3. from 6: 0 0>0 2>4, 1 2>2, 2 1>1, 5 0>1 2>3. from
+7: 3 3>3. from 8: 3 0>0, 4 2>2."""
+value = [
+    4, 0, 0, "-inf", "-inf", 4, 0, "-inf", "-inf",
+    3, 4, "-inf", "-inf", "-inf", 3, 2, "-inf", "-inf",
+    1, 1, 4, "-inf", "-inf", 1, 1, "-inf", "-inf",
+    "-inf", "-inf", "-inf", 4, "-inf", "-inf", "-inf", 3, 0,
+    "-inf", "-inf", "-inf", "-inf", 4, "-inf", "-inf", "-inf", 2,
+    4, 3, "-inf", "-inf", "-inf", 4, "-inf", "-inf", "-inf",
+    2, 2, 1, "-inf", "-inf", 2, 4, "-inf", "-inf",
+    "-inf", "-inf", "-inf", 3, "-inf", "-inf", "-inf", 4, "-inf",
+    "-inf", "-inf", "-inf", 0, 2, "-inf", "-inf", "-inf", 4,
+]
+[[case.plant]]
+why = "the bound on the wait ignored"
+value = [
+    4, 1, 0, "-inf", "-inf", 4, 0, "-inf", "-inf",
+    3, 4, "-inf", "-inf", "-inf", 3, 2, "-inf", "-inf",
+    1, 1, 4, "-inf", "-inf", 1, 1, "-inf", "-inf",
+    "-inf", "-inf", "-inf", 4, 0, "-inf", "-inf", 3, 0,
+    "-inf", "-inf", "-inf", "-inf", 4, "-inf", "-inf", "-inf", 2,
+    4, 3, "-inf", "-inf", "-inf", 4, "-inf", "-inf", "-inf",
+    2, 2, 1, "-inf", "-inf", 2, 4, "-inf", "-inf",
+    "-inf", "-inf", "-inf", 3, "-inf", "-inf", "-inf", 4, "-inf",
+    "-inf", "-inf", "-inf", 0, 2, "-inf", "-inf", 0, 4,
+]
+[[case.plant]]
+why = "no wait allowed"
+value = [
+    4, "-inf", "-inf", "-inf", "-inf", 4, 0, "-inf", "-inf",
+    "-inf", 4, "-inf", "-inf", "-inf", 3, 2, "-inf", "-inf",
+    "-inf", "-inf", 4, "-inf", "-inf", "-inf", 1, "-inf", "-inf",
+    "-inf", "-inf", "-inf", 4, "-inf", "-inf", "-inf", 3, 0,
+    "-inf", "-inf", "-inf", "-inf", 4, "-inf", "-inf", "-inf", 2,
+    4, 3, "-inf", "-inf", "-inf", 4, "-inf", "-inf", "-inf",
+    0, 2, 1, "-inf", "-inf", "-inf", 4, "-inf", "-inf",
+    "-inf", "-inf", "-inf", 3, "-inf", "-inf", "-inf", 4, "-inf",
+    "-inf", "-inf", "-inf", 0, 2, "-inf", "-inf", "-inf", 4,
+]
+[[case.plant]]
+why = "the diagonal at the window start"
+value = [
+    0, 0, 0, "-inf", "-inf", 4, 0, "-inf", "-inf",
+    3, 0, "-inf", "-inf", "-inf", 3, 2, "-inf", "-inf",
+    1, 1, 0, "-inf", "-inf", 1, 1, "-inf", "-inf",
+    "-inf", "-inf", "-inf", 0, "-inf", "-inf", "-inf", 3, 0,
+    "-inf", "-inf", "-inf", "-inf", 0, "-inf", "-inf", "-inf", 2,
+    4, 3, "-inf", "-inf", "-inf", 0, "-inf", "-inf", "-inf",
+    2, 2, 1, "-inf", "-inf", 2, 0, "-inf", "-inf",
+    "-inf", "-inf", "-inf", 3, "-inf", "-inf", "-inf", 0, "-inf",
+    "-inf", "-inf", "-inf", 0, 2, "-inf", "-inf", "-inf", 0,
+]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "temporal_fastest_duration_strict"
+derivation = """Each contact arrives at its end and the next one starts after that. The value of a pair is the least
+arrival less departure. The walks as departure>arrival, those that no other walk beats in both, after the node they
+reach: from 0: 1 1>4, 2 0>1, 5 1>1 4>7, 6 0>0. from 1: 5 3>4, 6 2>4. from 2: 1 1>4, 6 1>1. from 3: 4 0>3, 7 3>4, 8
+0>0. from 4: 8 2>3. from 5: 0 1>1 4>7, 1 3>4. from 6: 0 0>0, 1 2>4, 2 1>1, 5 0>1. from 7: 3 3>4. from 8: 3 0>0, 4
+2>3, 7 0>4."""
+value = [
+    0, 3, 1, "inf", "inf", 0, 0, "inf", "inf",
+    "inf", 0, "inf", "inf", "inf", 1, 2, "inf", "inf",
+    "inf", 3, 0, "inf", "inf", "inf", 0, "inf", "inf",
+    "inf", "inf", "inf", 0, 3, "inf", "inf", 1, 0,
+    "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", 1,
+    0, 1, "inf", "inf", "inf", 0, "inf", "inf", "inf",
+    0, 2, 0, "inf", "inf", 1, 0, "inf", "inf",
+    "inf", "inf", "inf", 1, "inf", "inf", "inf", 0, "inf",
+    "inf", "inf", "inf", 0, 1, "inf", "inf", 4, 0,
+]
+[[case.plant]]
+why = "a contact that starts at the end of the one before allowed"
+value = [
+    0, 3, 1, "inf", "inf", 0, 0, "inf", "inf",
+    4, 0, "inf", "inf", "inf", 1, 2, "inf", "inf",
+    "inf", 3, 0, "inf", "inf", "inf", 0, "inf", "inf",
+    "inf", "inf", "inf", 0, 3, "inf", "inf", 1, 0,
+    "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", 1,
+    0, 1, "inf", "inf", "inf", 0, "inf", "inf", "inf",
+    0, 2, 0, "inf", "inf", 1, 0, "inf", "inf",
+    "inf", "inf", "inf", 1, "inf", "inf", "inf", 0, "inf",
+    "inf", "inf", "inf", 0, 1, "inf", "inf", 4, 0,
+]
+[[case.plant]]
+why = "traversal zero"
+value = [
+    0, 2, 1, "inf", "inf", 0, 0, "inf", "inf",
+    1, 0, "inf", "inf", "inf", 0, 0, "inf", "inf",
+    3, 1, 0, "inf", "inf", 2, 0, "inf", "inf",
+    "inf", "inf", "inf", 0, 2, "inf", "inf", 0, 0,
+    "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", 0,
+    0, 0, "inf", "inf", "inf", 0, "inf", "inf", "inf",
+    0, 0, 0, "inf", "inf", 1, 0, "inf", "inf",
+    "inf", "inf", "inf", 0, "inf", "inf", "inf", 0, "inf",
+    "inf", "inf", "inf", 0, 0, "inf", "inf", 3, 0,
+]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "temporal_fastest_max_wait"
+derivation = """Traversal zero, a wait of 1 or 2 at each node. The value of a pair is the least arrival less
+departure. The walks as departure>arrival, those that no other walk beats in both, after the node they reach: from
+0: 1 0>2 1>3, 2 0>1, 5 1>1 4>4, 6 0>0. from 1: 0 3>4, 5 3>3, 6 2>2. from 2: 0 1>4, 1 1>2, 5 1>3, 6 1>1. from 3: 4
+0>2, 7 3>3, 8 0>0. from 4: 8 2>2. from 5: 0 1>1 4>4, 1 3>3. from 6: 0 0>0 2>4, 1 2>2, 2 1>1, 5 0>1 2>3. from 7: 3
+3>3. from 8: 3 0>0, 4 2>2."""
+value = [
+    0, 2, 1, "inf", "inf", 0, 0, "inf", "inf",
+    1, 0, "inf", "inf", "inf", 0, 0, "inf", "inf",
+    3, 1, 0, "inf", "inf", 2, 0, "inf", "inf",
+    "inf", "inf", "inf", 0, 2, "inf", "inf", 0, 0,
+    "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", 0,
+    0, 0, "inf", "inf", "inf", 0, "inf", "inf", "inf",
+    0, 0, 0, "inf", "inf", 1, 0, "inf", "inf",
+    "inf", "inf", "inf", 0, "inf", "inf", "inf", 0, "inf",
+    "inf", "inf", "inf", 0, 0, "inf", "inf", "inf", 0,
+]
+[[case.plant]]
+why = "the upper bound ignored"
+value = [
+    0, 2, 1, "inf", "inf", 0, 0, "inf", "inf",
+    1, 0, "inf", "inf", "inf", 0, 0, "inf", "inf",
+    3, 1, 0, "inf", "inf", 2, 0, "inf", "inf",
+    "inf", "inf", "inf", 0, 2, "inf", "inf", 0, 0,
+    "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", 0,
+    0, 0, "inf", "inf", "inf", 0, "inf", "inf", "inf",
+    0, 0, 0, "inf", "inf", 1, 0, "inf", "inf",
+    "inf", "inf", "inf", 0, "inf", "inf", "inf", 0, "inf",
+    "inf", "inf", "inf", 0, 0, "inf", "inf", 3, 0,
+]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "temporal_average_distance"
+derivation = """Traversal zero, no limit on the wait, window [0, 4], S = 4. The walks as departure>arrival, those
+that no other walk beats in both, after the node they reach: from 0: 1 0>2 1>3, 2 0>1, 5 1>1 4>4, 6 0>0. from 1: 0
+3>4, 5 3>3, 6 2>2. from 2: 0 1>4, 1 1>2, 5 1>3, 6 1>1. from 3: 4 0>2, 7 3>3, 8 0>0. from 4: 8 2>2. from 5: 0 1>1
+4>4, 1 3>3. from 6: 0 0>0 2>4, 1 2>2, 2 1>1, 5 0>1 2>3. from 7: 3 3>3. from 8: 3 0>0, 4 2>2, 7 0>3."""
+value = [
+    0, "13/4", 3, "inf", "inf", "5/4", 2, "inf", "inf",
+    3, 0, "inf", "inf", "inf", 2, 2, "inf", "inf",
+    5, 3, 0, "inf", "inf", 4, 2, "inf", "inf",
+    "inf", "inf", "inf", 0, 4, "inf", "inf", 2, 2,
+    "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", 2,
+    "5/4", 2, "inf", "inf", "inf", 0, "inf", "inf", "inf",
+    2, 2, 2, "inf", "inf", 2, 0, "inf", "inf",
+    "inf", "inf", "inf", 2, "inf", "inf", "inf", 0, "inf",
+    "inf", "inf", "inf", 2, 2, "inf", "inf", 5, 0,
+]
+[[case.plant]]
+why = "the fastest duration alone"
+value = [
+    0, 2, 1, "inf", "inf", 0, 0, "inf", "inf",
+    1, 0, "inf", "inf", "inf", 0, 0, "inf", "inf",
+    3, 1, 0, "inf", "inf", 2, 0, "inf", "inf",
+    "inf", "inf", "inf", 0, 2, "inf", "inf", 0, 0,
+    "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", 0,
+    0, 0, "inf", "inf", "inf", 0, "inf", "inf", "inf",
+    0, 0, 0, "inf", "inf", 1, 0, "inf", "inf",
+    "inf", "inf", "inf", 0, "inf", "inf", "inf", 0, "inf",
+    "inf", "inf", "inf", 0, 0, "inf", "inf", 3, 0,
+]
+[[case.plant]]
+why = "the latency for a start at the window start only"
+value = [
+    0, 2, 1, "inf", "inf", 1, 0, "inf", "inf",
+    4, 0, "inf", "inf", "inf", 3, 2, "inf", "inf",
+    4, 2, 0, "inf", "inf", 3, 1, "inf", "inf",
+    "inf", "inf", "inf", 0, 2, "inf", "inf", 3, 0,
+    "inf", "inf", "inf", "inf", 0, "inf", "inf", "inf", 2,
+    1, 3, "inf", "inf", "inf", 0, "inf", "inf", "inf",
+    0, 2, 1, "inf", "inf", 1, 0, "inf", "inf",
+    "inf", "inf", "inf", 3, "inf", "inf", "inf", 0, "inf",
+    "inf", "inf", "inf", 0, 2, "inf", "inf", 3, 0,
+]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "temporal_closeness"
+derivation = """The distances of temporal_average_distance, window [0, 4], S = 4. The distances tau, row by row: 0:
+- 13/4 3 inf inf 5/4 2 inf inf; 1: 3 - inf inf inf 2 2 inf inf; 2: 5 3 - inf inf 4 2 inf inf; 3: inf inf inf - 4 inf
+inf 2 2; 4: inf inf inf inf - inf inf inf 2; 5: 5/4 2 inf inf inf - inf inf inf; 6: 2 2 2 inf inf 2 - inf inf; 7:
+inf inf inf 2 inf inf inf - inf; 8: inf inf inf 2 2 inf inf 5 -. Each sum of 1 / tau is divided by n - 1 = 8."""
+value = ["757/3120", "1/6", "77/480", "5/32", "1/16", "13/80", "1/4", "1/16", "3/20"]
+[[case.plant]]
+why = "not divided by n - 1"
+value = ["757/390", "4/3", "77/60", "5/4", "1/2", "13/10", 2, "1/2", "6/5"]
+[[case.plant]]
+why = "the reciprocal of the mean distance to the nodes reached"
+value = ["8/19", "3/7", "2/7", "3/8", "1/2", "8/13", "1/2", "1/2", "1/3"]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "temporal_closeness_pan_saramaki"
+derivation = """Each contact arrives at its end and the next one starts after that; window [0, 7], S = 7. The walks
+as departure>arrival, those that no other walk beats in both, after the node they reach: from 0: 1 1>4, 2 0>1, 5 1>1
+4>7, 6 0>0. from 1: 5 3>4, 6 2>4. from 2: 1 1>4, 6 1>1. from 3: 4 0>3, 7 3>4, 8 0>0. from 4: 8 2>3. from 5: 0 1>1
+4>7, 1 3>4. from 6: 0 0>0, 1 2>4, 2 1>1, 5 0>1. from 7: 3 3>4. from 8: 3 0>0, 4 2>3, 7 0>4. The distances tau, row
+by row: 0: - 13/2 9/2 inf inf 43/14 7/2 inf inf; 1: inf - inf inf inf 9/2 11/2 inf inf; 2: inf 13/2 - inf inf inf
+7/2 inf inf; 3: inf inf inf - 13/2 inf inf 9/2 7/2; 4: inf inf inf inf - inf inf inf 9/2; 5: 43/14 9/2 inf inf inf -
+inf inf inf; 6: 7/2 11/2 7/2 inf inf 9/2 - inf inf; 7: inf inf inf 9/2 inf inf inf - inf; 8: inf inf inf 7/2 9/2 inf
+inf 15/2 -. Each sum of 1 / tau is divided by n - 1 = 8."""
+value = ["8693/70434", "5/99", "5/91", "271/3276", "1/36", "53/774", "169/1386", "1/36", "101/1260"]
+[[case.plant]]
+why = "the default rule of temporal_closeness"
+value = ["757/3120", "1/6", "77/480", "5/32", "1/16", "13/80", "1/4", "1/16", "3/20"]
+[[case.plant]]
+why = "a contact that starts at the end of the one before allowed"
+value = ["8693/70434", "133/1980", "5/91", "271/3276", "1/36", "53/774", "169/1386", "1/36", "101/1260"]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "temporal_closeness_max_wait"
+derivation = """Traversal zero, a wait of at most 2 at each node, window [0, 12], S = 12. The walks as
+departure>arrival, those that no other walk beats in both, after the node they reach: from 0: 1 0>2 1>3, 2 0>1, 5
+1>1 4>4, 6 0>0. from 1: 0 3>4, 5 3>3, 6 2>2. from 2: 0 1>4, 1 1>2, 5 1>3, 6 1>1. from 3: 4 0>2, 7 3>3, 8 0>0. from
+4: 8 2>2. from 5: 0 1>1 4>4, 1 3>3. from 6: 0 0>0 2>4, 1 2>2, 2 1>1, 5 0>1 2>3. from 7: 3 3>3. from 8: 3 0>0, 4 2>2.
+The distances tau, row by row: 0: - 85/12 7 inf inf 15/4 6 inf inf; 1: 7 - inf inf inf 6 6 inf inf; 2: 9 7 - inf inf
+8 6 inf inf; 3: inf inf inf - 8 inf inf 6 6; 4: inf inf inf inf - inf inf inf 6; 5: 15/4 6 inf inf inf - inf inf
+inf; 6: 14/3 6 6 inf inf 16/3 - inf inf; 7: inf inf inf 6 inf inf inf - inf; 8: inf inf inf 6 6 inf inf inf -. Each
+sum of 1 / tau is divided by n - 1 = 8."""
+value = ["2561/28560", "5/84", "275/4032", "11/192", "1/48", "13/240", "247/2688", "1/48", "1/24"]
+[[case.plant]]
+why = "the default window"
+value = ["757/3120", "1/6", "77/480", "5/32", "1/16", "13/80", "1/4", "1/16", "1/8"]
+[[case.plant]]
+why = "not divided by n - 1"
+value = ["2561/3570", "10/21", "275/504", "11/24", "1/6", "13/30", "247/336", "1/6", "1/3"]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "temporal_aggregate"
+derivation = """One line per pair of the contact table, in the order of its first contact there: (from, to,
+contacts, total duration, first start, last end). 0-5 has 2 contacts, durations adding up to 3."""
+value = [
+    [0, 5, 2, 3, 1, 7],
+    [1, 5, 1, 1, 3, 4],
+    [0, 6, 1, 0, 0, 0],
+    [1, 6, 1, 2, 2, 4],
+    [2, 6, 1, 0, 1, 1],
+    [3, 7, 1, 1, 3, 4],
+    [3, 8, 1, 0, 0, 0],
+    [4, 8, 1, 1, 2, 3],
+]
+[[case.plant]]
+why = "the last start for the last end"
+value = [
+    [0, 5, 2, 3, 1, 4],
+    [1, 5, 1, 1, 3, 3],
+    [0, 6, 1, 0, 0, 0],
+    [1, 6, 1, 2, 2, 2],
+    [2, 6, 1, 0, 1, 1],
+    [3, 7, 1, 1, 3, 3],
+    [3, 8, 1, 0, 0, 0],
+    [4, 8, 1, 1, 2, 2],
+]
+[[case.plant]]
+why = "the total duration over the span, first start to last end"
+value = [
+    [0, 5, 2, 6, 1, 7],
+    [1, 5, 1, 1, 3, 4],
+    [0, 6, 1, 0, 0, 0],
+    [1, 6, 1, 2, 2, 4],
+    [2, 6, 1, 0, 1, 1],
+    [3, 7, 1, 1, 3, 4],
+    [3, 8, 1, 0, 0, 0],
+    [4, 8, 1, 1, 2, 3],
+]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "temporal_aggregate_window"
+derivation = """The contacts active in [1, 4), an instantaneous one if its time is in it and another if it starts
+before 4 and ends after 1: 0-5 [1, 1], 1-5 [3, 4], 1-6 [2, 4], 2-6 [1, 1], 3-7 [3, 4], 4-8 [2, 3]. Durations are
+clipped to the window, the first start and the last end are not."""
+value = [
+    [0, 5, 1, 0, 1, 1],
+    [1, 5, 1, 1, 3, 4],
+    [1, 6, 1, 2, 2, 4],
+    [2, 6, 1, 0, 1, 1],
+    [3, 7, 1, 1, 3, 4],
+    [4, 8, 1, 1, 2, 3],
+]
+[[case.plant]]
+why = "the window ignored"
+value = [
+    [0, 5, 2, 3, 1, 7],
+    [1, 5, 1, 1, 3, 4],
+    [0, 6, 1, 0, 0, 0],
+    [1, 6, 1, 2, 2, 4],
+    [2, 6, 1, 0, 1, 1],
+    [3, 7, 1, 1, 3, 4],
+    [3, 8, 1, 0, 0, 0],
+    [4, 8, 1, 1, 2, 3],
+]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "temporal_burstiness_nodes"
+derivation = """Starts of each node's contacts, a loop once, and the gaps between them: 0: 0 1 4 (gaps 1 3); 1: 2 3
+(gaps 1); 2: 1; 3: 0 3 (gaps 3); 4: 2; 5: 1 3 4 (gaps 2 1); 6: 0 1 2 (gaps 1 1); 7: 3; 8: 0 2 (gaps 2). B = (sigma -
+mu) / (sigma + mu) of the gaps, sigma the population standard deviation, no value for fewer than two gaps or where
+all are 0; M the correlation of each gap with the next, no value for fewer than three gaps or where either side does
+not vary."""
+value = [
+    [3, "-1/3", "nan"],
+    [2, "nan", "nan"],
+    [1, "nan", "nan"],
+    [2, "nan", "nan"],
+    [1, "nan", "nan"],
+    [3, "-1/2", "nan"],
+    [3, -1, "nan"],
+    [1, "nan", "nan"],
+    [2, "nan", "nan"],
+]
+[[case.plant]]
+why = "B with the sample standard deviation"
+value = [
+    [3, "(sqrt(2) - 2)/(sqrt(2) + 2)", "nan"],
+    [2, "nan", "nan"],
+    [1, "nan", "nan"],
+    [2, "nan", "nan"],
+    [1, "nan", "nan"],
+    [3, "(sqrt(1/2) - 3/2)/(sqrt(1/2) + 3/2)", "nan"],
+    [3, -1, "nan"],
+    [1, "nan", "nan"],
+    [2, "nan", "nan"],
+]
+[[case.plant]]
+why = "nan wherever the gaps do not vary"
+value = [
+    [3, "-1/3", "nan"],
+    [2, "nan", "nan"],
+    [1, "nan", "nan"],
+    [2, "nan", "nan"],
+    [1, "nan", "nan"],
+    [3, "-1/2", "nan"],
+    [3, "nan", "nan"],
+    [1, "nan", "nan"],
+    [2, "nan", "nan"],
+]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "temporal_burstiness_pairs"
+derivation = """One line per pair of the contact table, in the order of its first contact there. 0-5 has 2 contacts,
+one gap. B needs two gaps and M three: no value for any pair."""
+value = [
+    [0, 5, 2, "nan", "nan"],
+    [1, 5, 1, "nan", "nan"],
+    [0, 6, 1, "nan", "nan"],
+    [1, 6, 1, "nan", "nan"],
+    [2, 6, 1, "nan", "nan"],
+    [3, 7, 1, "nan", "nan"],
+    [3, 8, 1, "nan", "nan"],
+    [4, 8, 1, "nan", "nan"],
+]
+[[case.plant]]
+why = "pairs in node order"
+value = [
+    [0, 5, 2, "nan", "nan"],
+    [0, 6, 1, "nan", "nan"],
+    [1, 5, 1, "nan", "nan"],
+    [1, 6, 1, "nan", "nan"],
+    [2, 6, 1, "nan", "nan"],
+    [3, 7, 1, "nan", "nan"],
+    [3, 8, 1, "nan", "nan"],
+    [4, 8, 1, "nan", "nan"],
+]
+[[case.plant]]
+why = "B = -1 where there is no spread to measure"
+value = [
+    [0, 5, 2, -1, "nan"],
+    [1, 5, 1, -1, "nan"],
+    [0, 6, 1, -1, "nan"],
+    [1, 6, 1, -1, "nan"],
+    [2, 6, 1, -1, "nan"],
+    [3, 7, 1, -1, "nan"],
+    [3, 8, 1, -1, "nan"],
+    [4, 8, 1, -1, "nan"],
+]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "temporal_inter_event_nodes"
+derivation = """Starts of each node's contacts, a loop once, and the gaps between them: 0: 0 1 4 (gaps 1 3); 1: 2 3
+(gaps 1); 2: 1; 3: 0 3 (gaps 3); 4: 2; 5: 1 3 4 (gaps 2 1); 6: 0 1 2 (gaps 1 1); 7: 3; 8: 0 2 (gaps 2). One line
+(node, gap) for each gap, by node and then time."""
+value = [
+    [0, 1],
+    [0, 3],
+    [1, 1],
+    [3, 3],
+    [5, 2],
+    [5, 1],
+    [6, 1],
+    [6, 1],
+    [8, 2],
+]
+[[case.plant]]
+why = "the gaps in the order of the edge list"
+value = [
+    [0, 1],
+    [0, 4],
+    [1, 1],
+    [3, 3],
+    [5, 2],
+    [5, 1],
+    [6, 2],
+    [6, 1],
+    [8, 2],
+]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "temporal_latest_departure_duration_strict"
+derivation = """Each contact arrives at its end and the next one starts after that; the window ends at 8, the last
+end, which stands on the diagonal. The value of a pair is the largest departure. The walks as departure>arrival,
+those that no other walk beats in both, after the node they reach: from 0: 2 6>7, 4 1>1 3>7, 6 3>5. from 1: 2 0>7
+5>8, 3 0>0, 5 2>3, 7 4>4. from 2: 0 6>7, 1 0>4 5>8, 3 0>4 6>7, 4 1>1, 5 0>4 3>5, 6 1>7 5>8, 7 0>0. from 3: 1 0>0, 2
+6>7, 5 2>3, 7 4>4. from 4: 0 1>1, 1 1>8, 2 1>1, 3 1>7, 5 1>5, 6 1>5 6>7. from 5: 0 3>7, 1 2>3, 2 3>5, 3 2>3 3>7, 7
+4>4. from 6: 0 3>5, 2 3>7 5>8, 4 6>7. from 7: 0 0>7, 1 4>4, 2 0>0 4>7, 3 4>4, 4 0>1, 5 4>4, 6 0>7."""
+value = [
+    8, "-inf", 6, "-inf", 3, "-inf", 3, "-inf",
+    "-inf", 8, 5, 0, "-inf", 2, "-inf", 4,
+    6, 5, 8, 6, 1, 3, 5, 0,
+    "-inf", 0, 6, 8, "-inf", 2, "-inf", 4,
+    1, 1, 1, 1, 8, 1, 6, "-inf",
+    3, 2, 3, 3, "-inf", 8, "-inf", 4,
+    3, "-inf", 5, "-inf", 6, "-inf", 8, "-inf",
+    0, 4, 4, 4, 0, 4, 0, 8,
+]
+[[case.plant]]
+why = "a contact that starts at the end of the one before allowed"
+value = [
+    8, 1, 6, 1, 3, 1, 3, "-inf",
+    2, 8, 5, 4, "-inf", 4, 2, 4,
+    6, 5, 8, 6, 1, 3, 5, 0,
+    2, 4, 6, 8, "-inf", 4, 2, 4,
+    1, 1, 1, 1, 8, 1, 6, "-inf",
+    3, 4, 4, 4, "-inf", 8, 3, 4,
+    3, "-inf", 5, "-inf", 6, "-inf", 8, "-inf",
+    0, 4, 4, 4, 0, 4, 0, 8,
+]
+[[case.plant]]
+why = "the window end with traversal zero, the last start, on the diagonal"
+value = [
+    6, "-inf", 6, "-inf", 3, "-inf", 3, "-inf",
+    "-inf", 6, 5, 0, "-inf", 2, "-inf", 4,
+    6, 5, 6, 6, 1, 3, 5, 0,
+    "-inf", 0, 6, 6, "-inf", 2, "-inf", 4,
+    1, 1, 1, 1, 6, 1, 6, "-inf",
+    3, 2, 3, 3, "-inf", 6, "-inf", 4,
+    3, "-inf", 5, "-inf", 6, "-inf", 6, "-inf",
+    0, 4, 4, 4, 0, 4, 0, 6,
+]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "temporal_latest_departure_max_wait"
+derivation = """Traversal zero, a wait of 0 or 1 at each node; the window ends at 6, the last start. The value of a
+pair is the largest departure. The walks as departure>arrival, those that no other walk beats in both, after the
+node they reach: from 0: 2 1>1 6>6, 3 6>6, 4 1>1, 6 3>3. from 1: 0 5>6, 2 2>3 5>5, 3 0>0 2>2 4>4 5>6, 4 5>6, 5 2>2
+4>4, 6 5>5, 7 4>4. from 2: 0 1>1 6>6, 1 3>4 5>5, 3 3>4 6>6, 4 1>1 5>6, 5 3>3, 6 5>5, 7 0>0 3>4. from 3: 0 6>6, 1 0>0
+2>2 4>4, 2 2>3 4>5 6>6, 4 4>6, 5 2>2 4>4, 6 4>5, 7 4>4. from 4: 0 1>1, 2 1>1, 6 6>6. from 5: 0 4>6, 1 2>2 4>4, 2 3>3
+4>5, 3 2>2 4>4, 4 4>6, 6 4>5, 7 4>4. from 6: 0 3>3 5>6, 1 5>5, 2 5>5, 3 5>6, 4 6>6. from 7: 0 0>1 4>6, 1 4>4, 2 0>0
+4>5, 3 4>4, 4 0>1 4>6, 5 4>4, 6 4>5."""
+value = [
+    6, "-inf", 6, 6, 1, "-inf", 3, "-inf",
+    5, 6, 5, 5, 5, 4, 5, 4,
+    6, 5, 6, 6, 5, 3, 5, 3,
+    6, 4, 6, 6, 4, 4, 4, 4,
+    1, "-inf", 1, "-inf", 6, "-inf", 6, "-inf",
+    4, 4, 4, 4, 4, 6, 4, 4,
+    5, 5, 5, 5, 6, "-inf", 6, "-inf",
+    4, 4, 4, 4, 4, 4, 4, 6,
+]
+[[case.plant]]
+why = "the bound on the wait ignored"
+value = [
+    6, 3, 6, 6, 3, 1, 3, 1,
+    5, 6, 5, 5, 5, 4, 5, 4,
+    6, 5, 6, 6, 5, 3, 5, 3,
+    6, 4, 6, 6, 4, 4, 4, 4,
+    1, 1, 1, 1, 6, 1, 6, 1,
+    4, 4, 4, 4, 4, 6, 4, 4,
+    5, 5, 5, 5, 6, "-inf", 6, "-inf",
+    4, 4, 4, 4, 4, 4, 4, 6,
+]
+[[case.plant]]
+why = "no wait allowed"
+value = [
+    6, "-inf", 6, 6, 1, "-inf", 3, "-inf",
+    "-inf", 6, 5, 4, "-inf", 4, 5, 4,
+    6, 5, 6, 6, 1, 3, 5, 0,
+    6, 4, 6, 6, "-inf", 4, "-inf", 4,
+    1, "-inf", 1, "-inf", 6, "-inf", 6, "-inf",
+    "-inf", 4, 3, 4, "-inf", 6, "-inf", 4,
+    3, 5, 5, "-inf", 6, "-inf", 6, "-inf",
+    "-inf", 4, 0, 4, "-inf", 4, "-inf", 6,
+]
+[[case.plant]]
+why = "the diagonal at the window start"
+value = [
+    0, "-inf", 6, 6, 1, "-inf", 3, "-inf",
+    5, 0, 5, 5, 5, 4, 5, 4,
+    6, 5, 0, 6, 5, 3, 5, 3,
+    6, 4, 6, 0, 4, 4, 4, 4,
+    1, "-inf", 1, "-inf", 0, "-inf", 6, "-inf",
+    4, 4, 4, 4, 4, 0, 4, 4,
+    5, 5, 5, 5, 6, "-inf", 0, "-inf",
+    4, 4, 4, 4, 4, 4, 4, 0,
+]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "temporal_fastest_duration_strict"
+derivation = """Each contact arrives at its end and the next one starts after that. The value of a pair is the least
+arrival less departure. The walks as departure>arrival, those that no other walk beats in both, after the node they
+reach: from 0: 2 6>7, 4 1>1 3>7, 6 3>5. from 1: 2 0>7 5>8, 3 0>0, 5 2>3, 7 4>4. from 2: 0 6>7, 1 0>4 5>8, 3 0>4 6>7,
+4 1>1, 5 0>4 3>5, 6 1>7 5>8, 7 0>0. from 3: 1 0>0, 2 6>7, 5 2>3, 7 4>4. from 4: 0 1>1, 1 1>8, 2 1>1, 3 1>7, 5 1>5, 6
+1>5 6>7. from 5: 0 3>7, 1 2>3, 2 3>5, 3 2>3 3>7, 7 4>4. from 6: 0 3>5, 2 3>7 5>8, 4 6>7. from 7: 0 0>7, 1 4>4, 2 0>0
+4>7, 3 4>4, 4 0>1, 5 4>4, 6 0>7."""
+value = [
+    0, "inf", 1, "inf", 0, "inf", 2, "inf",
+    "inf", 0, 3, 0, "inf", 1, "inf", 0,
+    1, 3, 0, 1, 0, 2, 3, 0,
+    "inf", 0, 1, 0, "inf", 1, "inf", 0,
+    0, 7, 0, 6, 0, 4, 1, "inf",
+    4, 1, 2, 1, "inf", 0, "inf", 0,
+    2, "inf", 3, "inf", 1, "inf", 0, "inf",
+    7, 0, 0, 0, 1, 0, 7, 0,
+]
+[[case.plant]]
+why = "a contact that starts at the end of the one before allowed"
+value = [
+    0, 7, 0, 6, 0, 4, 2, "inf",
+    5, 0, 3, 0, "inf", 0, 6, 0,
+    0, 3, 0, 1, 0, 2, 3, 0,
+    5, 0, 1, 0, "inf", 0, 6, 0,
+    0, 7, 0, 6, 0, 4, 1, "inf",
+    4, 0, 2, 0, "inf", 0, 5, 0,
+    2, "inf", 3, "inf", 1, "inf", 0, "inf",
+    1, 0, 0, 0, 1, 0, 5, 0,
+]
+[[case.plant]]
+why = "traversal zero"
+value = [
+    0, 2, 0, 0, 0, 2, 0, 3,
+    1, 0, 0, 0, 1, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 2, 0, 1, 0,
+    0, 3, 0, 3, 0, 2, 0, 3,
+    2, 0, 0, 0, 2, 0, 1, 0,
+    0, 0, 0, 1, 0, "inf", 0, "inf",
+    1, 0, 0, 0, 1, 0, 1, 0,
+]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "temporal_fastest_max_wait"
+derivation = """Traversal zero, a wait of 1 or 2 at each node. The value of a pair is the least arrival less
+departure. The walks as departure>arrival, those that no other walk beats in both, after the node they reach: from
+0: 2 3>5 6>6, 3 3>6, 4 1>1, 6 3>3. from 1: 0 5>6, 2 2>3 5>5, 3 0>0 5>6, 4 2>6, 5 2>2, 6 2>5, 7 4>4. from 2: 0 6>6, 1
+5>5, 3 6>6, 4 1>1 5>6, 5 3>3, 6 5>5, 7 0>0 3>4. from 3: 1 0>0 2>5, 2 2>3 6>6, 4 2>6, 5 2>2, 6 2>5, 7 4>4. from 4: 0
+1>1, 2 1>1, 3 1>6, 5 1>3, 6 1>3 6>6, 7 1>4. from 5: 1 2>2 3>5, 2 3>3, 3 2>2, 4 3>6, 6 3>5, 7 4>4. from 6: 0 3>3 5>6,
+2 5>5, 3 5>6, 4 6>6. from 7: 0 4>6, 1 4>4, 2 0>0 4>5, 3 4>4, 4 0>1, 5 4>4."""
+value = [
+    0, "inf", 0, 3, 0, "inf", 0, "inf",
+    1, 0, 0, 0, 4, 0, 3, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    "inf", 0, 0, 0, 4, 0, 3, 0,
+    0, "inf", 0, 5, 0, 2, 0, 3,
+    "inf", 0, 0, 0, 3, 0, 2, 0,
+    0, "inf", 0, 1, 0, "inf", 0, "inf",
+    2, 0, 0, 0, 1, 0, "inf", 0,
+]
+[[case.plant]]
+why = "a wait of 0 allowed"
+value = [
+    0, 2, 0, 0, 0, 2, 0, 3,
+    1, 0, 0, 0, 1, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 2, 0, 1, 0,
+    0, 3, 0, 3, 0, 2, 0, 3,
+    2, 0, 0, 0, 2, 0, 1, 0,
+    0, 0, 0, 1, 0, "inf", 0, "inf",
+    1, 0, 0, 0, 1, 0, 1, 0,
+]
+[[case.plant]]
+why = "the upper bound ignored"
+value = [
+    0, "inf", 0, 3, 0, "inf", 0, "inf",
+    1, 0, 0, 0, 4, 0, 3, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    4, 0, 0, 0, 4, 0, 3, 0,
+    0, 4, 0, 5, 0, 2, 0, 3,
+    3, 0, 0, 0, 3, 0, 2, 0,
+    0, "inf", 0, 1, 0, "inf", 0, "inf",
+    2, 0, 0, 0, 1, 0, 5, 0,
+]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "temporal_average_distance"
+derivation = """Traversal zero, no limit on the wait, window [0, 6], S = 6. The walks as departure>arrival, those
+that no other walk beats in both, after the node they reach: from 0: 1 1>4 3>5, 2 1>1 3>5 6>6, 3 1>4 6>6, 4 1>1 3>6,
+5 1>3, 6 3>3, 7 1>4. from 1: 0 5>6, 2 2>3 5>5, 3 0>0 2>2 4>4 5>6, 4 5>6, 5 2>2 4>4, 6 5>5, 7 4>4. from 2: 0 1>1 6>6,
+1 3>4 5>5, 3 3>4 6>6, 4 1>1 5>6, 5 3>3, 6 1>3 5>5, 7 0>0 3>4. from 3: 0 6>6, 1 0>0 2>2 4>4, 2 2>3 4>5 6>6, 4 4>6, 5
+2>2 4>4, 6 4>5, 7 4>4. from 4: 0 1>1, 1 1>4, 2 1>1, 3 1>4, 5 1>3, 6 1>3 6>6, 7 1>4. from 5: 0 4>6, 1 2>2 4>4, 2 3>3
+4>5, 3 2>2 4>4, 4 4>6, 6 4>5, 7 4>4. from 6: 0 3>3 5>6, 1 5>5, 2 5>5, 3 5>6, 4 6>6. from 7: 0 0>1 4>6, 1 4>4, 2 0>0
+4>5, 3 4>4, 4 0>1 4>6, 5 0>3 4>4, 6 0>3 4>5."""
+value = [
+    0, "13/3", "11/6", "8/3", "8/3", 5, 3, 6,
+    4, 0, 2, 1, 4, "5/3", 3, 3,
+    "13/6", "7/3", 0, 2, "7/3", 3, "7/3", 2,
+    3, 1, "5/3", 0, 5, "5/3", 4, 3,
+    3, 6, 3, 6, 0, 5, "5/2", 6,
+    5, "5/3", "7/3", "5/3", 5, 0, 4, 3,
+    2, 3, 3, 4, 3, "inf", 0, "inf",
+    "10/3", 3, "7/3", 3, "10/3", "8/3", "10/3", 0,
+]
+[[case.plant]]
+why = "the fastest duration alone"
+value = [
+    0, 2, 0, 0, 0, 2, 0, 3,
+    1, 0, 0, 0, 1, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 2, 0, 1, 0,
+    0, 3, 0, 3, 0, 2, 0, 3,
+    2, 0, 0, 0, 2, 0, 1, 0,
+    0, 0, 0, 1, 0, "inf", 0, "inf",
+    1, 0, 0, 0, 1, 0, 1, 0,
+]
+[[case.plant]]
+why = "the latency for a start at the window start only"
+value = [
+    0, 4, 1, 4, 1, 3, 3, 4,
+    6, 0, 3, 0, 6, 2, 5, 4,
+    1, 4, 0, 4, 1, 3, 3, 0,
+    6, 0, 3, 0, 6, 2, 5, 4,
+    1, 4, 1, 4, 0, 3, 3, 4,
+    6, 2, 3, 2, 6, 0, 5, 4,
+    3, 5, 5, 6, 6, "inf", 0, "inf",
+    1, 4, 0, 4, 1, 3, 3, 0,
+]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "temporal_closeness"
+derivation = """The distances of temporal_average_distance, window [0, 6], S = 6. The distances tau, row by row: 0:
+- 13/3 11/6 8/3 8/3 5 3 6; 1: 4 - 2 1 4 5/3 3 3; 2: 13/6 7/3 - 2 7/3 3 7/3 2; 3: 3 1 5/3 - 5 5/3 4 3; 4: 3 6 3 6 - 5
+5/2 6; 5: 5 5/3 7/3 5/3 5 - 4 3; 6: 2 3 3 4 3 inf - inf; 7: 10/3 3 7/3 3 10/3 8/3 10/3 -. Each sum of 1 / tau is
+divided by n - 1 = 7."""
+value = ["6367/20020", "7/15", "841/1911", "199/420", "53/210", "1097/2940", "1/4", "1991/5880"]
+[[case.plant]]
+why = "not divided by n - 1"
+value = ["6367/2860", "49/15", "841/273", "199/60", "53/30", "1097/420", "7/4", "1991/840"]
+[[case.plant]]
+why = "the reciprocal of the mean distance to the nodes reached"
+value = ["14/51", "3/8", "42/97", "21/58", "2/9", "21/68", "1/3", "1/3"]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "temporal_closeness_pan_saramaki"
+derivation = """Each contact arrives at its end and the next one starts after that; window [0, 8], S = 8. The walks
+as departure>arrival, those that no other walk beats in both, after the node they reach: from 0: 2 6>7, 4 1>1 3>7, 6
+3>5. from 1: 2 0>7 5>8, 3 0>0, 5 2>3, 7 4>4. from 2: 0 6>7, 1 0>4 5>8, 3 0>4 6>7, 4 1>1, 5 0>4 3>5, 6 1>7 5>8, 7
+0>0. from 3: 1 0>0, 2 6>7, 5 2>3, 7 4>4. from 4: 0 1>1, 1 1>8, 2 1>1, 3 1>7, 5 1>5, 6 1>5 6>7. from 5: 0 3>7, 1 2>3,
+2 3>5, 3 2>3 3>7, 7 4>4. from 6: 0 3>5, 2 3>7 5>8, 4 6>7. from 7: 0 0>7, 1 4>4, 2 0>0 4>7, 3 4>4, 4 0>1, 5 4>4, 6
+0>7. The distances tau, row by row: 0: - inf 5 inf 7/2 inf 6 inf; 1: inf - 53/8 4 inf 5 inf 4; 2: 5 11/2 - 17/4 4
+43/8 13/2 4; 3: inf 4 5 - inf 5 inf 4; 4: 4 11 4 10 - 8 17/4 inf; 5: 8 5 6 9/2 inf - inf 4; 6: 6 inf 25/4 inf 5 inf
+- inf; 7: 11 4 7/2 4 5 4 11 -. Each sum of 1 / tau is divided by n - 1 = 7."""
+value = ["137/1470", "451/3710", "1523051/7317310", "9/70", "7863/52360", "347/2520", "79/1050", "2183/10780"]
+[[case.plant]]
+why = "the default rule of temporal_closeness"
+value = ["6367/20020", "7/15", "841/1911", "199/420", "53/210", "1097/2940", "1/4", "1991/5880"]
+[[case.plant]]
+why = "a contact that starts at the end of the one before allowed"
+value = ["10459/64680", "3449/16380", "26513/112574", "1777/8190", "7863/52360", "8465/45864", "79/1050", "1949/8820"]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "temporal_closeness_max_wait"
+derivation = """Traversal zero, a wait of at most 2 at each node, window [0, 12], S = 12. The walks as
+departure>arrival, those that no other walk beats in both, after the node they reach: from 0: 1 1>4 3>5, 2 1>1 3>5
+6>6, 3 1>4 6>6, 4 1>1 3>6, 5 1>3, 6 3>3, 7 1>4. from 1: 0 5>6, 2 2>3 5>5, 3 0>0 2>2 4>4 5>6, 4 5>6, 5 2>2 4>4, 6
+5>5, 7 4>4. from 2: 0 1>1 6>6, 1 3>4 5>5, 3 3>4 6>6, 4 1>1 5>6, 5 3>3, 6 1>3 5>5, 7 0>0 3>4. from 3: 0 6>6, 1 0>0
+2>2 4>4, 2 2>3 4>5 6>6, 4 4>6, 5 2>2 4>4, 6 4>5, 7 4>4. from 4: 0 1>1, 1 1>4, 2 1>1, 3 1>4, 5 1>3, 6 1>3 6>6, 7 1>4.
+from 5: 0 4>6, 1 2>2 4>4, 2 3>3 4>5, 3 2>2 4>4, 4 4>6, 6 4>5, 7 4>4. from 6: 0 3>3 5>6, 1 5>5, 2 5>5, 3 5>6, 4 6>6.
+from 7: 0 0>1 4>6, 1 4>4, 2 0>0 4>5, 3 4>4, 4 0>1 4>6, 5 0>3 4>4, 6 0>3 4>5. The distances tau, row by row: 0: -
+43/6 35/12 29/6 29/6 8 6 9; 1: 7 - 9/2 5/2 7 13/3 6 6; 2: 37/12 31/6 - 9/2 11/3 6 14/3 4; 3: 6 3 23/6 - 8 13/3 7 6;
+4: 6 9 6 9 - 8 17/4 9; 5: 8 13/3 31/6 13/3 8 - 7 6; 6: 9/2 6 6 7 6 inf - inf; 7: 14/3 6 11/3 6 14/3 16/3 17/3 -.
+Each sum of 1 / tau is divided by n - 1 = 7."""
+value = ["4081913/21997080", "6028/28665", "5226355/22256388", "71639/351624", "419/2856", "41117/236964", "109/882", "87877/439824"]
+[[case.plant]]
+why = "the default window"
+value = ["6367/20020", "7/15", "841/1911", "199/420", "53/210", "1097/2940", "1/4", "1991/5880"]
+[[case.plant]]
+why = "not divided by n - 1"
+value = ["4081913/3142440", "6028/4095", "5226355/3179484", "71639/50232", "419/408", "41117/33852", "109/126", "87877/62832"]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "temporal_aggregate"
+derivation = """One line per pair of the contact table, in the order of its first contact there: (from, to,
+contacts, total duration, first start, last end). Every pair has one contact."""
+value = [
+    [5, 7, 1, 0, 4, 4],
+    [0, 2, 1, 1, 6, 7],
+    [0, 4, 1, 0, 1, 1],
+    [0, 6, 1, 2, 3, 5],
+    [1, 2, 1, 3, 5, 8],
+    [1, 3, 1, 0, 0, 0],
+    [1, 5, 1, 1, 2, 3],
+    [1, 7, 1, 0, 4, 4],
+    [2, 3, 1, 1, 6, 7],
+    [2, 4, 1, 0, 1, 1],
+    [2, 5, 1, 2, 3, 5],
+    [2, 6, 1, 3, 5, 8],
+    [2, 7, 1, 0, 0, 0],
+    [3, 5, 1, 1, 2, 3],
+    [3, 7, 1, 0, 4, 4],
+    [4, 6, 1, 1, 6, 7],
+]
+[[case.plant]]
+why = "the last start for the last end"
+value = [
+    [5, 7, 1, 0, 4, 4],
+    [0, 2, 1, 1, 6, 6],
+    [0, 4, 1, 0, 1, 1],
+    [0, 6, 1, 2, 3, 3],
+    [1, 2, 1, 3, 5, 5],
+    [1, 3, 1, 0, 0, 0],
+    [1, 5, 1, 1, 2, 2],
+    [1, 7, 1, 0, 4, 4],
+    [2, 3, 1, 1, 6, 6],
+    [2, 4, 1, 0, 1, 1],
+    [2, 5, 1, 2, 3, 3],
+    [2, 6, 1, 3, 5, 5],
+    [2, 7, 1, 0, 0, 0],
+    [3, 5, 1, 1, 2, 2],
+    [3, 7, 1, 0, 4, 4],
+    [4, 6, 1, 1, 6, 6],
+]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "temporal_aggregate_window"
+derivation = """The contacts active in [1, 4), an instantaneous one if its time is in it and another if it starts
+before 4 and ends after 1: 0-4 [1, 1], 0-6 [3, 5] clipped to 1, 1-5 [2, 3], 2-4 [1, 1], 2-5 [3, 5] clipped to 1, 3-5
+[2, 3]. Durations are clipped to the window, the first start and the last end are not."""
+value = [
+    [0, 4, 1, 0, 1, 1],
+    [0, 6, 1, 1, 3, 5],
+    [1, 5, 1, 1, 2, 3],
+    [2, 4, 1, 0, 1, 1],
+    [2, 5, 1, 1, 3, 5],
+    [3, 5, 1, 1, 2, 3],
+]
+[[case.plant]]
+why = "the window ignored"
+value = [
+    [5, 7, 1, 0, 4, 4],
+    [0, 2, 1, 1, 6, 7],
+    [0, 4, 1, 0, 1, 1],
+    [0, 6, 1, 2, 3, 5],
+    [1, 2, 1, 3, 5, 8],
+    [1, 3, 1, 0, 0, 0],
+    [1, 5, 1, 1, 2, 3],
+    [1, 7, 1, 0, 4, 4],
+    [2, 3, 1, 1, 6, 7],
+    [2, 4, 1, 0, 1, 1],
+    [2, 5, 1, 2, 3, 5],
+    [2, 6, 1, 3, 5, 8],
+    [2, 7, 1, 0, 0, 0],
+    [3, 5, 1, 1, 2, 3],
+    [3, 7, 1, 0, 4, 4],
+    [4, 6, 1, 1, 6, 7],
+]
+[[case.plant]]
+why = "durations not clipped"
+value = [
+    [0, 4, 1, 0, 1, 1],
+    [0, 6, 1, 2, 3, 5],
+    [1, 5, 1, 1, 2, 3],
+    [2, 4, 1, 0, 1, 1],
+    [2, 5, 1, 2, 3, 5],
+    [3, 5, 1, 1, 2, 3],
+]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "temporal_burstiness_nodes"
+derivation = """Starts of each node's contacts, a loop once, and the gaps between them: 0: 1 3 6 (gaps 2 3); 1: 0 2
+4 5 (gaps 2 2 1); 2: 0 1 3 5 5 6 6 (gaps 1 2 2 0 1 0); 3: 0 2 4 6 (gaps 2 2 2); 4: 1 1 6 (gaps 0 5); 5: 2 2 3 4
+(gaps 0 1 1); 6: 3 5 6 (gaps 2 1); 7: 0 4 4 4 (gaps 4 0 0). B = (sigma - mu) / (sigma + mu) of the gaps, sigma the
+population standard deviation, no value for fewer than two gaps or where all are 0; M the correlation of each gap
+with the next, no value for fewer than three gaps or where either side does not vary."""
+value = [
+    [3, "-2/3", "nan"],
+    [4, "(sqrt(2/9) - 5/3)/(sqrt(2/9) + 5/3)", "nan"],
+    [7, "(sqrt(2/3) - 1)/(sqrt(2/3) + 1)", "(0)/sqrt(56/125)"],
+    [4, -1, "nan"],
+    [3, 0, "nan"],
+    [4, "(sqrt(2/9) - 2/3)/(sqrt(2/9) + 2/3)", "nan"],
+    [3, "-1/2", "nan"],
+    [4, "(sqrt(32/9) - 4/3)/(sqrt(32/9) + 4/3)", "nan"],
+]
+[[case.plant]]
+why = "B with the sample standard deviation"
+value = [
+    [3, "(sqrt(1/2) - 5/2)/(sqrt(1/2) + 5/2)", "nan"],
+    [4, "(sqrt(1/3) - 5/3)/(sqrt(1/3) + 5/3)", "nan"],
+    [7, "(sqrt(4/5) - 1)/(sqrt(4/5) + 1)", "(0)/sqrt(56/125)"],
+    [4, -1, "nan"],
+    [3, "(sqrt(25/2) - 5/2)/(sqrt(25/2) + 5/2)", "nan"],
+    [4, "(sqrt(1/3) - 2/3)/(sqrt(1/3) + 2/3)", "nan"],
+    [3, "(sqrt(1/2) - 3/2)/(sqrt(1/2) + 3/2)", "nan"],
+    [4, "(sqrt(16/3) - 4/3)/(sqrt(16/3) + 4/3)", "nan"],
+]
+[[case.plant]]
+why = "nan wherever the gaps do not vary"
+value = [
+    [3, "-2/3", "nan"],
+    [4, "(sqrt(2/9) - 5/3)/(sqrt(2/9) + 5/3)", "nan"],
+    [7, "(sqrt(2/3) - 1)/(sqrt(2/3) + 1)", "(0)/sqrt(56/125)"],
+    [4, "nan", "nan"],
+    [3, 0, "nan"],
+    [4, "(sqrt(2/9) - 2/3)/(sqrt(2/9) + 2/3)", "nan"],
+    [3, "-1/2", "nan"],
+    [4, "(sqrt(32/9) - 4/3)/(sqrt(32/9) + 4/3)", "nan"],
+]
+[[case.plant]]
+why = "contacts at one time counted once"
+value = [
+    [3, "-2/3", "nan"],
+    [4, "(sqrt(2/9) - 5/3)/(sqrt(2/9) + 5/3)", "nan"],
+    [5, "-1/2", "-1/2"],
+    [4, -1, "nan"],
+    [2, "nan", "nan"],
+    [3, -1, "nan"],
+    [3, "-1/2", "nan"],
+    [2, "nan", "nan"],
+]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "temporal_burstiness_pairs"
+derivation = """One line per pair of the contact table, in the order of its first contact there. Every pair has one
+contact. B needs two gaps and M three: no value for any pair."""
+value = [
+    [5, 7, 1, "nan", "nan"],
+    [0, 2, 1, "nan", "nan"],
+    [0, 4, 1, "nan", "nan"],
+    [0, 6, 1, "nan", "nan"],
+    [1, 2, 1, "nan", "nan"],
+    [1, 3, 1, "nan", "nan"],
+    [1, 5, 1, "nan", "nan"],
+    [1, 7, 1, "nan", "nan"],
+    [2, 3, 1, "nan", "nan"],
+    [2, 4, 1, "nan", "nan"],
+    [2, 5, 1, "nan", "nan"],
+    [2, 6, 1, "nan", "nan"],
+    [2, 7, 1, "nan", "nan"],
+    [3, 5, 1, "nan", "nan"],
+    [3, 7, 1, "nan", "nan"],
+    [4, 6, 1, "nan", "nan"],
+]
+[[case.plant]]
+why = "pairs in node order"
+value = [
+    [0, 2, 1, "nan", "nan"],
+    [0, 4, 1, "nan", "nan"],
+    [0, 6, 1, "nan", "nan"],
+    [1, 2, 1, "nan", "nan"],
+    [1, 3, 1, "nan", "nan"],
+    [1, 5, 1, "nan", "nan"],
+    [1, 7, 1, "nan", "nan"],
+    [2, 3, 1, "nan", "nan"],
+    [2, 4, 1, "nan", "nan"],
+    [2, 5, 1, "nan", "nan"],
+    [2, 6, 1, "nan", "nan"],
+    [2, 7, 1, "nan", "nan"],
+    [3, 5, 1, "nan", "nan"],
+    [3, 7, 1, "nan", "nan"],
+    [4, 6, 1, "nan", "nan"],
+    [5, 7, 1, "nan", "nan"],
+]
+[[case.plant]]
+why = "B = -1 where there is no spread to measure"
+value = [
+    [5, 7, 1, -1, "nan"],
+    [0, 2, 1, -1, "nan"],
+    [0, 4, 1, -1, "nan"],
+    [0, 6, 1, -1, "nan"],
+    [1, 2, 1, -1, "nan"],
+    [1, 3, 1, -1, "nan"],
+    [1, 5, 1, -1, "nan"],
+    [1, 7, 1, -1, "nan"],
+    [2, 3, 1, -1, "nan"],
+    [2, 4, 1, -1, "nan"],
+    [2, 5, 1, -1, "nan"],
+    [2, 6, 1, -1, "nan"],
+    [2, 7, 1, -1, "nan"],
+    [3, 5, 1, -1, "nan"],
+    [3, 7, 1, -1, "nan"],
+    [4, 6, 1, -1, "nan"],
+]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "temporal_inter_event_nodes"
+derivation = """Starts of each node's contacts, a loop once, and the gaps between them: 0: 1 3 6 (gaps 2 3); 1: 0 2
+4 5 (gaps 2 2 1); 2: 0 1 3 5 5 6 6 (gaps 1 2 2 0 1 0); 3: 0 2 4 6 (gaps 2 2 2); 4: 1 1 6 (gaps 0 5); 5: 2 2 3 4
+(gaps 0 1 1); 6: 3 5 6 (gaps 2 1); 7: 0 4 4 4 (gaps 4 0 0). One line (node, gap) for each gap, by node and then
+time."""
+value = [
+    [0, 2],
+    [0, 3],
+    [1, 2],
+    [1, 2],
+    [1, 1],
+    [2, 1],
+    [2, 2],
+    [2, 2],
+    [2, 0],
+    [2, 1],
+    [2, 0],
+    [3, 2],
+    [3, 2],
+    [3, 2],
+    [4, 0],
+    [4, 5],
+    [5, 0],
+    [5, 1],
+    [5, 1],
+    [6, 2],
+    [6, 1],
+    [7, 4],
+    [7, 0],
+    [7, 0],
+]
+[[case.plant]]
+why = "contacts at one time counted once"
+value = [
+    [0, 2],
+    [0, 3],
+    [1, 2],
+    [1, 2],
+    [1, 1],
+    [2, 1],
+    [2, 2],
+    [2, 2],
+    [2, 1],
+    [3, 2],
+    [3, 2],
+    [3, 2],
+    [4, 5],
+    [5, 1],
+    [5, 1],
+    [6, 2],
+    [6, 1],
+    [7, 4],
+]
+[[case.plant]]
+why = "the gaps in the order of the edge list"
+value = [
+    [0, 5],
+    [0, 2],
+    [1, 5],
+    [1, 2],
+    [1, 2],
+    [2, 1],
+    [2, 1],
+    [2, 5],
+    [2, 2],
+    [2, 2],
+    [2, 5],
+    [3, 6],
+    [3, 4],
+    [3, 2],
+    [4, 0],
+    [4, 5],
+    [5, 2],
+    [5, 1],
+    [5, 1],
+    [6, 2],
+    [6, 1],
+    [7, 0],
+    [7, 4],
+    [7, 4],
+]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "temporal_latest_departure_duration_strict"
+derivation = """Each contact arrives at its end and the next one starts after that; the window ends at 6, the last
+end, which stands on the diagonal. The value of a pair is the largest departure. The walks as departure>arrival,
+those that no other walk beats in both, after the node they reach: from 0: 1 2>2, 2 1>1. from 1: 0 0>1, 2 0>0. from
+2: none. from 3: 1 3>3, 4 3>6. from 4: 1 1>2 2>4."""
+value = [
+    6, 2, 1, "-inf", "-inf",
+    0, 6, 0, "-inf", "-inf",
+    "-inf", "-inf", 6, "-inf", "-inf",
+    "-inf", 3, "-inf", 6, 3,
+    "-inf", 2, "-inf", "-inf", 6,
+]
+[[case.plant]]
+why = "the window end with traversal zero, the last start, on the diagonal"
+value = [
+    3, 2, 1, "-inf", "-inf",
+    0, 3, 0, "-inf", "-inf",
+    "-inf", "-inf", 3, "-inf", "-inf",
+    "-inf", 3, "-inf", 3, 3,
+    "-inf", 2, "-inf", "-inf", 3,
+]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "temporal_latest_departure_max_wait"
+derivation = """Traversal zero, a wait of 0 or 1 at each node; the window ends at 3, the last start. The value of a
+pair is the largest departure. The walks as departure>arrival, those that no other walk beats in both, after the
+node they reach: from 0: 1 2>2, 2 1>1. from 1: 0 0>0, 2 0>0. from 2: none. from 3: 1 3>3, 4 3>3. from 4: 1 1>1 2>2."""
+value = [
+    3, 2, 1, "-inf", "-inf",
+    0, 3, 0, "-inf", "-inf",
+    "-inf", "-inf", 3, "-inf", "-inf",
+    "-inf", 3, "-inf", 3, 3,
+    "-inf", 2, "-inf", "-inf", 3,
+]
+[[case.plant]]
+why = "the diagonal at the window start"
+value = [
+    0, 2, 1, "-inf", "-inf",
+    0, 0, 0, "-inf", "-inf",
+    "-inf", "-inf", 0, "-inf", "-inf",
+    "-inf", 3, "-inf", 0, 3,
+    "-inf", 2, "-inf", "-inf", 0,
+]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "temporal_fastest_duration_strict"
+derivation = """Each contact arrives at its end and the next one starts after that. The value of a pair is the least
+arrival less departure. The walks as departure>arrival, those that no other walk beats in both, after the node they
+reach: from 0: 1 2>2, 2 1>1. from 1: 0 0>1, 2 0>0. from 2: none. from 3: 1 3>3, 4 3>6. from 4: 1 1>2 2>4."""
+value = [
+    0, 0, 0, "inf", "inf",
+    1, 0, 0, "inf", "inf",
+    "inf", "inf", 0, "inf", "inf",
+    "inf", 0, "inf", 0, 3,
+    "inf", 1, "inf", "inf", 0,
+]
+[[case.plant]]
+why = "traversal zero"
+value = [
+    0, 0, 0, "inf", "inf",
+    0, 0, 0, "inf", "inf",
+    "inf", "inf", 0, "inf", "inf",
+    "inf", 0, "inf", 0, 0,
+    "inf", 0, "inf", "inf", 0,
+]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "temporal_fastest_max_wait"
+derivation = """Traversal zero, a wait of 1 or 2 at each node. The value of a pair is the least arrival less
+departure. The walks as departure>arrival, those that no other walk beats in both, after the node they reach: from
+0: 1 2>2, 2 1>1. from 1: 0 0>0, 2 0>0. from 2: none. from 3: 1 3>3, 4 3>3. from 4: 1 1>1 2>2."""
+value = [
+    0, 0, 0, "inf", "inf",
+    0, 0, 0, "inf", "inf",
+    "inf", "inf", 0, "inf", "inf",
+    "inf", 0, "inf", 0, 0,
+    "inf", 0, "inf", "inf", 0,
+]
+[[case.plant]]
+why = "the arcs read as undirected"
+value = [
+    0, 0, 0, 1, 1,
+    0, 0, 0, 0, 0,
+    0, 0, 0, 2, 1,
+    "inf", 0, "inf", 0, 0,
+    1, 0, "inf", 0, 0,
+]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "temporal_average_distance"
+derivation = """Traversal zero, no limit on the wait, window [0, 3], S = 3. The walks as departure>arrival, those
+that no other walk beats in both, after the node they reach: from 0: 1 2>2, 2 1>1. from 1: 0 0>0, 2 0>0. from 2:
+none. from 3: 1 3>3, 4 3>3. from 4: 1 1>1 2>2."""
+value = [
+    0, "3/2", "3/2", "inf", "inf",
+    "3/2", 0, "3/2", "inf", "inf",
+    "inf", "inf", 0, "inf", "inf",
+    "inf", "3/2", "inf", 0, "3/2",
+    "inf", "5/6", "inf", "inf", 0,
+]
+[[case.plant]]
+why = "the fastest duration alone"
+value = [
+    0, 0, 0, "inf", "inf",
+    0, 0, 0, "inf", "inf",
+    "inf", "inf", 0, "inf", "inf",
+    "inf", 0, "inf", 0, 0,
+    "inf", 0, "inf", "inf", 0,
+]
+[[case.plant]]
+why = "the latency for a start at the window start only"
+value = [
+    0, 2, 1, "inf", "inf",
+    0, 0, 0, "inf", "inf",
+    "inf", "inf", 0, "inf", "inf",
+    "inf", 3, "inf", 0, 3,
+    "inf", 1, "inf", "inf", 0,
+]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "temporal_closeness"
+derivation = """The distances of temporal_average_distance, window [0, 3], S = 3. The distances tau, row by row: 0:
+- 3/2 3/2 inf inf; 1: 3/2 - 3/2 inf inf; 2: inf inf - inf inf; 3: inf 3/2 inf - 3/2; 4: inf 5/6 inf inf -. Each sum
+of 1 / tau is divided by n - 1 = 4."""
+value = ["1/3", "1/3", 0, "1/3", "3/10"]
+[[case.plant]]
+why = "not divided by n - 1"
+value = ["4/3", "4/3", 0, "4/3", "6/5"]
+[[case.plant]]
+why = "the reciprocal of the mean distance to the nodes reached"
+value = ["2/3", "2/3", 0, "2/3", "6/5"]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "temporal_closeness_pan_saramaki"
+derivation = """Each contact arrives at its end and the next one starts after that; window [0, 6], S = 6. The walks
+as departure>arrival, those that no other walk beats in both, after the node they reach: from 0: 1 2>2, 2 1>1. from
+1: 0 0>1, 2 0>0. from 2: none. from 3: 1 3>3, 4 3>6. from 4: 1 1>2 2>4. The distances tau, row by row: 0: - 3 3 inf
+inf; 1: 4 - 3 inf inf; 2: inf inf - inf inf; 3: inf 3 inf - 6; 4: inf 10/3 inf inf -. Each sum of 1 / tau is divided
+by n - 1 = 4."""
+value = ["1/6", "7/48", 0, "1/8", "3/40"]
+[[case.plant]]
+why = "the default rule of temporal_closeness"
+value = ["1/3", "1/3", 0, "1/3", "3/10"]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "temporal_closeness_max_wait"
+derivation = """Traversal zero, a wait of at most 2 at each node, window [0, 12], S = 12. The walks as
+departure>arrival, those that no other walk beats in both, after the node they reach: from 0: 1 2>2, 2 1>1. from 1:
+0 0>0, 2 0>0. from 2: none. from 3: 1 3>3, 4 3>3. from 4: 1 1>1 2>2. The distances tau, row by row: 0: - 6 6 inf
+inf; 1: 6 - 6 inf inf; 2: inf inf - inf inf; 3: inf 6 inf - 6; 4: inf 61/12 inf inf -. Each sum of 1 / tau is
+divided by n - 1 = 4."""
+value = ["1/12", "1/12", 0, "1/12", "3/61"]
+[[case.plant]]
+why = "the default window"
+value = ["1/3", "1/3", 0, "1/3", "3/10"]
+[[case.plant]]
+why = "not divided by n - 1"
+value = ["1/3", "1/3", 0, "1/3", "12/61"]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "temporal_aggregate"
+derivation = """One line per pair of the contact table, in the order of its first contact there: (from, to,
+contacts, total duration, first start, last end). 4-1 has 2 contacts, durations adding up to 3."""
+value = [
+    [3, 1, 1, 0, 3, 3],
+    [1, 0, 1, 1, 0, 1],
+    [0, 2, 1, 0, 1, 1],
+    [4, 1, 2, 3, 1, 4],
+    [3, 4, 1, 3, 3, 6],
+    [1, 2, 1, 0, 0, 0],
+    [0, 1, 1, 0, 2, 2],
+]
+[[case.plant]]
+why = "the last start for the last end"
+value = [
+    [3, 1, 1, 0, 3, 3],
+    [1, 0, 1, 1, 0, 0],
+    [0, 2, 1, 0, 1, 1],
+    [4, 1, 2, 3, 1, 2],
+    [3, 4, 1, 3, 3, 3],
+    [1, 2, 1, 0, 0, 0],
+    [0, 1, 1, 0, 2, 2],
+]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "temporal_aggregate_window"
+derivation = """The contacts active in [1, 4), an instantaneous one if its time is in it and another if it starts
+before 4 and ends after 1: 3-1 [3, 3], 0-2 [1, 1], 4-1 [2, 4], 3-4 [3, 6] clipped to 1, 4-1 [1, 2], 0-1 [2, 2].
+Durations are clipped to the window, the first start and the last end are not."""
+value = [
+    [3, 1, 1, 0, 3, 3],
+    [0, 2, 1, 0, 1, 1],
+    [4, 1, 2, 3, 1, 4],
+    [3, 4, 1, 1, 3, 6],
+    [0, 1, 1, 0, 2, 2],
+]
+[[case.plant]]
+why = "the window ignored"
+value = [
+    [3, 1, 1, 0, 3, 3],
+    [1, 0, 1, 1, 0, 1],
+    [0, 2, 1, 0, 1, 1],
+    [4, 1, 2, 3, 1, 4],
+    [3, 4, 1, 3, 3, 6],
+    [1, 2, 1, 0, 0, 0],
+    [0, 1, 1, 0, 2, 2],
+]
+[[case.plant]]
+why = "durations not clipped"
+value = [
+    [3, 1, 1, 0, 3, 3],
+    [0, 2, 1, 0, 1, 1],
+    [4, 1, 2, 3, 1, 4],
+    [3, 4, 1, 3, 3, 6],
+    [0, 1, 1, 0, 2, 2],
+]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "temporal_burstiness_nodes"
+derivation = """Starts of each node's contacts, a loop once, and the gaps between them: 0: 0 1 2 (gaps 1 1); 1: 0 0
+1 2 2 3 (gaps 0 1 1 0 1); 2: 0 1 (gaps 1); 3: 3 3 (gaps 0); 4: 1 2 3 (gaps 1 1). B = (sigma - mu) / (sigma + mu) of
+the gaps, sigma the population standard deviation, no value for fewer than two gaps or where all are 0; M the
+correlation of each gap with the next, no value for fewer than three gaps or where either side does not vary."""
+value = [
+    [3, -1, "nan"],
+    [6, "(sqrt(6/25) - 3/5)/(sqrt(6/25) + 3/5)", "(-1/8)/sqrt(3/64)"],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+    [3, -1, "nan"],
+]
+[[case.plant]]
+why = "B with the sample standard deviation"
+value = [
+    [3, -1, "nan"],
+    [6, "(sqrt(3/10) - 3/5)/(sqrt(3/10) + 3/5)", "(-1/8)/sqrt(3/64)"],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+    [3, -1, "nan"],
+]
+[[case.plant]]
+why = "nan wherever the gaps do not vary"
+value = [
+    [3, "nan", "nan"],
+    [6, "(sqrt(6/25) - 3/5)/(sqrt(6/25) + 3/5)", "(-1/8)/sqrt(3/64)"],
+    [2, "nan", "nan"],
+    [2, "nan", "nan"],
+    [3, "nan", "nan"],
+]
+[[case.plant]]
+why = "contacts at one time counted once"
+value = [
+    [3, -1, "nan"],
+    [4, -1, "nan"],
+    [2, "nan", "nan"],
+    [1, "nan", "nan"],
+    [3, -1, "nan"],
+]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "temporal_burstiness_pairs"
+derivation = """One line per pair of the contact table, in the order of its first contact there. 4-1 has 2 contacts,
+one gap. B needs two gaps and M three: no value for any pair."""
+value = [
+    [3, 1, 1, "nan", "nan"],
+    [1, 0, 1, "nan", "nan"],
+    [0, 2, 1, "nan", "nan"],
+    [4, 1, 2, "nan", "nan"],
+    [3, 4, 1, "nan", "nan"],
+    [1, 2, 1, "nan", "nan"],
+    [0, 1, 1, "nan", "nan"],
+]
+[[case.plant]]
+why = "pairs in node order"
+value = [
+    [0, 1, 1, "nan", "nan"],
+    [0, 2, 1, "nan", "nan"],
+    [1, 0, 1, "nan", "nan"],
+    [1, 2, 1, "nan", "nan"],
+    [3, 1, 1, "nan", "nan"],
+    [3, 4, 1, "nan", "nan"],
+    [4, 1, 2, "nan", "nan"],
+]
+[[case.plant]]
+why = "B = -1 where there is no spread to measure"
+value = [
+    [3, 1, 1, -1, "nan"],
+    [1, 0, 1, -1, "nan"],
+    [0, 2, 1, -1, "nan"],
+    [4, 1, 2, -1, "nan"],
+    [3, 4, 1, -1, "nan"],
+    [1, 2, 1, -1, "nan"],
+    [0, 1, 1, -1, "nan"],
+]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "temporal_inter_event_nodes"
+derivation = """Starts of each node's contacts, a loop once, and the gaps between them: 0: 0 1 2 (gaps 1 1); 1: 0 0
+1 2 2 3 (gaps 0 1 1 0 1); 2: 0 1 (gaps 1); 3: 3 3 (gaps 0); 4: 1 2 3 (gaps 1 1). One line (node, gap) for each gap,
+by node and then time."""
+value = [
+    [0, 1],
+    [0, 1],
+    [1, 0],
+    [1, 1],
+    [1, 1],
+    [1, 0],
+    [1, 1],
+    [2, 1],
+    [3, 0],
+    [4, 1],
+    [4, 1],
+]
+[[case.plant]]
+why = "contacts at one time counted once"
+value = [
+    [0, 1],
+    [0, 1],
+    [1, 1],
+    [1, 1],
+    [1, 1],
+    [2, 1],
+    [4, 1],
+    [4, 1],
+]
+[[case.plant]]
+why = "the gaps in the order of the edge list"
+value = [
+    [0, 1],
+    [0, 1],
+    [1, 3],
+    [1, 2],
+    [1, 2],
+    [1, 1],
+    [1, 1],
+    [2, 1],
+    [3, 0],
+    [4, 1],
+    [4, 2],
+]

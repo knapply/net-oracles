@@ -1048,3 +1048,385 @@ value = [[0, 0]]
 [[case.plant]]
 why = "all nodes kept"
 value = [[0, 5]]
+
+# The four networks drawn by hand to hold what the others lack: a cut node with a repeated edge and loops, a two-mode
+# network in two parts, two cliques that share a node, a digraph with a repeated arc.
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "ap_node_connectivity"
+derivation = """Connected; simple degrees 4 3 2 3 2 2, so K starts at 2 with node 2. Node 4 is no neighbour of 2,
+and every path from 2 to 4 goes through node 0, which cuts {1, 2, 3} from {4, 5}: after one path node 0 is used up,
+one path, K = 1. A search in a connected graph finds at least one path: 1."""
+value = 1
+[[case.plant]]
+why = "the least degree"
+value = 2
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "ap_node_connectivity"
+derivation = """Two parts, {0, 1, 2, 5, 6} and {3, 4, 7, 8}: not connected, 0."""
+value = 0
+[[case.plant]]
+why = "the least degree"
+value = 1
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "ap_node_connectivity"
+derivation = """Connected; the least degree is 3 (nodes 0, 4, 6), so K starts at 3 with node 0. Node 1 is no
+neighbour of 0, and every path from 0 to 1 goes through node 2, the one node the two cliques share: one path, K = 1,
+and no search finds fewer: 1."""
+value = 1
+[[case.plant]]
+why = "the least degree"
+value = 3
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "ap_node_connectivity"
+derivation = """Read as undirected: the triangles 0 1 2 and 1 3 4, which share node 1. The least degree is 2 (node
+0). Node 3 is no neighbour of 0, and every path from 0 to 3 goes through node 1: one path, 1."""
+value = 1
+[[case.plant]]
+why = "the least degree"
+value = 2
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "ap_node_connectivity_any"
+derivation = """The two loops of node 2 are kept and count in its degree for the pivot (4), so the pivot is node 4
+(degree 2); the least degree without loops is 2, K = 2. Node 1 is no neighbour of 4, and every path between them
+goes through node 0: one path, 1."""
+value = 1
+[[case.plant]]
+why = "the least degree"
+value = 2
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "ap_node_connectivity_any"
+derivation = """Not connected: 0."""
+value = 0
+[[case.plant]]
+why = "the least degree"
+value = 1
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "ap_node_connectivity_any"
+derivation = """No loop and no repeated edge, so as ap_node_connectivity: node 2 is on every path from 0 to 1, 1."""
+value = 1
+[[case.plant]]
+why = "the least degree"
+value = 3
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "ap_node_connectivity_any"
+derivation = """Weakly connected. Node 2 has no arc out and node 3 none in, so the least of the out- and in-degrees
+is 0 and K starts at 0, which no search raises: 0."""
+value = 0
+[[case.plant]]
+why = "the network read as undirected"
+value = 1
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "ap_node_connectivity_any_networkx"
+derivation = """The least degree with loops counted twice is 2 (nodes 4 and 5; node 2 has 4), K = 2, the pivot is
+node 4. Every path from 4 to 1 goes through node 0: one path, 1."""
+value = 1
+[[case.plant]]
+why = "the least degree"
+value = 2
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "ap_node_connectivity_any_networkx"
+derivation = """Not connected: 0."""
+value = 0
+[[case.plant]]
+why = "the least degree"
+value = 1
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "ap_node_connectivity_any_networkx"
+derivation = """As ap_node_connectivity: K starts at 3 with node 0, and node 2 is on every path from 0 to 1: 1."""
+value = 1
+[[case.plant]]
+why = "the least degree"
+value = 3
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "ap_node_connectivity_any_networkx"
+derivation = """Weakly connected. Out- plus in-degrees, the repeated arc once: node 0 2 + 1 = 3, 1 2 + 3 = 5, 2 0 +
+2 = 2, 3 2 + 0 = 2, 4 1 + 1 = 2, so K starts at 2 with node 2. Node 3 is no neighbour of 2, and node 2 has no arc
+out: no path, 0."""
+value = 0
+[[case.plant]]
+why = "the least degree"
+value = 2
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "ap_local_connectivity"
+derivation = """local(0, 5): at most min(4, 2) = 2 paths: 0-5, then 0-4-5: 2. local(5, 1), at most min(2, 3, 2) = 2:
+every path leaves {4, 5} through node 0, so 5-0-1 is the only one: 1."""
+value = [2, 1]
+[[case.plant]]
+why = "the direct edge 0-5 not counted"
+value = [1, 1]
+[[case.plant]]
+why = "local(5, 1) taken at its cap"
+value = [2, 2]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "ap_local_connectivity"
+derivation = """n - 1 = 8 is in the part {3, 4, 7, 8}, nodes 0 and 1 in the other: no path in either call."""
+value = [0, 0]
+[[case.plant]]
+why = "-1 for disconnected endpoints"
+value = [-1, -1]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "ap_local_connectivity"
+derivation = """local(0, 7): every path goes through node 2: 1. local(7, 1), capped at 2: 7-1, then one through node
+2, 3 or 5, such as 7-2-1: 2."""
+value = [1, 2]
+[[case.plant]]
+why = "the cap ignored: 7-1 and one path through each of 2, 3, 5"
+value = [1, 4]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "ap_local_connectivity"
+derivation = """The triangles 0 1 2 and 1 3 4 of the undirected reading. local(0, 4): every path goes through node
+1: 1. local(4, 1), at most min(2, 4, 2) = 2: 4-1 and 4-3-1: 2."""
+value = [1, 2]
+[[case.plant]]
+why = "the detour 4-3-1 not found"
+value = [1, 1]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "ap_dominating_set"
+derivation = """Weights 0 1 2 0 1 2. Node 0 costs 0: take it, covering 0, 1, 3, 4, 5. Node 2 is left; node 3 covers
+it at cost 0 (node 1 at 1, node 2 at 2): {0, 3}."""
+value = [0, 3]
+[[case.plant]]
+why = "the cover stopped before node 2"
+value = [0]
+[[case.plant]]
+why = "node 1 taken for node 2"
+value = [0, 1]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "ap_dominating_set"
+derivation = """Weights 0 1 2 0 1 2 0 1 2. Node 0 costs 0: covers 0, 5, 6. Node 3 costs 0: covers 3, 7, 8. Node 6
+costs 0: covers 1, 2. Node 4 is left: node 4 itself costs 1/1, node 8 costs 2/1: take 4. {0, 3, 4, 6}."""
+value = [0, 3, 4, 6]
+[[case.plant]]
+why = "node 8 taken for node 4"
+value = [0, 3, 6, 8]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "ap_dominating_set"
+derivation = """Weights 0 1 2 0 1 2 0 1. Node 0 costs 0: covers 0, 2, 4, 6. Node 3 costs 0: covers 1, 3, 5, 7. {0,
+3}."""
+value = [0, 3]
+[[case.plant]]
+why = "the smallest set by size, node 2 alone"
+value = [2]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "ap_dominating_set"
+derivation = """Weights 0 1 2 0 1, undirected reading. Node 0 costs 0: covers 0, 1, 2. Node 3 costs 0: covers 3, 4.
+{0, 3}."""
+value = [0, 3]
+[[case.plant]]
+why = "the smallest set by size, node 1 alone"
+value = [1]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "ap_vertex_cover"
+derivation = """Costs 1 2 3 4 1 2; edges 0-1, 0-3, 0-4, 0-5, 1-2, 1-3, 2-3, 4-5. 0-1 takes 0 (cost(1) = 1), which
+covers the next three; 1-2: 1 <= 3, take 1 (cost(2) = 2); 1-3 covered; 2-3: 2 <= 4, take 2; 4-5: 1 <= 2, take 4. {0,
+1, 2, 4}."""
+value = [0, 1, 2, 4]
+[[case.plant]]
+why = "node 5 for node 4"
+value = [0, 1, 2, 5]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "ap_vertex_cover"
+derivation = """Costs 1 2 3 4 1 2 3 4 1; edges 0-5, 0-6, 1-5, 1-6, 2-6, 3-7, 3-8, 4-8. 0-5: 1 <= 2, take 0 (cost(5)
+= 1); 0-6 covered; 1-5: 2 > 1, take 5 (cost(1) = 1); 1-6: 1 <= 3, take 1 (cost(6) = 2); 2-6: 3 > 2, take 6; 3-7: 4
+<= 4, take 3; 3-8 covered; 4-8: 1 <= 1, take 4. {0, 1, 3, 4, 5, 6}."""
+value = [0, 1, 3, 4, 5, 6]
+[[case.plant]]
+why = "costs not lowered along the way: 1 taken on 1-5"
+value = [0, 1, 2, 3, 4]
+[[case.plant]]
+why = "the later end taken on the tie 4-8"
+value = [0, 1, 3, 5, 6, 8]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "ap_vertex_cover"
+derivation = """Costs 1 2 3 4 1 2 3 4. 0-2: 1 <= 3, take 0 (cost(2) = 2), covering 0-4 and 0-6; 1-2: 2 <= 2, take 1
+(cost(2) = 0), covering 1-3, 1-5, 1-7; 2-3: 0 <= 4, take 2, covering 2-4 to 2-7; 3-5: 4 > 2, take 5 (cost(3) = 2);
+3-7: 2 <= 4, take 3; 4-6: 1 <= 3, take 4; 5-7 covered. {0, 1, 2, 3, 4, 5}."""
+value = [0, 1, 2, 3, 4, 5]
+[[case.plant]]
+why = "node 7 taken for node 3"
+value = [0, 1, 2, 4, 5, 7]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "ap_vertex_cover"
+derivation = """Costs 1 2 3 4 1; edges 0-1, 0-2, 1-2, 1-3, 1-4, 3-4 of the undirected reading. 0-1 takes 0 (cost(1)
+= 1); 0-2 covered; 1-2: 1 <= 3, take 1, covering 1-3 and 1-4; 3-4: 4 > 1, take 4. {0, 1, 4}."""
+value = [0, 1, 4]
+[[case.plant]]
+why = "node 3 for node 4"
+value = [0, 1, 3]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "ap_treewidth"
+derivation = """The neighbours of 2 (1, 3), of 4 (0, 5) and of 5 (0, 4) are adjacent: fill-in 0 at degree 2. Node 2
+first: bag {1, 2, 3}. Then 1 (neighbours 0, 3): {0, 1, 3}. Then 3 (degree 1): {0, 3}. The triangle {0, 4, 5} is
+left: the first bag. Four bags, width 2."""
+value = [[2, 4]]
+[[case.plant]]
+why = "the bag {0, 3} merged into {0, 1, 3}"
+value = [[2, 3]]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "ap_treewidth"
+derivation = """Degree 1 and fill-in 0: node 2, bag {2, 6}; node 4, {4, 8}; node 7, {3, 7} (before node 8, by
+order); node 3, {3, 8}; node 8 alone, {8}. The 4-cycle 0-5-1-6 is left, each node with one missing edge: node 0, bag
+{0, 5, 6}, which joins 5 and 6; {1, 5, 6} is then a clique, the first bag. Seven bags, width 2."""
+value = [[2, 7]]
+[[case.plant]]
+why = "the bag {8} left out"
+value = [[2, 6]]
+[[case.plant]]
+why = "width 1, as if the 4-cycle were a tree"
+value = [[1, 7]]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "ap_treewidth"
+derivation = """Nodes 0, 4, 6 have fill-in 0 at degree 3: node 0, bag {0, 2, 4, 6}; node 4, {2, 4, 6}; node 6, {2,
+6}. The clique {1, 2, 3, 5, 7} is left: the first bag. Four bags, width 4."""
+value = [[4, 4]]
+[[case.plant]]
+why = "one bag for each clique"
+value = [[4, 2]]
+[[case.plant]]
+why = "the clique's size for its width"
+value = [[5, 4]]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "ap_treewidth"
+derivation = """The triangles 0 1 2 and 1 3 4 of the undirected reading. Node 0 (fill-in 0, degree 2): bag {0, 1,
+2}; node 2 (degree 1): {1, 2}; the triangle {1, 3, 4} is left. Three bags, width 2."""
+value = [[2, 3]]
+[[case.plant]]
+why = "one bag for each triangle"
+value = [[2, 2]]
+
+[[case]]
+graph = "cut_node_multi"
+graph_sha256 = "f661bb785f597d2619510e158eedd496f5ac4f801b2bacb9f248f5aebc2710f1"
+entry = "ap_densest"
+derivation = """8 edges over 6 nodes: 4/3. A smaller set is less dense: {0, 1, 2, 3} has 5/4, five nodes have at
+most 6 edges (6/5). The whole graph is met first: (4/3, 6)."""
+value = [["4/3", 6]]
+[[case.plant]]
+why = "the repeated edge and the loops counted, 11/6"
+value = [["11/6", 6]]
+[[case.plant]]
+why = "the denser block alone"
+value = [["5/4", 4]]
+
+[[case]]
+graph = "twomode_split"
+graph_sha256 = "18b40152c146a0b88e68be93c8cf58075ce1f3bc14bc048bc1201276fd5dcfe0"
+entry = "ap_densest"
+derivation = """A set of k nodes with density above 1 would need more than k edges; the parts have 5 edges on 5
+nodes (one cycle) and 3 on 4, so no set exceeds 1. The first pass peels, by least degree and, on a tie, the node
+queued first: 2 (6 falls to degree 2), 4 (8 falls to 1), 7 (3 falls to 1), 8 (queued at degree 1 before 3), 3. The
+densities on the way are 8/9, 7/8, 6/7, 5/6, 4/5, then 4/4 on the 4-cycle {0, 1, 5, 6}: (1, 4)."""
+value = [[1, 4]]
+[[case.plant]]
+why = "the part {0, 1, 2, 5, 6}, as dense but never met"
+value = [[1, 5]]
+[[case.plant]]
+why = "the whole graph"
+value = [["8/9", 9]]
+
+[[case]]
+graph = "two_cliques"
+graph_sha256 = "dea238a15cb1ea6a68bca6737a41f14ffbc44ccaa4f46d6f971c45acd6165893"
+entry = "ap_densest"
+derivation = """16 edges over 8 nodes: 2, and the clique of five has 10/5 = 2 as well. With a nodes of the first
+clique besides node 2 and b of the second the edges are a (a + 1)/2 + b (b + 1)/2 on a + b + 1 nodes, at most 2 for
+a <= 3 and b <= 4. The whole graph is met first: (2, 8)."""
+value = [[2, 8]]
+[[case.plant]]
+why = "the clique of five, as dense but met later"
+value = [[2, 5]]
+
+[[case]]
+graph = "repeated_arc_dir"
+graph_sha256 = "ffcce4f9728755f554a7bbed02163ecc9ee095c6178face949fe290b054dc064"
+entry = "ap_densest"
+derivation = """Undirected, simple: 6 edges over 5 nodes, 6/5; a triangle has 1, four nodes at most 4/4. The whole
+graph is met first: (6/5, 5)."""
+value = [["6/5", 5]]
+[[case.plant]]
+why = "arcs counted: 8/5"
+value = [["8/5", 5]]
