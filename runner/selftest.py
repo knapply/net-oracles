@@ -155,7 +155,8 @@ PLANTS = (
     "P1", "P2", "P3a", "P3b", "P4", "P5a", "P5b", "P5c", "P5e", "P5w", "P5s", "P6", "P7", "P8a",
     "P8b", "P9a", "P9b", "P10", "P14", "P11", "P12", "P13", "T2R", "THR", "T2A", "THA", "T2U",
     "THU", "T0", "C1", "H1", "P15", "P15x", "V5a", "V5b", "V5c", "V5e", "V5w", "V5s", "VO2", "VOH",
-    "VL2", "VLH", "VOI", "VOS", "VP2", "VPH", "VPU", "VD2", "VDH", "VE2", "VEH", "VU", "K0", "K2", "KH", "KU",
+    "VL2", "VLH", "VOI", "VOS", "VP2", "VPH", "VPU", "VD2", "VDH", "VE2", "VEH", "VU", "BF", "BV", "BC", "BM", "BQ", "BL",
+    "BP", "BR", "BX", "BS", "BU", "BN", "BE", "BT", "K0", "K2", "KH", "KU",
     "OM", "OC", "OS", "OR1", "OR2", "OR3", "OR4", "OR5", "OA", "OAN", "SM", "SX", "SA", "SL", "SG",
     "SC", "SU", "ST", "P16", "F15", "F16", "F17", "R0", "RQ", "RDIS", "RCONST", "RUNIF", "RNOND",
     "RMUT", "NIN", "NRH", "NRL", "NRP", "NRS",
@@ -380,6 +381,79 @@ def part_verify(tmp, cfg, res, emit):
     rows = {r.id: r for r in v.rows}
     for pid, _t, _o, _r, _p, oc, note in plants:
         res.add(pid, oc, str(rows[pid].outcome), note)
+
+
+# ------------------------------------------------------------ the object checks
+
+def object_plants():
+    """(id, check, params, idle object's name or an answer, graph, reference, meta overrides, outcome, note): answers
+    that take no work (runner/lazy.py) and answers made to break the check that reads them."""
+    from runner import objects
+    path = objects.Graph(6, False, [(a, c, 1.0) for a, c in EDGES])
+    ring = objects.Graph(3, True, [(0, 1, 1.0), (1, 2, 1.0), (2, 0, 1.0)])
+    full = objects.Graph(4, False, [(a, c, 1.0) for c in range(4) for a in range(c)])
+    one = [1.0]
+    return [
+        ("BF", "feedback_arc_set", {}, "everything removed", ring, one, {}, "mismatch.value", "every arc removed"),
+        ("BV", "feedback_vertex_set", {}, "everything", path, one, {}, "mismatch.value", "every node removed"),
+        ("BC", "greedy_color_valid", {"strategy": "largest_first"}, "every node alone", path, [1.0, 1.0], {},
+         "mismatch.value", "a colour for every node"),
+        ("BM", "maximal_matching", {}, "empty lists", path, [1.0, 1.0], {}, "mismatch.value", "no edge matched"),
+        ("BQ", "louvain_partition", {}, "every node alone", path, [1.0, 1.0], {}, "mismatch.value", "no node moved"),
+        ("BL", "label_prop_fixed_point", {}, "one group", path, one, {}, "valid_only", "one label for all nodes"),
+        ("BP", "louvain_partition", {}, "one group", path, [1.0, 1.0], {}, "valid_only", "one group of all nodes"),
+        ("BR", "label_prop_fixed_point", {}, "one group", full, one, {}, "match", "one group, the only fixed point"),
+        ("BX", "classical_scaling", {"k": 2}, [-math.inf, 6.0] + [2.0, 1e200, 1e200] * 6, path, [0.0, 0.0], {},
+         None, "coordinates of 1e200 end no run"),
+        ("BS", "maximal_matching", {}, [0.0] * 1_000_000, path, [1.0, 1.0], {}, "mismatch.shape", "an answer too large to read"),
+        ("BU", "selftest_undecided", {}, one, path, one, {}, "undecided", "a check that cannot decide"),
+        ("BN", "selftest_undecided", {}, one, path, one, {"decl": "undefined"}, "undefined", "and declared undefined"),
+        ("BE", "selftest_fails", {}, one, path, one, {}, "mismatch.shape", "a check that fails on the answer"),
+        ("BT", "selftest_spins", {}, one, path, one, {}, "undecided", "a check past its time limit"),
+    ]
+
+
+def part_objects(res):
+    """verify.settle_rows on planted answers of entries with an object check."""
+    from types import SimpleNamespace
+    from runner import guarded, lazy, objects
+
+    def undecided(g, params, lines):
+        raise objects.NotDecided("planted")
+
+    def fails(g, params, lines):
+        raise ZeroDivisionError("planted")
+
+    def spins(g, params, lines):
+        while True:
+            pass
+    planted = {"selftest_undecided": undecided, "selftest_fails": fails, "selftest_spins": spins}
+    b, rows, judged, records, blobs, due = verify.Built(), [], [], {}, {}, []
+    for pid, check, params, answer, g, ref, over, outcome, note in object_plants():
+        if isinstance(answer, str):
+            answer = verify.refs.mode_values(dict(lazy.answers(check, g, params))[answer], "values")
+        meta = {"fixture": pid, "entry": pid, "oracle": "definition", "decl": None, "special": None, "waiver": None,
+                "has_golden": True, "pin_id": pid, "other_side": None, "object": {"check": check}, "params": params,
+                "mode": "values"}
+        b.meta[pid], b.object_graphs[pid] = dict(meta, **over), g
+        blobs[pid] = [float(x) for x in answer]
+        records[pid] = {"key": pid, "status": "ok", "detail": "",
+                        "value": {"len": len(answer), "blob": pid, "digest": schema.values_digest(blobs[pid])}}
+        judged.append(SimpleNamespace(id=pid, subject=pid, ref={"value": ref}, tol={"abs": 0.0, "rel": 0.0}))
+        rows.append(judgemod.Row(pid, "value", "mismatch.value"))
+        due.append((pid, outcome, note))
+    checks, limit = dict(objects.CHECKS), guarded.call.__kwdefaults__["cpu"]
+    objects.CHECKS.update(planted)
+    guarded.call.__kwdefaults__["cpu"] = 2
+    try:
+        verify.settle_rows(rows, SimpleNamespace(judgements=judged), records, blobs.get, b)
+    finally:
+        guarded.call.__kwdefaults__["cpu"] = limit
+        objects.CHECKS.clear()
+        objects.CHECKS.update(checks)
+    for r, (pid, outcome, note) in zip(rows, due):
+        got = str(r.outcome)
+        res.add(pid, outcome or "a mismatch", got, note, ok=got.startswith("mismatch") if outcome is None else None)
 
 
 # ------------------------------------------------------------ the known lane
@@ -1180,6 +1254,8 @@ def main(only=None, verbose=False):
         part_faults(tmp, cfg, res, set(only) if only else None, emit)
         if only is None or any(p.startswith("V") for p in only):
             part_verify(tmp, cfg, res, emit)
+        if only is None or any(p.startswith("B") for p in only):
+            part_objects(res)
         if only is None or any(p.startswith("K") for p in only):
             part_known(res)
         if only is None or any(p.startswith("O") for p in only):
