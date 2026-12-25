@@ -119,19 +119,13 @@ gt_fas_size:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "fewest arcs whose removal leaves no cycle: arc subsets by increasing size when there are at most 20 arcs, a dynamic program over node subsets beyond; m - n + c when undirected; loops always count"
-      undefined_on: [gnp_dir_dense, gnp_dir_sparse, real_small_bea_use71,
-                     real_small_borders_africa, real_small_borders_europe,
-                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-                     real_small_state_migration, real_weights_dir, weighted_dir]
-      undefined_reason: the definition's exact search over node subsets takes 2^n steps and is run up to 22 nodes on a directed graph
+      call: "fewest arcs whose removal leaves no cycle, a strong component at a time: arc subsets by increasing size when it has at most 20 arcs, a dynamic program over node subsets up to 22 nodes, beyond them the exact search of runner/optima.py (branch and bound: the arcs a set of disjoint cycles needs against the size at hand), started from an order of the nodes that moving one node cannot improve, and where that is stopped (4 million steps) the least cover of the cycles by arcs, an integer program solved with no gap (scipy.optimize.milp, HiGHS), cycles added until the arcs left have none; m - n + c when undirected; loops always count"
+      undefined_on: [gnp_dir_dense, real_small_bea_use71]
+      undefined_reason: a smallest set exists; the search is stopped after 4 million steps and the integer program after 600 cycles or 10 nodes of its own search, before either has proved one
     pyigraph:
       call: "len(g.feedback_arc_set(algo='ip'))"
-      undefined_on: [gnp_dir_dense, gnp_dir_sparse, real_small_bea_use71,
-                     real_small_borders_africa, real_small_borders_europe,
-                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-                     real_small_state_migration, real_weights_dir, weighted_dir]
-      undefined_reason: compared where the definition runs (its exact search is run up to 22 nodes on a directed graph)
+      undefined_on: [gnp_dir_dense, real_small_bea_use71]
+      undefined_reason: a smallest set exists; igraph's integer program had not finished after a minute of processor time (igraph 1.0.0)
 
 gt_fas_valid:
   params: {fn: gt_fas_valid}
@@ -142,16 +136,11 @@ gt_fas_valid:
     lines: "one line per removed edge, its position in the fixture's edge list (0-based)"
   oracles:
     definition:
-      call: "the runner's check of the answer's set (runner/objects.py feedback_arc_set): distinct edges whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected); the oracle writes 1"
-      undefined_on: [gnp_dir_dense, gnp_dir_sparse, real_small_bea_use71,
-                     real_small_borders_africa, real_small_borders_europe,
-                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-                     real_small_state_migration, real_weights_dir, weighted_dir]
-      undefined_reason: the definition's exact search over node subsets takes 2^n steps and is run up to 22 nodes on a directed graph
+      call: "the runner's check of the answer's set (runner/objects.py feedback_arc_set): distinct edges whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected), none of which can be put back, and as few as the runner finds (runner/optima.py; m - n + c when undirected); where its search is stopped a set is valid only (runner/standing.py); the oracle writes 1"
     pyigraph:
       call: "1 when removing g.feedback_arc_set(method = 'ip') leaves no cycle (g.is_dag(); a forest when undirected) and its arcs are distinct: the property asked of an answer, checked on igraph's set"
-      undefined_on: [gnp_dir_dense, gnp_dir_sparse, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_state_migration, real_weights_dir, weighted_dir]
-      undefined_reason: as for the definition oracle
+      undefined_on: [gnp_dir_dense, real_small_bea_use71]
+      undefined_reason: a set exists; igraph's integer program for the smallest had not finished after a minute of processor time (igraph 1.0.0)
 
 gt_fas_eades_valid:
   params: {fn: gt_fas_eades_valid}
@@ -160,11 +149,13 @@ gt_fas_eades_valid:
   object:
     check: feedback_arc_set
     lines: "one line per removed edge, its position in the fixture's edge list (0-based)"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
-      call: "the runner's check of the answer's Eades-Lin-Smyth set (runner/objects.py feedback_arc_set): distinct edges whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected); the oracle writes 1"
+      call: "the runner's check of the answer's Eades-Lin-Smyth set (runner/objects.py feedback_arc_set): distinct edges whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected), every loop and at most half of the other arcs, m - n + c when undirected; the arcs of one direction of the index order, which can meet that without a search, are valid only (runner/standing.py) unless there is no smaller set; the oracle writes 1"
     pyigraph:
       call: "1 when removing g.feedback_arc_set(method = 'eades') leaves no cycle (g.is_dag(); a forest when undirected): the property asked of an answer, checked on igraph's set"
+      note: with self-loops igraph's set can hold more than half of the other arcs, which the method never takes (F350); on none of these networks
 
 gt_fas_eades_bound:
   params: {fn: gt_fas_eades_bound}
@@ -173,6 +164,7 @@ gt_fas_eades_bound:
   object:
     check: fas_eades_bound
     lines: "one line per arc the answer's Eades-Lin-Smyth heuristic removes from the simple digraph without 2-cycles, `source target`"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
       call: "1: the heuristic removes at most m / 2 - n / 6 arcs of a digraph without 2-cycles
@@ -199,19 +191,11 @@ gt_fvs_size:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "fewest nodes whose removal leaves no cycle: node subsets by increasing size; a looped node is always removed"
-      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
-                     karate, les_miserables, real_small_activsg200, real_small_bea_use71,
-                     real_small_borders_africa, real_small_borders_europe,
-                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-                     real_small_senate_month, real_small_state_migration,
-                     real_weights_dir, real_weights_und,
-                     southern_women, uniform_weights, weighted_dir, weighted_und]
-      undefined_reason: the definition's exact search over node subsets takes 2^n steps and is run up to 22 nodes
+      call: "fewest nodes whose removal leaves no cycle; a looped node is always removed: node subsets by increasing size up to 22 nodes, beyond them the exact search of runner/optima.py (branch and bound over reductions that keep the size)"
     pyigraph:
       call: "len(g.feedback_vertex_set()) (exact)"
-      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, uniform_weights, weighted_dir, weighted_und]
-      undefined_reason: as for the definition oracle
+      undefined_on: [gnp_und_dense, les_miserables, real_small_senate_month, real_weights_und, weighted_und]
+      undefined_reason: a smallest set exists; igraph's integer program had not finished after a minute of processor time (igraph 1.0.0)
 
 gt_fvs_valid:
   params: {fn: gt_fvs_valid}
@@ -222,19 +206,12 @@ gt_fvs_valid:
     lines: "one line per removed node"
   oracles:
     definition:
-      call: "the runner's check of the answer's set (runner/objects.py feedback_vertex_set): distinct nodes whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected); the oracle writes 1"
-      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse,
-                     karate, les_miserables, real_small_activsg200, real_small_bea_use71,
-                     real_small_borders_africa, real_small_borders_europe,
-                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-                     real_small_senate_month, real_small_state_migration,
-                     real_weights_dir, real_weights_und,
-                     southern_women, uniform_weights, weighted_dir, weighted_und]
-      undefined_reason: the definition's exact search over node subsets takes 2^n steps and is run up to 22 nodes
+      call: "the runner's check of the answer's set (runner/objects.py feedback_vertex_set): distinct nodes whose removal leaves no cycle (no directed cycle, a loop being one; a forest when undirected), none of which can be put back, and as few as the runner finds (runner/optima.py); where its search is stopped a set is valid only (runner/standing.py); the oracle writes 1"
     pyigraph:
       call: "1 when removing g.feedback_vertex_set() leaves no cycle (g.is_dag(); a forest when undirected) and its members are distinct: the property asked of an answer, checked on igraph's set"
-      undefined_on: [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, les_miserables, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_dir, real_weights_und, southern_women, uniform_weights, weighted_dir, weighted_und]
-      undefined_reason: as for the definition oracle
+      undefined_on: [gnp_und_dense, les_miserables, real_small_senate_month, real_weights_und,
+                     weighted_und]
+      undefined_reason: a set exists; igraph's integer program for the smallest had not finished after a minute of processor time (igraph 1.0.0)
 
 gt_match_greedy:
   params: {fn: gt_match_greedy}
@@ -270,17 +247,25 @@ gt_match_valid:
   object:
     check: two_matchings_valid
     lines: "the number of edges of the greedy matching, then their input positions, one per line; the same for the path-growing matching"
+    proves: "a valid answer with this property, not that growing paths made the second matching"
   oracles:
     definition:
       call: >-
         the runner's check of the answer itself (runner/objects.py
         two_matchings_valid): [no two edges of the greedy matching share a
-        node, no positive-weight non-loop edge has both ends free, no two
-        edges of the path-growing matching share a node]; the oracle
+        node, every positive-weight non-loop edge meets an edge of the
+        matching that weighs no less, no two edges of the path-growing
+        matching share a node and it weighs at least half of the greedy
+        one]; the greedy matching given twice is valid only
+        (runner/standing.py), unless growing paths gives it; the oracle
         checks no answer and writes [1, 1, 1], as both methods always end so
         (Preis 1999; Drake and Hougardy 2003)
     jgrapht:
       call: "JGraphT 1.5.2: [GreedyWeightedMatching shares no endpoint, it leaves no positive-weight non-loop edge with both ends free, PathGrowingWeightedMatching (no heuristics) shares no endpoint] (oracles/system/jgrapht/Oracle.java)"
+      note: >-
+        JGraphT compares weights with an absolute 1e-9, so its greedy matching leaves out edges as
+        light as that (one of weight 1.3e-10, say), and the runner's check, which has no smallest
+        weight, finds it wrong where weights are near 1e-9. No network here has such weights.
 
 gt_match_half_bound:
   params: {fn: gt_match_half_bound}
@@ -453,19 +438,14 @@ gt_tsp_exact_valid:
       call: >-
         the runner's check of the answer itself (runner/objects.py
         closed_tour): 1 when the tour starts and ends at node 0, meets every
-        other node once and its stated length is the sum of its
-        shortest-path distances, 0 otherwise; the oracle checks no answer
+        other node once, its stated length is the sum of its
+        shortest-path distances and the runner knows no shorter tour
+        (runner/optima.py: every tour up to 12 nodes, 2-opt and or-opt
+        beyond), 0 otherwise; a tour not shown to be the shortest is valid
+        only (runner/standing.py); the oracle checks no answer
         and writes 1, or NA (no tour) if disconnected or under three nodes
-      undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables,
-                     multi_loops_und, real_small_activsg200, real_small_bea_use71,
-                     real_small_borders_africa, real_small_borders_europe,
-                     real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
-                     real_small_senate_month, real_small_state_migration,
-                     real_weights_und, southern_women,
-                     twomode_random, uniform_weights, weighted_und]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        The definition's recurrence over node subsets takes n^2 2^n steps and is run up to 18 nodes.
         Negative weights: on an undirected network an edge of negative weight is a cycle of
         negative length (walked along and back), so no closure distance, tour or tour length
         exists, and Floyd-Warshall's numbers follow its order of updates (the definition's
@@ -475,7 +455,8 @@ gt_tsp_exact_valid:
       undefined_on: [davis_twomode, gnp_und_dense, gnp_und_sparse, karate, les_miserables, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village, real_small_senate_month, real_small_state_migration, real_weights_und, southern_women, twomode_random, uniform_weights, weighted_und]
       undefined_when: [negative_weights, one_node, two_nodes]
       undefined_reason: >-
-        Run up to 18 nodes, as for the definition oracle. Negative weights:
+        A tour exists; the driver runs HeldKarpTSP, whose recurrence takes n^2 2^n
+        steps, up to 18 nodes. Negative weights:
         on an undirected network an edge of negative weight is a cycle of
         negative length (walked along and back), so no closure distance,
         tour or tour length exists, and Floyd-Warshall's numbers follow its
@@ -569,6 +550,7 @@ gt_tsp_heuristics_valid:
   object:
     check: five_closed_tours
     lines: "five tours, each its length and then its n + 1 nodes, one per line: greedy edge, 2-opt, annealing (seed 7), nearest neighbour, Christofides; NA alone where no tour exists"
+    proves: "a valid answer with this property, not that annealing made its tour or Christofides' procedure its own"
   oracles:
     definition:
       call: >-
@@ -576,9 +558,21 @@ gt_tsp_heuristics_valid:
         five_closed_tours): for greedy edge, 2-opt, annealing (seed 7),
         nearest neighbour and Christofides, 1 when the tour starts and ends
         at node 0, meets every other node once and its stated length is the
-        sum of its shortest-path distances, 0 otherwise; the oracle checks
+        sum of its shortest-path distances, 0 otherwise, and what its rule
+        leaves holds: the edges a greedy choice, no exchange of two edges
+        shorter, each step to a nearest node, Christofides within 3/2 of the
+        shortest known tour and twice the least spanning tree; a tour not
+        shown to be within twice the shortest, or the index order, or an
+        annealing or Christofides tour that is another's again and not shown
+        to be the shortest, is valid
+        only (runner/standing.py); the oracle checks
         no answer and writes [1, 1, 1, 1, 1], or NA (no tour) if disconnected
         or under three nodes
+      note: >-
+        JGraphT's 2-opt stops at an exchange that gains less than an absolute 1e-9, so its tour can
+        still be shortened where the distances are near that (weights near 1e-9; one of 181 random
+        networks with weights near 1e-6), and the runner's check, relative to the tour's length,
+        finds it wrong there. No network here has such weights.
       undefined_when: [negative_weights]
       undefined_reason: >-
         Negative weights: on an undirected network an edge of negative weight is a cycle of

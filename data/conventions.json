@@ -224,7 +224,7 @@
   ],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "The checks show a valid answer with this property, not that the method named here made it.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -4952,7 +4952,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "The checks show a valid answer with this property, not that the method named here made it.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -4990,7 +4990,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "The checks show a valid answer with this property, not that the method named here made it.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -15494,7 +15494,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "The checks show a valid answer with this property, not that the method named here made it.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0
@@ -15551,7 +15551,7 @@
   "undefined_when": [],
   "only_on": [],
   "dimensions": [],
-  "note": "",
+  "note": "The checks show a valid answer with this property, not that the method named here made it.",
   "tolerance": {
    "rel": 0.0,
    "abs": 0.0

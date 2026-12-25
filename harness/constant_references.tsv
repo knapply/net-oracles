@@ -6,7 +6,9 @@
 # rows match_constant, not value-checked, and the corroboration lane counts them apart. The outcome
 # of each (B27, harness/review_status.md):
 #   b     the candidate answers with its object and the runner computes the checks from it
-#         (manifest `object`, runner/objects.py): its rows are object_checked, not match_constant
+#         (manifest `object`, runner/objects.py): its rows are object_checked, not match_constant; an answer
+#         that an idle program could have given, and that is not shown to be right, is valid_only
+#         (runner/standing.py)
 #   c     neither a fixture where the value differs nor a returned object the runner can check: why
 #   open  (b) applies but is not built yet: what it needs; classed match_constant meanwhile
 #   input_independent  the measure takes no graph input (fixed cases on one fixture): its one

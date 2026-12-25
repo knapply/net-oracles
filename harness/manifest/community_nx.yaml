@@ -527,7 +527,9 @@ nx_seeded_labels_valid:
         seeded_labels_valid): [every node holds a most frequent label of the
         nodes it points to, the same counting both ends of every arc, the
         min(3, n) fluid communities are not empty and no node has a
-        neighbouring community of larger density; NA if not connected]; the
+        neighbouring community of larger density; NA if not connected], no
+        label in two components; one label for each component is valid only
+        (runner/standing.py) unless it is the one fixed point; the
         oracle checks no answer and writes [1, 1, 1], the last NA if not
         connected
     networkx:
@@ -571,12 +573,17 @@ nx_louvain_seeded_valid:
   object:
     check: louvain_partition
     lines: "one line per group: its nodes"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
       call: >-
         the runner's check of the answer itself (runner/objects.py
         louvain_partition): [every node is in exactly one group, the
-        modularity of the groups is at least that of the singletons];
+        modularity of the groups is at least that of the singletons and no
+        two groups can be merged for a larger one, as where the method
+        stops, up to its threshold of 1e-7]; a partition no better than every
+        node alone, one group or one group per component is valid only
+        (runner/standing.py);
         without edges [the groups are the singletons, NA] (modularity is 0 /
         0); the oracle checks no answer and writes [1, 1], or [1, NA]
         without edges
@@ -620,15 +627,22 @@ nx_leiden_seeded_valid:
   object:
     check: two_connected_partitions
     lines: "one line per group: 0 for the constant Potts model or 1 for modularity, then its nodes"
+    proves: "a valid answer with this property, not that the method named here made it"
   oracles:
     definition:
       call: >-
         the runner's check of the answer itself (runner/objects.py
         two_connected_partitions): per quality function [every node is in
-        exactly one group, every group induces a connected subgraph]; the
+        exactly one group, every group induces a connected subgraph and no
+        two can be merged for a larger quality]; a partition whose modularity
+        is no better than that of every node alone, one group or one group
+        per component is valid only (runner/standing.py); the
         oracle checks no answer and writes [1, 1, 1, 1]
     networkx:
       call: "the same checks on NetworkX's communities"
+      note: >-
+        NetworkX's Leiden can leave two communities that a merge improves (F251), on none of these
+        networks at these seeds.
 
 nx_naive_greedy_exact:
   params: {fn: cnx_naive_greedy_nx}

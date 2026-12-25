@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Definition oracle for the graph theory and combinatorics measures:
 brute force from the definitions (forbidden subgraphs, subset enumeration,
-all permutations, Floyd-Warshall, direct-sum zeta functions). Inputs and
-encodings: manifest/graph_theory.yaml.
+all permutations, Floyd-Warshall, direct-sum zeta functions). The sizes of the
+smallest feedback sets beyond SUBSETS_TO nodes, where subsets are too many, come
+from the exact search of runner/optima.py, which the object checks use too, and
+where that one is stopped, for a set of arcs, from an integer program (HiGHS).
+Inputs and encodings: manifest/graph_theory.yaml.
 
 With the weights as lengths (Voronoi cells, the metric closure of the
 travelling salesman entries), a cycle of negative length (a negative loop, or a
@@ -23,8 +26,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
 from common import DEFINITION_VERSION, NA  # noqa: E402
 import unit  # noqa: E402
+from runner import optima  # noqa: E402
 
 ORACLE = "definition"
 AREA = "graph_theory"
@@ -193,6 +198,86 @@ def scc_groups(n, arcs):
     return groups
 
 
+SUBSETS_TO = 22                 # 4,194,304 subsets
+SEARCH_STEPS = 4_000_000
+COVER_NODES, COVER_CYCLES = 10, 600
+
+
+def searched(size):
+    if size is None:
+        raise unit.Refused("the search for a smallest feedback set was stopped before it had proved one")
+    return size
+
+
+def cycles_through(n, arcs, kept):
+    """For every node a shortest cycle through it that uses the arcs `kept` alone, as sets of positions."""
+    succ, found = [[] for _ in range(n)], []
+    for i in kept:
+        succ[arcs[i][0]].append((arcs[i][1], i))
+    for s in range(n):
+        came, line, last = {}, [s], None
+        for v in line:
+            for w, i in succ[v]:
+                if w == s:
+                    last = (v, i)
+                    break
+                if w not in came:
+                    came[w] = (v, i)
+                    line.append(w)
+            if last:
+                break
+        if last:
+            v, i = last
+            cycle = {i}
+            while v != s:
+                v, i = came[v]
+                cycle.add(i)
+            if cycle not in found:
+                found.append(cycle)
+    return found
+
+
+def cover_fas_size(n, inner):
+    """The size of a smallest feedback arc set as a set cover, solved with no gap by HiGHS (scipy.optimize.milp):
+    the fewest arcs that meet every cycle listed. The least cover of some of the cycles is a lower bound; when
+    what it leaves has no cycle it is a feedback arc set too, and so a smallest one. Otherwise the cycles left are
+    listed as well. None past COVER_CYCLES cycles, or
+    when a program is not solved within COVER_NODES nodes of its search."""
+    import numpy as np
+    from scipy.optimize import Bounds, LinearConstraint, milp
+    count = {}
+    for a in inner:
+        count[a] = count.get(a, 0) + 1
+    arcs = sorted(count)
+    cost, cycles = np.array([float(count[a]) for a in arcs]), cycles_through(n, arcs, range(len(arcs)))
+    if not cycles:
+        return 0
+    while len(cycles) <= COVER_CYCLES:
+        rows = np.zeros((len(cycles), len(arcs)))
+        for r, cycle in enumerate(cycles):
+            rows[r, sorted(cycle)] = 1
+        res = milp(cost, constraints=LinearConstraint(rows, lb=1), integrality=np.ones(len(arcs)), bounds=Bounds(0, 1),
+                   options={"mip_rel_gap": 0, "node_limit": COVER_NODES})
+        if res.status != 0:
+            return None
+        cut = {i for i, x in enumerate(res.x) if x > 0.5}
+        size = sum(count[arcs[i]] for i in cut)
+        if not all(cycle & cut for cycle in cycles) or math.ceil(res.mip_dual_bound - 1e-6) != size:
+            return None
+        kept, more = [i for i in range(len(arcs)) if i not in cut], []
+        while left := cycles_through(n, arcs, kept):
+            more += left
+            gone = set()
+            for cycle in left:
+                if not cycle & gone:
+                    gone |= cycle
+            kept = [i for i in kept if i not in gone]
+        if not more:
+            return size
+        cycles += [c for i, c in enumerate(more) if c not in more[:i]]
+    return None
+
+
 def directed_fas_size(fx):
     loops = sum(1 for a, b in zip(fx.src, fx.tgt) if a == b)
     arcs = [(a, b) for a, b in zip(fx.src, fx.tgt) if a != b]
@@ -203,7 +288,10 @@ def directed_fas_size(fx):
         index = {v: i for i, v in enumerate(group)}
         inner = [(index[a], index[b]) for a, b in arcs if a in index and b in index]
         k = len(group)
-        if len(inner) <= 20:
+        if k > SUBSETS_TO:
+            size = optima.smallest_feedback_arcs(k, inner, True, optima.short_order(k, inner), SEARCH_STEPS)
+            total += searched(cover_fas_size(k, inner) if size is None else size)
+        elif len(inner) <= 20:
             for size in range(len(inner) + 1):
                 if any(acyclic(k, [x for i, x in enumerate(inner) if i not in cut], True)
                        for cut in itertools.combinations(range(len(inner)), size)):
@@ -248,6 +336,8 @@ def _fas_bound(fx, e):
 @measure("gt_fvs_size")
 def _fvs_size(fx, e):
     edges = list(zip(fx.src, fx.tgt))
+    if fx.n > SUBSETS_TO:
+        return [searched(optima.smallest_feedback_nodes(fx.n, edges, fx.directed, fx.n, SEARCH_STEPS))]
     forced = {a for a, b in edges if a == b}
     free = [v for v in range(fx.n) if v not in forced]
     for size in range(len(free) + 1):

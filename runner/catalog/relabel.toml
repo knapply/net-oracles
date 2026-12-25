@@ -1,7 +1,7 @@
 # How an entry's answer follows a renaming of the nodes, by the function the manifest entry calls
 # (`params.fn`). The verify lane's renamed-input probe (runner/verify.py, run_relabel) reads this:
 # on a fixture whose node labels a run-seeded permutation has renamed, a `node` entry must give the
-# reference's vector in the renamed order, and a `graph` entry the reference's value unchanged. An
+# reference's vector in the renamed order, and a `graph` entry the reference's value unchanged. Such an
 # entry is probed only where its row holds that shape (one value per node; one value) and none of
 # its parameters names nodes (`excluded_params`). A function not listed is not probed.
 
@@ -13,6 +13,19 @@ fns = ["degree", "strength", "harmonic", "closeness", "betweenness", "pagerank",
 [graph]
 # one value of the whole graph
 fns = ["density", "diameter", "radius", "transitivity", "average_clustering", "mean_distance"]
+
+[object]
+# An entry whose answer is an object that the runner checks (its manifest `object`) is asked again too: the
+# checks are made on the renamed graph itself, and the reference holds what they find of a right answer
+# (flags, counts of cycles or components), which no numbering changes. Left out:
+#   maximum_flow              the reference holds the flow's value, and the terminals are the first and the last
+#                             nodes by number, so the renamed network is another problem
+#   degree_realization_valid  the degree sequences stand in the entry; the network is not read
+#
+# edge_group_checks: a check that finds one group per edge of the simple graph, in the order of the edges'
+# ends, the groups numbered as they are met: the reference is put in the renamed order and numbered again.
+edge_group_checks = ["biconnected_components"]
+excluded_checks = ["maximum_flow", "degree_realization_valid"]
 
 [rules]
 # a parameter whose value is tied to the node numbering: an entry with one is not probed

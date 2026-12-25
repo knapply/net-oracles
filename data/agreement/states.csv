@@ -332,6 +332,7 @@ ergm_sim_mean,ergm,checked-agrees,45,0,0,0,0,0,0,0,0,0,0,0,29,0,0,0
 ergm_statistics,ergm,checked-agrees,35,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0
 fast_greedy,igraph,checked-defect,14,0,0,14,0,0,0,0,0,0,0,0,14,0,0,0
 fast_greedy,networkx,checked-convention,55,2,0,15,0,0,0,0,0,0,0,0,13,0,0,0
+feedback_sets,pyigraph,checked-defect,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 find_cycle,networkx,not-judged,0,0,0,0,0,0,0,0,14,0,55,0,0,0,0,0
 flow_betweenness,pyigraph,checked-agrees,99,0,0,0,2,0,0,18,0,0,78,0,0,0,0,0
 flow_betweenness,sna,checked-convention,99,12,0,3,0,0,0,0,0,0,61,0,25,0,0,0
@@ -536,7 +537,7 @@ max_cliques,jgrapht,not-judged,20,0,0,8,0,0,0,0,0,0,0,0,9,8,0,0
 max_cliques,networkit,checked-agrees,62,0,0,0,0,0,0,0,12,0,0,0,0,0,0,0
 max_cliques,networkx,checked-agrees,62,0,0,0,0,0,0,0,12,0,0,0,0,0,0,0
 max_cliques,pyigraph,checked-agrees,62,0,0,0,0,0,0,0,12,0,0,0,0,0,0,0
-max_flow,networkx,checked-agrees,140,0,0,0,0,0,0,0,0,0,0,0,8,0,0,0
+max_flow,networkx,checked-defect,140,0,0,0,0,0,0,0,0,0,0,0,8,0,0,0
 max_flow,pyigraph,checked-agrees,140,0,0,0,0,0,0,0,0,0,0,0,8,0,0,0
 max_flow_min_cost,networkx,checked-agrees,14,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0
 max_weight_clique,networkx,checked-agrees,21,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0

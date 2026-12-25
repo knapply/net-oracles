@@ -142,7 +142,7 @@ CONDITIONED = {"bonacich": ("bonacich",), "resistance": ("cx_resistance",), "kir
 # The non-numbers a reference of the entry may hold (reference format 2, runner/cells.py); none
 # without the key. scripts/golden_audit.py nonnumbers holds every reference to its entry's list.
 NON_NUMBERS = ("nan", "inf", "-inf", "NA")
-OBJECT_KEYS = {"check", "lines"}
+OBJECT_KEYS = {"check", "lines"}           # and, where the check cannot show the method: `proves`, what it does show
 OPEN_SIDES = Path(__file__).resolve().parent / "one_sided_open.tsv"
 OPEN_HEADER = "entry\toracle"
 UNBOUNDED = Path(__file__).resolve().parent / "tolerance_unbounded.tsv"
@@ -395,13 +395,15 @@ def object_problems(p: str, spec: dict) -> list[str]:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
     from runner import objects
     o = spec["object"]
-    if not isinstance(o, dict) or set(o) != OBJECT_KEYS:
-        return [f"{p}: object takes {sorted(OBJECT_KEYS)}"]
+    if not isinstance(o, dict) or set(o) - {"proves"} != OBJECT_KEYS:
+        return [f"{p}: object takes {sorted(OBJECT_KEYS)} and may take 'proves'"]
     out = []
     if o["check"] not in objects.CHECKS:
         out.append(f"{p}: object check {o['check']!r} is not one of runner/objects.py CHECKS")
     if not isinstance(o["lines"], str) or len(o["lines"].split()) < 3:
         out.append(f"{p}: object lines must describe the candidate's lines")
+    if "proves" in o and (not isinstance(o["proves"], str) or len(o["proves"].split()) < 3):
+        out.append(f"{p}: object proves must say what the check shows of an answer")
     modes = {spec.get("compare", "values")} | {(s or {}).get("compare", spec.get("compare", "values"))
                                                 for s in (spec.get("oracles") or {}).values()}
     if modes != {"values"}:
