@@ -224,6 +224,190 @@ class ConstantProfiles(Base):
         self.same([a for a in ours if a == a], [b for a, b in zip(ours, sna) if a == a])
 
 
+NAN = math.nan
+NX = "centrality_extra"
+
+
+class NothingToDivide(Base):
+    """0/0 and the mean of nothing have no value; a tool's 0 is its reading."""
+
+    def test_directed_clustering_and_transitivity(self):
+        """0 -> 1, 0 -> 2, 1 -> 2, 2 -> 3: nodes 0 and 1 have two partners, joined: 1/2 (one of the two directions the third
+        arc can take, both ways round); node 2 has three, one pair of them joined: 1/6; node 3 has one: 0/0. Of the pairs of
+        successors, {1, 2} of node 0 in two orders, one order is an arc: 1/2. On a chain no node has two successors: 0/0."""
+        fx = net([(0, 1, 1), (0, 2, 1), (1, 2, 1), (2, 3, 1)], 4, True)
+        self.same(value("nx_order", "nxo_directed_clustering", fx), [1 / 2, 1 / 2, 1 / 6, NAN])
+        self.same(reading("nxo_directed_clustering_as_bctpy", fx), [1 / 2, 1 / 2, 1 / 6, 0])
+        self.same(value("nx_order", "nxo_successor_transitivity", net([(0, 1, 1), (0, 2, 1), (1, 2, 1)], 3, True)), [1 / 2])
+        self.same(value("nx_order", "nxo_successor_transitivity", net([(0, 1, 1), (1, 2, 1)], 3, True)), [NAN])
+
+    def test_square_clustering(self):
+        """The 4-cycle closes every square it can; the middle of a path of 3 has two neighbours without another."""
+        self.same(value("matching", "square_clustering", net([(0, 1, 1), (1, 2, 1), (2, 3, 1), (3, 0, 1)], 4)), [1] * 4)
+        path = net([(0, 1, 1), (1, 2, 1)], 3)
+        self.same(value("matching", "square_clustering", path), [NAN] * 3)
+        self.same(reading("square_clustering_as_networkx", path), [0] * 3)
+
+    def test_normalized_centralities_below_three_nodes(self):
+        """On a path of 3 the middle lies between the one pair of others: 1. Two nodes have no such pair: 0/0."""
+        two, three = net([(0, 1, 1)], 2), net([(0, 1, 1), (1, 2, 1)], 3)
+        for area, entry in (("core", "betweenness_normalized"), (NX, "cx_load_normalized"), (NX, "cx_cfb"),
+                            (NX, "cx_cfb_weighted")):
+            self.same(value(area, entry, three), [0, 1, 0])
+            self.same(value(area, entry, two), [NAN] * 2)
+        for entry in ("cx_bc_subset_nx_normalized", "cx_bc_sampled", "cx_cfb_subset", "cx_cfb_approx"):
+            self.same(value(NX, entry, two), [NAN] * 2)
+        self.same(value(NX, "cx_ecfb", two), [NAN])
+        self.same(value(NX, "cx_cfc", net([], 1)), [NAN])
+        self.same(value(NX, "cx_load", two), [0, 0])
+
+    def test_closeness_of_a_node_nobody_reaches(self):
+        """0 -> 1 and node 2 alone. Node 1 is at distance 1 from the one node that reaches it, one of two: 1 x 1/2."""
+        fx = net([(0, 1, 1)], 3, True)
+        for area, entry in (("topography", "closeness_wf"), ("topography", "closeness_wf_weighted"),
+                            ("roles", "proximity_prestige"), ("roles", "proximity_prestige_weighted")):
+            self.same(value(area, entry, fx), [NAN, 1 / 2, NAN])
+        self.same(value("approx_centrality", "clapprox_all", fx), [NAN, 1, NAN])
+        none = net([], 2)
+        self.assertTrue(all(math.isnan(x) for x in flat(value("worlds", "worlds_closeness", none))))
+        for mean, sd, k, *quantiles in value("worlds", "worlds_closeness_summary", none):
+            self.assertEqual(k, 0)
+            self.assertTrue(all(math.isnan(x) for x in (mean, sd, *quantiles)))
+
+    def test_average_connectivity(self):
+        self.same(value("connectivity", "conn_average_node", net([(0, 1, 1)], 2)), [1])
+        self.same(value("connectivity", "conn_average_node", net([], 1)), [NAN])
+
+    def test_tripercent(self):
+        """Triangles over triangles and open triples, in percent: 100 on a triangle, 0 on a path, 0/0 without a two-path. ergm
+        writes 0 there, and rounds the ratio of a triangle with two pendants at one corner (1 of 6) to a 32-bit float."""
+        import numpy as np
+        import ergm_definition_oracle as ergm
+
+        def of(edges, n, rule=None):
+            a = np.zeros((3 * n, 3 * n), dtype=int)            # the multiples of 3, one group of nodes
+            for u, v in edges:
+                a[3 * u, 3 * v] = a[3 * v, 3 * u] = 1
+            return ergm.undirected_term('tripercent("mod3")', a, ergm.undirected_cov(3 * n), rule)
+        self.same(of([(0, 1), (1, 2), (0, 2)], 3), [100])
+        self.same(of([(0, 1), (1, 2)], 3), [0])
+        self.same(of([(0, 1)], 3), [NAN])
+        self.same(of([(0, 1)], 3, "ergm"), [0])
+        star = [(0, 1), (1, 2), (0, 2), (0, 3), (0, 4)]
+        self.same(of(star, 5), [100 / 6])                     # C(4, 2) + 1 + 1 two-paths, 3 of them in the triangle
+        self.assertEqual(of(star, 5, "ergm")[0], 100 * float(np.float32(1 / 6)))
+        self.assertNotAlmostEqual(of(star, 5, "ergm")[0], 100 / 6, 9)
+
+
+class ToolProcedures(Base):
+    def test_load_splits_forward(self):
+        """0 -> 1, 0 -> 2, 1 -> 3, 1 -> 4, 2 -> 3, 3 -> 5, 4 -> 5. Of the unit from 0 to 5 half goes to 1 and half to 2, and node
+        1 sends a quarter to 3 and to 4: 3 carries 3/4 and 4 carries 1/4. Node 1 carries half of (0, 3), all of (0, 4) and half of
+        (0, 5): 2; node 2 half of (0, 3) and of (0, 5): 1; node 3 besides 1/2 of (1, 5) and all of (2, 5): 9/4; node 4 1/2 of
+        (1, 5) too: 3/4. Sent back from 5 the unit splits at 5: 1/2 to 3 and to 4, and 3's half in two: node 1 gets 3/4 of it."""
+        arcs = [(0, 1), (0, 2), (1, 3), (1, 4), (2, 3), (3, 5), (4, 5)]
+        fx = net([(a, b, 1) for a, b in arcs], 6, True)
+        self.same(value(NX, "cx_load", fx), [0, 2, 1, 9 / 4, 3 / 4, 0])
+        self.same(reading("cx_load_as_networkx", fx), [0, 9 / 4, 3 / 4, 2, 1, 0])
+        self.same(value(NX, "cx_load_weighted_definition", fx), [0, 2, 1, 9 / 4, 3 / 4, 0])
+        self.same(value(NX, "cx_edge_load", fx),
+                  [x for a in (3, 2, 9 / 4, 11 / 4, 3, 13 / 4, 7 / 4) for x in (a, 0)])
+
+    def test_edge_load(self):
+        """The triangle: every edge carries the two units of its own ends. NetworkX gives 1 for each of the 3 sources."""
+        fx = net([(0, 1, 1), (1, 2, 1), (0, 2, 1)], 3)
+        self.same(value(NX, "cx_edge_load", fx), [2] * 6)
+        self.same(reading("cx_edge_load_as_networkx", fx), [3] * 6)
+
+    def test_pairs_of_two_sets(self):
+        """The path 0-1-2-3, sources 0 and 2, targets 0 and 3. The pairs (0, 3), (2, 0), (2, 3): node 1 is inside two of the paths,
+        node 2 inside one, and every edge is on two. NetworkX halves, as if each pair were met from both ends."""
+        fx = net([(0, 1, 1), (1, 2, 1), (2, 3, 1)], 4)
+        self.same(value(NX, "cx_bc_subset_nx", fx), [0, 2, 1, 0])
+        self.same(value(NX, "cx_bc_subset_nx_normalized", fx), [0, 1 / 3, 1 / 6, 0])
+        self.same(reading("cx_bc_subset_nx_weighted_as_networkx", fx), [0, 1, 1 / 2, 0])
+        self.same(value(NX, "cx_ebc_subset_nx", fx), [2, 2, 2])
+        self.same(reading("cx_ebc_subset_nx_as_networkx", fx), [1, 1, 1])
+        self.same(reading("cx_ebc_subset_nx_weighted_as_networkx", fx), [1, 1, 1])
+        # The current: the same paths. NetworkX adds 1/2 for each end (node 0 ends 2 pairs, 2 ends 2, 3 ends 2), over 6, less 1/2.
+        self.same(value(NX, "cx_cfb_subset_nx", fx), [0, 1 / 3, 1 / 6, 0])
+        self.same(reading("cx_cfb_subset_nx_as_networkx", fx), [-1 / 3, -1 / 6, -1 / 6, -1 / 3])
+
+    def test_edges_of_a_subset_by_paths_not_by_neighbours(self):
+        """One source, 0, and one target, 3, three paths: 0-1-5-17-3, 0-7-13-17-3, 0-11-13-17-3 (arcs). Two of them pass 13 -> 17
+        and one 5 -> 17: 2/3 and 1/3. NetworkX gives each half (F024)."""
+        arcs = [(0, 1), (1, 5), (5, 17), (0, 7), (7, 13), (0, 11), (11, 13), (13, 17), (17, 3)]
+        fx = net([(a, b, 1) for a, b in arcs], 18, True)
+        third = 1 / 3
+        self.same(value(NX, "cx_ebc_subset_nx", fx), [third] * 7 + [2 * third, 1])
+        for r in ("cx_ebc_subset_nx_as_networkx", "cx_ebc_subset_nx_weighted_as_networkx"):
+            self.same(reading(r, fx), [1 / 2] * 3 + [1 / 4] * 4 + [1 / 2, 1])
+
+    def test_sampled_sources(self):
+        """The star on 8 nodes, 7 of them sources. Each leaf that is one sends 6 paths over the centre. The estimate is 8/7 of the
+        sum, halved; NetworkX divides by 6 sources where the centre is one of the 7, by 7 where it is not, times 7."""
+        import centrality_extra_definition_oracle as cx
+        fx = net([(0, i, 1) for i in range(1, 8)], 8)
+        drawn = cx.sampled_sources(8, 7, 3)
+        leaves = len(set(drawn) - {0})
+        own = 6 * leaves / 2
+        self.same(value(NX, "cx_bc_sampled_raw", fx), [8 / 7 * own] + [0] * 7)
+        self.same(value(NX, "cx_bc_sampled", fx), [8 / 7 * own / 21] + [0] * 7)
+        self.same(reading("cx_bc_sampled_raw_as_networkx", fx), [own * 7 / (6 if 0 in drawn else 7)] + [0] * 7)
+
+    def test_autocorrelation(self):
+        """Edge 0-1, node 2 alone, values 0, 7, 3: deviations -10/3, 11/3, -1/3, squares 222/9. At lag 1 the mean product is
+        -110/9 over the variance 222/27: -55/37. sna's variance has the divisor 2: -110/111; and it writes 0 where no pair is."""
+        fx = net([(0, 1, 1)], 3)
+        e = "network_autocorrelation_correlation_sna"
+        self.same(value("inference", e, fx), [1, -55 / 37, NAN, NAN])
+        self.same(value("inference", "network_autocorrelation_moran", fx), [1, -55 / 37, NAN, NAN])
+        self.same(reading(e + "_as_sna", fx), [1, -110 / 111, 0, 0])
+
+    def test_the_empty_map_is_an_isomorphism(self):
+        self.same(value("isomorphism", "vf2pp_iso", net([], 0)), [1, 1])
+
+    def test_triads_of_the_simple_digraph(self):
+        """Three nodes, no arc but loops at 1 and 2: the one triple is empty, for every subset. For the subset {0} NetworkX takes
+        the two loops for one mutual dyad."""
+        import structure_nx_definition_oracle as st
+        fx = net([(1, 1, 1), (2, 2, 1)], 3, True)
+        ours, theirs, k = flat(value("structure_nx", "st_triads", fx)), reading("st_triads_as_networkx", fx), len(st.TRIADS)
+        self.same(ours, ([1] + [0] * (k - 1)) * 3)
+        self.assertEqual([x for x in theirs[2 * k:] if x], [1])
+        self.assertEqual(theirs[2 * k + st.TRIADS.index("102")], 1)
+
+    def test_node_sets_compare_exact_sums(self):
+        """The path 0-1-2-3 of lengths 0.1, 0.2, 0.3: both ends are at the sum of the three from the other end, one number, which
+        doubles summed from either end give twice. With lengths 0.1, 0.3, 0.1 the inner nodes tie at 0.9."""
+        self.assertNotEqual((0.1 + 0.2) + 0.3, 0.1 + (0.2 + 0.3))
+        self.same(value("distance_measures", "dm_periphery_weighted", net([(0, 1, 0.1), (1, 2, 0.2), (2, 3, 0.3)], 4)), [0, 3])
+        self.same(value("distance_measures", "dm_barycenter_weighted", net([(0, 1, 0.1), (1, 2, 0.3), (2, 3, 0.1)], 4)), [1, 2])
+
+    def test_the_fiedler_vector_up_to_its_sign(self):
+        """The path of 3: (1, 0, -1) / sqrt 2 or its negative, one answer. The tools' scripts go through the same step."""
+        import numpy as np
+        import graph_matrices_definition_oracle as gm
+        v = np.array([1.0, 0.0, -1.0]) / math.sqrt(2)
+        self.same(gm.signed(v), list(gm.signed(-v)))
+        self.same(value("graph_matrices", "gm_fiedler_vector", net([(0, 1, 1), (1, 2, 1)], 3)), list(gm.signed(v)))
+
+    def test_closeness_centralization(self):
+        """0 -> 1, 0 -> 2, 0 -> 3, 1 -> 0, 2 -> 1, 3 -> 2, the digraph of the largest sum: sums of distances 3, 5, 6, 6 (node 1: 1 to
+        0, 2 to the others), so 1 less 3/5, 1/2, 1/2: 7/5, and 1 by Freeman. igraph and sna divide by 9/4. Out of the star
+        0 -> 1, 0 -> 2, 0 -> 3 only 0 reaches all: 3, and 1; without a rule for the others no value."""
+        fx = net([(0, 1, 1), (0, 2, 1), (0, 3, 1), (1, 0, 1), (2, 1, 1), (3, 2, 1)], 4, True)
+        e = "centralization_closeness"
+        self.same(value("topography", e, fx), [1])
+        self.same(reading(e + "_as_igraph", fx), [1.4 / 2.25])
+        self.same(value("topography", e + "_sna", fx), [1.4 / 3])
+        self.same(reading(e + "_sna_as_sna", fx), [1.4 / 2.25])
+        star = net([(0, 1, 1), (0, 2, 1), (0, 3, 1)], 4, True)
+        self.same(value("topography", e, star), [NAN])
+        self.same(value("topography", e + "_sna", star), [1])
+        self.same(reading(e + "_sna_as_sna", star), [4 / 3])
+
+
 class BinaryMeasures(Base):
     def test_a_tie_of_weight_zero_is_a_tie(self):
         """One arc 0 -> 3 inside the first block (nodes 0, 3): of its two cells off the diagonal one is tied, 1 against an

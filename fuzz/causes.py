@@ -675,6 +675,19 @@ def loops_carry_current_subset(c) -> bool:
     return _current_of_loops(c, False, True)
 
 
+@cause
+def loops_carry_current_subset_credited(c) -> bool:
+    """loops_carry_current_subset for NetworkX's own scaling of the node values: each end of a pair is credited with
+    half its unit of current, and the end share of all pairs, 1 / (n - 2), taken off every node."""
+    if len(c.o) != c.n or c.n < 3:
+        return False
+    even, third = set(range(0, c.n, 2)), set(range(0, c.n, 3))
+    ends = [(v in even) * len(third - {v}) + (v in third) * len(even - {v}) for v in range(c.n)]
+    scale = (c.n - 1) * (c.n - 2)
+    o = [x + e / 2 / scale - 1 / (c.n - 2) for x, e in zip(c.flat(c.o), ends)]
+    return _current_of_loops(Case(c.n, c.edges, c.directed, c.flat(c.t), o, 1e-9, 1e-9), False, True)
+
+
 def _current_of_loops(c, weighted, subset) -> bool:
     """Current-flow betweenness, per node or per edge: a loop at v adds to the tool's value, there alone, what an
     edge from v to the node its solver holds at potential 0 would carry: the sum over the pairs s, t of

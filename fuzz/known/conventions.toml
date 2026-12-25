@@ -519,10 +519,10 @@ tool = "networkx"
 class = "convention"
 group = "C6"
 when = ["loops"]
-within = {abs = 0.751, nodes = 0.083334}
-cause = "loops_carry_current_subset"
+within = {abs = 1.001, nodes = 0.083334}
+cause = "loops_carry_current_subset_credited"
 outside = true
-what = "A self-loop carries current in NetworkX's current-flow measures"
+what = "A self-loop carries current in NetworkX's current-flow measures; its declared scaling of the entry comes on top"
 
 [[key]]
 entry = "cx_cfb_subset"

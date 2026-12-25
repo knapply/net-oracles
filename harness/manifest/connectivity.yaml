@@ -141,9 +141,9 @@ conn_average_node:
     networkx:
       call: "nx.average_node_connectivity(G)"
       expect: [{values: [0]}]
-      differs_when: [one_node]
+      differs_when: [one_node, null_graph]
       reason: >-
-        One node has no pair, and the mean of nothing has no value. NetworkX writes 0.
+        One node, or none, has no pair, and the mean of nothing has no value. NetworkX writes 0.
     pyigraph:
       call: "mean local node connectivity (as for conn_local_node) over ordered pairs (unordered when undirected)"
       undefined_on: [single_node]

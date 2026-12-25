@@ -373,6 +373,10 @@ cx_ebc_sampled:
         (Brandes and Pich 2007), which is the sum over k (n - 1), NetworkX's divisor too
     networkx:
       call: "nx.edge_betweenness_centrality(G, k = 7, seed = 3)"
+      expect: [{values: [0]}]
+      differs_when: [one_node]
+      reason: >-
+        One node has no pair, and a loop's share of no pair is 0/0. NetworkX writes 0.
     pyigraph:
       call: "g.edge_betweenness(directed, sources = the 7 sampled nodes) on the simple network, over 7 (n - 1); a pair's value split equally among its parallel edges, a loop 0"
       undefined_when: [edgeless]
@@ -746,15 +750,15 @@ cx_cfb_approx:
     networkx:
       call: "nx.approximate_current_flow_betweenness_centrality(G, epsilon = 0.5, seed = 1), the runner passing the same pairs"
       undefined_when: [disconnected, multi_edges]
-      undefined_on: [single_node]
       undefined_reason: >-
         NetworkX defines these measures for connected simple graphs and raises an error otherwise
         (on a disconnected network no current flows between the components, so the sum over all
-        pairs is not defined); on a single node NetworkX divides by (n - 1)(n - 2) = 0 or forms a
-        random walk without steps.
-      expect: [{within: {rel: 1.7e-11}}]
+        pairs is not defined).
+      expect: [{within: {rel: 1.7e-11}}, {instead: [0]}, {instead: [0, 0]}]
+      differs_when: [one_node, two_nodes]
       differs_on: [real_small_senate_month]
       reason: >-
+        One node or two have no pair of others, 0/0 in the scale; NetworkX writes 0 for each. Beyond that,
         NetworkX's dense solves round beyond this entry's tolerance on the two real networks above 100
         nodes it runs on. A 35-digit evaluation (mpmath: (L + J/n)^-1 and the throughputs of the node)
         gives 33.565163142087885 for node 69 of senate_month in cx_cfb_raw, where the definition oracle
@@ -781,12 +785,14 @@ cx_cfc:
     networkx:
       call: "nx.current_flow_closeness_centrality(G)"
       undefined_when: [disconnected, multi_edges]
-      undefined_on: [single_node]
       undefined_reason: >-
         NetworkX defines these measures for connected simple graphs and raises an error
         otherwise (on a disconnected network no current flows between the components, so the
-        sum over all pairs is not defined); on a single node NetworkX divides by (n - 1)(n -
-        2) = 0 or forms a random walk without steps.
+        sum over all pairs is not defined).
+      expect: [{instead: [1]}]
+      differs_when: [one_node]
+      reason: >-
+        One node has no resistance to add up, and 1 over the empty sum has no value. NetworkX writes 1.
     netrankr:
       call: "aggregate_positions(indirect_relations(g, 'dist_resist'), 'invsum')"
       undefined_when: [directed, disconnected]
@@ -828,13 +834,16 @@ cx_cfc_weighted:
     networkx:
       call: "nx.current_flow_closeness_centrality(G, weight = 'weight')"
       undefined_when: [disconnected, multi_edges, negative_weights]
-      undefined_on: [single_node]
       undefined_reason: >-
         NetworkX defines these measures for connected simple graphs and raises an error
         otherwise (on a disconnected network no current flows between the components, so the
-        sum over all pairs is not defined); on a single node NetworkX divides by (n - 1)(n -
-        2) = 0 or forms a random walk without steps. Negative weights: no current-flow value
+        sum over all pairs is not defined). Negative weights: no current-flow value
         is defined (the definition's reason above).
+      expect: [{instead: [1]}]
+      differs_when: [one_node]
+      reason: >-
+        One node has no resistance to add up, and 1 over the empty sum has no value. NetworkX writes 1.
+
 cx_second_order:
   non_numbers: [nan]
   params: {fn: cx_second_order}

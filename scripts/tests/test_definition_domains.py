@@ -69,15 +69,16 @@ def largest_index(n, directed, convention):
 
 class Centralization(unittest.TestCase):
     def test_undirected_maximum_is_the_star(self):
-        for convention in ("igraph", "sna", "ucinet"):
+        for convention in ("igraph", "sna", "freeman"):
             for n in (4, 5):
                 best, where = largest_index(n, False, convention)
                 self.assertAlmostEqual(best, 1.0, places=12, msg=f"{convention}, n = {n}")
                 self.assertEqual(where, [(0, v) for v in range(1, n)])
 
-    def test_directed_divisors_are_not_maxima(self):
-        # the numbers the manifest's call lines state for the three conventions
-        for convention, value in (("igraph", 28 / 45), ("sna", 4 / 3), ("ucinet", 7 / 6)):
+    def test_the_tools_directed_divisors_are_not_maxima(self):
+        # the numbers the manifest states for igraph and sna; the definition's divisor is the maximum
+        # (test_centralization_maxima.py)
+        for convention, value in (("igraph", 28 / 45), ("sna", 4 / 3), ("freeman", 1.0)):
             best, _ = largest_index(4, True, convention)
             self.assertAlmostEqual(best, value, places=12, msg=convention)
 
