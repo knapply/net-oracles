@@ -10,8 +10,8 @@ import re
 
 # Where a reference value comes from. The one sentence for it: every page that says it prints this.
 REFERENCE = ("The reference value is the value of the published definition, worked out by a direct evaluation that shares "
-             "no code with any tool, on every network where such an evaluation exists; on the others there is none, and "
-             "tools are only compared with the tools of other libraries.")
+             "no code with any tool, on every network where such an evaluation exists; on the others the values of tools "
+             "from other libraries stand in for it, which shows agreement and not correctness.")
 
 AGREES_AFTER = "checked, agrees after a step"
 

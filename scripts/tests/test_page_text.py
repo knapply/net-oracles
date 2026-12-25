@@ -57,6 +57,15 @@ class Steps(Pages):
         self.assertTrue(any("matrix.md: betweenness/networkit" in e for e in bad), bad)
 
 
+class Reference(Pages):
+    def test_every_page_says_the_same_of_the_reference_value(self):
+        """Two pages said two things: "not another tool's answer", and "the other tools' otherwise"."""
+        for page in ("index.md", "method.md", "llms.txt"):
+            self.assertIn(page_text.REFERENCE, self.files[page])
+            rest = self.files[page].replace(page_text.REFERENCE, "").lower()
+            self.assertNotRegex(rest, r"reference value\W+(is|:) the (value of the )?published|not another tool's answer")
+
+
 class Definitions(unittest.TestCase):
     """No tool is judged on a page without a written definition, and no note says "never run" of what was run."""
 

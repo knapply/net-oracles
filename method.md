@@ -14,7 +14,7 @@ Every tool-by-measure entry in this survey has one state. This page says exactly
 
 ## Words used here {#words}
 
-- **Reference value**: the value of the published definition of a measure on one network, worked out independently of the tools ([below](#reference-value)). It is not another tool's answer.
+- **Reference value**: The reference value is the value of the published definition, worked out by a direct evaluation that shares no code with any tool, on every network where such an evaluation exists; on the others the values of tools from other libraries stand in for it, which shows agreement and not correctness. ([More below](#reference-value).)
 - **Fixture**: one of the networks everything is compared on. They are listed with their sources [below](#fixtures).
 - **Variant** (or *entry*): one setting of a measure, such as normalized or weighted. A comparison is one variant on one fixture.
 - **Convention**: a choice the published definition leaves open or that authors make differently, such as whether an undirected self-loop counts once or twice in the degree. A tool with another convention is not wrong; an entry says which convention it is.
@@ -27,7 +27,9 @@ For each entry the tool's output, obtained by the call recorded in `data/convent
 
 ### The reference value {#reference-value}
 
-The reference value is the value of the published definition of the measure, computed independently of every tool compared: on the fixtures that are small enough, by a direct evaluation of the published definition that shares no code with any tool (exact rational arithmetic, enumeration of all cases, or dense linear algebra). The direct evaluations are slow by design and run only on the small tier, and only up to a size that depends on the cost of the evaluation (from 10 to 80 nodes).
+The reference value is the value of the published definition, worked out by a direct evaluation that shares no code with any tool, on every network where such an evaluation exists; on the others the values of tools from other libraries stand in for it, which shows agreement and not correctness. On a measure's page the column *Compared with* says which it was: *the definition* where the entry has a direct evaluation, *other tools only* where it has none.
+
+The direct evaluations use exact rational arithmetic, enumeration of all cases, or dense linear algebra. They are slow by design and run only on the small tier, and only up to a size that depends on the cost of the evaluation (from 10 to 80 nodes).
 
 ### The agreement lane {#agreement-lane}
 
