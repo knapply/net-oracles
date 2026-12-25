@@ -13,6 +13,9 @@ complete6	ignore	unique	5	1	1	0.96	one block reaches sigma_1 (of 1); the next si
 cut_node_multi	twice	unique	4.75130422174	1	2.70043315441	0.676971	one block reaches sigma_1 (of 1); the next singular value is 2.70043315441, 1.62e+14 times the resolution 1.27e-14 below
 cut_node_multi	once	unique	3.72250675807	1	2.43687756279	0.571455	one block reaches sigma_1 (of 1); the next singular value is 2.43687756279, 1.3e+14 times the resolution 9.92e-15 below
 cut_node_multi	ignore	unique	3.41035518621	1	2.53278490318	0.448434	one block reaches sigma_1 (of 1); the next singular value is 2.53278490318, 9.66e+13 times the resolution 9.09e-15 below
+cut_node_multi	twice, parallel once	unique	3.32340427609	1	2	0.637846	one block reaches sigma_1 (of 1); the next singular value is 2, 1.49e+14 times the resolution 8.86e-15 below
+cut_node_multi	once, parallel once	unique	3	1	1.73205080757	0.666667	one block reaches sigma_1 (of 1); the next singular value is 1.73205080757, 1.59e+14 times the resolution 7.99e-15 below
+cut_node_multi	ignore, parallel once	unique	2.84223567932	1	1.84223567932	0.579883	one block reaches sigma_1 (of 1); the next singular value is 1.84223567932, 1.32e+14 times the resolution 7.57e-15 below
 cycle7_dir	twice	not_unique	1	7	0	0	7 of 7 blocks reach sigma_1 (resolution 3.11e-15): block 1 equal to block 0 up to permutation; block 2 equal to block 0 up to permutation; block 3 equal to block 0 up to permutation; block 4 equal to block 0 up to permutation; block 5 equal to block 0 up to permutation; block 6 equal to block 0 up to permutation
 cycle7_dir	once	not_unique	1	7	0	0	7 of 7 blocks reach sigma_1 (resolution 3.11e-15): block 1 equal to block 0 up to permutation; block 2 equal to block 0 up to permutation; block 3 equal to block 0 up to permutation; block 4 equal to block 0 up to permutation; block 5 equal to block 0 up to permutation; block 6 equal to block 0 up to permutation
 cycle7_dir	ignore	not_unique	1	7	0	0	7 of 7 blocks reach sigma_1 (resolution 3.11e-15): block 1 equal to block 0 up to permutation; block 2 equal to block 0 up to permutation; block 3 equal to block 0 up to permutation; block 4 equal to block 0 up to permutation; block 5 equal to block 0 up to permutation; block 6 equal to block 0 up to permutation
@@ -49,9 +52,15 @@ les_miserables	ignore	unique	12.0057549501	1	8.95932273804	0.443107	one block re
 multi_loops_dir	twice	unique	5.1347057293	1	4.44426530376	0.25085	one block reaches sigma_1 (of 1); the next singular value is 4.44426530376, 1.51e+13 times the resolution 4.56e-14 below
 multi_loops_dir	once	unique	5.1347057293	1	4.44426530376	0.25085	one block reaches sigma_1 (of 1); the next singular value is 4.44426530376, 1.51e+13 times the resolution 4.56e-14 below
 multi_loops_dir	ignore	unique	4.98738075084	1	4.35139217239	0.238778	one block reaches sigma_1 (of 1); the next singular value is 4.35139217239, 1.44e+13 times the resolution 4.43e-14 below
+multi_loops_dir	twice, parallel once	unique	3.58752328344	1	2.73348782214	0.419443	one block reaches sigma_1 (of 1); the next singular value is 2.73348782214, 2.68e+13 times the resolution 3.19e-14 below
+multi_loops_dir	once, parallel once	unique	3.58752328344	1	2.73348782214	0.419443	one block reaches sigma_1 (of 1); the next singular value is 2.73348782214, 2.68e+13 times the resolution 3.19e-14 below
+multi_loops_dir	ignore, parallel once	unique	3.46110521441	1	2.65016929605	0.413703	one block reaches sigma_1 (of 1); the next singular value is 2.65016929605, 2.64e+13 times the resolution 3.07e-14 below
 multi_loops_und	twice	unique	9.19051747812	1	5.77152790785	0.605632	one block reaches sigma_1 (of 1); the next singular value is 5.77152790785, 4.19e+13 times the resolution 8.16e-14 below
 multi_loops_und	once	unique	8.415889285	1	6.09049770544	0.476272	one block reaches sigma_1 (of 1); the next singular value is 6.09049770544, 3.11e+13 times the resolution 7.47e-14 below
 multi_loops_und	ignore	unique	7.82819964306	1	6.57394624471	0.294774	one block reaches sigma_1 (of 1); the next singular value is 6.57394624471, 1.8e+13 times the resolution 6.95e-14 below
+multi_loops_und	twice, parallel once	unique	6.21800731889	1	3.80444189663	0.625649	one block reaches sigma_1 (of 1); the next singular value is 3.80444189663, 4.37e+13 times the resolution 5.52e-14 below
+multi_loops_und	once, parallel once	unique	5.6709488354	1	3.13474950812	0.694442	one block reaches sigma_1 (of 1); the next singular value is 3.13474950812, 5.04e+13 times the resolution 5.04e-14 below
+multi_loops_und	ignore, parallel once	unique	5.22676956297	1	3.44100574499	0.566585	one block reaches sigma_1 (of 1); the next singular value is 3.44100574499, 3.85e+13 times the resolution 4.64e-14 below
 pair	twice	unique	1	1	0	1	one block reaches sigma_1 (of 1); the next singular value is 0, 1.13e+15 times the resolution 8.88e-16 below
 pair	once	unique	1	1	0	1	one block reaches sigma_1 (of 1); the next singular value is 0, 1.13e+15 times the resolution 8.88e-16 below
 pair	ignore	unique	1	1	0	1	one block reaches sigma_1 (of 1); the next singular value is 0, 1.13e+15 times the resolution 8.88e-16 below
@@ -76,6 +85,9 @@ real_small_glottolog_chibchan	ignore	not_unique	2	3	1.73205080757	0	3 of 24 bloc
 real_small_go_slim	twice	unique	3.8846809309	1	3.16227766017	0.337342	one block reaches sigma_1 (of 18); the next singular value is 3.16227766017, 2.99e+12 times the resolution 2.42e-13 below
 real_small_go_slim	once	unique	3.8846809309	1	3.16227766017	0.337342	one block reaches sigma_1 (of 18); the next singular value is 3.16227766017, 2.99e+12 times the resolution 2.42e-13 below
 real_small_go_slim	ignore	unique	3.8846809309	1	3.16227766017	0.337342	one block reaches sigma_1 (of 18); the next singular value is 3.16227766017, 2.99e+12 times the resolution 2.42e-13 below
+real_small_go_slim	twice, parallel once	unique	3.8846809309	1	3.16227766017	0.337342	one block reaches sigma_1 (of 18); the next singular value is 3.16227766017, 2.99e+12 times the resolution 2.42e-13 below
+real_small_go_slim	once, parallel once	unique	3.8846809309	1	3.16227766017	0.337342	one block reaches sigma_1 (of 18); the next singular value is 3.16227766017, 2.99e+12 times the resolution 2.42e-13 below
+real_small_go_slim	ignore, parallel once	unique	3.8846809309	1	3.16227766017	0.337342	one block reaches sigma_1 (of 18); the next singular value is 3.16227766017, 2.99e+12 times the resolution 2.42e-13 below
 real_small_osm_village	twice	unique	2.81825504593	1	2.68730660721	0.0907698	one block reaches sigma_1 (of 8); the next singular value is 2.68730660721, 9.87e+11 times the resolution 1.33e-13 below
 real_small_osm_village	once	unique	2.81825504593	1	2.68730660721	0.0907698	one block reaches sigma_1 (of 8); the next singular value is 2.68730660721, 9.87e+11 times the resolution 1.33e-13 below
 real_small_osm_village	ignore	unique	2.81825504593	1	2.68730660721	0.0907698	one block reaches sigma_1 (of 8); the next singular value is 2.68730660721, 9.87e+11 times the resolution 1.33e-13 below
@@ -94,6 +106,9 @@ real_weights_und	ignore	unique	5.37925316484	1	4.24793055273	0.376393	one block 
 repeated_arc_dir	twice	unique	2.53388063366	1	1.56602435504	0.618034	one block reaches sigma_1 (of 1); the next singular value is 1.56602435504, 1.72e+14 times the resolution 5.63e-15 below
 repeated_arc_dir	once	unique	2.53388063366	1	1.56602435504	0.618034	one block reaches sigma_1 (of 1); the next singular value is 1.56602435504, 1.72e+14 times the resolution 5.63e-15 below
 repeated_arc_dir	ignore	unique	2.53388063366	1	1.56602435504	0.618034	one block reaches sigma_1 (of 1); the next singular value is 1.56602435504, 1.72e+14 times the resolution 5.63e-15 below
+repeated_arc_dir	twice, parallel once	unique	1.98904379074	1	1.48628965095	0.441635	one block reaches sigma_1 (of 1); the next singular value is 1.48628965095, 1.14e+14 times the resolution 4.42e-15 below
+repeated_arc_dir	once, parallel once	unique	1.98904379074	1	1.48628965095	0.441635	one block reaches sigma_1 (of 1); the next singular value is 1.48628965095, 1.14e+14 times the resolution 4.42e-15 below
+repeated_arc_dir	ignore, parallel once	unique	1.98904379074	1	1.48628965095	0.441635	one block reaches sigma_1 (of 1); the next singular value is 1.48628965095, 1.14e+14 times the resolution 4.42e-15 below
 single_node	twice	no_edges	0	0	0	0	A = 0
 single_node	once	no_edges	0	0	0	0	A = 0
 single_node	ignore	no_edges	0	0	0	0	A = 0
@@ -115,6 +130,9 @@ twomode_random	ignore	not_unique	4.51484973622	2	2.52834756412	0	2 of 2 blocks r
 twomode_split	twice	not_unique	2.676243199	2	1.61803398875	0	2 of 4 blocks reach sigma_1 (resolution 1.07e-14): block 2 transposed to block 0 up to permutation
 twomode_split	once	not_unique	2.676243199	2	1.61803398875	0	2 of 4 blocks reach sigma_1 (resolution 1.07e-14): block 2 transposed to block 0 up to permutation
 twomode_split	ignore	not_unique	2.676243199	2	1.61803398875	0	2 of 4 blocks reach sigma_1 (resolution 1.07e-14): block 2 transposed to block 0 up to permutation
+twomode_split	twice, parallel once	not_unique	2.13577920507	2	1.61803398875	0	2 of 4 blocks reach sigma_1 (resolution 8.54e-15): block 2 transposed to block 0 up to permutation
+twomode_split	once, parallel once	not_unique	2.13577920507	2	1.61803398875	0	2 of 4 blocks reach sigma_1 (resolution 8.54e-15): block 2 transposed to block 0 up to permutation
+twomode_split	ignore, parallel once	not_unique	2.13577920507	2	1.61803398875	0	2 of 4 blocks reach sigma_1 (resolution 8.54e-15): block 2 transposed to block 0 up to permutation
 twomode_weighted	twice	not_unique	4.11164218654	2	1.89716610824	0	2 of 2 blocks reach sigma_1 (resolution 2.74e-14): block 1 transposed to block 0 up to permutation
 twomode_weighted	once	not_unique	4.11164218654	2	1.89716610824	0	2 of 2 blocks reach sigma_1 (resolution 2.74e-14): block 1 transposed to block 0 up to permutation
 twomode_weighted	ignore	not_unique	4.11164218654	2	1.89716610824	0	2 of 2 blocks reach sigma_1 (resolution 2.74e-14): block 1 transposed to block 0 up to permutation

@@ -1318,6 +1318,16 @@ def assemble(pin: dict, pairs: list[dict], units: list[dict], manifest: dict, ca
     return files, problems, notes, summary, tables
 
 
+def unexplained_lines(tables: dict, most: int = 40) -> list[str]:
+    """Every pair and unit that differs with nothing to explain it, one line each, whatever the options: the
+    counts alone do not say which."""
+    pairs = [r for r in csv.DictReader(io.StringIO(tables["rows.csv"])) if r["outcome"] == "differs"]
+    units = [r for r in csv.DictReader(io.StringIO(tables["units.csv"])) if r["outcome"] == "differs"]
+    out = [f"differs: pair {r['fixture']}/{r['entry']} {r['a']} against {r['b']}: {r['detail']}" for r in pairs]
+    out += [f"differs: unit {r['fixture']}/{r['entry']}/{r['oracle']} against {r['against']}" for r in units]
+    return out[:most] + ([f"... and {len(out) - most} more (rows.csv, units.csv)"] if len(out) > most else [])
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("cmd", choices=("judge", "check", "trace"))
@@ -1344,6 +1354,8 @@ def main(argv=None) -> int:
     print(f"pairs {summary['pairs']}")
     print(f"units {summary['units']}")
     print("canaries " + ", ".join(f"{c['canary']} {c['outcome']}" for c in summary["canaries"]))
+    for ln in unexplained_lines(tables):
+        print(ln)
     if a.verbose or notes:
         print("\n".join(notes) if a.verbose else f"{len(notes)} capability change(s) (-v lists them)")
     if problems:

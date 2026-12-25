@@ -50,6 +50,15 @@ on:
       - "packs/**"
       - ".github/workflows/runner.yml"
       - ".github/workflows/runner-base.sh"
+      # read by the unit tests and what they import (the last step of each job holds this list to the reads)
+      - "README.md"
+      - "data/tools.json"
+      - "scripts/agreement.py"
+      - "scripts/defects.py"
+      - "scripts/parts.py"
+      - "scripts/pins.py"
+      - "scripts/reasons.py"
+      - "scripts/tests/skipped.tsv"
 
 permissions:
   contents: read
@@ -362,7 +371,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tool: [networkx]
+        # Two parts: the small-world coefficients (160 draws of 20 rewired networks each) take over 30 minutes
+        # on real_small_senate_month alone, about as long as every other entry together.
+        # runner/tests/test_units.py holds the patterns to every entry once.
+        include:
+          - {tool: networkx, part: small worlds, entries: "^small_world_"}
+          - {tool: networkx, part: every other entry, entries: "^(?!small_world_)"}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
@@ -373,11 +387,14 @@ jobs:
       - name: Reference values through the protocol
         env:
           TOOL: ${{ matrix.tool }}
+          ENTRIES: ${{ matrix.entries }}
         run: |
           set -o pipefail
           # --wall-s: this step checks bytes, not speed; networkx's converged SimRank on
-          # real_small_senate_month (130 nodes) takes 8 min on a 2-core machine, past the 600 s cell limit
-          python -m runner emit --tool "$TOOL" --out harness/golden --jobs 4 --wall-s 1800 --report "emit-$TOOL.json" \
+          # real_small_senate_month (130 nodes) takes 8 min on a 2-core machine, past the 600 s cell limit, and its
+          # omega about 30
+          python -m runner emit --tool "$TOOL" --entries "$ENTRIES" --out harness/golden --jobs 4 --wall-s 3600 \
+            --print-slowest 10 --report "emit-$TOOL.json" \
             | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Compared with the committed ones
         run: python scripts/oracle_jobs.py compare --report compare.json --summary "$GITHUB_STEP_SUMMARY"

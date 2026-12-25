@@ -170,7 +170,7 @@ from compare import (BOUNDS, LAW_ALPHA, between_of, canonical, compare, conditio
                      tolerance, undefined, uniform, weighted_edges)
 import causes as cmod  # noqa: E402
 from harness.run_oracles import ENTRIES_RE  # noqa: E402
-from runner import declared as dmod, not_unique  # noqa: E402
+from runner import declared as dmod, hits_spectrum, not_unique  # noqa: E402
 from runner import ranges  # noqa: E402
 
 KNOWN = HERE / "known"
@@ -442,15 +442,16 @@ def as_declared(spec, side_a, side_b, graph, tags, rel, abs_, named=None, rng=No
     return ok is not False, why
 
 
-def subspace_pair(spec, oa, ob, va, vb, graph, tags, a, b, sp, other=None) -> tuple[str, str]:
+def subspace_pair(spec, oa, ob, va, vb, graph, tags, a, b, sp, other=None, own=None) -> tuple[str, str]:
     """The outcome of two sides on a graph whose value is not unique (the entry's `uniqueness`,
     compare.subspace_of): `subspace` when both are valid answers (vectors of the leading singular
     subspace, divisions the nodes of zero component allow: two different ones are no disagreement), else `documented` (a side's own convention
     difference) or `differs`, naming the side whose value is no answer. `other(name)`: the oracle's other
-    HITS vector on the graph (other_vector), with which its value must be one answer."""
+    HITS vector on the graph (other_vector), with which its value must be one answer. `own(block)`: the
+    freedom on the graph as the oracle reads it (own_free), `sp` without it."""
     bad, known = [], True
     for name, o, v in ((a, oa, va), (b, ob, vb)):
-        ok, why = subspace_valid(spec, o, sp, v, other(name) if other is not None else None)
+        ok, why = subspace_valid(spec, o, own(o) if own is not None else sp, v, other(name) if other is not None else None)
         if not ok:
             bad.append(f"{name} {why}")
             known = known and not_unique.known_apart(o, why)
@@ -724,7 +725,7 @@ def triage(root: Path, manifest: dict, known: dict, silences=None, ran: dict | N
                     ob = (spec["oracles"][b] or {})
                     if sub is not None:
                         outcomes[(a, b)] = subspace_pair(spec, oa, ob, st[a], st[b], g, tags, a, b, sub,
-                                                         other)
+                                                         other, own_free(gdir / g, meta, spec, blocks, sub))
                     else:
                         outcomes[(a, b)] = pair_outcome(spec, oa, ob, st[a], st[b], g, tags, a, b, between,
                                                         cond_of(gdir / g, meta, spec, blocks),
@@ -827,6 +828,24 @@ def free_of(gpath: Path, meta: dict, spec: dict, cache: dict, st: dict, graph: s
         cache[kind] = subspace_of(spec, meta["n"], [(a, b) for a, b, _w in rows], meta["directed"],
                                   weights=[w for _a, _b, w in rows])
     return cache[kind]
+
+
+def own_free(gpath: Path, meta: dict, spec: dict, cache: dict, sub):
+    """own(block): `sub`, the entry's freedom on the graph (free_of), or for an oracle whose `convention` keeps
+    one of the parallel edges (`parallel: once`) the leading subspace of the graph without the others: its
+    vector is an answer there, and none of the graph that counts them. Computed once per graph and rule."""
+    def own(block):
+        conv = (block or {}).get("convention") or {}
+        if spec["uniqueness"] != "hits" or conv.get("parallel", "each") == "each":
+            return sub
+        params = dict(spec.get("params") or {}, **conv)
+        kind = ("uniqueness", "hits", params.get("loops", "twice"), "parallel once")
+        if kind not in cache:
+            rows = weighted_edges((gpath / "edges.csv").read_text())
+            cache[kind] = hits_spectrum.spectrum_of(meta["n"], meta["directed"], [(a, b) for a, b, _w in rows], params,
+                                                    [w for _a, _b, w in rows])
+        return cache[kind]
+    return own
 
 
 def cond_of(gpath: Path, meta: dict, spec: dict, cache: dict):

@@ -1448,7 +1448,7 @@ class HitsPair(unittest.TestCase):
     only each valid (compare.subspace_valid). On the arcs 0 -> 1 and 2 -> 3 the hubs (1, 0, x, 0) go with the
     authorities (0, 1, 0, x)."""
 
-    def outcome(self, hubs, authorities, **block):
+    def outcome(self, hubs, authorities, edges="0,1\n2,3\n", good=([1, 0, 1, 0], [0, 1, 0, 1]), n=4, **block):
         def entry(which):
             return {"params": {"fn": "hits", "which": which, "loops": "twice", "scale": "max"}, "applies_to": "any",
                     "uniqueness": "hits", "tolerance": {"rel": 5e-11, "abs": 2e-12},
@@ -1457,9 +1457,9 @@ class HitsPair(unittest.TestCase):
             root = Path(d)
             (root / "graphs" / "g").mkdir(parents=True)
             (root / "graphs" / "g" / "meta.json").write_text(json.dumps(
-                {"n": 4, "directed": True, "weighted": False, "tags": ["disconnected"]}))
-            (root / "graphs" / "g" / "edges.csv").write_text("from,to\n0,1\n2,3\n")
-            for tool, h, a in (("good", [1, 0, 1, 0], [0, 1, 0, 1]), ("tool", hubs, authorities)):
+                {"n": n, "directed": True, "weighted": False, "tags": ["disconnected"]}))
+            (root / "graphs" / "g" / "edges.csv").write_text("from,to\n" + edges)
+            for tool, h, a in (("good", *good), ("tool", hubs, authorities)):
                 (root / "values" / tool / "g").mkdir(parents=True)
                 for e, v in (("h", h), ("a", a)):
                     (root / "values" / tool / "g" / f"{e}.csv").write_text("value\n" + "".join(f"{x}\n" for x in v))
@@ -1474,6 +1474,19 @@ class HitsPair(unittest.TestCase):
             pairs, detail = self.outcome(h, a)
             self.assertEqual(pairs, {"differs": 2}, h)
             self.assertTrue(all("tool " in x and "good " not in x for x in detail), detail)
+
+    def test_a_tool_that_keeps_one_of_the_parallel_edges_is_judged_on_the_graph_it_reads(self):
+        """0 -> 1 is there twice, 0 -> 2 once: counted, the authorities are (0, 1, 0.5); with one of the
+        parallel edges (0, 1, 1). The other two arcs (3 -> 4, 3 -> 5 likewise) repeat the singular value."""
+        edges = "0,1\n0,1\n0,2\n3,4\n3,4\n3,5\n"
+        good = ([1, 0, 0, 1, 0, 0], [0, 1, 0.5, 0, 1, 0.5])
+        read = ([1, 0, 0, 1, 0, 0], [0, 1, 1, 0, 1, 1])
+        self.assertEqual(self.outcome(*good, edges=edges, good=good, n=6)[0], {"subspace": 2})
+        self.assertEqual(self.outcome(*read, edges=edges, good=good, n=6)[0], {"differs": 1, "subspace": 1})
+        self.assertEqual(self.outcome(*read, edges=edges, good=good, n=6, convention={"parallel": "once"})[0],
+                         {"subspace": 2})
+        self.assertEqual(self.outcome(*good, edges=edges, good=good, n=6, convention={"parallel": "once"})[0],
+                         {"differs": 1, "subspace": 1})
 
     def test_a_tool_without_a_call_for_both_is_judged_vector_by_vector(self):
         self.assertEqual(self.outcome([1, 0, 0, 0], [0, 0, 0, 1], pair="separate"), ({"subspace": 2}, []))

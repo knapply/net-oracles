@@ -22,7 +22,7 @@
    "elsewhere": 3594
   },
   "sides": {
-   "value": 103374,
+   "value": 103373,
    "bound": 1140,
    "tested": 4514,
    "untested": 788,
@@ -30,7 +30,7 @@
    "not_computed": 2560,
    "outside": 303,
    "undefined": 6706,
-   "elsewhere": 8753
+   "elsewhere": 8754
   }
  },
  "readings": {

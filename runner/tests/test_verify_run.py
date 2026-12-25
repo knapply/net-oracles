@@ -1,5 +1,6 @@
 """The verify lane end to end: the example candidate on this repository's harness/ (fixtures,
 manifest, goldens). Needs NetworkX for the runs."""
+import json
 import os
 import tempfile
 import unittest
@@ -210,15 +211,19 @@ class RunTests(unittest.TestCase):
                                                        relabel_seed="held")   # the same renamed inputs both times
                 self.assertFalse(os.path.exists(os.path.join(out, "held")))   # scratch, removed at the end
                 summary.pop("seconds")
-                return items, summary, sorted(held)
+                return items, text(summary, out), sorted(held)
             finally:
                 runmod.HOLD_VALUES, runmod.Executor._hold = old, old_hold
+
+        def text(x, out="OUT"):         # a nan is equal to no nan but itself, and each run has its own directory
+            return json.dumps(x, indent=1, sort_keys=True, default=str).replace(out, "OUT").splitlines()
         mem_items, mem_summary, mem_held = run(runmod.HOLD_VALUES)
         disk_items, disk_summary, disk_held = run(0)
         self.assertEqual(mem_held, [])
         self.assertGreater(len(disk_held), 10)
-        self.assertGreater(mem_summary["canaries"], 0)
-        self.assertEqual(disk_items, mem_items)
+        self.assertGreater(sum(r["canary"] for r in mem_items), 0)
+        self.assertIn("NaN", str(text(mem_items)))
+        self.assertEqual(text(disk_items), text(mem_items))
         self.assertEqual(disk_summary, mem_summary)
 
     def test_held_vectors_are_removed_when_the_run_fails(self):

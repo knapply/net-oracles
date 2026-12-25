@@ -29,6 +29,8 @@ on:
       - "harness/manifest/**"
       - "harness/*.tsv"
       - "harness/golden/.hashes"
+      - "harness/golden/.hashes/*.json"
+      - "harness/fixtures/*/edges.csv"    # the causes a declaration names are computed from the networks
       - "answers/**"
       - "packs/requirements.txt"
       - ".github/workflows/agreement.yml"

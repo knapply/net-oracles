@@ -89,12 +89,20 @@ DETERMINED = 1e-5
 SCALES = ("max", "sum", "unit")
 
 
-def hits_matrix(n: int, directed: bool, edges, loops: str = "twice", weights=None) -> np.ndarray:
+def hits_matrix(n: int, directed: bool, edges, loops: str = "twice", weights=None, parallel: str = "each") -> np.ndarray:
     """The adjacency matrix HITS reads: A[u, v] the number (or total weight) of edges u -> v; an
     undirected edge fills both cells, an undirected loop adds 2 (loops: twice), 1 (once) or 0
     (ignore), a directed loop 1 (0 with ignore). harness/oracles/tool_common.py adjacency, which the
-    oracle scripts read, builds the same matrix."""
+    oracle scripts read, builds the same matrix. `parallel: once` is a tool that keeps one edge of
+    each pair of nodes, with the weight of the last (the readings' step last_edge)."""
     import numpy as np
+    if parallel not in ("each", "once"):
+        raise ValueError(f"unknown parallel rule {parallel!r}")
+    if parallel == "once":
+        kept = {}
+        for k, (u, v) in enumerate(edges):
+            kept[(u, v) if directed or u <= v else (v, u)] = k
+        edges, weights = [edges[k] for k in kept.values()], None if weights is None else [weights[k] for k in kept.values()]
     if loops not in ("twice", "once", "ignore"):
         raise ValueError(f"unknown loops rule {loops!r}")
     a = np.zeros((n, n))
@@ -594,9 +602,9 @@ def wedin_angle(sigma1: float, gap: float, residual: float) -> float:
 
 
 def spectrum_of(n: int, directed: bool, edges, params: dict, weights=None) -> Spectrum:
-    """The Spectrum of the matrix a manifest entry's `params` read (loops; weighted reads `weights`)."""
+    """The Spectrum of the matrix a manifest entry's `params` read (loops, parallel; weighted reads `weights`)."""
     w = weights if params.get("weighted") else None
-    return classify(hits_matrix(n, directed, edges, params.get("loops", "twice"), w))
+    return classify(hits_matrix(n, directed, list(edges), params.get("loops", "twice"), w, params.get("parallel", "each")))
 
 
 # ------------------------------------------------------------------ fixtures and the evidence table
@@ -623,10 +631,11 @@ _CACHE: dict = {}
 
 def fixture_spectrum(fixture_dir, params: dict) -> Spectrum:
     """The Spectrum of a fixture directory (edges.csv, meta.json) for an entry's params, cached by
-    the directory, the loops rule and whether weights are read."""
+    the directory, the rules for loops and parallel edges and whether weights are read."""
     import json
     import os
-    key = (os.path.abspath(str(fixture_dir)), params.get("loops", "twice"), bool(params.get("weighted")))
+    key = (os.path.abspath(str(fixture_dir)), params.get("loops", "twice"), params.get("parallel", "each"),
+           bool(params.get("weighted")))
     if key not in _CACHE:
         meta = json.loads(open(os.path.join(fixture_dir, "meta.json")).read())
         edges, weights = read_edges_csv(os.path.join(fixture_dir, "edges.csv"))
@@ -649,17 +658,30 @@ def not_unique(spec: dict, fixture_dir) -> Spectrum | None:
 TABLE_HEADER = ("fixture", "loops", "class", "sigma_1", "multiplicity", "next", "eigen_gap", "certificate")
 
 
+def table_rule(loops: str, parallel: str = "each") -> str:
+    """How the table names a rule."""
+    return loops if parallel == "each" else f"{loops}, parallel once"
+
+
 def table_rows(fixtures_root, loops_rules=("twice", "once", "ignore")) -> list[tuple]:
-    """One row per fixture of `fixtures_root` and loops rule: the evidence of harness/hits_uniqueness.tsv."""
+    """One row per fixture of `fixtures_root` and loops rule, and on a network with parallel edges one more
+    per rule with those once ("RULE, parallel once"): the evidence of harness/hits_uniqueness.tsv."""
+    import json
     import os
     out = []
     for name in sorted(os.listdir(fixtures_root)):
         d = os.path.join(fixtures_root, name)
         if not os.path.exists(os.path.join(d, "meta.json")):
             continue
-        for loops in loops_rules:
-            sp = fixture_spectrum(d, {"loops": loops})
-            out.append((name, loops, sp.cls, f"{sp.sigma1:.12g}", str(sp.multiplicity), f"{sp.next:.12g}",
+        with open(os.path.join(d, "meta.json")) as f:
+            directed = json.load(f)["directed"]
+        ends = [e if directed or e[0] <= e[1] else e[::-1] for e in read_edges_csv(os.path.join(d, "edges.csv"))[0]]
+        rules = [(loops, "each") for loops in loops_rules]
+        if len(set(ends)) < len(ends):
+            rules += [(loops, "once") for loops in loops_rules]
+        for loops, parallel in rules:
+            sp = fixture_spectrum(d, {"loops": loops, "parallel": parallel})
+            out.append((name, table_rule(loops, parallel), sp.cls, f"{sp.sigma1:.12g}", str(sp.multiplicity), f"{sp.next:.12g}",
                         f"{sp.gap:.6g}", sp.certificate))
     return out
 

@@ -240,8 +240,11 @@ rst_pair_freq_nx:
         A disconnected network has no spanning tree, so no distribution over them.
     networkx:
       call: "fraction of 2000 draws of nx.random_spanning_tree(G, weight = None, seed = k) containing both edges of each pair among the first eight (trees_random_networkx_oracle.py)"
-      only_on: [complete6, florentine, kite]
-      undefined_reason: NetworkX's sampler needs about 20 ms per tree; only small networks are drawn.
+      only_on: [florentine, kite]
+      undefined_reason: >-
+        NetworkX's sampler needs about 20 ms per tree; only small networks are drawn. Not complete6: the
+        probabilities of its pairs are 1/12 and 1/9, closer than what 2000 draws can tell from one
+        number (0.059), so a sample says nothing there; the definition's exact values do.
       tolerance: {rel: 0, abs: 0.059}
 
 rst_pair_freq_nx_weighted:

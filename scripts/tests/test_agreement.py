@@ -196,6 +196,19 @@ class OneSource(unittest.TestCase):
         self.assertTrue(z["short"].startswith("Not judged: one source."))
 
 
+class Unexplained(unittest.TestCase):
+    def test_a_difference_names_itself_without_an_option(self):
+        """The counts say that something differs; the log says what."""
+        tables = {"rows.csv": "fixture,entry,a,b,outcome,detail\nkarate,x,definition,igraph,differs,index 3: 1 against 2\n"
+                              "karate,x,definition,sna,agree,\n",
+                  "units.csv": "fixture,entry,oracle,outcome,against\nkarate,x,igraph,differs,definition\n"
+                               "karate,x,sna,agree,\n"}
+        self.assertEqual(ag.unexplained_lines(tables),
+                         ["differs: pair karate/x definition against igraph: index 3: 1 against 2",
+                          "differs: unit karate/x/igraph against definition"])
+        self.assertEqual(ag.unexplained_lines(tables, 1)[1], "... and 1 more (rows.csv, units.csv)")
+
+
 class Trace(unittest.TestCase):
     def test_committed_rows_trace(self):
         self.assertEqual(ag.trace(), [])

@@ -1225,6 +1225,7 @@ hits_authorities_networkx:
     graphblas:
       call: "nx.hits(G simple, tol = 1e-13, backend = 'graphblas')[1]"
       expect: [{same_as: definition/hits_authorities_networkx_as_graphblas}]
+      convention: {parallel: once}  # as the reading in `expect`: one edge of each pair of nodes
       power_tol: 1.0e-13  # stops when the 1-norm of the step of h (largest 1) falls below n tol (is_converged)
       tolerance: {rel: 2.0e-11, abs: 6.9e-11}
       note: >-
@@ -1392,6 +1393,7 @@ hits_hubs_networkx:
     graphblas:
       call: "nx.hits(G simple, tol = 1e-13, backend = 'graphblas')[0]"
       expect: [{same_as: definition/hits_hubs_networkx_as_graphblas}]
+      convention: {parallel: once}  # as the reading in `expect`: one edge of each pair of nodes
       power_tol: 1.0e-13  # stops when the 1-norm of the step of h (largest 1) falls below n tol (is_converged)
       tolerance: {rel: 2.0e-11, abs: 7.6e-11}
       note: >-

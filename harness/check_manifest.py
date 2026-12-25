@@ -456,8 +456,10 @@ def uniqueness_problems(p: str, spec: dict) -> list[str]:
 
     def classes(prm):
         nonunique, edgeless = set(), set()
-        loops = prm.get("loops", "twice")
+        rule = prm.get("loops", "twice")
         for name in fixture_names():
+            loops = rule + (", parallel once" if prm.get("parallel") == "once"
+                            and "multi_edges" in load_fixture(name).tags else "")
             cls = table.get((name, loops))
             if cls is None:
                 out.append(f"{p}: {UNIQUENESS_TABLE.name} has no row for {name} with loops {loops}: "
@@ -477,13 +479,14 @@ def uniqueness_problems(p: str, spec: dict) -> list[str]:
                        "`opposite_signs` (its one call may return the two from blocks apart), with a note that "
                        "names the finding")
         conv = ospec.get("convention")
-        if conv is not None and (not isinstance(conv, dict) or not conv or set(conv) - {"loops", "scale"}
+        if conv is not None and (not isinstance(conv, dict) or not conv or set(conv) - {"loops", "parallel", "scale"}
                                  or conv.get("loops", "twice") not in ("twice", "once", "ignore")
+                                 or conv.get("parallel", "each") not in ("each", "once")
                                  or conv.get("scale", "max") not in UNIQUENESS_SCALES):
-            out.append(f"{p}: oracle {oracle}: convention takes loops (twice, once, ignore) and scale "
+            out.append(f"{p}: oracle {oracle}: convention takes loops (twice, once, ignore), parallel (each, once) and scale "
                        f"({', '.join(UNIQUENESS_SCALES)}): the oracle's own, for the subspace check of its values")
         # the entry's value is what the oracle declares undefined, and the oracle's own convention
-        # (loops) may join or split blocks: a fixture not unique under either is listed
+        # (loops, parallel) may join or split blocks: a fixture not unique under either is listed
         nonunique, edgeless = classes(params)
         if isinstance(conv, dict) and conv:
             more, _e = classes(dict(params, **conv))

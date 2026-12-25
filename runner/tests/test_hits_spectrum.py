@@ -218,6 +218,17 @@ class Classifier(unittest.TestCase):
         sp = hs.classify(path(24, 4, 18, 11))
         self.assertEqual((sp.cls, sp.multiplicity), ("unique", 1), sp.summary())
 
+    def test_a_tool_that_keeps_one_of_the_parallel_edges(self):
+        """`parallel: once`: one edge of each pair of nodes, the weight of the last; an undirected pair is
+        one pair whichever way it is written, a directed one is two."""
+        edges, w = [(0, 1), (1, 0), (1, 2)], [2.0, 5.0, 3.0]
+        self.assertEqual(hs.hits_matrix(3, False, edges)[0].tolist(), [0, 2, 0])
+        self.assertEqual(hs.hits_matrix(3, False, edges, parallel="once")[0].tolist(), [0, 1, 0])
+        self.assertEqual(hs.hits_matrix(3, False, edges, "twice", w, "once")[0].tolist(), [0, 5, 0])
+        self.assertEqual(hs.hits_matrix(3, True, edges, "twice", w, "once").tolist(), [[0, 2, 0], [5, 0, 3], [0, 0, 0]])
+        with self.assertRaises(ValueError):
+            hs.hits_matrix(3, True, edges, parallel="twice")
+
     def test_no_edges(self):
         sp = hs.classify(np.zeros((3, 3)))
         self.assertEqual((sp.cls, sp.multiplicity), ("no_edges", 0))
