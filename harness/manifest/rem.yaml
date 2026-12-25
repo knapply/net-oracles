@@ -877,7 +877,7 @@ rem_recency_dyad_ties:
                    real_small_senate_month, real_small_state_migration, real_weights_dir,
                    real_weights_und, southern_women, star8, two_triangles_isolate, twomode_random,
                    twomode_weighted, uniform_weights, weighted_dir, weighted_und,
-                   cut_node_multi, two_cliques, twomode_split]
+                   cut_node_multi, repeated_arc_dir, two_cliques, twomode_split]
       reason: >-
         remstats leaves the events of the first time point out of the recency history: on every fixture
         its values equal the definition's computed with the events at time 1 left out of the history
@@ -1080,12 +1080,12 @@ rem_fit_activity:
         vCPUs, ten R processes running at once, 439 to 7 632 events over risk sets of 2 652 to 16
         770 ordered pairs); to be measured again on a runner running one process. The definition
         oracle writes NA (no estimate) on the real networks added here as well.
-      differs_on: [complete5_dir, gnp_dir_dense, cut_node_multi]
+      differs_on: [complete5_dir, gnp_dir_dense, cut_node_multi, repeated_arc_dir]
       reason: >-
         remstimate stops short of the maximum: by the bound at its own coefficients (the note),
         which the definition's estimate confirms, up to the distance named, outside the
         tolerance (complete5_dir: 1.8e-3 on a coefficient of 0.61; gnp_dir_dense: 6.6e-4 on a coefficient of 0.012;
-        cut_node_multi: 1.7e-4 on one of 0.28).
+        cut_node_multi: 1.7e-4 on one of 0.28; repeated_arc_dir: 1.2e-4 on one of 0.13).
         The difference is in remstimate's optimizer.
 
 rem_fit_recency:
@@ -1320,7 +1320,7 @@ rem_fit_ties:
                    real_small_borders_europe, real_small_go_slim, real_small_osm_village,
                    real_small_state_migration, real_weights_dir, real_weights_und,
                    two_triangles_isolate, uniform_weights, weighted_dir, weighted_und,
-                   cut_node_multi, two_cliques]
+                   cut_node_multi, repeated_arc_dir, two_cliques]
       reason: >-
         Tied events enter the likelihood differently. The definition gives each event of a
         time point its own term, its linear predictor minus the log of the sum over the
