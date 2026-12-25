@@ -876,6 +876,7 @@ mean_distance_weighted:
   params: {fn: mean_distance, mode: out, weighted: true, unconnected: true}
   applies_to: any
   requires_weights: true
+  conditioned: path_sums  # fuzz.md, conditioned tolerances: igraph keeps 1 + d for a distance d
   tolerance: {rel: 1.0e-12, abs: 0}
   oracles:
     definition:
@@ -899,6 +900,7 @@ mean_distance_weighted:
         networks that have one are listed), so the real networks of the sized tier are covered too.
     igraph:
       call: "igraph::mean_distance(g, directed = TRUE, unconnected = TRUE, weights = E(g)$weight)"
+      distance_offset: 1
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -914,6 +916,7 @@ mean_distance_weighted:
         (no negative cycle).
     pyigraph:
       call: "python-igraph: [g.average_path_length(directed=True, unconn=True, weights=w)]"
+      distance_offset: 1
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -1059,6 +1062,7 @@ diameter_weighted:
   params: {fn: diameter, mode: out, weighted: true, unconnected: true}
   applies_to: any
   requires_weights: true
+  conditioned: path_sums  # fuzz.md, conditioned tolerances: igraph keeps 1 + d for a distance d
   tolerance: {rel: 1.0e-12, abs: 0}
   oracles:
     definition:
@@ -1082,6 +1086,7 @@ diameter_weighted:
         networks that have one are listed), so the real networks of the sized tier are covered too.
     igraph:
       call: "igraph::diameter(g, directed = TRUE, unconnected = TRUE, weights = E(g)$weight)"
+      distance_offset: 1
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-
@@ -1097,6 +1102,7 @@ diameter_weighted:
         (no negative cycle).
     pyigraph:
       call: "python-igraph: [g.diameter(directed=True, unconn=True, weights=w)]"
+      distance_offset: 1
       undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_when: [negative_weights]
       undefined_reason: >-

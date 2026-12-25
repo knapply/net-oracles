@@ -403,15 +403,21 @@ def _path_sums_bound(n, edges, directed, params, offset):
     which a distance far below the offset does not survive: 1 / d moves by e / (d (d - e)). To first
     order: h is the hops of the shortest path (the most of equally short ones). A length 1 / w is
     itself rounded, by u of it. The sum of r positive terms adds (r + 3) u of itself (its rounding, and
-    the operations that scale it), and closeness moves by dS / (S - dS) of itself."""
+    the operations that scale it), and closeness moves by dS / (S - dS) of itself.
+
+    The largest finite distance (diameter) moves by no more than the largest e, and the mean of the finite ones between two
+    nodes (mean_distance) by the mean e and the rounding of its sum; a length may be 0 there."""
     import heapq
     if n * len(edges) > PATH_SUMS_STEPS:
         return None
     strength = params.get("weights_as") == "strength"
     mode = params.get("mode", "out") if directed else "all"
+    whole = params["fn"] in ("diameter", "mean_distance")
+    if whole and (strength or not params.get("unconnected", True)):
+        return None
     out_arcs = [[] for _ in range(n)]
     for a, b, w in edges:
-        if not w > 0:
+        if not w > 0 and not (whole and w == 0):
             return None
         if a == b:
             continue
@@ -420,7 +426,7 @@ def _path_sums_bound(n, edges, directed, params, offset):
             out_arcs[int(a)].append((int(b), length))
         if mode != "out":
             out_arcs[int(b)].append((int(a), length))
-    bounds = []
+    bounds, far, most, sums, errors, pairs = [], 0.0, 0.0, 0.0, 0.0, 0
     for s in range(n):
         dist, heap, total, moved, reached = {}, [(0.0, 0, s)], 0.0, 0.0, 0
         while heap:
@@ -430,7 +436,8 @@ def _path_sums_bound(n, edges, directed, params, offset):
             dist[v] = d
             if v != s:
                 e = (1 - hops) * U * (offset + d) + (U * d if strength else 0.0)
-                if not e < d / 2:
+                far, most, sums, errors, pairs = max(far, d), max(most, e), sums + d, errors + e, pairs + 1
+                if not whole and not e < d / 2:
                     return None
                 reached += 1
                 harmonic = params["fn"] == "harmonic"
@@ -439,6 +446,8 @@ def _path_sums_bound(n, edges, directed, params, offset):
             for t, x in out_arcs[v]:
                 if t not in dist:
                     heapq.heappush(heap, (d + x, hops - 1, t))
+        if whole:
+            continue
         if not reached:
             bounds.append(0.0)
             continue
@@ -449,6 +458,9 @@ def _path_sums_bound(n, edges, directed, params, offset):
             bounds.append(moved / (n - 1) if params.get("normalized") else moved)
         else:
             bounds.append((reached if params.get("normalized") else 1.0) / total * (moved / (total - moved) + 3 * U))
+    if whole:
+        value, moved = (far, most) if params["fn"] == "diameter" else (sums / max(pairs, 1), errors / max(pairs, 1) + (pairs + 3) * U * sums / max(pairs, 1))
+        return [moved] if moved <= CONDITIONED_MAX * value else None
     return bounds
 
 

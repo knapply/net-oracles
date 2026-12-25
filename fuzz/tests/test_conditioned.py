@@ -1368,3 +1368,41 @@ class PathSums(unittest.TestCase):
             self.assertLessEqual(abs(side - float(2 / (Fraction(1e-7) * 3))), b[0])
             self.assertLess(b[0] * 1.5e-7, most)
         self.assertIsNone(compare.conditioned_bound("path_sums", 3, [(0, 1, 0.0)], True, p))
+
+    def test_the_largest_distance_and_the_mean(self):
+        """diameter_weighted and mean_distance_weighted: seed 20270106888, m000_isolates, where every distance is short
+        (diameter 1.18e-4) and python-igraph's lie 2.7e-16 off, 2e-12 of the value."""
+        import random
+        r = random.Random(3)
+        for _ in range(60):
+            n = r.randint(2, 9)
+            edges = [(r.randrange(n), r.randrange(n), 10 ** r.uniform(-7, -4)) for _ in range(r.randint(1, 3 * n))]
+            edges += [(0, 1, 1e-5), (1, 0, 0.0)]
+            far = {}
+            for start, number in ((0, Fraction), (0, float), (1, float)):
+                d = {(i, j): number(start) if i == j else math.inf for i in range(n) for j in range(n)}
+                for _step in range(n):
+                    for i in range(n):
+                        for u, v, w in edges:
+                            d[i, v] = min(d[i, v], d[i, u] + number(w))
+                far[start, number] = [x - start for (i, j), x in d.items() if i != j and x < math.inf]
+            for fn, value in (("diameter", max), ("mean_distance", lambda x: sum(x) / len(x))):
+                right = value(far[0, Fraction])
+                for start in (0, 1):
+                    b = compare.conditioned_bound("path_sums", n, edges, True, {"fn": fn, "mode": "out", "weighted": True}, offset=start)
+                    self.assertLessEqual(abs(Fraction(value(far[start, float])) - right), b[0], (fn, start))
+                    self.assertLess(b[0], 3e-15 if start else 1e-14 * float(right))      # n u, and a side that adds 1 alone
+        long = [(0, 1, 5.0), (1, 2, 1e-5)]
+        self.assertLess(compare.conditioned_bound("path_sums", 3, long, True, {"fn": "diameter", "weighted": True}, offset=1)[0], 3e-15)
+        self.assertIsNone(compare.conditioned_bound("path_sums", 2, [(0, 1, 1e-12)], True, {"fn": "diameter", "weighted": True}, offset=1))
+
+    def test_a_wrong_diameter_on_either_side(self):
+        g = 3, [(0, 1, 1.1e-6), (1, 2, 1.7e-6)], True
+        right = 2.8e-6
+        off = ((1 + 1.1e-6) + 1.7e-6) - 1
+        for entry, x, y in (("diameter_weighted", right, off), ("mean_distance_weighted", 2 * right / 3, 2 * off / 3)):
+            self.assertEqual(outcome(entry, [x], [y], g)[0], "agree")
+            self.assertEqual(outcome(entry, [x], [y], g, b="networkx")[0], "differs")
+            self.assertEqual(outcome(entry, [x], [y + 3e-15], g)[0], "differs")
+            self.assertEqual(outcome(entry, [x + 3e-15], [y], g)[0], "differs")
+            self.assertEqual(outcome(entry, [math.nan], [y], g)[0], "differs")

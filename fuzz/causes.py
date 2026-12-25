@@ -469,22 +469,64 @@ def _paths_listed(n, directed, edges, steps=2_000_000):
         for v, w in adj[u].items():
             if v not in dist:
                 heapq.heappush(heap, (d + w, v))
-    before = [[u for u in dist if u != v and v in adj[u] and v in dist and dist[u] + adj[u][v] == dist[v]] for v in range(n)]
-    out = []
-    for t in range(n):
-        paths = entries = 0
-        todo = [(t, frozenset((t,)))] if t in dist else []
+    after = [[v for v in adj[u] if v != u and u in dist and dist[u] + adj[u][v] == dist[v]] for u in range(n)]
+    before = {u for u in range(n) if 0 in after[u]}
+    # a path that leaves a part whose nodes reach each other over lengths of 0 does not come back: the simple paths are
+    # listed inside each part and multiplied from part to part; the nodes before node 0 are all in its own
+    part, order = _parts(n, after)
+    into: list = [[0, 0] for _ in range(n)]
+    out: list = [[0, 0] for _ in range(n)]
+    into[0] = [1, 1]
+    for nodes in order:
+        for a in nodes:
+            if not into[a][0]:
+                continue
+            todo = [(a, frozenset((a,)))]
+            while todo:
+                steps -= 1
+                if steps < 0:
+                    return None
+                v, on = todo.pop()
+                out[v][0] += into[a][0]
+                out[v][1] += into[a][1] * (1 + len(before - on) if part[a] == part[0] else 1)
+                todo += [(x, on | {x}) for x in after[v] if part[x] == part[a] and x not in on]
+        for a in nodes:
+            for x in after[a]:
+                if part[x] != part[a]:
+                    into[x][0] += out[a][0]
+                    into[x][1] += out[a][1]
+    return [tuple(x) for x in out]
+
+
+def _parts(n, after) -> tuple[list[int], list[list[int]]]:
+    """(the strong component of every node, the components, each before those it leads to) of the arcs `after` (Kosaraju)."""
+    seen, done = [False] * n, []
+    for s in range(n):
+        todo = [] if seen[s] else [(s, iter(after[s]))]
+        seen[s] = True
         while todo:
-            steps -= 1
-            if steps < 0:
-                return None
-            v, on = todo.pop()
-            if v == 0:
-                paths, entries = paths + 1, entries + 1 + sum(u not in on for u in before[0])
+            v, rest = todo[-1]
+            x = next((y for y in rest if not seen[y]), None)
+            if x is None:
+                done.append(todo.pop()[0])
             else:
-                todo += [(u, on | {u}) for u in before[v] if u not in on]
-        out.append((paths, entries))
-    return out
+                seen[x] = True
+                todo.append((x, iter(after[x])))
+    back: list[list[int]] = [[] for _ in range(n)]
+    for v, xs in enumerate(after):
+        for x in xs:
+            back[x].append(v)
+    part, order = [-1] * n, []
+    for s in reversed(done):
+        if part[s] < 0:
+            part[s], got = len(order), [s]
+            for v in got:
+                for x in back[v]:
+                    if part[x] < 0:
+                        part[x] = part[s]
+                        got.append(x)
+            order.append(got)
+    return part, order
 
 
 @cause

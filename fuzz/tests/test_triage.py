@@ -403,6 +403,16 @@ class AbsentDefinition(unittest.TestCase):
     def test_a_third_tool_that_sides_with_the_other_one_bears_the_key_out(self):
         self.assertEqual(run({"x": [1.0], "y": [2.0], "z": [2.0]}, [self.BARE])[("x", "y")], "known")
 
+    def test_a_witness_that_agrees_outright_counts_before_one_that_a_key_reconciles(self):
+        from fuzz.triage import blame
+        key, y, x, z = {"tool": "x"}, "differs", ("x", "y"), "z"
+        alike = lambda a, b: True          # noqa: E731
+        for xz, yz, want in (("differs", "agree", "borne out"), ("agree", "differs", "contradicted"), ("differs", "subspace", "borne out"),
+                             ("subspace", "differs", "contradicted"), ("differs", "differs", "open"), ("agree", "agree", "open")):
+            got = blame(key, "y", {x: (y, ""), ("x", z): (xz, ""), ("y", z): (yz, "")}, ["x", "y", z], alike)
+            self.assertEqual(got, want, (xz, yz))
+        self.assertEqual(blame(key, "y", {x: (y, ""), ("x", z): (y, ""), ("y", z): (y, "")}, ["x", "y", z]), "open")
+
     def test_two_bindings_of_one_library_are_one_witness(self):
         self.assertEqual(run({"igraph": [2.0], "x": [1.0], "pyigraph": [2.0]}, [self.BARE]),
                          {("igraph", "x"): "unknown", ("pyigraph", "x"): "unknown"})

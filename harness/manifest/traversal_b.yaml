@@ -456,7 +456,7 @@ gb_spanner_ok:
   tolerance: {rel: 0, abs: 0}
   object:
     check: spanner
-    lines: "one line per edge of the spanner, its two nodes"
+    lines: "one line per edge of the spanner, its two nodes; a loop of the network may be one of them"
     proves: "a 3-spanner that leaves an edge out where one can go, not that it is a small one"
   oracles:
     definition:
