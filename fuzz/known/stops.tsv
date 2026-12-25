@@ -488,3 +488,5 @@ r_ergm.R	^declined: (the density with loops, which a network object drops|the tr
 r_ergm.R	^declined: (fewer than three nodes: no triad|no tie between two nodes|no two-path)$		0	the measure is of what the graph lacks
 r_temporal.R	^declined: no node: a network object needs one$	null_graph	0	the tool takes no network without nodes
 graphtool_oracle.py	^declined: fewer than two nodes: no partition to score$	edge_case	0	the script does not ask graph-tool to score the one partition of one node
+r_latentnet.R	^declined: latentnet needs three nodes, and more nodes than dimensions$		0	latentnet refuses such a network
+readings_definition_oracle.py	^declined: no tie between two nodes, so no event$		0	a network without a tie between two nodes has no event
