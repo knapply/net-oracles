@@ -1,0 +1,51 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "findings_history.json",
+ "description": "Earlier wording of findings, for the record: what an entry of findings.json or findings_withdrawn.json said until the day given, where that differs. Superseded; not a statement about a tool.",
+ "type": "array",
+ "items": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "id",
+   "until",
+   "was"
+  ],
+  "properties": {
+   "id": {
+    "type": "string",
+    "pattern": "^F[0-9]{3}$"
+   },
+   "until": {
+    "type": "string",
+    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+   },
+   "was": {
+    "type": "object",
+    "additionalProperties": false,
+    "minProperties": 1,
+    "properties": {
+     "kind": {
+      "enum": [
+       "defect",
+       "convention",
+       "limitation"
+      ]
+     },
+     "title": {
+      "type": "string"
+     },
+     "observed": {
+      "type": "string"
+     },
+     "expected": {
+      "type": "string"
+     },
+     "evidence": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ }
+}

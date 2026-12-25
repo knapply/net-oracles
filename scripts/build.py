@@ -72,7 +72,7 @@ def load_csv(p):
 def load_all():
     d = {
         "tools": load_json("tools.json"), "measures": load_json("measures.json"), "concepts": load_json("concepts.json"),
-        "conventions": load_json("conventions.json"), "findings": load_json("findings.json"), "withdrawn": load_json("findings_withdrawn.json"),
+        "conventions": load_json("conventions.json"), "findings": load_json("findings.json"), "withdrawn": load_json("findings_withdrawn.json"), "history": load_json("findings_history.json"),
         "capabilities": load_csv("capabilities.csv"), "results": load_csv("benchmarks/results.csv"),
         "hosted": load_csv("benchmarks/hosted.csv") if os.path.exists(os.path.join(DATA, "benchmarks", "hosted.csv")) else [],
         "hosted_env": load_json("benchmarks/hosted-environments.json") if os.path.exists(os.path.join(DATA, "benchmarks", "hosted-environments.json")) else [],
@@ -93,7 +93,7 @@ def load_all():
 def check_data(d):
     errs = []
     sch = lambda n: load_json("schema/" + n)
-    for name, f in [("tools", "tools"), ("measures", "measures"), ("concepts", "concepts"), ("conventions", "conventions"), ("findings", "findings"), ("withdrawn", "findings_withdrawn"), ("reasons", "reasons"), ("fixtures", "fixtures")]:
+    for name, f in [("tools", "tools"), ("measures", "measures"), ("concepts", "concepts"), ("conventions", "conventions"), ("findings", "findings"), ("withdrawn", "findings_withdrawn"), ("history", "findings_history"), ("reasons", "reasons"), ("fixtures", "fixtures")]:
         errs += validate(d[name], sch(f + ".schema.json"), name)
     for name, f in [("capabilities", "capabilities"), ("results", "benchmarks-results"), ("hosted", "benchmarks-hosted")]:
         s = sch(f + ".schema.json")
@@ -149,7 +149,10 @@ def check_data(d):
         for k in f["references"]:
             if k not in bib: errs.append("findings: missing bib key " + k)
     for i in {f["id"] for f in d["findings"]} & {w["id"] for w in d["withdrawn"]}: errs.append("findings: %s is withdrawn" % i)
-    errs += ["findings: " + e for e in reproductions.check(d["findings"])]    # a defect without a runnable reproduction is refused
+    ids_ = {f["id"] for f in d["findings"]} | {w["id"] for w in d["withdrawn"]}
+    for h in d["history"]:
+        if h["id"] not in ids_: errs.append("findings_history: unknown finding %s" % h["id"])
+    errs += ["findings: " + e for e in reproductions.check(d["findings"])]    # a defect without a runnable reproduction or without affected_if is refused
     for r in d["results"]:
         if r["tool"] not in tools: errs.append("benchmarks: unknown tool " + r["tool"])
     for r in d["hosted"]:
@@ -693,7 +696,8 @@ A tool marked *documented-only* was never run: its entries come from its documen
         ("fixtures.json", "The input graphs used for the comparisons: id, tier, kind, size, direction, weights, source and citation key."),
         ("conventions.json", "Per measure, variant and tool: scope, call, outcome, differing conditions, normalization/direction/weights/self-loops/ties/defaults dimensions, note, tolerance."),
         ("findings.json", "Bugs, disagreements and limitations in other tools."),
-        ("findings_withdrawn.json", "Findings taken back, with the reason."),
+        ("findings_withdrawn.json", "Findings no longer on the list, with the reason: false, merged into another, no disagreement, or held back."),
+        ("findings_history.json", "Earlier wordings of findings, superseded."),
         ("benchmarks/results.csv", "Withdrawn: timing rows that contradict their own repeats (`benchmarks.md` says how). Kept as they were; nothing is built from them."),
         ("benchmarks/hosted.csv", "The same measures run on GitHub-hosted runners (suite `hosted`), per thread mode, each row from one named job; hardware in `benchmarks/hosted-environments.json`. Derived from the timing records `bench/results/hosted-cells.jsonl.gz`."),
         ("definitions/<family-slug>.json", "Precise definitions per concept of a family: notation, LaTeX formulas, variants per measure, edge cases (what the published definition gives and what each tool does). Cases are defined in `definitions/_vocabulary.json`; procedure in `data/definitions/README.md`."),
@@ -895,11 +899,15 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
     files["method.md"] = page({"title": yq("How entries are labelled"), "layout": "default", "nav_order": 3, "permalink": "/method.html"}, "# How entries are labelled\n\n" + mtxt)
 
     # findings
-    body = "# Findings\n\nBugs, disagreements and limitations observed in other tools. `kind` is *defect* (wrong under the published definition or the tool's own documentation), *convention* (follows another reading) or *limitation* (the input lies outside what the tool or the definition covers). Every defect carries a complete program that shows it and what it prints; the `reproductions` workflow runs them with the tool versions of the locks (`python3 scripts/reproductions.py run --env ENV`). `status` is *reproduced* (such a program is recorded), *observed* (seen on a shared corpus of test graphs) or *reported* (public discussion, not re-measured). The version is the one the finding was observed in, which for a defect is the version of the lock; *last tested* is the newest version it was looked for in, with the day, and *fixed in* the version that no longer shows it. The matrix marks every entry with a defect as one.\n\n"
+    nk = collections.Counter(f["kind"] for f in d["findings"])
+    with open(os.path.join(DATA, "findings_rule.md"), encoding="utf-8") as fh: rule = fh.read()
+    body = "# Findings\n\nWhat was found in other tools: %d defects, %d conventions and %d limitations, told apart by [one rule](#rule). Every defect says who is affected and carries a complete program that shows it, with what it prints; the `reproductions` workflow runs the programs with the tool versions of the locks (`python3 scripts/reproductions.py run --env ENV`). `status` is *reproduced* (such a program is recorded), *observed* (seen on a shared set of test graphs) or *reported* (public discussion, not re-measured). The version is the one the finding was observed in, which for a defect is the version of the lock; *last tested* is the newest version it was looked for in, with the day, and *fixed in* the version that no longer shows it. The matrix marks every entry with a defect as one. Earlier wordings are kept in `data/findings_history.json`.\n\n" % (nk["defect"], nk["convention"], nk["limitation"])
+    body += rule.strip() + "\n\n## All findings {#all}\n\n"
     body += table(["Id", "Tool", "Version", "Last tested", "Measure", "Kind", "Status", "Title"], [[
         "[%s](#%s)" % (f["id"], f["id"].lower()), esc(tid[f["tool"]]["name"]), esc(f["version"]), ("fixed in " if f.get("fixed_in") else "") + esc(f["last_tested"]["version"]), mlink(f["measure"], "", esc(mid[f["measure"]]["name"])) if f["measure"] else "", f["kind"], f["status"], esc(f["title"])] for f in d["findings"]]) + "\n"
     for f in d["findings"]:
         body += "\n## %s %s {#%s}\n\nTool: [%s](tools/%s.html) %s. Kind: %s. Status: %s.\n" % (f["id"], esc(f["title"]), f["id"].lower(), esc(tid[f["tool"]]["name"]), f["tool"], esc(f["version"]), f["kind"], f["status"])
+        if f.get("affected_if"): body += "\n**You are affected if** %s.\n" % esc(f["affected_if"])
         lt = f["last_tested"]
         body += "\nLast tested: %s, %s.%s\n" % (esc(lt["version"]), lt["date"] or "day not recorded", " **Fixed in %s:** %s." % (esc(f["fixed_in"]["version"]), esc(f["fixed_in"]["evidence"])) if f.get("fixed_in") else "")
         z = rsn.get((f["measure"], f["tool"])) if f["measure"] else None
@@ -916,7 +924,7 @@ Every entry that is not `checked-agrees` has a reason in `reasons.json`. `build.
             if f.get("reproduction_output"): body += "\nPrints (environment `%s`):\n\n```\n%s\n```\n" % (f["reproduction_env"], f["reproduction_output"])
         if f["evidence"]: body += "\n**Notes:** %s\n" % esc(f["evidence"])
         if f["references"]: body += "\nReferences: " + ", ".join(cite(k, "") for k in f["references"]) + "\n"
-    body += "\n## Withdrawn findings {#withdrawn}\n\nTheir numbers are not used again.\n\n" + "".join('- <a id="%s"></a>%s: %s\n' % (w["id"].lower(), w["id"], w["why"]) for w in d["withdrawn"])
+    body += "\n## No longer on the list {#withdrawn}\n\nFalse, part of another finding, no disagreement, or held back until a program shows it. Their numbers are not used again.\n\n" + "".join('- <a id="%s"></a>%s: %s\n' % (w["id"].lower(), w["id"], w["why"]) for w in d["withdrawn"])
     files["findings.md"] = page({"title": "Findings", "layout": "default", "nav_order": 6}, body)
 
     # benchmarks
@@ -964,7 +972,7 @@ def llms(d, families):
     n_checked = sum(1 for r in d["capabilities"] if r["state"].startswith("checked"))
     return f"""# net-oracles
 
-A neutral survey of network-analysis software. It records which tool implements which measure, how conventions differ between tools (normalization, direction, weights, self-loops, ties, defaults, tolerances), bugs and disagreements found in other tools, how tools were benchmarked, and citations. It describes other tools only.
+A neutral survey of network-analysis software. It records which tool implements which measure, how conventions differ between tools (normalization, direction, weights, self-loops, ties, defaults, tolerances), defects, conventions and limitations found in other tools, how tools were benchmarked, and citations. It describes other tools only.
 
 Counts: {len(d['tools'])} tool records, {len(d['measures'])} measures grouped into {len(d['concepts'])} concepts in {len(families)} families, {len(d['capabilities'])} measure-by-tool entries ({n_checked} checked by running the tool), {len(d['conventions'])} convention records, {len(d['findings'])} findings, {len(d['hosted'])} benchmark rows.
 
@@ -981,7 +989,7 @@ Source of truth is data/. Pages are generated from it by scripts/build.py (pytho
 - data/reasons.json (data/schema/reasons.schema.json): one record per capabilities.csv row whose state is not checked-agrees (join: measure, tool). Fields: measure, tool, state, reason (plain words, generated), short (one sentence), why (the hand-written part of reason), convention, relation, inputs, tolerance, findings, observed and expected (checked-defect), beside (checked-defect: the record the comparisons alone give), source, why_not_run (reported-in-docs only), reason_incomplete, missing.
 - data/fixtures.json (data/schema/fixtures.schema.json): the input graphs of the comparisons (id, tier, kind, size, direction, weights, source, citation key).
 - data/conventions.json (data/schema/conventions.schema.json): array of records per measure, variant and tool. Fields: measure, variant, manifest, tool, scope (any | directed | undirected), weights_required, call (how the tool was invoked), outcome (agrees | differs | no-value-on-some-inputs | documented), differs_when and undefined_when (structural conditions such as loops, multi_edges, directed, disconnected, ties), only_on, dimensions (normalization, direction, weights, self_loops, multi_edges, ties, defaults), note, tolerance {{abs, rel}} (0 means exact), optional differs_on_inputs, no_value_on_inputs, reference.
-- data/findings.json (data/schema/findings.schema.json): array of findings. Fields: id, tool, version, measure (nullable), kind (defect | convention | limitation), status (reproduced | observed | reported), title, reproduction (a complete program; every defect has one), reproduction_env, reproduction_output (what it prints), observed, expected, evidence, last_tested (version, date), fixed_in (version, date, evidence; only when a later version no longer shows it), references. Withdrawn ids: data/findings_withdrawn.json.
+- data/findings.json (data/schema/findings.schema.json): array of findings. Fields: id, tool, version, measure (nullable), kind (defect | convention | limitation), status (reproduced | observed | reported), title, affected_if (defects only: who meets it, completes 'You are affected if'), reproduction (a complete program; every defect has one), reproduction_env, reproduction_output (what it prints), observed, expected, evidence, last_tested (version, date), fixed_in (version, date, evidence; only when a later version no longer shows it), references. What makes a finding a defect, a limitation or a convention: data/findings_rule.md. Ids no longer on the list, with the reason: data/findings_withdrawn.json. Superseded wordings: data/findings_history.json.
 - data/benchmarks/results.csv (data/schema/benchmarks-results.schema.json): withdrawn: the rows contradict their own repeats (bench/results/hosted-changes.json); do not use them. Columns: suite, graph, nodes, edges, measure, tool, tool_version, seconds (empty when over budget), peak_megabytes, threads (what the tool ran with), thread_mode (one, all or default: one thread, every core offered, the tool's own choice), status. Method: data/benchmarks/method.md.
 - data/benchmarks/hosted.csv (data/schema/benchmarks-hosted.schema.json): the same columns, `first_call_seconds` (wall time of the first call on the graph with nothing kept from earlier calls, a conversion included), `cores_used` (CPU time over wall time of the timed calls, measured) `job` (the workflow job the row was measured in, group/replicate), `replicates` (how many of the planned replicates finished) and `flag` (the worst thing wrong with any planned replicate, with its count; empty when all are clean), suite always `hosted`, measured on GitHub-hosted runners; never combined with results.csv. thread_mode is one (one thread, the tool held to one CPU) or all (every core of the runner offered). peak_megabytes is the peak resident memory of the tool's processes during one call above what they held before the graph was read, empty where it was not taken per call; baseline_megabytes is what they held then, and a figure under 1 is below what the method resolves. Derived from the timing records bench/results/hosted-cells.jsonl.gz by bench/published.py. data/benchmarks/hosted-environments.json (data/schema/benchmarks-hosted-environments.schema.json): one record per tool and suite with the runner hardware, date and run id.
 - data/definitions/<family-slug>.json (data/schema/definitions.schema.json): one file per family with the precise definitions of its concepts, keyed by concept id. Per concept: status (complete | partial | name_only), note, notation (symbol, meaning), formulas (name, latex, applies_to, where), variants (measure id -> what changes in the formula), edge_cases (case, definition_gives, tools: tool id -> status agrees | differs | no_value | documented | not_recorded, behaviour, source, optional measure and finding), references (BibTeX keys). The edge-case ids and their meaning are in data/definitions/_vocabulary.json. Procedure: data/definitions/README.md.

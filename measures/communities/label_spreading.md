@@ -54,7 +54,7 @@ Measure id: `nxo_label_spreading`. Original family: Communities.
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f135">F135</a></td><td>NetworkX</td><td>convention</td><td>harmonic_function and local_and_global_consistency stop after a fixed number of steps, 30 by default</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f135">F135</a></td><td>NetworkX</td><td>limitation</td><td>harmonic_function and local_and_global_consistency stop after a fixed number of steps, 30 by default</td></tr></tbody></table></div>
 
 **Tools cited:** [hagberg2008exploring](../../references.html#hagberg2008exploring)
 {% endraw %}

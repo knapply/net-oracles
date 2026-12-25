@@ -254,7 +254,7 @@ clustering_zero:
       reason: >-
         Gephi counts a node with a self-loop as its own neighbour: the pairs of its neighbourhood are k
         (k + 1) / 2 for its k other neighbours, and its triangles those of the simple graph, at times
-        with one more for the node and a single neighbour (F204). The coefficient stays between 0 and 1,
+        with one more for the node and a single neighbour (F235). The coefficient stays between 0 and 1,
         and the largest difference, 1, is met at a node of one neighbour. With the loops removed
         (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition.
     definition:
@@ -326,7 +326,7 @@ average_clustering:
       reason: >-
         Gephi counts a node with a self-loop as its own neighbour: the pairs of its neighbourhood are k
         (k + 1) / 2 for its k other neighbours, and its triangles those of the simple graph, at times
-        with one more for the node and a single neighbour (F204). The coefficient stays between 0 and 1,
+        with one more for the node and a single neighbour (F235). The coefficient stays between 0 and 1,
         and the largest difference, 1, is met at a node of one neighbour; where no node has two
         neighbours, so that the definition has no value, Gephi gives 0. With the loops removed (parallel
         edges kept) its coefficients and triangle counts equal the simple-graph definition.

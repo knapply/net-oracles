@@ -4,9 +4,11 @@
 A finding of kind defect says a tool is wrong, so it carries a program that shows it: `reproduction`
 (the program, complete: its imports and its input are in it), `reproduction_env` (the environment
 that runs it: `main`, an isolated Python environment of harness/oracles/envs, `graph-tool`, `r`,
-one of the Java tools, `gephi` and `jgrapht`, or `boost`, a C++ program compiled against its headers) and
+one of the Java tools, `gephi` and `jgrapht`, `boost`, a C++ program compiled against its headers, or
+`octave`, a script for GNU Octave with the pinned Brain Connectivity Toolbox in $BCT) and
 `reproduction_output` (what it prints with the versions of the locks: the wrong value and, beside
-it, the right one). A convention or a limitation may carry one too.
+it, the right one). It also says in one line who meets it, `affected_if`. A convention or a limitation may
+carry a program too. What makes a finding a defect is data/findings_rule.md.
 
     python3 scripts/reproductions.py check               # static: no tool needed
     python3 scripts/reproductions.py envs                # the environments that hold one, a JSON list
@@ -14,7 +16,11 @@ it, the right one). A convention or a limitation may carry one too.
     python3 scripts/reproductions.py run --env main --only F001 --python /path/to/python
 
 `check` refuses a defect without a program, without its output, with a program that does not parse or
-uses a name it never defines, or recorded for another version than the lock installs. `run` compares
+uses a name it never defines, or recorded for another version than the lock installs; a defect without
+`affected_if`, or whose texts speak of this repository's own runs, seeds, commits, files or earlier wordings
+(a reader outside can use none of them; INTERNAL); and a program that fills in a missing value itself with a
+number it is recorded to print, so that the wrong value could be the program's and not the tool's
+(own_fallbacks: Katz centrality of the graphblas backend was published as 0 where it returns nothing). `run` compares
 the printed text token by token: numbers within a relative 1e-6 (or 1e-9 absolute), anything else
 exactly. The `reproductions` workflow runs both, every environment from its lock.
 Standard library only.
@@ -32,6 +38,7 @@ import subprocess
 import sys
 import symtable
 import tempfile
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,10 +53,18 @@ PACKAGES = {"networkx": (LOCKS / "main.txt", "networkx"), "pyigraph": (ENVS / "p
             "gephi": (LOCKS / "downloads.txt", "gephi-toolkit"), "rsiena": (LOCKS / "r.txt", "RSiena"),
             "jgrapht": (LOCKS / "downloads.txt", "jgrapht-core"), "concorr": (LOCKS / "r.txt", "concorR"),
             "graphtool": (LOCKS / "graph-tool.conda.lock", "graph-tool"),
-            "boost": (LOCKS / "system-linux-64.conda.lock", "libboost-headers")}
+            "boost": (LOCKS / "system-linux-64.conda.lock", "libboost-headers"),
+            "bct": (LOCKS / "downloads.txt", "BCT")}
 # environment -> the jars of downloads.txt its programs run on (name without its version)
 JARS = {"gephi": ("gephi-toolkit",), "jgrapht": ("jgrapht-core", "jgrapht-io", "jheaps", "antlr4-runtime", "apfloat")}
 JAVA_FLAGS = ["-Djava.awt.headless=true"]
+BCT = "BCT_2019_03_03.zip"
+AFFECTED = 260                  # characters of affected_if
+# texts of a defect that only this repository's own history explains
+INTERNAL = re.compile(r"\bseeds? 2\d{5,}|\bruns? \d{6,}|\b(?:main|commit) [0-9a-f]{7,40}\b|\b(?:harness|scripts|fuzz|runner|data|answers|agreement|bench)/\w"
+                      r"|\b[Uu]ntil \d+ [A-Z][a-z]+ 20\d\d|\b[Rr]ecorded as an? |\bmanifest\b|\boracle\b|\bfuzz\b")
+TEXTS = ("title", "affected_if", "observed", "expected", "evidence")
+FILLS = ("nan", "inf", "-inf", "none", "na")
 NUMBER = re.compile(r"[-+]?(?:\d+\.?\d*(?:[eE][-+]?\d+)?|\.\d+(?:[eE][-+]?\d+)?)")
 REL, ABS = 1e-6, 1e-9
 
@@ -61,11 +76,11 @@ def lock_version(tool: str, env: str) -> str | None:
     if not path.exists():
         return None
     for line in path.read_text().splitlines():
-        m = (re.match(rf"{re.escape(name)}-([\d.]+\d)[-.]", line) if path.name == "downloads.txt"
+        m = (re.match(rf"{re.escape(name)}[-_]([\d._]+\d)[-.]", line) if path.name == "downloads.txt"
              else re.search(rf"/{re.escape(name)}-([\d.]+)-[^/]*$", line) if path.name.endswith(".conda.lock")
              else re.match(rf"{re.escape(name)}(?:==|\s+)([\w.+-]+)", line, re.I))
         if m:
-            return m.group(1)
+            return m.group(1).replace("_", "-")
     return None
 
 
@@ -86,9 +101,78 @@ def undefined_names(code: str) -> list[str]:
     return sorted(read - bound)
 
 
+def literal(n: ast.AST | None) -> str | None:
+    """The number, or the word for a missing value, that an expression is."""
+    if isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.USub):
+        x = literal(n.operand)
+        return x and "-" + x
+    if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "float" and n.args:
+        return literal(n.args[0])
+    if isinstance(n, ast.Constant):
+        if n.value is None or isinstance(n.value, (int, float)) and not isinstance(n.value, bool):
+            return str(n.value)
+        if isinstance(n.value, str) and (n.value.lower() in FILLS or NUMBER.fullmatch(n.value)):
+            return n.value
+    if isinstance(n, ast.Attribute) and n.attr in ("nan", "inf"):
+        return n.attr
+    return None
+
+
+def fallbacks(code: str, env: str) -> set[str]:
+    """What a program writes in place of a value the tool did not give."""
+    if env in JARS or env == "boost":
+        return {x for g in re.findall(r"getOrDefault\([^;]*?,\s*(-?[\d.]+)\)|[!=]= *null *\? *(?:(-?[\d.]+) *:|[^:;]*: *(-?[\d.]+))"
+                                      r"|value_or\((-?[\d.]+)\)", code) for x in g if x}
+    if env in ("r", "octave"):
+        c = r"(-?[\d.]+|NA|NaN|Inf)"
+        return {x for g in re.findall(rf"error\s*=\s*function\(\w*\)\s*\{{?\s*{c}|is\.(?:na|nan|null)\([^()]*\),\s*{c}"
+                                      rf"|%\|\|%\s*{c}|is\.null\([^()]*\)\)\s*{c}", code) for x in g if x}
+    found = set()
+    for n in ast.walk(ast.parse(code)):
+        if isinstance(n, ast.IfExp) and any(isinstance(x, (ast.In, ast.NotIn, ast.Is, ast.IsNot)) for x in ast.walk(n.test)):
+            found |= {literal(n.body), literal(n.orelse)}
+        elif isinstance(n, ast.BoolOp) and isinstance(n.op, ast.Or):
+            found.add(literal(n.values[-1]))
+        elif isinstance(n, ast.Call):
+            name = getattr(n.func, "attr", getattr(n.func, "id", ""))
+            if name in ("get", "pop", "next", "setdefault") and len(n.args) == 2:
+                found.add(literal(n.args[1]))
+            elif name == "getattr" and len(n.args) == 3:
+                found.add(literal(n.args[2]))
+            elif name == "nan_to_num":
+                found.add("0.0")
+        elif isinstance(n, ast.ExceptHandler):
+            for s in ast.walk(n):
+                if isinstance(s, (ast.Assign, ast.Return)):
+                    found.add(literal(s.value))
+                elif isinstance(s, ast.Call) and getattr(s.func, "id", getattr(s.func, "attr", "")) in ("print", "append"):
+                    found |= {literal(a) for a in s.args}
+    return found - {None}
+
+
+def own_fallbacks(code: str, env: str, output: str) -> list[str]:
+    """The fallbacks of the program that stand in its recorded output."""
+    words = {w.lower() for w in re.findall(r"[-\w.]+", output)}
+    numbers = {float(x) for x in NUMBER.findall(output)}
+    return sorted(x for x in fallbacks(code, env)
+                  if (x.lower() in words if x.lower().lstrip("-") in FILLS else float(x) in numbers))
+
+
 def problems_of(f: dict) -> list[str]:
     code, env, output = (f.get(k) for k in KEYS)
     out = []
+    affected = f.get("affected_if")
+    if f["kind"] == "defect":
+        if not affected:
+            out.append("a defect says who meets it (affected_if)")
+        elif not affected.startswith("you ") or "\n" in affected or len(affected) > AFFECTED or affected.endswith("."):
+            out.append(f"affected_if is one line of at most {AFFECTED} characters that completes 'You are affected if'")
+        for k in TEXTS:
+            m = INTERNAL.search(f.get(k) or "")
+            if m:
+                out.append(f"{k} speaks of this repository's own work: {m.group(0)!r}")
+    elif affected is not None:
+        out.append("affected_if belongs to a defect")
     if not code:
         if f["kind"] == "defect":
             out.append("a defect needs a runnable reproduction")
@@ -99,7 +183,7 @@ def problems_of(f: dict) -> list[str]:
         return out + ["a reproduction needs reproduction_env and reproduction_output"]
     if not any(c.isalnum() for c in output):
         out.append("reproduction_output is empty: the program must print what it shows")
-    if env not in ("main", "r", "graph-tool", "boost", *JARS) and not (ENVS / f"{env}.txt").exists():
+    if env not in ("main", "r", "graph-tool", "boost", "octave", *JARS) and not (ENVS / f"{env}.txt").exists():
         return out + [f"unknown reproduction_env {env!r}"]
     if env in JARS:
         if "public class Repro" not in code or "static void main" not in code:
@@ -107,6 +191,9 @@ def problems_of(f: dict) -> list[str]:
     elif env == "boost":
         if "#include <boost/" not in code or not re.search(r"\bint main\(", code) or "cout" not in code:
             out.append("a C++ reproduction includes a header of Boost, has a main function and prints")
+    elif env == "octave":
+        if "getenv('BCT')" not in code or "printf(" not in code:
+            out.append("an Octave reproduction adds the toolbox in $BCT to its path and prints")
     elif env == "r":
         if not re.search(r"\blibrary\(|::", code) or not re.search(r"\b(?:print|cat)\(", code):
             out.append("an R reproduction loads its package and prints")
@@ -120,6 +207,9 @@ def problems_of(f: dict) -> list[str]:
             out.append(f"the program never defines {', '.join(missing)}")
         if not any(isinstance(n, ast.Call) and getattr(n.func, "id", "") == "print" for n in ast.walk(ast.parse(code))):
             out.append("the program prints nothing")
+    own = own_fallbacks(code, env, output)
+    if own:
+        out.append(f"the program itself writes {', '.join(own)} where the tool gives no value, and prints it")
     want = lock_version(f["tool"], env)
     if want is None:
         out.append(f"no lock names the tool {f['tool']}")
@@ -151,13 +241,22 @@ def jar_file(name: str) -> str:
     return next(ln.split()[0] for ln in lines if re.match(rf"{re.escape(name)}-[\d.]+(-all)?\.jar\s", ln))
 
 
+def fetched(name: str) -> str:
+    """The path of a file of downloads.txt, fetched and checked against its sha256."""
+    return subprocess.run([sys.executable, str(ROOT / "harness" / "tools" / "pinned_fetch.py"), name],
+                          capture_output=True, text=True, check=True).stdout.split()[-1]
+
+
 def command(env: str, path: Path, python: str | None) -> list[str]:
     if env == "r":
         return ["Rscript", str(path)]
     if env in JARS:
-        jars = [subprocess.run([sys.executable, str(ROOT / "harness" / "tools" / "pinned_fetch.py"), jar_file(j)],
-                               capture_output=True, text=True, check=True).stdout.split()[-1] for j in JARS[env]]
+        jars = [fetched(jar_file(j)) for j in JARS[env]]
         return ["java", *JAVA_FLAGS, "-cp", os.pathsep.join(jars), str(path)]
+    if env == "octave":
+        with zipfile.ZipFile(fetched(BCT)) as z:
+            z.extractall(path.parent / "bct")
+        return ["octave", "--no-gui", "--quiet", str(path)]
     if env == "boost":              # g++ and the headers of harness/tools/oracle_env.sh, or those of the machine
         home = Path(os.environ.get("ORACLE_ENV", Path.home() / ".cache" / "oracle-env"))
         own = [f"-isystem{home}/include"] if (home / "include" / "boost" / "graph").exists() else []
@@ -174,10 +273,10 @@ def run_one(f: dict, python: str | None = None, timeout: float = 600) -> tuple[b
     """(it prints what is recorded, stdout, stderr) of one finding's program."""
     env = f["reproduction_env"]
     with tempfile.TemporaryDirectory() as d:
-        path = Path(d) / ("Repro.java" if env in JARS else {"r": "repro.R", "boost": "repro.cpp"}.get(env, "repro.py"))
+        path = Path(d) / ("Repro.java" if env in JARS else {"r": "repro.R", "boost": "repro.cpp", "octave": "repro.m"}.get(env, "repro.py"))
         path.write_text(f["reproduction"] + "\n")
         # one BLAS thread and one hash seed: the program must print the same everywhere
-        e = dict(os.environ, PYTHONHASHSEED="0", OPENBLAS_NUM_THREADS="1")
+        e = dict(os.environ, PYTHONHASHSEED="0", OPENBLAS_NUM_THREADS="1", BCT=str(Path(d) / "bct"))
         try:
             p = subprocess.run(command(env, path, python), cwd=d, env=e, capture_output=True, text=True, timeout=timeout)
         except subprocess.TimeoutExpired:

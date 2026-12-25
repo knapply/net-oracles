@@ -17,7 +17,7 @@ ap_tw_min_degree,networkx,not-judged,0,0,0,27,0,0,0,37,0,37,0,0,0,0,0
 ap_vertex_cover,networkx,checked-agrees,35,0,0,0,0,0,0,0,2,0,0,0,0,0,0
 assort,bctpy,checked-convention,26,2,0,0,0,0,0,0,0,0,0,21,0,0,0
 assort,networkx,checked-agrees,303,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-assortativity_degree,bct,checked-convention,25,12,0,8,0,0,0,0,0,0,0,0,0,0,0
+assortativity_degree,bct,checked-defect,25,12,0,8,0,0,0,0,0,0,0,0,0,0,0
 assortativity_degree,igraph,checked-agrees,53,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 assortativity_degree,networkx,checked-agrees,49,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 assortativity_degree,pyigraph,checked-agrees,53,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -55,7 +55,7 @@ betweenness,igraph,checked-convention,91,2,0,2,0,0,0,0,0,0,0,5,0,0,0
 betweenness,jgrapht,checked-convention,65,18,0,3,0,0,0,0,0,0,0,3,0,0,0
 betweenness,netrankr,checked-convention,19,1,0,0,0,0,0,0,0,0,0,17,0,0,0
 betweenness,networkit,checked-agrees,81,0,0,0,0,0,0,0,0,0,0,5,0,0,0
-betweenness,networkx,checked-convention,86,7,0,5,0,0,0,0,0,0,0,5,0,0,0
+betweenness,networkx,checked-defect,86,7,0,5,0,0,0,0,0,0,0,5,0,0,0
 betweenness,pyigraph,checked-defect,55,0,0,0,0,0,0,0,0,0,0,6,0,0,0
 betweenness,rustworkx,checked-agrees,74,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 betweenness,sna,checked-convention,35,2,0,1,0,0,0,0,0,0,0,0,0,0,0
@@ -88,6 +88,7 @@ butterflies,networkx,checked-agrees,21,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 cat_barbell,networkx,not-judged,1,0,0,0,0,0,0,0,0,0,0,36,0,0,0
 cat_binomial_tree,networkx,not-judged,1,0,0,0,0,0,0,0,0,0,0,36,0,0,0
 cat_binomial_tree,rustworkx,not-judged,1,0,0,0,0,0,0,0,0,0,0,36,0,0,0
+cat_degcrossprod,ergm,checked-defect,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 cat_dorogovtsev_goltsev_mendes,networkx,not-judged,1,0,0,0,0,0,0,0,0,0,0,36,0,0,0
 cat_generalized_petersen,networkx,not-judged,1,0,0,0,0,0,0,0,0,0,0,36,0,0,0
 cat_graphical_is,networkx,checked-agrees,2,0,0,0,0,0,0,0,0,0,0,72,0,0,0
@@ -206,7 +207,7 @@ cx_current_flow_closeness,networkx,checked-agrees,23,0,0,0,0,0,0,0,0,0,0,5,0,0,0
 cx_current_flow_subset,networkx,checked-defect,68,0,0,2,0,0,0,0,0,0,0,16,0,0,0
 cx_dispersion,networkx,not-judged,57,0,0,51,0,0,0,51,3,0,0,0,0,0,0
 cx_edge_load,networkx,checked-agrees,70,0,0,0,0,0,0,0,4,0,0,0,0,0,0
-cx_effective_resistance,networkx,checked-defect,27,0,0,0,0,0,0,0,0,0,0,1,0,0,0
+cx_effective_resistance,networkx,checked-agrees,27,0,0,0,0,0,0,0,0,0,0,1,0,0,0
 cx_kemeny,networkx,checked-agrees,24,0,0,0,0,0,0,0,0,0,0,4,0,0,0
 cx_laplacian,networkit,checked-defect,40,0,0,0,0,0,0,0,0,0,0,9,0,0,0
 cx_laplacian,networkx,checked-agrees,48,0,0,0,0,0,0,0,0,0,0,1,0,0,0
@@ -564,7 +565,7 @@ mixing,networkx,checked-defect,165,0,0,0,0,0,0,0,11,0,0,0,0,0,0
 modularity,cdlib,checked-convention,19,1,0,0,0,0,0,0,0,0,0,17,0,0,0
 modularity,graspologic,checked-convention,45,2,0,0,0,0,0,0,0,0,0,39,0,0,0
 modularity,igraph,checked-agrees,84,0,0,0,0,0,0,0,0,0,0,2,0,0,0
-modularity,networkit,checked-defect,26,0,0,0,0,0,0,0,0,0,0,23,0,0,0
+modularity,networkit,checked-agrees,26,0,0,0,0,0,0,0,0,0,0,23,0,0,0
 modularity,networkx,checked-convention,82,4,0,4,0,0,0,0,0,0,0,0,0,0,0
 modularity,pyigraph,checked-agrees,84,0,0,0,0,0,0,0,0,0,0,2,0,0,0
 modularity,sknetwork,checked-convention,79,2,0,8,0,0,0,0,0,0,0,5,0,0,0
@@ -643,7 +644,7 @@ pagerank,gephi,checked-defect,45,17,0,0,0,0,0,0,0,0,0,3,0,0,0
 pagerank,graphblas,checked-defect,170,25,0,0,0,0,0,0,0,0,0,2,0,0,0
 pagerank,igraph,checked-agrees,100,0,0,0,0,0,0,0,0,0,0,2,0,0,0
 pagerank,jgrapht,checked-defect,47,0,0,0,0,0,0,0,0,0,0,2,0,0,0
-pagerank,networkit,checked-defect,75,0,0,7,0,0,0,0,0,0,0,11,0,0,0
+pagerank,networkit,not-judged,75,0,0,7,0,0,0,0,0,0,0,11,0,0,0
 pagerank,networkx,not-judged,242,0,0,10,0,0,0,0,0,0,0,4,0,0,10
 pagerank,pyigraph,checked-agrees,100,0,0,0,0,0,0,0,0,0,0,2,0,0,0
 pagerank,rustworkx,checked-convention,193,2,0,13,0,0,0,0,0,0,0,2,0,0,6
@@ -657,7 +658,6 @@ paths_bidirectional,networkx,checked-agrees,47,0,0,0,0,0,0,0,0,0,0,2,0,0,0
 paths_count,graphtool,checked-defect,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 paths_count,networkx,checked-agrees,46,0,0,0,0,0,0,0,0,0,0,3,0,0,0
 paths_floyd_warshall,networkx,checked-agrees,60,0,0,0,0,0,0,0,0,0,0,5,0,0,0
-paths_floyd_warshall,rustworkx,checked-defect,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 paths_johnson,networkx,checked-agrees,50,0,0,0,0,0,0,0,0,0,0,3,0,0,0
 paths_k_shortest,networkx,checked-agrees,43,0,0,0,0,0,0,0,4,0,0,2,0,0,0
 paths_k_shortest,pyigraph,checked-agrees,43,0,0,0,0,0,0,0,4,0,0,2,0,0,0
@@ -723,7 +723,7 @@ spanning_weight,networkit,checked-agrees,28,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 spanning_weight,networkx,checked-agrees,35,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 spanning_weight,rustworkx,checked-agrees,28,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 spectral_bipartivity,networkx,checked-agrees,37,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-spinglass,igraph,not-judged,0,0,0,0,0,0,0,17,0,0,0,4,0,0,0
+spinglass,igraph,checked-defect,0,0,0,0,0,0,0,17,0,0,0,4,0,0,0
 spinglass,pyigraph,checked-convention,31,7,0,0,0,0,0,4,0,0,0,0,0,0,0
 square_clustering,graphblas,checked-convention,20,1,0,0,0,0,0,0,0,0,0,16,0,0,0
 square_clustering,networkx,not-judged,21,0,0,16,0,0,0,16,0,0,0,0,0,0,0

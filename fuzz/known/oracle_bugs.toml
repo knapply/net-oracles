@@ -787,7 +787,7 @@ against = ["definition"]
 # the script writes NA for the infinity Boost returns
 within = {derived = "howard_slack", nonfinite = "tool"}
 cause = "least_mean_within_slack"
-what = "Boost's cycle mean by Howard's method changes an arc only for a gain of more than 0.005, a constant (F370), so it may end up to 0.005 above the least mean, whatever the scale of the weights: 0.004 where the least mean is 0.0025; where that slack reaches the sum of |cost| it says that there is no cycle"
+what = "Boost's cycle mean by Howard's method changes an arc only for a gain of more than 0.005, its documented tolerance (F370), so it may end up to 0.005 above the least mean, whatever the scale of the weights: 0.004 where the least mean is 0.0025; where that slack reaches the sum of |cost| it says that there is no cycle"
 
 [[key]]
 entry = "cr_mean_weighted_max"
@@ -798,7 +798,7 @@ against = ["definition"]
 # the script writes NA for the infinity Boost returns
 within = {derived = "howard_slack", nonfinite = "tool"}
 cause = "largest_mean_within_slack"
-what = "Boost's cycle mean by Howard's method changes an arc only for a gain of more than 0.005, a constant (F370), so it may end up to 0.005 below the largest mean, whatever the scale of the weights"
+what = "Boost's cycle mean by Howard's method changes an arc only for a gain of more than 0.005, its documented tolerance (F370), so it may end up to 0.005 below the largest mean, whatever the scale of the weights"
 
 # Found by the check of igraph's distance (F108) on the powerlaw package; fuzz.md, O44.
 [[key]]

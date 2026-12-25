@@ -84,15 +84,15 @@ Measure id: `cat_degcrossprod`. Original family: Graph theory and combinatorics.
 
 **Implementations**
 
-<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a></td><td>Not compared yet: the tool lists the measure, and its values have not been compared. <a href="#why-cat_degcrossprod-ergm">details</a></td><td><code>degcrossprod</code></td><td>API listing</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Tool</th><th>State</th><th>Why, if not agrees</th><th>API names</th><th>Source</th></tr></thead><tbody><tr><td><a href="../../tools/ergm.html">ergm (statnet)</a></td><td><a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a></td><td>Wrong on some inputs: degcrossprod is half the mean over ties of the product of the end degrees (F098). <a href="#why-cat_degcrossprod-ergm">details</a></td><td><code>degcrossprod</code></td><td>API listing</td></tr></tbody></table></div>
 
 **Why these entries are not checked, agrees.** States are defined on [How entries are labelled](../../method.html).
 
-- <a id="why-cat_degcrossprod-ergm"></a>**[ergm (statnet)](../../tools/ergm.html)** <a class="st st-t st-docs" href="../../method.html#state-reported-in-docs"><span class="g" aria-hidden="true">·</span>reported in docs</a> Not compared yet. ergm (statnet) 4.12.0 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: network, ergm and tergm exported functions and help titles; ergm term list from search.ergmTerms().
+- <a id="why-cat_degcrossprod-ergm"></a>**[ergm (statnet)](../../tools/ergm.html)** <a class="st st-t st-defect" href="../../method.html#state-checked-defect"><span class="g" aria-hidden="true">✗</span>checked, defect</a> ergm (statnet) gives a wrong result on some inputs. degcrossprod is half the mean over ties of the product of the end degrees (F098). Each finding has a program that shows it, with what it prints and the versions it was run on. ergm (statnet) 4.12.0 was run for the comparisons. Apart from the program of the finding the measure was not compared with the reference value. Findings: [F098](../../findings.html#f098). **State by the comparisons alone** (reported in docs): Not compared yet. ergm (statnet) 4.12.0 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: network, ergm and tergm exported functions and help titles; ergm term list from search.ergmTerms().
 
 **Findings**
 
-<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f098">F098</a></td><td>ergm (statnet)</td><td>convention</td><td>degcrossprod is half the mean over ties of the product of the end degrees</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Id</th><th>Tool</th><th>Kind</th><th>Title</th></tr></thead><tbody><tr><td><a href="../../findings.html#f098">F098</a></td><td>ergm (statnet)</td><td>defect</td><td>degcrossprod is half the mean over ties of the product of the end degrees</td></tr></tbody></table></div>
 
 **Tools cited:** [hunter2008ergm](../../references.html#hunter2008ergm)
 

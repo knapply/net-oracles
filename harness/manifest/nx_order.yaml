@@ -35,7 +35,7 @@ nxo_triangles_sorted:
       differs_when: [loops]
       reason: >-
         At times Gephi counts a triangle of a node with a self-loop, the node itself and one neighbour,
-        for some of its neighbours and not for others (F204); 2 is the largest difference seen
+        for some of its neighbours and not for others (F235); 2 is the largest difference seen
         (multi_loops_und). With the loops removed (parallel edges kept) its triangle counts equal the
         simple-graph definition.
     definition:

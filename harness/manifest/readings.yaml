@@ -1647,7 +1647,7 @@ pagerank_undirected_as_gephi:
       call: >-
         the scores of Gephi's PageRank: rank to each distinct neighbour but the node itself in shares of
         1 / the degree with every parallel edge and loop counted (the shares of the others are lost,
-        findings F017 and F105), opposite arcs one edge; the iteration ends at the first step in which
+        finding F017), opposite arcs one edge; the iteration ends at the first step in which
         no score grows. Fitted to its output. (entry pagerank_undirected)
 
 pagerank_as_gephi:
@@ -1659,7 +1659,7 @@ pagerank_as_gephi:
       call: >-
         the scores of Gephi's PageRank: rank to each distinct neighbour but the node itself in shares of
         1 / the degree with every parallel edge and loop counted (the shares of the others are lost,
-        findings F017 and F105); the iteration ends at the first step in which no score grows. Fitted to
+        finding F017); the iteration ends at the first step in which no score grows. Fitted to
         its output. (entry pagerank)
 
 modularity_weighted_as_graspologic:

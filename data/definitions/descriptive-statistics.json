@@ -597,7 +597,7 @@
        "behaviour": "Gephi counts a self-loop in a node's neighbourhood: with the loops removed (parallel edges kept) its coefficients and triangle counts equal the simple-graph definition, which the reference value follows; parallel edges do not change them (checked on multi_loops_und and multi_loops_dir).",
        "source": "conventions.json average_clustering / average_clustering",
        "measure": "average_clustering",
-       "finding": "F021"
+       "finding": "F235"
       },
       "tnet": {
        "status": "not_recorded",

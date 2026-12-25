@@ -1297,7 +1297,7 @@ rem_fit_ties:
         by 24, 48 080 and 29 066 per unit without end, so what remstimate returns is where it gave up.
         On complete6 and gnp_dir_dense the maximum exists and remstimate stops short of it, by up to
         3.2e-3 and 0.24 (1.163, 0.887, 0.934 against 1.400, 1.010, 1.102; the largest gradient
-        component is 397 there): findings F250.
+        component is 397 there); F250 is held back until a program shows it.
       undefined_on: [cycle7_dir, davis_twomode, florentine, pair, path10,
                      real_small_glottolog_chibchan, real_small_senate_month, southern_women, star8,
                      twomode_random, twomode_weighted]

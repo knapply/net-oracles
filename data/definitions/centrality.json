@@ -7843,8 +7843,7 @@
        "status": "differs",
        "behaviour": "Parallel edges also collapse (Graph/DiGraph only).",
        "source": "conventions.json katz / katz",
-       "measure": "katz",
-       "finding": "F086"
+       "measure": "katz"
       }
      }
     },
@@ -8119,8 +8118,7 @@
        "status": "no_value",
        "behaviour": "Elsewhere the two agree. scikit-network rejects an adjacency matrix without entries ('The input matrix is empty').",
        "source": "conventions.json pagerank / pagerank",
-       "measure": "pagerank",
-       "finding": "F087"
+       "measure": "pagerank"
       },
       "jgrapht": {
        "status": "agrees",
@@ -8347,7 +8345,7 @@
        "behaviour": "The tool stops when the L1 change of the iterate falls below n * tol, which leaves an error of a few 1e-9 relative on networks of thousands of nodes. Against the exact solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000 NetworkX is off by 3.4e-11 absolute (4.2e-9 relative), the reference by 1.8e-12 (2.1e-10).",
        "source": "conventions.json pagerank / pagerank_networkx",
        "measure": "pagerank",
-       "finding": "F005"
+       "finding": "F138"
       },
       "igraph": {
        "status": "no_value",
