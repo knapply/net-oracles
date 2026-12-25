@@ -372,9 +372,8 @@
       },
       "netrankr": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind.",
-       "source": "harness/golden and harness/manifest (the outputs compared)",
-       "measure": "betweenness"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -451,9 +450,8 @@
       },
       "netrankr": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind.",
-       "source": "harness/golden and harness/manifest (the outputs compared)",
-       "measure": "betweenness"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -1504,7 +1502,7 @@
      "tools": {
       "sna": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind.",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -2573,8 +2571,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "sna": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: degree_all; multi_loops_dir: degree_all, degree_in, degree_out).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "gephi": {
@@ -6915,12 +6913,12 @@
       },
       "sna": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind.",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_dir). It differs as the manifest declares on others (multi_loops_und: information_centrality).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "netrankr": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind.",
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -6931,12 +6929,12 @@
      "tools": {
       "sna": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind.",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_dir). It differs as the manifest declares on others (multi_loops_und: information_centrality).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "netrankr": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind.",
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -7152,9 +7150,8 @@
      "tools": {
       "netrankr": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind.",
-       "source": "harness/golden and harness/manifest (the outputs compared)",
-       "measure": "cx_communicability"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -7169,9 +7166,8 @@
       },
       "netrankr": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind.",
-       "source": "harness/golden and harness/manifest (the outputs compared)",
-       "measure": "cx_communicability"
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
     },
@@ -7362,7 +7358,7 @@
       },
       "graphblas": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind.",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "gephi": {
@@ -8218,8 +8214,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "graphblas": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und, multi_loops_dir).",
+       "status": "differs",
+       "behaviour": "It differs as the manifest declares on the compared inputs of this kind (multi_loops_und: pagerank, pagerank_personalized; multi_loops_dir: pagerank, pagerank_personalized).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "gephi": {

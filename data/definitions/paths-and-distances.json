@@ -3093,8 +3093,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "netrankr": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind.",
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }
@@ -3109,8 +3109,8 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "netrankr": {
-       "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind.",
+       "status": "not_recorded",
+       "behaviour": "No comparison of this tool on this kind of input.",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       }
      }

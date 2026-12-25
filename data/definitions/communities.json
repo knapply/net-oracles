@@ -438,7 +438,7 @@
      "tools": {
       "networkx": {
        "status": "agrees",
-       "behaviour": "No difference from the reference value on the compared inputs of this kind.",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (multi_loops_und).",
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "igraph": {
