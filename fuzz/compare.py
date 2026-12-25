@@ -51,7 +51,7 @@ from pathlib import Path
 
 if str(Path(__file__).resolve().parents[1]) not in sys.path:
     sys.path.append(str(Path(__file__).resolve().parents[1]))
-from runner import cells  # noqa: E402
+from runner import cells, declared  # noqa: E402
 
 BOUNDS = ("ge", "le")
 LAW_ALPHA = 0.001     # every compare: distribution entry's randomized.alpha (harness/randomized.md)
@@ -1587,7 +1587,7 @@ def undefined(ospec: dict, graph: str, tags: set[str]) -> bool:
 
 def documented(ospec: dict, graph: str, tags: set[str]) -> bool:
     return (graph in ospec.get("differs_on", []) or graph in ospec.get("pending_on", [])
-            or bool(tags & set(ospec.get("differs_when", []))))
+            or bool(tags & declared.difference_tags(ospec, graph)))
 
 
 def first_difference(o, t, rel, abs_, a_name: str, b_name: str, between=None, cond=None) -> str:

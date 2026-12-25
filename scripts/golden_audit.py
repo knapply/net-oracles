@@ -423,8 +423,11 @@ def load_ranges(path: Path) -> dict[str, tuple]:
 
 
 def declared_differs(ospec: dict, fixture: str, meta: dict) -> bool:
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from runner import declared
     tags = set(meta.get("tags", [])) | {"directed" if meta.get("directed") else "undirected"}
-    return fixture in (ospec.get("differs_on") or []) or bool(tags & set(ospec.get("differs_when") or []))
+    return fixture in (ospec.get("differs_on") or []) or bool(tags & declared.difference_tags(ospec, fixture))
 
 
 def graph_size(root: Path, fixture: str, meta: dict) -> dict | None:

@@ -91,6 +91,16 @@ def _five_colourings(g, params, lines):
     return _by_saturation(g, [x for ln in lines for x in objects.group(ln)][2 * g.n:3 * g.n])
 
 
+# ------------------------------------------------------------------ bisections
+
+@rule("kernighan_lin_valid")
+def _bisection(g, params, lines):
+    lab = [x for ln in lines for x in objects.group(ln)]
+    if {v for v in range(g.n) if lab[v] == lab[0]} != objects.start_side(g):        # node 0 is in it
+        return ""
+    return "the bisection is the one the method starts from, and whether several exchanges at once lower its cut was not tried"
+
+
 # ------------------------------------------------------------------ feedback sets
 
 @rule("feedback_arc_set")

@@ -549,7 +549,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                     special = "partial"
                 rid = f"{gid}/{key}/{oracle}"
                 documented, waiver = None, None
-                known_tags = tags & set(os_.get("differs_when", []))
+                known_tags = tags & declmod.difference_tags(os_, gid)
                 if gid in os_.get("differs_on", []):
                     known_tags = known_tags | {"listed"}
                 if decl == "undefined":
@@ -758,7 +758,7 @@ def held_forms(spec, os_, key, gid, declaration, decl, waiver, special, tags, g,
             "named": {n: named(n, tags) if own else named(n) for n in declmod.same_as(forms)} if forms else None,
             "range": ranges.of(key, int(g["n"]), _weights(g["path"])) if declmod.ranged(forms) else None,
             "value_side": special is None and not os_.get("partial") and (decl is None or waiver == "file"
-                          and not tags & set(os_.get("differs_when", ())) and gid not in os_.get("differs_on", ()))}
+                          and not tags & declmod.difference_tags(os_, gid) and gid not in os_.get("differs_on", ()))}
 
 
 def sized_output(sdir, name, key, gid, packs, mode):
@@ -773,7 +773,7 @@ def sized_output(sdir, name, key, gid, packs, mode):
 def _declaration(gid, key, oracle, os_, tags, declared):
     """(decl, documented, waiver) of a row that is not declared undefined: pending, a file waiver, a
     convention difference by tag or listed cell, or none."""
-    known_tags = tags & set(os_.get("differs_when", []))
+    known_tags = tags & declmod.difference_tags(os_, gid)
     if gid in os_.get("differs_on", []):
         known_tags = known_tags | {"listed"}
     if gid in os_.get("pending_on", []):

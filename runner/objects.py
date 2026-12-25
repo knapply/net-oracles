@@ -1334,6 +1334,58 @@ def _tour_walks(g, params, lines):
     return [b(x) for x in good + [short]]
 
 
+@check("hamiltonian_path_valid")
+def _hamiltonian_path(g, params, lines):
+    """[1] when the answer is a Hamiltonian path of the simple digraph: every node once, each tied to the next by an arc
+    (either way on an undirected graph); or it is NA and the runner's exact search (runner/optima.py) finds none.
+    Object: the nodes in the order of the path, or NA."""
+    succ = [set() for _ in range(g.n)]
+    for a, c, _w in g.edges:
+        if a != c:
+            succ[a].add(c)
+            if not g.directed:
+                succ[c].add(a)
+    vals = [x for ln in lines for x in group(ln)]
+    if len(vals) == 1 and cells.is_na(vals[0]):
+        if "hamiltonian" not in g.found:
+            g.found["hamiltonian"] = optima.hamiltonian_paths(succ, 1, SEARCH_STEPS)
+        if g.found["hamiltonian"] is None:
+            raise NotDecided("whether the graph has a Hamiltonian path: the search was cut short")
+        return [b(not g.found["hamiltonian"])]
+    path = [node(g, x) for x in vals]
+    return [b(None not in path and sorted(path) == list(range(g.n)) and all(c in succ[a] for a, c in zip(path, path[1:])))]
+
+
+def start_side(g):
+    """The side a bisection starts from: the first floor(n / 2) nodes, against the rest."""
+    return set(range(g.n // 2))
+
+
+@check("kernighan_lin_valid")
+def _kernighan_lin(g, params, lines):
+    """[the two groups have floor(n / 2) nodes and the rest, no exchange of a node of one with a node of the other lowers
+    the weight of the ties between them, and that weight is no greater than between the first floor(n / 2) nodes and the
+    rest, where the method starts] of a bisection by Kernighan and Lin (1970): a pass opens with the best exchange,
+    so where one lowers the cut the method has not ended, whatever its ties. Exact in the weights as they are written; a
+    pair joined twice has the weight of its last line, loops count for nothing. Object: one label per node."""
+    lab = labels(g, [x for ln in lines for x in group(ln)])
+    if lab is None:
+        raise ObjectError(f"a label per node is due ({g.n} finite numbers)")
+    side = {v for v in range(g.n) if lab[v] == lab[0]}
+    if len(set(lab)) != 2 or {len(side), g.n - len(side)} != {g.n // 2, g.n - g.n // 2}:
+        return [0.0, 0.0, 0.0]
+    w = {(min(a, c), max(a, c)): written(x) for a, c, x in g.edges if a != c}
+    gain = [Fraction(0)] * g.n
+    for (a, c), x in w.items():
+        for v in (a, c):
+            gain[v] += x if (a in side) != (c in side) else -x
+    best = max(gain[a] + gain[c] - 2 * w.get((min(a, c), max(a, c)), 0) for a in side for c in range(g.n) if c not in side)
+
+    def cut(s):
+        return sum(x for (a, c), x in w.items() if (a in s) != (c in s))
+    return [1.0, b(best <= 0), b(cut(side) <= cut(start_side(g)))]
+
+
 @check("christofides_tour_valid")
 def _christofides(g, params, lines):
     """[a tour of the complete graph of shortest-path distances, every node once and back to node 0;

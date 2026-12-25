@@ -23,6 +23,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DEFINITION_VERSION, FIXTURES, NA  # noqa: E402
+import forced  # noqa: E402
 import unit  # noqa: E402
 
 ORACLE = "definition"
@@ -520,6 +521,26 @@ def _rows(values):
 
 def version() -> str:
     return DEFINITION_VERSION
+
+
+def only_matching(fx):
+    """Each node's mate (-1: none) where there is one maximum matching (forced.py)."""
+    top_nodes = side(fx)
+    if top_nodes is None:
+        raise unit.Declined("the graph has an odd cycle: no two sides")
+    return forced.only_bipartite_matching(forced.simple(fx.n, fx.src, fx.tgt), top_nodes)
+
+
+@measure("nx_hk_mates")
+def _mates(fx, e):
+    return [NA if m < 0 else m for m in only_matching(fx)]
+
+
+@measure("nx_eppstein")
+def _mate_pairs(fx, e):
+    """(node, mate) of every matched node, in any order."""
+    return [(v, m) for v, m in enumerate(only_matching(fx)) if m >= 0] or [(-2, -2)]
+
 
 
 def cell(variant, v, fx):

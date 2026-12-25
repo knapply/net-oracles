@@ -65,6 +65,7 @@ import common  # noqa: E402
 import ergm_definition_oracle as ergm  # noqa: E402
 import groups_definition_oracle as groups  # noqa: E402
 import rem_definition_oracle as rem  # noqa: E402
+from runner import declared  # noqa: E402
 from tool_common import node_rule  # noqa: E402
 
 U = 2.0 ** -53
@@ -399,7 +400,7 @@ def judged(entry, spec, side, fx):
         return "skipped"
     if (entry, side) in OWN:
         return "own far" if fx.name in OWN[entry, side] else "own"
-    if fx.name in (o.get("differs_on") or []) or set(o.get("differs_when") or []) & (
+    if fx.name in (o.get("differs_on") or []) or declared.difference_tags(o, fx.name) & (
             set(fx.tags) | {"directed" if fx.directed else "undirected"}):
         return "differs"
     return "compared"
