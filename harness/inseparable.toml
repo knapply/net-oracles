@@ -11,17 +11,17 @@
 # A block names every pair of its `entries`, or, where it has `with`, every pair of one of its
 # `entries` and one of `with`.
 
-open_pairs = 190
+open_pairs = 192
 
 # ------------------------------------------------------------------ one matrix, distance or path
 
 [[equal]]
-entries = ["distances", "paths_all_pairs_unweighted", "paths_astar_exact", "paths_bidirectional_unweighted", "paths_sssp_unweighted"]
-reason = "The shortest distance between every two nodes, asked for from each of five searches."
+entries = ["distances", "paths_sssp_unweighted"]
+reason = "The shortest distance between every two nodes, from two searches."
 
 [[equal]]
-entries = ["distances_weighted", "paths_all_pairs_weighted", "paths_astar_half", "paths_bidirectional_weighted", "paths_floyd_warshall_weighted", "paths_sssp_weighted"]
-reason = "The shortest weighted distance between every two nodes, asked for from each of six searches."
+entries = ["distances_weighted", "paths_sssp_weighted"]
+reason = "The shortest weighted distance between every two nodes, from two searches."
 
 [[equal]]
 entries = ["distances_all", "paths_sssp_unweighted_all"]
@@ -275,8 +275,16 @@ reason = "The size of a smallest node cut where one exists; the two conventions 
 # ------------------------------------------------------------------ cycles, trees, orders
 
 [[equal]]
-entries = ["cyc_basis", "nxs_cycle_basis"]
-reason = "One search, Paton's spanning tree on the simple graph with the neighbours in their input order, asked for from two entries; where parallel edges exist the first has no single reference."
+entries = ["nxs_cycle_basis", "nxs_cycle_basis_check"]
+reason = "The checks of one returned basis under two names: its size, which is m - n + c, that every row is a cycle of the graph, and the rank."
+
+[[equal]]
+entries = ["nxo_kosaraju", "nxo_kosaraju_order"]
+reason = "The strong components, compared as sets in the one and in the order found in the other: the right ordered list holds the right sets."
+
+[[equal]]
+entries = ["pl_kuratowski_contained", "pl_kuratowski_valid"]
+reason = "Two checks of the witness of a graph that is not planar, the second the stricter: a right answer passes both, and a planar graph has none for either."
 
 [[equal]]
 entries = ["cyc_basis_check", "cyc_min_basis_check"]
@@ -429,12 +437,12 @@ entries = ["latent_loglik_case_control_all", "latent_loglik_d2"]
 reason = "The case-control likelihood with every control taken is the full likelihood."
 
 [[equal]]
-entries = ["lr_qap_exact", "lr_qap_p"]
-reason = "The second estimates the first from 1000 relabelings, with a tolerance for the draws."
+entries = ["lr_qap_exact", "lr_qap_p", "lr_qap_p_netlogit"]
+reason = "The second and the third estimate the first from 1000 relabelings each, the third with netlogit's own count of the tails, with a tolerance for the draws."
 
 [[equal]]
-entries = ["lr_qap_y_exact", "lr_qap_y_p"]
-reason = "The second estimates the first from 1000 relabelings, with a tolerance for the draws."
+entries = ["lr_qap_y_exact", "lr_qap_y_p", "lr_qap_y_p_netlogit"]
+reason = "The second and the third estimate the first from 1000 relabelings each, the third with netlogit's own count of the tails, with a tolerance for the draws."
 
 [[equal]]
 entries = ["reference_lattice", "reference_random"]
@@ -550,6 +558,11 @@ reason = "The approximation is exact on every network of the harness: one where 
 entries = ["cx_cbc", "cx_second_order_as_networkx"]
 with = ["automorphic_equivalence", "automorphism_orbits", "automorphism_orbits_multi"]
 reason = "Compared as partitions, the scores of a centrality are labels, and equivalent nodes have equal scores: a network where two nodes that are not equivalent have the same score, or where equivalence reads a repeated edge otherwise than the score."
+
+[[open]]
+entries = ["nx_edge_betweenness_partition"]
+with = ["nx_louvain_seeded", "voronoi_membership"]
+reason = "Each has a reference only on the few networks where every choice among ties ends at one partition, and the one network where both have one falls into its components: a network without a tie at any removal, on which the other is forced too."
 
 [[open]]
 entries = ["nx_seeded_labels"]

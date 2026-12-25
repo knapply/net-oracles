@@ -45,7 +45,12 @@ bipartite_color:
         wrote -1 here as a value until 23 December 2026.
     pyigraph:
       call: "the same two tests on the two sides Graph.is_bipartite(return_types = True) gives"
-      undefined_on: [complete5_dir, complete6, cycle7_dir, florentine, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables, multi_loops_dir, multi_loops_und, real_small_activsg200, real_small_bea_use71, real_small_borders_africa, real_small_borders_europe, real_small_go_slim, real_small_osm_village, real_small_state_migration, real_weights_dir, real_weights_und, two_triangles_isolate, uniform_weights, weighted_dir, weighted_und]
+      undefined_on: [complete5_dir, complete6, cycle7_dir, florentine, gnp_dir_dense,
+        gnp_dir_sparse, gnp_und_dense, gnp_und_sparse, karate, kite, les_miserables,
+        multi_loops_dir, multi_loops_und, two_cliques, real_small_activsg200, real_small_bea_use71,
+        real_small_borders_africa, real_small_borders_europe, real_small_go_slim,
+        real_small_osm_village, real_small_state_migration, real_weights_dir, real_weights_und,
+        two_triangles_isolate, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: The graph has an odd cycle (a loop counts as one), so igraph finds no two sides.
 
 projection_count:

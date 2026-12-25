@@ -348,11 +348,10 @@ dag_longest_path:
       call: "rx.dag_weighted_longest_path(D, 1 per arc), where one longest path exists"
       undefined_on:
         [davis_twomode, empty, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense, karate, kite,
-        multi_loops_dir, real_small_activsg200, real_small_bea_use71,
+        multi_loops_dir, two_cliques, real_small_activsg200, real_small_bea_use71,
         real_small_borders_africa, real_small_glottolog_chibchan, real_small_go_slim,
-        real_small_senate_month, real_weights_dir, southern_women, star8,
-        two_triangles_isolate, twomode_random, twomode_weighted, uniform_weights,
-        weighted_dir, weighted_und]
+        real_small_senate_month, real_weights_dir, southern_women, star8, two_triangles_isolate,
+        twomode_random, twomode_weighted, uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         Several longest paths have the same length there, and which one a tool reports is its
         own choice; the script writes rustworkx's path only where one longest path exists. The

@@ -55,9 +55,9 @@ steiner_mehlhorn:
         A tree joining the terminals need not exist on a disconnected network, and with parallel
         edges the edge positions of a tree are not unique. With a negative weight a cheapest
         connected subgraph need not be a tree, and shortest paths need not exist.
-      differs_on: [davis_twomode, florentine, gnp_und_dense, karate, les_miserables,
-                   real_small_activsg200, real_weights_und, southern_women, twomode_random,
-                   uniform_weights, weighted_und]
+      differs_on: [davis_twomode, florentine, gnp_und_dense, karate, les_miserables, two_cliques,
+        real_small_activsg200, real_weights_und, southern_women, twomode_random, uniform_weights,
+        weighted_und]
       reason: >-
         Mehlhorn's construction is fixed only up to ties in the Voronoi regions, the
         shortest paths and the spanning trees; the entry follows NetworkX's tie rules and

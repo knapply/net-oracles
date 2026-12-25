@@ -18,7 +18,7 @@ nx_girvan_newman:
     definition:
       call: "remove an edge of largest exact betweenness until the components multiply; first three levels, where every choice among tied edges gives it"
       undefined_on:
-        [complete5_dir, complete6, cycle7_dir, gnp_dir_sparse, kite, path10,
+        [complete5_dir, complete6, cycle7_dir, gnp_dir_sparse, kite, path10, two_cliques,
         real_small_bea_use71, real_small_borders_europe, real_small_glottolog_chibchan,
         real_small_go_slim, real_small_senate_month, real_small_state_migration, star8,
         two_triangles_isolate, twomode_random]
@@ -31,7 +31,7 @@ nx_girvan_newman:
     networkx:
       call: "itertools.islice(nx.community.girvan_newman(G), 3), on the same networks"
       undefined_on:
-        [complete5_dir, complete6, cycle7_dir, gnp_dir_sparse, kite, path10,
+        [complete5_dir, complete6, cycle7_dir, gnp_dir_sparse, kite, path10, two_cliques,
         real_small_bea_use71, real_small_borders_europe, real_small_glottolog_chibchan,
         real_small_go_slim, real_small_senate_month, real_small_state_migration, star8,
         two_triangles_isolate, twomode_random]
@@ -44,7 +44,7 @@ nx_girvan_newman:
     pyigraph:
       call: "Graph.community_edge_betweenness(directed = False) on the simple graph, the dendrogram cut at each number of groups, on the same networks"
       undefined_on:
-        [complete5_dir, complete6, cycle7_dir, gnp_dir_sparse, kite, path10,
+        [complete5_dir, complete6, cycle7_dir, gnp_dir_sparse, kite, path10, two_cliques,
         real_small_bea_use71, real_small_borders_europe, real_small_glottolog_chibchan,
         real_small_go_slim, real_small_senate_month, real_small_state_migration, star8,
         two_triangles_isolate, twomode_random]
@@ -94,7 +94,7 @@ nx_edge_betweenness_partition:
       call: "remove an edge of largest exact betweenness until the components multiply; the first division with 3 components, where every choice among tied edges gives it"
       undefined_when: [null_graph, one_node, two_nodes]
       undefined_on:
-        [complete5_dir, complete6, cycle7_dir, path10, real_small_bea_use71,
+        [complete5_dir, complete6, cycle7_dir, path10, two_cliques, real_small_bea_use71,
         real_small_borders_europe, real_small_glottolog_chibchan, real_small_senate_month,
         real_small_state_migration, star8, twomode_random]
       undefined_reason: >-
@@ -108,7 +108,7 @@ nx_edge_betweenness_partition:
       call: "nx.community.edge_betweenness_partition(G, 3) on the simple undirected graph, on the same networks"
       undefined_when: [null_graph, one_node, two_nodes]
       undefined_on:
-        [complete5_dir, complete6, cycle7_dir, path10, real_small_bea_use71,
+        [complete5_dir, complete6, cycle7_dir, path10, two_cliques, real_small_bea_use71,
         real_small_borders_europe, real_small_glottolog_chibchan, real_small_senate_month,
         real_small_state_migration, star8, twomode_random]
       undefined_reason: >-
@@ -122,7 +122,7 @@ nx_edge_betweenness_partition:
       call: "Graph.community_edge_betweenness(directed = False) on the simple graph, the dendrogram cut at each number of groups, on the same networks"
       undefined_when: [null_graph, one_node, two_nodes]
       undefined_on:
-        [complete5_dir, complete6, cycle7_dir, path10, real_small_bea_use71,
+        [complete5_dir, complete6, cycle7_dir, path10, two_cliques, real_small_bea_use71,
         real_small_borders_europe, real_small_glottolog_chibchan, real_small_senate_month,
         real_small_state_migration, star8, twomode_random]
       undefined_reason: >-
