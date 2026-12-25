@@ -168,7 +168,7 @@ measures:
     work:
       default: "exact shortest paths from the 16 shared sources"
       tools:
-        networkit: "16 sampled sources (not the shared ones)"
+        networkit: "17 sampled sources (not the shared ones; asked for 16, F380)"
         gapbs: "16 sampled sources (not the shared ones)"
       reference:
         pairs: {keys: [sum, id_sum, at_sources]}
@@ -176,7 +176,7 @@ measures:
       marks: {sum_sampled: "16 sampled sources (not the shared ones)"}
       # tools that cannot be put on this work, and why: their times stand, they never get a ratio
       no_proof:
-        networkit: "EstimateBetweenness draws its own sources and neither takes nor reports them"
+        networkit: "EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them"
         gapbs: "bc draws its own sources and divides its scores by the largest one"
     calls:
       networkx: "betweenness_centrality_subset(G, sources, nodes)"

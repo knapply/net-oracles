@@ -1177,8 +1177,8 @@ hosted,mesa,205,203,network build from edge-list frame,network,1.20.0,0.00252926
 hosted,mesa,205,203,network build from edge-list frame,network,1.20.0,0.00270865,,,,1,0.981,all,statnet/r2,ok,3,"work-unproven (its digest lacks ends_sum, ends_product_sum) in 3 of 3"
 hosted,mesa,205,203,network to edge-list frame,network,1.20.0,0.000804489,,,,1,0.982,one,statnet/r1,ok,3,"work-unproven (its digest lacks ends_sum, ends_product_sum) in 3 of 3"
 hosted,mesa,205,203,network to edge-list frame,network,1.20.0,0.000836823,,,,1,0.992,all,statnet/r2,ok,3,"work-unproven (its digest lacks ends_sum, ends_product_sum) in 3 of 3"
-hosted,dgnm10,1024,8192,betweenness (16 sources),networkit,11.3,0.00350264,,,,1,0.971,one,d8/r3,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
-hosted,dgnm10,1024,8192,betweenness (16 sources),networkit,11.3,0.00159694,,,,4,3.95,all,d8/r3,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
+hosted,dgnm10,1024,8192,betweenness (16 sources),networkit,11.3,0.00350264,,,,1,0.971,one,d8/r3,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
+hosted,dgnm10,1024,8192,betweenness (16 sources),networkit,11.3,0.00159694,,,,4,3.95,all,d8/r3,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,dgnm10,1024,8192,bfs,networkit,11.3,3.4458e-05,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dgnm10,1024,8192,bfs,networkit,11.3,3.4386e-05,,,,4,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dgnm10,1024,8192,closeness,networkit,11.3,0.028438,,,,1,1,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
@@ -1189,8 +1189,8 @@ hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = re
 hosted,dgnm10,1024,8192,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,0.002589,,,,4,,all,d8/r3,ok,3,
 hosted,dgnm10,1024,8192,pagerank,networkit,11.3,0.000114194,,,,1,0.988,one,d8/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,dgnm10,1024,8192,pagerank,networkit,11.3,0.000103845,,,,4,3.96,all,d8/r2,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
-hosted,dgnm12,4096,32768,betweenness (16 sources),networkit,11.3,0.0198522,,,,1,1,one,g12/r1,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
-hosted,dgnm12,4096,32768,betweenness (16 sources),networkit,11.3,0.00945399,,,,4,4.01,all,g12/r2,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
+hosted,dgnm12,4096,32768,betweenness (16 sources),networkit,11.3,0.0198522,,,,1,1,one,g12/r1,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
+hosted,dgnm12,4096,32768,betweenness (16 sources),networkit,11.3,0.00945399,,,,4,4.01,all,g12/r2,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,dgnm12,4096,32768,bfs,networkit,11.3,0.000211882,,,,1,1,one,g12/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dgnm12,4096,32768,bfs,networkit,11.3,0.000213687,,,,4,1,all,g12/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dgnm12,4096,32768,closeness,networkit,11.3,0.555257,,,,1,0.999,one,g12/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
@@ -1201,8 +1201,8 @@ hosted,dgnm12,4096,32768,load (build the graph from arrays in memory; memory = r
 hosted,dgnm12,4096,32768,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,0.011808,,,,4,,all,g12/r2,ok,3,
 hosted,dgnm12,4096,32768,pagerank,networkit,11.3,0.000794286,,,,1,0.98,one,g12/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,dgnm12,4096,32768,pagerank,networkit,11.3,0.000439276,,,,4,3.98,all,g12/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
-hosted,dgnm14,16384,131072,betweenness (16 sources),networkit,11.3,0.0812936,,,,1,0.999,one,g14/r1,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
-hosted,dgnm14,16384,131072,betweenness (16 sources),networkit,11.3,0.0357092,,,,4,3.76,all,g14/r1,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
+hosted,dgnm14,16384,131072,betweenness (16 sources),networkit,11.3,0.0812936,,,,1,0.999,one,g14/r1,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
+hosted,dgnm14,16384,131072,betweenness (16 sources),networkit,11.3,0.0357092,,,,4,3.76,all,g14/r1,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,dgnm14,16384,131072,bfs,networkit,11.3,0.00109355,,,,1,0.997,one,g14/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dgnm14,16384,131072,bfs,networkit,11.3,0.00109999,,,,4,0.991,all,g14/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dgnm14,16384,131072,closeness,networkit,11.3,9.37898,,,,1,1,one,g14/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
@@ -1213,8 +1213,8 @@ hosted,dgnm14,16384,131072,load (build the graph from arrays in memory; memory =
 hosted,dgnm14,16384,131072,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,0.040019,,,,4,,all,g14/r1,ok,3,
 hosted,dgnm14,16384,131072,pagerank,networkit,11.3,0.00357217,,,,1,1,one,g14/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,dgnm14,16384,131072,pagerank,networkit,11.3,0.00159816,,,,4,3.94,all,g14/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
-hosted,dgnm16,65536,524288,betweenness (16 sources),networkit,11.3,0.523058,,,,1,0.998,one,g16/r1,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
-hosted,dgnm16,65536,524288,betweenness (16 sources),networkit,11.3,0.326815,,,,4,3.54,all,g16/r3,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
+hosted,dgnm16,65536,524288,betweenness (16 sources),networkit,11.3,0.523058,,,,1,0.998,one,g16/r1,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
+hosted,dgnm16,65536,524288,betweenness (16 sources),networkit,11.3,0.326815,,,,4,3.54,all,g16/r3,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,dgnm16,65536,524288,bfs,networkit,11.3,0.00984104,,,,1,0.991,one,g16/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dgnm16,65536,524288,bfs,networkit,11.3,0.00784233,,,,4,0.982,all,g16/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dgnm16,65536,524288,closeness,networkit,11.3,,,,,,,one,g16/r1,over-budget,0,over-budget in 3 of 3
@@ -1225,8 +1225,8 @@ hosted,dgnm16,65536,524288,load (build the graph from arrays in memory; memory =
 hosted,dgnm16,65536,524288,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,0.232161,,,,4,,all,g16/r1,ok,3,
 hosted,dgnm16,65536,524288,pagerank,networkit,11.3,0.0179509,,,,1,1,one,g16/r2,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,dgnm16,65536,524288,pagerank,networkit,11.3,0.00750981,,,,4,3.91,all,g16/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
-hosted,dgnm18,262144,2097152,betweenness (16 sources),networkit,11.3,4.22706,,,,1,1,one,g18/r2,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
-hosted,dgnm18,262144,2097152,betweenness (16 sources),networkit,11.3,1.7269,,,,4,3.5,all,g18/r2,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
+hosted,dgnm18,262144,2097152,betweenness (16 sources),networkit,11.3,4.22706,,,,1,1,one,g18/r2,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
+hosted,dgnm18,262144,2097152,betweenness (16 sources),networkit,11.3,1.7269,,,,4,3.5,all,g18/r2,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,dgnm18,262144,2097152,bfs,networkit,11.3,0.0547076,,,,1,0.976,one,g18/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dgnm18,262144,2097152,bfs,networkit,11.3,0.0577947,,,,4,0.989,all,g18/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dgnm18,262144,2097152,components,networkit,11.3,0.0647166,,,,1,1,one,g18/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
@@ -1235,8 +1235,8 @@ hosted,dgnm18,262144,2097152,load (build the graph from arrays in memory; memory
 hosted,dgnm18,262144,2097152,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,1.20579,,,,4,,all,g18/r3,ok,3,
 hosted,dgnm18,262144,2097152,pagerank,networkit,11.3,0.109581,,,,1,1.02,one,g18/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,dgnm18,262144,2097152,pagerank,networkit,11.3,0.0441004,,,,4,3.94,all,g18/r2,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
-hosted,dgnm8,256,2048,betweenness (16 sources),networkit,11.3,0.000806537,,,,1,0.978,one,d8/r3,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
-hosted,dgnm8,256,2048,betweenness (16 sources),networkit,11.3,0.000384249,,,,4,3.94,all,d8/r2,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
+hosted,dgnm8,256,2048,betweenness (16 sources),networkit,11.3,0.000806537,,,,1,0.978,one,d8/r3,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
+hosted,dgnm8,256,2048,betweenness (16 sources),networkit,11.3,0.000384249,,,,4,3.94,all,d8/r2,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,dgnm8,256,2048,bfs,networkit,11.3,8.616e-06,,,,1,1.03,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dgnm8,256,2048,bfs,networkit,11.3,8.629e-06,,,,4,1.04,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dgnm8,256,2048,closeness,networkit,11.3,0.00159847,,,,1,0.997,one,d8/r3,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
@@ -1247,8 +1247,8 @@ hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resi
 hosted,dgnm8,256,2048,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,0.000645,,,,4,,all,d8/r3,ok,3,
 hosted,dgnm8,256,2048,pagerank,networkit,11.3,3.3655e-05,,,,1,0.997,one,d8/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,dgnm8,256,2048,pagerank,networkit,11.3,5.1572e-05,,,,4,3.99,all,d8/r2,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
-hosted,dkron10,1024,12054,betweenness (16 sources),networkit,11.3,0.00274622,,,,1,1.01,one,d8/r3,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
-hosted,dkron10,1024,12054,betweenness (16 sources),networkit,11.3,0.00126372,,,,4,3.95,all,d8/r3,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
+hosted,dkron10,1024,12054,betweenness (16 sources),networkit,11.3,0.00274622,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
+hosted,dkron10,1024,12054,betweenness (16 sources),networkit,11.3,0.00126372,,,,4,3.95,all,d8/r3,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,dkron10,1024,12054,bfs,networkit,11.3,3.9362e-05,,,,1,1.01,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dkron10,1024,12054,bfs,networkit,11.3,3.9323e-05,,,,4,1.01,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dkron10,1024,12054,closeness,networkit,11.3,0.0157732,,,,1,0.991,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
@@ -1259,8 +1259,8 @@ hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = 
 hosted,dkron10,1024,12054,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,0.003306,,,,4,,all,d8/r3,ok,3,
 hosted,dkron10,1024,12054,pagerank,networkit,11.3,0.000574109,,,,1,0.986,one,d8/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,dkron10,1024,12054,pagerank,networkit,11.3,0.00044771,,,,4,3.91,all,d8/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
-hosted,dkron12,4096,53383,betweenness (16 sources),networkit,11.3,0.0150296,,,,1,1,one,g12/r1,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
-hosted,dkron12,4096,53383,betweenness (16 sources),networkit,11.3,0.00747861,,,,4,3.99,all,g12/r2,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
+hosted,dkron12,4096,53383,betweenness (16 sources),networkit,11.3,0.0150296,,,,1,1,one,g12/r1,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
+hosted,dkron12,4096,53383,betweenness (16 sources),networkit,11.3,0.00747861,,,,4,3.99,all,g12/r2,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,dkron12,4096,53383,bfs,networkit,11.3,0.000240456,,,,1,1.01,one,g12/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dkron12,4096,53383,bfs,networkit,11.3,0.000241801,,,,4,0.977,all,g12/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dkron12,4096,53383,closeness,networkit,11.3,0.333632,,,,1,1,one,g12/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
@@ -1271,8 +1271,8 @@ hosted,dkron12,4096,53383,load (build the graph from arrays in memory; memory = 
 hosted,dkron12,4096,53383,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,0.016683,,,,4,,all,g12/r1,ok,3,
 hosted,dkron12,4096,53383,pagerank,networkit,11.3,0.00311448,,,,1,0.99,one,g12/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,dkron12,4096,53383,pagerank,networkit,11.3,0.00178631,,,,4,3.95,all,g12/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
-hosted,dkron14,16384,228203,betweenness (16 sources),networkit,11.3,0.0517497,,,,1,0.992,one,g14/r1,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
-hosted,dkron14,16384,228203,betweenness (16 sources),networkit,11.3,0.0245986,,,,4,3.5,all,g14/r1,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
+hosted,dkron14,16384,228203,betweenness (16 sources),networkit,11.3,0.0517497,,,,1,0.992,one,g14/r1,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
+hosted,dkron14,16384,228203,betweenness (16 sources),networkit,11.3,0.0245986,,,,4,3.5,all,g14/r1,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,dkron14,16384,228203,bfs,networkit,11.3,0.00105408,,,,1,0.993,one,g14/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dkron14,16384,228203,bfs,networkit,11.3,0.00104524,,,,4,1,all,g14/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dkron14,16384,228203,closeness,networkit,11.3,6.28698,,,,1,1,one,g14/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
@@ -1283,8 +1283,8 @@ hosted,dkron14,16384,228203,load (build the graph from arrays in memory; memory 
 hosted,dkron14,16384,228203,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,0.052927,,,,4,,all,g14/r1,ok,3,
 hosted,dkron14,16384,228203,pagerank,networkit,11.3,0.015327,,,,1,0.995,one,g14/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,dkron14,16384,228203,pagerank,networkit,11.3,0.00608434,,,,4,3.93,all,g14/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
-hosted,dkron16,65536,954705,betweenness (16 sources),networkit,11.3,0.253518,,,,1,1,one,g16/r1,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
-hosted,dkron16,65536,954705,betweenness (16 sources),networkit,11.3,0.170576,,,,4,3.28,all,g16/r1,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
+hosted,dkron16,65536,954705,betweenness (16 sources),networkit,11.3,0.253518,,,,1,1,one,g16/r1,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
+hosted,dkron16,65536,954705,betweenness (16 sources),networkit,11.3,0.170576,,,,4,3.28,all,g16/r1,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,dkron16,65536,954705,bfs,networkit,11.3,0.00707233,,,,1,0.986,one,g16/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dkron16,65536,954705,bfs,networkit,11.3,0.00684997,,,,4,0.999,all,g16/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dkron16,65536,954705,components,networkit,11.3,0.00817859,,,,1,0.986,one,g16/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
@@ -1293,8 +1293,8 @@ hosted,dkron16,65536,954705,load (build the graph from arrays in memory; memory 
 hosted,dkron16,65536,954705,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,0.319613,,,,4,,all,g16/r1,ok,3,
 hosted,dkron16,65536,954705,pagerank,networkit,11.3,0.0830609,,,,1,0.99,one,g16/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,dkron16,65536,954705,pagerank,networkit,11.3,0.0332969,,,,4,3.98,all,g16/r2,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
-hosted,dkron18,262144,3939426,betweenness (16 sources),networkit,11.3,1.36606,,,,1,1,one,g18/r2,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
-hosted,dkron18,262144,3939426,betweenness (16 sources),networkit,11.3,0.861598,,,,4,2.99,all,g18/r2,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
+hosted,dkron18,262144,3939426,betweenness (16 sources),networkit,11.3,1.36606,,,,1,1,one,g18/r2,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
+hosted,dkron18,262144,3939426,betweenness (16 sources),networkit,11.3,0.861598,,,,4,2.99,all,g18/r2,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,dkron18,262144,3939426,bfs,networkit,11.3,0.0404306,,,,1,1.01,one,g18/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dkron18,262144,3939426,bfs,networkit,11.3,0.043292,,,,4,1.01,all,g18/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dkron18,262144,3939426,components,networkit,11.3,0.0624924,,,,1,0.993,one,g18/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
@@ -1303,8 +1303,8 @@ hosted,dkron18,262144,3939426,load (build the graph from arrays in memory; memor
 hosted,dkron18,262144,3939426,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,1.51008,,,,4,,all,g18/r2,ok,3,
 hosted,dkron18,262144,3939426,pagerank,networkit,11.3,0.480396,,,,1,0.998,one,g18/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,dkron18,262144,3939426,pagerank,networkit,11.3,0.179804,,,,4,3.95,all,g18/r2,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
-hosted,dkron8,256,2597,betweenness (16 sources),networkit,11.3,0.000656074,,,,1,0.986,one,d8/r3,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
-hosted,dkron8,256,2597,betweenness (16 sources),networkit,11.3,0.000308806,,,,4,3.97,all,d8/r3,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
+hosted,dkron8,256,2597,betweenness (16 sources),networkit,11.3,0.000656074,,,,1,0.986,one,d8/r3,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
+hosted,dkron8,256,2597,betweenness (16 sources),networkit,11.3,0.000308806,,,,4,3.97,all,d8/r3,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,dkron8,256,2597,bfs,networkit,11.3,9.232e-06,,,,1,0.997,one,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dkron8,256,2597,bfs,networkit,11.3,9.149e-06,,,,4,0.975,all,d8/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,dkron8,256,2597,closeness,networkit,11.3,0.000805645,,,,1,1.01,one,d8/r2,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
@@ -1315,8 +1315,8 @@ hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = res
 hosted,dkron8,256,2597,load (build the graph from arrays in memory; memory = resident graph),networkit,11.3,0.000709,,,,4,,all,d8/r3,ok,3,
 hosted,dkron8,256,2597,pagerank,networkit,11.3,0.000154065,,,,1,0.992,one,d8/r3,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,dkron8,256,2597,pagerank,networkit,11.3,0.00020287,,,,4,3.92,all,d8/r2,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
-hosted,kron12,4096,48474,betweenness (16 sources),networkit,11.3,0.0250539,,,,1,0.985,one,g12/r2,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
-hosted,kron12,4096,48474,betweenness (16 sources),networkit,11.3,0.0122137,,,,4,3.89,all,g12/r2,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
+hosted,kron12,4096,48474,betweenness (16 sources),networkit,11.3,0.0250539,,,,1,0.985,one,g12/r2,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
+hosted,kron12,4096,48474,betweenness (16 sources),networkit,11.3,0.0122137,,,,4,3.89,all,g12/r2,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,kron12,4096,48474,bfs,networkit,11.3,0.000403195,,,,1,1.01,one,g12/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,kron12,4096,48474,bfs,networkit,11.3,0.000440955,,,,4,1.01,all,g12/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,kron12,4096,48474,closeness,networkit,11.3,0.525089,,,,1,1,one,g12/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
@@ -1329,8 +1329,8 @@ hosted,kron12,4096,48474,pagerank,networkit,11.3,0.00179469,,,,1,0.981,one,g12/r
 hosted,kron12,4096,48474,pagerank,networkit,11.3,0.000983909,,,,4,3.97,all,g12/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,kron12,4096,48474,triangles,networkit,11.3,0.00692591,,,,1,0.998,one,g12/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,kron12,4096,48474,triangles,networkit,11.3,0.00375435,,,,4,3.89,all,g12/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,kron14,16384,212944,betweenness (16 sources),networkit,11.3,0.094523,,,,1,0.994,one,g14/r1,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
-hosted,kron14,16384,212944,betweenness (16 sources),networkit,11.3,0.0451343,,,,4,3.53,all,g14/r1,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
+hosted,kron14,16384,212944,betweenness (16 sources),networkit,11.3,0.094523,,,,1,0.994,one,g14/r1,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
+hosted,kron14,16384,212944,betweenness (16 sources),networkit,11.3,0.0451343,,,,4,3.53,all,g14/r1,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,kron14,16384,212944,bfs,networkit,11.3,0.00158242,,,,1,1.01,one,g14/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,kron14,16384,212944,bfs,networkit,11.3,0.00158079,,,,4,0.979,all,g14/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,kron14,16384,212944,closeness,networkit,11.3,10.0495,,,,1,1,one,g14/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
@@ -1343,8 +1343,8 @@ hosted,kron14,16384,212944,pagerank,networkit,11.3,0.0074954,,,,1,0.998,one,g14/
 hosted,kron14,16384,212944,pagerank,networkit,11.3,0.00321881,,,,4,3.94,all,g14/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,kron14,16384,212944,triangles,networkit,11.3,0.0411415,,,,1,1,one,g14/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,kron14,16384,212944,triangles,networkit,11.3,0.0195578,,,,4,3.79,all,g14/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,kron16,65536,909258,betweenness (16 sources),networkit,11.3,0.572051,,,,1,1,one,g16/r3,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
-hosted,kron16,65536,909258,betweenness (16 sources),networkit,11.3,0.306193,,,,4,3.23,all,g16/r1,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
+hosted,kron16,65536,909258,betweenness (16 sources),networkit,11.3,0.572051,,,,1,1,one,g16/r3,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
+hosted,kron16,65536,909258,betweenness (16 sources),networkit,11.3,0.306193,,,,4,3.23,all,g16/r1,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,kron16,65536,909258,bfs,networkit,11.3,0.0131401,,,,1,1,one,g16/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,kron16,65536,909258,bfs,networkit,11.3,0.0120025,,,,4,0.987,all,g16/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,kron16,65536,909258,closeness,networkit,11.3,,,,,,,one,g16/r1,over-budget,0,over-budget in 3 of 3
@@ -1357,8 +1357,8 @@ hosted,kron16,65536,909258,pagerank,networkit,11.3,0.048483,,,,1,1.01,one,g16/r1
 hosted,kron16,65536,909258,pagerank,networkit,11.3,0.0179352,,,,4,3.96,all,g16/r2,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,kron16,65536,909258,triangles,networkit,11.3,0.326821,,,,1,1,one,g16/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,kron16,65536,909258,triangles,networkit,11.3,0.149289,,,,4,3.78,all,g16/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,kron18,262144,3805960,betweenness (16 sources),networkit,11.3,3.17938,,,,1,1,one,g18/r2,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
-hosted,kron18,262144,3805960,betweenness (16 sources),networkit,11.3,1.56334,,,,4,3.07,all,g18/r2,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
+hosted,kron18,262144,3805960,betweenness (16 sources),networkit,11.3,3.17938,,,,1,1,one,g18/r2,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
+hosted,kron18,262144,3805960,betweenness (16 sources),networkit,11.3,1.56334,,,,4,3.07,all,g18/r2,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,kron18,262144,3805960,bfs,networkit,11.3,0.0648341,,,,1,1.01,one,g18/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,kron18,262144,3805960,bfs,networkit,11.3,0.0681426,,,,4,1.01,all,g18/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,kron18,262144,3805960,components,networkit,11.3,0.0375716,,,,1,1,one,g18/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
@@ -1369,8 +1369,8 @@ hosted,kron18,262144,3805960,pagerank,networkit,11.3,0.281095,,,,1,1,one,g18/r3,
 hosted,kron18,262144,3805960,pagerank,networkit,11.3,0.109408,,,,4,3.97,all,g18/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,kron18,262144,3805960,triangles,networkit,11.3,2.9577,,,,1,1,one,g18/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,kron18,262144,3805960,triangles,networkit,11.3,1.06795,,,,4,3.8,all,g18/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,lfr12,4096,41951,betweenness (16 sources),networkit,11.3,0.0334374,,,,1,1,one,g12/r1,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
-hosted,lfr12,4096,41951,betweenness (16 sources),networkit,11.3,0.0152412,,,,4,3.91,all,g12/r2,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
+hosted,lfr12,4096,41951,betweenness (16 sources),networkit,11.3,0.0334374,,,,1,1,one,g12/r1,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
+hosted,lfr12,4096,41951,betweenness (16 sources),networkit,11.3,0.0152412,,,,4,3.91,all,g12/r2,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,lfr12,4096,41951,bfs,networkit,11.3,0.000397483,,,,1,1.01,one,g12/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,lfr12,4096,41951,bfs,networkit,11.3,0.000396978,,,,4,1,all,g12/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,lfr12,4096,41951,closeness,networkit,11.3,0.720313,,,,1,0.999,one,g12/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
@@ -1383,8 +1383,8 @@ hosted,lfr12,4096,41951,pagerank,networkit,11.3,0.00183487,,,,1,0.996,one,g12/r1
 hosted,lfr12,4096,41951,pagerank,networkit,11.3,0.000972221,,,,4,3.95,all,g12/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,lfr12,4096,41951,triangles,networkit,11.3,0.00308333,,,,1,0.978,one,g12/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,lfr12,4096,41951,triangles,networkit,11.3,0.00162452,,,,4,3.68,all,g12/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,lfr14,16384,165870,betweenness (16 sources),networkit,11.3,0.142933,,,,1,0.998,one,g14/r1,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
-hosted,lfr14,16384,165870,betweenness (16 sources),networkit,11.3,0.062798,,,,4,3.74,all,g14/r1,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
+hosted,lfr14,16384,165870,betweenness (16 sources),networkit,11.3,0.142933,,,,1,0.998,one,g14/r1,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
+hosted,lfr14,16384,165870,betweenness (16 sources),networkit,11.3,0.062798,,,,4,3.74,all,g14/r1,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,lfr14,16384,165870,bfs,networkit,11.3,0.00179757,,,,1,0.979,one,g14/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,lfr14,16384,165870,bfs,networkit,11.3,0.00179643,,,,4,0.994,all,g14/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,lfr14,16384,165870,closeness,networkit,11.3,14.8151,,,,1,1,one,g14/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
@@ -1397,8 +1397,8 @@ hosted,lfr14,16384,165870,pagerank,networkit,11.3,0.00701206,,,,1,1.01,one,g14/r
 hosted,lfr14,16384,165870,pagerank,networkit,11.3,0.00308759,,,,4,3.97,all,g14/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,lfr14,16384,165870,triangles,networkit,11.3,0.0131484,,,,1,0.994,one,g14/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,lfr14,16384,165870,triangles,networkit,11.3,0.00654643,,,,4,3.79,all,g14/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,lfr16,65536,668086,betweenness (16 sources),networkit,11.3,0.825963,,,,1,1,one,g16/r1,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
-hosted,lfr16,65536,668086,betweenness (16 sources),networkit,11.3,0.384892,,,,4,3.65,all,g16/r1,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
+hosted,lfr16,65536,668086,betweenness (16 sources),networkit,11.3,0.825963,,,,1,1,one,g16/r1,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
+hosted,lfr16,65536,668086,betweenness (16 sources),networkit,11.3,0.384892,,,,4,3.65,all,g16/r1,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,lfr16,65536,668086,bfs,networkit,11.3,0.0158546,,,,1,1.02,one,g16/r3,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,lfr16,65536,668086,bfs,networkit,11.3,0.0146252,,,,4,0.984,all,g16/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,lfr16,65536,668086,closeness,networkit,11.3,,,,,,,one,g16/r1,over-budget,0,over-budget in 3 of 3
@@ -1411,8 +1411,8 @@ hosted,lfr16,65536,668086,pagerank,networkit,11.3,0.0444942,,,,1,1,one,g16/r2,ok
 hosted,lfr16,65536,668086,pagerank,networkit,11.3,0.0181945,,,,4,3.98,all,g16/r2,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,lfr16,65536,668086,triangles,networkit,11.3,0.0878046,,,,1,0.995,one,g16/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,lfr16,65536,668086,triangles,networkit,11.3,0.0373244,,,,4,3.34,all,g16/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,road12,4096,7251,betweenness (16 sources),networkit,11.3,0.0133799,,,,1,0.984,one,g12/r1,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
-hosted,road12,4096,7251,betweenness (16 sources),networkit,11.3,0.00636316,,,,4,3.98,all,g12/r2,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
+hosted,road12,4096,7251,betweenness (16 sources),networkit,11.3,0.0133799,,,,1,0.984,one,g12/r1,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
+hosted,road12,4096,7251,betweenness (16 sources),networkit,11.3,0.00636316,,,,4,3.98,all,g12/r2,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,road12,4096,7251,bfs,networkit,11.3,0.000122109,,,,1,1,one,g12/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,road12,4096,7251,bfs,networkit,11.3,0.000124311,,,,4,1,all,g12/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,road12,4096,7251,closeness,networkit,11.3,0.305849,,,,1,0.997,one,g12/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
@@ -1425,8 +1425,8 @@ hosted,road12,4096,7251,pagerank,networkit,11.3,0.00139971,,,,1,0.986,one,g12/r1
 hosted,road12,4096,7251,pagerank,networkit,11.3,0.000930761,,,,4,4.01,all,g12/r2,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,road12,4096,7251,triangles,networkit,11.3,0.000352436,,,,1,0.981,one,g12/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,road12,4096,7251,triangles,networkit,11.3,0.000226407,,,,4,3.98,all,g12/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,road14,16384,29246,betweenness (16 sources),networkit,11.3,0.0522956,,,,1,1,one,g14/r1,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
-hosted,road14,16384,29246,betweenness (16 sources),networkit,11.3,0.0231185,,,,4,3.94,all,g14/r1,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
+hosted,road14,16384,29246,betweenness (16 sources),networkit,11.3,0.0522956,,,,1,1,one,g14/r1,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
+hosted,road14,16384,29246,betweenness (16 sources),networkit,11.3,0.0231185,,,,4,3.94,all,g14/r1,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,road14,16384,29246,bfs,networkit,11.3,0.000457189,,,,1,1.02,one,g14/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,road14,16384,29246,bfs,networkit,11.3,0.000452354,,,,4,0.998,all,g14/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,road14,16384,29246,closeness,networkit,11.3,4.26603,,,,1,1,one,g14/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
@@ -1439,8 +1439,8 @@ hosted,road14,16384,29246,pagerank,networkit,11.3,0.00453209,,,,1,0.99,one,g14/r
 hosted,road14,16384,29246,pagerank,networkit,11.3,0.00222017,,,,4,3.91,all,g14/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,road14,16384,29246,triangles,networkit,11.3,0.00146361,,,,1,0.996,one,g14/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,road14,16384,29246,triangles,networkit,11.3,0.00100133,,,,4,3.9,all,g14/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,road16,65536,117367,betweenness (16 sources),networkit,11.3,0.286629,,,,1,1,one,g16/r1,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
-hosted,road16,65536,117367,betweenness (16 sources),networkit,11.3,0.149485,,,,4,3.75,all,g16/r3,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
+hosted,road16,65536,117367,betweenness (16 sources),networkit,11.3,0.286629,,,,1,1,one,g16/r1,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
+hosted,road16,65536,117367,betweenness (16 sources),networkit,11.3,0.149485,,,,4,3.75,all,g16/r3,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,road16,65536,117367,bfs,networkit,11.3,0.0036317,,,,1,0.996,one,g16/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,road16,65536,117367,bfs,networkit,11.3,0.00357226,,,,4,1,all,g16/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,road16,65536,117367,closeness,networkit,11.3,,,,,,,one,g16/r1,over-budget,0,over-budget in 3 of 3
@@ -1453,8 +1453,8 @@ hosted,road16,65536,117367,pagerank,networkit,11.3,0.0289011,,,,1,1,one,g16/r2,o
 hosted,road16,65536,117367,pagerank,networkit,11.3,0.0151148,,,,4,3.91,all,g16/r2,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,road16,65536,117367,triangles,networkit,11.3,0.00891713,,,,1,0.98,one,g16/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,road16,65536,117367,triangles,networkit,11.3,0.0057402,,,,4,3.77,all,g16/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,road18,262144,471118,betweenness (16 sources),networkit,11.3,2.31844,,,,1,0.999,one,g18/r2,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
-hosted,road18,262144,471118,betweenness (16 sources),networkit,11.3,1.12046,,,,4,3.56,all,g18/r2,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
+hosted,road18,262144,471118,betweenness (16 sources),networkit,11.3,2.31844,,,,1,0.999,one,g18/r2,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
+hosted,road18,262144,471118,betweenness (16 sources),networkit,11.3,1.12046,,,,4,3.56,all,g18/r2,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,road18,262144,471118,bfs,networkit,11.3,0.0266958,,,,1,0.987,one,g18/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,road18,262144,471118,bfs,networkit,11.3,0.0251429,,,,4,0.998,all,g18/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,road18,262144,471118,components,networkit,11.3,0.0123521,,,,1,0.993,one,g18/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
@@ -1465,8 +1465,8 @@ hosted,road18,262144,471118,pagerank,networkit,11.3,0.141346,,,,1,0.999,one,g18/
 hosted,road18,262144,471118,pagerank,networkit,11.3,0.0789675,,,,4,3.92,all,g18/r2,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,road18,262144,471118,triangles,networkit,11.3,0.0611067,,,,1,1,one,g18/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,road18,262144,471118,triangles,networkit,11.3,0.0332789,,,,4,2.67,all,g18/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,urand12,4096,32678,betweenness (16 sources),networkit,11.3,0.0315861,,,,1,0.99,one,g12/r1,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
-hosted,urand12,4096,32678,betweenness (16 sources),networkit,11.3,0.014548,,,,4,4.03,all,g12/r2,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
+hosted,urand12,4096,32678,betweenness (16 sources),networkit,11.3,0.0315861,,,,1,0.99,one,g12/r1,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
+hosted,urand12,4096,32678,betweenness (16 sources),networkit,11.3,0.014548,,,,4,4.03,all,g12/r2,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,urand12,4096,32678,bfs,networkit,11.3,0.000324221,,,,1,0.996,one,g12/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,urand12,4096,32678,bfs,networkit,11.3,0.000344041,,,,4,0.984,all,g12/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,urand12,4096,32678,closeness,networkit,11.3,0.645723,,,,1,0.998,one,g12/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
@@ -1479,8 +1479,8 @@ hosted,urand12,4096,32678,pagerank,networkit,11.3,0.00097991,,,,1,1.03,one,g12/r
 hosted,urand12,4096,32678,pagerank,networkit,11.3,0.000540158,,,,4,4,all,g12/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,urand12,4096,32678,triangles,networkit,11.3,0.00218708,,,,1,1,one,g12/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,urand12,4096,32678,triangles,networkit,11.3,0.00124916,,,,4,3.91,all,g12/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,urand14,16384,131006,betweenness (16 sources),networkit,11.3,0.108125,,,,1,1,one,g14/r1,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
-hosted,urand14,16384,131006,betweenness (16 sources),networkit,11.3,0.0472516,,,,4,3.74,all,g14/r1,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
+hosted,urand14,16384,131006,betweenness (16 sources),networkit,11.3,0.108125,,,,1,1,one,g14/r1,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
+hosted,urand14,16384,131006,betweenness (16 sources),networkit,11.3,0.0472516,,,,4,3.74,all,g14/r1,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,urand14,16384,131006,bfs,networkit,11.3,0.00160376,,,,1,0.992,one,g14/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,urand14,16384,131006,bfs,networkit,11.3,0.00160387,,,,4,1.02,all,g14/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,urand14,16384,131006,closeness,networkit,11.3,12.8809,,,,1,1,one,g14/r1,ok,3,"work-unproven (its digest lacks id_sum, at_sources) in 3 of 3"
@@ -1493,8 +1493,8 @@ hosted,urand14,16384,131006,pagerank,networkit,11.3,0.00393124,,,,1,1.03,one,g14
 hosted,urand14,16384,131006,pagerank,networkit,11.3,0.00183096,,,,4,3.93,all,g14/r1,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,urand14,16384,131006,triangles,networkit,11.3,0.00902249,,,,1,0.996,one,g14/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,urand14,16384,131006,triangles,networkit,11.3,0.00482462,,,,4,3.82,all,g14/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,urand16,65536,524225,betweenness (16 sources),networkit,11.3,0.854693,,,,1,1,one,g16/r1,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
-hosted,urand16,65536,524225,betweenness (16 sources),networkit,11.3,0.439982,,,,4,3.56,all,g16/r3,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
+hosted,urand16,65536,524225,betweenness (16 sources),networkit,11.3,0.854693,,,,1,1,one,g16/r1,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
+hosted,urand16,65536,524225,betweenness (16 sources),networkit,11.3,0.439982,,,,4,3.56,all,g16/r3,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,urand16,65536,524225,bfs,networkit,11.3,0.0160645,,,,1,1,one,g16/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,urand16,65536,524225,bfs,networkit,11.3,0.0148895,,,,4,1,all,g16/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,urand16,65536,524225,closeness,networkit,11.3,,,,,,,one,g16/r1,over-budget,0,over-budget in 3 of 3
@@ -1507,8 +1507,8 @@ hosted,urand16,65536,524225,pagerank,networkit,11.3,0.0242156,,,,1,0.985,one,g16
 hosted,urand16,65536,524225,pagerank,networkit,11.3,0.0102436,,,,4,3.98,all,g16/r2,ok,3,work-unproven (the only tool of its work class: its stopping rule is its own) in 3 of 3
 hosted,urand16,65536,524225,triangles,networkit,11.3,0.0675139,,,,1,0.998,one,g16/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,urand16,65536,524225,triangles,networkit,11.3,0.032429,,,,4,3.25,all,g16/r1,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
-hosted,urand18,262144,2097084,betweenness (16 sources),networkit,11.3,5.20345,,,,1,0.999,one,g18/r2,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
-hosted,urand18,262144,2097084,betweenness (16 sources),networkit,11.3,2.37757,,,,4,3.52,all,g18/r2,ok,3,work-unproven (EstimateBetweenness draws its own sources and neither takes nor reports them) in 3 of 3
+hosted,urand18,262144,2097084,betweenness (16 sources),networkit,11.3,5.20345,,,,1,0.999,one,g18/r2,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
+hosted,urand18,262144,2097084,betweenness (16 sources),networkit,11.3,2.37757,,,,4,3.52,all,g18/r2,ok,3,"work-unproven (EstimateBetweenness draws its own sources, one more than it is asked for (F380), and neither takes nor reports them) in 3 of 3"
 hosted,urand18,262144,2097084,bfs,networkit,11.3,0.0909995,,,,1,0.987,one,g18/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,urand18,262144,2097084,bfs,networkit,11.3,0.0858561,,,,4,0.994,all,g18/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
 hosted,urand18,262144,2097084,components,networkit,11.3,0.0490362,,,,1,0.992,one,g18/r2,ok,3,"work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3"
