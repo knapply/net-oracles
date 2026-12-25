@@ -2730,6 +2730,8 @@ st_kfactor	networkx	real_small_bea_use71
 st_kfactor	networkx	real_small_state_migration
 st_kfactor_edges	networkx	real_small_bea_use71
 st_kfactor_edges	networkx	real_small_senate_month
+st_kfactor_edges_valid	networkx	real_small_bea_use71
+st_kfactor_edges_valid	networkx	real_small_senate_month
 st_kl	networkx	gnp_dir_dense
 st_polynomials	definition	davis_twomode
 st_polynomials	definition	gnp_und_dense

@@ -417,11 +417,11 @@ st_kfactor_edges_valid:
       call: "for k = 1, 2: 1 if an integer program finds a spanning k-regular subgraph, which the answered edges must then be, else NA (runner/objects.py two_factors)"
     networkx:
       call: "the same check of nx.k_factor(G, k), NA if NetworkX finds none"
-      undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
+      undefined_on: [real_small_bea_use71, real_small_senate_month]
       undefined_reason: >-
-        bea_use71 (71 nodes, 3881 edges), senate_month (130 nodes, 2791 edges), state_migration
-        (52 nodes, 2704 edges): NetworkX's k_factor did not finish within 90 s in a measured run on
-        these networks, so it is not computed here.
+        bea_use71 (71 nodes, 3881 edges), senate_month (130 nodes, 2791 edges): NetworkX's
+        k_factor did not finish within 90 s in a measured run on these networks, so it is
+        not computed here.
 
 st_edge_cover:
   non_numbers: [NA]
