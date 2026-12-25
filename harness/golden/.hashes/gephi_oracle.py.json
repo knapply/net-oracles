@@ -1,6 +1,14 @@
 {
- "inputs": "2b300aa5959217d7c30b8ca98b7d15fa9fdee45ce6e4ee7c889b60b01ed96572",
+ "inputs": "c9e1190e63bcb45e5a4a76170c3413d79d87df8f29db84e888c857e25c31faa1",
  "oracles": [
   "gephi"
- ]
+ ],
+ "parts": {
+  "script": "5a30c15ebf7b37963abd8f040211a025d461a8b67a00a665eacab8eef9a5a878",
+  "helpers": "731bf323fa7547a5340a8ec7768a59a13a31274186d301186f5d09ab4768f852",
+  "lock": "70088d1a3f20c6f33013295bd73a9d750fa5438a6c98a49743ddb2382209512a",
+  "fixtures": "c79ed09ea08e3dc96f79c839b0f7bb6ec4cb03f777785cf456ea2a31848dc179",
+  "manifest": "04b8b2c9ee6b5da94c351abe80aec9ab321a516afba75d04ea53c01247739333"
+ },
+ "tools": []
 }

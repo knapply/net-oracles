@@ -1,8 +1,22 @@
 {
- "inputs": "62220f41cbbc7f3f5520cd0199e760bee8a50452aa7dc56b06bcaf0bed81299e",
+ "inputs": "b58ae934096909b12a4c3fc56fb3095294d36a5fb2c64a6ad24e3c125147d3ba",
  "oracles": [
   "igraph",
   "psych",
   "stats"
+ ],
+ "parts": {
+  "script": "b6f2f01e2b8460b34142f6c0544146d85cf45df628d7f1d6a18fab8ca9e7902b",
+  "helpers": "ba3ed0e2d54db1f01bea32431c16ada14671fb184da2dfa5bd16783055c799d0",
+  "lock": "9590e67efed366ee53e4fe7a4d4e56d8d71b9b64d75cd2995d3104250e91be6f",
+  "fixtures": "c79ed09ea08e3dc96f79c839b0f7bb6ec4cb03f777785cf456ea2a31848dc179",
+  "manifest": "fb26bd2f952b04086e1c146e62fe740766df784dc41e59f87ca5a0bc4a972c8f"
+ },
+ "tools": [
+  "--args==missing",
+  "igraph==2.3.4",
+  "psych==2.6.9",
+  "stats==4.6.2",
+  "yaml==2.3.12"
  ]
 }

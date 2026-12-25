@@ -180,7 +180,7 @@ ord_dijkstra_weighted:
       undefined_on:
         [les_miserables, real_small_bea_use71, real_small_osm_village,
         real_small_senate_month, real_small_state_migration, twomode_weighted, weighted_dir,
-        weighted_und]
+        weighted_und, cut_node_multi]
       undefined_when: [negative_weights]
       undefined_reason: >-
         On bea_use71 and senate_month some weights are negative: graph-tool's Dijkstra search
@@ -218,7 +218,7 @@ ord_dijkstra_preds:
       undefined_on:
         [les_miserables, real_small_bea_use71, real_small_osm_village,
         real_small_senate_month, real_small_state_migration, twomode_weighted, weighted_dir,
-        weighted_und]
+        weighted_und, cut_node_multi]
       undefined_when: [negative_weights]
       undefined_reason: >-
         On bea_use71 and senate_month some weights are negative: graph-tool's Dijkstra search
@@ -268,7 +268,8 @@ ord_bellman_ford:
       undefined_on:
         [les_miserables, real_small_activsg200, real_small_bea_use71, real_small_osm_village,
         real_small_senate_month, real_small_state_migration, real_weights_dir,
-        real_weights_und, twomode_weighted, weighted_dir, weighted_und]
+        real_weights_und, twomode_weighted, weighted_dir, weighted_und, cut_node_multi,
+        repeated_arc_dir, twomode_split]
       undefined_when: [negative_weights]
       undefined_reason: >-
         The order in which nodes are first reached and re-reached follows each
@@ -328,7 +329,7 @@ ord_bidir_dijkstra:
         [davis_twomode, florentine, gnp_dir_sparse, gnp_und_dense, karate, les_miserables,
         multi_loops_dir, real_small_bea_use71, real_small_borders_africa,
         real_small_borders_europe, real_small_senate_month, real_small_state_migration,
-        single_node, southern_women, twomode_random, uniform_weights]
+        single_node, cut_node_multi, southern_women, twomode_random, uniform_weights]
       undefined_when: [negative_weights]
       undefined_reason: >-
         Several shortest paths join node 0 to node n - 1 there (or the two are one node), and
@@ -367,7 +368,7 @@ ord_astar:
         [davis_twomode, florentine, gnp_dir_sparse, gnp_und_dense, karate, les_miserables,
         multi_loops_dir, real_small_bea_use71, real_small_borders_africa,
         real_small_borders_europe, real_small_senate_month, real_small_state_migration,
-        single_node, southern_women, twomode_random, uniform_weights]
+        single_node, cut_node_multi, southern_women, twomode_random, uniform_weights]
       undefined_when: [negative_weights]
       undefined_reason: >-
         Several shortest paths join node 0 to node n - 1 there (or the two are one node), and

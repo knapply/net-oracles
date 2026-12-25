@@ -593,14 +593,14 @@ katz_igraph:
       call: "centiserve::katzcent(g without loops, alpha = 0.5 / lambda_max)"
       undefined_on: [cycle7_dir, empty, gnp_dir_dense, gnp_dir_sparse, multi_loops_dir, pair, path10, real_small_bea_use71,
                      real_small_borders_africa, real_small_borders_europe, real_small_glottolog_chibchan, real_small_go_slim,
-                     real_small_osm_village, real_weights_dir, single_node, two_triangles_isolate, weighted_dir]
+                     real_small_osm_village, real_weights_dir, single_node, two_triangles_isolate, weighted_dir, repeated_arc_dir]
       undefined_reason: >-
         centiserve::katzcent refuses two kinds of input, and both are its own checks, not the
         script's (the script's alpha is 0.5 / max |eigenvalue|, taken with Mod, and is real).
         (1) It accepts only alpha in 0.0 to 0.2 ("Valid alpha is between 0.0-0.2"): on graphs
         without a cycle the largest eigenvalue is 0 and the call's alpha is the bare fraction 0.5
         (empty, pair, path10, single_node, two_triangles_isolate, glottolog_chibchan, go_slim), and
-        on cycle7_dir 0.5 / 1. (2) On a directed graph whose loop-free adjacency matrix has non-real
+        on cycle7_dir and repeated_arc_dir 0.5 / 1. (2) On a directed graph whose loop-free adjacency matrix has non-real
         eigenvalues it stops with "invalid comparison with complex values" (R's error for ordering
         complex numbers). Measured with numpy on the loop-free adjacency matrix (run 48761203031):
         largest |imaginary part| 3.02 on gnp_dir_dense, 1.52 gnp_dir_sparse, 2.17 multi_loops_dir,

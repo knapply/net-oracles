@@ -163,11 +163,11 @@ walktrap_weighted:
         are built on is not defined; igraph refuses it likewise.
     igraph:
       call: "max(modularity(cluster_walktrap(g, weights = E(g)$weight, steps = 4)))"
+      differs_when: [loops, multi_edges]
       differs_on: [mid_gnm_und_2000, mid_gnm_und_int_2500, mid_sbm_und_4000, mid_dense_und_1000]
       reason: *walktrap_tie_reason
-      undefined_when: [loops, multi_edges, negative_weights]
+      undefined_when: [negative_weights]
       undefined_reason: >-
-        as for walktrap
         A negative edge weight is no transition rate, so the random walk is not defined; igraph
         refuses it ('Weight vector must be non-negative', senate_month, whose votes against are -1).
 

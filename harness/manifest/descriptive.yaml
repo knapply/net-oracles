@@ -135,6 +135,7 @@ transitivity:
         real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
         real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
         real_small_state_migration]
+      undefined_when: [directed]
       undefined_reason: >-
         The statistic is computed for undirected networks with at least three
         nodes only.
@@ -198,6 +199,7 @@ transitivity_networkx:
         real_small_bea_use71, real_small_borders_africa, real_small_borders_europe,
         real_small_glottolog_chibchan, real_small_go_slim, real_small_osm_village,
         real_small_state_migration]
+      undefined_when: [directed]
       undefined_reason: >-
         The statistic is computed for undirected networks with at least three
         nodes only.

@@ -1,6 +1,16 @@
 {
- "inputs": "90da5aed7f5aa54ecfae11f27b2c2e0dc260163ff6a67ba31db3a5c250c0f551",
+ "inputs": "5cb6418f0ce3783af133fa30f43a063bcc2c78c8e9300f552e79e80c2174cdf1",
  "oracles": [
   "infomap"
+ ],
+ "parts": {
+  "script": "3d96139b3e2d9e378fef30879d0762446f3021ae761ee426c15d51e3fa8bf9a8",
+  "helpers": "c9e78322d55f2920f65a6269a8873d43d0e3626cfa2c60a8bc95d0548dd8959b",
+  "lock": "e37d3eea983793db0a7ac11ba584d174e705421908877b93296af7cb95c39643",
+  "fixtures": "c79ed09ea08e3dc96f79c839b0f7bb6ec4cb03f777785cf456ea2a31848dc179",
+  "manifest": "9135f7e35af64e7a9dafe50ea13dd6f369caf30ee83ea0056c84f3b1b63aa0b2"
+ },
+ "tools": [
+  "infomap==2.16.0"
  ]
 }

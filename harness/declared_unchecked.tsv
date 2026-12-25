@@ -98,4 +98,4 @@ walktrap	igraph	tags+fixtures
 walktrap_cut2	igraph	tags+fixtures
 walktrap_membership	igraph	tags+fixtures
 walktrap_steps2	igraph	tags+fixtures
-walktrap_weighted	igraph	fixtures
+walktrap_weighted	igraph	tags+fixtures

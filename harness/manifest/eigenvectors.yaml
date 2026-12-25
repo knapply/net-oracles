@@ -197,12 +197,10 @@ eig_normalized_embedding:
     sknetwork:
       call: "Spectral(n_components = 2, regularization = 0, normalized = False): eigenvalues 1 - eigenvalues_, vectors embedding_ * sqrt(degree), unit length, signed"
       tolerance: {rel: 1.0e-7, abs: 1.0e-7}
-      undefined_when: [disconnected, one_node]
+      undefined_when: [isolates, one_node]
       undefined_reason: >-
-        Without regularization the random-walk eigenvectors of a
-        disconnected network are not defined by scikit-network (its
-        transition matrix needs every node to have a degree, and the
-        first eigenvalue repeats); a single node has no second pair.
+        Without regularization scikit-network's transition matrix needs every node to have a degree; a
+        single node has no second pair.
 
 eig_signless_largest:
   non_numbers: [NA]

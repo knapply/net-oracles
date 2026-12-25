@@ -1,6 +1,19 @@
 {
- "inputs": "c26a49af1ed3a698f6086c1ead8bc8118eda9a85e7af4fef640f98ba5f96cf9c",
+ "inputs": "a20acab8d777b6cd55401a5af75f6cc86c49de009565e0a62ee878bbfaa26141",
  "oracles": [
   "igraph"
+ ],
+ "parts": {
+  "script": "41f7cb8241310b9dab118c0a6c7c0a5785a13afdda6d3e73e7b4c934b6e3e667",
+  "helpers": "ba3ed0e2d54db1f01bea32431c16ada14671fb184da2dfa5bd16783055c799d0",
+  "lock": "9590e67efed366ee53e4fe7a4d4e56d8d71b9b64d75cd2995d3104250e91be6f",
+  "fixtures": "c79ed09ea08e3dc96f79c839b0f7bb6ec4cb03f777785cf456ea2a31848dc179",
+  "manifest": "540379c728e5f304ca212d03b2bbf2f6aa8840ee79e765b37a80ba7305864c4e"
+ },
+ "tools": [
+  "--args==missing",
+  "igraph==2.3.4",
+  "stats==4.6.2",
+  "yaml==2.3.12"
  ]
 }

@@ -1,6 +1,14 @@
 {
- "inputs": "af477fbabed6c5bc44844bdcecd00d817ccb0a8b169a0b5e3f52e6522e649bae",
+ "inputs": "acee697e35c186fbb024bcdc65c375b8b3eacab101af8c8be53d4d0dd2a71cdd",
  "oracles": [
   "definition"
- ]
+ ],
+ "parts": {
+  "script": "31c2f5a751b3180a53fa76dded9ad2fe8311e576663c9d76676e39401c66a3e6",
+  "helpers": "9e956b7f959108593b57a09b45bfc848264ae157ca0dcb446f37acbd76a21b13",
+  "lock": "eb9e9556d08a88fe02f196d962997a51b140f4a1b3738b437996a3f04c88ad63",
+  "fixtures": "c79ed09ea08e3dc96f79c839b0f7bb6ec4cb03f777785cf456ea2a31848dc179",
+  "manifest": "bae7d38c3ead81548a0745c9517da80cce7470ab6f650e36c36ee4093f4784c2"
+ },
+ "tools": []
 }

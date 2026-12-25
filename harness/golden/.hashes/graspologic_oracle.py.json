@@ -1,6 +1,18 @@
 {
- "inputs": "256baca45cd10022ce9cd121ccf3d0bfb13db422096d331bd131c93ebd73efb4",
+ "inputs": "c2c6ca84d8aeb34a1ec1151743ff5371731904802601fbb0a38a1d96ad5a6fa8",
  "oracles": [
   "graspologic"
+ ],
+ "parts": {
+  "script": "8a343d39c4a01f110715180d4a9e0d9906caf9e43ebe23be088515df6d743def",
+  "helpers": "06612fb16ae2d7d38b8569cc95dc5cff78d43da671b2c76cb507d7ed14d25dd3",
+  "lock": "5bf052c5389c459050f94cb246dc0b81245f06ff6f77c1301591b8fd6bca9e26",
+  "fixtures": "c79ed09ea08e3dc96f79c839b0f7bb6ec4cb03f777785cf456ea2a31848dc179",
+  "manifest": "ed49cca4ce5cf7c306e928ed2ab0d5e7bb8b44bddca7d3d24cd961b52e32b2d6"
+ },
+ "tools": [
+  "graspologic==3.4.4",
+  "networkx==3.7",
+  "numpy==1.26.4"
  ]
 }
