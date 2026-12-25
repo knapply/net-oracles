@@ -30,12 +30,12 @@ bench.yml	publish	push,schedule,workflow_dispatch	python scripts/build.py --chec
 bench.yml	references	push,schedule,workflow_dispatch	bash bench/install.sh networkit
 bench.yml	references	push,schedule,workflow_dispatch	python bench/reference.py --group "${{ matrix.group }}" --cache "$BENCH_CACHE"
 bench.yml	selftest	push,schedule,workflow_dispatch	bash bench/install.sh networkx pyigraph networkit graphblas nx_parallel
-bench.yml	selftest	push,schedule,workflow_dispatch	python -m unittest discover -s bench/tests -v
 bench.yml	selftest	push,schedule,workflow_dispatch	python bench/graphs.py downloads --cache "$BENCH_CACHE"
 bench.yml	selftest	push,schedule,workflow_dispatch	python bench/oracle.py --graphs dgnm8,dkron8,road8 --tools networkx,pyigraph --candidate bench/example_candidate --require
 bench.yml	selftest	push,schedule,workflow_dispatch	python bench/published.py check
 bench.yml	selftest	push,schedule,workflow_dispatch	python bench/run.py --check
 bench.yml	selftest	push,schedule,workflow_dispatch	python bench/selftest.py --keep selftest-out
+bench.yml	selftest	push,schedule,workflow_dispatch	python scripts/parts.py all bench
 bench.yml	smoke	push,schedule,workflow_dispatch	bash bench/install.sh ${{ matrix.tool }}
 bench.yml	smoke	push,schedule,workflow_dispatch	bash harness/tools/micromamba.sh "$RUNNER_TEMP/micromamba"
 bench.yml	smoke	push,schedule,workflow_dispatch	python bench/smoke.py --tool "${{ matrix.tool }}" --out smoke-out
@@ -74,6 +74,7 @@ checks.yml	loosening	push,workflow_dispatch	python harness/tools/pip_lock.py ins
 checks.yml	loosening	push,workflow_dispatch	python scripts/loosening.py check
 checks.yml	nightly	push,workflow_dispatch,workflow_run	python scripts/nightly.py check --branch "$BRANCH"
 checks.yml	scripts	push,workflow_dispatch	bash harness/tools/micromamba.sh "$RUNNER_TEMP/micromamba"
+checks.yml	scripts	push,workflow_dispatch	python harness/tools/pip_lock.py install harness/oracles/envs/networkit.txt networkit tabulate
 checks.yml	scripts	push,workflow_dispatch	python harness/tools/pip_lock.py install harness/oracles/envs/pyigraph.txt igraph texttable
 checks.yml	scripts	push,workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt pandas python-dateutil tzdata
 checks.yml	scripts	push,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt
@@ -96,11 +97,11 @@ fuzz.yml	pack	push,schedule,workflow_dispatch	python scripts/fuzzpack.py build s
 fuzz.yml	pack	push,schedule,workflow_dispatch	python scripts/fuzzpack.py coverage dist/fuzzpack-*.tar.zst >> "$GITHUB_STEP_SUMMARY"
 fuzz.yml	pack	push,schedule,workflow_dispatch	python scripts/fuzzpack.py verify dist/fuzzpack-*.tar.zst --commit "$GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
 fuzz.yml	plan	push,schedule,workflow_dispatch	else echo "groups=$(python fuzz/run.py groups)" >> "$GITHUB_OUTPUT"; fi
-fuzz.yml	plan	push,schedule,workflow_dispatch	python -m unittest discover -s fuzz/tests -v
 fuzz.yml	plan	push,schedule,workflow_dispatch	python fuzz/run.py graphs stage --seed "$SEED" --small "$SMALL" --medium "$MEDIUM" --large "$LARGE" $c
 fuzz.yml	plan	push,schedule,workflow_dispatch	python fuzz/run.py plan --seed "$SEED" --small "$SMALL" --medium "$MEDIUM" --large "$LARGE" $c | awk -F'\t' 'NF > 1 {t[$3]++} NF == 1 {c++} END {for (k in t) printf "%s %d, ", k, t[k]; printf "cases %d\n", c}' | sed 's/^/Graphs: /' >> "$GITHUB_STEP_SUMMARY"
 fuzz.yml	plan	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt numpy scipy networkx
 fuzz.yml	plan	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install packs/requirements.txt
+fuzz.yml	plan	push,schedule,workflow_dispatch	python scripts/parts.py all fuzz
 fuzz.yml	publish	push,schedule	echo "Check: \`sha256sum -c $pack.sha256\`, then \`python3 scripts/fuzzpack.py verify $pack\`."
 fuzz.yml	run	push,schedule,workflow_dispatch	bash harness/tools/micromamba.sh "$mm"
 fuzz.yml	run	push,schedule,workflow_dispatch	bash harness/tools/oracle_envs.sh "${name%%.*}"
@@ -235,10 +236,13 @@ runner.yml	core	push,schedule,workflow_dispatch	python -m runner randomized --ca
 runner.yml	core	push,schedule,workflow_dispatch	python -m runner randomized --references -q | tee -a "$GITHUB_STEP_SUMMARY"
 runner.yml	core	push,schedule,workflow_dispatch	python -m runner selftest | tee selftest.txt | tee -a "$GITHUB_STEP_SUMMARY"
 runner.yml	core	push,schedule,workflow_dispatch	python -m runner.known check
-runner.yml	core	push,schedule,workflow_dispatch	python -m unittest discover -s runner/tests -t . -v 2>&1 | tail -n 40
+runner.yml	core	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install harness/oracles/envs/infomap.txt infomap
+runner.yml	core	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install harness/oracles/envs/leidenalg.txt igraph leidenalg texttable
+runner.yml	core	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install harness/oracles/envs/networkit.txt networkit tabulate
 runner.yml	core	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt
 runner.yml	core	push,schedule,workflow_dispatch	python scripts/mutation_campaign.py --check
 runner.yml	core	push,schedule,workflow_dispatch	python scripts/opened.py check runner.yml
+runner.yml	core	push,schedule,workflow_dispatch	python scripts/parts.py all runner
 runner.yml	gate	push,schedule,workflow_dispatch	bash .github/workflows/runner-base.sh examples/candidate-networkx base >> "$GITHUB_OUTPUT"
 runner.yml	gate	push,schedule,workflow_dispatch	python -m runner verify --candidate examples/candidate-networkx --gate --build example-1 --base "$BASE" $ACCEPT --pack "dist/refpack-$TAG.tar.zst" --pack-sha256 "$SHA" $SIZED --out gate-out 2>gate.log | tee -a "$GITHUB_STEP_SUMMARY"
 runner.yml	gate	push,schedule,workflow_dispatch	python -m runner verify --candidate examples/candidate-networkx --mutate "$m" --pack "dist/refpack-$TAG.tar.zst" --pack-sha256 "$SHA" $SIZED --out "mutation-$m" 2>"mutation-$m.log" | tee -a "$GITHUB_STEP_SUMMARY"

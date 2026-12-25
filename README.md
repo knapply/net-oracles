@@ -342,8 +342,8 @@ How much a candidate that knows nothing can hold is measured: `python3 -m
 runner.garbage` answers every small cell that carries a documented difference with a
 vector that is no answer, pins it and declares every form there is. No cell may be
 held on it, and the cells left without a failing row, those for which no
-source gives a value to hold it to, are pinned in `runner/garbage_pin.toml`: the
-number may only fall.
+source gives a value to hold it to, are listed by name in `runner/garbage.tsv`:
+a new one fails.
 
 Sized tier. A candidate whose `pin.toml` has `[sized.mid]` or `[sized.large]`
 (tag, commit, sha256) is judged in gate mode on that sized asset too

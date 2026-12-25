@@ -104,7 +104,9 @@ jobs:
       - name: Tests
         run: |
           python harness/tools/pip_lock.py install harness/tools/locks/main.txt numpy scipy networkx
-          python -m unittest discover -s fuzz/tests -v
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends r-base-core r-cran-igraph r-cran-sna
+          python scripts/parts.py all fuzz
       - id: p
         env:
           SEED: ${{ github.event.inputs.seed }}

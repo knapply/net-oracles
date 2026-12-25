@@ -43,6 +43,8 @@ def unrun(files: list[str], text: str) -> list[str]:
                 reached.add(f)
     if "scripts/parts.py run" in text:         # every file of scripts/tests, in as many parts as there are jobs (test_parts.py)
         reached |= {f for f in files if f.startswith("scripts/tests/")}
+    for suite in re.findall(r"scripts/parts\.py all (\w+)", text):
+        reached |= {f for f in files if f.startswith(f"{suite}/tests/")}
     for mod in MODULE.findall(text):
         reached.add(mod.replace(".", "/") + ".py")
     return [f for f in files if f not in reached]

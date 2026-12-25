@@ -1,0 +1,3 @@
+# Tests that the workflows cannot run on their hosted machines (scripts/parts.py): file.Class.test, or the file or class
+# that is skipped as a whole. An unlisted one fails its job, and a listed one that ran as well.
+suite	test	why

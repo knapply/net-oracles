@@ -87,7 +87,7 @@ LISTS = {
     "fuzz/known/silent.tsv": 4, "fuzz/known/stops.tsv": 4, "fuzz/known/toothless.tsv": 3,
     "fuzz/known/undeclared_in_manifest.tsv": 3, "runner/anchor_accepted.tsv": 2,
     "runner/catalog/bounds_proven.tsv": 2, "runner/catalog/not_computed.tsv": 3,
-    "runner/catalog/outside_domain.tsv": 3, "runner/unanswerable.tsv": 2,
+    "runner/catalog/outside_domain.tsv": 3, "runner/garbage.tsv": 3, "runner/unanswerable.tsv": 2,
 }
 SIZES = {"harness/platforms/differences.tsv": (5, 6), "harness/sizes/declined_ceiling.tsv": (1,)}   # columns that bound
 PACK_PINS = ("agreement/pin.toml", "examples/*/pin.toml")       # name a reference pack; they bound nothing

@@ -11,8 +11,8 @@ name: checks
 # no workflow runs, scripts/workflow_shape.py when a step is gone, never runs or cannot fail the run, and
 # scripts/loosening.py when a rule is held less strictly than before without a reason.
 #
-# nightly: the last scheduled fuzz run on main ended green, or its red has a recorded reason
-# (scripts/nightly.py, fuzz/nightly.tsv). On main it fails the job, on every push checked here and
+# nightly: the last scheduled run on main of the fuzz and of every other workflow with a cron is not too old
+# and ended green, or its red has a recorded reason (scripts/nightly.py, fuzz/nightly.tsv). On main it fails the job, on every push checked here and
 # whenever a fuzz run of main ends; on a branch it is a warning. Its alarm is planted in
 # scripts/tests/test_nightly.py.
 on:
@@ -49,10 +49,11 @@ jobs:
           sparse-checkout: |
             scripts
             fuzz/nightly.tsv
+            .github/workflows
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
-      - name: The last nightly fuzz is green or its red has a recorded reason
+      - name: The last nightly fuzz and the last run of every other schedule are young, and green or red for a recorded reason
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.ref_name }}
@@ -75,10 +76,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: python harness/tools/pip_lock.py install runner/requirements.txt
-      - name: What scripts/tests/test_tool_or_script.py asks beside the runner's packages (igraph; pandas, which NetworkX's prominent_group imports)
+      - name: The tools some tests run beside the runner's packages (igraph, NetworKit, R; pandas, which NetworkX's prominent_group imports)
         run: |
           python harness/tools/pip_lock.py install harness/tools/locks/main.txt pandas python-dateutil tzdata
           python harness/tools/pip_lock.py install harness/oracles/envs/pyigraph.txt igraph texttable
+          python harness/tools/pip_lock.py install harness/oracles/envs/networkit.txt networkit tabulate
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends r-base-core r-cran-igraph r-cran-sna
       - name: The pinned micromamba (for the plant of the native tools' lock through micromamba itself)
         run: |
           bash harness/tools/micromamba.sh "$RUNNER_TEMP/micromamba"

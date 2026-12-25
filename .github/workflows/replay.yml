@@ -14,7 +14,7 @@ name: replay
 # - unanswerable: each row no single answer can satisfy has its line and reason in
 #   runner/unanswerable.tsv, and a planted list with one row exchanged must fail;
 # - garbage: the cells without a failing row when every answer is wrong, pinned and declared
-#   (runner/garbage.py): none held, and no more than runner/garbage_pin.toml;
+#   (runner/garbage.py): none held, each listed by name with why (runner/garbage.tsv);
 # - example: examples/candidate-networkx through the verify path a real candidate uses (its
 #   pin.toml, entries.toml, overlay.yaml and expect/) on the small tier of the pack it pins, with
 #   the candidate-agnosticism test (runner/tests/test_candidate_agnostic.py).
@@ -124,7 +124,7 @@ jobs:
           grep -qF "FAIL unanswerable: $row (" planted.txt
           echo "a row that is not listed caught: $row" | tee -a "$GITHUB_STEP_SUMMARY"
       # A candidate that knows nothing, pins it and declares every form there is: no cell may be held on
-      # it, and the cells that no source holds to a value may only fall (runner/garbage_pin.toml).
+      # it, and the cells that no source holds to a value are listed by name (runner/garbage.tsv).
       - name: What garbage can hold
         if: ${{ !cancelled() }}
         run: |

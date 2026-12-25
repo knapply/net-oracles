@@ -40,13 +40,13 @@ class Parts(unittest.TestCase):
         runs = [s["run"] for s in job["steps"] if "scripts/parts.py run" in s.get("run", "")]
         self.assertEqual(runs, ['python scripts/parts.py run "${{ matrix.part }}/${{ strategy.job-total }}"'])
 
-    def run_on(self, files: dict[str, str]) -> tuple[int, str]:
+    def run_on(self, files: dict[str, str], known=None) -> tuple[int, str]:
         with tempfile.TemporaryDirectory() as d:
             for f, t in files.items():
                 (Path(d) / f).write_text(t)
             out, path = io.StringIO(), list(sys.path)
             try:
-                return P.run(sorted(files), Path(d), out), out.getvalue()
+                return P.run(sorted(files), Path(d), out, known=known), out.getvalue()
             finally:
                 sys.path[:] = path
                 for f in files:
@@ -62,6 +62,43 @@ class Parts(unittest.TestCase):
                            ("a file without a test", "x = 1\n")):
             with self.subTest(what):
                 self.assertEqual(self.run_on({"test_part_x.py": good, "test_part_y.py": text})[0], 1)
+
+    def test_a_skipped_test_has_its_line(self):
+        one = GOOD.format(c="A", x=1).replace("    def", '    @unittest.skip("no tool")\n    def')
+        whole = GOOD.format(c="B", x=1).replace("class", '@unittest.skip("no tool")\nclass')
+        first = whole.replace("    def", '    @classmethod\n    def setUpClass(cls):\n        raise unittest.SkipTest("no tool")\n\n    def').replace(
+            '@unittest.skip("no tool")\n', "")
+        module = 'import unittest\n\n\ndef setUpModule():\n    raise unittest.SkipTest("no tool")\n\n\n' + GOOD.format(c="D", x=1).split("\n\n\n", 1)[1]
+        for text, name in ((one, "test_part_x.A.test_a"), (whole, "test_part_x.B.test_a"), (first, "test_part_x.B"), (module, "test_part_x")):
+            with self.subTest(name):
+                f = {"test_part_x.py": text}
+                self.assertEqual(self.run_on(f)[0], 0)                               # not on a hosted machine
+                rc, out = self.run_on(f, {})
+                self.assertEqual(rc, 1, out)
+                self.assertIn(f"{name} was skipped (no tool)", out)
+                rc, out = self.run_on(f, {name: "no tool there", "test_part_of_another_job.A.test_a": "no tool there"})
+                self.assertEqual(rc, 0, out)
+        rc, out = self.run_on({"test_part_x.py": GOOD.format(c="A", x=1)}, {"test_part_x.A.test_a": "no tool there"})
+        self.assertEqual(rc, 1)
+        self.assertIn("test_part_x.A.test_a is listed in scripts/tests/skipped.tsv and was not skipped", out)
+
+    def test_the_committed_list_names_tests_there_are(self):
+        for suite, (root, _top) in P.SUITES.items():
+            for name in P.listed(suite):
+                f, *rest = name.split(".")
+                text = (root / f"{f}.py").read_text()
+                for word in rest:
+                    self.assertRegex(text, rf"(?m)^\s*(?:class|def) {word}\b", name)
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "s.tsv"
+            for bad in ("a\tb\tc\n", "suite\ttest\twhy\nbench\ttest_a\t\n", "suite\ttest\twhy\nnone\ttest_a\tno tool\n"):
+                p.write_text(bad)
+                self.assertRaises(SystemExit, P.listed, "bench", p)
+
+    def test_the_other_suites_run_through_the_same_door(self):
+        text = "\n".join(p.read_text() for p in sorted((ROOT / ".github/workflows").glob("*.yml")))
+        for suite in sorted(set(P.SUITES) - {"scripts"}):
+            self.assertIn(f"python scripts/parts.py all {suite}\n", text)
 
 
 if __name__ == "__main__":

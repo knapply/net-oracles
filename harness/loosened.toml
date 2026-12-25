@@ -1041,6 +1041,15 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+why = "The same tests run through scripts/parts.py all SUITE, which finds every file of the folder, prints the whole output, fails on a file without a test, and on a hosted machine fails on a skipped test that scripts/tests/skipped.tsv does not list. R and the tools that the skipped ones wanted are installed before it."
+items = [
+  "bench.yml: commands: - python -m unittest discover -s bench/tests -v",
+  "fuzz.yml: commands: - python -m unittest discover -s fuzz/tests -v",
+  "runner.yml: commands: - python -m unittest discover -s runner/tests -t . -v 2>&1 | tail -n 40",
+]
+
+[[loosened]]
 from = "beside"
 items = [
   "agreement/lineage.toml: [[restated]]: + area=approximation lineage=networkx ap_densest, area=approximation lineage=networkx ap_dominating_set, area=approximation lineage=networkx ap_local_connectivity, area=approximation lineage=networkx ap_node_connectivity, area=approximation lineage=networkx ap_node_connectivity_any, area=approximation lineage=networkx ap_node_connectivity_any_networkx and 156 more (75ef95140c)",
