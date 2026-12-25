@@ -66,8 +66,10 @@ Entries that a script which runs is not asked for:
 - `rewiring_networkx_oracle.py`, `small_world_*`: means of a random search.
 - `rewiring_networkx_oracle.py`, `rich_club_normalized`: a mean over random rewirings.
 
-Scripts that get the small graphs only:
+Scripts that get graphs up to a size only:
 
+- `r_latentnet.R`: graphs of at most 40 nodes; every entry fits a position for each node before its likelihood is read: five entries take 45 seconds on 27 nodes and three minutes on 72.
+- `r_rem.R`: graphs of at most 100 nodes; remstats fills a table of every ordered pair of nodes at every event: 44 statistics take a minute on 81 nodes with 278 events and four minutes on 148 with 147.
 
 Entries that two tools or more give on the committed networks and fewer than two on a random graph (165 of 1454 that have two), by the reason of the sides that are missing:
 

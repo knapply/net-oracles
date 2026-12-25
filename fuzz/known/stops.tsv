@@ -490,3 +490,7 @@ r_temporal.R	^declined: no node: a network object needs one$	null_graph	0	the to
 graphtool_oracle.py	^declined: fewer than two nodes: no partition to score$	edge_case	0	the script does not ask graph-tool to score the one partition of one node
 r_latentnet.R	^declined: latentnet needs three nodes, and more nodes than dimensions$		0	latentnet refuses such a network
 readings_definition_oracle.py	^declined: no tie between two nodes, so no event$		0	a network without a tie between two nodes has no event
+r_ergm.R	time limit		201	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+r_rem.R	time limit		85	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+r_temporal.R	time limit		85	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)
+temporal_reticula_oracle.py	time limit		85	the time limit of one graph or the budget of the script (fuzz/run.py --timeout, --budget)

@@ -69,7 +69,7 @@ def text() -> str:
     out += ["", "Entries that a script which runs is not asked for:", ""]
     out += [f"- `{s}`, {', '.join(f'`{p}`' for p in pats)}: {why}."
             for s, w in sorted(run.ENTRIES_LEFT_OUT.items()) for why, pats in by_value(w).items()]
-    out += ["", "Scripts that get the small graphs only:", ""]
+    out += ["", "Scripts that get graphs up to a size only:", ""]
     out += [f"- `{s}`: graphs of at most {n} nodes; {why}." for s, (n, why) in sorted(run.MAX_NODES.items())]
     lost = entries_not_reached()
     out += ["", f"Entries that two tools or more give on the committed networks and fewer than two on a random graph "

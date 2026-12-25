@@ -124,7 +124,12 @@ ENTRIES_LEFT_OUT = {
     "rewiring_networkx_oracle.py": {"reference_*": _REDRAWS, "small_world_*": "means of a random search",
                                     "rich_club_normalized": "a mean over random rewirings"},
 }
-MAX_NODES: dict[str, tuple[int, str]] = {}
+MAX_NODES: dict[str, tuple[int, str]] = {
+    "r_latentnet.R": (40, "every entry fits a position for each node before its likelihood is read: five entries take "
+                          "45 seconds on 27 nodes and three minutes on 72"),
+    "r_rem.R": (100, "remstats fills a table of every ordered pair of nodes at every event: 44 statistics take a minute "
+                     "on 81 nodes with 278 events and four minutes on 148 with 147"),
+}
 MEM_LIMIT_MB = int(os.environ.get("NETORACLES_FUZZ_MEM_MB", "4096"))
 MAX_VALUE_BYTES = 40_000_000
 DEFAULTS = {"small": 2, "medium": 1, "large": 4}
