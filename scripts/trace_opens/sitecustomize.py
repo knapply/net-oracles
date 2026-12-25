@@ -15,6 +15,8 @@ if _dir:
     def _hook(event, args):
         if event != "open" or _busy[0] or not isinstance(args[0], (str, bytes, os.PathLike)):
             return
+        if isinstance(args[0], str) and args[0].startswith("/proc/"):    # the runner's sampling: no file of ours
+            return
         _busy[0] = True
         try:
             p = os.path.abspath(os.fsdecode(args[0]))

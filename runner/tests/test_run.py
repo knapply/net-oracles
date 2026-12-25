@@ -10,6 +10,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest import mock
 
 from runner import config, graphio, plan as pm, run as rm, schema, selftest, store as storemod
 
@@ -322,6 +323,37 @@ class ChildKillTests(unittest.TestCase):
         ch.kill()
         time.sleep(0.2)
         self.assertEqual(rm.group_stats(ch.pgid), (0, 0))
+
+
+    @unittest.skipUnless(os.path.isdir("/proc/self"), "the group is found in /proc on Linux only")
+    def test_the_machine_is_scanned_once_per_sampling_interval(self):
+        lim = dict(config.load()["limits"], sample_s=1000.0)
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)
+        ch = rm.Child(["sh", "-c", "read x; sleep 100 & sleep 100 & wait"], {"PATH": "/usr/bin:/bin"}, d,
+                      os.path.join(d, "log"), lim, time.monotonic(), lambda c: None)
+        self.addCleanup(ch.kill)
+        self.assertGreater(ch.stats()[1], 0)
+        self.assertEqual(ch.members, [str(ch.pid)])
+        ch.proc.stdin.write(b"\n")
+        ch.proc.stdin.flush()
+        with mock.patch.object(rm.os, "listdir", side_effect=AssertionError("the machine was scanned again")):
+            alone = ch.stats()
+        self.assertGreater(alone[1], 0)
+        for _ in range(100):                    # the interval is over: the processes started since are counted
+            ch.scanned = time.monotonic() - 2000
+            got = ch.stats()
+            if len(ch.members) == 3 and got[1] > alone[1]:
+                break
+            time.sleep(0.05)
+        self.assertEqual(len(ch.members), 3)
+        self.assertGreater(got[1], alone[1])
+        ch.kill()                               # none of the known ones is left: it looks again, and finds none
+        for _ in range(100):
+            if ch.stats()[1] == 0:
+                break
+            time.sleep(0.05)
+        self.assertEqual(ch.stats()[1], 0)
 
 
 class SelftestTests(unittest.TestCase):

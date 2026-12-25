@@ -205,9 +205,7 @@ def corpus(refs_dir, sub="fixtures"):
     from runner import known
     out = {}
     base = os.path.join(refs_dir, sub)
-    for name in sorted(os.listdir(base)):
-        if not os.path.isfile(os.path.join(base, name, "meta.json")):
-            continue
+    for name in refs.fixture_names(refs_dir, sub):
         meta, rows = read_fixture(refs_dir, name, sub)
         edges = [(r[0], r[1]) for r in rows]
         out[name] = {
@@ -453,12 +451,16 @@ def tree_plan_problems(pinned, tree):
 
 
 def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=print, build_id=None, mutate=False,
-          sized=None):
-    """Plan the verify lane. `host` and `run` fill the reference records. `sized`: directories of the
+          sized=None, read=None):
+    """Plan the verify lane. `read`: a dictionary kept between plans on the same reference directory within
+    one process (runner/garbage.py plans twice): what the files hold is read and digested once. `host` and `run` fill the reference records. `sized`: directories of the
     sized tier (extracted sized assets, or a harness/ directory with fixtures-sized/ built), whose rows
     are planned by build_sized."""
     import re
-    catalog = corpus(refs_dir)
+    read = {} if read is None else read
+    if "catalog" not in read:
+        read["catalog"] = corpus(refs_dir)
+    catalog = read["catalog"]
     manifest = refs.load_manifest(refs_dir, cand.verify_entries, getattr(cand, "overlay", None))
     if getattr(cand, "overlay", None) and os.path.exists(cand.overlay):
         listed = {k for k, _s in refs.load_overlay(refs_dir, cand.overlay, set())}
@@ -475,7 +477,7 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
         if fixtures and gid not in fixtures:
             continue
         b.spec["graphs"][gid] = {k: v for k, v in g.items() if k not in ("meta_sha256", "tags")}
-    golden_cache = {}
+    golden_cache, vectors = read.setdefault("goldens", {}), read.setdefault("vectors", {})
     sampling = load_sampling()
     sampled, whole = set(getattr(cand, "randomized_entries", {}) or {}), None
     n_unavail = 0
@@ -485,8 +487,10 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
     b.own_documented = cand.expect_path("documented.toml")
     # the golden names whose every reference output is one constant (refs.constant_references), over
     # the whole reference directory whatever the filters: their rows are no value check
-    b.constant = refs.classed_constant(refs_dir, sorted({refs.golden_source(o, k)[1] for _a, k, sp in manifest
-                                                           for o in (sp.get("oracles") or {})}))
+    names = sorted({refs.golden_source(o, k)[1] for _a, k, sp in manifest for o in (sp.get("oracles") or {})})
+    if read.get("constant", (None,))[0] != names:
+        read["constant"] = names, refs.classed_constant(refs_dir, names)
+    b.constant = read["constant"][1]
     manifest_entries = {key: spec for _area, key, spec in manifest}
     for area, key, spec in manifest:
         if sel and not sel.search(key):
@@ -581,13 +585,14 @@ def build(cand, refs_dir, pin, host, run, fixtures=None, entries=None, emit=prin
                             n_unavail += 1
                         ref = {"cell": rk}
                 else:
-                    vals = refs.lines_of(raw, os_["lines"]) if "lines" in os_ else raw
-                    flat = refs.mode_values(vals, mode)
-                    fsha = refs.file_digest(path)
+                    vkey = path, mode, repr(os_.get("lines"))
+                    if vkey not in vectors:
+                        flat = refs.mode_values(refs.lines_of(raw, os_["lines"]) if "lines" in os_ else raw, mode)
+                        vectors[vkey] = flat, refs.file_digest(path), schema.values_digest(flat)
+                    flat, fsha, digest = vectors[vkey]
                     rk = refs.reference_key(src, gid + ":" + g["sha256"], gvar, fsha, mode, os_.get("lines"), pin)
                     if rk not in b.refs:
                         b.flats[rk] = flat
-                        digest = schema.values_digest(flat)
                         b.refs[rk] = refs.reference_record(
                             key=rk, oracle=src, version=refs.oracle_version(refs_dir, src), pin=pin,
                             graph=dict(b.spec["graphs"][gid], id=gid), variant=gvar,
@@ -672,10 +677,11 @@ def load_not_computed():
     """{(entry, oracle): {fixture}} of runner/catalog/not_computed.tsv: the sides that write no value
     on a fixture where the measure has one: the search is not run at that size, or the tool does not
     take the input."""
-    out = {}
-    for entry, oracle, fixture in _table("not_computed.tsv"):
-        out.setdefault((entry, oracle), set()).add(fixture)
-    return out
+    if "not_computed" not in _TABLES:
+        out = _TABLES["not_computed"] = {}
+        for entry, oracle, fixture in _table("not_computed.tsv"):
+            out.setdefault((entry, oracle), set()).add(fixture)
+    return _TABLES["not_computed"]
 
 
 def load_outside_domain():
@@ -3202,6 +3208,7 @@ def main(argv=None):
         args.max_print = 50 if args.gate or args.mutate else 5
     if args.out is None:
         args.out = tempfile.mkdtemp(prefix="verify-")
+    args.out = os.path.abspath(args.out)            # the candidate's process works in another folder
     if args.gate:
         used = [f for f, on in (("--fixtures", args.fixtures), ("--entries", args.entries),
                                 ("--no-canaries", args.no_canaries), ("--refs", args.refs),

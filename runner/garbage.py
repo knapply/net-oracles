@@ -140,11 +140,15 @@ def judged(b, answers, cfg, pin=True):
     return v
 
 
-def build(refs_dir, d, specs, fixtures=None):
-    sizes = {g: v["n"] for g, v in verify.corpus(refs_dir).items()}
+def build(refs_dir, d, specs, fixtures=None, read=None):
+    read = {} if read is None else read
+    if "catalog" not in read:
+        read["catalog"] = verify.corpus(refs_dir)
+    sizes = {g: v["n"] for g, v in read["catalog"].items()}
     keep = {g for g, n in sizes.items() if n <= MAX_NODES} & set(fixtures or sizes)
     run = {"id": "garbage", "commit": None, "started": None, "cache": "miss", "origin_run": None}
-    return verify.build(Candidate(d, specs), refs_dir, "garbage", {}, run, fixtures=keep, emit=lambda s: None)
+    return verify.build(Candidate(d, specs), refs_dir, "garbage", {}, run, fixtures=keep, emit=lambda s: None,
+                        read=read)
 
 
 def _worth(r, m):
@@ -158,8 +162,9 @@ def survey(refs_dir, fixtures=None):
     """({cell: state} of the cells that no row fails and none leaves to its author's word, cells judged)."""
     specs = population(refs_dir)
     cfg = config.load()
+    read = {}                       # the references are read once for the two plans
     with tempfile.TemporaryDirectory(prefix="garbage-") as d:
-        b = build(refs_dir, d, specs, fixtures)
+        b = build(refs_dir, d, specs, fixtures, read)
         answers = garbage_answers(b)
         first = {r.id: r for r in judged(b, answers, cfg).rows}
         with open(os.path.join(d, "documented.toml"), "w") as f:
@@ -169,7 +174,7 @@ def survey(refs_dir, fixtures=None):
                     f.write("[[documented]]\n" + "".join(f"{k} = {_toml(v)}\n" for k, v in (
                         ("fixture", m["fixture"]), ("measure", m["entry"]), ("oracle", m["oracle"]),
                         ("reason", "our convention"), ("reading", readings(specs[m["entry"]])))))
-        b2 = build(refs_dir, d, specs, fixtures)
+        b2 = build(refs_dir, d, specs, fixtures, read)
         second = judged(b2, answers, cfg)
     for r in second.rows:
         if _worth(r, b2.meta[r.id]) <= _worth(first[r.id], b.meta[r.id]):

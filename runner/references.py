@@ -56,6 +56,19 @@ def _sha_file(path):
     return h.hexdigest()
 
 
+def fixture_names(refs, sub="fixtures"):
+    """The networks of a reference directory: the folders of `sub` that hold a meta.json, in order. The folder
+    holds other files too (LICENCES.txt), so whoever wants the names takes them from here."""
+    base = os.path.join(refs, sub)
+    return sorted(x for x in os.listdir(base) if os.path.isfile(os.path.join(base, x, "meta.json")))
+
+
+def yaml_load(text):
+    """YAML read by libyaml where it is built in: the same values as yaml.safe_load, some ten times as fast."""
+    import yaml
+    return yaml.load(text, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
+
+
 def unknown_fixtures(asked, have):
     """Refuse a fixture name that is in no corpus of the run: a filter that selects nothing would
     otherwise read as a run with nothing wrong."""
@@ -194,14 +207,13 @@ def load_manifest(refs, keys=None, overlay=None):
     the entries a candidate implements. A key may appear once. `overlay`: the path of a
     candidate's overlay.yaml (entries beyond the public manifest, appended under the stem
     `overlay`; see load_overlay), or None."""
-    import yaml
     out, seen = [], set()
     mdir = os.path.join(refs, "manifest")
     for name in sorted(os.listdir(mdir)):
         if not name.endswith(".yaml"):
             continue
         with open(os.path.join(mdir, name)) as f:
-            for key, spec in (yaml.safe_load(f) or {}).items():
+            for key, spec in (yaml_load(f) or {}).items():
                 if key in seen:
                     raise ReferenceError_(f"manifest entry {key!r} is defined twice")
                 seen.add(key)
@@ -226,7 +238,7 @@ def load_overlay(refs, path, public):
     import yaml
     with open(path) as f:
         try:
-            data = yaml.safe_load(f)
+            data = yaml_load(f)
         except yaml.YAMLError as e:
             raise ReferenceError_(f"overlay.yaml: not YAML ({str(e).splitlines()[0]})")
     if data is None:
@@ -384,7 +396,8 @@ def constant_references(refs, names=None):
             if names is None:
                 listed = [f for f in os.listdir(fd) if f.endswith(".csv")]
             else:
-                listed = [n + ".csv" for n in names if os.path.isfile(os.path.join(fd, n + ".csv"))]
+                have = set(os.listdir(fd))      # one listing: a question per name was most of the plan's time
+                listed = [n + ".csv" for n in names if n not in varies and n + ".csv" in have]
             for f in listed:
                 name = f[:-4]
                 if name in varies:

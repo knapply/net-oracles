@@ -8,11 +8,14 @@ under runner/adapters are tools, not the runner):
 - reads: loading a candidate and planning its verify lane (the anchor, pins, reasons, budget and
   overlay included) opens files only inside the candidate directory, the reference directory, the
   runner's own code and configuration, and the Python installation. The candidate is a copy in a
-  temporary directory, so a path that leads back to examples/ is seen.
+  temporary directory, so a path that leads back to examples/ is seen. In a workflow the record of the
+  files opened (scripts/trace_opens, the folder of the variable OPENED) is written meanwhile: its own
+  PID.txt files are permitted there and nothing else is.
 """
 import ast
 import glob
 import os
+import re
 import shutil
 import site
 import sys
@@ -20,6 +23,7 @@ import sysconfig
 import tempfile
 import tomllib
 import unittest
+import unittest.mock
 
 from runner import candidate, config, references as refs, verify
 
@@ -87,7 +91,52 @@ class StaticTests(unittest.TestCase):
         self.assertEqual(bad, [])
 
 
+def opened_by(fn):
+    """(what fn returns, the real path of every file opened meanwhile)."""
+    opened, active = [], [True]
+
+    def hook(event, args):
+        if active[0] and event == "open" and args and isinstance(args[0], (str, bytes, os.PathLike)):
+            p = os.fsdecode(args[0])
+            if os.path.isabs(p) or os.path.exists(p):
+                opened.append(os.path.realpath(p))
+
+    sys.addaudithook(hook)
+    try:
+        return fn(), list(opened)
+    finally:
+        active[0] = False
+        opened.clear()
+
+
+def outside(seen, allowed):
+    """The files opened that are in none of the `allowed` folders, less the trace's own record."""
+    record = os.path.realpath(os.environ["OPENED"]) if os.environ.get("OPENED") else None
+    return sorted({p for p in seen if not any(p == a or p.startswith(a + os.sep) for a in allowed)
+                   and not (os.path.dirname(p) == record and re.fullmatch(r"[0-9]+\.txt", os.path.basename(p)))})
+
+
 class ReadTests(unittest.TestCase):
+    def test_the_record_of_the_trace_is_permitted_and_nothing_beside_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            os.mkdir(os.path.join(tmp, "opened"))
+            files = [os.path.join(tmp, *x) for x in (("opened", "12.txt"), ("opened", "notes.txt"), ("opened2", "12.txt"),
+                                                     ("12.txt",))]
+            os.mkdir(os.path.join(tmp, "opened2"))
+
+            def read():
+                for f in files:
+                    open(f, "w").close()
+
+            _none, seen = opened_by(read)
+            files = [os.path.realpath(f) for f in files]
+            self.assertTrue(set(files) <= set(seen))
+            with unittest.mock.patch.dict(os.environ, {"OPENED": os.path.join(tmp, "opened")}):
+                self.assertEqual(outside(files, []), sorted(files[1:]))
+            with unittest.mock.patch.dict(os.environ):
+                os.environ.pop("OPENED", None)
+                self.assertEqual(outside(files, []), sorted(files))
+
     def test_planning_reads_only_the_candidate_the_references_and_the_runner(self):
         src = os.path.join(config.REPO, "examples", "candidate-networkx")
         refs_dir = os.path.join(config.REPO, "harness")
@@ -99,17 +148,8 @@ class ReadTests(unittest.TestCase):
             allowed = [os.path.realpath(x) for x in (cand_dir, base_dir, refs_dir, RUNNER, sys.prefix,
                                                       sys.base_prefix, sysconfig.get_paths()["purelib"],
                                                       sysconfig.get_paths()["platlib"], site.getusersitepackages(), "/proc", "/sys", "/dev")]
-            opened = []
-            active = [True]
 
-            def hook(event, args):
-                if active[0] and event == "open" and args and isinstance(args[0], (str, bytes, os.PathLike)):
-                    p = os.fsdecode(args[0])
-                    if os.path.isabs(p) or os.path.exists(p):
-                        opened.append(os.path.realpath(p))
-
-            sys.addaudithook(hook)
-            try:
+            def plan():
                 cand = candidate.load(cand_dir)
                 self.assertEqual(candidate.apply_anchor(cand, base_dir), [])
                 b = verify.build(cand, refs_dir, refs.label(refs_dir), {}, {}, {"karate", "pair"},
@@ -117,16 +157,14 @@ class ReadTests(unittest.TestCase):
                 verify.load_pins(cand.expect_path("pins.tsv"))
                 verify.load_reasons(cand.expect_path("reasons.toml"))
                 candidate.load_budget(cand)
-                self.assertGreater(len(b.spec["rows"]), 0)
-                seen = list(opened)
-            finally:
-                active[0] = False
-                opened.clear()
+                return b
+
+            b, seen = opened_by(plan)
+            self.assertGreater(len(b.spec["rows"]), 0)
             # the hook sees the reads at all: the candidate's and the references' files are among them
             self.assertTrue(any(p.startswith(os.path.realpath(cand_dir) + os.sep) for p in seen))
             self.assertTrue(any(p.startswith(os.path.realpath(refs_dir) + os.sep) for p in seen))
-            outside = sorted({p for p in seen if not any(p == a or p.startswith(a + os.sep) for a in allowed)})
-            self.assertEqual(outside, [], "files read outside the candidate, the references and the runner")
+            self.assertEqual(outside(seen, allowed), [], "files read outside the candidate, the references and the runner")
             inside_examples = sorted({p for p in seen if p.startswith(os.path.realpath(src) + os.sep)})
             self.assertEqual(inside_examples, [])
 
