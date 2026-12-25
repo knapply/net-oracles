@@ -152,7 +152,7 @@ def components_and_scale(n: int, edges, iterations: int = 300) -> tuple[list[int
 # scale: no digits are left to judge.
 CONDITIONED = ("bonacich", "resistance", "kirchhoff", "closeness", "current_flow", "second_order", "kemeny", "eigenvector", "eigenpairs", "pagerank", "hits",
                "group_endpoints", "assortativity", "reciprocal_mean", "nx_power",
-               "path_sums", "modularity_matrix")
+               "path_sums", "modularity_matrix", "classical_scaling")
 # The kinds whose bound depends on how each side computes it: an oracle that declares
 # `power_tol: t` stops a power iteration when the 1-norm of its step falls below n t, one that
 # declares `power_step: t` when it falls below t (see _eigen_bound, _hits_bound); every other side
@@ -245,6 +245,8 @@ def conditioned_bound(kind: str, n: int, edges, directed: bool, params: dict | N
             return _reciprocal_mean_bound(n, edges, directed, params)
         if kind == "modularity_matrix":
             return _modularity_matrix_bound(n, edges, directed, params)
+        if kind == "classical_scaling":
+            return _classical_scaling_bound(n, edges, params)
         if kind == PATH_SUMS:
             return _path_sums_bound(n, edges, directed, params, offset)
         if kind in ("current_flow", "second_order", "kemeny"):
@@ -889,6 +891,27 @@ def _assortativity_bound(n, edges, directed, params):
     if not bound <= CONDITIONED_MAX:
         return None
     return [bound]
+
+
+def _classical_scaling_bound(n, edges, params):
+    """The two largest eigenvalues of B = -1/2 J D^2 J, D the hop distances (runner/objects.py classical_scaling), then the
+    line (1, 0), which is given no room.
+
+    The squared distances are integers. A side forms each entry of B from one of them, its row mean, its
+    column mean and the grand mean, all at most q = max D^2, by divisions and three additions, so within 6 u q of B; as a
+    matrix that is at most 6 n u q in the 2-norm. The eigenvalues it finds are those of a symmetric matrix within
+    tau(n) ||B||_2 of what it formed, and by Weyl's theorem an eigenvalue moves by no more than the 2-norm of the change of
+    the matrix, whatever its own size. The axes have the lengths of the square roots of the eigenvalues, so an eigenvalue 0 comes
+    back as a second axis of that length, not as none. Reading the eigenvalues of Y'Y off its trace and discriminant
+    rounds by 4 u of the largest."""
+    if params.get("output") != "points" or params.get("weighted") or n <= params.get("k", 2):
+        return None
+    import numpy as np
+    from runner import objects
+    sq = np.array(objects.scaling_distances(objects.Graph(n, False, edges).simple_adj()), dtype=float) ** 2
+    b = -(sq - sq.mean(0) - sq.mean(1)[:, None] + sq.mean()) / 2
+    e = (tau(n) + 4 * U) * float(np.linalg.norm(b, 2)) + 6 * n * U * float(sq.max())
+    return [(e, e), (0.0, 0.0)]
 
 
 def _modularity_matrix_bound(n, edges, directed, params):

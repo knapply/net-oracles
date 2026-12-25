@@ -988,30 +988,32 @@ def other_is_perron_weighted(c) -> bool:
     return _is_perron(_matrix(c, True), c.o)
 
 
-def _of_leading_modulus(a, rows) -> bool:
-    """Whether the rows are, at length 1 and up to a rounding, the real part of an eigenvector of a^T whose
-    eigenvalue z has the leading modulus: then x satisfies a^T a^T x - 2 Re(z) a^T x + |z|^2 x = 0."""
+def _of_another_eigenvalue(a, rows) -> bool:
+    """Whether the rows are, at length at most 1 and up to a rounding, the real part of an eigenvector of a^T whose eigenvalue z
+    is not the leading (Perron) root r: x satisfies a^T a^T x - 2 Re(z) a^T x + |z|^2 x = 0. The Perron vector leaves
+    |r - z|^2 x there, so an eigenvalue too near r to tell the two apart is not looked at."""
     import numpy as np
     x = np.array([r[0] for r in rows])
     if len(x) != len(a) or not np.isfinite(x).all() or not 0 < np.linalg.norm(x) <= 1 + 1e-6 or x.sum() < -1e-6 or abs(x).max() < 1 / len(x):
         return False
     z = _spectrum(a)
-    rho = abs(z).max()
+    root = max(y.real for y in z)
+    size = max(1.0, abs(z).max() ** 2)
     one, two = a.T @ x, a.T @ (a.T @ x)
-    return any(np.abs(two - 2 * y.real * one + rho * rho * x).max() <= 1e-6 * max(1.0, rho * rho) * abs(x).max()
-               for y in z if abs(y) >= rho * (1 - 1e-6))
+    return any(np.abs(two - 2 * y.real * one + abs(y) ** 2 * x).max() <= 1e-6 * size * abs(x).max()
+               for y in z if abs(y - root) ** 2 > 1e-5 * size)
 
 
 @cause
-def tool_of_leading_modulus(c) -> bool:
-    """The tool's value is an eigenvector of another eigenvalue of the leading modulus (_of_leading_modulus)."""
-    return _of_leading_modulus(_matrix(c, False), c.t)
+def tool_of_another_eigenvalue(c) -> bool:
+    """The tool's value is an eigenvector of another eigenvalue than the leading one (_of_another_eigenvalue)."""
+    return _of_another_eigenvalue(_matrix(c, False), c.t)
 
 
 @cause
-def tool_of_leading_modulus_weighted(c) -> bool:
-    """As tool_of_leading_modulus, of the weight matrix."""
-    return _of_leading_modulus(_matrix(c, True), c.t)
+def tool_of_another_eigenvalue_weighted(c) -> bool:
+    """As tool_of_another_eigenvalue, of the weight matrix."""
+    return _of_another_eigenvalue(_matrix(c, True), c.t)
 
 
 @cause
@@ -1957,7 +1959,7 @@ def loop_among_predecessors(c) -> bool:
 
 
 @per_graph
-def _on_simple_paths(c, budget=600_000):
+def _on_simple_paths(c, budget=2_000_000):
     """Weighted edge betweenness by listing the shortest paths (no node twice), None past `budget` steps."""
     adj: list[dict] = [{} for _ in range(c.n)]
     for u, v, w in c.ties:
@@ -1990,12 +1992,11 @@ def _on_simple_paths(c, budget=600_000):
 @cause
 def zero_length_edges_both_ways(c) -> bool:
     """Weighted edge betweenness with lengths 0: the tool's is Brandes's count, which follows such an edge from the
-    node it settles first and counts paths that pass a node twice, the other side's the share of the listed paths
-    (not looked at where they are too many)."""
+    node it settles first and counts paths that pass a node twice, the other side's the share of the listed paths."""
     if not zero_length_step(c) or not _is(c, _path_betweenness(c, True, True)):
         return False
     listed = _on_simple_paths(c)
-    return listed is None or _is(c, listed, c.o)
+    return listed is not None and _is(c, listed, c.o)
 
 
 @per_graph
@@ -2988,10 +2989,20 @@ def shifted_weight_digits(n: int, directed: bool, edges) -> float:
     return 3 * (n - 1) * 2.0 ** -53 * (2 * (max(ws) - min(ws)) + 1 + max(map(abs, ws)))
 
 
+def zero_length_paths(n: int, directed: bool, edges) -> float:
+    """How far Brandes's count with lengths 0 lies from the share of the listed paths (zero_length_edges_both_ways),
+    halved (`within` allows twice the bound); 0 where the paths are too many to list."""
+    c = Case(n, edges, directed, [], [])
+    listed = _on_simple_paths(c)
+    far = [abs(x - y) for x, y in zip(_path_betweenness(c, True, True), listed or [])]
+    return (1 + 1e-9) * max(far, default=0.0) / 2
+
+
 # `within = {derived = NAME}`: the largest error of one side, computed from the graph alone
 DERIVED = {"paths_listed_again": paths_listed_again,
            "communicability_rounding": communicability_rounding,
            "chained_root": chained_root,
+           "zero_length_paths": zero_length_paths,
            "shifted_weight_digits": shifted_weight_digits,
            "current_flow_digits": _digits_lost("current_flow", "cx_current_flow"),
            "current_flow_closeness_digits": _digits_lost("closeness", "cx_current_flow_closeness"),

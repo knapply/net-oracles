@@ -772,6 +772,7 @@ block_fit:
 # basis taken in its space, so no coordinate is compared: the runner checks what every right configuration has.
 classical_mds_points:
   params: {fn: classical_mds, k: 2, output: points}
+  conditioned: classical_scaling  # fuzz.md, Conditioned tolerances: an eigenvalue 0 comes back as rounding of the largest
   applies_to: any
   tolerance: {rel: 1.0e-10, abs: 1.0e-10}
   object:

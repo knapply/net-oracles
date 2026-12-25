@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "harness"))
 sys.path.insert(0, str(ROOT / "harness" / "oracles"))
 import common  # noqa: E402
+import unit  # noqa: E402
 
 MANIFEST = common.load_manifest()
 
@@ -106,6 +107,16 @@ class KComponents(unittest.TestCase):
                         (6, 7), (7, 12), (8, 12), (8, 13), (9, 10), (11, 12), (12, 14)])
         got = cell("connectivity_definition_oracle", "conn_k_components", fx)
         self.assertEqual(got, [tuple(1000.0 + v for v in range(15)), tuple(2000.0 + v for v in (1, 2, 3, 4, 5, 6, 7, 8, 11, 12))])
+
+
+class TwoColouring(unittest.TestCase):
+    def test_a_graph_with_a_loop_has_none(self):
+        # the path 0 - 1 has the colours 1, 0; a loop at node 1 joins it to itself (both scripts left the loop out)
+        for script in ("bipartite_nx_definition_oracle", "bipartite_nx_networkx_oracle"):
+            for directed in (True, False):
+                self.assertEqual(cell(script, "bipartite_color", graph(2, [(0, 1)], directed=directed)), [1.0, 1.0])
+                with self.assertRaises(unit.Refused):
+                    cell(script, "bipartite_color", graph(2, [(0, 1), (1, 1)], directed=directed))
 
 
 class SecondOrder(unittest.TestCase):

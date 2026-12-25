@@ -661,7 +661,8 @@ tool = "networkx"
 class = "convention"
 group = "C27"
 when = ["zero_weights"]
-within = {peak = 6.3}
+# as far as the two counts lie apart on the graph, both computed
+within = {derived = "zero_length_paths"}
 cause = "zero_length_edges_both_ways"
 outside = true
 what = "Zero lengths are outside NetworkX's documented domain for betweenness ('the edge weights must be greater than zero'): its count follows an edge of length 0 both ways, 1.75 and 7 on the path 1-0-2 with lengths 2 and 0, where an edge of three nodes is on at most 3 shortest paths; the definition counts paths (no node twice): 2 and 2; on 10 nodes with 22 arcs of length 0 it reaches 212, above the 100 ordered pairs there are"

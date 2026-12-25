@@ -1526,7 +1526,7 @@ eigenvector,graphtool,reported-in-docs,eigenvector,0,0,API listing
 eigenvector,igraph,checked-defect,eigen_centrality; evcent,63,2,
 eigenvector,jgrapht,reported-in-docs,EigenvectorCentrality,0,0,API listing
 eigenvector,networkit,checked-defect,EigenvectorCentrality,0,0,API listing
-eigenvector,networkx,not-judged,eigenvector_centrality; eigenvector_centrality_numpy,33,0,
+eigenvector,networkx,checked-defect,eigenvector_centrality; eigenvector_centrality_numpy,33,0,
 eigenvector,pyigraph,checked-defect,eigenvector_centrality,48,1,
 eigenvector,rustworkx,checked-convention,digraph_eigenvector_centrality; eigenvector_centrality; graph_eigenvector_centrality,43,1,
 eigenvector,sna,checked-convention,evcent,65,2,

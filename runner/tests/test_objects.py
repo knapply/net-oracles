@@ -557,6 +557,10 @@ class Planted(unittest.TestCase):
         self.assertNotEqual(run("biconnected_components", g, [sum(map(objects.group, good), ())]), right)  # one group
         self.assertIn(-1.0, run("biconnected_components", g, good[1:]))                      # edges left out
         self.assertEqual(run("biconnected_components", g, good + [(9.0,)]), [-1.0] * 18)      # 0-9: no edge
+        self.assertEqual(run("biconnected_components", g, good + [(11.0,)]), [-1.0] * 18)     # a loop it has not
+        looped = objects.Graph(3, False, [(0, 1, 1), (1, 2, 1), (2, 2, 1)])                   # a loop it has, listed or not
+        for answer in ([(1.0,), (5.0,)], [(1.0,), (5.0, 8.0)], [(1.0,), (5.0,), (8.0,)]):
+            self.assertEqual(run("biconnected_components", looped, answer), [0.0, 1.0])
 
     def test_girvan_newman(self):
         kite, p = graph_of(self.common.load_fixture("kite")), {"level": 3}

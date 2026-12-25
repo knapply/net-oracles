@@ -303,6 +303,30 @@ def committed(entry: str, values: dict, edges: list[tuple], n: int, named=None, 
     return {(r["a"], r["b"]): r["status"] for r in res["rows"] if r["outcome"] == "differs" and r["entry"] == entry}
 
 
+class AnotherEigenvalue(unittest.TestCase):
+    """NetworkX's eigenvector of an eigenvalue that is not the leading one (O20, F362), here on a cycle of 80 nodes with a loop:
+    the leading root is simple and no other eigenvalue has its modulus."""
+    LOOPED = [(i, (i + 1) % 80, 1.0) for i in range(80)] + [(0, 0, 1.0)]
+
+    def test_known_only_as_an_eigenvector(self):
+        a = np.zeros((80, 80))
+        for u, v, _w in self.LOOPED:
+            a[u, v] += 1
+        w, x = np.linalg.eig(a.T)
+        rank = np.argsort(-w.real)
+        self.assertLess(abs(w[rank[1]]), w[rank[0]].real - 1e-4)
+        vectors = []
+        for i in (rank[0], rank[1], rank[3]):
+            y = (x[:, i] * np.exp(0.7j)).real if abs(w[i].imag) > 1e-9 else x[:, i].real
+            y = y / np.linalg.norm(y)
+            vectors.append([float(t) for t in (y if y.sum() >= 0 else -y)])
+        right, second, third = vectors
+        mixed = [(p + q) / 2 for p, q in zip(second, third)]
+        for tool, want in ((second, "known"), (third, "known"), (mixed, "unknown"), (right[::-1], "unknown")):
+            got = committed("eigenvector_networkx", {"definition": right, "networkx": tool}, self.LOOPED, 80, directed=True)
+            self.assertEqual(got, {("definition", "networkx"): want})
+
+
 class SidesOfAKeyThatNamesNone(unittest.TestCase):
     """leiden_seeds_cpm: leidenalg and python-igraph each have a law of their own (C34), NetworkX one iteration (O42)."""
     CYCLE = [(i, (i + 1) % 60, 1.0) for i in range(60)]

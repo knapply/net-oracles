@@ -320,7 +320,7 @@ eigenvector,gephi,checked-defect,33,31,0,1,0,0,0,1,0,0,0,0,0,0,0
 eigenvector,graphblas,checked-convention,43,3,0,0,0,0,0,0,0,0,0,3,0,0,0
 eigenvector,igraph,checked-defect,63,2,0,17,0,0,0,0,0,0,0,0,0,0,0
 eigenvector,networkit,checked-defect,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-eigenvector,networkx,not-judged,33,0,0,1,0,0,0,0,0,0,0,16,0,0,1
+eigenvector,networkx,checked-defect,33,0,0,1,0,0,0,0,0,0,0,16,0,0,1
 eigenvector,pyigraph,checked-defect,48,1,0,14,0,0,0,0,0,0,0,0,0,0,0
 eigenvector,rustworkx,checked-convention,43,1,0,0,0,0,0,0,0,0,0,5,0,0,0
 eigenvector,sna,checked-convention,65,2,0,7,0,0,0,1,0,0,0,4,2,0,0

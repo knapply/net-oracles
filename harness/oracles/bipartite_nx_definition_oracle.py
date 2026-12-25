@@ -103,6 +103,8 @@ NO_EXTENDABILITY = "the double cover is disconnected or has no perfect matching:
 
 @measure("bipartite_color")
 def _bc(fx, e):
+    if any(a == b for a, b in zip(fx.src, fx.tgt)):
+        raise unit.Refused(NOT_BIPARTITE)            # a loop joins a node to itself
     c = two_colouring(fx)
     if c is None:
         raise unit.Refused(NOT_BIPARTITE)

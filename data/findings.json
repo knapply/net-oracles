@@ -3718,5 +3718,27 @@
    "version": "1.0.0",
    "date": "2026-12-25"
   }
+ },
+ {
+  "id": "F362",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "eigenvector",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "eigenvector_centrality_numpy returns the real part of another eigenvalue's eigenvector on some strongly connected digraphs",
+  "reproduction": "import networkx as nx\n# a directed cycle of 80 nodes with a loop at node 0: strongly connected, its cycle lengths 1 and 80,\n# so the leading eigenvalue is simple, larger in modulus than the rest, and its eigenvector is positive\nG = nx.cycle_graph(80, create_using=nx.DiGraph)\nG.add_edge(0, 0)\nlow = [min(nx.eigenvector_centrality_numpy(G, max_iter=5000).values()) for _ in range(12)]\nprint(any(x < -0.01 for x in low))",
+  "observed": "Of 12 calls on one graph 7 gave centralities of both signs, the smallest below -0.01, and 5 the right vector. On a cycle of 180 nodes with two loops and two doubled arcs every one of eight calls gave the vector of the eigenvalue 1.02997 + 0.09470i, the fourth pair, where the leading one is 1.04386.",
+  "expected": "False: every centrality is positive on every call. The graph is strongly connected, so by the theorem of Perron and Frobenius its largest eigenvalue is real and simple and has a positive eigenvector, the only one (Bonacich 1972 takes it as the centrality).",
+  "evidence": "NetworkX 3.7 is BSD: algorithms/centrality/eigenvector.py eigenvector_centrality_numpy calls scipy.sparse.linalg.eigs(M.T, k=1, which='LR') and returns the real part of the vector, with its sign turned so that the sum is positive; it does not look at the eigenvalue or at the signs. The eigenvalues next to the leading one differ little from it in real part on a long cycle, and the iteration settles on one of them. Each wrong vector x satisfies A'A'x - 2 Re(z) A'x + |z|^2 x = 0 for an eigenvalue z of the dense decomposition other than the largest, to 1e-9.",
+  "references": [
+   "bonacich1972factoring"
+  ],
+  "reproduction_env": "main",
+  "reproduction_output": "True",
+  "last_tested": {
+   "version": "3.7",
+   "date": "2026-12-25"
+  }
  }
 ]
