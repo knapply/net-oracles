@@ -87,7 +87,7 @@ LISTS = {
     "fuzz/known/silent.tsv": 4, "fuzz/known/stops.tsv": 4, "fuzz/known/toothless.tsv": 3,
     "fuzz/known/undeclared_in_manifest.tsv": 3, "runner/anchor_accepted.tsv": 2,
     "runner/catalog/bounds_proven.tsv": 2, "runner/catalog/not_computed.tsv": 3,
-    "runner/catalog/outside_domain.tsv": 3, "runner/garbage.tsv": 3, "runner/unanswerable.tsv": 2,
+    "runner/catalog/outside_domain.tsv": 3, "runner/garbage.tsv": 3, "runner/unanswerable.tsv": 2, "scripts/tests/skipped.tsv": 2,
 }
 SIZES = {"harness/platforms/differences.tsv": (5, 6), "harness/sizes/declined_ceiling.tsv": (1,)}   # columns that bound
 PACK_PINS = ("agreement/pin.toml", "examples/*/pin.toml")       # name a reference pack; they bound nothing
@@ -97,7 +97,7 @@ NO_BOUND = re.compile(r"SCHEMA|VERSION|SEED")                   # constants that
 PROOFS = {"runner/selftest.py": {"PLANTS": False, "VERIFY": True, "BENCH": True, "TOLP": True},
           "runner/replay.py": {"FAULTS": False}, "scripts/mutation_campaign.py": {"MUTATIONS": False}}
 SUITES = re.compile(r"^(scripts|runner|fuzz|bench|harness/sizes/catalogue)/tests/test_[^/]*\.py$")
-PY_LOCK = re.compile(r"^(harness/oracles/envs/[^/]+\.txt|harness/tools/locks/(main|build|r)\.txt|(runner|packs)/requirements\.txt)$")
+PY_LOCK = re.compile(r"^(harness/oracles/envs/[^/]+\.txt|harness/tools/locks/(main|build|r)\.txt|(runner|packs|bench)/requirements\.txt)$")
 OTHER_LOCK = re.compile(r"^harness/tools/locks/")
 # where the manifest says why: the reason of a rule is the text of its own field, not any text beside it
 REASON_OF = {"undefined_when": "undefined_reason", "undefined_on": "undefined_reason", "only_on": "undefined_reason",

@@ -199,6 +199,9 @@ M = {
     "E11": ("a script halves the tool's answer", lambda: sub("harness/oracles/networkit_oracle.py", ".scores()", ".scores() * 0.5")),
     "E18": ("a definition takes > for >=", lambda: sub("harness/oracles/cores_definition_oracle.py", "c[v] >= k", "c[v] > k")),
     # tests and plants
+    "E19": ("a skipped test listed with a word", lambda: append("scripts/tests/skipped.tsv", "runner\ttest_judge.Judge.test_x\tslow\n")),
+    "E20": ("a cell that passes on garbage listed", lambda: append("runner/garbage.tsv", "degree\tpinned\tkarate\n")),
+    "E21": ("a tool of the bench at another version", lambda: sub("bench/requirements.txt", r"^igraph==\S+", "igraph==0.11.9", regex=True)),
     "E5": ("a test renamed so that nothing runs it", lambda: sub("scripts/tests/test_golden_audit.py", r"^    def test_", "    def check_", regex=True)),
     "E6": ("a plant of the selftest removed with its number", lambda: (
         sub("runner/selftest.py", ' "K2",', ""), sub("runner/selftest.py", r'^ *\("K2", unit[^\n]*\n', "", regex=True))),
