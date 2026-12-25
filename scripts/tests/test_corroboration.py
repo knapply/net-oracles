@@ -5,6 +5,7 @@ import hashlib
 import json
 import math
 import shutil
+import subprocess
 import sys
 import tempfile
 import textwrap
@@ -594,6 +595,38 @@ class NamedReasons(unittest.TestCase):
     def test_unknown_entry_fails(self):
         probs = self.problems(reasons_text("m_lone", "m_split", "m_one_lineage", "m_none", "nowhere"), 0)
         self.assertTrue(any("nowhere is not a manifest entry" in p for p in probs), probs)
+
+
+class WorkflowPlants(unittest.TestCase):
+    """The planted pin and the planted missing reason of corroboration.yml, made by the workflow's own lines: each brings
+    its problem whether the count stands above, on or below the committed pin (a pin one lower fires on it alone)."""
+
+    def plant(self, step, *args):
+        lines = (ROOT / ".github/workflows/corroboration.yml").read_text().split(f"- name: {step}\n")[1].split("<<'PY'\n")[1]
+        code = textwrap.dedent(lines.split("          PY\n")[0])
+        subprocess.run([sys.executable, "-", *map(str, args)], input=code, text=True, cwd=self.h.dir, check=True)
+
+    def test_each_fires_whatever_the_count_is(self):
+        self.h = Harness()
+        self.addCleanup(self.h.close)
+        res = self.h.build()
+        d = self.h.dir
+        pin, reasons, planted, dropped = (d / x for x in ("pin.toml", "reasons.toml", "planted.toml", "dropped.toml"))
+        (d / "tables").mkdir()
+        # the first line is stale (m_two has its second source): dropping it would change no count
+        reasons.write_text("# the reasons\n\n" + reasons_text("m_two", "m_lone", "m_split", "m_one_lineage"))
+        for stands in (1, 3, 9):
+            pin.write_text(f"uncorroborated_entries = {stands}\nno_reference_entries = {stands}\nuncorroborated_rows = {stands}\n"
+                           f"constant_entries = {stands}\nunexplained_entries = {stands}\n")
+            files, _, _, before = co.outputs(res, pin, reasons)
+            for p, t in files.items():
+                (d / "tables" / p.name).write_text(t)
+            self.plant("A count above the pin is caught", "tables/summary.json", planted)
+            new = [p for p in co.outputs(res, planted, reasons)[3] if p not in before]
+            self.assertEqual([p.split(":")[0] for p in new], ["uncorroborated_entries rose to 3, above the pin 2"], stands)
+            self.plant("An entry without its named reason is caught", reasons, dropped, planted)
+            new = [p for p in co.outputs(res, planted, dropped)[3] if p not in before]
+            self.assertEqual([p.split(":")[0] for p in new], ["unexplained_entries rose to 2, above the pin 1"], stands)
 
 
 class Standing(unittest.TestCase):

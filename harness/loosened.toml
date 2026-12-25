@@ -1088,12 +1088,30 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+why = "Each of these entries has no second source, for the reason written beside it. Of the 35 added, 25 rows of NetworkX lost their value when its answer stopped being the reference where the definition singles none out (differs_on: renaming the nodes changes it). A reason moves no count of uncorroborated or no-reference entries; it only says why, and `check` refuses it on an entry that gains a source."
+items = [
+  "agreement/no_second_source.toml: [[entry]]: + entry=ap_nx_anneal kind=seeded, entry=ap_nx_ramsey kind=heuristic, entry=ap_tw_min_degree kind=heuristic, entry=bcapprox_spread kind=bound, entry=core_periphery_weighted kind=in_house, entry=ergm_fit_exact5_dir_gwesp kind=in_house and 29 more (2cf623e20d)",
+]
+
+[[loosened]]
+from = "item"
+why = "The four planted faults now start from the true counts and must bring a problem that the unplanted check does not have. The old lines took the committed pin, so a count standing below it let one plant pass unseen, and a count standing above it made another look caught though it did nothing (scripts/tests/test_corroboration.py WorkflowPlants)."
+items = [
+  "corroboration.yml: commands: - grep -q '^problem: uncorroborated_entries rose to' planted.txt",
+  "corroboration.yml: commands: - grep -q '^problem: unexplained_entries rose to' planted.txt",
+  "corroboration.yml: commands: - grep -q 'case temporal_reach_out on cycle7_dir contradicts the definit... (d44176e094)",
+  "corroboration.yml: commands: - if python3 scripts/corroboration.py check --reasons \"$reasons\" > /dev/... (6e4043533f)",
+  "corroboration.yml: commands: - python3 - agreement/corroboration_pin.toml \"$pin\" <<'PY'",
+  "corroboration.yml: commands: - python3 - agreement/no_second_source.toml \"$reasons\" <<'PY'",
+]
+
+[[loosened]]
 from = "beside"
 items = [
   "agreement/lineage.toml: [[restated]]: + area=approximation lineage=networkx ap_densest, area=approximation lineage=networkx ap_dominating_set, area=approximation lineage=networkx ap_local_connectivity, area=approximation lineage=networkx ap_node_connectivity, area=approximation lineage=networkx ap_node_connectivity_any, area=approximation lineage=networkx ap_node_connectivity_any_networkx and 156 more (75ef95140c)",
   "agreement/lineage.toml: [[same]]: + cyc_basis, network_autocorrelation_correlation_sna, network_autocorrelation_moran, nxs_cycle_basis, nxs_euler_circuit, nxs_euler_valid",
   "agreement/lineage.toml: [[unsettled]]: + area=signed on=directed pn_centrality, area=signed on=directed pn_centrality_signed, area=signed on=directed pn_centrality_signed_in",
-  "agreement/no_second_source.toml: [[entry]]: + entry=bcapprox_spread kind=bound, entry=core_periphery_weighted kind=in_house, entry=ergm_fit_exact5_dir_gwesp kind=in_house, entry=ergm_fit_exact5_dir_ttriple kind=in_house, entry=infomap_codelength kind=seeded, entry=lr_qap_exact kind=in_house and 4 more (d9e411973e)",
   "ap_local_connectivity/definition: undefined_when: + null_graph, one_node, two_nodes",
   "ap_local_connectivity/networkx: undefined_when: + null_graph, one_node, two_nodes",
   "ap_nx_anneal/networkx: differs_on: + complete6, cut_node_multi, davis_twomode, florentine, gnp_und_dense, karate and 12 more (6ab7a96ec7)",

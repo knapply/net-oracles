@@ -76,11 +76,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: python harness/tools/pip_lock.py install runner/requirements.txt
-      - name: The tools some tests run beside the runner's packages (igraph, NetworKit, R; pandas, which NetworkX's prominent_group imports)
+      - name: The tools some tests run beside the runner's packages (igraph, NetworKit, rustworkx, R; pandas, which NetworkX's prominent_group imports)
         run: |
           python harness/tools/pip_lock.py install harness/tools/locks/main.txt pandas python-dateutil tzdata
           python harness/tools/pip_lock.py install harness/oracles/envs/pyigraph.txt igraph texttable
           python harness/tools/pip_lock.py install harness/oracles/envs/networkit.txt networkit tabulate
+          python harness/tools/pip_lock.py install harness/oracles/envs/rustworkx.txt rustworkx
           sudo apt-get update -q
           sudo apt-get install -y -q --no-install-recommends r-base-core r-cran-igraph r-cran-sna
       - name: The pinned micromamba (for the plant of the native tools' lock through micromamba itself)

@@ -76,13 +76,14 @@ checks.yml	nightly	push,workflow_dispatch,workflow_run	python scripts/nightly.py
 checks.yml	scripts	push,workflow_dispatch	bash harness/tools/micromamba.sh "$RUNNER_TEMP/micromamba"
 checks.yml	scripts	push,workflow_dispatch	python harness/tools/pip_lock.py install harness/oracles/envs/networkit.txt networkit tabulate
 checks.yml	scripts	push,workflow_dispatch	python harness/tools/pip_lock.py install harness/oracles/envs/pyigraph.txt igraph texttable
+checks.yml	scripts	push,workflow_dispatch	python harness/tools/pip_lock.py install harness/oracles/envs/rustworkx.txt rustworkx
 checks.yml	scripts	push,workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt pandas python-dateutil tzdata
 checks.yml	scripts	push,workflow_dispatch	python harness/tools/pip_lock.py install runner/requirements.txt
 checks.yml	scripts	push,workflow_dispatch	python scripts/parts.py run "${{ matrix.part }}/${{ strategy.job-total }}"
 corroboration.yml	corroboration	push,workflow_dispatch	if python3 scripts/corroboration.py check --answers "$plant" > /dev/null 2> planted.txt; then
 corroboration.yml	corroboration	push,workflow_dispatch	if python3 scripts/corroboration.py check --pin "$pin" > /dev/null 2> planted.txt; then
 corroboration.yml	corroboration	push,workflow_dispatch	if python3 scripts/corroboration.py check --plant real_small_go_slim/hits_authorities_networkx/rustworkx:13:1.0e-9 > /dev/null 2> planted.txt; then
-corroboration.yml	corroboration	push,workflow_dispatch	if python3 scripts/corroboration.py check --reasons "$reasons" > /dev/null 2> planted.txt; then
+corroboration.yml	corroboration	push,workflow_dispatch	if python3 scripts/corroboration.py check --reasons "$reasons" --pin "$pin" > /dev/null 2> planted.txt; then
 corroboration.yml	corroboration	push,workflow_dispatch	python -m unittest discover -s scripts/tests -p 'test_corroboration.py' -v
 corroboration.yml	corroboration	push,workflow_dispatch	python harness/tools/pip_lock.py install packs/requirements.txt
 corroboration.yml	corroboration	push,workflow_dispatch	python scripts/opened.py check corroboration.yml

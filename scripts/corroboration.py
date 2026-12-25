@@ -1272,6 +1272,9 @@ REASON_KINDS = {
     "heuristic": "the value is a heuristic's arbitrary choice: the only tool differs by a declared tie rule on "
                  "every fixture and the definition has no value of its own; an answer's output is checked "
                  "by its property entries instead",
+    "one_of_many": "the network has several right answers (matchings, embeddings, an order of a set) and the only tool "
+                   "returns the one its own search meets first; no rule of the measure singles one out, so there is no "
+                   "value to corroborate; the reason names the entry that checks what every right answer has",
     "seeded": "the value is fixed by one tool's own pseudo-random draws or by a randomized procedure particular "
               "to that tool (a rewiring run stopped short of convergence); another implementation draws other "
               "values, so no second source can agree except by chance; the reason names the tools tried",
@@ -1301,7 +1304,7 @@ REASON_KINDS = {
 # change a row's status or a count.
 ROW_KINDS = {"proprietary"}
 # Kinds that only an entry without any value-checked row can carry.
-NO_ROW_KINDS = {"undefined", "heuristic"}
+NO_ROW_KINDS = {"undefined", "heuristic", "one_of_many"}
 MIN_REASON_WORDS = 12
 
 
@@ -1533,6 +1536,8 @@ PLAIN = {
     "refusal": "the entry holds no value: it tests which inputs a tool refuses",
     "bound": "only a limit is compared, not a value",
     "heuristic": "the answer is one tool's own choice among many, and only its properties can be checked",
+    "one_of_many": "several answers are right and the tool returns one of them, so only the properties of an answer can be "
+                   "checked",
     "undefined": "no network compared has a value",
 }
 REAL_CONSTANT = ("b", "input_independent")      # the runner tests the object; a known answer the oracles compute
@@ -1709,7 +1714,8 @@ def report(summary: dict) -> str:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("cmd", choices=("count", "check"))
-    ap.add_argument("--tables", type=Path, help="write the full row table here")
+    ap.add_argument("--tables", type=Path, help="write the full row table here; check also writes what it counted "
+                                                 "(summary.json, entries.csv, ...) and its problems (problems.txt)")
     ap.add_argument("--answers", type=Path, default=ANSWERS, help="the families' directory (a planted copy, in CI)")
     ap.add_argument("--pin", type=Path, default=PIN, help="the pin (a planted copy, in CI)")
     ap.add_argument("--reasons", type=Path, default=REASONS, help="the named reasons (a planted copy, in CI)")
@@ -1734,6 +1740,10 @@ def main(argv=None) -> int:
     for p, t in files.items():
         if not p.exists() or p.read_text() != t:
             problems.append(f"{p.relative_to(ROOT)} is stale: run scripts/corroboration.py count")
+    if a.tables:        # the true counts and problems, which the planted faults of corroboration.yml start from
+        for p, t in files.items():
+            (a.tables / p.name).write_text(t)
+        (a.tables / "problems.txt").write_text("".join(f"problem: {p}\n" for p in problems))
     for p in problems:
         print("problem:", p, file=sys.stderr)
     return 1 if problems else 0

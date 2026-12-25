@@ -8,8 +8,9 @@ name: corroboration
 # every known-answer case agrees with the references of its row, no two reference values of
 # different lineages disagree on a row beyond their pair tolerance, every planted value comes out
 # at its planted outcome, and every definition script that imports a tool of its area is
-# reviewed. Then four faults are planted in copies and must be caught: a wrong known answer, a
-# pin one below the count (a value that lost its second source), an entry whose named reason
+# reviewed. Then four faults are planted in copies and each must bring a problem that the unplanted
+# check (tables/problems.txt) does not have, whatever the counts are: a wrong known answer, a
+# pin one below the true count (a value that lost its second source), an entry whose named reason
 # (agreement/no_second_source.toml) is dropped, and a reference value that disagrees with the
 # other references of its row (2.6e-13 on a node whose HITS authority is exactly 0, the value one
 # reference output carried unnoticed under an absolute tolerance of 5e-14, with that tolerance).
@@ -35,6 +36,7 @@ on:
       - "harness/fixtures/**"
       - "harness/golden/**"
       - "harness/oracles/*_definition_oracle.py"
+      - "packs/requirements.txt"
       - ".github/workflows/corroboration.yml"
 
 permissions:
@@ -100,40 +102,47 @@ jobs:
           if python3 scripts/corroboration.py check --answers "$plant" > /dev/null 2> planted.txt; then
             echo "::error title=corroboration::a planted wrong known answer passed"; exit 1
           fi
-          grep -q 'case temporal_reach_out on cycle7_dir contradicts the definition reference' planted.txt
-          echo "planted wrong answer caught: $(grep -m1 contradicts planted.txt)" | tee -a "$GITHUB_STEP_SUMMARY"
+          grep 'case temporal_reach_out on cycle7_dir contradicts the definition reference' planted.txt \
+            | grep -vxFf tables/problems.txt > new.txt
+          echo "planted wrong answer caught: $(head -1 new.txt)" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: A count above the pin is caught
         if: ${{ !cancelled() }}
         run: |
           pin=$(mktemp)
-          python3 - agreement/corroboration_pin.toml "$pin" <<'PY'
-          import sys, tomllib
-          p = tomllib.load(open(sys.argv[1], "rb"))
-          p["uncorroborated_entries"] -= 1
-          open(sys.argv[2], "w").write("".join(f"{k} = {v}\n" for k, v in p.items()))
+          # the true counts, not the committed pin (the count may stand below it), with one of them one lower
+          python3 - tables/summary.json "$pin" <<'PY'
+          import json, sys
+          c = json.load(open(sys.argv[1]))["counts"]
+          c["uncorroborated_entries"] -= 1
+          open(sys.argv[2], "w").write("".join(f"{k} = {v}\n" for k, v in c.items()))
           PY
           if python3 scripts/corroboration.py check --pin "$pin" > /dev/null 2> planted.txt; then
             echo "::error title=corroboration::a count above the pin passed"; exit 1
           fi
-          grep -q '^problem: uncorroborated_entries rose to' planted.txt
-          echo "count above the pin caught: $(grep -m1 'rose to' planted.txt)" | tee -a "$GITHUB_STEP_SUMMARY"
+          grep '^problem: uncorroborated_entries rose to' planted.txt | grep -vxFf tables/problems.txt > new.txt
+          echo "count above the pin caught: $(head -1 new.txt)" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: An entry without its named reason is caught
         if: ${{ !cancelled() }}
         run: |
           reasons=$(mktemp)
-          python3 - agreement/no_second_source.toml "$reasons" <<'PY'
-          import sys
-          s = open(sys.argv[1]).read()
-          # drop the first [[entry]] block: that entry no longer says why it has no second source
-          a = s.index("[[entry]]")
-          b = s.index("[[entry]]", a + 1)
-          open(sys.argv[2], "w").write(s[:a] + s[b:])
+          pin=$(mktemp)
+          python3 - agreement/no_second_source.toml "$reasons" "$pin" <<'PY'
+          import csv, json, sys, tomllib
+          # drop the block of the first entry that has no second source now: it no longer says why
+          open_now = {r["entry"] for r in csv.DictReader(open("tables/entries.csv"))
+                      if r["status"] in ("uncorroborated", "no-reference")}
+          head, *blocks = open(sys.argv[1]).read().split("[[entry]]\n")
+          i = next(i for i, b in enumerate(blocks) if tomllib.loads(b)["entry"] in open_now)
+          open(sys.argv[2], "w").write("[[entry]]\n".join([head, *blocks[:i], *blocks[i + 1:]]))
+          # held to the true counts, so the dropped reason is the only rise
+          c = json.load(open("tables/summary.json"))["counts"]
+          open(sys.argv[3], "w").write("".join(f"{k} = {v}\n" for k, v in c.items()))
           PY
-          if python3 scripts/corroboration.py check --reasons "$reasons" > /dev/null 2> planted.txt; then
+          if python3 scripts/corroboration.py check --reasons "$reasons" --pin "$pin" > /dev/null 2> planted.txt; then
             echo "::error title=corroboration::an entry without its named reason passed"; exit 1
           fi
-          grep -q '^problem: unexplained_entries rose to' planted.txt
-          echo "entry without a reason caught: $(grep -m1 'rose to' planted.txt)" | tee -a "$GITHUB_STEP_SUMMARY"
+          grep '^problem: unexplained_entries rose to' planted.txt | grep -vxFf tables/problems.txt > new.txt
+          echo "entry without a reason caught: $(head -1 new.txt)" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Two reference values that disagree are caught
         if: ${{ !cancelled() }}
         run: |
@@ -143,8 +152,9 @@ jobs:
                --plant real_small_go_slim/hits_authorities_networkx/rustworkx:13:1.0e-9 > /dev/null 2> planted.txt; then
             echo "::error title=corroboration::two reference values that disagree passed"; exit 1
           fi
-          grep -q '^problem: row real_small_go_slim/hits_authorities_networkx: the reference values of .* disagree' planted.txt
-          echo "disagreeing reference values caught: $(grep -m1 'disagree beyond' planted.txt | cut -c1-200)" | tee -a "$GITHUB_STEP_SUMMARY"
+          grep '^problem: row real_small_go_slim/hits_authorities_networkx: the reference values of .* disagree' planted.txt \
+            | grep -vxFf tables/problems.txt > new.txt
+          echo "disagreeing reference values caught: $(head -1 new.txt | cut -c1-200)" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Every file read here starts this workflow
         if: ${{ !cancelled() }}
         run: python scripts/opened.py check corroboration.yml

@@ -115,11 +115,13 @@ jobs:
       - name: A row that is not listed is caught
         if: ${{ !cancelled() }}
         run: |
-          sed '$s|^[^\t]*|planted/row/tool|' runner/unanswerable.tsv > list.tsv
+          # a row that is truly held to its line now (not the last line, which may be stale), exchanged
+          row=$(sed -n 's/^LISTED \([^ ]*\) .*/\1/p' unanswerable.txt | tail -n 1)
+          test -n "$row"
+          awk -F '\t' -v OFS='\t' -v row="$row" '$1 == row { $1 = "planted/row/tool" } 1' runner/unanswerable.tsv > list.tsv
           if python -m runner.replay unanswerable --candidate cand --list list.tsv > planted.txt; then
             echo "::error title=replay::a row that is not listed passed"; exit 1
           fi
-          row=$(tail -n 1 runner/unanswerable.tsv | cut -f 1)
           grep -qF "FAIL unanswerable: planted/row/tool: has an answer by now" planted.txt
           grep -qF "FAIL unanswerable: $row (" planted.txt
           echo "a row that is not listed caught: $row" | tee -a "$GITHUB_STEP_SUMMARY"
