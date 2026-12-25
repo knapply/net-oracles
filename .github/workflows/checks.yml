@@ -1,7 +1,7 @@
 name: checks
 
 # The checks and planted faults of the reference apparatus that need no tool installed: every test
-# under scripts/tests (the compare rules, the audit of reference outputs no script writes, the guard
+# under scripts/tests, in parts that run beside each other (the compare rules, the audit of reference outputs no script writes, the guard
 # on sized packs, the sized hold, the manifest checker, the packs, the artifact rule, agreement and
 # corroboration), the catalogue's tests, schema and generated views, the self-test of the sized
 # summaries, the tags of every small fixture recomputed from its edges, every planned row against
@@ -58,10 +58,17 @@ jobs:
           BRANCH: ${{ github.ref_name }}
         run: python scripts/nightly.py check --branch "$BRANCH"
 
-  checks:
+  # Three parts of about the same time (scripts/test_parts.py); the number of parts is the number of jobs here, so a
+  # part taken out of the list leaves its files to the others.
+  scripts:
     if: ${{ github.event_name != 'workflow_run' }}
+    name: scripts (part ${{ matrix.part }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
@@ -77,10 +84,19 @@ jobs:
           bash harness/tools/micromamba.sh "$RUNNER_TEMP/micromamba"
           echo "MICROMAMBA=$RUNNER_TEMP/micromamba" >> "$GITHUB_ENV"
       - name: Tests and planted faults of scripts/
-        run: python -m unittest discover -s scripts/tests -v 2>&1 | tail -n 60
-        shell: bash -eo pipefail {0}
+        run: python scripts/test_parts.py run "${{ matrix.part }}/${{ strategy.job-total }}"
+
+  checks:
+    if: ${{ github.event_name != 'workflow_run' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: python harness/tools/pip_lock.py install runner/requirements.txt
       - name: Every page is what scripts/build.py writes from the data (a page edited by hand is refused)
-        if: ${{ !cancelled() }}
         run: python scripts/build.py --check
       - name: Every check of every workflow is there, runs, and can fail the run (.github/required.tsv)
         if: ${{ !cancelled() }}
@@ -136,8 +152,18 @@ jobs:
       - name: Every recorded tool version is the version its lock installs (the listed stale sized packs may only shrink)
         if: ${{ !cancelled() }}
         run: python scripts/version_lock.py check
+
+  catalogue:
+    if: ${{ github.event_name != 'workflow_run' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: python harness/tools/pip_lock.py install runner/requirements.txt
       - name: Catalogue tests (readers, schema, tags, graph, boundary)
-        if: ${{ !cancelled() }}
         working-directory: harness
         run: python -m unittest discover -s sizes/catalogue/tests -t sizes -v 2>&1 | tail -n 40
         shell: bash -eo pipefail {0}

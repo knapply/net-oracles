@@ -90,6 +90,14 @@ class Plants(unittest.TestCase):
                 self.assertIn(old, text)
                 self.assertTrue(between(path, text, text.replace(old, new, 1)))
 
+    def test_a_file_that_is_gone(self):
+        """With its last line a file of pins, locks or steps takes every bound it held."""
+        kinds = {p: t for p, t, *_ in PLANTS}
+        for path in ("harness/declared_pin.toml", "runner/judge.py", "runner/requirements.txt", ".github/workflows/t.yml"):
+            self.assertEqual(list(L.loosenings(L.facts({path: kinds[path]}), {})), [f"{path}: - the file"])
+        for path in ("harness/golden_missing.tsv", "fuzz/known/oracle_bugs.toml"):          # exceptions gone
+            self.assertEqual(L.loosenings(L.facts({path: kinds[path]}), {}), {})
+
     def test_a_tightening_needs_nothing(self):
         for path, text, old, new in TIGHTER:
             with self.subTest(path=path, old=old, new=new):

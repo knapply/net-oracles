@@ -82,10 +82,15 @@ class OrderedTests(unittest.TestCase):
         self.assertEqual(verify.ordered_outcome("le", [5.0], [4.0], tol)[0], "mismatch.value")
         self.assertEqual(verify.ordered_outcome("le", [5.0], [4.0, 1.0], tol)[0], "mismatch.shape")
         self.assertEqual(verify.ordered_outcome("ge", [NAN], [1.0], tol)[0], "mismatch.value")
-        # M2: a one-sided row needs finite values on both sides
-        for a, b in ((NAN, NAN), (INF, 4.0), (-INF, 4.0), (4.0, INF), (INF, INF)):
+        # M2: a one-sided row needs finite values on both sides, or no value on both, said alike
+        for a, b in ((NAN, 4.0), (4.0, NAN), (NAN, cells.NA), (cells.NA, NAN), (0.0, cells.NA), (INF, 4.0), (-INF, 4.0), (4.0, INF),
+                     (INF, INF)):
             for mode in ("ge", "le"):
                 self.assertEqual(verify.ordered_outcome(mode, [a], [b], tol)[0], "mismatch.value", (mode, a, b))
+        for x in (NAN, cells.NA):
+            for mode in ("ge", "le"):
+                self.assertEqual(verify.ordered_outcome(mode, [x, 3.0], [x, 3.0], tol)[0], "match", (mode, x))
+                self.assertEqual(verify.ordered_outcome(mode, [x, x], [x, 3.0], tol)[0], "mismatch.value", (mode, x))
 
     def test_the_other_side_of_a_bound(self):
         tol = {"abs": 0.0, "rel": 1e-9}

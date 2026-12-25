@@ -114,6 +114,24 @@ class Shape(unittest.TestCase):
     def test_a_publication_after_a_red_check(self):
         self.planted("      - name: Publish\n", "      - name: Publish\n        if: always()\n", "publishes although")
 
+    def test_a_publication_after_a_job_that_was_cut_off(self):
+        """A job past its time limit ends as `cancelled`, not as `failure`: neither may lead to a publication, not
+        through a job in between that is skipped for it either."""
+        chain = GOOD + "".join(f"""  {j}:
+    needs: [{', '.join(needs)}]
+    if: ${{{{ {cond} }}}}
+    steps:
+      - run: {run}
+""" for j, needs, cond, run in (("b", ["a"], "always() && needs.a.result == 'success'", "echo"),
+                                ("c", ["a", "b"], "COND", "gh release create y")))
+        for cond, says in (("always()", {"a cancelled", "a failure", "b cancelled", "b failure"}),
+                           ("!cancelled() && needs.b.result != 'skipped'", {"b cancelled", "b failure"}),
+                           ("always() && needs.b.result != 'skipped' && needs.b.result != 'cancelled'", {"b failure"}),
+                           ("always() && needs.b.result == 'success'", set()), ("success()", set())):
+            with self.subTest(cond):
+                _rows, faults = W.shape("t.yml", chain.replace("COND", cond))
+                self.assertEqual({k[2] for k, s in faults if k and "it needs ended in" in s}, says)
+
     def test_a_reason_is_needed_and_used(self):
         text = GOOD.replace("one.py check | tee out.txt", "one.py check || true")
         d, root = tree(text, listed=text)

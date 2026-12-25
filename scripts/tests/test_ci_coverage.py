@@ -2,10 +2,12 @@
 reached by a command of some workflow (.github/workflows/*.yml), and the checks that are scripts
 (the manifest checker, the catalogue schema and views, the sized self-test, the audit of orphan
 reference outputs, the unit check) are called by one. A test file that no workflow runs fails here."""
+import ast
 import fnmatch
 import re
 import subprocess
 import unittest
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -39,12 +41,30 @@ def unrun(files: list[str], text: str) -> list[str]:
             # a discover started inside harness/ names its directory from there
             if Path(f).parent.as_posix().endswith(d.strip("/")) and fnmatch.fnmatch(Path(f).name, pattern or "test*.py"):
                 reached.add(f)
+    if "test_parts.py run" in text:         # every file of scripts/tests, in as many parts as there are jobs (test_test_parts.py)
+        reached |= {f for f in files if f.startswith("scripts/tests/")}
     for mod in MODULE.findall(text):
         reached.add(mod.replace(".", "/") + ".py")
     return [f for f in files if f not in reached]
 
 
+def doubled(text: str) -> list[str]:
+    """The tests and classes of a file that a later one of the same name replaces: Python runs the last alone."""
+    tree = ast.parse(text)
+    out = []
+    for where, body in [("", tree.body)] + [(c.name + ".", c.body) for c in ast.walk(tree) if isinstance(c, ast.ClassDef)]:
+        names = Counter(x.name for x in body if isinstance(x, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)))
+        out += [where + n for n, k in names.items() if k > 1]
+    return out
+
+
 class Coverage(unittest.TestCase):
+    def test_no_test_replaces_another_of_its_name(self):
+        self.assertEqual({f: d for f in tracked_test_files(ROOT) if (d := doubled((ROOT / f).read_text()))}, {})
+        plant = "class A:\n    def test_a(self):\n        pass\n\n    def test_a(self):\n        pass\n\n\nclass B:\n    def test_a(self):\n        pass\n"
+        self.assertEqual(doubled(plant), ["A.test_a"])
+        self.assertEqual(doubled(plant.replace("class B", "class A").replace("test_a", "test_b", 1)), ["A"])
+
     def test_every_test_file_is_run_by_a_workflow(self):
         self.assertEqual(unrun(tracked_test_files(ROOT), commands(WORKFLOWS)), [])
 
@@ -66,7 +86,7 @@ class Coverage(unittest.TestCase):
                                              "scripts/tests/test_golden_audit.py",
                                              "harness/sizes/catalogue/tests/test_readers.py"])
         new = old + "python -m unittest discover -s sizes/catalogue/tests -t sizes -v\n" \
-                    "python -m unittest discover -s scripts/tests -v\n"
+                    "python scripts/test_parts.py run 1/2\n"
         self.assertEqual(unrun(files, new), [])
 
 

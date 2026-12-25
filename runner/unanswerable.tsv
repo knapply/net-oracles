@@ -1,0 +1,15 @@
+# The rows of the nine real small networks and the generated ones that no single answer can satisfy, each with its reason
+# (python3 -m runner.replay unanswerable --candidate cand, after prepare; the replay workflow runs it). A row that is not here
+# fails, and so does a line whose row has an answer. It is for what stays open with a reason. A value that a script
+# writes at the next hosted update is no such row: it stays red, by name, until it is there. Before 25 December 2026 a
+# number stood here in place of the rows (1847 at first, 8 at last; its history is in this file's), and 20 rows with a wrong
+# value hid behind it among a thousand that waited for theirs.
+row	kind	reason
+real_small_glottolog_chibchan/hits_authorities/definition	no_golden	the leading singular value is repeated, so any vector of its space is right and no reference is written; verify judges the candidate by that property (runner/hits_spectrum.py)
+real_small_glottolog_chibchan/hits_authorities/gephi	no_golden	the leading singular value is repeated, so any vector of its space is right and no reference is written; verify judges the candidate by that property (runner/hits_spectrum.py)
+real_small_glottolog_chibchan/hits_authorities/igraph	no_golden	the leading singular value is repeated, so any vector of its space is right and no reference is written; verify judges the candidate by that property (runner/hits_spectrum.py)
+real_small_glottolog_chibchan/hits_authorities/pyigraph	no_golden	the leading singular value is repeated, so any vector of its space is right and no reference is written; verify judges the candidate by that property (runner/hits_spectrum.py)
+real_small_glottolog_chibchan/hits_hubs/definition	no_golden	the leading singular value is repeated, so any vector of its space is right and no reference is written; verify judges the candidate by that property (runner/hits_spectrum.py)
+real_small_glottolog_chibchan/hits_hubs/gephi	no_golden	the leading singular value is repeated, so any vector of its space is right and no reference is written; verify judges the candidate by that property (runner/hits_spectrum.py)
+real_small_glottolog_chibchan/hits_hubs/igraph	no_golden	the leading singular value is repeated, so any vector of its space is right and no reference is written; verify judges the candidate by that property (runner/hits_spectrum.py)
+real_small_glottolog_chibchan/hits_hubs/pyigraph	no_golden	the leading singular value is repeated, so any vector of its space is right and no reference is written; verify judges the candidate by that property (runner/hits_spectrum.py)

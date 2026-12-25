@@ -11,8 +11,8 @@ name: replay
 #   tolerance class) group, through runner/adapters/fault_proxy.py or the replay adapter's raw
 #   faults; the matrix group x fault is printed, and a fault the judge lets through (MISSED) or an
 #   equivalent answer it fails (FALSE) fails the job: a judge finding (runner/JUDGE_FINDINGS.md);
-# - ceiling: the count of rows no single answer can satisfy (runner.replay ceiling) may not rise
-#   above runner/unanswerable_pin.toml, and a planted pin one below the count must fail;
+# - unanswerable: each row no single answer can satisfy has its line and reason in
+#   runner/unanswerable.tsv, and a planted list with one row exchanged must fail;
 # - garbage: the cells without a failing row when every answer is wrong, pinned and declared
 #   (runner/garbage.py): none held, and no more than runner/garbage_pin.toml;
 # - example: examples/candidate-networkx through the verify path a real candidate uses (its
@@ -104,28 +104,25 @@ jobs:
       - name: The replay candidate
         run: python -m runner.replay prepare --out cand
       # The rows no single answer can satisfy are open work (a script that skips silently, a cell
-      # with no reference, a disagreement nothing declares): their count may not rise, and a change
-      # that lowers it lowers runner/unanswerable_pin.toml with it. Proved on a pin one below the count.
-      - name: The unanswerable rows under their ceiling
+      # with no reference, a disagreement nothing declares): each is printed by name and held to its line in
+      # runner/unanswerable.tsv. Proved on a list with one row exchanged, whose number is the same.
+      - name: The unanswerable rows held by name
         run: |
-          set -o pipefail
-          python -m runner.replay ceiling --candidate cand | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: A count above the ceiling is caught
+          rc=0
+          python -m runner.replay unanswerable --candidate cand | tee unanswerable.txt || rc=$?
+          grep -v '^FAIL unanswerable: .*(no_' unanswerable.txt >> "$GITHUB_STEP_SUMMARY"      # the missing ones by number there
+          exit "$rc"
+      - name: A row that is not listed is caught
         if: ${{ !cancelled() }}
         run: |
-          pin=$(mktemp)
-          python3 - runner/unanswerable_pin.toml "$pin" <<'PY'
-          import sys, tomllib
-          with open(sys.argv[1], "rb") as f:
-              n = tomllib.load(f)["unanswerable_rows"]
-          with open(sys.argv[2], "w") as f:
-              f.write(f"unanswerable_rows = {n - 1}\n")
-          PY
-          if python -m runner.replay ceiling --candidate cand --pin "$pin" > planted.txt; then
-            echo "::error title=replay::a count above the ceiling passed"; exit 1
+          sed '$s|^[^\t]*|planted/row/tool|' runner/unanswerable.tsv > list.tsv
+          if python -m runner.replay unanswerable --candidate cand --list list.tsv > planted.txt; then
+            echo "::error title=replay::a row that is not listed passed"; exit 1
           fi
-          grep -q '^FAIL ceiling: unanswerable rows rose to' planted.txt
-          echo "count above the ceiling caught: $(grep -m1 'rose to' planted.txt)" | tee -a "$GITHUB_STEP_SUMMARY"
+          row=$(tail -n 1 runner/unanswerable.tsv | cut -f 1)
+          grep -qF "FAIL unanswerable: planted/row/tool: has an answer by now" planted.txt
+          grep -qF "FAIL unanswerable: $row (" planted.txt
+          echo "a row that is not listed caught: $row" | tee -a "$GITHUB_STEP_SUMMARY"
       # A candidate that knows nothing, pins it and declares every form there is: no cell may be held on
       # it, and the cells that no source holds to a value may only fall (runner/garbage_pin.toml).
       - name: What garbage can hold

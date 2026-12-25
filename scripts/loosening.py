@@ -29,6 +29,7 @@ What counts (each has its planted mistakes in scripts/tests/test_loosening.py an
 - the known keys (fuzz/known/*.toml): a key added, a bound that grew, any other change of its scope;
 - the ranges of values, wider or gone; known answers, gone or with a wider tolerance;
 - the pins (every *pin.toml and pins.toml but the ones that name a reference pack), raised;
+- a file of pins, of code, of locks or of a workflow, gone;
 - the lists of exceptions (LISTS), a line added; agreement/*.toml, an exemption added or a statement
   that two tools share their code gone;
 - the constants of the judges, the checks and the generators: any new value, up or down, because the
@@ -86,7 +87,7 @@ LISTS = {
     "fuzz/known/silent.tsv": 4, "fuzz/known/stops.tsv": 4, "fuzz/known/toothless.tsv": 3,
     "fuzz/known/undeclared_in_manifest.tsv": 3, "runner/anchor_accepted.tsv": 2,
     "runner/catalog/bounds_proven.tsv": 2, "runner/catalog/not_computed.tsv": 3,
-    "runner/catalog/outside_domain.tsv": 3,
+    "runner/catalog/outside_domain.tsv": 3, "runner/unanswerable.tsv": 2,
 }
 SIZES = {"harness/platforms/differences.tsv": (5, 6), "harness/sizes/declined_ceiling.tsv": (1,)}   # columns that bound
 PACK_PINS = ("agreement/pin.toml", "examples/*/pin.toml")       # name a reference pack; they bound nothing
@@ -510,6 +511,8 @@ def loosenings(old: dict[str, Fact], new: dict[str, Fact]) -> dict[str, tuple[st
         if f.rule == "grows":
             if gained := (y or set()) - (x or set()):
                 item = f"{k}: + {names(gained)}"
+        elif f.rule == "shrinks" and b is None and not f.parent and not x and "/" in k and k not in LISTS:     # the file, with all it held
+            item = f"{k}: - the file"
         elif f.rule == "shrinks":
             if lost := (x or set()) - (y or set()):
                 item = f"{k}: - {names(lost)}"

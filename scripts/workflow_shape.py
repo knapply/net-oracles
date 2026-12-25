@@ -13,6 +13,8 @@ from the list; relisting it is then a loosening that scripts/loosening.py wants 
 - a failure thrown away (`|| true`, `; true`, `set +e` whose status nobody reads, `continue-on-error` on a step
   whose outcome no later failing step reads) unless the list gives a reason;
 - a job or a step that runs on no event;
+- a job that publishes although one it needs is red or was cut off by its time limit (GitHub calls that cancelled)
+  unless the list gives a reason;
 - a check that a red one before it in the same job would hide: from the second check of a job on, the step says
   `if: ${{ !cancelled() }}` or always(); a step that publishes never does.
 Plants: scripts/tests/test_workflow_shape.py, and scripts/mistakes.py on the whole tree."""
@@ -30,7 +32,7 @@ LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 OURS = re.compile(r"\b(?:python3?|bash|Rscript|sh)\s+(?:-\w+\s+)*(?:[\w./-]+/)?[\w.-]+(?:\.py|\.sh|\.R)\b"
                   r"|\bpython3?\s+-m\s+(?:unittest|runner|compileall)\b")
 # a command that judges: its failure is a finding, not a broken set-up
-CHECK = re.compile(r"-m unittest|--check\b|\bselftest\b|golden_audit\.py|schema\.py|\.py (?:sized )?(?:check|trace)\b|mutation_campaign\.py"
+CHECK = re.compile(r"-m unittest|--check\b|\bselftest\b|golden_audit\.py|schema\.py|\.py (?:sized )?(?:check|trace)\b|mutation_campaign\.py|test_parts\.py run"
                    r"|-m runner (?!--)|-m runner\.(?!replay prepare)\w+")
 PUBLISH = re.compile(r"\bgh release (?:create|upload)\b|\bgit push\b")
 SETUP = re.compile(r"pip_lock\.py install|micromamba\.sh|install\.sh|oracle_envs\.sh")
@@ -205,6 +207,27 @@ def read_by_failure(steps: list, i: int) -> bool:
                for s in steps[i + 1:])
 
 
+def needs_of(job) -> list[str]:
+    return [job["needs"]] if isinstance(job.get("needs"), str) else list(job.get("needs") or [])
+
+
+def runs_after(job, results: dict[str, str]) -> bool:
+    """Whether the job may start after the jobs of `results` ended so. Without always() or cancelled() in its
+    condition GitHub starts it only when every job it needs succeeded."""
+    if not re.search(r"always\(\)|cancelled\(\)", str(job.get("if", ""))):
+        return not set(needs_of(job)) & set(results)
+    return evaluate(job["if"], {f"needs.{j}.result": r for j, r in results.items()}) is not False
+
+
+def ended(jobs: dict, need: str, end: str) -> dict[str, str]:
+    """What the end of one job makes of the others: those that cannot start after it are skipped."""
+    out, more = {need: end}, True
+    while more:
+        new = {j: "skipped" for j, job in jobs.items() if j not in out and set(needs_of(job)) & set(out) and not runs_after(job, out)}
+        out, more = {**out, **new}, bool(new)
+    return out
+
+
 # ------------------------------------------------------------------ one workflow
 
 def shape(name: str, text: str) -> tuple[list[tuple], list[tuple]]:
@@ -224,6 +247,11 @@ def shape(name: str, text: str) -> tuple[list[tuple], list[tuple]]:
         events = events_of(job.get("if", True), on, matrix)
         if not events:
             faults.append((None, f"{where} runs on no event: if: {job['if']}"))
+        if any(PUBLISH.search(x) for s in job.get("steps") or [] for x in lines(s.get("run", ""))):
+            for need in needs_of(job):
+                for end in ("cancelled", "failure"):            # GitHub calls a job cut off by its limit cancelled
+                    if runs_after(job, ended(d["jobs"], need, end)):
+                        faults.append(((name, j, f"{need} {end}"), f"{where} publishes although the job {need} it needs ended in {end}"))
         if job.get("continue-on-error"):
             faults.append(((name, j, "continue-on-error"), f"{where}: continue-on-error, a red job leaves the run green"))
         steps, before = job.get("steps") or [], None

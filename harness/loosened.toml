@@ -932,6 +932,42 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+why = "The tests of scripts/ took 23 of the 30 minutes that the one job had, which was cut off before its last steps. They run in three parts now, one job each (scripts/test_parts.py): every file is in exactly one part, whatever the list of times says, and the number of parts is the number of jobs. The output is no longer cut to its last 60 lines."
+items = [
+  "checks.yml: commands: - python -m unittest discover -s scripts/tests -v 2>&1 | tail -n 60",
+]
+
+[[loosened]]
+from = "item"
+why = "The number of rows without an answer (8 at last) gave way to the rows themselves (runner/unanswerable.tsv): one that is not listed fails, whatever others went, and so does a line whose row has an answer. The number could not tell twenty wrong values from a thousand that wait for the update. The planted fault is a list with one row exchanged, whose number is the same."
+items = [
+  "replay.yml: commands: - echo \"::error title=replay::a count above the ceiling passed\"; exit 1",
+  "replay.yml: commands: - grep -q '^FAIL ceiling: unanswerable rows rose to' planted.txt",
+  "replay.yml: commands: - if python -m runner.replay ceiling --candidate cand --pin \"$pin\" > planted.txt; then",
+  "replay.yml: commands: - python -m runner.replay ceiling --candidate cand | tee -a \"$GITHUB_STEP_SUMMARY\"",
+  "replay.yml: commands: - python3 - runner/unanswerable_pin.toml \"$pin\" <<'PY'",
+  "runner/unanswerable_pin.toml: - the file",
+  "tests of runner/tests: - Ceiling.test_a_fall_asks_for_the_pin_to_follow",
+  "tests of runner/tests: - Ceiling.test_a_rise_fails",
+  "tests of runner/tests: - Ceiling.test_the_pinned_count_passes",
+]
+
+[[loosened]]
+from = "item"
+why = "The file held tool values called wrong by hand, one of them (F091). A defect follows from its finding of kind defect now, by one rule for every entry (scripts/agreement.py), so a listed exception is no longer possible."
+items = [
+  "agreement/defects.toml: - the file",
+]
+
+[[loosened]]
+from = "item"
+why = "Every answer of the file was [-1], the marker our script wrote where the top set is no side of a bipartition. There is no matching to state there: the networks are declared undefined for NetworkX by name (undefined_on; no definition gives this order of pairs), and the marker is refused."
+items = [
+  "answers/families/top_not_a_side.toml: - the file",
+]
+
+[[loosened]]
 from = "beside"
 items = [
   "agreement/lineage.toml: [[restated]]: + area=approximation lineage=networkx ap_densest, area=approximation lineage=networkx ap_dominating_set, area=approximation lineage=networkx ap_local_connectivity, area=approximation lineage=networkx ap_node_connectivity, area=approximation lineage=networkx ap_node_connectivity_any, area=approximation lineage=networkx ap_node_connectivity_any_networkx and 156 more (75ef95140c)",

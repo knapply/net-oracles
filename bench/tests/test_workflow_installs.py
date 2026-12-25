@@ -56,7 +56,8 @@ def names_of(node):
 def local(module, home):
     if module == "gapbs":  # the one adapter without a tool of its name on PyPI
         home = os.path.join(BENCH, "adapters")
-    return next((p for d in (home, BENCH, os.path.join(BENCH, "example_candidate"), os.path.join(ROOT, "scripts")) for p in [os.path.join(d, module + ".py")] if os.path.isfile(p)), None)
+    return next((p for d in (home, BENCH, os.path.join(BENCH, "example_candidate"), os.path.join(ROOT, "scripts"),
+                                 *(os.path.join(ROOT, "harness", x) for x in ("", "tools", "sizes"))) for p in [os.path.join(d, module + ".py")] if os.path.isfile(p)), None)
 
 
 def branches():
