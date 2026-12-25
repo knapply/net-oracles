@@ -258,7 +258,8 @@ reading is allowed and is its author's word: the run then says "gate does not
 pass: no row failed, and D rows rest on their author's word alone", and the
 gate exits 3. The exit codes of `verify`: 0 the run passes, 1 a row or a check
 failed, 2 the run could not be made (usage, references, the candidate's
-files), 3 (gate only) no row failed and rows rest on their author's word. A
+files) or the runner's own check broke on an answer (`check_failed`: the
+runner's error, which says nothing of the candidate), 3 (gate only) no row failed and rows rest on their author's word. A
 script or workflow that stops on a nonzero code stops on 3 as on 1; nothing
 but 0 is a pass. Before the verdict the run prints the share of the manifest the candidate
 maps, by area (a gate says nothing about a measure the candidate left out),

@@ -53,7 +53,7 @@ for `property` where the judge has no graph at hand.
 """
 import math
 
-from runner import cells, judge as judgemod, objects as objmod, ranges
+from runner import cells, guarded, judge as judgemod, objects as objmod, ranges
 
 ELEMENT = ("scale", "within", "values", "ge", "le")
 VECTOR = ("permutation", "same_as", "instead", "property")
@@ -160,19 +160,25 @@ def property_of(expect) -> str | None:
     return next((f["property"] for f in expect or [] if "property" in f), None)
 
 
+class CheckFailed(RuntimeError):
+    """The runner's own check broke on an answer: an error to repair, never a word on the answer."""
+
+
 def has_property(check, graph, params, flat) -> tuple[bool | None, str]:
-    """(holds, detail): the object check `check` on the tool's flat vector. An answer the check
-    cannot read (a node out of range, a missing line) or fails on does not have the property. None: the
-    check stopped undecided, or the answer has the property and so has one that takes no work, with
+    """(holds, detail): the object check `check` on the tool's flat vector, in a process of its own with the
+    limits of runner/guarded.py. An answer the check cannot read (a node out of range, a missing line) does
+    not have the property; a check that breaks raises CheckFailed, which ends the caller's run. None: the
+    check stopped undecided or at a limit, or the answer has the property and so has one that takes no work, with
     nothing to tell the two apart (runner/standing.py): that is no evidence of the declared difference."""
-    try:
-        got, only = objmod.judged({"check": check}, graph, params, flat)
-    except objmod.NotDecided as e:
-        return None, f"{check} undecided: {e}"
-    except objmod.ObjectError as e:
-        return False, f"{check}: {e}"
-    except Exception as e:                   # noqa: BLE001 (a fault of the check is a verdict on this answer alone)
-        return False, f"{check} fails on this answer: {type(e).__name__}: {e}"
+    how, got = guarded.call(objmod.judged, {"check": check}, graph, params, flat,
+                            known=(objmod.NotDecided, objmod.TooLarge, objmod.ObjectError))
+    if how in ("NotDecided", guarded.STOPPED):
+        return None, f"{check} undecided: {got}"
+    if how in ("TooLarge", "ObjectError"):
+        return False, f"{check}: {got}"
+    if how != guarded.OK:
+        raise CheckFailed(f"the runner's own check {check} failed, which says nothing of the answer: {got}")
+    got, only = got
     flags = [x for ln in got for x in objmod.group(ln)]
     bad = [i for i, x in enumerate(flags) if x != 1.0]
     if bad:

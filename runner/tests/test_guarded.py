@@ -1,4 +1,4 @@
-"""A check of a candidate's object is a verdict on one row, whatever the answer: runner/guarded.py, and the row
+"""A check of a candidate's object never ends the run, whatever the answer: runner/guarded.py, and the row
 outcomes of runner/verify.py for answers that break, stall or outgrow a check."""
 import math
 import os
@@ -106,6 +106,58 @@ class Undecided(unittest.TestCase):
             self.assertIn(words, line)
 
 
+class CheckFailed(unittest.TestCase):
+    """A fault of the runner's own check is the runner's: the run fails, and nothing counts against the candidate."""
+
+    def settle(self, fault, **kw):
+        def broken(g, params, lines):
+            raise fault
+        with mock.patch.dict(objects.CHECKS, {"planted": broken}):
+            return settle("planted", [1.0], [1.0], **kw)
+
+    def test_is_an_outcome_of_its_own_that_no_run_survives(self):
+        for fault in (ZeroDivisionError("planted"), RecursionError("planted"), KeyError("planted")):
+            row = self.settle(fault)
+            self.assertEqual((str(row.outcome), row.info["class"], row.klass), ("check_failed", verify.CHECK_FAILED, "INFRA"))
+            self.assertIn(type(fault).__name__, row.detail)
+        self.assertEqual(str(self.settle(KeyError("planted"), decl="undefined").outcome), "check_failed")
+        self.assertFalse(judgemod.Verdict([row], 1, 1).passed)
+
+    def test_the_run_is_red_as_the_runner_s_error(self):
+        row = self.settle(ZeroDivisionError("planted"))
+        other = judgemod.Row("s", "value", "mismatch.value", info={"class": "mismatch.value"})
+        b = SimpleNamespace(meta={"r": {"fixture": "g", "entry": "e"}, "s": {"fixture": "g", "entry": "f"}})
+        for rows, words, code in (([row], ["broke on 1 rows", "nothing of the candidate"], verify.EXIT_INFRA),
+                                  ([row, other], ["1 rows failed", "broke on 1 rows"], verify.EXIT_INFRA),
+                                  ([other], ["1 rows failed"], verify.EXIT_FAIL)):
+            verdict = judgemod.Verdict(rows, len(rows), len(rows))
+            groups = verify.verdict_groups(verdict, b)
+            line = verify.verdict_line("run", verdict.passed, groups)
+            for w in words:
+                self.assertIn(w, line)
+            self.assertEqual("broke" in line, row in rows)
+            self.assertEqual(verify.exit_code(False, verdict.passed, groups), code)
+        self.assertEqual(verify.cell_states(judgemod.Verdict([row, other], 2, 2), b),
+                         {("g", "e"): "check_failed", ("g", "f"): "failed"})
+
+    @unittest.skipUnless(hasattr(os, "fork"), "no process of its own here")
+    def test_a_process_that_cannot_be_started(self):
+        for name in ("fork", "pipe"):
+            with mock.patch.object(os, name, side_effect=BlockingIOError(11, "no processes left")):
+                row = settle("mis_check", [0.0, 2.0, 4.0], [1.0, 1.0, 1.0])
+            self.assertEqual(str(row.outcome), "check_failed", name)
+            self.assertIn("no processes left", row.detail)
+
+    def test_the_screen_names_it_apart_from_the_wrong_rows(self):
+        from runner import readings
+        item = {"id": "r", "fixture": "g", "entry": "e", "oracle": "o", "canary": False, "klass": "INFRA",
+                "outcome": "check_failed", "class": "check_failed", "detail": "", "decl": None}
+        with mock.patch.object(readings, "explain", return_value=({}, {})):
+            lines, _declare = readings.screen([item], None, None)
+        self.assertIn("0 with wrong rows", lines[0])
+        self.assertTrue(any(x.startswith("CHECK FAILED: 1 row of e") for x in lines), lines)
+
+
 class Limits(unittest.TestCase):
     def test_what_a_call_gives(self):
         def raises(e):
@@ -126,7 +178,7 @@ class Limits(unittest.TestCase):
         self.assertEqual(guarded.call(lambda: 1), (guarded.OK, 1))                 # the caller is under no limit
 
     @unittest.skipUnless(hasattr(os, "fork"), "no process of its own here")
-    def test_a_check_that_dies_is_a_verdict(self):
+    def test_a_check_that_dies_is_a_fault(self):
         self.assertEqual(guarded.call(os._exit, 7)[0], guarded.FAILED)
 
 

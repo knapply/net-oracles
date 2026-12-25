@@ -48,6 +48,7 @@ class Outcome(enum.StrEnum):
     not_judged = "not_judged"            # no value to hold the row to, outside a gate run (verify.first_look)
     valid_only = "valid_only"            # an object with the property asked for, which proves nothing of it (runner.standing)
     undecided = "undecided"              # the runner cannot decide the row: its own limit (runner.objects.NotDecided)
+    check_failed = "check_failed"        # the runner's own check broke on the answer: an error of the runner (runner.guarded)
     mismatch_value = "mismatch.value"
     mismatch_shape = "mismatch.shape"
     mismatch_permuted = "mismatch.permuted"
@@ -90,7 +91,7 @@ def classify(outcome, allow_unsupported=False):
     """'pass', 'FAIL' (subject or reference disagrees) or 'INFRA' (suite broke)."""
     if outcome in PASSING:
         return "pass"
-    if outcome == Outcome.cache_stale:
+    if outcome in (Outcome.cache_stale, Outcome.check_failed):
         return "INFRA"
     if outcome.startswith("blocked:"):
         st = outcome[8:]

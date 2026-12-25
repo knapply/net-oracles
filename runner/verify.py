@@ -64,7 +64,9 @@ without computing anything matches it, so it is not value-checked), object_check
 declares an `object` check: the candidate answers with its object, the runner computes the entry's
 checks from it on the fixture, runner/objects.py, and those match and settle the answer), valid_only (those
 checks match and prove nothing, because an object that takes no work passes them too and no optimum or bound
-tells the two apart, runner/standing.py), undecided (the runner's own check stopped before it could tell), one_sided (a ge/le row within its bound: a bound, not a value; both sides must be finite,
+tells the two apart, runner/standing.py), undecided (the runner's own check stopped before it could tell),
+check_failed (the runner's own check broke, or its process could not be started: the run fails as the runner's
+error, exit 2, and the row says nothing of the candidate), one_sided (a ge/le row within its bound: a bound, not a value; both sides must be finite,
 and the manifest's `other_side: {abs, rel}`, where given, bounds the open side), partial (a
 partial table: its published entries compared, the rest held by the pin), vacuous (nothing to
 compare: empty against empty, or a partial table with no published entry), undefined (declared
@@ -81,7 +83,7 @@ What a run says of itself (verdict_line): the rows that agreed with the establis
 that differ as the manifest documents, those that differ by the candidate's own tested declaration,
 those unverified by its author's word, and those not judged, each with its number; a run with rows
 on their author's word is not called a pass, and a gate of such a run exits 3 (exit_code: 0 passes,
-1 fails, 2 could not be run, 3 no row failed and rows rest on their author's word). The cells, one per (fixture, measure), are counted by
+1 fails, 2 could not be run or the runner's own check broke, 3 no row failed and rows rest on their author's word). The cells, one per (fixture, measure), are counted by
 what holds them (cell_states): a cell that no row holds to a value is not judged, by its reason
 (only_on: the side belongs to other fixtures; undefined: the measure or the tool has no answer;
 not_computed: the value exists and the search was not run, runner/catalog/not_computed.tsv;
@@ -1138,6 +1140,8 @@ def run_relabel(cfg, ex, plan, records, blobs, verdict, b, stage, seed, gate=Fal
         found = object_checks(b, dict(m, fixture=gid), ours)
         if "refused" in found:
             return Outcome.mismatch_shape, found["refused"]
+        if "broken" in found:
+            return Outcome.check_failed, found["broken"]
         if "undecided" in found:
             return Outcome.undecided, found["undecided"]
         outcome, detail = judgemod.compare(found["values"], ref, [], tol)
@@ -1215,7 +1219,8 @@ def run_relabel(cfg, ex, plan, records, blobs, verdict, b, stage, seed, gate=Fal
             if outcome not in RELABEL_PASSED:
                 what = {"node": "the reference in the renamed order is the answer", "graph": "the same value is the answer",
                         "object": "an object of the renamed graph is due"}[e["kind"]]
-                problems.append(f"relabel: {e['orig']}: {outcome} on the input with its nodes renamed, where "
+                problems.append(f"relabel: {e['orig']}: {detail}" if outcome == Outcome.check_failed else
+                                f"relabel: {e['orig']}: {outcome} on the input with its nodes renamed, where "
                                 f"{what}" + (f" ({detail[:160]})" if detail else ""))
     n_moved = sum(1 for it in items if it["moved"])
     info = {"seed": seed, "fixtures": [gid for gid, _p, _m in chosen],
@@ -1762,6 +1767,8 @@ OBJECT_CHECKED = "object_checked"
 VALID_ONLY = "valid_only"
 # the runner's own check stopped before it could tell (objects.NotDecided, or a limit of runner/guarded.py)
 UNDECIDED = "undecided"
+# the runner's own check broke on the answer (guarded.FAILED): the run fails, and says nothing against the candidate
+CHECK_FAILED = "check_failed"
 # a match of a value that is not unique (the entry's `uniqueness`, runner/not_unique.py): the
 # candidate's vector lies in the leading singular subspace with the convention's sign and scale (HITS),
 # or its partition is one the free nodes allow (leading eigenvector), a check of the value itself, never a comparison with one tool's choice
@@ -1958,8 +1965,8 @@ def value_class(meta, cls):
 def object_checks(b, meta, ours):
     """What the runner finds of the candidate's object (runner/objects.py judged), in a process of its own with
     a limit on time and memory (runner/guarded.py): {"values": the checks as a flat vector in the entry's
-    mode, "only": why they prove nothing, or ""}, {"refused": why the object cannot be read} or
-    {"undecided": why the runner cannot tell}. Kept per answer: the entry's rows ask it once."""
+    mode, "only": why they prove nothing, or ""}, {"refused": why the object cannot be read},
+    {"undecided": why the runner cannot tell} or {"broken": how the check itself failed}. Kept per answer: the entry's rows ask it once."""
     gid = meta["fixture"]
     key = (gid, meta["entry"], exact_digest(ours))
     if key in b.object_answers:
@@ -1984,7 +1991,7 @@ def object_checks(b, meta, ours):
     elif how == "ObjectError":
         out = {"refused": f"the candidate's object cannot be read ({name}): {got}"}
     else:
-        out = {"refused": f"refused: the check fails on this answer ({name}): {got}"}
+        out = {"broken": f"the runner's own check failed ({name}), an error of the runner and not of the answer: {got}"}
     b.object_answers[key] = out
     return out
 
@@ -2048,6 +2055,9 @@ def settle_rows(rows, plan, records, blobs, b, pins=None, reasons=None, overlay=
             if "refused" in found:
                 r.outcome, r.detail = Outcome.mismatch_shape, found["refused"]
                 r.info["class"] = str(r.outcome)
+                continue
+            if "broken" in found:
+                r.outcome, r.detail, r.info["class"] = Outcome.check_failed, found["broken"], CHECK_FAILED
                 continue
             if "undecided" in found:
                 # what the manifest says of the cell is read first: a value declared undefined is not
@@ -2232,10 +2242,10 @@ def run_verify(cfg, cand, refs_dir, out_dir, fixtures=None, entries=None, canari
         if mutate:
             # the floor: a mutation run judges values, so every row's candidate cell must have answered
             blocked_n = sum(1 for r in final.rows if not r.canary and (r.outcome.startswith("blocked:")
-                                                                       or r.outcome == Outcome.missing))
+                                                                       or r.outcome in (Outcome.missing, Outcome.check_failed)))
             if blocked_n or not final.rows:
                 problems.append(f"mutation: {blocked_n} of {len(final.rows)} rows were not judged on a value "
-                                "(blocked or missing); a mutation run must judge every row")
+                                "(blocked, missing, or the runner's own check broke); a mutation run must judge every row")
         summary = summarize(final, n_main, t_start, b, pin, {"not_planted": not_planted, "problems": problems})
         summary["judged_by_seeds"] = list(b.by_seeds)
         summary["platform"] = {"os": portable.OS, "limitations": portable.limitations()}
@@ -2692,13 +2702,14 @@ def row_group(cls, meta, detail=""):
 
 
 def verdict_groups(verdict, b):
-    """{group: {reason: rows}} over the planned rows (canaries apart), `failed` for the rest."""
-    out = {g: {} for g in GROUPS + ("failed",)}
+    """{group: {reason: rows}} over the planned rows (canaries apart), `failed` for the rest, and
+    `check_failed` for those on which the runner's own check broke."""
+    out = {g: {} for g in GROUPS + ("failed", CHECK_FAILED)}
     for r in verdict.rows:
         if r.canary:
             continue
         if r.klass != "pass":
-            g, why = "failed", str(r.outcome)
+            g, why = CHECK_FAILED if r.outcome == Outcome.check_failed else "failed", str(r.outcome)
         else:
             g, why = row_group(r.info.get("class", str(r.outcome)), b.meta.get(r.id) or {}, r.detail)
         out[g][why] = out[g].get(why, 0) + 1
@@ -2714,7 +2725,7 @@ NOT_JUDGED_ORDER = (VALID_ONLY, UNDECIDED, "own_untested", "pinned", "direction"
 
 
 def cell_states(verdict, b):
-    """{(fixture, entry): state}: failed; value (a row agrees with the established answer); reading
+    """{(fixture, entry): state}: failed; check_failed (no row failed, and the runner's own check broke); value (a row agrees with the established answer); reading
     (no such row, and a documented reading held: the manifest's `expect` or the candidate's own);
     bounded (an interval proven on both sides); no_value (every side says the measure has no answer
     here and the candidate gives none: NaN or NA at every index, or nothing); declined; else
@@ -2728,7 +2739,8 @@ def cell_states(verdict, b):
     out = {}
     for cell, rs in by.items():
         if any(r.klass != "pass" for r, _m in rs):
-            out[cell] = "failed"
+            out[cell] = ("failed" if any(r.klass != "pass" and r.outcome != Outcome.check_failed for r, _m in rs)
+                         else CHECK_FAILED)
             continue
         got = [row_group(r.info.get("class", str(r.outcome)), m, r.detail) + (r, m) for r, m in rs]
         if any(g == "agreed" and why != BOUNDED for g, why, _r, _m in got):
@@ -2817,7 +2829,7 @@ def held_text(h):
 
 
 # The exit codes of `verify`: 0 the run passes; 1 a row or a check failed; 2 the run could not be
-# made (usage, references, candidate); 3, in gate mode only, no row failed and some rows rest on
+# made (usage, references, candidate) or the runner's own check broke on an answer, whatever else failed; 3, in gate mode only, no row failed and some rows rest on
 # their author's word alone. 3 is not a pass: a workflow that reads the exit code stops on it as it
 # does on 1, and one that wants to tell the two apart can.
 EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = 0, 1, 2, 3
@@ -2825,7 +2837,7 @@ EXIT_PASS, EXIT_FAIL, EXIT_INFRA, EXIT_UNVERIFIED = 0, 1, 2, 3
 
 def exit_code(gate, ok, groups):
     if not ok:
-        return EXIT_FAIL
+        return EXIT_INFRA if groups.get(CHECK_FAILED) else EXIT_FAIL
     if gate and sum(groups["own_untested"].values()):
         return EXIT_UNVERIFIED
     return EXIT_PASS
@@ -2839,7 +2851,11 @@ def verdict_line(word, ok, groups, cells=None):
     n = {g: sum(groups[g].values()) for g in groups}
     parts = lambda g: ", ".join(f"{v} {k}" for k, v in groups[g].items())
     if not ok:
-        return f"{word} fails" + (f": {n['failed']} rows failed" if n.get("failed") else "")
+        why = [f"{n['failed']} rows failed"] if n.get("failed") else []
+        if n.get(CHECK_FAILED):
+            why.append(f"the runner's own check broke on {n[CHECK_FAILED]} rows, an error of the runner that says nothing "
+                       "of the candidate")
+        return f"{word} fails" + (": " + "; ".join(why) if why else "")
     if n["own_untested"]:
         head = (f"{word} does not pass: no row failed, and {n['own_untested']} rows rest on their author's word alone "
                 "(unverified);")

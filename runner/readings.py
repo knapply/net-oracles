@@ -200,7 +200,7 @@ def screen(items, b, refs_dir):
         for it in its:
             if it["class"] == "unpinned":       # not judged; under the gate a failure
                 unpinned += 1
-            elif it["klass"] == "pass":
+            elif it["klass"] == "pass" or it["outcome"] == "check_failed":
                 continue
             elif it["outcome"] == "answered_where_declined":
                 broken.append(it)
@@ -264,7 +264,9 @@ def screen(items, b, refs_dir):
     for cls, head, what in (
             ("valid_only", "VALID ONLY", "whose answer has the property asked for, as one that takes no work has too, and is "
              "not shown to be better: not counted as agreed"),
-            ("undecided", "UNDECIDED", "where the runner's own check stopped before it could tell: neither right nor wrong")):
+            ("undecided", "UNDECIDED", "where the runner's own check stopped before it could tell: neither right nor wrong"),
+            ("check_failed", "CHECK FAILED", "on which the runner's own check broke: an error of the runner, which fails the "
+             "run and says nothing of your library")):
         its = [it for it in main if it["class"] == cls]
         if its:
             lines.append(f"{head}: {_count(len(its), 'row')} of {', '.join(sorted({i['entry'] for i in its}))}, {what} "

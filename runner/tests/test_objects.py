@@ -979,16 +979,27 @@ class HoldsWhatItSays(unittest.TestCase):
             self.assertIsNot(got, True, check)
         self.assertIs(declared.has_property("no_better_merge", g, {}, [0.0])[0], False)
 
-    def test_a_check_that_breaks_speaks_of_its_answer_alone(self):
+    def test_a_check_that_breaks_says_nothing_of_a_declared_difference(self):
         from unittest import mock
         from runner import declared
 
         def boom(g, params, lines):
             raise ZeroDivisionError("planted")
         with mock.patch.dict(objects.CHECKS, {"planted": boom}):
+            with self.assertRaisesRegex(declared.CheckFailed, "ZeroDivisionError: planted"):
+                declared.has_property("planted", self.graph["star8"], {}, [1.0])
+
+    def test_a_declared_difference_is_read_under_the_limits(self):
+        from unittest import mock
+        from runner import declared, guarded
+
+        def spins(g, params, lines):
+            while True:
+                pass
+        with mock.patch.dict(objects.CHECKS, {"planted": spins}), mock.patch.dict(guarded.call.__kwdefaults__, {"cpu": 1}):
             ok, why = declared.has_property("planted", self.graph["star8"], {}, [1.0])
-        self.assertIs(ok, False)
-        self.assertIn("ZeroDivisionError", why)
+        self.assertIsNone(ok)
+        self.assertIn("more than 1 s", why)
 
 
 class Decoding(unittest.TestCase):

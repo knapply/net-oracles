@@ -142,6 +142,8 @@ The first lines are your library by measure:
   doing no work could have given: one group for all nodes, the nodes in index order. Where the runner can neither show
   the answer to be the best nor better than those, the row proves nothing and is not counted as agreed.
 - `UNDECIDED` counts answers on which the runner's own check stopped, at its limit of time or of cases to try.
+- `CHECK FAILED` counts answers on which the runner's own check broke. That is an error of the runner, not of your
+  library: the run fails with exit code 2, and the line of the row is what to report.
 
 A row is one comparison: a graph, a measure and one source of the right answer. All of them are in
 `mylib-out/rows.jsonl`. `--fixtures karate,kite` and `--entries REGEX` narrow a run.
@@ -192,7 +194,7 @@ The exit code says the same to a script:
 |---|---|
 | 0 | the run passes |
 | 1 | a row or a check failed |
-| 2 | the run could not be made (usage, references, your files) |
+| 2 | the run could not be made (usage, references, your files), or the runner's own check broke on an answer |
 | 3 | with `--gate` only: no row failed, but rows rest on their author's word alone |
 
 Nothing but 0 is a pass. Without `--gate` the code stays 0 in the last case, and for rows not judged; only the printed

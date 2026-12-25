@@ -1,5 +1,6 @@
 """One check in a process of its own, with a limit on its time and memory, so that no answer can end or stall
-the run that judges it: whatever happens inside gives a verdict on that answer alone.
+the run that judges it. A limit met leaves that answer undecided. A fault of the check, or of the machine that
+cannot start it, is FAILED: an error of this runner, never a word against the answer (runner/verify.py check_failed).
 """
 import os
 import pickle
@@ -40,15 +41,22 @@ def _limit(cpu, extra):
 
 def call(fn, *args, known=(), cpu=CPU_SECONDS, wall=WALL_SECONDS, extra=EXTRA_BYTES):
     """(OK, what fn(*args) returns), (the exception's class name, its text) for an exception of a class in
-    `known`, (FAILED, what was raised) for any other, or (STOPPED, which limit) when a limit was met."""
+    `known`, (FAILED, what was raised) for any other or where no process can be started, or (STOPPED, which limit)
+    when a limit was met."""
     if not hasattr(os, "fork"):
         return _tried(fn, args, known)
     sys.stdout.flush()
     sys.stderr.flush()
-    r, w = os.pipe()
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", DeprecationWarning)     # a fork beside idle threads: the child runs no other code
-        pid = os.fork()
+    ends = ()
+    try:
+        ends = r, w = os.pipe()
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", DeprecationWarning)     # a fork beside idle threads: the child runs no other code
+            pid = os.fork()
+    except OSError as e:
+        for x in ends:
+            os.close(x)
+        return FAILED, f"no process for the check: {e}"
     if not pid:
         status = 1
         try:
@@ -90,5 +98,5 @@ def _tried(fn, args, known):
         return type(e).__name__, str(e)
     except MemoryError:
         return STOPPED, "more memory than a check is given"
-    except Exception as e:                   # noqa: BLE001 (any fault of a check is a verdict on one row)
+    except Exception as e:                   # noqa: BLE001 (a fault of the check, for the caller to report)
         return FAILED, f"{type(e).__name__}: {str(e)[:200]}"

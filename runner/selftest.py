@@ -408,7 +408,7 @@ def object_plants():
         ("BS", "maximal_matching", {}, [0.0] * 1_000_000, path, [1.0, 1.0], {}, "mismatch.shape", "an answer too large to read"),
         ("BU", "selftest_undecided", {}, one, path, one, {}, "undecided", "a check that cannot decide"),
         ("BN", "selftest_undecided", {}, one, path, one, {"decl": "undefined"}, "undefined", "and declared undefined"),
-        ("BE", "selftest_fails", {}, one, path, one, {}, "mismatch.shape", "a check that fails on the answer"),
+        ("BE", "selftest_fails", {}, one, path, one, {}, "check_failed", "a check that breaks on the answer"),
         ("BT", "selftest_spins", {}, one, path, one, {}, "undecided", "a check past its time limit"),
     ]
 
