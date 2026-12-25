@@ -25,6 +25,7 @@ test_ergm_tolerance.py	8
 test_excuses.py	1
 test_fetch_pin.py	0
 test_fixture_tags.py	0
+test_forced.py	45
 test_fuzzpack.py	0
 test_golden_audit.py	196
 test_golden_readers.py	190

@@ -6,8 +6,8 @@ answer, it is established: the definition block has the value there (`only_on`),
 (`held_on`). Neither list is chosen: `check` runs the definition's own function on every network the entry applies to
 and fails where a list and the rule disagree, in either direction.
 
-    python3 scripts/forced.py list [ENTRY ...]      # entry, network, "forced" or why the rule gives no answer
-    python3 scripts/forced.py check [ENTRY ...]     # only_on and held_on are the networks the rules find
+    python3 scripts/forced_answers.py list [ENTRY ...]      # entry, network, "forced" or why the rule gives no answer
+    python3 scripts/forced_answers.py check [ENTRY ...]     # only_on and held_on are the networks the rules find
 """
 from __future__ import annotations
 

@@ -848,6 +848,51 @@ class ToolAnswers(unittest.TestCase):
         self.assertEqual(run("max_weight_clique_valid", g, good[1:]), [1.0, 0.0])
         self.assertEqual(run("max_weight_clique_valid", g, [float(v) for v in range(g.n)])[0], 0.0)
 
+    def test_hamiltonian_path(self):
+        def held(g, lines):
+            return run("hamiltonian_path_valid", g, lines)
+        # 0 beats 1, 2 and 3, 1 beats 2 and 3, 2 beats 3: one path; the arc 3 -> 0 in place of 0 -> 3 leaves others
+        order = objects.Graph(4, True, [(a, c, 1.0) for a in range(4) for c in range(a + 1, 4)])
+        self.assertEqual(held(order, [0.0, 1.0, 2.0, 3.0]), [1.0])
+        for bad in ([0.0, 1.0, 3.0, 2.0], [0.0, 1.0, 2.0], [0.0, 1.0, 2.0, 2.0], [3.0, 2.0, 1.0, 0.0], [0.0, 1.0, 2.0, 7.0],
+                    [cells.NA], [0.0, 1.0, 2.0, cells.NA]):
+            self.assertEqual(held(order, bad), [0.0], bad)
+        fork = objects.Graph(4, True, [(0, 1, 1.0), (0, 2, 1.0), (0, 3, 1.0), (1, 0, 1.0), (2, 2, 1.0)])
+        self.assertEqual((held(fork, [cells.NA]), held(fork, [1.0, 0.0, 2.0, 3.0])), ([1.0], [0.0]))
+        self.assertEqual(held(objects.Graph(1, True, []), [0.0]), [1.0])
+        hard = objects.Graph(4, True, order.edges)
+        hard.found["hamiltonian"] = None                                # the search was cut short: no verdict on "none"
+        with self.assertRaises(objects.NotDecided):
+            held(hard, [cells.NA])
+        self.assertEqual(held(hard, [0.0, 1.0, 2.0, 3.0]), [1.0])
+
+    def test_bisection(self):
+        karate, good = self.tool("networkx", "nx_kernighan_lin", "karate")
+        self.assertEqual(run("kernighan_lin_valid", karate, good), [1.0, 1.0, 1.0])
+        self.assertEqual(run("kernighan_lin_valid", karate, [1.0 - x for x in good]), [1.0, 1.0, 1.0])
+        got = {tuple(run("kernighan_lin_valid", karate, [1.0 - x if v in (0, u) else x for v, x in enumerate(good)]))
+               for u in range(34) if good[u] != good[0]} | {tuple(run("kernighan_lin_valid", karate, [
+                   1.0 - x if v in (9, u) else x for v, x in enumerate(good)])) for u in range(34) if good[u] != good[9]}
+        self.assertEqual(got, {(1.0, 0.0, 0.0), (1.0, 0.0, 1.0)})       # one exchange away, the one back lowers the cut
+        self.assertEqual(run("kernighan_lin_valid", karate, [1.0 - good[0]] + good[1:]), [0.0] * 3)      # 16 and 18
+        self.assertEqual(run("kernighan_lin_valid", karate, [1.0] * 34), [0.0] * 3)
+        # three ties 0-1, 2-3, 4-5 and the start 0 1 2 | 3 4 5, which cuts one; 0 2 4 | 1 3 5 cuts all three
+        ties = objects.Graph(6, False, [(0, 1, 1.0), (2, 3, 1.0), (4, 5, 1.0)])
+        self.assertEqual(run("kernighan_lin_valid", ties, [0.0, 0.0, 0.0, 1.0, 1.0, 1.0]), [1.0, 1.0, 1.0])
+        self.assertEqual(run("kernighan_lin_valid", ties, [0.0, 1.0, 0.0, 1.0, 0.0, 1.0]), [1.0, 0.0, 0.0])
+        # the weights count: of 0-1 (5) and 0-2, 1-3 (1 each), 0 1 | 2 3 cuts two and is best, 0 2 | 1 3 cuts five
+        heavy = objects.Graph(4, False, [(0, 1, 5.0), (0, 2, 1.0), (1, 3, 1.0)], True)
+        self.assertEqual(run("kernighan_lin_valid", heavy, [0.0, 0.0, 1.0, 1.0]), [1.0, 1.0, 1.0])
+        self.assertEqual(run("kernighan_lin_valid", heavy, [0.0, 1.0, 0.0, 1.0]), [1.0, 0.0, 0.0])
+        for lines in ([1.0] * 33, [cells.NA] * 34):
+            with self.assertRaises(objects.ObjectError):
+                run("kernighan_lin_valid", karate, lines)
+        # the start itself, which no single exchange betters, is valid and no more
+        spec = {"check": "kernighan_lin_valid"}
+        flat = [0.0, 0.0, 0.0, 1.0, 1.0, 1.0]
+        self.assertIn("the one the method starts from", objects.judged(spec, ties, {}, flat)[1])
+        self.assertEqual(objects.judged(spec, karate, {}, good)[1], "")
+
     def test_tours(self):
         g, good = self.tool("networkx", "gt_tsp_christofides_tour", "karate")
         self.assertEqual(run("christofides_tour_valid", g, good), [1.0, 1.0, 1.0])

@@ -6,7 +6,7 @@ answer and no tool's is the reference. On some it cannot, and there the answer i
 it from the method, in whole numbers and fractions, never from the agreement of tools. Each rule returns the answer,
 or raises Open with the reason: the method leaves a choice here, or the rule does not decide it within its limits.
 The definition oracles write the answers; the networks they hold on are the definition block's `only_on` and the
-tool's `held_on`, which scripts/forced.py compares with these rules.
+tool's `held_on`, which scripts/forced_answers.py compares with these rules.
 
     merges             every order of the tied merges is followed to its end (greedy modularity)
     one_quality        one partition alone has no merge of two groups that raises the quality (Louvain)

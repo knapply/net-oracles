@@ -10,8 +10,8 @@ covers = ["a unique perfect matching (a path of even order)", "a unique 2-factor
           "an odd number of nodes (no 1-factor)", "a node of degree below 2 (no 2-factor)",
           "directed graphs read as undirected"]
 source = """A k-factor is a spanning k-regular subgraph (Diestel, Graph Theory, 2.1 and 2.4; Tutte 1952). On
-these two graphs each k has at most one factor, so the entry's value is fixed up to the order of
-the edges, which here is increasing (smaller end first, then the larger end); the entry writes, for
+these two graphs each k has at most one factor, so the entry's value is fixed; the edges come in increasing
+order, the smaller end first; the entry writes, for
 k = 1 then 2, the number of edges followed by their ends, or NA for a k with no factor
 (harness/manifest/structure_nx.yaml, st_kfactor_edges)."""
 method = """The simple undirected graph of the fixture. A 1-factor is a perfect matching; a 2-factor is a

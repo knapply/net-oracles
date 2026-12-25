@@ -17,10 +17,10 @@ procedure fixes an order the procedure is traced by hand as printed. No publishe
 graphs."""
 method = """Bipartite entries: the top side is the even nodes (the fixtures carry no node types); no value
 if an edge joins two top nodes or two bottom nodes. nx_hk_mates: each node's mate, NA if unmatched.
-nx_eppstein: the (key, value) pairs of NetworkX's dictionary in order. Clique entries: the simple
+nx_eppstein: (node, mate) of every matched node, in any order. Clique entries: the simple
 undirected graph; max_weight_clique_nodes uses the node weights (7v mod 5) - 1, so nodes 0..9 weigh
 -1 1 3 0 2 -1 1 3 0 2, and lists the clique in the order NetworkX adds it; nx_cliques_order lists the
-cliques of find_cliques then of find_cliques_recursive, each in the order its members were added."""
+cliques of find_cliques and of find_cliques_recursive, in any order."""
 verified_by = ["worked by hand from the definitions and NetworkX's published procedures, step by step as printed"]
 signed_by = []
 
@@ -40,16 +40,12 @@ value = ["NA", 2, 1, 4, 3, 6, 5, 8, 7, "NA"]
 graph = "path10"
 graph_sha256 = "2f5fea11e4a3eb8da501c3e6678366ca3a47aa600dea184f2b2bdbffb40b8223"
 entry = "nx_eppstein"
-derivation = """NetworkX builds a digraph of the edges leaving the top side {0, 2, 4, 6, 8} (in increasing
-order): 0>1, 2>1, 2>3, 4>3, 4>5, 6>5, 6>7, 8>7, 8>9, nodes in the order met 0..9. Its greedy start,
-for each node u in that order and its first successor v not yet a key, sets matching[v] = u: 1:0, 3:2,
-5:4, 7:6, 9:8, already perfect. The layering finds no free top node, so it adds the reverse of each
-pair in the dictionary's order: 0:1, 2:3, 4:5, 6:7, 8:9. Pairs in order: (1,0) (3,2) (5,4) (7,6) (9,8)
-(0,1) (2,3) (4,5) (6,7) (8,9)."""
-value = [[1, 0], [3, 2], [5, 4], [7, 6], [9, 8], [0, 1], [2, 3], [4, 5], [6, 7], [8, 9]]
+derivation = """The one perfect matching {0-1, 2-3, 4-5, 6-7, 8-9} of the case above, as (node, mate) of every
+node, in increasing order (the order is not part of the answer)."""
+value = [[0, 1], [1, 0], [2, 3], [3, 2], [4, 5], [5, 4], [6, 7], [7, 6], [8, 9], [9, 8]]
 [[case.plant]]
-why = "top nodes as keys first"
-value = [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9], [1, 0], [3, 2], [5, 4], [7, 6], [9, 8]]
+why = "the other alternate edges, leaving 0 and 9 unmatched"
+value = [[1, 2], [2, 1], [3, 4], [4, 3], [5, 6], [6, 5], [7, 8], [8, 7]]
 
 [[case]]
 graph = "two_triangles_isolate"

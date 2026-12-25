@@ -1028,9 +1028,7 @@ items = [
 from = "item"
 why = "The networks are new. The tool's answer follows its node order there: its own procedure, run with the nodes renamed, gives another answer, found by scripts/order_dependence.py."
 items = [
-  "st_chordal_order/networkx: differs_on: + cut_node_multi, two_cliques, twomode_split",
   "st_hampath/networkx: differs_on: + repeated_arc_dir",
-  "st_mwm_pairs/networkx: differs_on: + cut_node_multi, repeated_arc_dir, two_cliques, twomode_split",
 ]
 
 [[loosened]]
@@ -1089,13 +1087,6 @@ items = [
 
 [[loosened]]
 from = "item"
-why = "Each of these entries has no second source, for the reason written beside it. Of the 35 added, 25 rows of NetworkX lost their value when its answer stopped being the reference where the definition singles none out (differs_on: renaming the nodes changes it). A reason moves no count of uncorroborated or no-reference entries; it only says why, and `check` refuses it on an entry that gains a source."
-items = [
-  "agreement/no_second_source.toml: [[entry]]: + entry=ap_nx_anneal kind=seeded, entry=ap_nx_ramsey kind=heuristic, entry=ap_tw_min_degree kind=heuristic, entry=bcapprox_spread kind=bound, entry=core_periphery_weighted kind=in_house, entry=ergm_fit_exact5_dir_gwesp kind=in_house and 29 more (2cf623e20d)",
-]
-
-[[loosened]]
-from = "item"
 why = "The four planted faults now start from the true counts and must bring a problem that the unplanted check does not have. The old lines took the committed pin, so a count standing below it let one plant pass unseen, and a count standing above it made another look caught though it did nothing (scripts/tests/test_corroboration.py WorkflowPlants)."
 items = [
   "corroboration.yml: commands: - grep -q '^problem: uncorroborated_entries rose to' planted.txt",
@@ -1108,10 +1099,38 @@ items = [
 
 [[loosened]]
 from = "item"
+why = "These rows had no reference: NetworkX's answer in NetworkX's order was compared with nothing. Where the answer is unique up to the order in which it is written or the numbers its groups carry, the definition now gives it (harness/forced.py), and the comparison leaves that order out: the maximal cliques as sets, a matching's (node, mate) pairs and a triple's nodes in increasing order, the communities as a partition."
+items = [
+  "nx_cliques_order: compare: none -> sets",
+  "nx_eppstein: compare: none -> sorted",
+  "nx_louvain_seeded: compare: none -> partition",
+  "nx_naive_greedy_exact: compare: none -> partition",
+  "st_asteroidal: compare: none -> sorted",
+  "st_chordal_order: compare: none -> sets",
+]
+
+[[loosened]]
+from = "item"
+why = "NetworkX's answer follows its node order there: its own procedure, run with the nodes renamed, gives another answer, found by scripts/order_dependence.py. The lists hold fewer networks than before, because an answer that only changes its order counts no more (st_chordal_order, st_mwm_pairs). On real_weights_und the method of Kernighan and Lin has one answer, and NetworkX's documented modification of it another, of a larger cut."
+items = [
+  "nx_kernighan_lin/networkx: differs_on: + florentine, gnp_und_sparse, les_miserables, multi_loops_und, real_small_senate_month, real_weights_und and 3 more (4022157c51)",
+  "st_chordal_order/networkx: differs_on: + twomode_split",
+  "st_mwm_pairs/networkx: differs_on: + two_cliques, twomode_split",
+]
+
+[[loosened]]
+from = "item"
 why = "The step called its fixtures by `ls`, which took LICENCES.txt for a network, and it went on to the coverage whatever verify answered. The names come from the runner now (runner.replay fixtures), verify's own exit code is read, and anything above 1 (nothing judged) ends the step with verify's sentence."
 items = [
   "replay.yml: commands: - echo \"verify exit $?\"",
   "replay.yml: commands: - python -m runner verify --candidate cand --refs harness --pin --jobs 4... (b6ae04c11e)",
+]
+
+[[loosened]]
+from = "item"
+why = "Each of these entries has no second source, for the reason written beside it. A reason moves no count of uncorroborated or no-reference entries; it only says why, and `check` refuses it on an entry that gains a source. The 24 whose method leaves no choice on some networks have a value there by now (harness/forced.py), and their reasons are gone."
+items = [
+  "agreement/no_second_source.toml: [[entry]]: + entry=ap_nx_anneal kind=seeded, entry=bcapprox_spread kind=bound, entry=core_periphery_weighted kind=in_house, entry=ergm_fit_exact5_dir_gwesp kind=in_house, entry=ergm_fit_exact5_dir_ttriple kind=in_house, entry=infomap_codelength kind=seeded and 5 more (8befab12c0)",
 ]
 
 [[loosened]]
@@ -1790,8 +1809,6 @@ items = [
   "modularity_weighted/sknetwork: undefined_when: + edgeless",
   "network_error_model/sna: differs_on: + cut_node_multi, repeated_arc_dir, two_cliques",
   "network_lag_model_weighted/definition: undefined_when: + edgeless, null_graph, one_node, two_nodes",
-  "nx_cliques_order/networkx: differs_on: + cut_node_multi, davis_twomode, florentine, gnp_und_dense, gnp_und_sparse, karate and 16 more (fedfd2ce90)",
-  "nx_cliques_order/networkx: differs_when: + undirected",
   "nx_edge_betweenness_partition/definition: undefined_on: + complete5_dir, complete6, cut_node_multi, cycle7_dir, path10, real_small_bea_use71 and 9 more (d6c76da5f1)",
   "nx_edge_betweenness_partition/definition: undefined_when: + null_graph, one_node, two_nodes",
   "nx_edge_betweenness_partition/networkx: undefined_on: + complete5_dir, complete6, cut_node_multi, cycle7_dir, path10, real_small_bea_use71 and 9 more (d6c76da5f1)",
@@ -1819,7 +1836,6 @@ items = [
   "nx_hk_mates/networkx: differs_when: + undirected",
   "nx_hk_mates/networkx: undefined_on: + complete6, florentine, gnp_und_dense, gnp_und_sparse, karate, kite and 7 more (2c18fa3d7c)",
   "nx_hk_mates/networkx: undefined_when: + loops",
-  "nx_kernighan_lin/networkx: differs_on: + florentine, gnp_und_sparse, les_miserables, multi_loops_und, real_small_senate_month, twomode_weighted and 2 more (83dd19aa27)",
   "nx_kernighan_lin/networkx: differs_when: + undirected",
   "nx_kernighan_lin/networkx: undefined_when: + null_graph, one_node",
   "nx_label_propagation/networkx: differs_on: + cut_node_multi, cycle7_dir, davis_twomode, florentine, gnp_dir_sparse, gnp_und_sparse and 19 more (d4aea1bd50)",

@@ -2,35 +2,35 @@
  "schema": 1,
  "networks": 41,
  "entries": {
-  "measures": 1531,
+  "measures": 1533,
   "readings": 231
  },
  "applies": {
-  "measures": 49992,
+  "measures": 50033,
   "readings": 6807
  },
  "measures": {
   "cells": {
-   "value": 41195,
+   "value": 41436,
    "bound": 843,
-   "tested": 877,
-   "untested": 313,
-   "missing": 361,
+   "tested": 673,
+   "untested": 276,
+   "missing": 401,
    "not_computed": 662,
    "outside": 179,
-   "undefined": 1968,
+   "undefined": 1969,
    "elsewhere": 3594
   },
   "sides": {
-   "value": 96472,
+   "value": 96713,
    "bound": 1050,
-   "tested": 3733,
-   "untested": 763,
-   "missing": 7861,
+   "tested": 3529,
+   "untested": 726,
+   "missing": 8196,
    "not_computed": 2560,
    "outside": 303,
-   "undefined": 7545,
-   "elsewhere": 8184
+   "undefined": 6723,
+   "elsewhere": 8753
   }
  },
  "readings": {
