@@ -390,8 +390,9 @@ def work_flags(cells, meas):
             f = reference_flag(c | {"digest": d}, meas) if work.get("reference") else \
                 next((f"unequal-work ({k} {d.get(k)} vs {c['digest'].get(k)} on its first call)" for k in chk
                       if not close(d.get(k), (c.get("digest") or {}).get(k), float(chk[k]))), None)
-            if f:
-                out[id(c)].append("unequal-work (after a timed call: " + f.partition(" (")[2])
+            if f and f != (reference_flag(c, meas) if work.get("reference") else None):  # not what its first answer gets anyway
+                kind, _, why = f.partition(" (")  # one that cannot be held to anything is unproven, not wrong
+                out[id(c)].append(f"{kind} (after a timed call: {why}")
                 break
         if c["status"] == "ok":
             by_class[declared_class(meas, c)].append(c)

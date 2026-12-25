@@ -83,6 +83,17 @@ class Replicates(unittest.TestCase):
                     self.assertTrue(v.startswith("no ratio: " + flag) and v.endswith(f"in {len(at)} of 3"), v)
                     self.assertEqual(n, f"{3 - len(at) if change is unfinished else 3} of 3")
 
+    def test_answers_nothing_can_be_held_to_are_unproven_not_wrong(self):
+        # networkit draws new betweenness sources in every call: each answer differs, and none can be judged
+        c = cell("networkit", entry="betweenness", mode="one", digest={"sum_sampled": 83568.0}, answers_checked=7,
+                 other_digests=[{"sum_sampled": 71360.0}, {"sum_sampled": 71136.0}])
+        V.analyse({}, [c], MEAS)
+        self.assertEqual([f.partition(" (")[0] for f in c["flags"] if "work" in f], ["work-unproven"], c["flags"])
+        c = three("networkx")[0]  # an answer after a timed call that lacks what the first one showed
+        c.update(answers_checked=7, other_digests=[{"reached": 4}])
+        V.analyse({}, [c], MEAS)
+        self.assertTrue([f for f in c["flags"] if f.startswith("work-unproven (after a timed call: its digest lacks")], c["flags"])
+
     def test_the_worst_flag_is_the_one_shown(self):
         cells = three("networkx", busy, (0, 1), inner=0.3)
         wrong(cells[2])
