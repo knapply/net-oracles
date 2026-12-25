@@ -280,6 +280,7 @@ assort_degree_pearson:
         tolerance for the tool.
 
 assort_attribute:
+  non_numbers: [nan]
   params: {fn: assort, coefficient: attribute}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
@@ -288,8 +289,14 @@ assort_attribute:
       call: "(trace e - sum a b) / (1 - sum a b) of the normalized label mixing matrix (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.attribute_assortativity_coefficient(G, 'label')"
+      expect: [{values: [0]}]
+      differs_when: [edgeless]
+      reason: >-
+        Without edges the mixing matrix is empty and the coefficient is 0/0. NetworkX sums an empty
+        matrix to 0 and returns (0 - 0) / (1 - 0) = 0; its documentation does not say so.
 
 assort_attribute_subset:
+  non_numbers: [nan]
   params: {fn: assort, coefficient: attribute, subset: true}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
@@ -298,6 +305,12 @@ assort_attribute_subset:
       call: "nominal coefficient over arcs leaving even nodes (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.attribute_assortativity_coefficient(G, 'label', nodes = even nodes)"
+      expect: [{values: [0]}]
+      differs_when: [edgeless, isolates, not_strongly_connected]
+      reason: >-
+        Where no edge leaves a node of the set (no edges, or every even node an isolate or a sink)
+        the mixing matrix is empty and the coefficient 0/0. NetworkX sums an empty matrix to 0 and
+        returns (0 - 0) / (1 - 0) = 0; its documentation does not say so.
 
 assort_numeric:
   non_numbers: [nan]
@@ -334,6 +347,7 @@ assort_numeric_subset:
       call: "g.assortativity(values, values_in, directed = True) over the arcs that leave an even node, the values (7 v) % 5"
 
 avg_nbr_deg:
+  non_numbers: [nan]
   params: {fn: avg_nbr_deg}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
@@ -342,18 +356,20 @@ avg_nbr_deg:
       call: "mean target degree over arcs from each node, divided by its source degree (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_neighbor_degree(G)"
-      expect: [{le: true}]
-      differs_when: [multi_edges, loops]
+      expect: [{le: true}, {values: [0]}]
+      differs_when: [multi_edges, loops, isolates, not_strongly_connected]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
         multiplicity; the definition counts every parallel edge in both. The sum over distinct
         neighbours is never above the sum over every parallel edge, and the divisor is the same.
         A self-loop of an undirected graph adds 2 to a node's degree but NetworkX adds its neighbour
         once (finding F211).
+        A node without neighbours has no mean (0/0, nan); NetworkX gives it 0.
     graphtool:
-      call: "graph_tool.correlations.avg_neighbor_corr(g, node, degree), one bin per node, g the arcs from each node to its neighbours and the degrees those of the whole graph; 0 without neighbours"
+      call: "graph_tool.correlations.avg_neighbor_corr(g, node, degree), one bin per node, g the arcs from each node to its neighbours and the degrees those of the whole graph; no value (nan) without neighbours"
 
 avg_nbr_deg_in_in:
+  non_numbers: [nan]
   params: {fn: avg_nbr_deg, source: in, target: in}
   applies_to: directed
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
@@ -362,15 +378,17 @@ avg_nbr_deg_in_in:
       call: "over predecessors, in-degrees (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_neighbor_degree(G, source = 'in', target = 'in')"
-      expect: [{le: true}]
-      differs_when: [multi_edges]
+      expect: [{le: true}, {values: [0]}]
+      differs_when: [multi_edges, isolates, not_strongly_connected]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
         multiplicity; the definition counts every parallel edge in both. The sum over distinct
         neighbours is never above the sum over every parallel edge, and the divisor is the same.
+        A node without neighbours has no mean (0/0, nan); NetworkX gives it 0.
     graphtool:
-      call: "graph_tool.correlations.avg_neighbor_corr(g, node, degree), one bin per node, g the arcs from each node to its neighbours (predecessors) and the degrees those of the whole graph; 0 without neighbours"
+      call: "graph_tool.correlations.avg_neighbor_corr(g, node, degree), one bin per node, g the arcs from each node to its neighbours (predecessors) and the degrees those of the whole graph; no value (nan) without neighbours"
 avg_nbr_deg_total:
+  non_numbers: [nan]
   params: {fn: avg_nbr_deg, source: in+out, target: in+out}
   applies_to: directed
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
@@ -379,15 +397,17 @@ avg_nbr_deg_total:
       call: "over successors and predecessors, total degrees (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_neighbor_degree(G, source = 'in+out', target = 'in+out')"
-      expect: [{le: true}]
-      differs_when: [multi_edges]
+      expect: [{le: true}, {values: [0]}]
+      differs_when: [multi_edges, isolates]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
         multiplicity; the definition counts every parallel edge in both. The sum over distinct
         neighbours is never above the sum over every parallel edge, and the divisor is the same.
+        A node without neighbours has no mean (0/0, nan); NetworkX gives it 0.
     graphtool:
-      call: "graph_tool.correlations.avg_neighbor_corr(g, node, degree), one bin per node, g the arcs from each node to its neighbours (both ways) and the degrees those of the whole graph; 0 without neighbours"
+      call: "graph_tool.correlations.avg_neighbor_corr(g, node, degree), one bin per node, g the arcs from each node to its neighbours (both ways) and the degrees those of the whole graph; no value (nan) without neighbours"
 avg_nbr_deg_out_in:
+  non_numbers: [nan]
   params: {fn: avg_nbr_deg, source: out, target: in}
   applies_to: directed
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
@@ -396,15 +416,17 @@ avg_nbr_deg_out_in:
       call: "over successors, in-degrees (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_neighbor_degree(G, source = 'out', target = 'in')"
-      expect: [{le: true}]
-      differs_when: [multi_edges]
+      expect: [{le: true}, {values: [0]}]
+      differs_when: [multi_edges, isolates, not_strongly_connected]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
         multiplicity; the definition counts every parallel edge in both. The sum over distinct
         neighbours is never above the sum over every parallel edge, and the divisor is the same.
+        A node without neighbours has no mean (0/0, nan); NetworkX gives it 0.
     graphtool:
-      call: "graph_tool.correlations.avg_neighbor_corr(g, node, degree), one bin per node, g the arcs from each node to its neighbours (successors) and the degrees those of the whole graph; 0 without neighbours"
+      call: "graph_tool.correlations.avg_neighbor_corr(g, node, degree), one bin per node, g the arcs from each node to its neighbours (successors) and the degrees those of the whole graph; no value (nan) without neighbours"
 avg_nbr_deg_weighted:
+  non_numbers: [nan]
   params: {fn: avg_nbr_deg, weighted: true}
   applies_to: any
   requires_weights: true
@@ -415,7 +437,7 @@ avg_nbr_deg_weighted:
     networkx:
       call: "nx.average_neighbor_degree(G, weight = 'weight')"
       expect: [{same_as: definition/avg_nbr_deg_weighted_as_networkx}]
-      differs_when: [multi_edges, loops]
+      differs_when: [multi_edges, loops, isolates, not_strongly_connected, zero_weights, negative_weights]
       witness: [cx_cfb_weighted--networkx--079b68b6]
       reason: >-
         On a multigraph NetworkX does not see the weights: for each neighbour it asks the dictionary of
@@ -424,8 +446,11 @@ avg_nbr_deg_weighted:
         parallel edge.
         A self-loop of an undirected graph adds 2 to a node's degree but NetworkX adds its neighbour
         once (finding F211).
+        A node without neighbours has no mean (0/0, nan); NetworkX gives it 0. The same where the
+        weights at a node add up to 0.
 
 avg_nbr_deg_subset:
+  non_numbers: [nan]
   params: {fn: avg_nbr_deg, subset: true}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
@@ -434,28 +459,30 @@ avg_nbr_deg_subset:
       call: "the even nodes' values (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_neighbor_degree(G, nodes = even nodes)"
-      expect: [{le: true}]
-      differs_when: [multi_edges, loops]
+      expect: [{le: true}, {values: [0]}]
+      differs_when: [multi_edges, loops, isolates, not_strongly_connected]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
         multiplicity; the definition counts every parallel edge in both. The sum over distinct
         neighbours is never above the sum over every parallel edge, and the divisor is the same.
         A self-loop of an undirected graph adds 2 to a node's degree but NetworkX adds its neighbour
         once (finding F211).
+        A node without neighbours has no mean (0/0, nan); NetworkX gives it 0.
     graphtool:
-      call: "graph_tool.correlations.avg_neighbor_corr(g, even node, degree), one bin per node, g the arcs from each node to its neighbours and the degrees those of the whole graph; 0 without neighbours"
+      call: "graph_tool.correlations.avg_neighbor_corr(g, even node, degree), one bin per node, g the arcs from each node to its neighbours and the degrees those of the whole graph; no value (nan) without neighbours"
 
 avg_deg_conn:
+  non_numbers: [nan]
   params: {fn: avg_deg_conn}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
   oracles:
     definition:
-      call: "per total degree k: sum of the neighbours' total degrees (successors and predecessors when directed) over the sum of degrees (assortativity_definition_oracle.py)"
+      call: "per total degree k: the mean, over the nodes of that degree, of the average total degree of a node's neighbours (successors and predecessors when directed); nan for a degree with a node that has no neighbour (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_degree_connectivity(G)"
       expect: [{same_as: definition/avg_deg_conn_as_networkx}]
-      differs_when: [multi_edges, directed, loops]
+      differs_when: [multi_edges, directed, loops, isolates]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
         multiplicity; the definition counts every parallel edge in both. On a directed graph, with
@@ -467,10 +494,12 @@ avg_deg_conn:
         k_nn(2) = 1 (node 0 has the neighbours 1 and 2, of degree 1).
         A self-loop of an undirected graph adds 2 to a node's degree but NetworkX adds its neighbour
         once (finding F211).
+        A degree whose nodes have no neighbour has no mean (0/0, nan); NetworkX gives it 0.
     graphtool:
-      call: "graph_tool.correlations.avg_neighbor_corr(g, degree, degree), one bin per degree, g read without directions; 0 at degree 0"
+      call: "graph_tool.correlations.avg_neighbor_corr(g, degree, degree), one bin per degree, g read without directions; no value (nan) at degree 0"
 
 avg_deg_conn_out_out:
+  non_numbers: [nan]
   params: {fn: avg_deg_conn, source: out, target: out}
   applies_to: directed
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
@@ -479,15 +508,17 @@ avg_deg_conn_out_out:
       call: "successors, out-degrees (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_degree_connectivity(G, source = 'out', target = 'out')"
-      expect: [{le: true}]
-      differs_when: [multi_edges]
+      expect: [{le: true}, {values: [0]}]
+      differs_when: [multi_edges, isolates, not_strongly_connected]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
         multiplicity; the definition counts every parallel edge in both. The sum over distinct
         neighbours is never above the sum over every parallel edge, and the divisor is the same.
+        A degree whose nodes have no neighbour has no mean (0/0, nan); NetworkX gives it 0.
     graphtool:
-      call: "graph_tool.correlations.avg_neighbor_corr(g, out-degree, degree), one bin per degree, g the arcs from each node to its neighbours (successors) and the degrees those of the whole graph; 0 without neighbours"
+      call: "graph_tool.correlations.avg_neighbor_corr(g, out-degree, degree), one bin per degree, g the arcs from each node to its neighbours (successors) and the degrees those of the whole graph; no value (nan) without neighbours"
 avg_deg_conn_in_in:
+  non_numbers: [nan]
   params: {fn: avg_deg_conn, source: in, target: in}
   applies_to: directed
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
@@ -496,27 +527,37 @@ avg_deg_conn_in_in:
       call: "predecessors, in-degrees (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_degree_connectivity(G, source = 'in', target = 'in')"
-      expect: [{le: true}]
-      differs_when: [multi_edges]
+      expect: [{le: true}, {values: [0]}]
+      differs_when: [multi_edges, isolates, not_strongly_connected]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
         multiplicity; the definition counts every parallel edge in both. The sum over distinct
         neighbours is never above the sum over every parallel edge, and the divisor is the same.
+        A degree whose nodes have no neighbour has no mean (0/0, nan); NetworkX gives it 0.
     graphtool:
-      call: "graph_tool.correlations.avg_neighbor_corr(g, in-degree, degree), one bin per degree, g the arcs from each node to its neighbours (predecessors) and the degrees those of the whole graph; 0 without neighbours"
+      call: "graph_tool.correlations.avg_neighbor_corr(g, in-degree, degree), one bin per degree, g the arcs from each node to its neighbours (predecessors) and the degrees those of the whole graph; no value (nan) without neighbours"
 avg_deg_conn_weighted:
+  non_numbers: [nan]
   params: {fn: avg_deg_conn, weighted: true}
   applies_to: any
   requires_weights: true
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
   oracles:
     definition:
-      call: "weighted sums over weighted degrees, successors and predecessors when directed (assortativity_definition_oracle.py)"
+      call: "Barrat et al. (2004): per total degree k, the mean over the nodes i of that degree of k^w_nn,i = sum_j w_ij k_j / s_i (successors and predecessors when directed); nan for a degree with a node whose strength is 0 (assortativity_definition_oracle.py)"
     networkx:
       call: "nx.average_degree_connectivity(G, weight = 'weight')"
       expect: [{same_as: definition/avg_deg_conn_weighted_as_networkx}]
-      differs_when: [multi_edges, directed, loops]
+      differs_when: [directed, undirected]
+      everywhere: >-
+        no tag says that two nodes of one degree have neighbours of different degrees and strengths
+        of their own; a graph without such a pair is the exception
       reason: >-
+        NetworkX adds up the weighted sums w_ij k_j of all nodes of degree k and divides by their
+        strengths added up: a mean over the ends of their edges, in which a node counts by its
+        strength, where the definition is the mean over the nodes, as NetworkX's own documentation
+        words it (finding F390). On the edges 0-1 (1), 1-2 (1), 3-4 (3) the nodes of degree 1 have
+        2, 2, 1 and 1, mean 1.5; NetworkX gives (2 + 2 + 3 + 3) / 8 = 1.25.
         On a multigraph NetworkX's numerator ignores the weights (each
         distinct neighbour's degree is added once, unweighted) while its
         denominator is the weighted degree: the path 0 - 1 - 2 with weights
@@ -533,10 +574,21 @@ avg_deg_conn_weighted:
         and k_nn(2) = 1 (node 0 has the neighbours 1 and 2, of degree 1).
         A self-loop of an undirected graph adds 2 to a node's degree but NetworkX adds its neighbour
         once (finding F211).
+        A degree whose nodes have no neighbour has no mean (0/0, nan); NetworkX gives it 0.
     graphtool:
-      call: "graph_tool.correlations.avg_neighbor_corr(g, degree, degree, weight), one bin per degree, g read without directions; no value where the weights at some degree add up to 0"
+      call: "graph_tool.correlations.avg_neighbor_corr(g, degree, degree, weight), one bin per degree, g read without directions; no value (nan) at degree 0; no value at all where the weights at some degree add up to 0"
+      expect: [{same_as: definition/avg_deg_conn_weighted_as_graphtool}]
+      differs_when: [directed, undirected]
+      everywhere: >-
+        no tag says that two nodes of one degree have neighbours of different degrees and strengths
+        of their own; a graph without such a pair is the exception
+      reason: >-
+        avg_neighbor_corr averages over the edges whose source falls in a bin, each by its weight,
+        so a node counts by its strength; the definition is the mean over the nodes of the degree.
+        On the edges 0-1 (1), 1-2 (1), 3-4 (3) that is 1.25 against 1.5 at degree 1.
 
 avg_deg_conn_subset:
+  non_numbers: [nan]
   params: {fn: avg_deg_conn, subset: true}
   applies_to: any
   tolerance: {rel: 1.0e-9, abs: 1.0e-12}
@@ -546,7 +598,7 @@ avg_deg_conn_subset:
     networkx:
       call: "nx.average_degree_connectivity(G, nodes = even nodes)"
       expect: [{same_as: definition/avg_deg_conn_subset_as_networkx}]
-      differs_when: [multi_edges, directed, loops]
+      differs_when: [multi_edges, directed, loops, isolates]
       reason: >-
         On a multigraph NetworkX sums over distinct neighbours while dividing by the degree with
         multiplicity; the definition counts every parallel edge in both. On a directed graph, with
@@ -558,5 +610,6 @@ avg_deg_conn_subset:
         k_nn(2) = 1 (node 0 has the neighbours 1 and 2, of degree 1).
         A self-loop of an undirected graph adds 2 to a node's degree but NetworkX adds its neighbour
         once (finding F211).
+        A degree whose nodes have no neighbour has no mean (0/0, nan); NetworkX gives it 0.
     graphtool:
       call: "graph_tool.correlations.avg_neighbor_corr(h, degree, degree), one bin per degree: h the arcs that leave an even node, the degrees those of the whole graph read without directions"

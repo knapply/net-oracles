@@ -16,6 +16,7 @@ oracle. Inputs and encodings: manifest/community_nx.yaml.
 from __future__ import annotations
 
 import itertools
+import math
 import sys
 from collections import deque
 from fractions import Fraction
@@ -238,7 +239,7 @@ def _mod(fx, e):
             inside[lab[a]] = inside.get(lab[a], Fraction(0)) + x
     total = sum(outd)
     if total == 0:
-        return [0.0]
+        return [math.nan]       # shares of no edges: 0/0
     q = Fraction(0)
     for c in set(lab):
         members = [v for v in range(fx.n) if lab[v] == c]
@@ -265,7 +266,7 @@ def _om(fx, e):
             deg[v] += 1
     dsum = sum(deg)
     if dsum == 0:
-        return [0.0]
+        return [math.nan]
     total = Fraction(0)
     for c in cover:
         lt = sum(Fraction(1, s[a] * s[b]) for a, b in (tuple(x) for x in edges)

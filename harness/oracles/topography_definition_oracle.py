@@ -191,7 +191,10 @@ def harmonic(n, d, normalized, und=None):
         if any(d[i][j] == 0 for j in range(n) if j != i and d[i][j] is not INF):
             return None
         h = sum((1 / d[i][j] for j in range(n) if j != i and d[i][j] is not INF), Fraction(0))
-        if normalized and n > 1:
+        if normalized:
+            if n == 1:
+                out.append(UNDEFINED)       # 0/0: no other node to average over
+                continue
             h /= n - 1
         out.append(float(h))
     return out
@@ -239,14 +242,16 @@ def fragmentation(fx, kind):
 
 # ---- Density -----------------------------------------------------------------
 
-def density(fx, loops, simple):
+def density(fx, loops, simple, count_loops=False):
+    """Ties over possible ties. A loop is a possible tie only with `loops`, and is counted only then;
+    `count_loops` counts it over the pairs of distinct nodes too (density_as_igraph)."""
     n = fx.n
     if simple:
         pairs = {(a, b) if fx.directed else tuple(sorted((a, b)))
                  for a, b in zip(fx.src, fx.tgt) if a != b}
         m = len(pairs)
     else:
-        m = len(fx.src)
+        m = sum(1 for a, b in zip(fx.src, fx.tgt) if a != b or loops or count_loops)
     if n == 0 or (n == 1 and not loops):
         return UNDEFINED
     if fx.directed:
@@ -526,7 +531,7 @@ def determined(m, vals, vecs, k, symmetric):
 def compute(fx, e):
     fn = e["fn"]
     if fn == "density":
-        return [density(fx, e["loops"], e.get("simple", False))]
+        return [density(fx, e["loops"], e.get("simple", False), e.get("count_loops", False))]
     if fn == "components":
         return membership(fx, e["kind"])
     if fn == "fragmentation":

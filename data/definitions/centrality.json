@@ -661,7 +661,7 @@
     },
     {
      "case": "zero_weights",
-     "definition_gives": "Outside the domain stated by Brandes (2001), which requires positive lengths: with zero-length edges many paths tie and the path count is not covered by the proof."
+     "definition_gives": "Outside the domain stated by Brandes (2001), whose recurrence requires positive lengths. The definition itself still holds: a path visits no node twice, so with lengths of 0 and above the shortest paths between two nodes are finite in number and can be listed (0-1 of length 1, 1-2 of length 0: \\(C_B=0,1,0\\)). Counting walks instead gives infinitely many round a cycle of length 0."
     },
     {
      "case": "negative_weights",
@@ -2044,7 +2044,7 @@
       "any",
       "normalized"
      ],
-     "where": "Variation of the node scores around the largest, as a share of the largest variation possible; 0 for a graph in which all scores are equal, 1 for a star."
+     "where": "Variation of the node scores around the largest, as a share of the largest variation possible; 0 for a graph in which all scores are equal, 1 for a star when the scores are degree, betweenness or closeness and the maximum is that of simple graphs."
     },
     {
      "name": "Theoretical maximum, degree (undirected)",
@@ -2078,7 +2078,7 @@
      "applies_to": [
       "undirected"
      ],
-     "where": "The value recorded for the convention that scales scores to maximum 1; it is 0 for \\(n=2\\)."
+     "where": "The value recorded for the convention that scales scores to maximum 1; it is 0 for \\(n=2\\). Freeman gives none for this centrality, and no star reaches it: the index is 0.691 for the star on six nodes."
     }
    ],
    "variants": {
@@ -2086,7 +2086,7 @@
     "centralization_tmax": "The theoretical maximum \\(T_{\\max}\\) alone, for a given measure and \\(n\\).",
     "centralization:betweenness": "Centralization of betweenness: the formula with the betweenness maximum above.",
     "centralization:closeness": "Centralization of (normalized) closeness with the closeness maximum above.",
-    "centralization:degree": "Centralization of degree (in, out or total) with the degree maximum above.",
+    "centralization:degree": "Centralization of degree (in, out or total) with the degree maximum above. Where loops are counted as possible ties the divisor is \\(n(n-1)\\) for undirected graphs, and a star no longer gives 1 (0.667 on six nodes): another index, stated wherever it is meant.",
     "centralization_eigenvector": "Centralization of eigenvector centrality with the eigenvector maximum above; the leading eigenvector must be unique."
    },
    "edge_cases": [
@@ -2141,7 +2141,7 @@
     },
     {
      "case": "edgeless",
-     "definition_gives": "All scores equal (degree, betweenness), numerator 0: centralization 0 for \\(n\\ge 3\\). Closeness and eigenvector scores are undefined without edges.",
+     "definition_gives": "All scores equal (degree, betweenness), numerator 0: centralization 0 for \\(n\\ge 3\\). Closeness and eigenvector scores are undefined without edges, and so is their centralization.",
      "tools": {
       "igraph": {
        "status": "agrees",
@@ -2207,7 +2207,7 @@
     },
     {
      "case": "star",
-     "definition_gives": "Centralization 1 by construction.",
+     "definition_gives": "1 by construction for degree (loops not possible), betweenness and closeness, whose maxima are the sums of the star. Not for the eigenvector form, nor for a degree maximum that allows loops.",
      "tools": {
       "igraph": {
        "status": "agrees",
@@ -4119,10 +4119,9 @@
        "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "sna": {
-       "status": "differs",
-       "behaviour": "For a single node sna divides 0 by n - 1 = 0 and reports NaN; igraph and the reference value report 0, since there are no other nodes.",
-       "source": "conventions.json harmonic / harmonic_normalized",
-       "measure": "harmonic"
+       "status": "agrees",
+       "behaviour": "No difference from the reference value on the compared inputs of this kind (pair, single_node).",
+       "source": "harness/golden and harness/manifest (the outputs compared)"
       },
       "jgrapht": {
        "status": "agrees",
@@ -7026,7 +7025,7 @@
     },
     {
      "case": "self_loops",
-     "definition_gives": "The diagonal of \\(A\\) enters the series."
+     "definition_gives": "The relation \\(R\\) of the paper has a zero diagonal, a node having no tie to itself; loops are left out before the formula is applied."
     },
     {
      "case": "multi_edges",
@@ -7034,7 +7033,7 @@
     },
     {
      "case": "direction",
-     "definition_gives": "Directed graphs use the transpose of the adjacency matrix by convention of the paper (scores flow from in-neighbours)."
+     "definition_gives": "\\(A_{ij}\\) is the tie from \\(i\\) to \\(j\\) and \\(A\\mathbf 1\\) its row sums, so a node's score comes from the nodes it points to: on the arcs \\(0\\to1\\to2\\) node 2, which points to nobody, scores 0. Scoring by incoming ties takes \\(A^{\\mathsf T}\\)."
     },
     {
      "case": "weights",
@@ -7042,7 +7041,7 @@
     },
     {
      "case": "parameter_domain",
-     "definition_gives": "\\(\\beta=1/\\lambda_i\\) makes \\(I-\\beta A\\) singular and the scores undefined; \\(|\\beta|>1/|\\lambda_1|\\) makes the series diverge although the linear solution may exist."
+     "definition_gives": "\\(\\beta=1/\\lambda_i\\) makes \\(I-\\beta A\\) singular and the scores undefined; \\(|\\beta|>1/|\\lambda_1|\\) makes the series diverge although the linear solution may exist. Without a cycle \\(\\lambda_1=0\\) and every \\(\\beta\\) is allowed: a \\(\\beta\\) stated as a fraction of \\(1/\\lambda_1\\) then has no value, and the values given here take the fraction itself."
     }
    ],
    "references": [
@@ -7892,7 +7891,7 @@
     },
     {
      "case": "parameter_domain",
-     "definition_gives": "\\(\\alpha\\ge 1/\\lambda_1\\): the series diverges; the tool must choose \\(\\alpha\\) below the reciprocal of the largest eigenvalue."
+     "definition_gives": "The series needs \\(\\alpha<1/\\lambda_1\\). Without a cycle \\(\\lambda_1=0\\) and every \\(\\alpha\\) is allowed: an \\(\\alpha\\) stated as a fraction of \\(1/\\lambda_1\\) then has no value, and the values given here take the fraction itself (0.5 for one half)."
     }
    ],
    "references": [

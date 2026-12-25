@@ -93,7 +93,7 @@ sna_values <- function(spec, binary, valued, meta) {
 
 # R's own correlation of the profiles. The own cells are missing (NA), so that the pairs of values cor()
 # keeps for nodes i and j are those of the rows and columns k != i, j. A profile that does not vary has
-# no correlation: NaN under `undefined: missing`, and no value at all for the entry that puts 0 there.
+# no correlation: NaN.
 stats_values <- function(spec, binary, meta) {
   e <- spec$params
   if (!identical(e$fn, "structural_equivalence") || !identical(e$method, "correlation") || meta$n < 1) {
@@ -102,7 +102,6 @@ stats_values <- function(spec, binary, meta) {
   m <- binary
   diag(m) <- NA
   r <- unname(suppressWarnings(stats::cor(rbind(t(m), m), use = "pairwise.complete.obs")))
-  if (!identical(e$undefined, "missing") && anyNA(r)) return(NULL)
   r[is.na(r)] <- NaN
   r
 }

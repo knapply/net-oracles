@@ -272,14 +272,11 @@ edge_betweenness_weighted:
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [negative_weights]
       undefined_reason: >-
-        bea_use71, senate_month, state_migration: zero weights taken as path lengths. Counting
-        shortest paths (Brandes) needs strictly positive lengths, and igraph refuses zero or
-        negative ones ('Weight vector must be positive'): zero-length arcs make the number of
-        shortest paths between two nodes undefined (a zero-length cycle gives infinitely many
-        shortest walks) (bea_use71 has 118, senate_month has 70, state_migration has 254 zero-weight
-        edges). The tag negative_weights declares the same on every input with a negative weight
-        (both small networks that have one are listed), so the real networks of the sized tier are
-        covered too.
+        A shortest path visits no node twice, so with lengths of 0 and above there are finitely
+        many, and they are listed one by one where a length is 0. On state_migration (254 arcs of
+        length 0 among 52 nodes) there are more than can be listed (2 million steps), so no value is
+        written. Negative weights (bea_use71, senate_month, every input with the tag): a cycle of
+        negative length leaves no shortest path.
     networkx:
       differs_when: [multi_edges]
       reason: >-
@@ -574,7 +571,7 @@ centralization_eigenvector:
   tolerance: {rel: 1.0e-12, abs: 1.0e-14}
   oracles:
     definition:
-      call: "sum(max - c_i) / (n - 2) with c the leading eigenvector of A + A^T (loops twice) scaled to max 1, by numpy's eigh; the divisor n - 2 is igraph's, Freeman (1979) gives no maximum for eigenvector centrality, and the index is igraph's (one edge with four isolated nodes gives 1, the star on six nodes 0.691)"
+      call: "sum(max - c_i) / (n - 2) with c the leading eigenvector of A + A^T (loops twice) scaled to max 1, by numpy's eigh; the divisor n - 2 is igraph's, Freeman (1979) gives no maximum for eigenvector centrality, and the index is igraph's (one edge with four isolated nodes gives 1, the star on six nodes 0.691); nan without edges (the zero matrix has no leading eigenvector) and below three nodes"
       undefined_on: [two_triangles_isolate]
       undefined_reason: "The leading eigenvalue is not simple (two identical components), so the eigenvector, and the centralization, is not determined by the network."
     igraph:
@@ -586,12 +583,14 @@ centralization_eigenvector:
         eigenvector, and the centralization built from it, is not unique and depends on the
         starting vector.
       witness: [ged_labels--networkx--f9a8759c]
-      differs_when: [disconnected, two_nodes]
+      differs_when: [disconnected, two_nodes, edgeless]
       reason: >-
         On a disconnected graph the leading eigenvalue need not be simple, so the
         eigenvector (and its centralization) depends on the eigensolver's start; on two
         nodes the theoretical maximum (n - 2) is 0, so igraph divides by zero (inf) where
         the value is undefined.
+        Without edges igraph gives every node the same score and returns 0, where there are no
+        scores to compare.
     graphtool:
       call: "sum(max - x) / (n - 2) with x of graph_tool.centrality.eigenvector(g, epsilon = 1e-15), g read without directions, signed to a positive sum and scaled to maximum 1"
       undefined_on: [two_triangles_isolate]

@@ -3704,6 +3704,29 @@
   }
  },
  {
+  "id": "F390",
+  "tool": "networkx",
+  "version": "3.7",
+  "measure": "avg_deg_conn",
+  "kind": "defect",
+  "status": "reproduced",
+  "title": "average_degree_connectivity with weights returns a mean over edges, not the mean over the nodes of degree k that its documentation describes",
+  "affected_if": "you use average_degree_connectivity with weight, where nodes of the same degree have different strengths",
+  "reproduction": "import networkx as nx\nG = nx.Graph()\nG.add_weighted_edges_from([(0, 1, 1), (1, 2, 1), (3, 4, 3)])\nk = nx.average_neighbor_degree(G, weight='weight')\nprint(k)\nprint(sum(k[v] for v in (0, 2, 3, 4)) / 4)            # the four nodes of degree 1\nprint(nx.average_degree_connectivity(G, weight='weight')[1])",
+  "reproduction_env": "main",
+  "reproduction_output": "{0: 2.0, 1: 1.0, 2: 2.0, 3: 1.0, 4: 1.0}\n1.5\n1.25",
+  "observed": "1.25 at degree 1: (2 + 2 + 3 + 3) / (1 + 1 + 3 + 3), the weighted sums of the nodes added up over their strengths added up, so that a node counts by its strength",
+  "expected": "1.5, the mean of 2, 2, 1 and 1. The documentation calls the result \"the average nearest neighbor degree of nodes with degree k\" and defines the weighted value per node with 1 / s_i, after Barrat et al. (2004), whose k_nn(k) is a mean over the nodes of degree k",
+  "evidence": "The two agree without weights, where the nodes of one degree share a divisor, and wherever those nodes have equal strengths, so the example in the documentation does not show the difference. On the co-appearance network of Les Miserables the value at degree 1 is 15.5238 against 17.0588.",
+  "references": [
+   "barrat2004architecture"
+  ],
+  "last_tested": {
+   "version": "3.7",
+   "date": "2026-12-25"
+  }
+ },
+ {
   "id": "F400",
   "tool": "igraph",
   "version": "2.3.4",

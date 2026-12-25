@@ -273,7 +273,7 @@ twomode_closeness:
   tolerance: {rel: 1.0e-12, abs: 0}
   oracles:
     definition:
-      call: "(n_i + 2(n_o - 1)) / S times r / (n - 1), distances by exact Floyd-Warshall"
+      call: "(n_other + 2(n_own - 1)) / S times r / (n - 1), n_own the nodes of the node's own mode, distances by exact Floyd-Warshall"
       undefined_when: *onemode
       undefined_reason: *onemode_reason
     networkx:

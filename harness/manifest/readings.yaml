@@ -415,16 +415,15 @@ average_clustering_onnela_as_bctpy:
         matrix of weights is no connection)
 
 nxo_directed_clustering_weighted_as_bctpy:
-  params: {fn: reading, of: nxo_directed_clustering_weighted, tool: bctpy, rule: bct_directed_clustering}
+  params: {fn: reading, of: nxo_directed_clustering_weighted, tool: bctpy, graph: [sum_edges, no_zero_weights]}
   applies_to: directed
   requires_weights: true
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   oracles:
     definition:
       call: >-
-        Fagiolo's coefficient on the arcs whose weight is not 0 (0 in a matrix of weights is no
-        connection), the first of parallel arcs, the weights over the largest weight of the network as
-        given. Fitted to its output. (entry nxo_directed_clustering_weighted)
+        Fagiolo's coefficient on the arcs whose summed weight is not 0 (0 in a matrix of weights is
+        no connection). (entry nxo_directed_clustering_weighted)
       undefined_when: [negative_weights]
       undefined_reason: >-
         As for the definition, which takes weights of at least 0.
@@ -1139,15 +1138,17 @@ cyc_min_basis_weights_weighted_as_networkx:
         not defined.
 
 nxo_directed_clustering_weighted_as_networkx:
-  params: {fn: reading, of: nxo_directed_clustering_weighted, tool: networkx, graph: [last_edge]}
+  params: {fn: reading, of: nxo_directed_clustering_weighted, tool: networkx, rule: networkx_onnela}
   applies_to: directed
   requires_weights: true
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
   oracles:
     definition:
       call: >-
-        the definition of nxo_directed_clustering_weighted on the network as networkx reads it:
-        parallel edges as one, with the weight of the last
+        NetworkX reads the last of parallel arcs and divides the weights by the largest of the
+        network, a self-loop's included (its documentation): the coefficient over arcs between
+        distinct nodes, times their largest weight over that one. (entry
+        nxo_directed_clustering_weighted)
       undefined_when: [negative_weights]
       undefined_reason: As for the definition of nxo_directed_clustering_weighted, whose undefined_reason says why.
 
@@ -1845,36 +1846,6 @@ bb_disparity_kept_as_backbone:
       undefined_when: [negative_weights]
       undefined_reason: As for the definition of bb_disparity_kept, whose undefined_reason says why.
 
-blockmodel_criterion_structural_as_blockmodeling:
-  params: {fn: reading, of: blockmodel_criterion_structural, tool: blockmodeling, graph: [unit_weights]}
-  applies_to: any
-  tolerance: {rel: 0, abs: 0}
-  oracles:
-    definition:
-      call: >-
-        the definition of blockmodel_criterion_structural on the network as blockmodeling reads
-        it: every edge with weight 1
-
-blockmodel_criterion_regular_as_blockmodeling:
-  params: {fn: reading, of: blockmodel_criterion_regular, tool: blockmodeling, graph: [unit_weights]}
-  applies_to: any
-  tolerance: {rel: 0, abs: 0}
-  oracles:
-    definition:
-      call: >-
-        the definition of blockmodel_criterion_regular on the network as blockmodeling reads it:
-        every edge with weight 1
-
-blockmodel_criterion_generalized_as_blockmodeling:
-  params: {fn: reading, of: blockmodel_criterion_generalized, tool: blockmodeling, graph: [unit_weights]}
-  applies_to: any
-  tolerance: {rel: 0, abs: 0}
-  oracles:
-    definition:
-      call: >-
-        the definition of blockmodel_criterion_generalized on the network as blockmodeling reads
-        it: every edge with weight 1
-
 katz_as_graphtool:
   params: {fn: reading, of: katz, tool: graphtool, with: {loops: twice}}
   applies_to: any
@@ -2202,3 +2173,38 @@ leading_eigen_weighted_as_igraph:
         output. (entry leading_eigen_weighted)
       undefined_when: [negative_weights]
       undefined_reason: As for igraph's side of leading_eigen_weighted, whose undefined_reason says why.
+
+density_as_igraph:
+  params: {fn: reading, of: density, tool: igraph, with: {count_loops: true}}
+  applies_to: any
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-14, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        every edge, loops among them, over the pairs of distinct nodes: igraph's edge_density with
+        loops = FALSE, NetworkX's density of a multigraph and Gephi's (entry density)
+
+avg_deg_conn_weighted_as_graphtool:
+  params: {fn: reading, of: avg_deg_conn_weighted, tool: graphtool, with: {average: pooled}}
+  applies_to: any
+  requires_weights: true
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-9, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        graph-tool's avg_neighbor_corr with one bin per degree, read off its values: the mean over
+        the edges whose source has degree k, each by its weight: the sums w_ij k_j of the nodes of
+        degree k added up, over their strengths added up. (entry avg_deg_conn_weighted)
+
+structural_equivalence_correlation_as_sna:
+  params: {fn: reading, of: structural_equivalence_correlation, tool: sna, with: {undefined: zero}}
+  applies_to: any
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        the definition of structural_equivalence_correlation with 0 for the correlation of a profile
+        that does not vary, which is 0/0. Fitted to its output. (entry
+        structural_equivalence_correlation)

@@ -691,27 +691,28 @@ dm_global_efficiency:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "mean of 1/d over ordered pairs of distinct nodes"
+      call: "mean of 1/d over ordered pairs of distinct nodes; nan on one node"
     networkx:
       call: "nx.global_efficiency(G)"
+      expect: [{values: [0]}]
+      differs_when: [one_node, null_graph]
+      reason: >-
+        One node (or none) has no pair to average over: 0/0, nan. NetworkX gives 0.
       undefined_when: [directed]
       undefined_reason: >-
         NetworkX's global_efficiency is not implemented for directed graphs.
     bctpy:
       call: "bct.efficiency_bin(A binary, local = False)"
-      undefined_when: [one_node]
-      undefined_reason: >-
-        With one node efficiency_bin() divides by n (n - 1) = 0 and returns NaN; NetworkX
-        and the definition give 0, a sum over no pairs.
     bct:
       call: 'Brain Connectivity Toolbox 2019-03-03 in Octave: efficiency_bin, on the binary adjacency
         matrix without loops or parallel edges (oracles/system/bct/oracle.m)'
-      expect: [{values: [nan]}]
-      differs_when: [one_node]
-      reason: 'The efficiency of a one-node network is 0/0: BCT returns NaN, the definition 0.'
     graphtool:
       call: >-
         gt.global_efficiency(g) (graphtool_more_oracle.py)
+      expect: [{values: [0]}]
+      differs_when: [one_node, null_graph]
+      reason: >-
+        One node (or none) has no pair to average over: 0/0, nan. graph-tool gives 0.
 
 dm_global_efficiency_weighted:
   non_numbers: [nan]
@@ -735,15 +736,18 @@ dm_global_efficiency_weighted:
         on a minimum.
     bctpy:
       call: "bct.efficiency_wei(1 / W summed, local = False): BCT reads its matrix as connection strengths and takes 1 / strength as the length, so it is handed the reciprocal of each length"
-      undefined_when: [negative_weights, one_node, zero_weights]
+      undefined_when: [negative_weights, zero_weights]
       undefined_reason: >-
         A length of 0 or less has no reciprocal BCT could read as the strength of a tie: the script
         hands 0 over, which BCT reads as no connection, so what it returns is the efficiency of another
-        network. On one node efficiency_wei() divides by n (n - 1) = 0 and returns NaN, where the
-        definition gives 0.
+        network.
     graphtool:
       call: >-
         gt.global_efficiency(g, weight = w) (graphtool_more_oracle.py)
+      expect: [{values: [0]}]
+      differs_when: [one_node, null_graph]
+      reason: >-
+        One node (or none) has no pair to average over: 0/0, nan. graph-tool gives 0.
       undefined_on: [real_small_bea_use71, real_small_senate_month, real_small_state_migration]
       undefined_when: [zero_weights]
       undefined_reason: >-

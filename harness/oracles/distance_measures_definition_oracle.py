@@ -160,7 +160,7 @@ def compute(spec, fx):
             return [INFINITE if n > 1 else UNDEFINED]
         if index == "global_efficiency":
             if n < 2:
-                return [0.0]
+                return [UNDEFINED]      # a mean over no pair
             inv = sum((1 / d[i][j] for i in range(n) for j in range(n)
                        if i != j and d[i][j] is not None), Fraction(0))
             return [float(inv / (n * (n - 1)))]
