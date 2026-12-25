@@ -248,32 +248,6 @@ corroborated_by = "the known-answer family prominent_group_undefined on the rows
 area = "centrality_extra"
 lineage = "networkx"
 what = "convention"
-entries = ["cx_edge_load", "cx_edge_load_cutoff"]
-why = "NetworkX's edge load by its published procedure; it is not the load of Goh, Kahng and Kim (2001) carried to edges, and no paper defines it, so the definition can only restate the procedure"
-corroborated_by = "the hand traces of the known-answer family edge_load_traces, which follow the same procedure by hand and so check the arithmetic and not the definition, or a published definition of edge load with a second tool"
-
-[[restated]]
-area = "centrality_extra"
-lineage = "networkx"
-what = "convention"
-entries = ["cx_bc_subset_nx", "cx_bc_subset_nx_normalized", "cx_bc_subset_nx_weighted",
-    "cx_ebc_subset_nx", "cx_ebc_subset_nx_weighted", "cx_bc_sampled", "cx_bc_sampled_raw",
-    "cx_bc_sampled_endpoints", "cx_bc_sampled_weighted", "cx_ebc_sampled"]
-why = "the shortest-path counts are exact and independent, but the scaling is NetworkX's own rescaling for subsets and for samples and the split of a path's credit between edges follows NetworkX's accumulation, restated; Brandes (2008) defines the sums, not these factors"
-corroborated_by = "the unscaled sums over the source and target sets (Brandes 2008), which a second tool or a path enumeration gives, with NetworkX's factor applied as a documented convention; for the sampled entries the exact betweenness the sample estimates; igraph's own sources and targets now give the sums (python-igraph, cx_ebc_subset_nx excepted), with the factor applied as documented"
-
-[[restated]]
-area = "centrality_extra"
-lineage = "networkx"
-what = "convention"
-entries = ["cx_cfb_subset_nx", "cx_ecfb_subset_nx"]
-why = "NetworkX's convention credits each endpoint with half the unit current and subtracts 1 / (n - 2) from every node whatever the subsets; that is an artefact of its code and not Brandes and Fleischer (2005), and the definition reproduces it"
-corroborated_by = "the subset current-flow betweenness as Brandes and Fleischer define the throughput (the entry cx_cfb_subset: endpoints excluded, over (n - 1)(n - 2)), with NetworkX's endpoint credit and constant stated as a documented convention on top of it"
-
-[[restated]]
-area = "centrality_extra"
-lineage = "networkx"
-what = "convention"
 entries = ["cx_voterank"]
 why = "Zhang et al. (2016) define VoteRank for undirected simple graphs; the directed reading (a node is voted for by its out-neighbours), the double vote of an undirected self-loop and ties going to the first node are NetworkX's, restated"
 corroborated_by = "the rows on undirected simple graphs without a tie at any round, where the paper alone fixes the order, an exact known answer derived by hand on such a graph, or a second tool on those rows"
@@ -375,14 +349,6 @@ why = "the matrix and its regularizer r = sqrt(sum d^2 / sum d - 1) are the pape
 corroborated_by = "a published Bethe Hessian for weighted graphs that says where the weights enter, with a tool that implements it; until then the weighted matrix is one tool's reading (gm_bethe_hessian, without weights, follows the papers)"
 
 [[restated]]
-area = "graph_matrices"
-lineage = "networkx"
-what = "convention"
-entries = ["gm_fiedler_vector", "gm_fiedler_vector_normalized"]
-why = "the Fiedler vector is defined up to sign; the sign reported (the first entry negative unless it is nearly zero) is NetworkX's, restated with a threshold of the definition's own"
-corroborated_by = "the vector compared up to sign (the manifest has sign-free comparisons), with the Fiedler value corroborated by its own entry and closed forms on paths, complete graphs and stars; NetworKit's and scikit-network's eigenvectors now give the vector, signed by the entry's rule"
-
-[[restated]]
 area = "distance_measures"
 lineage = "networkx"
 what = "convention"
@@ -393,8 +359,7 @@ corroborated_by = "the pair convention stated in the entry (unordered pairs) wit
 # Entered on the merge of the definition fixes. Left out of the lists that came with them, because the
 # definition follows no tool there: grpcl_greedy, grpcl_value and css_consensus_romney_batchelder (the
 # tie rule and the start are this harness's, and the tool that differs is declared), regular_equivalence
-# (CATREGE on tie types, defined by Borgatti and Everett 1993), centralization_closeness_ucinet (UCINET's
-# convention, which sna does not follow on a network that is not strongly connected), louvain_modularity
+# (CATREGE on tie types, defined by Borgatti and Everett 1993), louvain_modularity
 # (kept only where every outcome has one modularity), the leading-eigenvector entries (Newman's physics/
 # 0602124, no value where his two papers part), and worlds (the worlds are an input, the same for both
 # sides, and each side computes the value on its own).
@@ -509,24 +474,8 @@ area = "roles"
 lineage = "igraph"
 what = "convention"
 entries = ["centralization_eigenvector"]
-why = "igraph's convention: direction ignored, a loop counted twice, and the divisor n - 2, a maximum for which Freeman gives no value and which the star does not attain"
+why = "igraph's convention: direction ignored, a loop counted twice, and the divisor n - 2, the largest value of a network without loops, which Freeman does not print and the star does not attain"
 corroborated_by = "the undivided sum of differences, which any eigenvector centrality gives, or a second tool with the divisor stated; graph-tool's eigenvector centrality now gives the sum"
-
-[[restated]]
-area = "topography"
-lineage = "igraph"
-what = "convention"
-entries = ["centralization_closeness"]
-why = "the divisor on directed graphs is igraph's (n - 1)^2 / n, which is not the maximum of the index it divides (no digraph on four nodes passes 0.622); undirected the divisor is Freeman's"
-corroborated_by = "the published values on undirected graphs, or a maximum derived by enumeration for directed graphs with a tool that uses it"
-
-[[restated]]
-area = "topography"
-lineage = "sna"
-what = "convention"
-entries = ["centralization_closeness_sna"]
-why = "the divisor on directed graphs is sna's (n - 1)^2 / n, which is not a maximum of the index it divides (the out-star on four nodes gives 4/3)"
-corroborated_by = "the undivided sum of differences compared with a second tool, or a maximum derived by enumeration for directed graphs; graph-tool's closeness now gives the sum"
 
 [[restated]]
 area = "spectral"
@@ -627,15 +576,6 @@ what = "convention"
 entries = ["nxo_harmonic_function_30_steps", "nxo_local_global_weighted_12_steps"]
 why = "NetworkX's label spreading as it is written: its answer after a fixed number of steps, where the papers define the limit (F135); written out so that the tool's declared difference in the two plain entries is held to a value"
 corroborated_by = "nothing needs to: the entries exist to test NetworkX's declared difference, and nxo_harmonic_function and nxo_local_global_weighted, solved from the papers' closed forms, are the measures a tool should be held to"
-reading = true
-
-[[restated]]
-area = "inference"
-lineage = "sna"
-what = "convention"
-entries = ["network_autocorrelation_correlation_sna"]
-why = "nacf's type correlation returns 1 at lag 0, 0 at a lag without pairs, and otherwise the autocovariance over the variance with divisor n - 1, found from its outputs; its help page describes another number, which network_autocorrelation_moran holds"
-corroborated_by = "nothing needs to: the entry records what the function reports, and network_autocorrelation_moran and network_autocorrelation_covariance are the measures a tool should be held to"
 reading = true
 
 [[restated]]
@@ -760,6 +700,10 @@ why = "two readings of the index exist for directed networks: ours solves one sy
 settled_by = "the definition for directed networks in the paper itself: Everett and Borgatti (2014), Networks containing negative ties, Social Networks 38, 111-120"
 
 # One question asked by two entries of different areas: counted once in `told_apart`.
+[[same]]
+entries = ["network_autocorrelation_moran", "network_autocorrelation_correlation_sna"]
+why = "the autocovariance at a lag over the one at lag 0 is Moran's I; the second entry holds what sna's nacf returns under the name correlation, which is neither"
+
 [[same]]
 entries = ["cyc_basis", "nxs_cycle_basis"]
 why = "both check a cycle basis of the simple graph; cyc_basis keeps the loops, and only multi_loops_und tells the two apart"

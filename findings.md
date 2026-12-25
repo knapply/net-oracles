@@ -734,7 +734,7 @@ Prints (environment `main`):
 (5, 6) 0.25 0.3333333333333333
 ```
 
-**Notes:** NetworkX 3.7 \_accumulate\_edges\_subset passes a non-target node's dependency delta\_w to each predecessor as delta\_w / len(P\[w\]) instead of sigma\_v / sigma\_w \* delta\_w; the two agree only when every predecessor of a non-target node has the same path count. A direct evaluation of the definition that re-derives this equal split in exact arithmetic matches NetworkX on all 28 fixtures (entry cx\_ebc\_subset\_nx), while the documented formula (entry cx\_ebc\_subset\_proportional) matches igraph's edge\_betweenness with sources and targets.
+**Notes:** NetworkX 3.7 \_accumulate\_edges\_subset passes a non-target node's dependency delta\_w to each predecessor as delta\_w / len(P\[w\]) instead of sigma\_v / sigma\_w \* delta\_w; the two agree only when every predecessor of a non-target node has the same path count. A direct evaluation of the definition that re-derives this equal split in exact arithmetic matches NetworkX on all 28 fixtures (entry cx\_ebc\_subset\_nx\_as\_networkx), while the documented formula (entry cx\_ebc\_subset\_nx) matches igraph's edge\_betweenness with sources and targets.
 
 References: [brandes2008variants](references.html#brandes2008variants)
 
@@ -1113,7 +1113,7 @@ Last tested: 2.8, 2026-12-24.
 
 **Expected:** 1.2 = (n - 1)(n - 2) / (2 n - 3) in both cases by the constant UCINET documents
 
-**Notes:** On undirected networks the two agree. The entry centralization\_closeness\_ucinet divides by the undirected maximum.
+**Notes:** On undirected networks the two agree. The entry centralization\_closeness\_sna divides by the largest value a digraph has, n - 1 (the out-star), which is neither.
 
 References: [freeman1978centrality](references.html#freeman1978centrality)
 
@@ -2175,7 +2175,7 @@ Prints (environment `main`):
 [-0.25, -0.0, -0.0, -0.25]
 ```
 
-**Notes:** The function adds 1/(2 - n) to every node, the endpoint correction of the all-pairs measure, in which every node ends 2(n - 1) of the ordered pairs; with subsets a node ends only the pairs of its own sources and targets, so the correction is wrong and pushes values below 0. The direct evaluation of the definition reproduces NetworkX's values with this rule on all 15 connected simple undirected fixtures (entry cx\_cfb\_subset\_nx) and computes the documented measure in cx\_cfb\_subset.
+**Notes:** The function adds 1/(2 - n) to every node, the endpoint correction of the all-pairs measure, in which every node ends 2(n - 1) of the ordered pairs; with subsets a node ends only the pairs of its own sources and targets, so the correction is wrong and pushes values below 0. The direct evaluation of the definition reproduces NetworkX's values with this rule on all 15 connected simple undirected fixtures (entry cx\_cfb\_subset\_nx\_as\_networkx) and computes the documented measure in cx\_cfb\_subset.
 
 References: [brandes2005centrality](references.html#brandes2005centrality)
 

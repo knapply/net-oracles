@@ -982,7 +982,7 @@
      "applies_to": [
       "undirected"
      ],
-     "where": "The second-smallest Laplacian eigenvalue; positive exactly when the graph is connected (\\(n\\ge 2\\)). The Fiedler vector is orthogonal to the constant vector and is unique up to sign when \\(\\mu_2\\) is simple."
+     "where": "The second-smallest Laplacian eigenvalue; positive exactly when the graph is connected (\\(n\\ge 2\\)). The Fiedler vector is orthogonal to the constant vector and is unique up to sign when \\(\\mu_2\\) is simple; it is compared up to its sign."
     },
     {
      "name": "Normalized form",

@@ -122,7 +122,7 @@ value = [[0, 0]]
 [[case]]
 graph = "empty"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
-entry = "cx_ebc_subset_proportional"
+entry = "cx_ebc_subset_nx"
 derivation = """The entry writes one value per edge; there is no edge: the empty list."""
 value = []
 [[case.plant]]
@@ -377,7 +377,7 @@ value = [0]
 [[case]]
 graph = "single_node"
 graph_sha256 = "576697c4afba1c8b3279ef5ed172ae77c79c87b26f2e3729f313bfd2e190b235"
-entry = "cx_ebc_subset_proportional"
+entry = "cx_ebc_subset_nx"
 derivation = """The entry writes one value per edge; there is no edge: the empty list."""
 value = []
 [[case.plant]]

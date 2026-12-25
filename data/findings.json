@@ -476,7 +476,7 @@
   "reproduction": "import networkx as nx\nfrom fractions import Fraction\nG = nx.Graph([(0, 1), (1, 2), (0, 3), (0, 4), (3, 5), (4, 5), (2, 6), (5, 6), (6, 7)])\nb = nx.edge_betweenness_centrality_subset(G, [0], [7], normalized=False)\npaths = list(nx.all_shortest_paths(G, 0, 7))      # the documented formula: the share of paths that use the edge\nfor e in [(2, 6), (5, 6)]:\n    share = Fraction(sum(set(e) <= set(p) for p in paths), len(paths))\n    print(e, b[e], float(share / 2))              # an undirected value is halved",
   "observed": "0.25 for edges (2,6) and (5,6) in the reproduction (normalized=False halves undirected values), and the edges (0,1), (1,2), (0,3), (0,4), (3,5), (4,5) get 0.25, 0.25, 0.125, 0.125, 0.125, 0.125: the dependency of the non-target node 6 is split equally between its two shortest-path predecessors",
   "expected": "1/6 for (2,6) and 1/3 for (5,6), and 1/6 for each of the other six edges listed: the documented sum over s in sources, t in targets of sigma(s, t | e) / sigma(s, t), halved for undirected graphs; the single pair (0, 7) has 3 shortest paths, 1 through node 2 and 2 through node 5",
-  "evidence": "NetworkX 3.7 _accumulate_edges_subset passes a non-target node's dependency delta_w to each predecessor as delta_w / len(P[w]) instead of sigma_v / sigma_w * delta_w; the two agree only when every predecessor of a non-target node has the same path count. A direct evaluation of the definition that re-derives this equal split in exact arithmetic matches NetworkX on all 28 fixtures (entry cx_ebc_subset_nx), while the documented formula (entry cx_ebc_subset_proportional) matches igraph's edge_betweenness with sources and targets.",
+  "evidence": "NetworkX 3.7 _accumulate_edges_subset passes a non-target node's dependency delta_w to each predecessor as delta_w / len(P[w]) instead of sigma_v / sigma_w * delta_w; the two agree only when every predecessor of a non-target node has the same path count. A direct evaluation of the definition that re-derives this equal split in exact arithmetic matches NetworkX on all 28 fixtures (entry cx_ebc_subset_nx_as_networkx), while the documented formula (entry cx_ebc_subset_nx) matches igraph's edge_betweenness with sources and targets.",
   "references": [
    "brandes2008variants"
   ],
@@ -828,7 +828,7 @@
   "reproduction": null,
   "observed": "sna::closeness(m, gmode = \"digraph\", tmaxdev = TRUE) is 2.25 for 4 nodes, and 1.2 with gmode = \"graph\"",
   "expected": "1.2 = (n - 1)(n - 2) / (2 n - 3) in both cases by the constant UCINET documents",
-  "evidence": "On undirected networks the two agree. The entry centralization_closeness_ucinet divides by the undirected maximum.",
+  "evidence": "On undirected networks the two agree. The entry centralization_closeness_sna divides by the largest value a digraph has, n - 1 (the out-star), which is neither.",
   "references": [
    "freeman1978centrality"
   ],
@@ -1792,7 +1792,7 @@
   "reproduction": "import networkx as nx\nG = nx.path_graph(4)\nfor normalized in (True, False):\n    x = nx.current_flow_betweenness_centrality_subset(G, [0], [3], normalized=normalized)\n    print([round(x[v], 6) for v in G])",
   "observed": "-1/3 for the inner nodes 1 and 2 of the path 0-1-2-3 with source 0 and target 3 (normalized), and 0 without normalization; the endpoints get -5/12 and -1/4. On the fixture corpus every value equals the subset throughput with each endpoint credited 1/2 per pair, over (n - 1)(n - 2), less 1/(n - 2), to 1e-15",
   "expected": "1/6 for nodes 1 and 2 (normalized) and 1 without normalization: the whole unit current from 0 to 3 passes through each of them (Brandes and Fleischer 2005, restricted to the given sources and targets, divided by (n - 1)(n - 2) as documented); 0 for the endpoints",
-  "evidence": "The function adds 1/(2 - n) to every node, the endpoint correction of the all-pairs measure, in which every node ends 2(n - 1) of the ordered pairs; with subsets a node ends only the pairs of its own sources and targets, so the correction is wrong and pushes values below 0. The direct evaluation of the definition reproduces NetworkX's values with this rule on all 15 connected simple undirected fixtures (entry cx_cfb_subset_nx) and computes the documented measure in cx_cfb_subset.",
+  "evidence": "The function adds 1/(2 - n) to every node, the endpoint correction of the all-pairs measure, in which every node ends 2(n - 1) of the ordered pairs; with subsets a node ends only the pairs of its own sources and targets, so the correction is wrong and pushes values below 0. The direct evaluation of the definition reproduces NetworkX's values with this rule on all 15 connected simple undirected fixtures (entry cx_cfb_subset_nx_as_networkx) and computes the documented measure in cx_cfb_subset.",
   "references": [
    "brandes2005centrality"
   ],

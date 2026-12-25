@@ -415,7 +415,7 @@ average_clustering_onnela_as_bctpy:
         matrix of weights is no connection)
 
 nxo_directed_clustering_weighted_as_bctpy:
-  params: {fn: reading, of: nxo_directed_clustering_weighted, tool: bctpy, graph: [sum_edges, no_zero_weights]}
+  params: {fn: reading, of: nxo_directed_clustering_weighted, tool: bctpy, graph: [sum_edges, no_zero_weights], with: {undefined: zero}}
   applies_to: directed
   requires_weights: true
   tolerance: {rel: 1.0e-10, abs: 1.0e-12}
@@ -423,7 +423,7 @@ nxo_directed_clustering_weighted_as_bctpy:
     definition:
       call: >-
         Fagiolo's coefficient on the arcs whose summed weight is not 0 (0 in a matrix of weights is
-        no connection). (entry nxo_directed_clustering_weighted)
+        no connection), 0 at a node with fewer than two partners. (entry nxo_directed_clustering_weighted)
       undefined_when: [negative_weights]
       undefined_reason: >-
         As for the definition, which takes weights of at least 0.
@@ -1147,8 +1147,8 @@ nxo_directed_clustering_weighted_as_networkx:
       call: >-
         NetworkX reads the last of parallel arcs and divides the weights by the largest of the
         network, a self-loop's included (its documentation): the coefficient over arcs between
-        distinct nodes, times their largest weight over that one. (entry
-        nxo_directed_clustering_weighted)
+        distinct nodes, times their largest weight over that one, 0 at a node with fewer than two
+        partners. (entry nxo_directed_clustering_weighted)
       undefined_when: [negative_weights]
       undefined_reason: As for the definition of nxo_directed_clustering_weighted, whose undefined_reason says why.
 
@@ -2208,3 +2208,227 @@ structural_equivalence_correlation_as_sna:
         the definition of structural_equivalence_correlation with 0 for the correlation of a profile
         that does not vary, which is 0/0. Fitted to its output. (entry
         structural_equivalence_correlation)
+
+cx_bc_sampled_as_networkx:
+  params: {fn: reading, of: cx_bc_sampled, tool: networkx, with: {rescale: networkx}}
+  applies_to: any
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        the sums over the sampled sources scaled as NetworkX does
+        (networkx/algorithms/centrality/betweenness.py, BSD): over k - 1 sources at a node that is
+        one of them, over k elsewhere, and 0 below three nodes (entry cx_bc_sampled)
+
+cx_bc_sampled_raw_as_networkx:
+  params: {fn: reading, of: cx_bc_sampled_raw, tool: networkx, with: {rescale: networkx}}
+  applies_to: any
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        the sums over the sampled sources scaled as NetworkX does
+        (networkx/algorithms/centrality/betweenness.py, BSD): over k - 1 sources at a node that is
+        one of them, over k elsewhere, and 0 below three nodes (entry cx_bc_sampled_raw)
+
+cx_bc_sampled_weighted_as_networkx:
+  params: {fn: reading, of: cx_bc_sampled_weighted, tool: networkx, rule: networkx_subsets}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's betweenness from a set of sources (betweenness.py and betweenness_subset.py of
+        networkx/algorithms/centrality, BSD): Dijkstra in double precision, a predecessor being any
+        node at the distance less the edge, so that the two ends of an edge of length 0 precede each
+        other (F103); over k - 1 sources at a node that is one of them, over k elsewhere (entry
+        cx_bc_sampled_weighted)
+      undefined_when: [negative_weights]
+      undefined_reason: As for the definition of cx_bc_sampled_weighted, whose undefined_reason says why.
+
+cx_bc_subset_nx_weighted_as_networkx:
+  params: {fn: reading, of: cx_bc_subset_nx_weighted, tool: networkx, rule: networkx_subsets}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's betweenness from a set of sources (betweenness.py and betweenness_subset.py of
+        networkx/algorithms/centrality, BSD): Dijkstra in double precision, a predecessor being any
+        node at the distance less the edge, so that the two ends of an edge of length 0 precede each
+        other (F103); halved on an undirected network (entry cx_bc_subset_nx_weighted)
+      undefined_when: [negative_weights]
+      undefined_reason: As for the definition of cx_bc_subset_nx_weighted, whose undefined_reason says why.
+
+cx_ebc_subset_nx_as_networkx:
+  params: {fn: reading, of: cx_ebc_subset_nx, tool: networkx, with: {rescale: networkx_subset, edge_split: networkx}}
+  applies_to: any
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's subset accumulation (networkx/algorithms/centrality/betweenness_subset.py, BSD)
+        in rationals: a target passes sigma_sv / sigma_sw (1 + delta_w) to each shortest-path
+        predecessor, any other node delta_w in equal parts (F024); halved on an undirected network
+        (entry cx_ebc_subset_nx)
+
+cx_ebc_subset_nx_weighted_as_networkx:
+  params: {fn: reading, of: cx_ebc_subset_nx_weighted, tool: networkx, rule: networkx_subsets}
+  applies_to: any
+  requires_weights: true
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's betweenness from a set of sources (betweenness.py and betweenness_subset.py of
+        networkx/algorithms/centrality, BSD): Dijkstra in double precision, a predecessor being any
+        node at the distance less the edge, so that the two ends of an edge of length 0 precede each
+        other (F103); over the edges a node that is no target passes its share on in equal parts
+        (F024); halved on an undirected network (entry cx_ebc_subset_nx_weighted)
+      undefined_when: [negative_weights]
+      undefined_reason: As for the definition of cx_ebc_subset_nx_weighted, whose undefined_reason says why.
+
+cx_load_as_networkx:
+  params: {fn: reading, of: cx_load, tool: networkx, graph: [reversed]}
+  applies_to: any
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        the definition on the network with its arcs turned round, which is the unit sent back from t
+        to s and split among the nodes just before, NetworkX's order
+        (networkx/algorithms/centrality/load.py, BSD) (entry cx_load)
+
+cx_load_normalized_as_networkx:
+  params: {fn: reading, of: cx_load_normalized, tool: networkx, graph: [reversed], with: {below: zero}}
+  applies_to: any
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        the definition on the network with its arcs turned round, which is the unit sent back from t
+        to s and split among the nodes just before, NetworkX's order
+        (networkx/algorithms/centrality/load.py, BSD); 0 below three nodes (entry
+        cx_load_normalized)
+
+cx_edge_load_as_networkx:
+  params: {fn: reading, of: cx_edge_load, tool: networkx, rule: networkx_edge_load}
+  applies_to: any
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's edge_load_centrality (networkx/algorithms/centrality/load.py, BSD) in rational
+        arithmetic: 1 on both keys of every edge per source, breadth-first predecessors from each
+        source, values passed inward from the farthest node, divided by the predecessor's number of
+        predecessors, summed over the sources (entry cx_edge_load)
+
+cx_edge_load_cutoff_as_networkx:
+  params: {fn: reading, of: cx_edge_load_cutoff, tool: networkx, rule: networkx_edge_load}
+  applies_to: any
+  tolerance: {rel: 1.0e-09, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's edge_load_centrality (networkx/algorithms/centrality/load.py, BSD) in rational
+        arithmetic: 1 on both keys of every edge per source, breadth-first predecessors from each
+        source, values passed inward from the farthest node, divided by the predecessor's number of
+        predecessors, summed over the sources (entry cx_edge_load_cutoff)
+
+cx_cfb_subset_nx_as_networkx:
+  params: {fn: reading, of: cx_cfb_subset_nx, tool: networkx, with: {networkx: true}}
+  applies_to: undirected
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        the definition with each end of a pair credited half the unit current, then 1 / (n - 2)
+        subtracted from every node (F095) (entry cx_cfb_subset_nx)
+
+nxo_directed_clustering_as_bctpy:
+  params: {fn: reading, of: nxo_directed_clustering, tool: bctpy, with: {undefined: zero}}
+  applies_to: directed
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        Fagiolo's coefficient, 0 at a node with fewer than two partners, as the Brain Connectivity
+        Toolbox and bctpy write it (entry nxo_directed_clustering)
+
+ergm_terms_stats_undirected_as_ergm:
+  params: {fn: reading, of: ergm_terms_stats_undirected, tool: ergm, with: {tripercent: ergm}}
+  applies_to: undirected
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-9}
+  oracles:
+    definition:
+      call: >-
+        the terms of the entry, tripercent as ergm writes it: its ratio rounded to a 32-bit float
+        before the factor 100, and 0 where the nodes of the term have no two-path (entry
+        ergm_terms_stats_undirected)
+
+ergm_terms_change_sums_undirected_as_ergm:
+  params: {fn: reading, of: ergm_terms_change_sums_undirected, tool: ergm, with: {tripercent: ergm}}
+  applies_to: undirected
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-12, abs: 1.0e-14}
+  oracles:
+    definition:
+      call: >-
+        the change sums of the entry, tripercent as ergm writes it: its ratio rounded to a 32-bit
+        float before the factor 100, and 0 where the nodes of the term have no two-path (entry
+        ergm_terms_change_sums_undirected)
+
+st_triads_as_networkx:
+  params: {fn: reading, of: st_triads, tool: networkx, rule: networkx_triads}
+  applies_to: directed
+  tolerance: {rel: 0, abs: 0}
+  oracles:
+    definition:
+      call: >-
+        NetworkX's triadic_census (networkx/algorithms/triads.py, BSD): for a subset, a looped node
+        outside it counts as a mutual neighbour of itself, so half the looped nodes outside the
+        subset, less half those beside v, are added to 102 and taken from 003 for every v of it
+        (F262) (entry st_triads)
+
+network_autocorrelation_correlation_sna_as_sna:
+  params: {fn: reading, of: network_autocorrelation_correlation_sna, tool: sna, with: {convention: sna}}
+  applies_to: any
+  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        what sna's nacf(type = 'correlation') writes, found from its output: 1 at lag 0, 0 at a lag
+        without pairs, else (n - 1) / S0 times the sum of products of deviations over the sum of
+        squares, the autocovariance over the variance with divisor n - 1 (entry
+        network_autocorrelation_correlation_sna)
+      undefined_when: [one_node]
+      undefined_reason: On one node the variance with divisor n - 1 is 0 / 0.
+
+centralization_closeness_as_igraph:
+  params: {fn: reading, of: centralization_closeness, tool: igraph, with: {convention: igraph}}
+  applies_to: any
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-10, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        the sum of differences of the closeness over the nodes reached (no value where a node
+        reaches no other), divided by (n-1)^2/n on a digraph and by (n-1)(n-2)/(2n-3) on an
+        undirected network, igraph's documented theoretical maximum (entry centralization_closeness)
+
+centralization_closeness_sna_as_sna:
+  params: {fn: reading, of: centralization_closeness_sna, tool: sna, with: {convention: sna}}
+  applies_to: any
+  non_numbers: [nan]
+  tolerance: {rel: 1.0e-10, abs: 1.0e-12}
+  oracles:
+    definition:
+      call: >-
+        the sum of differences of the closeness, 0 at a node that does not reach every other,
+        divided by (n-1)^2/n on a digraph, the value sna's closeness gives for tmaxdev = TRUE
+        (finding F043), and by (n-1)(n-2)/(2n-3) on an undirected network (entry
+        centralization_closeness_sna)

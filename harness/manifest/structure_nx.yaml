@@ -421,7 +421,10 @@ st_triads:
   tolerance: {rel: 0, abs: 0}
   oracles:
     definition:
-      call: "every triple meeting the subset classified by its mutual, asymmetric and null dyads and their orientation; subsets: all nodes, even nodes, node 0"
+      call: >-
+        the census of the simple digraph (loops left out, parallel arcs once): every triple that
+        meets the subset classified by its mutual, asymmetric and null dyads and their orientation;
+        subsets: all nodes, even nodes, node 0
     networkx:
       call: "nx.triadic_census(G), (G, even nodes), (G, [0]) on the MultiDiGraph"
       differs_when: [loops]
@@ -430,6 +433,9 @@ st_triads:
         (node, mutual neighbour) pairs there, and a self-loop makes its node a mutual neighbour of
         itself: two self-loops outside the subset add one mutual dyad that does not exist, so its
         102 and 003 counts for the subset {0} are off by one here (F262).
+        The definition's census is that of the simple digraph, in which a loop is no dyad; the rule
+        for the dyads outside the subset is NetworkX's.
+      expect: [{same_as: definition/st_triads_as_networkx}]
 
 # Chromatic (Birkhoff 1912, `birkhoff1912determinant`) and Tutte (Tutte
 # 1954, `tutte1954contribution`) polynomials of the simple undirected graph

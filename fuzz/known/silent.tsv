@@ -203,7 +203,6 @@ definition	canonical_relabelings_multi	null_graph	0	the script or the tool gives
 definition	centralization_betweenness		41	the script answers small graphs only: a cap on its size
 definition	centralization_closeness		41	the script answers small graphs only: a cap on its size
 definition	centralization_closeness_sna		41	the script answers small graphs only: a cap on its size
-definition	centralization_closeness_ucinet		41	the script answers small graphs only: a cap on its size
 definition	centralization_degree		41	the script answers small graphs only: a cap on its size
 definition	centralization_degree_in	directed	0	open: not traced to a property of the graph
 definition	centralization_degree_sna		41	the script answers small graphs only: a cap on its size
@@ -299,7 +298,6 @@ definition	cx_bc_subset_nx_normalized		41	the script answers small graphs only: 
 definition	cx_ebc_all_distinct		41	the script answers small graphs only: a cap on its size
 definition	cx_ebc_sampled		41	the script answers small graphs only: a cap on its size
 definition	cx_ebc_subset_nx		41	the script answers small graphs only: a cap on its size
-definition	cx_ebc_subset_proportional		41	the script answers small graphs only: a cap on its size
 definition	cx_load		41	the script answers small graphs only: a cap on its size
 definition	cx_load_cutoff		41	the script answers small graphs only: a cap on its size
 definition	cx_load_normalized		41	the script answers small graphs only: a cap on its size
@@ -611,7 +609,6 @@ definition	nx_edge_betweenness_partition		0	tied edges, and the choice among the
 definition	nx_edge_betweenness_partition_lawful		0	the search over the tied edges is cut short
 definition	nx_girvan_newman		0	tied edges, and the choice among them changes the partition, or the search over the choices is cut short
 definition	spinglass_energy_of_partition		0	without an edge the null model of the Hamiltonian does not exist
-definition	structural_equivalence_correlation_missing		41	the script answers small graphs only: a cap on its size
 definition	nx_lukes_partitioning		15	the script answers small graphs only: a cap on its size
 definition	nxo_directed_clustering_weighted	zero_weights	0	every weight is 0, and the measure reads the weights as shares of the largest one
 definition	nxo_flow_hierarchy_weighted	negative_weights	0	the arcs' weights sum to 0 and the measure divides by the total
@@ -1533,7 +1530,6 @@ sna	bonacich_weighted_rescale	null_graph	0	the script or the tool gives no value
 sna	brokerage	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	centralization_betweenness	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	centralization_closeness_sna	null_graph	0	the script or the tool gives no value on the graph without nodes
-sna	centralization_closeness_ucinet	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	centralization_degree_sna	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	centralization_degree_ucinet	null_graph	0	the script or the tool gives no value on the graph without nodes
 sna	closeness_sna	null_graph	0	the script or the tool gives no value on the graph without nodes

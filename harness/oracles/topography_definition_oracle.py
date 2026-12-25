@@ -147,10 +147,8 @@ def closeness(n, d, rule, normalized, und=None):
             else:
                 out.append(float(Fraction(r) / total if normalized else 1 / total))
         elif rule == "wasserman_faust":
-            if r == 0:
-                out.append(0.0)
-            elif row_undefined(i):
-                out.append(UNDEFINED)
+            if r == 0 or row_undefined(i):
+                out.append(UNDEFINED)           # reaches nobody: 0 times 0/0
             elif total == 0:
                 return None
             else:
@@ -313,17 +311,30 @@ def betweenness(fx, simple):
     return bc
 
 
-def freeman_max(n, directed, measure, mode, loops, convention):
-    """The divisor of the centralization index. Undirected, it is Freeman's (1979) largest
-    possible sum of differences, attained by the star: (n - 1)(n - 2) for degree,
-    (n - 1)^2 (n - 2) / 2 for betweenness, (n - 1)(n - 2) / (2n - 3) for closeness (the index
-    is 1 at the star and never above it over every graph on 4 and 5 nodes:
-    scripts/tests/test_centralization_maxima.py). Directed, the degree and betweenness
-    divisors are the directed star's sums. The directed closeness divisors are each tool's own
-    and are not maxima of the index they divide: over every digraph on 4 nodes the index
-    reaches 4/3 with sna's (n - 1)^2 / n (the out-star), 7/6 with the undirected divisor
-    UCINET's convention keeps, and at most 0.622 with igraph's (n - 1)^2 / n. Those rows are
-    the tools' indices, stated as such in the manifest, not Freeman's."""
+def freeman_max(n, directed, measure, mode, loops, convention, unreachable="undefined"):
+    """The divisor of the centralization index: Freeman's (1979) general form, the largest sum of
+    differences any network of n nodes has (held against every graph on 4 and 5 nodes and every
+    digraph on 3 and 4 by scripts/tests/test_centralization_maxima.py).
+
+    Undirected, the star attains it: (n - 1)(n - 2) for degree, (n - 1)^2 (n - 2) / 2 for
+    betweenness, (n - 1)(n - 2) / (2n - 3) for closeness. Directed, the star with arcs both ways for
+    betweenness and the total degree, the out-star for the out-degree.
+
+    Closeness on digraphs, every node reaching every other: the sum over i = 1 .. n - 1 of
+    1 - (n - 1) / B_i, B_i = (i + 1)(2n - 2 - i) / 2. A centre with arcs to all nodes and the way back
+    along one path has it: the i-th node from the end reaches the centre in i steps, the i - 1 nodes on
+    its way in 1 .. i - 1 and the others in i + 1, B_i in all. No digraph has more. Let c be the node of
+    the largest score, T_c = n - 1 + a its sum of distances, and v a node at distance k to c. The nodes on
+    a shortest path from v to c are at 1 .. k, and any other u at no more than k + d(c, u), so v's sum is
+    at most B_k + a, and c's score less v's at most (n - 1) / (n - 1 + a) - (n - 1) / (B_k + a), which
+    falls as a grows since B_k >= n - 1. B_k grows with k up to n - 1, and the nodes at distances
+    1, 2, ... fill every distance up to the largest, so the i-th nearest is at i at most.
+
+    With `unreachable: zero` a node that does not reach every other scores 0: the out-star gives n - 1,
+    and no sum of n differences of scores in [0, 1], one of them 0, is larger.
+
+    `convention: igraph | sna` divides closeness on digraphs by (n - 1)^2 / n, the tools' own number,
+    which is no maximum of the index (their readings)."""
     mode = mode if directed else "all"
     loops = loops and convention == "igraph"
     if measure == "degree":
@@ -335,14 +346,18 @@ def freeman_max(n, directed, measure, mode, loops, convention):
     if measure == "betweenness":
         t = Fraction((n - 1) ** 2 * (n - 2))
         return t if directed else t / 2
-    if convention == "ucinet" or mode == "all":
+    if mode == "all":
         return Fraction((n - 1) * (n - 2), 2 * n - 3)
-    return Fraction((n - 1) ** 2, n)
+    if convention in ("igraph", "sna"):
+        return Fraction((n - 1) ** 2, n)
+    if unreachable == "zero":
+        return Fraction(n - 1)
+    return sum((1 - Fraction(2 * (n - 1), (i + 1) * (2 * n - 2 - i)) for i in range(1, n)), Fraction(0))
 
 
 def centralization(fx, e):
     conv = e.get("convention", "igraph")
-    simple = conv in ("sna", "ucinet")
+    simple = conv in ("sna", "ucinet", "freeman")
     measure = e["measure"]
     mode = e.get("mode", "all") if fx.directed else "all"
     n = fx.n
@@ -354,9 +369,11 @@ def centralization(fx, e):
     elif measure == "betweenness":
         scores = betweenness(fx, simple)
     else:
-        rule = "zero" if conv == "sna" or e.get("unreachable") == "zero" else "ignore"
+        # Closeness needs every node to reach every other; `unreachable: zero` gives 0 to one that does
+        # not (sna), and igraph takes the mean distance to the nodes reached.
+        rule = {"igraph": "ignore", "sna": "zero"}.get(conv, e.get("unreachable", "undefined"))
         d = distances(n, directed_arcs(fx, mode, simple), weighted=False)
-        if conv == "ucinet" and rule != "zero" and any(x is INF for row in d for x in row):
+        if rule == "undefined" and any(x is INF for row in d for x in row):
             return UNDEFINED
         scores = []
         for i in range(n):
@@ -368,7 +385,7 @@ def centralization(fx, e):
                 scores.append(Fraction(r) / total)
             else:
                 scores.append(Fraction(0) if r < n - 1 or n < 2 else Fraction(n - 1) / total)
-    tmax = freeman_max(n, fx.directed, measure, mode, e.get("loops", True), conv)
+    tmax = freeman_max(n, fx.directed, measure, mode, e.get("loops", True), conv, e.get("unreachable", "undefined"))
     if tmax == 0:
         return UNDEFINED
     top = max(scores)

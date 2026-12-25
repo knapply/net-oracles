@@ -269,7 +269,7 @@ pyigraph_oracle.py	out.append(x / (here * (big - 1)) if e.get("normalized") else
 pyigraph_oracle.py	r = sum(vals) / len(vals)	formula	-	small-world ratio, over rewired copies
 pyigraph_oracle.py	return (len(members) + sum(1 / x for x in near if x != math.inf)) / n	formula	-	key player measure, from distances
 pyigraph_oracle.py	return 1 - total / (len(rest) * (len(rest) - 1))	formula	-	key player measure, from distances
-pyigraph_oracle.py	return [0.0 if a == b else value[key(a, b)] / mult[key(a, b)] for a, b in zip(fx.src, fx.tgt)]	scale	cx_ebc_subset_proportional	split equally among its parallel edges
+pyigraph_oracle.py	return [0.0 if a == b else value[key(a, b)] / mult[key(a, b)] for a, b in zip(fx.src, fx.tgt)]	scale	cx_ebc_subset_nx	split equally among its parallel edges
 pyigraph_oracle.py	return [a / b for a, b in zip(rc, mean)]	formula	-	rich-club coefficient over its mean on rewired copies
 pyigraph_oracle.py	return [at.get(p, 0.0) / ends.count(p) for p in ends] # split among parallel edges	scale	cx_ebc_sampled	split equally among its parallel edges
 pyigraph_oracle.py	return [c / walks for c in count]	formula	-	share of the walks
@@ -474,7 +474,6 @@ r_topography.R	closeness_weighted_strength = igraph::closeness(g, mode = "out", 
 r_topography.R	d[!is.finite(d)] <- longest + 1	input	-	unreached pairs filled in the distances the measure is computed from, or a sign's threshold
 r_topography.R	if (sum(v) < 0) v <- -v	scale	eigenvector_sna@sna,eigenvector_ucinet@sna	the sign chosen | signed to a positive sum
 r_topography.R	longest <- max(c(0, d[is.finite(d)]))	input	-	unreached pairs filled in the distances the measure is computed from, or a sign's threshold
-r_topography.R	m, sna::closeness, mode = gmode, cmode = path_mode, normalize = FALSE) /	scale	centralization_closeness_ucinet@sna,centralization_closeness_ucinet_zero@sna	/ sna::closeness | as centralization_closeness_ucinet
 r_topography.R	s <- pmax(m, t(m))	input	-	the two ends of an edge in order, or a matrix read without directions: no answer
 r_topography.R	v / sqrt(sum(v^2))	scale	eigenvector_sna@sna,eigenvector_ucinet@sna	at unit length | scaled to unit norm
 r_twomode.R	hi <- pmax(a, b)	input	-	the two ends of an edge in order, or a matrix read without directions: no answer

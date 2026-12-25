@@ -41,18 +41,18 @@ elsewhere = "how the script writes the values, not a relation between two files"
 
 [[fact]]
 where = "finding F024"
-says = "matches NetworkX on all 28 fixtures (entry cx_ebc_subset_nx)"
+says = "matches NetworkX on all 28 fixtures (entry cx_ebc_subset_nx_as_networkx)"
 a = "networkx"
 b = "definition"
-entries = ["cx_ebc_subset_nx"]
+entries = ["cx_ebc_subset_nx_as_networkx"]
 relation = "same"
 
 [[fact]]
 where = "finding F024"
-says = "(entry cx_ebc_subset_proportional) matches igraph's edge_betweenness"
+says = "(entry cx_ebc_subset_nx) matches igraph's edge_betweenness"
 a = "pyigraph"
 b = "definition"
-entries = ["cx_ebc_subset_proportional"]
+entries = ["cx_ebc_subset_nx"]
 relation = "same"
 
 [[fact]]

@@ -15,6 +15,7 @@ the paths are listed one by one (listed_paths): a path visits no node twice.
 from __future__ import annotations
 
 import heapq
+import math
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -105,7 +106,9 @@ def betweenness(fx, weighted: bool, normalized: bool, strength: bool = False) ->
                 if dv[t] is not None and ds[v] + dv[t] == ds[t]:
                     bc[v] += Fraction(ss[v] * sv[t], ss[t])
     scale = Fraction(1) if fx.directed else Fraction(1, 2)
-    if normalized and n > 2:
+    if normalized:
+        if n < 3:
+            return [math.nan] * n       # 0 / 0: no pair of other nodes to lie between
         pairs = (n - 1) * (n - 2)
         scale *= Fraction(1, pairs) if fx.directed else Fraction(2, pairs)
     return [float(b * scale) for b in bc]

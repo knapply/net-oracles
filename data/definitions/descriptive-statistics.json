@@ -373,7 +373,7 @@
      "applies_to": [
       "directed"
      ],
-     "where": "Counts all directed triangle types through \\(i\\) relative to the possible ones; the denominator is 0 when \\(i\\) has fewer than two distinct partners, where the coefficient is not defined; the entries write 0 there, a convention. Weighted, \\(A\\) is replaced in the numerator by the cube roots of \\(\\hat w\\), scaled as in Onnela et al."
+     "where": "Counts all directed triangle types through \\(i\\) relative to the possible ones; the denominator is 0 when \\(i\\) has fewer than two distinct partners, where the coefficient is not defined; a tool that writes 0 there is declared to differ. Weighted, \\(A\\) is replaced in the numerator by the cube roots of \\(\\hat w\\), scaled as in Onnela et al."
     }
    ],
    "variants": {
@@ -1482,7 +1482,7 @@
   },
   "krackhardt_dimensions": {
    "status": "name_only",
-   "note": "Documented only (sna and UCINET Krackhardt graph-theoretic dimensions), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available."
+   "note": "Connectedness, hierarchy and efficiency as sna documents them: 1 less the violations over the largest possible number of them. The source, Krackhardt's (1994) chapter, was not read, so the values are held to sna's documentation and have no established answer. UCINET's version is documented only and was not run."
   },
   "resource_efficiency": {
    "status": "name_only",

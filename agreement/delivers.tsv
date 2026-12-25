@@ -292,8 +292,6 @@ centralization_closeness	igraph	value	-
 centralization_closeness	published	value	-
 centralization_closeness_sna	graphtool	steps	the centrality of every node; the sum of differences and its divisor are the script's
 centralization_closeness_sna	sna	value	-
-centralization_closeness_ucinet	sna	value	-
-centralization_closeness_ucinet_zero	sna	value	-
 centralization_degree	igraph	value	-
 centralization_degree_in	igraph	value	-
 centralization_degree_in	sna	value	-
@@ -639,12 +637,11 @@ cx_ebc_all_distinct	networkx	value	-
 cx_ebc_sampled	networkx	value	-
 cx_ebc_sampled	pyigraph	value	-
 cx_ebc_subset_nx	networkx	value	-
+cx_ebc_subset_nx	pyigraph	value	-
 cx_ebc_subset_nx_weighted	networkx	value	-
-cx_ebc_subset_proportional	pyigraph	value	-
 cx_ecfb	networkx	value	-
 cx_ecfb_raw	networkx	value	-
 cx_ecfb_subset	networkx	value	-
-cx_ecfb_subset_nx	networkx	value	-
 cx_edge_load	networkx	value	-
 cx_edge_load_cutoff	networkx	value	-
 cx_effective_resistance	networkx	value	-
@@ -2295,7 +2292,6 @@ strength_all	pyigraph	value	-
 strength_all	tnet	value	-
 structural_equivalence_correlation	sna	value	-
 structural_equivalence_correlation	stats	value	stats::cor
-structural_equivalence_correlation_missing	stats	value	stats::cor
 structural_equivalence_euclidean	blockmodeling	value	-
 structural_equivalence_euclidean	sna	value	-
 structural_equivalence_euclidean_weighted	blockmodeling	value	-

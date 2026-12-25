@@ -248,7 +248,9 @@ structural_equivalence_euclidean:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "row and column profiles compared over k != i, j (oracles/positions_definition_oracle.py)"
+      call: >-
+        row and column profiles compared over k != i, j, so without the pair's own cells, the
+        variant of the published distance the page states (oracles/positions_definition_oracle.py)
     sna:
       call: "sna::sedist(m, method = 'euclidean')"
       undefined_on: [single_node]
@@ -291,19 +293,6 @@ structural_equivalence_correlation:
       undefined_on: [single_node]
       undefined_reason: >-
         sna::sedist() fails on a network with one node.
-    stats:
-      call: "stats::cor(rbind(t(m), m), use = 'pairwise.complete.obs') with the diagonal of m missing (r_positions.R)"
-
-# The same correlations, with no value where a profile does not vary (its variance is 0 and the quotient is
-# 0/0): the published coefficient without the 0 that sna writes in place of the missing one.
-structural_equivalence_correlation_missing:
-  non_numbers: [nan]
-  params: {fn: structural_equivalence, method: correlation, undefined: missing}
-  applies_to: any
-  tolerance: {rel: 1.0e-12, abs: 1.0e-12}
-  oracles:
-    definition:
-      call: "Pearson correlation of row and column profiles over k != i, j, exact moments; nan where a profile is constant"
     stats:
       call: "stats::cor(rbind(t(m), m), use = 'pairwise.complete.obs') with the diagonal of m missing (r_positions.R)"
 

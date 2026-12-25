@@ -573,7 +573,7 @@
      "applies_to": [
       "any"
      ],
-     "where": "The measure of Burt (1976). 0 exactly for structurally equivalent nodes; row and column profiles are both used for directed data."
+     "where": "The measure of Burt (1976) with the pair's own cells (\\(x_{ij}, x_{ji}, x_{ii}, x_{jj}\\)) left out: \\(K_{ij}\\) is every node but \\(i\\) and \\(j\\). That is a variant, stated here because the published sum runs over all nodes; it is the one under which two tied nodes with the same other ties are equivalent, and the one sna computes. 0 exactly for structurally equivalent nodes; row and column profiles are both used for directed data."
     },
     {
      "name": "Correlation of profiles (Breiger, Boorman and Arabie 1975)",
@@ -581,7 +581,7 @@
      "applies_to": [
       "any"
      ],
-     "where": "Pearson correlation between the stacked row and column profiles; 0/0, not defined, when a profile is constant (a node tied to nobody else, or to everybody)."
+     "where": "Pearson correlation between the stacked row and column profiles, the pair's own cells left out as above; 0/0, not defined, when a profile is constant (a node tied to nobody else, or to everybody)."
     },
     {
      "name": "Hamming distance",
@@ -593,7 +593,7 @@
     }
    ],
    "variants": {
-    "structural_equivalence": "The pairwise dissimilarity or similarity of all node pairs (Euclidean, correlation or Hamming) over the profiles with the two nodes' own entries excluded.",
+    "structural_equivalence": "The pairwise dissimilarity or similarity of all node pairs (Euclidean, correlation or Hamming) over the profiles with the pair's own cells left out, the variant described above.",
     "cat_correlation_diagonal_distance_equivalence_etc_euclidean_hamming_jaccard_manhattan_matches_measures_options_profile_row_similarities_structural": "UCINET's structural equivalence menu: profile correlation and Euclidean distance, similarity and distance measures (Jaccard, matches, Hamming, Manhattan) and diagonal options; documented only.",
     "equivalence_extra": "UCINET's matches, positive matches, overlaps, cross-products and coverage measures between profiles; documented only."
    },
