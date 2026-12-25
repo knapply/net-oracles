@@ -95,6 +95,11 @@ class IharaBass(unittest.TestCase):
             self.assertIn(got[2 - 2 * k], (-1.0, 1.0))
             self.assertTrue(math.isfinite(got[3 - 2 * k]))
         self.assertNotIn(0.0, sn.ihara_left(complete(6)))
+        # the bound that saves the elimination in whole numbers never passes a singular matrix
+        import numpy as np
+        self.assertTrue(sn.surely_regular(np.eye(4)))
+        for m in ([[1.0, 2.0], [2.0, 4.0]], [[1.0, 1 / 3], [3.0, 1.0]], [[1.0, 1.0], [1.0, 1.0 + 2.0 ** -52]]):
+            self.assertFalse(sn.surely_regular(np.array(m)), m)
         self.assertEqual(sn.ihara_left(graph(3, [], False)), [1.0, 0.0, 1.0, 0.0])
 
 
