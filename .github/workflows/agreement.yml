@@ -21,7 +21,7 @@ on:
       - "fuzz/*.py"
       - "harness/*.py"
       - "harness/oracles/**"
-      - "harness/sizes/sized.py"
+      - "harness/sizes/**"
       - "agreement/**"
       - "data/**"
       - "fuzz/known/**"

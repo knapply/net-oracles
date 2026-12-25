@@ -28,7 +28,7 @@ flow_max_value:
   tolerance: {rel: 1.0e-12, abs: 1.0e-12}
   oracles:
     definition:
-      call: "least capacity of an s-t cut over every node subset (flow_definition_oracle.py)"
+      call: "least capacity of an s-t cut over every node subset; above 20 nodes, in the fuzz lane, a flow in whole numbers and the cut of its value (flow_definition_oracle.py)"
       undefined_when: [null_graph, one_node]
       undefined_on: &large [davis_twomode, gnp_dir_dense, gnp_dir_sparse, gnp_und_dense,
                             gnp_und_sparse, karate, les_miserables, real_small_activsg200,
@@ -39,8 +39,9 @@ flow_max_value:
                             uniform_weights, weighted_dir, weighted_und]
       undefined_reason: >-
         enumerating every node subset is limited to fixtures of at most 20
-        nodes. On bea_use71 and senate_month a capacity is negative and no flow exists, as said for
-        NetworkX.
+        nodes; the flow in whole numbers that answers larger networks is a method of the tools' own kind,
+        so no reference output is kept of it. On bea_use71 and senate_month a capacity is negative and no
+        flow exists, as said for NetworkX.
         With fewer nodes than terminals (n = 1; n < 4 with two sources and two sinks) a source
         would be a sink: no flow problem, and no value.
     networkx:
@@ -93,7 +94,7 @@ flow_max_value_multi:
     graphtool:
       call: >-
         value of gt.push_relabel_max_flow(H, S, T, cap), H with arcs S -> 0, S -> 1, n - 2 -> T, n -
-        1 -> T of the total capacity plus one (graphtool_core_oracle.py)
+        1 -> T of twice the capacity at the terminal, or 1; the flow out of {0, 1} (graphtool_core_oracle.py)
       undefined_when: [negative_weights, null_graph, one_node, two_nodes, three_nodes]
       undefined_reason: >-
         A capacity cannot be negative: with an edge of capacity -1 (senate_month's votes against;

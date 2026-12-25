@@ -3,6 +3,7 @@ an eigenvalue that is not where it is said to be is refused (planted)."""
 import math
 import sys
 import unittest
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
@@ -80,6 +81,46 @@ class Plants(unittest.TestCase):
         finally:
             scipy.linalg.ldl = keep
 
+
+
+class Certificate(unittest.TestCase):
+    """The bound on a whole decomposition, with products formed by error-free splitting."""
+
+    def test_the_products_of_the_leading_parts_are_exact(self):
+        r = np.random.default_rng(1)
+        for n in (1, 37, 300):
+            x = r.standard_normal((n, 3)) * 10.0 ** r.integers(-9, 9, (n, 3))
+            y = r.standard_normal((n, 3))
+            (x1, x2), (y1, y2) = ec.split(x), ec.split(y)
+            self.assertTrue((x1 + x2 == x).all() and (y1 + y2 == y).all())
+            g = x1.T @ y1
+            for i in range(3):
+                for j in range(3):
+                    self.assertEqual(Fraction(g[i, j]),
+                                     sum(Fraction(a) * Fraction(b) for a, b in zip(x1[:, i], y1[:, j])))
+
+    def test_a_path_of_427_nodes_is_certified_without_a_wider_bound(self):
+        """The rounding of plain products alone passes the limit there (fuzz run 51722706999)."""
+        n = 427
+        m = np.diag(np.ones(n - 1), 1)
+        m += m.T
+        vals, vecs = np.linalg.eigh(m)
+        self.assertGreater(ec.eigen_bound(m, vals, vecs), 2 * ec.CERTIFIED)
+        got, _vecs, bound = ec.certified_eigh(m)
+        exact = np.sort(2 * np.cos(np.pi * np.arange(1, n + 1) / (n + 1)))
+        self.assertLess(np.abs(got - exact).max(), bound)
+        self.assertLess(bound, 2 * ec.CERTIFIED)
+
+    def test_planted_faults_are_refused(self):
+        n = 300
+        m = np.diag(np.arange(n) % 7.0) + star(n)
+        vals, vecs = np.linalg.eigh(m)
+        self.assertLess(ec.split_bound(m, vals, vecs), 1e-10)
+        self.assertGreater(ec.split_bound(m, vals + 1e-6 * (np.arange(n) == 5), vecs), 9e-7)
+        self.assertGreater(ec.split_bound(m, vals, vecs * (1 + 1e-6)), 1e-6)
+        twice = vecs.copy()
+        twice[:, 3] = twice[:, 4]
+        self.assertEqual(ec.split_bound(m, vals, twice), float("inf"))
 
 if __name__ == "__main__":
     unittest.main()

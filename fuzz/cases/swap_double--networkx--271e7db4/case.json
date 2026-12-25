@@ -1,0 +1,5 @@
+{
+ "class": "oracle_bug",
+ "entry": "swap_double",
+ "tool": "networkx"
+}

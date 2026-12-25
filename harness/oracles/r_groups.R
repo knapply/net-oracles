@@ -105,6 +105,9 @@ mean_reciprocal <- function(g, weights) {
 # a 9-node ring: one of 4.8e-10 is, one of 4.8e-8 is not) and puts it on one side whatever the start: its choice,
 # not rounding, so a 0 is not asked for a margin.
 # ARPACK may also not converge from a start (an error); twenty are tried.
+# The values and vectors of the steps are those the result itself carries (`eigenvalues`, `eigenvectors`), not a
+# callback's: igraph 2.3.4 refuses every callback here ("Error in R callback function"). On igraph 1.6.0 the
+# two records are equal to the last digit. For the components igraph starts from, the vectors are empty.
 SIGN_MARGIN <- 1000
 # Where the division starts. Newman's method divides the whole network first; igraph's default starts from the
 # connected components (its first step already has them as communities), which is another procedure on a disconnected
@@ -122,25 +125,27 @@ leading_division <- function(g, w, start = one_community(g, w)) {
   key <- paste(igraph::vcount(g), paste(igraph::as_edgelist(g, names = FALSE), collapse = " "),
                paste(w, collapse = " "), paste(start, collapse = " "))
   if (identical(divided$key, key)) return(divided$value)      # two entries read one division
+  value <- two_divisions(g, w, start)     # an error leaves nothing behind for the next entry to read
   divided$key <- key
-  divided$value <- two_divisions(g, w, start)
-  divided$value
+  divided$value <- value
+  value
 }
 two_divisions <- function(g, w, start) {
   runs <- list()
   said_last <- ""
   for (attempt in 1:20) {
     set.seed(attempt)
-    steps <- list()
-    cl <- tryCatch(suppressWarnings(igraph::cluster_leading_eigen(
-      g, weights = w, start = start, callback = function(membership, community, value, vector, multiplier, extra) {
-        steps[[length(steps) + 1L]] <<- list(community = community, value = value, vector = vector)
-        0
-      })), error = function(err) {
-        said_last <<- conditionMessage(err)
-        NULL
-      })
-    if (!is.null(cl)) runs[[length(runs) + 1L]] <- list(cl = cl, steps = steps)
+    cl <- tryCatch(suppressWarnings(igraph::cluster_leading_eigen(g, weights = w, start = start)), error = function(err) {
+      said_last <<- conditionMessage(err)
+      NULL
+    })
+    if (!is.null(cl)) {
+      if (is.null(cl$eigenvectors) || length(cl$eigenvectors) != length(cl$eigenvalues))
+        stop("igraph's result does not carry one eigenvector a step, so its starts cannot be compared")
+      real <- which(lengths(cl$eigenvectors) > 0L)
+      runs[[length(runs) + 1L]] <- list(cl = cl, steps = lapply(real, function(k)
+        list(value = cl$eigenvalues[[k]], vector = cl$eigenvectors[[k]])))
+    }
     if (length(runs) == 2L) break
   }
   if (length(runs) == 0L) stop("no value from 20 starts: ", said_last)

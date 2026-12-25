@@ -46,6 +46,13 @@ that still explains a plant, or for which no graph of the packs qualifies, is li
 fuzz/known/toothless.tsv (entry, tool, group, reason); the list may only shrink (`toothless_keys` of
 fuzz/known/pins.toml), and a listed key that no longer fails is refused too.
 
+A key that names the tools it was seen against (`against`) names every tool of the entry whose right value would meet
+the same error, or the pair with the one it leaves out is reported as unknown the first time both answer. The check
+refuses a key that leaves one out (left_out), but for a tool of the same library, one the manifest confines to named
+fixtures, and one that is declared different on every graph and held to its own reading. Each tool named that no
+recorded graph has a value of is stood in for: it is given the right side's value on the graphs that show the defect,
+where the pair must be known through the key, and no plant but the ones listed for the key.
+
 The check plants its own faults: the keys of FALSE_KEYS as they were before they named a cause, which excused any
 wrong value of their size, must each be flagged, and so must those of LOOSE_KEYS, without their cause, on the graphs
 that show their defect.
@@ -503,6 +510,39 @@ def survey(known: dict, manifest: dict, teeth: dict, part: str = "keys") -> list
     return list(merged.values())
 
 
+def left_out(r: dict, spec: dict) -> list[str]:
+    """The tools of the entry that the key could meet and does not name in `against`."""
+    def apart(b: dict) -> bool:
+        everywhere = {*b.get("differs_when", ()), *b.get("undefined_when", ())}
+        return bool(b.get("only_on")) or bool(b.get("expect")) and (
+            {"directed", "undirected"} <= everywhere or bool(spec.get("requires_weights")) and "weighted" in everywhere)
+    if "against" not in r or r["tool"] == triage.ANY:
+        return []
+    return [o for o, b in spec["oracles"].items() if o not in r["against"] and o != r["tool"]
+            and not triage.one_library(o, r["tool"]) and not apart(b or {})]
+
+
+def stood_in(known: dict, teeth: dict) -> tuple[dict, dict]:
+    """The recorded graphs of the defects with the right side's value (the definition oracle's where it is the other side)
+    given to each tool a key is against that none of them has a value of: (teeth for survey, {key: those tools})."""
+    values, defects, tools = {}, {}, {}
+    for r in (r for rs in known.values() for r in rs if r["tool"] != triage.ANY and "against" in r):
+        k = key_id(r)
+        recs = teeth["defects"].get(k, [])
+        for o in r["against"]:
+            seen = [x for x in recs if x[2] == triage.DEFINITION] or recs
+            if not seen or any(x[2] == o for x in recs):
+                continue
+            tools.setdefault(k, []).append(o)
+            for name, tool, right in seen:
+                fresh = "+".join((name, *k.split("/"), o))
+                got = teeth["values"][name][r["entry"]]
+                values[fresh] = {r["entry"]: {a: v for a, v in got.items() if "/" in a or a in (tool, right)} | {o: got[right]}}
+                defects.setdefault(k, []).append([fresh, tool, o])
+    graphs = {n: teeth["graphs"][n.split("+")[0]] for n in values}
+    return {"graphs": graphs, "values": values, "defects": defects}, tools
+
+
 def said(row: dict) -> str:
     """Why a key has no teeth, empty when it has."""
     if row["explained"]:
@@ -609,6 +649,15 @@ def main(argv=None) -> int:
     bad = problems(rows, triage.table(LIST, COLS), pins.get("toothless_keys"))
     at_work = survey(known, manifest, teeth, "defects")
     bad += loose_problems(at_work, triage.table(LOOSE, LOOSE_COLS), pins.get("loose_keys"))
+    bad += [f"{key_id(r)}: leaves out {o}, a tool of the entry: name it in `against`, its values judged by the cause"
+            for rs in known.values() for r in rs for o in left_out(r, manifest.get(r["entry"], {"oracles": {}}))]
+    alike, tools = stood_in(known, teeth)
+    own = {r["key"]: set(loose(r).split(",")) for r in at_work}      # said above, or listed
+    for r in survey(known, manifest, alike, "defects"):
+        more = set(filter(None, loose(r).split(","))) - own.get(r["key"], set()) - {"none"}
+        if r["stale"] or more:
+            bad.append(f"{r['key']}: with the right value given to {', '.join(tools[r['key']])}: " + "; ".join(
+                [f"not known on {g}" for g in r["stale"]] + [f"excuses {m}" for m in sorted(more)]))
     named = {c for rs in known.values() for r in rs for c in triage.cause_names(r)}
     bad += [f"fuzz/causes.py: no key names the cause {c}" for c in sorted(set(causes.CAUSES) - named)]
     flagged = [r["key"] for r in survey(loosened(known), manifest, teeth) if r["explained"]]
@@ -621,7 +670,7 @@ def main(argv=None) -> int:
         print(p)
     print(f"{len(rows)} known keys, {sum(r['plants'] for r in rows)} planted errors, "
           f"{len(triage.table(LIST, COLS))} listed without teeth; {sum(r['plants'] for r in at_work)} more where the defects are "
-          f"at work, {len(triage.table(LOOSE, LOOSE_COLS))} keys listed loose; plants {len(FALSE_KEYS) + len(LOOSE_KEYS)}, "
+          f"at work, {len(triage.table(LOOSE, LOOSE_COLS))} keys listed loose; {sum(map(len, tools.values()))} tools stood in for; plants {len(FALSE_KEYS) + len(LOOSE_KEYS)}, "
           f"flagged {len(flagged) + len(more)}, "
           f"{len(bad)} problems")
     return 1 if bad else 0

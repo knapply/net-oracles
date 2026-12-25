@@ -1050,6 +1050,44 @@ items = [
 ]
 
 [[loosened]]
+from = "item"
+why = "The key is of the tool's own error, which shows against every right value of the entry and not only against the one it was seen with. The second tool is right on these graphs, cause and bound of the key are the same (scripts/key_teeth.py check refuses a key that leaves such a tool out)."
+items = [
+  "known key assort_degree/networkx/H1: against: [\"definition\"] -> [\"definition\", \"bctpy\"]",
+  "known key information_centrality_weighted/sna/C29: against: [\"definition\"] -> [\"definition\", \"networkx\"]",
+]
+
+[[loosened]]
+from = "item"
+why = "On the two-node digraph both igraph interfaces are wrong, each in its way. The pair of the two has a key of its own (tool *, authorities_of_one_arc, F122), so these two hold each interface against the right value alone."
+items = [
+  "known key hits_authorities/igraph/O27: against: [\"definition\", \"pyigraph\"] -> [\"definition\"]",
+  "known key hits_authorities/pyigraph/O27: against: [\"definition\", \"igraph\"] -> [\"definition\"]",
+]
+
+[[loosened]]
+from = "item"
+why = "A dispatch that judges the values of an earlier run by other rules makes no values, so the jobs that make them do not run for it: it has a job of its own (rejudge), red when anything is unexplained or refused. Pushes, the nightly and every other dispatch are as before."
+items = [
+  "fuzz.yml: job plan if: always -> !github.event.inputs.judge_run",
+]
+
+[[loosened]]
+from = "item"
+why = "The audit of files that no script wrote covers update runs too now, where only the verifying runs had it; --reports names the scripts that an update left out as unchanged, whose files are not demanded."
+items = [
+  "oracles.yml: commands: - python scripts/golden_audit.py unwritten --groups \"$GROUPS_JSON\" written.txt",
+  "oracles.yml: job unwritten if: needs.run.result != 'cancelled' && (github.event_name != 'workflow_dis... (4f34ac2917) -> needs.run.result != 'cancelled' && (github.event_name != 'workflow_dis... (ed680fd4f7)",
+]
+
+[[loosened]]
+from = "item"
+why = "A node without a tie reaches no other node, so its closeness is 1 over an empty sum. No small two-mode network has such a node, which is why it was not declared before."
+items = [
+  "twomode_closeness_raw: non_numbers: + nan",
+]
+
+[[loosened]]
 from = "beside"
 items = [
   "agreement/lineage.toml: [[restated]]: + area=approximation lineage=networkx ap_densest, area=approximation lineage=networkx ap_dominating_set, area=approximation lineage=networkx ap_local_connectivity, area=approximation lineage=networkx ap_node_connectivity, area=approximation lineage=networkx ap_node_connectivity_any, area=approximation lineage=networkx ap_node_connectivity_any_networkx and 156 more (75ef95140c)",
@@ -1531,6 +1569,7 @@ items = [
   "infomap_native_weighted/infomap: undefined_when: + edgeless",
   "infomap_partition/infomap: undefined_when: + edgeless",
   "infomap_partition_weighted/infomap: undefined_when: + edgeless",
+  "information_centrality/sna: undefined_on: + real_small_go_slim",
   "katz_weighted/graphblas: differs_when: + isolates, multi_edges, not_strongly_connected",
   "katz_weighted/graphblas: undefined_when: + negative_weights",
   "known key assort_degree/networkx/O1: + known",
@@ -1540,8 +1579,20 @@ items = [
   "known key assort_numeric_subset/networkx/O29: + known",
   "known key assort_numeric_subset_set_values/networkx/O1: + known",
   "known key assortativity_degree_networkx/networkx/H1: + known",
+  "known key bb_disparity_kept/backbone/H19: + known",
+  "known key betweenness_weighted/igraph/O46: + known",
+  "known key betweenness_weighted/pyigraph/O46: + known",
+  "known key betweenness_weighted_strength/*/C22 (2): + known",
   "known key betweenness_weighted_strength/graphtool/C9: + known",
+  "known key betweenness_weighted_strength/igraph/O46: + known",
+  "known key betweenness_weighted_strength/pyigraph/O46: + known",
+  "known key betweenness_weighted_strength/tnet/O46: + known",
+  "known key closeness_weighted/igraph/O45: + known",
+  "known key closeness_weighted/pyigraph/O45: + known",
+  "known key closeness_weighted_strength/igraph/O45: + known",
+  "known key closeness_weighted_strength/pyigraph/O45: + known",
   "known key conn_k_components/pyigraph/O32: + known",
+  "known key constraint_weighted/igraph/C22: + known",
   "known key constraint_weighted/pyigraph/C22: + known",
   "known key cr_mean_max/boost/O33: + known",
   "known key cr_mean_min/boost/O33: + known",
@@ -1551,6 +1602,8 @@ items = [
   "known key cr_mean_weighted_min/boost/O43: + known",
   "known key cr_ratio_max/boost/O33: + known",
   "known key cr_ratio_min/boost/O33: + known",
+  "known key cx_cbc/*/O9: + known",
+  "known key cx_cfb/networkx/H12: + known",
   "known key cx_cfb_raw/*/H12: + known",
   "known key cx_cfb_weighted/networkx/C22: + known",
   "known key cx_cfb_weighted/networkx/O30: + known",
@@ -1558,32 +1611,61 @@ items = [
   "known key cx_cfc_weighted/networkx/O30: + known",
   "known key cx_effective_resistance_weighted/networkx/O30: + known",
   "known key cx_kemeny_weighted/networkx/C22: + known",
+  "known key cx_kemeny_weighted/networkx/O30: + known",
   "known key cx_resistance_weighted/networkx/O30: + known",
   "known key cx_second_order_weighted/networkx/C22: + known",
   "known key cx_second_order_weighted/networkx/O30: + known",
+  "known key cx_trophic_levels_weighted/networkx/O49: + known",
   "known key cx_voterank/networkx/O38: + known",
   "known key cyc_simple/pyigraph/O37: + known",
   "known key cyc_simple_bound4/pyigraph/O37: + known",
+  "known key dm_center_reachable_weighted/graphtool/O47: + known",
+  "known key dm_center_weighted/graphtool/O47: + known",
+  "known key dm_periphery_reachable_weighted/graphtool/O47: + known",
+  "known key dm_periphery_weighted/graphtool/O47: + known",
+  "known key edge_betweenness_weighted/igraph/O46: + known",
   "known key edge_betweenness_weighted/networkx/C27 (2): + known",
   "known key edge_betweenness_weighted_strength/graphtool/C9: + known",
+  "known key edge_betweenness_weighted_strength/igraph/O46: + known",
   "known key eigenvector/igraph/O15: against: [\"definition\", \"pyigraph\"] -> [\"definition\", \"pyigraph\", \"graphtool\"]",
   "known key eigenvector/pyigraph/H17: + known",
   "known key eigenvector_sna/sna/C35: + known",
+  "known key eigenvector_undirected/*/C53: + known",
   "known key eigenvector_weighted/igraph/O15: against: [\"definition\", \"pyigraph\"] -> [\"definition\", \"pyigraph\", \"graphtool\"]",
+  "known key flow_min_cut_largest/graphtool/C9: + known",
+  "known key flow_min_cut_largest/graphtool/O50: + known",
+  "known key flow_min_cut_largest/networkx/C9: + known",
+  "known key flow_min_cut_largest_multi/graphtool/C9: + known",
+  "known key flow_min_cut_largest_multi/graphtool/O50: + known",
+  "known key flow_min_cut_largest_multi/networkx/C9: + known",
+  "known key flow_min_cut_smallest/graphtool/C9: + known",
+  "known key flow_min_cut_smallest/graphtool/O50: + known",
+  "known key flow_min_cut_smallest/networkx/C9: + known",
   "known key ged_labels/networkx/C12: class: convention -> oracle_bug",
   "known key girvan_newman_membership/networkx/C38: + known",
+  "known key gm_modularity_weighted/*/H18: + known",
   "known key gm_modularity_weighted/networkx/C33: + known",
+  "known key gmx_modularity_weighted/*/H18: + known",
   "known key gmx_modularity_weighted/networkx/C33: + known",
   "known key gt_plfit_distance/powerlaw/O44: + known",
   "known key gt_plfit_distance/pyigraph/O40: + known",
   "known key gt_plfit_xmin/pyigraph/O40: + known",
+  "known key harmonic_weighted/igraph/O45: + known",
+  "known key harmonic_weighted/pyigraph/O45: + known",
+  "known key hits_authorities/*/O27: + known",
   "known key hits_authorities_networkx/sknetwork/O31: + known",
   "known key hits_hubs_networkx/sknetwork/O31: + known",
   "known key information_centrality_weighted/networkx/O30: + known",
+  "known key information_centrality_weighted/sna/C29 (2): + known",
+  "known key information_centrality_weighted/sna/O30: + known",
+  "known key katz_alpha_080_weighted/networkx/O49: + known",
+  "known key katz_weighted/networkx/O49: + known",
+  "known key kpp_distance_fragmentation_single_weighted/keyplayer/H20: + known",
   "known key leading_eigen/igraph/O28: + known",
   "known key leading_eigen_membership/igraph/O28: + known",
   "known key leading_eigen_weighted/igraph/O28: + known",
   "known key leiden_seeds/*/C34: + known",
+  "known key leiden_seeds_cpm/*/C34 (2): + known",
   "known key leiden_seeds_cpm/*/C34: + known",
   "known key leiden_seeds_cpm/networkx/O42: + known",
   "known key leiden_seeds_weighted/*/C34: + known",
@@ -1594,6 +1676,7 @@ items = [
   "known key louvain_seeds_weighted/*/C51: + known",
   "known key nxo_prominent_group_members/networkx/H15: + known",
   "known key nxp_hits_raw_weighted/networkx/C39: + known",
+  "known key optimal_modularity_weighted/igraph/O48: + known",
   "known key pagerank_networkx/jgrapht/O35: + known",
   "known key pagerank_weighted/jgrapht/O34: + known",
   "known key pagerank_weighted/jgrapht/O35: + known",
@@ -1629,10 +1712,10 @@ items = [
   "layout_stress_vs_kamada_kawai/networkx: rerun rel: none -> 1e-06",
   "layout_stress_vs_kamada_kawai_weighted/networkx: rerun abs: none -> 1e-09",
   "layout_stress_vs_kamada_kawai_weighted/networkx: rerun rel: none -> 0.001",
-  "leading_eigen/igraph: undefined_on: + large_gnm_und_300k, mid_islands_3000, mid_plc_und_real_3000",
+  "leading_eigen/igraph: undefined_on: + large_gnm_und_300k, mid_islands_3000, mid_plc_und_5000, mid_plc_und_real_3000, real_mid_clics3, real_mid_string_ecoli",
   "leading_eigen_membership/definition: undefined_on: + gnp_und_sparse, multi_loops_und",
-  "leading_eigen_membership/igraph: undefined_on: + gnp_und_sparse, large_gnm_und_300k, mid_islands_3000, mid_plc_und_real_3000, multi_loops_und",
-  "leading_eigen_weighted/igraph: undefined_on: + mid_gnm_und_int_2500",
+  "leading_eigen_membership/igraph: undefined_on: + gnp_und_sparse, large_gnm_und_300k, mid_islands_3000, mid_plc_und_5000, mid_plc_und_real_3000, multi_loops_und and 2 more (2c0f00e99b)",
+  "leading_eigen_weighted/igraph: undefined_on: + mid_gnm_und_int_2500, real_mid_clics3",
   "leiden_cpm/definition: only_on: everywhere -> complete6, kite, path10, star8, two_cliques, two_triangles_isolate",
   "leiden_cpm/pyigraph: differs_on: + karate, les_miserables, twomode_random, twomode_weighted, uniform_weights",
   "leiden_cpm/pyigraph: size_limit: none -> {\"nodes\": 500}",
@@ -1961,6 +2044,7 @@ items = [
   "steiner_mehlhorn_weighted/rustworkx: undefined_when: + disconnected, multi_edges, negative_weights",
   "structural_equivalence_correlation/sna: differs_when: + directed, undirected",
   "swap_directed/networkx: differs_when: + three_nodes",
+  "swap_double/networkx: differs_when: + loops",
   "transitivity/bct: differs_when: + directed",
   "transitivity/jgrapht: differs_when: + loops, multi_edges",
   "transitivity/networkit: differs_when: + no_two_paths",

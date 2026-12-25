@@ -104,6 +104,8 @@ fuzz.yml	plan	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py i
 fuzz.yml	plan	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install packs/requirements.txt
 fuzz.yml	plan	push,schedule,workflow_dispatch	python scripts/parts.py all fuzz
 fuzz.yml	publish	push,schedule	echo "Check: \`sha256sum -c $pack.sha256\`, then \`python3 scripts/fuzzpack.py verify $pack\`."
+fuzz.yml	rejudge	push,schedule,workflow_dispatch	python fuzz/rejudge.py dist/fuzzpack-*.tar.zst --values-commit "$MADE" --out rejudge.json --summary "$GITHUB_STEP_SUMMARY" > rejudge.txt || st=$?
+fuzz.yml	rejudge	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install packs/requirements.txt
 fuzz.yml	run	push,schedule,workflow_dispatch	bash harness/tools/micromamba.sh "$mm"
 fuzz.yml	run	push,schedule,workflow_dispatch	bash harness/tools/oracle_envs.sh "${name%%.*}"
 fuzz.yml	run	push,schedule,workflow_dispatch	python fuzz/run.py oracles "$GROUP" --graphs stage/graphs --out "out/$GROUP" --jobs 4 --timeout 180 --budget 3600 || st=$?
@@ -151,7 +153,7 @@ oracles.yml	run	push,schedule,workflow_dispatch	python scripts/provenance.py mac
 oracles.yml	run	push,schedule,workflow_dispatch	python3 scripts/oracle_jobs.py protocol-check "$t" emit-r --written "out/written-$GROUP.txt"
 oracles.yml	run	push,schedule,workflow_dispatch	shared=$(python3 scripts/oracle_jobs.py protocol-tools --shared)
 oracles.yml	unwritten	push,schedule,workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt PyYAML
-oracles.yml	unwritten	push,schedule,workflow_dispatch	python scripts/golden_audit.py unwritten --groups "$GROUPS_JSON" written.txt
+oracles.yml	unwritten	push,schedule,workflow_dispatch	python scripts/golden_audit.py unwritten --groups "$GROUPS_JSON" --reports artifacts written.txt
 oracles.yml	update	workflow_dispatch	python harness/tools/pip_lock.py install harness/tools/locks/main.txt PyYAML
 oracles.yml	update	workflow_dispatch	python scripts/oracle_outputs.py apply --artifacts artifacts --groups "$GROUPS_JSON" --summary "$GITHUB_STEP_SUMMARY" --message "$RUNNER_TEMP/outputs-message.txt" --applied "$RUNNER_TEMP/outputs-applied.json"
 oracles.yml	update	workflow_dispatch	python scripts/oracle_outputs.py stage --applied "$RUNNER_TEMP/outputs-applied.json"
@@ -265,6 +267,7 @@ sized-sources.yml	publish	workflow_dispatch	python sizes/fetch.py --check-small 
 sized-sources.yml	publish	workflow_dispatch	python3 scripts/artifact.py fetch "$r" "catalogue-evidence-$r" --out "$RUNNER_TEMP/evidence-$r" --require-main
 bench.yml	publish	may fail	group failure	a graph group that is red keeps the cells it measured, and the replicates that never reported are written as missing (bench/verdict.py, --planned)
 oracles.yml	run	may fail	( one "$t" "$full" ) > "out/emit-$t.log" 2>&1 && echo "$t 0" >> out/emit-status.txt || echo "$t $?" >> out/emit-status.txt	The status goes to out/emit-status.txt, which the same step reads to its end: a tool without a line or with one that is not 0 fails it.
+oracles.yml	run	may fail	c=$(OPENBLAS_VERBOSE=2 "$@" 2>&1 | grep -E '^Core: ' | sort -u | tr '\n' ' ' || true)	it prints the kernel for the record: a library that is not loaded prints no line, which the next line says
 oracles.yml	update	may fail	run failure	a group that is red is named in the message of the review branch, and one without its outputs stops the update (oracle_outputs.py apply)
 platforms.yml	differences	may fail	python scripts/platforms.py merge collected --data regenerated || true	Writes the proposed new data for a reader; the step after next (platforms.py check collected) judges the same files and fails.
 platforms.yml	oracles	may fail	Linux) lscpu | grep -E '^Model name' || true ;;	Prints the processor's name for the log; a machine that does not tell it is recorded by scripts/platforms.py without one.
