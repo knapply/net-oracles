@@ -803,6 +803,9 @@ gt_plfit_distance:
       call: >-
         powerlaw.Fit(degrees, xmin=2, discrete=True, estimate_discrete=False, parameter_ranges={'alpha':
         [1, 1000]}).power_law.D
+      note: >-
+        The package takes the gap only just below each observed degree (F371). On the fixtures that is
+        the largest one at the cut-off 2; the degrees 2 (four times), 3 and 4 give 0.0478 for 0.0635.
       undefined_on: [cycle7_dir, empty, pair, path10, single_node, two_triangles_isolate, star8]
       undefined_reason: >-
         No degree is above the cut-off 2 on these fixtures: every observation of the tail is the

@@ -799,3 +799,15 @@ against = ["definition"]
 within = {derived = "howard_slack", nonfinite = "tool"}
 cause = "largest_mean_within_slack"
 what = "Boost's cycle mean by Howard's method changes an arc only for a gain of more than 0.005, a constant (F370), so it may end up to 0.005 below the largest mean, whatever the scale of the weights"
+
+# Found by the check of igraph's distance (F108) on the powerlaw package; fuzz.md, O44.
+[[key]]
+entry = "gt_plfit_distance"
+tool = "powerlaw"
+class = "oracle_bug"
+group = "O44"
+against = ["definition"]
+# the largest gap is 1 at most; the cause computes both sides
+within = {abs = 0.5}
+cause = "gap_below_the_degrees"
+what = "The powerlaw package measures the Kolmogorov-Smirnov distance of a fit only just below each data point and misses the gap at the point itself (F371): the degrees 2 (four times), 3 and 4 give 0.0478 where the distance is 0.0635"

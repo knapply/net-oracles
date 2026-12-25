@@ -30355,6 +30355,32 @@
  },
  {
   "measure": "power_law_fit",
+  "tool": "powerlaw",
+  "state": "checked-defect",
+  "reason": "powerlaw gives a wrong result on some inputs. the Kolmogorov-Smirnov distance D leaves out the gap at the data points, so it can be too small and the cut-off chosen by it another one (F371). Each finding has a program that shows it, with what it prints and the versions it was run on. powerlaw 2.0.0 was run for the comparisons. Apart from the program of the finding the measure was not compared with the reference value.",
+  "short": "Wrong on some inputs: the Kolmogorov-Smirnov distance D leaves out the gap at the data points, so it can be too small and the cut-off chosen by it another one (F371).",
+  "reason_incomplete": false,
+  "tool_version": "2.0.0",
+  "observed": "F371: On the degrees of the southern women network the fit from 8 on has D 0.1238; Fit then chooses the cut-off 8. For the values 1.5, 3 and 6 on a continuous scale D is 0.2988.",
+  "expected": "F371: 0.171 at the cut-off 8, larger than the 0.1349 at 7, which is therefore the cut-off of smallest distance; 0.3333 for the three values. The distance is the largest gap between the two distribution functions over all x from the cut-off on (Clauset, Shalizi and Newman 2009, equation 3.9; the package's own documentation has the same formula). The function of the data steps at each data point, so the gap has to be taken on both sides of the step.",
+  "findings": [
+   "F371"
+  ],
+  "comparisons": {
+   "agreeing": 0,
+   "differing": 0
+  },
+  "beside": {
+   "state": "reported-in-docs",
+   "reason": "Not compared yet. powerlaw 2.0.0 was run here for other measures, but its values for this one have not been compared with the reference value. Listed in: powerlaw package documentation: class Fit.",
+   "short": "Not compared yet: the tool lists the measure, and its values have not been compared.",
+   "reason_incomplete": false,
+   "why_not_run": "not-yet-wired",
+   "documentation": "powerlaw package documentation: class Fit"
+  }
+ },
+ {
+  "measure": "power_law_fit",
   "tool": "pyigraph",
   "state": "checked-defect",
   "reason": "igraph (Python) gives a wrong result on some inputs. power_law_fit's cut-off search does not return the cut-off of smallest distance (F108). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (Python) 1.0.0 was run for the comparisons. Apart from the program of the finding the measure was not compared with the reference value.",

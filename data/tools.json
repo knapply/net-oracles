@@ -428,6 +428,19 @@
   "api_listing": null
  },
  {
+  "id": "powerlaw",
+  "name": "powerlaw",
+  "library": "powerlaw",
+  "language": "Python",
+  "version_tested": "2.0.0",
+  "license": "MIT",
+  "homepage": "https://pypi.org/project/powerlaw/",
+  "citation_key": "alstott2014powerlaw",
+  "role": "checked",
+  "how_run": "Imported in CPython and given the degrees of a network as a list; the exact maximum likelihood of the discrete power law (estimate_discrete=False), not its closed-form approximation.",
+  "api_listing": null
+ },
+ {
   "id": "graspologic",
   "name": "graspologic",
   "library": "graspologic",

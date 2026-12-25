@@ -2306,6 +2306,7 @@ pn_centrality,signnet,checked-convention,,49,39,
 pn_centrality,ucinet,reported-in-docs,pncent,0,0,published documentation
 power_law_fit,igraph,reported-in-docs,fit_power_law,0,0,API listing
 power_law_fit,pyigraph,checked-defect,power_law_fit,0,0,API listing
+power_law_fit,powerlaw,checked-defect,powerlaw.Fit,0,0,API listing
 project,ergm,reported-in-docs,Project,0,0,API listing
 project,igraph,checked-agrees,bipartite_projection; bipartite_projection_size,8,0,
 project,networkx,checked-agrees,collaboration_weighted_projected_graph; generic_weighted_projected_graph; overlap_weighted_projected_graph; projected_graph; weighted_projected_graph,56,0,
