@@ -76,8 +76,10 @@ from __future__ import annotations
 
 import dataclasses
 import math
+import typing
 
-import numpy as np
+if typing.TYPE_CHECKING:       # NumPy is imported where it computes: the jobs that only plan or check have none
+    import numpy as np
 
 EPS = 2.0 ** -52
 KINDS = ("hits",)                 # the manifest's `uniqueness:` values this module decides
@@ -92,6 +94,7 @@ def hits_matrix(n: int, directed: bool, edges, loops: str = "twice", weights=Non
     undirected edge fills both cells, an undirected loop adds 2 (loops: twice), 1 (once) or 0
     (ignore), a directed loop 1 (0 with ignore). harness/oracles/tool_common.py adjacency, which the
     oracle scripts read, builds the same matrix."""
+    import numpy as np
     if loops not in ("twice", "once", "ignore"):
         raise ValueError(f"unknown loops rule {loops!r}")
     a = np.zeros((n, n))
@@ -149,6 +152,7 @@ class Spectrum:
 
 def blocks_of(a: np.ndarray) -> list[Block]:
     """The blocks (R, C) of A, ordered by their smallest row, with each block's full SVD."""
+    import numpy as np
     n = a.shape[0]
     parent = list(range(2 * n))
 
@@ -198,6 +202,7 @@ def _isomorphic(z: np.ndarray, y: np.ndarray) -> bool:
     the weighted bipartite graphs (rows to rows, columns to columns), decided by colour refinement of
     their disjoint union with individualization and backtracking, and checked entry by entry at
     every leaf (so a True is a certificate, whatever the refinement does)."""
+    import numpy as np
     r, c = z.shape
     n = r + c                           # z: rows 0..r-1, columns r..n-1; y: the same plus n
     adj = [[] for _ in range(2 * n)]
@@ -255,6 +260,7 @@ def same_spectrum_exactly(x: np.ndarray, y: np.ndarray) -> str:
     "": y equals x, or x transposed, after permuting rows and columns (checked as an isomorphism of
     the weighted bipartite graphs, rows to rows and columns to columns, weights equal: _isomorphic,
     NumPy alone, so the fuzz jobs that install nothing else can call it)."""
+    import numpy as np
     for name, z in (("equal", x), ("transposed", x.T)):
         if z.shape != y.shape or np.count_nonzero(z) != np.count_nonzero(y):
             continue
@@ -388,6 +394,7 @@ def same_leading_value_exactly(x: np.ndarray, y: np.ndarray, between: float) -> 
 
 def classify(a: np.ndarray) -> Spectrum:
     """The Spectrum of the nonnegative matrix A (module docstring)."""
+    import numpy as np
     a = np.asarray(a, dtype=float)
     n = a.shape[0]
     if (a < 0).any():
@@ -466,6 +473,7 @@ def classify(a: np.ndarray) -> Spectrum:
 def basis(sp: Spectrum, which: str) -> np.ndarray:
     """An orthonormal basis (n x k) of the leading singular subspace on the side `which` (hubs: left
     singular vectors, on the rows; authorities: right, on the columns)."""
+    import numpy as np
     if which not in ("hubs", "authorities"):
         raise ValueError(f"unknown side {which!r}")
     q = np.zeros((sp.n, len(sp.cluster)))
@@ -490,6 +498,7 @@ def subspace_check(sp: Spectrum, x, which: str, scale: str, rel: float, abs_: fl
     bound. The part of y outside the leading eigenspace of M is then at most residual / (sigma_1^2 -
     next^2) (Davis-Kahan for the cluster against the rest of the spectrum), which widens the
     allowance by that share of ||x||."""
+    import numpy as np
     if scale not in SCALES:
         raise ValueError(f"unknown scale {scale!r}")
     x = np.asarray([float(v) for v in x])
@@ -544,6 +553,7 @@ def pair_check(sp: Spectrum, hubs, authorities, rel: float, abs_: float, residua
     part in the hubs A a at all, the reason starts with APART: what a tool returns that takes the
     positive part of one singular vector and the negative part of the other (a manifest block's
     `pair: opposite_signs`)."""
+    import numpy as np
     h = np.asarray([float(v) for v in hubs])
     a = np.asarray([float(v) for v in authorities])
     if len(h) != sp.n or len(a) != sp.n:

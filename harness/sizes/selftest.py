@@ -113,6 +113,11 @@ def main() -> int:
         expect("pack with no record is stale for a real network", sized.stale(gen_, "aa"), True)
         expect("generated fixture has no pin to be stale against", sized.stale(gen_, None), False)
         expect("no pack is not stale", sized.stale(None, "aa"), False)
+        sized.write_pack("t", "named", "v", {}, {}, root, graph_sha256="g1")
+        named = sized.read_pack("t", "named", root)
+        expect("a pack on the same graph is current", sized.stale(named, None, "g1"), False)
+        expect("a pack on another graph is stale (a changed seed)", sized.stale(named, None, "g2"), True)
+        expect("a pack that names no graph is not called stale", sized.stale(gen_, None, "g1"), False)
     for p in problems:
         print("FAIL", p)
     print(f"{len(problems)} problem(s)")

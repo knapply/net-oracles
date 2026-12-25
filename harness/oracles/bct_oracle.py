@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# oracle-entries: bct
 """Golden values from the Brain Connectivity Toolbox (Rubinov and Sporns
 2010; release 2019-03-03) run under GNU Octave through a small driver
 (system/bct/oracle.m). The toolbox is downloaded at run time from its

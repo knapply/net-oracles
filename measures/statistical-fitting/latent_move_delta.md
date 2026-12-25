@@ -54,5 +54,9 @@ Measure id: `latent_move_delta`. Original family: Statistical fitting.
 
 **Harness files:** [harness/manifest/latent_space.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/latent_space.yaml); [harness/golden/latentnet/](https://github.com/knapply/net-oracles/tree/main/harness/golden/latentnet/)
 
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>latent_move_delta_d2</code></td><td>latentnet</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/r_latentnet.R">r_latentnet.R</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/latentnet/karate/latent_move_delta_d2.csv">karate</a></td></tr></tbody></table></div>
+
 **Tools cited:** [krivitsky2008fitting](../../references.html#krivitsky2008fitting)
 {% endraw %}

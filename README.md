@@ -72,9 +72,9 @@ reference outputs come from a hosted run, and the next pack publishes them.
 Every tool is installed from a lock: `tools/locks/main.txt` (the main
 Python interpreter), `oracles/envs/NAME.txt` (one isolated environment per
 tool), `tools/locks/graph-tool.conda.lock` (an explicit conda lock), and
-`tools/locks/r.txt` (R and every R package, from one dated CRAN snapshot;
-`Rscript tools/r_install.R` installs them and fails on any version the lock
-does not name). An upgrade is a dated change to a lock, followed by a rerun of
+`tools/locks/r.txt` with `r-packages.txt` (R, every R package and all they
+depend on, from one dated CRAN snapshot; `Rscript tools/r_install.R` installs
+them and fails on any version or, on Linux, any bytes the lock does not name). An upgrade is a dated change to a lock, followed by a rerun of
 the scripts it touches and a review of what moved.
 
 ```sh
@@ -147,6 +147,51 @@ installed are skipped and keep their committed outputs. To compare another
 implementation, compute the same entries on the same graphs and compare with
 `golden/<tool>/` using the tolerances in each manifest entry and the method
 in the "How entries are labelled" page.
+
+### Where a value comes from
+
+`harness/provenance/` lists every reference file with its sha256, the hosted run and job that wrote
+those bytes and the last one that computed the value again; `runs/` holds each run's commit and, per
+job, the runner image, the processor model and the BLAS kernel, written by the job itself. The page of a
+measure links the script and a value file of each tool, and one command follows a value:
+
+```sh
+python3 scripts/provenance.py where networkx/karate/betweenness
+```
+
+`scripts/provenance.py check` runs on every push, without the tools: a value whose bytes are not the
+listed ones, an input record that the tree no longer matches, a generated network that its seed no
+longer gives, or a value without a run fails, unless `harness/provenance/pending.toml` names the hosted
+update that will bring it. Someone who edits a value and its line together passes this check; the line
+then names a run, and rerunning the script is what shows the difference.
+
+### If an index drops a package
+
+Every install is held to a sha256 (R's to be filled in by the next update run), so a file that an index
+withdraws or replaces stops a rebuild with an error; it never gives another value quietly. But it does
+stop it: this repository keeps copies of the source networks (the release `sized-sources`) and of its
+own values and scripts (the packs), not of the tools. Who meets such an error in two years can look for
+the same file elsewhere, and its sha256 in the lock proves it is the same; can move that one lock to the
+nearest version still served and rerun the scripts it touches, which gives a comparison across versions
+and not a reproduction; or can judge against the published pack, which needs none of the tools. To rebuild
+everything without the indexes, these would have to be kept (sizes of 25 December 2026):
+
+| What | Files | Size |
+|---|---|---|
+| Python wheels of `tools/locks/main.txt`, `build.txt`, `oracles/envs/` and the runner's and packs' requirements | 418 | 3.1 GB |
+| conda packages, graph-tool's lock | 156 | 0.27 GB |
+| conda packages, native tools, Linux | 224 | 0.90 GB |
+| conda packages, native tools, macOS and Windows (platform checks only) | 224 | 0.94 GB |
+| R packages of the snapshot (`r-packages.txt`), and homophily from its commit | 146 | not measured |
+| R 4.6.2 for Ubuntu 24.04 (one `.deb`) | 1 | not measured |
+| Ubuntu packages the R job adds with apt, which are not pinned but for GLPK and OpenBLAS | | 0.21 GB |
+| Java archives of `downloads.txt` | 6 | 0.09 GB |
+| the Brain Connectivity Toolbox archive, at one personal file-share address; no licence to publish a copy is known | 1 | not recorded |
+| the container that builds these pages | 1 | 0.29 GB |
+| GitHub's `ubuntu-24.04` runner image, which cannot be pinned or kept from here; each run records its version | 1 | not measured |
+
+The weakest points are the toolbox archive, the dated R snapshot, which one service keeps, and the runner
+image, which GitHub retires. Nothing of this is mirrored today.
 
 ## Reference packs
 

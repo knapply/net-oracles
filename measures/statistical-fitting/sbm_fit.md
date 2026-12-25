@@ -56,5 +56,9 @@ Measure id: `sbm_fit`. Original family: Statistical fitting.
 
 **Harness files:** [harness/manifest/models_fit.yaml](https://github.com/knapply/net-oracles/tree/main/harness/manifest/models_fit.yaml); [harness/golden/graphtool/](https://github.com/knapply/net-oracles/tree/main/harness/golden/graphtool/)
 
+**Where the values come from.** The script that computes each tool's reference values, and the file of one network (the others lie beside it). [harness/provenance](https://github.com/knapply/net-oracles/tree/main/harness/provenance) lists every file with its sha256 and the hosted run that wrote it; a run's record has its commit, runner image and processor.
+
+<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Tool</th><th>Script</th><th>Values</th></tr></thead><tbody><tr><td><code>sbm_fit_dc_vs_graphtool</code></td><td>graph-tool</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/graphtool_oracle.py">graphtool_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/graphtool/karate/sbm_fit_dc_vs_graphtool.csv">karate</a></td></tr><tr><td><code>sbm_fit_vs_graphtool</code></td><td>graph-tool</td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/oracles/graphtool_oracle.py">graphtool_oracle.py</a></td><td><a href="https://github.com/knapply/net-oracles/blob/main/harness/golden/graphtool/karate/sbm_fit_vs_graphtool.csv">karate</a></td></tr></tbody></table></div>
+
 **Tools cited:** [peixoto2014graphtool](../../references.html#peixoto2014graphtool)
 {% endraw %}

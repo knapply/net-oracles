@@ -33,9 +33,9 @@ on:
       - "examples/**"
       - "data/fixtures.json"
       - "harness/derived/**"
-      - "harness/oracles/ergm_definition_oracle.py"
-      - "harness/oracles/groups_definition_oracle.py"
-      - "harness/oracles/rem_definition_oracle.py"
+      - "harness/oracles/**"
+      - "harness/provenance/**"
+      - "_config.yml"
       - "harness/tolerance_unbounded.tsv"
       - "harness/golden_orphans.tsv"
       - "harness/golden_missing.tsv"
@@ -50,7 +50,6 @@ on:
       - "harness/golden-sized/**"
       - "harness/version_stale.tsv"
       - "harness/tools/**"
-      - "harness/oracles/envs/**"
       - "fuzz/**"
       - "runner/**"
       - "agreement/**"
@@ -104,10 +103,12 @@ jobs:
       - name: Tests and planted faults of scripts/
         run: python -m unittest discover -s scripts/tests -v 2>&1 | tail -n 60
         shell: bash -eo pipefail {0}
-      - name: The native tools' explicit locks are well formed, every package pinned by sha256
+      - name: The explicit conda locks (native tools, graph-tool) are well formed, every package pinned by sha256
         run: python harness/tools/conda_lock.py check
       - name: Every pin names one reference pack, and it holds the networks of the tree
         run: python scripts/pins.py check
+      - name: No value, input or generated network changed without the run that writes it (a pending update is named)
+        run: python scripts/provenance.py check
       - name: The Python locks pin every package by sha256
         run: python harness/tools/pip_lock.py check
       - name: Every defect of data/findings.json carries a runnable reproduction, recorded for the locked version

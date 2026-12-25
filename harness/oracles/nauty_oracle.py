@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # oracle-env: pynauty
+# oracle-entries: nauty
 """Golden values from nauty 2.8.8 (McKay and Piperno 2014) through pynauty:
 orbits of the automorphism group (automorphic equivalence) and its order
 (the number of isomorphisms between a network and its node-reversed copy).

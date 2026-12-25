@@ -128,6 +128,9 @@ def problems(e: dict, path: Path | None = None) -> list[str]:
         w(f"licence.share_alike {lic.get('share_alike')!r} does not match {spdx}")
     if spdx in SHARE_ALIKE and not lic.get("notices"):
         w("a share-alike licence needs its notice in licence.notices")
+    if spdx == "MIT" and not all(any(k in n for n in lic.get("notices") or []) for k in ("opyright line", "Permission is hereby granted")):
+        w("the MIT licence asks for its copyright line and permission text with every copy: licence.notices gives both, "
+          "or says that the copyright line is not known")
     for k in ("converter", "converter_version", "params", "steps", "fixture_sha256"):
         if k not in der:
             w(f"derivation.{k} missing")
