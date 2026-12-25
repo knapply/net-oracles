@@ -15,11 +15,11 @@ permalink: /measures/input-and-output/
 
 ## Binary and serialization formats
 
-<div class="table-wrapper"><table><thead><tr><th>Concept</th><th>Measures</th><th>Tools</th><th>Formulas</th><th>Definition</th></tr></thead><tbody><tr><td><a href="binary_io.html">Binary and serialization formats</a></td><td>4</td><td>2</td><td>not yet written</td><td>Binary and serialization formats. Entries grouped here: GRAPHTOOLBINARY read and write; NETWORKITBINARY read and write; PICKLE read and write;...</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Concept</th><th>Measures</th><th>Tools</th><th>Formulas</th><th>Definition</th></tr></thead><tbody><tr><td><a href="binary_io.html">Binary and serialization formats</a></td><td>4</td><td>2</td><td>partly written</td><td>Binary and serialization formats. Entries grouped here: GRAPHTOOLBINARY read and write; NETWORKITBINARY read and write; PICKLE read and write;...</td></tr></tbody></table></div>
 
 ## Edge-list and adjacency-list formats
 
-<div class="table-wrapper"><table><thead><tr><th>Concept</th><th>Measures</th><th>Tools</th><th>Formulas</th><th>Definition</th></tr></thead><tbody><tr><td><a href="text_edge_list_io.html">Edge-list and adjacency-list text formats</a></td><td>9</td><td>4</td><td>not yet written</td><td>Edge-list and adjacency-list text formats. Entries grouped here: ADJACENCY read and write; CSV read and write; EDGELIST read and write; Extra file formats:...</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Concept</th><th>Measures</th><th>Tools</th><th>Formulas</th><th>Definition</th></tr></thead><tbody><tr><td><a href="text_edge_list_io.html">Edge-list and adjacency-list text formats</a></td><td>9</td><td>4</td><td>partly written</td><td>Edge-list and adjacency-list text formats. Entries grouped here: ADJACENCY read and write; CSV read and write; EDGELIST read and write; Extra file formats:...</td></tr></tbody></table></div>
 
 ## Graph description formats
 
@@ -27,7 +27,7 @@ permalink: /measures/input-and-output/
 
 ## Matrix and spreadsheet formats
 
-<div class="table-wrapper"><table><thead><tr><th>Concept</th><th>Measures</th><th>Tools</th><th>Formulas</th><th>Definition</th></tr></thead><tbody><tr><td><a href="matrix_file_io.html">Matrix and spreadsheet formats</a></td><td>9</td><td>5</td><td>not yet written</td><td>Matrix and spreadsheet formats. Entries grouped here: Excel (xlsx) reader and writer; MATLAB read and write; MATRIX read and write; MATRIXMARKET read and...</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Concept</th><th>Measures</th><th>Tools</th><th>Formulas</th><th>Definition</th></tr></thead><tbody><tr><td><a href="matrix_file_io.html">Matrix and spreadsheet formats</a></td><td>9</td><td>5</td><td>partly written</td><td>Matrix and spreadsheet formats. Entries grouped here: Excel (xlsx) reader and writer; MATLAB read and write; MATRIX read and write; MATRIXMARKET read and...</td></tr></tbody></table></div>
 
 ## Partition and cover formats
 

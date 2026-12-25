@@ -12,15 +12,25 @@ nav_exclude: true
 
 Family: [Generators and rewiring](index.html). Subfamily: Named and deterministic graphs. Concept id: `algebraic_named_graphs`. 6 measures.
 
+## Notation {#concept-notation}
+
+<div class="table-wrapper"><table class="notation"><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr><td>\(m,k\)</td><td>size of the alphabet and length of the words</td></tr><tr><td>\(n\)</td><td>number of nodes</td></tr><tr><td>\(s_i\)</td><td>the lengths of the chords</td></tr></tbody></table></div>
+
 ## Definition {#concept-definition}
 
 Algebraic and combinatorial named graphs (Kneser, Paley, Kautz, De Bruijn, LCF, Sudoku). Entries grouped here: De Bruijn graph generator; Kautz graph generator; Kneser graph; LCF notation graph generator; Paley graph; Sudoku graph.
 
-*Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
+*Definition partly written:* Written for the graphs that were run here; the Kneser, Paley and Sudoku graphs are named in documentation only.
+
+<div class="formula-block"><p class="formula-name"><strong>De Bruijn graph</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[V=\{1,\dots,m\}^{k},\qquad (x_1,\dots,x_k)\to(x_2,\dots,x_k,y)\]</div><p class="formula-where">Words of length \(k\) over \(m\) letters; an arc drops the first letter and adds any letter \(y\) at the end. \(m^k\) nodes, each with \(m\) arcs out.</p></div>
+
+<div class="formula-block"><p class="formula-name"><strong>Kautz graph</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[V=\{x\in\{0,\dots,m\}^{k}:x_i\ne x_{i+1}\},\qquad (x_1,\dots,x_k)\to(x_2,\dots,x_k,y),\ y\ne x_k\]</div><p class="formula-where">The same with \(m+1\) letters and no letter twice in a row. \((m+1)m^{k-1}\) nodes.</p></div>
+
+<div class="formula-block"><p class="formula-name"><strong>LCF notation</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[E=\{\{i,i+1\}\}\cup\{\{i,\,i+s_{i\bmod L}\}\}\pmod n\]</div><p class="formula-where">A cycle through all \(n\) nodes and, from each node \(i\), a chord whose length is read from the list \(s_0,\dots,s_{L-1}\), repeated to the end.</p></div>
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th></tr></thead><tbody><tr><td><a href="#gen_de_bruijn">De Bruijn graph generator</a></td><td><code>gen_de_bruijn</code></td><td>2</td></tr><tr><td><a href="#gen_kautz">Kautz graph generator</a></td><td><code>gen_kautz</code></td><td>2</td></tr><tr><td><a href="#cat_kneser">Kneser graph</a></td><td><code>cat_kneser</code></td><td>1</td></tr><tr><td><a href="#gen_lcf">LCF notation graph generator</a></td><td><code>gen_lcf</code></td><td>2</td></tr><tr><td><a href="#cat_paley">Paley graph</a></td><td><code>cat_paley</code></td><td>1</td></tr><tr><td><a href="#cat_sudoku">Sudoku graph</a></td><td><code>cat_sudoku</code></td><td>1</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#gen_de_bruijn">De Bruijn graph generator</a></td><td><code>gen_de_bruijn</code></td><td>2</td><td>The De Bruijn graph.</td></tr><tr><td><a href="#gen_kautz">Kautz graph generator</a></td><td><code>gen_kautz</code></td><td>2</td><td>The Kautz graph.</td></tr><tr><td><a href="#gen_lcf">LCF notation graph generator</a></td><td><code>gen_lcf</code></td><td>2</td><td>A cubic graph from its LCF code.</td></tr></tbody></table></div>
 
 ## De Bruijn graph generator {#gen_de_bruijn}
 

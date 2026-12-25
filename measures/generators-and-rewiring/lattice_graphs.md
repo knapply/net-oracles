@@ -12,15 +12,23 @@ nav_exclude: true
 
 Family: [Generators and rewiring](index.html). Subfamily: Small-world, lattice and geometric models. Concept id: `lattice_graphs`. 9 measures.
 
+## Notation {#concept-notation}
+
+<div class="table-wrapper"><table class="notation"><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr><td>\(m,n\)</td><td>the numbers of rows and columns</td></tr></tbody></table></div>
+
 ## Definition {#concept-definition}
 
 Lattice graphs. Entries grouped here: Heavy hex graph; Heavy square graph; Hexagonal lattice graph; Lattice generator; Makeringlattice CIJ; Mesh graph; and 3 more.
 
-*Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
+*Definition partly written:* Written for the two lattices that were run here. Two tools are compared with each other on the hexagonal one: no value from the definition exists for it. The other lattices are named in documentation only.
+
+<div class="formula-block"><p class="formula-name"><strong>Triangular lattice</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\text{strips of equal triangles; nodes at their corners, edges along their sides}\]</div><p class="formula-where">Inside the lattice every node has 6 neighbours. With periodic ends the sides are joined and every node has 6.</p></div>
+
+<div class="formula-block"><p class="formula-name"><strong>Hexagonal lattice</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\text{rows of equal hexagons; nodes at their corners, edges along their sides}\]</div><p class="formula-where">Inside the lattice every node has 3 neighbours. With periodic ends every node has 3.</p></div>
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th></tr></thead><tbody><tr><td><a href="#cat_heavy_hex">Heavy hex graph</a></td><td><code>cat_heavy_hex</code></td><td>1</td></tr><tr><td><a href="#cat_heavy_square">Heavy square graph</a></td><td><code>cat_heavy_square</code></td><td>1</td></tr><tr><td><a href="#cat_hexagonal_lattice">Hexagonal lattice graph</a></td><td><code>cat_hexagonal_lattice</code></td><td>3</td></tr><tr><td><a href="#gen_lattice">Lattice generator</a></td><td><code>gen_lattice</code></td><td>5</td></tr><tr><td><a href="#cat_cij_makeringlattice">Makeringlattice CIJ</a></td><td><code>cat_cij_makeringlattice</code></td><td>1</td></tr><tr><td><a href="#cat_mesh">Mesh graph</a></td><td><code>cat_mesh</code></td><td>1</td></tr><tr><td><a href="#cat_generator_mesh">Mesh graph generator</a></td><td><code>cat_generator_mesh</code></td><td>1</td></tr><tr><td><a href="#cat_generator_lattice_regular_ring">Regular Ring Lattice Generator</a></td><td><code>cat_generator_lattice_regular_ring</code></td><td>1</td></tr><tr><td><a href="#cat_lattice_triangular">Triangular lattice graph</a></td><td><code>cat_lattice_triangular</code></td><td>2</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_hexagonal_lattice">Hexagonal lattice graph</a></td><td><code>cat_hexagonal_lattice</code></td><td>3</td><td>The hexagonal lattice.</td></tr><tr><td><a href="#cat_lattice_triangular">Triangular lattice graph</a></td><td><code>cat_lattice_triangular</code></td><td>2</td><td>The triangular lattice.</td></tr></tbody></table></div>
 
 ## Heavy hex graph {#cat_heavy_hex}
 

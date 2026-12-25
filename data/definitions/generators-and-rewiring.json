@@ -192,8 +192,43 @@
    ]
   },
   "random_bipartite_graph": {
-   "status": "name_only",
-   "note": "Documented by name only; the sources record the tool function and no definition, and no primary paper was checked."
+   "status": "partial",
+   "note": "The correlated generator is named in documentation only. No comparison has been set up for either.",
+   "notation": [
+    {
+     "symbol": "V_1,V_2",
+     "meaning": "the two parts"
+    },
+    {
+     "symbol": "p",
+     "meaning": "probability of an edge"
+    },
+    {
+     "symbol": "m",
+     "meaning": "number of edges"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Each pair with the same probability",
+     "latex": "\\Pr(\\{u,v\\}\\in E)=p\\quad\\text{for every }u\\in V_1,\\ v\\in V_2,\\ \\text{independently}",
+     "applies_to": [
+      "bipartite"
+     ],
+     "where": "No edge joins two nodes of one part."
+    },
+    {
+     "name": "Fixed number of edges",
+     "latex": "E\\ \\text{uniform among the sets of } m \\text{ pairs } (u,v)\\in V_1\\times V_2",
+     "applies_to": [
+      "bipartite"
+     ],
+     "where": "Defined for \\(m\\le|V_1||V_2|\\)."
+    }
+   ],
+   "variants": {
+    "gen_random_bipartite": "Either form."
+   }
   },
   "clustered_random_graph": {
    "status": "name_only",
@@ -472,8 +507,31 @@
    "note": "Documented by name only; the sources record the tool function and no definition, and no primary paper was checked."
   },
   "dorogovtsev_goltsev_mendes": {
-   "status": "name_only",
-   "note": "Documented by name only; the sources record the tool function and no definition, and no primary paper was checked."
+   "status": "partial",
+   "note": "The formula describes the network up to the numbering of its nodes, which the paper does not fix.",
+   "notation": [
+    {
+     "symbol": "G_t",
+     "meaning": "the network of generation \\(t\\)"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Growth",
+     "latex": "G_0=K_2,\\qquad G_{t+1}=G_t\\ \\text{and, for every edge }uv\\text{ of }G_t,\\text{ a new node joined to }u\\text{ and }v",
+     "applies_to": [
+      "undirected"
+     ],
+     "where": "Generation \\(t\\) has \\(3^t\\) edges and \\(3(3^{t-1}+1)/2\\) nodes for \\(t\\ge1\\) (Dorogovtsev, Goltsev and Mendes 2002)."
+    }
+   ],
+   "variants": {
+    "cat_dorogovtsev_goltsev_mendes": "The network of a given generation.",
+    "dorogovtsev_goltsev_mendes_graph": "The same network under another function."
+   },
+   "references": [
+    "dorogovtsev2002pseudofractal"
+   ]
   },
   "duplication_divergence": {
    "status": "name_only",
@@ -488,8 +546,27 @@
    "note": "Documented by name only; the sources record the tool function and no definition, and no primary paper was checked."
   },
   "growing_network_models": {
-   "status": "name_only",
-   "note": "Documented by name only; the sources record the tool function and no definition, and no primary paper was checked."
+   "status": "partial",
+   "note": "Written for the one model that was run here, which has no chance in it; the others are named in documentation only.",
+   "notation": [
+    {
+     "symbol": "u,v",
+     "meaning": "nodes, numbered by arrival"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Full citation network",
+     "latex": "E=\\{(v,u):u<v\\}",
+     "applies_to": [
+      "directed"
+     ],
+     "where": "Nodes arrive one after another, and each cites every node before it. Without directions it is the complete graph."
+    }
+   ],
+   "variants": {
+    "gen_citation": "The full citation network; the other citation models of the tools are not described."
+   }
   },
   "growth_tnet": {
    "status": "name_only",
@@ -659,8 +736,53 @@
    "note": "Documented by name only; the sources record the tool function and no definition, and no primary paper was checked."
   },
   "algebraic_named_graphs": {
-   "status": "name_only",
-   "note": "Documented by name only; the sources record the tool function and no definition, and no primary paper was checked."
+   "status": "partial",
+   "note": "Written for the graphs that were run here; the Kneser, Paley and Sudoku graphs are named in documentation only.",
+   "notation": [
+    {
+     "symbol": "m,k",
+     "meaning": "size of the alphabet and length of the words"
+    },
+    {
+     "symbol": "n",
+     "meaning": "number of nodes"
+    },
+    {
+     "symbol": "s_i",
+     "meaning": "the lengths of the chords"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "De Bruijn graph",
+     "latex": "V=\\{1,\\dots,m\\}^{k},\\qquad (x_1,\\dots,x_k)\\to(x_2,\\dots,x_k,y)",
+     "applies_to": [
+      "directed"
+     ],
+     "where": "Words of length \\(k\\) over \\(m\\) letters; an arc drops the first letter and adds any letter \\(y\\) at the end. \\(m^k\\) nodes, each with \\(m\\) arcs out."
+    },
+    {
+     "name": "Kautz graph",
+     "latex": "V=\\{x\\in\\{0,\\dots,m\\}^{k}:x_i\\ne x_{i+1}\\},\\qquad (x_1,\\dots,x_k)\\to(x_2,\\dots,x_k,y),\\ y\\ne x_k",
+     "applies_to": [
+      "directed"
+     ],
+     "where": "The same with \\(m+1\\) letters and no letter twice in a row. \\((m+1)m^{k-1}\\) nodes."
+    },
+    {
+     "name": "LCF notation",
+     "latex": "E=\\{\\{i,i+1\\}\\}\\cup\\{\\{i,\\,i+s_{i\\bmod L}\\}\\}\\pmod n",
+     "applies_to": [
+      "undirected"
+     ],
+     "where": "A cycle through all \\(n\\) nodes and, from each node \\(i\\), a chord whose length is read from the list \\(s_0,\\dots,s_{L-1}\\), repeated to the end."
+    }
+   ],
+   "variants": {
+    "gen_de_bruijn": "The De Bruijn graph.",
+    "gen_kautz": "The Kautz graph.",
+    "gen_lcf": "A cubic graph from its LCF code."
+   }
   },
   "circulant_ring_graphs": {
    "status": "partial",
@@ -704,16 +826,93 @@
    ]
   },
   "clique_composite_graphs": {
-   "status": "name_only",
-   "note": "Documented by name only; the sources record the tool function and no definition, and no primary paper was checked."
+   "status": "partial",
+   "note": "Written for the graphs that were run here; the others are named in documentation only.",
+   "notation": [
+    {
+     "symbol": "K_a",
+     "meaning": "the complete graph of \\(a\\) nodes"
+    },
+    {
+     "symbol": "P_b",
+     "meaning": "the path of \\(b\\) nodes"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Barbell graph",
+     "latex": "K_a\\ \\cup\\ P_b\\ \\cup\\ K_a",
+     "applies_to": [
+      "undirected"
+     ],
+     "where": "Two complete graphs of \\(a\\) nodes, joined by a path of \\(b\\) further nodes (by one edge when \\(b=0\\))."
+    },
+    {
+     "name": "Lollipop graph",
+     "latex": "K_a\\ \\cup\\ P_b",
+     "applies_to": [
+      "undirected"
+     ],
+     "where": "A complete graph of \\(a\\) nodes with a path of \\(b\\) further nodes hanging from one of them."
+    },
+    {
+     "name": "Windmill graph",
+     "latex": "W(k,c):\\ c\\text{ copies of }K_k\\text{ with one node in common}",
+     "applies_to": [
+      "undirected"
+     ],
+     "where": "\\(c(k-1)+1\\) nodes and \\(c\\,k(k-1)/2\\) edges."
+    }
+   ],
+   "variants": {
+    "cat_barbell": "The barbell graph.",
+    "cat_lollipop": "The lollipop graph.",
+    "gen_windmill": "The windmill graph.",
+    "cat_windmill": "The same graph under another function."
+   }
   },
   "misc_generators": {
    "status": "name_only",
    "note": "Documented by name only; the sources record the tool function and no definition, and no primary paper was checked."
   },
   "complete_multipartite_graphs": {
-   "status": "name_only",
-   "note": "Documented by name only; the sources record the tool function and no definition, and no primary paper was checked."
+   "status": "partial",
+   "note": "The join of two networks and the numbering of the nodes are left out.",
+   "notation": [
+    {
+     "symbol": "V_i",
+     "meaning": "the parts"
+    },
+    {
+     "symbol": "n,r",
+     "meaning": "number of nodes and of parts"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Complete multipartite graph",
+     "latex": "\\{u,v\\}\\in E\\iff u\\in V_i,\\ v\\in V_j,\\ i\\ne j",
+     "applies_to": [
+      "undirected"
+     ],
+     "where": "The nodes are split into parts \\(V_1,\\dots,V_r\\); two nodes are joined when they lie in different parts. One node in each part gives the complete graph, two parts the complete bipartite one."
+    },
+    {
+     "name": "Turan graph",
+     "latex": "T(n,r):\\ |V_i|\\in\\{\\lfloor n/r\\rfloor,\\lceil n/r\\rceil\\}",
+     "applies_to": [
+      "undirected"
+     ],
+     "where": "The complete multipartite graph of \\(n\\) nodes in \\(r\\) parts of sizes as equal as can be."
+    }
+   ],
+   "variants": {
+    "gen_complete_multipartite": "Parts of the given sizes.",
+    "gen_turan": "The Turan graph.",
+    "cat_full": "Every part has one node.",
+    "cat_bipartite_full": "Two parts.",
+    "cat_full_multipartite": "Parts of the given sizes."
+   }
   },
   "contingency_graph": {
    "status": "name_only",
@@ -996,8 +1195,27 @@
    "note": "Documented by name only; the sources record the tool function and no definition, and no primary paper was checked."
   },
   "interval_graph": {
-   "status": "name_only",
-   "note": "Documented by name only; the sources record the tool function and no definition, and no primary paper was checked."
+   "status": "partial",
+   "note": "The numbering of the nodes is the order of the given intervals.",
+   "notation": [
+    {
+     "symbol": "[a_i,b_i]",
+     "meaning": "the interval of node \\(i\\)"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Interval graph",
+     "latex": "\\{i,j\\}\\in E\\iff\\max(a_i,a_j)\\le\\min(b_i,b_j)",
+     "applies_to": [
+      "undirected"
+     ],
+     "where": "One node for each closed interval \\([a_i,b_i]\\); two nodes are joined when their intervals share a point. With open intervals the comparison is strict."
+    }
+   ],
+   "variants": {
+    "cat_interval": "Closed intervals, in the order given."
+   }
   },
   "knn_graph": {
    "status": "name_only",
@@ -1008,12 +1226,75 @@
    "note": "Documented by name only; the sources record the tool function and no definition, and no primary paper was checked."
   },
   "lattice_graphs": {
-   "status": "name_only",
-   "note": "Documented by name only; the sources record the tool function and no definition, and no primary paper was checked."
+   "status": "partial",
+   "note": "Written for the two lattices that were run here. Two tools are compared with each other on the hexagonal one: no value from the definition exists for it. The other lattices are named in documentation only.",
+   "notation": [
+    {
+     "symbol": "m,n",
+     "meaning": "the numbers of rows and columns"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Triangular lattice",
+     "latex": "\\text{strips of equal triangles; nodes at their corners, edges along their sides}",
+     "applies_to": [
+      "undirected"
+     ],
+     "where": "Inside the lattice every node has 6 neighbours. With periodic ends the sides are joined and every node has 6."
+    },
+    {
+     "name": "Hexagonal lattice",
+     "latex": "\\text{rows of equal hexagons; nodes at their corners, edges along their sides}",
+     "applies_to": [
+      "undirected"
+     ],
+     "where": "Inside the lattice every node has 3 neighbours. With periodic ends every node has 3."
+    }
+   ],
+   "variants": {
+    "cat_hexagonal_lattice": "The hexagonal lattice.",
+    "cat_lattice_triangular": "The triangular lattice."
+   }
   },
   "navigable_small_world": {
-   "status": "name_only",
-   "note": "Documented by name only; the sources record the tool function and no definition, and no primary paper was checked."
+   "status": "partial",
+   "note": "The random part is given as the paper states it; only the part without chance was run here.",
+   "notation": [
+    {
+     "symbol": "d(u,v)",
+     "meaning": "number of steps between two points of the lattice"
+    },
+    {
+     "symbol": "p,q,r",
+     "meaning": "reach of the local contacts, number of long-range contacts and the exponent"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Local contacts",
+     "latex": "(u,v)\\in E\\iff 1\\le d(u,v)\\le p",
+     "applies_to": [
+      "directed"
+     ],
+     "where": "\\(d\\) counts lattice steps (Kleinberg 2000)."
+    },
+    {
+     "name": "Long-range contacts",
+     "latex": "\\Pr(u\\to v)=\\frac{d(u,v)^{-r}}{\\sum_{w\\ne u}d(u,w)^{-r}}",
+     "applies_to": [
+      "directed"
+     ],
+     "where": "Each node draws \\(q\\) further contacts with these probabilities. With \\(q=0\\) the network is fixed."
+    }
+   ],
+   "variants": {
+    "gen_navigable_small_world": "Run here with \\(q=0\\).",
+    "cat_navigable_small_world": "The same model under another function."
+   },
+   "references": [
+    "kleinberg2000smallworld"
+   ]
   },
   "geometric_graph": {
    "status": "complete",

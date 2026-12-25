@@ -1445,8 +1445,76 @@
    "note": "Documented only (BCT cycprob), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available."
   },
   "degree_distribution": {
-   "status": "name_only",
-   "note": "Documented only (NetworKit degree distribution and summary statistics), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available."
+   "status": "complete",
+   "notation": [
+    {
+     "symbol": "n",
+     "meaning": "number of nodes"
+    },
+    {
+     "symbol": "d_v",
+     "meaning": "degree, in-degree or out-degree of node \\(v\\); an undirected loop adds 2"
+    },
+    {
+     "symbol": "d_{(1)}\\le\\dots\\le d_{(n)}",
+     "meaning": "the degrees in rising order"
+    },
+    {
+     "symbol": "\\bar d",
+     "meaning": "the mean degree"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Histogram",
+     "latex": "N_k=|\\{v:d_v=k\\}|,\\qquad p_k=N_k/n",
+     "applies_to": [
+      "any"
+     ],
+     "where": "The number and the share of the nodes of degree \\(k\\)."
+    },
+    {
+     "name": "Mean and variance",
+     "latex": "\\bar d=\\frac1n\\sum_v d_v,\\qquad s^2=\\frac1n\\sum_v(d_v-\\bar d)^2",
+     "applies_to": [
+      "any"
+     ],
+     "where": "The variance of the population, divided by \\(n\\); a sample variance divides by \\(n-1\\)."
+    },
+    {
+     "name": "Gini coefficient",
+     "latex": "G=\\frac{2\\sum_{r=1}^{n}r\\,d_{(r)}}{n\\sum_v d_v}-\\frac{n+1}{n}",
+     "applies_to": [
+      "any"
+     ],
+     "where": "0 when every degree is the same. Not defined when every degree is 0."
+    }
+   ],
+   "variants": {
+    "degree_distribution": "The histogram, the mean, the population variance, the least and the largest degree, and the Gini coefficient; for all, in- or out-degrees, with loops or without."
+   },
+   "edge_cases": [
+    {
+     "case": "empty_graph",
+     "definition_gives": "No nodes: the shares and the mean are 0/0, not defined."
+    },
+    {
+     "case": "edgeless",
+     "definition_gives": "\\(N_0=n\\), mean and variance 0; the Gini coefficient is 0/0, not defined."
+    },
+    {
+     "case": "self_loops",
+     "definition_gives": "An undirected loop adds 2 to the degree of its node, a directed one adds 1 to its in-degree and 1 to its out-degree."
+    },
+    {
+     "case": "multi_edges",
+     "definition_gives": "Every parallel edge counts."
+    },
+    {
+     "case": "direction",
+     "definition_gives": "In- and out-degrees have the same mean \\(m/n\\) and, in general, different variances."
+    }
+   ]
   },
   "diversity_index": {
    "status": "name_only",
@@ -1481,8 +1549,85 @@
    "note": "Documented only (sna structure.statistics), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available."
   },
   "krackhardt_dimensions": {
-   "status": "name_only",
-   "note": "Documented only (sna and UCINET Krackhardt graph-theoretic dimensions), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available."
+   "status": "partial",
+   "note": "The formulas are those of the documentation of sna, which gives them for Krackhardt's chapter of 1994. The chapter itself was not read, so a difference from it would not be seen here.",
+   "notation": [
+    {
+     "symbol": "n",
+     "meaning": "number of nodes"
+    },
+    {
+     "symbol": "W",
+     "meaning": "a weakly connected component, with \\(n_W\\) nodes and \\(m_W\\) arcs"
+    },
+    {
+     "symbol": "i\\to^{*}j",
+     "meaning": "there is a directed path from \\(i\\) to \\(j\\)"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Connectedness",
+     "latex": "\\frac{\\sum_W\\binom{n_W}{2}}{\\binom n2}",
+     "applies_to": [
+      "directed",
+      "normalized"
+     ],
+     "where": "The share of the pairs of nodes that lie in one weak component."
+    },
+    {
+     "name": "Hierarchy",
+     "latex": "1-\\frac{|\\{\\{i,j\\}: i\\to^{*}j\\text{ and }j\\to^{*}i\\}|}{|\\{\\{i,j\\}: i\\to^{*}j\\text{ or }j\\to^{*}i\\}|}",
+     "applies_to": [
+      "directed",
+      "normalized"
+     ],
+     "where": "One minus the share, among the pairs joined by a path, of those joined in both directions. Not defined without arcs."
+    },
+    {
+     "name": "Efficiency",
+     "latex": "1-\\frac{\\sum_W\\bigl(m_W-(n_W-1)\\bigr)}{\\sum_W\\bigl(n_W(n_W-1)-(n_W-1)\\bigr)}",
+     "applies_to": [
+      "directed",
+      "normalized"
+     ],
+     "where": "One minus the arcs beyond those a tree of each component needs, over the most there can be. An undirected edge is two arcs."
+    },
+    {
+     "name": "Least upper boundedness",
+     "latex": "1-\\frac{V}{\\sum_W(n_W-1)(n_W-2)/2}",
+     "applies_to": [
+      "directed",
+      "normalized"
+     ],
+     "where": "\\(V\\) counts the pairs of one component without a least upper bound. An upper bound of \\(i\\) and \\(j\\) reaches both (a node reaches itself); it is the least one when every other upper bound reaches it."
+    }
+   ],
+   "variants": {
+    "krackhardt_dimensions": "The four numbers of the network."
+   },
+   "edge_cases": [
+    {
+     "case": "edgeless",
+     "definition_gives": "Connectedness 0; the other three are 0/0, not defined."
+    },
+    {
+     "case": "single_node",
+     "definition_gives": "No pairs: 0/0, not defined."
+    },
+    {
+     "case": "self_loops",
+     "definition_gives": "A loop is left out."
+    },
+    {
+     "case": "multi_edges",
+     "definition_gives": "Parallel arcs count once."
+    },
+    {
+     "case": "star",
+     "definition_gives": "A star with its arcs pointing away from the centre is an out-tree: all four are 1."
+    }
+   ]
   },
   "resource_efficiency": {
    "status": "name_only",

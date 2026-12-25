@@ -9,7 +9,7 @@
   "measure": {"type": "string", "minLength": 1, "description": "measures.json[].id."},
   "tool": {"type": "string", "minLength": 1, "description": "tools.json[].id, or the id of a base package that supplies a value."},
   "entry": {"type": "string", "minLength": 1, "description": "The manifest entry (conventions.json[].variant)."},
-  "against": {"enum": ["definition", "tools"], "description": "definition: the entry has a direct evaluation of the definition, used on every fixture where it gives a value, and the other tools elsewhere. tools: it has none, and tools are only compared with each other."},
+  "against": {"enum": ["definition", "tools", "nothing"], "description": "definition: the entry has a direct evaluation of the definition, used on every fixture where it gives a value, and the other tools elsewhere. tools: it has none, and tools of different libraries are only compared with each other. nothing: it has neither, and no state rests on it."},
   "step": {"type": "string", "description": "What our script does to the tool's answer before the comparison; empty when nothing."},
   "tool_returns": {"type": "string", "description": "What the tool itself returns there; empty when step is."}
  }

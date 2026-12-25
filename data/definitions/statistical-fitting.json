@@ -156,8 +156,54 @@
    ]
   },
   "ergm_open_triad": {
-   "status": "name_only",
-   "note": "Documented by name only; the sources record the tool function or effect name and no definition, and no primary paper was checked."
+   "status": "complete",
+   "notation": [
+    {
+     "symbol": "d_v",
+     "meaning": "degree of node \\(v\\)"
+    },
+    {
+     "symbol": "T",
+     "meaning": "number of triangles"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Open triads",
+     "latex": "\\sum_v\\binom{d_v}{2}-3T",
+     "applies_to": [
+      "undirected",
+      "simple"
+     ],
+     "where": "The number of sets of three nodes joined by exactly two ties: paths of two ties, less the three that each triangle holds."
+    },
+    {
+     "name": "Change statistic of a tie",
+     "latex": "\\Delta_{ij}=s(y^{+ij})-s(y^{-ij})",
+     "applies_to": [
+      "undirected",
+      "pair"
+     ],
+     "where": "The statistic \\(s\\) with the tie \\(ij\\) less the statistic without it, everything else unchanged."
+    }
+   ],
+   "variants": {
+    "cat_opentriad": "The statistic of a network and its change statistics."
+   },
+   "edge_cases": [
+    {
+     "case": "edgeless",
+     "definition_gives": "0."
+    },
+    {
+     "case": "complete_graph",
+     "definition_gives": "0: every set of three nodes is a triangle. Taking one tie away opens \\(n-2\\) triads."
+    },
+    {
+     "case": "star",
+     "definition_gives": "\\(\\binom{n-1}{2}\\)."
+    }
+   ]
   },
   "ergm_sender_receiver_terms": {
    "status": "partial",

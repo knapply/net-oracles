@@ -14,7 +14,8 @@ Columns:
     entry           the manifest entry
     against         "definition" when the entry has a direct evaluation of the definition (it is used on
                     every fixture where it gives a value, and the other tools elsewhere), "tools" when it
-                    has none and tools are only compared with each other
+                    has none and tools of different libraries are only compared with each other,
+                    "nothing" when it has neither
     step            what our script does to the tool's answer before it is compared; empty when nothing
     tool_returns    what the tool itself returns there: a convention of the tool
 The steps are the `scale` lines of harness/tool_arithmetic.tsv, which scripts/tool_arithmetic.py holds to
@@ -55,7 +56,15 @@ def steps(root: Path) -> dict:
     return out
 
 
-def rows(root: Path, manifest: dict, links: dict) -> list[dict]:
+def against(oracles, tool: str, library: dict) -> str:
+    have = {base(o) for o in oracles}
+    if "definition" in have:
+        return "definition"
+    lib = lambda t: library.get(t, t)
+    return "tools" if any(lib(t) != lib(tool) for t in have - {"NA"}) else "nothing"
+
+
+def rows(root: Path, manifest: dict, links: dict, library: dict) -> list[dict]:
     done = steps(root)
     out = []
     for (entry, tool), measure in links.items():
@@ -65,7 +74,7 @@ def rows(root: Path, manifest: dict, links: dict) -> list[dict]:
         # steps of one entry that undo the same thing (a sign, a length) say it once
         returns = list(dict.fromkeys(r for _, r in s))
         out.append({"measure": measure, "tool": tool, "entry": entry,
-                    "against": "definition" if "definition" in map(base, manifest[entry]["oracles"]) else "tools",
+                    "against": against(manifest[entry]["oracles"], tool, library),
                     "step": "; ".join(x for x, _ in s), "tool_returns": "; ".join(returns)})
     return sorted(out, key=lambda r: (r["measure"], r["tool"], r["entry"]))
 
@@ -83,7 +92,8 @@ def current(root: Path = ROOT) -> str:
     from common import load_manifest
     manifest = load_manifest()
     measures = {m["id"] for m in json.loads((root / "data" / "measures.json").read_text())}
-    return text(rows(root, manifest, agreement.measure_links(manifest, measures, *agreement.load_map())))
+    return text(rows(root, manifest, agreement.measure_links(manifest, measures, *agreement.load_map()),
+                     agreement.tools_info()[0]))
 
 
 def main(argv: list[str]) -> int:

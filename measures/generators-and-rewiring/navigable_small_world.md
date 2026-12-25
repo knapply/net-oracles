@@ -12,15 +12,23 @@ nav_exclude: true
 
 Family: [Generators and rewiring](index.html). Subfamily: Small-world, lattice and geometric models. Concept id: `navigable_small_world`. 2 measures.
 
+## Notation {#concept-notation}
+
+<div class="table-wrapper"><table class="notation"><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr><td>\(d(u,v)\)</td><td>number of steps between two points of the lattice</td></tr><tr><td>\(p,q,r\)</td><td>reach of the local contacts, number of long-range contacts and the exponent</td></tr></tbody></table></div>
+
 ## Definition {#concept-definition}
 
 Navigable small-world graph. Entries grouped here: Navigable small world graph; Navigable small-world generator.
 
-*Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
+*Definition partly written:* The random part is given as the paper states it; only the part without chance was run here.
+
+<div class="formula-block"><p class="formula-name"><strong>Local contacts</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[(u,v)\in E\iff 1\le d(u,v)\le p\]</div><p class="formula-where">\(d\) counts lattice steps (Kleinberg 2000).</p></div>
+
+<div class="formula-block"><p class="formula-name"><strong>Long-range contacts</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[\Pr(u\to v)=\frac{d(u,v)^{-r}}{\sum_{w\ne u}d(u,w)^{-r}}\]</div><p class="formula-where">Each node draws \(q\) further contacts with these probabilities. With \(q=0\) the network is fixed.</p></div>
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th></tr></thead><tbody><tr><td><a href="#cat_navigable_small_world">Navigable small world graph</a></td><td><code>cat_navigable_small_world</code></td><td>1</td></tr><tr><td><a href="#gen_navigable_small_world">Navigable small-world generator</a></td><td><code>gen_navigable_small_world</code></td><td>2</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_navigable_small_world">Navigable small world graph</a></td><td><code>cat_navigable_small_world</code></td><td>1</td><td>The same model under another function.</td></tr><tr><td><a href="#gen_navigable_small_world">Navigable small-world generator</a></td><td><code>gen_navigable_small_world</code></td><td>2</td><td>Run here with \(q=0\).</td></tr></tbody></table></div>
 
 ## Navigable small world graph {#cat_navigable_small_world}
 

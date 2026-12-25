@@ -12,11 +12,29 @@ nav_exclude: true
 
 Family: [Components and connectivity](index.html). Subfamily: Robustness and percolation. Concept id: `kl_connected_subgraph`. 1 measure.
 
+## Notation {#concept-notation}
+
+<div class="table-wrapper"><table class="notation"><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr><td>\(k\)</td><td>largest length of a path that counts</td></tr><tr><td>\(l\)</td><td>number of paths asked for</td></tr></tbody></table></div>
+
 ## Definition {#concept-definition}
 
 KL-connected subgraph. Entries grouped here: Kl.
 
-*Definition not yet written.* Documented only (NetworkX kl-connected subgraph), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
+<div class="formula-block"><p class="formula-name"><strong>Locally (k, l)-connected graph</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[\forall\,uv\in E:\ \text{there are } l \text{ edge-disjoint paths of length at most } k \text{ from } u \text{ to } v\]</div><p class="formula-where">The edge itself is one of the paths (Chung and Lu 2004).</p></div>
+
+<div class="formula-block"><p class="formula-name"><strong>Maximum locally (k, l)-connected subgraph</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[H^{*}=\bigcup\{H\subseteq G:\ H\text{ is locally }(k,l)\text{-connected}\}\]</div><p class="formula-where">The union of two such subgraphs is again one, so the largest exists and is unique. It is found by taking away edges that fail until none does.</p></div>
+
+## Variants {#concept-variants}
+
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#st_kl">Kl</a></td><td><code>st_kl</code></td><td>1</td><td>The edges of \(H^{*}\), for \(k=2\) and \(l=2,3\).</td></tr></tbody></table></div>
+
+## Edge cases {#concept-edge-cases}
+
+<div class="table-wrapper edge-wrap"><table class="edge-cases"><thead><tr><th>Case</th><th>The published definition gives</th><th><a href="../../tools/networkx.html">NetworkX</a></th></tr></thead><tbody><tr><td title="The graph has nodes but no edges (m = 0)."><strong>Edgeless graph</strong></td><td class="def">No edge to keep: the empty subgraph.</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr><tr><td title="Every pair of distinct nodes is joined by an edge. All nodes are structurally equivalent."><strong>Complete graph</strong></td><td class="def">With \(k=2\) every edge of a complete graph has \(n-2\) paths of length 2 and itself, so all edges stay when \(n\ge l+1\).</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr><tr><td title="The node set splits into two classes with edges only between classes (periodic structure; two-mode data)."><strong>Bipartite or two-mode graph</strong></td><td class="def">With \(k=2\) no edge has a path of length 2 beside it, so nothing stays when \(l\ge2\).</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr><tr><td title="A free parameter (attenuation, damping, decay, exponent, walk length) outside the range for which the series or fixed point is defined or convergent."><strong>Parameter outside its valid range</strong></td><td class="def">With \(l=1\) every edge stays.</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr></tbody></table></div>
+
+**Behaviour by case.** What each tool does, as observed (run entries) or documented (documented entries), with the source of the statement.
+
+<div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Complete graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Bipartite or two-mode graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details></div>
 
 ## Kl {#st_kl}
 

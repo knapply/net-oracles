@@ -12,11 +12,33 @@ nav_exclude: true
 
 Family: [Roles and positions](index.html). Subfamily: Blockmodels. Concept id: `blockmodel_search`. 1 measure.
 
+## Notation {#concept-notation}
+
+<div class="table-wrapper"><table class="notation"><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr><td>\(\mathcal P\)</td><td>a partition of the nodes into \(k\) groups, none of them empty</td></tr><tr><td>\(R,S\)</td><td>two groups, with \(r\) and \(s\) nodes; the block \((R,S)\) holds the ties from \(R\) to \(S\)</td></tr><tr><td>\(t\)</td><td>number of ties in the block</td></tr><tr><td>\(p_r,p_c\)</td><td>number of rows and of columns of the block that hold a tie</td></tr><tr><td>\(\mathcal B\)</td><td>the block types that are allowed</td></tr></tbody></table></div>
+
 ## Definition {#concept-definition}
 
 Direct blockmodel search. Entries grouped here: Direct blockmodel search (structural, regular, generalised block types).
 
-*Definition not yet written.* Documented only (blockmodeling, UCINET), never run. Direct blockmodel search minimizes an inconsistency criterion over partitions for ideal block types (Doreian, Batagelj and Ferligoj 2005; Ziberna 2007); the criterion functions of the individual block types are not recorded in the sources checked.
+*Definition partly written:* The criterion and the search are written for the binary approach with the block types used here. The other approaches (valued, sum of squares) and block types are not.
+
+<div class="formula-block"><p class="formula-name"><strong>Criterion of a partition</strong> <span class="applies">applies to: any</span></p><div class="formula">\[P(\mathcal P)=\sum_{R,S}\ \min_{B\in\mathcal B}\delta_B(R,S)\]</div><p class="formula-where">Every block takes the allowed type with the fewest inconsistencies (Doreian, Batagelj and Ferligoj 2005).</p></div>
+
+<div class="formula-block"><p class="formula-name"><strong>Inconsistencies of a block</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\delta_{\text{null}}=t,\quad\delta_{\text{complete}}=rs-t,\quad\delta_{\text{regular}}=(s-p_c)\,r+(r-p_r)\,p_c\]</div><p class="formula-where">In a null or complete block on the diagonal the ties of nodes to themselves are counted apart: the smaller of the number that are there and the number that are not.</p></div>
+
+<div class="formula-block"><p class="formula-name"><strong>Search</strong> <span class="applies">applies to: any</span></p><div class="formula">\[\mathcal P^{*}=\arg\min_{\mathcal P}P(\mathcal P)\]</div><p class="formula-where">The least value is unique; several partitions may attain it. A search that does not try them all may stop at a larger value.</p></div>
+
+## Variants {#concept-variants}
+
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#blockmodel_search">Direct blockmodel search (structural, regular, generalised block types)</a></td><td><code>blockmodel_search</code></td><td>2</td><td>The least criterion found for 2 or 3 groups, with structural (null, complete), regular (null, regular) or generalised block types.</td></tr></tbody></table></div>
+
+## Edge cases {#concept-edge-cases}
+
+<div class="table-wrapper edge-wrap"><table class="edge-cases"><thead><tr><th>Case</th><th>The published definition gives</th><th><a href="../../tools/ucinet.html">UCINET</a></th><th><a href="../../tools/blockmodeling.html">blockmodeling</a></th></tr></thead><tbody><tr><td title="The graph has nodes but no edges (m = 0)."><strong>Edgeless graph</strong></td><td class="def">Every block is null: criterion 0.</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr><tr><td title="A free parameter (attenuation, damping, decay, exponent, walk length) outside the range for which the series or fixed point is defined or convergent."><strong>Parameter outside its valid range</strong></td><td class="def">\(k\) must not be larger than \(n\).</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr><tr><td title="Several shortest paths of equal length, equal scores, or equal eigenvalues, including ties that arise only in floating point (for example equal sums of reciprocals)."><strong>Ties and equal values</strong></td><td class="def">The partition is not unique; the criterion is.</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr><tr><td title="How edge weights enter: as lengths (costs) in path measures, as strengths (capacities, tie intensities) in degree, flow and spectral measures, or ignored."><strong>Edge weights</strong></td><td class="def">The binary approach needs a rule for what counts as a tie, and the definition fixes none; the reference value takes an arc of positive weight.</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr></tbody></table></div>
+
+**Behaviour by case.** What each tool does, as observed (run entries) or documented (documented entries), with the source of the statement.
+
+<div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parameter outside its valid range</summary><ul><li>No tool entries.</li></ul></details><details><summary>Ties and equal values</summary><ul><li>No tool entries.</li></ul></details><details><summary>Edge weights</summary><ul><li>No tool entries.</li></ul></details></div>
 
 ## Direct blockmodel search (structural, regular, generalised block types) {#blockmodel_search}
 

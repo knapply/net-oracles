@@ -12,11 +12,21 @@ nav_exclude: true
 
 Family: [Generators and rewiring](index.html). Subfamily: Small-world, lattice and geometric models. Concept id: `interval_graph`. 1 measure.
 
+## Notation {#concept-notation}
+
+<div class="table-wrapper"><table class="notation"><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr><td>\([a_i,b_i]\)</td><td>the interval of node \(i\)</td></tr></tbody></table></div>
+
 ## Definition {#concept-definition}
 
 Interval graph. Entries grouped here: Interval graph.
 
-*Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
+*Definition partly written:* The numbering of the nodes is the order of the given intervals.
+
+<div class="formula-block"><p class="formula-name"><strong>Interval graph</strong> <span class="applies">applies to: undirected</span></p><div class="formula">\[\{i,j\}\in E\iff\max(a_i,a_j)\le\min(b_i,b_j)\]</div><p class="formula-where">One node for each closed interval \([a_i,b_i]\); two nodes are joined when their intervals share a point. With open intervals the comparison is strict.</p></div>
+
+## Variants {#concept-variants}
+
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#cat_interval">Interval graph</a></td><td><code>cat_interval</code></td><td>2</td><td>Closed intervals, in the order given.</td></tr></tbody></table></div>
 
 ## Interval graph {#cat_interval}
 

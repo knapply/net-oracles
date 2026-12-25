@@ -39,5 +39,5 @@ permalink: /measures/components-and-connectivity/
 
 ## Robustness and percolation
 
-<div class="table-wrapper"><table><thead><tr><th>Concept</th><th>Measures</th><th>Tools</th><th>Formulas</th><th>Definition</th></tr></thead><tbody><tr><td><a href="edge_percolation.html">Edge percolation</a></td><td>1</td><td>1</td><td>not yet written</td><td>Edge percolation. Entries grouped here: Edge percolation.</td></tr><tr><td><a href="kl_connected_subgraph.html">KL-connected subgraph</a></td><td>1</td><td>1</td><td>not yet written</td><td>KL-connected subgraph. Entries grouped here: Kl.</td></tr></tbody></table></div>
+<div class="table-wrapper"><table><thead><tr><th>Concept</th><th>Measures</th><th>Tools</th><th>Formulas</th><th>Definition</th></tr></thead><tbody><tr><td><a href="edge_percolation.html">Edge percolation</a></td><td>1</td><td>1</td><td>not yet written</td><td>Edge percolation. Entries grouped here: Edge percolation.</td></tr><tr><td><a href="kl_connected_subgraph.html">KL-connected subgraph</a></td><td>1</td><td>1</td><td>written</td><td>KL-connected subgraph. Entries grouped here: Kl.</td></tr></tbody></table></div>
 {% endraw %}

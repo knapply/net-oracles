@@ -20,7 +20,7 @@ Family: [Communities](index.html). Subfamily: Partition and cover quality. Conce
 
 Partition quality (coverage, performance). Entries grouped here: Partition quality (coverage, performance).
 
-*Definition partly written:* Documented only (NetworKit, NetworkX), never run. The formulas are the usual coverage and performance of a partition, stated from the NetworkX documentation; the original papers are not in the bibliography, so no citation is given.
+*Definition partly written:* The formulas are the usual coverage and performance of a partition, stated from the NetworkX documentation; the original papers are not in the bibliography, so no citation is given.
 
 <div class="formula-block"><p class="formula-name"><strong>Coverage</strong> <span class="applies">applies to: undirected, simple</span></p><div class="formula">\[\mathrm{cov}=\frac{m_{\mathrm{in}}}{m}\]</div><p class="formula-where">Fraction of edges that are intra-community; defined for \(m&gt;0\).</p></div>
 

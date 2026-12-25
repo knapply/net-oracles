@@ -2723,8 +2723,86 @@
    "note": "Documented only (rustworkx longest simple path), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available."
   },
   "cycle_ratio": {
-   "status": "name_only",
-   "note": "Documented only (Boost and JGraphT minimum and maximum cycle ratio and mean cycle), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available."
+   "status": "complete",
+   "notation": [
+    {
+     "symbol": "c(e)",
+     "meaning": "cost of arc \\(e\\)"
+    },
+    {
+     "symbol": "t(e)",
+     "meaning": "time of arc \\(e\\), above 0"
+    },
+    {
+     "symbol": "Z",
+     "meaning": "a directed cycle that repeats no node"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Minimum cycle ratio",
+     "latex": "\\rho^{*}=\\min_{Z}\\frac{\\sum_{e\\in Z}c(e)}{\\sum_{e\\in Z}t(e)}",
+     "applies_to": [
+      "directed",
+      "weighted"
+     ],
+     "where": "The least cost per unit of time over all directed cycles. Defined when the network has a cycle."
+    },
+    {
+     "name": "Minimum cycle mean",
+     "latex": "\\mu^{*}=\\min_{Z}\\frac{1}{|Z|}\\sum_{e\\in Z}c(e)",
+     "applies_to": [
+      "directed",
+      "weighted"
+     ],
+     "where": "The same with \\(t(e)=1\\): the least mean cost of an arc over all directed cycles (Karp 1978)."
+    },
+    {
+     "name": "As a threshold",
+     "latex": "\\rho^{*}=\\max\\{\\lambda:\\ \\sum_{e\\in Z}(c(e)-\\lambda\\,t(e))\\ge0\\ \\text{for every cycle }Z\\}",
+     "applies_to": [
+      "directed",
+      "weighted"
+     ],
+     "where": "The largest \\(\\lambda\\) that leaves no cycle of negative length. The maximum is minus the minimum with every cost negated."
+    }
+   ],
+   "variants": {
+    "cycle_ratio": "The mean and the ratio, each as a minimum and as a maximum, and a cycle that attains the value."
+   },
+   "edge_cases": [
+    {
+     "case": "edgeless",
+     "definition_gives": "No cycle: the minimum over an empty set is not defined."
+    },
+    {
+     "case": "directed_unreachable",
+     "definition_gives": "Cycles in different strongly connected parts are compared with each other; no path between them is needed."
+    },
+    {
+     "case": "self_loops",
+     "definition_gives": "A loop is a cycle of one arc with ratio \\(c(e)/t(e)\\)."
+    },
+    {
+     "case": "multi_edges",
+     "definition_gives": "Of parallel arcs each gives cycles of its own."
+    },
+    {
+     "case": "negative_weights",
+     "definition_gives": "Costs may be negative: the value is then negative or not, as the formula gives."
+    },
+    {
+     "case": "zero_weights",
+     "definition_gives": "A cycle whose costs are all 0 has ratio 0; that is a value, not the absence of a cycle."
+    },
+    {
+     "case": "ties",
+     "definition_gives": "Several cycles may attain the value: the value is unique, the cycle is not."
+    }
+   ],
+   "references": [
+    "karp1978characterization"
+   ]
   },
   "dag_path_count": {
    "status": "name_only",

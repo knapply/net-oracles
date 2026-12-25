@@ -12,11 +12,35 @@ nav_exclude: true
 
 Family: [Descriptive statistics](index.html). Subfamily: Efficiency, compactness and hierarchy. Concept id: `krackhardt_dimensions`. 1 measure.
 
+## Notation {#concept-notation}
+
+<div class="table-wrapper"><table class="notation"><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr><td>\(n\)</td><td>number of nodes</td></tr><tr><td>\(W\)</td><td>a weakly connected component, with \(n_W\) nodes and \(m_W\) arcs</td></tr><tr><td>\(i\to^{*}j\)</td><td>there is a directed path from \(i\) to \(j\)</td></tr></tbody></table></div>
+
 ## Definition {#concept-definition}
 
 Krackhardt graph-theoretic dimensions. Entries grouped here: Krackhardt graph-theoretic dimensions (connectedness, hierarchy, efficiency, LUBness).
 
-*Definition not yet written.* Documented only (sna and UCINET Krackhardt graph-theoretic dimensions), never run; the sources give the name and the tool's function, not a formula, and no verified bibliography entry for the original definition is available.
+*Definition partly written:* The formulas are those of the documentation of sna, which gives them for Krackhardt's chapter of 1994. The chapter itself was not read, so a difference from it would not be seen here.
+
+<div class="formula-block"><p class="formula-name"><strong>Connectedness</strong> <span class="applies">applies to: directed, normalized</span></p><div class="formula">\[\frac{\sum_W\binom{n_W}{2}}{\binom n2}\]</div><p class="formula-where">The share of the pairs of nodes that lie in one weak component.</p></div>
+
+<div class="formula-block"><p class="formula-name"><strong>Hierarchy</strong> <span class="applies">applies to: directed, normalized</span></p><div class="formula">\[1-\frac{|\{\{i,j\}: i\to^{*}j\text{ and }j\to^{*}i\}|}{|\{\{i,j\}: i\to^{*}j\text{ or }j\to^{*}i\}|}\]</div><p class="formula-where">One minus the share, among the pairs joined by a path, of those joined in both directions. Not defined without arcs.</p></div>
+
+<div class="formula-block"><p class="formula-name"><strong>Efficiency</strong> <span class="applies">applies to: directed, normalized</span></p><div class="formula">\[1-\frac{\sum_W\bigl(m_W-(n_W-1)\bigr)}{\sum_W\bigl(n_W(n_W-1)-(n_W-1)\bigr)}\]</div><p class="formula-where">One minus the arcs beyond those a tree of each component needs, over the most there can be. An undirected edge is two arcs.</p></div>
+
+<div class="formula-block"><p class="formula-name"><strong>Least upper boundedness</strong> <span class="applies">applies to: directed, normalized</span></p><div class="formula">\[1-\frac{V}{\sum_W(n_W-1)(n_W-2)/2}\]</div><p class="formula-where">\(V\) counts the pairs of one component without a least upper bound. An upper bound of \(i\) and \(j\) reaches both (a node reaches itself); it is the least one when every other upper bound reaches it.</p></div>
+
+## Variants {#concept-variants}
+
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#krackhardt_dimensions">Krackhardt graph-theoretic dimensions (connectedness, hierarchy, efficiency, LUBness)</a></td><td><code>krackhardt_dimensions</code></td><td>3</td><td>The four numbers of the network.</td></tr></tbody></table></div>
+
+## Edge cases {#concept-edge-cases}
+
+<div class="table-wrapper edge-wrap"><table class="edge-cases"><thead><tr><th>Case</th><th>The published definition gives</th><th><a href="../../tools/networkx.html">NetworkX</a></th><th><a href="../../tools/sna.html">sna</a></th><th><a href="../../tools/ucinet.html">UCINET</a></th></tr></thead><tbody><tr><td title="The graph has nodes but no edges (m = 0)."><strong>Edgeless graph</strong></td><td class="def">Connectedness 0; the other three are 0/0, not defined.</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr><tr><td title="The graph has exactly one node (n = 1), with or without a self-loop."><strong>Single node</strong></td><td class="def">No pairs: 0/0, not defined.</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr><tr><td title="An edge whose source and target are the same node."><strong>Self-loops</strong></td><td class="def">A loop is left out.</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr><tr><td title="Several edges with the same source and target (same endpoints, for undirected edges)."><strong>Parallel edges</strong></td><td class="def">Parallel arcs count once.</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr><tr><td title="One centre joined to every other node and no other edges."><strong>Star</strong></td><td class="def">A star with its arcs pointing away from the centre is an out-tree: all four are 1.</td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td><td><span class="nr" title="The sources do not record this tool&#x27;s behaviour on this input.">not recorded</span></td></tr></tbody></table></div>
+
+**Behaviour by case.** What each tool does, as observed (run entries) or documented (documented entries), with the source of the statement.
+
+<div class="edge-details"><details><summary>Edgeless graph</summary><ul><li>No tool entries.</li></ul></details><details><summary>Single node</summary><ul><li>No tool entries.</li></ul></details><details><summary>Self-loops</summary><ul><li>No tool entries.</li></ul></details><details><summary>Parallel edges</summary><ul><li>No tool entries.</li></ul></details><details><summary>Star</summary><ul><li>No tool entries.</li></ul></details></div>
 
 ## Krackhardt graph-theoretic dimensions (connectedness, hierarchy, efficiency, LUBness) {#krackhardt_dimensions}
 

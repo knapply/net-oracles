@@ -12,15 +12,21 @@ nav_exclude: true
 
 Family: [Generators and rewiring](index.html). Subfamily: Growth and attachment models. Concept id: `growing_network_models`. 7 measures.
 
+## Notation {#concept-notation}
+
+<div class="table-wrapper"><table class="notation"><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr><td>\(u,v\)</td><td>nodes, numbered by arrival</td></tr></tbody></table></div>
+
 ## Definition {#concept-definition}
 
 Growing network models (GN, citation, Callaway, establishment). Entries grouped here: Citation-type growth generators; Establishment; Gn graph; Gnc graph; Gnr graph; Growing random graph generator; and 1 more.
 
-*Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
+*Definition partly written:* Written for the one model that was run here, which has no chance in it; the others are named in documentation only.
+
+<div class="formula-block"><p class="formula-name"><strong>Full citation network</strong> <span class="applies">applies to: directed</span></p><div class="formula">\[E=\{(v,u):u&lt;v\}\]</div><p class="formula-where">Nodes arrive one after another, and each cites every node before it. Without directions it is the complete graph.</p></div>
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th></tr></thead><tbody><tr><td><a href="#gen_citation">Citation-type growth generators</a></td><td><code>gen_citation</code></td><td>1</td></tr><tr><td><a href="#cat_establishment">Establishment</a></td><td><code>cat_establishment</code></td><td>1</td></tr><tr><td><a href="#cat_gn">Gn graph</a></td><td><code>cat_gn</code></td><td>1</td></tr><tr><td><a href="#cat_gnc">Gnc graph</a></td><td><code>cat_gnc</code></td><td>1</td></tr><tr><td><a href="#cat_gnr">Gnr graph</a></td><td><code>cat_gnr</code></td><td>1</td></tr><tr><td><a href="#gen_growing">Growing random graph generator</a></td><td><code>gen_growing</code></td><td>1</td></tr><tr><td><a href="#gen_traits">Trait-based (Callaway) growth generator</a></td><td><code>gen_traits</code></td><td>1</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#gen_citation">Citation-type growth generators</a></td><td><code>gen_citation</code></td><td>1</td><td>The full citation network; the other citation models of the tools are not described.</td></tr></tbody></table></div>
 
 ## Citation-type growth generators {#gen_citation}
 

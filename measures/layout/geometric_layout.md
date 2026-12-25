@@ -12,15 +12,21 @@ nav_exclude: true
 
 Family: [Layout](index.html). Subfamily: Layout algorithms. Concept id: `geometric_layout`. 4 measures.
 
+## Notation {#concept-notation}
+
+<div class="table-wrapper"><table class="notation"><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr><td>\(x_v\)</td><td>the position of node \(v\)</td></tr><tr><td>\(a,b\)</td><td>the ends of the box in every coordinate</td></tr></tbody></table></div>
+
 ## Definition {#concept-definition}
 
 Grid, random, circle and sphere layouts. Entries grouped here: Circle, tree and two-mode (barycenter) layouts; Grid layout; Random layout; Sphere layout.
 
-*Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
+*Definition partly written:* Written for the random layout, the one that was run here. The grid, circle and sphere layouts are named in documentation only.
+
+<div class="formula-block"><p class="formula-name"><strong>Random layout</strong> <span class="applies">applies to: any</span></p><div class="formula">\[x_v\sim\mathrm{Uniform}\bigl([a,b)^{2}\bigr)\quad\text{independently for every node}\]</div><p class="formula-where">The edges play no part. No position is right or wrong: what can be checked is that the positions lie in the box and are spread as the formula says.</p></div>
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th></tr></thead><tbody><tr><td><a href="#layout_simple">Circle, tree and two-mode (barycenter) layouts</a></td><td><code>layout_simple</code></td><td>4</td></tr><tr><td><a href="#layout_grid">Grid layout</a></td><td><code>layout_grid</code></td><td>1</td></tr><tr><td><a href="#layout_random">Random layout</a></td><td><code>layout_random</code></td><td>4</td></tr><tr><td><a href="#layout_sphere">Sphere layout</a></td><td><code>layout_sphere</code></td><td>1</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#layout_random">Random layout</a></td><td><code>layout_random</code></td><td>4</td><td>Positions in a square; tools use the unit square or the square from -1 to 1.</td></tr></tbody></table></div>
 
 ## Circle, tree and two-mode (barycenter) layouts {#layout_simple}
 

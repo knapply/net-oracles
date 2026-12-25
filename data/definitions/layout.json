@@ -105,8 +105,31 @@
    ]
   },
   "geometric_layout": {
-   "status": "name_only",
-   "note": "Documented by name only; the sources record the tool function and no definition, and no primary paper was checked."
+   "status": "partial",
+   "note": "Written for the random layout, the one that was run here. The grid, circle and sphere layouts are named in documentation only.",
+   "notation": [
+    {
+     "symbol": "x_v",
+     "meaning": "the position of node \\(v\\)"
+    },
+    {
+     "symbol": "a,b",
+     "meaning": "the ends of the box in every coordinate"
+    }
+   ],
+   "formulas": [
+    {
+     "name": "Random layout",
+     "latex": "x_v\\sim\\mathrm{Uniform}\\bigl([a,b)^{2}\\bigr)\\quad\\text{independently for every node}",
+     "applies_to": [
+      "any"
+     ],
+     "where": "The edges play no part. No position is right or wrong: what can be checked is that the positions lie in the box and are spread as the formula says."
+    }
+   ],
+   "variants": {
+    "layout_random": "Positions in a square; tools use the unit square or the square from -1 to 1."
+   }
   },
   "layered_layout": {
    "status": "partial",

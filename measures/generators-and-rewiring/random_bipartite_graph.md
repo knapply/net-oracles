@@ -12,15 +12,23 @@ nav_exclude: true
 
 Family: [Generators and rewiring](index.html). Subfamily: Classic random graphs. Concept id: `random_bipartite_graph`. 2 measures.
 
+## Notation {#concept-notation}
+
+<div class="table-wrapper"><table class="notation"><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr><td>\(V_1,V_2\)</td><td>the two parts</td></tr><tr><td>\(p\)</td><td>probability of an edge</td></tr><tr><td>\(m\)</td><td>number of edges</td></tr></tbody></table></div>
+
 ## Definition {#concept-definition}
 
 Random bipartite graph. Entries grouped here: Correlated and bipartite random graph generators; Random bipartite graph generator.
 
-*Definition not yet written.* Documented by name only; the sources record the tool function and no definition, and no primary paper was checked.
+*Definition partly written:* The correlated generator is named in documentation only. No comparison has been set up for either.
+
+<div class="formula-block"><p class="formula-name"><strong>Each pair with the same probability</strong> <span class="applies">applies to: bipartite</span></p><div class="formula">\[\Pr(\{u,v\}\in E)=p\quad\text{for every }u\in V_1,\ v\in V_2,\ \text{independently}\]</div><p class="formula-where">No edge joins two nodes of one part.</p></div>
+
+<div class="formula-block"><p class="formula-name"><strong>Fixed number of edges</strong> <span class="applies">applies to: bipartite</span></p><div class="formula">\[E\ \text{uniform among the sets of } m \text{ pairs } (u,v)\in V_1\times V_2\]</div><p class="formula-where">Defined for \(m\le|V_1||V_2|\).</p></div>
 
 ## Variants {#concept-variants}
 
-<div class="table-wrapper"><table><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th></tr></thead><tbody><tr><td><a href="#gen_correlated_bipartite">Correlated and bipartite random graph generators</a></td><td><code>gen_correlated_bipartite</code></td><td>1</td></tr><tr><td><a href="#gen_random_bipartite">Random bipartite graph generator</a></td><td><code>gen_random_bipartite</code></td><td>4</td></tr></tbody></table></div>
+<div class="table-wrapper"><table class="variants"><thead><tr><th>Variant</th><th>Measure id</th><th>Tools</th><th>What changes</th></tr></thead><tbody><tr><td><a href="#gen_random_bipartite">Random bipartite graph generator</a></td><td><code>gen_random_bipartite</code></td><td>4</td><td>Either form.</td></tr></tbody></table></div>
 
 ## Correlated and bipartite random graph generators {#gen_correlated_bipartite}
 

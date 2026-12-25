@@ -55,9 +55,9 @@ class Entries:
         """What the values of the tool are compared with, for the table of implementations."""
         c = self.side.get((m, t))
         if not c: return ""
-        if not c["tools"]: return "the definition"
-        if not c["definition"]: return "other tools only"
-        return "the definition; other tools only for %d of %d entries" % (c["tools"], sum(c.values()))
+        said = [(c[k], w) for k, w in (("definition", "the definition"), ("tools", "other tools only"), ("nothing", "nothing else")) if c[k]]
+        if len(said) == 1: return said[0][1]
+        return "; ".join("%s (%d of %d entries)" % (w, n, sum(c.values())) for n, w in said)
 
 
 def unsaid(files, entries, states, page_of) -> list[str]:
@@ -82,3 +82,22 @@ def unsaid(files, entries, states, page_of) -> list[str]:
 
 def _plain(s) -> str:
     return re.sub(r"\s+", " ", s.replace("\\_", "_").replace("\\*", "*").replace("&lt;", "<").replace("&gt;", ">"))
+
+
+def untrue_notes(cid, entry, ran, members, documented) -> list[str]:
+    """A definition's status and note against what was run: a concept with an entry that was run has a written
+    definition, and a sentence that says "never run" is about measures that were not. `ran` is the set of
+    (measure, tool) of the concept that were run, `members` its measures, `documented` the names of the tools
+    that are documented only."""
+    if not ran: return []
+    errs = []
+    if entry is None or entry["status"] == "name_only":
+        errs.append("%s: %s was run and judged, and the page has no written definition to judge it by" % (cid, "/".join(sorted(ran)[0])))
+    for s in re.split(r"(?<=\.)\s+", (entry or {}).get("note", "")):
+        if "never run" not in s: continue
+        named = [m for m in members if re.search(r"\W|_", m) and re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(m), s)]
+        wrong = sorted(k for k in ran if k[0] in named)
+        if wrong: errs.append("%s: the note says that %s was never run, and it was, with %s" % (cid, *wrong[0]))
+        elif not named and not re.match(r"The (%s) " % "|".join(map(re.escape, documented)), s) and not re.match(r"(%s)'s " % "|".join(map(re.escape, documented)), s):
+            errs.append("%s: the note says 'never run' of the whole concept, and %s was run with %s" % (cid, *sorted(ran)[0]))
+    return errs

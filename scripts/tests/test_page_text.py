@@ -32,6 +32,12 @@ class Steps(Pages):
     def test_the_file_is_current(self):
         self.assertEqual((ROOT / entries.OUT).read_text(), entries.current())
 
+    def test_what_an_entry_is_compared_with(self):
+        lib = {"igraph": "igraph", "pyigraph": "igraph", "networkx": "networkx"}
+        self.assertEqual(entries.against(["definition", "igraph"], "igraph", lib), "definition")
+        self.assertEqual(entries.against(["igraph", "networkx/other"], "igraph", lib), "tools")
+        self.assertEqual(entries.against(["igraph", "pyigraph"], "igraph", lib), "nothing")
+
     def test_the_pages_give_every_step(self):
         self.assertEqual(build.check_steps(self.d, self.files), [])
         self.assertIn("halved on undirected networks", self.files[self.PAGE])
@@ -49,6 +55,22 @@ class Steps(Pages):
     def test_a_matrix_that_drops_the_step_is_refused(self):
         bad = build.check_steps(self.d, self.planted("matrix.md", "halved on undirected networks", "ok"))
         self.assertTrue(any("matrix.md: betweenness/networkit" in e for e in bad), bad)
+
+
+class Definitions(unittest.TestCase):
+    """No tool is judged on a page without a written definition, and no note says "never run" of what was run."""
+
+    def bad(self, status="partial", note="", ran=(("cycle_ratio", "boost"),)):
+        return page_text.untrue_notes("cycle_ratio", {"status": status, "note": note}, set(ran), {"cycle_ratio", "cat_other"}, ["UCINET"])
+
+    def test_a_judged_tool_needs_a_definition(self):
+        self.assertIn("no written definition", self.bad("name_only", "Only a name.")[0])
+        self.assertEqual(self.bad("name_only", "Documented only, never run.", ran=()), [])
+
+    def test_never_run_is_not_said_of_what_was_run(self):
+        self.assertIn("was never run, and it was", self.bad(note="cycle_ratio (Boost) was never run.")[0])
+        self.assertIn("of the whole concept", self.bad(note="Documented only (Boost), never run.")[0])
+        self.assertEqual(self.bad(note="cat_other (JGraphT) was never run. UCINET's form is documented only, never run."), [])
 
 
 if __name__ == "__main__":
