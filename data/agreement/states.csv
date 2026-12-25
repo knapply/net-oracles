@@ -321,7 +321,7 @@ eigenvector,gephi,checked-defect,33,31,0,1,0,0,0,1,0,0,0,0,0,0,0,0
 eigenvector,graphblas,checked-convention,42,3,0,0,0,0,0,0,0,0,1,0,3,0,0,0
 eigenvector,igraph,checked-defect,63,2,0,17,0,0,0,0,0,0,0,0,0,0,0,0
 eigenvector,networkit,checked-defect,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-eigenvector,networkx,not-judged,33,0,0,1,0,0,0,0,0,0,0,0,16,0,0,1
+eigenvector,networkx,checked-agrees,33,0,0,0,0,0,0,0,0,0,0,0,16,0,0,1
 eigenvector,pyigraph,checked-defect,48,1,0,14,0,0,0,0,0,0,0,0,0,0,0,0
 eigenvector,rustworkx,checked-convention,42,1,0,0,0,0,0,0,0,0,1,0,5,0,0,0
 eigenvector,sna,checked-convention,65,2,0,7,0,0,0,1,0,0,0,0,4,2,0,0
@@ -510,7 +510,7 @@ layout_random,rustworkx,not-judged,0,0,0,0,0,0,0,0,0,38,0,0,36,0,0,0
 layout_stress,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 layout_stress_quality,networkx,not-judged,0,0,0,0,0,0,0,47,0,0,0,0,2,0,0,0
 layout_stress_value,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,46,0,3,0,0,0
-leading_eigen,igraph,checked-defect,37,3,0,13,0,0,0,0,0,0,0,0,9,0,0,2
+leading_eigen,igraph,checked-defect,37,3,0,11,0,0,0,0,0,0,0,0,9,0,0,2
 leiden,igraph,checked-agrees,20,0,0,0,0,0,0,0,0,0,21,0,1,0,0,0
 leiden,leidenalg,checked-convention,55,7,0,0,0,0,0,0,0,0,0,0,8,0,0,0
 leiden,networkx,checked-defect,0,0,0,3,0,0,0,1,0,0,21,20,0,0,0,0
@@ -645,9 +645,9 @@ pagerank,graphblas,checked-defect,170,25,0,0,0,0,0,0,0,0,0,0,2,0,0,0
 pagerank,igraph,checked-agrees,100,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0
 pagerank,jgrapht,checked-defect,47,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0
 pagerank,networkit,checked-defect,75,0,0,7,0,0,0,0,0,0,0,0,11,0,0,0
-pagerank,networkx,not-judged,242,0,0,10,0,0,0,0,0,0,0,0,4,0,0,10
+pagerank,networkx,checked-agrees,242,0,0,0,0,0,0,0,0,0,0,0,4,0,0,10
 pagerank,pyigraph,checked-agrees,100,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0
-pagerank,rustworkx,checked-convention,193,2,0,13,0,0,0,0,0,0,0,0,2,0,0,6
+pagerank,rustworkx,checked-convention,193,2,0,7,0,0,0,0,0,0,0,0,2,0,0,6
 pagerank,sknetwork,checked-defect,105,45,0,0,0,0,0,0,0,0,0,0,10,0,0,0
 panther,networkx,checked-agrees,12,0,0,0,0,0,0,0,0,0,0,0,9,0,0,0
 partition_quality,networkx,checked-agrees,35,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0
@@ -818,6 +818,6 @@ voronoi,igraph,checked-convention,11,19,0,11,0,0,0,0,0,0,0,0,7,0,0,0
 voronoi,pyigraph,checked-convention,39,37,0,1,0,0,0,0,0,0,0,0,42,0,0,0
 walks_ppr,networkx,checked-agrees,75,0,0,0,0,0,0,0,0,0,0,0,11,0,0,0
 walks_ppr,pyigraph,checked-agrees,75,0,0,0,0,0,0,9,0,0,0,0,2,0,0,0
-walktrap,igraph,checked-defect,72,26,0,71,0,0,0,0,1,0,0,0,3,10,0,24
+walktrap,igraph,checked-defect,72,26,0,47,0,0,0,0,1,0,0,0,3,10,0,24
 wl_hash,networkx,not-judged,0,0,0,0,0,0,0,0,0,37,179,0,6,0,0,0
 wl_subgraph,networkx,not-judged,0,0,0,0,0,0,0,0,0,0,145,0,3,0,0,0

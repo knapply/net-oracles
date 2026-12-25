@@ -1526,7 +1526,7 @@ eigenvector,graphtool,reported-in-docs,eigenvector,0,0,API listing
 eigenvector,igraph,checked-defect,eigen_centrality; evcent,63,2,
 eigenvector,jgrapht,reported-in-docs,EigenvectorCentrality,0,0,API listing
 eigenvector,networkit,checked-defect,EigenvectorCentrality,0,0,API listing
-eigenvector,networkx,not-judged,eigenvector_centrality; eigenvector_centrality_numpy,33,0,
+eigenvector,networkx,checked-agrees,eigenvector_centrality; eigenvector_centrality_numpy,33,0,
 eigenvector,pyigraph,checked-defect,eigenvector_centrality,48,1,
 eigenvector,rustworkx,checked-convention,digraph_eigenvector_centrality; eigenvector_centrality; graph_eigenvector_centrality,42,1,
 eigenvector,sna,checked-convention,evcent,65,2,
@@ -2235,7 +2235,7 @@ pagerank,graphtool,reported-in-docs,pagerank,0,0,API listing
 pagerank,igraph,checked-agrees,page_rank,100,0,
 pagerank,jgrapht,checked-defect,PageRank,47,0,
 pagerank,networkit,checked-defect,PageRank,75,0,
-pagerank,networkx,not-judged,pagerank,242,0,
+pagerank,networkx,checked-agrees,pagerank,242,0,
 pagerank,pyigraph,checked-agrees,pagerank; personalized_pagerank,100,0,
 pagerank,rustworkx,checked-convention,pagerank,193,2,
 pagerank,sknetwork,checked-defect,PageRank; get_pagerank,105,45,

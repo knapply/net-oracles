@@ -8344,10 +8344,8 @@
      "tools": {
       "networkx": {
        "status": "no_value",
-       "behaviour": "The tool stops when the L1 change of the iterate falls below n * tol, which leaves an error of a few 1e-9 relative on networks of thousands of nodes. Against the exact solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000 NetworkX is off by 3.4e-11 absolute (4.2e-9 relative), the reference by 1.8e-12 (2.1e-10).",
-       "source": "conventions.json pagerank / pagerank_networkx",
-       "measure": "pagerank",
-       "finding": "F005"
+       "behaviour": "Negative weights are outside the measure's domain (lengths, transition probabilities, attenuated walks): the reference declines (no value) where the oracle computes numbers from them.",
+       "source": "conventions.json pagerank / pagerank_weighted_networkx_damping_060"
       },
       "igraph": {
        "status": "no_value",
@@ -8366,10 +8364,8 @@
       },
       "rustworkx": {
        "status": "no_value",
-       "behaviour": "The tool stops when the L1 change of the iterate falls below n * tol, which leaves an error of a few 1e-9 relative on networks of thousands of nodes. Against the exact solution of the linear system (numpy.linalg.solve) on mid_messy_dir_int_2000 NetworkX is off by 3.4e-11 absolute (4.2e-9 relative), the reference by 1.8e-12 (2.1e-10).",
-       "source": "conventions.json pagerank / pagerank_networkx",
-       "measure": "pagerank",
-       "finding": "F006"
+       "behaviour": "Negative weights are outside the measure's domain (lengths, transition probabilities, attenuated walks): the reference declines (no value) where the oracle computes numbers from them.",
+       "source": "conventions.json pagerank / pagerank_weighted"
       }
      }
     },

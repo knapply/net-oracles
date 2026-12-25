@@ -20145,20 +20145,6 @@
  },
  {
   "measure": "eigenvector",
-  "tool": "networkx",
-  "state": "not-judged",
-  "why": "It is documented to differ on real_mid_fem_mesh2d, and no other source can confirm its value there.",
-  "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
-  "reason_incomplete": false,
-  "tool_version": "3.7",
-  "comparisons": {
-   "agreeing": 33,
-   "differing": 0
-  },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on real_mid_fem_mesh2d, and no other source can confirm its value there. Of 33 comparisons with the reference value 33 agree and 0 differ."
- },
- {
-  "measure": "eigenvector",
   "tool": "pyigraph",
   "state": "checked-defect",
   "reason": "igraph (Python) gives a wrong result on some inputs. eigenvector_centrality on a long directed cycle returns 0 at many nodes, or raises an ARPACK error (F121); eigenvector_centrality(directed=False) fails on a directed graph (F242). Each finding has a program that shows it, with what it prints and the versions it was run on. igraph (Python) 1.0.0 was run for the comparisons. Of 49 comparisons with the reference value 48 agree and 1 differs.",
@@ -30133,20 +30119,6 @@
    },
    "reason": "NetworKit 11.3 was run, but no comparison settles whether its value is right. It is documented to differ on empty, multi_loops_dir, pair, real_small_bea_use71, real_small_borders_africa, real_small_go_slim and 1 more, and no other source can confirm its value there. Of 75 comparisons with the reference value 75 agree and 0 differ."
   }
- },
- {
-  "measure": "pagerank",
-  "tool": "networkx",
-  "state": "not-judged",
-  "why": "It is documented to differ on mid_messy_dir_int_2000 and mid_plc_dir_4000, and no other source can confirm its value there.",
-  "short": "Not judged: it is documented to differ, and no other source can confirm its value.",
-  "reason_incomplete": false,
-  "tool_version": "3.7",
-  "comparisons": {
-   "agreeing": 242,
-   "differing": 0
-  },
-  "reason": "NetworkX 3.7 was run, but no comparison settles whether its value is right. It is documented to differ on mid_messy_dir_int_2000 and mid_plc_dir_4000, and no other source can confirm its value there. Of 242 comparisons with the reference value 242 agree and 0 differ."
  },
  {
   "measure": "pagerank",

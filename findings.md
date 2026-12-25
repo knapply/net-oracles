@@ -156,7 +156,7 @@ Tool: [NetworkX](tools/networkx.html) 3.7. Kind: convention. Status: observed.
 
 Last tested: 3.7, 2026-12-24.
 
-**Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-nj" href="method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> Not judged: it is documented to differ, and no other source can confirm its value. [Full reason](measures/centrality/pagerank.html#why-pagerank-networkx).
+**Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a> Agrees with the reference value on every compared input.
 
 **Observed:** absolute error 3.4e-11 (relative 4.2e-9) against the exact solution on a 2000-node directed graph, damping 0.85
 
@@ -184,7 +184,7 @@ Tool: [NetworkX](tools/networkx.html) 3.7. Kind: convention. Status: reproduced.
 
 Last tested: 3.7, 2026-12-24.
 
-**Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-nj" href="method.html#state-not-judged"><span class="g" aria-hidden="true">○</span>not judged</a> Not judged: it is documented to differ, and no other source can confirm its value. [Full reason](measures/centrality/pagerank.html#why-pagerank-networkx).
+**Entry:** [Pagerank](measures/centrality/pagerank.html#pagerank) <a class="st st-t st-ok" href="method.html#state-checked-agrees"><span class="g" aria-hidden="true">✓</span>checked, agrees</a> Agrees with the reference value on every compared input.
 
 **Observed:** path graph 0-1-2 with a loop at node 1: 0.5745 at node 1
 

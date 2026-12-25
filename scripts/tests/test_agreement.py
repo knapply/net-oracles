@@ -144,6 +144,27 @@ class Units(unittest.TestCase):
         self.assertIsNone(ag.state_of(C(agree=3, documented_unjudged=1)))
         self.assertIsNone(ag.state_of(C(alone=5)))
 
+    def test_no_state_rests_on_a_network_outside_the_corpus(self):
+        """A difference documented on a larger network takes no state away and is written beside the entry; the
+        same difference documented on a network of the corpus still does (the planted case)."""
+        manifest = {"e": {"oracles": {"definition": None, "networkx": {"differs_on": ["large"]}}}}
+        agreed = [{"fixture": g, "entry": "e", "oracle": "networkx", "tool": "networkx", "outcome": "agree", "waiver": ""}
+                  for g in ("a", "b", "c")]
+
+        def state(units):
+            cnt = collections.Counter(u["outcome"] for u in units)
+            cnt["documented_unjudged"] = sum(map(ag.documented_unjudged, units))
+            return ag.state_of(cnt)
+        out = ag.outside_units(manifest, {"a", "b", "c"}, {"networkx": "networkx"})
+        self.assertEqual([(u["fixture"], u["outcome"]) for u in out], [("large", "outside")])
+        self.assertEqual(state(agreed + out), "checked-agrees")
+        self.assertEqual(ag.outside_rows([dict(u, measure="m") for u in agreed + out]),
+                         [{"measure": "m", "tool": "networkx", "entry": "e", "networks": "large"}])
+        for outcome in ("agree", "alone", "notrun", "bound", "constant", "vacuous", "one_source"):
+            planted = dict(agreed[0], fixture="d", outcome=outcome, waiver="cell")
+            self.assertIsNone(state(agreed + out + [planted]), outcome)
+        self.assertIsNone(state(agreed + [dict(agreed[0], fixture="d", outcome="undefined_valued")]))
+
 
 class OneSource(unittest.TestCase):
     """Equality with a restatement of the tool, or with our own formula on its output, is no agreement."""

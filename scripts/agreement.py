@@ -115,9 +115,11 @@ tool, why).
 States. Per (measure, tool) over its units: any `differs` and
 the row is not checked; else any `convention` is checked-convention; else any
 `agree` is checked-agrees, unless the manifest documents a difference the lane
-does not judge (a documented unit that agrees, or has no judged pair, or lies
-outside the corpus; an undefined_valued unit): a checked state never
-contradicts the manifest. Else the row is not checked. comparisons_agreeing
+does not judge on a network of the corpus (a documented unit that agrees, or
+has no judged pair; an undefined_valued unit): a checked state never
+contradicts the manifest there. No state rests on a network outside the corpus
+(outcome `outside`), so a difference documented on one takes no state away: it
+is written to outside.csv and shown beside the entry. Else the row is not checked. comparisons_agreeing
 and comparisons_differing count the `agree` and the `convention` and `differs`
 units. A row
 that is not checked keeps a reported-in-docs row as it is; a checked row that
@@ -128,7 +130,8 @@ tools.json; a new non-agreeing row gets a generated reason
 
 Outputs (data/agreement/): states.csv, per (measure, tool) with a checked or
 not-judged state, the state and the number of units of each outcome;
-followups.csv, the (entry, tool) pairs whose differs_when tag is wider than the
+outside.csv, the networks outside the corpus on which a tool is documented to
+differ, per measure, tool and entry; followups.csv, the (entry, tool) pairs whose differs_when tag is wider than the
 difference (the tool agrees on fixtures carrying it); summary.json, the pack,
 the known keys' digest, counts, stale waivers, the canaries and the sha256 of
 the full tables. The full tables (rows.csv, one judged pair per line;
@@ -912,9 +915,28 @@ def measure_links(manifest: dict, measures: set, link_map: dict, skip: dict) -> 
 
 # ------------------------------------------------------------ capabilities
 
+def documented_unjudged(u: dict) -> bool:
+    """A unit of the corpus that is documented to differ and has no judged difference here: the lane cannot
+    judge the documented difference (an agreement under a differs_when tag only shows that the tag is wider
+    than the difference on this fixture); likewise a value the tool gives where its row is declared
+    undefined and the definition has a value. Not a unit outside the corpus: no state rests on one."""
+    return u["outcome"] != "outside" and (bool(u["waiver"]) and u["outcome"] in UNJUDGED + ("agree",)
+                                          or u["outcome"] == "undefined_valued")
+
+
+def outside_rows(units: list[dict]) -> list[dict]:
+    """data/agreement/outside.csv: what a state leaves out, per measure, tool and entry."""
+    by = collections.defaultdict(set)
+    for u in units:
+        if u["outcome"] == "outside" and u.get("measure"):
+            by[(u["measure"], u["tool"], u["entry"])].add(u["fixture"])
+    return [{"measure": m, "tool": t, "entry": e, "networks": ";".join(sorted(gs))} for (m, t, e), gs in sorted(by.items())]
+
+
 def state_of(cnt: collections.Counter) -> str | None:
-    """The checked state the units support, or None. A documented difference the lane could not
-    judge (`documented_unjudged`) forbids checked-agrees: the manifest says the tool differs there."""
+    """The checked state the units support, or None. A documented difference on a network of the corpus that
+    the lane could not judge (`documented_unjudged`) forbids checked-agrees: the manifest says the tool
+    differs there."""
     if cnt["differs"]:
         return None
     if cnt["convention"]:
@@ -946,11 +968,7 @@ def capabilities(units: list[dict], links: dict, tag: str, manifest: dict) -> tu
         where[(m, u["tool"])][u["outcome"]].append(f"{u['fixture']}/{u['entry']}")
         if u["outcome"] == "one_source":
             where[(m, u["tool"])]["steps" if u.get("steps") else "restated"].append(f"{u['fixture']}/{u['entry']}")
-        if (u["waiver"] and u["outcome"] in UNJUDGED + ("agree",)) or u["outcome"] == "undefined_valued":
-            # documented to differ, and no judged difference here: the lane cannot judge the
-            # documented difference (an agreement under a differs_when tag only shows that the
-            # tag is wider than the difference on this fixture); likewise a value the tool gives
-            # where its row is declared undefined and the definition has a value
+        if documented_unjudged(u):
             per[(m, u["tool"])]["documented_unjudged"] += 1
             where[(m, u["tool"])]["documented_unjudged"].append(f"{u['fixture']}/{u['entry']}")
     problems, notes = [], []
@@ -1010,7 +1028,8 @@ def capabilities(units: list[dict], links: dict, tag: str, manifest: dict) -> tu
     return ({DATA / "capabilities.csv": buf.getvalue(),
              DATA / "reasons.json": json.dumps(rs, indent=1, ensure_ascii=False) + "\n",
              DATA / "imported.json": defects.import_record(rows),
-             OUT / "states.csv": csv_text(["measure", "tool", "state", *OUTCOMES], states)}, problems, notes)
+             OUT / "states.csv": csv_text(["measure", "tool", "state", *OUTCOMES], states),
+             OUT / "outside.csv": csv_text(["measure", "tool", "entry", "networks"], outside_rows(units))}, problems, notes)
 
 
 def not_judged_reason(k, cnt, where) -> dict:
