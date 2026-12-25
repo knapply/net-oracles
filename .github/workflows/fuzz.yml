@@ -17,6 +17,11 @@ name: fuzz
 #        summary. The pack is a workflow artifact. The run fails when a known key
 #        is contradicted or a known-key case does not reproduce; new keys are
 #        listed as warnings for triage.
+# rejudge: alone, when a dispatch names an earlier run (judge_run): the values of that
+#        run's pack judged by the keys, cases, manifest and triage of the dispatched
+#        commit (fuzz/rejudge.py). It says which commit made the values and which
+#        judged them, and refuses the entries whose scripts differ between the two;
+#        it is green only when nothing was refused.
 # publish: a green run of the schedule or of a push to main puts its pack on the
 #        release fuzz-SEED (one per seed, assets never replaced, never latest).
 #
@@ -68,12 +73,15 @@ on:
       groups:
         description: "Groups (JSON list, empty for all), from fuzz/run.py groups"
         default: ""
+      judge_run:
+        description: "Id of an earlier run of this workflow: judge its values by the rules of this commit, and make none"
+        default: ""
 
 permissions:
   contents: read
 
 concurrency:
-  group: fuzz-${{ github.ref }}
+  group: fuzz-${{ github.ref }}${{ github.event.inputs.judge_run && format('-judge-{0}', github.event.inputs.judge_run) || '' }}
   cancel-in-progress: false
 
 env:
@@ -81,6 +89,7 @@ env:
 
 jobs:
   plan:
+    if: ${{ !github.event.inputs.judge_run }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
@@ -365,6 +374,58 @@ jobs:
           grep -E '^UNKNOWN ' triage.txt | head -50 | while read -r l; do echo "::warning title=untriaged key::${l#UNKNOWN }"; done
           grep -E '^(STOPPED|SILENT) ' triage.txt | head -50 | while read -r l; do echo "::warning title=untriaged silence::$l"; done
           exit $st
+
+  # The values of an earlier run, judged again. The pack is that run's artifact, held to its sha256; the commit
+  # it names must be the commit of the run.
+  rejudge:
+    if: ${{ github.event.inputs.judge_run }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read          # to read another run and its artifacts
+    env:
+      RUN: ${{ github.event.inputs.judge_run }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: python harness/tools/pip_lock.py install packs/requirements.txt
+      - id: made
+        name: The run that made the values
+        run: |
+          set -euo pipefail
+          echo "$RUN" | grep -Eqx '[0-9]+' || { echo "::error::judge_run is not a run id"; exit 1; }
+          read -r sha path < <(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq '"\(.head_sha) \(.path)"')
+          [ "$path" = .github/workflows/fuzz.yml ] || { echo "::error::run $RUN is one of $path, not of the fuzz"; exit 1; }
+          git fetch --no-tags --depth 1 origin "$sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        with:
+          pattern: fuzzpack-*
+          merge-multiple: true
+          path: dist
+          run-id: ${{ github.event.inputs.judge_run }}
+          github-token: ${{ github.token }}
+      - name: Check the pack against its sha256
+        run: cd dist && sha256sum -c fuzzpack-*.tar.zst.sha256
+      - name: Judge
+        env:
+          MADE: ${{ steps.made.outputs.sha }}
+        run: |
+          st=0
+          python fuzz/rejudge.py dist/fuzzpack-*.tar.zst --values-commit "$MADE" --out rejudge.json --summary "$GITHUB_STEP_SUMMARY" > rejudge.txt || st=$?
+          cat rejudge.txt
+          [ "$st" != 3 ] || echo "::error title=judged in part::no finding among the entries judged; the refused ones need new values"
+          exit $st
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        if: ${{ always() && hashFiles('rejudge.json') != '' }}
+        with:
+          name: fuzz-rejudge
+          path: rejudge.json
+          retention-days: 14
 
   # A green run of the schedule or of a push to main (the default plan, every job passed) publishes
   # its pack as a release asset: fuzz packs are fetched from one fixed host over plain HTTPS and

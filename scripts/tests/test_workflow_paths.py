@@ -13,7 +13,7 @@ HOMES = ("", "scripts", "fuzz", "harness", "harness/oracles", "harness/sizes")  
 SCRIPTS = {
     "agreement.yml": ["scripts/agreement.py", "scripts/build.py"],
     "corroboration.yml": ["scripts/corroboration.py"],
-    "fuzz.yml": ["fuzz/run.py", "fuzz/triage.py", "scripts/fuzzpack.py"],
+    "fuzz.yml": ["fuzz/run.py", "fuzz/triage.py", "fuzz/rejudge.py", "scripts/fuzzpack.py"],
     # the codec every reference output goes through; harness/ is listed whole
     "oracles.yml": ["scripts/oracle_jobs.py", "runner/cells.py"],
 }
