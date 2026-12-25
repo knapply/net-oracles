@@ -5,6 +5,7 @@ a conversion in every call is said; the withdrawn table is used nowhere.
     python3 -m unittest discover -s bench/tests -v
 """
 import copy
+import csv
 import importlib.util
 import os
 import random
@@ -527,7 +528,9 @@ class Page(unittest.TestCase):
         with open(os.path.join(BENCH, "results", "hosted.md")) as f:
             text = f.read()
         self.assertNotIn("95% interval |", text)
-        self.assertIn("held 1 in 78% of the A/A pairs", text)
+        with open(os.path.join(BENCH, "results", "hosted-aa.csv"), newline="") as f:
+            pairs = [(float(r["lo"]), float(r["hi"])) for r in csv.DictReader(f)]
+        self.assertIn(f"held 1 in {100 * sum(lo <= 1 <= hi for lo, hi in pairs) / len(pairs):.0f}% of the A/A pairs", text)
 
     def test_r_packages_are_the_current_ones(self):
         with open(os.path.join(BENCH, "install.sh")) as f:

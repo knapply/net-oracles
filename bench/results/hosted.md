@@ -56,7 +56,7 @@ Thread modes are never mixed: in mode `one thread` every subject is offered one 
 
 ## Ratios to the class reference
 
-Per graph group, thread mode and measure: median seconds, and the ratio of each tool's median time to the reference of its work class (above 1: slower), with an interval (see above). The ratio of each replicate stands beside it with the processor model it was measured on, and Verdict says where the models differ. Cores used is measured: the tool's CPU time over the wall time of its calls. In mode `all cores` a ratio is given only between tools that used more than 1.1 cores in every replicate, with the cores of both beside it: a ratio between 4 cores and 2 says what the tools do with the machine, not which is faster per core. The limit is what the measurement can tell from one: the CPU clock counts in steps of 10 ms, which puts the shortest cells off by 4.4% (one standard deviation), and no cell held to one CPU came above 1.05. A tool that used one core there is marked *one core used*; its ratio is in mode `one thread`. With several replicate jobs (separate machines) the ratio is the median of the replicates, and its error is the wider of the interval over rounds and the range of the replicates: from the lowest end of any replicate's interval to the highest. It is a range and no standard error. *faster* and *slower* are said only where that whole interval and the interval of every replicate clear the band. A tool is clean only when every planned replicate finished without a flag; otherwise the worst flag stands in Verdict with its count, and a wrong answer, a refused or unfinished run or a clock that cannot be trusted in any one replicate leaves it without a ratio. Only tools declaring the same work are compared. *Mostly call overhead*: the call of the reference takes under 0.1 ms, so the ratio compares what it costs to call the tools and hand over the answer more than how they compute it; it is in no summary. Baseline MB: the resident memory of the tool's processes before the graph was read, after every call had been made on a small graph: interpreter, libraries, compiled code, and any pool a tool takes on a first call and keeps. Peak MB above it: at the peak during one call; the medians of the replicates. The two belong together, a pool in the first is missing in the second, and no memory ratio is given. Under 1 MB the method resolves nothing. First call s: the wall time of the first call on the graph with nothing kept from earlier calls. A tool that converts the graph on its first call (graphblas) or reads it in every process (gapbs) shows that cost here and not in Median s: a user pays it once per graph, or in every process.
+Per graph group, thread mode and measure: median seconds, and the ratio of each tool's median time to the reference of its work class (above 1: slower), with an interval (see above). The ratio of each replicate stands beside it with the processor model it was measured on, and Verdict says where the models differ. Cores used is measured: the tool's CPU time over the wall time of its calls. In mode `all cores` a ratio is given only between tools that used more than 1.1 cores in every replicate, with the cores of both beside it: a ratio between 4 cores and 2 says what the tools do with the machine, not which is faster per core. The limit is what the measurement can tell from one: the CPU clock counts in steps of 10 ms, which puts the shortest cells off by 4.4% (one standard deviation); the 3448 cells held to one CPU, which cannot use more than 1, read up to 1.05. A tool that used one core there is marked *one core used*; its ratio is in mode `one thread`. With several replicate jobs (separate machines) the ratio is the median of the replicates, and its error is the wider of the interval over rounds and the range of the replicates: from the lowest end of any replicate's interval to the highest. It is a range and no standard error. A tool that has no other beside it with the same work gets no ratio (*nothing to compare with*). *faster* and *slower* are said only where that whole interval and the interval of every replicate clear the band. A tool is clean only when every planned replicate finished without a flag; otherwise the worst flag stands in Verdict with its count, and a wrong answer, a refused or unfinished run or a clock that cannot be trusted in any one replicate leaves it without a ratio. Only tools declaring the same work are compared. *Mostly call overhead*: the call of the reference takes under 0.1 ms, so the ratio compares what it costs to call the tools and hand over the answer more than how they compute it; it is in no summary. Baseline MB: the resident memory of the tool's processes before the graph was read, after every call had been made on a small graph: interpreter, libraries, compiled code, and any pool a tool takes on a first call and keeps. Peak MB above it: at the peak during one call; the medians of the replicates. The two belong together, a pool in the first is missing in the second, and no memory ratio is given. Under 1 MB the method resolves nothing. First call s: the wall time of the first call on the graph with nothing kept from earlier calls. A tool that converts the graph on its first call (graphblas) or reads it in every process (gapbs) shows that cost here and not in Median s: a user pays it once per graph, or in every process.
 
 **No memory figure is published for these records**: they read the memory before the graph ahead of imports that the adapters made later, so the figures were largely those imports (`bench/results/hosted-changes.json`).
 
@@ -320,7 +320,7 @@ What the tools return where they differ:
 
 | Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| dgnm10 | the number of weak components | networkx 3.7 | 1.01 | 0.000343 (batched) |  | 1 |  |  | 3 of 3 | reference |  |  |
+| dgnm10 | the number of weak components | networkx 3.7 | 1.01 | 0.000343 (batched) |  |  |  |  | 3 of 3 | nothing to compare with |  |  |
 | dgnm10 | the number of weak components | nx_parallel 0.4 |  |  |  |  |  |  | 0 of 3 | no ratio: unsupported in 3 of 3 |  |  |
 | dgnm10 | weak components of the whole graph | gapbs 941462c7c42e | 1.00 | 2.03e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks components) in 3 of 3 |  |  |
 | dgnm10 | weak components of the whole graph | graphtool 4.6 | 0.99 | 6.24e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -328,7 +328,7 @@ What the tools return where they differ:
 | dgnm10 | weak components of the whole graph | networkit 11.3 | 0.99 | 2.69e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm10 | weak components of the whole graph | pyigraph 1.0.0 | 1.00 | 2.83e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm10 | weak components of the whole graph | sna 2.7.2 | 1.02 | 0.0102 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| dgnm8 | the number of weak components | networkx 3.7 | 1.01 | 5.02e-05 (batched) |  | 1 |  |  | 3 of 3 | reference |  |  |
+| dgnm8 | the number of weak components | networkx 3.7 | 1.01 | 5.02e-05 (batched) |  |  (mostly call overhead) |  |  | 3 of 3 | nothing to compare with |  |  |
 | dgnm8 | the number of weak components | nx_parallel 0.4 |  |  |  |  |  |  | 0 of 3 | no ratio: unsupported in 3 of 3 |  |  |
 | dgnm8 | weak components of the whole graph | gapbs 941462c7c42e | 0.97 | 1.02e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks components) in 3 of 3 |  |  |
 | dgnm8 | weak components of the whole graph | graphtool 4.6 | 0.99 | 3.21e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -336,7 +336,7 @@ What the tools return where they differ:
 | dgnm8 | weak components of the whole graph | networkit 11.3 | 1.00 | 6.34e-06 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm8 | weak components of the whole graph | pyigraph 1.0.0 | 1.02 | 8.18e-06 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm8 | weak components of the whole graph | sna 2.7.2 | 0.99 | 0.00199 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| dkron10 | the number of weak components | networkx 3.7 | 1.00 | 0.001 (batched) |  | 1 |  |  | 3 of 3 | reference |  |  |
+| dkron10 | the number of weak components | networkx 3.7 | 1.00 | 0.001 (batched) |  |  |  |  | 3 of 3 | nothing to compare with |  |  |
 | dkron10 | the number of weak components | nx_parallel 0.4 |  |  |  |  |  |  | 0 of 3 | no ratio: unsupported in 3 of 3 |  |  |
 | dkron10 | weak components of the whole graph | gapbs 941462c7c42e | 1.01 | 2.06e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks components) in 3 of 3 |  |  |
 | dkron10 | weak components of the whole graph | graphtool 4.6 | 0.99 | 6.29e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -344,7 +344,7 @@ What the tools return where they differ:
 | dkron10 | weak components of the whole graph | networkit 11.3 | 1.01 | 3.44e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dkron10 | weak components of the whole graph | pyigraph 1.0.0 | 1.00 | 0.000113 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dkron10 | weak components of the whole graph | sna 2.7.2 | 1.00 | 0.0145 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| dkron8 | the number of weak components | networkx 3.7 | 0.99 | 0.000126 (batched) |  | 1 |  |  | 3 of 3 | reference |  |  |
+| dkron8 | the number of weak components | networkx 3.7 | 0.99 | 0.000126 (batched) |  |  |  |  | 3 of 3 | nothing to compare with |  |  |
 | dkron8 | the number of weak components | nx_parallel 0.4 |  |  |  |  |  |  | 0 of 3 | no ratio: unsupported in 3 of 3 |  |  |
 | dkron8 | weak components of the whole graph | gapbs 941462c7c42e | 0.99 | 1.02e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks components) in 3 of 3 |  |  |
 | dkron8 | weak components of the whole graph | graphtool 4.6 | 1.01 | 3.37e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -846,7 +846,7 @@ What the tools return where they differ:
 
 | Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| dgnm12 | the number of weak components | networkx 3.7 | 0.99 | 0.00304 (batched) |  | 1 |  |  | 3 of 3 | reference |  |  |
+| dgnm12 | the number of weak components | networkx 3.7 | 0.99 | 0.00304 (batched) |  |  |  |  | 3 of 3 | nothing to compare with |  |  |
 | dgnm12 | the number of weak components | nx_parallel 0.4 |  |  |  |  |  |  | 0 of 3 | no ratio: unsupported in 3 of 3 |  |  |
 | dgnm12 | weak components of the whole graph | gapbs 941462c7c42e | 1.00 | 7.22e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks components) in 3 of 3 |  |  |
 | dgnm12 | weak components of the whole graph | graphtool 4.6 | 1.00 | 0.000277 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -854,7 +854,7 @@ What the tools return where they differ:
 | dgnm12 | weak components of the whole graph | networkit 11.3 | 1.00 | 0.000221 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm12 | weak components of the whole graph | pyigraph 1.0.0 | 0.99 | 0.00015 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dgnm12 | weak components of the whole graph | sna 2.7.2 | 0.99 | 0.0849 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| dkron12 | the number of weak components | networkx 3.7 | 0.99 | 0.00682 (batched) |  | 1 |  |  | 3 of 3 | reference |  |  |
+| dkron12 | the number of weak components | networkx 3.7 | 0.99 | 0.00682 (batched) |  |  |  |  | 3 of 3 | nothing to compare with |  |  |
 | dkron12 | the number of weak components | nx_parallel 0.4 |  |  |  |  |  |  | 0 of 3 | no ratio: unsupported in 3 of 3 |  |  |
 | dkron12 | weak components of the whole graph | gapbs 941462c7c42e | 0.97 | 7.19e-05 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks components) in 3 of 3 |  |  |
 | dkron12 | weak components of the whole graph | graphtool 4.6 | 1.00 | 0.000324 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -1412,7 +1412,7 @@ What the tools return where they differ:
 
 | Graph | Work class | Tool | Cores used | Median s | First call s | Ratio | Interval over rounds and replicates (within one job it held 1 in 78% of the A/A pairs) | Ratio of each replicate | Replicates finished | Verdict | Baseline MB | Peak MB above it |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| dgnm14 | the number of weak components | networkx 3.7 | 1.01 | 0.0216 (batched) |  | 1 |  |  | 3 of 3 | reference |  |  |
+| dgnm14 | the number of weak components | networkx 3.7 | 1.01 | 0.0216 (batched) |  |  |  |  | 3 of 3 | nothing to compare with |  |  |
 | dgnm14 | the number of weak components | nx_parallel 0.4 |  |  |  |  |  |  | 0 of 3 | no ratio: unsupported in 3 of 3 |  |  |
 | dgnm14 | weak components of the whole graph | gapbs 941462c7c42e | 0.99 | 0.000469 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks components) in 3 of 3 |  |  |
 | dgnm14 | weak components of the whole graph | graphtool 4.6 | 0.99 | 0.00178 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -1426,7 +1426,7 @@ What the tools return where they differ:
 | dkron14 | weak components of the whole graph | igraph 1.6.0 | 1.00 | 0.00636 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dkron14 | weak components of the whole graph | networkit 11.3 | 0.99 | 0.00143 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dkron14 | weak components of the whole graph | pyigraph 1.0.0 | 0.98 | 0.00563 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| kron14 | the number of weak components | nx_parallel 0.4 | 0.99 | 0.0241 (batched) |  | 1 |  |  | 3 of 3 | reference |  |  |
+| kron14 | the number of weak components | nx_parallel 0.4 | 0.99 | 0.0241 (batched) |  |  |  |  | 3 of 3 | nothing to compare with |  |  |
 | kron14 | weak components of the whole graph | gapbs 941462c7c42e | 1.00 | 0.000466 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks components) in 3 of 3 |  |  |
 | kron14 | weak components of the whole graph | graphtool 4.6 | 1.01 | 0.00153 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | kron14 | weak components of the whole graph | igraph 1.6.0 | 0.99 | 0.00275 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -1481,7 +1481,7 @@ What the tools return where they differ:
 | kron14 | weak components of the whole graph | igraph 1.6.0 | 0.99 | 0.00276 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | kron14 | weak components of the whole graph | networkit 11.3 | 1.01 | 0.000923 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | kron14 | weak components of the whole graph | pyigraph 1.0.0 | 0.98 | 0.00275 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| lfr14 | the number of weak components | nx_parallel 0.4 | 1.33 | 0.0331 (batched) |  | 1 |  |  | 3 of 3 | reference |  |  |
+| lfr14 | the number of weak components | nx_parallel 0.4 | 1.33 | 0.0331 (batched) |  |  |  |  | 3 of 3 | nothing to compare with |  |  |
 | lfr14 | the number of weak components | networkx 3.7 | 1.00 | 0.0204 (batched) |  |  |  |  | 3 of 3 | one core used |  |  |
 | lfr14 | weak components of the whole graph | gapbs 941462c7c42e | 3.83 | 0.000505 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks components) in 3 of 3 |  |  |
 | lfr14 | weak components of the whole graph | graphtool 4.6 | 1.00 | 0.00183 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -1936,13 +1936,13 @@ What the tools return where they differ:
 | dkron16 | weak components of the whole graph | igraph 1.6.0 | 1.00 | 0.0423 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dkron16 | weak components of the whole graph | networkit 11.3 | 0.99 | 0.00818 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | dkron16 | weak components of the whole graph | pyigraph 1.0.0 | 1.00 | 0.031 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| kron16 | the number of weak components | nx_parallel 0.4 | 1.00 | 0.235 |  | 1 |  |  | 3 of 3 | reference |  |  |
+| kron16 | the number of weak components | nx_parallel 0.4 | 1.00 | 0.235 |  |  |  |  | 3 of 3 | nothing to compare with |  |  |
 | kron16 | weak components of the whole graph | gapbs 941462c7c42e | 1.00 | 0.00242 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks components) in 3 of 3 |  |  |
 | kron16 | weak components of the whole graph | graphtool 4.6 | 1.01 | 0.00858 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | kron16 | weak components of the whole graph | igraph 1.6.0 | 0.99 | 0.0203 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | kron16 | weak components of the whole graph | networkit 11.3 | 1.01 | 0.00475 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | kron16 | weak components of the whole graph | pyigraph 1.0.0 | 1.00 | 0.0201 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| lfr16 | the number of weak components | nx_parallel 0.4 | 1.00 | 0.194 |  | 1 |  |  | 3 of 3 | reference |  |  |
+| lfr16 | the number of weak components | nx_parallel 0.4 | 1.00 | 0.194 |  |  |  |  | 3 of 3 | nothing to compare with |  |  |
 | lfr16 | weak components of the whole graph | gapbs 941462c7c42e | 0.98 | 0.00222 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks components) in 3 of 3 |  |  |
 | lfr16 | weak components of the whole graph | graphtool 4.6 | 1.00 | 0.0155 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | lfr16 | weak components of the whole graph | igraph 1.6.0 | 0.99 | 0.0288 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -1956,7 +1956,7 @@ What the tools return where they differ:
 | road16 | weak components of the whole graph | networkit 11.3 | 1.00 | 0.00168 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | road16 | weak components of the whole graph | pyigraph 1.0.0 | 0.98 | 0.00688 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | road16 | weak components of the whole graph | sna 2.7.2 | 1.00 | 0.332 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| urand16 | the number of weak components | nx_parallel 0.4 | 1.00 | 0.17 |  | 1 |  |  | 3 of 3 | reference |  |  |
+| urand16 | the number of weak components | nx_parallel 0.4 | 1.00 | 0.17 |  |  |  |  | 3 of 3 | nothing to compare with |  |  |
 | urand16 | weak components of the whole graph | gapbs 941462c7c42e | 0.99 | 0.00252 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks components) in 3 of 3 |  |  |
 | urand16 | weak components of the whole graph | graphtool 4.6 | 0.99 | 0.0169 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | urand16 | weak components of the whole graph | igraph 1.6.0 | 0.99 | 0.0266 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -1991,7 +1991,7 @@ What the tools return where they differ:
 | lfr16 | weak components of the whole graph | igraph 1.6.0 | 0.99 | 0.0229 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | lfr16 | weak components of the whole graph | networkit 11.3 | 1.01 | 0.00565 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | lfr16 | weak components of the whole graph | pyigraph 1.0.0 | 1.01 | 0.00262 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| road16 | the number of weak components | nx_parallel 0.4 | 1.32 | 0.0567 |  | 1 |  |  | 3 of 3 | reference |  |  |
+| road16 | the number of weak components | nx_parallel 0.4 | 1.32 | 0.0567 |  |  |  |  | 3 of 3 | nothing to compare with |  |  |
 | road16 | the number of weak components | networkx 3.7 | 0.99 | 0.0415 (batched) |  |  |  |  | 3 of 3 | one core used |  |  |
 | road16 | weak components of the whole graph | gapbs 941462c7c42e | 3.82 | 0.00114 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks components) in 3 of 3 |  |  |
 | road16 | weak components of the whole graph | graphtool 4.6 | 1.01 | 0.00538 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
@@ -2347,7 +2347,7 @@ What the tools return where they differ:
 | kron18 | weak components of the whole graph | igraph 1.6.0 | 1.00 | 0.0978 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | kron18 | weak components of the whole graph | networkit 11.3 | 1.00 | 0.0376 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | kron18 | weak components of the whole graph | pyigraph 1.0.0 | 0.99 | 0.103 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
-| road18 | the number of weak components | nx_parallel 0.4 | 1.00 | 0.269 |  | 1 |  |  | 3 of 3 | reference |  |  |
+| road18 | the number of weak components | nx_parallel 0.4 | 1.00 | 0.269 |  |  |  |  | 3 of 3 | nothing to compare with |  |  |
 | road18 | weak components of the whole graph | gapbs 941462c7c42e | 0.99 | 0.00788 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks components) in 3 of 3 |  |  |
 | road18 | weak components of the whole graph | graphtool 4.6 | 1.01 | 0.0699 |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |
 | road18 | weak components of the whole graph | igraph 1.6.0 | 0.99 | 0.0359 (batched) |  |  |  |  | 3 of 3 | no ratio: work-unproven (its digest lacks sum, id_sum, at_sources) in 3 of 3 |  |  |

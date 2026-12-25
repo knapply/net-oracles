@@ -253,6 +253,27 @@ def batch_repeats(inner):
     return 1 if inner >= BATCH_S else min(BATCH_MAX, max(1, math.ceil(BATCH_S / max(inner, 1e-6))))
 
 
+def size_batch(subj, req, inner, reps, budget):
+    """Repeats per request, sized on untimed batches: a first call (`inner` seconds, `reps` from it) is often slower than the
+    calls after it. After a first call of a second and more another is made only where the first converted the graph: the
+    call after that may take 5 ms, and one of those alone is too short for the CPU clock."""
+    for _ in range(3):
+        if reps >= BATCH_MAX or (reps == 1 and inner >= 1.0 and not subj.hello.get("conversion")):
+            break
+        subj.collect()
+        trial, _, _ = subj.s.request(req | {"repeats": reps}, budget * reps)
+        if trial and trial.get("handle") is not None:
+            subj.answer(trial["handle"], budget)
+        secs = seconds_of(trial) if trial and trial.get("status") == "ok" else []
+        if not secs:
+            break  # the rounds record the failure
+        need = batch_repeats(sum(secs) / len(secs))
+        if need <= reps:
+            break
+        reps = need
+    return reps
+
+
 PRIME_N = 40
 AFTER = 5  # requests of each kind after the rounds (after_rounds)
 LEFT_MB = 1.0  # more than this left resident by earlier measures, and the subject starts afresh before the next one
@@ -304,8 +325,7 @@ def after_rounds(subj, w, cell, mid, a):
     if subj.entries.get(mid):
         req["spec"] = subj.entries[mid]
 
-    def one(reps):
-        subj.collect()
+    def one(reps):  # no collection before it: after one a call in R takes half a millisecond more, which is not skipped work
         ans, outer, _ = subj.s.request(req | {"repeats": reps}, a.budget * reps)
         secs = seconds_of(ans) if ans and ans.get("status") == "ok" else []
         if secs and ans.get("handle") is not None:
@@ -596,21 +616,7 @@ def main():
                     parts.remove(subj)
                     continue
                 subj.s.settle()
-                # a first call is often slower than the calls after it: size the batch on batches (not timed)
-                for _ in range(3):
-                    if reps >= BATCH_MAX or (reps == 1 and inner >= 1.0):
-                        break
-                    subj.collect()
-                    trial, _, _ = subj.s.request(req | {"repeats": reps}, a.budget * reps)
-                    if trial and trial.get("handle") is not None:
-                        subj.answer(trial["handle"], a.budget)
-                    secs = seconds_of(trial) if trial and trial.get("status") == "ok" else []
-                    if not secs:
-                        break  # the rounds below record the failure
-                    need = batch_repeats(sum(secs) / len(secs))
-                    if need <= reps:
-                        break
-                    reps = need
+                reps = size_batch(subj, req, inner, reps, a.budget)
                 if subj.s.kernel == "child" and not subj.s.dead and (reps > 1 or not mem.get("kernel_seen", True)):
                     # the kernel's process came and went between two samples, or was seen only while it started:
                     # a request of a whole batch lasts long enough

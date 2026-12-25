@@ -87,16 +87,18 @@ CHECK_MIN_S = 0.1       # and need this much of it in a cell
 INSTRUMENT = {"d8": "a check of the instrument"}  # groups of graphs so small that they test the runner, not the speed of a tool
 # A tool used more than one core when its CPU time per second of wall time is above this. The CPU clock counts
 # user and system time in whole ticks of 10 ms, each rounded down: the difference of two readings is off by
-# 5.8 ms (one standard deviation: two roundings, twice), so the shortest cell (7 requests of 50 ms) by
-# 5.8 x sqrt(7) / 350 = 4.4%. The largest value of any cell held to one CPU, where more than 1 is
-# impossible, is 1.05 in the published records; published.py refuses records in which one passes the limit.
+# TICK_SD = 5.8 ms (one standard deviation: two roundings, twice), so the shortest cell (7 requests of 50 ms) by
+# 5.8 x sqrt(7) / 350 = 4.4%. A cell held to one CPU cannot use more than 1, yet may read more: 36 of the 3,433 of run
+# 51712761019 read above 1.05 and one 1.12. What no reading may pass is therefore 4 deviations above (cores_limit).
 MORE_THAN_ONE = 1.10
+TICK_SD = 0.0058
 OVERHEAD_S = 1e-4       # a reference call shorter than this is mostly the cost of the call itself
 MEMORY_RESOLVES = 1.0   # MB: what earlier measures may leave resident (rounds.py LEFT_MB), so a smaller figure says no more than that
 # A call alone against a call of a batch (`batch-short`). A call alone pays what a batch pays once: caches gone cold and
-# sleeping threads to wake. In 188 honest cells of hosted runs that made it at most 3.1 times as long and 0.2 ms longer.
-# More than SINGLE_ANY times is never that, on a fast machine or a slow one: both times scale with its speed. From
-# SINGLE_FACTOR times on it must also be SINGLE_ABS seconds longer, because the one-time cost weighs most on short calls.
+# sleeping threads to wake. In 5,081 honest cells of hosted runs that made it at most 5.2 times as long, and 0.35 ms longer
+# where it was more than 3 times. More than SINGLE_ANY times is never that, on a fast machine or a slow one: both times
+# scale with its speed. From SINGLE_FACTOR times on it must also be SINGLE_ABS seconds longer, because the one-time cost
+# weighs most on short calls.
 SINGLE_ANY = 10
 SINGLE_FACTOR = 3.5
 SINGLE_ABS = 5e-4
@@ -185,6 +187,14 @@ def cpu_cores(cell):
     return per_second(cell, "cpu")
 
 
+def cores_limit(cell, cores):
+    """The most that `cores` cores may read on the CPU clock in this cell: MORE_THAN_ONE's margin, or 4 deviations of the
+    clock's rounding over the cell's requests where that is more."""
+    reps = cell.get("repeats") or 1
+    walls = [w * reps for w in cell.get("outer") or [] if w * reps >= CHECK_REQ_S]
+    return cores + max(MORE_THAN_ONE - 1, 4 * TICK_SD * math.sqrt(len(walls)) / sum(walls) if walls else 0)
+
+
 def ran_on(cell):
     """"one" or "several": the cores the subject used, measured, not declared. In mode `one` it is one only
     where the process was held to one CPU, read back after the rounds. None where the record cannot say."""
@@ -220,19 +230,22 @@ def timing_flags(cell, job=None):
     if len(s) < MIN_SAMPLES:
         flags.append("few-samples")
     pairs = [(i * reps, x * reps) for i, x in zip(s, o)]  # whole requests
+    res = cell["subject"].get("clock_resolution")
+    coarse = bool(res and s and statistics.median(s) < RESOLUTION_FACTOR * float(res))
     if pairs:
-        if any(i > x * 1.02 + 0.002 for i, x in pairs):
+        # a clock of coarse steps (a time printed to 10 us) is off by up to one in every call; that has a flag of its own below
+        step = float(res) * reps if coarse else 0
+        if any(i > x * 1.02 + 0.002 + step for i, x in pairs):
             flags.append("clock-fast")
         gap = statistics.median([x - i for i, x in pairs])
         if gap > max(CLOCK_ABS, CLOCK_REL * statistics.median([x for _, x in pairs])) and not cell["subject"].get("outside_clock"):
             flags.append("time-outside-clock")
-    res = cell["subject"].get("clock_resolution")
-    if res and s and statistics.median(s) < RESOLUTION_FACTOR * float(res):
+    if coarse:
         flags.append(f"clock-resolution (its clock counts in steps of {float(res):.3g} s)")
     th = cell.get("threads") or 1
     used = cpu_cores(cell)
     # (a subject that declares as many threads as it may use CPUs cannot have used more)
-    if used is not None and th < (cell.get("cpus_allowed") or math.inf) and used > th + MORE_THAN_ONE - 1:
+    if used is not None and th < (cell.get("cpus_allowed") or math.inf) and used > cores_limit(cell, th):
         flags.append("threads-exceed")
     if mode_of(cell) == "one":
         if th != 1:
@@ -624,10 +637,11 @@ def analyse(jobs, cells, meas, refused=()):
     together = collections.defaultdict(list)
     for r in rows:
         together[(r["group"], r["mode"], r["graph"], r["entry"], r["class"], r["subject"])].append(r)
+    peers = collections.Counter(key[:5] for key, rs in together.items() if rs[0]["role"] == "tool" and any(r["ratio"] is not None for r in rs))
     for key, rs in together.items():  # short in one replicate is short in all: the cell is in or out as a whole
         why = INSTRUMENT.get(key[0]) or ("mostly call overhead" if any(r["call_overhead"] for r in rs) else "")
         for r in rs:
-            r["no_claim"] = why
+            r["no_claim"], r["alone"] = why, peers[key[:5]] < 2
         for r in rs:
             r.update(join_ratios(rs))
     out = {(r["group"], r["mode"], r["graph"], r["entry"], r["subject"]): r["no_claim"] for r in rows if r["ratio"] is not None}
@@ -730,7 +744,7 @@ def join_ratios(rs):
     lo, hi = min(min(r["lo"], r["ratio"]) for r in ok), max(max(r["hi"], r["ratio"]) for r in ok)
     out |= {"joint_ratio": median(xs), "joint_lo": lo, "joint_hi": hi, "ratio_low": min(xs), "ratio_high": max(xs)}
     if all(r["verdict"] == "reference" for r in ok):
-        return out | {"joint_verdict": "reference"}
+        return out | {"joint_verdict": "nothing to compare with" if ok[0]["alone"] else "reference"}
     said = {r["verdict"].split(" (")[0] for r in ok}
     v = classify(median(xs), lo, hi, max(r["band"] for r in ok))
     if said & {"faster", "slower"} and len(said) > 1:
@@ -746,6 +760,13 @@ def own_ratios(rows):
     for r in rows:
         by[processor(r.get("cpu"))].append(r["ratio"])
     return "; ".join(" and ".join(f"{x:.3g}" for x in sorted(xs)) + f" on {m}" for m, xs in sorted(by.items()))
+
+
+def held_text(cells):
+    """What the cells held to one CPU read on the CPU clock, where more than 1 is impossible."""
+    used = [cpu_cores(c) for c in cells if mode_of(c) == "one" and c["status"] == "ok" and c["entry"] != "load"]
+    used = [u for u in used if u is not None]
+    return f"; the {len(used)} cells held to one CPU, which cannot use more than 1, read up to {max(used):.2f}" if used else ""
 
 
 def interval_name(aa):
@@ -794,10 +815,10 @@ def page(jobs, aa, rows, band, runs, cells=(), refused=(), meas=None):
           f"the wall time of its calls. In mode `all cores` a ratio is given only between tools that used more than {MORE_THAN_ONE:g} cores in every "
           "replicate, with the cores of both beside it: a ratio between 4 cores and 2 says what the tools do with the machine, not which is faster per core. "
           "The limit is what the measurement can tell from one: the CPU clock counts in steps of 10 ms, which puts the shortest cells off by 4.4% (one standard "
-          "deviation), and no cell held to one CPU came above 1.05. A tool that used one core there is marked *one core used*; its ratio is in mode `one thread`. "
+          "deviation)" + held_text(cells) + ". A tool that used one core there is marked *one core used*; its ratio is in mode `one thread`. "
           "With several replicate jobs (separate machines) "
           "the ratio is the median of the replicates, and its error is the wider of the interval over rounds and the range of the replicates: "
-          "from the lowest end of any replicate's interval to the highest. It is a range and no standard error. *faster* and *slower* are said only where that whole "
+          "from the lowest end of any replicate's interval to the highest. It is a range and no standard error. A tool that has no other beside it with the same work gets no ratio (*nothing to compare with*). *faster* and *slower* are said only where that whole "
           "interval and the interval of every replicate clear the band. A tool is clean only when every planned replicate finished without a "
           "flag; otherwise the worst flag stands in Verdict with its count, and a wrong answer, a refused or unfinished run or a clock that cannot be trusted in any "
           "one replicate leaves it without a ratio. Only tools declaring the same work "
@@ -887,11 +908,11 @@ def page(jobs, aa, rows, band, runs, cells=(), refused=(), meas=None):
             own, v = "", rs[0]["joint_verdict"]
             if ok and rs[0]["joint_ratio"] is not None:
                 ratio = rs[0]["joint_ratio"]
-                iv = "" if v == "reference" else f"[{rs[0]['joint_lo']:.3g}, {rs[0]['joint_hi']:.3g}]"
-                own = "" if v == "reference" else own_ratios(ok)
+                iv = "" if v in ("reference", "nothing to compare with") else f"[{rs[0]['joint_lo']:.3g}, {rs[0]['joint_hi']:.3g}]"
+                own = "" if v in ("reference", "nothing to compare with") else own_ratios(ok)
                 cores = f" (cores {median([r['cores'] for r in ok]):.2f} against {median([r['reference_cores'] for r in ok]):.2f})" \
-                    if mode != "one" and v != "reference" else ""
-                rt = "1" if v == "reference" else f"{ratio:.3g}" + cores
+                    if mode != "one" and v not in ("reference", "nothing to compare with") else ""
+                rt = "" if ok[0]["alone"] and v == "nothing to compare with" else "1" if v == "reference" else f"{ratio:.3g}" + cores
                 if v != "reference" and any(r["call_overhead"] for r in ok):
                     rt += " (mostly call overhead)"
                 if len(ok) < rs[0]["planned"]:

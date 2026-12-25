@@ -328,7 +328,9 @@ jobs:
           python scripts/build.py --check
           git config user.name "github-actions"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/benchmarks/hosted.csv data/benchmarks/hosted-environments.json bench/results benchmarks.md llms.txt data.md
+          # every file the two steps wrote (index.md counts the rows): one left out stops the rebase below
+          git add -u
+          git add bench/results
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git commit -m "Hosted benchmark comparisons, run ${{ github.run_id }}"
           git pull --rebase -q origin main
